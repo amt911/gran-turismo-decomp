@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B35DDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088F.hpp"
@@ -119,7 +120,7 @@ GT_FUNCTION(0x088F63C8u, func_088F63C8, Void, (Game &game, u32 out, float densit
 // Calls 0x08B49D7C with f13 * f12 and writes six floats through arguments 0-5: two values scaled by f16 and f15 over f14,
 // their doubles, and the constants 0.3 and 0.7.
 GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
-            (Game &game, u32 first_out, u32 second_out, u32 first_double_out, u32 second_double_out, u32 low_out, u32 high_out, float f0, float f1, float divisor, float first_factor, float second_factor)) {
+            (Game &game, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> first_double_out, Ptr<float> second_double_out, Ptr<float> low_out, Ptr<float> high_out, float f0, float f1, float divisor, float first_factor, float second_factor)) {
     const float input = psp_mul(f1, f0);
     Frame frame(game, 0x30u);
     const float result = func_08B49D7C(game, input);
@@ -131,12 +132,12 @@ GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
     const float first_scaled = psp_mul(doubled, first_factor);
     const float second = psp_mul(inverse, second_scaled / divisor);
     const float first = psp_mul(first_scaled / divisor, inverse);
-    put_float(game, first_out, first);
-    put_float(game, second_out, second);
-    put_float(game, first_double_out, psp_mul(float_at(game, first_out), two));
-    put_float(game, second_double_out, psp_mul(float_at(game, second_out), two));
-    put_float(game, low_out, low);
-    put_float(game, high_out, float_of(0x3F333333u));
+    *first_out = first;
+    *second_out = second;
+    *first_double_out = psp_mul(*first_out, two);
+    *second_double_out = psp_mul(*second_out, two);
+    *low_out = low;
+    *high_out = float_of(0x3F333333u);
 }
 
 // When 0x08A69530 accepts the string made from `name`, looks up the object for it and hands it with `value` to 0x08B7C830 on
@@ -152,7 +153,9 @@ GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, u32 self, u32 value, 
         return;
     }
 
-    const u32 owner = frame.at(0xCu), found = frame.at(0x10u), key = frame.at(4u);
+    const u32 owner = frame.at(0xCu);
+    const u32 found = frame.at(0x10u);
+    const u32 key = frame.at(4u);
     func_08A9DD14(game, owner);
     func_08A6D2D4(game, found, 0x08CFF348u);
     const u32 handle = required_102(game.rt, game.ctx, word(game, owner), 0x08CB277Cu);

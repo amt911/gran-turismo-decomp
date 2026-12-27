@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -40,19 +41,19 @@ GT_FUNCTION(0x08926D84u, func_08926D84, Float, (Game &game, u32 self, float requ
 
 // Places entry `index` of `list` at `position` (z negated) with the heading rotation[1], advanced by `steps` steps when positive.
 // Does nothing when the index is out of range or the system (0x0894CF40) is not ready.
-GT_FUNCTION(0x0894D484u, func_0894D484, Void, (Game &game, u32 list, u32 index, u32 position, u32 rotation, u32 steps)) {
+GT_FUNCTION(0x0894D484u, func_0894D484, Void, (Game &game, Ptr<World> list, u32 index, Ptr<Vector3> position, Ptr<Object_0894D484_3> rotation, u32 steps)) {
     Frame frame(game, 0x20u);
     if (signed_of(index) >= s32_at(game, list + 8u)) return;
-    const u32 system = static_cast<u32>(func_0894CF40(game, list, index));
-    if (word(game, system + 4u) == 0u) return;
-    put(game, system + 8u, 0u);
+    const Ptr<Object_0894CF40_result> system = static_cast<u32>(func_0894CF40(game, list, index));
+    if (system->f4 == 0u) return;
+    system->f8 = 0u;
     // a1 is not set for the placing call: it is passed on as this call leaves it.
     const GuestResult found = call_address(game, 0x0894CFF8u, {list, index});
-    const u32 object = found.v0;
-    const float z = -float_at(game, position + 8u);
-    const float y = float_at(game, position + 4u);
-    const float heading = float_at(game, rotation + 4u);
-    const float x = float_at(game, position);
+    const Ptr<Car> object = found.v0;
+    const float z = -position->z;
+    const float y = position->y;
+    const float heading = rotation->f4;
+    const float x = position->x;
     func_08941510(game, object, found.a1, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u, x, z, y, heading);
     func_089559B8(game, object, 0.0f);
     if (signed_of(steps) > 0) func_08940610(game, object, static_cast<float>(signed_of(steps)) * float_of(0x3E8E38E4u));

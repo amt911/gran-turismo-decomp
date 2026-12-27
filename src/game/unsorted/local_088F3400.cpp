@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0896.hpp"
@@ -42,20 +43,20 @@ GT_FUNCTION(0x088F3400u, func_088F3400, Void, (Game &game, u32, u32 from, u32 to
 // Returns the float selected by the kind byte (+0x270, below 12; the jump table at 0x08C8B3B8 gives the handler) of the sub-object
 // at record + 0xC, using object at record + 8: 0x08949D78 takes object + 0x600, 0x08949D80 object + 0x5FC, 0x08949D88 their mean,
 // 0x08949DA4 object + 0x600 + (sub-object + 0x278) * (object + 0x5FC - object + 0x600). Any other kind leaves 0.
-GT_FUNCTION(0x08949D40u, func_08949D40, Float, (Game &game, u32 record)) {
-    const u32 object = word(game, record + 8u);
-    const u32 sub = word(game, record + 0xCu);
+GT_FUNCTION(0x08949D40u, func_08949D40, Float, (Game &game, Ptr<Car> record)) {
+    const Ptr<CarState> object = record->state;
+    const Ptr<CarRecord> sub = record->record;
     float result = 0.0f;
-    const u32 kind = u8_at(game, sub + 0x270u);
+    const u32 kind = sub->f270.f0;
     if (kind >= 0xCu) return result;
     switch (word(game, 0x08C8B3B8u + (kind << 2))) {
-    case 0x08949D78u: result = float_at(game, object + 0x600u); break;
-    case 0x08949D80u: result = float_at(game, object + 0x5FCu); break;
-    case 0x08949D88u: result = (float_at(game, object + 0x5FCu) + float_at(game, object + 0x600u)) * 0.5f; break;
+    case 0x08949D78u: result = object->f5FC[1u]; break;
+    case 0x08949D80u: result = object->f5FC[0u]; break;
+    case 0x08949D88u: result = (object->f5FC[0u] + object->f5FC[1u]) * 0.5f; break;
     case 0x08949DA4u: {
-        const float first = float_at(game, object + 0x600u);
-        const float second = float_at(game, object + 0x5FCu);
-        const float weight = float_at(game, sub + 0x278u);
+        const float first = object->f5FC[1u];
+        const float second = object->f5FC[0u];
+        const float weight = sub->f270.f8;
         result = first + weight * (second - first);
         break;
     }

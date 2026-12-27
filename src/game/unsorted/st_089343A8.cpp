@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089343A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/game/typed.hpp"
@@ -31,51 +32,51 @@ using namespace st_089343A8;
 
 // Picks a scale (*a2) and a value (*a3) from the curve at 0x08CF2990, using the input number key/2 (a1) of this and the distance at
 // +0x34 of the entry 0x08955300(this) gives. An entry with mode byte 0 gets scale 0 and the flat value.
-GT_FUNCTION(0x0893B160u, func_0893B160, Void, (Game &game, u32 self, s32 key, u32 out_scale, u32 out_value)) {
-    constexpr u32 curve = 0x08CF2990u;
+GT_FUNCTION(0x0893B160u, func_0893B160, Void, (Game &game, Ptr<Car> self, s32 key, Ptr<float> out_scale, Ptr<float> out_value)) {
+    constexpr Ptr<Object_0893B160_curve> curve = 0x08CF2990u;
     Frame frame(game, 0x20u);
-    const u32 inputs = word(game, self + 0xCu);
-    const u32 entry = func_08955300(game, self, static_cast<u32>(key));
-    if (u8_at(game, entry + 0x10Cu) == 0u) {
-        put(game, out_value, word(game, 0x08CF29D8u));
-        put(game, out_scale, 0u);
+    const Ptr<CarRecord> inputs = self->record;
+    const Ptr<Wheel> entry = func_08955300(game, self, static_cast<u32>(key));
+    if (entry->f10C == 0u) {
+        bits(*out_value) = word(game, 0x08CF29D8u);
+        *out_scale = 0.0f;
         return;
     }
-    const float input = float_at(game, inputs + static_cast<u32>(key >> 1) * 4u + 0x328u);
+    const float input = inputs->f270.fB8[key >> 1];
     const float low_edge = float_of(0x3E0A3D71u);
     float axis;
     if (input < low_edge) {
-        axis = float_at(game, curve + 0x34u);
+        axis = curve->f34;
     } else if (float_of(0x3EB5C290u) < input) {
-        axis = float_at(game, curve + 0x38u);
+        axis = curve->f38;
     } else {
-        const float low = float_at(game, curve + 0x34u);
-        const float high = float_at(game, curve + 0x38u);
+        const float low = curve->f34;
+        const float high = curve->f38;
         axis = add_r387(low, div_r387(mul_r387(sub_r387(input, low_edge), sub_r387(high, low)), float_of(0x3E6147AFu)));
     }
-    float distance = float_at(game, entry + 0x34u);
+    float distance = entry->f34;
     if (distance < 0.0f) distance = -distance;
     const float normalized = distance / 100.0f;
-    const float gain = float_at(game, curve + 0x3Cu);
-    const float near = float_at(game, curve + 0x40u);
+    const float gain = curve->f3C;
+    const float near = curve->f40;
     float scale = mul_r387(axis, mul_r387(mul_r387(normalized, normalized), gain));
     float value;
     if (distance < near) {
-        value = float_at(game, curve + 0x48u);
+        value = curve->f48;
     } else {
-        const float far = float_at(game, curve + 0x44u);
+        const float far = curve->f44;
         if (far < distance) {
-            value = float_at(game, curve + 0x4Cu);
+            value = curve->f4C;
         } else {
-            const float start = float_at(game, curve + 0x48u);
-            const float end = float_at(game, curve + 0x4Cu);
+            const float start = curve->f48;
+            const float end = curve->f4C;
             value = add_r387(start, div_r387(mul_r387(sub_r387(distance, near), sub_r387(end, start)), sub_r387(far, near)));
         }
     }
-    const float cap = float_at(game, curve + 0x50u);
+    const float cap = curve->f50;
     if (cap < scale) scale = cap;
-    put_float(game, out_value, value);
-    put_float(game, out_scale, scale);
+    *out_value = value;
+    *out_scale = scale;
 }
 
 } // namespace gt::game

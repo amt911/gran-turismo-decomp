@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08958AA0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
@@ -12,25 +13,25 @@ namespace gt::game {
 using namespace structured;
 
 // Returns 1.0, or the float at +0x778 of the object held at +8 of the argument when 0x08958904 answers non-zero for it.
-GT_FUNCTION(0x08958AA0u, func_08958AA0, Float, (Game &game, u32 object)) {
+GT_FUNCTION(0x08958AA0u, func_08958AA0, Float, (Game &game, Ptr<Car> object)) {
     Frame frame(game, 0x10u);
     float value = 1.0f;
-    if (func_08958904(game, object) != 0u) value = float_at(game, word(game, object + 8u) + 0x778u);
+    if (func_08958904(game, object) != 0u) value = object->state->f778.f0;
     return value;
 }
 
 // For each of the object's (+8) elements with data whose kind byte is 4: asks the handler at +0x1C (virtual +0xC) to fill a
 // buffer, passes it to 0x08959C9C when it does, and runs 0x0895A2F8 on the entry.
-GT_FUNCTION(0x08958F20u, func_08958F20, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08958F20u, func_08958F20, Void, (Game &game, Ptr<World> object)) {
     Frame frame(game, 0x60u);
     const s32 count = s32_at(game, object + 8u);
     for (s32 index = 0; index < count; ++index) {
-        const u32 element = func_0894CF40(game, object, static_cast<u32>(index));
-        if (word(game, element + 8u) == 0u) continue;
-        const u32 entry = func_0894CFF8(game, object, static_cast<u32>(index));
-        const u32 data = word(game, entry + 8u);
-        if (s8_at(game, data + 3u) != 4) continue;
-        const u32 handler = word(game, object + 0x1Cu);
+        const Ptr<Object_0894CF40_result> element = func_0894CF40(game, object, static_cast<u32>(index));
+        if (element->f8 == 0u) continue;
+        const Ptr<Car> entry = func_0894CFF8(game, object, static_cast<u32>(index));
+        const Ptr<CarState> data = entry->state;
+        if (data->f3 != 4) continue;
+        const Ptr<Object_08958D50_object> handler = object->f1C;
         if (handler != 0u &&
             call_virtual(game, handler, 0xCu, {handler, static_cast<u32>(index), frame.at(0u)}).v0 != 0u) {
             const u32 value = func_08958D40(game, object);
@@ -43,23 +44,23 @@ GT_FUNCTION(0x08958F20u, func_08958F20, Void, (Game &game, u32 object)) {
 
 // For each of the object's (+8) elements with data whose kind byte is not 4: builds a buffer from the entry with 0x0895A0D8
 // and hands it to the handler at +0x1C (virtual +8) with the element's index.
-GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, Ptr<World> object)) {
     Frame frame(game, 0x60u);
     const s32 count = s32_at(game, object + 8u);
     for (s32 index = 0; index < count; ++index) {
-        const u32 element = func_0894CF40(game, object, static_cast<u32>(index));
-        if (word(game, element + 8u) == 0u) continue;
-        const u32 entry = func_0894CFF8(game, object, static_cast<u32>(index));
-        const s32 kind = s8_at(game, word(game, entry + 8u) + 3u);
+        const Ptr<Object_0894CF40_result> element = func_0894CF40(game, object, static_cast<u32>(index));
+        if (element->f8 == 0u) continue;
+        const Ptr<Car> entry = func_0894CFF8(game, object, static_cast<u32>(index));
+        const s32 kind = entry->state->f3;
         if (kind == 4) continue;
         func_08959B58(game, entry);
         const u32 value = func_08958D40(game, object);
         func_0895A0D8(game, entry, frame.at(0u), value);
-        const u32 handler = word(game, object + 0x1Cu);
+        const Ptr<Object_08958D50_object> handler = object->f1C;
         if (handler != 0u) {
-            const u32 table = word(game, handler);
+            const Ptr<Object_089590A4_table> table = handler->f0;
             low_word_before(game, table);
-            call_address(game, word(game, table + 8u), {handler, static_cast<u32>(index), frame.at(0u)});
+            call_address(game, table->f8, {handler, static_cast<u32>(index), frame.at(0u)});
         }
     }
 }
@@ -67,53 +68,53 @@ GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, u32 object)) {
 // Averages of the totals at +0xAC..+0xC8 of the block from 0x08959180, over three times its count (+0xA4), into the six
 // pointers a2, a3, t0-t3; the last pair covers one sample less and is zero below 2. Returns whether the count is non-zero.
 GT_FUNCTION(0x089591A0u, func_089591A0, Word,
-            (Game &game, u32 a0, u32 a1, u32 first_out, u32 second_out, u32 third_out, u32 fourth_out, u32 fifth_out, u32 sixth_out)) {
+            (Game &game, Ptr<World> a0, u32 a1, Ptr<u32> first_out, Ptr<u32> second_out, Ptr<u32> third_out, Ptr<u32> fourth_out, Ptr<u32> fifth_out, Ptr<u32> sixth_out)) {
     Frame frame(game, 0x20u);
-    const u32 block = func_08959180(game, a0, a1);
-    const u32 count = word(game, block + 0xA4u);
+    const Ptr<Object_089593B8> block = func_08959180(game, a0, a1);
+    const u32 count = block->fA4;
     const u32 samples = count * 3u;
     u32 found = 0u;
     if (count != 0u) {
         found = 1u;
-        put(game, first_out, word(game, block + 0xACu) / samples);
-        put(game, second_out, static_cast<u32>(s32_at(game, block + 0xB0u) / 3));
-        put(game, third_out, word(game, block + 0xB8u) / samples);
-        put(game, fourth_out, static_cast<u32>(s32_at(game, block + 0xBCu) / 3));
+        *first_out = block->fAC / samples;
+        *second_out = static_cast<u32>(signed_of(block->fB0) / 3);
+        *third_out = block->fB8 / samples;
+        *fourth_out = static_cast<u32>(signed_of(block->fBC) / 3);
         if (signed_of(count) < 2) {
-            put(game, fifth_out, 0u);
-            put(game, sixth_out, 0u);
+            *fifth_out = 0u;
+            *sixth_out = 0u;
         } else {
-            put(game, fifth_out, word(game, block + 0xC4u) / (samples - 3u));
-            put(game, sixth_out, static_cast<u32>(s32_at(game, block + 0xC8u) / 3));
+            *fifth_out = block->fC4 / (samples - 3u);
+            *sixth_out = static_cast<u32>(signed_of(block->fC8) / 3);
         }
     }
     return found;
 }
 
 // When the word at +0x9C of the block from 0x08959180 is still -1, sets it to what 0x08958D40 returns for the object.
-GT_FUNCTION(0x0895936Cu, func_0895936C, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x0895936Cu, func_0895936C, Void, (Game &game, Ptr<World> object, u32 a1)) {
     Frame frame(game, 0x10u);
-    const u32 block = func_08959180(game, object, a1);
-    const u32 current = word(game, block + 0x9Cu);
-    if (current == 0xFFFFFFFFu) put(game, block + 0x9Cu, func_08958D40(game, object));
+    const Ptr<Object_089593B8> block = func_08959180(game, object, a1);
+    const u32 current = block->f9C;
+    if (current == 0xFFFFFFFFu) block->f9C = func_08958D40(game, object);
 }
 
 // Adjusts the value in f12 for the car data at +8 of the object: when the gap (+0x18 - +0x48) exceeds the limit and the
 // weighted sum is positive, subtracts a share of it (five times as much if the settings byte +0x77 is set).
-GT_FUNCTION(0x089599F0u, func_089599F0, Float, (Game &game, u32 object, float total)) {
+GT_FUNCTION(0x089599F0u, func_089599F0, Float, (Game &game, Ptr<Car> object, float total)) {
     Frame frame(game, 0x20u);
-    const u32 state = word(game, object + 8u);
-    const u32 limits = word(game, object + 0xCu);
-    const float gap = float_at(game, state + 0x18u) - float_at(game, state + 0x48u);
-    if (float_at(game, limits + 0x5Cu) < gap) {
-        const float weight = float_at(game, state + 0x6Cu);
-        const float sum = psp_mul(float_at(game, state + 0x6CCu), float_at(game, state + 0x64u)) +
-                          psp_mul(float_at(game, state + 0x6D0u), float_at(game, state + 0x68u)) +
-                          psp_mul(float_at(game, state + 0x6D4u), weight);
+    const Ptr<CarState> state = object->state;
+    const Ptr<CarRecord> limits = object->record;
+    const float gap = state->position[2u] - state->f48;
+    if (limits->f5C < gap) {
+        const float weight = state->f64.f0[2u];
+        const float sum = psp_mul(state->velocity[0u], state->f64.f0[0u]) +
+                          psp_mul(state->velocity[1u], state->f64.f0[1u]) +
+                          psp_mul(state->velocity[2u], weight);
         if (0.0f < sum) {
             float scaled = psp_mul(weight, sum);
-            const u32 settings = func_08959180(game, word(game, object), u8_at(game, state));
-            const u32 boosted = u8_at(game, settings + 0x77u);
+            const Ptr<Object_089593B8> settings = func_08959180(game, object->world, state->f0[0u]);
+            const u32 boosted = settings->f77;
             const float rate = float_at(game, 0x08CF3540u);
             if (boosted != 0u) scaled = psp_mul(scaled, 5.0f);
             total = total + psp_mul(psp_mul(scaled, rate), float_of(0xBC88AB7Cu));
@@ -124,27 +125,27 @@ GT_FUNCTION(0x089599F0u, func_089599F0, Float, (Game &game, u32 object, float to
 
 // Sets the coefficient at +0xA8 of each of the object's four elements (from 0x08955300): 1 - load * factor, or a table
 // entry below 1 when the element's flag +0xED is set. Returns 1 if any coefficient was reduced that way.
-GT_FUNCTION(0x0895EB5Cu, func_0895EB5C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0895EB5Cu, func_0895EB5C, Word, (Game &game, Ptr<Car> object)) {
     Frame frame(game, 0x30u);
-    const u32 table = word(game, object) + 0xE4u;
+    const Ptr<Object_0893D188_surfaces> table = object->world + 0xE4u;
     u32 found = 0u;
     for (u32 slot = 0u; slot != 4u; ++slot) {
-        const u32 element = func_08955300(game, object, slot);
+        const Ptr<Wheel> element = func_08955300(game, object, slot);
         float coefficient = 1.0f;
-        if (u8_at(game, element + 0xEDu) != 0u) {
-            const float entry = float_at(game, table + u8_at(game, element + 0xE9u) * 4u + 0x74u);
+        if (element->fED != 0u) {
+            const float entry = table->f74[element->fE9];
             if (entry < 1.0f) {
                 coefficient = entry;
                 found = 1u;
             }
         } else {
-            const float product = psp_mul(float_at(game, element + 0xA4u), float_at(game, table + 0x138u));
+            const float product = psp_mul(element->fA4, table->f138);
             if (0.0f < product) {
                 coefficient = 1.0f - product;
                 found = 1u;
             }
         }
-        put_float(game, element + 0xA8u, coefficient);
+        element->fA8 = coefficient;
     }
     return found;
 }

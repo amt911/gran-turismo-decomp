@@ -13,6 +13,7 @@
 #include "psprecomp/common.hpp"
 #include "psprecomp/elf32.hpp"
 #include "psprecomp/runtime.hpp"
+#include "gt/memory.hpp"
 #include "texture_extract.hpp"
 
 #include <algorithm>
@@ -131,6 +132,7 @@ int main(int argc, char **argv) {
     try {
         auto elf = psprecomp::Elf32Image::from_file(options.elf);
         psprecomp::Runtime runtime;
+        gt::use_memory(runtime.memory());
         runtime.set_game_root(options.game_root);
 
         const auto stats = elf.load_and_relocate(runtime.memory(), kLoadBase);

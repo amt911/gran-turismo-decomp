@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0893.hpp"
@@ -48,17 +49,17 @@ GT_FUNCTION(0x088D43E4u, func_088D43E4, Word, (Game &game, u32 self)) {
 }
 
 // Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 4u; 0 when a1 is negative or not below word(a0+8).
-GT_FUNCTION(0x0893A104u, func_0893A104, Word, (Game &game, u32 table, u32 index)) {
+GT_FUNCTION(0x0893A104u, func_0893A104, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     return scaled_entry(game, table, index, 4u);
 }
 
 // Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 8u; 0 when a1 is negative or not below word(a0+8).
-GT_FUNCTION(0x0893A3A4u, func_0893A3A4, Word, (Game &game, u32 table, u32 index)) {
+GT_FUNCTION(0x0893A3A4u, func_0893A3A4, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     return scaled_entry(game, table, index, 8u);
 }
 
 // Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 0x10u; 0 when a1 is negative or not below word(a0+8).
-GT_FUNCTION(0x0893A3DCu, func_0893A3DC, Word, (Game &game, u32 table, u32 index)) {
+GT_FUNCTION(0x0893A3DCu, func_0893A3DC, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     return scaled_entry(game, table, index, 0x10u);
 }
 

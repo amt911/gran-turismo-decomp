@@ -24,6 +24,9 @@
 
 namespace gt {
 
+template <typename T>
+struct Ptr;  // gt/memory.hpp
+
 // What a decompiled function with real parameters gets of the console: the runtime (guest memory) and the registers of the running
 // thread, of which it uses the stack pointer, the vector unit and, to pass on what it does not name, the argument registers.
 struct Game {
@@ -51,6 +54,15 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 
 template <typename T>
 inline constexpr bool kInteger = std::is_same_v<T, std::uint32_t> || std::is_same_v<T, std::int32_t>;
+template <typename T>
+inline constexpr bool kInteger<Ptr<T>> = true;  // an address of an object (gt/memory.hpp)
+
+// What goes in the register: calls that pass pointers use the same code as those that pass plain addresses.
+template <typename T>
+constexpr auto in_register(T value) {
+    if constexpr (kInteger<T> && !std::is_integral_v<T>) return value.address;
+    else return value;
+}
 
 template <ReturnKind Kind>
 using Result = std::conditional_t<Kind == ReturnKind::Void, void,
@@ -74,6 +86,9 @@ void after_direct_call(Game &game);
 // The arguments also go in their registers, as at the original's call: a function may pass on some that its body does not name (to a
 // method behind a pointer, of which nobody knows how many it takes).
 template <typename... Arguments>
+    requires(!(std::is_integral_v<Arguments> || std::is_same_v<Arguments, float>) || ...)
+[[gnu::always_inline]] inline void before_direct_call(Game &game, Arguments... arguments);
+template <typename... Arguments>
 inline void before_direct_call(Game &game, Arguments... arguments) {
     if (game.rt.stopped()) throw GuestStopped{};  // as call_guest
     [[maybe_unused]] unsigned integer = 4u, floating = 12u;
@@ -85,6 +100,12 @@ inline void before_direct_call(Game &game, Arguments... arguments) {
         }
     };
     (set(arguments), ...);
+}
+
+template <typename... Arguments>
+    requires(!(std::is_integral_v<Arguments> || std::is_same_v<Arguments, float>) || ...)
+inline void before_direct_call(Game &game, Arguments... arguments) {
+    before_direct_call(game, in_register(arguments)...);
 }
 
 // What a call returned stays in the registers as well, as on the console: a function whose original ends with a jump to another one
@@ -107,6 +128,11 @@ struct Through {
     std::uint32_t address;
 
     template <typename... Arguments>
+        requires(!(std::is_integral_v<Arguments> || std::is_same_v<Arguments, float>) || ...)
+    [[gnu::always_inline]] Result<Kind> operator()(Game &game, Arguments... arguments) const {
+        return (*this)(game, in_register(arguments)...);
+    }
+    template <typename... Arguments>
     Result<Kind> operator()(Game &game, Arguments... arguments) const {
         std::uint32_t integers[sizeof...(Arguments) + 1u];
         float floats[sizeof...(Arguments) + 1u];
@@ -115,7 +141,7 @@ struct Through {
             if constexpr (std::is_same_v<decltype(value), float>) {
                 floats[float_count++] = value;
             } else {
-                static_assert(kInteger<decltype(value)>, "a parameter is a u32, an s32 or a float");
+                static_assert(kInteger<decltype(value)>, "a parameter is a u32, an s32, a Ptr or a float");
                 integers[integer_count++] = static_cast<std::uint32_t>(value);
             }
         };
@@ -134,7 +160,7 @@ template <typename Returned, typename... Parameters>
 void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     [[maybe_unused]] unsigned integer = 4u, floating = 12u;
     [[maybe_unused]] const auto read = [&]<typename T>(std::type_identity<T>) -> T {
-        static_assert(kInteger<T> || std::is_same_v<T, float>, "a parameter is a u32, an s32 or a float");
+        static_assert(kInteger<T> || std::is_same_v<T, float>, "a parameter is a u32, an s32, a Ptr or a float");
         if constexpr (std::is_same_v<T, float>) return ctx.fpr[floating++];
         else return static_cast<T>(ctx.gpr[integer++]);
     };

@@ -28,6 +28,7 @@ from tools.equiv.fuzz_transform import FormatChanged, infeasible_branch_lines, t
 FUZZ_INCLUDE = Path(__file__).resolve().parent / "fuzz_include"
 CLANG = "clang++"
 Kind = Literal["plain", "sabotage", "coverage"]
+WRAP = "-fwrapv"  # as CMakeLists.txt builds the game: a signed sum that overflows wraps, like the PSP's
 FLAGS = {
     "plain": ["-O1", "-g", "-fsanitize=fuzzer"],
     "sabotage": ["-O1", "-g", "-fsanitize=fuzzer", "-DEQUIV_SABOTAGE"],
@@ -63,7 +64,7 @@ def build(harness: Path, includes: list[Path], kind: Kind, max_calls: int = 64,
           defines: tuple[str, ...] = ()) -> Path:
     """Compile one fuzz binary next to the harness: fuzz, fuzz_sabotage or fuzz_coverage."""
     output = harness.parent / {"plain": "fuzz", "sabotage": "fuzz_sabotage", "coverage": "fuzz_coverage"}[kind]
-    command = [CLANG, "-std=c++20", "-w", *FLAGS[kind], "-include", str(FUZZ_INCLUDE / "equiv_fuzz_decl.hpp"),
+    command = [CLANG, "-std=c++20", "-w", WRAP, *FLAGS[kind], "-include", str(FUZZ_INCLUDE / "equiv_fuzz_decl.hpp"),
                f'-DHARNESS="{harness}"', f"-DEQUIV_MAX_CALLS={max_calls}", *defines,
                *[flag for path in includes for flag in ("-I", str(path))],
                str(FUZZ_INCLUDE / "equiv_fuzz_main.cpp"), "-o", str(output)]

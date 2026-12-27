@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/089C.hpp"
@@ -34,8 +35,8 @@ GT_FUNCTION(0x088CB474u, func_088CB474, Word, (Game &game, u32, u32 value)) {
 }
 
 // Sums weights[i] * (first[i]^2 + second[i]^2) over the byte count at object+0x149D, and returns (bias - sum) * scale + sum.
-GT_FUNCTION(0x089424ECu, func_089424EC, Float, (Game &game, u32 object, u32 first, u32 second, u32 weights, float scale, float bias)) {
-    const u32 count = u8_at(game, object + 0x149Du);
+GT_FUNCTION(0x089424ECu, func_089424EC, Float, (Game &game, Ptr<CarRecord> object, u32 first, u32 second, u32 weights, float scale, float bias)) {
+    const u32 count = object->f149D;
     float total = 0.0f;
     if (count != 0u) {
         u32 index = 0u;

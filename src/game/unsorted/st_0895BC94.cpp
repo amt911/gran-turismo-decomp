@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0895BC94 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B6.hpp"
@@ -51,16 +52,16 @@ using namespace st_0895BC94;
 // 0x08CDE4F8) by 0.01 into the floats at 0x08CDE500, 0x08CDE4FC, 0x08CDE4F4, 0x08CDE4F0, sets the flag and answers 1;
 // once set, answers 0x08CE0000.
 GT_FUNCTION(0x0895BC94u, func_0895BC94, Void, (Game &game)) {
-    const u32 flag = 0x08CF35ECu;
+    const Ptr<u8> flag = 0x08CF35ECu;
     const float scale = float_of(0x3C23D70Au);
-    if (u8_at(game, flag) != 0u) {
+    if (*flag != 0u) {
         return;
     }
     put_float(game, 0x08CDE500u, static_cast<float>(u8_at(game, 0x08CDE505u)) * scale);
     put_float(game, 0x08CDE4FCu, static_cast<float>(u8_at(game, 0x08CDE504u)) * scale);
     put_float(game, 0x08CDE4F4u, static_cast<float>(u8_at(game, 0x08CDE4F9u)) * scale);
     put_float(game, 0x08CDE4F0u, static_cast<float>(u8_at(game, 0x08CDE4F8u)) * scale);
-    put8(game, flag, 1u);
+    *flag = 1u;
 }
 
 // Tail-calls 0x0895F128 with (1, 0xFFFF).

@@ -35,6 +35,15 @@ def test_parameters_that_no_register_holds(text, what):
         parameters(text)
 
 
+def test_a_pointer_to_a_struct_is_an_integer():
+    found = definitions("GT_FUNCTION(0x08850854u, func_08850854, Void, (Game &game, Ptr<Car> self, float x, Ptr<float> list, u32)) {\n")
+    assert found[0x08850854].parameters == (("Ptr<Car>", "self"), ("float", "x"), ("Ptr<float>", "list"), ("u32", "a2"))
+    table = {0x08850854: signature(0x08850854, "void", 3, 1), 0x08860000: signature(0x08860000)}
+    out = pages(table, {a: f"func_{a:08X}" for a in table}, found)
+    assert "(Game &game, Ptr<Car> self, float x, Ptr<float> list, u32 a2), (game, self, x, list, a2))" in out["0885.hpp"]
+    assert '#include "gt/types/declared.hpp"\n' in out["0885.hpp"] and "declared" not in out["0886.hpp"]
+
+
 def test_a_parameter_that_the_body_does_not_use_has_the_name_of_its_register():
     assert parameters("(Game &game, u32, u32 x, float, float y, s32)") == (
         ("u32", "a0"), ("u32", "x"), ("float", "f0"), ("float", "y"), ("s32", "a2"))

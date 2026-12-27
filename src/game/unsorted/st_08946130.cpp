@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08946130 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
@@ -30,19 +31,19 @@ using namespace st_08946130;
 
 // Scaled ratio of the sub-record's (+8 of argument 0) +57C/+580 fields, times what 0x08947BA4 returns (called with f0 = 1 - ratio), less 1.
 // -1 when the limit at +530/+534 is not above the ratio or the byte at +5F8 is not above the one at 0x08CDE05B; 0 by the other two bytes.
-GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> a0)) {
     Frame frame(game, 0x20u);
-    const u32 record = word(game, a0 + 0x8u);
-    const float scale = static_cast<float>(s16_at(game, record + 0x58Eu));
+    const Ptr<CarState> record = a0->state;
+    const float scale = static_cast<float>(record->f58E);
     const float unit = float_of(0x38DBC304u);
     const float pad = float_at(game, 0x08CF2EA4u);
-    float sum = add_r285(float_at(game, record + 0x57Cu), float_at(game, record + 0x580u));
+    float sum = add_r285(record->f57C, record->f580);
     sum = mul_r285(sum, scale);
     sum = mul_r285(sum, unit);
     const float mid = sum + pad;
     const float total = pad + mid;
     const float ratio = sum / total;
-    float limit = u8_at(game, record + 0x5F9u) == 2u ? float_at(game, record + 0x530u) : float_at(game, record + 0x534u);
+    float limit = record->f5F9 == 2u ? float(record->throttle) : float(record->f534);
     if (limit <= ratio) {
         return -1.0f;
     }
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, u32 a0)) {
     // f12 is still the function's own; f0 holds the complement, which a callee that leaves f0 alone hands back.
     const float response = func_08947BA4(game, a0);
     const float scaled = mul_r285(arg, response);
-    const s32 byte_at_5f8 = static_cast<s32>(u8_at(game, record + 0x5F8u));
+    const s32 byte_at_5f8 = static_cast<s32>(record->f5F8);
     if (!(s8_at(game, 0x08CDE05Bu) < byte_at_5f8)) {
         return -1.0f;
     }
@@ -65,29 +66,29 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, u32 a0)) {
 
 // A signed limit for the object (a0): a magnitude from the state's (+8) speed, capped by twice a curve value of the record
 // that 0x0894268C picks, with the sign of the state's float +0x520.
-GT_FUNCTION(0x089481FCu, func_089481FC, Float, (Game &game, u32 object)) {
+GT_FUNCTION(0x089481FCu, func_089481FC, Float, (Game &game, Ptr<Car> object)) {
     Frame frame(game, 0x30u);
-    const u32 state = word(game, object + 8u);
-    const u32 table = word(game, object + 0xCu);
-    const float input = float_at(game, state + 0x520u);
-    const float speed = float_at(game, state + 0x6C4u);
+    const Ptr<CarState> state = object->state;
+    const Ptr<CarRecord> table = object->record;
+    const float input = state->f520;
+    const float speed = state->speed;
     const float response = func_08B49F68(game, input);
     float magnitude = mul_r285(speed, response);
-    magnitude = magnitude / float_at(game, table + 0x18u);
-    magnitude = mul_r285(magnitude, float_at(game, state + 0x6C4u));
+    magnitude = magnitude / table->wheel_base;
+    magnitude = mul_r285(magnitude, state->speed);
     if (magnitude < 0.0f) magnitude = -magnitude;
 
-    const u32 side = 0.0f < float_at(game, state + 0x520u) ? 1u : 0u;
-    const u32 wheel = func_08955300(game, object, side);
-    const u32 target = func_0894268C(game, table, side, u8_at(game, wheel + 0xE9u));
-    float slip = float_at(game, state + 0x520u) * 1.5f;
+    const u32 side = 0.0f < state->f520 ? 1u : 0u;
+    const Ptr<Wheel> wheel = func_08955300(game, object, side);
+    const Ptr<Object_0894268C_result> target = func_0894268C(game, table, side, wheel->fE9);
+    float slip = state->f520 * 1.5f;
     if (slip < 0.0f) slip = -slip;
-    const float curve = func_089467AC(game, target + 0x6Cu, slip);
-    float bound = mul_r285(curve, float_at(game, target));
+    const float curve = func_089467AC(game, address_of(target->f6C), slip);
+    float bound = mul_r285(curve, target->f0);
     bound = bound + bound;
     if (bound < 0.0f) bound = -bound;
     if (bound < magnitude) magnitude = bound;
-    if (float_at(game, state + 0x520u) < 0.0f) magnitude = -magnitude;
+    if (state->f520 < 0.0f) magnitude = -magnitude;
     return magnitude;
 }
 

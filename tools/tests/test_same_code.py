@@ -1,0 +1,179 @@
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tools import same_code
+from tools.same_code import compare, main, overlay, parse, registered
+
+pytestmark = pytest.mark.skipif(shutil.which("clang++") is None, reason="needs clang++")
+
+
+def assembly(tmp_path, source, name="a"):
+    path = tmp_path / f"{name}.cpp"
+    path.write_text("extern void out(int); extern int in();\n" + source)
+    subprocess.run(["clang++", "-std=c++20", "-O2", "-S", "-g0", str(path), "-o", str(path) + ".s"], check=True)
+    return Path(str(path) + ".s").read_text()
+
+
+def verdict(tmp_path, old, new, names=("f",)):
+    return compare(parse(assembly(tmp_path, old, "old")), parse(assembly(tmp_path, new, "new")), names)
+
+
+BODY = "void f(int *p, int n) { for (int i = 0; i < n; ++i) { p[i] = p[i] * 3 + %s; if (p[i] > 7) out(p[i]); } }"
+
+
+def test_a_renamed_variable_is_the_same_code(tmp_path):
+    assert verdict(tmp_path, BODY % "1", (BODY % "1").replace("p[", "q[").replace("*p", "*q")) == {"f": "same"}
+
+
+def test_another_constant_is_different(tmp_path):
+    assert verdict(tmp_path, BODY % "1", BODY % "2") == {"f": "different"}
+
+
+def test_another_float_constant_is_different_although_it_lives_outside_the_function(tmp_path):
+    assert verdict(tmp_path, "float f(float x) { return x * 1.3f; }", "float f(float x) { return x * 1.7f; }") == {"f": "different"}
+
+
+def test_another_text_is_different(tmp_path):
+    old = "extern void say(const char *); void f() { say(\"%s\"); }"
+    assert verdict(tmp_path, old % "one", old % "two") == {"f": "different"}
+    assert verdict(tmp_path, old % "one", old % "one") == {"f": "same"}
+
+
+def test_another_order_of_the_cases_of_a_table_is_different(tmp_path):
+    old = "void f(int n) { switch (n) { case 0: out(5); break; case 1: out(9); out(1); break; case 2: in(); break; case 3: out(7); out(2); break; case 4: in(); in(); break; } }"
+    new = old.replace("case 0:", "case X:").replace("case 1:", "case 0:").replace("case X:", "case 1:")
+    assert verdict(tmp_path, old, old) == {"f": "same"}
+    assert verdict(tmp_path, old, new) == {"f": "different"}
+
+
+def test_swapped_stores_are_different(tmp_path):
+    assert verdict(tmp_path, "void f(volatile int *p) { p[0] = 1; p[1] = 2; }", "void f(volatile int *p) { p[1] = 2; p[0] = 1; }") == {"f": "different"}
+
+
+def test_a_swapped_branch_is_different_although_the_blocks_are_the_same():
+    old = "f:\n\ttestl\t%edi, %edi\n\tje\t.LBB0_1\n\tjg\t.LBB0_2\n\tretq\n.LBB0_1:\n\tjmp\ta\n.LBB0_2:\n\tjmp\tb\n"
+    new = old.replace("je\t.LBB0_1", "je\t.LBB0_X").replace("jg\t.LBB0_2", "jg\t.LBB0_1").replace("LBB0_X", "LBB0_2")
+    assert compare(parse(old), parse(new), ["f"]) == {"f": "different"}
+
+
+def test_the_same_blocks_in_another_place_are_reported_as_moved():
+    old = "f:\n\ttestl\t%edi, %edi\n\tje\t.LBB0_1\n\tjg\t.LBB0_2\n\tretq\n.LBB0_1:\n\tjmp\ta\n.LBB0_2:\n\tjmp\tb\n"
+    new = "f:\n\ttestl\t%edi, %edi\n\tje\t.LBB0_4\n\tjg\t.LBB0_3\n\tretq\n.LBB0_3:\n\tjmp\tb\n.LBB0_4:\n\tjmp\ta\n"
+    assert compare(parse(old), parse(new), ["f"]) == {"f": "moved"}
+
+
+def test_the_type_of_a_parameter_is_not_part_of_the_code(tmp_path):
+    old = "void g(unsigned p) { out(p); } void f(unsigned p) { g(p); g(p + 1); }"
+    new = "namespace gt { template <class T> struct Ptr { unsigned a; }; } using P = gt::Ptr<gt::Ptr<int>>; void g(P p) { out(p.a); } void f(P p) { g(p); g({p.a + 1}); }"
+    assert verdict(tmp_path, old.replace("void g", "[[gnu::noinline]] void g"), new.replace("void g", "[[gnu::noinline]] void g"), ["f", "g"]) == {"f": "same", "g": "same"}
+
+
+def test_a_call_to_another_overload_is_different(tmp_path):
+    old = "extern void say(int); extern void say(unsigned); void f() { say(%s); }"
+    assert verdict(tmp_path, old % "1", old % "1u") == {"f": "different"}
+
+
+def test_a_function_that_uses_a_changed_helper_is_different(tmp_path):
+    old = "namespace { [[gnu::noinline]] void help(int n) { out(n + %s); out(n); } } void f() { help(in()); } void g() { out(1); }"
+    assert verdict(tmp_path, old % "1", old % "2", ["f", "g"]) == {"f": "different", "g": "same"}
+
+
+def test_a_function_whose_name_ends_like_another_is_not_that_other(tmp_path):
+    old = "namespace gt { void engine_tick_body(int n) { out(n); } void tick_body(int n) { out(n + %s); } }"
+    assert verdict(tmp_path, old % "1", old % "2", ["tick"]) == {"tick": "different"}
+
+
+def test_a_changed_helper_that_is_called_through_a_table_is_different(tmp_path):
+    old = "namespace { void one(int n) { out(n + %s); } void two(int n) { out(n); in(); } void (*table[])(int) = {one, two}; } void swap() { table[0] = two; } void f(int i) { table[i](i); } void g() { out(1); }"
+    assert verdict(tmp_path, old % "1", old % "2", ["f", "g"]) == {"f": "different", "g": "same"}
+
+
+def test_a_function_that_is_only_in_one_side_is_missing(tmp_path):
+    assert verdict(tmp_path, "void f() { out(1); } void g() { out(2); }", "void f() { out(1); }", ["f", "g"]) == {"f": "same", "g": "missing"}
+
+
+def test_the_registered_functions_of_a_source():
+    text = "GT_FUNCTION(0x088ED560u, func_088ED560, Void, (Game &game, u32 self)) {\n}\nGT_FUNCTION(0x08B36018u, gt_libc_memset, Integer,\n (Game &game)) {\n}\n"
+    assert registered(text) == {"func_088ED560": 0x088ED560, "gt_libc_memset": 0x08B36018}
+
+
+RUNTIME = "class Runtime {\n    [[nodiscard]] GuestMemory &memory() noexcept { return memory_; }\n};\n"
+
+
+def test_the_overlay_reaches_the_memory_through_one_pointer(tmp_path):
+    (tmp_path / "fw/psprecomp").mkdir(parents=True)
+    (tmp_path / "fw/psprecomp/runtime.hpp").write_text("#pragma once\n" + RUNTIME)
+    overlay(tmp_path / "fw", tmp_path / "out")
+    text = (tmp_path / "out/psprecomp/runtime.hpp").read_text()
+    assert "return *::gt::detail::memory;" in text and '#include "gt/game_memory.hpp"' in text
+
+
+def test_an_overlay_that_finds_no_accessor_is_an_error(tmp_path):
+    (tmp_path / "fw/psprecomp").mkdir(parents=True)
+    (tmp_path / "fw/psprecomp/runtime.hpp").write_text("class Runtime {};\n")
+    with pytest.raises(ValueError, match="memory"):
+        overlay(tmp_path / "fw", tmp_path / "out")
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    (root / "src").mkdir(parents=True)
+    (root / "include/gt").mkdir(parents=True)
+    (root / "host").mkdir()
+    (root / "fw/psprecomp").mkdir(parents=True)
+    (root / "fw/psprecomp/runtime.hpp").write_text("#pragma once\nstruct GuestMemory { int cells[9]; };\n" + '#include "gt/game_memory.hpp"\nstruct Runtime {\n' + RUNTIME.splitlines()[1] + "\n GuestMemory memory_; };\n")
+    (root / "include/gt/game_memory.hpp").write_text("#pragma once\nstruct GuestMemory;\nnamespace gt::detail { inline GuestMemory *memory = nullptr; }\n")
+    (root / "host/f.hpp").write_text("#define GT_FUNCTION(address, name, kind, parameters) void name parameters\n")
+    (root / "src/a.cpp").write_text('#include "psprecomp/runtime.hpp"\n#include "f.hpp"\nGT_FUNCTION(0x08000010u, func_08000010, Void, (Runtime &r)) { r.memory().cells[3] = 4; }\n')
+    (root / "src/b.cpp").write_text('#include "psprecomp/runtime.hpp"\n#include "f.hpp"\nGT_FUNCTION(0x08000020u, func_08000020, Void, (Runtime &r)) { r.memory().cells[5] = 4; }\n')
+    git = lambda *a: subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-qm", "one")
+    monkeypatch.setattr(same_code, "ROOT", root)
+    monkeypatch.setattr(same_code, "FRAMEWORK", root / "fw")
+    monkeypatch.setattr(same_code, "CACHE", tmp_path / "cache")
+    return root
+
+
+def test_a_file_against_a_commit(repo, capsys):
+    path = repo / "src/a.cpp"
+    path.write_text(path.read_text().replace("{ r.memory()", "{ GuestMemory &m = *gt::detail::memory; m"))
+    assert main(["--base", "HEAD"]) == 0  # the files that changed since the commit
+    assert capsys.readouterr().out.splitlines() == ["08000010 same src/a.cpp", "1 functions: 1 same, 0 moved, 0 different, 0 missing"]
+
+
+def test_an_offset_changed_by_one_word_comes_out(repo, capsys):
+    path = repo / "src/a.cpp"
+    path.write_text(path.read_text().replace("cells[3]", "cells[4]"))
+    assert main(["--base", "HEAD", "src/a.cpp", "src/b.cpp"]) == 0
+    assert capsys.readouterr().out.splitlines()[:2] == ["08000010 different src/a.cpp", "08000020 same src/b.cpp"]
+
+
+def test_a_missing_function_and_a_source_that_does_not_compile_fail(repo, capsys):
+    path = repo / "src/a.cpp"
+    old = path.read_text()
+    path.write_text(old.replace("0x08000010u, func_08000010", "0x08000014u, func_08000014"))
+    assert main(["--base", "HEAD"]) == 1
+    assert "08000010 missing src/a.cpp" in capsys.readouterr().out
+    path.write_text(old + "nonsense\n")
+    assert main(["--base", "HEAD"]) == 1
+    assert "does not compile" in capsys.readouterr().err
+
+
+def test_a_changed_header_is_said(repo, capsys):
+    path = repo / "host/f.hpp"
+    path.write_text(path.read_text() + "// more\n")
+    assert main(["--base", "HEAD"]) == 2
+    assert "1 header changed" in capsys.readouterr().err
+    assert main(["--base", "HEAD", "src/a.cpp"]) == 0
+    assert "header" not in capsys.readouterr().err
+
+
+def test_nothing_to_compare_is_an_error(repo, capsys):
+    assert main(["--base", "HEAD"]) == 2
+    assert "nothing" in capsys.readouterr().err

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0893.hpp"
@@ -32,15 +33,15 @@ GT_FUNCTION(0x08841BD4u, MReplayInfo_checkVersion, Word, (Game &game, u32 target
 
 // Looks up the pair (first, second) in `owner` between 0x08939F4C and 0x08939F54. An entry found is copied to `out`
 // (size: the word at owner+4) and passed to 0x0893A13C. Returns 1 when found, else 0.
-GT_FUNCTION(0x0893A61Cu, func_0893A61C, Word, (Game &game, u32 owner, u32 first, u32 second, u32 out)) {
+GT_FUNCTION(0x0893A61Cu, func_0893A61C, Word, (Game &game, Ptr<Object_08939F4C> owner, u32 first, u32 second, Ptr<u8> out)) {
     Frame frame(game, 0x20u);
     func_08939F4C(game, owner);
     const u32 entry = func_0893A55C(game, owner, first, second);
     u32 found = 0u;
     if (entry != 0xFFFFFFFFu) {
         found = 1u;
-        const u32 data = func_0893A3DC(game, owner, entry);
-        gt_libc_memcpy(game, out, data, word(game, owner + 4u));
+        const Ptr<Object_0893A104_result> data = func_0893A3DC(game, owner, entry);
+        gt_libc_memcpy(game, out, data, owner->f4);
         func_0893A13C(game, owner, entry);
     }
     func_08939F54(game, owner);

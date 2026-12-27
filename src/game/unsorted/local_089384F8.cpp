@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
@@ -29,29 +30,29 @@ u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
 } // namespace
 
 // Constructor: stores the table 0x08CC67E8, builds the member at +0x28 and clears the fields (+8 is -1). Returns -1.
-GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089382B0> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CC67E8u);
-    func_08939FA4(game, self + 0x28u);
-    put(game, self + 0x8u, 0xFFFFFFFFu);
-    put(game, self + 0x24u, 0u);
-    put(game, self + 0x4u, 0u);
+    self->f0 = 0x08CC67E8u;
+    func_08939FA4(game, address_of(self->f28));
+    self->f8 = 0xFFFFFFFFu;
+    self->f24 = 0u;
+    self->f4 = 0u;
     for (u32 offset = 0xCu; offset <= 0x20u; offset += 4u) put(game, self + offset, 0u);
     return 0xFFFFFFFFu;
 }
 
 // Blends the records of `index` (+0x48 of func_089551B0's, +0xCC of func_08955300's) by the progress of func_089559C4 plus `offset`,
 // and hands the owner's +0x520 and the blend to func_08960FD4 of the object at +0xC.
-GT_FUNCTION(0x08956650u, func_08956650, Float, (Game &game, u32 self, u32 index, float offset)) {
+GT_FUNCTION(0x08956650u, func_08956650, Float, (Game &game, Ptr<Car> self, u32 index, float offset)) {
     Frame frame(game, 0x20u);
     const float progress = func_089559C4(game, self) + offset;
-    const u32 target = word(game, self + 0xCu);
-    const u32 record = func_089551B0(game, self);
-    const float far_value = float_at(game, record + (index << 2) + 0x48u);
-    const float near_value = float_at(game, func_08955300(game, self, index) + 0xCCu);
+    const Ptr<CarRecord> target = self->record;
+    const Ptr<Object_089551B0_result> record = func_089551B0(game, self);
+    const float far_value = record->f48[index];
+    const float near_value = Ptr<Wheel>(func_08955300(game, self, index))->fCC;
     const float near_part = psp_mul(near_value, 1.0f - progress);
     const float blended = psp_mul(progress, far_value) + near_part;
-    const float owner_value = float_at(game, word(game, self + 0x8u) + 0x520u);
+    const float owner_value = self->state->f520;
     frame.close();
     return func_08960FD4(game, target, index, owner_value, blended);
 }

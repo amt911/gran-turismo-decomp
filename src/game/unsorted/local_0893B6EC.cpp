@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -18,9 +19,9 @@ using namespace structured;
 // Raises the level kept at state + 0x740 (state = word at owner + 8): owner, mode, byte stored with it, input.
 // Mode -1 does nothing. Modes 0 / 1 give input / 10000, mode 2 gives |input / 50| (at least 0.2), others 0.
 // The clamp keeps the level in [0, 1] (below 0.2 it becomes 0); in mode 0 the owner's first word through 0x0894D050 halves it.
-GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, u32 owner, u32 mode, u32 stored_byte, float input)) {
+GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Object_0893B6EC> owner, u32 mode, u32 stored_byte, float input)) {
     Frame frame(game, 0x20u);
-    const u32 state = word(game, owner + 8u);
+    const Ptr<Object_0893B6EC_state> state = owner->f8;
     if (mode == 0xFFFFFFFFu) return;
     float level = 0.0f;
     bool clamp = true;
@@ -37,43 +38,44 @@ GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, u32 owner, u32 mode, 
     if (clamp) {
         if (float_of(0x3F800000u) < level) level = float_of(0x3F800000u);
         else if (level < float_of(0x3E4CCCCDu)) level = 0.0f;
-        if (mode == 0u && func_0894D050(game, word(game, owner)) != 0u) level = psp_mul(level, 0.5f);
+        if (mode == 0u && func_0894D050(game, owner->f0) != 0u) level = psp_mul(level, 0.5f);
     }
-    if (float_at(game, state + 0x740u) < level) {
-        put8(game, state + 0x749u, stored_byte);
-        put_float(game, state + 0x740u, level);
-        put8(game, state + 0x748u, mode);
+    if (state->f740 < level) {
+        state->f749 = stored_byte;
+        state->f740 = level;
+        state->f748 = mode;
     }
 }
 
 // Unpacks the byte settings at 0x08CDE508 + 0x1C5..0x1D7 into the record at 0x08CF35A0: plain values as words,
 // percentages as fractions of 1, and four bytes scaled by the float 0x3E8E38E4.
 GT_FUNCTION(0x0895B454u, func_0895B454, Void, (Game &game)) {
-    constexpr u32 source = 0x08CDE508u, target = 0x08CF35A0u;
-    const auto byte = [&](u32 offset) { return u8_at(game, source + offset); };
+    constexpr Ptr<u8> source = 0x08CDE508u;
+    constexpr Ptr<Object_0895B454_target> target = 0x08CF35A0u;
+    const auto byte = [&](u32 offset) { return u32(source[offset]); };
     const auto percent = [&](u32 offset) { return static_cast<float>(byte(offset)) / 100.0f; };
     const float scale = float_of(0x3E8E38E4u);
     const auto scaled = [&](u32 offset) { return static_cast<float>(byte(offset)) * scale; };
 
-    put(game, target, byte(0x1C5u));
-    put_float(game, target + 0x34u, scaled(0x1D2u));
-    put_float(game, target + 0x38u, scaled(0x1D3u));
-    put(game, target + 4u, byte(0x1C6u));
-    put_float(game, target + 8u, percent(0x1C7u));
-    put_float(game, target + 0xCu, percent(0x1C8u));
-    put_float(game, target + 0x10u, percent(0x1C9u));
-    put(game, target + 0x14u, byte(0x1CAu));
-    put_float(game, target + 0x18u, percent(0x1CBu));
-    put_float(game, target + 0x1Cu, percent(0x1CCu));
-    put_float(game, target + 0x20u, percent(0x1CDu));
-    put(game, target + 0x24u, byte(0x1CEu));
-    put(game, target + 0x28u, byte(0x1CFu));
-    put(game, target + 0x2Cu, byte(0x1D0u));
-    put(game, target + 0x30u, byte(0x1D1u));
-    put(game, target + 0x3Cu, byte(0x1D4u));
-    put(game, target + 0x40u, byte(0x1D5u));
-    put_float(game, target + 0x48u, scaled(0x1D7u));
-    put_float(game, target + 0x44u, scaled(0x1D6u));
+    target->f0 = byte(0x1C5u);
+    target->f34 = scaled(0x1D2u);
+    target->f38 = scaled(0x1D3u);
+    target->f4 = byte(0x1C6u);
+    target->f8 = percent(0x1C7u);
+    target->fC = percent(0x1C8u);
+    target->f10 = percent(0x1C9u);
+    target->f14 = byte(0x1CAu);
+    target->f18 = percent(0x1CBu);
+    target->f1C = percent(0x1CCu);
+    target->f20 = percent(0x1CDu);
+    target->f24 = byte(0x1CEu);
+    target->f28 = byte(0x1CFu);
+    target->f2C = byte(0x1D0u);
+    target->f30 = byte(0x1D1u);
+    target->f3C = byte(0x1D4u);
+    target->f40 = byte(0x1D5u);
+    target->f48 = scaled(0x1D7u);
+    target->f44 = scaled(0x1D6u);
 }
 
 // Builds a list from the text at 0x08CAE358 and the 12 name / integer entries at 0x08CDEF40, then hands it to the

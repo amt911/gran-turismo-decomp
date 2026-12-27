@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08935640 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -33,13 +34,17 @@ using namespace structured;
 using namespace st_08935640_r387;
 
 // The three axes (x, y, z, three floats each) of the rotation by the angles *a, *b, *c (sin / cos from 0x08B498AC).
-GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 x_axis = a0, y_axis = a1, z_axis = a2;
-    const u32 angle_a = a3, angle_b = a4, angle_c = a5;
+GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> a0, Ptr<Vector3> a1, Ptr<Object_0893C3E4_2> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5)) {
+    const Ptr<Vector3> x_axis = a0;
+    const Ptr<Vector3> y_axis = a1;
+    const Ptr<Object_0893C3E4_2> z_axis = a2;
+    const Ptr<float> angle_a = a3;
+    const Ptr<float> angle_b = a4;
+    const Ptr<float> angle_c = a5;
     Frame frame(game, 0x40u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), float_at(game, angle_a));
-    func_08B498AC(game, frame.at(8u), frame.at(12u), float_at(game, angle_b));
-    func_08B498AC(game, frame.at(16u), frame.at(20u), float_at(game, angle_c));
+    func_08B498AC(game, frame.at(0u), frame.at(4u), *angle_a);
+    func_08B498AC(game, frame.at(8u), frame.at(12u), *angle_b);
+    func_08B498AC(game, frame.at(16u), frame.at(20u), *angle_c);
     const float sin_a = float_at(game, frame.at(0u)), cos_a = float_at(game, frame.at(4u));
     const float sin_b = float_at(game, frame.at(8u)), cos_b = float_at(game, frame.at(12u));
     const float sin_c = float_at(game, frame.at(16u)), cos_c = float_at(game, frame.at(20u));
@@ -48,80 +53,79 @@ GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, u32 a0, u32 a1, u32 a
     const float y1 = add_r387(mul_r387(sin_c, cos_b), mul_r387(sin_a_sin_b, cos_c));
     const float z1 = sub_r387(mul_r387(sin_c, sin_b), mul_r387(sin_a_cos_b, cos_c));
     const float z0 = add_r387(mul_r387(cos_c, sin_b), mul_r387(sin_a_cos_b, sin_c));
-    put_float(game, y_axis + 0u, y0);
-    put_float(game, y_axis + 8u, mul_r387(neg_r387(cos_a), sin_b));
-    put_float(game, y_axis + 4u, y1);
-    put_float(game, x_axis + 0u, mul_r387(neg_r387(sin_c), cos_a));
-    put_float(game, x_axis + 4u, mul_r387(cos_c, cos_a));
-    put_float(game, x_axis + 8u, sin_a);
-    put_float(game, z_axis + 8u, mul_r387(cos_a, cos_b));
-    put_float(game, z_axis + 0u, z0);
-    put_float(game, z_axis + 4u, z1);
+    y_axis->x = y0;
+    y_axis->z = mul_r387(neg_r387(cos_a), sin_b);
+    y_axis->y = y1;
+    x_axis->x = mul_r387(neg_r387(sin_c), cos_a);
+    x_axis->y = mul_r387(cos_c, cos_a);
+    x_axis->z = sin_a;
+    z_axis->f0[2u] = mul_r387(cos_a, cos_b);
+    z_axis->f0[0u] = z0;
+    z_axis->f0[1u] = z1;
 }
 
 // Blend over the slot at (word(self + 8) + index * 4): 0x08955300(self, index, f12) gives an offset whose float is added
 // to the slot's +0x10; the result adds the slot's +0x34 times f12.
-GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, u32 a0, u32 a1, u32 a2, float scale)) {
+GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, Ptr<Car> a0, u32 a1, u32 a2, float scale)) {
     Frame frame(game, 0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
-    const u32 self = a0, index = a2;
+    const Ptr<Car> self = a0;
+    const u32 index = a2;
     const u32 scaled_index = index * 4u;
-    const u32 slot = word(game, self + 8u) + scaled_index;
-    const float base = float_at(game, slot + 0x10u);
-    const u32 offset = func_08955300(game, self, a1);
+    const Ptr<Object_0893C80C_slot> slot = self->state + scaled_index;
+    const float base = slot->f10;
+    const Ptr<Wheel> offset = func_08955300(game, self, a1);
     const float sum = add_r387(base, float_at(game, scaled_index + offset));
-    return add_r387(sum, mul_r387(float_at(game, slot + 0x34u), scale));
+    return add_r387(sum, mul_r387(slot->f34, scale));
 }
 
 // Runs the record pipeline on the owner (argument 0) with the record (argument 1), the block bytes (arguments 2-5), the
 // reset kind (argument 6) and a flag byte (argument 7). Returns the answer of 0x089426C4.
 GT_FUNCTION(0x089408D0u, func_089408D0, Void,
-            (Game &game, u32 owner, u32 record, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, u32 a7)) {
+            (Game &game, Ptr<Car> owner, Ptr<Object_0893C2C0> record, u32 arg2, u32 arg3, u32 arg4, Ptr<Object_08940218_1> arg5, Ptr<u32> arg6, u32 a7)) {
     u32 answer_2 = 0u;
     const u32 flag = a7 & 0xFFu;
     Frame frame(game, 0x50u);
-    const u32 owner_c = word(game, owner + 0xCu);
-    const u32 block = word(game, owner + 8u);
-    const u32 object = word(game, owner);
+    const Ptr<CarRecord> owner_c = owner->record;
+    const Ptr<CarState> block = owner->state;
+    const Ptr<World> object = owner->world;
     put(game, frame.at(0x10u), flag);
     put(game, frame.at(0xCu), owner_c);
     if (arg6 != 0u) {
         func_08945E80(game, owner, arg6);
         answer_2 = 0x7Fu;
     } else {
-        const u32 answer = func_08945ECC(game, owner);
+        const Ptr<Object_089582F8> answer = func_08945ECC(game, owner);
         func_089582F8(game, answer);
         answer_2 = 0x7Fu;
     }
-    put8(game, block + 1u, answer_2);
+    block->f0[1u] = answer_2;
     func_0894052C(game, owner, arg5);
-    put8(game, block, arg4);
-    put8(game, block + 2u, arg3);
-    put8(game, block + 3u, arg2);
-    put8(game, block + 0xEu, 0u);
+    block->f0[0u] = arg4;
+    block->f2 = arg3;
+    block->f3 = arg2;
+    block->fE = 0u;
     func_08944484(game, owner);
     func_08940328(game, owner, arg5, record);
-    const u32 index = u8_at(game, record + 0x1FFu);
-    const u32 saved_byte = u8_at(game, record + 0x1F5u);
-    const u32 entry_b = index * 192u + record;
-    const u32 entry_c = (index + 3u) * 192u + record;
-    const u32 saved_b = u8_at(game, entry_b + 0x279u);
-    const u32 saved_c = u8_at(game, entry_c + 0x279u);
+    const u32 index = record->f1F0[15u];
+    const u32 saved_byte = record->f1F0[5u];
+    const u32 saved_b = record->f210.f64[index * 192u + 5u];
+    const u32 saved_c = record->f210.f64[(index + 3u) * 192u + 5u];
     put(game, frame.at(0x8u), saved_byte);
     put(game, frame.at(0x0u), saved_b);
     put(game, frame.at(0x4u), saved_c);
     if (func_0894D050(game, object) == 2u) {
-        put8(game, record + 0x1F5u, index);
-        put8(game, entry_b + 0x279u, u8_at(game, entry_b + 0x283u));
-        put8(game, entry_c + 0x279u, u8_at(game, entry_c + 0x283u));
+        record->f1F0[5u] = index;
+        record->f210.f64[index * 192u + 5u] = record->f210.f64[index * 192u + 15u];
+        record->f210.f64[(index + 3u) * 192u + 5u] = record->f210.f64[(index + 3u) * 192u + 15u];
     }
     // The owner's word and the flag byte are read back from the frame, as are the three saved bytes below.
-    func_089426C4(game, word(game, frame.at(0xCu)), record, static_cast<u32>(s8_at(game, block + 3u)), 0u, word(game, frame.at(0x10u)), object + 0xE0u, arg6);
+    func_089426C4(game, word(game, frame.at(0xCu)), record, static_cast<u32>(block->f3), 0u, word(game, frame.at(0x10u)), address_of(object->fE0), arg6);
     func_08940290(game, owner, arg5);
     if (func_0894D050(game, object) == 2u) {
-        put8(game, record + 0x1F5u, word(game, frame.at(0x8u)));
-        put8(game, entry_b + 0x279u, word(game, frame.at(0x0u)));
-        put8(game, entry_c + 0x279u, word(game, frame.at(0x4u)));
+        record->f1F0[5u] = word(game, frame.at(0x8u));
+        record->f210.f64[index * 192u + 5u] = word(game, frame.at(0x0u));
+        record->f210.f64[(index + 3u) * 192u + 5u] = word(game, frame.at(0x4u));
     }
     func_08940218(game, owner, arg5, 1u);
 }

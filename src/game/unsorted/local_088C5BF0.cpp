@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
@@ -216,9 +217,9 @@ GT_FUNCTION(0x088C5BF0u, func_088C5BF0, Word, (Game &game, u32 owner, u32 source
 // clamps it, a third (when the byte at 0x08CDE700 is set) integrates a second set of values, then each lane's pose is
 // rebuilt (positions through 0x08B498AC, an angle through 0x0893C60C) and the last pass stores a vector length (0x08B49D7C).
 // v0 = the last 0x08B49D7C call's result.
-GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, u32 object)) {
-    const u32 settings = word(game, object + 8u);
-    const u32 lanes = word(game, object + 0xCu);
+GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
+    const Ptr<CarState> settings = object->state;
+    const Ptr<CarRecord> lanes = object->record;
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
     Frame frame(game, 0x70u);
     float lead = 0.0f;                  // f20
@@ -229,18 +230,18 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, u32 object)) {
         has_lead = 1u;
     }
     for (u32 lane = 0u; lane != 4u; ++lane) {
-        const u32 item = func_08955300(game, object, lane);
-        const float value = func_0894E87C(game, lanes, lane, has_lead, float_at(game, settings + 0x520u), lead);
-        put_float(game, item + 0x10u, value);
+        const Ptr<Wheel> item = func_08955300(game, object, lane);
+        const float value = func_0894E87C(game, lanes, lane, has_lead, settings->f520, lead);
+        item->f10 = value;
     }
     func_08950314(game, object);
     if (func_0894E714(game) != 0u) {
         const u32 kTable = 0x08CF2F0Cu;
         const float half = 0.5f;
         for (u32 lane = 0u; lane != 4u; ++lane) {
-            const u32 item = func_08955300(game, object, lane);
+            const Ptr<Wheel> item = func_08955300(game, object, lane);
             const float speed = func_0895549C(game, object);
-            const u32 kind = u8_at(game, 0x08CDE0E8u + u8_at(game, item + 0xE9u));
+            const u32 kind = u8_at(game, 0x08CDE0E8u + item->fE9);
             const bool direct = (kind ^ 1u) < 1u;
             const u32 pair_value = static_cast<u32>(static_cast<s32>(lane) >> 1) << 2;
             const u32 mode = func_0894E714(game);
@@ -249,57 +250,57 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, u32 object)) {
             if (mode != 2u) {
                 if (direct) {
                     target = 0.0f;
-                    position = float_at(game, item + 0x14u);
-                } else if (float_at(game, item + 0x70u) == 0.0f) {
-                    float lead_value = float_at(game, item + 0x10u);
-                    const u32 other = func_089551B0(game, object);
-                    lead_value = lead_value - float_at(game, other + (lane << 2) + 0x58u);
+                    position = item->f14;
+                } else if (item->f70 == 0.0f) {
+                    float lead_value = item->f10;
+                    const Ptr<Object_089551B0_result> other = func_089551B0(game, object);
+                    lead_value = lead_value - other->f58[lane];
                     const float limit = float_at(game, pair_value + kTable + 8u);
-                    position = float_at(game, item + 0x14u);
+                    position = item->f14;
                     lead_value = hot::psp_mul(lead_value, half);
                     const float negative = -limit;
                     target = position - lead_value;
                     if (target < negative) target = negative;
                     else if (limit < target) target = limit;
-                } else if (float_at(game, item + 0x30u) < 0.0f) {
-                    put_float(game, frame.at(0xCu), float_at(game, item + 0x28u) - kPi);
-                    target = hot::psp_mul(func_0893C60C(game, frame.at(0xCu), item + 0x10u), half);
-                    position = float_at(game, item + 0x14u);
+                } else if (item->f30 < 0.0f) {
+                    put_float(game, frame.at(0xCu), item->f28 - kPi);
+                    target = hot::psp_mul(func_0893C60C(game, frame.at(0xCu), address_of(item->f10)), half);
+                    position = item->f14;
                 } else {
-                    position = float_at(game, item + 0x14u);
-                    target = hot::psp_mul(float_at(game, item + 0x28u) - float_at(game, item + 0x10u), half);
+                    position = item->f14;
+                    target = hot::psp_mul(item->f28 - item->f10, half);
                 }
             } else {
                 if (direct) {
-                    target = float_at(game, item + 0x10u);
-                    position = float_at(game, item + 0x14u);
-                } else if (float_at(game, item + 0x70u) == 0.0f) {
-                    position = float_at(game, item + 0x14u);
+                    target = item->f10;
+                    position = item->f14;
+                } else if (item->f70 == 0.0f) {
+                    position = item->f14;
                     target = position;
-                } else if (float_at(game, item + 0x30u) < 0.0f) {
+                } else if (item->f30 < 0.0f) {
                     put_float(game, frame.at(0x8u), half);
                     put_float(game, frame.at(0x0u), half);
-                    put_float(game, frame.at(0x4u), float_at(game, item + 0x28u) - kPi);
-                    target = func_0893C6A8(game, frame.at(0x8u), frame.at(0x4u), frame.at(0x0u), item + 0x10u);
-                    position = float_at(game, item + 0x14u);
+                    put_float(game, frame.at(0x4u), item->f28 - kPi);
+                    target = func_0893C6A8(game, frame.at(0x8u), frame.at(0x4u), frame.at(0x0u), address_of(item->f10));
+                    position = item->f14;
                 } else {
-                    const float angle = float_at(game, item + 0x28u);
-                    const float base = float_at(game, item + 0x10u);
-                    position = float_at(game, item + 0x14u);
+                    const float angle = item->f28;
+                    const float base = item->f10;
+                    position = item->f14;
                     target = hot::psp_mul(angle + base, half);
                 }
             }
             float delta = target - position;
-            const u32 entry = pair_value + kTable;
-            const float rate = float_at(game, item + 0x18u);
-            float gain = hot::psp_mul(float_at(game, entry + 0x10u), delta);
-            const float damping = hot::psp_mul(float_at(game, entry + 0x18u), rate);
-            float limit = float_at(game, entry + 8u);
+            const Ptr<Object_0894E9C0_entry> entry = pair_value + kTable;
+            const float rate = item->f18;
+            float gain = hot::psp_mul(entry->f10, delta);
+            const float damping = hot::psp_mul(entry->f18, rate);
+            float limit = entry->f8;
             float scale = 1.0f;
             const u32 style = word(game, kTable + 4u);
             delta = gain - damping;
             if (style != 0u) {
-                const float twice = float_at(game, item + 0x58u) + float_at(game, item + 0x58u);
+                const float twice = item->f58 + item->f58;
                 scale = psp_div(twice, float_at(game, lanes + pair_value + 0x13D8u));
             }
             float acceleration;
@@ -318,35 +319,34 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, u32 object)) {
             }
             acceleration = rate + acceleration;
             position = position + hot::psp_mul(speed, acceleration);
-            put_float(game, item + 0x18u, acceleration);
-            put_float(game, item + 0x14u, position);
+            item->f18 = acceleration;
+            item->f14 = position;
             if (func_0894E714(game) == 2u) {
-                const float reference = float_at(game, item + 0x10u);
+                const float reference = item->f10;
                 const float offset = position - reference;
                 if (limit < offset) {
-                    put_float(game, item + 0x14u, limit + reference);
-                    put(game, item + 0x18u, 0u);
+                    item->f14 = limit + reference;
+                    item->f18 = 0.0f;
                 } else if (offset < -limit) {
-                    put(game, item + 0x18u, 0u);
-                    put_float(game, item + 0x14u, reference - limit);
+                    item->f18 = 0.0f;
+                    item->f14 = reference - limit;
                 }
             } else if (limit < position) {
-                put_float(game, item + 0x14u, limit);
-                put(game, item + 0x18u, 0u);
+                item->f14 = limit;
+                item->f18 = 0.0f;
             } else if (position < -limit) {
-                put_float(game, item + 0x14u, -limit);
-                put(game, item + 0x18u, 0u);
+                item->f14 = -limit;
+                item->f18 = 0.0f;
             }
         }
     }
     if (u8_at(game, 0x08CDE700u) != 0u) {
         const u32 kLimits = 0x08CF35F0u;
         for (u32 lane = 0u; lane != 4u; ++lane) {
-            const u32 item = func_08955300(game, object, lane);
+            const Ptr<Wheel> item = func_08955300(game, object, lane);
             const u32 pair_value = static_cast<u32>(static_cast<s32>(lane) >> 1);
-            const u32 row = lanes + (pair_value << 2);
-            float f21 = hot::psp_mul(float_at(game, item + 0x74u), float_at(game, row + 0x13F0u));
-            float f20 = float_at(game, row + 0x13E8u);
+            float f21 = hot::psp_mul(item->f74, lanes->f13F0[pair_value]);
+            float f20 = lanes->f13E8[pair_value];
             func_08945ECC(game, object);
             f20 = f20 + func_089468C0(game, 0x08CF3614u, 0.0f);
             float curve = func_089468C0(game, 0x08CF3630u, f20);
@@ -367,60 +367,60 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, u32 object)) {
                 if (pair_value == 1u) f21 = -f21;
             }
             const float step = func_0895549C(game, object);
-            float f4 = float_at(game, item + 0xF0u);
+            float f4 = item->fF0;
             const float spring = float_at(game, kLimits + 8u);
             const float drag = float_at(game, kLimits + 0xCu);
             const float error = f21 - f4;
-            float velocity = float_at(game, item + 0xF4u);
-            float total = float_at(game, item + 0x10u);
+            float velocity = item->fF4;
+            float total = item->f10;
             const float drag_term = hot::psp_mul(drag, velocity);
             const float spring_term = hot::psp_mul(spring, error);
             velocity = velocity + hot::psp_mul(step, spring_term - drag_term);
             const float moved = hot::psp_mul(step, velocity);
-            put_float(game, item + 0xF4u, velocity);
+            item->fF4 = velocity;
             f4 = f4 + moved;
             total = f4 + total;
-            put_float(game, item + 0xF0u, f4);
-            put_float(game, item + 0x10u, total);
+            item->fF0 = f4;
+            item->f10 = total;
         }
     }
     u32 table = lanes;
     for (u32 lane = 0u; lane != 4u; ++lane) {
-        const u32 source = func_08955300(game, object, lane);
-        const u32 pose = func_089554A8(game, object, lane);
+        const Ptr<Wheel> source = func_08955300(game, object, lane);
+        const Ptr<Object_089554A8_result> pose = func_089554A8(game, object, lane);
         const u32 mode = func_0894E714(game);
-        if (mode == 1u) put_float(game, pose + 8u, float_at(game, source + 0x10u) + float_at(game, source + 0x14u));
-        else if (mode != 2u) put_float(game, pose + 8u, float_at(game, source + 0x10u));
-        else put_float(game, pose + 8u, float_at(game, source + 0x14u));
-        func_08B498AC(game, pose, pose + 4u, float_at(game, source + 0x10u));
-        func_08B498AC(game, pose + 0xCu, pose + 0x10u, float_at(game, pose + 8u));
-        put_float(game, pose + 0x14u, float_at(game, table + 0x30u));
-        put_float(game, pose + 0x18u, float_at(game, table + 0x40u));
+        if (mode == 1u) pose->f8 = source->f10 + source->f14;
+        else if (mode != 2u) pose->f8 = source->f10;
+        else pose->f8 = source->f14;
+        func_08B498AC(game, pose, pose + 4u, source->f10);
+        func_08B498AC(game, pose + 0xCu, pose + 0x10u, pose->f8);
+        pose->f14 = float_at(game, table + 0x30u);
+        pose->f18 = float_at(game, table + 0x40u);
         table += 4u;
-        put(game, source + 0x24u, 0u);
-        if (float_at(game, source + 0x70u) != 0.0f) {
-            float angle = float_at(game, pose + 8u);
+        source->f24 = 0.0f;
+        if (source->f70 != 0.0f) {
+            float angle = pose->f8;
             put_float(game, frame.at(0x10u), angle);
-            if (float_at(game, source + 0x30u) < 0.0f) put_float(game, frame.at(0x10u), angle + kPi);
-            const float wrapped = func_0893C60C(game, frame.at(0x10u), source + 0x28u);
+            if (source->f30 < 0.0f) put_float(game, frame.at(0x10u), angle + kPi);
+            const float wrapped = func_0893C60C(game, frame.at(0x10u), address_of(source->f28));
             put_float(game, frame.at(0x10u), wrapped);
-            put_float(game, source + 0x24u, wrapped);
+            source->f24 = wrapped;
         }
     }
     for (u32 lane = 0u; lane != 4u; ++lane) {
-        const u32 source = func_08955300(game, object, lane);
-        const u32 pose = func_089554A8(game, object, lane);
-        const float vx = float_at(game, pose + 0xCu);
-        const float vy = float_at(game, pose + 0x10u);
-        const float scale = float_at(game, source + 0x34u);
-        const float base_x = float_at(game, source + 0x2Cu);
-        const float base_y = float_at(game, source + 0x30u);
+        const Ptr<Wheel> source = func_08955300(game, object, lane);
+        const Ptr<Object_089554A8_result> pose = func_089554A8(game, object, lane);
+        const float vx = pose->fC;
+        const float vy = pose->f10;
+        const float scale = source->f34;
+        const float base_x = source->f2C;
+        const float base_y = source->f30;
         const float x = hot::psp_mul(vx, scale) + base_x;
         const float y = base_y - hot::psp_mul(scale, vy);
-        put_float(game, source + 0x44u, x);
+        source->f44 = x;
         const float length = func_08B49D7C(game, hot::psp_mul(x, x) + hot::psp_mul(y, y));
-        put_float(game, source + 0x48u, y);
-        put_float(game, source + 0x40u, length);
+        source->f48 = y;
+        source->f40 = length;
     }
 }
 

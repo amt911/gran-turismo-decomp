@@ -3,10 +3,14 @@
 #pragma once
 #include "decomp_registry.hpp"
 #include "guest_call.hpp"
+#include "gt/game_memory.hpp"
 #include <cstdint>
 #include <type_traits>
 
 namespace gt {
+
+template <typename T>
+struct Ptr;  // gt/memory.hpp
 
 struct Game {
     psprecomp::Runtime &rt;
@@ -27,6 +31,8 @@ private:
 
 template <typename T>
 inline constexpr bool kInteger = std::is_same_v<T, std::uint32_t> || std::is_same_v<T, std::int32_t>;
+template <typename T>
+inline constexpr bool kInteger<Ptr<T>> = true;
 
 template <ReturnKind Kind>
 using Result = std::conditional_t<Kind == ReturnKind::Void, void,
@@ -83,7 +89,7 @@ struct ReadParameters {
     unsigned integers = 0u, floats = 0u;
     template <typename T>
     T read() {
-        static_assert(kInteger<T> || std::is_same_v<T, float>, "a parameter is a u32, an s32 or a float");
+        static_assert(kInteger<T> || std::is_same_v<T, float>, "a parameter is a u32, an s32, a Ptr or a float");
         if constexpr (std::is_same_v<T, float>) return ctx.fpr[12u + floats++];
         else return static_cast<T>(ctx.gpr[4u + integers++]);
     }
@@ -122,6 +128,7 @@ struct Reader<First, Rest...> {
 
 template <typename Returned, typename... Parameters>
 void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    gt::detail::memory = &rt.memory();  // the fields of the structs are read there
     const psprecomp::AllegrexContext entry = ctx;
     ReadParameters registers{entry};
     Game game{rt, ctx};

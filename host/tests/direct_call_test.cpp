@@ -3,6 +3,7 @@
 #include "direct_call.hpp"
 #include "fiber.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/memory.hpp"
 
 #include <cstdio>
 #include <functional>
@@ -12,6 +13,12 @@
 using gt::Game;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
+using gt::Ptr;
+
+GT_STRUCT(Thing, 0x8) {
+    GT_STRUCT_BEGIN(Thing, 0x8)
+    GT_MEMBER(u32, count, 0x4);
+};
 
 // What the generated header holds (include/gt/functions/*.hpp).
 GT_DECLARE(0x08900000u, mix, Float, (Game &game, s32 a0, float f0, u32 a1, float f1), (game, a0, f0, a1, f1))
@@ -24,6 +31,7 @@ GT_DECLARE(0x08900B00u, hands_on, Word, (Game &game, u32 a0, u32 a1, float f0), 
 GT_DECLARE(0x08900D00u, ends_in_a_method, Void, (Game &game, u32 a0), (game, a0))
 GT_DECLARE(0x08900E00u, ends_in_a_function, Void, (Game &game, u32 a0), (game, a0))
 GT_DECLARE_VARIADIC(0x08901000u, sum_of, Word, (Game &game, u32 a0, auto... more), (game, a0, more...), (Game &game, u32 a0), (game, a0))
+GT_DECLARE(0x08901100u, count_of, Word, (Game &game, Ptr<Thing> thing, float f0), (game, thing, f0))
 GT_DECLARE_GUEST(0x08900600u, guest_add, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE_GUEST(0x08900600u, guest_more, Word, (Game &game, u32 a0, auto... more), (game, a0, more...))  // as a function with `...`
 
@@ -52,6 +60,7 @@ GT_FUNCTION(0x08900300u, store_it, Void, (Game &game, u32 value)) {
     stack_seen = game.ctx.gpr[29];
     stored = value;
 }
+GT_FUNCTION(0x08901100u, count_of, Word, (Game &, Ptr<Thing> thing, float more)) { return thing->count + static_cast<u32>(more); }
 GT_FUNCTION(0x08900400u, sleeps, Word, (Game &game)) { return gt::call_guest(game.rt, game.ctx, kBlocking, {}) + 1u; }
 // Calls a method that takes more than this function writes down: the rest is what its own caller passed, still in the registers.
 GT_FUNCTION(0x08900B00u, hands_on, Word, (Game &game, u32 object, u32, float)) { return gt::call_guest(game.rt, game.ctx, kMethod, {object}); }
@@ -157,6 +166,7 @@ int main() {
     rt.register_function(0x08900100u, &installed<&wide_entry, 0x08900100u>, "wide");
     rt.register_function(0x08900200u, &installed<&factorial_entry, 0x08900200u>, "factorial");
     rt.register_function(0x08900300u, &installed<&store_it_entry, 0x08900300u>, "store_it");
+    rt.register_function(0x08901100u, &installed<&count_of_entry, 0x08901100u>, "count_of");
     rt.register_function(0x08900400u, &installed<&sleeps_entry, 0x08900400u>, "sleeps");
     rt.register_function(0x08900500u, &installed<&tail_entry, 0x08900500u>, "tail");
     rt.register_function(0x08900600u, &add, "guest_add");
@@ -172,7 +182,7 @@ int main() {
     psprecomp::set_runtime_thread_identity(1, "A");
 
     const auto &registered = gt::decompiled_functions();
-    check(registered.size() == 10u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
+    check(registered.size() == 11u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
               std::string(registered[1].name) == "wide", "a converted function registers itself like any decompiled one");
 
     // From guest code: the adapter reads integers from a0.. and floats from f12.., numbered apart, and stores the result.
@@ -189,6 +199,18 @@ int main() {
     ctx.gpr[2] = 0x55u;
     store_it_entry(rt, ctx);
     check(ctx.gpr[2] == 0x55u && stored == 3u, "a function without a result leaves v0 alone");
+
+    // A pointer to an object is an address in a register, whichever way the call goes.
+    gt::use_memory(rt.memory());
+    rt.memory().store32(0x08001004u, 40u);
+    ctx.gpr[4] = 0x08001000u, ctx.fpr[12] = 2.0f;
+    count_of_entry(rt, ctx);
+    check(ctx.gpr[2] == 42u, "a pointer to an object comes from its register");
+    u32 count_through = 0u, count_direct = 0u;
+    on_a_fiber(rt, [&](Game &game) { count_through = count_of(game, Ptr<Thing>(0x08001000u), 3.0f); });
+    gt::allow_direct_calls(0x08901100u);
+    on_a_fiber(rt, [&](Game &game) { count_direct = count_of(game, 0x08001000u, 4.0f); });
+    check(count_through == 43u && count_direct == 44u, "a pointer to an object is passed on through the dispatcher and directly");
 
     u32 through = 0u, direct = 0u, hooked = 0u;
     check(!factorial_direct, "direct calls are off until the installer allows them");

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0895.hpp"
@@ -41,10 +42,10 @@ GT_FUNCTION(0x088A1538u, func_088A1538, Word, (Game &game, u32 self, u32 second,
 }
 
 // Clears three words at +0x7C and three words at +0x8C.
-GT_FUNCTION(0x089593B8u, func_089593B8, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x089593B8u, func_089593B8, Void, (Game &game, Ptr<Object_089593B8> object)) {
     for (u32 i = 0u; i < 3u; ++i) {
-        put(game, object + 0x7Cu + 4u * i, 0u);
-        put(game, object + 0x8Cu + 4u * i, 0u);
+        object->f7C[i] = 0.0f;
+        object->f8C[i] = 0.0f;
     }
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089343A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/game/typed.hpp"
@@ -82,22 +83,22 @@ GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, u32 record)) {
 }
 
 // Fills a 12-byte transform from 0x0893C780(self, 0): the record's +0x10, +0x18 + 0.5 and -(+0x14) (record = word(self + 8)).
-GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, Ptr<Car> a0)) {
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
-    const u32 record = word(game, a0 + 8u);
-    const u32 buffer = func_0893C780(game, a0, 0u);
-    const float x = float_at(game, record + 0x10u);
-    const float y = float_at(game, record + 0x18u) + 0.5f;
-    const float z = -float_at(game, record + 0x14u);
-    put_float(game, buffer, x);
-    put_float(game, buffer + 8u, z);
-    put_float(game, buffer + 4u, y);
+    const Ptr<CarState> record = a0->state;
+    const Ptr<WheelContact> buffer = func_0893C780(game, a0, 0u);
+    const float x = record->position[0u];
+    const float y = record->position[2u] + 0.5f;
+    const float z = -record->position[1u];
+    buffer->f0 = x;
+    buffer->f8 = z;
+    buffer->f4 = y;
 }
 
 // Scales the float at +0x4A8 of the 0x268-byte slots of the object (a0): slots 0-2 for mode (a1) 0, 3-5 for mode 1, else all
 // six; zero floats are left alone. Byte +0x13E2 then says whether the floats at +0x4B0 and +0xBE8 differ.
-GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, u32 object, u32 mode)) {
+GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, Ptr<CarRecord> object, u32 mode)) {
     Frame frame(game, 0x30u);
     s32 first = 0;
     s32 end = 3;
@@ -107,26 +108,26 @@ GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, u32 object, u32 mode)
     } else if (mode != 0u) {
         end = 6;
     }
-    u32 slot = object + static_cast<u32>(first) * 0x268u + 0x4A0u;
+    Ptr<Object_0894268C_result> tyre = address_of(object->f4A8[first]);
     u32 index = static_cast<u32>(first);
-    for (s32 count = first; count != end; ++count, ++index, slot += 0x268u) {
-        const float stored = float_at(game, slot + 8u);
+    for (s32 count = first; count != end; ++count, ++index, ++tyre) {
+        const float stored = tyre->f0;
         if (stored == 0.0f) {
             continue;
         }
         const u32 pair = index / 3u;
-        const float half = float_at(game, object + 0x13D0u + pair * 4u) * 0.5f;
-        const float input = half + float_at(game, object + 0x3A4u + pair * 116u);
+        const float half = object->f13D0[pair] * 0.5f;
+        const float input = half + object->f360[pair].f44;
         const float mixed = func_08946C58(game, object, pair * 2u, input);
-        const float before = float_at(game, slot + 8u);
-        const float factor = func_089467AC(game, slot + 0x22Cu, mixed);
-        put_float(game, slot + 8u, before * factor);
+        const float before = tyre->f0;
+        const float factor = func_089467AC(game, address_of(tyre->f224), mixed);
+        tyre->f0 = before * factor;
     }
-    const float left = float_at(game, object + 0x4B0u);
-    const float right = float_at(game, object + 0xBE8u);
-    put8(game, object + 0x13E2u, 0u);
+    const float left = object->f4A8[0u].f8[0u];
+    const float right = object->f4A8[3u].f8[0u];
+    object->f13E2 = 0u;
     if (!(left == right)) {
-        put8(game, object + 0x13E2u, 1u);
+        object->f13E2 = 1u;
     }
 }
 

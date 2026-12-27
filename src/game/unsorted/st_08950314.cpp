@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08950314 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -24,8 +25,10 @@ static float ordered_mul_r524(float a, float b) {
 static void copy_words_r524(Runtime &rt, u32 to, u32 from, u32 words) {
     u32 i = 0u;
     for (; i + 4u <= words; i += 4u) {
-        const u32 first = word(rt, from + i * 4u), second = word(rt, from + i * 4u + 4u);
-        const u32 third = word(rt, from + i * 4u + 8u), fourth = word(rt, from + i * 4u + 12u);
+        const u32 first = word(rt, from + i * 4u);
+        const u32 second = word(rt, from + i * 4u + 4u);
+        const u32 third = word(rt, from + i * 4u + 8u);
+        const u32 fourth = word(rt, from + i * 4u + 12u);
         put(rt, to + i * 4u, first);
         put(rt, to + i * 4u + 4u, second);
         put(rt, to + i * 4u + 8u, third);
@@ -56,15 +59,15 @@ using namespace st_08950314;
 // Gives the object's sub-object (+8) a damped step: its blend is scale (+0x520) times the +0x80 float of the object's
 // +0xC part when the +0x50C byte is 3, else 11.25 times scale, divided by 0x08958AA0(a0) when 0x08958904(a0) is
 // non-zero. Moves +0x758 / +0x75C toward the blend, stores the velocity at +0x760; f0 = velocity.
-GT_FUNCTION(0x08950314u, func_08950314, Void, (Game &game, u32 owner)) {
+GT_FUNCTION(0x08950314u, func_08950314, Void, (Game &game, Ptr<Car> owner)) {
     Frame frame(game, 0x20u);
-    const u32 sub = word(game, owner + 8u);
-    const u32 mode = u8_at(game, sub + 0x50Cu);
-    const float scale = float_at(game, sub + 0x520u);
+    const Ptr<CarState> sub = owner->state;
+    const u32 mode = sub->f50C;
+    const float scale = sub->f520;
     float blend = 0.0f;
     if (mode == 3u) {
-        const u32 part = word(game, owner + 0xCu);
-        blend = ordered_mul_r524(float_at(game, part + 0x80u), scale);
+        const Ptr<CarRecord> part = owner->record;
+        blend = ordered_mul_r524(part->f80, scale);
     } else {
         blend = ordered_mul_r524(scale, 11.25f);
     }
@@ -72,46 +75,45 @@ GT_FUNCTION(0x08950314u, func_08950314, Void, (Game &game, u32 owner)) {
         blend = blend / func_08958AA0(game, owner);
     }
     const float step = float_of(0x3C88AB7Cu);  // the frame time, about 1 / 59.94
-    const float old_x = float_at(game, sub + 0x758u);
-    const float old_y = float_at(game, sub + 0x75Cu);
+    const float old_x = sub->f758;
+    const float old_y = sub->f75C;
     const float error = blend - old_x;
     const float velocity = ordered_add_r524(ordered_mul_r524(error, 200.0f), ordered_mul_r524(old_y, -20.0f));
     const float y = ordered_add_r524(old_y, ordered_mul_r524(velocity, step));
     const float x = ordered_add_r524(old_x, ordered_mul_r524(y, step));
-    put_float(game, sub + 0x760u, velocity);
-    put_float(game, sub + 0x75Cu, y);
-    put_float(game, sub + 0x758u, x);
+    sub->f760 = velocity;
+    sub->f75C = y;
+    sub->f758 = x;
 }
 
 // For the four wheels of `object`, writes a float pair into the block from 0x08955300: the size pair (+0x28/+0x2C of the data at
 // +8) scaled by the axle's factor, mirrored for even wheels, then moved by the offset pair (+0x1C/+0x20), added in front.
-GT_FUNCTION(0x0895469Cu, func_0895469C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x0895469Cu, func_0895469C, Void, (Game &game, Ptr<Car> object)) {
     Frame frame(game, 0x20u);
-    const u32 data = word(game, object + 8u);
-    const u32 table = word(game, object + 0xCu);
+    const Ptr<CarState> data = object->state;
+    const Ptr<CarRecord> table = object->record;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 point = func_08955300(game, object, wheel);
-        const u32 axle = table + (wheel >> 1) * 4u;
-        const float width = float_at(game, axle + 0x28u);
-        float x = ordered_mul_r524(float_at(game, data + 0x28u), width);
-        float y = ordered_mul_r524(width, float_at(game, data + 0x2Cu));
+        const Ptr<Wheel> point = func_08955300(game, object, wheel);
+        const float width = table->f28[wheel >> 1];
+        float x = ordered_mul_r524(data->right.x, width);
+        float y = ordered_mul_r524(width, data->right.y);
         if ((wheel & 1u) == 0u) {
             x = -x;
             y = -y;
         }
-        put_float(game, point, x);
-        put_float(game, point + 4u, y);
-        const float reach = float_at(game, axle + 0x10u);
-        const float shift_x = ordered_mul_r524(float_at(game, data + 0x1Cu), reach);
-        const float shift_y = ordered_mul_r524(reach, float_at(game, data + 0x20u));
-        const float old_x = float_at(game, point);
-        const float old_y = float_at(game, point + 4u);
+        point->f0 = x;
+        point->f4 = y;
+        const float reach = table->f10[wheel >> 1];
+        const float shift_x = ordered_mul_r524(data->forward.x, reach);
+        const float shift_y = ordered_mul_r524(reach, data->forward.y);
+        const float old_x = point->f0;
+        const float old_y = point->f4;
         if (wheel < 2u) {
-            put_float(game, point, ordered_add_r524(shift_x, old_x));
-            put_float(game, point + 4u, ordered_add_r524(shift_y, old_y));
+            point->f0 = ordered_add_r524(shift_x, old_x);
+            point->f4 = ordered_add_r524(shift_y, old_y);
         } else {
-            put_float(game, point, old_x - shift_x);
-            put_float(game, point + 4u, old_y - shift_y);
+            point->f0 = old_x - shift_x;
+            point->f4 = old_y - shift_y;
         }
     }
       // the rear axle's address, left from the last wheel
@@ -119,31 +121,31 @@ GT_FUNCTION(0x0895469Cu, func_0895469C, Void, (Game &game, u32 object)) {
 
 // Adds `sample` to the ring of 12 words at +0x2C of `object` (position +0x5C, negative while still filling) and stores at +0x24
 // three times the sum divided by the number of samples, plus 25 per sample, minus 25.
-GT_FUNCTION(0x08958C18u, func_08958C18, Word, (Game &game, u32 object, u32 sample)) {
+GT_FUNCTION(0x08958C18u, func_08958C18, Word, (Game &game, Ptr<World> object, u32 sample)) {
     Frame frame(game, 0x10u);
-    const s32 position = s32_at(game, object + 0x5Cu);
+    const s32 position = signed_of(object->f5C);
     u32 sum = 0u;
     s32 samples;
     u32 base;
     if (position < 0) {
         samples = position + 12;
-        put(game, object + static_cast<u32>(samples) * 4u + 0x2Cu, sample);
-        for (s32 i = 0; i < samples; ++i) sum += word(game, object + static_cast<u32>(i) * 4u + 0x30u);
+        object->f2C[samples] = sample;
+        for (s32 i = 0; i < samples; ++i) sum += object->f2C[i + 1u];
         base = static_cast<u32>(samples) * 25u;
-        put(game, object + 0x5Cu, static_cast<u32>(position) + 1u);
+        object->f5C = static_cast<u32>(position) + 1u;
     } else {
-        put(game, object + static_cast<u32>(position) * 4u + 0x2Cu, sample);
-        for (u32 i = 0u; i != 12u; ++i) sum += word(game, object + i * 4u + 0x2Cu);
+        object->f2C[position] = sample;
+        for (u32 i = 0u; i != 12u; ++i) sum += object->f2C[i];
         const u32 next = static_cast<u32>(position) + 1u;  // wraps, as `addiu` does
-        put(game, object + 0x5Cu, next);
-        if (signed_of(next) >= 12) put(game, object + 0x5Cu, 0u);
+        object->f5C = next;
+        if (signed_of(next) >= 12) object->f5C = 0u;
         samples = 12;
         base = 300u;
     }
     const u64 tripled = static_cast<u64>(sum) * 3u;
     const u32 average = static_cast<u32>(func_08B702B4(game, static_cast<u32>(tripled), static_cast<u32>(tripled >> 32), static_cast<u32>(samples), static_cast<u32>(samples >> 31)));
     const u32 result = base + average - 25u;
-    put(game, object + 0x24u, result);
+    object->f24 = result;
     return result;
 }
 
@@ -151,23 +153,23 @@ GT_FUNCTION(0x08958C18u, func_08958C18, Word, (Game &game, u32 object, u32 sampl
 // record's 0x34 bytes at +4 to +0x3C, sets the new id at +0x38, copies the packet's 0x34 bytes to +4, then advances the
 // state at +0xA0 and its counters; returns 1 for an id of 0 or -1, the packet's id when unchanged, -1/1/2 by state,
 // else the new +0xA4 count.
-GT_FUNCTION(0x08959C9Cu, func_08959C9C, Void, (Game &game, u32 owner, u32 packet, u32 id)) {
+GT_FUNCTION(0x08959C9Cu, func_08959C9C, Void, (Game &game, Ptr<Car> owner, Ptr<Object_08959C9C_1> packet, u32 id)) {
     Frame frame(game, 0x10u);
-    if (word(game, packet) + 1u < 2u) {
+    if (packet->f0 + 1u < 2u) {
         return;
     }
-    const u32 record = func_08959180(game, word(game, owner), u8_at(game, word(game, owner + 8u)));
-    const u32 previous_id = word(game, record + 4u);
-    const u32 packet_id = word(game, packet);
+    const Ptr<Object_089593B8> record = func_08959180(game, owner->world, owner->state->f0[0u]);
+    const u32 previous_id = record->f4.f0;
+    const u32 packet_id = packet->f0;
     if (previous_id == packet_id) {
         return;
     }
-    put(game, record + 0x70u, word(game, record + 0x38u));
+    record->f70 = record->f38;
     copy_words_r524(game, record + 0x3Cu, record + 4u, 13u);
-    put(game, record + 0x38u, id);
+    record->f38 = id;
     copy_words_r524(game, record + 4u, packet, 13u);
-    if (word(game, record) == 0xFFFFFFFFu) put(game, record, id);
-    const u32 state = word(game, record + 0xA0u);
+    if (record->f0 == 0xFFFFFFFFu) record->f0 = id;
+    const u32 state = record->fA0;
     if (state == 0u) {
         return;
     }
@@ -175,35 +177,35 @@ GT_FUNCTION(0x08959C9Cu, func_08959C9C, Void, (Game &game, u32 owner, u32 packet
         return;
     }
     if (state == 1u) {
-        put(game, record + 0xA0u, 2u);
+        record->fA0 = 2u;
         return;
     }
-    const s32 first = s32_at(game, record + 4u);
-    const s32 limit = s32_at(game, record + 0x3Cu);
-    const s32 available = s32_at(game, record + 0x38u);
-    const s32 previous = s32_at(game, record + 0x70u);
+    const s32 first = signed_of(record->f4.f0);
+    const s32 limit = signed_of(record->f3C.f0);
+    const s32 available = signed_of(record->f38);
+    const s32 previous = signed_of(record->f70);
     if (first < limit && available > 0 && previous > 0 && first > 0 && limit > 0)
-        put(game, record + 0xA8u, word(game, record + 0xA8u) + 1u);
+        record->fA8 += 1u;
     s32 left = signed_of(static_cast<u32>(available) - static_cast<u32>(previous));
     if (left < 0) left = 0;
-    put(game, record + 0xACu, word(game, record + 0xACu) + static_cast<u32>(left));
-    if (s32_at(game, record + 0xB0u) < left) put(game, record + 0xB0u, static_cast<u32>(left));
-    if (left >= 0x258) put(game, record + 0xB4u, word(game, record + 0xB4u) + 1u);
+    record->fAC += static_cast<u32>(left);
+    if (signed_of(record->fB0) < left) record->fB0 = static_cast<u32>(left);
+    if (left >= 0x258) record->fB4 += 1u;
     s32 moved = signed_of(id - static_cast<u32>(first));
     if (moved < 0) moved = 0;
-    put(game, record + 0xB8u, word(game, record + 0xB8u) + static_cast<u32>(moved));
-    if (s32_at(game, record + 0xBCu) < moved) put(game, record + 0xBCu, static_cast<u32>(moved));
-    if (moved >= 0x5DC) put(game, record + 0xC0u, word(game, record + 0xC0u) + 1u);
-    const u32 count = word(game, record + 0xA4u);
+    record->fB8 += static_cast<u32>(moved);
+    if (signed_of(record->fBC) < moved) record->fBC = static_cast<u32>(moved);
+    if (moved >= 0x5DC) record->fC0 += 1u;
+    const u32 count = record->fA4;
     const u32 next = count + 1u;
     if (count != 0u) {
-        const s32 earlier = s32_at(game, record + 0xCCu);
-        put(game, record + 0xC4u, word(game, record + 0xC4u) + static_cast<u32>(earlier));
-        if (s32_at(game, record + 0xC8u) < earlier) put(game, record + 0xC8u, static_cast<u32>(earlier));
-        if (earlier >= 0x708) put(game, record + 0xD0u, word(game, record + 0xD0u) + 1u);
+        const s32 earlier = signed_of(record->fCC);
+        record->fC4 += static_cast<u32>(earlier);
+        if (signed_of(record->fC8) < earlier) record->fC8 = static_cast<u32>(earlier);
+        if (earlier >= 0x708) record->fD0 += 1u;
     }
-    put(game, record + 0xA4u, next);
-    put(game, record + 0xCCu, static_cast<u32>(moved));
+    record->fA4 = next;
+    record->fCC = static_cast<u32>(moved);
 }
 
 } // namespace gt::game

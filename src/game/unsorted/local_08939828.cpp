@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -24,13 +25,13 @@ inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scal
 
 // Builds a stack buffer of ((self->field_4->field_18 + 0x1E) & ~0xF) bytes and runs func_089393B4(self, source, buffer)
 // then func_089396F8(self, buffer, destination) over it.
-GT_FUNCTION(0x08939828u, func_08939828, Void, (Game &game, u32 self, u32 source, u32 destination)) {
+GT_FUNCTION(0x08939828u, func_08939828, Void, (Game &game, Ptr<Object_08938E50> self, Ptr<Object_08938428_1> source, Ptr<u8> destination)) {
     Frame frame(game, 0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {30u, 0x1Cu}, {31u, 0x20u}});
     VariableFrame locals(game, 0u);
-    const u32 count = word(game, word(game, self + 4u) + 0x18u);
-    const u32 buffer = locals.alloca_bytes(count, 0x1Eu, 4);
-    func_089393B4(game, self, source, buffer);
+    const u32 count = self->f4->f18;
+    const Ptr<u8> buffer = locals.alloca_bytes(count, 0x1Eu, 4);
+    func_089393B4(game, pointer_cast<Object_089382B0>(self), source, buffer);
     func_089396F8(game, self, buffer, destination);
 }
 

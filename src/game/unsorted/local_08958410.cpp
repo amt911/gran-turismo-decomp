@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B4.hpp"
@@ -20,28 +21,28 @@ float mul_first(float first, float second) { return std::isnan(first) ? first + 
 
 // Picks a float by the kind byte of the record for self's index: 2 ramps by a value of the object at self+8, 3 is the record's
 // +0xC unless a flag is set, 4 hands over to 0x08954F18 with half of `amount`; any other kind gives 0.
-GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, u32 self, u32 amount)) {
+GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 amount)) {
     Frame frame(game, 0x10u);
-    const u32 index = u8_at(game, word(game, self + 0xCu) + 0x140Eu);
-    const u32 record = index * 24u + 0x08CF3440u;
-    const u32 kind = u8_at(game, record);
+    const u32 index = self->record->f140E;
+    const Ptr<Object_08958410_record> record = index * 24u + 0x08CF3440u;
+    const u32 kind = record->f0;
     if (kind == 2u) {
-        const u32 object = word(game, self + 8u);
-        const float high = float_at(game, record + 0x14u);
-        const float current = float_at(game, object + 0x6C4u);
-        if (high <= current) return float_at(game, record + 0xCu);
-        const float low = float_at(game, record + 0x10u);
+        const Ptr<CarState> object = self->state;
+        const float high = record->f14;
+        const float current = object->speed;
+        if (high <= current) return record->fC;
+        const float low = record->f10;
         if (!(low < current)) return 0.0f;
-        return psp_mul(float_at(game, record + 0xCu), current - low) / (high - low);
+        return psp_mul(record->fC, current - low) / (high - low);
     }
     if (kind == 4u) {
         frame.close();
         return func_08954F18(game, self, static_cast<u32>(static_cast<s32>(amount) >> 1));
     }
     if (kind != 3u) return 0.0f;
-    const u32 result = func_08955300(game, self, amount);
-    const u32 flag = u8_at(game, u8_at(game, result + 0xE9u) + 0x08CDE0E8u);
-    return flag != 0u ? 0.0f : float_at(game, record + 0xCu);
+    const Ptr<Wheel> result = func_08955300(game, self, amount);
+    const u32 flag = u8_at(game, result->fE9 + 0x08CDE0E8u);
+    return flag != 0u ? 0.0f : float(record->fC);
 }
 
 // Has 0x08B2A0EC turn (hue, saturation, value) into three floats and packs them, x 255 and truncated, as bytes with 0xFF on top.

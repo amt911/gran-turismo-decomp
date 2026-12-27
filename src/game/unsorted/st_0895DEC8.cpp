@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0895DEC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
@@ -54,36 +55,36 @@ static u32 forward_holders_053(Game &game, u32 a1, u32 mode, u32 source, u32 slo
 
 // Gear choice for the car of `self` (argument 0): returns the gear to change to, or -1 to keep the current one.
 // Argument 1 non-zero takes the gear straight from 0x0895DD80 instead of the shift-point logic.
-GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, u32 self, u32 automatic)) {
+GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 automatic)) {
     const u32 keep = 0xFFFFFFFFu;
     Frame frame(game, 0x40u);
-    const u32 car = word(game, self + 8u);
-    const u32 state = word(game, self + 0xCu);
-    const u32 tuned = state + 0x270u;
-    const u32 countdown = u8_at(game, car + 0x512u);
-    u32 gear = u8_at(game, car + 0x5F8u);
+    const Ptr<CarState> car = self->state;
+    const Ptr<CarRecord> state = self->record;
+    const Ptr<Object_0893EB08> tuned = address_of(state->f270);
+    const u32 countdown = car->f512;
+    u32 gear = car->f5F8;
 
     if (countdown != 0u) {
         gear = (countdown - 1u) & 0xFFu;
-        put8(game, car + 0x512u, gear);
-        if (func_0895DC6C(game) == 2u && gear == 0u && s8_at(game, car + 0x511u) != 0) {
-            put8(game, car + 0x512u, 1u);
+        car->f512 = gear;
+        if (func_0895DC6C(game) == 2u && gear == 0u && car->f511 != 0) {
+            car->f512 = 1u;
         }
         return keep;
     }
-    if (s8_at(game, car + 0x510u) != 0) {
+    if (car->f510 != 0) {
         return gear != 0u ? 0u : keep;
     }
     if (func_089557BC(game, self) != 0u) {
         return keep;
     }
 
-    const float speed = float_at(game, car + 0x6C4u);
+    const float speed = car->speed;
     const float slow = float_of(0x3E8E38E4u);  // 1 / 3.6
     if (slow < speed && gear == 0u) {
         return 1u;
     }
-    const float pedal = float_at(game, car + 0x530u);
+    const float pedal = car->throttle;
     if (0.0f < pedal) {
         if (speed < slow) {
             return gear != 1u ? 1u : keep;
@@ -91,30 +92,30 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, u32 self, u32 automat
     } else if (speed < -slow && gear != 0u) {
         return 0u;
     }
-    if (signed_of(gear) > 0 && signed_of(gear) < signed_of(u8_at(game, tuned + 0x10u))) {
-        const float needed = static_cast<float>(signed_of(u16_at(game, state + 0x23Cu) + 0x1F4u)) * float_of(0x3DD67750u);
-        if (needed / float_at(game, tuned + 0x80u + gear * 4u) < speed) {
+    if (signed_of(gear) > 0 && signed_of(gear) < signed_of(tuned->f10)) {
+        const float needed = static_cast<float>(signed_of(state->f170.fCC + 0x1F4u)) * float_of(0x3DD67750u);
+        if (needed / tuned->f80[gear] < speed) {
             return gear + 1u;
         }
     }
 
     const u32 kind = func_0895DC6C(game);
     if (kind == 1u) {
-        if (s8_at(game, car + 0x511u) != 0) {
+        if (car->f511 != 0) {
             return keep;
         }
     } else if (kind == 2u) {
-        const s32 request = s8_at(game, car + 0x511u);
-        if (request > 0 && signed_of(gear) < signed_of(u8_at(game, state + 0x280u))) {
-            put8(game, car + 0x512u, 1u);
+        const s32 request = car->f511;
+        if (request > 0 && signed_of(gear) < signed_of(state->f270.f10)) {
+            car->f512 = 1u;
             return gear + 1u;
         }
         if (request < 0 && signed_of(gear) >= 2) {
-            put8(game, car + 0x512u, 1u);
+            car->f512 = 1u;
             return gear - 1u;
         }
     }
-    if (u8_at(game, car + 0x5F9u) != 1u) {
+    if (car->f5F9 != 1u) {
         return keep;
     }
 
@@ -123,7 +124,7 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, u32 self, u32 automat
             return keep;
         }
         const s32 wanted = signed_of(func_0895DD80(game, self, 0u, speed));
-        const s32 top = signed_of(u8_at(game, state + 0x280u));
+        const s32 top = signed_of(state->f270.f10);
         const s32 next = wanted < top ? wanted : top;
         return next != signed_of(gear) ? static_cast<u32>(next) : keep;
     }
@@ -134,19 +135,19 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, u32 self, u32 automat
     s32 upper_value;
     s32 score;
     if (gear == 1u) {
-        if (u8_at(game, tuned + 0x10u) == gear) {
+        if (tuned->f10 == gear) {
             return keep;
         }
         upper_value = signed_of(func_0895DD1C(game, self, 1u));
         score = -20000;
     } else {
         upper_value = 20000;
-        if (signed_of(gear) < signed_of(u8_at(game, tuned + 0x10u))) {
+        if (signed_of(gear) < signed_of(tuned->f10)) {
             upper_value = signed_of(func_0895DD1C(game, self, gear));
         }
         u32 total = func_0895DCB8(game, self, gear);
         if (pedal < float_of(0x3D4CCCCDu)) total += u8_at(game, 0x08CDE236u) * 100u;
-        if (float_of(0x3F4CCCCDu) < float_at(game, car + 0x538u)) total += u8_at(game, 0x08CDE237u) * 100u;
+        if (float_of(0x3F4CCCCDu) < car->brake) total += u8_at(game, 0x08CDE237u) * 100u;
         if (0.25f < pedal) total -= u8_at(game, 0x08CDE235u) * 100u;
         score = signed_of(total);
     }
@@ -154,7 +155,7 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, u32 self, u32 automat
     // The type byte at tuned + 0 says which of the four slots are checked: the first pair, the second or both.
     bool check_first_pair = false;
     bool check_second_pair = false;
-    const u32 type = u8_at(game, tuned);
+    const u32 type = tuned->f0;
     if (type < 0xCu) {
         const u32 type_bit = 1u << type;
         if ((type_bit & 0xA06u) != 0u) {
@@ -167,30 +168,30 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, u32 self, u32 automat
         }
     }
 
-    const s32 boundary = s16_at(game, car + 0x58Eu);
+    const s32 boundary = car->f58E;
     if (boundary < score) {
-        const u32 previous = u8_at(game, car + 0x5F8u) - 1u;
-        if (u8_at(game, tuned + 2u) != 1u || func_0895BBB4(game, tuned) == 0u ||
-            float_at(game, car + 0x53Cu) <= float_of(0x3F4CCCCDu)) {
+        const u32 previous = car->f5F8 - 1u;
+        if (tuned->f2 != 1u || func_0895BBB4(game, tuned) == 0u ||
+            car->f53C <= float_of(0x3F4CCCCDu)) {
             return previous;
         }
-        const u32 wanted = func_0895DD80(game, self, 0u, float_at(game, car + 0x6C4u));
+        const u32 wanted = func_0895DD80(game, self, 0u, car->speed);
         return signed_of(wanted) < signed_of(previous) ? wanted : keep;
     }
     if (upper_value >= boundary) {
         return keep;
     }
 
-    const u32 next_gear = u8_at(game, car + 0x5F8u) + 1u;
+    const u32 next_gear = car->f5F8 + 1u;
     for (u32 slot = 0u; slot != 4u; ++slot) {
         const bool checked = slot < 2u ? check_first_pair : check_second_pair;
         if (!checked) continue;
-        const u32 sample = func_08955300(game, self, slot);
-        if (float_at(game, sample + 0x54u) == 0.0f) {
+        const Ptr<Wheel> sample = func_08955300(game, self, slot);
+        if (sample->load == 0.0f) {
             return keep;
         }
-        const u32 entry = func_0894268C(game, state, slot, u8_at(game, sample + 0xE9u));
-        if (float_at(game, sample + 0x3Cu) < float_at(game, entry + 0x164u) * float_at(game, sample + 0x38u)) {
+        const Ptr<Object_0894268C_result> entry = func_0894268C(game, state, slot, sample->fE9);
+        if (sample->f3C < entry->f164 * sample->f38) {
             return keep;
         }
     }

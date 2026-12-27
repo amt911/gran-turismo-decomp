@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
@@ -73,9 +74,9 @@ GT_FUNCTION(0x089326F4u, func_089326F4, Word, (Game &game, u32 self)) {
 }
 
 // Writes to out[2] the two floats at self +0x13D0 divided by 19.6.
-GT_FUNCTION(0x0895EDA0u, func_0895EDA0, Void, (Game &game, u32 self, u32 out)) {
+GT_FUNCTION(0x0895EDA0u, func_0895EDA0, Void, (Game &game, Ptr<CarRecord> self, Ptr<float> out)) {
     const float divisor = float_of(0x419CCCCDu);
-    for (u32 index = 0u; index < 2u; ++index) put_float(game, out + 4u * index, float_at(game, self + 0x13D0u + 4u * index) / divisor);
+    for (u32 index = 0u; index < 2u; ++index) out[index] = self->f13D0[index] / divisor;
 }
 
 // Feeds the 64-bit answer of 08B77BF4 (for the word at holder +4, holder being object +0x14) to 08B71EC8; v0 is what that leaves.

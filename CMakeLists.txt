@@ -77,6 +77,13 @@ if(NOT MSVC)
     add_compile_options(-fwrapv)
 endif()
 
+# The structs of include/gt/memory.hpp as plain C++ structs over the memory: for playing. The gate needs the checked form.
+option(GT_PLAIN_MEMORY "Reach typed objects without a check per access" OFF)
+if(GT_PLAIN_MEMORY)
+    add_compile_definitions(GT_PLAIN_MEMORY)
+    add_compile_options(-fno-strict-aliasing)
+endif()
+
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET libavcodec libavformat libavutil libswresample libswscale)
 pkg_check_modules(LIBCRYPTO REQUIRED IMPORTED_TARGET libcrypto)  # AES for the PSP savedata cipher (OpenSSL, system)
@@ -107,6 +114,7 @@ add_library(gt_host_objs OBJECT
     host/psp_savedata_crypto.cpp
     host/main.cpp
     host/diff_harness.cpp
+    host/type_notes.cpp
     host/synth_case.cpp
     host/synth_report.cpp
     host/import_replay.cpp
@@ -332,6 +340,10 @@ add_executable(dirty_pages_tests host/tests/dirty_pages_test.cpp host/dirty_page
 target_include_directories(dirty_pages_tests PRIVATE host)
 target_link_libraries(dirty_pages_tests PRIVATE Threads::Threads)
 add_test(NAME dirty_pages COMMAND dirty_pages_tests)
+add_executable(type_notes_tests host/tests/type_notes_test.cpp host/type_notes.cpp)
+target_include_directories(type_notes_tests PRIVATE host)
+target_link_libraries(type_notes_tests PRIVATE psprecomp_core)
+add_test(NAME type_notes COMMAND type_notes_tests)
 add_executable(unwind_input_tests host/tests/unwind_input_test.cpp host/unwind_input.cpp)
 target_include_directories(unwind_input_tests PRIVATE host)
 add_test(NAME unwind_input COMMAND unwind_input_tests)
@@ -475,6 +487,25 @@ add_executable(guest_view_tests host/tests/guest_view_test.cpp)
 target_include_directories(guest_view_tests PRIVATE include)
 target_link_libraries(guest_view_tests PRIVATE psprecomp_core)
 add_test(NAME guest_view COMMAND guest_view_tests)
+# Pointers and structs over the game's memory, in both forms, and the mistakes the compiler refuses.
+foreach(form checked plain)
+    add_executable(typed_memory_${form}_tests host/tests/typed_memory_test.cpp)
+    target_include_directories(typed_memory_${form}_tests PRIVATE include)
+    target_link_libraries(typed_memory_${form}_tests PRIVATE psprecomp_core)
+    add_test(NAME typed_memory_${form} COMMAND typed_memory_${form}_tests)
+endforeach()
+target_compile_options(typed_memory_checked_tests PRIVATE -UGT_PLAIN_MEMORY)
+target_compile_options(typed_memory_plain_tests PRIVATE -DGT_PLAIN_MEMORY -fno-strict-aliasing)
+foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "2;the field crooked is outside its struct or not aligned"
+        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted")
+    list(GET mistake 0 number)
+    list(GET mistake 1 message)
+    add_test(NAME typed_memory_wrong_${number} COMMAND ${CMAKE_CXX_COMPILER} -std=c++20 -fsyntax-only -UGT_PLAIN_MEMORY -DWRONG=${number}
+        -I${CMAKE_SOURCE_DIR}/include -I${GT_FRAMEWORK_DIR}/include ${CMAKE_SOURCE_DIR}/host/tests/typed_memory_wrong.cpp)
+    if(number)
+        set_tests_properties(typed_memory_wrong_${number} PROPERTIES PASS_REGULAR_EXPRESSION "${message}")
+    endif()
+endforeach()
 add_executable(direct_call_tests host/tests/direct_call_test.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
 target_include_directories(direct_call_tests PRIVATE host include)
 target_link_libraries(direct_call_tests PRIVATE psprecomp_core)

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
@@ -215,16 +216,16 @@ GT_FUNCTION(0x08906378u, func_08906378, Word, (Game &game, u32 self)) {
 }
 
 // func_08958C18 when +0x20 is set, then updates every item (count +8) whose record has +8 set.
-GT_FUNCTION(0x0894DAD0u, func_0894DAD0, Word, (Game &game, u32 self, u32 sample)) {
+GT_FUNCTION(0x0894DAD0u, func_0894DAD0, Word, (Game &game, Ptr<World> self, u32 sample)) {
     Frame frame(game, 0x10u);
-    u32 left = word(game, self + 0x20u);
+    u32 left = self->f20;
     if (left != 0u) left = func_08958C18(game, self, sample);
     s32 count = s32_at(game, self + 8u);
     if (count <= 0) return left;
     for (s32 i = 0; i < count; ++i) {
-        const u32 record = static_cast<u32>(func_0894CF40(game, self, static_cast<u32>(i)));
-        if (word(game, record + 8u) == 0u) continue;
-        const u32 item = func_0894CFF8(game, self, static_cast<u32>(i));
+        const Ptr<Object_0894CF40_result> record = static_cast<u32>(func_0894CF40(game, self, static_cast<u32>(i)));
+        if (record->f8 == 0u) continue;
+        const Ptr<Car> item = func_0894CFF8(game, self, static_cast<u32>(i));
         func_089567C0(game, item);
         func_08946D80(game, item);
         count = s32_at(game, self + 8u);

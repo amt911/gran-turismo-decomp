@@ -764,6 +764,9 @@ allocation. The function was dropped from batch 53 and added to the candidate sk
 **Why it isn't obvious.** The decompiled function's own logic is correct. The divergence comes from
 uninitialised stack two calls down. "Dead stack is ignored" holds for comparison only: a callee can
 still read it and turn it into live memory.
+**Seen again (2026-12-27).** It is compared only where its caller is not installed (`GT_DECOMP_ONLY` with the car physics: every
+case differs in that one byte, `FC` against `3F` or `D0`: the high halves of a stack pointer and of other pointers). It was the
+same before the car physics read its objects by field, so it says nothing about that change.
 
 Found: 2026-10-12 · src/game/unsorted/hot_leaves.cpp
 
@@ -4760,3 +4763,22 @@ call through a table, also found wrong bodies that main had carried for weeks, i
 against the asm: about one in ten is an error, the others are states the game cannot reach (overlapping objects, a getter that returns nothing, stack words nobody wrote).
 
 Found: 2026-12-26 · include/gt/game/typed.hpp
+
+## The random-input tool compiled without `-fwrapv`: a right function read outside memory (2026-12-27)
+
+**Symptom.** `08907874` (a table search) failed its first input with "decompiled access outside RAM", so random inputs had never tested it, although its C is the asm line by line.
+**Cause.** The game is built with `-fwrapv`; `tools/equiv/fuzz.py` was not. A signed sum that overflows (a table of 2^31 entries) then means whatever clang likes.
+**Fix.** The tool compiles with `-fwrapv` too, with a test. **Rule:** a function whose first input fails has not been tested: read it, do not file it as noise. `0895C394` (the drivetrain) was filed so for days, and it had two reads in the wrong place.
+
+## A proxy object copies itself, not what it stands for (`bits(a) = bits(b)` stored nothing)
+
+In the plain form of `include/gt/memory.hpp`, `gt::bits(field)` is a small object with a pointer to the field. It had `operator=(u32)`, but for
+`bits(a) = bits(b)` C++ takes the copy assignment that every class has, which copied the pointer into a temporary: no store, no warning. Fifteen
+places of the car physics lost that store, only in the plain form. The gate and the unit tests did not see it (they build the checked form, and
+the header's own test only assigned a number). Two runs of a route with their memory written at the same vblanks did: same form twice, 0
+bytes apart; one form against the other, different from the first vblank with a car on.
+To find the function: link the game with half of the files from the other form's objects and compare the memory at the first vblank that differs
+(three rounds of 5 min for 98 files), then lines of the function in the old form.
+Rule: a class that stands for something in memory defines its copy assignment.
+
+Found: 2026-12-27 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -56,7 +57,7 @@ inline float ordered_mul_right(float left, float right) {
 // Copies the source's 0x34 bytes into the state, then integrates it for min(count, 300 * table byte) steps in chunks of
 // (steps + 25) / 50: velocities at +8 / +0xC step along +0x14 / +0x18 scaled by the chunk rate, position at +0x10 advances by
 // rate * (+0x1C); until the chunk index passes `segment` the block rotates by its heading via two 0x08B498AC evaluations.
-GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, u32 object, u32 state, u32 source, u32 count_word)) {
+GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object, Ptr<Object_08959704_1> state, Ptr<Object_08959704_2> source, u32 count_word)) {
     Frame frame(game, 0x50u);
     const s32 count = static_cast<s32>(count_word);
     const float total_span = ordered_mul(static_cast<float>(count), std::bit_cast<float>(0x39AEC33Fu));
@@ -70,15 +71,15 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, u32 object, u32 state
         put(game, state + offset + 8u, w2);
         put(game, state + offset + 0xCu, w3);
     }
-    put(game, state + 0x30u, word(game, source + 0x30u));
+    state->f30 = source->f30;
     if (count <= 0) return;
     // The sine/cosine pair of the source's heading (+0x10): this call writes it to (sp+4, sp).
-    func_08B498AC(game, frame.at(4u), frame.at(0u), float_at(game, source + 0x10u));
+    func_08B498AC(game, frame.at(4u), frame.at(0u), source->f10);
     const s32 budget = static_cast<s32>(u8_at(game, 0x08CDE1F6u)) * 300;
     s32 steps = count;
     if (budget > 0) steps = std::min(count, budget);
-    const float side = float_at(game, source + 0x14);
-    const float forward = float_at(game, source + 0x18);
+    const float side = source->f14[0u];
+    const float forward = source->f14[1u];
     const float cross = float_at(game, frame.at(0u));
     const float along = float_at(game, frame.at(4u));
     const float heading = ordered_sub(ordered_mul(forward, cross), ordered_mul(along, side));
@@ -89,9 +90,9 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, u32 object, u32 state
         chunk_float = 1.0f;
     }
     const s32 segments = u8_at(game, 0x08CDE1FAu) != 0u ? static_cast<s32>(u8_at(game, 0x08CDE1FAu)) * 6 : chunk;
-    const float rate = ordered_mul(ordered_div(total_span, chunk_float), float_at(game, object + 0x4F0u));
+    const float rate = ordered_mul(ordered_div(total_span, chunk_float), object->f4F0);
     if (chunk <= 0) return;
-    float spin = float_at(game, state + 0x1Cu);
+    float spin = state->f1C;
     float scale = 1.0f;
     s32 index = 0;
     do {
@@ -103,40 +104,39 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, u32 object, u32 state
             if (ahead) scale = ordered_sub(scale, float_at(game, 0x08CF354Cu));
         }
         for (u32 k = 0u; k != 2u; ++k) {
-            const u32 at = state + 4u * k;
-            const float velocity = float_at(game, at + 0x14u);
-            const float current = float_at(game, at + 8u);
-            put_float(game, at + 8u, ordered_add_right(current, ordered_mul(rate, velocity)));
+            const float velocity = state->f14[k];
+            const float current = state->f8[k];
+            state->f8[k] = ordered_add_right(current, ordered_mul(rate, velocity));
         }
-        const float position = ordered_add(float_at(game, state + 0x10u), ordered_mul(rate, spin));
-        put_float(game, state + 0x10u, position);
+        const float position = ordered_add(state->f10, ordered_mul(rate, spin));
+        state->f10 = position;
         if (!(segments < index)) {
-            const float speed_x = float_at(game, state + 0x20u);
-            const float speed_y = float_at(game, state + 0x24u);
+            const float speed_x = state->f20;
+            const float speed_y = state->f24;
             func_08B498AC(game, frame.at(0u), frame.at(4u), position);
             const float s = float_at(game, frame.at(0u));
             const float c = float_at(game, frame.at(4u));
             const float back = std::bit_cast<float>(std::bit_cast<u32>(s) ^ 0x80000000u);
             float vx = ordered_mul(rate, speed_x);
             float vy = ordered_mul(step_scale, speed_y);
-            float y = float_at(game, state + 0x14u);
+            float y = state->f14[0u];
             const float vy_s = ordered_mul(vy, s);
             const float vx_c = ordered_mul_right(vx, c);
             vy = ordered_mul(vy, c);
             vx = ordered_mul(vx, back);
-            float z = float_at(game, state + 0x18u);
+            float z = state->f14[1u];
             const float sum0 = ordered_add(vx_c, vy_s);
             const float zero = 0.0f;
             const float sum_vx = ordered_add(vx, vy);
             z = ordered_add_right(z, sum0);
             y = ordered_add_right(y, sum_vx);
             const float z_c = ordered_mul(z, c);
-            put_float(game, state + 0x18u, z);
+            state->f14[1u] = z;
             float q0 = ordered_mul(back, y);
             q0 = ordered_add(q0, z_c);
             const float turn = ordered_mul_right(heading, q0);
             const bool negative = turn < zero;
-            put_float(game, state + 0x14u, y);
+            state->f14[0u] = y;
             if (negative) {
                 float m0 = ordered_mul(y, c);
                 const float m4 = ordered_mul(z, s);
@@ -147,14 +147,14 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, u32 object, u32 state
                 const float m5 = ordered_mul_right(c, m0);
                 m1 = ordered_add(m1, m3);
                 m2 = ordered_add_right(m2, m5);
-                put_float(game, state + 0x18u, m1);
-                put_float(game, state + 0x14u, m2);
+                state->f14[1u] = m1;
+                state->f14[0u] = m2;
             }
-            const float spin_add = ordered_mul(step_scale, float_at(game, state + 0x28u));
-            const float current_spin = float_at(game, state + 0x1Cu);
+            const float spin_add = ordered_mul(step_scale, state->f28);
+            const float current_spin = state->f1C;
             const float updated = ordered_add_right(current_spin, spin_add);
             spin = updated;
-            put_float(game, state + 0x1Cu, updated);
+            state->f1C = updated;
         }
         ++index;
     } while (index != chunk);

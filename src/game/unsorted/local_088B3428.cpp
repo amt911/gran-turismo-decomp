@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0898.hpp"
@@ -193,17 +194,17 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, u32 self, u32 x, u32 
 // 0x08948D04 (this = a0, params = a1): a float score from the state at `this` (offsets 0x20, 0x24, 0x68, 0x3A4, 0x418, 0x1350..0x1408, 0x13CC..0x13E0,
 // 0x140F, 0x141C) and params[0] / params[1], using func_08949A08 / func_08947A30 (the time term), two func_0894268C records (kinds 0 and 2), func_08946C58 /
 // func_089467AC (per-record curves) and func_08B49D7C (a power-like function). v0 untouched; f0 = the score * 0.8 (ReturnKind::Float).
-GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, u32 self, u32 params)) {
+GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self, Ptr<Object_08948D04_1> params)) {
     Frame frame(game, 0x50u);
-    float f20 = float_at(game, params);
+    float f20 = params->f0;
     func_08949A08(game, self);
-    float f0 = func_08947A30(game, self + 0x270u);
-    float f2 = float_at(game, self + 0x1400u);
+    float f0 = func_08947A30(game, address_of(self->f270));
+    float f2 = self->f1400;
     float f5 = float_of(0x3ECCCCCDu);
-    float f1 = float_at(game, self + 0x1408u);
+    float f1 = self->f1404[1u];
     f2 = f2 - f5;
-    float f3 = float_at(game, self + 0x1404u);
-    s32 v0 = s16_at(game, self + 0x13E0u);
+    float f3 = self->f1404[0u];
+    s32 v0 = self->f13E0;
     const float f6 = float_of(0x3F000000u);
     f3 = f3 + f1;
     f2 = hot::psp_mul(f2, f5);
@@ -211,8 +212,8 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, u32 self, u32 params
     f3 = hot::psp_mul(f3, f6);
     f2 = f2 + f5;
     const float f7 = static_cast<float>(v0);
-    f5 = float_at(game, self + 0x1354u);
-    float f4 = float_at(game, self + 0x1350u);
+    f5 = self->f1350[1u];
+    float f4 = self->f1350[0u];
     f1 = 0.0f;
     f3 = f3 - f2;
     f4 = f4 + f5;
@@ -230,42 +231,42 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, u32 self, u32 params
         if (f0 < f5) f0 = f5;
         f28 = hot::psp_mul(f28, f0);
     }
-    if (u8_at(game, self + 0x140Fu) == 7u) {
-        f0 = float_at(game, self + 0x141Cu);
-        f1 = float_at(game, self + 0x13CCu);
+    if (self->f140F == 7u) {
+        f0 = self->f141C;
+        f1 = self->f13CC;
         f2 = float_of(0x3F800000u);
         f0 = f0 / f1;
         f0 = f0 + f2;
         f28 = hot::psp_mul(f28, f0);
     }
-    const u32 record_a = func_0894268C(game, self, 0u, 0u);
-    const u32 record_b = func_0894268C(game, self, 2u, 0u);
-    f0 = float_at(game, self + 0x1404u);
+    const Ptr<Object_0894268C_result> record_a = func_0894268C(game, self, 0u, 0u);
+    const Ptr<Object_0894268C_result> record_b = func_0894268C(game, self, 2u, 0u);
+    f0 = self->f1404[0u];
     f2 = float_of(0x451C4002u);
-    float f22 = float_at(game, self + 0x13D0u);
+    float f22 = self->f13D0[0u];
     f0 = hot::psp_mul(f0, f2);
-    f1 = float_at(game, self + 0x1408u);
-    float f21 = float_at(game, self + 0x13D4u);
+    f1 = self->f1404[1u];
+    float f21 = self->f13D0[1u];
     const float f24 = float_of(0x3F000000u);
     f1 = hot::psp_mul(f1, f2);
     f22 = f22 + f0;
-    f3 = float_at(game, record_a + 8u);
-    f4 = float_at(game, record_b + 8u);
+    f3 = record_a->f8[0u];
+    f4 = record_b->f8[0u];
     f21 = f21 + f1;
     f22 = hot::psp_mul(f22, f24);
-    f1 = float_at(game, self + 0x3A4u);
-    f2 = float_at(game, self + 0x24u);
-    f0 = float_at(game, self + 0x20u);
+    f1 = self->f360[0u].f44;
+    f2 = self->f20[1u];
+    f0 = self->f20[0u];
     f22 = f22 + f1;
     f2 = hot::psp_mul(f3, f2);
     f0 = hot::psp_mul(f4, f0);
     f21 = hot::psp_mul(f21, f24);
-    f1 = float_at(game, self + 0x418u);
+    f1 = self->f360[1u].f44;
     const float curve_a_arg = f22;
     f2 = f2 + f0;
     f21 = f21 + f1;
-    f0 = float_at(game, self + 0x1350u);
-    f1 = float_at(game, self + 0x1354u);
+    f0 = self->f1350[0u];
+    f1 = self->f1350[1u];
     const float f26 = hot::psp_mul(f3, f0);
     f0 = float_of(0x3F308D3Du);
     const float f27 = hot::psp_mul(f4, f1);
@@ -280,7 +281,7 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, u32 self, u32 params
     f0 = own_call_float(game, 0x089467ACu, {record_b + 0x224u}, f23_first);
     f0 = hot::psp_mul(f27, f0);
     f20 = hot::psp_mul(f26, f20);
-    const u32 mode = u8_at(game, self + 0x270u);
+    const u32 mode = self->f270.f0;
     f21 = hot::psp_mul(f21, f0);
     f22 = hot::psp_mul(f22, f20);
     f21 = f21 + f21;
@@ -328,8 +329,8 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, u32 self, u32 params
     f0 = own_call_float(game, 0x08B49D7Cu, {}, f12);
     f2 = float_of(0x3F800000u);
     f0 = f0 - f2;
-    f3 = float_at(game, self + 0x68u);
-    f4 = float_at(game, params + 4u);
+    f3 = self->f68;
+    f4 = params->f4;
     f1 = float_of(0x41E80000u);
     f0 = hot::psp_mul(f0, f1);
     const float f5_final = f29 - f2;

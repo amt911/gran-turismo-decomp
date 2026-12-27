@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/game/typed.hpp"
@@ -35,9 +36,9 @@ u32 first_accepting(Game &game, u32 argument_value) {
 // 0x0895DCB8: reads the halfword at +0x2B4 of entry a1 (a1 * 2 past the word at a0 + 0xC). When the float at +8 of the word at
 // a0 + 0x14 is 1.0 that halfword is the result. Otherwise the result is trunc(that float * the halfword as a float, a negative
 // halfword folded as (h >> 1 | h & 1) doubled, as the asm does).
-GT_FUNCTION(0x0895DCB8u, func_0895DCB8, Word, (Game &game, u32 self, u32 a1)) {
-    const float scale = float_at(game, word(game, self + 0x14u) + 0x8u);
-    const u32 entry = (a1 << 1) + word(game, self + 0xCu);
+GT_FUNCTION(0x0895DCB8u, func_0895DCB8, Word, (Game &game, Ptr<Car> self, u32 a1)) {
+    const float scale = self->f14->f8;
+    const u32 entry = (a1 << 1) + self->record;
     const u32 half = u16_at(game, entry + 0x2B4u);
     u32 result = half;
     if (scale != 1.0f) {
@@ -55,9 +56,9 @@ GT_FUNCTION(0x0895DCB8u, func_0895DCB8, Word, (Game &game, u32 self, u32 a1)) {
 // 0x0895DD1C: reads the halfword at +0x2A6 of entry a1 (a1 * 2 past the word at a0 + 0xC). When the float at +8 of the word at
 // a0 + 0x14 is 1.0 that halfword is the result. Otherwise the result is trunc(that float * the halfword as a float, a negative
 // halfword folded as (h >> 1 | h & 1) doubled, as the asm does).
-GT_FUNCTION(0x0895DD1Cu, func_0895DD1C, Word, (Game &game, u32 self, u32 a1)) {
-    const float scale = float_at(game, word(game, self + 0x14u) + 0x8u);
-    const u32 entry = (a1 << 1) + word(game, self + 0xCu);
+GT_FUNCTION(0x0895DD1Cu, func_0895DD1C, Word, (Game &game, Ptr<Car> self, u32 a1)) {
+    const float scale = self->f14->f8;
+    const u32 entry = (a1 << 1) + self->record;
     const u32 half = u16_at(game, entry + 0x2A6u);
     u32 result = half;
     if (scale != 1.0f) {

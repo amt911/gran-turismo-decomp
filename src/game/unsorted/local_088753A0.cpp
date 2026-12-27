@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -65,32 +66,32 @@ GT_FUNCTION(0x088758FCu, func_088758FC, Void, (Game &game, u32, u32 object, u32 
 }
 
 // Component z of the blend between the key block's two vectors (+0x0 and +0x1C) for `self`, shifted by `bias`.
-GT_FUNCTION(0x0895601Cu, func_0895601C, Float, (Game &game, u32 self, float bias)) {
+GT_FUNCTION(0x0895601Cu, func_0895601C, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_within_keys(game, self, bias, 0x24u, 0x8u);
 }
 
 // Component y of the blend between the key block's two vectors (+0x0 and +0x1C) for `self`, shifted by `bias`.
-GT_FUNCTION(0x08956098u, func_08956098, Float, (Game &game, u32 self, float bias)) {
+GT_FUNCTION(0x08956098u, func_08956098, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_within_keys(game, self, bias, 0x20u, 0x4u);
 }
 
 // Component x of the blend between the key block's two vectors (+0x0 and +0x1C) for `self`, shifted by `bias`.
-GT_FUNCTION(0x08956184u, func_08956184, Float, (Game &game, u32 self, float bias)) {
+GT_FUNCTION(0x08956184u, func_08956184, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_within_keys(game, self, bias, 0x1Cu, 0x0u);
 }
 
 // Component x of the blend from the base vector in the object at self+0x8 (+0x6FC) to the key block's +0x34.
-GT_FUNCTION(0x08956200u, func_08956200, Float, (Game &game, u32 self, float bias)) {
+GT_FUNCTION(0x08956200u, func_08956200, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_from_object(game, self, bias, 0x34u, 0x6FCu);
 }
 
 // Component y of the blend from the base vector in the object at self+0x8 (+0x700) to the key block's +0x38.
-GT_FUNCTION(0x08956268u, func_08956268, Float, (Game &game, u32 self, float bias)) {
+GT_FUNCTION(0x08956268u, func_08956268, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_from_object(game, self, bias, 0x38u, 0x700u);
 }
 
 // Component z of the blend from the base vector in the object at self+0x8 (+0x704) to the key block's +0x3C.
-GT_FUNCTION(0x089562D0u, func_089562D0, Float, (Game &game, u32 self, float bias)) {
+GT_FUNCTION(0x089562D0u, func_089562D0, Float, (Game &game, Ptr<Car> self, float bias)) {
     return blend_from_object(game, self, bias, 0x3Cu, 0x704u);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
@@ -40,12 +41,12 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // +0x7C0 after func_0894CF40(self, key)): the three floats at +0..+8, +0x30 / +0x34 = -1 and the 9 words at +0xC..+0x2C
 // copied. Then func_0894CFD8(self, key) = u is reset: words +0, +4, +0x14..+0x1C = 0, floats +8 = 1.0, words +0xC, +0x10 = 0
 // and four 0x24-byte entries from +0x20 (zeros, 1.0 at +4 and +0x10, bytes +0x20 / +0x21 = 0).
-GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, u32 self, u32 key, u32 source)) {
+GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, u32 key, u32 source)) {
     const Frame original_frame(game, 0x30u);
-    const u32 head = func_0894CFB8(game, self, key);
-    const u32 target = func_0894CF98(game, self, key);
-    const u32 kept_2 = u8_at(game, head + 2u);
-    const u32 kept_0 = u8_at(game, head);
+    const Ptr<CarState> head = func_0894CFB8(game, self, key);
+    const Ptr<CarState> target = func_0894CF98(game, self, key);
+    const u32 kept_2 = head->f2;
+    const u32 kept_0 = head->f0[0u];
     for (u32 offset = 0u; offset != 0x990u; offset += 0x10u) {
         const u32 a = word_unaligned(game, source + offset);
         const u32 b = word_unaligned(game, source + offset + 4u);
@@ -56,25 +57,25 @@ GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, u32 self, u32 key, u3
         put(game, target + offset + 8u, c);
         put(game, target + offset + 12u, d);
     }
-    put(game, head + 0x770u, 0xFFFFFFFFu);
-    put(game, head + 0x774u, 0xFFFFFFFFu);
-    put8(game, head + 2u, kept_2);
-    put8(game, head, kept_0);
-    put(game, head + 0x690u, 0xFFFFFFFFu);
-    put(game, head + 0x694u, 0xFFFFFFFFu);
+    head->f770 = 0xFFFFFFFFu;
+    head->f774 = 0xFFFFFFFFu;
+    head->f2 = kept_2;
+    head->f0[0u] = kept_0;
+    head->f690 = 0xFFFFFFFFu;
+    head->f694 = 0xFFFFFFFFu;
     u32 destination = 0x1E70u;
     u32 from = 0x7C0u;
     for (u32 index = 0u; index != 4u; ++index, destination += 0x38u, from += 0x30u) {
-        const u32 first_result = func_0894CF40(game, self, key);
-        const u32 base = func_0894CF98(game, self, key);
-        const u32 record = first_result + destination;
-        const u32 entry = base + from;
-        put(game, record, word(game, entry));
-        put(game, record + 4u, word(game, entry + 4u));
-        const u32 third = word(game, entry + 8u);
-        put(game, record + 0x30u, 0xFFFFFFFFu);
-        put(game, record + 0x34u, 0xFFFFFFFFu);
-        put(game, record + 8u, third);
+        const Ptr<Object_0894CF40_result> first_result = func_0894CF40(game, self, key);
+        const Ptr<CarState> base = func_0894CF98(game, self, key);
+        const Ptr<Object_0894D6D0_record> record = first_result + destination;
+        const Ptr<Object_0894D6D0_entry> entry = base + from;
+        record->f0 = entry->f0;
+        record->f4 = entry->f4;
+        const u32 third = entry->f8;
+        record->f30 = 0xFFFFFFFFu;
+        record->f34 = 0xFFFFFFFFu;
+        record->f8 = third;
         for (u32 offset = 0xCu; offset != 0x2Cu; offset += 0x10u) {
             const u32 a = word(game, entry + offset);
             const u32 b = word(game, entry + offset + 4u);
@@ -85,26 +86,26 @@ GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, u32 self, u32 key, u3
             put(game, record + offset + 8u, c);
             put(game, record + offset + 12u, d);
         }
-        put(game, record + 0x2Cu, word(game, entry + 0x2Cu));
+        record->f2C = entry->f2C;
     }
-    const u32 reset = func_0894CFD8(game, self, key);
-    for (u32 index = 0u; index != 2u; ++index) put(game, reset + index * 4u, 0u);
-    for (u32 index = 0u; index != 3u; ++index) put(game, reset + 0x14u + index * 4u, 0u);
-    put_float(game, reset + 8u, 1.0f);
-    put(game, reset + 0xCu, 0u);
-    put(game, reset + 0x10u, 0u);
+    const Ptr<Object_0894CFD8_result> reset = func_0894CFD8(game, self, key);
+    for (u32 index = 0u; index != 2u; ++index) reset->f0[index] = 0u;
+    for (u32 index = 0u; index != 3u; ++index) reset->f14[index] = 0u;
+    reset->f8 = 1.0f;
+    reset->fC = 0u;
+    reset->f10 = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
-        const u32 entry = reset + 0x20u + index * 0x24u;
-        put(game, entry, 0u);
-        put_float(game, entry + 4u, 1.0f);
-        put(game, entry + 8u, 0u);
-        put(game, entry + 0xCu, 0u);
-        put_float(game, entry + 0x10u, 1.0f);
-        put(game, entry + 0x14u, 0u);
-        put(game, entry + 0x18u, 0u);
-        put(game, entry + 0x1Cu, 0u);
-        put8(game, entry + 0x20u, 0u);
-        put8(game, entry + 0x21u, 0u);
+        const Ptr<Object_089554A8_result> entry = reset + 0x20u + index * 0x24u;
+        entry->f0 = 0.0f;
+        entry->f4 = 1.0f;
+        entry->f8 = 0.0f;
+        entry->fC = 0.0f;
+        entry->f10 = 1.0f;
+        entry->f14 = 0.0f;
+        entry->f18 = 0.0f;
+        entry->f1C = 0.0f;
+        entry->f20 = 0u;
+        entry->f21 = 0u;
     }
 }
 

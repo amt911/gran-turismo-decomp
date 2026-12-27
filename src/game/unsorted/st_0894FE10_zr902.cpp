@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0894FE10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
@@ -45,37 +46,37 @@ using namespace st_0894FE10_zr902;
 // Per-car ratio and gain: (object, float *ratio, u8 *flag, float *span, float *angle, float input, float gain kept by some paths).
 // Stores the clamped gain in the data object, passes the ratio to 0x0895B8C4 and returns 0 when there is nothing to compute, else 1.
 GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
-            (Game &game, u32 self, u32 out_ratio, u32 out_flag, u32 out_span, u32 out_angle, float input)) {
+            (Game &game, Ptr<Car> self, Ptr<float> out_ratio, Ptr<u8> out_flag, u32 out_span, Ptr<float> out_angle, float input)) {
     Frame frame(game, 0x60u);
 
-    const u32 car = word(game, self + 0xCu);
-    const u32 data = word(game, self + 8u);
-    const u32 kind = u8_at(game, car + 0x270u);
+    const Ptr<CarRecord> car = self->record;
+    const Ptr<CarState> data = self->state;
+    const u32 kind = car->f270.f0;
     bool limited = word(game, 0x08CF2F54u) != 0u;
-    const float scale = float_at(game, data + 0x6C4u);
+    const float scale = data->speed;
     if (kind == 0xBu) limited = true;
     put(game, frame.at(0x0u), out_span);
 
     float sum = 0.0f;
     for (u32 i = 0u; i < 4u; ++i)
-        sum = sum + float_at(game, func_08955300(game, self, i) + 0x54u);
+        sum = sum + Ptr<Wheel>(func_08955300(game, self, i))->load;
 
     float gain;
     if (sum == 0.0f || !(float_of(0x4031C71Du) < scale)) {
-        put_float(game, out_ratio, 0.0f);
+        *out_ratio = 0.0f;
         gain = 1.0f;
-        put8(game, out_flag, 0u);
-        put_float(game, out_angle, float_at(game, data + 0x520u));
+        *out_flag = 0u;
+        *out_angle = data->f520;
     } else {
         float total = 0.0f;
-        const u32 record = word(game, self + 0xCu);
+        const Ptr<CarRecord> record = self->record;
         for (u32 i = 0u; i < 4u; ++i) {
-            const u32 slot = func_08955300(game, self, i);
-            const u32 index = u8_at(game, slot + 0xE9u);
-            total = total + float_at(game, func_0894268C(game, record, i, index));
+            const Ptr<Wheel> slot = func_08955300(game, self, i);
+            const u32 index = slot->fE9;
+            total = total + Ptr<Object_0894268C_result>(func_0894268C(game, record, i, index))->f0;
         }
 
-        float current = float_at(game, data + 0x51Cu);
+        float current = data->f51C;
         const u32 boosted = func_0895BB08(game, self);
         if (boosted != 0u) {
             if (0.0f < current * input) current = current + psp_mul(input, float_at(game, 0x08CF2F58u));
@@ -83,26 +84,26 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
         }
 
         const float sine = func_08B49F68(game, current * 0.5f);
-        float ratio = psp_mul(scale, sine) / float_at(game, record);
+        float ratio = psp_mul(scale, sine) / record->f0;
         const float span = total / (scale * 4.0f);
-        put8(game, out_flag, 0u);
+        *out_flag = 0u;
         put_float(game, word(game, frame.at(0x0u)), span);
-        put_float(game, out_angle, float_at(game, data + 0x520u));
+        *out_angle = data->f520;
         if (span < ratio) {
-            put8(game, out_flag, 1u);
-            const float base = float_at(game, record);
-            const float angle = func_08B4A430(game, psp_mul(span, base), float_at(game, data + 0x6C4u));
-            put_float(game, out_angle, angle + angle);
+            *out_flag = 1u;
+            const float base = record->f0;
+            const float angle = func_08B4A430(game, psp_mul(span, base), data->speed);
+            *out_angle = angle + angle;
             if (limited) ratio = span;
         } else if (ratio < -span) {
-            put8(game, out_flag, 1u);
-            const float base = float_at(game, record);
-            const float angle = func_08B4A430(game, psp_mul(span, base), float_at(game, data + 0x6C4u));
-            put_float(game, out_angle, angle * -2.0f);
+            *out_flag = 1u;
+            const float base = record->f0;
+            const float angle = func_08B4A430(game, psp_mul(span, base), data->speed);
+            *out_angle = angle * -2.0f;
             if (limited) ratio = -span;
         }
 
-        const float limit_span = float_at(game, data + 0x6F8u);
+        const float limit_span = data->f6F8;
         if (ratio * limit_span <= 0.0f) {
             const float extent = magnitude_zr902(scale * limit_span * 4.0f / total);
             gain = gain_curve_zr902(game, extent, 0x10u, 0xCu, 0x14u);
@@ -135,11 +136,11 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
                 }
             }
         }
-        put_float(game, out_ratio, ratio);
+        *out_ratio = ratio;
     }
 
-    put_float(game, data + 0x564u, gain);
-    func_0895B8C4(game, self, float_at(game, out_ratio));
+    data->f564 = gain;
+    func_0895B8C4(game, self, *out_ratio);
 }
 
 } // namespace gt::game
