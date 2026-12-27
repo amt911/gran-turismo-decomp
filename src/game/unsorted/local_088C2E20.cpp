@@ -92,8 +92,9 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, u32 self)) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x088DC974 (a0 = owner, a1 = mode): selection sort over the index list 0x088D9F80(owner) builds in the frame. Each
-// candidate's key is 0x088D4D14(owner+4, index) scaled by 1001 when positive, plus a penalty from 0x088DC90C (0xF4240,
-// or 0x1E8480 when it answers 3); mode 2 / 4 sorts descending (the flag at sp+0x14), any other non-zero mode ascending.
+// candidate's key is 0x088DAA64(owner, index), plus 1000 times 0x088D4D14(owner+4, index) when that is positive, plus a
+// penalty from 0x088DC90C (0xF4240, or 0x1E8480 when it answers 3); mode 2 / 4 sorts descending (the flag at sp+0x14), any
+// other non-zero mode ascending.
 // The sorted list goes through 0x088D4D48(owner+4, permutations); v0 is that call's (a1 == 0 leaves v0 untouched).
 GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, u32 owner, u32 mode)) {
     if (mode == 0u) return;
@@ -109,9 +110,9 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, u32 owner, u32 mode))
         if (!(static_cast<s32>(lowest) < static_cast<s32>(total - 1u))) break;
         const u32 at = word(game, frame.at(0x10u));
         u32 current = static_cast<u32>(static_cast<s16>(u16_at(game, at)));  // s6
-        func_088DAA64(game, owner, current);
-        u32 best = RaceParameter_delay_start_second(game, owner + 4u, current);
-        if (static_cast<s32>(best) > 0) best = best + best * 1000u;
+        u32 best = func_088DAA64(game, owner, current);
+        const u32 best_delay = RaceParameter_delay_start_second(game, owner + 4u, current);
+        if (static_cast<s32>(best_delay) > 0) best += best_delay * 1000u;
         {
             const u32 penalty = func_088DC90C(game, owner, current);
             if (penalty == 0u) best += 0xF4240u;
@@ -124,9 +125,9 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, u32 owner, u32 mode))
             const u32 total_now = func_088D9F80(game, owner);
             if (!(static_cast<s32>(index) < static_cast<s32>(total_now))) break;
             const u32 element = static_cast<u32>(static_cast<s16>(u16_at(game, slot)));  // s1
-            func_088DAA64(game, owner, element);
-            u32 key = RaceParameter_delay_start_second(game, owner + 4u, element);
-            if (static_cast<s32>(key) > 0) key = key + key * 1000u;
+            u32 key = func_088DAA64(game, owner, element);
+            const u32 key_delay = RaceParameter_delay_start_second(game, owner + 4u, element);
+            if (static_cast<s32>(key_delay) > 0) key += key_delay * 1000u;
             const u32 penalty = func_088DC90C(game, owner, element);
             if (penalty == 0u) key += 0xF4240u;
             else if (penalty == 3u) key += 0x1E8480u;

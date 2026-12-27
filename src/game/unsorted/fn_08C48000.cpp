@@ -101,8 +101,9 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, u32 self, u32 first, 
     if (word(game, self + 0xCu) != 0u) {
         func_08C46DAC(game, word(game, self + 0xCu), index_of(first_c), self, second_b);
     }
-    put(game, frame.at(0x1Cu), first_c);  // the step call's delay slot
-    const u32 step = func_08C46D74(game, first_c, frame.at(0x10u), first_c);
+    const u32 current = word(game, frame.at(0x18u));  // read again after the call above
+    put(game, frame.at(0x1Cu), current);  // the step call's delay slot
+    const u32 step = func_08C46D74(game, current, frame.at(0x10u), first_c);
     const s32 first_offset = static_cast<s16>(static_cast<u16>(step));
     u32 following = 0u;
     if (first_offset >= 0) {
@@ -115,9 +116,10 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, u32 self, u32 first, 
         u32 previous = first_c;
         node = following;
         for (;;) {
-            put(game, frame.at(0x1Cu), word(game, frame.at(0x18u)));  // the lookup call's delay slot
             func_08C46DAC(game, previous, index_of(node), self, node);
-            const u32 answer = func_08C46D74(game, word(game, frame.at(0x18u)), frame.at(0x10u), node);
+            const u32 position = word(game, frame.at(0x18u));
+            put(game, frame.at(0x1Cu), position);  // the lookup call's delay slot
+            const u32 answer = func_08C46D74(game, position, frame.at(0x10u), node);
             const s32 offset = static_cast<s16>(static_cast<u16>(answer));
             u32 next = 0u;
             if (offset >= 0) {

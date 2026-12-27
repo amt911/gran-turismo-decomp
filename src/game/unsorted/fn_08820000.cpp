@@ -226,10 +226,10 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         if (begin != 0u)
             func_08A5BC54(game, begin);
     };
-    // a copy of the vector at `from` into `to` (elements of `mask`-aligned size) through `copier`
-    const auto copy_vector = [&](u32 to, u32 from_begin, u32 from_end, u32 mask,
-                                 u32 copier, u32 tag) {
-        const u32 bytes = (from_end - from_begin) & ~mask;
+    // a copy of the vector at `from` into `to` (elements of `mask`-aligned size) through `copier`; the range is read
+    // once for the size and again after the allocation for the copy
+    const auto copy_vector = [&](u32 to, u32 from, u32 mask, u32 copier, u32 tag) {
+        const u32 bytes = (word(game, from + 4u) - word(game, from)) & ~mask;
         put(game, to, 0u);
         put(game, to + 4u, 0u);
         put(game, to + 8u, 0u);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         put(game, to + 8u, block + bytes);
         put(game, to, block);
         put(game, to + 4u, block);
-        put(game, to + 4u, call_pointer(game, copier, {from_begin, from_end, block, tag}).v0);
+        put(game, to + 4u, call_pointer(game, copier, {word(game, from), word(game, from + 4u), block, tag}).v0);
     };
     const u32 list_ref = at(0x14u);
     func_08A98674(game, list_ref, args);
@@ -281,10 +281,10 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         put(game, parsed + 8u, 0u);
         func_08821A98(game, parsed, text);
         const u32 entry = i * 24u + word(game, table);
-        copy_vector(at(0x24u), word(game, parsed), word(game, parsed + 4u), 1u, 0x08B8A654u, at(7u));
+        copy_vector(at(0x24u), parsed, 1u, 0x08B8A654u, at(7u));
         put(game, at(0x60u), key_low);
         put(game, at(0x64u), key_high);
-        copy_vector(at(0x68u), word(game, at(0x24u)), word(game, at(0x28u)), 1u, 0x08B8A654u, at(6u));
+        copy_vector(at(0x68u), at(0x24u), 1u, 0x08B8A654u, at(6u));
         put(game, entry + 4u, word(game, at(0x64u)));
         put(game, entry, word(game, at(0x60u)));
         func_08B8AD88(game, entry + 8u, at(0x68u));
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
     }
     const u32 result = at(0xCu);
     func_08A983E8(game, result, list_ref);
-    copy_vector(at(0x18u), word(game, table), word(game, table + 4u), 7u, 0x08B8AF08u, at(2u));
+    copy_vector(at(0x18u), table, 7u, 0x08B8AF08u, at(2u));
     func_08B8A8A8(game, result, at(0x18u), flag);
     drop(at(0x18u), 0x08B8A9E0u, at(1u), 3u);
     gt_core_holder_destroy(game, result);

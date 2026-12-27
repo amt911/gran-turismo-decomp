@@ -778,10 +778,10 @@ GT_FUNCTION(0x088FEB9Cu, func_088FEB9C, Void, (Game &game, u32 self, u32 source)
                                     const u32 strong = word(game, old + 4u);
                                     put(game, old + 4u, strong - 1u);
                                     if (strong == 1u) {
-                                                          call_pointer(game, word(game, word(game, old) + 8u), {old, first});
+                                                          call_pointer(game, word(game, word(game, old) + 8u), {old});
                                                           const u32 weak = word(game, old + 8u);
                                                           put(game, old + 8u, weak - 1u);
-                                                          if (weak == 1u) (void)call_pointer(game, word(game, word(game, old) + 0xCu), {old, first});
+                                                          if (weak == 1u) (void)call_pointer(game, word(game, word(game, old) + 0xCu), {old});
                                                       }
                                 }
                                 put(game, slot, first);
@@ -797,10 +797,10 @@ GT_FUNCTION(0x088FEB9Cu, func_088FEB9C, Void, (Game &game, u32 self, u32 source)
                                       const u32 strong = word(game, old + 4u);
                                       put(game, old + 4u, strong - 1u);
                                       if (strong == 1u) {
-                                                            call_pointer(game, word(game, word(game, old) + 8u), {old, second});
+                                                            call_pointer(game, word(game, word(game, old) + 8u), {old});
                                                             const u32 weak = word(game, old + 8u);
                                                             put(game, old + 8u, weak - 1u);
-                                                            if (weak == 1u) (void)call_pointer(game, word(game, word(game, old) + 0xCu), {old, second});
+                                                            if (weak == 1u) (void)call_pointer(game, word(game, word(game, old) + 0xCu), {old});
                                                         }
                                   }
                                   put(game, slot, second);
