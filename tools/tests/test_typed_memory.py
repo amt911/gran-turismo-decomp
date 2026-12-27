@@ -371,3 +371,24 @@ def test_a_variable_after_the_block_of_another_with_its_name():
     lines = "const u32 one = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\nif (n != 0u) {\nconst u32 one = word(game, self + 8u);\nput(game, one + 0x20u, 1u);\n}\nput(game, one + 0x14u, 1u);"
     out = body(rewritten(function(A, ["self", "n"], lines)).text, A).splitlines()
     assert out[0] == "const Ptr<Object_08940000_one> one = self->f4;" and out[3] == "const Ptr<Object_08940000_one_v2> one = self->f8;" and out[-1] == "one->f14 = 1u;"
+
+
+def test_a_helper_of_another_form_that_changes_its_argument():
+    helper = "static u32 look(Runtime &rt, AllegrexContext &ctx, u32 &buffer, u32 &cached) {\nbuffer = 0u;\nreturn cached;\n}\n"
+    lines = "u32 one = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\nlook(game.rt, game.ctx, one, n);"
+    text = rewritten(helper + function(A, ["self", "n"], lines)).text
+    assert body(text, A).splitlines()[0] == "u32 one = self->f4;"
+
+
+def test_a_choice_in_a_choice_is_of_numbers_when_one_of_them_is():
+    lines = ("const u32 one = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\nconst u32 other = word(game, self + 4u);\nput(game, other + 0x14u, 1u);\n"
+             "u32 best;\nbest = n == 1u ? one : (n == 2u ? other : one);\ncount(game, best & 3u);\nbest &= 1u;")
+    out = body(rewritten(function(A, ["self", "n"], lines)).text, A).splitlines()
+    assert out[5] == "best = n == 1u ? one.address : (n == 2u ? other.address : one.address);"
+
+
+def test_a_place_in_what_a_lambda_gives():
+    lines = "const auto item_of = [&] {\nconst u32 item = word(game, self + 4u);\nput(game, item + 0x10u, 1u);\nreturn item;\n};\nput(game, item_of() + 0x28u, 1u);\nfunc_08944000(game, item_of() + 0x28u);"
+    callee = function(B, ["self"], "put(game, self, 1u);\nput(game, self + 4u, 1u);\nput(game, self + 8u, 1u);").replace(f"{B:08X}", "08944000")
+    out = body(rewritten(callee + function(A, ["self"], lines)).text, A).splitlines()
+    assert "pointer_cast" not in out[-1]

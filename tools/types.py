@@ -61,6 +61,7 @@ _FUNCTION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-F]{8})u,\s*(\w+),\s*(\w+),\s*
 _HELPER = re.compile(r"^(?:\[\[\w+\]\] )?(?:inline |static |constexpr )*[\w:<>]+ (\w+)\(Game &game([^()]*)\) \{", re.MULTILINE)
 _NUMBER = re.compile(r"(?:0x[0-9A-Fa-f]+|\d+)u?$")
 _CONSTANT = re.compile(r"\b(k\w+) = (0x[0-9A-Fa-f]+|\d+)u?;")
+_CHANGING = re.compile(r"\b(\w+)(?: = \[[^\]]*\])?\(([^()]*\bu32 &[^()]*)\)[^;{]*\{")
 _BLANK, _ELSE = re.compile(r"\s*"), re.compile(r"\s*else\b(\s*if (?=\())?")
 _ASSIGNED = re.compile(r"(?<![\w.>])(?:const )?(u32 |(?:[su](?:8|16|32|64)|float|double|bool|auto|char|Single|std::\w+) )?(\w+)(?: = (?!=)|;)")
 _CALL = re.compile(r"(?<![\w.:>])(\w+)\(game(?=[,)])")
@@ -169,6 +170,7 @@ class Function:
     moves: dict[str, int] = field(default_factory=dict)  # `wheel += 0x118u`: how far (1: not known)
     versions: dict[str, list[tuple[int, int]]] = field(default_factory=dict)  # variable → where each of its lives starts
     scopes: dict[tuple[str, int], tuple[int, int]] = field(default_factory=dict)  # a life → that of its declaration, and where the block of that ends
+    changing: Mapping[str, set[int]] = field(default_factory=dict)  # what takes `u32 &`, and which arguments, from the last one: 1, 2…
     others: set[tuple[str, int]] = field(default_factory=set)  # lives of a number or a float of the same name as an address
 
     def variable(self, name: str, at: int) -> Node | None:
@@ -293,10 +295,14 @@ def read_functions(sources: Mapping[str, str]) -> list[Function]:
         for m in _FUNCTION.finditer(clean):
             names[m[2]] = m[1]
             here.append((m[1], int(m[1], 16), m[4], m[3], m.end() - 1))
+        changing: dict[str, set[int]] = defaultdict(set)
+        for m in _CHANGING.finditer(clean):
+            given = m[2].split(",")
+            changing[m[1]] |= {len(given) - n for n, x in enumerate(given) if re.match(r"\s*u32 &", x)}
         for key, address, parameters, kind, start in here:
             body = masked(expand_accessors(one_declaration_each(text[start:closing(clean, start) + 1])))
             found.append(Function(key, address, _parameters(parameters), body, kind, helpers, constants, {m[1]: m[2] for m in _LAMBDA.finditer(body)},
-                                  [(m[1], m.start(2), closing(body, m.end() - 1), _parameters(m[2])) for m in _INNER.finditer(body)]))
+                                  [(m[1], m.start(2), closing(body, m.end() - 1), _parameters(m[2])) for m in _INNER.finditer(body)], changing=changing))
     for function in found:
         function.calls = ChainMap(function.calls, names)
     by_key = {f.key: f for f in found}

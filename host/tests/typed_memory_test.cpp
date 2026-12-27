@@ -184,6 +184,23 @@ int main() {
     const Ptr<Node> cast = gt::pointer_cast<Node>(body);
     check(cast == base, "a cast that is written");
 
+    Ptr<Vector> walk = gt::address_of(body->corners[0u]);
+    ++walk;
+    check(walk == base + 0x30u && walk++ == base + 0x30u && walk == base + 0x3Cu, "the next element, before and after");
+    --walk;
+    check(walk == base + 0x30u && (--walk)->x == body->corners[0u].x, "and the one before");
+    Ptr<gt::u8> cursor = base + 0x3Cu;
+    cursor += which;
+    check(*cursor == 7 && *cursor++ == 7, "a pointer to bytes moves by bytes");
+    cursor -= 2u;
+    check(cursor == base + 0x3Eu, "and back");
+    const Ptr<Node> nothing = nullptr;
+    check(nothing == 0u && !nothing, "nullptr is address 0");
+    gt::bits(body->ratio) = base + 0x200u;
+    const Ptr<Node> from_a_float = gt::bits(body->ratio);
+    check(from_a_float->id == 9, "a word of two uses: a float for some, a pointer for others");
+    body->ratio = 2.0f;
+
     const Ptr<Body> uncached = base | 0x40000000u;
     check(uncached->flag == 200, "the uncached mirror of an address");
     const Ptr<Body> video = 0x04000100u;

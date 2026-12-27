@@ -342,6 +342,7 @@ struct Ptr {
     template <std::integral V>
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
     constexpr Ptr(std::nullptr_t) : address(0u) {}
+    Ptr(const detail::Bits &at) : address(at) {}
     constexpr operator u32() const { return address; }
 
     T *operator->() const { return detail::host<T>(address); }

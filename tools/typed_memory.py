@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
@@ -187,18 +187,10 @@ class Rewriter:
         for m in re.finditer(rf"(?<![\w.>]){name} = (\w+)\(", body):
             if READS.get(m[1], "u32") != "u32" and body[closing(body, m.end() - 1) + 1] == ";":
                 return False
-        for m in _CALL.finditer(body) if f", {name}" in body else ():  # one that takes `u32 &` changes it
-            callee = self.solver.by_key.get(function.calls.get(m[1], ""))
-            changed = [n for n, (_, x) in enumerate(callee.parameters) if x.startswith("&")] if callee is not None else []
-            if changed:
-                given = arguments(body[m.end(1) + 1:closing(body, m.end(1))])[1:]
-                if any(n < len(given) and given[n].strip() == name for n in changed):
-                    return False
-        for of, _, _, parameters in function.inner:
-            changed = [n for n, (_, x) in enumerate(parameters) if x.startswith("&")]
-            for m in re.finditer(rf"(?<![\w.>]){of}\(", body) if changed else ():
-                given = arguments(body[m.end():closing(body, m.end() - 1)])
-                if any(n < len(given) and given[n].strip() == name for n in changed):
+        for of, changed in function.changing.items():  # one that takes `u32 &` changes it
+            for m in re.finditer(rf"(?<![\w.>]){of}\(", body):
+                given = [x.strip() for x in arguments(body[m.end():closing(body, m.end() - 1)])]
+                if any(n <= len(given) and given[-n] == name for n in changed):
                     return False
         return True
 
@@ -366,8 +358,9 @@ class Rewriter:
             shown = [x or self.translate(y.strip(), at) for x, y in zip(shown, both, strict=True)]  # each of the same type
             return f"{self.translate(condition, at)} ? " + " : ".join(x if x == "nullptr" or re.match(r"Ptr<|pointer_cast<|address_of\(", x) or self._class_of(x, at) == wanted else f"Ptr<{wanted}>({x})" for x in shown)
         whole = self.pointer(expression, at)
-        if (own := re.match(r"(\w+)\(", _inner(expression))) and self._gives_a_pointer(own[1]) not in (None, wanted):
-            return f"pointer_cast<{wanted}>({self.translate(_inner(expression), at)})"
+        inside = _inner(expression)
+        if (own := re.match(r"(\w+)\(", inside)) and closing(inside, own.end() - 1) == len(inside) - 1 and self._gives_a_pointer(own[1]) not in (None, wanted):
+            return f"pointer_cast<{wanted}>({self.translate(inside, at)})"
         if whole is not None:
             if whole[1] == wanted:
                 return whole[0] if not whole[0].startswith("Ptr<") else self.translate(expression, at)
@@ -410,13 +403,16 @@ class Rewriter:
 
     def _pointers_or_numbers(self, text: str, at: int | None = None) -> list[int]:
         """Where a pointer of `cond ? pointer : number` ends: that has no type, but its address has."""
-        out = []
+        out: dict[int, tuple[list[int], list[int]]] = defaultdict(lambda: ([], []))  # by statement: those, and pointers on both sides
         for m in re.finditer(r" \? (\w+)(?= : )(?: : (\w+)(?=[,;)]|$))?|(?<= : )(\w+)(?=[,;)]|$)", text) if " ? " in text else ():
             places = [m.start(n) if at is None else at for n in (1, 2, 3)]
             kinds = [self._class_of(m[n], x) if m[n] else None for n, x in zip((1, 2, 3), places, strict=True)]
-            if kinds[0] is None or kinds[0] != kinds[1]:
-                out += [m.end(n) for n in (1, 2, 3) if kinds[n - 1] is not None and (n != 3 or " ? " in text[:m.start()].rpartition(";")[2])]
-        return out
+            apart, same = out[text.rfind(";", 0, m.start())]
+            if kinds[0] is not None and kinds[0] == kinds[1]:
+                same += [m.end(1), m.end(2)]
+            else:
+                apart += [m.end(n) for n in (1, 2, 3) if kinds[n - 1] is not None and (n != 3 or " ? " in text[:m.start()].rpartition(";")[2])]
+        return sorted(x for apart, same in out.values() for x in (apart + same if apart else ()))  # `a ? x : (b ? y : z)` has one type
 
     def _call(self, name: str, given: list[str], before: str, after: str, at: int) -> str:
         """What to write for a call."""
