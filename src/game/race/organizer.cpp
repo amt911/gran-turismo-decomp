@@ -185,8 +185,8 @@ GT_FUNCTION(0x0885EC80u, func_0885EC80, Void, (Game &game, u32 handle, u32 first
 GT_FUNCTION(0x0885ED58u, func_0885ED58, Void, (Game &game, u32 handle, u32 entry, u32 slot, u32 value)) {
     Frame frame(game, 0x10u);
     u32 index = slot;
-    if (signed_of(index) < 0) index = func_088F8A14(game, data_of(game, handle).unk_5B4(), entry);
-    const u32 record = func_088F8CC0(game, data_of(game, handle).unk_5B4(), entry, index);
+    if (signed_of(index) < 0) index = func_088F8A14(game, u32(data_of(game, handle).unk_5B4()), entry);
+    const u32 record = func_088F8CC0(game, u32(data_of(game, handle).unk_5B4()), entry, index);
     frame.close();
     func_08896EFC(game, record + 32u, value);
 }
