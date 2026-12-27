@@ -125,6 +125,7 @@ add_library(gt_host_objs OBJECT
     host/direct_call.cpp
     host/guest_call.cpp
     host/fiber.cpp
+    host/typed_memory.cpp
     host/kernel_isolation.cpp
     host/ge_trace.cpp
     host/psmf.cpp
@@ -489,7 +490,7 @@ target_link_libraries(guest_view_tests PRIVATE psprecomp_core)
 add_test(NAME guest_view COMMAND guest_view_tests)
 # Pointers and structs over the game's memory, in both forms, and the mistakes the compiler refuses.
 foreach(form checked plain)
-    add_executable(typed_memory_${form}_tests host/tests/typed_memory_test.cpp)
+    add_executable(typed_memory_${form}_tests host/tests/typed_memory_test.cpp host/typed_memory.cpp)
     target_include_directories(typed_memory_${form}_tests PRIVATE include)
     target_link_libraries(typed_memory_${form}_tests PRIVATE psprecomp_core)
     add_test(NAME typed_memory_${form} COMMAND typed_memory_${form}_tests)

@@ -4782,3 +4782,25 @@ To find the function: link the game with half of the files from the other form's
 Rule: a class that stands for something in memory defines its copy assignment.
 
 Found: 2026-12-27 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp
+
+## A script that splits an expression by one operator must know which operators bind less
+
+The converter to structs read `self + 0x1A0u - i * 0x2Cu` as element `0x1A0 - i` of an array of 0x2C bytes: it split the term `0x1A0u - i * 0x2Cu` at
+` * ` and took all of the left side for the index. The result compiled in both forms, every field was in its place and the source looked right. The
+check of instructions only said "different", as it does for thousands of functions whose registers change. Random inputs against the original found it
+(`08BDD140`, `088A48C8`), and it had spoilt the structs of 49 sources.
+Rule: an operand ends at any operator that binds less (`_LOOSER` in `tools/types.py`), unless it is in parentheses. And a converted function whose
+instructions change is run against the original, however obvious the change looks.
+
+Found: 2026-12-27 · tools/types.py, tools/tests/test_typed_memory.py
+
+## The address of a field of nothing is a number, not an access
+
+`address_of(list->first)` with an empty list is address 0: the game works out such addresses all the time (a `std::vector` without elements) and never
+reads them. The plain form of `include/gt/memory.hpp` turns the pointer into a host address before the field is named, found no memory there and
+stopped the game at start-up (`08C3D298`). The checked form only adds numbers, so the gate, the random inputs and the unit tests saw nothing; the
+first run of `tools/both_forms.sh` over the whole game did.
+Fix: an address without memory lands in 4 GB of address space that is reserved and has no memory (`host/typed_memory.cpp`); `address_of` turns it back
+into the same number, and a read or a write there stops the program.
+
+Found: 2026-12-28 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp

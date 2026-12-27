@@ -5,10 +5,14 @@
 #include "psprecomp/runtime.hpp"
 
 #include <bit>
+#include <csignal>
 #include <cstdio>
 #include <exception>
 #include <string>
 #include <type_traits>
+
+#include <sys/wait.h>
+#include <unistd.h>
 
 namespace {
 
@@ -85,6 +89,25 @@ std::string thrown(F &&f) {
         return e.what();
     }
     return "";
+}
+
+// Whether `what` ends the program: the checked form throws; the plain one touches memory that is not there.
+template <typename F>
+bool stops(F what) {
+    std::fflush(nullptr);
+    const pid_t child = fork();
+    if (child == 0) {
+        std::signal(SIGSEGV, SIG_DFL);
+        try {
+            what();
+        } catch (const std::exception &) {
+            _exit(1);
+        }
+        _exit(0);
+    }
+    int status = 0;
+    waitpid(child, &status, 0);
+    return WIFSIGNALED(status) ? WTERMSIG(status) == SIGSEGV : WEXITSTATUS(status) == 1;
 }
 
 } // namespace
@@ -208,13 +231,17 @@ int main() {
     check(memory.load32(0x04000104u) == 77u && video->count == 77u, "video memory");
 
     const Ptr<Body> null = 0u;
-    const std::string expected = thrown([&] { (void)memory.load32(0u); });
-    const std::string got = thrown([&] { (void)static_cast<u32>(null->count); });
-    check(!expected.empty() && !got.empty(), "a null pointer throws");
+    volatile u32 seen = 0u;  // a value that nobody uses is not read at all
+    check(stops([&] { seen = null->count; }) && stops([&] { null->count = 1u; }), "a read or a write through a null pointer stops the game");
+    check(!stops([&] { body->count = 1u; }), "and one through a good pointer does not");
 #ifndef GT_PLAIN_MEMORY
     check(thrown([&] { (void)static_cast<gt::u8>(null->flag); }) == thrown([&] { (void)memory.load8(0u); }), "the same error as the access by address");
 #endif
-    check(!thrown([&] { null->count = 1u; }).empty(), "and so does a store");
+    // An empty list is a null pointer, and the game works out where its elements would be without reading them.
+    const Ptr<Vector> none = 0u, past = 0x0A000000u, high = 0xFFFFFF00u;
+    check(gt::address_of(none->x) == 0u && gt::address_of(none->z) == 8u && gt::address_of(none[3u].y) == 0x28u, "the address of a field of nothing");
+    check(gt::address_of(past->x) == 0x0A000000u && gt::address_of(past->z) == 0x0A000008u, "and of one after the end of the memory");
+    check(gt::address_of(high->z) == 0xFFFFFF08u, "and of one that is no address");
 
     const Ptr<Table> table = 0x08800100u;
     table->first.entries[1u].key = 5u;

@@ -20,7 +20,7 @@ play() { # NAME BUILD CLOCK ROUTE
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=$3 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 \
         GT_RAM_DUMP=$d/ram:3000,6000,9000,12000,15000,18000,20000 LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=config/pad_routes/$4.pad \
         systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout 700 "$2/gt_native" --max-seconds 650 --decomp on > "$d/log" 2>&1
-    echo "$? $(grep -ac 'script done' "$d/log")" > "$d/end"
+    echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
 }
 
 differ() { # ROUTE NAME: what differs from the first run of the checked form
