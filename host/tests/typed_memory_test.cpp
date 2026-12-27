@@ -1,0 +1,187 @@
+// Unit tests of pointers and structs over the game's memory (include/gt/memory.hpp). Built twice: in the checked form and, with
+// GT_PLAIN_MEMORY, in the plain one. Both must give the same answers.
+#include "gt/memory.hpp"
+
+#include "psprecomp/runtime.hpp"
+
+#include <bit>
+#include <cstdio>
+#include <exception>
+#include <string>
+#include <type_traits>
+
+namespace {
+
+using gt::Ptr;
+using gt::u32;
+
+int failures = 0;
+
+void check(bool condition, const char *what) {
+    if (!condition) {
+        std::fprintf(stderr, "FAIL: %s\n", what);
+        ++failures;
+    }
+}
+
+GT_STRUCT_DECLARE(Node);
+GT_STRUCT_DECLARE(Body);
+
+GT_STRUCT(Vector, 0xC) {
+    GT_STRUCT_BEGIN(Vector, 0xC)
+    GT_MEMBER(float, x, 0x0);
+    GT_MEMBER(float, y, 0x4);
+    GT_MEMBER(float, z, 0x8);
+};
+
+GT_STRUCT(Node, 0x10) {
+    GT_STRUCT_BEGIN(Node, 0x10)
+    GT_MEMBER(gt::u16, id, 0x2);
+    GT_MEMBER(Ptr<Node>, next, 0x4);
+    GT_MEMBER(Ptr<Body>, body, 0x8);
+};
+
+GT_STRUCT(Body, 0x80) {
+    GT_STRUCT_BEGIN(Body, 0x80)
+    GT_MEMBER(gt::u8, flag, 0x0);
+    GT_MEMBER(gt::s8, offset, 0x1);
+    GT_MEMBER(gt::u16, half, 0x2);
+    GT_MEMBER(gt::u32, count, 0x4);
+    GT_MEMBER(float, ratio, 0x8);
+    GT_MEMBER(gt::be16, big_half, 0xC);
+    GT_MEMBER(gt::s16, signed_half, 0xE);
+    GT_MEMBER(gt::be32, big_word, 0x10);
+    GT_MEMBER(gt::s32, signed_word, 0x14);
+    GT_MEMBER(Vector, position, 0x18);
+    GT_MEMBER(Vector[2], corners, 0x24);
+    GT_MEMBER(gt::u8[4], bytes, 0x3C);
+    GT_MEMBER(Node, node, 0x40);
+    GT_MEMBER(Ptr<float>, curve, 0x50);
+    GT_MEMBER(float, other, 0x54);
+    GT_MEMBER(Ptr<Vector>[2], pointers, 0x58);
+};
+
+template <typename F>
+std::string thrown(F &&f) {
+    try {
+        f();
+    } catch (const std::exception &e) {
+        return e.what();
+    }
+    return "";
+}
+
+} // namespace
+
+int main() {
+    psprecomp::Runtime rt;
+    auto &memory = rt.memory();
+    gt::use_memory(memory);
+    constexpr u32 base = 0x08900000u;
+    const Ptr<Body> body = base;
+
+    static_assert(sizeof(Ptr<Body>) == 4u, "a pointer is four bytes, as on the console");
+    static_assert(!std::is_convertible_v<Ptr<Body>, Ptr<Node>>, "a pointer to one struct is not a pointer to another");
+
+    body->flag = 0xAB;
+    check(memory.load8(base) == 0xABu && body->flag == 0xAB, "u8 at +0");
+    memory.store8(base + 1u, 0xFEu);
+    check(body->offset == -2, "s8 is signed");
+    body->half = 0x1234;
+    check(memory.load16(base + 2u) == 0x1234u, "u16 at +2");
+    body->count = 0xDEADBEEFu;
+    check(memory.load32(base + 4u) == 0xDEADBEEFu && body->count == 0xDEADBEEFu, "u32 at +4");
+    body->ratio = 1.5f;
+    check(memory.load32(base + 8u) == std::bit_cast<u32>(1.5f) && body->ratio == 1.5f, "float at +8");
+    memory.store16(base + 0xEu, 0x8000u);
+    check(body->signed_half == -32768, "s16 is signed");
+    body->signed_word = -5;
+    check(memory.load32(base + 0x14u) == 0xFFFFFFFBu && body->signed_word < 0, "s32 is signed");
+    body->big_half = 0x1234;
+    check(memory.load16(base + 0xCu) == 0x3412u && body->big_half == 0x1234, "be16 is swapped");
+    body->big_word = 0x11223344u;
+    check(memory.load32(base + 0x10u) == 0x44332211u && body->big_word == 0x11223344u, "be32 is swapped");
+
+    body->position.y = 2.0f;
+    check(memory.load32(base + 0x1Cu) == std::bit_cast<u32>(2.0f) && body->position.y == 2.0f, "a struct inside a struct");
+    body->corners[1].z = 3.0f;
+    check(memory.load32(base + 0x24u + 0xCu + 8u) == std::bit_cast<u32>(3.0f), "an array of structs");
+    const u32 which = 3u;
+    body->bytes[which] = 7;
+    check(memory.load8(base + 0x3Fu) == 7u && body->bytes[3u] == 7, "an array of bytes with a variable index");
+
+    body->other = body->ratio;
+    check(memory.load32(base + 0x54u) == std::bit_cast<u32>(1.5f), "a field assigned from a field of the same kind copies the value");
+    body->position.x = body->position.y;
+    check(body->position.x == 2.0f, "and inside the same struct");
+    body->count += 1u;
+    check(body->count == 0xDEADBEF0u, "a compound assignment");
+    body->count &= 0xFFFFu;
+    check(body->count == 0xBEF0u, "and another");
+    body->count |= 0x10000u;
+    body->count ^= 0x30000u;
+    body->count -= 0x20000u;
+    check(body->count == 0xBEF0u, "or, exclusive or, minus");
+    body->ratio *= 2.0f;
+    body->ratio *= 0.5f;
+    check(body->ratio == 1.5f, "times");
+    const float larger = body->ratio < body->position.y ? body->position.y : body->ratio;
+    check(larger == 2.0f, "two fields as the arms of a conditional");
+    body->flag = 200;
+    check(body->flag - 201 == -1, "a u8 is promoted as in C++");
+    check(gt::bits(body->ratio) == 0x3FC00000u, "the bits of a float field");
+    gt::bits(body->ratio) = 0x40000000u;
+    check(body->ratio == 2.0f, "and written");
+
+    const Ptr<Node> first = base + 0x100u, second = base + 0x200u;
+    body->node.next = first;
+    first->next = second;
+    second->id = 9;
+    second->body = body;
+    check(memory.load32(base + 0x44u) == base + 0x100u, "a pointer field holds the address");
+    check(body->node.next->next->id == 9, "two pointer fields followed");
+    check(body->node.next->next->body->count == 0xBEF0u, "back to the first struct, which was only declared");
+    const Ptr<Node> copy = body->node.next;
+    check(copy == first && copy != second && copy != 0u, "a pointer read from a field");
+    body->node.next = 0u;
+    check(!body->node.next && body->node.next == 0u, "a null pointer field");
+    const u32 address = body;
+    check(address == base && static_cast<u32>(first->next) == base + 0x200u, "a pointer where an address is expected");
+
+    body->curve = base + 0x300u;
+    body->curve[2u] = 4.0f;
+    check(memory.load32(base + 0x308u) == std::bit_cast<u32>(4.0f) && *Ptr<float>(base + 0x308u) == 4.0f, "a pointer to floats");
+    check(gt::address_of(body->corners[1]) == base + 0x30u, "the address of an element");
+    check(gt::address_of(body->ratio) == base + 8u, "the address of a field");
+    const Ptr<Vector> corner = gt::address_of(body->corners[1]);
+    check(corner->z == 3.0f, "a pointer to the middle of a struct");
+    body->pointers[1] = corner;
+    check(body->pointers[1]->z == 3.0f, "an array of pointers");
+    const Ptr<Ptr<Node>> link = gt::address_of(first->next);
+    check(link == base + 0x104u && (*link)->id == 9, "the address of a pointer field");
+    check(Ptr<Vector>(base + 0x24u)[1u].z == 3.0f, "a pointer as an array of structs");
+    const Ptr<Node> cast = gt::pointer_cast<Node>(body);
+    check(cast == base, "a cast that is written");
+
+    const Ptr<Body> uncached = base | 0x40000000u;
+    check(uncached->flag == 200, "the uncached mirror of an address");
+    const Ptr<Body> video = 0x04000100u;
+    video->count = 77u;
+    check(memory.load32(0x04000104u) == 77u && video->count == 77u, "video memory");
+
+    const Ptr<Body> null = 0u;
+    const std::string expected = thrown([&] { (void)memory.load32(0u); });
+    const std::string got = thrown([&] { (void)static_cast<u32>(null->count); });
+    check(!expected.empty() && !got.empty(), "a null pointer throws");
+#ifndef GT_PLAIN_MEMORY
+    check(thrown([&] { (void)static_cast<gt::u8>(null->flag); }) == thrown([&] { (void)memory.load8(0u); }), "the same error as the access by address");
+#endif
+    check(!thrown([&] { null->count = 1u; }).empty(), "and so does a store");
+
+    static_assert(gt::detail::fits(0x4u, 4u, 4u, 0x10u) && !gt::detail::fits(0xEu, 4u, 4u, 0x10u) && !gt::detail::fits(0x2u, 4u, 4u, 0x10u),
+                  "a field outside its struct, or not aligned, does not compile");
+    static_assert(gt::bytes_of<Body> == 0x80u && gt::bytes_of<Vector[2]> == 0x18u && gt::bytes_of<Ptr<Body>> == 4u);
+
+    if (failures == 0) std::puts("typed_memory: all tests passed");
+    return failures == 0 ? 0 : 1;
+}
