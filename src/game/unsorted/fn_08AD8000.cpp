@@ -307,10 +307,10 @@ GT_FUNCTION(0x08AD8E24u, func_08AD8E24, Void, (Game &game, u32 dst, u32 src)) {
 // sum (bit 11); the masks +0x2 and flags +0x0 are or-ed in.
 GT_FUNCTION(0x08AD8E84u, func_08AD8E84, Void, (Game &game, u32 dest, u32 source)) {
     u32 answer = 0u;
-    auto s16 = [&](u32 at) { return s16_at(game, at); };
-    const s32 mask = s16(source + 2u);
+    auto half_at = [&](u32 at) { return s16_at(game, at); };
+    const s32 mask = half_at(source + 2u);
     if (mask != 0) {
-        const s32 have = s16(dest + 2u);
+        const s32 have = half_at(dest + 2u);
         for (u32 bit = 2u; bit < 13u; ++bit) {
             if (((mask >> bit) & 1) == 0) continue;
             const u32 to = dest + 4u + (bit - 2u) * 2u, from = source + 4u + (bit - 2u) * 2u;
@@ -322,13 +322,13 @@ GT_FUNCTION(0x08AD8E84u, func_08AD8E84, Void, (Game &game, u32 dest, u32 source)
             } else if (bit == 11u) {
                 put16(game, dest + 22u, static_cast<u16>(u16_at(game, dest + 22u) + u16_at(game, source + 22u)));
             } else {
-                const auto product = static_cast<u32>(s16(to) * s16(from));
+                const auto product = static_cast<u32>(half_at(to) * half_at(from));
                 put16(game, to, static_cast<u16>(static_cast<u32>(static_cast<s32>(product) >> 12)));
             }
         }
-        put16(game, dest + 2u, static_cast<u16>(s16(dest + 2u) | mask));
+        put16(game, dest + 2u, static_cast<u16>(half_at(dest + 2u) | mask));
     }
-    answer = static_cast<u32>(s16(dest) | s16(source));
+    answer = static_cast<u32>(half_at(dest) | half_at(source));
     put16(game, dest, static_cast<u16>(answer));
 }
 

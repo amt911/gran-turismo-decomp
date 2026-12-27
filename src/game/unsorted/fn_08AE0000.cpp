@@ -810,8 +810,8 @@ GT_FUNCTION(0x08AE3828u, func_08AE3828, Void, (Game &game, u32 self, u32 request
     answer = func_08ADC1CC(game, handle);
     if (answer == 0u) return;
     if (const u32 sound = func_08ADBFE0(game, handle, a, b); sound != 0u) {
-        const auto s16 = [&](u32 at) { return static_cast<u32>(s16_at(game, at)); };
-        if (const u32 voice = func_08AE3158(game, self, owner, 0u, s16(sound + 8u), s16(sound + 10u)); voice != 0u) {
+        const auto half_at = [&](u32 at) { return static_cast<u32>(s16_at(game, at)); };
+        if (const u32 voice = func_08AE3158(game, self, owner, 0u, half_at(sound + 8u), half_at(sound + 10u)); voice != 0u) {
             put16(game, voice + 24u, static_cast<u16>(handle));
             put16(game, voice + 30u, static_cast<u16>(a));
             put16(game, voice + 32u, static_cast<u16>(b));

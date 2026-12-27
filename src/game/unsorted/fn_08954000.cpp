@@ -101,16 +101,16 @@ GT_FUNCTION(0x08954898u, func_08954898, Void, (Game &game)) {
     const float k_ten = std::bit_cast<float>(0x3E8E38E4u), k_milli = std::bit_cast<float>(0x3A83126Fu), k_angle = std::bit_cast<float>(0x3C8EFA35u);
     for (u32 i = 0u; i != 6u; ++i) {
         const u32 in = table + 8u * i, o = out + 0x1Cu * i;
-        const auto u8 = [&](u32 k) { return static_cast<float>(static_cast<s32>(u8_at(game, in + k))); };
-        const float f6 = u8(5u) / 100.0f;
+        const auto byte_at = [&](u32 k) { return static_cast<float>(static_cast<s32>(u8_at(game, in + k))); };
+        const float f6 = byte_at(5u) / 100.0f;
         const float f1 = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, in + 3u))))));
         put_float(game, o + 0u, hot::psp_mul(static_cast<float>(static_cast<s32>(10u * u8_at(game, in + 0u))), k_ten));
         put_float(game, o + 4u, hot::psp_mul(static_cast<float>(static_cast<s32>(10u * u8_at(game, in + 1u))), k_ten));
         put_float(game, o + 8u, hot::psp_mul(static_cast<float>(static_cast<s32>(5u * u8_at(game, in + 2u))), k_milli));
         put_float(game, o + 0xCu, hot::psp_mul(f1, k_angle));
         put_float(game, o + 0x10u, f6);
-        put_float(game, o + 0x14u, hot::psp_mul(u8(6u), k_milli));
-        put_float(game, o + 0x18u, hot::psp_mul(u8(7u), k_milli));
+        put_float(game, o + 0x14u, hot::psp_mul(byte_at(6u), k_milli));
+        put_float(game, o + 0x18u, hot::psp_mul(byte_at(7u), k_milli));
     }
     const auto byte_float = [&](u32 k) { return static_cast<float>(static_cast<s32>(u8_at(game, table + k))); };
     const float f6 = float_at(game, out + 8u);

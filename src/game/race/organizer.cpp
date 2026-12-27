@@ -110,13 +110,13 @@ GT_FUNCTION(0x0885E424u, func_0885E424, Void, (Game &game, u32 handle, u32 value
 
 // Tail-calls func_088D9F80 on the object at +0x5AC; v0 is first loaded with *a0, as the original does.
 GT_FUNCTION(0x0885EC1Cu, func_0885EC1C, Word, (Game &game, u32 handle)) {
-    return func_088D9F80(game, data_of(game, handle).unk_5AC());
+    return func_088D9F80(game, u32(data_of(game, handle).unk_5AC()));
 }
 
 // canEnterCourse: the boolean from func_088D7FB4 on the object at +0x5AC.
 GT_FUNCTION(0x0885E8B8u, Organizer_can_enter_course, Word, (Game &game, u32 handle)) {
     Frame frame(game, 0x10u);
-    const u32 object = data_of(game, handle).unk_5AC();
+    const u32 object = u32(data_of(game, handle).unk_5AC());
     const u32 can = func_088D7FB4(game, object);
     return can != 0u ? 1u : 0u;
 }
@@ -195,13 +195,13 @@ GT_FUNCTION(0x0885ED58u, func_0885ED58, Void, (Game &game, u32 handle, u32 entry
 GT_FUNCTION(0x0885EF78u, func_0885EF78, Void, (Game &game, u32 handle, u32 value)) {
     Frame frame(game, 0x10u);
     const u32 flag = value & 255u;
-    const u32 result = func_088DE9CC(game, data_of(game, handle).unk_5AC());
+    const u32 result = func_088DE9CC(game, u32(data_of(game, handle).unk_5AC()));
     frame.close();
     if (result != 0u) {
         func_08865F7C(game, data_of(game, handle).unk_3F58().address(), 0u);
         return;
     }
-    func_088D7744(game, data_of(game, handle).unk_5AC(), flag);
+    func_088D7744(game, u32(data_of(game, handle).unk_5AC()), flag);
 }
 
 // MOrganizer.startGameObjectLoop: self as organizer, its core, then Organizer_start_game_object_loop(core).
