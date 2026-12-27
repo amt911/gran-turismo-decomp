@@ -44,6 +44,7 @@ ELF = Path("extracted/EBOOT.elf")
 WIDTH = {"u8": 1, "s8": 1, "byte": 1, "u16": 2, "s16": 2, "half": 2, "be16": 2, "u32": 4, "s32": 4, "float": 4, "be32": 4}
 READS = {"word": "u32", "float_at": "float", "single_at": "float", "u8_at": "u8", "s8_at": "s8", "u16_at": "u16", "s16_at": "s16", "s32_at": "s32"}
 WRITES = {"put": "u32", "put_float": "float", "put_single": "float", "put8": "byte", "store8": "byte", "put16": "half", "store16": "half"}
+GAME_MEMORY = 0x08000000  # an offset from here on is an address
 MANY_CLASSES = 3  # a parameter that gets so many different objects takes any
 COMMANDS = {"block": 3, "join": 2, "split": 1, "size": 2, "name": 2, "field": 3, "kind": 3}
 
@@ -53,6 +54,7 @@ _NUMBER = re.compile(r"(?:0x[0-9A-Fa-f]+|\d+)u?$")
 _CONSTANT = re.compile(r"\b(k\w+) = (0x[0-9A-Fa-f]+|\d+)u?;")
 _ASSIGNED = re.compile(r"(?<![\w.>])(?:const )?(u32 )?(\w+) = (?!=)")
 _CALL = re.compile(r"(?<![\w.:>])(\w+)\(game(?=[,)])")
+_INNER = re.compile(r"\bauto (\w+) = \[[^\]]*\]\(([^()]*)\)(?: -> \w+)? \{")
 _LAMBDA = re.compile(r"\bauto (\w+) = \[[^\]]*\]\([^()]*\)(?: -> \w+)? \{\s*return ([^;{}]+);\s*\}")
 _CAST = re.compile(r"(?:static_cast<(?:u32|s32|std::uint32_t|std::int32_t)>|signed_of|unsigned_of)\(")
 
@@ -151,10 +153,14 @@ class Function:
     calls: dict[str, str]  # what a name called in this file stands for
     constants: dict[str, int]
     lambdas: dict[str, str] = field(default_factory=dict)  # `const auto wheel_of = [&](u32 i) { return ...; };`
+    inner: list[tuple[str, int, int, list[tuple[str, str]]]] = field(default_factory=list)  # every lambda: its name, where its parameters and body are, and them
     moves: dict[str, int] = field(default_factory=dict)  # `wheel += 0x118u`: how far (1: not known)
     versions: dict[str, list[tuple[int, int]]] = field(default_factory=dict)  # variable → where each of its lives starts
 
     def variable(self, name: str, at: int) -> Node | None:
+        for of, start, end, parameters in self.inner:
+            if start <= at < end and any(name == x for _, x in parameters):
+                return ("v", self.key, f"{name}@{of}", 0) if ("u32", name) in parameters else None
         lives = self.versions.get(name)
         if not lives:
             return None
@@ -177,16 +183,20 @@ _SHORT_NAME = re.compile(r"[ \t]*const auto (\w+) = \[&\]\((?:u32|std::uint32_t)
 def expand_accessors(text: str) -> str:
     """Some functions give a read a short name (`f(self + 8u)`); here it is written out. One that is also passed on stays."""
     at = 0
-    while (m := _SHORT_NAME.search(text, at)) is not None:
-        end = _statement_end(text, m.end()) if m[3] in READS else 0
-        while end and text[end] != "}":
-            end = _statement_end(text, end + 1)
+    clean = masked(text)
+    while (m := _SHORT_NAME.search(clean, at)) is not None:
+        end = _statement_end(clean, m.end()) if m[3] in READS else 0
+        while end and clean[end] != "}":
+            end = _statement_end(clean, end + 1)
         name = rf"(?<![\w.>:]){m[1]}\b"
-        within = text[m.end():end]
-        if not end or len(re.findall(name, within)) != len(re.findall(name + r"\(", within)):
+        calls = [m.end() + x.start() for x in re.finditer(name + r"\(", clean[m.end():end])]
+        if not end or len(re.findall(name, clean[m.end():end])) != len(calls):
             at = m.end()
             continue
-        text = text[:m.start()] + re.sub(name + r"\(", f"{m[3]}(game, ", within) + text[end:]
+        for call in reversed(calls):
+            text = text[:call] + f"{m[3]}(game, " + text[call + len(m[1]) + 1:]
+        text = text[:m.start()] + text[m.end():]
+        clean = masked(text)
         at = m.start()
     return text
 
@@ -218,7 +228,8 @@ def read_functions(sources: Mapping[str, str]) -> list[Function]:
             here.append((m[1], int(m[1], 16), m[4], m[3], m.end() - 1))
         for key, address, parameters, kind, start in here:
             body = expand_accessors(clean[start:closing(clean, start) + 1])
-            found.append(Function(key, address, _parameters(parameters), body, kind, helpers, constants, {m[1]: m[2] for m in _LAMBDA.finditer(body)}))
+            found.append(Function(key, address, _parameters(parameters), body, kind, helpers, constants, {m[1]: m[2] for m in _LAMBDA.finditer(body)},
+                                  [(m[1], m.start(2), closing(body, m.end() - 1), _parameters(m[2])) for m in _INNER.finditer(body)]))
     for function in found:
         function.calls = names | function.calls
     by_key = {f.key: f for f in found}
@@ -397,7 +408,7 @@ class Solver:
                 stride, count = 1, self._bound(f, term, at)
             else:
                 return None
-        if base is None or (stride and base.stride and base.stride not in f.moves.values()):
+        if base is None or (stride and base.stride and base.stride not in f.moves.values()) or offset >= GAME_MEMORY:  # an index in a table
             return None
         return Place(base.node, base.offset + offset, stride or base.stride, count or base.count)
 
@@ -461,6 +472,14 @@ class Solver:
         if f.kind not in ("Void", "Float"):
             for m in re.finditer(r"\breturn ([^;]+);", f.body):
                 self.same(("r", f.key), self.place(f, m[1], m.start()))
+        for of, start, _, parameters in f.inner:
+            for number, (kind, name) in enumerate(parameters):
+                if kind == "u32" and (node := f.variable(name, start)) is not None:
+                    self.union(("p", f"{f.key}@{of}", number), node)
+            for m in re.finditer(rf"(?<![\w.>]){of}\(", f.body):
+                for number, ((kind, _), text) in enumerate(zip(parameters, arguments(f.body[m.end():closing(f.body, m.end() - 1)]), strict=False)):
+                    if kind == "u32" and text.strip() and (place := self.place(f, text, m.start())) is not None:
+                        self.pending[f"{f.key}@{of}", number].append(place)
         for m in _CALL.finditer(f.body):
             given = arguments(f.body[m.end(1) + 1:closing(f.body, m.end(1))])[1:]
             if m[1] in READS or m[1] in WRITES:
@@ -554,8 +573,12 @@ class Solver:
         return (max(ends, default=0) + 3) & ~3
 
     def first_elements(self) -> None:
-        """A pointer from which one steps from element to element, and that has nothing beyond the first, points to an element. So does the start
-        of an array, or of another of its elements."""
+        self._steps()
+        self._starts()
+        self._steps()
+
+    def _starts(self) -> None:
+        """The start of an array, or of another of its elements, points to an element."""
         for root in [x for x in list(self.parts) if self.find(x) == x]:
             for offset, stride in [x for x in self.parts.get(root, {}) if x[1]]:
                 if self.find(root) != root or (offset, stride) not in self.parts[root]:
@@ -566,6 +589,9 @@ class Solver:
                     which, inside = divmod(at - offset, stride)
                     if not inside and which < max(count, 1) and self.extent(one) <= stride and self.find(one) not in (self.find(element), root):
                         self.union(element, one)
+
+    def _steps(self) -> None:
+        """A pointer from which one steps from element to element, and that has nothing beyond the first, points to an element."""
         todo = [x for x in {*self.parts, *self.arrays} if self.find(x) == x]
         for root in todo:
             if self.find(root) != root:
@@ -779,7 +805,7 @@ class Builder:
             if root not in best or rank < best[root]:
                 best[root] = rank
         for root, (_, address, last) in best.items():
-            self.names[root] = f"Object_{address}{last}"
+            self.names[root] = f"Object_{address}{last}".replace("@", "_")
         for root in {s.find(x) for x in list(s.parent)}:
             if (plain := s.plain(root)) is not None:
                 self.names[root] = plain

@@ -223,6 +223,10 @@ struct Ptr {
     }
     auto operator*() const { return typename detail::Member<T, 0u>::type{address}; }
     auto operator[](u32 index) const { return typename detail::Member<T, 0u>::type{address + index * bytes_of<T>}; }
+    Ptr &operator++() {  // the next object
+        address += bytes_of<T>;
+        return *this;
+    }
 };
 
 template <typename T, u32 Offset>
@@ -323,6 +327,10 @@ struct Ptr {
     T *operator->() const { return detail::host<T>(address); }
     T &operator*() const { return *detail::host<T>(address); }
     T &operator[](u32 index) const { return *detail::host<T>(address + index * bytes_of<T>); }
+    Ptr &operator++() {  // the next object
+        address += bytes_of<T>;
+        return *this;
+    }
 };
 
 template <typename T>

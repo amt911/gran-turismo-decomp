@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 // Calls `first` on the two values inside a 0x10-byte frame, which is given back before the caller goes on with the result.
-u32 first_result(Game &game, u32 (*first)(Game &, u32, u32), u32 left, u32 right) {
+u32 first_result(Game &game, auto first, u32 left, u32 right) {
     Frame frame(game, 0x10u);
     return first(game, left, right);
 }

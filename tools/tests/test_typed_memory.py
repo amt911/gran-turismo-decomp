@@ -105,8 +105,49 @@ def test_what_is_left_and_why():
 def test_the_short_names_for_a_read_go_away():
     source = function(A, ["self"], "const auto f = [&](u32 address) { return float_at(game, address); };\nput_float(game, self + 4u, f(self + 8u) * f(word(game, self) + 4u));")
     assert expand_accessors(source) == function(A, ["self"], "put_float(game, self + 4u, float_at(game, self + 8u) * float_at(game, word(game, self) + 4u));")
+    said = source.replace("const auto f", "// f of the car\nconst auto f")
+    assert expand_accessors(said) == expand_accessors(source).replace("put_float", "// f of the car\nput_float", 1)
     passed_on = function(A, ["self"], "const auto f = [&](u32 address) { return float_at(game, address); };\nstd::for_each(a, b, f);\nput_float(game, self, f(self));")
     assert expand_accessors(passed_on) == passed_on
+
+
+def test_a_pointer_that_steps():
+    lines, _ = one("Ptr = 1;\nu32 wheel = word(game, self + 8u) + 0x70u;\nfor (u32 k = 0u; k < 4u; ++k, wheel += 0x20u) put_float(game, wheel + 0x14u, 1.0f);\nu32 at = list;\nput_float(game, at, 0.0f);\nat += 4u;", parameters=("self", "list"))
+    assert lines[1:] == ["Ptr<Wheel> wheel = address_of(self->state->wheels[0u]);", "for (u32 k = 0u; k < 4u; ++k, ++wheel) wheel->f14 = 1.0f;", "Ptr<float> at = list;", "*at = 0.0f;", "++at;"]
+
+
+def test_a_variable_that_gets_another_object():
+    lines, _ = one("u32 wheel = word(game, self + 8u) + 0x70u;\nput(game, wheel + 8u, 1u);\nif (n != 0u) wheel = word(game, self + 8u) + 0x90u;\nput(game, wheel + 8u, 2u);")
+    assert lines[2:] == ["if (n != 0u) wheel = address_of(self->state->wheels[1u]);", "wheel->f8 = 2u;"]
+
+
+def test_a_number_that_the_text_could_take_for_a_declaration():
+    lines, _ = one("const u32 a = list, b = 1u;\nfor (u32 k = 0u; k < 4u; ++k) {\nput_float(game, a + k * 4u, 1.0f);\n}\nput(game, self + 0x18u, std::bit_cast<u32>(1.0f));", parameters=("self", "list"))
+    assert lines[2:] == ["Ptr<float>{a}[k] = 1.0f;", "}", "self->f18 = std::bit_cast<u32>(1.0f);"]
+
+
+def test_a_parameter_without_a_name_and_one_of_a_lambda():
+    result = rewritten(function(A, ["self"], WHEEL + "func_08940100(game, self, 3u, self);"), "GT_FUNCTION(0x08940100u, func_08940100, Void, (Game &game, u32, u32 count, u32 car)) {\nput(game, car + 4u, count);\n}\n",
+                       function(C, ["self"], "const u32 base = word(game, self + 8u);\nconst auto low = [&](u32 base) { return word(game, base + 4u) + 1u; };\nput(game, base + 0x20u, low(self));\nfunc_08940000(game, self);"), hand=NAMES)
+    assert "(Game &game, Ptr<Car>, u32 count, Ptr<Car> car)) {" in result.text
+    assert body(result.text, C).splitlines()[:3] == ["const Ptr<State> base = self->state;", "const auto low = [&](Ptr<Car> base) { return base->f4 + 1u; };", "base->f20 = low(self);"]
+
+
+def test_what_a_lambda_gets():
+    lines, _ = one("const auto load_of = [&](u32 wheel, float x) { return float_at(game, wheel + 0x14u) * x; };\nconst auto fix = [&](u32 wheel) { put_float(game, wheel + 0x14u, 0.0f); };\n"
+                   "put_float(game, self + 0x14u, load_of(word(game, self + 8u) + 0x90u, float_at(game, self + 0x14u)));\nfix(word(game, self + 8u) + 0x70u);")
+    assert lines == ["const auto load_of = [&](Ptr<Wheel> wheel, float x) { return wheel->f14 * x; };", "const auto fix = [&](Ptr<Wheel> wheel) { wheel->f14 = 0.0f; };",
+                     "self->f14 = load_of(address_of(self->state->wheels[1u]), self->f14);", "fix(address_of(self->state->wheels[0u]));"]
+
+
+def test_a_variable_called_bits():
+    lines, _ = one("const u32 bits = 3u;\nput(game, self + 0x14u, word(game, self + 0x14u) & bits);", "put_float(game, self + 0x14u, 1.0f);\n")
+    assert lines[1] == "gt::bits(self->f14) = gt::bits(self->f14) & bits;"
+
+
+def test_the_single_type_of_the_drive_train():
+    lines, _ = one("const Single x = single_at(game, self + 0x14u) + y;\nput_single(game, self + 0x14u, single_at(game, self + 0x14u));\nput_single(game, self + 0x14u, x * y);")
+    assert lines == ["const Single x = Single(self->f14) + y;", "self->f14 = self->f14;", "self->f14 = float(x * y);"]
 
 
 def test_a_variable_that_moves_or_shares_its_line_keeps_its_type():

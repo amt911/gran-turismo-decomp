@@ -313,6 +313,27 @@ def test_the_start_of_an_array_is_its_first_element():
     assert t.local(A, "first") == t.local(A, "wheel") == t.local(A, "last") and kinds(t, t.local(A, "first")) == {4: "float", 8: "u32"}
 
 
+def test_an_index_in_a_table_is_no_pointer():
+    t = types(function(A, ["self", "kind"], "constexpr u32 kTable = 0x08CDE130u;\nput8(game, self, u8_at(game, kTable + kind));\nput8(game, self, u8_at(game, 0x08CDE130u + word(game, self + 4u)));"))
+    assert t.parameter(A, 0) and t.parameter(A, 1) is None and kinds(t, t.parameter(A, 0)) == {0: "u8", 4: "u32"}
+
+
+def test_a_parameter_of_a_lambda_is_a_variable_of_its_own():
+    t = types(function(A, ["self", "base"], "const u32 state = word(game, self + 8u);\nput(game, base + 0x10u, 1u);\nconst auto low = [&](u32 base, u32 n) {\nreturn float_at(game, base + n * 4u) + u8_at(game, base + 0x30u);\n};\n"
+                                              "put_float(game, self, low(state, 3u));"))
+    car = t.classes[t.parameter(A, 0)]
+    assert kinds(t, t.parameter(A, 1)) == {0x10: "u32"} and car.fields[8].kind == "*" + t.local(A, "state")
+    assert kinds(t, t.local(A, "state")) == {0: "float[12]", 0x30: "u8"} and t.local(A, "base@low") == t.local(A, "state")
+    t = types(function(A, ["self"], "const auto low = [&](u32 at) { put8(game, at, 1u); return u8_at(game, at + 2u); };\nput(game, 0x08CF0000u, low(entry_of(1u)));"))
+    assert t.local(A, "at@low") == f"Object_{A:08X}_at_low"
+
+
+def test_a_pointer_that_walks_over_an_array_of_the_object():
+    t = types(function(A, ["self"], "for (u32 n = 0u; n < 4u; ++n) {\nconst u32 w = self + 0x70u + n * 0x20u;\nput_float(game, w + 0x14u, 1.0f);\n}\nu32 wheel = self + 0x70u;\n"
+                                    "for (u32 k = 0u; k < 4u; ++k, wheel += 0x20u) put_float(game, wheel + 0x10u, 1.0f);"))
+    assert t.local(A, "wheel") == t.local(A, "w") and kinds(t, t.local(A, "w")) == {0x10: "float", 0x14: "float"}
+
+
 def test_elements_that_no_pointer_names_get_a_struct():
     t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nput(game, self + i * 8u + 0x10u, 0u);\nput_float(game, self + i * 8u + 0x14u, 1.0f);\n}\nput(game, self + 0x30u, 1u);"))
     name = t.parameter(A, 0)
