@@ -52,13 +52,13 @@ field	CarRecord	0x150	float	f150
 field	CarRecord	0x154	float	f154
 field	CarRecord	0x158	float	f158
 field	CarRecord	0x15c	float	f15C
-field	CarRecord	0x160	float	f160
+field	CarRecord	0x160	float[1]	f160
 field	CarRecord	0x164	float	f164
-field	CarRecord	0x168	float	f168
+field	CarRecord	0x168	float[1]	f168
 field	CarRecord	0x16c	float	f16C
 field	CarRecord	0x170	Object_0894BFA0	f170
 field	CarRecord	0x270	Object_0893EB08	f270
-field	CarRecord	0x360	Object_08941978[2]	f360
+field	CarRecord	0x360	Object_0893D6A4[2]	f360
 field	CarRecord	0x448	Object_0894161C[2]	f448
 field	CarRecord	0x460	CarRecord_460[2]	f460
 field	CarRecord	0x480	CarRecord_480[2]	f480
@@ -145,7 +145,7 @@ field	CarState	0xe	u8	fE
 field	CarState	0xf	u8	fF
 field	CarState	0x10	float[3]	position
 field	CarState	0x1c	Vector3	f1C
-field	CarState	0x28	float	f28
+field	CarState	0x28	float[1]	f28
 field	CarState	0x2c	float	f2C
 field	CarState	0x30	float	f30
 field	CarState	0x34	float[3]	f34
@@ -238,8 +238,7 @@ field	CarState	0x5f8	u8	f5F8
 field	CarState	0x5f9	u8	f5F9
 field	CarState	0x5fa	u8	f5FA
 field	CarState	0x5fc	float	f5FC
-field	CarState	0x604	float	f604
-field	CarState	0x608	float	f608
+field	CarState	0x604	float[2]	f604
 field	CarState	0x60c	u8[2]	f60C
 field	CarState	0x60e	u8	f60E
 field	CarState	0x610	float	f610
@@ -269,8 +268,8 @@ field	CarState	0x6cc	float[3]	velocity
 field	CarState	0x6d8	float	f6D8
 field	CarState	0x6dc	float	f6DC
 field	CarState	0x6e0	float	f6E0
-field	CarState	0x6e4	u32	f6E4
-field	CarState	0x6e8	u32	f6E8
+field	CarState	0x6e4	float	f6E4
+field	CarState	0x6e8	float	f6E8
 field	CarState	0x6ec	u32	f6EC
 field	CarState	0x6f0	float	f6F0
 field	CarState	0x6f4	float	f6F4
@@ -634,7 +633,7 @@ class	Object_0893BE10	0xc
 field	Object_0893BE10	0x8	*Object_0893BE10_8	f8
 class	Object_0893BE10_8	0x73c
 field	Object_0893BE10_8	0x738	float	f738
-class	Object_0893C2C0	0x452
+class	Object_0893C2C0	0x510
 field	Object_0893C2C0	0x0	u8	f0
 field	Object_0893C2C0	0x1	u8	f1
 field	Object_0893C2C0	0x3	u8	f3
@@ -772,12 +771,13 @@ field	Object_0893C2C0	0x1c2	u8	f1C2
 field	Object_0893C2C0	0x1c3	u8	f1C3
 field	Object_0893C2C0	0x1c4	s8	f1C4
 field	Object_0893C2C0	0x1ce	u8[2]	f1CE
+field	Object_0893C2C0	0x1d0	u8[2]	f1D0
+field	Object_0893C2C0	0x1d8	u8[2]	f1D8
 field	Object_0893C2C0	0x1e0	u8	f1E0
 field	Object_0893C2C0	0x1e4	u8[2]	f1E4
 field	Object_0893C2C0	0x1f0	u8[24]	f1F0
-field	Object_0893C2C0	0x210	u8	f210
-field	Object_0893C2C0	0x279	Object_0893C2C0_279[2]	f279
-field	Object_0893C2C0	0x450	u8	f450
+field	Object_0893C2C0	0x210	Object_08941D74_1	f210
+field	Object_0893C2C0	0x450	Object_08941D74_1	f450
 class	Object_0893C2C0_279	0xc0
 field	Object_0893C2C0_279	0x0	u8	f0
 field	Object_0893C2C0_279	0xa	u8	fA
@@ -801,22 +801,28 @@ class	Object_0893C91C_row	0x334
 field	Object_0893C91C_row	0x318	float	f318
 field	Object_0893C91C_row	0x330	float	f330
 class	Object_0893D188_surfaces	0x284
+field	Object_0893D188_surfaces	0x4c	float	f4C
+field	Object_0893D188_surfaces	0x58	float[2]	f58
+field	Object_0893D188_surfaces	0x60	float[3]	f60
+field	Object_0893D188_surfaces	0x6c	float	f6C
+field	Object_0893D188_surfaces	0x70	float	f70
 field	Object_0893D188_surfaces	0x74	float[24]	f74
 field	Object_0893D188_surfaces	0xd4	float[24]	fD4
 field	Object_0893D188_surfaces	0x134	float	f134
 field	Object_0893D188_surfaces	0x138	float	f138
 field	Object_0893D188_surfaces	0x13c	float	f13C
 field	Object_0893D188_surfaces	0x140	float	f140
+field	Object_0893D188_surfaces	0x148	float[24]	f148
 field	Object_0893D188_surfaces	0x1a8	float[24]	f1A8
 field	Object_0893D188_surfaces	0x208	float[30]	f208
 field	Object_0893D188_surfaces	0x280	u8[1]	f280
 class	Object_0893D6A4	0x74
-field	Object_0893D6A4	0x0	float	f0
+field	Object_0893D6A4	0x0	float[1]	f0
 field	Object_0893D6A4	0x4	float	f4
 field	Object_0893D6A4	0x8	float	f8
 field	Object_0893D6A4	0xc	float	fC
-field	Object_0893D6A4	0x10	float	f10
-field	Object_0893D6A4	0x14	float	f14
+field	Object_0893D6A4	0x10	float[1]	f10
+field	Object_0893D6A4	0x14	float[1]	f14
 field	Object_0893D6A4	0x18	float	f18
 field	Object_0893D6A4	0x1c	float	f1C
 field	Object_0893D6A4	0x20	float	f20
@@ -825,7 +831,14 @@ field	Object_0893D6A4	0x28	float	f28
 field	Object_0893D6A4	0x2c	float	f2C
 field	Object_0893D6A4	0x30	float	f30
 field	Object_0893D6A4	0x34	float	f34
+field	Object_0893D6A4	0x38	float	f38
+field	Object_0893D6A4	0x3c	float[1]	f3C
+field	Object_0893D6A4	0x40	float	f40
 field	Object_0893D6A4	0x44	float	f44
+field	Object_0893D6A4	0x48	float	f48
+field	Object_0893D6A4	0x4c	float	f4C
+field	Object_0893D6A4	0x50	float	f50
+field	Object_0893D6A4	0x5c	u8	f5C
 class	Object_0893D6A4_offset	0x8cf2a44
 field	Object_0893D6A4_offset	0x8cf2a38	float	f8CF2A38
 field	Object_0893D6A4_offset	0x8cf2a40	float	f8CF2A40
@@ -918,34 +931,6 @@ field	Object_0894161C	0x2	u8	f2
 field	Object_0894161C	0x3	u8	f3
 field	Object_0894161C	0x4	*float	f4
 field	Object_0894161C	0x8	*float	f8
-class	Object_089418AC_source	0x7
-field	Object_089418AC_source	0x0	u8	f0
-field	Object_089418AC_source	0x2	u8	f2
-field	Object_089418AC_source	0x4	u8	f4
-field	Object_089418AC_source	0x6	u8	f6
-class	Object_08941978	0x74
-field	Object_08941978	0x0	float[1]	f0
-field	Object_08941978	0x4	float	f4
-field	Object_08941978	0x8	float	f8
-field	Object_08941978	0xc	float	fC
-field	Object_08941978	0x10	float[1]	f10
-field	Object_08941978	0x14	float[1]	f14
-field	Object_08941978	0x18	float	f18
-field	Object_08941978	0x1c	float	f1C
-field	Object_08941978	0x20	float	f20
-field	Object_08941978	0x24	float	f24
-field	Object_08941978	0x28	float	f28
-field	Object_08941978	0x2c	float	f2C
-field	Object_08941978	0x30	float	f30
-field	Object_08941978	0x34	float	f34
-field	Object_08941978	0x38	float	f38
-field	Object_08941978	0x3c	float[1]	f3C
-field	Object_08941978	0x40	float	f40
-field	Object_08941978	0x44	float	f44
-field	Object_08941978	0x48	float	f48
-field	Object_08941978	0x4c	float	f4C
-field	Object_08941978	0x50	u32	f50
-field	Object_08941978	0x5c	u8	f5C
 class	Object_08941978_1	0x18
 field	Object_08941978_1	0x1	u8	f1
 field	Object_08941978_1	0x2	u8	f2
@@ -964,11 +949,45 @@ field	Object_08941978_1	0x10	s16	f10
 field	Object_08941978_1	0x12	s16	f12
 field	Object_08941978_1	0x14	s16	f14
 field	Object_08941978_1	0x16	s16	f16
+class	Object_08941D74_1	0xc0
+field	Object_08941D74_1	0x0	u8	f0
+field	Object_08941D74_1	0x1	u8	f1
+field	Object_08941D74_1	0x2	u8	f2
+field	Object_08941D74_1	0x3	u8	f3
+field	Object_08941D74_1	0x4	u8	f4
+field	Object_08941D74_1	0x8	u8	f8
+field	Object_08941D74_1	0x9	u8	f9
+field	Object_08941D74_1	0xa	u8	fA
+field	Object_08941D74_1	0xb	u8	fB
+field	Object_08941D74_1	0xc	u8	fC
+field	Object_08941D74_1	0xf	u8	fF
+field	Object_08941D74_1	0x10	u8[8]	f10
+field	Object_08941D74_1	0x18	u8[8]	f18
+field	Object_08941D74_1	0x20	u8[8]	f20
+field	Object_08941D74_1	0x28	u8[8]	f28
+field	Object_08941D74_1	0x30	u8[8]	f30
+field	Object_08941D74_1	0x38	u8[8]	f38
+field	Object_08941D74_1	0x40	u8[8]	f40
+field	Object_08941D74_1	0x48	u8[8]	f48
+field	Object_08941D74_1	0x50	u8[5]	f50
+field	Object_08941D74_1	0x55	u8[1]	f55
+field	Object_08941D74_1	0x56	u8[6]	f56
+field	Object_08941D74_1	0x5c	u8[4]	f5C
+field	Object_08941D74_1	0x60	u8[4]	f60
+field	Object_08941D74_1	0x64	u8[10]	f64
+field	Object_08941D74_1	0x6e	u8[5]	f6E
+field	Object_08941D74_1	0x73	u8	f73
+field	Object_08941D74_1	0x78	u8	f78
+field	Object_08941D74_1	0x79	u8	f79
+field	Object_08941D74_1	0x7a	u8	f7A
+field	Object_08941D74_1	0x94	u8[8]	f94
+field	Object_08941D74_1	0x9c	u8[1]	f9C
 class	Object_08941D74_index	0x8cde614
-field	Object_08941D74_index	0x8cde613	u8	f8CDE613
+field	Object_08941D74_index	0x8cde613	u8[1]	f8CDE613
 class	Object_0894268C_result	0x268
 field	Object_0894268C_result	0x0	float	f0
-field	Object_0894268C_result	0x8	float[25]	f8
+field	Object_0894268C_result	0x8	float[24]	f8
+field	Object_0894268C_result	0x68	float	f68
 field	Object_0894268C_result	0x6c	Object_0894161C	f6C
 field	Object_0894268C_result	0x164	float	f164
 field	Object_0894268C_result	0x16c	float	f16C
@@ -979,7 +998,7 @@ field	Object_0894268C_result	0x25c	float	f25C
 field	Object_0894268C_result	0x260	float	f260
 field	Object_0894268C_result	0x264	float	f264
 class	Object_089426C4_gear_entry	0x84
-field	Object_089426C4_gear_entry	0x80	float	f80
+field	Object_089426C4_gear_entry	0x80	float[1]	f80
 class	Object_089426C4_gearbox	0x4a
 field	Object_089426C4_gearbox	0x36	u16	f36
 field	Object_089426C4_gearbox	0x48	u16	f48
@@ -1009,10 +1028,10 @@ class	Object_089426C4_torque_curve	0x14c
 field	Object_089426C4_torque_curve	0x0	Object_0894161C	f0
 field	Object_089426C4_torque_curve	0x148	float	f148
 class	Object_0894419C_index	0x8cf2af1
-field	Object_0894419C_index	0x8cf2af0	u8	f8CF2AF0
+field	Object_0894419C_index	0x8cf2af0	u8[1]	f8CF2AF0
 class	Object_08944484_i	0x8cf2af1
-field	Object_08944484_i	0x8cf2ae8	s8	f8CF2AE8
-field	Object_08944484_i	0x8cf2af0	s8	f8CF2AF0
+field	Object_08944484_i	0x8cf2ae8	s8[8]	f8CF2AE8
+field	Object_08944484_i	0x8cf2af0	s8[1]	f8CF2AF0
 class	Object_089444F8_i	0x8cf2af1
 field	Object_089444F8_i	0x540	s8[147793320]	f540
 field	Object_089444F8_i	0x8cf2ae8	s8	f8CF2AE8
@@ -1036,6 +1055,7 @@ field	Object_08945EF8_object	0x728	float	f728
 class	Object_089466A0	0x2b0
 field	Object_089466A0	0x0	u8	f0
 field	Object_089466A0	0x29c	Object_089571E0	f29C
+class	Object_089468C0_i	0x0
 class	Object_08946A28	0xc
 field	Object_08946A28	0x0	s16	f0
 field	Object_08946A28	0x4	*float	f4
@@ -1072,10 +1092,6 @@ field	Object_08948CD4	0x13	u8	f13
 class	Object_08948D04_1	0x8
 field	Object_08948D04_1	0x0	float	f0
 field	Object_08948D04_1	0x4	float	f4
-class	Object_08949730_3	0x6
-field	Object_08949730_3	0x0	u16	f0
-field	Object_08949730_3	0x2	s16	f2
-field	Object_08949730_3	0x4	u16	f4
 class	Object_08949960	0x10
 field	Object_08949960	0xc	*Object_08949960_C	fC
 class	Object_08949960_C	0x1478
@@ -1102,15 +1118,15 @@ field	Object_08949B04_record	0x106	u8	f106
 class	Object_08949C24	0x268
 field	Object_08949C24	0x0	float	f0
 field	Object_08949C24	0x4	float	f4
-field	Object_08949C24	0x8	float	f8
+field	Object_08949C24	0x8	float[24]	f8
 field	Object_08949C24	0x68	float	f68
 field	Object_08949C24	0x6c	Object_0894161C	f6C
-field	Object_08949C24	0x78	float	f78
-field	Object_08949C24	0x98	float	f98
+field	Object_08949C24	0x78	float[8]	f78
+field	Object_08949C24	0x98	float[8]	f98
 field	Object_08949C24	0xb8	float	fB8
 field	Object_08949C24	0xbc	Object_0894161C	fBC
-field	Object_08949C24	0xc8	float	fC8
-field	Object_08949C24	0xe0	float	fE0
+field	Object_08949C24	0xc8	float[6]	fC8
+field	Object_08949C24	0xe0	float[6]	fE0
 field	Object_08949C24	0xf8	Object_0894161C	fF8
 field	Object_08949C24	0x104	float	f104
 field	Object_08949C24	0x130	float[1]	f130
@@ -1121,11 +1137,11 @@ field	Object_08949C24	0x16c	float	f16C
 field	Object_08949C24	0x170	Object_0894161C	f170
 field	Object_08949C24	0x17c	float	f17C
 field	Object_08949C24	0x1ac	Object_0894161C	f1AC
-field	Object_08949C24	0x1c4	float	f1C4
-field	Object_08949C24	0x1e4	float	f1E4
+field	Object_08949C24	0x1c4	float[8]	f1C4
+field	Object_08949C24	0x1e4	float[16]	f1E4
 field	Object_08949C24	0x224	Object_0894161C	f224
-field	Object_08949C24	0x230	float	f230
-field	Object_08949C24	0x240	float	f240
+field	Object_08949C24	0x230	float[4]	f230
+field	Object_08949C24	0x240	float[4]	f240
 field	Object_08949C24	0x250	u8	f250
 field	Object_08949C24	0x251	u8	f251
 field	Object_08949C24	0x253	u8	f253
@@ -1161,8 +1177,8 @@ field	Object_0894CA04_1	0xa	u16	fA
 field	Object_0894CA04_1	0xc	u16	fC
 field	Object_0894CA04_1	0xe	u16[1]	fE
 field	Object_0894CA04_1	0x10	u16	f10
-field	Object_0894CA04_1	0x40	float	f40
-field	Object_0894CA04_1	0xa0	float	fA0
+field	Object_0894CA04_1	0x40	float[24]	f40
+field	Object_0894CA04_1	0xa0	float[1]	fA0
 class	Object_0894CA04_truncated	0x0
 class	Object_0894CCC4	0xe4
 field	Object_0894CCC4	0x0	u32	f0
@@ -1254,14 +1270,6 @@ field	Object_0894DD9C_record	0x38	float	f38
 class	Object_0894E678_base	0x13b
 field	Object_0894E678_base	0x139	u8	f139
 field	Object_0894E678_base	0x13a	u8	f13A
-class	Object_0894E678_entry	0x5
-field	Object_0894E678_entry	0x0	u8	f0
-field	Object_0894E678_entry	0x2	u8	f2
-field	Object_0894E678_entry	0x4	u8	f4
-class	Object_0894E678_out	0x14
-field	Object_0894E678_out	0x0	float	f0
-field	Object_0894E678_out	0x8	float	f8
-field	Object_0894E678_out	0x10	float	f10
 class	Object_0894E678_state	0x8
 field	Object_0894E678_state	0x0	u32	f0
 field	Object_0894E678_state	0x4	u32	f4
@@ -1289,8 +1297,8 @@ field	Object_0894F438_table	0x1b8	u8	f1B8
 field	Object_0894F438_table	0x1bb	u8	f1BB
 field	Object_0894F438_table	0x1be	u8	f1BE
 field	Object_0894F438_table	0x1c1	u8	f1C1
-class	Object_0895064C_result	0x8cde0a1
-field	Object_0895064C_result	0x8cde0a0	s8	f8CDE0A0
+class	Object_0895064C_index	0x8cde0a1
+field	Object_0895064C_index	0x8cde0a0	s8[1]	f8CDE0A0
 class	Object_089506D8	0x16a
 field	Object_089506D8	0x168	u8[2]	f168
 class	Object_089506D8_value	0x8cde0a1
@@ -1481,12 +1489,11 @@ field	Object_089545BC	0x30	u32	f30
 field	Object_089545BC	0x34	u32	f34
 class	Object_08954688_1	0x8cde131
 field	Object_08954688_1	0x8cde130	u8	f8CDE130
-class	Object_08954898_p	0x1c
-field	Object_08954898_p	0x0	float	f0
-field	Object_08954898_p	0xc	float	fC
-field	Object_08954898_p	0x18	float	f18
-class	Object_08954898_table	0x1
-field	Object_08954898_table	0x0	u8	f0
+class	Object_08954898_in	0x8
+field	Object_08954898_in	0x0	u8[1]	f0
+field	Object_08954898_in	0x1	u8	f1
+field	Object_08954898_in	0x2	u8	f2
+field	Object_08954898_in	0x3	u8	f3
 class	Object_08954AEC_row	0x1c
 field	Object_08954AEC_row	0x8	u32	f8
 field	Object_08954AEC_row	0xc	u32	fC
@@ -1783,8 +1790,8 @@ class	Object_089572C4_params	0xc
 field	Object_089572C4_params	0x4	float	f4
 field	Object_089572C4_params	0x8	float	f8
 class	Object_08957478_offset	0x8cde1ad
-field	Object_08957478_offset	0x8cde1a4	u8	f8CDE1A4
-field	Object_08957478_offset	0x8cde1ac	u8	f8CDE1AC
+field	Object_08957478_offset	0x8cde1a4	u8[8]	f8CDE1A4
+field	Object_08957478_offset	0x8cde1ac	u8[1]	f8CDE1AC
 class	Object_08957924	0x120
 field	Object_08957924	0x11d	u8	f11D
 field	Object_08957924	0x11e	u16	f11E
@@ -1869,8 +1876,8 @@ field	Object_089594D8_base	0x21	u8	f21
 field	Object_089594D8_base	0x22	u8	f22
 field	Object_089594D8_base	0x23	u8	f23
 class	Object_089594D8_i	0x8cde221
-field	Object_089594D8_i	0x8cde218	u8	f8CDE218
-field	Object_089594D8_i	0x8cde220	u8	f8CDE220
+field	Object_089594D8_i	0x8cde218	u8[8]	f8CDE218
+field	Object_089594D8_i	0x8cde220	u8[1]	f8CDE220
 class	Object_08959704_1	0x34
 field	Object_08959704_1	0x8	float[2]	f8
 field	Object_08959704_1	0x10	float	f10
@@ -1913,21 +1920,22 @@ class	Object_0895C394_kind	0x8cf2f85
 field	Object_0895C394_kind	0x8cde0c8	u8	f8CDE0C8
 field	Object_0895C394_kind	0x8cde0cc	u8	f8CDE0CC
 field	Object_0895C394_kind	0x8cf2f84	u8	f8CF2F84
-class	Object_0895D7CC_entry_cursor	0xd4
-field	Object_0895D7CC_entry_cursor	0x14	u8	f14
-field	Object_0895D7CC_entry_cursor	0x1c	float	f1C
-field	Object_0895D7CC_entry_cursor	0x24	float	f24
-field	Object_0895D7CC_entry_cursor	0x2c	float	f2C
-field	Object_0895D7CC_entry_cursor	0xa8	float	fA8
-field	Object_0895D7CC_entry_cursor	0xd0	float	fD0
+class	Object_0895D7CC_entry_cursor	0x15
+field	Object_0895D7CC_entry_cursor	0x14	u8[1]	f14
 class	Object_0895D7CC_record	0xa0
 field	Object_0895D7CC_record	0x90	float	f90
 field	Object_0895D7CC_record	0x9c	float	f9C
+class	Object_0895D7CC_scale_base	0xd4
+field	Object_0895D7CC_scale_base	0x1c	float[2]	f1C
+field	Object_0895D7CC_scale_base	0x24	float[2]	f24
+field	Object_0895D7CC_scale_base	0x2c	float[31]	f2C
+field	Object_0895D7CC_scale_base	0xa8	float[10]	fA8
+field	Object_0895D7CC_scale_base	0xd0	float[1]	fD0
 class	Object_0895DC78	0xc
 field	Object_0895DC78	0x8	*Object_0895DC78_member	f8
 class	Object_0895DC78_member	0x5
 field	Object_0895DC78_member	0x4	u8	f4
-class	Object_0895DCAC_1	0x0
+class	Object_0895DCB8_1	0x0
 class	Object_0895E3F4_item	0x0
 class	Object_0895E63C	0x6c
 field	Object_0895E63C	0x0	float	f0
@@ -1973,9 +1981,20 @@ field	Object_0895E6A8_table	0x10a	u8	f10A
 field	Object_0895E6A8_table	0x10e	u8	f10E
 field	Object_0895E6A8_table	0x10f	u8	f10F
 class	Object_0895EA38	0x6c
+field	Object_0895EA38	0x0	float	f0
 field	Object_0895EA38	0x4	float	f4
+field	Object_0895EA38	0x8	float	f8
+field	Object_0895EA38	0xc	float	fC
+field	Object_0895EA38	0x10	float	f10
+field	Object_0895EA38	0x14	float	f14
+field	Object_0895EA38	0x18	float	f18
+field	Object_0895EA38	0x1c	float	f1C
 field	Object_0895EA38	0x50	float	f50
 field	Object_0895EA38	0x54	float	f54
+field	Object_0895EA38	0x58	float	f58
+field	Object_0895EA38	0x5c	float	f5C
+field	Object_0895EA38	0x60	float	f60
+field	Object_0895EA38	0x64	float	f64
 field	Object_0895EA38	0x68	u8	f68
 field	Object_0895EA38	0x69	u8	f69
 class	Object_0895EEF8	0x60
@@ -2353,12 +2372,12 @@ parameter	08941750	3	float
 parameter	08941784	0	float
 parameter	08941784	1	float
 parameter	08941784	2	float
-parameter	08941978	0	Object_08941978
+parameter	08941978	0	Object_0893D6A4
 parameter	08941978	1	Object_08941978_1
-parameter	089419D8	0	Object_08941978
+parameter	089419D8	0	Object_0893D6A4
 parameter	089419D8	1	Object_08941978_1
 parameter	08941D74	0	CarRecord
-parameter	08941D74	1	u8
+parameter	08941D74	1	Object_08941D74_1
 parameter	089424EC	0	CarRecord
 parameter	08942548	0	CarRecord
 parameter	0894268C	0	CarRecord
@@ -2445,10 +2464,10 @@ parameter	089494D4	0	Object_0893C2C0
 parameter	089494D4	2	u16
 parameter	08949730	1	s16
 parameter	08949730	2	s16
-parameter	08949730	3	Object_08949730_3
+parameter	08949730	3	s16
 parameter	089498F4	0	Object_0893C2C0
 parameter	089498F4	3	s16
-parameter	089498F4	4	Object_08949730_3
+parameter	089498F4	4	s16
 parameter	08949960	0	Object_08949960
 parameter	0894996C	0	Object_0894996C
 parameter	08949978	0	Object_08949978
@@ -2533,7 +2552,7 @@ parameter	0894D9D0	0	World
 parameter	0894DAD0	0	World
 parameter	0894DB6C	0	World
 parameter	0894DCF8	0	World
-parameter	0894DCF8	3	u8
+parameter	0894DCF8	3	Object_08941D74_1
 parameter	0894DD9C	0	World
 parameter	0894E614	0	Object_0894CCC4
 parameter	0894E738	0	Car
@@ -2833,11 +2852,10 @@ parameter	0895C394	0	Car
 parameter	0895D7CC	0	Car
 parameter	0895DC78	0	Object_0895DC78
 parameter	0895DCAC	0	Car
-parameter	0895DCAC	1	Object_0895DCAC_1
 parameter	0895DCB8	0	Car
-parameter	0895DCB8	1	Object_0895DCAC_1
+parameter	0895DCB8	1	Object_0895DCB8_1
 parameter	0895DD1C	0	Car
-parameter	0895DD1C	1	Object_0895DCAC_1
+parameter	0895DD1C	1	Object_0895DCB8_1
 parameter	0895DD80	0	Car
 parameter	0895DEC8	0	Car
 parameter	0895E3F4	0	Car
@@ -2884,15 +2902,12 @@ result	0894CFD8	Object_0894CFD8_result
 result	0894CFF8	Car
 result	0894D018	Object_08949AC4
 result	0894DD9C	Car
-result	0895064C	Object_0895064C_result
-result	08950688	Object_0895064C_result
 result	089551B0	Object_089551B0_result
 result	08955300	Wheel
-result	0895534C	Object_0895DCAC_1
+result	0895534C	Object_0895DCB8_1
 result	08955358	Object_08955358_result
 result	089554A8	Object_089554A8_result
-result	0895587C	Object_0895DCAC_1
-result	08955888	Object_0895DCAC_1
+result	0895587C	Object_0895DCB8_1
+result	08955888	Object_0895DCB8_1
 result	08955AD0	Wheel
 result	08959180	Object_089593B8
-result	0895DD80	Object_0895DCAC_1

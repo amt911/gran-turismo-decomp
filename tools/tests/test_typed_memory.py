@@ -1,0 +1,123 @@
+import pytest
+
+from tools.typed_memory import analyse_sources, expand_accessors, rewrite
+from tools.types import parse_hand
+
+A, B, C, D = 0x08940000, 0x08940100, 0x08940200, 0x08940300
+WHEEL = "for (u32 n = 0u; n < 4u; ++n) {\nconst u32 w = word(game, self + 8u) + n * 0x20u + 0x70u;\nput_float(game, w + 0x14u, 1.0f);\n}\n"
+NAMES = f"name\t{A:08X}.0\tCar\ttest\nname\t{A:08X}.0->0x8\tState\ttest\nname\t{A:08X}.w\tWheel\ttest\nfield\t{A:08X}.0\t0x8\tstate\ttest\nfield\t{A:08X}.0->0x8\t0x70\twheels\ttest\n"
+
+
+def function(address, parameters, body, kind="Void"):
+    listed = "".join(f", {p}" if " " in p else f", u32 {p}" for p in parameters)
+    return f"GT_FUNCTION(0x{address:08X}u, func_{address:08X}, {kind}, (Game &game{listed})) {{\n{body}\n}}\n"
+
+
+def rewritten(*functions, hand="", file="src/a.cpp"):
+    sources = {file: "".join(functions)}
+    return rewrite(sources[file], file, analyse_sources(sources, hand=parse_hand(hand)))
+
+
+def body(text, address):
+    start = text.index(f"GT_FUNCTION(0x{address:08X}u")
+    rest = text[text.index("{\n", start) + 2:].partition("GT_FUNCTION(")[0]
+    return rest[:rest.rindex("\n}\n")]
+
+
+def one(line, before="", hand=NAMES, parameters=("self",)):
+    """What becomes of one line of a function that gets a car (its state at 8 has four wheels at 0x70)."""
+    result = rewritten(function(A, parameters, WHEEL + before + line), hand=hand)
+    return body(result.text, A).splitlines()[4 + before.count("\n"):], result
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("put_float(game, self + 0x14u, 2.0f);", "self->f14 = 2.0f;"),
+    ("put(game, self + 0x18u, 5u);", "self->f18 = 5u;"),
+    ("put8(game, self + 0x1Cu, value);", "self->f1C = value;"),
+    ("put16(game, self + 0x1Eu, value & 7u);", "self->f1E = value & 7u;"),
+    ("const float x = float_at(game, self + 0x14u) * 2.0f;", "const float x = self->f14 * 2.0f;"),
+    ("const u32 x = word(game, self);", "const u32 x = self->f0;"),
+    ("const s32 x = s16_at(game, self + 0x20u);", "const s32 x = self->f20;"),
+    ("const u32 x = u8_at(game, self + 0x1Cu);", "const u32 x = self->f1C;"),
+    ("if (u8_at(game, self + 0x1Cu) == 3u) return;", "if (self->f1C == 3u) return;"),
+    ("put(game, self, word(game, self) + 1u);", "self->f0 += 1u;"),
+    ("put_float(game, word(game, self + 8u) + 0x10u, float_at(game, word(game, self + 8u) + 0x14u));", "self->state->f10 = self->state->f14;"),
+    ("put_float(game, word(game, self + 8u) + 0x70u + 0x20u * i + 0x14u, 0.0f);", "self->state->wheels[i].f14 = 0.0f;"),
+    ("const u32 state = word(game, self + 8u);", "const Ptr<State> state = self->state;"),
+    ("const u32 wheel = word(game, self + 8u) + 0x70u;", "const Ptr<Wheel> wheel = address_of(self->state->wheels[0u]);"),
+])
+def test_an_access_becomes_a_field(line, expected):
+    assert one(line)[0] == [expected]
+
+
+@pytest.mark.parametrize("line, expected", [  # `self + 0x14` is a float here, `self` a word, `self + 0x1C` a byte
+    ("put(game, self + 0x14u, 0u);", "self->f14 = 0.0f;"),
+    ("put(game, self + 0x14u, std::bit_cast<u32>(x * 2.0f));", "self->f14 = x * 2.0f;"),
+    ("put(game, self + 0x14u, word(game, self + 0x24u));", "bits(self->f14) = self->f24;"),
+    ("const u32 raw = word(game, self + 0x14u);", "const u32 raw = bits(self->f14);"),
+    ("const u32 raw = std::bit_cast<u32>(float_at(game, self + 0x14u));", "const u32 raw = bits(self->f14);"),
+    ("const s32 count = s32_at(game, self);", "const s32 count = signed_of(self->f0);"),
+    ("const float y = float_of(word(game, self));", "const float y = float_of(self->f0);"),
+])
+def test_a_field_used_as_another_kind(line, expected):
+    before = "put_float(game, self + 0x14u, 1.0f);\nput(game, self, 1u);\nput(game, self + 0x24u, 1u);\n"
+    assert one(line, before)[0] == [expected]
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("const auto x = u8_at(game, self + 0x1Cu);", "const auto x = u32(self->f1C);"),
+    ("const float x = i != 0u ? float_at(game, self + 0x14u) : 0.0f;", "const float x = i != 0u ? float(self->f14) : 0.0f;"),
+    ("const float x = i != 0u ? 0.0f : float_at(game, self + 0x14u);", "const float x = i != 0u ? 0.0f : float(self->f14);"),
+    ("const float x = std::max(float_at(game, self + 0x14u), 0.0f);", "const float x = std::max(float(self->f14), 0.0f);"),
+    ("const auto get = [&] { return float_at(game, self + 0x14u); };", "const auto get = [&] { return float(self->f14); };"),
+    ("const u32 x = u8_at(game, self + 0x1Cu) << 24;", "const u32 x = u32(self->f1C) << 24;"),
+    ("const bool x = u8_at(game, self + 0x1Cu) < count;", "const bool x = u32(self->f1C) < count;"),
+    ("const float x = static_cast<float>(u8_at(game, self + 0x1Cu));", "const float x = static_cast<float>(self->f1C);"),
+])
+def test_a_value_where_a_reference_would_not_do(line, expected):
+    assert one(line)[0] == [expected]
+
+
+def test_the_parameters_and_what_is_passed_on():
+    result = rewritten(function(A, ["self"], WHEEL + "func_08940100(game, word(game, self + 8u), word(game, self + 8u) + 0x90u);\nfunc_08940200(game, self);\nfunc_08940100(game, state_of(3u), 0u);"),
+                       function(B, ["state", "wheel"], "put_float(game, state + 0x10u, float_at(game, wheel + 0x14u));"),
+                       function(C, ["self", "s32 n"], "put(game, self + 4u, 1u);"), hand=NAMES)
+    assert "(Game &game, Ptr<State> state, Ptr<Wheel> wheel)) {" in result.text and "(Game &game, Ptr<Car> self, s32 n)) {" in result.text
+    assert body(result.text, A).splitlines()[4:] == ["func_08940100(game, self->state, address_of(self->state->wheels[1u]));", "func_08940200(game, self);", "func_08940100(game, state_of(3u), 0u);"]
+    assert body(result.text, B) == "state->f10 = wheel->f14;"
+    assert "const Ptr<Wheel> w = address_of(self->state->wheels[n]);\nw->f14 = 1.0f;" in body(result.text, A)
+
+
+def test_a_returned_pointer_and_a_list_of_numbers():
+    result = rewritten(function(A, ["self"], WHEEL), function(B, ["self"], "return word(game, self + 8u) + 0x70u;", "Word"),
+                       function(C, ["self", "list"], "func_08940000(game, self);\nput(game, func_08940100(game, self) + 8u, 1u);\nfor (u32 i = 0u; i < 3u; ++i) put_float(game, list + i * 4u + 4u, float_at(game, list));"), hand=NAMES)
+    assert body(result.text, C).splitlines()[1:] == ["Ptr<Wheel>(func_08940100(game, self))->f8 = 1u;", "for (u32 i = 0u; i < 3u; ++i) list[i + 1u] = *list;"]
+    assert "Ptr<Car> self, Ptr<float> list" in result.text
+
+
+def test_what_is_left_and_why():
+    lines, result = one("put_float(game, self + where, 1.0f);\nput(game, 0x08CF2A40u, 1u);\nput(game, frame.at(0x10u), 1u);\nput8(game, self + 0x15u, 1u);", "Frame frame(game, 0x20u);\nput(game, self + 0x14u, 1u);\n")
+    assert lines == ["put_float(game, self + where, 1.0f);", "put(game, 0x08CF2A40u, 1u);", "put(game, frame.at(0x10u), 1u);", "put8(game, self + 0x15u, 1u);"]
+    assert [(why, text) for _, why, text in result.left] == [("an offset computed at run time", "self + where"), ("a global", "0x08CF2A40u"), ("the stack", "frame.at(0x10u)"), ("no field there", "self + 0x15u")]
+    assert result.fields == 3 and result.functions == [A]
+
+
+def test_the_short_names_for_a_read_go_away():
+    source = function(A, ["self"], "const auto f = [&](u32 address) { return float_at(game, address); };\nput_float(game, self + 4u, f(self + 8u) * f(word(game, self) + 4u));")
+    assert expand_accessors(source) == function(A, ["self"], "put_float(game, self + 4u, float_at(game, self + 8u) * float_at(game, word(game, self) + 4u));")
+    passed_on = function(A, ["self"], "const auto f = [&](u32 address) { return float_at(game, address); };\nstd::for_each(a, b, f);\nput_float(game, self, f(self));")
+    assert expand_accessors(passed_on) == passed_on
+
+
+def test_a_variable_that_moves_or_shares_its_line_keeps_its_type():
+    lines, _ = one("u32 at = word(game, self + 8u);\nat += 4u;\nput_float(game, at + 0x10u, 1.0f);\nconst u32 a = word(game, self + 8u), b = 1u;\nput_float(game, a + 0x20u, 1.0f);")
+    assert lines[0] == "u32 at = self->state;" and lines[3] == "const u32 a = self->state, b = 1u;"
+    assert lines[2] == "put_float(game, at + 0x10u, 1.0f);" and lines[4] == "Ptr<State>(a)->f20 = 1.0f;"
+
+
+def test_comments_and_other_functions_stay_as_they_are():
+    outside = "GT_FUNCTION(0x08990000u, func_08990000, Void, (Game &game, u32 self)) {\n    put(game, self + 4u, 1u);  // word(game, self)\n}\n"
+    source = "// word(game, self + 8u) of a car\n" + function(A, ["self"], "put(game, self + 4u, 1u);  // word(game, self + 4u)") + outside
+    result = rewrite(source, "src/a.cpp", analyse_sources({"src/a.cpp": source.replace(outside, "")}))
+    assert result.text.startswith("// word(game, self + 8u) of a car\n") and result.text.endswith(outside)
+    assert "self->f4 = 1u;  // word(game, self + 4u)" in result.text

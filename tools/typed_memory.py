@@ -1,0 +1,406 @@
+"""Rewrites the accesses of a function as fields: `float_at(game, word(game, self + 8u) + 0x6C4u)` → `self->state->speed`.
+
+    .venv/bin/python -m tools.typed_memory [--keep ADDRESS...] [FILE...]    # the files of the blocks in config/types_by_hand.tsv, or some of them
+
+The structs come from tools.types. Parameters and variables that point to an object take its type; what is not an access to a known field stays as it is
+and is printed with the reason. Nothing else changes: the order of reads, writes and calls is the one in the source.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+from collections import Counter
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from tools.direct_calls import arguments, closing, masked
+from tools.equiv.tables import Rodata
+from tools.types import (BY_HAND, ELF, READS, ROOT, WIDTH, WRITES, Builder, Function, Hand, Place, _CALL, _FUNCTION, _NUMBER, _inner, _split, _terms, analyse,
+                         expand_accessors, method_tables, parse_hand, sources_of)
+
+HEADER = '#include "gt/types/%s.hpp"\n'
+_DECLARED = re.compile(r"(?<![\w.>])(const )?u32 (\w+) = ")
+_LITERAL_AFTER = re.compile(r" ?(?:==|!=|<=|>=|<|>|&|\||\^|\+|-|\*|/|%) (?:0x[0-9A-Fa-f]+|\d+)u\b(?! \*)")
+
+
+@dataclass
+class Result:
+    text: str
+    functions: list[int] = field(default_factory=list)
+    fields: int = 0
+    left: list[tuple[int, str, str]] = field(default_factory=list)  # function, why, the address
+
+
+@dataclass(frozen=True)
+class Value:
+    """How to write what is at a place: `self->state->speed`, and what it is."""
+
+    text: str
+    kind: str
+
+
+class Rewriter:
+    def __init__(self, builder: Builder, function: Function, text: str) -> None:
+        self.builder, self.types, self.solver = builder, builder.types, builder.solver
+        self.f = function
+        self.text = text  # the body with its comments; the same length as function.body
+        self.fields = 0
+        self.left: list[tuple[str, str]] = []
+        self.typed: dict[str, str] = {}  # variable → class
+        integers = [name for kind, name in function.parameters if kind in ("u32", "s32")]
+        for number, name in enumerate(integers):
+            kind = function.address is not None and self.types.parameter(function.address, number)
+            if kind and self._keeps_its_class(name) and dict((n, k) for k, n in function.parameters)[name] == "u32":
+                self.typed[name] = str(kind)
+        self.declared: dict[int, tuple[int, str]] = {}  # where `u32` is in a declaration → its end, the class
+        for m in _DECLARED.finditer(function.body):
+            end = self._end(m.end())
+            known = self.types.local(function.address or 0, m[2])
+            if known and function.body[end] == ";" and self._keeps_its_class(m[2]) and len(re.findall(rf"(?<![\w.>])u32 {m[2]} = ", function.body)) == 1:
+                at = m.start() + len(m[1] or "")
+                self.declared[at] = (at + 3, known)
+                self.typed[m[2]] = known
+
+    def _end(self, at: int) -> int:
+        depth = 0
+        while depth or self.f.body[at] not in ";,)":
+            depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(self.f.body[at], 0)
+            at += 1
+        return at
+
+    def _keeps_its_class(self, name: str) -> bool:
+        return name not in self.f.moves and self.types.local(self.f.address or 0, name) is not None
+
+    # places
+
+    def class_at(self, place: Place) -> str | None:
+        name = self.builder.names.get(self.solver.find(place.node))
+        return name if name in self.types.classes or name in WIDTH else None
+
+    def pointer(self, expression: str, at: int) -> tuple[str, str] | None:
+        """A pointer to an object, as text that `->` can follow, and the class of the object."""
+        term = _inner(expression)
+        if re.fullmatch(r"\w+", term):
+            if term in self.typed:
+                return term, self.typed[term]
+            node = self.f.variable(term, at)
+            known = self.class_at(Place(node)) if node is not None and node not in self.solver.aliases else None
+            step = self.f.moves.get(term)
+            if known is None or (step is not None and step != self.types.bytes_of(known)):
+                return None
+            return f"Ptr<{known}>({term})", known
+        m = _CALL.match(term)
+        if m is None or closing(term, m.end(1)) != len(term) - 1:
+            known_place = self.solver._pointer(self.f, term, at)
+            known = self.class_at(known_place) if known_place is not None and not known_place.offset and not known_place.stride else None
+            return (f"Ptr<{known}>({self.translate(term, at)})", known) if known else None
+        if m[1] == "word":
+            value = self.value(arguments(term[m.end(1) + 1:-1])[1], at)
+            return (value.text, value.kind[1:]) if value is not None and value.kind.startswith("*") else None
+        known_place = self.solver._pointer(self.f, term, at)
+        known = self.class_at(known_place) if known_place is not None else None
+        return (f"Ptr<{known}>({self.translate(term, at)})", known) if known else None
+
+    def split(self, expression: str, at: int) -> tuple[str, str, int, str, int] | None:
+        """An address as base pointer, its class, a constant offset, an index and the size of what it counts."""
+        base = index = None
+        offset = stride = 0
+        for term in _terms(expression):
+            if _NUMBER.match(term):
+                offset += int(term.rstrip("u"), 0)
+            elif term in self.f.constants:
+                offset += self.f.constants[term]
+            elif scaled := self.solver._scaled(self.f, term, at):
+                if index is not None:
+                    return None
+                sign = " * " if len(_split(term, " * ")) == 2 else " << "
+                sides = [_inner(x) for x in _split(term, sign)]
+                index, stride = sides[1] if sign == " * " and _NUMBER.match(sides[0]) else sides[0], scaled[0]
+            elif base is None and (found := self.pointer(term, at)) is not None:
+                base = found
+            elif index is None and re.fullmatch(r"\w+", term) and term not in self.typed:
+                index, stride = term, 1
+            else:
+                return None
+        if base is None:
+            return None
+        return base[0], base[1], offset, self.translate(index, at) if index is not None else "", stride
+
+    def member(self, name: str, offset: int, index: str, stride: int, wanted: str | None) -> tuple[str, str] | None:
+        """The path from an object to what is at an offset of it: a number or a pointer, or the first object of class `wanted`."""
+        for one in self.types.classes[name].fields.values():
+            if not one.offset <= offset < one.offset + self.types.bytes_of(one.kind):
+                continue
+            element, _, count = one.kind.partition("[")
+            path, inside = one.name, offset - one.offset
+            if count:
+                each = self.types.bytes_of(element)
+                step, inside = divmod(inside, each)
+                if stride and stride % each == 0:
+                    scaled = index if stride == each else f"{index} * {stride // each}u"
+                    path += f"[{scaled} + {step}u]" if step else f"[{scaled}]"
+                    index, stride = "", 0
+                else:
+                    path += f"[{step}u]"
+            if inside == 0 and not stride and element == wanted:
+                return path, element
+            if element in self.types.classes:
+                within = self.member(element, inside, index, stride, wanted)
+                return (f"{path}.{within[0]}", within[1]) if within else None
+            return (path, element) if inside == 0 and not stride else None
+        return None
+
+    def value(self, expression: str, at: int, wanted: str | None = None) -> Value | None:
+        found = self.split(expression, at)
+        if found is None:
+            return None
+        base, name, offset, index, stride = found
+        if name in WIDTH:
+            size = WIDTH[name]
+            if offset % size or (stride and stride != size) or offset < 0:
+                return None
+            step = " + ".join([*([index] if stride else []), *([f"{offset // size}u"] if offset else [])])
+            return Value(f"{base}[{step}]" if step else f"*{base}", name)
+        path = self.member(name, offset, index, stride, wanted)
+        if path is None and stride and stride == self.types.classes[name].bytes:
+            path = self.member(name, offset, "", 0, wanted)
+            return Value(f"{base}[{index}].{path[0]}", path[1]) if path else None
+        return Value(f"{base}->{path[0]}", path[1]) if path else None
+
+    def object(self, expression: str, at: int, wanted: str) -> str | None:
+        """An address where an object of a class is expected."""
+        whole = self.pointer(expression, at)
+        if whole is not None:
+            if whole[1] == wanted:
+                return whole[0] if not whole[0].startswith("Ptr<") else self.translate(expression, at)
+            inner = self.member(whole[1], 0, "", 0, wanted) if whole[1] in self.types.classes else None
+            if inner is not None and inner[1] == wanted:
+                return f"address_of({whole[0]}->{inner[0]})"
+            return f"pointer_cast<{wanted}>({whole[0]})"
+        value = self.value(expression, at, wanted)
+        if value is not None and value.kind == wanted:
+            self.fields += 1
+            return f"address_of({value.text})"
+        return None
+
+    # text
+
+    def translate(self, text: str, at: int) -> str:
+        """The expression with every access in it as a field. `at`: where it is in the body."""
+        out, start = [], 0
+        for m in _CALL.finditer(text):
+            if m.start() < start:
+                continue
+            end = closing(text, m.end(1)) + 1
+            given = arguments(text[m.end(1) + 1:end - 1])
+            new = self._call(m[1], given, text[:m.start()], text[end:], at + m.start())
+            if new is None:
+                continue
+            out += [text[start:m.start()], new[0]]
+            start = end + new[1]
+        return "".join([*out, text[start:]])
+
+    def _call(self, name: str, given: list[str], before: str, after: str, at: int) -> tuple[str, int] | None:
+        """What to write for a call, and how much of the text after it goes too."""
+        if name in READS:
+            value = self.value(given[1], at)
+            shown = self._read(name, value, before, after, at) if value is not None else None
+            if shown is not None:
+                self.fields += 1
+                return shown, 0
+            self._leave(given[1], at)
+        elif name in WRITES:
+            value = self.value(given[1], at)
+            shown = self._write(name, value, given[2], at) if value is not None and after.startswith(";") else None
+            if shown is not None:
+                self.fields += 1
+                return shown, 0
+            self._leave(given[1], at)
+        wanted = self._wanted(name)
+        new = [self.object(x, at, kind) if (kind := wanted.get(n)) else None for n, x in enumerate(given[1:])]
+        translated = [x if x is not None else self.translate(text, at) for x, text in zip(new, given[1:], strict=True)]
+        return f"{name}({', '.join(['game', *translated])})", 0
+
+    def _wanted(self, name: str) -> dict[int, str]:
+        callee = self.solver.by_key.get(self.f.calls.get(name, ""))
+        if callee is None or callee.address is None:
+            return {}
+        out, number = {}, 0
+        for n, (kind, _) in enumerate(callee.parameters):
+            if kind == "u32" and (known := self.types.parameter(callee.address, number)):
+                out[n] = known
+            number += kind in ("u32", "s32")
+        return out
+
+    def _read(self, name: str, value: Value, before: str, after: str, at: int) -> str | None:
+        kind, text = value.kind, value.text
+        asked = READS[name]
+        if kind.startswith("*"):
+            kind = "u32"
+            if asked != "u32":
+                return None
+        if kind not in WIDTH or WIDTH[kind] != WIDTH[asked]:
+            return None
+        if kind != asked:
+            if kind == "float":
+                text = f"bits({text})" if asked == "u32" else f"signed_of(bits({text}))"
+            elif asked == "float":
+                text = f"float_of({text})" if kind == "u32" else f"float_of(u32({text}))"
+            elif asked == "s32":
+                text = f"signed_of({text})"
+            else:
+                text = f"{asked}({text})"
+            return text
+        return f"{'u32' if asked in ('u8', 'u16') else 's32' if asked in ('s8', 's16') else asked}({text})" if self._needs_a_value(asked, before, after, at) else text
+
+    def _needs_a_value(self, kind: str, before: str, after: str, at: int) -> bool:
+        """A field is a reference to memory: some places need the number itself, and a byte would count as an `int` in some sums."""
+        body, end = self.f.body, before.rstrip()
+        whole = body[:at].rstrip() if not end else end
+        if whole.endswith("?") or (whole.endswith(":") and not whole.endswith("::") and "?" in body[max(0, at - 400):at].rsplit(";", 1)[-1]):
+            return True
+        if re.search(r"\bauto \w+ =$", whole) or (whole.endswith("return") and re.search(r"\[[&=]?\](?:\([^()]*\))? \{[^{}]*return$", whole)):
+            return True
+        if (m := re.search(r"([\w:]+(?:<[\w:]+>)?)\((?:[^()]|\([^()]*\))*$", whole)) and m[1].startswith("std::") and not m[1].startswith("std::bit_cast"):
+            return True
+        if kind not in ("u8", "u16"):
+            return False
+        following = after or body[self._after(at):self._after(at) + 40]
+        if _LITERAL_AFTER.match(following) and re.search(r"[(,=]$|return$|&&$|\|\|$", whole):
+            return False
+        return not (re.search(r"[(,=]$|return$", whole) and re.match(r"[),;]", following))
+
+    def _after(self, at: int) -> int:
+        return closing(self.f.body, self.f.body.index("(", at)) + 1
+
+    def _write(self, name: str, value: Value, given: str, at: int) -> str | None:
+        kind, target = value.kind, value.text
+        asked = WRITES[name]
+        given = given.strip()
+        if kind.startswith("*"):
+            if asked != "u32":
+                return None
+            return f"{target} = {self.object(given, at, kind[1:]) or self.translate(given, at)}"
+        if kind not in WIDTH or WIDTH[kind] != WIDTH[asked]:
+            return None
+        new = self.translate(given, at)
+        if kind == "float" and asked == "u32":
+            whole = re.match(r"std::bit_cast<(?:u32|std::uint32_t)>\(", given)
+            if re.fullmatch(r"0(?:x0+)?u?", given):
+                new = "0.0f"
+            elif whole and closing(given, whole.end() - 1) == len(given) - 1:
+                new = self.translate(given[whole.end():-1], at)
+            elif re.fullmatch(r"0x[0-9A-Fa-f]{8}u", given):
+                new = f"float_of({given})"
+            else:
+                return f"bits({target}) = {new}"
+        elif asked == "float" and kind != "float":
+            return f"bits_of({target}, {new})" if False else f"{target} = std::bit_cast<u32>({new})"
+        parts = _split(new, " + ")
+        if len(parts) == 2 and parts[0] == target and re.fullmatch(r"\w+", parts[1]):
+            return f"{target} += {parts[1]}"
+        return f"{target} = {new}"
+
+    def _leave(self, expression: str, at: int) -> None:
+        if re.search(r"frame\w*\.at\(|\bsp\b", expression):
+            why = "the stack"
+        elif all(_NUMBER.match(x) or x in self.f.constants for x in _terms(expression)[:1]):
+            why = "a global"
+        elif (place := self.solver.place(self.f, expression, at)) is None:
+            why = "an address computed in another way"
+        elif place.stride == 1:
+            why = "an offset computed at run time"
+        else:
+            why = "no field there" if self.class_at(place) else "no struct"
+        self.left.append((why, expression.strip()))
+
+    def body(self) -> str:
+        """The new body: each statement keeps its place, with its comments."""
+        edits: list[tuple[int, int, str]] = []
+        body, at = self.f.body, 0
+        for start, (end, known) in self.declared.items():
+            edits.append((start, end, f"Ptr<{known}>"))
+            value_at = body.index("=", end) + 2
+            value_end = self._end(value_at)
+            new = self.object(body[value_at:value_end], value_at, known)
+            if new is not None:
+                edits.append((value_at, value_end, new))
+        done = [(a, b) for a, b, _ in edits]
+        for m in _CALL.finditer(body):
+            if m.start() < at or any(a <= m.start() < b for a, b in done):
+                continue
+            end = closing(body, m.end(1)) + 1
+            new_call = self._call(m[1], arguments(body[m.end(1) + 1:end - 1]), body[:m.start()], body[end:], m.start())
+            if new_call is not None and new_call[0] != body[m.start():end]:
+                edits.append((m.start(), end, new_call[0]))
+            at = end
+        text = self.text
+        for start, end, new in sorted(edits, reverse=True):
+            text = text[:start] + new + text[end:]
+        return re.sub(r"std::bit_cast<(?:u32|std::uint32_t)>\((\w+(?:->|\.)[\w>.\[\]-]+)\)", r"bits(\1)", text)
+
+
+def analyse_sources(sources: Mapping[str, str], rodata: Rodata | None = None, hand: Hand = Hand()) -> Builder:
+    return analyse(sources, method_tables(sources, rodata) if rodata else {}, hand)
+
+
+def rewrite(source: str, file: str, builder: Builder, header: str = "", keep: Collection[int] = ()) -> Result:
+    """The file with its functions of the block rewritten; those in `keep` stay as they are."""
+    text = expand_accessors(source)
+    clean = masked(text)
+    result = Result("")
+    pieces, at = [], 0
+    for m in _FUNCTION.finditer(clean):
+        address = int(m[1], 16)
+        function = builder.solver.by_key.get(m[1])
+        if function is None or address in keep:
+            continue
+        start, end = m.end() - 1, closing(clean, m.end() - 1) + 1
+        assert function.body == clean[start:end], f"{m[1]}: the structs were computed from another version of {file}"
+        one = Rewriter(builder, function, text[start:end])
+        new = one.body()
+        listed = m[4]
+        for name, kind in one.typed.items():
+            listed = re.sub(rf"\bu32 {name}\b", f"Ptr<{kind}> {name}", listed)
+        pieces += [text[at:m.start(4)], listed, text[m.end(4):start], new]
+        at = end
+        result.fields += one.fields
+        result.left += [(address, why, what) for why, what in one.left]
+        if new != text[start:end] or listed != m[4]:
+            result.functions.append(address)
+    result.text = "".join([*pieces, text[at:]]) if result.functions else source
+    if header and result.functions and header not in result.text:
+        first = result.text.index("#include")
+        result.text = result.text[:first] + header + result.text[first:]
+    return result
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("files", nargs="*")
+    parser.add_argument("--keep", nargs="*", default=[], help="functions to leave as they are")
+    options = parser.parse_args(argv)
+    hand = parse_hand((ROOT / BY_HAND).read_text())
+    sources = {key: text for key, text in sources_of(hand).items()}
+    builder = analyse_sources(sources, Rodata.from_elf((ROOT / ELF).read_bytes()), hand)
+    keep = {int(x, 16) for x in options.keep}
+    why: Counter[str] = Counter()
+    total = 0
+    for file in sorted({key.partition("@")[0] for key in sources}):
+        if options.files and file not in options.files:
+            continue
+        path = Path(ROOT / file)
+        result = rewrite(path.read_text(), file, builder, HEADER % "car_physics", keep)
+        path.write_text(result.text)
+        total += result.fields
+        for address, reason, what in result.left:
+            why[reason] += 1
+            print(f"{address:08X}\t{reason}\t{what}")
+    print(f"{total} accesses are fields now; left: " + ", ".join(f"{n} {reason}" for reason, n in why.most_common()))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

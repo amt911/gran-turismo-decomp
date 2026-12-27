@@ -279,6 +279,40 @@ def test_a_length_by_hand_takes_the_fields_inside():
     assert kinds(t, t.local(A, "wheel")) == {4: "float", 8: "u32"} and t.path(t.parameter(A, 0), 0xA4) == ("fA0[1]", "float")
 
 
+def test_a_pointer_that_steps_over_elements():
+    t = types(function(A, ["self", "list", "bytes"], "u32 tyre = self + 0x40u;\nfor (s32 n = 0; n != 6; ++n, tyre += 0x28u) {\nput_float(game, tyre + 8u, 1.0f);\nfunc_08940100(game, tyre);\n}\n"
+                                                     "for (s32 n = 0; n != 6; ++n) {\nput_float(game, list, 1.0f);\nlist += 4u;\n}\nput(game, bytes + 8u, 1u);\nbytes += n;\nput(game, bytes + 4u, 1u);"),
+              function(B, ["tyre"], "put(game, tyre + 0x10u, 1u);"))
+    tyre = t.parameter(B, 0)
+    assert t.local(A, "tyre") == tyre and kinds(t, tyre) == {8: "float", 0x10: "u32"} and t.classes[tyre].bytes == 0x28
+    assert t.parameter(A, 1) == "float" and t.parameter(A, 2) is None
+
+
+def test_a_read_through_a_short_name_counts():
+    t = types(function(A, ["self"], "const auto f = [&](u32 address) { return float_at(game, address); };\nif (f(self + 8u) < f(word(game, self + 4u) + 0x10u)) return;"))
+    name = t.parameter(A, 0)
+    assert kinds(t, name) == {4: f"*{name}_4", 8: "float"} and kinds(t, name + "_4") == {0x10: "float"}
+
+
+def test_an_object_inside_each_element():
+    curve = function(B, ["curve"], "put(game, curve + 4u, 1u);")
+    t = types(function(A, ["self"], "u32 tyre = self + 0x40u;\nfor (s32 n = 0; n != 6; ++n, tyre += 0x28u) {\nput_float(game, tyre + 8u, 1.0f);\nfunc_08940100(game, tyre + 0x10u);\n}"), curve)
+    assert kinds(t, t.local(A, "tyre")) == {8: "float", 0x10: t.parameter(B, 0)} and t.classes[t.parameter(B, 0)].bytes == 8
+    t = types(function(A, ["self"], "for (u32 n = 0u; n != 6u; ++n) {\nconst u32 tyre = self + 0x40u + n * 0x28u;\nput_float(game, tyre + 8u, 1.0f);\nfunc_08940100(game, self + 0x50u + n * 0x28u);\n}"), curve)
+    assert kinds(t, t.local(A, "tyre")) == {8: "float", 0x10: t.parameter(B, 0)} and t.classes[t.parameter(B, 0)].bytes == 8 and not t.report
+
+
+def test_an_element_with_a_list_inside():
+    t = types(function(A, ["tyre"], "for (s32 n = 0; n != 6; ++n) {\nput_float(game, tyre, 1.0f);\nfor (u32 i = 0u; i < 3u; ++i) put_float(game, tyre + 8u + i * 4u, 1.0f);\ntyre += 0x28u;\n}"))
+    tyre = t.parameter(A, 0)
+    assert kinds(t, tyre) == {0: "float", 8: "float[3]"} and t.classes[tyre].bytes == 0x28
+
+
+def test_the_start_of_an_array_is_its_first_element():
+    t = types(function(A, ["self"], "for (u32 n = 0u; n < 4u; ++n) {\nconst u32 wheel = self + 0x70u + n * 0x20u;\nput_float(game, wheel + 4u, 1.0f);\n}\nconst u32 first = self + 0x70u;\nput(game, first + 8u, 1u);\nconst u32 last = self + 0xD0u;"))
+    assert t.local(A, "first") == t.local(A, "wheel") == t.local(A, "last") and kinds(t, t.local(A, "first")) == {4: "float", 8: "u32"}
+
+
 def test_elements_that_no_pointer_names_get_a_struct():
     t = types(function(A, ["self"], "for (u32 i = 0u; i < 4u; ++i) {\nput(game, self + i * 8u + 0x10u, 0u);\nput_float(game, self + i * 8u + 0x14u, 1.0f);\n}\nput(game, self + 0x30u, 1u);"))
     name = t.parameter(A, 0)

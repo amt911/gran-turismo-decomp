@@ -151,6 +151,7 @@ class Function:
     calls: dict[str, str]  # what a name called in this file stands for
     constants: dict[str, int]
     lambdas: dict[str, str] = field(default_factory=dict)  # `const auto wheel_of = [&](u32 i) { return ...; };`
+    moves: dict[str, int] = field(default_factory=dict)  # `wheel += 0x118u`: how far (1: not known)
     versions: dict[str, list[tuple[int, int]]] = field(default_factory=dict)  # variable → where each of its lives starts
 
     def variable(self, name: str, at: int) -> Node | None:
@@ -168,6 +169,26 @@ class Place:
     offset: int = 0
     stride: int = 0
     count: int = 0
+
+
+_SHORT_NAME = re.compile(r"[ \t]*const auto (\w+) = \[&\]\((?:u32|std::uint32_t) (\w+)\) \{ return (\w+)\(game, \2\); \};\n?")
+
+
+def expand_accessors(text: str) -> str:
+    """Some functions give a read a short name (`f(self + 8u)`); here it is written out. One that is also passed on stays."""
+    at = 0
+    while (m := _SHORT_NAME.search(text, at)) is not None:
+        end = _statement_end(text, m.end()) if m[3] in READS else 0
+        while end and text[end] != "}":
+            end = _statement_end(text, end + 1)
+        name = rf"(?<![\w.>:]){m[1]}\b"
+        within = text[m.end():end]
+        if not end or len(re.findall(name, within)) != len(re.findall(name + r"\(", within)):
+            at = m.end()
+            continue
+        text = text[:m.start()] + re.sub(name + r"\(", f"{m[3]}(game, ", within) + text[end:]
+        at = m.start()
+    return text
 
 
 def _parameters(text: str) -> list[tuple[str, str]]:
@@ -196,7 +217,7 @@ def read_functions(sources: Mapping[str, str]) -> list[Function]:
             names[m[2]] = m[1]
             here.append((m[1], int(m[1], 16), m[4], m[3], m.end() - 1))
         for key, address, parameters, kind, start in here:
-            body = clean[start:closing(clean, start) + 1]
+            body = expand_accessors(clean[start:closing(clean, start) + 1])
             found.append(Function(key, address, _parameters(parameters), body, kind, helpers, constants, {m[1]: m[2] for m in _LAMBDA.finditer(body)}))
     for function in found:
         function.calls = names | function.calls
@@ -307,7 +328,7 @@ class Solver:
         there, known = self.parts.setdefault(node, {}).get(key, (inner, 0))
         self.parts[node][key] = (there, max(known, count))
         if key[1]:
-            self._limit(there, key[1], step=True)
+            self._limit(there, key[1])
         return there
 
     def _limit(self, node: Node, size: int, step: bool = False) -> None:
@@ -349,6 +370,11 @@ class Solver:
                 f.versions.setdefault(name, []).append((end, counts[name]))
                 counts[name] += 1
             assigned.append((("v", f.key, name, max(n for _, n in f.versions[name]) if declared or straight else -1), f.body[m.end():end], m.end()))
+        for name in f.versions:
+            steps = {x if x.isalpha() else str(int(x.rstrip("u"), 0)) for x in re.findall(rf"(?<![\w.>]){name} [+-]= ((?:0x[0-9A-Fa-f]+|\d+)u?(?=[;,)])|\w)", f.body)}
+            steps |= {"1"} if re.search(rf"(?:\+\+|--){name}\b|(?<![\w.>]){name}(?:\+\+|--)", f.body) else set()
+            if steps:
+                f.moves[name] = int(next(iter(steps))) if len(steps) == 1 and next(iter(steps)).isdigit() else 1
         return [((*node[:3], f.variable(str(node[2]), at)[3]) if node[3] == -1 else node, text, at) for node, text, at in assigned]  # type: ignore[index]
 
     def place(self, f: Function, expression: str, at: int) -> Place | None:
@@ -371,7 +397,7 @@ class Solver:
                 stride, count = 1, self._bound(f, term, at)
             else:
                 return None
-        if base is None or (stride and base.stride):
+        if base is None or (stride and base.stride and base.stride not in f.moves.values()):
             return None
         return Place(base.node, base.offset + offset, stride or base.stride, count or base.count)
 
@@ -398,7 +424,7 @@ class Solver:
     def _pointer(self, f: Function, term: str, at: int) -> Place | None:
         if re.fullmatch(r"\w+", term):
             node = f.variable(term, at)
-            return self.aliases.get(node, Place(node)) if node else None
+            return self.aliases.get(node, Place(node, 0, f.moves.get(term, 0))) if node else None
         if (m := re.match(r"(\w+)\(", term)) and m[1] in f.lambdas and closing(term, m.end() - 1) == len(term) - 1:
             return self.place(f, f.lambdas[m[1]], at)
         m = _CALL.match(term)
@@ -528,7 +554,18 @@ class Solver:
         return (max(ends, default=0) + 3) & ~3
 
     def first_elements(self) -> None:
-        """A pointer from which one steps from element to element, and that has nothing beyond the first, points to an element."""
+        """A pointer from which one steps from element to element, and that has nothing beyond the first, points to an element. So does the start
+        of an array, or of another of its elements."""
+        for root in [x for x in list(self.parts) if self.find(x) == x]:
+            for offset, stride in [x for x in self.parts.get(root, {}) if x[1]]:
+                if self.find(root) != root or (offset, stride) not in self.parts[root]:
+                    continue
+                element, count = self.parts[root][offset, stride]
+                for at, step in [x for x in self.parts[root] if not x[1] and x[0] >= offset]:
+                    one = self.parts[root][at, step][0]
+                    which, inside = divmod(at - offset, stride)
+                    if not inside and which < max(count, 1) and self.extent(one) <= stride and self.find(one) not in (self.find(element), root):
+                        self.union(element, one)
         todo = [x for x in {*self.parts, *self.arrays} if self.find(x) == x]
         for root in todo:
             if self.find(root) != root:
@@ -536,9 +573,9 @@ class Solver:
             parts, arrays = self.parts.get(root, {}), self.arrays.get(root, {})
             strides = {stride for _, stride in parts if stride} | {stride for (_, stride), (kinds, _) in arrays.items() if stride > max(WIDTH[k] for k in kinds)}
             fields = [*self.accesses.get(root, {}), *(x for x, _ in parts), *(x for x, _ in arrays), *self.links.get(root, {})]
-            if len(strides) != 1 or max(fields) >= max(strides) or any(stride not in strides for _, stride in arrays):
+            if len(strides) != 1 or max(fields) >= max(strides):
                 continue
-            for offset, _ in list(arrays):
+            for offset, _ in [x for x in arrays if x[1] in strides]:
                 self.accesses.setdefault(root, {}).setdefault(offset, Counter()).update(arrays.pop((offset, max(strides)))[0])
             for offset, _ in [x for x in parts if x[1]]:
                 node, _ = parts.pop((offset, max(strides)))
@@ -594,7 +631,7 @@ class Solver:
             return None
         if 0 not in fields and all(offset for offset, _ in arrays):
             return None
-        if arrays or set(fields) == {0}:
+        if (arrays or set(fields) == {0}) and self.sizes.get(root, 0) <= 4:
             kind, mixed = _usual(sum([*fields.values(), *(k for k, _ in arrays.values())], Counter()))
             size = WIDTH[kind]
             if mixed or any(x % size for x in fields) or any(stride != size or x % size for x, stride in arrays):
@@ -886,7 +923,12 @@ class Builder:
                 if (other[0] - offset) % stride == 0:
                     count = max(count, (other[0] - offset) // stride + max(found.pop(other)[0], 1))
                     found[offset, stride] = (count, inner)
-        return [(offset, stride, count, inner) for (offset, stride), (count, inner) in sorted(found.items())]
+        for (offset, stride), (count, inner) in sorted(found.items()):
+            whole = next((x for x in sorted(found) if stride and x[1] == stride and x[0] < offset < x[0] + stride), None)
+            if whole is not None and found[whole][1] != inner:  # it is inside each element
+                s.union(s._part(s.find(found[whole][1]), (offset - whole[0], 0), inner, 0), inner)
+                del found[offset, stride]
+        return [(offset, stride, count, s.find(inner)) for (offset, stride), (count, inner) in sorted(found.items())]
 
     def _align(self, kind: str) -> int:
         element = kind.partition("[")[0]
@@ -925,7 +967,7 @@ def read_seen(text: str) -> dict[tuple[int, int], dict[int, int]]:
     return out
 
 
-def solve(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None = None, hand: Hand = Hand(), seen: Seen | None = None) -> Types:
+def analyse(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None = None, hand: Hand = Hand(), seen: Seen | None = None) -> Builder:
     solver = Solver(read_functions(sources))
     split = []
     for (one,) in hand.of("split"):
@@ -933,9 +975,13 @@ def solve(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None
         split.append((address, int(number)))
     generic = solver.solve(tables or {}, split)
     solver.join_seen(seen or {}, generic)
-    types = Builder(solver, hand).build()
-    types.generic = {(address, number) for key, number in generic if (address := solver.by_key[key].address) is not None}
-    return types
+    builder = Builder(solver, hand)
+    builder.build().generic = {(address, number) for key, number in generic if (address := solver.by_key[key].address) is not None}
+    return builder
+
+
+def solve(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None = None, hand: Hand = Hand(), seen: Seen | None = None) -> Types:
+    return analyse(sources, tables, hand, seen).types
 
 
 # --- the table ------------------------------------------------------------------------------------------------------------
