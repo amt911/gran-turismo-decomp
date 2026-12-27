@@ -699,41 +699,41 @@ GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, u32 a0)) {
                     put_float(game, state + 0x590u, f20v);
                 }
             }
-        } else {
-            candidate = float_at(game, state + 0x590u);
-        }
-    }
-    // 0x0894A880 / 0x0894A8C8: the code word decides between the lap-length test and the vehicle block
-    if (code == 3u) {
-        const float bound = static_cast<float>(static_cast<s32>(u16_at(game, lanes + 0x23Eu))) * float_of(0x3DD67750u);
-        if (float_at(game, state + 0x5E8u) <= bound) {
-            put8(game, state + 0x5F9u, 0u);
-            code = 0u;
-        }
-    } else if (code == 2u) {
-        const u32 other = word(game, self + 8u);
-        const u32 vehicle = word(game, self + 0xCu);
-        bool reached = u8_at(game, other + 0xDu) != 0u;
-        if (!reached) {
-            if (float_of(0x3F400000u) < float_at(game, other + 0x538u)) {
-                reached = true;
-            } else if (u8_at(game, vehicle + 0x272u) == 1u && float_of(0x3E800000u) < float_at(game, other + 0x53Cu)) {
-                reached = true;
-            }
-        }
-        if (reached) {
-            const u32 units = static_cast<u32>(static_cast<s32>(u16_at(game, lanes + 0x23Eu)) + 0x1F4u);
-            const float bound = static_cast<float>(static_cast<s32>(units)) * float_of(0x3DD67750u);
-            if (candidate < bound) {
-                code = 0u;
-                put8(game, state + 0x5F9u, 0u);
-            } else {
-                const float limit = float_at(game, state + 0x6C4u);
-                if (!(float_of(0x4031C71Du) <= limit) && float_of(0xC031C71Du) < limit) {
-                    code = 0u;
+            // 0x0894A880 / 0x0894A8C8: the code word decides between the lap-length test and the vehicle block
+            if (code == 3u) {
+                const float bound = static_cast<float>(static_cast<s32>(u16_at(game, lanes + 0x23Eu))) * float_of(0x3DD67750u);
+                if (float_at(game, state + 0x5E8u) <= bound) {
                     put8(game, state + 0x5F9u, 0u);
+                    code = 0u;
+                }
+            } else if (code == 2u) {
+                const u32 other = word(game, self + 8u);
+                const u32 vehicle = word(game, self + 0xCu);
+                bool reached = u8_at(game, other + 0xDu) != 0u;
+                if (!reached) {
+                    if (float_of(0x3F400000u) < float_at(game, other + 0x538u)) {
+                        reached = true;
+                    } else if (u8_at(game, vehicle + 0x272u) == 1u && float_of(0x3E800000u) < float_at(game, other + 0x53Cu)) {
+                        reached = true;
+                    }
+                }
+                if (reached) {
+                    const u32 units = static_cast<u32>(static_cast<s32>(u16_at(game, lanes + 0x23Eu)) + 0x1F4u);
+                    const float bound = static_cast<float>(static_cast<s32>(units)) * float_of(0x3DD67750u);
+                    if (candidate < bound) {
+                        code = 0u;
+                        put8(game, state + 0x5F9u, 0u);
+                    } else {
+                        const float limit = float_at(game, state + 0x6C4u);
+                        if (!(float_of(0x4031C71Du) <= limit) && float_of(0xC031C71Du) < limit) {
+                            code = 0u;
+                            put8(game, state + 0x5F9u, 0u);
+                        }
+                    }
                 }
             }
+        } else {
+            candidate = float_at(game, state + 0x590u);
         }
     }
     // 0x0894A998: a negative candidate stores zero; one past the distance stores the distance

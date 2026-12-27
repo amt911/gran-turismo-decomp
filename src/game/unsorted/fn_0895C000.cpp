@@ -92,8 +92,8 @@ GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, u32 car)) {
     const auto f = [&](u32 address) { return float_at(game, address); };
     const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
     const u32 settings = word(game, car + 8u);
-    const float dt = func_0895549C(game, car);
     const u32 state = word(game, car + 0xCu);
+    const float dt = func_0895549C(game, car);
     const u32 drive = state + 0x270u;
     constexpr float kLocked = std::bit_cast<float>(0x47BF6800u);
     const auto flag_axle = [&](u32 axle, u32 bit) {
@@ -491,8 +491,9 @@ GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, u32 car)) {
         const u32 inertia_rear = frame.at(8u);
         const float d8 = f(drive + 0xD8u);
         const float dc = f(drive + 0xDCu);
-        if (layout < 12u) {
-            switch (layout) {
+        const u32 kind = u8_at(game, drive);  // read again: the calls above may have changed it
+        if (kind < 12u) {
+            switch (kind) {
             case 1u:
                 put(game, inertia_rear, 0u);
                 put_float(game, inertia_front, input + d8);

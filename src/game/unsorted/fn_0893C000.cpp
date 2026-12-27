@@ -696,16 +696,15 @@ GT_FUNCTION(0x0893EB68u, func_0893EB68, Float, (Game &game, u32 object, u32 out)
     }
     const u32 side = static_cast<u32>(u8_at(game, word(game, object + 0xCu) + 0x272u)) << 1;
     const u32 pair_value = side ^ 1u;
-    const u32 answer = func_08955300(game, object, side);
-    const u32 first = answer;
-    const u32 answer_2 = func_08955300(game, object, pair_value);
-    float sum = float_at(game, first + 0x34u) + float_at(game, answer_2 + 0x34u);
-    float half = hot::psp_mul(sum, 0.5f);
+    const u32 first = func_08955300(game, object, side);
+    const float first_speed = float_at(game, first + 0x34u);
+    const u32 second = func_08955300(game, object, pair_value);
+    float half = hot::psp_mul(first_speed + float_at(game, second + 0x34u), 0.5f);
     if (half < 0.0f) half = -half;
-    const u32 answer_3 = func_08955300(game, object, side);
-    const u32 third = answer_3;
-    const u32 answer_4 = func_08955300(game, object, pair_value);
-    const float total = float_at(game, third + 0x84u) + float_at(game, answer_4 + 0x84u);
+    const u32 first_again = func_08955300(game, object, side);
+    const float first_load = float_at(game, first_again + 0x84u);
+    const u32 second_again = func_08955300(game, object, pair_value);
+    const float total = first_load + float_at(game, second_again + 0x84u);
     const float blend = hot::psp_mul(half, std::bit_cast<float>(0x3C449BA5u)) + std::bit_cast<float>(0x3E99999Au);
     const float result = hot::psp_mul(total, std::bit_cast<float>(0x3E4CCCCDu));
     put_float(game, out, blend);
