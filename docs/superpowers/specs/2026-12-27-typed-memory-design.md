@@ -134,7 +134,7 @@ If work by hand is more than a quarter of the functions, the approach is reviewe
 | --- | --- | --- |
 | Accesses that are fields, all checked | 75 % | 79.0 % (5,525 of 6,991) |
 | Known fields by name | position, orientation, speed, velocity, throttle, brake | those, and roll rate, mass, wheel base, track, width, height |
-| Differences in routes and scenes | none | none new: eleven scenes and nine routes against the original |
+| Differences in routes and scenes | none | none new: eleven scenes and twelve routes against the original |
 | Functions needing work by hand | under a quarter | under 2 %: 3 of 595 prepared by hand, 5 lines that correct a type (28 more only give names) |
 
 - **What is left plain** (1,466 accesses): the function's own stack 609, globals 494, an address computed in another way 142, an offset computed at run

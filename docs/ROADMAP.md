@@ -1587,7 +1587,6 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
   - [ ] Llamadas directas entre funciones, con parámetros de verdad: 35.913 de 36.009 (2026-12-27; spec
         `docs/superpowers/specs/2026-12-23-direct-calls-design.md`).
   - [ ] Sin memoria emulada: las direcciones de la PSP pasan a tipos de C++ (structs, punteros, clases), por subsistema.
-  - [x] Llamadas directas entre funciones, con sus parámetros reales: 35.913 de 36.009 (2026-12-26, #1626 y #1628; correcciones en #1631).
   - [ ] Memoria con tipos, primera mitad (las estructuras del juego en su sitio): piloto hecho con la física del coche (2026-12-27, el 79 % de
         sus accesos son campos; resultados en `docs/superpowers/specs/2026-12-27-typed-memory-design.md`). Falta el resto del juego.
   - [ ] Sin interfaces de la PSP: el renderizado del juego llama a la API gráfica del sistema en vez de construir listas de
