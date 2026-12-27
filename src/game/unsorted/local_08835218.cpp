@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0885.hpp"
@@ -36,11 +37,11 @@ GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, u32 effect)) {
 
 // Binary search for the string `key` in the table at word(object + 4) (8-byte elements, values at +0x14, count at +4),
 // narrowed by 0x08938088 with (object, key, middle, length of key). Returns the found element's value, else -1.
-GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, u32 object, u32 key)) {
+GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08938088> object, u32 key)) {
     Frame frame(game, 0x30u);
     const u32 length = gt_libc_strlen(game, key);
-    const u32 table = word(game, object + 4u);
-    const u32 count = word(game, table + 4u);
+    const Ptr<Object_08938088_table> table = object->f4;
+    const u32 count = table->f4;
     if (static_cast<s32>(count) <= 0) return 0xFFFFFFFFu;
     u32 high = count;
     u32 low = 0xFFFFFFFFu;
@@ -49,7 +50,7 @@ GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, u32 object, u32 key))
         const u32 answer = func_08938088(game, object, key, middle, length);
         if (answer == 0u) {
             if (static_cast<s32>(middle) < 0 || static_cast<s32>(middle) >= static_cast<s32>(count)) break;
-            return word(game, table + middle * 8u + 0x14u);
+            return table->f14[middle].f0;
         }
         if (static_cast<s32>(answer) <= 0) {
             high = middle;

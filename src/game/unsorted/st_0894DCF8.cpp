@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0894DCF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -14,17 +15,17 @@ using namespace structured;
 
 // When `index` is inside the table (count at +8) and its entry has a non-zero word at +4: passes `first` and `second` to the
 // entry's object through 0x08941D74 and `first` through 0x08942548. Returns 1 when it did, 0 otherwise.
-GT_FUNCTION(0x0894DCF8u, func_0894DCF8, Word, (Game &game, u32 table, u32 index, u32 first, u32 second)) {
+GT_FUNCTION(0x0894DCF8u, func_0894DCF8, Word, (Game &game, Ptr<World> table, u32 index, u32 first, Ptr<Object_08941D74_1> second)) {
     Frame frame(game, 0x20u);
     if (signed_of(index) >= s32_at(game, table + 8u)) {
         return 0u;
     }
-    const u32 entry = func_0894CF40(game, table, index);
-    if (word(game, entry + 4u) == 0u) {
+    const Ptr<Object_0894CF40_result> entry = func_0894CF40(game, table, index);
+    if (entry->f4 == 0u) {
         return 0u;
     }
-    const u32 block = func_0894CFF8(game, table, index);
-    const u32 target = word(game, block + 0xCu);
+    const Ptr<Car> block = func_0894CFF8(game, table, index);
+    const Ptr<CarRecord> target = block->record;
     func_08941D74(game, target, second, first);
     func_08942548(game, target, first);
     return 1u;
@@ -32,186 +33,186 @@ GT_FUNCTION(0x0894DCF8u, func_0894DCF8, Word, (Game &game, u32 table, u32 index,
 
 // For the four indices of `object`, sets the float at +0x1C of the record from 0x089554A8: the source's +0x40 when the record's
 // byte +0x21 is set, else a strength from the source's angle (+0x24) and slip (+0x3C), scaled by the byte at 0x08CDE66F.
-GT_FUNCTION(0x0894E738u, func_0894E738, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x0894E738u, func_0894E738, Void, (Game &game, Ptr<Car> object)) {
     Frame frame(game, 0x30u);
     const float pi = float_of(0x40490FDBu);
     const float half_pi = float_of(0x3FC90FDBu);
     const float per_step = float_of(0x3E8E38E4u);
     for (u32 index = 0u; index != 4u; ++index) {
-        const u32 source = func_08955300(game, object, index);
-        const u32 record = func_089554A8(game, object, index);
-        const u32 fixed = u8_at(game, record + 0x21u);
+        const Ptr<Wheel> source = func_08955300(game, object, index);
+        const Ptr<Object_089554A8_result> record = func_089554A8(game, object, index);
+        const u32 fixed = record->f21;
         if (fixed != 0u) {
-            put_float(game, record + 0x1Cu, float_at(game, source + 0x40u));
+            record->f1C = source->f40;
             continue;
         }
-        float angle = float_at(game, source + 0x24u);
+        float angle = source->f24;
         if (angle < 0.0f) angle = -angle;
         if (half_pi < angle) angle = pi - angle;
         const float turn = angle / half_pi;
         const u32 level = u8_at(game, 0x08CDE66Fu);
-        const float slip = float_at(game, source + 0x3Cu);
+        const float slip = source->f3C;
         const float gain = static_cast<float>(signed_of(level)) * per_step;
         const float length = func_08B49D7C(game, turn * turn + slip * slip);
-        put_float(game, record + 0x1Cu, psp_mul(gain, length));
+        record->f1C = psp_mul(gain, length);
     }
 }
 
 // Clears the two flag bytes at `flags`, then sets them according to `kind` (0 to 11): byte 1 for kinds 0 and 7, both for
 // kinds 2-6 and 8-11, byte 0 for kind 1.
-GT_FUNCTION(0x08950714u, func_08950714, Void, (Game &game, u32 kind, u32 flags)) {
+GT_FUNCTION(0x08950714u, func_08950714, Void, (Game &game, u32 kind, Ptr<Object_08950714_1> flags)) {
     const u32 bit = 1u << (kind & 31u);
-    put8(game, flags, 0u);
-    put8(game, flags + 1u, 0u);
+    flags->f0 = 0u;
+    flags->f1 = 0u;
     if (kind >= 0xCu) return;
     if ((bit & 0x81u) != 0u) {
-        put8(game, flags + 1u, 1u);
+        flags->f1 = 1u;
         return;
     }
     if ((bit & 0xF7Cu) != 0u) {
-        put8(game, flags + 1u, 1u);
-        put8(game, flags, 1u);
+        flags->f1 = 1u;
+        flags->f0 = 1u;
     } else if ((bit & 2u) != 0u) {
-        put8(game, flags, 1u);
+        flags->f0 = 1u;
     }
 }
 
 // Fills the gear table `out` from the setup `car` (gear count at +0x10, wheel radius-like floats at +0x80): for gears 0..count
 // a limit (+4), a ratio (+0x18) and both converted to speeds (+0x2C, +0x54); `final_drive` +0xCC serves the first and last.
-GT_FUNCTION(0x089511BCu, func_089511BC, Void, (Game &game, u32 car, u32 final_drive, u32 out)) {
-    const s32 count = signed_of(u8_at(game, car + 0x10u));
-    put(game, out, static_cast<u32>(count));
+GT_FUNCTION(0x089511BCu, func_089511BC, Void, (Game &game, Ptr<Object_089511BC> car, Ptr<Object_089511BC_1> final_drive, Ptr<Object_089511BC_2> out)) {
+    const s32 count = signed_of(car->f10);
+    out->f0 = static_cast<u32>(count);
     const float scale = float_of(0x3DD67750u);
     for (s32 gear = 0; gear <= count; ++gear) {
         const u32 step = static_cast<u32>(gear);
         float limit = 1000.0f;
         u32 limit_bits = 0x3E8u;
         if (step >= 2u) {
-            limit_bits = u16_at(game, car + step * 2u + 0x44u);
+            limit_bits = car->f44[step];
             limit = static_cast<float>(signed_of(limit_bits));
         }
-        put16(game, out + step * 2u + 4u, limit_bits);
+        out->f4[step] = limit_bits;
         float scaled = limit * scale;
         if (gear == 0) scaled = -scaled;
-        put_float(game, out + step * 4u + 0x2Cu, scaled / float_at(game, car + step * 4u + 0x80u));
+        out->f2C[step] = scaled / car->f80[step];
         u32 ratio;
         if (gear != 0 && gear != count) {
-            ratio = u16_at(game, car + step * 2u + 0x36u);
+            ratio = car->f36[step];
         } else {
-            ratio = u16_at(game, final_drive + 0xCCu);
+            ratio = final_drive->fCC;
         }
-        put16(game, out + step * 2u + 0x18u, ratio);
+        out->f18[step] = ratio;
         float converted = static_cast<float>(signed_of(ratio)) * scale;
         if (gear == 0) converted = -converted;
-        put_float(game, out + step * 4u + 0x54u, converted / float_at(game, car + step * 4u + 0x80u));
+        out->f54[step] = converted / car->f80[step];
     }
 }
 
 // Per-frame decisions on the state block self->+8 (+0x5EC and +0x530 are two factors in 0..1, +0x510/+0x511 two flags) using
 // the input block self->+0xC. `mode` 3 releases, `allow_flag` lets byte +0x510 be set, `force_zero` clears +0x5EC.
-GT_FUNCTION(0x089525ECu, func_089525EC, Void, (Game &game, u32 self, u32 mode, u32 a2, u32 a3)) {
+GT_FUNCTION(0x089525ECu, func_089525EC, Void, (Game &game, Ptr<Car> self, u32 mode, u32 a2, u32 a3)) {
     const u32 allow_flag = a2 & 0xFFu;
     const u32 force_zero = a3 & 0xFFu;
     Frame frame(game, 0x40u);
     const float limit = float_of(0x3E8E38E4u);
-    const u32 input = word(game, self + 0xCu);
-    const u32 kind = u8_at(game, input + 0x281u);
-    const u32 state = word(game, self + 8u);
+    const Ptr<CarRecord> input = self->record;
+    const u32 kind = input->f270.f11;
+    const Ptr<CarState> state = self->state;
     if (kind == 4u) {
-        const u32 held = u8_at(game, state + 0xDu);
-        if (held != 0u) put(game, state + 0x530u, 0u);
-        put_float(game, state + 0x5ECu, 1.0f);
+        const u32 held = state->fD;
+        if (held != 0u) state->throttle = 0.0f;
+        state->f5EC = 1.0f;
         return;
     }
-    const u32 sensor = input + 0x270u;
+    const Ptr<Object_0893EB08> sensor = address_of(input->f270);
     if (func_0893EB40(game, sensor) != 0u) {
-        const u32 held = u8_at(game, state + 0xDu);
+        const u32 held = state->fD;
         if (held != 0u) {
-            put(game, state + 0x5ECu, 0u);
+            state->f5EC = 0.0f;
         } else {
-            const u32 engaged = u8_at(game, state + 0x5F9u);
-            const float reading = float_at(game, state + 0x538u);
+            const u32 engaged = state->f5F9;
+            const float reading = state->brake;
             if (engaged == 0u) {
-                put(game, state + 0x5ECu, 0u);
-                if (reading < 0.1f) put_float(game, state + 0x5ECu, 1.0f);
+                state->f5EC = 0.0f;
+                if (reading < 0.1f) state->f5EC = 1.0f;
             } else {
-                put_float(game, state + 0x5ECu, 1.0f);
+                state->f5EC = 1.0f;
                 if (0.1f < reading) {
-                    const float lean = float_at(game, state + 0x6C4u);
-                    if (lean < limit && -limit < lean) put(game, state + 0x5ECu, 0u);
+                    const float lean = state->speed;
+                    if (lean < limit && -limit < lean) state->f5EC = 0.0f;
                 }
             }
         }
-        if (float_at(game, state + 0x5ECu) == 0.0f) return;
-        const u32 reversed = u8_at(game, state + 0x5F8u);
-        float lean = float_at(game, state + 0x6C4u);
+        if (state->f5EC == 0.0f) return;
+        const u32 reversed = state->f5F8;
+        float lean = state->speed;
         if (reversed == 0u) lean = -lean;
         if (-limit <= lean) {
-            const float amount = float_at(game, state + 0x530u);
-            put_float(game, state + 0x530u, func_089401AC(game, amount, lean));
+            const float amount = state->throttle;
+            state->throttle = func_089401AC(game, amount, lean);
         }
         if (allow_flag == 0u) return;
-        if (float_at(game, state + 0x6C4u) < -limit) put8(game, state + 0x510u, 1u);
+        if (state->speed < -limit) state->f510 = 1u;
         return;
     }
 
-    const u32 current = word(game, self + 8u);
-    const u32 paused = u8_at(game, current + 0xDu);
-    const u32 controls = word(game, self + 0xCu);
+    const Ptr<CarState> current = self->state;
+    const u32 paused = current->fD;
+    const Ptr<CarRecord> controls = self->record;
     if (paused != 0u) {
-        put(game, current + 0x5ECu, 0u);
+        current->f5EC = 0.0f;
     } else if (mode == 3u) {
-        const float reading = float_at(game, current + 0x538u);
-        put(game, current + 0x538u, 0u);
+        const float reading = current->brake;
+        current->brake = 0.0f;
         const float rest = 1.0f - reading;
-        put_float(game, current + 0x5ECu, rest);
+        current->f5EC = rest;
         if (!(rest == 0.0f)) {
-            put8(game, current + 0x510u, 0u);
-            put8(game, current + 0x511u, 0u);
+            current->f510 = 0u;
+            current->f511 = 0u;
         }
     } else if (force_zero != 0u) {
-        put(game, current + 0x5ECu, 0u);
+        current->f5EC = 0.0f;
     } else {
-        const u32 wheel = controls + 0x270u;
+        const Ptr<Object_0893EB08> wheel = address_of(controls->f270);
         bool cut = false;
-        if (u8_at(game, controls + 0x272u) == 1u && func_0895BBC4(game, wheel) == 0u) {
-            cut = !(float_at(game, current + 0x53Cu) <= 0.8f);
+        if (controls->f270.f2 == 1u && func_0895BBC4(game, wheel) == 0u) {
+            cut = !(current->f53C <= 0.8f);
         }
-        if (!cut && func_08950770(game, wheel) != 0u && !(float_at(game, current + 0x53Cu) <= 0.1f)) {
-            const float along = float_at(game, current + 0x6C4u);
-            const float across = float_at(game, current + 0x6C8u);
+        if (!cut && func_08950770(game, wheel) != 0u && !(current->f53C <= 0.1f)) {
+            const float along = current->speed;
+            const float across = current->f6C8;
             const float speed = func_08B49D7C(game, along * along + across * across);
             cut = !(limit <= speed);
         }
         if (cut) {
-            put(game, current + 0x5ECu, 0u);
-        } else if (u8_at(game, current + 0x5F9u) != 0u) {
-            put_float(game, current + 0x5ECu, 1.0f);
-            const s32 threshold = signed_of(u16_at(game, controls + 0x23Eu));
-            if (s16_at(game, current + 0x58Eu) < threshold) put(game, current + 0x5ECu, 0u);
+            current->f5EC = 0.0f;
+        } else if (current->f5F9 != 0u) {
+            current->f5EC = 1.0f;
+            const s32 threshold = signed_of(controls->f170.fCE);
+            if (current->f58E < threshold) current->f5EC = 0.0f;
         } else {
-            put(game, current + 0x5ECu, 0u);
-            const u32 wheel_kind = u8_at(game, controls + 0x272u);
-            float pressure = float_at(game, current + 0x538u);
+            current->f5EC = 0.0f;
+            const u32 wheel_kind = controls->f270.f2;
+            float pressure = current->brake;
             if (wheel_kind == 1u) {
-                const float other = float_at(game, current + 0x53Cu);
+                const float other = current->f53C;
                 if (pressure < other) pressure = other;
             }
-            if (pressure < 0.25f) put_float(game, current + 0x5ECu, 1.0f);
+            if (pressure < 0.25f) current->f5EC = 1.0f;
         }
     }
 
     if (func_08950770(game, sensor) == 0u) return;
-    if (!(float_at(game, state + 0x53Cu) < 0.1f)) {
-        const float along = float_at(game, state + 0x6C4u);
-        const float across = float_at(game, state + 0x6C8u);
+    if (!(state->f53C < 0.1f)) {
+        const float along = state->speed;
+        const float across = state->f6C8;
         const float speed = func_08B49D7C(game, along * along + across * across);
         if (!(limit <= speed)) return;
     }
-    const float front = float_at(game, state + 0x580u);
-    const float rear = float_at(game, state + 0x57Cu);
-    const u32 threshold = u16_at(game, input + 0x23Eu);
-    const s32 revs = s16_at(game, state + 0x58Eu);
+    const float front = state->f580;
+    const float rear = state->f57C;
+    const u32 threshold = input->f170.fCE;
+    const s32 revs = state->f58E;
     const float share = front / (rear + front);
     const float margin = (static_cast<float>(signed_of(threshold)) + 500.0f - static_cast<float>(revs)) * 0.0005f;
     float target = margin + share;
@@ -220,16 +221,18 @@ GT_FUNCTION(0x089525ECu, func_089525EC, Void, (Game &game, u32 self, u32 mode, u
     } else if (1.0f < target) {
         target = 1.0f;
     }
-    if (float_at(game, state + 0x530u) < target) put_float(game, state + 0x530u, target);
+    if (state->throttle < target) state->throttle = target;
     if (allow_flag == 0u) return;
-    const u32 reversed = u8_at(game, state + 0x5F8u);
-    if (reversed == 0u) put8(game, state + 0x510u, 1u);
+    const u32 reversed = state->f5F8;
+    if (reversed == 0u) state->f510 = 1u;
 }
 
 // Resets the record that 0x08959180 gives for (`self`, `index`), then tail-calls 0x0895A0D8 with the block of 0x0894CFF8, the
 // record's +4 and the value of 0x08958D40(self).
-GT_FUNCTION(0x08958E98u, func_08958E98, Void, (Game &game, u32 self, u32 index)) {
-    u32 block, record, setting;
+GT_FUNCTION(0x08958E98u, func_08958E98, Void, (Game &game, Ptr<World> self, u32 index)) {
+    u32 block;
+    u32 record;
+    u32 setting;
     {
         Frame frame(game, 0x20u);
         record = func_08959180(game, self, index);
@@ -246,14 +249,14 @@ GT_FUNCTION(0x08958E98u, func_08958E98, Void, (Game &game, u32 self, u32 index))
 
 // For (`self`, `index`): when the kind byte of the 0x0894CFF8 block is 4, runs 0x0895A004 unless the record has byte +0x76 set
 // and word +0 equal to -1. Then tail-calls 0x089593B8 with the record from 0x08959180.
-GT_FUNCTION(0x0895A050u, func_0895A050, Void, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x0895A050u, func_0895A050, Void, (Game &game, Ptr<World> self, u32 index)) {
     u32 record;
     bool skipped = false;
     {
         Frame frame(game, 0x10u);
         record = func_08959180(game, self, index);
-        const u32 block = func_0894CFF8(game, self, index);
-        const s32 kind = s8_at(game, word(game, block + 8u) + 3u);
+        const Ptr<Car> block = func_0894CFF8(game, self, index);
+        const s32 kind = block->state->f3;
         if (kind == 4) {
             const u32 marked = u8_at(game, record + 0x76u);
             if (marked != 0u) {

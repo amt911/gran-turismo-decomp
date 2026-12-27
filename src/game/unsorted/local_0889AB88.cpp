@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088B.hpp"
@@ -545,7 +546,7 @@ GT_FUNCTION(0x088BB780u, func_088BB780, Float, (Game &game, u32 curve, float x))
     return ramp_between_values(game, curve, x);
 }
 
-GT_FUNCTION(0x0893CA3Cu, func_0893CA3C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x0893CA3Cu, func_0893CA3C, Void, (Game &game, Ptr<Car> object)) {
     update_slot_records(game, object);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -27,7 +28,7 @@ bool jump_too_far(u32 current, u32 reference) {
 
 } // namespace
 
-GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now)) {
+GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 now)) {
     constexpr u32 kPoseA = 0x28u;
     constexpr u32 kPoseB = 0x5Cu;
     Frame frame(game, 0xF0u);
@@ -45,42 +46,42 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
     constexpr u32 kTable = 0x08CDE1F4u;            // the byte block the same function fills
 
     // 0x0895A340: the first record and the two fields the state machine compares.
-    u32 state = word(game, object + 8u);
-    u32 record = func_08959180(game, word(game, object), u8_at(game, state));
-    const u32 record4 = record + 4u;
-    const u32 record3c = record + 0x3Cu;
+    Ptr<CarState> state = object->state;
+    Ptr<Object_089593B8> record = func_08959180(game, object->world, state->f0[0u]);
+    const Ptr<Object_08959704_2> record4 = address_of(record->f4);
+    const Ptr<Object_08959704_2> record3c = address_of(record->f3C);
 
-    if (word(game, record + 0xA0u) == 2u && word(game, record + 0xA4u) != 0u) {
-        const s32 elapsed = static_cast<s32>(now - word(game, record + 4u));
-        put(game, record + 0xCCu, static_cast<u32>(elapsed > 0 ? elapsed : 0));
+    if (record->fA0 == 2u && record->fA4 != 0u) {
+        const s32 elapsed = static_cast<s32>(now - record->f4.f0);
+        record->fCC = static_cast<u32>(elapsed > 0 ? elapsed : 0);
     }
-    const u32 stop = word(game, record + 0x9Cu);
+    const u32 stop = record->f9C;
     if (stop != 0xFFFFFFFFu) {
-        if (static_cast<s32>(stop) < static_cast<s32>(word(game, record + 0x3Cu))) {
-            put(game, record + 0x9Cu, 0xFFFFFFFFu);
+        if (static_cast<s32>(stop) < static_cast<s32>(record->f3C.f0)) {
+            record->f9C = 0xFFFFFFFFu;
         }
     }
-    if (word(game, record + 4u) == 0xFFFFFFFFu) {
-        if (u8_at(game, record + 0x74u) == 0u) {
+    if (record->f4.f0 == 0xFFFFFFFFu) {
+        if (record->f74 == 0u) {
             return;
         }
         func_0895A0D8(game, object, record4, now);
-        put8(game, record + 0x74u, 0u);
+        record->f74 = 0u;
     }
 
     // 0x0895A3E0: the record's byte +0x76 against the next record's byte +7; a jump the wrong way drops the
     // pose and zeroes the two lanes and the spring value (0x0895A424).
     {
-        const u32 current = u8_at(game, record + 0x76u);
-        const u32 reference = u8_at(game, record4 + 7u);
+        const u32 current = record->f76;
+        const u32 reference = record4->f7;
         if (current != reference && jump_too_far(current, reference)) {
-            const u32 enabled = u8_at(game, state + 0xDu);
+            const u32 enabled = state->fD;
             if (enabled == 0u) {
                 return;
             }
-            put(game, state + 0x6F8u, 0u);
-            put(game, state + 0x6CCu, 0u);
-            put(game, state + 0x6D0u, 0u);
+            state->f6F8 = 0.0f;
+            state->velocity[0u] = 0.0f;
+            state->velocity[1u] = 0.0f;
             return;
         }
     }
@@ -88,35 +89,35 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
     // 0x0895A440: sample the pose track at the first record and clamp the distance to the second record.
     s32 range;
     {
-        func_08959704(game, state, frame.at(kPoseA), record4, now - word(game, record4));
+        func_08959704(game, state, frame.at(kPoseA), record4, now - record4->f0);
         const u32 lane_count = u8_at(game, kTable + 2u);
         const u32 kind = u8_at(game, kTable + 4u);
-        const s32 elapsed = static_cast<s32>(now - word(game, record + 0x38u));
+        const s32 elapsed = static_cast<s32>(now - record->f38);
         const s32 cap = 300 * static_cast<s32>(lane_count);
         range = elapsed < 0 ? 0 : elapsed;
         if (cap < range) range = cap;
 
         if (kind != 0u) {
-            const u32 started = word(game, record + 0x70u);
+            const u32 started = record->f70;
             bool blend = started != 0xFFFFFFFFu;
             if (blend) {
-                const u32 current = u8_at(game, record + 0x76u);
-                const u32 reference = u8_at(game, record3c + 7u);
+                const u32 current = record->f76;
+                const u32 reference = record3c->f7;
                 if (jump_too_far(current, reference)) {
                     blend = false;
                 } else {
-                    const s32 window = static_cast<s32>(word(game, record + 0x38u)) -
+                    const s32 window = static_cast<s32>(record->f38) -
                                        static_cast<s32>(started);
                     const s32 span = 50 * static_cast<s32>(u8_at(game, kTable + 5u));
                     if (span < window) {
                         blend = false;
                     } else {
-                        const u32 index = word(game, record + 0x9Cu);
+                        const u32 index = record->f9C;
                         const bool short_hop = span < range;
                         if (index == 0xFFFFFFFFu) {
                             blend = !short_hop;
                         } else {
-                            blend = static_cast<s32>(index) < static_cast<s32>(word(game, record + 0x3Cu)) &&
+                            blend = static_cast<s32>(index) < static_cast<s32>(record->f3C.f0) &&
                                     !short_hop;
                         }
                     }
@@ -125,7 +126,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
             if (blend) {
                 // 0x0895A544: sample the second record's pose and blend the two by the hop (0.5 or 1.0
                 // added for the two marked kinds, as 0x0895A5AC does).
-                func_08959704(game, state, frame.at(kPoseB), record3c, now - word(game, record3c));
+                func_08959704(game, state, frame.at(kPoseB), record3c, now - record3c->f0);
                 float ratio = static_cast<float>(range) / static_cast<float>(50 * static_cast<s32>(u8_at(game, kTable + 5u)));
                 put_float(game, frame.at(8u), ratio);
                 const u32 blend_kind = u8_at(game, kTable + 4u);
@@ -139,27 +140,24 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
                     const u32 from = frame.at(kPoseB + 8u) + 4u * i;
                     put_float(game, to, float_at(game, to) * ratio + float_at(game, from) * inverse);
                 }
-                put_float(game, frame.at(kPoseA + 0x18u),
-                          float_at(game, frame.at(kPoseA + 0x18u)) * ratio +
+                put_float(game, frame.at(kPoseA + 0x18u), float_at(game, frame.at(kPoseA + 0x18u)) * ratio +
                               float_at(game, frame.at(kPoseB + 0x18u)) * inverse);
-                put_float(game, frame.at(kPoseA + 0x14u),
-                          float_at(game, frame.at(kPoseA + 0x14u)) * ratio +
+                put_float(game, frame.at(kPoseA + 0x14u), float_at(game, frame.at(kPoseA + 0x14u)) * ratio +
                               float_at(game, frame.at(kPoseB + 0x14u)) * inverse);
                 const float turned = func_0893C6A8(game, frame.at(8u), frame.at(kPoseA + 0x10u), frame.at(4u), frame.at(kPoseB + 0x10u));
                 put_float(game, frame.at(kPoseA + 0x10u), turned);
-                put_float(game, frame.at(kPoseA + 0x1Cu),
-                          float_at(game, frame.at(kPoseA + 0x1Cu)) * float_at(game, frame.at(8u)) +
+                put_float(game, frame.at(kPoseA + 0x1Cu), float_at(game, frame.at(kPoseA + 0x1Cu)) * float_at(game, frame.at(8u)) +
                               float_at(game, frame.at(kPoseB + 0x1Cu)) * float_at(game, frame.at(4u)));
             }
         }
     }
 
     // 0x0895A678: the record the state now points at.
-    state = word(game, object + 8u);
-    record = func_08959180(game, word(game, object), u8_at(game, state));
-    const u32 fresh = u8_at(game, record + 0x75u);
-    const u32 index = word(game, record + 0x9Cu);
-    put8(game, record + 0x75u, 1u);
+    state = object->state;
+    record = func_08959180(game, object->world, state->f0[0u]);
+    const u32 fresh = record->f75;
+    const u32 index = record->f9C;
+    record->f75 = 1u;
     u32 flag_9c = fresh < 1u ? 1u : 0u;
     u32 flag_98 = 0u;
     if (index != 0xFFFFFFFFu) {
@@ -173,31 +171,31 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
     // way or no change leaves the pose as it is.
     bool pose_valid = false;
     {
-        const u32 current = u8_at(game, record + 0x76u);
+        const u32 current = record->f76;
         if (current != next_state && !jump_too_far(current, next_state)) {
-            put8(game, record + 0x76u, next_state);
-            const float step = float_at(game, state + 0x18u);
-            const u32 first = word(game, state + 0x690u);
-            const u32 second = word(game, state + 0x694u);
+            record->f76 = next_state;
+            const float step = state->position[2u];
+            const u32 first = state->f690;
+            const u32 second = state->f694;
             func_0894106C(game, object, next_state, first, second, 0u, float_at(game, frame.at(kPoseA + 8u)), float_at(game, frame.at(kPoseA + 0xCu)), step, float_at(game, frame.at(kPoseA + 0x10u)));
-            const u32 entry = func_0893C780(game, object, 0u);
+            const Ptr<WheelContact> entry = func_0893C780(game, object, 0u);
             const float angle = float_at(game, frame.at(kPoseA + 8u));
-            if (u8_at(game, entry + 0x2Cu) != 0u) {
+            if (entry->f2C != 0u) {
                 // a1 is what 0x0893C780 (a1 = 0 in, a1 << 3 out) left: 0.
                 func_0894106C(game, object, 0u, first, second, 0u, angle, float_at(game, frame.at(kPoseA + 0xCu)), 100.0f + step, float_at(game, frame.at(kPoseA + 0x10u)));
             }
             // 0x0895A744: the pose lanes and their spring derivative.
-            const float spring = float_at(game, state + 0x6Cu);
-            put_float(game, state + 0x6CCu, float_at(game, frame.at(kPoseA + 0x14u)));
-            put_float(game, state + 0x6D0u, float_at(game, frame.at(kPoseA + 0x18u)));
-            const float pull = float_at(game, state + 0x64u) * float_at(game, state + 0x6CCu) +
-                               float_at(game, state + 0x68u) * float_at(game, state + 0x6D0u);
+            const float spring = state->f64.f0[2u];
+            state->velocity[0u] = float_at(game, frame.at(kPoseA + 0x14u));
+            state->velocity[1u] = float_at(game, frame.at(kPoseA + 0x18u));
+            const float pull = state->f64.f0[0u] * state->velocity[0u] +
+                               state->f64.f0[1u] * state->velocity[1u];
             const float value = spring * pull;
-            if (0.5f <= spring) put_float(game, state + 0x6D4u, -value / (spring * spring));
+            if (0.5f <= spring) state->velocity[2u] = -value / (spring * spring);
             // 0x0895A7A4: the new spring value is the blended float at frame +0x44.
             flag_9c = 1u;
             pose_valid = true;
-            put_float(game, state + 0x6F8u, float_at(game, frame.at(kPoseA + 0x1Cu)));
+            state->f6F8 = float_at(game, frame.at(kPoseA + 0x1Cu));
             func_089567C0(game, object);
             func_08956B20(game, object);
         }
@@ -205,18 +203,17 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
 
     // 0x0895A7D8: the input command bytes of the first sample.
     const u32 mode = (u8_at(game, frame.at(kPoseA + 4u)) >> 5) & 3u;
-    put8(game, state + 0x5F9u, mode);
-    if (mode == 1u) put_float(game, state + 0x5ECu, 1.0f);
-    else put(game, state + 0x5ECu, 0u);
+    state->f5F9 = mode;
+    if (mode == 1u) state->f5EC = 1.0f;
+    else state->f5EC = 0.0f;
     func_0895DCAC(game, object, u8_at(game, frame.at(kPoseA + 4u)) & 0xFu);
     {
         const float share = static_cast<float>(u8_at(game, frame.at(kPoseA + 5u)) >> 4) / 15.0f;
-        put_float(game, state + 0x534u, share);
-        put_float(game, state + 0x530u, share);
-        put_float(game, state + 0x538u,
-                  static_cast<float>(u8_at(game, frame.at(kPoseA + 5u)) & 0xFu) / 15.0f);
+        state->f534 = share;
+        state->throttle = share;
+        state->brake = static_cast<float>(u8_at(game, frame.at(kPoseA + 5u)) & 0xFu) / 15.0f;
         const float limit = static_cast<float>(static_cast<s32>(static_cast<s8>((u8_at(game, frame.at(kPoseA + 6u)))))) * kDegree;
-        float angle = float_at(game, state + 0x520u);
+        float angle = state->f520;
         if (angle < limit) {
             const float shifted = angle + kStep;
             angle = limit < shifted ? limit : shifted;
@@ -224,28 +221,28 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
             const float shifted = angle - kStep;
             angle = shifted < limit ? limit : shifted;
         }
-        put_float(game, state + 0x520u, angle);
-        put_float(game, state + 0x518u, func_08952550(game, angle));
+        state->f520 = angle;
+        state->f518 = func_08952550(game, angle);
     }
     func_0894E9C0(game, object);
 
     // 0x0895A8EC: four lanes accumulated from the two sample's halves.
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(0x14u), 0u);
-    const u32 car = word(game, object + 0xCu);
+    const Ptr<CarRecord> car = object->record;
     float f20 = 0.0f;
     {
-        const float squared = float_at(game, state + 0x6C4u);
+        const float squared = state->speed;
         f20 = squared * squared;
         for (u32 i = 0; i < 4u; ++i) {
-            const u32 lane = func_08955300(game, object, i);
-            const u32 column = u8_at(game, lane + 0xE9u);
-            const u32 entry = func_0894268C(game, car, i, column);
+            const Ptr<Wheel> lane = func_08955300(game, object, i);
+            const u32 column = lane->fE9;
+            const Ptr<Object_0894268C_result> entry = func_0894268C(game, car, i, column);
             const u32 offset = (i >> 1) << 2;
-            const u32 base = offset + car;
-            const float rate = float_at(game, base + 0x1404u);
-            const float target = float_at(game, base + 0x13D8u);
-            const float weight = float_at(game, entry);
+            const Ptr<Object_0895A2F8_base> base = offset + car;
+            const float rate = base->f1404;
+            const float target = base->f13D8;
+            const float weight = entry->f0;
             const u32 slot = frame.at(0x10u) + offset;
             put_float(game, slot, float_at(game, slot) + weight * (target + f20 * rate));
         }
@@ -313,14 +310,14 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
         }
     }
     {
-        const float height = float_at(game, state + 0x10u);
-        const float lateral = float_at(game, state + 0x14u);
+        const float height = state->position[0u];
+        const float lateral = state->position[1u];
         const float dx = f22 - height;
         const float dy = f21 - lateral;
         const float near_distance = func_08B49D7C(game, dx * dx + dy * dy);
-        const u32 pair_value = record + 4u;
-        const float ex = f21 - float_at(game, pair_value + 0xCu);
-        const float ey = f22 - float_at(game, pair_value + 8u);
+        const Ptr<Object_08959704_2> pair_value = address_of(record->f4);
+        const float ex = f21 - pair_value->f8[1u];
+        const float ey = f22 - pair_value->f8[0u];
         const float far_distance = func_08B49D7C(game, ey * ey + ex * ex);
 
         // 0x0895AB10: close to the pair_value (or a live key hop) the pose comes from the state directly. The
@@ -329,25 +326,25 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
         const bool direct = range != 0 || near_distance <= 8.0f || near_distance <= far_distance;
         const u32 selector = pose_valid ? 8u : kGain1;
         if (!direct) {
-            const float step = float_at(game, state + 0x18u);
-            const u32 first = word(game, state + 0x690u);
-            const u32 second = word(game, state + 0x694u);
+            const float step = state->position[2u];
+            const u32 first = state->f690;
+            const u32 second = state->f694;
             put(game, frame.at(0x90u), first);
             put(game, frame.at(0x94u), second);
-            func_0894106C(game, object, selector, first, second, 0u, float_at(game, pair_value + 8u), float_at(game, pair_value + 0xCu), step, float_at(game, pair_value + 0x10u));
-            const u32 entry = func_0893C780(game, object, 0u);
-            if (u8_at(game, entry + 0x2Cu) != 0u) {
-                func_0894106C(game, object, 0u, first, second, 0u, float_at(game, pair_value + 8u), float_at(game, pair_value + 0xCu), 100.0f + step, float_at(game, pair_value + 0x10u));
+            func_0894106C(game, object, selector, first, second, 0u, pair_value->f8[0u], pair_value->f8[1u], step, pair_value->f10);
+            const Ptr<WheelContact> entry = func_0893C780(game, object, 0u);
+            if (entry->f2C != 0u) {
+                func_0894106C(game, object, 0u, first, second, 0u, pair_value->f8[0u], pair_value->f8[1u], 100.0f + step, pair_value->f10);
             }
             // 0x0895ABC0: the same lane/spring update as 0x0895A744, with the pair_value's own float +0x1C.
-            const float spring = float_at(game, state + 0x6Cu);
-            put_float(game, state + 0x6CCu, float_at(game, frame.at(kPoseA + 0x14u)));
-            put_float(game, state + 0x6D0u, float_at(game, frame.at(kPoseA + 0x18u)));
-            const float pull = float_at(game, state + 0x64u) * float_at(game, state + 0x6CCu) +
-                               float_at(game, state + 0x68u) * float_at(game, state + 0x6D0u);
+            const float spring = state->f64.f0[2u];
+            state->velocity[0u] = float_at(game, frame.at(kPoseA + 0x14u));
+            state->velocity[1u] = float_at(game, frame.at(kPoseA + 0x18u));
+            const float pull = state->f64.f0[0u] * state->velocity[0u] +
+                               state->f64.f0[1u] * state->velocity[1u];
             const float value = spring * pull;
-            put_float(game, state + 0x6F8u, float_at(game, pair_value + 0x1Cu));
-            if (0.5f <= spring) put_float(game, state + 0x6D4u, -value / (spring * spring));
+            state->f6F8 = pair_value->f1C;
+            if (0.5f <= spring) state->velocity[2u] = -value / (spring * spring);
             func_089567C0(game, object);
             func_08956B20(game, object);
         }
@@ -357,23 +354,23 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
             pose_valid = false;
         } else {
             pose_valid = false;
-            const u32 holder = word(game, word(game, object) + 0x10u);
-            if (holder == 0u || u8_at(game, state + 0xDu) != 0u) {
+            const Ptr<Object_0894DD9C_active> holder = object->world->f10;
+            if (holder == 0u || state->fD != 0u) {
                 // 0x0895AD54: no correction, the state's own angle is the offset.
                 pose_valid = true;
-                put_float(game, frame.at(4u), float_at(game, state + 0x704u));
+                put_float(game, frame.at(4u), state->euler[2u]);
             } else {
-                put_float(game, frame.at(kPoseB), float_at(game, state + 0x10u));
-                put_float(game, frame.at(kPoseB + 4u), float_at(game, state + 0x14u));
-                put_float(game, frame.at(kPoseB + 8u), float_at(game, state + 0x18u) + 1.0f);
+                put_float(game, frame.at(kPoseB), state->position[0u]);
+                put_float(game, frame.at(kPoseB + 4u), state->position[1u]);
+                put_float(game, frame.at(kPoseB + 8u), state->position[2u] + 1.0f);
                 pose_valid = true;
-                const u32 method = word(game, word(game, holder) + 0x14u);
-                const u32 answered = call_pointer(game, method, {holder, u8_at(game, state), frame.at(kPoseB), frame.at(0x20u), frame.at(0xCu)}).v0;
+                const u32 method = holder->f0->f14;
+                const u32 answered = call_pointer(game, method, {holder, state->f0[0u], frame.at(kPoseB), frame.at(0x20u), frame.at(0xCu)}).v0;
                 if (answered != 0u) {
                     const float direction = func_08B4A430(game, -float_at(game, frame.at(0x20u)), float_at(game, frame.at(0x24u)));
                     put_float(game, frame.at(8u), direction);
                     float difference =
-                        func_0893C60C(game, frame.at(8u), state + 0x704u);
+                        func_0893C60C(game, frame.at(8u), address_of(state->euler[2u]));
                     if (difference < 0.0f) difference = -difference;
                     if (kHalfPi3 < difference) {
                         put_float(game, frame.at(0u), float_at(game, frame.at(8u)) + kPi);
@@ -390,35 +387,35 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
     // 0x0895AD5C / 0x0895AEBC: with the first sample in use the pose is copied through; otherwise the pair_value
     // drives the state's own velocity lanes.
     if (flag_9c != 0) {
-        put_float(game, state + 0x6F8u, float_at(game, frame.at(kPoseA + 0x1Cu)));
-        put_float(game, state + 0x6CCu, float_at(game, frame.at(kPoseA + 0x14u)));
-        put_float(game, state + 0x6D0u, float_at(game, frame.at(kPoseA + 0x18u)));
+        state->f6F8 = float_at(game, frame.at(kPoseA + 0x1Cu));
+        state->velocity[0u] = float_at(game, frame.at(kPoseA + 0x14u));
+        state->velocity[1u] = float_at(game, frame.at(kPoseA + 0x18u));
     } else {
-        const float angle = func_0893C60C(game, frame.at(4u), state + 0x704u);
+        const float angle = func_0893C60C(game, frame.at(4u), address_of(state->euler[2u]));
         const float gain = float_at(game, kGain1 + 0x14u);
-        const float spring_now = float_at(game, state + 0x6F8u);
+        const float spring_now = state->f6F8;
         float drift = angle * gain - float_at(game, kGain2 + 0x14u) * spring_now;
-        const float lateral = float_at(game, car + 0x10u);
+        const float lateral = car->f10[0u];
         if (u8_at(game, kTable + 0x23u) != 0u) {
-            const float limit = float_at(game, frame.at(0x10u)) * lateral * float_at(game, car + 0x14Cu) *
+            const float limit = float_at(game, frame.at(0x10u)) * lateral * car->f14C *
                                 float_at(game, 0x08CF356Cu);
             if (limit < drift) drift = limit;
             else if (drift < -limit) drift = -limit;
         }
-        const float wheel = float_at(game, car + 0x140u);
-        const float mass = float_at(game, car + 0x68u);
+        const float wheel = car->f140;
+        const float mass = car->f68;
         f24 = drift * wheel / (lateral * mass);
         if (flag_98 != 0u) f24 = 0.0f;
 
         const float spring_step = spring_now + drift * kRate;
-        put_float(game, state + 0x6F8u, spring_step);
-        func_08B498AC(game, frame.at(8u), frame.at(0xCu), float_at(game, state + 0x704u));
-        const float lane_x = float_at(game, state + 0x6CCu);
-        const float lane_y = float_at(game, state + 0x6D0u);
+        state->f6F8 = spring_step;
+        func_08B498AC(game, frame.at(8u), frame.at(0xCu), state->euler[2u]);
+        const float lane_x = state->velocity[0u];
+        const float lane_y = state->velocity[1u];
         const float sine = float_at(game, frame.at(0xCu));
         const float cosine = float_at(game, frame.at(8u));
-        float dx = f22 - float_at(game, state + 0x10u);
-        float dy = f21 - float_at(game, state + 0x14u);
+        float dx = f22 - state->position[0u];
+        float dy = f21 - state->position[1u];
         float forward = dx * sine;
         float sideways = dy * cosine;
         const float neg_cosine = -cosine;
@@ -436,10 +433,10 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
         f23 = neg_lane + lane_c;
 
         // 0x0895AEA8: a hysteresis flag on the pair_value's distance.
-        if (u8_at(game, record + 0x77u) == 0u) {
-            if (5.0f < dist) put8(game, record + 0x77u, 1u);
+        if (record->f77 == 0u) {
+            if (5.0f < dist) record->f77 = 1u;
         } else if (dist < 1.0f) {
-            put8(game, record + 0x77u, 0u);
+            record->f77 = 0u;
         }
 
         // 0x0895AF10: clamp the pair_value's x to the lane limit.
@@ -458,7 +455,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
         float f6 = flag_98 != 0u ? 0.0f : term - spring_term;
         {
             const float share = (float_at(game, frame.at(0x10u)) + float_at(game, frame.at(0x14u))) /
-                                float_at(game, car + 0x68u);
+                                car->f68;
             if (u8_at(game, kTable + 0x22u) != 0u) {
                 const float limit = share * float_at(game, 0x08CF3560u);
                 if (limit < f6) f6 = limit;
@@ -466,7 +463,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
             }
             // 0x0895AFD8: the heading correction, clamped to the lane's own limit.
             const float reach = float_at(game, 0x08CF355Cu);
-            const float turn = f6 * float_at(game, state + 0x60u);
+            const float turn = f6 * state->f58.z;
             float f5 = f22 + f6 * kRate;
             float heading;
             f6 = turn + 0.0f; // the add sits in the delay slot of the branch (0x0895B004): every path
@@ -496,75 +493,72 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, u32 object, u32 now))
             // 0x0895B0C8: integrate the two lanes and the spring derivative.
             const float ahead = f23 + f3 * kRate;
             const float lane_out = f5 * float_at(game, frame.at(0xCu)) - float_at(game, frame.at(8u)) * ahead;
-            put_float(game, state + 0x6CCu, lane_out);
-            f6 = f6 + f3 * float_at(game, state + 0x54u);
-            put_float(game, state + 0x6D0u,
-                      ahead * float_at(game, frame.at(0xCu)) + f5 * float_at(game, frame.at(8u)));
+            state->velocity[0u] = lane_out;
+            f6 = f6 + f3 * state->f4C.z;
+            state->velocity[1u] = ahead * float_at(game, frame.at(0xCu)) + f5 * float_at(game, frame.at(8u));
             if (f6 <= 0.0f) {
-                put_float(game, state + 0x6D4u, float_at(game, state + 0x6D4u) + f6 * kRate);
+                state->velocity[2u] += f6 * kRate;
             }
-            put_float(game, state + 0x6C4u, ahead);
-            put_float(game, state + 0x6C8u, f5);
+            state->speed = ahead;
+            state->f6C8 = f5;
         }
     }
 
     // 0x0895B144: the height block of the second sample goes to the state, then the wheels.
     float height = float_at(game, frame.at(kPoseA + 0x20u));
-    if (pose_valid && u8_at(game, state + 0xDu) != 0u) {
-        put(game, state + 0x6CCu, 0u);
-        put(game, state + 0x6D0u, 0u);
-        put(game, state + 0x6F8u, 0u);
+    if (pose_valid && state->fD != 0u) {
+        state->velocity[0u] = 0.0f;
+        state->velocity[1u] = 0.0f;
+        state->f6F8 = 0.0f;
     }
-    const u32 wheels = car + 0x270u;
-    put_float(game, state + 0x6B4u, height);
-    put_float(game, state + 0x6B8u, float_at(game, frame.at(kPoseA + 0x24u)));
-    put_float(game, state + 0x6A4u, height * float_at(game, car + 0x68u));
-    put_float(game, state + 0x6E0u, float_at(game, frame.at(kPoseA + 0x28u)));
+    const Ptr<Object_0893EB08> wheels = address_of(car->f270);
+    state->f6B4 = height;
+    state->f6B8 = float_at(game, frame.at(kPoseA + 0x24u));
+    state->f6A4 = height * car->f68;
+    state->f6E0 = float_at(game, frame.at(kPoseA + 0x28u));
     const u32 shown = u16_at(game, frame.at(kPoseA + 0x30u));
     if (func_0895BBC4(game, wheels) != 0u || func_0893EB40(game, wheels) != 0u ||
-        u8_at(game, state + 0x5F9u) != 1u) {
+        state->f5F9 != 1u) {
         // 0x0895B1C0: the gear comes from the block's own speed.
-        put16(game, state + 0x58Eu, shown);
+        state->f58E = shown;
         func_08949DE0(game, object, 1u);
-        const float value = float_at(game, state + 0x594u) * kPiOver30;
-        put_float(game, state + 0x590u, value);
-        put16(game, state + 0x58Eu, static_cast<u32>(trunc_word(value * 60.0f / kTwoPi)));
+        const float value = state->f594 * kPiOver30;
+        state->f590 = value;
+        state->f58E = static_cast<u32>(trunc_word(value * 60.0f / kTwoPi));
     } else {
         // 0x0895B214: the gear comes from the lane's own table.
-        const u32 slot = wheels + 4u * u8_at(game, state + 0x5F8u);
-        float value = float_at(game, state + 0x6C4u) * float_at(game, slot + 0x80u);
-        put_float(game, state + 0x590u, value);
-        const float limit = static_cast<float>(u16_at(game, car + 0x23Eu)) * kPiOver30;
+        const u32 slot = wheels + 4u * state->f5F8;
+        float value = state->speed * float_at(game, slot + 0x80u);
+        state->f590 = value;
+        const float limit = static_cast<float>(car->f170.fCE) * kPiOver30;
         if (value < limit) {
             value = limit;
-            put_float(game, state + 0x590u, value);
+            state->f590 = value;
         }
-        put16(game, state + 0x58Eu, static_cast<u32>(trunc_word(value * 60.0f / kTwoPi)));
+        state->f58E = static_cast<u32>(trunc_word(value * 60.0f / kTwoPi));
         func_08949DE0(game, object, 0u);
     }
 
     // 0x0895B294: the pitch, the two vertical speeds and the four wheel records.
-    func_089491A0(game, object, float_at(game, state + 0x534u));
+    func_089491A0(game, object, state->f534);
     const s32 dip = static_cast<s32>(static_cast<s8>((u8_at(game, frame.at(0x5Au)))));
-    float vertical = float_at(game, state + 0x5ACu);
-    float bob = float_at(game, state + 0x5B0u);
+    float vertical = state->f5AC;
+    float bob = state->f5B0;
     bob = bob + (((static_cast<float>(dip) * 0.015625f - vertical) * 200.0f - bob * 20.0f) * kRate);
-    put_float(game, state + 0x5B0u, bob);
+    state->f5B0 = bob;
     vertical = vertical + bob * kRate;
-    put_float(game, state + 0x5ACu, vertical);
-    put_float(game, frame.at(0x20u),
-              static_cast<float>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(kPoseA + 0x2Cu)))))) * kGravity);
-    put_float(game, frame.at(0x24u),
-              static_cast<float>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(kPoseA + 0x2Eu)))))) * kGravity);
+    state->f5AC = vertical;
+    put_float(game, frame.at(0x20u), static_cast<float>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(kPoseA + 0x2Cu)))))) * kGravity);
+    put_float(game, frame.at(0x24u), static_cast<float>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(kPoseA + 0x2Eu)))))) * kGravity);
     const float wheel_speed =
-        float_at(game, car + 0x68u) * float_at(game, frame.at(kPoseA + 0x24u)) * 0.5f * 0.5f;
+        car->f68 * float_at(game, frame.at(kPoseA + 0x24u)) * 0.5f * 0.5f;
     for (u32 i = 0; i < 4u; ++i) {
-        const u32 wheel = func_08955300(game, object, i);
+        const Ptr<Wheel> wheel = func_08955300(game, object, i);
         const u32 slot = frame.at(0x20u) + ((i >> 1) << 2);
-        put(game, wheel + 0x8Cu, 0u);
-        put_float(game, wheel + 0x80u, wheel_speed);
-        put_float(game, wheel + 0x88u, float_at(game, slot) * 0.5f);
-        if (pose_valid) put8(game, wheel + 0x53u, 0u);
+        wheel->f8C = 0.0f;
+        wheel->f80 = wheel_speed;
+        wheel->f88 = float_at(game, slot) * 0.5f;
+        if (pose_valid) wheel->f53 = 0u;
     }
     // 0x0895B3A4: the last loop iteration leaves the slot address in v0.
 }

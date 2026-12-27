@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -24,11 +25,11 @@ namespace {
 
 // Scans the four entries func_08955300(owner, index) returns (index 0..3) for the first whose float at +0x90 is not 0
 // (f20 is held at 0 during the scan and restored at the end); answers 1 when one is found, 0 otherwise. a0 = owner.
-GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, u32 owner)) {
+GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
     Frame frame(game, 0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
-        const u32 entry = func_08955300(game, owner, index);
-        const float value = float_at(game, entry + 0x90u);
+        const Ptr<Wheel> entry = func_08955300(game, owner, index);
+        const float value = entry->f90;
         if (!(value == 0.0f)) return 1u;
     }
     return 0u;

@@ -1,4 +1,5 @@
 // Functions from 08950000 on, in address order.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
@@ -12,31 +13,31 @@ using namespace structured;
 
 // func_089503E0(this): blends the pair at +0x750 of the object at +0x8 towards +0x534 / +0x538 by the
 // factors at 0x08CDE09C / 0x08CDE098 (PSP float products).
-GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0x8u);
+GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, Ptr<Car> a0)) {
+    const Ptr<CarState> object = a0->state;
     const float k1 = float_at(game, 0x08CDE09Cu);
     const float k2 = float_at(game, 0x08CDE098u);
-    const float x = hot::psp_mul(float_at(game, object + 0x534u), k1) + hot::psp_mul(float_at(game, object + 0x750u), 1.0f - k1);
-    put(game, object + 0x750u, std::bit_cast<u32>(x));
-    const float y = hot::psp_mul(float_at(game, object + 0x538u), k2) + hot::psp_mul(float_at(game, object + 0x754u), 1.0f - k2);
-    put(game, object + 0x754u, std::bit_cast<u32>(y));
+    const float x = hot::psp_mul(object->f534, k1) + hot::psp_mul(object->f750, 1.0f - k1);
+    object->f750 = x;
+    const float y = hot::psp_mul(object->brake, k2) + hot::psp_mul(object->f754, 1.0f - k2);
+    object->f754 = y;
 }
 
 // Remaps the two bytes at +0x168 through an 8-entry table.
-GT_FUNCTION(0x089506D8u, func_089506D8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089506D8u, func_089506D8, Void, (Game &game, Ptr<Object_089506D8> self)) {
     for (u32 i = 0; i != 0x2u; ++i) {
-        u32 value = u8_at(game, self + i + 0x168u);
+        u32 value = self->f168[i];
         if (value < 0x8u) value = u8_at(game, 0x08CDE0A0u + value);
-        put8(game, self + i + 0x168u, static_cast<u8>(value));
+        self->f168[i] = static_cast<u8>(value);
     }
 }
 
-GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, u32 a0)) {
-    return u8_at(game, a0 + 0x13u) != 0u ? 1u : 0u;
+GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> a0)) {
+    return a0->f13 != 0u ? 1u : 0u;
 }
 
 // 0x08951280 (a0 = dst, a1 = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = a1.
-GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> a0, Ptr<Object_089511BC_2> a1)) {
     Frame frame(game, 0x230u);
     const u32 first = frame.at(0x110u);
     const u32 second = frame.at(0x20u);
@@ -48,19 +49,20 @@ GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, u32 a0, u32 a1)) {
 
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
-GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, u32 s4, u32 s5, u32 s3, u32 a3)) {
+GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, Ptr<Object_0893C2C0> s4, Ptr<Object_089511BC_2> s5, Ptr<Object_0894CA04_1> s3, u32 a3)) {
     Frame frame(game, 0x240);
     const u32 s0 = a3 != 0u ? a3 : frame.at(0u);
-    const u32 s2 = frame.at(0x20u), s1 = frame.at(0x110u);
+    const u32 s2 = frame.at(0x20u);
+    const u32 s1 = frame.at(0x110u);
     func_08958324(game, frame.at(0u));
     func_0894C460(game, s1, s4, 0u, 0u);
     func_0895077C(game, s4, s2, s1);
     func_0894CA04(game, s1, s3, s0);
     func_089511BC(game, s2, s1, s5);
-    float sum = float_at(game, s3);
+    float sum = s3->f0;
     const float added = func_08947A30(game, s2);
     sum = sum + added;
-    put_float(game, s3, sum);
+    s3->f0 = sum;
 }
 
 // 0x089513D8: two steps over four byte tables (0x08CDE0DC, 0x08CDE0D8, 0x08CDE0D4 and 0x08CDE0D0, one byte each): each byte divided
@@ -69,31 +71,31 @@ GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, u32 s4, u32 s5, u32 s
 GT_FUNCTION(0x089513D8u, func_089513D8, Void, (Game &game)) {
     const float hundred = std::bit_cast<float>(0x42C80000u);
     const u32 end = 0x08CDE0DEu;
-    u32 source_a = 0x08CDE0DCu;
-    u32 source_b = 0x08CDE0D8u;
-    u32 source_c = 0x08CDE0D4u;
-    u32 source_d = 0x08CDE0D0u;
-    u32 out_a = 0x08CDE0C0u;
-    u32 out_b = 0x08CDE0B8u;
-    u32 out_c = 0x08CDE0B0u;
-    u32 out_d = 0x08CDE0A8u;
+    Ptr<u8> source_a = 0x08CDE0DCu;
+    Ptr<u8> source_b = 0x08CDE0D8u;
+    Ptr<u8> source_c = 0x08CDE0D4u;
+    Ptr<u8> source_d = 0x08CDE0D0u;
+    Ptr<float> out_a = 0x08CDE0C0u;
+    Ptr<float> out_b = 0x08CDE0B8u;
+    Ptr<float> out_c = 0x08CDE0B0u;
+    Ptr<float> out_d = 0x08CDE0A8u;
     do {
-        const float a = static_cast<float>(static_cast<s32>(u8_at(game, source_a))) / hundred;
-        const float b = static_cast<float>(static_cast<s32>(u8_at(game, source_b))) / hundred;
-        const float c = static_cast<float>(static_cast<s32>(u8_at(game, source_c))) / hundred;
-        const float d = static_cast<float>(static_cast<s32>(u8_at(game, source_d))) / hundred;
-        put_float(game, out_a, a);
-        put_float(game, out_b, b);
-        put_float(game, out_c, c);
-        put_float(game, out_d, d);
-        out_a += 4u;
-        out_b += 4u;
-        out_c += 4u;
-        out_d += 4u;
-        source_a += 1u;
-        source_b += 1u;
-        source_c += 1u;
-        source_d += 1u;
+        const float a = static_cast<float>(static_cast<s32>(*source_a)) / hundred;
+        const float b = static_cast<float>(static_cast<s32>(*source_b)) / hundred;
+        const float c = static_cast<float>(static_cast<s32>(*source_c)) / hundred;
+        const float d = static_cast<float>(static_cast<s32>(*source_d)) / hundred;
+        *out_a = a;
+        *out_b = b;
+        *out_c = c;
+        *out_d = d;
+        ++out_a;
+        ++out_b;
+        ++out_c;
+        ++out_d;
+        ++source_a;
+        ++source_b;
+        ++source_c;
+        ++source_d;
     } while (source_a != end);
 }
 
@@ -101,45 +103,45 @@ GT_FUNCTION(0x089513D8u, func_089513D8, Void, (Game &game)) {
 // thousandths (10 when 0), times the percentage byte +0x1E4 when it is neither 0 nor 100; *t0 = that * byte +0x1CC * 0.05,
 // less half the signed byte +0x1E2 in units of 0.0254 when it is not 0 (bounded so the sum keeps 0.0254, and the result
 // at least 0.0127); *a2, returned, = byte +0x1CA * 0.0254 * 0.05 plus *t0 before that adjustment.
-GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, u32 a0, u32 a1, u32 total_out, u32 base_out, u32 part_out)) {
-    const u32 entry = a1 + a0;
+GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> a0, u32 a1, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
+    const Ptr<Object_089514A4_entry> entry = a1 + a0;
     const float inch = std::bit_cast<float>(0x3CD013A9u), twentieth = std::bit_cast<float>(0x3D4CCCCDu);
-    const u32 steps = u8_at(game, entry + 0x1C8u) * 5u;
+    const u32 steps = entry->f1C8 * 5u;
     const float units = steps == 0u ? 10.0f : static_cast<float>(static_cast<s32>(steps));
     const float base = hot::psp_mul(units, std::bit_cast<float>(0x3A83126Fu));
-    put_float(game, base_out, base);
-    const float width = static_cast<float>(u8_at(game, entry + 0x1CCu));
-    const float extra = hot::psp_mul(hot::psp_mul(static_cast<float>(u8_at(game, entry + 0x1CAu)), inch), twentieth);
+    *base_out = base;
+    const float width = static_cast<float>(entry->f1CC);
+    const float extra = hot::psp_mul(hot::psp_mul(static_cast<float>(entry->f1CA), inch), twentieth);
     const float part = hot::psp_mul(hot::psp_mul(base, width), twentieth);
-    put_float(game, part_out, part);
-    put_float(game, total_out, extra + part);
-    const auto shift = s8_at(game, entry + 0x1E2u);
+    *part_out = part;
+    *total_out = extra + part;
+    const auto shift = s32(entry->f1E2);
     if (shift != 0) {
         float half = hot::psp_mul(hot::psp_mul(static_cast<float>(shift), inch), 0.5f);
         if (extra + half < inch) half = inch - extra;
         const float floor = std::bit_cast<float>(0x3C5013A9u);
-        const float adjusted = float_at(game, part_out) - half;
-        put_float(game, part_out, adjusted < floor ? floor : adjusted);
+        const float adjusted = *part_out - half;
+        *part_out = adjusted < floor ? floor : adjusted;
     }
-    const u32 percent = u8_at(game, entry + 0x1E4u);
+    const u32 percent = entry->f1E4;
     if (percent != 0u && percent != 100u)
-        put_float(game, base_out, hot::psp_mul(float_at(game, base_out), static_cast<float>(static_cast<s32>(percent)) / 100.0f));
+        *base_out = hot::psp_mul(*base_out, static_cast<float>(static_cast<s32>(percent)) / 100.0f);
 }
 
 // Templates of their families (the members are the batch 150 rows below).
-GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, u32 a0, u32 a1)) {
-    put16(game, a0 + 0u, static_cast<u16>(a1));
+GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, Ptr<u16> a0, u32 a1)) {
+    *a0 = static_cast<u16>(a1);
 }
 
 // Batch 150 rows (tools.family_rows).
-GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, u32 a0, u32 a1)) {
-    put16(game, a0 + 2u, static_cast<u16>(a1));
+GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, Ptr<Object_08951904> a0, u32 a1)) {
+    a0->f2 = static_cast<u16>(a1);
 }
 
 // 0x08951914 (a0 = object): the halfword at +0 gets 1 through 0x089518F4, then a tail call of 0x08951904 sets the one at +2.
-GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<Object_08951904> a0)) {
     Frame frame(game, 0x10u);
-    func_089518F4(game, a0, 1u);
+    func_089518F4(game, address_of(a0->f0), 1u);
     frame.close();
     func_08951904(game, a0, 1u);
 }
@@ -165,7 +167,7 @@ GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, u32 a0)) {
 //                      +0x28 value when byte 0x2A is zero and 1.0f when it is 100 or more.
 // v0 is the byte 0x2A of the last pass (0 when that pass's byte 0x28 or 0x2A was zero), v1 the last "below 100" test
 // (1 unless that byte 0x2A was 100 or more). No frame and no callee.
-GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, u32 out, u32 in)) {
+GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, Ptr<Object_08951944> out, Ptr<Object_08951944_1> in)) {
     const float kOne = std::bit_cast<float>(0x3F800000u);              // 1.0f
     const float kHundredth = std::bit_cast<float>(0x3C23D70Au);        // 0.01f, the asm's own rounding
     const float kTenth = std::bit_cast<float>(0x3DCCCCCDu);            // 0.1f
@@ -174,123 +176,118 @@ GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, u32 out, u32 in)) {
     const float kRadians = std::bit_cast<float>(0x3C8EFA35u);          // 0.017453292f
 
     bool scaled = false;
-    if (u8_at(game, in + 3u) != 0u) {
-        const u32 fourth = u8_at(game, in + 4u);
+    if (in->f3 != 0u) {
+        const u32 fourth = in->f4;
         if (fourth != 0u && fourth != 100u) {
             const float per_hundred = static_cast<float>(fourth) / 100.0f;
-            put8(game, out, 1u);
-            put_float(game, out + 4u, per_hundred);
-            const u32 fifth = u8_at(game, in + 5u);
+            out->f0 = 1u;
+            out->f4 = per_hundred;
+            const u32 fifth = in->f5;
             // Byte 5 zero leaves the byte 4 value in $f1: the same number is stored at +8.
-            put_float(game, out + 8u, fifth != 0u ? static_cast<float>(fifth) / 100.0f : per_hundred);
+            out->f8 = fifth != 0u ? static_cast<float>(fifth) / 100.0f : per_hundred;
             scaled = true;
         }
     }
     if (!scaled) {
-        put8(game, out, 0u);
-        put_float(game, out + 4u, kOne);
-        put_float(game, out + 8u, kOne);
+        out->f0 = 0u;
+        out->f4 = kOne;
+        out->f8 = kOne;
     }
 
-    if (u8_at(game, in + 2u) != 0u && u16_at(game, in) != 0u) {
-        put8(game, out + 0xCu, 1u);
-        put_float(game, out + 0x10u, static_cast<float>(u8_at(game, in)) / 1000.0f);
-        put_float(game, out + 0x14u, static_cast<float>(u8_at(game, in + 1u)) * kThirtySixth);
+    if (in->f2 != 0u && in->f0 != 0u) {
+        out->fC = 1u;
+        out->f10 = static_cast<float>(u8_at(game, in)) / 1000.0f;
+        out->f14 = static_cast<float>(u8_at(game, in + 1u)) * kThirtySixth;
     } else {
-        put8(game, out + 0xCu, 0u);
-        put(game, out + 0x10u, 0u);
-        put(game, out + 0x14u, 0u);
+        out->fC = 0u;
+        out->f10 = 0.0f;
+        out->f14 = 0.0f;
     }
 
-    put8(game, out + 0x18u, 0u);
-    put(game, out + 0x1Cu, 0u);
-    put(game, out + 0x20u, 0u);
-    put(game, out + 0x24u, 0u);
+    out->f18 = 0u;
+    out->f1C[0u] = 0.0f;
+    out->f20 = 0u;
+    out->f24 = 0u;
     for (u32 index = 0u; index < 3u; ++index) {
-        const u32 factor = u8_at(game, in + 6u + index);
+        const u32 factor = in->f6[index];
         if (factor == 0u) continue;
-        put8(game, out + 0x18u, 1u);
-        put_float(game, out + 0x1Cu + 4u * index, static_cast<float>(factor) * kHundredth);
+        out->f18 = 1u;
+        out->f1C[index] = static_cast<float>(factor) * kHundredth;
     }
 
-    put(game, out + 0x28u, u8_at(game, in + 9u));
-    put_float(game, out + 0x2Cu, static_cast<float>(u8_at(game, in + 0xAu)) * kHundredth);
-    put_float(game, out + 0x30u, static_cast<float>(u8_at(game, in + 0xBu)) * kHundredth);
-    put(game, out + 0x34u, u8_at(game, in + 0xCu));
-    put_float(game, out + 0x38u, static_cast<float>(u8_at(game, in + 0xDu)) * kHundredth);
-    put_float(game, out + 0x3Cu, static_cast<float>(u8_at(game, in + 0xEu)) * kHundredth);
-    put8(game, out + 0x40u, u8_at(game, in + 0x2Eu) != 0u ? 1u : 0u);
-    put_float(game, out + 0x44u, static_cast<float>(u8_at(game, in + 0x2Fu)));
-    put_float(game, out + 0x48u, static_cast<float>(u8_at(game, in + 0x30u)));
-    put_float(game, out + 0x4Cu, static_cast<float>(u8_at(game, in + 0x31u)));
-    put_float(game, out + 0x5Cu, static_cast<float>(u8_at(game, in + 0x34u) * 10u) * kTenth);
-    put_float(game, out + 0x60u, static_cast<float>(u8_at(game, in + 0x35u) * 10u) * kTenth);
+    out->f28 = in->f9;
+    out->f2C = static_cast<float>(in->fA) * kHundredth;
+    out->f30 = static_cast<float>(in->fB) * kHundredth;
+    out->f34 = in->fC;
+    out->f38 = static_cast<float>(in->fD) * kHundredth;
+    out->f3C = static_cast<float>(in->fE) * kHundredth;
+    out->f40 = in->f2E != 0u ? 1u : 0u;
+    out->f44 = static_cast<float>(in->f2F);
+    out->f48 = static_cast<float>(in->f30);
+    out->f4C = static_cast<float>(in->f31);
+    out->f5C = static_cast<float>(in->f34 * 10u) * kTenth;
+    out->f60 = static_cast<float>(in->f35 * 10u) * kTenth;
 
-    const u32 high = u8_at(game, in + 0x33u);
-    const u32 low = u8_at(game, in + 0x32u);
-    put8(game, out + 0x50u, high != 0u && low < high ? 1u : 0u);
-    put_float(game, out + 0x54u, static_cast<float>(low * 10u) * kTenThirtySixths);
-    put_float(game, out + 0x58u, static_cast<float>(high * 10u) * kTenThirtySixths);
+    const u32 high = in->f33;
+    const u32 low = in->f32;
+    out->f50 = high != 0u && low < high ? 1u : 0u;
+    out->f54 = static_cast<float>(low * 10u) * kTenThirtySixths;
+    out->f58 = static_cast<float>(high * 10u) * kTenThirtySixths;
 
     // First angle pass: a3 starts at a1 and moves 2 bytes per pass, a2 at a0 and 4 bytes per pass.
     for (u32 index = 0u; index < 2u; ++index) {
-        const u32 source = in + 2u * index;
-        const u32 target = out + 4u * index;
-        put_float(game, target + 0x70u, static_cast<float>(s16_at(game, source + 0x3Cu)) * kRadians);
-        put_float(game, target + 0x78u, static_cast<float>(s16_at(game, source + 0x40u)) * kRadians);
-        put_float(game, target + 0x80u, static_cast<float>(s16_at(game, source + 0x44u)) * kRadians);
+        out->f70[index] = static_cast<float>(in->f3C[index]) * kRadians;
+        out->f78[index] = static_cast<float>(in->f40[index]) * kRadians;
+        out->f80[index] = static_cast<float>(in->f44[index]) * kRadians;
     }
 
-    put8(game, out + 0x64u, 1u);
-    const u32 before = u8_at(game, in + 0x3Au);
-    const u32 after = u8_at(game, in + 0x3Bu);
-    if (!(before < after)) put8(game, out + 0x64u, 0u);
-    put_float(game, out + 0x68u, static_cast<float>(before * 10u) * kTenThirtySixths);
-    put_float(game, out + 0x6Cu, static_cast<float>(after * 10u) * kTenThirtySixths);
+    out->f64 = 1u;
+    const u32 before = in->f3A;
+    const u32 after = in->f3B;
+    if (!(before < after)) out->f64 = 0u;
+    out->f68 = static_cast<float>(before * 10u) * kTenThirtySixths;
+    out->f6C = static_cast<float>(after * 10u) * kTenThirtySixths;
 
     // Second angle pass: the same shape with the halfwords at 0x48 / 0x4C / 0x50 into 0x88 / 0x90 / 0x98.
     for (u32 index = 0u; index < 2u; ++index) {
-        const u32 source = in + 2u * index;
-        const u32 target = out + 4u * index;
-        put_float(game, target + 0x88u, static_cast<float>(s16_at(game, source + 0x48u)) * kRadians);
-        put_float(game, target + 0x90u, static_cast<float>(s16_at(game, source + 0x4Cu)) * kRadians);
-        put_float(game, target + 0x98u, static_cast<float>(s16_at(game, source + 0x50u)) * kRadians);
+        out->f88[index] = static_cast<float>(in->f48[index]) * kRadians;
+        out->f90[index] = static_cast<float>(in->f4C[index]) * kRadians;
+        out->f98[index] = static_cast<float>(in->f50[index]) * kRadians;
     }
 
     constexpr u32 kTable = 0x08CDE230u;
-    put(game, out + 0xA0u, u8_at(game, kTable + 0xDu));
-    put_float(game, out + 0xA4u, static_cast<float>(u8_at(game, kTable + 0x1CFu) * 15u) * kRadians);
-    put8(game, out + 0xA8u, u8_at(game, in + 0x10u) != 0u ? 1u : 0u);
-    put8(game, out + 0xA9u, u8_at(game, in + 0x11u) != 0u ? 1u : 0u);
+    out->fA0 = u8_at(game, kTable + 0xDu);
+    out->fA4 = static_cast<float>(u8_at(game, kTable + 0x1CFu) * 15u) * kRadians;
+    out->fA8 = in->f10 != 0u ? 1u : 0u;
+    out->fA9 = in->f11 != 0u ? 1u : 0u;
 
     // The two final passes: t0 (the +0xFC byte) moves 1 byte per pass, a2 (the fields) 4 bytes, so each pass writes the
     // 0xAC..0xF4 block 8 bytes apart and its own flag byte.
     for (u32 index = 0u; index < 2u; ++index) {
-        const u32 source = in + index;
+        const Ptr<Object_08951944_source> source = in + index;
         const u32 target = out + 4u * index;
         float scale = kOne;
         constexpr u32 kSourceOffsets[10] = {0x14u, 0x16u, 0x18u, 0x1Au, 0x1Cu, 0x1Eu, 0x20u, 0x22u, 0x24u, 0x26u};
         for (u32 field = 0u; field < 10u; ++field) {
-            put_float(game, target + 0xACu + 8u * field,
-                      static_cast<float>(u8_at(game, source + kSourceOffsets[field])) * kHundredth);
+            put_float(game, target + 0xACu + 8u * field, static_cast<float>(u8_at(game, source + kSourceOffsets[field])) * kHundredth);
         }
-        const u32 first = u8_at(game, source + 0x28u);
+        const u32 first = source->f28;
         if (first == 0u) {
-            put8(game, out + 0xFCu + index, 0u);
-            put(game, target + 0x100u, 0u);
-            put(game, target + 0x108u, 0u);
+            out->fFC[index] = 0u;
+            out->f100[index] = 0.0f;
+            out->f108[index] = 0.0f;
             continue;
         }
         if (first < 100u) scale = static_cast<float>(first) * kHundredth;
-        put8(game, out + 0xFCu + index, 1u);
-        put_float(game, target + 0x100u, scale);
-        const u32 second = u8_at(game, source + 0x2Au);
+        out->fFC[index] = 1u;
+        out->f100[index] = scale;
+        const u32 second = source->f2A;
         if (second == 0u) {
-            put_float(game, target + 0x108u, scale);
+            out->f108[index] = scale;
         } else if (second < 100u) {
-            put_float(game, target + 0x108u, static_cast<float>(second) * kHundredth);
+            out->f108[index] = static_cast<float>(second) * kHundredth;
         } else {
-            put_float(game, target + 0x108u, kOne);
+            out->f108[index] = kOne;
         }
     }
 }
@@ -370,22 +367,22 @@ GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
 }
 
 // func_089588F0 with other constants:
-GT_FUNCTION(0x089525C0u, func_089525C0, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089525C0u, func_089525C0, Word, (Game &game, Ptr<Object_089525C0> a0)) {
     u32 kept_v1 = 0u;
-    kept_v1 = word(game, a0 + 0x8u);
+    kept_v1 = a0->f8;
     return (u8_at(game, kept_v1 + 0x4u) ^ 6u) == 0u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x089525D4u, func_089525D4, Void, (Game &game, u32 a0, u32 a1)) {
-    u32 answer = 0u;
-    answer = word(game, a0 + 0x8u);
-    put8(game, answer + 0x5u, static_cast<u8>(a1));
+GT_FUNCTION(0x089525D4u, func_089525D4, Void, (Game &game, Ptr<Car> a0, u32 a1)) {
+    Ptr<CarState> answer = 0u;
+    answer = a0->state;
+    answer->f5 = static_cast<u8>(a1);
 }
 
 // Field 0x5u of the object at +0x8.
-GT_FUNCTION(0x089525E0u, func_089525E0, Word, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0x8u);
-    return static_cast<u32>(s8_at(game, object + 0x5u));
+GT_FUNCTION(0x089525E0u, func_089525E0, Word, (Game &game, Ptr<Object_089525E0> a0)) {
+    const Ptr<Object_089525E0_object> object = a0->f8;
+    return static_cast<u32>(object->f5);
 }
 
 } // namespace gt::game

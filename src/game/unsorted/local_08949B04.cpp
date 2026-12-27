@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -16,10 +17,10 @@ using namespace structured;
 // Ramp over the record at 0x08CDE508: with its flag byte (+0x102) clear answers 1.0; otherwise, for the input (sign folded),
 // answers k + value * (1 - k) / m inside the interval m, where k = byte(+0x104) * 0.01 and m = byte(+0x106) * 0.2778, else 1.0.
 GT_FUNCTION(0x08949B04u, func_08949B04, Float, (Game &game, u32 base, float value)) {
-    const u32 record = base + 0x08CDE508u;
-    if (u8_at(game, record + 0x102u) == 0u) return 1.0f;
-    const float k = static_cast<float>(u8_at(game, record + 0x104u)) * float_of(0x3C23D70Au);
-    const float m = static_cast<float>(u8_at(game, record + 0x106u)) * float_of(0x3E8E38E4u);
+    const Ptr<Object_08949B04_record> record = base + 0x08CDE508u;
+    if (record->f102 == 0u) return 1.0f;
+    const float k = static_cast<float>(record->f104) * float_of(0x3C23D70Au);
+    const float m = static_cast<float>(record->f106) * float_of(0x3E8E38E4u);
     const float rest = 1.0f - k;
     if (value < 0.0f) value = -value;
     if (value < m) return k + (value * rest) / m;

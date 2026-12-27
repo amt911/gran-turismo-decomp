@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089341A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B6.hpp"
@@ -91,22 +92,22 @@ GT_FUNCTION(0x08937F60u, func_08937F60, Word, (Game &game, u32 widget, u32 a1, u
 
 // Binary search of the code a1 in the table of a0 (8-byte rows: bit length, symbol, code), trying lengths 9 to 32. Writes
 // the symbol to a2 and answers the length, or 0 when no row matches.
-GT_FUNCTION(0x089382B0u, func_089382B0, Word, (Game &game, u32 self, u32 code, u32 symbol)) {
-    const u32 header = word(game, self + 0x10u);
-    const u32 rows = word(game, self + 0x18u);
-    const u32 count = word(game, header + 4u);
+GT_FUNCTION(0x089382B0u, func_089382B0, Word, (Game &game, Ptr<Object_089382B0> self, u32 code, Ptr<u8> symbol)) {
+    const Ptr<Object_089382B0_header> header = self->f10;
+    const Ptr<Object_089382B0_row> rows = self->f18;
+    const u32 count = header->f4;
     for (u32 length = 9u; length != 33u; ++length) {
         const u32 key = code & ((1u << (length & 31u)) - 1u);
         s32 below = -1;
         s32 above = signed_of(count);
         do {
             const s32 middle = signed_of(static_cast<u32>(below) + static_cast<u32>(above)) >> 1;
-            const u32 row = rows + static_cast<u32>(middle) * 8u;
-            const u32 row_length = u8_at(game, row);
-            const u32 row_code = word(game, row + 4u);
-            const u32 row_symbol = u8_at(game, row + 1u);
+            const Ptr<Object_089382B0_row> row = rows + static_cast<u32>(middle) * 8u;
+            const u32 row_length = row->f0;
+            const u32 row_code = row->f4;
+            const u32 row_symbol = row->f1;
             if (row_code == key && row_length == length) {
-                put8(game, symbol, row_symbol);
+                *symbol = row_symbol;
                 return length;
             }
             if (row_length < length || (row_length == length && row_code < key)) {
@@ -120,7 +121,7 @@ GT_FUNCTION(0x089382B0u, func_089382B0, Word, (Game &game, u32 self, u32 code, u
 }
 
 // Counts the entries of table a0 equal to a1, from the one 0x089386DC finds on; -1 when it finds none.
-GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, u32 self, u32 wanted)) {
+GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, Ptr<Object_08938428> self, u32 wanted)) {
     Frame frame(game, 0x10u);
     u32 index = func_089386DC(game, self, wanted);
     if (index == 0xFFFFFFFFu) {
@@ -131,11 +132,11 @@ GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, u32 self, u32 wanted)
         const u32 next = index + 1u;
         u32 value = 0xFFFFFFFFu;
         if (signed_of(next) >= 0) {
-            const u32 table = word(game, self + 4u);
-            if (signed_of(next) < s32_at(game, table + 8u)) value = word(game, table + next * 8u + 0x10u);
+            const Ptr<Object_08938684_table> table = self->f4;
+            if (signed_of(next) < signed_of(table->f8)) value = table->f10[next].f0;
         }
         if (value != wanted) break;
-        if (signed_of(index) >= s32_at(game, word(game, self + 4u) + 8u)) break;
+        if (signed_of(index) >= signed_of(self->f4->f8)) break;
         index = next;
         ++matches;
     }

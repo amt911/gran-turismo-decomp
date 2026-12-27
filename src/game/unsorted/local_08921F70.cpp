@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
@@ -224,52 +225,52 @@ GT_FUNCTION(0x08921F70u, func_08921F70, Word, (Game &game, u32 self, u32 key, u3
 // those are unset. Many byte defaults follow (+0x1AA = 0x64, +0x1AB = 0x3C, +0x1FF.. = 1, +0x1F6.. = 2) and for the six 0xC0-byte
 // blocks at +0x210: bytes +0x6E..+0x72 default 0x64, +0x73 0x46, +2 0x2D, +0xC 6 (with the 6-byte tables at 0x08CDE1AC / 0x08CDE1A4
 // copied to +0x50 / +0x56), and +0x64..+0x83 default to the bytes at self +0x274...
-GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, u32 self, u32, u32 mode)) {
+GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, Ptr<Object_0893C2C0> self, u32, u32 mode)) {
     if (~mode == 0u) mode = 0u;
     Frame frame(game, 0x20u);
-    put8(game, self, 2u);
-    if (u8_at(game, self + 0x11Cu) == 0u) put8(game, self + 0x11Cu, u8_at(game, 0x08CDE69Cu));
-    if (u8_at(game, self + 0x112u) == 0u) put8(game, self + 0x112u, u8_at(game, 0x08CDE69Du));
-    if (u8_at(game, self + 0x29u) == 0u && u8_at(game, self + 1u) != 4u) {
-        const u32 style = u8_at(game, self + 0x128u);
-        put8(game, self + 0x29u, style == 1u ? 0x1Eu : style == 2u ? 0x32u : 0x64u);
+    self->f0 = 2u;
+    if (self->f11C == 0u) self->f11C = u8_at(game, 0x08CDE69Cu);
+    if (self->f112 == 0u) self->f112 = u8_at(game, 0x08CDE69Du);
+    if (self->f29 == 0u && self->f1 != 4u) {
+        const u32 style = self->f128;
+        self->f29 = style == 1u ? 0x1Eu : style == 2u ? 0x32u : 0x64u;
     }
     if (func_089499F8(game, self) != 0u) func_08949A18(game, self);
-    const u32 kind = u8_at(game, self + 1u);
-    if (kind == 8u) put8(game, self + 0xA8u, 5u);
+    const u32 kind = self->f1;
+    if (kind == 8u) self->fA8 = 5u;
     if (kind == 7u) {
-        put8(game, self + 0x129u, 8u);
-        put8(game, self + 0x12Bu, 0x19u);
+        self->f129 = 8u;
+        self->f12B = 0x19u;
     }
     if (kind == 3u) {
-        put8(game, self + 0x11Cu, 0u);
-        put8(game, self + 0x112u, 0u);
+        self->f11C = 0u;
+        self->f112 = 0u;
     }
     if (kind == 2u) {
-        put8(game, self + 0x15Au, 1u);
-        put8(game, self + 0x11Cu, 0u);
-        put8(game, self + 0x112u, 0u);
+        self->f15A = 1u;
+        self->f11C = 0u;
+        self->f112 = 0u;
         if (mode - 2u < 2u) {
-            put8(game, self + 0xA8u, 3u);
-            put16(game, self + 0x66u, u16_at(game, self + 0x66u) + u8_at(game, 0x08CDE710u));
-            put16(game, self + 0x7Eu, u16_at(game, self + 0x7Eu) + u8_at(game, 0x08CDE710u));
-            put8(game, self + 0x92u, u8_at(game, self + 0x92u) + u8_at(game, 0x08CF3652u));
-            put8(game, self + 0x93u, u8_at(game, self + 0x93u) + u8_at(game, 0x08CF3652u));
-            put16(game, self + 0x9Au, u16_at(game, self + 0x9Au) + u8_at(game, 0x08CDE711u));
-            put16(game, self + 0x9Cu, u16_at(game, self + 0x9Cu) + u8_at(game, 0x08CDE711u));
-            put8(game, self + 0x94u, u8_at(game, self + 0x94u) + u8_at(game, 0x08CF3651u));
-            put8(game, self + 0x95u, u8_at(game, self + 0x95u) + u8_at(game, 0x08CF3651u));
-            put16(game, self + 0x68u, u8_at(game, 0x08CDE70Fu));
-            put16(game, self + 0x80u, u8_at(game, 0x08CDE70Eu));
+            self->fA8 = 3u;
+            self->f58[0u].fE += u8_at(game, 0x08CDE710u);
+            self->f58[1u].fE += u8_at(game, 0x08CDE710u);
+            self->f92 += u8_at(game, 0x08CF3652u);
+            self->f93 += u8_at(game, 0x08CF3652u);
+            self->f9A += u8_at(game, 0x08CDE711u);
+            self->f9C += u8_at(game, 0x08CDE711u);
+            self->f94 += u8_at(game, 0x08CF3651u);
+            self->f95 += u8_at(game, 0x08CF3651u);
+            self->f58[0u].f10 = u8_at(game, 0x08CDE70Fu);
+            self->f58[1u].f10 = u8_at(game, 0x08CDE70Eu);
         }
     }
-    if (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, self + 0x12u)))) == 0u) {
-        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, self + 0x10u))));
-        put16(game, self + 0x12u, static_cast<u32>(signed_of((width >> 31) + width) >> 1));
+    if (static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f12))) == 0u) {
+        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f10)));
+        self->f12 = static_cast<u32>(signed_of((width >> 31) + width) >> 1);
     }
-    if (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, self + 0x14u)))) == 0u) {
-        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, self + 0x10u))));
-        put16(game, self + 0x14u, static_cast<u32>(signed_of((width >> 31) + width) >> 1));
+    if (static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f14))) == 0u) {
+        const u32 width = static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f10)));
+        self->f14 = static_cast<u32>(signed_of((width >> 31) + width) >> 1);
     }
     const u32 head_word = word(game, 0x08C8B494u);
     const u32 head_half = u16_at(game, 0x08C8B498u);
@@ -281,7 +282,7 @@ GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, u32 self, u32, u32 mo
     put16(game, frame.at(4u), head_half);
     put16(game, frame.at(0xAu), tail_half);
     // Copies the two 6-byte tables from the frame to the two consecutive slots at `first` and `first + 6`.
-    const auto copy_tables = [&](u32 first, u32 marker, u32 marker_value) {
+    const auto copy_tables = [&](Ptr<Object_08957478_first_copy_tables> first, Ptr<u8> marker, u32 marker_value) {
         const u32 head = word_unaligned(game, frame.at(0u));
         const u32 tail = (u8_at(game, second) | (u8_at(game, second + 1u) << 8) | (u8_at(game, second + 2u) << 16) | (u8_at(game, second + 3u) << 24));
         const u32 head_a = u8_at(game, frame.at(4u));
@@ -290,52 +291,52 @@ GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, u32 self, u32, u32 mo
         const u32 tail_b = u8_at(game, frame.at(0xBu));
         own_put_unaligned(game, first, head);
         own_put_unaligned(game, first + 6u, tail);
-        put8(game, first + 5u, head_b);
-        put8(game, first + 6u + 5u, tail_b);
-        put8(game, marker, marker_value);
-        put8(game, first + 4u, head_a);
-        put8(game, first + 6u + 4u, tail_a);
+        first->f5 = head_b;
+        first->fB = tail_b;
+        *marker = marker_value;
+        first->f4 = head_a;
+        first->fA = tail_a;
     };
-    if (u8_at(game, self + 0x182u) == 0u) copy_tables(self + 0x19Cu, self + 0x182u, 6u);
-    if (u8_at(game, self + 0x195u) == 0u) copy_tables(self + 0x190u, self + 0x181u, 6u);
-    if (u8_at(game, self + 0x1AAu) == 0u) put8(game, self + 0x1AAu, 0x64u);
-    if (u8_at(game, self + 0x1ABu) == 0u) put8(game, self + 0x1ABu, 0x3Cu);
-    put8(game, self + 0x1FFu, 1u);
-    put8(game, self + 0x207u, 2u);
-    put8(game, self + 0x1E0u, 1u);
-    put8(game, self + 0x1F2u, 1u);
-    put8(game, self + 0x1F3u, 1u);
-    put8(game, self + 0x1F4u, 1u);
-    put8(game, self + 0x1F5u, 1u);
-    put8(game, self + 0x1FDu, 1u);
-    put8(game, self + 0x1FEu, 1u);
-    put8(game, self + 0x1F6u, 2u);
-    put8(game, self + 0x204u, 2u);
-    put8(game, self + 0x205u, 2u);
-    put8(game, self + 0x206u, 2u);
-    u32 block = self + 0x210u;
-    for (u32 index = 0u; index < 6u; ++index, block += 0xC0u) {
+    if (self->f182 == 0u) copy_tables(address_of(self->f19C), address_of(self->f182), 6u);
+    if (self->f190.f5 == 0u) copy_tables(address_of(self->f190), address_of(self->f181), 6u);
+    if (self->f1AA[0u] == 0u) self->f1AA[0u] = 0x64u;
+    if (self->f1AA[1u] == 0u) self->f1AA[1u] = 0x3Cu;
+    self->f1F0[15u] = 1u;
+    self->f1F0[23u] = 2u;
+    self->f1E0 = 1u;
+    self->f1F0[2u] = 1u;
+    self->f1F0[3u] = 1u;
+    self->f1F0[4u] = 1u;
+    self->f1F0[5u] = 1u;
+    self->f1F0[13u] = 1u;
+    self->f1F0[14u] = 1u;
+    self->f1F0[6u] = 2u;
+    self->f1F0[20u] = 2u;
+    self->f1F0[21u] = 2u;
+    self->f1F0[22u] = 2u;
+    Ptr<Object_08941D74_1> block = address_of(self->f210);
+    for (u32 index = 0u; index < 6u; ++index, ++block) {
         for (u32 offset = 0u; offset < 5u; ++offset) {
-            if (u8_at(game, block + 0x6Eu + offset) == 0u) put8(game, block + 0x6Eu + offset, 0x64u);
+            if (block->f64[offset + 10u] == 0u) block->f64[offset + 10u] = 0x64u;
         }
-        if (u8_at(game, block + 0x73u) == 0u) put8(game, block + 0x73u, 0x46u);
+        if (block->f64[15u] == 0u) block->f64[15u] = 0x46u;
     }
-    const u32 first_block = self + 0x210u;
-    if (u8_at(game, first_block + 0x78u) == 0u) put8(game, first_block + 0x78u, u8_at(game, first_block + 0x64u));
-    if (u8_at(game, first_block + 0x79u) == 0u) put8(game, first_block + 0x79u, u8_at(game, first_block + 0x65u));
-    if (u8_at(game, first_block + 0x7Au) == 0u) put8(game, first_block + 0x7Au, u8_at(game, first_block + 0x6Du));
+    const Ptr<Object_08941D74_1> first_block = address_of(self->f210);
+    if (first_block->f64[20u] == 0u) first_block->f64[20u] = first_block->f64[0u];
+    if (first_block->f64[21u] == 0u) first_block->f64[21u] = first_block->f64[1u];
+    if (first_block->f64[22u] == 0u) first_block->f64[22u] = first_block->f64[9u];
     block = first_block;
-    for (u32 index = 0u; index < 6u; ++index, block += 0xC0u) {
-        if (u8_at(game, block + 2u) == 0u) put8(game, block + 2u, 0x2Du);
-        if (u8_at(game, block + 0xCu) == 0u) {
-            put8(game, block + 0xCu, 6u);
+    for (u32 index = 0u; index < 6u; ++index, ++block) {
+        if (block->f2 == 0u) block->f2 = 0x2Du;
+        if (block->fC == 0u) {
+            block->fC = 6u;
             for (u32 offset = 0u; offset < 6u; ++offset) {
-                put8(game, block + 0x50u + offset, u8_at(game, 0x08CDE1ACu + offset));
-                put8(game, block + 0x56u + offset, u8_at(game, 0x08CDE1A4u + offset));
+                block->f50[offset] = u8_at(game, 0x08CDE1ACu + offset);
+                block->f56[offset] = u8_at(game, 0x08CDE1A4u + offset);
             }
         }
         for (u32 offset = 0u; offset < 0x20u; ++offset) {
-            if (u8_at(game, block + 0x64u + offset) == 0u) put8(game, block + 0x64u + offset, u8_at(game, self + 0x274u + offset));
+            if (block->f64[offset] == 0u) block->f64[offset] = self->f210.f64[offset];
         }
     }
 }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0893E0FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -36,44 +37,42 @@ using namespace st_0893E0FC;
 
 // One step of the body motion of a car (argument 0; constants at car+8, state at car+0xC): the wheels' load changes, the pitch and roll
 // rates from springs and dampers, the body angles and orientation, then the heave velocity and, with per-wheel loads, the wheels' +0x54.
-GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, u32 car)) {
+GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
     Frame frame(game, 0x90u);
-    constexpr u32 settings = 0x08CDE508u;
+    constexpr Ptr<Object_0893E0FC_settings> settings = 0x08CDE508u;
     const u32 force = frame.at(0x00u);      // three floats
     const u32 load = frame.at(0x0Cu);       // one float per wheel
     const u32 vector = frame.at(0x1Cu);     // the two axle sums, later a push axis
     const u32 loads_flag = frame.at(0x30u);
-    const auto at = [&](u32 address) { return float_at(game, address); };
-    const auto store = [&](u32 address, float value) { put_float(game, address, value); };
+    const auto store = [&](Ptr<float> address, float value) { *address = value; };
     const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
     // +0xE0 of the wheel, dropped when the wheel's +0x54 is zero; the original asks for the wheel twice.
     const auto damper_of = [&](u32 index) {
-        const u32 first = wheel_of(index);
-        const float damper = at(first + 0xE0u);
-        const u32 second = wheel_of(index);
-        return at(second + 0x54u) == 0.0f ? 0.0f : damper;
+        const Ptr<Wheel> first = wheel_of(index);
+        const float damper = first->fE0;
+        const Ptr<Wheel> second = wheel_of(index);
+        return second->load == 0.0f ? 0.0f : damper;
     };
 
-    const u32 constants = word(game, car + 8u);
-    const u32 state = word(game, car + 0xCu);
+    const Ptr<CarState> constants = car->state;
+    const Ptr<CarRecord> state = car->record;
     const float dt = func_0895549C(game, car);
-    const u32 axles = word(game, car + 0xCu);
+    const Ptr<CarRecord> axles = car->record;
     for (u32 offset = 0u; offset < 16u; offset += 4u) put(game, load + offset, 0u);
-    const u32 info = word(game, car + 8u);
-    const bool alternate = s8_at(game, info + 3u) == 2 || u8_at(game, info + 0xEu) != 0u;
+    const Ptr<CarState> info = car->state;
+    const bool alternate = info->f3 == 2 || info->fE != 0u;
     const bool per_wheel = u8_at(game, settings + (alternate ? 0x15Au : 0x159u)) == 2u;
     put(game, loads_flag, per_wheel ? 1u : 0u);
 
     float heave = 0.0f;
     float pitch_sum = 0.0f;
     for (u32 index = 0u; index < 4u; ++index) {
-        const u32 wheel = wheel_of(index);
-        const u32 contact = func_089554A8(game, car, index);
-        const u32 side = axles + (index >> 1) * 4u;
-        const float change = mul_first_r3212(sub_r3212(mul_second_r3212(at(contact + 4u), add_first_r3212(at(wheel + 0x88u), at(wheel + 0x8Cu))),
-            at(wheel + 0x48u)), at(side + 0x318u));
-        pitch_sum = add_second_r3212(pitch_sum, mul_first_r3212(change, at(side + 0x160u)));
-        const float value = word(game, loads_flag) != 0u ? mul_first_r3212(neg_r3212(change), at(side + 0x168u)) : div_r3212(change, at(side + 0x10u));
+        const Ptr<Wheel> wheel = wheel_of(index);
+        const Ptr<Object_089554A8_result> contact = func_089554A8(game, car, index);
+        const float change = mul_first_r3212(sub_r3212(mul_second_r3212(contact->f4, add_first_r3212(wheel->f88, wheel->f8C)),
+            wheel->f48), axles->f270.fA8[index >> 1]);
+        pitch_sum = add_second_r3212(pitch_sum, mul_first_r3212(change, axles->f160[index >> 1]));
+        const float value = word(game, loads_flag) != 0u ? mul_first_r3212(neg_r3212(change), axles->f168[index >> 1]) : div_r3212(change, axles->f10[index >> 1]);
         if (index < 2u) {
             heave = add_first_r3212(heave, value);
             store(load + index * 4u, value);
@@ -89,49 +88,49 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, u32 car)) {
         put(game, vector + 4u, 0u);
         put(game, vector, 0u);
         for (u32 index = 0u; index < 4u; ++index) {
-            const u32 wheel = wheel_of(index);
-            const u32 sum = vector + (index >> 1) * 4u;
-            store(sum, add_second_r3212(at(wheel + 0xD8u), at(sum)));
+            const Ptr<Wheel> wheel = wheel_of(index);
+            const Ptr<float> sum = vector + (index >> 1) * 4u;
+            store(sum, add_second_r3212(wheel->fD8, *sum));
         }
         for (u32 index = 0u; index < 4u; ++index) {
             const float damper = damper_of(index);
-            const u32 sum = vector + (index >> 1) * 4u;
-            store(sum, add_second_r3212(damper, at(sum)));
+            const Ptr<float> sum = vector + (index >> 1) * 4u;
+            store(sum, add_second_r3212(damper, *sum));
         }
-        const float moment = sub_r3212(mul_first_r3212(at(vector), at(state + 0x150u)), mul_first_r3212(at(vector + 4u), at(state + 0x154u)));
-        float pitch = add_second_r3212(at(constants + 0x6F0u), mul_second_r3212(dt, add_first_r3212(moment, pitch_sum)));
-        if (s8_at(game, constants + 3u) == 4) pitch = func_08959AC0(game, car, pitch);
+        const float moment = sub_r3212(mul_first_r3212(float_at(game, vector), state->f150), mul_first_r3212(float_at(game, vector + 4u), state->f154));
+        float pitch = add_second_r3212(constants->pitch_rate, mul_second_r3212(dt, add_first_r3212(moment, pitch_sum)));
+        if (constants->f3 == 4) pitch = func_08959AC0(game, car, pitch);
         const float pitch_limit = float_of(0x3FC90FDBu);
         if (pitch_limit < pitch) {
             pitch = pitch_limit;
         } else if (pitch < -pitch_limit) {
             pitch = -pitch_limit;
         }
-        store(constants + 0x6F0u, pitch);
+        store(address_of(constants->pitch_rate), pitch);
 
         // Roll rate: left and right differences, with the anti-roll term.
         put(game, vector + 4u, 0u);
         put(game, vector, 0u);
         for (u32 index = 0u; index < 4u; ++index) {
-            const u32 wheel = wheel_of(index);
+            const Ptr<Wheel> wheel = wheel_of(index);
             const u32 axle = index >> 1;
-            const u32 sum = vector + axle * 4u;
-            const float spring = at(wheel + 0xD8u);
-            store(sum, (index & 1u) == 0u ? add_second_r3212(spring, at(sum)) : sub_r3212(at(sum), spring));
-            if (u8_at(game, settings + 0x185u) == 2u) {
-                const float travel = sub_r3212(at(wheel + 0xC8u), at(state + axle * 0x74u + 0x36Cu));
-                const float lift = add_first_r3212(add_first_r3212(travel, at(state + axle * 4u + 0x318u)), at(state + 0x13F8u));
-                store(sum, sub_r3212(at(sum), mul_first_r3212(mul_first_r3212(mul_second_r3212(at(wheel + 0x80u), lift), at(wheel + 0xD0u)), 0.5f)));
+            const Ptr<float> sum = vector + axle * 4u;
+            const float spring = wheel->fD8;
+            store(sum, (index & 1u) == 0u ? add_second_r3212(spring, *sum) : sub_r3212(*sum, spring));
+            if (settings->f185 == 2u) {
+                const float travel = sub_r3212(wheel->fC8, state->f360[axle].fC);
+                const float lift = add_first_r3212(add_first_r3212(travel, state->f270.fA8[axle]), state->f13F8);
+                store(sum, sub_r3212(*sum, mul_first_r3212(mul_first_r3212(mul_second_r3212(wheel->f80, lift), wheel->fD0), 0.5f)));
             }
         }
         for (u32 index = 0u; index < 4u; ++index) {
             const float damper = damper_of(index);
-            const u32 sum = vector + (index >> 1) * 4u;
-            store(sum, (index & 1u) == 0u ? add_second_r3212(damper, at(sum)) : sub_r3212(at(sum), damper));
+            const Ptr<float> sum = vector + (index >> 1) * 4u;
+            store(sum, (index & 1u) == 0u ? add_second_r3212(damper, *sum) : sub_r3212(*sum, damper));
         }
-        const u32 body = word(game, car + 8u);
-        const float torque = add_second_r3212(mul_first_r3212(at(vector), at(state + 0x158u)), mul_first_r3212(at(vector + 4u), at(state + 0x15Cu)));
-        float roll = add_second_r3212(at(constants + 0x6F4u), mul_second_r3212(dt, torque));
+        const Ptr<CarState> body = car->state;
+        const float torque = add_second_r3212(mul_first_r3212(float_at(game, vector), state->f158), mul_first_r3212(float_at(game, vector + 4u), state->f15C));
+        float roll = add_second_r3212(constants->roll_rate, mul_second_r3212(dt, torque));
         func_0895549C(game, car);
         const float roll_limit = float_of(0x41490FDBu);
         if (roll_limit < roll) {
@@ -139,20 +138,20 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, u32 car)) {
         } else if (roll < -roll_limit) {
             roll = -roll_limit;
         }
-        if (s8_at(game, body + 3u) == 4) roll = func_08959B0C(game, car, roll);
-        store(body + 0x6F4u, roll);
+        if (body->f3 == 4) roll = func_08959B0C(game, car, roll);
+        store(address_of(body->roll_rate), roll);
     }
 
     func_08946598(game, car);
-    const float pitched = add_first_r3212(at(constants + 0x6FCu), mul_first_r3212(dt, at(constants + 0x6E4u)));
-    const float rolled = add_first_r3212(at(constants + 0x700u), mul_first_r3212(dt, at(constants + 0x6E8u)));
-    store(constants + 0x6FCu, pitched);
-    store(constants + 0x700u, rolled);
+    const float pitched = add_first_r3212(constants->euler[0u], mul_first_r3212(dt, constants->f6E4));
+    const float rolled = add_first_r3212(constants->euler[1u], mul_first_r3212(dt, constants->f6E8));
+    store(address_of(constants->euler[0u]), pitched);
+    store(address_of(constants->euler[1u]), rolled);
     // No argument is set here: a0 is what 0x08946598 left.
     if (func_0894CCB8(game) == 0u) {
         const float tilt_limit = float_of(0x3F1C61AAu);
         for (u32 offset = 0u; offset < 8u; offset += 4u) {
-            const float angle = at(constants + 0x6FCu + offset);
+            const float angle = float_at(game, constants + 0x6FCu + offset);
             if (tilt_limit < angle) {
                 store(constants + 0x6FCu + offset, tilt_limit);
                 put(game, constants + 0x6E4u + offset, 0u);
@@ -162,26 +161,26 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, u32 car)) {
             }
         }
     }
-    const u32 up = constants + 0x34u;
-    func_0893C3E4(game, constants + 0x1Cu, constants + 0x28u, up, constants + 0x6FCu, constants + 0x700u, constants + 0x704u);
+    const Ptr<Object_0893C3E4_2> up = constants + 0x34u;
+    func_0893C3E4(game, address_of(constants->forward), address_of(constants->right), up, address_of(constants->euler[0u]), address_of(constants->euler[1u]), address_of(constants->euler[2u]));
 
-    const u32 extra_lift = u8_at(game, settings + 0x186u);
-    const u32 push_mode = u8_at(game, settings + 0x160u);
+    const u32 extra_lift = settings->f186;
+    const u32 push_mode = settings->f160;
     if (extra_lift != 0u) {
         for (u32 index = 0u; index < 4u; ++index) {
             const u32 axle = index >> 1;
-            const u32 wheel = wheel_of(index);
-            const float travel = sub_r3212(at(wheel + 0xC8u), at(state + axle * 0x74u + 0x36Cu));
-            const float sunk = add_first_r3212(add_first_r3212(travel, at(state + axle * 4u + 0x318u)), at(state + 0x13F8u));
-            const float lift = div_r3212(sunk, at(state + axle * 4u + 0x28u));
-            const float part = mul_first_r3212(mul_first_r3212(mul_first_r3212(lift, at(wheel + 0x80u)), at(wheel + 0xD0u)), 0.5f);
-            const u32 slot = load + index * 4u;
+            const Ptr<Wheel> wheel = wheel_of(index);
+            const float travel = sub_r3212(wheel->fC8, state->f360[axle].fC);
+            const float sunk = add_first_r3212(add_first_r3212(travel, state->f270.fA8[axle]), state->f13F8);
+            const float lift = div_r3212(sunk, state->f28[axle]);
+            const float part = mul_first_r3212(mul_first_r3212(mul_first_r3212(lift, wheel->f80), wheel->fD0), 0.5f);
+            const Ptr<float> slot = load + index * 4u;
             if ((index & 1u) == 0u) {
                 heave = add_first_r3212(heave, part);
-                store(slot, add_second_r3212(part, at(slot)));
+                store(slot, add_second_r3212(part, *slot));
             } else {
                 heave = sub_r3212(heave, part);
-                store(slot, sub_r3212(at(slot), part));
+                store(slot, sub_r3212(*slot, part));
             }
         }
     }
@@ -190,21 +189,21 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, u32 car)) {
         // Heave along the body's vertical axis.
         float total = 0.0f;
         for (u32 index = 0u; index < 4u; ++index) {
-            const u32 wheel = wheel_of(index);
-            total = add_second_r3212(total, at(wheel + 0xD8u));
+            const Ptr<Wheel> wheel = wheel_of(index);
+            total = add_second_r3212(total, wheel->fD8);
         }
         for (u32 index = 0u; index < 4u; ++index) {
             const float damper = damper_of(index);
             total = add_first_r3212(total, damper);
         }
-        const float accel = div_r3212(add_second_r3212(heave, total), at(constants + 0x5DCu));
-        const float vertical = add_second_r3212(accel, mul_first_r3212(at(constants + 0x3Cu), -9.8f));
+        const float accel = div_r3212(add_second_r3212(heave, total), constants->mass);
+        const float vertical = add_second_r3212(accel, mul_first_r3212(constants->up.z, -9.8f));
         const float step = mul_second_r3212(dt, accel);
-        store(constants + 0x6BCu, vertical);
+        store(address_of(constants->f6BC), vertical);
         for (u32 offset = 0u; offset < 12u; offset += 4u) {
-            store(constants + 0x6CCu + offset, add_second_r3212(at(constants + 0x6CCu + offset), mul_first_r3212(step, at(up + offset))));
+            store(constants + 0x6CCu + offset, add_second_r3212(float_at(game, constants + 0x6CCu + offset), mul_first_r3212(step, float_at(game, up + offset))));
         }
-        store(constants + 0x6D4u, add_first_r3212(at(constants + 0x6D4u), mul_first_r3212(dt, -9.8f)));
+        store(address_of(constants->velocity[2u]), add_first_r3212(constants->velocity[2u], mul_first_r3212(dt, -9.8f)));
         return;
     }
 
@@ -212,28 +211,28 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, u32 car)) {
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, force + offset, 0u);
     for (u32 index = 0u; index < 4u; ++index) {
         // The push axis: the wheel's geometry in mode 2, else the vector at constants+0x64.
-        u32 axis = constants + 0x64u;
+        Ptr<Object_0893C3E4_2> axis = address_of(constants->f64);
         if (push_mode == 2u) {
-            const u32 geometry = func_0893C780(game, car, index);
+            const Ptr<WheelContact> geometry = func_0893C780(game, car, index);
             axis = vector;
-            store(vector, at(geometry + 0x18u));
-            store(vector + 4u, neg_r3212(at(geometry + 0x20u)));
-            store(vector + 8u, at(geometry + 0x1Cu));
+            store(vector, geometry->f18);
+            store(vector + 4u, neg_r3212(geometry->f20));
+            store(vector + 8u, geometry->f1C);
         }
         float along = 0.0f;
-        for (u32 offset = 0u; offset < 12u; offset += 4u) along = add_second_r3212(along, mul_first_r3212(at(axis + offset), at(up + offset)));
-        const u32 wheel = wheel_of(index);
-        float excess = sub_r3212(at(wheel + 0x54u), at(state + (index >> 1) * 0x74u + 0x3A4u));
+        for (u32 offset = 0u; offset < 12u; offset += 4u) along = add_second_r3212(along, mul_first_r3212(float_at(game, axis + offset), float_at(game, up + offset)));
+        const Ptr<Wheel> wheel = wheel_of(index);
+        float excess = sub_r3212(wheel->load, state->f360[index >> 1].f44);
         if (excess < 0.0f) excess = 0.0f;
         const float push = mul_first_r3212(excess, along);
         for (u32 offset = 0u; offset < 12u; offset += 4u) {
-            store(force + offset, add_second_r3212(at(force + offset), mul_first_r3212(push, at(axis + offset))));
+            store(force + offset, add_second_r3212(float_at(game, force + offset), mul_first_r3212(push, float_at(game, axis + offset))));
         }
     }
-    float lift = sub_r3212(heave, add_first_r3212(at(constants + 0x688u), at(constants + 0x68Cu)));
-    if (u8_at(game, state + 0x140Fu) == 7u) {
-        const float gap = sub_r3212(sub_r3212(at(constants + 0x18u), at(constants + 0x48u)), add_first_r3212(at(state + 0x5Cu), 0.1f));
-        const float ride = at(state + 0x141Cu);
+    float lift = sub_r3212(heave, add_first_r3212(constants->f688[0u], constants->f688[1u]));
+    if (state->f140F == 7u) {
+        const float gap = sub_r3212(sub_r3212(constants->position[2u], constants->f48), add_first_r3212(state->f5C, 0.1f));
+        const float ride = state->f141C;
         if (gap <= 0.0f) {
             lift = sub_r3212(lift, ride);
         } else if (gap <= 0.1f) {
@@ -241,34 +240,34 @@ GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, u32 car)) {
         }
     }
     for (u32 offset = 0u; offset < 12u; offset += 4u) {
-        store(force + offset, add_second_r3212(at(force + offset), mul_first_r3212(lift, at(up + offset))));
+        store(force + offset, add_second_r3212(float_at(game, force + offset), mul_first_r3212(lift, float_at(game, up + offset))));
     }
-    const float mass = at(constants + 0x5DCu);
-    for (u32 offset = 0u; offset < 12u; offset += 4u) store(force + offset, div_r3212(at(force + offset), mass));
-    store(force + 8u, sub_r3212(at(force + 8u), 9.8f));
+    const float mass = constants->mass;
+    for (u32 offset = 0u; offset < 12u; offset += 4u) store(force + offset, div_r3212(float_at(game, force + offset), mass));
+    store(force + 8u, sub_r3212(float_at(game, force + 8u), 9.8f));
     float vertical = 0.0f;
     for (u32 offset = 0u; offset < 12u; offset += 4u) {
-        const float accel = at(force + offset);
-        const float speed = add_first_r3212(at(constants + 0x6CCu + offset), mul_first_r3212(dt, accel));
-        vertical = add_second_r3212(vertical, mul_first_r3212(accel, at(up + offset)));
+        const float accel = float_at(game, force + offset);
+        const float speed = add_first_r3212(float_at(game, constants + 0x6CCu + offset), mul_first_r3212(dt, accel));
+        vertical = add_second_r3212(vertical, mul_first_r3212(accel, float_at(game, up + offset)));
         store(constants + 0x6CCu + offset, speed);
     }
-    if (s8_at(game, constants + 3u) == 4) {
-        store(constants + 0x6D4u, func_089599F0(game, car, at(constants + 0x6D4u)));
+    if (constants->f3 == 4) {
+        store(address_of(constants->velocity[2u]), func_089599F0(game, car, constants->velocity[2u]));
     }
-    store(constants + 0x6BCu, vertical);
+    store(address_of(constants->f6BC), vertical);
 
     const u32 apply_loads = word(game, loads_flag);
     if (apply_loads == 0u) return;
     for (u32 index = 0u; index < 4u; ++index) {
-        const u32 wheel = wheel_of(index);
-        float value = add_second_r3212(at(wheel + 0x54u), at(load + index * 4u));
-        store(wheel + 0x54u, value);
+        const Ptr<Wheel> wheel = wheel_of(index);
+        float value = add_second_r3212(wheel->load, float_at(game, load + index * 4u));
+        store(address_of(wheel->load), value);
         if (value < 0.0f) {
             value = 0.0f;
-            store(wheel + 0x54u, value);
+            store(address_of(wheel->load), value);
         }
-        if (value < float_of(0x3C20902Fu)) put(game, wheel + 0x54u, 0u);
+        if (value < float_of(0x3C20902Fu)) wheel->load = 0.0f;
     }
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088B.hpp"
@@ -93,24 +94,24 @@ GT_FUNCTION(0x088B07E8u, func_088B07E8, Word, (Game &game, u32 self)) {
 
 // Bounds-checks index against the signed +8 count and index >= 0, then returns the low word of the accumulator
 // (hi:lo) + index * word(object+0xC), with lo seeded from word(object+0x10); v0 = 0 when out of range.
-GT_FUNCTION(0x0893A0D0u, func_0893A0D0, Word, (Game &game, u32 object, u32 index_word)) {
+GT_FUNCTION(0x0893A0D0u, func_0893A0D0, Word, (Game &game, Ptr<Object_08939F4C> object, u32 index_word)) {
     const s32 index = static_cast<s32>(index_word);
-    if (index < 0 || index >= static_cast<s32>(word(game, object + 8u))) return 0u;
-    const u32 stride = word(game, object + 0xCu);
-    const u32 low = word(game, object + 0x10u);
+    if (index < 0 || index >= static_cast<s32>(object->f8)) return 0u;
+    const u32 stride = object->fC;
+    const u32 low = object->f10;
     return low + static_cast<u32>(index) * stride;
 }
 
 // Float helper: scales angle by 2*pi, squares radius, multiplies factor by the scaled angle and then angle by that
 // product, divides by the squared radius and stores the results to *out_angle and *out_ratio.
-GT_FUNCTION(0x0895EDD8u, func_0895EDD8, Void, (Game &game, u32 out_ratio, u32 out_angle, float factor, float radius,
+GT_FUNCTION(0x0895EDD8u, func_0895EDD8, Void, (Game &game, Ptr<float> out_ratio, Ptr<float> out_angle, float factor, float radius,
                                                float angle)) {
     const float turned = psp_mul(angle, float_of(0x40C90FDBu));
     const float radius_sq = psp_mul(radius, radius);
     const float product = psp_mul(turned, factor);
     const float result = psp_mul(turned, product);
-    put_float(game, out_angle, result);
-    put_float(game, out_ratio, result / radius_sq);
+    *out_angle = result;
+    *out_ratio = result / radius_sq;
 }
 
 // func_08961058 with other constants:

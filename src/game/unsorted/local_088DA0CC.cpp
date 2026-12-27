@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/08A5.hpp"
@@ -52,8 +53,8 @@ GT_FUNCTION(0x088DF1F4u, func_088DF1F4, Word, (Game &game, u32 first, u32 second
 }
 
 // Passes the result of func_0894CF78(first, second) on to func_0894F1C8 with `source` and 1.
-GT_FUNCTION(0x0894D9A0u, func_0894D9A0, Void, (Game &game, u32 first, u32 second, u32 source)) {
-    const u32 record = first_result(game, func_0894CF78, first, second);
+GT_FUNCTION(0x0894D9A0u, func_0894D9A0, Void, (Game &game, u32 first, u32 second, Ptr<u8> source)) {
+    const Ptr<Object_0894F1C8> record = first_result(game, func_0894CF78, first, second);
     func_0894F1C8(game, record, source, 1u);
 }
 

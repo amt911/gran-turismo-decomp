@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08917B60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
@@ -119,17 +120,17 @@ GT_FUNCTION(0x0891E93Cu, func_0891E93C, Void, (Game &game, u32 result, u32 x, u3
 // Applies the bit copy described by the header byte at a1 (top two bits = kind, low six = mask) to the object a0
 // (count at word(word(a0 + 4) + 0xC)) and the destination a2: kind 1 copies a1+1, kinds 0 and 2 copy from
 // word(a0 + 0x20) + mask * count through 0x08B79A88, and kind 2 then patches the bytes flagged in the bitmap at a1+1.
-GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, u32 object, u32 header, u32 dst)) {
+GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, Ptr<Object_08938428> object, Ptr<Object_08938808_1> header, Ptr<u8> dst)) {
     const u32 bitmap = header + 1u;
-    const u32 kind = u8_at(game, header) >> 6;
-    const u32 mask = u8_at(game, header) & 0x3Fu;
-    const u32 count = word(game, word(game, object + 4u) + 0xCu);
+    const u32 kind = u32(header->f0) >> 6;
+    const u32 mask = header->f0 & 0x3Fu;
+    const u32 count = object->f4->fC;
     if (kind == 1u) {
         gt_libc_memcpy(game, dst, bitmap, count);
         return;
     }
     if (kind != 0u && kind != 2u) return;
-    const u32 source_word = word(game, object + 0x20u);
+    const u32 source_word = object->f20;
     if (kind == 0u) {
         gt_libc_memcpy(game, dst, source_word + mask * count, count);
         return;
@@ -137,13 +138,13 @@ GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, u32 object, u32 heade
     Frame frame(game, 0x10u);
     gt_libc_memcpy(game, dst, source_word + mask * count, count);
     const s32 total = signed_of(count);
-    u32 src = bitmap + static_cast<u32>(total / 8);
-    if ((count & 7u) != 0u) src += 1u;
+    Ptr<u8> src = bitmap + static_cast<u32>(total / 8);
+    if ((count & 7u) != 0u) ++src;
     for (s32 i = 0; i < total; ++i) {
         const u32 bits = u8_at(game, bitmap + static_cast<u32>(i / 8));
         if (((bits >> (i % 8)) & 1u) != 0u) {
-            put8(game, dst + static_cast<u32>(i), u8_at(game, src));
-            src += 1u;
+            dst[i] = *src;
+            ++src;
         }
     }
 }

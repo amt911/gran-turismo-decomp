@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/08B8.hpp"
@@ -54,28 +55,27 @@ GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
 // its byte at +0xD8 a mode. Below the step a mode 1 row answers level * (level * [row + 0xF4]); mode 0 answers [row + 0xE4] - ((level - limit) * ((level -
 // limit) * [row + 0xF4])); mode 2 answers ([row + 0xE4] * level) / limit; any other mode 0.0. From the step to three steps the answer is [row + 0xE4] +
 // (((level - limit) * ((level - limit) * [row + 0xF4])) * -0.25); beyond that it is 0.0.
-GT_FUNCTION(0x0894C07Cu, func_0894C07C, Float, (Game &game, u32 self, u32 a1, u32 index)) {
+GT_FUNCTION(0x0894C07Cu, func_0894C07C, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 a1, u32 index)) {
     const u32 level = sext(a1, 16);
-    const u32 limit = sext(u16_at(game, self + (index << 1u) + 0xD4u), 16);
+    const u32 limit = sext(self->fD4[index], 16);
     const float scaled = static_cast<float>(static_cast<s32>(level));
-    const u32 row = self + (index << 2u);
     if (static_cast<s32>(level) < static_cast<s32>(limit)) {
-        const u32 mode = u8_at(game, self + index + 0xD8u);
+        const u32 mode = self->fD8[index];
         if (mode == 1u) {
-            return hot::psp_mul(scaled, hot::psp_mul(scaled, float_at(game, row + 0xF4u)));
+            return hot::psp_mul(scaled, hot::psp_mul(scaled, self->fF4[index]));
         }
         if (mode == 0u) {
             const float shifted = static_cast<float>(static_cast<s32>(level - limit));
-            return float_at(game, row + 0xE4u) - hot::psp_mul(shifted, hot::psp_mul(shifted, float_at(game, row + 0xF4u)));
+            return self->fE4[index] - hot::psp_mul(shifted, hot::psp_mul(shifted, self->fF4[index]));
         }
         if (mode != 2u) {
             return 0.0f;
         }
-        return hot::psp_mul(float_at(game, row + 0xE4u), scaled) / static_cast<float>(static_cast<s32>(limit));
+        return hot::psp_mul(self->fE4[index], scaled) / static_cast<float>(static_cast<s32>(limit));
     }
     if (static_cast<s32>(level) < static_cast<s32>(limit + (limit << 1u))) {
         const float shifted = static_cast<float>(static_cast<s32>(level - limit));
-        return float_at(game, row + 0xE4u) + hot::psp_mul(hot::psp_mul(shifted, hot::psp_mul(shifted, float_at(game, row + 0xF4u))), -0.25f);
+        return self->fE4[index] + hot::psp_mul(hot::psp_mul(shifted, hot::psp_mul(shifted, self->fF4[index])), -0.25f);
     }
     return 0.0f;
 }

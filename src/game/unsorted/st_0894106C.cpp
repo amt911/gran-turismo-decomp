@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0894106C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -38,22 +39,25 @@ using namespace st_0894106C;
 // Per-frame car update: self, second, first_word (a2), second_word (a3), mode (t0), floats x, y, z, angle (f12-f15).
 // Places the body, updates the four wheels' records and transforms, re-derives the axes and phase, then saves state.
 GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
-            (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3)) {
-    const u32 self = a0, second = a1;
-    const u32 first_word = a2, second_word = a3, mode = a4;
+            (Game &game, Ptr<Car> a0, u32 a1, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3)) {
+    const Ptr<Car> self = a0;
+    const u32 second = a1;
+    const u32 first_word = a2;
+    const u32 second_word = a3;
+    const u32 mode = a4;
     float x = f0, y = f1;
     const float z = f2, angle = f3;
     Frame frame(game, 0xB0u);
-    const u32 entry = word(game, self);
-    const u32 state = word(game, self + 8u);
-    const u32 spec = word(game, self + 0xCu);
+    const Ptr<World> entry = self->world;
+    const Ptr<CarState> state = self->state;
+    const Ptr<CarRecord> spec = self->record;
     const u32 vector = frame.at(8u);
     func_089545BC(game, vector);
     float offset = 0.0f;
     if (mode == 2u) {
-        offset = float_at(game, spec);
+        offset = spec->f0;
     } else if (mode == 1u) {
-        offset = -float_at(game, spec + 0x70u);
+        offset = -spec->f70;
     }
     if (mode == 1u || mode == 2u) {
         func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
@@ -65,109 +69,108 @@ GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
     put(game, frame.at(0x38u), first_word);
     put(game, frame.at(0x3Cu), second_word);
     put_float(game, vector, x);
-    const u32 listener = word(game, entry + 0x14u);
+    const Ptr<Object_0894106C_listener> listener = entry->f14;
     if (listener != 0u) call_virtual(game, listener, 8u, {listener, vector});
     const float height = float_at(game, frame.at(0x14u));
-    put_float(game, state + 0x10u, x);
-    put(game, state + 0x690u, word(game, frame.at(0x38u)));
-    put(game, state + 0x694u, word(game, frame.at(0x3Cu)));
-    put_float(game, state + 0x14u, y);
-    put_float(game, state + 0x704u, angle);
-    put(game, state + 0x6FCu, 0u);
-    put_float(game, state + 0x18u, add_zr451(height, float_at(game, spec + 0x5Cu)));
-    put(game, state + 0x700u, 0u);
+    state->position[0u] = x;
+    state->f690 = word(game, frame.at(0x38u));
+    state->f694 = word(game, frame.at(0x3Cu));
+    state->position[1u] = y;
+    state->euler[2u] = angle;
+    state->euler[0u] = 0.0f;
+    state->position[2u] = add_zr451(height, spec->f5C);
+    state->euler[1u] = 0.0f;
     put(game, frame.at(0x40u), state + 0x6FCu);
     put(game, frame.at(0x54u), state + 0x1Cu);
     put(game, frame.at(0x50u), state + 0x28u);
     put(game, frame.at(0x4Cu), state + 0x34u);
     put(game, frame.at(0x48u), state + 0x700u);
     put(game, frame.at(0x44u), state + 0x704u);
-    func_0893C3E4(game, state + 0x1Cu, state + 0x28u, state + 0x34u, state + 0x6FCu, state + 0x700u, state + 0x704u);
+    func_0893C3E4(game, address_of(state->forward), address_of(state->right), state + 0x34u, address_of(state->euler[0u]), address_of(state->euler[1u]), address_of(state->euler[2u]));
     func_08954870(game, self);
     u32 flagged = 0u;
     u32 bits = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
-        const u32 record = func_08955300(game, self, index);
-        const u32 transform = func_0893C780(game, self, index);
-        const float sum_y = add_zr451(float_at(game, state + 0x14u), float_at(game, record + 4u));
-        const float sum_z = add_zr451(float_at(game, state + 0x18u), float_at(game, record + 8u));
-        const float sum_x = add_zr451(float_at(game, state + 0x10u), float_at(game, record));
-        put_float(game, transform + 4u, sum_z);
-        put_float(game, transform, sum_x);
-        put_float(game, transform + 8u, -sum_y);
-        put(game, transform + 0x30u, word(game, state + 0x690u));
-        put(game, transform + 0x34u, word(game, state + 0x694u));
-        const u32 object = word(game, entry + 0x14u);
+        const Ptr<Wheel> record = func_08955300(game, self, index);
+        const Ptr<WheelContact> transform = func_0893C780(game, self, index);
+        const float sum_y = add_zr451(state->position[1u], record->f4);
+        const float sum_z = add_zr451(state->position[2u], record->f8);
+        const float sum_x = add_zr451(state->position[0u], record->f0);
+        transform->f4 = sum_z;
+        transform->f0 = sum_x;
+        transform->f8 = -sum_y;
+        transform->f30 = state->f690;
+        transform->f34 = state->f694;
+        const Ptr<Object_0894106C_listener> object = entry->f14;
         if (object != 0u) call_virtual(game, object, 8u, {object, transform});
-        put_float(game, record + 0xD0u, 1.0f);
-        if (u8_at(game, transform + 0x2Cu) != 0u) {
-            put8(game, record + 0xEDu, 0u);
-            put_float(game, record + 0xBCu, add_zr451(height, float_at(game, record + 8u)));
-            put8(game, record + 0xE9u, 0u);
-            put8(game, record + 0xEAu, 0u);
-            put8(game, record + 0xEBu, 0u);
-            put8(game, record + 0xECu, 0u);
+        record->fD0 = 1.0f;
+        if (transform->f2C != 0u) {
+            record->fED = 0u;
+            record->fBC = add_zr451(height, record->f8);
+            record->fE9 = 0u;
+            record->fEA = 0u;
+            record->fEB = 0u;
+            record->fEC = 0u;
         } else {
-            put_float(game, record + 0xBCu, float_at(game, transform + 0xCu));
-            put8(game, record + 0xE9u, func_08954618(game, transform));
-            put8(game, record + 0xEAu, u8_at(game, transform + 0x2Eu));
-            put8(game, record + 0xEBu, u8_at(game, transform + 0x2Fu));
-            bits += u8_at(game, transform + 0x2Fu) & 1u;
+            record->fBC = transform->fC;
+            record->fE9 = func_08954618(game, transform);
+            record->fEA = transform->f2E;
+            record->fEB = transform->f2F;
+            bits += transform->f2F & 1u;
             if (func_08954670(game, transform) == 0u) {
-                put8(game, record + 0xEDu, 0u);
+                record->fED = 0u;
             } else {
                 ++flagged;
-                put8(game, record + 0xEDu, 1u);
+                record->fED = 1u;
             }
-            const u32 ground = func_08954688(game, transform, u8_at(game, record + 0xE9u));
-            put8(game, record + 0xECu, ground == 0u ? 1u : 0u);
+            const u32 ground = func_08954688(game, transform, record->fE9);
+            record->fEC = ground == 0u ? 1u : 0u;
         }
     }
-    put8(game, state + 0x69Du, flagged);
-    put8(game, state + 0xCu, u8_at(game, state + 0xCu) & ~0x10u);
-    put8(game, state + 0x69Eu, bits);
+    state->f69D = flagged;
+    state->fC &= ~0x10u;
+    state->f69E = bits;
     for (u32 index = 0u; index != 4u; ++index) {
-        const u32 record = func_08955300(game, self, index);
+        const Ptr<Wheel> record = func_08955300(game, self, index);
         const u32 axle = index >> 1;
-        const u32 axle_block = spec + axle * 116u;
-        const float across = add_zr451(float_at(game, spec + axle * 4u + 0x13D0u) * 0.5f, float_at(game, axle_block + 0x3A4u));
-        put8(game, record + 0x10Cu, 0u);
-        put_float(game, record + 0x58u, across);
-        put_float(game, record + 0x54u, across);
-        put(game, record + 0xCCu, word(game, axle_block + 0x370u));
-        put_float(game, record + 0x10u, func_0894E9B4(game, spec, index, 0.0f));
-        put(game, record + 0x14u, 0u);
-        put(game, record + 0x18u, 0u);
+        const float across = add_zr451(spec->f13D0[axle] * 0.5f, spec->f360[axle].f44);
+        record->f10C = 0u;
+        record->f58 = across;
+        record->load = across;
+        gt::bits(record->fCC) = gt::bits(spec->f360[axle].f10[0u]);
+        record->f10 = func_0894E9B4(game, spec, index, 0.0f);
+        record->f14 = 0.0f;
+        record->f18 = 0.0f;
         if (func_0894E714(game) == 2u) {
-            put(game, record + 0x18u, 0u);
-            put(game, record + 0x14u, word(game, record + 0x10u));
+            record->f18 = 0.0f;
+            gt::bits(record->f14) = gt::bits(record->f10);
         }
-        put_float(game, record + 0x1Cu, func_0893D0F4(game, spec, index, 0.0f, 0.0f));
-        put_float(game, record + 0xCu, func_0893D064(game, spec, index, 0.0f, 0.0f));
+        record->f1C = func_0893D0F4(game, spec, index, 0.0f, 0.0f);
+        record->fC = func_0893D064(game, spec, index, 0.0f, 0.0f);
     }
     func_08945F6C(game, self);
-    const float phase_start = float_at(game, state + 0x708u);
-    put_float(game, state + 0x6FCu, phase_start);
-    put(game, state + 0x700u, word(game, state + 0x70Cu));
-    const float span = sub_zr451(float_at(game, spec + 0x60u), float_at(game, spec + 0x64u));
-    const float phase = add_zr451(phase_start, func_08B4A430(game, span, float_at(game, spec + 0x18u)));
-    put_float(game, state + 0x6FCu, phase);
+    const float phase_start = float_of(state->f708[0u]);
+    state->euler[0u] = phase_start;
+    gt::bits(state->euler[1u]) = gt::bits(state->f70C);
+    const float span = sub_zr451(spec->f60[0u], spec->f60[1u]);
+    const float phase = add_zr451(phase_start, func_08B4A430(game, span, spec->wheel_base));
+    state->euler[0u] = phase;
     func_0893C3E4(game, word(game, frame.at(0x54u)), word(game, frame.at(0x50u)), word(game, frame.at(0x4Cu)), word(game, frame.at(0x40u)), word(game, frame.at(0x48u)), word(game, frame.at(0x44u)));
-    const float rate = float_at(game, spec + 0x5Cu) / float_at(game, state + 0x3Cu);
-    put_float(game, state + 0x18u, add_zr451(float_at(game, state + 0x48u), rate));
+    const float rate = spec->f5C / state->up.z;
+    state->position[2u] = add_zr451(state->f48, rate);
     func_08954870(game, self);
-    put(game, state + 0x770u, word(game, state + 0x690u));
-    put(game, state + 0x774u, word(game, state + 0x694u));
-    put_float(game, state + 0x764u, float_at(game, state + 0x40u));
-    put_float(game, state + 0x768u, float_at(game, state + 0x44u));
-    put_float(game, state + 0x76Cu, float_at(game, state + 0x48u));
-    if (s8_at(game, state + 3u) != 4)
-        func_0895A004(game, word(game, self), u8_at(game, state));
+    state->f770 = state->f690;
+    state->f774 = state->f694;
+    state->f764 = state->f40;
+    state->f768 = state->f44;
+    state->f76C = state->f48;
+    if (state->f3 != 4)
+        func_0895A004(game, self->world, state->f0[0u]);
 }
 
 // Passes three scale calls for the object (a0) and x (f12): 0x08947B98 gives a limit, 0x08947B50 takes -x and
 // 0x08947B44 takes the excess of the limit over x (0 when the limit is below x). f0 is x, lowered to the limit when below it.
-GT_FUNCTION(0x08947C04u, func_08947C04, Float, (Game &game, u32 self, float x)) {
+GT_FUNCTION(0x08947C04u, func_08947C04, Float, (Game &game, Ptr<Car> self, float x)) {
     Frame frame(game, 0x20u);
     const float limit = func_08947B98(game, self);
     func_08947B50(game, self, -x);

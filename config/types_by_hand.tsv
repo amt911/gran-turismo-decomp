@@ -1,5 +1,5 @@
 # Names, joins and corrections for config/types.tsv (tools/types.py says how). The last column is the reason.
-block	08938000	0895F000	2a6a6166ba590fa5b43839a02c4981ec9bac7084	the car physics, the pilot of the typed memory
+block	08938000	0895F000	0f399104b5bcfbf8c24530695a8c9c291141bb77	the car physics, the pilot of the typed memory
 name	0893A6BC.0	Car	docs/FACTS.md "Car body state": every function of the physics step takes it as its car
 name	0893A6BC.0->0x0	World	docs/FACTS.md "The world and driver layout": the cars' slots at +4, their number at +8, the driver list behind +0x10
 name	0893A6BC.0->0x8	CarState	docs/FACTS.md "Car body state": position, orientation, speeds and forces of the body

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
@@ -16,10 +17,10 @@ u32 sext(u32 value, unsigned bits) {
 
 } // namespace
 
-GT_FUNCTION(0x089557CCu, func_089557CC, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x089557CCu, func_089557CC, Void, (Game &game, Ptr<Car> a0, u32 a1)) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    kept_v1 = word(game, a0 + 8u);
+    Ptr<CarState> kept_v1 = 0u;
+    kept_v1 = a0->state;
     answer = sext(u16_at(game, kept_v1 + 0x74Cu), 16u);
     if (static_cast<s32>(answer) <= 0) put16(game, kept_v1 + 0x74Cu, a1);
 }

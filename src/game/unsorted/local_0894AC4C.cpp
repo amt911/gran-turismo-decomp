@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/089E.hpp"
@@ -48,66 +49,65 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // Three loops over the four wheels (0x08955300 and 0x089554A8 answer each wheel's two records) accumulate a weighted
 // slip, a per-wheel weight and a drive slip, and the trackers at +0x6A4, +0x6B4 and +0x6C4 of the target are moved.
 // v0 = the last call's result (the asm never writes it).
-GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     Frame frame(game, 0x30u);
-    const u32 target = word(game, self + 8u);
-    const u32 table = word(game, self + 0xCu);
+    const Ptr<CarState> target = self->state;
+    const Ptr<CarRecord> table = self->record;
     const float step = own_call_float(game, 0x0895549Cu, {self});
 
     // Weighted slip over the four wheels.
     float slip = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 first = func_08955300(game, self, wheel);
-        const u32 second = func_089554A8(game, self, wheel);
-        const float product = hot::psp_mul(float_at(game, second + 4u), float_at(game, first + 0x88u));
+        const Ptr<Wheel> first = func_08955300(game, self, wheel);
+        const Ptr<Object_089554A8_result> second = func_089554A8(game, self, wheel);
+        const float product = hot::psp_mul(second->f4, first->f88);
         const float sum = slip + product;
-        slip = sum - float_at(game, first + 0x48u);
+        slip = sum - first->f48;
     }
-    float tracker = float_at(game, target + 0x6A4u) + slip;
-    tracker = tracker + float_at(game, target + 0x6A0u);
-    put_float(game, target + 0x6A4u, tracker);
+    float tracker = target->f6A4 + slip;
+    tracker = tracker + target->f6A0;
+    target->f6A4 = tracker;
 
     // Per-wheel weight of the four wheels.
     float weight = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 record = func_08955300(game, self, wheel);
-        if (u8_at(game, record + 0x53u) == 0u) {
-            weight = weight + float_at(game, table + ((wheel >> 1) << 2) + 0x358u);
+        const Ptr<Wheel> record = func_08955300(game, self, wheel);
+        if (record->f53 == 0u) {
+            weight = weight + table->f270.fE8[wheel >> 1];
         }
     }
 
-    const float ratio = 1.0f / (weight + float_at(game, target + 0x5D8u));
-    const float resistance = float_at(game, target + 0x6B4u) +
-                             hot::psp_mul(ratio, float_at(game, target + 0x6A4u) + float_at(game, target + 0x684u));
-    put_float(game, target + 0x6B4u, resistance);
-    float drive = float_at(game, target + 0x6C4u) + hot::psp_mul(step, resistance);
-    put_float(game, target + 0x6C4u, drive);
+    const float ratio = 1.0f / (weight + target->f5D8);
+    const float resistance = target->f6B4 +
+                             hot::psp_mul(ratio, target->f6A4 + target->f684);
+    target->f6B4 = resistance;
+    float drive = target->speed + hot::psp_mul(step, resistance);
+    target->speed = drive;
     if (drive == 0.0f) return;  // v0 stays the last call's result
 
     // Drive slip over the four wheels.
     float drive_slip = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 first = func_08955300(game, self, wheel);
-        const u32 second = func_089554A8(game, self, wheel);
-        const float with_grip = hot::psp_mul(float_at(game, second + 4u), float_at(game, first + 0x8Cu));
-        const float against_grip = hot::psp_mul(float_at(game, second), float_at(game, first + 0x74u));
+        const Ptr<Wheel> first = func_08955300(game, self, wheel);
+        const Ptr<Object_089554A8_result> second = func_089554A8(game, self, wheel);
+        const float with_grip = hot::psp_mul(second->f4, first->f8C);
+        const float against_grip = hot::psp_mul(second->f0, first->f74);
         const float sum = drive_slip + with_grip;
         drive_slip = sum - against_grip;
     }
 
     const float scaled = hot::psp_mul(drive_slip, ratio);
-    const float current = float_at(game, target + 0x6C4u);
+    const float current = target->speed;
     float next = current + hot::psp_mul(step, scaled);
     if (0.0f < hot::psp_mul(current, next)) {
-        put_float(game, target + 0x6A4u, drive_slip + float_at(game, target + 0x6A4u));
-        put_float(game, target + 0x6B4u, scaled + float_at(game, target + 0x6B4u));
+        target->f6A4 = drive_slip + target->f6A4;
+        target->f6B4 = scaled + target->f6B4;
     } else {
         // The step would reverse the drive: take the loss off the resistance instead and stop the drive.
-        put_float(game, target + 0x6B4u,
-                  float_at(game, target + 0x6B4u) - hot::psp_mul(current, float_at(game, target + 0x4F8u)));
+        target->f6B4 -= hot::psp_mul(current, target->f4F8);
         next = 0.0f;
     }
-    put_float(game, target + 0x6C4u, next);
+    target->speed = next;
 }
 
 GT_FUNCTION(0x089F3F30u, func_089F3F30, Word, (Game &game, u32 self)) {

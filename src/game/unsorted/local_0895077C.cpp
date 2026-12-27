@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -21,7 +22,7 @@ s32 trunc_s(float value) {
 // --- 0x0895077C ------------------------------------------------------------------------------------------------------
 // a0 = A (a state record), a1 = B (the output record), a2 = C (a settings record, only +0xCE is read). Fills B from A: the
 // gear/wheel table at B+0x58.., the spring/damper values at B+0xA8.., and the clamps at B+0x10/+0x34/+0x38/+0x48.
-GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, u32 A, u32 B, u32 C)) {
+GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> A, Ptr<Object_0893EB08> B, Ptr<Object_0895077C_2> C)) {
     Frame frame(game, 0x50u);
     const u32 sp = frame.at(0);
     const float k_gravity = float_of(0x411CCCCDu);  // 9.8
@@ -29,62 +30,61 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, u32 A, u32 B, u32 C))
     const float k_tenth = float_of(0x3DCCCCCDu);     // 0.1
     const float k_milli = float_of(0x3A83126Fu);     // 0.001
 
-    func_089515C4(game, A, B, B + 1u, B + 2u, B + 3u, B + 8u, B + 0xCu);
-    put8(game, B + 0x16u, u8_at(game, A + 0x12Cu));
-    put8(game, B + 0x17u, u8_at(game, A + 0x12Du));
+    func_089515C4(game, A, address_of(B->f0), address_of(B->f1), address_of(B->f2), address_of(B->f3), address_of(B->f8), address_of(B->fC));
+    B->f16 = A->f12C;
+    B->f17 = A->f12D;
     func_089443BC(game, B + 0x16u, B + 0x17u);
     for (u32 i = 0; i < 2u; ++i) {
-        const u32 value = func_0895064C(game, static_cast<u32>(s8_at(game, A + 0x168u + i)));
-        put8(game, B + 0x14u + i, value);
+        const u32 value = func_0895064C(game, static_cast<u32>(A->f168[i]));
+        B->f14[i] = value;
     }
-    func_08950714(game, u8_at(game, B), sp);
+    func_08950714(game, B->f0, sp);
     for (u32 i = 0; i < 2u; ++i) {
         if (u8_at(game, sp + i) == 0u) {
-            if (u8_at(game, B + 0x14u + i) != 0u) put8(game, B + 0x14u + i, 0u);
+            if (B->f14[i] != 0u) B->f14[i] = 0u;
         } else {
-            if (u8_at(game, B + 0x14u + i) == 0u) put8(game, B + 0x14u + i, 2u);
+            if (B->f14[i] == 0u) B->f14[i] = 2u;
         }
     }
     // Per wheel pair: three scaled floats at B+0x1C/+0x24/+0x2C chosen by the mode byte at B+0x14+i.
     for (u32 i = 0; i < 2u; ++i) {
-        const u32 mode = u8_at(game, B + 0x14u + i);
+        const u32 mode = B->f14[i];
         if (mode >= 8u) continue;
-        const u32 out = B + 4u * i;
-        const float x = static_cast<float>((static_cast<s32>(u8_at(game, A + 0x16Au + i))));
-        const float y = static_cast<float>((static_cast<s32>(u8_at(game, A + 0x16Cu + i))));
-        const float z = static_cast<float>((static_cast<s32>(u8_at(game, A + 0x16Eu + i))));
+        const float x = static_cast<float>((static_cast<s32>(A->f16A[i])));
+        const float y = static_cast<float>((static_cast<s32>(A->f16C[i])));
+        const float z = static_cast<float>((static_cast<s32>(A->f16E[i])));
         switch (mode) {
         case 0u:
         case 1u:
         case 2u:
-            put(game, out + 0x1Cu, 0u);
-            put(game, out + 0x24u, 0u);
-            put(game, out + 0x2Cu, 0u);
+            B->f1C[i] = 0.0f;
+            B->f24[i] = 0.0f;
+            B->f2C[i] = 0.0f;
             break;
         case 3u:
         case 4u:
         case 6u:
-            put_float(game, out + 0x1Cu, x * k_gravity);
-            put_float(game, out + 0x24u, y * k_hundredth);
-            put_float(game, out + 0x2Cu, z * k_hundredth);
+            B->f1C[i] = x * k_gravity;
+            B->f24[i] = y * k_hundredth;
+            B->f2C[i] = z * k_hundredth;
             break;
         case 5u:
-            put_float(game, out + 0x1Cu, x * x);
-            put(game, out + 0x2Cu, 0u);
-            put_float(game, out + 0x24u, (y * k_tenth) * k_gravity);
+            B->f1C[i] = x * x;
+            B->f2C[i] = 0.0f;
+            B->f24[i] = (y * k_tenth) * k_gravity;
             break;
         default: // 7
-            put_float(game, out + 0x1Cu, x * k_hundredth);
-            put_float(game, out + 0x24u, y * k_hundredth);
-            put_float(game, out + 0x2Cu, z * k_hundredth);
+            B->f1C[i] = x * k_hundredth;
+            B->f24[i] = y * k_hundredth;
+            B->f2C[i] = z * k_hundredth;
             break;
         }
     }
 
     // B+0x10 (the last wheel index in use): from A+0x155 unless A+0x156/+0x157 ask for a rebuild of the halfword list at A+0x138.
-    const u32 flag_156 = u8_at(game, A + 0x156u);
-    const u32 flag_157 = u8_at(game, A + 0x157u);
-    u32 value_155 = u8_at(game, A + 0x155u);
+    const u32 flag_156 = A->f156;
+    const u32 flag_157 = A->f157;
+    u32 value_155 = A->f155;
     bool rebuild;
     if (flag_156 != 0u) {
         rebuild = flag_157 != 0u;
@@ -93,181 +93,180 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, u32 A, u32 B, u32 C))
     } else if (value_155 < 3u) {
         rebuild = false;
     } else {
-        rebuild = s16_at(game, A + 0x13Au) == 0;
+        rebuild = A->f138[1u] == 0;
     }
     if (rebuild) {
         const u32 argument_value = flag_157 == 0xFFu ? 0xFFu : flag_157 * 10u;
-        for (u32 i = 0; i < 10u; ++i) put16(game, A + 0x138u + 2u * i, 0xFFFFu);
+        for (u32 i = 0; i < 10u; ++i) A->f138[i] = 0xFFFFu;
         func_089494D4(game, A, argument_value, A + 0x138u, 0u);
-        value_155 = u8_at(game, A + 0x155u);
+        value_155 = A->f155;
     }
-    put8(game, B + 0x10u, value_155);
+    B->f10 = value_155;
 
     // B+0x11 from A+0x158 (5 becomes 2), then both clamped against each other.
-    put8(game, B + 0x11u, u8_at(game, A + 0x158u));
-    if (u8_at(game, A + 0x158u) == 5u) put8(game, B + 0x11u, 2u);
-    u32 count = u8_at(game, B + 0x10u);   // s0
-    u32 kind = u8_at(game, B + 0x11u);    // a0
+    B->f11 = A->f158;
+    if (A->f158 == 5u) B->f11 = 2u;
+    u32 count = B->f10;   // s0
+    u32 kind = B->f11;    // a0
     const u32 count_before = count;
     if (count_before >= 10u) {
         count = 9u;
-        put8(game, B + 0x10u, 9u);
-        kind = u8_at(game, B + 0x11u);
+        B->f10 = 9u;
+        kind = B->f11;
     } else if (count_before == 0u) {
         count = 1u;
-        put8(game, B + 0x10u, 1u);
-        kind = u8_at(game, B + 0x11u);
+        B->f10 = 1u;
+        kind = B->f11;
     } else {
-        kind = u8_at(game, B + 0x11u);
+        kind = B->f11;
         bool done = false;
         if (kind == 3u && count_before != 1u) {
             count = 1u;
-            put8(game, B + 0x10u, 1u);
+            B->f10 = 1u;
             done = true;
         }
-        if (!done && u8_at(game, A + 0x158u) == 1u && count_before < 2u) {
-            put8(game, B + 0x11u, 0u);
+        if (!done && A->f158 == 1u && count_before < 2u) {
+            B->f11 = 0u;
             kind = 0u;
         }
     }
-    put8(game, B + 0x13u, 0u);
-    if (kind < 9u && (((1u << (kind & 31u)) & 0x166u) != 0u)) put8(game, B + 0x13u, 1u);
+    B->f13 = 0u;
+    if (kind < 9u && (((1u << (kind & 31u)) & 0x166u) != 0u)) B->f13 = 1u;
 
     // Stiffness table B+0x58+4k, k = 0..count: 4000 (or 3500 for k = 0) when A's halfword k is below 100, else the halfword; all * 0.001.
-    const s32 base_half = s16_at(game, A + 0x150u);
+    const s32 base_half = A->f150;
     const float base = (base_half < 500) ? float_of(0x457A0000u) : static_cast<float>(base_half);
     const float scale = base * k_milli;  // f20
     for (u32 k = 0; k <= count; ++k) {
-        const s32 half = s16_at(game, A + 0x138u + 2u * k);
+        const s32 half = A->f138[k];
         float value;
         if (half < 100) {
             if (k >= 2u) {
                 count = k - 1u;
-                put8(game, B + 0x10u, count);
+                B->f10 = count;
                 break;
             }
             value = (k == 1u ? float_of(0x457A0000u) : float_of(0x455AC000u)) * k_milli;
         } else {
             value = static_cast<float>(half) * k_milli;
         }
-        put_float(game, B + 0x58u + 4u * k, scale * value);
+        B->f58[k] = scale * value;
     }
-    const float first = float_at(game, B + 0x58u);
+    const float first = B->f58[0u];
     const float negated = -first;
-    put_float(game, B + 0x58u, negated);
+    B->f58[0u] = negated;
 
-    const u32 mode_154 = u8_at(game, A + 0x154u);
+    const u32 mode_154 = A->f154;
     if (mode_154 != 0u && mode_154 != 4u) {
-        const s32 half = s16_at(game, A + 0x152u);
+        const s32 half = A->f152;
         if (half >= 500) {
             float factor = static_cast<float>(half) * k_milli;
             if (mode_154 == 2u) {
                 factor = factor / scale;
-                put_float(game, B + 0x58u, negated * factor);
-                for (u32 k = 5u; k <= count; ++k) put_float(game, B + 0x58u + 4u * k, factor * float_at(game, B + 0x58u + 4u * k));
+                B->f58[0u] = negated * factor;
+                for (u32 k = 5u; k <= count; ++k) B->f58[k] = factor * B->f58[k];
             } else if (mode_154 == 3u) {
                 factor = factor / scale;
-                put_float(game, B + 0x58u, negated * factor);
-                for (u32 k = 3u; k < 5u; ++k) put_float(game, B + 0x58u + 4u * k, factor * float_at(game, B + 0x58u + 4u * k));
+                B->f58[0u] = negated * factor;
+                for (u32 k = 3u; k < 5u; ++k) B->f58[k] = factor * B->f58[k];
             } else if (mode_154 == 1u) {
-                for (u32 k = 0; k <= count; ++k) put_float(game, B + 0x58u + 4u * k, factor * float_at(game, B + 0x58u + 4u * k));
+                for (u32 k = 0; k <= count; ++k) B->f58[k] = factor * B->f58[k];
             }
         }
     }
 
     // The two axle records: func_089514A4 fills B+0xA8/+0xB8/+0xC0 (+4 each), the reciprocal goes to B+0xB0.
     for (u32 i = 0; i < 2u; ++i) {
-        func_089514A4(game, A, i, B + 0xA8u + 4u * i, B + 0xB8u + 4u * i, B + 0xC0u + 4u * i);
-        const float spring = float_at(game, B + 0xA8u + 4u * i);
-        if (!(spring == 0.0f)) put_float(game, B + 0xB0u + 4u * i, 1.0f / spring);
+        func_089514A4(game, A, i, address_of(B->fA8[i]), address_of(B->fB8[i]), address_of(B->fC0[i]));
+        const float spring = B->fA8[i];
+        if (!(spring == 0.0f)) B->fB0[i] = 1.0f / spring;
     }
-    put8(game, B + 4u, 0u);
-    if (u8_at(game, B) == 5u) {
-        if (!(float_at(game, B + 0xA8u) == float_at(game, B + 0xACu))) put8(game, B + 4u, 1u);
+    B->f4 = 0u;
+    if (B->f0 == 5u) {
+        if (!(B->fA8[0u] == B->fA8[1u])) B->f4 = 1u;
     }
-    if (u8_at(game, A + 0x154u) == 4u) put8(game, B + 4u, 1u);
+    if (A->f154 == 4u) B->f4 = 1u;
 
     // Two ratios from A's halfwords at +0x174/+0x176 (* 0.01), kept at sp+4/+8.
-    for (u32 i = 0; i < 2u; ++i) put_float(game, sp + 4u + 4u * i, static_cast<float>(s16_at(game, A + 0x174u + 2u * i)) * k_hundredth);
+    for (u32 i = 0; i < 2u; ++i) put_float(game, sp + 4u + 4u * i, static_cast<float>(A->f174[i]) * k_hundredth);
     for (u32 i = 0; i < 2u; ++i) {
         const float ratio = float_at(game, sp + 4u + 4u * i);
         if (!(ratio == 0.0f)) {
-            const float spring = float_at(game, B + 0xA8u + 4u * i);
-            const float inverse = float_at(game, B + 0xB0u + 4u * i);
+            const float spring = B->fA8[i];
+            const float inverse = B->fB0[i];
             const float scaled = spring / ratio;
             const float middle = ratio * inverse;
-            put_float(game, B + 0xE8u + 4u * i, inverse * middle);
-            put_float(game, B + 0xD0u + 4u * i, scaled);
+            B->fE8[i] = inverse * middle;
+            B->fD0[i] = scaled;
         }
     }
-    const float period = static_cast<float>((static_cast<s32>(u16_at(game, A + 0xB8u)))) * k_milli;
-    put_float(game, B + 0x18u, period);
-    if (u16_at(game, A + 0xB8u) != 0u) put_float(game, B + 0xE4u, 1.0f / period);
-    const u32 flag_04 = u8_at(game, B + 4u);
+    const float period = static_cast<float>((static_cast<s32>(A->fB8))) * k_milli;
+    B->f18 = period;
+    if (A->fB8 != 0u) B->fE4 = 1.0f / period;
+    const u32 flag_04 = B->f4;
     for (u32 i = 0; i < 2u; ++i) {
-        float weight = static_cast<float>(s16_at(game, A + 0x164u + 2u * i)) * k_hundredth;
+        float weight = static_cast<float>(A->f164[i]) * k_hundredth;
         if (flag_04 != 0u) {
-            const u32 other = u8_at(game, B + 2u);
-            if (other != i) weight = weight * (float_at(game, B + 0xA8u + 4u * other) / float_at(game, B + 0xA8u + 4u * i));
+            const u32 other = B->f2;
+            if (other != i) weight = weight * (B->fA8[other] / B->fA8[i]);
         }
         const float ratio = float_at(game, sp + 4u + 4u * i);
         const float twice = ratio + ratio;
-        put_float(game, B + 0xD8u + 4u * i, (weight * scale) + twice);
+        B->fD8[i] = (weight * scale) + twice;
     }
-    const float sum = float_at(game, B + 0xD8u) + float_at(game, B + 0xDCu);
-    put_float(game, B + 0xE0u, 1.0f / sum);
-    count = u8_at(game, B + 0x10u);
-    put16(game, B + 0x34u, u8_at(game, A + 0x160u) * 10u);
-    put16(game, B + 0x36u, u8_at(game, A + 0xBEu) * 100u);
-    const float divisor = float_at(game, B + 0xA8u + 4u * u8_at(game, B + 2u));
+    const float sum = B->fD8[0u] + B->fD8[1u];
+    B->fE0 = 1.0f / sum;
+    count = B->f10;
+    B->f34 = A->f160 * 10u;
+    B->f36[0u] = A->fBE * 100u;
+    const float divisor = B->fA8[B->f2];
     for (u32 k = 0; k <= count; ++k) {
-        put_float(game, B + 0x80u + 4u * k, float_at(game, B + 0x58u + 4u * k) / divisor);
+        B->f80[k] = B->f58[k] / divisor;
     }
     if (func_08950770(game, B) != 0u) {
-        put16(game, B + 0x34u, u16_at(game, C + 0xCEu));
+        B->f34 = C->fCE;
     } else {
-        const s32 lowest = static_cast<s32>(u16_at(game, B + 0x34u)) - 100;
-        const s32 limit = static_cast<s32>(u16_at(game, C + 0xCEu));
-        if (lowest < limit) put16(game, B + 0x34u, static_cast<u32>(limit + 100));
+        const s32 lowest = static_cast<s32>(B->f34) - 100;
+        const s32 limit = static_cast<s32>(C->fCE);
+        if (lowest < limit) B->f34 = static_cast<u32>(limit + 100);
     }
 
     if (count >= 2u) {
-        const u32 height = u16_at(game, B + 0x36u);
-        const u32 start = u16_at(game, B + 0x34u);
+        const u32 height = B->f36[0u];
+        const u32 start = B->f34;
         const float height_scaled = static_cast<float>((static_cast<s32>(height))) * float_of(0x3DD67750u);
         const float k_sixty = float_of(0x42700000u);
         const float k_two_pi = float_of(0x40C90FDBu);
         const float k_ratio = float_of(0x4031C71Du);
         const s32 floor_limit = static_cast<s32>(start + 0x1F4u);
         for (u32 j = 0; j + 2u <= count; ++j) {  // n - 1 iterations: the original tests a3 = j + 2 < n after each
-            const u32 slot = B + 4u * j;
-            put16(game, B + 0x38u + 2u * j, height);
+            B->f36[j + 1u] = height;
             const bool flagged = u8_at(game, 0x08CDE508u + 0x15Eu) != 0u;
-            float numerator = height_scaled * float_at(game, slot + 0x60u);
-            numerator = numerator / float_at(game, slot + 0x5Cu);
+            float numerator = height_scaled * B->f58[j + 2u];
+            numerator = numerator / B->f58[j + 1u];
             numerator = (numerator * k_sixty) / k_two_pi;
             s32 target = trunc_s(numerator);
             if (flagged && j == 0u) {
                 const s32 sum_start = target + static_cast<s32>(start);
                 target = (sum_start + static_cast<s32>(static_cast<u32>(sum_start) >> 31)) >> 1;
             }
-            float drop = float_at(game, slot + 0x88u) * k_ratio;
+            float drop = B->f80[j + 2u] * k_ratio;
             drop = (drop * k_sixty) / k_two_pi;
             const s32 low = target - trunc_s(drop);
-            put16(game, B + 0x48u + 2u * j, static_cast<u32>(low > floor_limit ? low : floor_limit));
+            B->f48[j] = static_cast<u32>(low > floor_limit ? low : floor_limit);
         }
     }
     if (func_0895BBC4(game, B) != 0u) {
-        count = u8_at(game, B + 0x10u);
+        count = B->f10;
         if (count >= 2u) {
             for (u32 j = 0; j + 2u <= count; ++j) {
-                put_float(game, B + 0x60u + 4u * j, float_at(game, B + 0x60u + 4u * j) / float_at(game, B + 0x5Cu));
+                B->f58[j + 2u] = B->f58[j + 2u] / B->f58[1u];
             }
         }
     }
     func_0893EB08(game, B);
-    if (u8_at(game, A + 1u) == 5u) {
-        put8(game, B + 0x12u, 4u);
+    if (A->f1 == 5u) {
+        B->f12 = 4u;
     }
 }
 

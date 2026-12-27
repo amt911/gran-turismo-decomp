@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08916D48 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B3.hpp"
@@ -65,17 +66,17 @@ GT_FUNCTION(0x089277BCu, func_089277BC, Word, (Game &game, u32 a0)) {
 // Prepares the object a0 for a1 bytes with parameter a2: 0x08939F4C runs first; when word(a0 + 0x10) is zero the offset
 // (a1 - a1 % 8 + 0x18) is stored at +0xC and a buffer of offset * a2 bytes is allocated (0x08B35DA0) into +0x10, with
 // a1 at +4 and a2 at +8. Then 0x08939F54 and the tail call to 0x0893A2AC.
-GT_FUNCTION(0x0893A31Cu, func_0893A31C, Void, (Game &game, u32 object, s32 length, u32 param)) {
+GT_FUNCTION(0x0893A31Cu, func_0893A31C, Void, (Game &game, Ptr<Object_08939F4C> object, s32 length, u32 param)) {
     {
         Frame frame(game, 0x10u);
         func_08939F4C(game, object);
         const u32 offset = static_cast<u32>(length - length % 8 + 0x18);
-        if (word(game, object + 0x10u) == 0u) {
-            put(game, object + 0xCu, offset);
+        if (object->f10 == 0u) {
+            object->fC = offset;
             const u32 buffer = static_cast<u32>(gt_libc_malloc(game, offset * param));
-            put(game, object + 0x10u, buffer);
-            put(game, object + 4u, static_cast<u32>(length));
-            put(game, object + 8u, param);
+            object->f10 = buffer;
+            object->f4 = static_cast<u32>(length);
+            object->f8 = param;
         }
         func_08939F54(game, object);
     }

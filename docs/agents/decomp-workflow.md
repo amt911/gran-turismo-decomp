@@ -409,6 +409,30 @@ race.race_type() = 3;   // big-endian store at address + 4
 - New decompiled code that belongs to a named subsystem uses layouts. Old offset code
   (`word(rt, x + 0x30)`) is rewritten when it moves into a subsystem, not before.
 
+## Structs over the game's memory — `Ptr<T>` (stage 3 of no emulation)
+
+Spec: `docs/superpowers/specs/2026-12-27-typed-memory-design.md`. The objects stay where the PSP has them; the code reads their fields:
+
+```cpp
+#include "gt/types/car_physics.hpp"
+GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, Ptr<Car> self)) {
+    const Ptr<CarState> state = self->state;      // was: word(game, self + 8u)
+    if (state->speed < 1.0f) state->f590 = 0.0f;  // was: float_at(game, state + 0x6C4u), put_float(game, state + 0x590u, ...)
+```
+
+- `Ptr<T>` is an address of four bytes and converts to and from `u32`, so typed and untyped code call each other. `p[i]` and `++p` count
+  objects; **`p + n` still counts bytes**. `address_of(p->field)` is a pointer to a field, `bits(p->field)` the word that holds a float.
+- In the default (checked) form a field is a reference, not a value: `auto x = p->load;` does not compile, write the type.
+- **The structs are computed, not written**: `tools.types` reads the sources of the blocks listed in `config/types_by_hand.tsv` at the
+  commit written there and leaves `config/types.tsv`; `tools.types_header` writes `include/gt/types/`. A name, a join or a correction goes
+  in `types_by_hand.tsv` **with its evidence**. A field without evidence is called by its offset: `f590`.
+- **The length of an array is a lower bound** when no loop shows it: an index may go past it.
+- **Converting a block:** `tools.typed_memory FILE...` rewrites the accesses and prints each one it leaves, and why; `tools.signature_header`
+  writes the pages of declarations again; `tools.same_code --base HEAD` says which functions compile to the same instructions. Those need no
+  other comparison (user, 2026-12-27); every other one goes through random inputs (`tools.equiv`).
+- `cmake -DGT_PLAIN_MEMORY=ON` builds the plain form: structs laid over the memory, with one check for each pointer followed. It is not for
+  the comparisons, because its stores do not reach their write watch.
+
 ## Naming a subsystem — the recipe (done: RaceParameter, CarParameter)
 
 1. **Find the evidence.** GT registers each Adhoc script class's methods (`0x08B87108`) and

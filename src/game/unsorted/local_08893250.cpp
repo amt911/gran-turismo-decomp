@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0893.hpp"
@@ -44,12 +45,12 @@ GT_FUNCTION(0x08932790u, func_08932790, Word, (Game &game, u32 a0)) {
 }
 
 // func_08A5D910 with other constants:
-GT_FUNCTION(0x089518FCu, func_089518FC, Word, (Game &game, u32 a0)) {
-    return sext(u16_at(game, a0 + 0x0u), 16u);
+GT_FUNCTION(0x089518FCu, func_089518FC, Word, (Game &game, Ptr<u16> a0)) {
+    return sext(*a0, 16u);
 }
 
-GT_FUNCTION(0x0895190Cu, func_0895190C, Word, (Game &game, u32 a0)) {
-    return sext(u16_at(game, a0 + 0x2u), 16u);
+GT_FUNCTION(0x0895190Cu, func_0895190C, Word, (Game &game, Ptr<Object_0895190C> a0)) {
+    return sext(a0->f2, 16u);
 }
 
 GT_FUNCTION(0x08A5D908u, func_08A5D908, Word, (Game &game, u32 a0)) {

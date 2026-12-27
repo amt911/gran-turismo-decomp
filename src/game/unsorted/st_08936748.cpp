@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08936748 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B6.hpp"
@@ -70,117 +71,117 @@ GT_FUNCTION(0x08937E78u, func_08937E78, Void, (Game &game, u32 self)) {
 
 // Sets the vtable 0x08CC67E8 at self, initialises the member at self+0x28, clears the fields at +4 and +0xC..+0x24 and
 // sets +8 to -1; returns -1.
-GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, Ptr<Object_089384F8> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CC67E8u);
-    func_08939FA4(game, self + 0x28u);
-    put(game, self + 8u, 0xFFFFFFFFu);
-    put(game, self + 0x24u, 0u);
-    put(game, self + 4u, 0u);
-    put(game, self + 0xCu, 0u);
-    put(game, self + 0x10u, 0u);
-    put(game, self + 0x14u, 0u);
-    put(game, self + 0x18u, 0u);
-    put(game, self + 0x1Cu, 0u);
-    put(game, self + 0x20u, 0u);
+    self->f0 = 0x08CC67E8u;
+    func_08939FA4(game, address_of(self->f28));
+    self->f8 = 0xFFFFFFFFu;
+    self->f24 = 0u;
+    self->f4 = 0u;
+    self->fC = 0u;
+    self->f10 = 0u;
+    self->f14 = 0u;
+    self->f18 = 0u;
+    self->f1C = 0u;
+    self->f20 = 0u;
 }
 
 // Sets the vtable 0x08CC67E8 at self, destroys the object at self+4 when present, then tail-calls 0x0893A068(self+0x28).
-GT_FUNCTION(0x089385F4u, func_089385F4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089385F4u, func_089385F4, Word, (Game &game, Ptr<Object_089384F8> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 member = word(game, self + 4u);
-        put(game, self, 0x08CC67E8u);
+        const u32 member = self->f4;
+        self->f0 = 0x08CC67E8u;
         if (member != 0u) func_08938E48(game, member);
     }
-    return func_0893A068(game, self + 0x28u);
+    return func_0893A068(game, address_of(self->f28));
 }
 
 // Sets the vtable 0x08CC67F8 at self, initialises the member at self+0xA0, clears +4, +0x1C and the byte at +0x20, then
 // tail-calls 0x08938E50(self).
-GT_FUNCTION(0x08938E68u, func_08938E68, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08938E68u, func_08938E68, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CC67F8u);
-        func_08939FA4(game, self + 0xA0u);
-        put(game, self + 4u, 0u);
-        put(game, self + 0x1Cu, 0u);
-        put8(game, self + 0x20u, 0u);
+        self->f0 = 0x08CC67F8u;
+        func_08939FA4(game, address_of(self->fA0));
+        self->f4 = 0u;
+        self->f1C = 0u;
+        self->f20 = 0u;
     }
     func_08938E50(game, self);
 }
 
 // Sets the vtable 0x08CC67F8 at self, initialises the member at self+0xA0, clears +4, +0x1C and the byte at +0x20, then
 // tail-calls 0x08938E50(self).
-GT_FUNCTION(0x08938EACu, func_08938EAC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08938EACu, func_08938EAC, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CC67F8u);
-        func_08939FA4(game, self + 0xA0u);
-        put(game, self + 4u, 0u);
-        put(game, self + 0x1Cu, 0u);
-        put8(game, self + 0x20u, 0u);
+        self->f0 = 0x08CC67F8u;
+        func_08939FA4(game, address_of(self->fA0));
+        self->f4 = 0u;
+        self->f1C = 0u;
+        self->f20 = 0u;
     }
     func_08938E50(game, self);
 }
 
 // Sets the vtable 0x08CC67F8 at self, calls 0x08938F18(self), 0x08938F50(self) and 0x0893A068(self+0xA0), then
 // tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08938F88u, func_08938F88, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08938F88u, func_08938F88, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CC67F8u);
+        self->f0 = 0x08CC67F8u;
         func_08938F18(game, self);
         func_08938F50(game, self);
-        func_0893A068(game, self + 0xA0u);
+        func_0893A068(game, address_of(self->fA0));
     }
     func_08B64654(game, self);
 }
 
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the second word of entry index in the
 // table at self+8; otherwise returns the word at +4 of the entry 0x08938EF0(self, index) gives.
-GT_FUNCTION(0x08939898u, func_08939898, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x08939898u, func_08939898, Word, (Game &game, Ptr<Object_08938428> self, u32 index)) {
     Frame frame(game, 0x10u);
-    const u32 info = word(game, self + 4u);
-    const u32 kind = word(game, info + 8u);
+    const Ptr<Object_08938684_table> info = self->f4;
+    const u32 kind = info->f8;
     if (kind != 1u) {
-        const u32 entry = func_08938EF0(game, self, index);
-        return word(game, entry + 4u);
+        const Ptr<Object_08938EF0_result> entry = func_08938EF0(game, self, index);
+        return entry->f4;
     } else {
-        return word(game, word(game, self + 8u) + index * 8u + 4u);
+        return self->f8[index].f4;
     }
 }
 
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the first word of entry index in the
 // table at self+8; otherwise returns the word at +0 of the entry 0x08938EF0(self, index) gives.
-GT_FUNCTION(0x089398DCu, func_089398DC, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089398DCu, func_089398DC, Word, (Game &game, Ptr<Object_08938428> self, u32 index)) {
     Frame frame(game, 0x10u);
-    const u32 info = word(game, self + 4u);
-    const u32 kind = word(game, info + 8u);
+    const Ptr<Object_08938684_table> info = self->f4;
+    const u32 kind = info->f8;
     if (kind != 1u) {
-        const u32 entry = func_08938EF0(game, self, index);
-        return word(game, entry);
+        const Ptr<Object_08938EF0_result> entry = func_08938EF0(game, self, index);
+        return entry->f0;
     } else {
-        return word(game, word(game, self + 8u) + index * 8u);
+        return self->f8[index].f0;
     }
 }
 
 // owner (a0), level (a1), scale (a2), x (a3), y (t0): stores 1.0 into *scale and the owner's +0x748/+0x749 bytes into *x/*y
 // when present, scales the +0x740 float by the table 0x08CF2990's +0x78 (resetting it in state 2), writes the level
 // 0/1/2 into *level, and returns the scaled float in f0.
-GT_FUNCTION(0x0893AE60u, func_0893AE60, Float, (Game &game, u32 a0, u32 level, u32 scale, u32 x, u32 y)) {
-    const u32 owner = word(game, a0 + 8u);
-    if (scale != 0u) put_float(game, scale, 1.0f);
-    if (x != 0u) put(game, x, static_cast<u32>(s8_at(game, owner + 0x748u)));
-    if (y != 0u) put(game, y, static_cast<u32>(s8_at(game, owner + 0x749u)));
+GT_FUNCTION(0x0893AE60u, func_0893AE60, Float, (Game &game, Ptr<Object_0893AE60> a0, Ptr<Object_0893AE60_1> level, Ptr<float> scale, Ptr<u32> x, Ptr<u32> y)) {
+    const Ptr<Object_0893AE60_owner> owner = a0->f8;
+    if (scale != 0u) *scale = 1.0f;
+    if (x != 0u) *x = static_cast<u32>(owner->f748);
+    if (y != 0u) *y = static_cast<u32>(owner->f749);
     constexpr u32 kTable = 0x08CF2990u;
-    const float value = psp_mul(float_at(game, owner + 0x740u), float_at(game, kTable + 0x78u));
-    if (s8_at(game, owner + 0x748u) == 2) put(game, owner + 0x740u, 0u);
+    const float value = psp_mul(owner->f740, float_at(game, kTable + 0x78u));
+    if (owner->f748 == 2) owner->f740 = 0.0f;
     if (level != 0u) {
         u32 result = 0u;
         if (float_at(game, kTable + 0x80u) < value) result = 2u;
         else if (float_at(game, kTable + 0x7Cu) < value) result = 1u;
-        put(game, level, result);
+        level->f0 = result;
     }
     return value;
 }

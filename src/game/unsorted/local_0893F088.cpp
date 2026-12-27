@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -22,49 +23,49 @@ float curve(Game &game, u32 self, float x) {
 
 } // namespace
 
-GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
+GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> a0)) {
     constexpr float kSixty = 60.0f;
     constexpr float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
     constexpr float kTick = std::bit_cast<float>(0x38DBC304u);
     Frame frame(game, 0x70u);
-    const u32 self = a0;  // s3
-    const u32 obj = word(game, self + 8u);  // s0
-    const u32 owner0 = word(game, self + 0xCu);
-    const u32 cfg = owner0 + 0x270u;  // s1 until the kind test
-    const u32 st = obj + 0x778u;  // s2
+    const Ptr<Car> self = a0;  // s3
+    const Ptr<CarState> obj = self->state;  // s0
+    const Ptr<CarRecord> owner0 = self->record;
+    const Ptr<Object_0893EB08> cfg = address_of(owner0->f270);  // s1 until the kind test
+    const Ptr<Object_0893EEC4_record> st = address_of(obj->f778);  // s2
 
     // f30: frame time.
     float f30 = func_0895549C(game, self);
-    float f1 = float_at(game, obj + 0x5ECu);
-    const u32 unit = u16_at(game, word(game, self + 0xCu) + 0x23Eu);
+    float f1 = obj->f5EC;
+    const u32 unit = self->record->f170.fCE;
     const float f25 = hot::psp_mul((static_cast<float>(unit)), float_of(0x3DD67750u));
     u32 vc = (f1 == 0.0f) ? 1u : 0u;  // [sp+0xC]
 
-    const u32 dir = u8_at(game, obj + 0x5F8u);  // a1 / s4
-    float f23 = hot::psp_mul((float_at(game, obj + 0x5FCu + u8_at(game, cfg + 2u) * 4u)), float_at(game, cfg + 0x58u + dir * 4u));
+    const u32 dir = obj->f5F8;  // a1 / s4
+    float f23 = hot::psp_mul((obj->f5FC[cfg->f2]), cfg->f58[dir]);
     if (dir == 0u) f23 = -f23;
 
     u32 s6 = 0u;
     if (vc != 0u) {
-        if (float_of(0x3F4CCCCDu) < float_at(game, obj + 0x538u) && 0.0f < float_at(game, obj + 0x530u)) s6 = 1u;
+        if (float_of(0x3F4CCCCDu) < obj->brake && 0.0f < obj->throttle) s6 = 1u;
     }
 
     // Gear/mode hysteresis on the byte at st+9 from the value at st+4.
-    float x = hot::psp_mul(float_at(game, st + 4u), (8.0f)) + 0.5f;
-    u32 mode = u8_at(game, st + 9u);
+    float x = hot::psp_mul(st->f4, (8.0f)) + 0.5f;
+    u32 mode = st->f9;
     if (mode == 1u) {
-        if (float_of(0x40D9999Au) <= x) { mode = 0u; put8(game, st + 9u, 0u); }
-        else if (x < float_of(0x3FC00000u)) { mode = 2u; put8(game, st + 9u, 2u); }
+        if (float_of(0x40D9999Au) <= x) { mode = 0u; st->f9 = 0u; }
+        else if (x < float_of(0x3FC00000u)) { mode = 2u; st->f9 = 2u; }
     } else if (mode == 0u) {
-        if (x < float_of(0x40C66666u)) { mode = 1u; put8(game, st + 9u, 1u); }
+        if (x < float_of(0x40C66666u)) { mode = 1u; st->f9 = 1u; }
     } else if (mode == 2u) {
-        if (float_of(0x40200000u) <= x) { mode = 1u; put8(game, st + 9u, 1u); }
+        if (float_of(0x40200000u) <= x) { mode = 1u; st->f9 = 1u; }
     }
     const u32 s7 = (mode == 2u) ? 1u : 0u;
     const u32 v8 = (mode != 0u) ? 1u : 0u;  // [sp+8]
-    const u32 kind = u8_at(game, cfg + 0x12u);
+    const u32 kind = cfg->f12;
 
-    float f21 = float_at(game, obj + 0x6C4u);
+    float f21 = obj->speed;
     u32 slide = 0u;  // s1
     if (kind == 3u) slide = !(f21 < float_of(0x3CE38E3Au)) ? 1u : 0u;
 
@@ -74,13 +75,13 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
     if (dir == 0u) {
         slide = 0u;
     } else if (slide != 0u) {
-        const float a = float_at(game, obj + 0x534u);
+        const float a = obj->f534;
         const float f22c = float_of(0x3DCCCCCDu);
         const float t = (a >= f22c) ? table(game, 0x08CDDF9Cu, f21) : table(game, 0x08CDDF48u, f21);
         if (a >= f22c) f31 = hot::psp_mul(t, (a - f22c)) / float_of(0x3F666666u);
         else f31 = hot::psp_mul(t, (a - f22c)) / float_of(0xBDCCCCCDu);
         if (!(f31 <= 0.0f)) {
-            float f2 = hot::psp_mul(float_at(game, obj + 0x57Cu), (hot::psp_mul(float_at(game, obj + 0x590u), kSixty) / kTwoPi));
+            float f2 = hot::psp_mul(obj->f57C, (hot::psp_mul(obj->f590, kSixty) / kTwoPi));
             f2 = hot::psp_mul(f2, kTick);
             if (f2 < f31) {
                 if (f21 < 0.0f) {
@@ -100,7 +101,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
     }
 
     // f27: smoothed lateral factor.
-    const float f22in = float_at(game, obj + 0x534u);
+    const float f22in = obj->f534;
     float f22 = f22in;
     float f27 = f22in;
     {
@@ -119,7 +120,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
 
     // f20 / f26: steering contribution.
     float f20;
-    const float f538 = float_at(game, obj + 0x538u);
+    const float f538 = obj->brake;
     bool check_curve;  // true when the "0 <= f20" shortcut did not apply
     if (!(f538 <= 0.0f) && vc == 0u) {  // c.le.s + bc1t: a NaN takes this path
         const float f2m = hot::psp_mul(f538, (-4.0f));
@@ -144,7 +145,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
         f26 = hot::psp_mul(curve(game, self, f23), f20);
     }
     if (s6 != 0u) f26 = 0.0f;
-    if (u8_at(game, obj + 0xDu) != 0u) f26 = 0.0f;
+    if (obj->fD != 0u) f26 = 0.0f;
     if (slide != 0u) f26 = 0.0f;
 
     const float f29 = hot::psp_mul(f23, kSixty) / kTwoPi;
@@ -154,8 +155,8 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
     u32 v4 = (s6 == 0u && 0.0f < f26) ? 1u : 0u;  // [sp+4]
     u32 v0s = (f26 < 0.0f && vc == 0u) ? 1u : 0u;  // [sp+0]
 
-    const u32 owner = word(game, self + 0xCu);
-    const u32 cls = u8_at(game, owner + 0x282u);
+    const Ptr<CarRecord> owner = self->record;
+    const u32 cls = owner->f270.f12;
     f20 = (cls == 3u) ? float_of(0x4402E653u) : (cls == 2u) ? float_of(0x43EB9E95u) : float_of(0x43D17084u);
     float f2 = (dir == 1u) ? f22in : 0.0f;
     float f5 = f20;
@@ -175,7 +176,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
             if (tbl_path) {
                 const float t = table(game, 0x08CDDF3Cu, f28);
                 f5 = (f20 < t) ? f20 : t;
-                f21 = float_at(game, obj + 0x6C4u);
+                f21 = obj->speed;
                 s5 = 0u;
             }
         }
@@ -196,9 +197,9 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
     }
     if (f5 < f25 && s7 == 0u) {
         f5 = 0.0f;
-        if (float_at(game, obj + 0x530u) == 0.0f) f2 = float_of(0x42D388AEu);
+        if (obj->throttle == 0.0f) f2 = float_of(0x42D388AEu);
     }
-    const float f6 = float_at(game, obj + 0x590u);
+    const float f6 = obj->f590;
     u32 at_limit = (f6 < f2) ? 1u : 0u;  // fp
 
     if (v8 != 0u && s6 == 0u) {
@@ -215,9 +216,9 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
         }
     }
     f1 = hot::psp_mul((f5 - f23), float_of(0x40200000u));
-    const float f4in = float_at(game, st);
+    const float f4in = st->f0;
     float lim_hi = float_of(0x4482E653u), lim_lo = float_of(0xC482E653u);
-    if (u8_at(game, owner + 0x282u) != 3u) { lim_lo = float_of(0xC42A2B6Bu); lim_hi = float_of(0x442A2B6Bu); }
+    if (owner->f270.f12 != 3u) { lim_lo = float_of(0xC42A2B6Bu); lim_hi = float_of(0x442A2B6Bu); }
     float f3 = f5 + f1;
     if (lim_hi < f3 || f3 < lim_lo) {
         f3 = (lim_hi < f3) ? lim_hi : lim_lo;
@@ -246,17 +247,17 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
         if (f4 < f3) f4 = f3;
     }
     float f1b = f4 - f23;
-    put_float(game, st, f4);
+    st->f0 = f4;
     u32 s4 = 1u;
     f1b = f1b / float_of(0x40600000u);
     f4 = f23 + f1b;
-    put_float(game, obj + 0x590u, f4);
+    obj->f590 = f4;
     if (!(f25 <= f4)) s4 = 0u;
 
     f22 = 0.0f;
     if (s4 == 0u || at_limit != 0u) {
         f20 = f22;
-        f4 = float_at(game, obj + 0x590u);
+        f4 = obj->f590;
     } else {
         float f12 = 1.0f;
         if (slide == 0u) {
@@ -268,23 +269,23 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
         if (slide == 0u) {
             if (hot::psp_mul(f27, f22) < 0.0f) f22 = 0.0f;
         }
-        f4 = float_at(game, obj + 0x590u);
+        f4 = obj->f590;
         f20 = hot::psp_mul((hot::psp_mul(f22, (hot::psp_mul(f4, kSixty) / kTwoPi))), kTick);
     }
     if (slide != 0u) f24 = f31 - f20;
 
     {
-        const u32 own2 = word(game, self + 0xCu);
-        const float f3b = float_at(game, word(game, self + 8u) + 0x590u);
-        const float f0 = hot::psp_mul((static_cast<float>(u16_at(game, own2 + 0x23Eu))), float_of(0x3DD67750u));
+        const Ptr<CarRecord> own2 = self->record;
+        const float f3b = self->state->f590;
+        const float f0 = hot::psp_mul((static_cast<float>(own2->f170.fCE)), float_of(0x3DD67750u));
         f5 = 0.0f;
         if (!(f3b < f0) && !(f20 <= 0.0f)) {
             const float f12 = hot::psp_mul(f4, kSixty) / kTwoPi;
-            if (u8_at(game, own2 + 0x282u) == 1u) f5 = hot::psp_mul(f20, table(game, 0x08CDE010u, f12));
+            if (own2->f270.f12 == 1u) f5 = hot::psp_mul(f20, table(game, 0x08CDE010u, f12));
             else f5 = hot::psp_mul(f20, table(game, 0x08CDDFCCu, f12));
         }
     }
-    put_float(game, obj + 0x5C4u, float_at(game, obj + 0x5C4u) + hot::psp_mul(f5, f30));
+    obj->f5C4 += hot::psp_mul(f5, f30);
     float f3x = 0.0f;
     f21 = 0.0f;
     if (0.0f < f20) {
@@ -301,14 +302,14 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
                 tick_f21 = true;
             }
         } else if (slide != 0u) {
-            f21 = hot::psp_mul(f28, f20) / float_at(game, obj + 0x590u);
+            f21 = hot::psp_mul(f28, f20) / obj->f590;
             if (f20 < f21) f21 = f20;
             else if (f21 < 0.0f) f21 = 0.0f;
             f20 = f20 - f21;
             f24 = f24 + f21;
             f3x = 0.0f;
         } else {
-            float t = hot::psp_mul(f28, f22) / float_at(game, obj + 0x590u);
+            float t = hot::psp_mul(f28, f22) / obj->f590;
             if (f22 < t) t = f22;
             else if (t < 0.0f) t = 0.0f;
             f22 = f22 - t;
@@ -317,7 +318,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
         }
         if (tick_f21) {
             f21 = 0.0f;
-            if (0.0f < f3x) f21 = hot::psp_mul((hot::psp_mul((hot::psp_mul(float_at(game, obj + 0x590u), kSixty) / kTwoPi), f3x)), kTick);
+            if (0.0f < f3x) f21 = hot::psp_mul((hot::psp_mul((hot::psp_mul(obj->f590, kSixty) / kTwoPi), f3x)), kTick);
         }
     }
     // Second pass over the motion terms (label FD38).
@@ -368,15 +369,15 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
     }
 
     {
-        const u32 own3 = word(game, self + 0xCu);
+        const Ptr<CarRecord> own3 = self->record;
         float f0 = hot::psp_mul((f21 - f24), float_of(0x447A0000u));
-        f0 = f0 / ((u8_at(game, own3 + 0x282u) == 3u) ? float_of(0x43FA0000u) : float_of(0x43890000u));
+        f0 = f0 / ((own3->f270.f12 == 3u) ? float_of(0x43FA0000u) : float_of(0x43890000u));
         f0 = hot::psp_mul(f30, f0);
         const float inc = f0 / float_of(0x46B6D000u);
-        const float sum = inc + float_at(game, st + 4u);
-        put_float(game, st + 4u, sum);
-        if (1.0f < sum) put_float(game, st + 4u, 1.0f);
-        else if (sum < 0.0f) put_float(game, st + 4u, 0.0f);
+        const float sum = inc + st->f4;
+        st->f4 = sum;
+        if (1.0f < sum) st->f4 = 1.0f;
+        else if (sum < 0.0f) st->f4 = 0.0f;
         f1 = inc;
     }
 
@@ -388,19 +389,19 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, u32 a0)) {
         if (at_limit != 0u) s4 = 0u;
     }
 
-    put8(game, st + 8u, 0u);
+    st->f8 = 0u;
     if (s6 != 0u) {
-        put8(game, st + 8u, 5u);
+        st->f8 = 5u;
     } else if (s4 != 0u && s5 == 0u && 0.0f < f22 && 0.0f < f31) {
-        put8(game, st + 8u, 5u);
+        st->f8 = 5u;
     } else if (v4 != 0u) {
-        put8(game, st + 8u, u8_at(game, st + 8u) | 4u);
+        st->f8 |= 4u;
     } else if (v0s != 0u && f31 < 0.0f) {
-        put8(game, st + 8u, 2u);
+        st->f8 = 2u;
     }
-    if (moving != 0u || u8_at(game, st + 9u) != 0u) put8(game, st + 8u, u8_at(game, st + 8u) | 8u);
-    if (0.0f < f1) put8(game, st + 8u, u8_at(game, st + 8u) | 0x10u);
-    else if (f1 < 0.0f) put8(game, st + 8u, u8_at(game, st + 8u) | 0x20u);
+    if (moving != 0u || st->f9 != 0u) st->f8 |= 8u;
+    if (0.0f < f1) st->f8 |= 0x10u;
+    else if (f1 < 0.0f) st->f8 |= 0x20u;
 
     return f26 + f22;
 }

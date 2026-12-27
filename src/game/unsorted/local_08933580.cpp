@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/089A.hpp"
@@ -21,7 +22,11 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kScratch = 0x00u, kFirst = 0x01u, kSecond = 0x02u, kScale = 0x03u, kThird = 0x05u;  // C000 C010 C020 C030 C110
+constexpr u32 kScratch = 0x00u;
+constexpr u32 kFirst = 0x01u;
+constexpr u32 kSecond = 0x02u;
+constexpr u32 kScale = 0x03u;
+constexpr u32 kThird = 0x05u;  // C000 C010 C020 C030 C110
 // Moves the quad `from` towards the quad `to` by the scale held in C030's first lane (from += (to - from) * S030), using C000 as scratch.
 void approach(Game &game, u32 from, u32 to, u32 length) {
     vfpu::binary(game.ctx, vfpu::Binary::Sub, kScratch, to, from, length);
@@ -46,9 +51,9 @@ GT_FUNCTION(0x08950688u, func_08950688, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);
     u32 answer = 0u;
     for (u32 i = 0u; i < 2u; ++i) {
-        const u32 field = self + i + 0x168u;
-        answer = func_0895064C(game, static_cast<u32>(s8_at(game, field)));
-        put8(game, field, answer);
+        const Ptr<s8> field = self + i + 0x168u;
+        answer = func_0895064C(game, static_cast<u32>(*field));
+        *field = answer;
     }
     return answer;
 }

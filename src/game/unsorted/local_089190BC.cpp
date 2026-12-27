@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0893.hpp"
@@ -24,24 +25,24 @@ GT_FUNCTION(0x089190BCu, func_089190BC, Word, (Game &game, u32 object, u32 first
 }
 
 // Suspension terms of `object` from the setup bytes +0x20..+0x22, stored at +0x78, +0x7C and +0x80; v0 is the byte +0x21.
-GT_FUNCTION(0x0893A9CCu, func_0893A9CC, Word, (Game &game, u32 object, u32 setup)) {
+GT_FUNCTION(0x0893A9CCu, func_0893A9CC, Word, (Game &game, Ptr<Object_0893A9CC> object, Ptr<Object_0893A9CC_1> setup)) {
     const float hundredth = float_of(0x3C23D70Au);
     const float fifty = float_of(0x42480001u);
-    put_float(game, object + 0x78u, psp_mul(static_cast<float>(u8_at(game, setup + 0x20u)), hundredth));
-    const u32 second = u8_at(game, setup + 0x21u);
+    object->f78 = psp_mul(static_cast<float>(setup->f20), hundredth);
+    const u32 second = setup->f21;
     const float b = psp_mul(static_cast<float>(second), float_of(0x3E8E38E4u));
-    put_float(game, object + 0x7Cu, b / fifty);
+    object->f7C = b / fifty;
     const float rest = float_of(0x41DE38E4u) - b;
-    put_float(game, object + 0x80u, psp_mul(psp_mul(static_cast<float>(u8_at(game, setup + 0x22u)), hundredth), fifty) / rest);
+    object->f80 = psp_mul(psp_mul(static_cast<float>(setup->f22), hundredth), fifty) / rest;
     return second;
 }
 
 // Reshapes `input` by the curve of the object (flag byte +0xDB, limit +0xDC, ratio +0xE0) and the scale `range`; never raises it.
-GT_FUNCTION(0x0894BFF4u, func_0894BFF4, Float, (Game &game, u32 object, float input, float range)) {
-    if (u8_at(game, object + 0xDBu) == 0u) return input;
+GT_FUNCTION(0x0894BFF4u, func_0894BFF4, Float, (Game &game, Ptr<Object_0894BFA0> object, float input, float range)) {
+    if (object->fDB == 0u) return input;
     const float scaled = psp_mul(input, range);
-    const float ratio = float_at(game, object + 0xE0u);
-    const float limit = float_at(game, object + 0xDCu);
+    const float ratio = object->fE0;
+    const float limit = object->fDC;
     const float knee = psp_mul(limit, 1.0f - ratio);
     if (scaled <= knee) return input;
     float shaped = psp_mul(limit, psp_mul(ratio, -0.5f) + 1.0f);

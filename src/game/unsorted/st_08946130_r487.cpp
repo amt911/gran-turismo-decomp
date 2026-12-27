@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08946130 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -31,13 +32,13 @@ using namespace st_08946130_r487;
 
 // Per-frame motion update of a car (argument 0): planar velocity, speed and heading in the state block, each wheel's velocity
 // and cross product, and the two per-axle values at state+0x5FC.
-GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, u32 car)) {
+GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     Frame frame(game, 0x50u);
-    const u32 state = word(game, car + 8u);
+    const Ptr<CarState> state = car->state;
     float x = 0.0f;
     float y = 0.0f;
     for (u32 axis = 0u; axis < 3u; ++axis) {
-        const float component = float_at(game, state + 0x6CCu + axis * 4u);
+        const float component = state->velocity[axis];
         const float along_x = float_at(game, state + 0x4Cu + axis * 4u);
         const float along_y = float_at(game, state + 0x58u + axis * 4u);
         x = add_r487(x, mul_r487(component, along_x));
@@ -45,76 +46,76 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, u32 car)) {
     }
     const float x_squared = mul_r487(x, x);
     const float y_squared = mul_r487(y, y);
-    put_float(game, state + 0x6C4u, x);
-    put_float(game, state + 0x6C8u, y);
+    state->speed = x;
+    state->f6C8 = y;
     const float speed = func_08B49D7C(game, add_r487(x_squared, y_squared));
-    put_float(game, state + 0x6DCu, speed);
+    state->f6DC = speed;
     if (speed < float_of(0x3E8E38E4u)) {
-        const float heading = float_at(game, state + 0x704u);
-        put(game, state + 0x6DCu, 0u);
-        put_float(game, state + 0x6D8u, heading);
+        const float heading = state->euler[2u];
+        state->f6DC = 0.0f;
+        state->f6D8 = heading;
     } else {
-        const float across = float_at(game, state + 0x6CCu);
-        const float ahead = float_at(game, state + 0x6D0u);
-        put_float(game, state + 0x6D8u, func_08B4A430(game, -across, ahead));
+        const float across = state->velocity[0u];
+        const float ahead = state->velocity[1u];
+        state->f6D8 = func_08B4A430(game, -across, ahead);
     }
 
-    const u32 timer = u8_at(game, state + 0x74Eu);
+    const u32 timer = state->f74E;
     if (timer >= 2u) {
-        put8(game, state + 0x74Eu, timer - 1u);
+        state->f74E = timer - 1u;
     } else if (timer != 0u) {
-        const float steer = float_at(game, state + 0x6F8u);
+        const float steer = state->f6F8;
         const float half_pi = float_of(0x3FC90FDBu);
         if (float_of(0xBFC90FDBu) < steer && steer < half_pi) {
-            if (float_at(game, state + 0x6DCu) == 0.0f) {
-                put8(game, state + 0x74Eu, 0u);
+            if (state->f6DC == 0.0f) {
+                state->f74E = 0u;
             } else {
-                float angle = func_0893C60C(game, state + 0x704u, state + 0x6D8u);
+                float angle = func_0893C60C(game, address_of(state->euler[2u]), address_of(state->f6D8));
                 if (angle < 0.0f) angle = -angle;
                 if (half_pi < angle) {
                     angle = float_of(0x40490FDBu) - angle;
                     if (angle < 0.0f) angle = -angle;
                 }
-                if (angle < float_of(0x3E32B8C2u)) put8(game, state + 0x74Eu, 0u);
+                if (angle < float_of(0x3E32B8C2u)) state->f74E = 0u;
             }
         }
     }
 
-    const u32 block = word(game, car + 8u);
-    const u32 source = word(game, car + 0xCu);
-    const float yaw_rate = float_at(game, block + 0x6F8u);
+    const Ptr<CarState> block = car->state;
+    const Ptr<CarRecord> source = car->record;
+    const float yaw_rate = block->f6F8;
     for (u32 index = 0u; index < 4u; ++index) {
-        const u32 wheel = func_08955300(game, car, index);
-        const float offset_y = mul_r487(float_at(game, source + 0x40u + index * 4u), yaw_rate);
-        put_float(game, wheel + 0x2Cu, float_at(game, block + 0x6C8u) - offset_y);
-        const float offset_x = mul_r487(yaw_rate, float_at(game, source + 0x30u + index * 4u));
-        put_float(game, wheel + 0x30u, add_r487(offset_x, float_at(game, block + 0x6C4u)));
+        const Ptr<Wheel> wheel = func_08955300(game, car, index);
+        const float offset_y = mul_r487(source->f40[index], yaw_rate);
+        wheel->f2C = block->f6C8 - offset_y;
+        const float offset_x = mul_r487(yaw_rate, source->f30[index]);
+        wheel->f30 = add_r487(offset_x, block->speed);
     }
     func_0894A5BC(game, car);
 
-    put_float(game, state + 0x714u, float_at(game, state + 0x6C4u));
-    const u32 moving = word(game, car + 8u);
-    const float phase_step = float_at(game, moving + 0x714u);
+    state->f714 = state->speed;
+    const Ptr<CarState> moving = car->state;
+    const float phase_step = moving->f714;
     if (!(phase_step < 0.0f)) {
         const float rate = func_0895549C(game, car);
         const float period = float_of(0x4C989680u);  // 8e7
         const float advance = mul_r487(phase_step, rate);
-        float phase = add_r487(float_at(game, moving + 0x724u), advance);
-        put_float(game, moving + 0x724u, phase);
+        float phase = add_r487(moving->f724, advance);
+        moving->f724 = phase;
         if (period <= phase) {
             phase = phase - period;
-            put_float(game, moving + 0x724u, phase);
+            moving->f724 = phase;
         }
     }
-    const float forward_speed = float_at(game, state + 0x714u);
-    if (forward_speed < 0.0f) put_float(game, state + 0x714u, -forward_speed);
+    const float forward_speed = state->f714;
+    if (forward_speed < 0.0f) state->f714 = -forward_speed;
     func_08945DB0(game, car);
 
-    const u32 specification = word(game, car + 0xCu);
-    const u32 layout = u8_at(game, specification + 0x270u);
-    const u32 motion = word(game, car + 8u);
-    if (layout == 3u && !(float_at(game, motion + 0x53Cu) == 0.0f)) {
-        const float lateral = float_at(game, motion + 0x6C4u);
+    const Ptr<CarRecord> specification = car->record;
+    const u32 layout = specification->f270.f0;
+    const Ptr<CarState> motion = car->state;
+    if (layout == 3u && !(motion->f53C == 0.0f)) {
+        const float lateral = motion->speed;
         if (float_of(0xBE8E38E4u) < lateral && lateral < float_of(0x3E8E38E4u)) {
             return;
         }
@@ -123,63 +124,63 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, u32 car)) {
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     for (u32 index = 0u; index < 4u; ++index) {
-        const u32 wheel = func_08955300(game, car, index);
-        if (u8_at(game, wheel + 0x53u) == 0u) {
-            const u32 vector = func_089554A8(game, car, index);
-            const float first = float_at(game, vector);
-            const float second = float_at(game, vector + 4u);
-            const float along_x = float_at(game, wheel + 0x30u);
-            const float along_y = float_at(game, wheel + 0x2Cu);
-            put_float(game, wheel + 0x34u, mul_r487(second, along_x) - mul_r487(first, along_y));
+        const Ptr<Wheel> wheel = func_08955300(game, car, index);
+        if (wheel->f53 == 0u) {
+            const Ptr<Object_089554A8_result> vector = func_089554A8(game, car, index);
+            const float first = vector->f0;
+            const float second = vector->f4;
+            const float along_x = wheel->f30;
+            const float along_y = wheel->f2C;
+            wheel->f34 = mul_r487(second, along_x) - mul_r487(first, along_y);
             put(game, frame.at((index >> 1) * 4u), 1u);
         }
     }
 
-    const u32 table = specification + 0x270u;
+    const Ptr<Object_0893EB08> table = address_of(specification->f270);
     for (u32 axle = 0u; axle < 2u; ++axle) {
         const u32 left = axle * 2u;
         const u32 right = left ^ 1u;
         if (word(game, frame.at(axle * 4u)) == 0u) {
-            const u32 skip = u8_at(game, table + axle + 0x14u);
+            const u32 skip = table->f14[axle];
             if (skip != 0u) continue;
         }
-        const u32 left_wheel = func_08955300(game, car, left);
-        const float left_value = float_at(game, left_wheel + 0x34u);
-        const u32 right_wheel = func_08955300(game, car, right);
-        const float right_value = float_at(game, right_wheel + 0x34u);
-        const u32 shared = u8_at(game, table + 4u);
-        float ratio = float_at(game, specification + 0x320u + axle * 4u);
+        const Ptr<Wheel> left_wheel = func_08955300(game, car, left);
+        const float left_value = left_wheel->f34;
+        const Ptr<Wheel> right_wheel = func_08955300(game, car, right);
+        const float right_value = right_wheel->f34;
+        const u32 shared = table->f4;
+        float ratio = specification->f270.fB0[axle];
         const float mean = mul_r487(add_r487(left_value, right_value), 0.5f);
         if (shared != 0u) {
-            const u32 entry = u8_at(game, table + 2u) * 4u + table;
+            const u32 entry = table->f2 * 4u + table;
             ratio = float_at(game, entry + 0xB0u);
         }
-        put_float(game, motion + 0x5FCu + axle * 4u, mul_r487(ratio, mean));
+        motion->f5FC[axle] = mul_r487(ratio, mean);
     }
 }
 
 // Moves a damped spring (position +0x594, speed +0x598 of the car at a0 + 8) towards the s16 at +0x58E; a1 (a byte) selects
 // the soft constants, zero the stiff ones. The time step comes from 0x0895549C.
-GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, Ptr<Car> object, u32 a1)) {
     const u32 soft = a1 & 0xFFu;
     Frame frame(game, 0x20u);
-    const u32 car = word(game, object + 8u);
-    const float target = static_cast<float>(s16_at(game, car + 0x58Eu));
-    const u32 position = car + 0x594u;
-    const u32 speed = car + 0x598u;
+    const Ptr<CarState> car = object->state;
+    const float target = static_cast<float>(car->f58E);
+    const Ptr<float> position = address_of(car->f594);
+    const Ptr<float> speed = address_of(car->f598);
     float stiffness = 100.0f, damping = 20.0f;
     if (soft == 0u) {
         stiffness = 1000.0f;
         damping = 50.0f;
     }
-    const float offset = target - float_at(game, position);
-    const float drag = damping * float_at(game, speed);
+    const float offset = target - *position;
+    const float drag = damping * *speed;
     const float acceleration = stiffness * offset - drag;
     const float step = func_0895549C(game, object);
-    const float new_speed = add_r487(mul_r487(acceleration, step), float_at(game, speed));
-    put_float(game, speed, new_speed);
+    const float new_speed = add_r487(mul_r487(acceleration, step), *speed);
+    *speed = new_speed;
     const float moved = mul_r487(step, new_speed);
-    put_float(game, position, add_r487(float_at(game, position), moved));
+    *position = add_r487(*position, moved);
 }
 
 // Fills the float block at object from the bytes and halfwords of record: [4] = byte1 * 0.01 * deg, [8] = byte2 * 100,
@@ -187,7 +188,7 @@ GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, u32 object, u32 a1)) 
 // object + 0x14, object + 0x1C, 0, 0); [0x10] = 1 / a3, [0x34] = a2 + a3, [0x30] = 0, [0x38] = byte8 / 100, [0x3C] = byte9
 // / 100; 0x08946734(object + 0x40, 2, object + 0x30, object + 0x38, 0, 0); [0x4C] = byteA * deg / 100, [0x50] = byteB *
 // deg / 100; tail-calls 0x08946734(object + 0x54, 2, object + 0x30, object + 0x4C, 0, 0).
-GT_FUNCTION(0x0895EEF8u, func_0895EEF8, Word, (Game &game, u32 object, u32 record, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x0895EEF8u, func_0895EEF8, Word, (Game &game, Ptr<Object_0895EEF8> object, Ptr<Object_0895EEF8_1> record, u32 arg2, u32 arg3)) {
     const float thousand = float_of(0x447A0000u);
     const float degrees = float_of(0x3C8EFA35u);
     const float hundred = 100.0f;
@@ -196,27 +197,27 @@ GT_FUNCTION(0x0895EEF8u, func_0895EEF8, Word, (Game &game, u32 object, u32 recor
     const float inverse = 1.0f / divisor;
     {
         Frame frame(game, 0x30u);
-        put_float(game, object + 4u, psp_mul(psp_mul(as_float(u8_at(game, record + 1u)), float_of(0x3C23D70Au)), degrees));
-        put_float(game, object + 8u, psp_mul(as_float(u8_at(game, record + 2u)), hundred));
-        put_float(game, object + 0xCu, as_float(u8_at(game, record + 3u)));
+        object->f4 = psp_mul(psp_mul(as_float(record->f1), float_of(0x3C23D70Au)), degrees);
+        object->f8 = psp_mul(as_float(record->f2), hundred);
+        object->fC = as_float(record->f3);
         // Each halfword is read before the stores the original makes after reading it (record and object may overlap).
-        const s32 half4 = s16_at(game, record + 4u);
-        put(game, object + 0x1Cu, 0u);
-        put_float(game, object + 0x14u, psp_mul(static_cast<float>(half4), thousand));
-        const s32 half6 = s16_at(game, record + 6u);
-        put_float(game, object + 0x20u, divisor);
-        put_float(game, object + 0x18u, psp_mul(static_cast<float>(half6), thousand));
-        func_08946734(game, object + 0x24u, 2u, object + 0x14u, object + 0x1Cu);
-        put(game, object + 0x30u, 0u);
-        put_float(game, object + 0x34u, as_float(arg3 + arg2));
-        put_float(game, object + 0x10u, inverse);
-        put_float(game, object + 0x38u, as_float(u8_at(game, record + 8u)) / hundred);
-        put_float(game, object + 0x3Cu, as_float(u8_at(game, record + 9u)) / hundred);
-        func_08946734(game, object + 0x40u, 2u, object + 0x30u, object + 0x38u);
-        put_float(game, object + 0x4Cu, psp_mul(as_float(u8_at(game, record + 0xAu)), degrees) / hundred);
-        put_float(game, object + 0x50u, psp_mul(as_float(u8_at(game, record + 0xBu)), degrees) / hundred);
+        const s32 half4 = record->f4;
+        object->f1C = 0.0f;
+        object->f14 = psp_mul(static_cast<float>(half4), thousand);
+        const s32 half6 = record->f6;
+        object->f20 = divisor;
+        object->f18 = psp_mul(static_cast<float>(half6), thousand);
+        func_08946734(game, address_of(object->f24), 2u, address_of(object->f14), address_of(object->f1C));
+        object->f30 = 0.0f;
+        object->f34 = as_float(arg3 + arg2);
+        object->f10 = inverse;
+        object->f38 = as_float(record->f8) / hundred;
+        object->f3C = as_float(record->f9) / hundred;
+        func_08946734(game, address_of(object->f40), 2u, address_of(object->f30), address_of(object->f38));
+        object->f4C = psp_mul(as_float(record->fA), degrees) / hundred;
+        object->f50 = psp_mul(as_float(record->fB), degrees) / hundred;
         frame.close();
-        return func_08946734(game, object + 0x54u, 2u, object + 0x30u, object + 0x4Cu);
+        return func_08946734(game, address_of(object->f54), 2u, address_of(object->f30), address_of(object->f4C));
     }
 }
 

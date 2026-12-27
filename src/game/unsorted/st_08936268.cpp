@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08936268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B1.hpp"
@@ -85,21 +86,21 @@ GT_FUNCTION(0x08936894u, func_08936894, Word, (Game &game, u32 owner, u32 a1, u3
 
 // Loads the 15-word header of a1 into `object`: block at +4, its word +0x10 at +8. For a 'BDTG' block it also sets up the object
 // and returns object+8, otherwise -1.
-GT_FUNCTION(0x08938BECu, func_08938BEC, Word, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08938BECu, func_08938BEC, Word, (Game &game, Ptr<Object_08938AA4> object, u32 a1)) {
     Frame frame(game, 0x90u);
     func_08938DC8(game, frame.at(0x40u), a1);
     copy_words_755(game, frame.at(0x40u), frame.at(0u), 15u);
-    const u32 block = word(game, frame.at(0x20u));
+    const Ptr<Object_08938AA4_1> block = word(game, frame.at(0x20u));
     const u32 field_10 = word(game, frame.at(0x10u));
-    put(game, object + 4u, block);
-    put(game, object + 8u, field_10);
-    if (word(game, block) != 0x42445447u) {
+    object->f4 = block;
+    object->f8 = field_10;
+    if (block->f0 != 0x42445447u) {
         return 0xFFFFFFFFu;
     }
     func_08938AA4(game, object, block);
-    const u32 header = word(game, object + 4u);
-    func_0893A31C(game, object + 0x28u, word(game, header + 0xCu), 3u);
-    return word(game, object + 8u);
+    const Ptr<Object_08938AA4_1> header = object->f4;
+    func_0893A31C(game, address_of(object->f28), header->fC, 3u);
+    return object->f8;
 }
 
 // Fills the 15-word structure at `output` (a0) with what 0x08B10204 builds from a1, and returns `output`.
@@ -111,7 +112,7 @@ GT_FUNCTION(0x08938DC8u, func_08938DC8, Void, (Game &game, u32 output, u32 a1)) 
 
 // Reads a 15-word record of the list owner (a1) with 0x08B0EC60; when its word +0x14 is 0 and `limit` (a3) is not below
 // its word +0x10, calls 0x08B10170 for `output` (a2) and returns `output`, else 0.
-GT_FUNCTION(0x08939044u, func_08939044, Word, (Game &game, u32, u32 owner, u32 output, u32 limit)) {
+GT_FUNCTION(0x08939044u, func_08939044, Word, (Game &game, Ptr<Object_08939044>, u32 owner, Ptr<Object_08939044_2> output, u32 limit)) {
     Frame frame(game, 0x120u);
     func_08B0EC60(game, frame.at(0x80u), owner);
     copy_words_755(game, frame.at(0x80u), frame.at(0u), 15u);
@@ -125,7 +126,7 @@ GT_FUNCTION(0x08939044u, func_08939044, Word, (Game &game, u32, u32 owner, u32 o
 
 // Reads a 15-word record of a1; when its first word is 0, clears object+0x1C, calls 0x08B7BB6C(object+0x20, a1) and
 // returns 1, else 0.
-GT_FUNCTION(0x089395C0u, func_089395C0, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x089395C0u, func_089395C0, Word, (Game &game, Ptr<Object_089395C0> object, u32 source)) {
     Frame frame(game, 0xE0u);
     func_08B0CE58(game, frame.at(0x40u));
     func_08B0EC60(game, frame.at(0x80u), source);
@@ -134,43 +135,43 @@ GT_FUNCTION(0x089395C0u, func_089395C0, Word, (Game &game, u32 object, u32 sourc
     if (word(game, frame.at(0x40u)) != 0u) {
         return 0u;
     }
-    put(game, object + 0x1Cu, 0u);
+    object->f1C = 0u;
     func_08B7BB6C(game, object + 0x20u, source);
     return 1u;
 }
 
 // Address of element `index` (a1): the base at object+0x18, plus 8, plus index times the element size at (object+4)+0x18.
-GT_FUNCTION(0x089396D8u, func_089396D8, Word, (Game &game, u32 object, u32 index)) {
-    const u32 info = word(game, object + 4u);
-    const u32 base = word(game, object + 0x18u);
-    return word(game, info + 0x18u) * index + 8u + base;
+GT_FUNCTION(0x089396D8u, func_089396D8, Word, (Game &game, Ptr<Object_08938428> object, u32 index)) {
+    const Ptr<Object_08938684_table> info = object->f4;
+    const u32 base = object->f18;
+    return info->f18 * index + 8u + base;
 }
 
 // Sets the section pointers of a view (a0) from the data at view+4: entries (8 bytes each when data+8 is 1, else 16, count at
 // data+0x14), then the areas after them; returns the last one.
-GT_FUNCTION(0x08939AE8u, func_08939AE8, Void, (Game &game, u32 view)) {
-    const u32 data = word(game, view + 4u);
+GT_FUNCTION(0x08939AE8u, func_08939AE8, Void, (Game &game, Ptr<Object_08939044> view)) {
+    const Ptr<Object_08939044_2> data = view->f4;
     const u32 entries = data + 0x20u;
-    put(game, view + 8u, entries);
+    view->f8 = entries;
     // Read again for every pointer: the stores to the view come in between.
     const auto entries_end = [&] {
-        const u32 size = word(game, data + 8u) == 1u ? 8u : 16u;
-        return entries + word(game, data + 0x14u) * size;
+        const u32 size = data->f8 == 1u ? 8u : 16u;
+        return entries + data->f14 * size;
     };
-    put(game, view + 0xCu, entries_end());
-    put(game, view + 0x10u, entries_end() + 8u);
-    put(game, view + 0x14u, entries_end() + 0x208u);
-    const u32 end = entries_end();
-    const u32 last = end + word(game, end);
-    put(game, view + 0x18u, last);
+    view->fC = entries_end();
+    view->f10 = entries_end() + 8u;
+    view->f14 = entries_end() + 0x208u;
+    const Ptr<u32> end = entries_end();
+    const u32 last = end + *end;
+    view->f18 = last;
 }
 
 // Increments the counter whose address 0x0893A104 returns, saturating at 0x7FFFFFFF.
-GT_FUNCTION(0x0893A13Cu, func_0893A13C, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0893A13Cu, func_0893A13C, Void, (Game &game, Ptr<Object_08939F4C> a0, u32 a1)) {
     Frame frame(game, 0x10u);
-    const u32 counter = func_0893A104(game, a0, a1);
-    const u32 value = word(game, counter);
-    if (value != 0x7FFFFFFFu) put(game, counter, value + 1u);
+    const Ptr<Object_0893A104_result> counter = func_0893A104(game, a0, a1);
+    const u32 value = counter->f0;
+    if (value != 0x7FFFFFFFu) counter->f0 = value + 1u;
 }
 
 } // namespace gt::game

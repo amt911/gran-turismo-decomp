@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08941784 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/car_physics.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08A1.hpp"
@@ -20,15 +21,15 @@ using namespace structured;
 // a0, a1, a2 are three float outputs; f12 = c, f13 = a, f14 = d, f15 = b. Zeroes the outputs, then when a, b, c, d are non-zero,
 // d > c, b > a, A = a*d - b*c > 0 and N = d*a*a - c*b*b <= 0 writes a2 = H(q), a0 = -(p*p)/q and a1 = -H(q)*H(p*p/q)
 // with p = N/(2A), q = a*b*(b-a)/A and H = 0x08B49D7C (f12 in, f0 out).
-GT_FUNCTION(0x08941784u, func_08941784, Void, (Game &game, u32 out0, u32 out1, u32 out2, float c, float a, float d, float b)) {
+GT_FUNCTION(0x08941784u, func_08941784, Void, (Game &game, Ptr<float> out0, Ptr<float> out1, Ptr<float> out2, float c, float a, float d, float b)) {
     Frame frame(game, 0x20u);
-    put_float(game, out2, 0.0f);
-    put_float(game, out1, 0.0f);
+    *out2 = 0.0f;
+    *out1 = 0.0f;
     if (a == 0.0f) {
-        put_float(game, out0, 0.0f);
+        *out0 = 0.0f;
         return;
     }
-    put_float(game, out0, 0.0f);
+    *out0 = 0.0f;
     if (b == 0.0f || c == 0.0f || d == 0.0f) return;
     if (d <= c) return;
     const float determinant = psp_mul(a, d) - psp_mul(b, c);
@@ -41,23 +42,23 @@ GT_FUNCTION(0x08941784u, func_08941784, Void, (Game &game, u32 out0, u32 out1, u
     const float q = psp_mul(psp_mul(a, b), b - a) / determinant;
     const float p2 = psp_mul(p, p);
     const float h_q = func_08B49D7C(game, q);
-    put_float(game, out2, h_q);
+    *out2 = h_q;
     const float first_out = (-p2) / q;
-    put_float(game, out0, first_out);
-    const float stored_h_q = float_at(game, out2);  // read back before the call: out0 may be out2
+    *out0 = first_out;
+    const float stored_h_q = *out2;  // read back before the call: out0 may be out2
     const float second = func_08B49D7C(game, -first_out);
-    put_float(game, out1, psp_mul(-stored_h_q, second));
+    *out1 = psp_mul(-stored_h_q, second);
 }
 
 // Fills ten floats at 0x08CF2AB0 with i * 0.01f for i = 5, 10, ..., 45 and 1.0f for 50.
 GT_FUNCTION(0x08944304u, func_08944304, Void, (Game &game)) {
-    constexpr u32 table = 0x08CF2AB0u;
+    constexpr Ptr<float> table = 0x08CF2AB0u;
     u32 i = 5u;
     do {
         const float as_float = static_cast<float>(static_cast<s32>(i));
         const bool below = static_cast<s32>(i) < 50;
         const float value = below ? as_float * float_of(0x3C23D70Au) : 1.0f;
-        put_float(game, table + (i - 5u) / 5u * 4u, value);
+        table[(i - 5u) / 5u] = value;
         i += 5u;
     } while (i != 0x37u);
       // the sign of the last index
@@ -67,7 +68,7 @@ GT_FUNCTION(0x08944304u, func_08944304, Void, (Game &game)) {
 // flag 0x08CF35EE is set and, for a valid ordered 9-byte `record`, writes its scaled fields into self and answers 1.
 // a0 = self, a1 = record, a2 = mode. Other exits leave 0x08CF0000 (mode 0 or b0 == 0 unflagged), the last table byte
 // (b0 == 0 flagged) or 0 (failed order checks) in v0.
-GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, u32 self, u32 record, u32 mode)) {
+GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> self, Ptr<Object_0895E6A8_1> record, u32 mode)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     func_0895E63C(game, self);
@@ -84,68 +85,68 @@ GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, u32 self, u32 record,
 
     u32 result = 0x08CF0000u;
     if (u8_at(game, 0x08CF35EEu) != 0u) {
-        put_float(game, self + 0x30u, static_cast<float>(s16_at(game, 0x08CDE6FEu)) * kThousandth);
-        put_float(game, self + 0x34u, static_cast<float>(s16_at(game, 0x08CDE6FCu)) * kThousandth);
-        put_float(game, self + 0x38u, static_cast<float>(s16_at(game, 0x08CDE6FAu)) * kThousandth);
-        put_float(game, self + 0x3Cu, static_cast<float>(s16_at(game, 0x08CDE6F8u)) * kThousandth);
-        put_float(game, self + 0x40u, static_cast<float>(s16_at(game, 0x08CDE6F6u)) * kThousandth);
-        put_float(game, self + 0x44u, static_cast<float>(s16_at(game, 0x08CDE6F4u)) * kThousandth);
-        put_float(game, self + 0x48u, static_cast<float>(s16_at(game, 0x08CDE6F2u)) * kThousandth);
-        put_float(game, self + 0x4Cu, static_cast<float>(s16_at(game, 0x08CDE6F0u)) * kThousandth * tiny);
-        put_float(game, self + 0x50u, static_cast<float>(u8_at(game, 0x08CDE6EFu)) * kNegHundredth);
-        put_float(game, self + 0x54u, static_cast<float>(u8_at(game, 0x08CDE6EEu)) * kHundredth);
-        put_float(game, self + 0x58u, static_cast<float>(u8_at(game, 0x08CDE6EDu)) * kHundredth);
+        self->f30 = static_cast<float>(s16_at(game, 0x08CDE6FEu)) * kThousandth;
+        self->f34 = static_cast<float>(s16_at(game, 0x08CDE6FCu)) * kThousandth;
+        self->f38 = static_cast<float>(s16_at(game, 0x08CDE6FAu)) * kThousandth;
+        self->f3C = static_cast<float>(s16_at(game, 0x08CDE6F8u)) * kThousandth;
+        self->f40 = static_cast<float>(s16_at(game, 0x08CDE6F6u)) * kThousandth;
+        self->f44 = static_cast<float>(s16_at(game, 0x08CDE6F4u)) * kThousandth;
+        self->f48 = static_cast<float>(s16_at(game, 0x08CDE6F2u)) * kThousandth;
+        self->f4C = static_cast<float>(s16_at(game, 0x08CDE6F0u)) * kThousandth * tiny;
+        self->f50 = static_cast<float>(u8_at(game, 0x08CDE6EFu)) * kNegHundredth;
+        self->f54 = static_cast<float>(u8_at(game, 0x08CDE6EEu)) * kHundredth;
+        self->f58 = static_cast<float>(u8_at(game, 0x08CDE6EDu)) * kHundredth;
         const u32 level = u8_at(game, 0x08CF35EDu);
-        put_float(game, self + 0x60u, 1.0f);
-        put_float(game, self + 0x5Cu, static_cast<float>(level) * kHundredth);
+        self->f60 = 1.0f;
+        self->f5C = static_cast<float>(level) * kHundredth;
         result = u8_at(game, 0x08CDE6ECu);
-        put8(game, self + 0x69u, 1u);
-        put_float(game, self + 0x64u, static_cast<float>(result) * kHundredth);
+        self->f69 = 1u;
+        self->f64 = static_cast<float>(result) * kHundredth;
     }
 
-    const u32 b0 = u8_at(game, record);
+    const u32 b0 = record->f0;
     if (b0 == 0u) {
         return result;
     }
-    const u32 b7 = u8_at(game, record + 7u);
+    const u32 b7 = record->f7;
     if (!(b7 < b0)) {
         return 0u;
     }
-    const u32 b8 = u8_at(game, record + 8u);
-    const u32 b1 = u8_at(game, record + 1u);
+    const u32 b8 = record->f8;
+    const u32 b1 = record->f1;
     if (!(b8 < b1)) {
         return 0u;
     }
-    if (!(u8_at(game, record + 5u) < b7)) {
+    if (!(u32(record->f5) < b7)) {
         return 0u;
     }
-    if (!(u8_at(game, record + 6u) < b8)) {
+    if (!(u32(record->f6) < b8)) {
         return 0u;
     }
-    if (!(u8_at(game, record + 2u) < b1)) {
+    if (!(u32(record->f2) < b1)) {
         return 0u;
     }
 
-    const u32 fixed = u8_at(game, self + 0x69u);
-    put_float(game, self + 0x18u, static_cast<float>(b0) * kTenThousand);
-    put_float(game, self + 0x1Cu, static_cast<float>(u8_at(game, record + 1u)) * kHundredth);
-    put_float(game, self + 0x20u, static_cast<float>(signed_of(100u - u8_at(game, record + 2u))) * kHundredth);
+    const u32 fixed = self->f69;
+    self->f18 = static_cast<float>(b0) * kTenThousand;
+    self->f1C = static_cast<float>(record->f1) * kHundredth;
+    self->f20 = static_cast<float>(signed_of(100u - record->f2)) * kHundredth;
     if (fixed == 0u) {
-        put_float(game, self + 0x00u, static_cast<float>(u8_at(game, record + 3u)) * kNegTenThousand);
-        put_float(game, self + 0x04u, static_cast<float>(u8_at(game, record + 4u)) * kHundredth);
+        self->f0 = static_cast<float>(record->f3) * kNegTenThousand;
+        self->f4 = static_cast<float>(record->f4) * kHundredth;
     } else {
-        put(game, self + 0x00u, 0u);
-        put(game, self + 0x04u, 0u);
+        self->f0 = 0.0f;
+        self->f4 = 0.0f;
     }
-    put_float(game, self + 0x08u, static_cast<float>(u8_at(game, record + 5u)) * kTenThousand);
-    put_float(game, self + 0x0Cu, static_cast<float>(u8_at(game, record + 6u)) * kHundredth);
-    put_float(game, self + 0x10u, static_cast<float>(u8_at(game, record + 7u)) * kTenThousand);
-    put_float(game, self + 0x14u, static_cast<float>(u8_at(game, record + 8u)) * kHundredth);
-    const u32 table = 0x08CDE508u;
-    put_float(game, self + 0x24u, static_cast<float>(u8_at(game, table + 0x10Au)) / 100.0f);
-    put8(game, self + 0x68u, 1u);
-    put_float(game, self + 0x28u, static_cast<float>(u8_at(game, table + 0x10Eu)) / 100.0f);
-    put_float(game, self + 0x2Cu, static_cast<float>(u8_at(game, table + 0x10Fu)) / -100.0f);
+    self->f8 = static_cast<float>(record->f5) * kTenThousand;
+    self->fC = static_cast<float>(record->f6) * kHundredth;
+    self->f10 = static_cast<float>(record->f7) * kTenThousand;
+    self->f14 = static_cast<float>(record->f8) * kHundredth;
+    const Ptr<Object_0895E6A8_table> table = 0x08CDE508u;
+    self->f24 = static_cast<float>(table->f10A) / 100.0f;
+    self->f68 = 1u;
+    self->f28 = static_cast<float>(table->f10E) / 100.0f;
+    self->f2C = static_cast<float>(table->f10F) / -100.0f;
     return 1u;
 }
 
