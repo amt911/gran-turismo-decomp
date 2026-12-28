@@ -26,22 +26,23 @@ that is written as a number. 104 older ones use `GuestFrame`, 34 a frame of vari
 ## Tasks
 
 ### 1. The stacks of the threads
-- [ ] `GuestMemory::give(address, span)`: one more region. Test: load, store, copy and `raw_pointer` there; outside it, the same error as today.
-- [ ] `GameWindow::stacks()`: the range, reserved; `host/fiber.cpp` takes its stacks from it in the plain form, with their guard page. Test: the address of a
+- [x] `GuestMemory::give(address, span)`: one more region. Test: load, store, copy and `raw_pointer` there; outside it, the same error as today.
+- [x] `GameWindow::stacks()`: the range, reserved; `host/fiber.cpp` takes its stacks from it in the plain form, with their guard page. Test: the address of a
       variable of a function on a fiber is in the range, and `GuestMemory` reads it. Running out is a message.
 
 ### 2. The frame
-- [ ] `GT_FRAME(bytes)` in `host/direct_call.hpp`: checked, today's `Frame`; plain, the array. Same `at()`. Test in both forms: a callee writes through the
+- [x] `GT_FRAME(bytes)` in `include/gt/locals.hpp`: checked, today's `Frame`; plain, the array. Same `at()`. Test in both forms: a callee writes through the
       address, nested calls and a thread switch keep it, the emulated stack pointer does not move in the plain form.
-- [ ] `GT_FRAME_PATTERN=<byte>`, a build option of the plain form that fills each frame at its start: a variable read before it is written shows.
+- [x] `-DGT_FRAME_PATTERN=ON`, a build option of both forms that fills each frame at its start with the byte of the environment: a variable read before it is
+  written has the same value in both, and two bytes show who reads one.
 
 ### 3. The conversion (`tools/native_frames.py`)
-- [ ] Rewrites `Frame frame(game, N);`, leaves the ones that a callee reads beyond its own frame, prints each one it leaves and why. Tests first.
-- [ ] In the checked form every converted function compiles to the same instructions (`tools.same_code`).
+- [x] Rewrites `Frame frame(game, N);`, leaves the ones that a callee reads beyond its own frame, prints each one it leaves and why. Tests first.
+- [x] In the checked form every converted function compiles to the same instructions (`tools.same_code`).
 
 ### 4. The names
-- [ ] `GT_LOCAL(Type, name, offset)`: the variable, `&name` its address. Type from what is stored and read at the offset and from the parameter that gets it.
-- [ ] `tools/native_locals.py` writes them; what it cannot decide stays `frame.at(offset)` and is listed.
+- [x] `GT_LOCAL(Type, name, offset)`: the variable, `&name` its address. Type from what is stored and read at the offset and from the parameter that gets it.
+- [x] `tools/native_locals.py` writes them; what it cannot decide stays `frame.at(offset)` and is listed.
 
 ### 5. The comparison
 - [ ] `tools/both_forms.sh` without the stacks: in the dumps a word that points to a stack equals any word that points to one. A sabotage of its own: a changed
