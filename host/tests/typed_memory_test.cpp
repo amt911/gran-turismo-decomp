@@ -1,6 +1,7 @@
 // Unit tests of pointers and structs over the game's memory (include/gt/memory.hpp) and of the access without a type. Built three times:
 // in the checked form, with GT_PLAIN_MEMORY in the plain one, and with GT_POINTER_BASE too. All must give the same answers.
 #include "gt/game/structured.hpp"
+#include "gt/globals.hpp"
 #include "gt/memory.hpp"
 
 #include "game_window.hpp"
@@ -110,6 +111,58 @@ bool stops(F what) {
     int status = 0;
     waitpid(child, &status, 0);
     return WIFSIGNALED(status) ? WTERMSIG(status) == SIGSEGV : WEXITSTATUS(status) == 1;
+}
+
+GT_GLOBAL(u32, g_count, 0x08810000u);
+GT_GLOBAL(float, g_speed, 0x08810004u);
+GT_GLOBAL(gt::u8, g_flag, 0x08810008u);
+GT_GLOBAL(gt::s16, g_step, 0x0881000Au);
+GT_GLOBAL(Ptr<Node>, g_head, 0x0881000Cu);
+GT_GLOBAL(Node, g_node, 0x08810010u);
+GT_GLOBAL(u32, g_other, 0x08810020u);
+GT_TABLE(float, table_curve, 0x08810030u);
+GT_TABLE(gt::u8, text_name, 0x08810040u);
+
+u32 word_of(Ptr<Node> node) { return node; }
+u32 twice(u32 value) { return value * 2u; }
+
+// The variables of the game, by name.
+void test_globals(psprecomp::Runtime &rt) {
+    auto &memory = rt.memory();
+    g_count = 5u;
+    g_count += 2u;
+    g_other = g_count;
+    check(memory.load32(0x08810000u) == 7u && g_count == 7u && twice(g_count) == 14u, "a variable of one word");
+    check(memory.load32(0x08810020u) == 7u && static_cast<gt::s32>(g_other) == 7, "one copied to another");
+    g_count |= 8u;
+    g_count &= ~1u;
+    check(g_count == 14u, "its bits");
+
+    g_speed = 1.5f;
+    g_speed *= 2.0f;
+    check(memory.load32(0x08810004u) == 0x40400000u && g_speed == 3.0f && gt::bits(g_speed) == 0x40400000u, "a float, and its word");
+    gt::bits(g_speed) = 0u;
+    check(g_speed == 0.0f, "the word of a float, written");
+
+    memory.store32(0x08810008u, 0xAAAAAAAAu);
+    g_flag = 3u;
+    g_step = -2;
+    check(memory.load32(0x08810008u) == 0xFFFEAA03u && g_step < 0 && g_flag == 3u, "a byte and half a word");
+
+    g_node->id = 9u;
+    g_node->next = &g_node;
+    g_head = &g_node;
+    check(&g_node == 0x08810010u && g_head == 0x08810010u && g_head->id == 9u && g_head->next->next == g_head, "a struct, and a pointer to it");
+    check(word_of(g_head) == 0x08810010u && (*g_head).id == 9u && (*g_node).id == 9u && g_head != 0u, "a pointer given to a function");
+    g_other = 0x08810010u;
+    const Ptr<Node> from_word = g_other;
+    check(from_word->id == 9u && gt::pointer_cast<Entry>(g_head)->key == memory.load32(0x08810010u), "a pointer kept in a word, or seen as another");
+    check(gt::game::hot::word(rt, &g_count) == 14u, "its address where a number is expected");
+
+    table_curve[2u] = 4.0f;
+    check(memory.load32(0x08810038u) == 0x40800000u && table_curve[2u] == 4.0f, "a table");
+    memory.store32(0x08810040u, 0x00636261u);
+    check(text_name[0u] == 'a' && text_name[2u] == 'c' && text_name == 0x08810040u, "a text");
 }
 
 } // namespace
@@ -299,6 +352,8 @@ int main() {
     static_assert(gt::detail::fits(0x4u, 4u, 4u, 0x10u) && !gt::detail::fits(0xEu, 4u, 4u, 0x10u) && !gt::detail::fits(0x2u, 4u, 4u, 0x10u),
                   "a field outside its struct, or not aligned, does not compile");
     static_assert(gt::bytes_of<Body> == 0x80u && gt::bytes_of<Vector[2]> == 0x18u && gt::bytes_of<Ptr<Body>> == 4u);
+
+    test_globals(rt);
 
     if (failures == 0) std::puts("typed_memory: all tests passed");
     return failures == 0 ? 0 : 1;

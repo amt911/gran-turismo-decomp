@@ -45,6 +45,8 @@ using s32 = std::int32_t;
 
 template <typename T>
 struct Ptr;
+template <typename T, u32 Address>
+struct Global;  // gt/globals.hpp
 
 namespace detail {
 
@@ -218,6 +220,8 @@ struct Ptr {
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
     template <u32 Offset>
     Ptr(const detail::Field<u32, Offset> &at) : address(at) {}
+    template <u32 At>
+    Ptr(const Global<u32, At> &variable) : address(variable) {}
     constexpr Ptr(std::nullptr_t) : address(0u) {}
     constexpr operator u32() const { return address; }
 
@@ -350,6 +354,8 @@ struct Ptr {
     Ptr() = default;
     template <std::integral V>
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
+    template <u32 At>
+    Ptr(const Global<u32, At> &variable) : address(variable) {}
     constexpr Ptr(std::nullptr_t) : address(0u) {}
     Ptr(const detail::Bits &at) : address(at) {}
     template <typename Object>
