@@ -1,4 +1,4 @@
-"""Which functions of the PSP's system does the host not answer?
+"""Which functions of the PSP's system does the host not answer, and which does it answer that the game never asks for?
 
 The game imports 329 functions of Sony's libraries. A call to one that the host does not answer stops the program ("Missing HLE import"), and
 nothing said so before a player got there. This reads the game's own list of imports and the sources that the program is built from (the lists of
@@ -6,7 +6,7 @@ nothing said so before a player got there. This reads the game's own list of imp
 
     .venv/bin/python -m tools.host_answers
 
-prints each import without an answer and exits 1 when there is one.
+prints each import without an answer, each answer without an import (code that nothing runs), and exits 1 when there is one.
 """
 from __future__ import annotations
 
@@ -50,6 +50,10 @@ def missing(program: Iterable[tuple[int, str, int]], have: AbstractSet[tuple[str
             for stub, library, number in sorted(program) if (library, number) not in have]
 
 
+def unasked(program: Iterable[tuple[int, str, int]], have: AbstractSet[tuple[str, int]]) -> list[str]:
+    return [f"{library} {number:08X}: the game does not ask for it" for library, number in sorted(have - {(library, number) for _, library, number in program})]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
@@ -59,9 +63,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     have = set().union(*(answered((args.cmake.parent / path).read_text()) for path in compiled_sources(args.cmake.read_text(), args.lcs_host)))
     program = imports_of(args.elf.read_bytes())
-    said = missing(program, have, {stub: i.name for stub, i in read_table(args.names.read_text()).items()})
-    print("\n".join(said + [f"{len(program)} imports, {len(said)} without an answer"]))
-    return 1 if said else 0
+    lacks = missing(program, have, {stub: i.name for stub, i in read_table(args.names.read_text()).items()})
+    extra = unasked(program, have)
+    print("\n".join(lacks + extra + [f"{len(program)} imports, {len(lacks)} without an answer, {len(extra)} answers too many"]))
+    return 1 if lacks or extra else 0
 
 
 if __name__ == "__main__":  # pragma: no cover

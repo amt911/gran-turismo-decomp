@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.host_answers import LCS_HOST, answered, compiled_sources, main, missing
+from tools.host_answers import LCS_HOST, answered, compiled_sources, main, missing, unasked
 
 REPO = Path(__file__).resolve().parents[2]
 ELF = REPO / "extracted/EBOOT.elf"
@@ -48,6 +48,10 @@ def test_an_import_without_an_answer_is_said():
                                              "08C7A838 sceIoRename: the host does not answer it"]
 
 
+def test_an_answer_that_the_game_never_asks_for_is_said():
+    assert unasked(PROGRAM, answered(KERNEL) | answered(TABLE)) == ["sceNet 39AF39A6: the game does not ask for it"]
+
+
 def test_an_answer_is_a_call_or_a_line_of_the_table_and_not_a_comment():
     assert answered(KERNEL) == {("IoFileMgrForUser", 0x109F50BC), ("sceNet", 0x39AF39A6)}
     assert answered(TABLE) == {("sceMp3", 0x07EC321A)}
@@ -74,7 +78,7 @@ def test_an_import_without_a_published_name_is_said_by_its_library_and_number():
 def test_the_host_answers_everything_that_the_game_asks_for(monkeypatch, capsys):
     monkeypatch.chdir(REPO)
     assert main([]) == 0, capsys.readouterr().out
-    assert "329 imports, 0 without an answer" in capsys.readouterr().out
+    assert "329 imports, 0 without an answer, 0 answers too many" in capsys.readouterr().out
 
 
 @pytest.mark.skipif(not ELF.exists() or not (REPO / LCS_HOST).exists(), reason="needs extracted/EBOOT.elf (tools.extract) and lcs-recomp (tools/setup.sh)")
@@ -84,3 +88,14 @@ def test_an_answer_taken_away_is_noticed(monkeypatch, capsys, tmp_path):
     cmake.write_text((REPO / "CMakeLists.txt").read_text().replace("    host/", f"    {REPO}/host/").replace(f"    {REPO}/host/absent_answers.cpp\n", "", 1))
     assert main(["--cmake", str(cmake), "--lcs-host", str(REPO / LCS_HOST)]) == 1
     assert "sceUsbStart: the host does not answer it" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not ELF.exists() or not (REPO / LCS_HOST).exists(), reason="needs extracted/EBOOT.elf (tools.extract) and lcs-recomp (tools/setup.sh)")
+def test_an_answer_too_many_is_noticed(monkeypatch, capsys, tmp_path):
+    monkeypatch.chdir(REPO)
+    extra = tmp_path / "extra.cpp"
+    extra.write_text('    runtime.register_hle("sceNet", 0x00000001u, succeed);\n')
+    cmake = tmp_path / "CMakeLists.txt"
+    cmake.write_text((REPO / "CMakeLists.txt").read_text().replace("    host/", f"    {REPO}/host/").replace("add_library(gt_platform OBJECT\n", f"add_library(gt_platform OBJECT\n    {extra}\n"))
+    assert main(["--cmake", str(cmake), "--lcs-host", str(REPO / LCS_HOST)]) == 1
+    assert "sceNet 00000001: the game does not ask for it\n329 imports, 0 without an answer, 1 answers too many" in capsys.readouterr().out

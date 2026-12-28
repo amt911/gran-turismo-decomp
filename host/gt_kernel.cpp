@@ -126,7 +126,6 @@ struct PendingGeCallback {
     std::uint32_t user_argument{};
 };
 
-bool volatile_memory_locked{};
 constexpr std::uint32_t kVblankInterrupt = 30u;
 
 // GT: the enabled VBlank sub-handler with the lowest sub number >= `first` (the PSP runs every
@@ -1436,7 +1435,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.cpu().set_gpr(29, module_thread.kernel_context);
     thread_table.threads.emplace(0, std::move(module_thread));
 
-    volatile_memory_locked = false;
     gt::host::start_saved_games();
     gt::host::start_dialogs();
     gt::host::start_sound();
@@ -1465,15 +1463,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     }
     runtime.register_function(0x00000000u, &lcs_module_thread_return, "psp_thread_return");
     runtime.register_function(0x00000004u, &lcs_callback_return, "psp_callback_return");
-
-    std::uint32_t compiled_sdk_version = 0u;
-    (void)compiled_sdk_version;
-
-    runtime.register_hle("SysMemUserForUser", 0x7591C7DBu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            set_success(ctx);
-        });
 
     runtime.register_hle("ThreadManForUser", 0xF475845Du,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1687,77 +1676,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             set_success(ctx);
         });
 
-    runtime.register_hle("ThreadManForUser", 0x110DEC9Au,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::uint32_t output = ctx.gpr[5];
-            if (!rt.memory().contains(output, 8u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            rt.memory().store32(output, ctx.gpr[4]);
-            rt.memory().store32(output + 4u, 0u);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xC8CD158Cu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            ctx.set_gpr(2, ctx.gpr[4]);
-            ctx.set_gpr(3, 0u);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xBA6B92E2u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::uint32_t clock = ctx.gpr[4];
-            const std::uint32_t seconds_out = ctx.gpr[5];
-            const std::uint32_t usec_out = ctx.gpr[6];
-            if (!rt.memory().contains(clock, 8u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            const std::uint64_t ticks = static_cast<std::uint64_t>(rt.memory().load32(clock)) |
-                (static_cast<std::uint64_t>(rt.memory().load32(clock + 4u)) << 32u);
-            if (rt.memory().contains(seconds_out, 4u))
-                rt.memory().store32(seconds_out, static_cast<std::uint32_t>(ticks / 1'000'000u));
-            if (rt.memory().contains(usec_out, 4u))
-                rt.memory().store32(usec_out, static_cast<std::uint32_t>(ticks % 1'000'000u));
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xE1619D7Cu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::uint64_t ticks = static_cast<std::uint64_t>(ctx.gpr[4]) |
-                (static_cast<std::uint64_t>(ctx.gpr[5]) << 32u);
-            if (rt.memory().contains(ctx.gpr[6], 4u))
-                rt.memory().store32(ctx.gpr[6], static_cast<std::uint32_t>(ticks / 1'000'000u));
-            if (rt.memory().contains(ctx.gpr[7], 4u))
-                rt.memory().store32(ctx.gpr[7], static_cast<std::uint32_t>(ticks % 1'000'000u));
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xDB738F35u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::uint32_t output = ctx.gpr[4];
-            if (!rt.memory().contains(output, 8u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            const std::uint64_t usec = virtual_time_us;
-            rt.memory().store32(output, static_cast<std::uint32_t>(usec));
-            rt.memory().store32(output + 4u, static_cast<std::uint32_t>(usec >> 32u));
-            set_success(ctx);
-        });
-
-    const auto refer_profiler = [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-        ctx.set_gpr(2, 0u);
-    };
-    runtime.register_hle("ThreadManForUser", 0x64D4540Eu, refer_profiler);
-    runtime.register_hle("ThreadManForUser", 0x8218B4DDu, refer_profiler);
-
     auto sleep_thread = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         // In a diff-harness case only a sleep that a pending wakeup satisfies at once is allowed (no
         // thread switch, recordable); anything else would switch: refuse it (host/kernel_isolation.hpp).
@@ -1797,18 +1715,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             const std::uint32_t result = wake_thread(uid);
             ctx.set_gpr(2, result);
             if (result == 0u) (void)preempt_if_higher_priority(ctx, "thread-wakeup");
-        });
-    runtime.register_hle("ThreadManForUser", 0xFCCFAD26u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto found = thread_table.threads.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            if (found == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            const std::uint32_t previous = found->second.wakeup_count;
-            found->second.wakeup_count = 0u;
-            ctx.set_gpr(2, previous);
         });
 
     runtime.register_hle("ThreadManForUser", 0xAA73C935u,
@@ -1853,14 +1759,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         if (dispatch_vblank_interrupt_if_due(rt, ctx, ctx.gpr[4])) return;
         (void)delay_current_thread(rt, ctx, ctx.gpr[4]);
     };
-    auto delay_thread_cb = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        if (try_dispatch_pending_callback(ctx)) return;
-        if (deliver_pending_ge_callback(ctx, ctx.gpr[4])) return;
-        if (dispatch_vblank_interrupt_if_due(rt, ctx, ctx.gpr[4])) return;
-        (void)delay_current_thread(rt, ctx, ctx.gpr[4]);
-    };
     runtime.register_hle("ThreadManForUser", 0xCEADEB47u, delay_thread);
-    runtime.register_hle("ThreadManForUser", 0x68DA9E36u, delay_thread_cb);
 
     runtime.register_hle("ThreadManForUser", 0x349D6D6Cu,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
@@ -1959,24 +1858,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         (void)suspend_current_thread(rt, ctx, suspended, "semaphore " + std::to_string(uid));
     };
     runtime.register_hle("ThreadManForUser", 0x4E3A1105u, semaphore_wait);
-    runtime.register_hle("ThreadManForUser", 0x6D212BACu, semaphore_wait);
-    runtime.register_hle("ThreadManForUser", 0x58B1F937u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto amount = static_cast<std::int32_t>(ctx.gpr[5]);
-            const auto it = semaphore_table.semaphores.find(uid);
-            if (it == semaphore_table.semaphores.end() || amount <= 0 || amount > it->second.maximum) {
-                ctx.set_gpr(2, 0x80020199u);
-                return;
-            }
-            if (it->second.count < amount) {
-                ctx.set_gpr(2, 0x800201AEu);
-                return;
-            }
-            it->second.count -= amount;
-            set_success(ctx);
-        });
 
     runtime.register_hle("ThreadManForUser", 0xEF9E4C70u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
@@ -2039,17 +1920,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             set_success(ctx);
             (void)preempt_if_higher_priority(ctx, "event-flag-set");
         });
-    runtime.register_hle("ThreadManForUser", 0x812346E4u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto it = event_flag_table.flags.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            if (it == event_flag_table.flags.end()) {
-                ctx.set_gpr(2, 0x8002019Au);
-                return;
-            }
-            it->second.current_pattern &= ctx.gpr[5];
-            set_success(ctx);
-        });
     auto event_flag_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
         const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
@@ -2082,31 +1952,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         (void)suspend_current_thread(rt, ctx, suspended, "event flag " + std::to_string(uid));
     };
     runtime.register_hle("ThreadManForUser", 0x402FCF22u, event_flag_wait);
-    runtime.register_hle("ThreadManForUser", 0x328C546Au, event_flag_wait);
-    runtime.register_hle("ThreadManForUser", 0x30FD48F0u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const auto it = event_flag_table.flags.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            if (it == event_flag_table.flags.end()) {
-                ctx.set_gpr(2, 0x8002019Au);
-                return;
-            }
-            const std::uint32_t requested = ctx.gpr[5];
-            const std::uint32_t mode = ctx.gpr[6];
-            if (!event_flag_matches(it->second, requested, mode)) {
-                if (ctx.gpr[7] != 0u && rt.memory().contains(ctx.gpr[7], 4u))
-                    rt.memory().store32(ctx.gpr[7], it->second.current_pattern);
-                ctx.set_gpr(2, 0x800201AFu);
-                return;
-            }
-            if (ctx.gpr[7] != 0u && rt.memory().contains(ctx.gpr[7], 4u))
-                rt.memory().store32(ctx.gpr[7], it->second.current_pattern);
-            consume_event_flag(it->second, requested, mode);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0xB293727Fu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
     // sceIoRead. A read of the disc by its place gives the turn to another thread, as the console does while its drive works.
     runtime.register_hle("IoFileMgrForUser", 0x6A638D83u,
@@ -2291,65 +2136,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("sceDisplay", 0x46F186C3u, wait_vblank);  // sceDisplayWaitVblankStartCB
     install_gt_additions(runtime);  // GT imports the LCS profile lacks (see block above install_profile)
 
-    auto volatile_mem_lock = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        constexpr std::uint32_t volatile_base = 0x08400000u;
-        constexpr std::uint32_t volatile_size = 0x00400000u;
-        if (ctx.gpr[4] != 0u) {
-            ctx.set_gpr(2, 0x80000107u);
-            return;
-        }
-        if (volatile_memory_locked) {
-            ctx.set_gpr(2, 0x80000021u);
-            return;
-        }
-        if (!rt.memory().contains(volatile_base, volatile_size) ||
-            !rt.memory().contains(ctx.gpr[5], 4u) || !rt.memory().contains(ctx.gpr[6], 4u)) {
-            ctx.set_gpr(2, 0x800200D3u);
-            return;
-        }
-        rt.memory().store32(ctx.gpr[5], volatile_base);
-        rt.memory().store32(ctx.gpr[6], volatile_size);
-        rt.memory().zero(volatile_base, volatile_size);
-        volatile_memory_locked = true;
-        set_success(ctx);
-    };
-    runtime.register_hle("sceSuspendForUser", 0x3E0271D3u, volatile_mem_lock);
-    runtime.register_hle("sceSuspendForUser", 0xA14F40B2u, volatile_mem_lock);
-    runtime.register_hle("sceSuspendForUser", 0xA569E425u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            if (ctx.gpr[4] != 0u) {
-                ctx.set_gpr(2, 0x80000107u);
-                return;
-            }
-            if (!volatile_memory_locked) {
-                ctx.set_gpr(2, 0x800201AEu);
-                return;
-            }
-            volatile_memory_locked = false;
-            set_success(ctx);
-        });
-    runtime.register_hle("sceSuspendForUser", 0xEADB1BD7u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, ctx.gpr[4] == 0u ? 0u : 0x80000107u);
-        });
-    runtime.register_hle("sceSuspendForUser", 0x3AEE7261u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, ctx.gpr[4] == 0u ? 0u : 0x80000107u);
-        });
-
-    runtime.register_hle("UtilsForUser", 0x6AD345D7u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceUtility", 0x1579A159u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, static_cast<std::uint32_t>(gt::host::new_number()));
-        });
-    runtime.register_hle("sceUtility", 0x64D50C56u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-
-
     // sceAudioOutputBlocking(channel, volume, buffer) and sceAudioOutputPannedBlocking(channel, left, right, buffer)
     const auto send_and_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t right, std::uint32_t buffer) {
         const auto sent = gt::host::send_to_channel(static_cast<std::int32_t>(ctx.gpr[4]), ctx.gpr[5], right, buffer);
@@ -2384,46 +2170,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             ctx.set_gpr(6, room.argument);
             ctx.set_gpr(31, 0x00000004u);
             ctx.pc = room.function;
-        });
-    runtime.register_hle("sceRtc", 0x6FF40ACCu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t date = ctx.gpr[4];
-            const std::uint32_t out = ctx.gpr[5];
-            if (!rt.memory().contains(date, 16u) || !rt.memory().contains(out, 8u)) {
-                ctx.set_gpr(2, 0x80000103u);
-                return;
-            }
-            std::int64_t year = rt.memory().load16(date + 0u);
-            const std::uint32_t month_raw = rt.memory().load16(date + 2u);
-            const std::uint32_t day_raw = rt.memory().load16(date + 4u);
-            const unsigned month = month_raw == 0u ? 1u : month_raw;
-            const unsigned day = day_raw == 0u ? 1u : day_raw;
-            const std::uint64_t hour = rt.memory().load16(date + 6u);
-            const std::uint64_t minute = rt.memory().load16(date + 8u);
-            const std::uint64_t second = rt.memory().load16(date + 10u);
-            const std::uint64_t microsecond = rt.memory().load32(date + 12u);
-            year -= month <= 2u;
-            const std::int64_t era = (year >= 0 ? year : year - 399) / 400;
-            const unsigned yoe = static_cast<unsigned>(year - era * 400);
-            const unsigned doy = (153u * (month + (month > 2u ? -3 : 9)) + 2u) / 5u + day - 1u;
-            const unsigned doe = yoe * 365u + yoe / 4u - yoe / 100u + doy;
-            constexpr std::int64_t kDaysToUnixEpoch = 719162;
-            const std::int64_t days = era * 146097 + static_cast<std::int64_t>(doe) - 719468 + kDaysToUnixEpoch;
-            const std::uint64_t tick = static_cast<std::uint64_t>(days) * 86400000000ull +
-                (hour * 3600ull + minute * 60ull + second) * 1000000ull + microsecond;
-            rt.memory().store32(out, static_cast<std::uint32_t>(tick));
-            rt.memory().store32(out + 4u, static_cast<std::uint32_t>(tick >> 32u));
-            set_success(ctx);
-        });
-    runtime.register_hle("sceRtc", 0x9ED0AE87u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto load = [&](std::uint32_t address) {
-                return static_cast<std::uint64_t>(rt.memory().load32(address)) |
-                       (static_cast<std::uint64_t>(rt.memory().load32(address + 4u)) << 32u);
-            };
-            const std::uint64_t first = load(ctx.gpr[4]);
-            const std::uint64_t second = load(ctx.gpr[5]);
-            ctx.set_gpr(2, first < second ? 0xFFFFFFFFu : (first > second ? 1u : 0u));
         });
 }
 
