@@ -4962,7 +4962,7 @@ stayed with BEFORE for days. On 2026-12-28 each got its cause:
 - The other twelve used a value read before a call where the original reads the field again after it (`08BBFAAC`, `08C2B7F0`, `08B5F7EC`, `0892BD4C`…), or read and
   wrote in another order (`08B2AEC4`, `088A78D4`, `08C221B0`), or before knowing that it was needed (`088C22C8`).
 
-No effect on play is known: it needs a call in between that changes the field, and none was found that does. A mod that hooks one of them could.
+No effect on play is known: it needs a call in between that changes the field, and we know of none (nobody searched). A mod that hooks one of them could.
 Rule: a difference that is not new needs its cause written down too, and an instruction in the delay slot of a call happens **before** the call.
 
 Found: 2026-12-28 · tools/equiv, src/game/unsorted/
