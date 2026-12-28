@@ -14,7 +14,7 @@
 // Checked form: the room is in the emulated stack, at the original's addresses. Plain form: it is an array of this function, so in this program's
 // own stack, which host/fiber.hpp keeps where the game's addresses reach. The variables keep their places in it: some structs are longer than we
 // know, and what goes past the known end of one must fall where it does in the original. A variable that is read before it is written holds
-// whatever was there, as on the console, but not the same: GT_FRAME_PATTERN=<byte> fills every frame first, to see who depends on it.
+// whatever was there, as on the console, but not the same: a build with -DGT_FRAME_PATTERN=ON fills every frame first (host/frame_pattern.hpp).
 #pragma once
 
 #include "direct_call.hpp"
