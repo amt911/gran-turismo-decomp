@@ -1,0 +1,99 @@
+# The platform layer: the game stops asking a PSP for things
+
+Status: **approved by the user on 2026-12-28**, with a yes to the three questions below. Stage 4 of [no emulation](2026-10-19-no-emulation-design.md) (4c in the status reports). Comes after
+[native memory](2026-12-28-native-memory-design.md).
+
+## Intent and why
+
+The game's code is C++, but it still talks to a console: it writes the command words of the PSP's graphics chip, and calls the PSP's system by number.
+Our program answers as if it were one: it reads those words back and draws, and it keeps a table of 329 system functions.
+
+- **To change how the game looks** a mod needs `draw_mesh`, `set_blend`, `set_fog`: not words with a command number in the top byte.
+- **It is what is slow.** Taking the command lists apart is the largest cost of drawing (FINDINGS 2026-10-19).
+- **It is what every port replaces**: PC and Android with Vulkan, a real PSP with its own chip.
+
+Already decided by the user (2026-11-10): the renderer is a readable API with backends; each call stands for one command of the PSP's chip, or a few, and
+nothing goes in that the chip cannot do.
+
+## What was measured (2026-12-28)
+
+**Drawing.** All the code that writes commands of the chip is one library that came with the game, at `08B52000`–`08B5A000`.
+
+| | |
+| --- | --- |
+| Functions of the library | 368 (28 KB), all decompiled |
+| Its functions that the rest of the game calls | 166, from 857 places in 171 functions |
+| The most used | `08B54FB8` and `08B58874`, switch a state on and off (156 places); the current matrix (`08B568DC`, `08B56940`…); the leaf that draws a mesh (`08B550A8`) |
+| Commands that are not written by code | the meshes in `GT.VOL` are themselves lists of commands, drawn with a jump into them |
+
+**The system.** 329 functions of 36 libraries, called from 760 places in 351 functions.
+
+| | Functions | Places |
+| --- | --- | --- |
+| Threads, locks, clocks, caches | 57 | 322 |
+| Files, disc, memory, modules | 44 | 117 |
+| Sound: mixer, output, music, films | 104 | 139 |
+| Multiplayer over Wi-Fi | 48 | 67 |
+| Dialogs, fonts, saves | 28 | 43 |
+| Drawing: list queue, screen | 11 | 17 |
+| The rest: buttons, battery, USB, licences | 37 | 55 |
+
+## Approaches for the drawing
+
+1. **Cut at the library's 166 functions** (recommended). They become `include/gt/render/`: names, types, one class that keeps the state. The game calls
+   it, and behind it there are backends. It is the narrowest place there is, and the calls already are one command or a few.
+2. **Cut higher**, at "draw this car", "draw this track". More speed and more freedom, but there is no way to compare with the original call by call, and a
+   PSP backend would be written twice. The user's rule leaves it out. A mod can still build it on top.
+3. **Leave the library, and make taking lists apart faster.** No change in what a person reads. That is where we are.
+
+## The design
+
+### Step 1: the system by name
+- `call_address(game, 0x08C7A840u, {file})` becomes `platform::close(game, file)`. One header per area, `include/gt/platform/files.hpp`, `threads.hpp`,
+  `sound.hpp`…, with the types of the arguments. The host implements those functions directly; the table by number goes when the 22 recompiled functions
+  are gone.
+- Mechanical, by a tool, as with the calls between functions. The two forms of the game do the same calls in the same order, and the traces already compare that.
+
+### Step 2: the renderer by name
+- The 166 functions get a name each **from the command they write**, which is the evidence: `0x21` is blending on or off, `0x3A` the world matrix.
+- The state that the library keeps (`08D6CE00`) becomes a C++ class with named fields.
+- **Backend 1, `PspLists`**: what the library does today, the same words in the same order. It is the reference, and it is what a PSP version uses.
+
+### Step 3: drawing without lists
+- **Backend 2, `Vulkan`**: `draw_mesh` goes to the graphics card with the state that the class holds. No list is written, none is read.
+- The meshes of the disc are read once, when they are loaded, and become vertex buffers. The code that does it exists (it replays them today).
+- The renderer in software stays with `PspLists`, as the exact reference of the picture.
+
+### Step 4: sound
+- The mixer of the PSP (`sceSasCore`, 27 functions, already ours) becomes a class with voices, and the music players give it samples. Same samples out.
+
+### Step 5: threads
+- Recommended: **keep the threads taking turns in the PSP's order**, with C++ names (`Thread`, `Mutex`, `sleep_until`). The game was only ever tried in
+  that order, and it is what makes two runs equal, on which every comparison rests. What goes away is the PSP's registers and stacks in it.
+
+### What is not made
+- **Multiplayer** over the PSP's Wi-Fi keeps answering "there is no network", as today. Playing between two PCs is a feature of its own, with its own design.
+- USB, licences, battery, headphones: a fixed answer each, in one file.
+
+## How each step is checked
+
+| | Each function against the original | The whole game |
+| --- | --- | --- |
+| 1 | same instructions, or random inputs | the calls to the system, in order, on three routes: equal |
+| 2 | the same: `PspLists` writes what the original writes | every command list of three routes, word for word |
+| 3 | nothing changes in the functions | the picture gate that exists (`tools/gpu_gate.sh`): Vulkan with lists against Vulkan without |
+| 4 | the same | the sound that comes out, sample for sample |
+| 5 | the same | memory, pictures, files and saves of three routes: equal |
+
+Each check is seen failing first, with a fault put in on purpose.
+
+## Cost, honestly
+
+Steps 1 and 2 are like what was done this week with calls and memory: a day or two each, most of it machine time. Step 3 is new code and the one with
+risk: several days. 4 and 5 are smaller. **It does not fit before the end of December**; step 1 may.
+
+## Questions for the user (answered on 2026-12-28: yes to the three)
+
+1. **Order.** The system by name first (mechanical, and it removes the last calls by number), then the renderer.
+2. **Threads.** They keep taking turns.
+3. **Multiplayer.** Left for a design of its own.
