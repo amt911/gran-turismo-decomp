@@ -108,11 +108,31 @@ find_package(Threads REQUIRED)
 # Decompiled functions (src/) register themselves with GT_DECOMP; compiled straight into gt_native so the
 # static registrars are never dropped by the linker.
 file(GLOB_RECURSE GT_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
+<<<<<<< HEAD
+=======
+add_library(gt_game_objs OBJECT ${GT_DECOMP_SOURCES})
+target_include_directories(gt_game_objs PRIVATE host include "${GT_LCS_HOST_DIR}")
+target_link_libraries(gt_game_objs PRIVATE psprecomp_core)
+>>>>>>> feat/native-memory-stack
 # A word where a float is wanted, or the other way round, is never meant in the decompiled code: the bits have to be kept (`float_of`, `bits_of`),
 # and C++ converts the number without a word (docs/FINDINGS.md).
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     set(GT_NUMBER_FLAGS -Werror=implicit-int-float-conversion -Werror=float-conversion)
+<<<<<<< HEAD
     set_source_files_properties(${GT_DECOMP_SOURCES} PROPERTIES COMPILE_OPTIONS "${GT_NUMBER_FLAGS}")
+=======
+    target_compile_options(gt_game_objs PRIVATE ${GT_NUMBER_FLAGS})
+endif()
+
+# Nine tenths of the time of a source went to reading headers. Here clang reads those of the whole game once, and the templates and inline
+# functions in them are ready too: without that second part (CMAKE_PCH_INSTANTIATE_TEMPLATES, on by default) it saves almost nothing.
+# The code that comes out is the same (docs/FINDINGS.md, 2026-12-28).
+option(GT_PRECOMPILED_HEADERS "The headers of the game are read once for all its sources (clang)" ON)
+if(GT_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp")
+    target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vfpu.hpp" ${GT_GAME_HEADERS})
+    target_compile_options(gt_game_objs PRIVATE "SHELL:-Xclang -fno-pch-timestamp")  # so that ccache can give one back
+>>>>>>> feat/native-memory-stack
 endif()
 
 # Everything both executables share. An OBJECT library, so the GT_DECOMP registrars in src/ are
@@ -161,7 +181,6 @@ add_library(gt_host_objs OBJECT
     host/pad_script.cpp
     host/pad_record.cpp
     host/pad_sequence.cpp
-    ${GT_DECOMP_SOURCES}
     host/gt_kernel.cpp
     "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
     "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
@@ -194,7 +213,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
-add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> host/headless_backends.cpp)
+add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_native PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
@@ -238,7 +257,7 @@ if(GT_PLAY)
         COMMENT "Packing host menu font"
         VERBATIM)
     add_executable(gt_play
-        $<TARGET_OBJECTS:gt_host_objs>
+        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs>
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp

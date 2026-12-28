@@ -79,7 +79,7 @@ GT_FUNCTION(0x089CD910u, func_089CD910, Float, (Game &game, Ptr<Object_0896E9F4_
     const u32 out = frame.at(0u);
     const bool flag_clear = object->fF0.f30 == 0u;
     func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag_clear ? out : 0u, flag_clear ? 0u : out);
-    const float offset = float_of(object->fF0.f34);
+    const float offset = object->fF0.f34;
     return float_at(game, out) + offset * -2.0f;
 }
 
