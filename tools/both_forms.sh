@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # both_forms.sh [--sabotage] [ROUTE...]: plays routes with the game's structs in their checked form (build/) and in the plain one
 # (build-plain/: a field is a plain member, `-DGT_PLAIN_MEMORY=ON`) and compares what each leaves: the memory every 1500 vblanks, a picture every
-# 120 frames, the files it read and what it saved. The checked form runs twice, so that what is not repeatable shows as that and not as a
-# difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
+# 120 frames, the files it read and what it saved. When a route differs the checked form plays it once more, so that what is not repeatable shows as
+# that and not as a difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
 # The plain form keeps the local variables of the functions in this program's own stack, so the emulated stacks are left out of its comparison
 # (tools/compare_memory.py); everything else in the memory has to be equal.
 # (Another start time, the first sabotage, changes nothing in these routes; it looked detected because the plain form crashed. So a run that
@@ -10,12 +10,14 @@
 # GT_FORMS_PLAIN=DIR and GT_FORMS_CHECKED=DIR compare other builds: build-based, or both with -DGT_FRAME_PATTERN=ON. Those fill every new frame with the
 # byte of the environment (GT_FRAME_PATTERN=0x5A), so a variable that the game reads before it writes it has one value in both forms and any difference
 # left is a mistake of ours. Without it such a variable differs by itself: last bits of a coordinate, the unused half of a word.
+# GT_FORMS_JOBS=N runs at once (6) and GT_FORMS_SECONDS=N for each (1200): with more runs than cores each one needs longer.
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 late=0
 [ "${1:-}" = --sabotage ] && { late=30; shift; }
 routes=("$@"); [ ${#routes[@]} -eq 0 ] && routes=(race garage save_garage)
+seconds=${GT_FORMS_SECONDS:-1200}
 native=${GT_FORMS_PLAIN:-build-plain}; checked=${GT_FORMS_CHECKED:-build}
 for b in "$checked" "$native"; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
 grep -q '^GT_PLAIN_MEMORY:BOOL=ON' $native/CMakeCache.txt || { echo "$native is not the plain form"; exit 2; }
@@ -30,7 +32,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     case $4 in save_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
-        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout 1300 "$2/gt_native" --max-seconds 1200 --decomp on > "$d/log" 2>&1
+        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "$2/gt_native" --max-seconds "$seconds" --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
 }
 
@@ -49,26 +51,40 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
 }
 
 running() { jobs -rp | wc -l; }
-for route in "${routes[@]}"; do
-    for run in "first $checked 0" "second $checked 0" "plain $native $late"; do
+play_all() { # "NAME BUILD LATE" ROUTE...
+    local name tree delay route
+    read -r name tree delay <<< "$1"; shift
+    for route in "$@"; do
         while [ "$(running)" -ge "${GT_FORMS_JOBS:-6}" ]; do wait -n; done
-        read -r name tree delay <<< "$run"
         play "$name" "$tree" "$delay" "$route" &
     done
-done
+}
+ended() { # NAME ROUTE
+    [ "$(cat "$out/$1.$2/end")" = "0 1" ] || { echo "$2 $1: did not reach its end ($(cat "$out/$1.$2/end"))"; return 1; }
+}
+play_all "first $checked 0" "${routes[@]}"
+play_all "plain $native $late" "${routes[@]}"
 wait
-
-bad=0; ended=1
+bad=0; all=1; again=()
 for route in "${routes[@]}"; do
-    for name in first second plain; do
-        [ "$(cat "$out/$name.$route/end")" = "0 1" ] || { echo "$route $name: did not reach its end ($(cat "$out/$name.$route/end"))"; ended=0; }
-    done
+    ended first "$route" && ended plain "$route" || { all=0; continue; }
+    differ "$route" plain > "$out/plain.$route/differ"
+    [ -s "$out/plain.$route/differ" ] && again+=("$route")
+done
+[ ${#again[@]} -eq 0 ] || { play_all "second $checked 0" "${again[@]}"; wait; }
+for route in "${routes[@]}"; do
+    [ -e "$out/plain.$route/differ" ] || continue
     files=$(cd "$out/first.$route" && find ram frames save -type f 2> /dev/null | wc -l)
     [ "$files" -gt 10 ] || { echo "$route: only $files files to compare"; bad=1; }
-    again=$(differ "$route" second); plain=$(differ "$route" plain)
-    echo "$route: $files files, $(grep -c . <<< "$again") differ between two runs of the checked form, $(grep -c . <<< "$plain") in the plain one"
-    [ -z "$again$plain" ] || { printf '%s\n' "$again" "$plain" | grep . | head -n 6 | sed 's/^/    /'; bad=1; }
+    if [ -s "$out/plain.$route/differ" ]; then
+        bad=1; ended second "$route" || { all=0; continue; }
+        differ "$route" second > "$out/second.$route/differ"
+        echo "$route: $files files, $(wc -l < "$out/second.$route/differ") differ between two runs of the checked form, $(wc -l < "$out/plain.$route/differ") in the plain one"
+        cat "$out/second.$route/differ" "$out/plain.$route/differ" | head -n 6 | sed 's/^/    /'
+    else
+        echo "$route: $files files, the same"
+    fi
 done
-[ $ended = 1 ] || { echo "both forms: NOT COMPARED, a run did not reach its end"; exit 3; }
+[ $all = 1 ] || { echo "both forms: NOT COMPARED, a run did not reach its end"; exit 3; }
 [ $bad = 0 ] && echo "both forms: the same" || echo "both forms: DIFFERENT"
 exit $bad

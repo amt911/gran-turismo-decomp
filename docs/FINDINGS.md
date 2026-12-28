@@ -4900,6 +4900,9 @@ function keeps the registers in the last words of its own frame and reads on fro
 frame (`tools.native_frames`) does not see it; what does is `sw t3, size-4(sp)`. 51 frames stay in the emulated stack for that (`GT_SHARED_FRAME`).
 Two more stay for another reason: `08B2E55C` and `08B2E6DC` ask which thread is running by looking for the address of a local variable in the game's table of
 stacks (`08B2E13C`, table at `0x08D68DC0`); with the local elsewhere the index came out negative and the first one overwrote the variables before the table.
+Variables that the original copies without having written them (`-DGT_FRAME_PATTERN=ON`, with a number of its own in each function's frame, showed whose they are):
+`08B05DC4`, `08B32B5C`, `08B20DB0`, `08B14864` and `08804220`, which fill lists with an element nobody has set up yet. Nothing reads them before they are written.
+In a normal plain build those words are garbage of the host, so compare the forms with the pattern builds (`GT_FORMS_CHECKED`, `GT_FORMS_PLAIN`).
 **The place of the native stacks matters**: `memset` (`08B36018`) and `memcpy` look at bit 26 of the address, and with it set (video memory, `0x04000000`)
 they leave the blocks of 64 bytes out. At `0x0C000000` local variables of 0x80 bytes or more were not cleared; coordinates changed in their last bits. They are
 at `0x00100000`. Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
@@ -4915,3 +4918,17 @@ reach, and the 65th stopped the program. The kernel now tells the fibers when it
 The larger part were not threads: `08B25968` (gzip) leaves with `longjmp` at the end of each file, over its own frame into that of `08B181E0`, and so never
 returns either: 41 in the thread that loads files. When a call is made again from the same place (ra) at the same depth (sp) of the same thread, the
 one before it is over, and its fiber is taken back. A lower sp alone says nothing: a callback may run on another stack.
+
+## The audit of missing arguments read nothing for two days, and two calls to the sound had lost one (2026-12-28)
+
+`sceAudioSetChannelDataLen(channel, samples)` got the channel alone (`08B82E54`), `sceAudioChangeChannelVolume` the channel without its two volumes (`08B82EC4`), and
+`sceNetAdhocMatchingSelectTarget` the id alone (`08B2FE44`, whose three other parameters were lost with it). The original never writes those registers: the
+argument arrives in one and goes on in it. While every function ran on the registers of its caller that was right; since the direct calls pass
+C++ parameters (2026-12-27) what was there is whatever some earlier call left. The random inputs and the synthetic cases put the arguments in the registers
+themselves, so they cannot see it. The first two only run when the music has no output channel of its own.
+`tools.call_audit` should have said it and said "0 findings": it looked for `void func_…(` and `call(rt, ctx, …)`, and since that day the functions start with
+`GT_FUNCTION(` and call with `call_address(game, …)`. It now reads both forms, and `config/import_arguments.tsv` has the arguments of 321 of the 329 system
+functions (it had 144), so a call that passes less than its function reads is a finding by itself.
+Rule: a check that finds nothing must be seen finding something again after the code it reads changes its shape.
+
+Found: 2026-12-28 · tools/call_audit.py, src/game/unsorted/fn_08B80000.cpp

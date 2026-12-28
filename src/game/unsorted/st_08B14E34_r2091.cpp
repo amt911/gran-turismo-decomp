@@ -224,7 +224,7 @@ GT_FUNCTION(0x08B3141Cu, func_08B3141C, Word, (Game &game, Ptr<Object_08B2F44C> 
             }
         }
         if (self->f7 != 0u) {
-            func_08B2FE44(game, self);
+            func_08B2FE44(game, self, first, 0u, 0u);
             const u32 flag = self->f7;
             if (flag != 0u) {
                 return flag;

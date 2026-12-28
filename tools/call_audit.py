@@ -1,5 +1,5 @@
 """Flag decompiled calls that pass fewer argument registers than the original sets for a callee that reads them,
-and reads of v1 after a helper that returns only v0.
+reads of v1 after a helper that returns only v0, and calls to the PSP's system that pass less than the function reads.
 
 Spec: docs/superpowers/specs/2026-11-26-call-arity-audit-design.md. `call_guest` runs the callee on a copy of the
 caller's context, so a missing argument is the caller's stale register, not zero: the callee computes something
@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from tools.family_members import TextImage
@@ -274,14 +274,15 @@ def call_sites(words: Sequence[int], address: int | None = None) -> list[tuple[i
 
 # --- C --------------------------------------------------------------------------------------------------------------------
 
-_START = re.compile(r"^void func_([0-9A-F]{8})\([^)]*\) \{(.*)$", re.MULTILINE)
-_CALL = re.compile(r"\b(\w+)\(rt, ctx, 0x([0-9A-Fa-f]{8})u?")
-_ANY_CALL = re.compile(r"\b(\w+)\(rt, ctx,")
+_START = re.compile(r"^(?:void func_|GT_FUNCTION\(0x)([0-9A-F]{8})(?:\(|u, )[^{}]*\) \{", re.MULTILINE)
+_CONTEXT = r"(?:rt, ctx|game, ctx|game)"  # how a function hands on what it runs in: before and after tools.direct_calls
+_CALL = re.compile(rf"\b(\w+)\({_CONTEXT}, 0x([0-9A-Fa-f]{{8}})u?")
+_ANY_CALL = re.compile(rf"\b(\w+)\({_CONTEXT},")
 _ASSIGN = re.compile(r"(?:\bG|ctx\.gpr)\[(\d+)\]\s*(?:[-+*/%&|^]|<<|>>)?=(?!=)")
 _V1_READ = re.compile(r"(?:\bG|ctx\.gpr)\[3\](?!\s*=[^=])")
 # The sources spell a helper's signature several ways: `Runtime` or `psprecomp::Runtime`, `u32` or `std::uint32_t`, `static` or
 # `inline` before it, on one line or two. A spelling missing here means that none of the calls through it are audited.
-_HEAD = r"^(?:static |inline )*[\w:<>]+ (\w+)\((?:psprecomp::)?Runtime &rt,\s+(?:psprecomp::)?AllegrexContext &ctx"
+_HEAD = r"^(?:static |inline )*[\w:<>]+ (\w+)\((?:(?:psprecomp::)?Runtime &rt,\s+(?:psprecomp::)?AllegrexContext &ctx|(?:gt::)?Game &game)"
 _WORD = r"(?:u32|std::uint32_t)"
 _HELPER = re.compile(_HEAD + rf",\s+{_WORD} (?:target|address)[^)]*\) \{{\n(.*?)^\}}",
                      re.MULTILINE | re.DOTALL)
@@ -291,13 +292,17 @@ def function_bodies(source: str) -> dict[int, str]:
     """Runtime address -> body text of each `void func_XXXXXXXX(...)` (one-line or until the next column-0 `}`)."""
     bodies = {}
     for match in _START.finditer(source):
-        rest = match.group(2)
-        if rest.rstrip().endswith("}") and rest.count("{") < rest.count("}"):
-            bodies[int(match.group(1), 16)] = rest
-            continue
-        end = source.find("\n}\n", match.end())
-        bodies[int(match.group(1), 16)] = source[match.end():end if end >= 0 else len(source)]
+        bodies[int(match.group(1), 16)] = _body(source, match.end())
     return bodies
+
+
+def _body(source: str, start: int) -> str:
+    """What follows the `{` that ends at `start`: up to the end of its line when it closes there, or until the next column-0 `}`."""
+    line = source[start:source.find("\n", start)] if "\n" in source[start:] else source[start:]
+    if line.rstrip().endswith("}") and line.count("{") < line.count("}"):
+        return line
+    end = source.find("\n}\n", start)
+    return source[start:end if end >= 0 else len(source)]
 
 
 def _count(arguments: str | None) -> int:
@@ -314,7 +319,7 @@ def _count(arguments: str | None) -> int:
     return count
 
 
-CALL_HELPERS = frozenset({"call", "call_guest", "callf", "call_g", "call_keep", "call_virtual", "call_void"})
+CALL_HELPERS = frozenset({"call", "call_address", "call_guest", "callf", "call_g", "call_keep", "call_virtual", "call_void"})
 _ARG_HELPER = re.compile(_HEAD + rf",\s+{_WORD} \w+,\s+std::initializer_list<{_WORD}>", re.MULTILINE)
 
 
@@ -353,7 +358,7 @@ def _argument_list(text: str, position: int) -> str | None:
 
 
 _LOCAL = re.compile(_HEAD + r"((?:,[^)]*)?)\) \{", re.MULTILINE)
-_USE = re.compile(r"\b(\w+)\(rt, ctx\b")
+_USE = re.compile(rf"\b(\w+)\({_CONTEXT}\b")
 _LITERAL = re.compile(r"0x[0-9A-Fa-f]{1,8}u?")
 
 
@@ -366,9 +371,8 @@ def local_helpers(source: str, callers: frozenset[str]) -> dict[str, tuple[list[
         name, params = match.group(1), match.group(2)
         if name.startswith("func_") or name in callers or "initializer_list" in params:
             continue
-        end = source.find("\n}\n", match.end())
         names = [p.strip().split()[-1].lstrip("&*") for p in params.split(",")[1:] if p.strip()]
-        helpers[name] = (names, source[match.end():end if end >= 0 else len(source)])
+        helpers[name] = (names, _body(source, match.end()))
     return helpers
 
 
@@ -453,6 +457,12 @@ def missing_arguments(address: int, body: str, words_of: WordsOf, memo: dict[int
     return found
 
 
+def short_imports(body: str, reads: Mapping[int, int], helpers: frozenset[str] = CALL_HELPERS) -> list[tuple[int, int, int]]:
+    """(stub, arguments C passes, arguments it reads) of each call to the PSP's system that passes fewer. The other check compares with
+    what the original writes, and an argument that arrives in its register and goes on in it is never written."""
+    return [(target, count, reads[target]) for _, target, count in c_calls(body, helpers) if count < reads.get(target, 0)]
+
+
 def lost_v1(body: str, helpers: set[str]) -> list[str]:
     """Lines that read v1 after a call through a v0-only helper, with no assignment to v1 in between."""
     hits = []
@@ -489,10 +499,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     parser.add_argument("--functions-tsv", type=Path, default=Path("recomp/analysis/functions.tsv"))
+    parser.add_argument("--imports", type=Path, default=Path("config/import_arguments.tsv"))
     args = parser.parse_args(argv)
+    imports = [line.split("\t") for line in args.imports.read_text().splitlines() if line and not line.startswith("#")]
+    names = {int(stub, 16): name for stub, _, _, name, *_ in imports}
+    reads = {int(stub, 16): int(registers, 16).bit_length() for stub, registers, *_ in imports}
     words_of = _load_words_of(args.elf, args.functions_tsv)
     files = args.files or sorted(Path("src").rglob("*.cpp"))
-    memo: dict[int, frozenset[int]] = {}
+    memo = {stub: frozenset(ARGS[:count]) for stub, count in reads.items()}  # a stub has no asm to tell
     total = 0
     for path in files:
         source = path.read_text()
@@ -506,6 +520,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 found += [hit for hit in expanded if hit not in found]
             for target, reg, count in found:
                 print(f"{path}: func_{address:08X} -> 0x{target:08X}: asm sets {reg} (the callee reads it), C passes {count}")
+                total += 1
+            for target, count, needed in short_imports(body, reads, callers):
+                print(f"{path}: func_{address:08X} -> 0x{target:08X}: {names[target]} reads {needed} arguments, C passes {count}")
                 total += 1
             for line in lost_v1(body, helpers):
                 print(f"{path}: func_{address:08X}: reads v1 after a v0-only call: {line}")

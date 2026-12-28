@@ -453,7 +453,7 @@ def not_passed(flows: Mapping[int, Flow], arguments: Mapping[int, int], returns:
                 if junk & ~found.get(callee or 0, 0):
                     found[callee or 0] = found.get(callee or 0, 0) | junk
                     again.add(callee or 0)
-        todo = again
+        todo = again & flows.keys()  # an import has no asm to go on with
     return found
 
 

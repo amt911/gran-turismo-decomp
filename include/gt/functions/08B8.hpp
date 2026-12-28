@@ -60,7 +60,7 @@ GT_DECLARE(0x08B82B28u, func_08B82B28, Word, (Game &game, u32 index), (game, ind
 GT_DECLARE(0x08B82B54u, func_08B82B54, Word, (Game &game, u32 index, u32 x, u32 y), (game, index, x, y))
 GT_DECLARE(0x08B82CCCu, func_08B82CCC, Word, (Game &game, u32 channel, u32 buffer, u32 size), (game, channel, buffer, size))
 GT_DECLARE(0x08B82DD4u, func_08B82DD4, Void, (Game &game, u32 index), (game, index))
-GT_DECLARE(0x08B82E54u, func_08B82E54, Void, (Game &game, u32 index, u32 selector), (game, index, selector))
+GT_DECLARE(0x08B82E54u, func_08B82E54, Void, (Game &game, u32 index, u32 length), (game, index, length))
 GT_DECLARE(0x08B82EC4u, func_08B82EC4, Void, (Game &game, u32 index, u32 first_bound, u32 second_bound), (game, index, first_bound, second_bound))
 GT_DECLARE(0x08B82F2Cu, func_08B82F2C, Word, (Game &game, u32 index, u32 x, u32 y, u32 a3), (game, index, x, y, a3))
 GT_DECLARE(0x08B82F94u, func_08B82F94, Void, (Game &game, u32 index, u32 first_bound, u32 second_bound, Ptr<Object_08AEC210> a3), (game, index, first_bound, second_bound, a3))
