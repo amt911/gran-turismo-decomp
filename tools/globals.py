@@ -63,6 +63,23 @@ def _index(code: str, start: int, end: int, address: int) -> Use | None:
     return Use(address, begin, close + 1, "row load" if load else "row store", kind, (index, 0), (stop + 1, close))
 
 
+def _assigned(code: str, start: int, known: Known) -> str:
+    """The type of the field that `x->f0.f4 = ` before `start` writes, when it is a pointer."""
+    target = re.search(r"\b(\w+)((?:(?:->|\.)\w+|\[[^\][]*\])+) = $", code[max(0, start - 160):start])
+    if not target or not (declared := re.findall(rf"\bPtr<([\w<>]+)> {target[1]}\b", code[:start])):
+        return ""
+    kind = f"Ptr<{declared[-1]}>"
+    for step in re.findall(r"->\w+|\.\w+|\[", target[2]):
+        if step == "[" and (row := re.fullmatch(r"(.+)\[\d+\]", kind)):
+            kind = row[1]
+            continue
+        inside = re.fullmatch(r"Ptr<(.+)>", kind)
+        kind = inside[1] if inside and step[0] in "-[" else kind
+        if step != "[":
+            kind = next((k for _, name, k in known.members.get(kind, []) if name == step.lstrip("->.")), "")
+    return kind if kind.startswith("Ptr<") else ""
+
+
 def find(source: str, known: Known) -> list[Use]:
     """Every address of data in a source; `to` of a "same" use is the text that says what is at the address without writing it."""
     clean = masked(source)
@@ -80,6 +97,10 @@ def find(source: str, known: Known) -> list[Use]:
                 use = Use(address, start - len(made[0]), end + 1, "address", f"Ptr<{made[1]}>")
         elif (declared := re.search(r"\bPtr<([\w<>]+)> \w+ = $", line)) and clean[end:end + 1] == ";":
             use = Use(address, start, end, "address", f"Ptr<{declared[1]}>")
+        elif use.what == "unknown" and clean[end:end + 1] == ";" and (field := _assigned(clean, start, known)):
+            use = Use(address, start, end, "address", field)
+        elif use.what == "unknown" and re.search(r"\? $", line) or re.search(r"\?[^;]* : $", line) and not re.search(r"\bcase\b", line):
+            use = Use(address, start, end, "choice")
         elif (constant := _NAMED.search(line)) and clean[end:end + 1] == ";":
             use = Use(address, start, end, "unknown")
             for u in re.finditer(rf"(?<![\w.>])\b{constant[1]}\b(?: \+ ({_NUMBER})(?![\w.]| [*]))?", clean[end:scope_end(clean, end)]):
@@ -105,7 +126,7 @@ def _declare(address: int, uses: Sequence[Use], known: Known, content: str) -> G
     rows = Counter({"8": "u8", "16": "u16"}.get(u.kind, u.kind) for u in uses if u.what.startswith("row"))
     kind = _kind(direct) or max((u.kind for u in direct if u.kind in _WIDTH), key=lambda k: _WIDTH[k], default=None) if direct else None
     here = f"{address:08X}"
-    if content == "text":
+    if content == "text" and not rows and (not direct or kind == "u8" and len(direct) < len(uses)):
         return Global(address, "table", "u8", f"text_{here}")
     if content == "methods":
         return Global(address, "table", "u32", f"methods_{here}")
@@ -123,7 +144,9 @@ def _declare(address: int, uses: Sequence[Use], known: Known, content: str) -> G
 
 
 def declare(found: Mapping[int, Sequence[Use]], known: Known, content: Mapping[int, str], old: Mapping[int, Global] | None = None) -> dict[int, Global]:
-    return {**{a: _declare(a, uses, known, content.get(a, "")) for a, uses in sorted(found.items())}, **(old or {})}
+    """The variables of a table: what it had, and the new addresses. Half an address (a leftover of how the original loads one) is none."""
+    return {**{a: _declare(a, uses, known, content.get(a, "")) for a, uses in sorted(found.items())
+               if a & 0xFFFF or any(u.what not in ("address", "unknown", "choice") or u.kind.startswith("Ptr<") for u in uses)}, **(old or {})}
 
 
 def _written(g: Global, u: Use, known: Known, code: str) -> str:
@@ -140,6 +163,8 @@ def _written(g: Global, u: Use, known: Known, code: str) -> str:
         if member and member[1] == "float" and u.kind == "u32":
             return f"bits({place}{member[0].replace('.', '->', 1)})"
         return ""
+    if u.what == "choice":
+        return f"{at if g.shape == 'table' else f'({at})'}.address"
     asked = re.fullmatch(r"Ptr<(.+)>", u.kind)
     return f"pointer_cast<{asked[1]}>({at})" if asked and asked[1] != g.kind else at
 
@@ -222,7 +247,7 @@ def contents(elf: bytes, addresses: Iterable[int]) -> dict[int, str]:
         text = bytes(memory[at:end])
         if at in pointers and struct.unpack_from("<I", memory, at)[0] < TEXT_END:  # the first two words of a list, for the compiler, are before it
             found[address] = "methods"
-        elif text and at not in pointers and all(32 <= c < 127 or c in b"\t\n\r" for c in text) and not any(memory[end:(end + 4) & ~3]):
+        elif len(text) > 1 and at not in pointers and all(32 <= c < 127 or c in b"\t\n\r" for c in text) and not any(memory[end:(end + 4) & ~3]):
             found[address] = "text"
     return found
 

@@ -15,6 +15,8 @@ GT_STRUCT(Object_Big, 0x20) {
     GT_STRUCT_BEGIN(Object_Big, 0x20)
     GT_MEMBER(Object_Pair, f0, 0x0);
     GT_MEMBER(u8, f10, 0x10);
+    GT_MEMBER(Ptr<Object_Pair>, f14, 0x14);
+    GT_MEMBER(Ptr<Object_Big>[2], f18, 0x18);
 };
 """
 CALLS = """
@@ -123,7 +125,7 @@ def test_a_name_with_evidence_is_kept():
 
 
 def test_what_the_file_has_at_an_address():
-    data = bytes(8) + struct.pack("<2I", 0x100, 0) + b"wheel\0\0\0" + b"a\x01\0\0" + struct.pack("<I", 0x20)
+    data = bytes(8) + struct.pack("<2I", 0x100, 0) + b"wheel\0\0\0" + b"a\0\0\0" + struct.pack("<I", 0x20)
     relocations = struct.pack("<4I", 8, 2, 28, 2)
     header, program = 52, 32
     at_data, at_rel = header + program, header + program + len(data)
@@ -134,3 +136,24 @@ def test_what_the_file_has_at_an_address():
     sections = struct.pack("<10I", 0, 1, 2, 0, at_data, len(data), 0, 0, 0, 0) + struct.pack("<10I", 0, 9, 0, 0, at_rel, len(relocations), 0, 0, 0, 0)
     base = 0x08804000
     assert contents(bytes(elf) + sections, [base + o for o in (0, 8, 16, 18, 24, 28, 0x1000)]) == {base + 8: "methods", base + 16: "text", base + 18: "text", base + 28: "methods"}
+
+
+def test_a_number_that_looks_like_a_text_and_is_read_is_a_number():
+    lines, table = run("const u32 level = u8_at(game, 0x08CDE66Fu);", "takes_number(game, 0x08CDE700u);", "return u8_at(game, 0x08CDE700u);", content={0x08CDE66F: "text", 0x08CDE700: "text"})
+    assert lines == ["const u32 level = g_08CDE66F;", "takes_number(game, text_08CDE700);", "return text_08CDE700[0u];"]
+
+
+def test_the_upper_half_of_an_address_is_no_address():
+    lines, table = run("if (i == 0u) return 0x08D40000u;", "return word(game, 0x08D50000u);")
+    assert lines == ["if (i == 0u) return 0x08D40000u;", "return g_08D50000;"] and list(table) == [0x08D50000]
+
+
+def test_a_field_that_is_a_pointer_gets_one():
+    lines, _ = run("const Ptr<Object_Big> big = self;", "big->f14 = 0x08D69174u;", "big->f18[1u]->f14 = 0x08D69174u;", "big->f0.f0 = 0x08D69174u;", "big->f14 == 0x08D69174u;", "return 0u;")
+    assert lines[1:5] == ["big->f14 = pointer_cast<Object_Pair>(data_08D69174);", "big->f18[1u]->f14 = pointer_cast<Object_Pair>(data_08D69174);",
+                          "big->f0.f0 = data_08D69174;", "big->f14 == data_08D69174;"]
+
+
+def test_one_of_two_values():
+    lines, _ = run("put(game, 0x08D69180u, 1u);", "return i != 0u ? 0x08D69174u : 0x08D69180u;")
+    assert lines[1] == "return i != 0u ? data_08D69174.address : (&g_08D69180).address;"
