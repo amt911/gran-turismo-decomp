@@ -204,8 +204,9 @@ def convert(source: str, table: Mapping[int, Global], known: Known) -> str:
             edits.append((u.start, u.end, new))
             if u.what.endswith("load") and (auto := re.search(r"\bauto \w+ = $", clean[:u.start])) and clean[u.end:u.end + 1] == ";":
                 edits.append((auto.start(), auto.start() + 4, _RESULT[u.kind]))
+    taken = re.search(r"[\w>*&] \*?&?bits\b *[=;,){]", clean)  # a variable called like the function
     for start, end, new in sorted(edits, reverse=True):
-        source = source[:start] + new + source[end:]
+        source = source[:start] + (re.sub(r"\bbits\(", "gt::bits(", new) if taken else new) + source[end:]
     if wanted := "".join(line for page in sorted(pages) if (line := f'#include "gt/globals/{page}.hpp"\n') not in source):
         first = source.index("#include")
         source = source[:first] + wanted + source[first:]

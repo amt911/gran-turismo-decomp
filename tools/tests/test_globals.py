@@ -47,6 +47,11 @@ def test_a_float_that_is_copied_as_a_word():
     assert lines == ["g_08D69174 = 1.0f;", "return bits(g_08D69174);"]
 
 
+def test_a_source_with_a_variable_called_bits():
+    lines, _ = run("put_float(game, 0x08D69174u, 1.0f);", "const u32 bits = word(game, 0x08D69174u);", "return bits;")
+    assert lines == ["g_08D69174 = 1.0f;", "const u32 bits = gt::bits(g_08D69174);", "return bits;"]
+
+
 def test_two_widths_are_the_wider_one_and_the_address():
     lines, table = run("put(game, 0x08D69174u, 0u);", "return u8_at(game, 0x08D69174u);")
     assert table[0x08D69174].kind == "u32" and lines == ["g_08D69174 = 0u;", "return u8_at(game, &g_08D69174);"]
