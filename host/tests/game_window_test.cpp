@@ -85,7 +85,9 @@ int main() {
 
     // The stacks of the threads: memory of the window that the PSP does not have.
     const auto stacks = window->stacks();
-    check(stacks.size() == 0x4000000u && stacks.data() == reinterpret_cast<const volatile std::uint8_t *>(&at(0x0C000000u)), "64 MB at 0x0C000000");
+    check(stacks.size() == 0x3F00000u && stacks.data() == reinterpret_cast<const volatile std::uint8_t *>(&at(0x00100000u)), "63 MB at 0x00100000");
+    // The game's memset (08B36018) and memcpy take an address with bit 26 for video memory and leave its blocks of 64 bytes out.
+    check(((gt::GameWindow::kStacks | (gt::GameWindow::kStacks + stacks.size() - 1u)) & 0x04000000u) == 0u, "no address of a variable looks like video memory");
     const auto outside = [&](std::uint32_t address) {
         try {
             (void)memory.load32(address);
@@ -94,18 +96,19 @@ int main() {
         }
         return false;
     };
-    check(outside(0x0C000000u), "GuestMemory does not know them by itself");
-    memory.give(0x0C000000u, stacks);
-    at(0x0C123450u) = 0x99AABBCCu;
-    check(memory.load32(0x0C123450u) == 0x99AABBCCu && memory.load16(0x0C123452u) == 0x99AAu && memory.load8(0x0C123451u) == 0xBBu, "and reads them once told");
-    check(memory.aot_load32(0x0C123450u) == 0x99AABBCCu && memory.raw_pointer(0x0C123450u, 4u) == stacks.data() + 0x123450u, "in every way");
-    memory.store32(0x0FFFFFFCu, 1u);
-    memory.aot_store32(0x0C000000u, 2u);
-    check(at(0x0FFFFFFCu) == 1u && at(0x0C000000u) == 2u, "from the first word to the last");
-    memory.store32(0x08900010u, 0x01020304u);
-    memory.aot_copy_lz_match(0x0C123454u, 0x08900010u, 4u);
-    check(at(0x0C123454u) == 0x01020304u, "a copy from the main memory");
-    check(outside(0x0BFFFFFCu) && outside(0x10000000u) && !memory.contains(0x0FFFFFFEu, 4u), "and nothing around them");
+    check(outside(0x00100000u), "GuestMemory does not know them by itself");
+    memory.give(0x00100000u, stacks);
+    at(0x00223450u) = 0x99AABBCCu;
+    check(memory.load32(0x00223450u) == 0x99AABBCCu && memory.load16(0x00223452u) == 0x99AAu && memory.load8(0x00223451u) == 0xBBu, "and reads them once told");
+    check(memory.aot_load32(0x00223450u) == 0x99AABBCCu && memory.raw_pointer(0x00223450u, 4u) == stacks.data() + 0x123450u, "in every way");
+    memory.store32(0x03FFFFFCu, 1u);
+    memory.aot_store32(0x00100000u, 2u);
+    check(at(0x03FFFFFCu) == 1u && at(0x00100000u) == 2u, "from the first word to the last");
+    at(0x00223450u) = 0x01020304u;
+    memory.aot_copy_lz_match(0x00223454u, 0x00223450u, 4u);
+    memory.aot_copy_lz_match(0x08900010u, 0x00223450u, 4u);
+    check(at(0x00223454u) == 0x01020304u && at(0x08900010u) == 0x01020304u, "a copy inside them, and one to the main memory");
+    check(outside(0x000FFFFCu) && outside(0x0C000000u) && !memory.contains(0x03FFFFFEu, 4u), "and nothing around them");
     psprecomp::Runtime own;
     own.memory().store32(0x08900000u, 1u);
     check(own.memory().load32(0x08900000u) == 1u && at(0x08900000u) == 0x11223344u, "a GuestMemory with its own memory is apart");

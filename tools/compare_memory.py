@@ -16,7 +16,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 BASE = 0x08800000  # where a dump starts (host/pad_script.cpp)
-NATIVE_STACKS = (0x0C000000, 0x10000000)  # host/game_window.hpp
+NATIVE_STACKS = (0x00100000, 0x04000000)  # host/game_window.hpp
 _PAGE = 4096
 
 Range = tuple[int, int]
