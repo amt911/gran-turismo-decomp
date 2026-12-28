@@ -10,6 +10,8 @@
 # GT_FORMS_PLAIN=DIR and GT_FORMS_CHECKED=DIR compare other builds: build-based, or both with -DGT_FRAME_PATTERN=ON. Those fill every new frame with the
 # byte of the environment (GT_FRAME_PATTERN=0x5A), so a variable that the game reads before it writes it has one value in both forms and any difference
 # left is a mistake of ours. Without it such a variable differs by itself: last bits of a coordinate, the unused half of a word.
+# Before and after a change: give it two builds of the checked form. Two plain ones also differ in the addresses of variables that the game keeps in its
+# memory, which are in the stack of each program (16 bytes of distance when a frame grows).
 # GT_FORMS_JOBS=N runs at once (6) and GT_FORMS_SECONDS=N for each (1200): with more runs than cores each one needs longer.
 # GT_FORMS_CALLS=N calls to the system are written (40 million). A run that makes more counts as different, and says so.
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
