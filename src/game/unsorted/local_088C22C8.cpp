@@ -58,9 +58,8 @@ GT_FUNCTION(0x088C22C8u, func_088C22C8, Void, (Game &game, Ptr<Object_088BBA00_1
         const u32 countdown = state->f52;
         if (countdown != 0u) state->f52 = countdown - 1u;
         const Ptr<Object_088C22C8_entry> entry = func_088DF13C(game, inner->f8, inner->fC);
-        const u32 flags = state->f2;
-        if (entry->f25 != 0u && (flags & 2u) == 0u) {
-            state->f2 = flags | 2u;
+        if (entry->f25 != 0u && (state->f2 & 2u) == 0u) {
+            state->f2 = state->f2 | 2u;
             state->f52 = 0x78u;
             const Ptr<Object_088BBED4> member = self->f1C;
             const u32 answer = func_088BF760(game, member, inner);

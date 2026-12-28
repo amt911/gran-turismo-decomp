@@ -758,7 +758,7 @@ GT_FUNCTION(0x089F3108u, func_089F3108, Word, (Game &game, Ptr<Object_089E1C90> 
             temp = frame.at(0x38u - 8u * k);
             func_089E4C14(game, temp, &g_08CF6ED8);
         }
-        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, temp));
+        if (slot != temp) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, temp));
         result = gt_core_holder_destroy(game, temp);
     }
     return result;
