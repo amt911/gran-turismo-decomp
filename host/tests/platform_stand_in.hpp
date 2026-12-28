@@ -1,10 +1,13 @@
-// What the answers of host/platform/ ask the kernel, the script of the buttons and what plays the sound, for tests that have none of them.
+// What the answers of host/platform/ ask the kernel, the script of the buttons and what plays the sound and shows the pictures, for tests that have none of them.
 #pragma once
 
+#include "ge_gpu_backend.hpp"
 #include "lcs_audio_output.hpp"
 #include "pad_script.hpp"
 #include "platform/console.hpp"
+#include "texture_dump.hpp"
 
+#include <utility>
 #include <vector>
 
 inline std::uint64_t noted_place = 0u;  // where the game last went in a file
@@ -29,3 +32,9 @@ void lcs::audio_output_submit(std::span<const std::int16_t> pcm, std::uint32_t, 
     heard.push_back({channel, stereo, left, right, start, {pcm.begin(), pcm.end()}});
 }
 void lcs::audio_output_reset_channel(std::uint32_t) { ++channels_emptied; }
+
+inline std::vector<std::pair<gt::u32, std::size_t>> pictures_written;  // where, and how many bytes
+
+void lcs::ge_gpu_backend_note_guest_write(std::uint32_t address, std::uint32_t bytes) noexcept { pictures_written.emplace_back(address, bytes); }
+bool gt::texture_dump::enabled() noexcept { return false; }
+void gt::texture_dump::note_video(std::uint32_t, std::size_t) {}

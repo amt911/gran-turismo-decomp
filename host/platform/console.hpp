@@ -27,6 +27,13 @@ void store(u32 address, const Record &record) {
     memory().copy_in(address, {reinterpret_cast<const std::uint8_t *>(&record), sizeof record});
 }
 
+template <class Record>
+Record load(u32 address) {
+    Record record;
+    memory().copy_out(address, {reinterpret_cast<std::uint8_t *>(&record), sizeof record});
+    return record;
+}
+
 inline void store64(u32 address, std::uint64_t value) { store(address, value); }
 inline std::uint64_t load64(u32 address) { return memory().load32(address) | static_cast<std::uint64_t>(memory().load32(address + 4u)) << 32; }
 

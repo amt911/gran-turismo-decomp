@@ -226,6 +226,73 @@ void register_by_number(Runtime &runtime) {
     // sceMp3Decode: this host does not have it (absent_answers.cpp)
     // sceMp3CheckStreamDataNeeded: this host does not have it (absent_answers.cpp)
     // sceMp3ReleaseMp3Handle: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("sceMpeg", 0x0E3C2E9Du,  // sceMpegAvcDecode
+        [](Runtime &, Registers &registers) {
+            give(registers, host::mpeg_avc_decode(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8)));
+        });
+    runtime.register_hle("sceMpeg", 0x13407F13u,  // sceMpegRingbufferDestruct
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_ringbuffer_destruct(word(registers, 4))); });
+    runtime.register_hle("sceMpeg", 0x167AFD9Eu,  // sceMpegInitAu
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_init_au(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceMpeg", 0x21FF80E4u,  // sceMpegQueryStreamOffset
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_query_stream_offset(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceMpeg", 0x37295ED8u,  // sceMpegRingbufferConstruct
+        [](Runtime &, Registers &registers) {
+            give(registers, host::mpeg_ringbuffer_construct(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers,
+                8), word(registers, 9)));
+        });
+    runtime.register_hle("sceMpeg", 0x42560F23u,  // sceMpegRegistStream
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_register_stream(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceMpeg", 0x4571CC64u,  // sceMpegAvcDecodeFlush
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_avc_decode_flush(word(registers, 4))); });
+    runtime.register_hle("sceMpeg", 0x591A4AA2u,  // sceMpegUnRegistStream
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_unregister_stream(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceMpeg", 0x606A4649u,  // sceMpegDelete
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_delete(word(registers, 4))); });
+    runtime.register_hle("sceMpeg", 0x611E9E11u,  // sceMpegQueryStreamSize
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_query_stream_size(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceMpeg", 0x682A619Bu,  // sceMpegInit
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_init()); });
+    runtime.register_hle("sceMpeg", 0x800C44DFu,  // sceMpegAtracDecode
+        [](Runtime &, Registers &registers) {
+            give(registers, host::mpeg_atrac_decode(word(registers, 4), word(registers, 5), word(registers, 6), number(registers, 7)));
+        });
+    runtime.register_hle("sceMpeg", 0x874624D6u,  // sceMpegFinish
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_finish()); });
+    runtime.register_hle("sceMpeg", 0x8C1E027Du,  // sceMpegGetPcmAu
+        [](Runtime &, Registers &registers) {
+            give(registers, host::mpeg_get_pcm_au(word(registers, 4), number(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("sceMpeg", 0xA11C7026u,  // sceMpegAvcDecodeMode
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_avc_decode_mode(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceMpeg", 0xA780CF7Eu,  // sceMpegMallocAvcEsBuf
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_malloc_avc_es_buf(word(registers, 4))); });
+    // sceMpegRingbufferPut: a function of the game brings the packets (gt_kernel.cpp)
+    runtime.register_hle("sceMpeg", 0xB5F6DC87u,  // sceMpegRingbufferAvailableSize
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_ringbuffer_available_size(word(registers, 4))); });
+    runtime.register_hle("sceMpeg", 0xC02CF6B5u,  // sceMpegQueryPcmEsSize
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_query_pcm_es_size(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceMpeg", 0xC132E22Fu,  // sceMpegQueryMemSize
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_query_mem_size(number(registers, 4))); });
+    runtime.register_hle("sceMpeg", 0xCEB870B1u,  // sceMpegFreeAvcEsBuf
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_free_avc_es_buf(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceMpeg", 0xD7A29F46u,  // sceMpegRingbufferQueryMemSize
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_ringbuffer_query_mem_size(number(registers, 4))); });
+    runtime.register_hle("sceMpeg", 0xD8C5F121u,  // sceMpegCreate
+        [](Runtime &, Registers &registers) {
+            give(registers, host::mpeg_create(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8),
+                word(registers, 9), word(registers, 10)));
+        });
+    runtime.register_hle("sceMpeg", 0xE1CE83A7u,  // sceMpegGetAtracAu
+        [](Runtime &, Registers &registers) {
+            give(registers, host::mpeg_get_atrac_au(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("sceMpeg", 0xF8DCB679u,  // sceMpegQueryAtracEsSize
+        [](Runtime &, Registers &registers) { give(registers, host::mpeg_query_atrac_es_size(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceMpeg", 0xFE246728u,  // sceMpegGetAvcAu
+        [](Runtime &, Registers &registers) {
+            give(registers, host::mpeg_get_avc_au(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
     // sceNetTerm: this host does not have it (absent_answers.cpp)
     runtime.register_hle("sceNet", 0x39AF39A6u,  // sceNetInit
         [](Runtime &, Registers &registers) {
@@ -282,6 +349,34 @@ void register_by_number(Runtime &runtime) {
     // scePowerSetClockFrequency350: takes 150 ms (gt_kernel.cpp)
     runtime.register_hle("scePower", 0xFDB5BFE9u,  // scePowerGetCpuClockFrequencyInt
         [](Runtime &, Registers &registers) { give(registers, host::power_get_cpu_clock_frequency_int()); });
+    runtime.register_hle("scePsmf", 0x0BA514E5u,  // scePsmfGetVideoInfo
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_get_video_info(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("scePsmf", 0x2673646Bu,  // scePsmfVerifyPsmf
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_verify_psmf(word(registers, 4))); });
+    runtime.register_hle("scePsmf", 0x4BC9BDE0u,  // scePsmfSpecifyStream
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_specify_stream(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("scePsmf", 0x5B70FCC1u,  // scePsmfQueryStreamOffset
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_query_stream_offset(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("scePsmf", 0x68D42328u,  // scePsmfGetNumberOfSpecificStreams
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_get_number_of_specific_streams(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("scePsmf", 0x76D3AEBAu,  // scePsmfGetPresentationStartTime
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_get_presentation_start_time(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("scePsmf", 0x7C0E7AC3u,  // scePsmfGetEPWithTimestamp
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_get_ep_with_timestamp(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("scePsmf", 0x9553CC91u,  // scePsmfQueryStreamSize
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_query_stream_size(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("scePsmf", 0x971A3A90u,  // scePsmfCheckEPmap
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_check_ep_map(word(registers, 4))); });
+    runtime.register_hle("scePsmf", 0xBD8AE0D8u,  // scePsmfGetPresentationEndTime
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_get_presentation_end_time(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("scePsmf", 0xC22C8327u,  // scePsmfSetPsmf
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_set_psmf(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("scePsmf", 0xC7DB3A5Bu,  // scePsmfGetCurrentStreamType
+        [](Runtime &, Registers &registers) {
+            give(registers, host::psmf_get_current_stream_type(word(registers, 4), word(registers, 5), word(registers, 6)));
+        });
+    runtime.register_hle("scePsmf", 0xE1283895u,  // scePsmfGetPsmfVersion
+        [](Runtime &, Registers &registers) { give(registers, host::psmf_get_psmf_version(word(registers, 4))); });
     // sceNpDrmEdataSetupKey: this host does not have it (absent_answers.cpp)
     runtime.register_hle("scePspNpDrm_user", 0xA1336091u,  // sceNpDrmSetLicenseeKey
         [](Runtime &, Registers &registers) { give(registers, host::np_drm_set_licensee_key(word(registers, 4))); });

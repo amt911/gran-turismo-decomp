@@ -25,7 +25,7 @@ from tools.platform_table import TABLE, WIDE, Import, read_table
 HEADER = Path("host/platform/answers.hpp")
 ADAPTERS = Path("host/platform/by_number.cpp")
 ABSENT = Path("host/absent_answers.cpp")
-MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network", "sound")
+MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network", "sound", "films")
 # What does more than its answer. The answer is a function like the others; what goes around it is written by hand.
 BY_HAND = {"read": "after a read of the disc it gives the turn to another thread (gt_kernel.cpp)"}
 # What gives the turn to another thread before it answers: it is not a function that returns.
@@ -33,6 +33,7 @@ WAITS = {
     "ctrl_read_buffer_positive": "waits for the next picture (gt_kernel.cpp)",
     "power_set_clock_frequency": "takes 150 ms (gt_kernel.cpp)",
     "utility_load_module": "takes 25 ms (gt_kernel.cpp)",
+    "mpeg_ringbuffer_put": "a function of the game brings the packets (gt_kernel.cpp)",
     "audio_output_blocking": "waits until the buffer begins to sound (gt_kernel.cpp)",
     "audio_output_panned_blocking": "waits until the buffer begins to sound (gt_kernel.cpp)",
     "audio_output2_output_blocking": "waits as long as the buffer sounds (gt_kernel.cpp)",

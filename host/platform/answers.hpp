@@ -132,6 +132,46 @@ s32 sas_rev_evol(u32 core, u32 left, u32 right);  // __sceSasRevEVOL
 s32 sas_get_outputmode(u32 core);  // __sceSasGetOutputmode
 s32 sas_rev_von(u32 core, s32 dry, s32 wet);  // __sceSasRevVON
 
+// Films: PSMF files and the MPEG decoder.
+s32 mpeg_avc_decode(u32 mpeg, u32 unit, u32 frame_width, u32 buffer, u32 init);  // sceMpegAvcDecode
+s32 mpeg_ringbuffer_destruct(u32 ring);  // sceMpegRingbufferDestruct
+s32 mpeg_init_au(u32 mpeg, u32 buffer, u32 unit);  // sceMpegInitAu
+s32 mpeg_query_stream_offset(u32 mpeg, u32 header, u32 offset);  // sceMpegQueryStreamOffset
+s32 mpeg_ringbuffer_construct(u32 ring, u32 packets, u32 data, u32 bytes, u32 callback, u32 callback_argument);  // sceMpegRingbufferConstruct
+s32 mpeg_register_stream(u32 mpeg, u32 stream, u32 number);  // sceMpegRegistStream
+s32 mpeg_avc_decode_flush(u32 mpeg);  // sceMpegAvcDecodeFlush
+s32 mpeg_unregister_stream(u32 mpeg, s32 stream);  // sceMpegUnRegistStream
+s32 mpeg_delete(u32 mpeg);  // sceMpegDelete
+s32 mpeg_query_stream_size(u32 header, u32 bytes);  // sceMpegQueryStreamSize
+s32 mpeg_init();  // sceMpegInit
+s32 mpeg_atrac_decode(u32 mpeg, u32 unit, u32 buffer, s32 init);  // sceMpegAtracDecode
+s32 mpeg_finish();  // sceMpegFinish
+s32 mpeg_get_pcm_au(u32 mpeg, s32 stream, u32 unit, u32 attributes);  // sceMpegGetPcmAu
+s32 mpeg_avc_decode_mode(u32 mpeg, u32 mode);  // sceMpegAvcDecodeMode
+s32 mpeg_malloc_avc_es_buf(u32 mpeg);  // sceMpegMallocAvcEsBuf
+s32 mpeg_ringbuffer_available_size(u32 ring);  // sceMpegRingbufferAvailableSize
+s32 mpeg_query_pcm_es_size(u32 mpeg, u32 elementary_bytes, u32 output_bytes);  // sceMpegQueryPcmEsSize
+s32 mpeg_query_mem_size(s32 mode);  // sceMpegQueryMemSize
+s32 mpeg_free_avc_es_buf(u32 mpeg, s32 buffer);  // sceMpegFreeAvcEsBuf
+u32 mpeg_ringbuffer_query_mem_size(s32 packets);  // sceMpegRingbufferQueryMemSize
+s32 mpeg_create(u32 mpeg, u32 data, u32 bytes, u32 ring, u32 frame_width, u32 mode, u32 ddr_top);  // sceMpegCreate
+s32 mpeg_get_atrac_au(u32 mpeg, u32 stream, u32 unit, u32 attributes);  // sceMpegGetAtracAu
+s32 mpeg_query_atrac_es_size(u32 mpeg, u32 elementary_bytes, u32 output_bytes);  // sceMpegQueryAtracEsSize
+s32 mpeg_get_avc_au(u32 mpeg, u32 stream, u32 unit, u32 attributes);  // sceMpegGetAvcAu
+s32 psmf_get_video_info(u32 psmf, u32 info);  // scePsmfGetVideoInfo
+s32 psmf_verify_psmf(u32 header);  // scePsmfVerifyPsmf
+s32 psmf_specify_stream(u32 psmf, s32 stream);  // scePsmfSpecifyStream
+s32 psmf_query_stream_offset(u32 header, u32 offset);  // scePsmfQueryStreamOffset
+s32 psmf_get_number_of_specific_streams(u32 psmf, s32 type);  // scePsmfGetNumberOfSpecificStreams
+s32 psmf_get_presentation_start_time(u32 psmf, u32 time);  // scePsmfGetPresentationStartTime
+s32 psmf_get_ep_with_timestamp(u32 psmf, u32 time, u32 entry);  // scePsmfGetEPWithTimestamp
+s32 psmf_query_stream_size(u32 header, u32 bytes);  // scePsmfQueryStreamSize
+s32 psmf_check_ep_map(u32 psmf);  // scePsmfCheckEPmap
+s32 psmf_get_presentation_end_time(u32 psmf, u32 time);  // scePsmfGetPresentationEndTime
+s32 psmf_set_psmf(u32 psmf, u32 header);  // scePsmfSetPsmf
+s32 psmf_get_current_stream_type(u32 psmf, u32 type, u32 channel);  // scePsmfGetCurrentStreamType
+s32 psmf_get_psmf_version(u32 psmf);  // scePsmfGetPsmfVersion
+
 // Buttons and stick.
 s32 ctrl_set_sampling_mode(u32 mode);  // sceCtrlSetSamplingMode
 s32 ctrl_set_sampling_cycle(u32 cycle);  // sceCtrlSetSamplingCycle

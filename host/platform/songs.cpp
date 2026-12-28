@@ -162,7 +162,7 @@ s32 free_place() {
 }
 
 // The song whose beginning is in `buffer`. The game will bring the rest to the same buffer, round and round.
-s32 load(s32 number, u32 buffer, u32 bytes) {
+s32 load_song(s32 number, u32 buffer, u32 bytes) {
     if (bytes < 12u || !memory().contains(buffer, bytes)) return kUnknownFormat;
     Bytes beginning(bytes);
     memory().copy_out(buffer, beginning);
@@ -204,9 +204,9 @@ s32 host::atrac_get_atrac_id(u32 codec) {
     return number;
 }
 
-s32 host::atrac_set_data_and_get_id(u32 buffer, u32 bytes) { return load(-1, buffer, bytes); }
+s32 host::atrac_set_data_and_get_id(u32 buffer, u32 bytes) { return load_song(-1, buffer, bytes); }
 
-s32 host::atrac_set_data(s32 atrac, u32 buffer, u32 bytes) { return !song_of(atrac) ? kNoSuchSong : std::min(load(atrac, buffer, bytes), 0); }
+s32 host::atrac_set_data(s32 atrac, u32 buffer, u32 bytes) { return !song_of(atrac) ? kNoSuchSong : std::min(load_song(atrac, buffer, bytes), 0); }
 
 s32 host::atrac_release_atrac_id(s32 atrac) {
     if (!song_of(atrac)) return kNoSuchSong;

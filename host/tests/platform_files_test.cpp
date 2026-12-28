@@ -52,7 +52,7 @@ int main() {
     fs::create_directories(base / "saves");
     std::ofstream(base / "disc/USRDIR/beta.bin") << "0123456789";
     std::ofstream(base / "disc/USRDIR/Alpha.dat") << std::string(2048u, 'a') + "end of alpha";
-    std::ofstream(base / "disc/USRDIR/film.vol") << "....PSMF0015";
+    std::ofstream(base / "disc/USRDIR/gamma.vol") << "....0015";
 
     psprecomp::Runtime rt;
     runtime = &rt;
@@ -97,7 +97,6 @@ int main() {
     check(host::dread(directory, kRecord) == 0, "no more names");
     check(host::dread(directory, 0x10u) == kNotOpen && host::dread(99, kRecord) == kNotOpen, "no memory for the name, no directory");
     check(host::dclose(directory) == 0 && host::dclose(directory) == kNotOpen, "closed once");
-    check(host::disc_files().size() == 3u && host::disc_files().begin()->second.bytes == 2060u, "the host knows the files it saw");
 
     // By their place on the disc.
     const s32 by_place = host::open(text("disc0:/sce_lbn0x22_size0xa"), 1, 0);
@@ -118,13 +117,6 @@ int main() {
     check(memory.load16(kRecord + 0x10u) >= 2024u && memory.load16(kRecord + 0x20u) == memory.load16(kRecord + 0x10u) && memory.load16(kRecord + 0x32u) - 1u < 12u, "and its three dates");
     check(host::getstat(text("disc0:/USRDIR/INNER"), kRecord) == 0 && memory.load32(kRecord) == 0x11FFu && memory.load32(kRecord + 4u) == 0x10u && memory.load32(kRecord + 8u) == 0u, "a directory");
 
-    // Where a film came from.
-    const s32 archive = host::open(text("disc0:/USRDIR/FILM.VOL"), 1, 0);
-    check(host::lseek(archive, 4, 0) == 4 && host::read(archive, kData, 8) == 8, "the start of a film inside an archive");
-    const host::PlaceInFile *film = host::film_read_into(kData);
-    check(film != nullptr && film->offset == 4u && film->path.filename() == "film.vol", "the host knows which one");
-    check(host::film_read_into(kData + 4u) == nullptr, "and nothing about other places");
-
     // The folder of the saved games.
     check(host::mkdir(text("ms0:/PSP/SAVEDATA/NEW"), 0777) == 0 && fs::is_directory(base / "saves/NEW"), "a folder is made");
     std::ofstream(base / "saves/NEW/A") << "a";
@@ -133,17 +125,18 @@ int main() {
     check(host::remove(text("ms0:/PSP/SAVEDATA/NEW/B")) == 0 && host::rmdir(text("ms0:/PSP/SAVEDATA/NEW")) == 0 && !fs::exists(base / "saves/NEW"), "they are deleted");
 
     // The disc, the devices, the standard files.
+    const s32 gamma = host::open(text("disc0:/USRDIR/GAMMA.VOL"), 1, 0);
     memory.store32(kRecord + 4u, 0u);
     check(host::umd_get_disc_info(kRecord) == 0 && memory.load32(kRecord + 4u) == 0x10u && host::umd_check_medium() == 1 && host::umd_get_drive_stat() == 0x32u, "the disc is in and is a game");
     check(host::umd_activate(1, text("disc0:")) == 0 && asked_for_the_disc == 1, "the game asks for the disc");
     check(host::devctl(text("ms0:"), 0x02425818u, kData, 4, 0u, 0) == kBadArgument, "no device takes commands");
-    check(host::ioctl(archive, 0x04100001u, kData, 16, 0u, 0) == static_cast<s32>(0x8001B000u), "nor does a file");
+    check(host::ioctl(gamma, 0x04100001u, kData, 16, 0u, 0) == static_cast<s32>(0x8001B000u), "nor does a file");
     check(host::standard_input() == 0 && host::standard_output() == 1 && host::standard_error() == 2, "the standard files");
 
     // By library and number, from the registers.
     host::register_by_number(rt);
     auto registers = rt.cpu();
-    registers.set_gpr(4, static_cast<u32>(archive));
+    registers.set_gpr(4, static_cast<u32>(gamma));
     registers.set_gpr(5, 0x12345678u);  // nobody reads it: the place takes the next pair
     registers.set_gpr(6, 0x2A05F200u), registers.set_gpr(7, 1u);  // 5,000,000,000
     registers.set_gpr(8, 0u);
@@ -154,7 +147,7 @@ int main() {
     check(registers.gpr[2] == 0x80010009u && registers.gpr[3] == 0xFFFFFFFFu, "its error fills both");
 
     host::start_files([] {});
-    check(!host::is_open(archive) && host::disc_files().empty() && host::film_read_into(kData) == nullptr, "a new start has nothing open");
+    check(!host::is_open(gamma), "a new start has nothing open");
     fs::remove_all(base);
     if (failures == 0) std::puts("platform_files: ok");
     return failures == 0 ? 0 : 1;

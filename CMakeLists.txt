@@ -152,6 +152,7 @@ add_library(gt_platform OBJECT
     host/platform/controls.cpp
     host/platform/dialogs.cpp
     host/platform/files.cpp
+    host/platform/films.cpp
     host/platform/modules.cpp
     host/platform/network.cpp
     host/platform/saved_games.cpp
@@ -160,7 +161,10 @@ add_library(gt_platform OBJECT
     host/platform/voices.cpp
     host/atrac_decoder.cpp
     host/audio_dump.cpp
+    host/movie_decoder.cpp
     host/own_module.cpp
+    host/ps_demux.cpp
+    host/psmf.cpp
     host/psp_savedata_crypto.cpp
     host/saves_folder.cpp
     host/utility_dialog.cpp
@@ -185,10 +189,6 @@ add_library(gt_host_objs OBJECT
     host/game_window.cpp
     host/kernel_isolation.cpp
     host/ge_trace.cpp
-    host/psmf.cpp
-    host/psmf_hle.cpp
-    host/ps_demux.cpp
-    host/movie_decoder.cpp
     host/dirty_pages.cpp
     host/pgf.cpp
     host/font_hle.cpp
@@ -199,7 +199,6 @@ add_library(gt_host_objs OBJECT
     host/pad_sequence.cpp
     host/gt_kernel.cpp
     host/absent_answers.cpp
-    "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
     host/gt_ge_exec.cpp
     host/texture_dump.cpp
     host/texture_name.cpp
@@ -523,7 +522,7 @@ foreach(answers absent_answers saves_folder utility_dialog)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
-foreach(answers own_module platform_console platform_dialogs platform_files platform_sound)
+foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_sound)
     add_executable(${answers}_tests host/tests/${answers}_test.cpp $<TARGET_OBJECTS:gt_platform>)
     target_include_directories(${answers}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)

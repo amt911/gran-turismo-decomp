@@ -28,8 +28,6 @@
 #include "diff_harness.hpp"
 #include "pad_script.hpp"
 #include "host_hooks.hpp"
-#include "atrac_decoder.hpp"
-#include "lcs_media_decoder.hpp"
 #include "vblank_pacer.hpp"
 #include "lcs_profile.hpp"
 #include "display_window.hpp"
@@ -41,7 +39,6 @@
 #include "lcs_frame_limit.hpp"
 #include "lcs_lang.hpp"
 #include "lcs_menu.hpp"
-#include "psmf_hle.hpp"
 #include "font_hle.hpp"
 #include "absent_answers.hpp"
 #include "thread_stack.hpp"
@@ -52,14 +49,13 @@
 #include "platform/dialogs.hpp"
 #include "platform/files.hpp"
 #include "platform/saved_games.hpp"
+#include "platform/films.hpp"
 #include "platform/sound.hpp"
 #include "platform/user_memory.hpp"
 #include "fiber.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 #include "ge_trace.hpp"
-#include "movie_decoder.hpp"
-#include "ps_demux.hpp"
 
 #include "psprecomp/common.hpp"
 
@@ -266,196 +262,6 @@ void notify_umd_callback() {
         umd_callback_notified = true;
     }
 }
-struct MpegStreamState {
-    std::uint32_t type{};
-    std::uint32_t number{};
-};
-
-struct ParsedPsmfHeader {
-    std::uint32_t raw_version{};
-    std::uint32_t stream_offset{};
-    std::uint32_t stream_size{};
-    std::uint64_t first_timestamp{};
-    std::uint64_t last_timestamp{};
-    std::uint32_t width{};
-    std::uint32_t height{};
-};
-
-struct MpegContextState {
-    std::uint32_t ring_address{};
-    std::unordered_map<std::uint32_t, MpegStreamState> streams;
-    std::array<bool, 2> avc_es_buffers{};
-    std::uint32_t video_au_count{};
-    std::uint32_t audio_au_count{};
-    ParsedPsmfHeader header{};
-    bool analyzed{};
-    std::filesystem::path source_path;
-    VideoStreamDecoder video;
-    bool video_eof{};
-    PmfAudioDecoder audio;
-    std::filesystem::path audio_source;
-    // GT: no file to decode from (see source_path), so pictures are decoded from the packets the
-    // game puts in the ring buffer.
-    std::unique_ptr<gt::MovieDecoder> movie;
-    // ... and the sound from the same packets: their ATRAC3plus stream, decoded one frame per
-    // sceMpegAtracDecode.
-    gt::Atrac3pFramer movie_audio;
-    gt::AtracFrameDecoder movie_atrac;
-};
-
-// One ATRAC3plus frame of the movie in the ring buffer (GT) as 16-bit stereo PCM: 2048 samples, the
-// 8192 bytes sceMpegAtracDecode writes. Returns the bytes decoded, 0 while no frame is queued.
-std::size_t decode_movie_audio(MpegContextState &mpeg, std::span<std::uint8_t> pcm) {
-    std::vector<std::uint8_t> frame;
-    if (!mpeg.movie_audio.next(frame)) return 0u;
-    if (!mpeg.movie_atrac.is_open()) {
-        const auto block_align = static_cast<std::uint32_t>(mpeg.movie_audio.frame_size() -
-                                                            gt::Atrac3pFramer::kHeaderSize);
-        if (!mpeg.movie_atrac.open(2u, 44100u, block_align)) return 0u;  // PSMF audio: 44.1 kHz stereo
-    }
-    const std::vector<std::int16_t> samples = mpeg.movie_atrac.decode(frame);
-    const std::size_t bytes = std::min(pcm.size(), samples.size() * sizeof(std::int16_t));
-    std::memcpy(pcm.data(), samples.data(), bytes);
-    return bytes;
-}
-
-std::uint32_t read_be32(std::span<const std::uint8_t> bytes, std::size_t offset) {
-    return (static_cast<std::uint32_t>(bytes[offset]) << 24u) |
-        (static_cast<std::uint32_t>(bytes[offset + 1u]) << 16u) |
-        (static_cast<std::uint32_t>(bytes[offset + 2u]) << 8u) |
-        static_cast<std::uint32_t>(bytes[offset + 3u]);
-}
-
-std::uint64_t read_psmf_timestamp(std::span<const std::uint8_t> bytes, std::size_t offset) {
-    return static_cast<std::uint64_t>(bytes[offset + 5u]) |
-        (static_cast<std::uint64_t>(bytes[offset + 4u]) << 8u) |
-        (static_cast<std::uint64_t>(bytes[offset + 3u]) << 16u) |
-        (static_cast<std::uint64_t>(bytes[offset + 2u]) << 24u) |
-        (static_cast<std::uint64_t>(bytes[offset + 1u]) << 32u) |
-        (static_cast<std::uint64_t>(bytes[offset]) << 36u);
-}
-
-bool parse_psmf_header(std::span<const std::uint8_t> bytes, ParsedPsmfHeader &header) {
-    if (bytes.size() < 2048u || bytes[0] != 'P' || bytes[1] != 'S' ||
-        bytes[2] != 'M' || bytes[3] != 'F') return false;
-    header.raw_version = static_cast<std::uint32_t>(bytes[4]) |
-        (static_cast<std::uint32_t>(bytes[5]) << 8u) |
-        (static_cast<std::uint32_t>(bytes[6]) << 16u) |
-        (static_cast<std::uint32_t>(bytes[7]) << 24u);
-    const bool known_version = header.raw_version == 0x32313030u ||
-        header.raw_version == 0x33313030u || header.raw_version == 0x34313030u ||
-        header.raw_version == 0x35313030u;
-    if (!known_version) return false;
-    header.stream_offset = read_be32(bytes, 8u);
-    header.stream_size = read_be32(bytes, 12u);
-    header.first_timestamp = read_psmf_timestamp(bytes, 0x54u);
-    header.last_timestamp = read_psmf_timestamp(bytes, 0x5Au);
-    header.width = static_cast<std::uint32_t>(bytes[142u]) * 16u;
-    header.height = static_cast<std::uint32_t>(bytes[143u]) * 16u;
-    return true;
-}
-
-void write_mpeg_timestamp(psprecomp::GuestMemory &memory, std::uint32_t address,
-                          std::uint64_t value) {
-    memory.store32(address, static_cast<std::uint32_t>(value >> 32u));
-    memory.store32(address + 4u, static_cast<std::uint32_t>(value));
-}
-
-std::filesystem::path identify_pmf_source(const ParsedPsmfHeader &parsed) {
-    const std::uint64_t expected_size =
-        static_cast<std::uint64_t>(parsed.stream_offset) + parsed.stream_size;
-    for (const auto &[key, file] : gt::host::disc_files()) {
-        if (file.bytes != expected_size) continue;
-        std::string extension = file.path.extension().string();
-        std::transform(extension.begin(), extension.end(), extension.begin(),
-                       [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
-        if (extension != ".PMF") continue;
-        std::array<std::uint8_t, 2048> candidate{};
-        std::ifstream input(file.path, std::ios::binary);
-        if (!input) continue;
-        input.read(reinterpret_cast<char *>(candidate.data()),
-                   static_cast<std::streamsize>(candidate.size()));
-        ParsedPsmfHeader candidate_header{};
-        if (!parse_psmf_header(candidate, candidate_header)) continue;
-        if (candidate_header.stream_offset == parsed.stream_offset &&
-            candidate_header.stream_size == parsed.stream_size &&
-            candidate_header.width == parsed.width &&
-            candidate_header.height == parsed.height) {
-            return file.path;
-        }
-    }
-    return {};
-}
-
-std::filesystem::path find_pmf_on_disc(const std::filesystem::path &root,
-                                       const ParsedPsmfHeader &parsed) {
-    const std::uint64_t expected_size =
-        static_cast<std::uint64_t>(parsed.stream_offset) + parsed.stream_size;
-    std::error_code error;
-    if (root.empty() || !std::filesystem::is_directory(root, error)) return {};
-    for (std::filesystem::recursive_directory_iterator it(root, error), end; it != end;
-         it.increment(error)) {
-        if (error) break;
-        if (!it->is_regular_file(error)) continue;
-        std::string extension = it->path().extension().string();
-        std::transform(extension.begin(), extension.end(), extension.begin(),
-                       [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
-        if (extension != ".PMF") continue;
-        if (std::filesystem::file_size(it->path(), error) != expected_size || error) continue;
-        std::array<std::uint8_t, 2048> candidate{};
-        std::ifstream input(it->path(), std::ios::binary);
-        if (!input) continue;
-        input.read(reinterpret_cast<char *>(candidate.data()),
-                   static_cast<std::streamsize>(candidate.size()));
-        ParsedPsmfHeader candidate_header{};
-        if (!parse_psmf_header(candidate, candidate_header)) continue;
-        if (candidate_header.stream_offset == parsed.stream_offset &&
-            candidate_header.stream_size == parsed.stream_size) {
-            return it->path();
-        }
-    }
-    return {};
-}
-
-bool open_video_decoder(MpegContextState &state) {
-    if (state.video.is_open()) return true;
-    if (state.source_path.empty() || state.header.width == 0u || state.header.height == 0u)
-        return false;
-    if (!state.video.open(state.source_path)) return false;
-    state.video_eof = false;
-    return true;
-}
-
-// GT_MPEG_LOG=1: where each movie is decoded from, and why decoding stops.
-bool mpeg_log_enabled() {
-    static const bool enabled = std::getenv("GT_MPEG_LOG") != nullptr;
-    return enabled;
-}
-
-bool read_video_frame(MpegContextState &state, std::span<std::uint8_t> frame) {
-    if (!open_video_decoder(state)) {
-        if (mpeg_log_enabled())
-            std::cerr << "[mpeg] cannot open video source '" << state.source_path.string() << "'\n";
-        return false;
-    }
-    if (state.video.read(frame) < frame.size()) {
-        state.video_eof = true;
-        return false;
-    }
-    return true;
-}
-
-std::uint32_t mpeg_au_limit(const MpegContextState &state) {
-    if (state.analyzed && state.header.last_timestamp > state.header.first_timestamp) {
-        return static_cast<std::uint32_t>(
-            (state.header.last_timestamp - state.header.first_timestamp) / 3003u) + 1u;
-    }
-    return 0xFFFFFFFFu;
-}
-
-std::unordered_map<std::uint32_t, MpegContextState> mpeg_contexts;
-std::uint32_t next_mpeg_stream_id{1u};
-
 struct SubInterruptRecord {
     std::uint32_t handler{};
     std::uint32_t argument{};
@@ -906,36 +712,7 @@ void lcs_callback_return(psprecomp::Runtime &runtime, psprecomp::AllegrexContext
     }
     if (frame.kind == AsyncReturnKind::MpegRingbuffer) {
         const auto produced = static_cast<std::int32_t>(ctx.gpr[2]);
-        auto &memory = runtime.memory();
-        if (produced > 0 && memory.contains(frame.ring, 48u)) {
-            const std::int32_t packets = static_cast<std::int32_t>(memory.load32(frame.ring));
-            const std::int32_t used = static_cast<std::int32_t>(memory.load32(frame.ring + 12u));
-            const std::int32_t write_position =
-                static_cast<std::int32_t>(memory.load32(frame.ring + 8u));
-            const std::uint32_t data = memory.load32(frame.ring + 20u);
-            const auto count = static_cast<std::uint32_t>(std::min(produced, packets - write_position));
-            const std::uint32_t first = data + static_cast<std::uint32_t>(write_position) * 2048u;
-            if (packets > 0 && write_position >= 0 && memory.contains(first, count * 2048u)) {
-                for (auto &[address, state] : mpeg_contexts) {
-                    if (state.ring_address != frame.ring || !state.source_path.empty()) continue;
-                    if (!state.movie) state.movie = std::make_unique<gt::MovieDecoder>();
-                    std::vector<std::uint8_t> packet(2048u);
-                    for (std::uint32_t i = 0; i < count; ++i) {
-                        memory.copy_out(first + i * 2048u, packet);
-                        state.movie->push_packet(packet);
-                        std::vector<std::uint8_t> audio;
-                        gt::demux_audio_packet(packet, audio);
-                        state.movie_audio.push(audio);
-                    }
-                }
-            }
-            if (packets > 0) {
-                memory.store32(frame.ring + 12u,
-                               static_cast<std::uint32_t>(std::min(packets, used + produced)));
-                memory.store32(frame.ring + 8u,
-                               static_cast<std::uint32_t>((write_position + produced) % packets));
-            }
-        }
+        gt::host::packets_brought(frame.ring, produced);
         ctx = frame.resume;
         ctx.set_gpr(2, static_cast<std::uint32_t>(std::max(0, produced)));
         return;
@@ -1986,27 +1763,14 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             // PPSSPP's trace: the caller sleeps ~150 ms (idle thread runs) and then continues.
             (void)delay_current_thread(rt, ctx, 150'000u, 0u);
         });
-    auto succeed = [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); };
     runtime.register_hle("sceUtility", 0x2A2B3DE0u,  // sceUtilityLoadModule(id)
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             // PPSSPP trace: every load suspends the caller ~25,000 us ("woke from hle delay"), so
             // other threads (vblank waiters) run first. Returning at once reorders the boot.
             (void)delay_current_thread(rt, ctx, 25'000u, 0u);
         });
-    gt::psmf::install_hle(runtime);
     gt::absent::install(runtime);
     gt::host::register_by_number(runtime);
-    runtime.register_hle("sceMpeg", 0xA11C7026u, succeed);          // sceMpegAvcDecodeMode (PPSSPP: 0)
-    runtime.register_hle("sceMpeg", 0x4571CC64u, succeed);          // sceMpegAvcDecodeFlush (PPSSPP: 0)
-    runtime.register_hle("sceMpeg", 0xC02CF6B5u,  // sceMpegQueryPcmEsSize(mpeg, es_size, out_size)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            // PPSSPP's MPEG_PCM_ES_SIZE / MPEG_PCM_ES_OUTPUT_SIZE.
-            if (rt.memory().contains(ctx.gpr[5], 4u)) rt.memory().store32(ctx.gpr[5], 2112u);
-            if (rt.memory().contains(ctx.gpr[6], 4u)) rt.memory().store32(ctx.gpr[6], 320u);
-            set_success(ctx);
-        });
-    runtime.register_hle("sceMpeg", 0x8C1E027Du,  // sceMpegGetPcmAu: GT's movies carry no PCM stream
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x80618001u); });
     // Data-cache maintenance by range: guest memory has no cache here, so these are no-ops (PPSSPP: 0).
 
     // --- sceLibFont: real glyphs from the user's PGF fonts (host/font_hle.cpp) ---
@@ -2057,7 +1821,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     });
     ge_worker_stop();
     pending_ge_callbacks.clear();
-    mpeg_contexts.clear();
+    gt::host::start_films();
     sub_interrupts.clear();
     display_state = DisplayState{};
     display_vblank_index = 0u;
@@ -3347,178 +3111,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             set_success(ctx);
         });
 
-    runtime.register_hle("sceMpeg", 0x682A619Bu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-    runtime.register_hle("sceMpeg", 0x874624D6u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-    runtime.register_hle("sceMpeg", 0xD7A29F46u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto packets = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (packets < 0) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            ctx.set_gpr(2, static_cast<std::uint32_t>(packets) * (2048u + 104u));
-        });
-    runtime.register_hle("sceMpeg", 0xC132E22Fu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, 0x00010000u);
-        });
-    runtime.register_hle("sceMpeg", 0x37295ED8u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t ring = ctx.gpr[4];
-            const auto packets = static_cast<std::int32_t>(ctx.gpr[5]);
-            const std::uint32_t data = ctx.gpr[6];
-            const std::uint32_t size = ctx.gpr[7];
-            const std::uint32_t callback = ctx.gpr[8];
-            const std::uint32_t callback_arg = ctx.gpr[9];
-            if (packets < 0 || !rt.memory().contains(ring, 48u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            const std::uint64_t required = static_cast<std::uint64_t>(packets) * (2048u + 104u);
-            if (required > size || !rt.memory().contains(data, static_cast<std::size_t>(packets) * 2048u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            rt.memory().zero(ring, 48u);
-            rt.memory().store32(ring + 0u, static_cast<std::uint32_t>(packets));
-            rt.memory().store32(ring + 16u, 2048u);
-            rt.memory().store32(ring + 20u, data);
-            rt.memory().store32(ring + 24u, callback);
-            rt.memory().store32(ring + 28u, callback_arg);
-            rt.memory().store32(ring + 32u, data + static_cast<std::uint32_t>(packets) * 2048u);
-            rt.memory().store32(ring + 44u, ctx.gpr[28]);
-            set_success(ctx);
-        });
-    runtime.register_hle("sceMpeg", 0xD8C5F121u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t mpeg_out = ctx.gpr[4];
-            const std::uint32_t data = ctx.gpr[5];
-            const std::uint32_t size = ctx.gpr[6];
-            const std::uint32_t ring = ctx.gpr[7];
-            if (size < 0x10000u || !rt.memory().contains(mpeg_out, 4u) ||
-                !rt.memory().contains(data, size) || !rt.memory().contains(ring, 48u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            const std::uint32_t handle = data + 0x30u;
-            if (!rt.memory().contains(handle, 24u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            rt.memory().store32(mpeg_out, handle);
-            const std::array<std::uint8_t, 8> magic{'L', 'I', 'B', 'M', 'P', 'E', 'G', 0};
-            const std::array<std::uint8_t, 4> version{'0', '0', '1', 0};
-            rt.memory().copy_in(handle, magic);
-            rt.memory().copy_in(handle + 8u, version);
-            rt.memory().store32(handle + 12u, 0xFFFFFFFFu);
-            rt.memory().store32(handle + 16u, ring);
-            rt.memory().store32(handle + 20u, rt.memory().load32(ring + 32u));
-            rt.memory().store32(ring + 40u, mpeg_out);
-            MpegContextState created{};
-            created.ring_address = ring;
-            mpeg_contexts.erase(mpeg_out);
-            mpeg_contexts.emplace(mpeg_out, std::move(created));
-            set_success(ctx);
-        });
-    runtime.register_hle("sceMpeg", 0x21FF80E4u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t mpeg = ctx.gpr[4];
-            const std::uint32_t buffer = ctx.gpr[5];
-            const std::uint32_t output = ctx.gpr[6];
-            if (!mpeg_contexts.contains(mpeg) || !rt.memory().contains(buffer, 2048u) ||
-                !rt.memory().contains(output, 4u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            std::array<std::uint8_t, 2048> bytes{};
-            rt.memory().copy_out(buffer, bytes);
-            ParsedPsmfHeader header{};
-            if (!parse_psmf_header(bytes, header) || header.stream_offset == 0u ||
-                (header.stream_offset & 2047u) != 0u) {
-                rt.memory().store32(output, 0u);
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            if (const auto state = mpeg_contexts.find(mpeg); state != mpeg_contexts.end()) {
-                const ParsedPsmfHeader &previous = state->second.header;
-                const bool different_stream = state->second.analyzed &&
-                    (previous.stream_offset != header.stream_offset ||
-                     previous.stream_size != header.stream_size ||
-                     previous.first_timestamp != header.first_timestamp ||
-                     previous.last_timestamp != header.last_timestamp);
-                if (different_stream) {
-                    state->second.video.close();
-                    state->second.audio.close();
-                    state->second.source_path.clear();
-                    state->second.audio_source.clear();
-                    state->second.video_eof = false;
-                    state->second.video_au_count = 0u;
-                    state->second.audio_au_count = 0u;
-                }
-                state->second.header = header;
-                state->second.analyzed = true;
-                if (state->second.source_path.empty()) {
-                    state->second.source_path = identify_pmf_source(header);
-                    if (state->second.source_path.empty()) {
-                        state->second.source_path =
-                            find_pmf_on_disc(rt.translate_path("disc0:/"), header);
-                    }
-                    if (const auto *origin = gt::host::film_read_into(buffer); state->second.source_path.empty() && origin != nullptr) {
-                        const std::uint64_t end = origin->offset + header.stream_offset +
-                            static_cast<std::uint64_t>(header.stream_size);
-                        state->second.source_path = "subfile,,start," + std::to_string(origin->offset) +
-                            ",end," + std::to_string(end) + ",,:" + origin->path.string();
-                    }
-                    if (mpeg_log_enabled())
-                        std::cerr << "[mpeg] stream at " << psprecomp::hex32(buffer) << " -> '"
-                                  << state->second.source_path.string() << "'\n";
-                }
-            }
-            rt.memory().store32(output, header.stream_offset);
-            set_success(ctx);
-        });
-    runtime.register_hle("sceMpeg", 0x611E9E11u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t buffer = ctx.gpr[4];
-            const std::uint32_t output = ctx.gpr[5];
-            if (!rt.memory().contains(buffer, 2048u) || !rt.memory().contains(output, 4u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            std::array<std::uint8_t, 2048> bytes{};
-            rt.memory().copy_out(buffer, bytes);
-            ParsedPsmfHeader header{};
-            if (!parse_psmf_header(bytes, header) || (header.stream_offset & 2047u) != 0u) {
-                rt.memory().store32(output, 0u);
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            rt.memory().store32(output, header.stream_size);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0x13407F13u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t ring = ctx.gpr[4];
-            if (ring != 0u && rt.memory().contains(ring, 48u)) {
-                rt.memory().store32(ring + 12u, 0u);
-                rt.memory().store32(ring + 40u, 0u);
-            }
-            set_success(ctx);
-        });
-    runtime.register_hle("sceMpeg", 0x606A4649u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t mpeg_out = ctx.gpr[4];
-            if (mpeg_out == 0u || !rt.memory().contains(mpeg_out, 4u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            mpeg_contexts.erase(mpeg_out);
-            set_success(ctx);
-        });
-
 
     // sceAudioOutputBlocking(channel, volume, buffer) and sceAudioOutputPannedBlocking(channel, left, right, buffer)
     const auto send_and_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t right, std::uint32_t buffer) {
@@ -3531,301 +3123,30 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("sceAudio", 0x13F592BCu,
         [send_and_wait](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { send_and_wait(rt, ctx, ctx.gpr[6], ctx.gpr[7]); });
 
-    runtime.register_hle("sceMpeg", 0x42560F23u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            if (state == mpeg_contexts.end()) {
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            const std::uint32_t stream_id = next_mpeg_stream_id++;
-            state->second.streams.emplace(stream_id, MpegStreamState{ctx.gpr[5], ctx.gpr[6]});
-            ctx.set_gpr(2, stream_id);
-        });
-
-    runtime.register_hle("sceMpeg", 0x591A4AA2u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            if (state == mpeg_contexts.end() || state->second.streams.erase(ctx.gpr[5]) != 1u) {
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0xA780CF7Eu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            if (state == mpeg_contexts.end()) {
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            for (std::size_t index = 0; index < state->second.avc_es_buffers.size(); ++index) {
-                if (!state->second.avc_es_buffers[index]) {
-                    state->second.avc_es_buffers[index] = true;
-                    ctx.set_gpr(2, static_cast<std::uint32_t>(index + 1u));
-                    return;
-                }
-            }
-            ctx.set_gpr(2, 0u);
-        });
-
-    runtime.register_hle("sceMpeg", 0xCEB870B1u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            const std::uint32_t buffer = ctx.gpr[5];
-            if (state == mpeg_contexts.end() || buffer == 0u || buffer > 2u ||
-                !state->second.avc_es_buffers[buffer - 1u]) {
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            state->second.avc_es_buffers[buffer - 1u] = false;
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0xF8DCB679u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (mpeg_contexts.find(ctx.gpr[4]) == mpeg_contexts.end() ||
-                !rt.memory().contains(ctx.gpr[5], 4u) || !rt.memory().contains(ctx.gpr[6], 4u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            rt.memory().store32(ctx.gpr[5], 2112u);
-            rt.memory().store32(ctx.gpr[6], 8192u);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0x167AFD9Eu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t au = ctx.gpr[6];
-            if (mpeg_contexts.find(ctx.gpr[4]) == mpeg_contexts.end() ||
-                !rt.memory().contains(au, 24u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            rt.memory().zero(au, 24u);
-            rt.memory().store32(au + 8u, 0xFFFFFFFFu);
-            rt.memory().store32(au + 12u, 0xFFFFFFFFu);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0xFE246728u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            const std::uint32_t au = ctx.gpr[6];
-            const std::uint32_t attributes = ctx.gpr[7];
-            if (state == mpeg_contexts.end() || !rt.memory().contains(au, 24u)) {
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            if (state->second.video_au_count >= mpeg_au_limit(state->second)) {
-                write_mpeg_timestamp(rt.memory(), au, 0u);
-                write_mpeg_timestamp(rt.memory(), au + 8u, 0u);
-                ctx.set_gpr(2, 0x80618001u);
-                return;
-            }
-            const std::uint64_t pts = static_cast<std::uint64_t>(state->second.video_au_count) * 3003u;
-            const std::uint64_t dts = pts >= 3003u ? pts - 3003u : 0u;
-            write_mpeg_timestamp(rt.memory(), au, pts);
-            write_mpeg_timestamp(rt.memory(), au + 8u, dts);
-            rt.memory().store32(au + 16u, ctx.gpr[5]);
-            rt.memory().store32(au + 20u, 2048u);
-            if (attributes != 0u && rt.memory().contains(attributes, 4u))
-                rt.memory().store32(attributes, 1u);
-            ++state->second.video_au_count;
-            if (mpeg_log_enabled() && state->second.video_au_count % 600u == 1u)
-                std::cerr << "[mpeg] video AU " << state->second.video_au_count << " of "
-                          << mpeg_au_limit(state->second) << "\n";
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0xE1CE83A7u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            const std::uint32_t au = ctx.gpr[6];
-            if (state == mpeg_contexts.end() || !rt.memory().contains(au, 24u)) {
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            if (state->second.audio_au_count >= mpeg_au_limit(state->second)) {
-                write_mpeg_timestamp(rt.memory(), au, 0u);
-                write_mpeg_timestamp(rt.memory(), au + 8u, 0u);
-                ctx.set_gpr(2, 0x80618001u);
-                return;
-            }
-            const std::uint64_t pts = static_cast<std::uint64_t>(state->second.audio_au_count) * 4180u;
-            write_mpeg_timestamp(rt.memory(), au, pts);
-            write_mpeg_timestamp(rt.memory(), au + 8u, pts);
-            rt.memory().store32(au + 16u, ctx.gpr[5]);
-            rt.memory().store32(au + 20u, 2048u);
-            ++state->second.audio_au_count;
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0x707B7629u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            if (state == mpeg_contexts.end()) {
-                ctx.set_gpr(2, 0x806101FEu);
-                return;
-            }
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0x0E3C2E9Du,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            const std::uint32_t au = ctx.gpr[5];
-            std::uint32_t frame_width = ctx.gpr[6];
-            const std::uint32_t buffer_pointer = ctx.gpr[7];
-            const std::uint32_t status_pointer = ctx.gpr[8];
-            if (state == mpeg_contexts.end() || !state->second.analyzed ||
-                !rt.memory().contains(au, 24u) || !rt.memory().contains(buffer_pointer, 4u) ||
-                !rt.memory().contains(status_pointer, 4u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            const ParsedPsmfHeader &header = state->second.header;
-            if (frame_width == 0u) frame_width = header.width;
-            if (header.width == 0u || header.height == 0u || frame_width < header.width) {
-                ctx.set_gpr(2, 0x806201FEu);
-                return;
-            }
-            const std::uint32_t destination = rt.memory().load32(buffer_pointer);
-            const std::size_t source_stride = static_cast<std::size_t>(header.width) * 4u;
-            const std::size_t destination_stride = static_cast<std::size_t>(frame_width) * 4u;
-            const std::size_t destination_bytes = destination_stride * header.height;
-            if (destination == 0u || !rt.memory().contains(destination, destination_bytes)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            // GT_TEXTURE_DUMP skips movie pictures, as PPSSPP does (NotifyWriteFormattedFromMemory / IsVideo).
-            if (gt::texture_dump::enabled()) gt::texture_dump::note_video(destination, destination_bytes);
-            std::vector<std::uint8_t> frame(source_stride * header.height);
-            if (state->second.source_path.empty()) {
-                // GT: the movie bytes in GT.VOL are scrambled and only descrambled in guest memory, so
-                // there is no file to decode from: decode the packets the game put in the ring buffer.
-                // When they don't complete a picture yet, the previous one stays on screen.
-                MpegContextState &mpeg = state->second;
-                std::uint32_t width = 0u, height = 0u, consumed = 0u;
-                const bool decoded = mpeg.movie && mpeg.movie->next_frame(frame, width, height, consumed);
-                const std::uint32_t ring = mpeg.ring_address;
-                if (consumed != 0u && rt.memory().contains(ring, 48u)) {
-                    const std::uint32_t used = rt.memory().load32(ring + 12u);
-                    rt.memory().store32(ring + 12u, used > consumed ? used - consumed : 0u);
-                }
-                if (decoded) {
-                    const std::uint32_t rows = std::min(height, header.height);
-                    const std::size_t row_bytes = static_cast<std::size_t>(std::min(width, header.width)) * 4u;
-                    for (std::uint32_t y = 0u; y < rows; ++y)
-                        rt.memory().copy_in(destination + static_cast<std::uint32_t>(y * destination_stride),
-                                            std::span<const std::uint8_t>(frame.data() + y * width * 4u, row_bytes));
-                    // The game draws the picture as a texture: the GPU backend must re-read it.
-                    ge_gpu_backend_note_guest_write(destination,
-                                                    static_cast<std::uint32_t>(rows * destination_stride));
-                } else if (mpeg_log_enabled()) {
-                    std::cerr << "[mpeg] no picture yet (" << (mpeg.movie ? mpeg.movie->queued_packets() : 0u)
-                              << " packets queued)\n";
-                }
-                rt.memory().store32(status_pointer, 1u);
-                set_success(ctx);
-                return;
-            }
-            if (!read_video_frame(state->second, frame)) {
-                rt.memory().store32(status_pointer, 0u);
-                ctx.set_gpr(2, 0x80628002u);
-                return;
-            }
-            for (std::uint32_t y = 0u; y < header.height; ++y) {
-                rt.memory().copy_in(
-                    destination + static_cast<std::uint32_t>(y * destination_stride),
-                    std::span<const std::uint8_t>(frame.data() + y * source_stride, source_stride));
-            }
-            ge_gpu_backend_note_guest_write(destination,
-                                            static_cast<std::uint32_t>(header.height * destination_stride));
-            rt.memory().store32(status_pointer, 1u);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceMpeg", 0x740FCCD1u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            const std::uint32_t buffer_pointer = ctx.gpr[6];
-            const std::uint32_t status_pointer = ctx.gpr[7];
-            if (state == mpeg_contexts.end()) { ctx.set_gpr(2, 0x806101FEu); return; }
-            if (!rt.memory().contains(buffer_pointer, 4u) ||
-                !rt.memory().contains(status_pointer, 4u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            rt.memory().store32(status_pointer, 0u);
-            set_success(ctx);
-        });
-
+    // sceMpegRingbufferPut: the game's own function brings the packets, and its answer is this one's (AsyncReturnKind::MpegRingbuffer).
     runtime.register_hle("sceMpeg", 0xB240A59Eu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
             const std::uint32_t ring = ctx.gpr[4];
-            std::int32_t requested = static_cast<std::int32_t>(ctx.gpr[5]);
-            const std::int32_t caller_available = static_cast<std::int32_t>(ctx.gpr[6]);
-            if (!rt.memory().contains(ring, 48u)) { ctx.set_gpr(2, 0x80610103u); return; }
-            const std::int32_t packets = static_cast<std::int32_t>(rt.memory().load32(ring));
-            const std::int32_t used = static_cast<std::int32_t>(rt.memory().load32(ring + 12u));
-            const std::int32_t write_position = static_cast<std::int32_t>(rt.memory().load32(ring + 8u));
-            const std::uint32_t data = rt.memory().load32(ring + 20u);
-            const std::uint32_t callback = rt.memory().load32(ring + 24u);
-            const std::uint32_t callback_argument = rt.memory().load32(ring + 28u);
-            if (packets <= 0 || callback == 0u) { ctx.set_gpr(2, 0x806101FEu); return; }
-            requested = std::min({requested, caller_available, std::max(0, packets - used)});
-            if (requested <= 0) { ctx.set_gpr(2, 0u); return; }
-            const std::int32_t desired = std::min(requested, packets - write_position);
-            if (desired <= 0) { ctx.set_gpr(2, 0u); return; }
-
+            const auto room = gt::host::room_in_ring(ring, static_cast<std::int32_t>(ctx.gpr[5]), static_cast<std::int32_t>(ctx.gpr[6]));
+            if (room.packets == 0) {
+                ctx.set_gpr(2, static_cast<std::uint32_t>(room.answer));
+                return;
+            }
+            auto &frames = async_return_frames[thread_table.current_uid];
+            if (!frames.empty()) {
+                ctx.set_gpr(2, 0u);
+                return;
+            }
             psprecomp::AllegrexContext resume = ctx;
             resume.pc = ctx.gpr[31];
             resume.set_gpr(2, 0u);
-            auto &frames = async_return_frames[thread_table.current_uid];
-            if (!frames.empty()) { ctx.set_gpr(2, 0u); return; }
             frames.push_back(AsyncReturnFrame{resume, 0, AsyncReturnKind::MpegRingbuffer, ring});
-            ctx.set_gpr(4, data + static_cast<std::uint32_t>(write_position) * 2048u);
-            ctx.set_gpr(5, static_cast<std::uint32_t>(desired));
-            ctx.set_gpr(6, callback_argument);
+            ctx.set_gpr(4, room.data);
+            ctx.set_gpr(5, static_cast<std::uint32_t>(room.packets));
+            ctx.set_gpr(6, room.argument);
             ctx.set_gpr(31, 0x00000004u);
-            ctx.pc = callback;
+            ctx.pc = room.function;
         });
-
-    runtime.register_hle("sceMpeg", 0xB5F6DC87u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t ring = ctx.gpr[4];
-            if (!rt.memory().contains(ring, 48u)) { ctx.set_gpr(2, 0x800200D3u); return; }
-            const std::int32_t packets = static_cast<std::int32_t>(rt.memory().load32(ring));
-            const std::int32_t used = static_cast<std::int32_t>(rt.memory().load32(ring + 12u));
-            ctx.set_gpr(2, static_cast<std::uint32_t>(std::max(0, packets - used)));
-        });
-
-    runtime.register_hle("sceMpeg", 0x800C44DFu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto state = mpeg_contexts.find(ctx.gpr[4]);
-            const std::uint32_t au = ctx.gpr[5];
-            const std::uint32_t output = ctx.gpr[6];
-            if (state == mpeg_contexts.end() || !rt.memory().contains(au, 24u) ||
-                !rt.memory().contains(output, 8192u)) {
-                ctx.set_gpr(2, 0x80610103u);
-                return;
-            }
-            MpegContextState &mpeg = state->second;
-            if (!mpeg.source_path.empty() &&
-                (!mpeg.audio.is_open() || mpeg.audio_source != mpeg.source_path)) {
-                mpeg.audio_source = mpeg.source_path;
-                (void)mpeg.audio.open(mpeg.source_path);
-            }
-            std::array<std::uint8_t, 8192u> pcm{};
-            std::size_t decoded = mpeg.audio.is_open() ? mpeg.audio.read(pcm) : 0u;
-            if (mpeg.source_path.empty()) decoded = decode_movie_audio(mpeg, pcm);
-            if (decoded == 0u) rt.memory().zero(output, 8192u);
-            else rt.memory().copy_in(output, std::span<const std::uint8_t>(pcm.data(), pcm.size()));
-            set_success(ctx);
-        });
-
     runtime.register_hle("sceRtc", 0x6FF40ACCu,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const std::uint32_t date = ctx.gpr[4];

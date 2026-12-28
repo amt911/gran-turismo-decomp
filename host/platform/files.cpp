@@ -14,10 +14,13 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <utility>
@@ -58,16 +61,22 @@ struct OpenDirectory {
     std::size_t next{};
 };
 
+// A file of the disc that the game has seen in a directory: it has the place that we gave it.
+struct DiscFile {
+    fs::path path;
+    u32 sector{};
+    u64 bytes{};
+};
+
 struct State {
     std::function<void()> disc_ready;
     s32 next_number{3};  // 0, 1 and 2 are the standard files
     std::unordered_map<s32, OpenFile> files;
     std::unordered_map<s32, DiscPlace> places;
     std::unordered_map<s32, OpenDirectory> directories;
-    std::map<std::string, host::DiscFile> disc;
-    std::map<u32, const host::DiscFile *> by_sector;
+    std::map<std::string, DiscFile> disc;  // by their path here
+    std::map<u32, const DiscFile *> by_sector;
     u32 next_sector{32u};
-    std::unordered_map<u32, host::PlaceInFile> films;
 };
 State state;
 
@@ -121,7 +130,7 @@ std::string name_on_disc(const fs::path &path) {
     return name;
 }
 
-const host::DiscFile *place_on_disc(const fs::path &path) {
+const DiscFile *place_on_disc(const fs::path &path) {
     std::error_code error;
     if (!fs::is_regular_file(path, error) || error) return nullptr;
     fs::path whole = fs::weakly_canonical(path, error);
@@ -132,7 +141,7 @@ const host::DiscFile *place_on_disc(const fs::path &path) {
     if (error) return nullptr;
     const u64 sectors = std::max<u64>(1u, (bytes + kSector - 1u) / kSector);
     if (state.next_sector + sectors > 0xFFFFFFFFull) return nullptr;
-    const host::DiscFile &file = state.disc.emplace(key, host::DiscFile{path, state.next_sector, bytes}).first->second;
+    const DiscFile &file = state.disc.emplace(key, DiscFile{path, state.next_sector, bytes}).first->second;
     state.by_sector.emplace(file.sector, &file);
     state.next_sector += static_cast<u32>(sectors);
     return &file;
@@ -148,7 +157,7 @@ std::size_t read_place(DiscPlace &place, std::span<std::uint8_t> output) {
         const u64 at = place.start + place.position + done;
         if (at / kSector > 0xFFFFFFFFull) break;
         const auto next = state.by_sector.upper_bound(static_cast<u32>(at / kSector));
-        const host::DiscFile *file = next != state.by_sector.begin() ? std::prev(next)->second : nullptr;
+        const DiscFile *file = next != state.by_sector.begin() ? std::prev(next)->second : nullptr;
         if (file != nullptr && at < file->sector * kSector + file->bytes) {
             const u64 offset = at - file->sector * kSector;
             const auto piece = static_cast<std::size_t>(std::min<u64>(wanted - done, file->bytes - offset));
@@ -205,12 +214,6 @@ void host::start_files(std::function<void()> disc_ready) {
 
 bool host::is_open(s32 file) { return state.files.contains(file); }
 bool host::is_disc_place(s32 file) { return state.places.contains(file); }
-const std::map<std::string, host::DiscFile> &host::disc_files() { return state.disc; }
-
-const host::PlaceInFile *host::film_read_into(u32 address) {
-    const auto film = state.films.find(address);
-    return film != state.films.end() ? &film->second : nullptr;
-}
 
 // ---- Files
 
@@ -243,15 +246,9 @@ s32 host::read(s32 file, u32 data, s32 bytes) {
 
     std::fstream &stream = open->second.stream;
     stream.clear();
-    const auto from = static_cast<s64>(stream.tellg());
     stream.read(reinterpret_cast<char *>(target), static_cast<std::streamsize>(size));
     const auto count = static_cast<s32>(stream.gcount());
     if (logged()) std::cerr << "[io] read " << file << " " << size << " -> " << count << "\n";
-    if (count >= 4 && std::memcmp(target, "PSMF", 4u) == 0 && from >= 0) {
-        state.films[data] = PlaceInFile{open->second.path, static_cast<u64>(from)};
-        static const bool films_logged = std::getenv("GT_MPEG_LOG") != nullptr;
-        if (films_logged) std::cerr << "[mpeg] PSMF header read into " << psprecomp::hex32(data) << " (fd " << file << ", offset " << from << ")\n";
-    }
     return count;
 }
 
