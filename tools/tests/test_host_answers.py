@@ -76,6 +76,6 @@ def test_the_host_answers_everything_that_the_game_asks_for(monkeypatch, capsys)
 def test_an_answer_taken_away_is_noticed(monkeypatch, capsys, tmp_path):
     monkeypatch.chdir(REPO)
     cmake = tmp_path / "CMakeLists.txt"
-    cmake.write_text((REPO / "CMakeLists.txt").read_text().replace("    host/", f"    {REPO}/host/").replace(f"    {REPO}/host/saves_folder.cpp\n", "", 1))
+    cmake.write_text((REPO / "CMakeLists.txt").read_text().replace("    host/", f"    {REPO}/host/").replace(f"    {REPO}/host/absent_answers.cpp\n", "", 1))
     assert main(["--cmake", str(cmake), "--lcs-host", str(REPO / LCS_HOST)]) == 1
-    assert "08C7A838 sceIoRename: the host does not answer it" in capsys.readouterr().out
+    assert "sceUsbStart: the host does not answer it" in capsys.readouterr().out

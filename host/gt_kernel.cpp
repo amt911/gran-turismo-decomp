@@ -48,9 +48,11 @@
 #include "psmf_hle.hpp"
 #include "font_hle.hpp"
 #include "absent_answers.hpp"
-#include "saves_folder.hpp"
 #include "thread_stack.hpp"
 #include "utility_dialog.hpp"
+#include "platform/answers.hpp"
+#include "platform/by_number.hpp"
+#include "platform/files.hpp"
 #include "fiber.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
@@ -259,161 +261,12 @@ struct PendingGeCallback {
     std::uint32_t user_argument{};
 };
 
-struct DirectoryHandle {
-    std::vector<std::filesystem::directory_entry> entries;
-    std::size_t index{};
-};
-
-// ELF directory names are uppercase.
-std::string disc_directory_name(const std::filesystem::path &path) {
-    std::string name = path.filename().string();
-    for (char &ch : name) {
-        if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
-    }
-    return name;
-}
-
-struct RawSectorFile {
-    std::uint64_t base{};
-    std::uint64_t size{};
-};
-
-struct VirtualDiscFile {
-    std::filesystem::path native_path;
-    std::uint32_t start_sector{};
-    std::uint64_t size{};
-};
-
-struct VirtualDiscHandle {
-    std::uint64_t base_offset{};
-    std::uint64_t length{};
-    std::uint64_t position{};
-};
-
-struct FileTable {
-    std::int32_t next_fd{3};
-    std::unordered_map<std::int32_t, std::fstream> files;
-    std::unordered_map<std::int32_t, DirectoryHandle> directories;
-    std::unordered_map<std::int32_t, RawSectorFile> raw_sector_files;
-    std::uint32_t next_virtual_sector{32u};
-    std::unordered_map<std::string, VirtualDiscFile> virtual_files_by_path;
-    std::map<std::uint32_t, std::string> virtual_path_by_sector;
-    std::unordered_map<std::int32_t, VirtualDiscHandle> virtual_disc_handles;
-    std::unordered_map<std::int32_t, std::filesystem::path> native_paths;  // GT: plain files
-};
-
-// GT: its movies live inside GT.VOL, not as loose .PMF files. Each sceIoRead that brings a PSMF
-// header into guest memory is remembered (destination -> file, offset), so sceMpeg can decode the
-// movie straight from the archive through FFmpeg's subfile protocol.
-struct PsmfReadOrigin {
-    std::filesystem::path file;
-    std::uint64_t offset{};
-};
-std::unordered_map<std::uint32_t, PsmfReadOrigin> psmf_read_origins;
-
 ThreadTable thread_table;
 PartitionTable partition_table;
 CallbackTable callback_table;
 SemaphoreTable semaphore_table;
 EventFlagTable event_flag_table;
 FixedPoolTable fixed_pool_table;
-FileTable file_table;
-
-const VirtualDiscFile *register_virtual_disc_file(const std::filesystem::path &path) {
-    std::error_code error;
-    if (!std::filesystem::is_regular_file(path, error) || error) return nullptr;
-
-    std::filesystem::path normalized = std::filesystem::weakly_canonical(path, error);
-    if (error) normalized = path.lexically_normal();
-    const std::string key = normalized.generic_string();
-
-    if (const auto found = file_table.virtual_files_by_path.find(key);
-        found != file_table.virtual_files_by_path.end()) {
-        return &found->second;
-    }
-
-    const std::uint64_t size = std::filesystem::file_size(path, error);
-    if (error) return nullptr;
-    const std::uint64_t sector_count = std::max<std::uint64_t>(1u, (size + 2047u) / 2048u);
-    if (static_cast<std::uint64_t>(file_table.next_virtual_sector) + sector_count > 0xFFFFFFFFull) {
-        return nullptr;
-    }
-
-    VirtualDiscFile item{};
-    item.native_path = path;
-    item.start_sector = file_table.next_virtual_sector;
-    item.size = size;
-    file_table.next_virtual_sector += static_cast<std::uint32_t>(sector_count);
-    const auto [inserted, ok] = file_table.virtual_files_by_path.emplace(key, std::move(item));
-    if (!ok) return &inserted->second;
-    file_table.virtual_path_by_sector.emplace(inserted->second.start_sector, key);
-    return &inserted->second;
-}
-
-std::size_t read_virtual_disc(VirtualDiscHandle &handle, std::span<std::uint8_t> output) {
-    if (handle.position >= handle.length || output.empty()) return 0u;
-    const std::uint64_t available = handle.length - handle.position;
-    const std::size_t requested =
-        static_cast<std::size_t>(std::min<std::uint64_t>(available, output.size()));
-    std::fill(output.begin(), output.begin() + requested, 0u);
-
-    std::size_t written = 0u;
-    while (written < requested) {
-        const std::uint64_t absolute = handle.base_offset + handle.position + written;
-        const std::uint64_t sector64 = absolute / 2048u;
-        if (sector64 > 0xFFFFFFFFull) break;
-        const auto next =
-            file_table.virtual_path_by_sector.upper_bound(static_cast<std::uint32_t>(sector64));
-
-        const VirtualDiscFile *file = nullptr;
-        if (next != file_table.virtual_path_by_sector.begin()) {
-            const auto previous = std::prev(next);
-            const auto found = file_table.virtual_files_by_path.find(previous->second);
-            if (found != file_table.virtual_files_by_path.end()) {
-                const std::uint64_t file_start =
-                    static_cast<std::uint64_t>(found->second.start_sector) * 2048u;
-                if (absolute >= file_start && absolute < file_start + found->second.size) {
-                    file = &found->second;
-                }
-            }
-        }
-
-        if (file != nullptr) {
-            const std::uint64_t file_start = static_cast<std::uint64_t>(file->start_sector) * 2048u;
-            const std::uint64_t file_offset = absolute - file_start;
-            const std::size_t chunk = static_cast<std::size_t>(
-                std::min<std::uint64_t>(requested - written, file->size - file_offset));
-            std::ifstream input(file->native_path, std::ios::binary);
-            if (!input) break;
-            input.seekg(static_cast<std::streamoff>(file_offset), std::ios::beg);
-            input.read(reinterpret_cast<char *>(output.data() + written),
-                       static_cast<std::streamsize>(chunk));
-            const auto actual = static_cast<std::size_t>(input.gcount());
-            written += actual;
-            if (actual != chunk) break;
-            continue;
-        }
-
-        std::uint64_t zero_end = handle.base_offset + handle.length;
-        if (next != file_table.virtual_path_by_sector.end())
-            zero_end = std::min(zero_end, static_cast<std::uint64_t>(next->first) * 2048u);
-        if (zero_end <= absolute) zero_end = absolute + 1u;
-        const std::size_t filled = static_cast<std::size_t>(
-            std::min<std::uint64_t>(requested - written, zero_end - absolute));
-        written += filled;
-    }
-
-    handle.position += written;
-    return written;
-}
-
-const VirtualDiscFile *find_virtual_disc_file(std::uint32_t start_sector) {
-    const auto sector = file_table.virtual_path_by_sector.find(start_sector);
-    if (sector == file_table.virtual_path_by_sector.end()) return nullptr;
-    const auto file = file_table.virtual_files_by_path.find(sector->second);
-    if (file == file_table.virtual_files_by_path.end()) return nullptr;
-    return &file->second;
-}
 
 std::unordered_map<std::int32_t, bool> loaded_modules;
 std::int32_t next_module_uid{0x400};
@@ -431,7 +284,6 @@ void notify_umd_callback() {
     }
 }
 std::uint32_t general_purpose_io{};
-std::uint32_t memory_stick_fat_state = 1u;
 struct AudioChannelState {
     bool reserved{};
     std::uint32_t sample_count{};
@@ -542,14 +394,14 @@ void write_mpeg_timestamp(psprecomp::GuestMemory &memory, std::uint32_t address,
 std::filesystem::path identify_pmf_source(const ParsedPsmfHeader &parsed) {
     const std::uint64_t expected_size =
         static_cast<std::uint64_t>(parsed.stream_offset) + parsed.stream_size;
-    for (const auto &[key, file] : file_table.virtual_files_by_path) {
-        if (file.size != expected_size) continue;
-        std::string extension = file.native_path.extension().string();
+    for (const auto &[key, file] : gt::host::disc_files()) {
+        if (file.bytes != expected_size) continue;
+        std::string extension = file.path.extension().string();
         std::transform(extension.begin(), extension.end(), extension.begin(),
                        [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
         if (extension != ".PMF") continue;
         std::array<std::uint8_t, 2048> candidate{};
-        std::ifstream input(file.native_path, std::ios::binary);
+        std::ifstream input(file.path, std::ios::binary);
         if (!input) continue;
         input.read(reinterpret_cast<char *>(candidate.data()),
                    static_cast<std::streamsize>(candidate.size()));
@@ -559,7 +411,7 @@ std::filesystem::path identify_pmf_source(const ParsedPsmfHeader &parsed) {
             candidate_header.stream_size == parsed.stream_size &&
             candidate_header.width == parsed.width &&
             candidate_header.height == parsed.height) {
-            return file.native_path;
+            return file.path;
         }
     }
     return {};
@@ -602,13 +454,6 @@ bool open_video_decoder(MpegContextState &state) {
     if (!state.video.open(state.source_path)) return false;
     state.video_eof = false;
     return true;
-}
-
-// GT_IO_LOG=1: every absolute seek and every read, in the order the game makes them (to compare
-// with PPSSPP's sceIoLseek / sceIoRead log lines).
-bool io_log_enabled() {
-    static const bool enabled = std::getenv("GT_IO_LOG") != nullptr;
-    return enabled;
 }
 
 // GT_MPEG_LOG=1: where each movie is decoded from, and why decoding stops.
@@ -773,9 +618,9 @@ bool atrac_file_matches(const std::filesystem::path &path, std::span<const std::
 std::filesystem::path identify_atrac_source(const std::filesystem::path &disc_root,
                                             std::span<const std::uint8_t> header,
                                             const ParsedAtracHeader &parsed) {
-    for (const auto &[key, file] : file_table.virtual_files_by_path) {
-        if (file.size != parsed.file_size || !is_atrac_extension(file.native_path)) continue;
-        if (atrac_file_matches(file.native_path, header)) return file.native_path;
+    for (const auto &[key, file] : gt::host::disc_files()) {
+        if (file.bytes != parsed.file_size || !is_atrac_extension(file.path)) continue;
+        if (atrac_file_matches(file.path, header)) return file.path;
     }
     std::error_code error;
     if (disc_root.empty() || !std::filesystem::is_directory(disc_root, error)) return {};
@@ -3025,7 +2870,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         });
     runtime.register_hle("sceUtility", 0xE49BFE92u, succeed);       // sceUtilityUnloadModule
     runtime.register_hle("sceNet", 0x39AF39A6u, succeed);           // sceNetInit
-    runtime.register_hle("sceUmdUser", 0x87533940u, succeed);       // sceUmdReplaceProhibit
     runtime.register_hle("sceImpose", 0x36AA6E91u, succeed);        // sceImposeSetLanguageMode
     runtime.register_hle("sceHprm", 0x7E69EDA4u, succeed);          // sceHprmIsHeadphoneExist -> 0 (no)
     runtime.register_hle("sceSasCore", 0xE175EF66u, succeed);       // __sceSasGetOutputmode -> 0 (stereo)
@@ -3035,14 +2879,7 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
     gt::psmf::install_hle(runtime);
     gt::absent::install(runtime);
     gt::dialogs::install(runtime);
-    gt::saves::install(runtime, [&runtime] { return savedata_root(runtime); });
-    // The standard files (PPSSPP v1.20.4, Core/HLE/sceIo.cpp:130). Nothing is open on them here.
-    runtime.register_hle("StdioForUser", 0x172D316Eu, succeed);     // sceKernelStdin -> 0
-    runtime.register_hle("StdioForUser", 0xA6BAB2E9u, [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 1u); });  // sceKernelStdout
-    runtime.register_hle("StdioForUser", 0xF78BA90Au, [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 2u); });  // sceKernelStderr
-    // sceIoIoctl: no file of this host takes commands (PPSSPP: SCE_KERNEL_ERROR_ERRNO_FUNCTION_NOT_SUPPORTED)
-    runtime.register_hle("IoFileMgrForUser", 0x63632449u, [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x8001B000u); });
-    runtime.register_hle("sceUmdUser", 0x6AF9B50Au, succeed);       // sceUmdCancelWaitDriveStat: nobody waits for the disc
+    gt::host::register_by_number(runtime);
     runtime.register_hle("sceMpeg", 0xA11C7026u, succeed);          // sceMpegAvcDecodeMode (PPSSPP: 0)
     runtime.register_hle("sceMpeg", 0x4571CC64u, succeed);          // sceMpegAvcDecodeFlush (PPSSPP: 0)
     runtime.register_hle("sceMpeg", 0xC02CF6B5u,  // sceMpegQueryPcmEsSize(mpeg, es_size, out_size)
@@ -3066,11 +2903,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
     runtime.register_hle("UtilsForUser", 0xBFA98062u, succeed);     // sceKernelDcacheInvalidateRange
     runtime.register_hle("UtilsForUser", 0x3EE30821u, succeed);     // sceKernelDcacheWritebackRange
     runtime.register_hle("UtilsForUser", 0x34B9FA9Eu, succeed);     // sceKernelDcacheWritebackInvalidateRange
-    runtime.register_hle("sceUmdUser", 0x340B7686u,  // sceUmdGetDiscInfo(info): type 0x10 = game UMD
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (rt.memory().contains(ctx.gpr[4], 8u)) rt.memory().store32(ctx.gpr[4] + 4u, 0x10u);
-            set_success(ctx);
-        });
 
     // --- sceLibFont: real glyphs from the user's PGF fonts (host/font_hle.cpp) ---
     gt::font::install_hle(runtime);
@@ -3109,12 +2941,15 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     semaphore_table = SemaphoreTable{};
     event_flag_table = EventFlagTable{};
     fixed_pool_table = FixedPoolTable{};
-    file_table = FileTable{};
     loaded_modules.clear();
     next_module_uid = 0x400;
     volatile_memory_locked = false;
     umd_activated = false;
     umd_callback_notified = false;
+    gt::host::start_files(runtime, [&runtime] { return savedata_root(runtime); }, [] {
+        umd_activated = true;
+        notify_umd_callback();
+    });
     general_purpose_io = 0u;
     savedata_utility = SavedataUtilityState{};
     ge_worker_stop();
@@ -4083,376 +3918,14 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("IoFileMgrForUser", 0xB293727Fu,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
-    runtime.register_hle("IoFileMgrForUser", 0x54F5FB11u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::string device =
-                ctx.gpr[4] != 0u ? rt.memory().read_c_string(ctx.gpr[4], 128u) : std::string{};
-            const std::uint32_t command = ctx.gpr[5];
-            const std::uint32_t input = ctx.gpr[6];
-            const std::uint32_t input_length = ctx.gpr[7];
-            const std::uint32_t output = rt.memory().contains(ctx.gpr[29] + 16u, 8u)
-                ? rt.memory().load32(ctx.gpr[29] + 16u) : 0u;
-            const std::uint32_t output_length = rt.memory().contains(ctx.gpr[29] + 20u, 4u)
-                ? rt.memory().load32(ctx.gpr[29] + 20u) : 0u;
-
-            if (command == 0x02425823u && (device == "fatms0:" || device == "ms0:")) {
-                if (output == 0u || !rt.memory().contains(output, 4u)) {
-                    ctx.set_gpr(2, 0x80010016u);
-                    return;
-                }
-                rt.memory().store32(output, memory_stick_fat_state);
-                set_success(ctx);
-                return;
-            }
-            if (command == 0x02415823u && (device == "fatms0:" || device == "ms0:")) {
-                if (input == 0u || input_length < 4u || !rt.memory().contains(input, 4u)) {
-                    ctx.set_gpr(2, 0x80010016u);
-                    return;
-                }
-                memory_stick_fat_state = rt.memory().load32(input) != 0u ? 1u : 0u;
-                set_success(ctx);
-                return;
-            }
-            if (command == 0x02425824u && (device == "fatms0:" || device == "ms0:")) {
-                if (output == 0u || output_length < 4u || !rt.memory().contains(output, 4u)) {
-                    ctx.set_gpr(2, 0x80010016u);
-                    return;
-                }
-                rt.memory().store32(output, 0u);
-                set_success(ctx);
-                return;
-            }
-            if (command == 0x02025806u && (device == "mscmhc0:" || device == "ms0:")) {
-                if (output == 0u || output_length < 4u || !rt.memory().contains(output, 4u)) {
-                    ctx.set_gpr(2, 0x80010016u);
-                    return;
-                }
-                rt.memory().store32(output, 1u);
-                set_success(ctx);
-                return;
-            }
-            ctx.set_gpr(2, 0x80010016u);
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0x109F50BCu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::string path = rt.memory().read_c_string(ctx.gpr[4]);
-
-            if (path.rfind("disc0:/sce_lbn0x", 0u) == 0u) {
-                const auto size_marker = path.find("_size0x");
-                if (size_marker != std::string::npos) {
-                    const std::string lbn_text = path.substr(16u, size_marker - 16u);
-                    char *lbn_end = nullptr;
-                    const unsigned long long raw_lbn = std::strtoull(lbn_text.c_str(), &lbn_end, 16);
-                    const std::string size_text = path.substr(size_marker + 7u);
-                    char *size_end = nullptr;
-                    const unsigned long long declared_size =
-                        std::strtoull(size_text.c_str(), &size_end, 16);
-                    const bool parsed = lbn_end != lbn_text.c_str() && *lbn_end == '\0' &&
-                        size_end != size_text.c_str() && raw_lbn <= 0xFFFFFFFFull;
-                    if (parsed) {
-                        if (const auto *disc_file =
-                                find_virtual_disc_file(static_cast<std::uint32_t>(raw_lbn))) {
-                            std::fstream stream(disc_file->native_path, std::ios::binary | std::ios::in);
-                            if (stream) {
-                                const auto fd = file_table.next_fd++;
-                                file_table.files.emplace(fd, std::move(stream));
-                                file_table.raw_sector_files.emplace(
-                                    fd, RawSectorFile{0ull, disc_file->size});
-                                file_table.native_paths[fd] = disc_file->native_path;
-                                ctx.set_gpr(2, static_cast<std::uint32_t>(fd));
-                                return;
-                            }
-                        }
-                        const std::uint64_t base_offset = raw_lbn * 2048ull;
-                        const auto fd = file_table.next_fd++;
-                        file_table.virtual_disc_handles.emplace(
-                            fd, VirtualDiscHandle{base_offset, declared_size, 0u});
-                        ctx.set_gpr(2, static_cast<std::uint32_t>(fd));
-                        return;
-                    }
-                }
-            }
-
-            const auto native = rt.translate_path(path);
-            const std::uint32_t flags = ctx.gpr[5];
-            std::ios::openmode mode = std::ios::binary;
-            if ((flags & 0x0001u) != 0u) mode |= std::ios::in;
-            if ((flags & 0x0002u) != 0u) mode |= std::ios::out;
-            std::fstream stream(native, mode);
-            if (!stream) {
-                ctx.set_gpr(2, 0x80010002u);
-                return;
-            }
-            const auto fd = file_table.next_fd++;
-            file_table.files.emplace(fd, std::move(stream));
-            file_table.native_paths[fd] = native;
-            ctx.set_gpr(2, static_cast<std::uint32_t>(fd));
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0x810C4BC3u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            file_table.raw_sector_files.erase(fd);
-            file_table.native_paths.erase(fd);
-            if (file_table.virtual_disc_handles.erase(fd) == 1u) {
-                ctx.set_gpr(2, 0u);
-                return;
-            }
-            ctx.set_gpr(2, file_table.files.erase(fd) == 1u ? 0u : 0x80010009u);
-        });
-
+    // sceIoRead. A read of the disc by its place gives the turn to another thread, as the console does while its drive works.
     runtime.register_hle("IoFileMgrForUser", 0x6A638D83u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::uint32_t dst = ctx.gpr[5];
-            std::uint32_t size = ctx.gpr[6];
-            if (const auto virtual_handle = file_table.virtual_disc_handles.find(fd);
-                virtual_handle != file_table.virtual_disc_handles.end()) {
-                if (!rt.memory().contains(dst, size)) {
-                    ctx.set_gpr(2, 0x80010009u);
-                    return;
-                }
-                std::uint8_t *destination = rt.memory().raw_pointer(dst, size);
-                if (destination == nullptr) {
-                    ctx.set_gpr(2, 0x80010009u);
-                    return;
-                }
-                const auto read = read_virtual_disc(virtual_handle->second,
-                                                    std::span<std::uint8_t>(destination, size));
-
-                if (read != 0u) {
-                    (void)defer_current_thread_for_io_handoff(
-                        ctx, static_cast<std::uint32_t>(read));
-                } else {
-                    ctx.set_gpr(2, static_cast<std::uint32_t>(read));
-                }
-                return;
-            }
-            const auto it = file_table.files.find(fd);
-            if (it == file_table.files.end() || !rt.memory().contains(dst, size)) {
-                ctx.set_gpr(2, 0x80010009u);
-                return;
-            }
-            const auto bound = file_table.raw_sector_files.find(fd);
-            if (bound != file_table.raw_sector_files.end()) {
-                it->second.clear();
-                const auto position = static_cast<std::uint64_t>(it->second.tellg());
-                const std::uint64_t end = bound->second.base + bound->second.size;
-                const std::uint64_t remaining = position < end ? end - position : 0ull;
-                if (remaining < size) size = static_cast<std::uint32_t>(remaining);
-                if (size == 0u) {
-                    ctx.set_gpr(2, 0u);
-                    return;
-                }
-            }
-            std::uint8_t *guest_destination = rt.memory().raw_pointer(dst, size);
-            if (guest_destination == nullptr) {
-                ctx.set_gpr(2, 0x80010009u);
-                return;
-            }
-            it->second.clear();
-            const auto read_position = static_cast<std::int64_t>(it->second.tellg());
-            it->second.read(reinterpret_cast<char *>(guest_destination), static_cast<std::streamsize>(size));
-            const auto read = static_cast<std::uint32_t>(it->second.gcount());
-            if (io_log_enabled())
-                std::cerr << "[io] read " << fd << " " << size << " -> " << read << "\n";
-            if (read >= 4u && std::memcmp(guest_destination, "PSMF", 4u) == 0 && read_position >= 0) {
-                if (const auto path = file_table.native_paths.find(fd); path != file_table.native_paths.end())
-                    psmf_read_origins[dst] = PsmfReadOrigin{path->second, static_cast<std::uint64_t>(read_position)};
-                if (mpeg_log_enabled())
-                    std::cerr << "[mpeg] PSMF header read into " << psprecomp::hex32(dst) << " (fd " << fd
-                              << ", offset " << read_position << ")\n";
-            }
-            ctx.set_gpr(2, read);
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0x42EC03ACu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::uint32_t src = ctx.gpr[5];
-            const std::uint32_t size = ctx.gpr[6];
-            const auto it = file_table.files.find(fd);
-            if (it == file_table.files.end() || !rt.memory().contains(src, size)) {
-                ctx.set_gpr(2, 0x80010009u);
-                return;
-            }
-            const std::uint8_t *guest_source = rt.memory().raw_pointer(src, size);
-            if (guest_source == nullptr) {
-                ctx.set_gpr(2, 0x80010009u);
-                return;
-            }
-            it->second.clear();
-            it->second.write(reinterpret_cast<const char *>(guest_source), static_cast<std::streamsize>(size));
-            ctx.set_gpr(2, it->second ? size : 0u);
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0x27EB27B8u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::uint64_t raw_offset = static_cast<std::uint64_t>(ctx.gpr[6]) |
-                (static_cast<std::uint64_t>(ctx.gpr[7]) << 32u);
-            const auto offset = static_cast<std::int64_t>(raw_offset);
-            const auto whence = static_cast<std::int32_t>(ctx.gpr[8]);
-            // WAIT:seek=<offset>. Noted inside a harness case too: sceIoLseek is recordable, so the original's call is the
-            // live one (the decompiled run replays it without calling here); with --decomp diff the race route's Race
-            // Options seek happens inside a case and was lost, and the route waited forever.
-            if (whence == 0) gt::pad_script_note_seek(static_cast<std::uint64_t>(offset));
-            if (io_log_enabled() && whence == 0)
-                std::cerr << "[io] seek " << fd << " " << std::hex << offset << std::dec << " vblank " << gt::pad_script_vblanks() << "\n";
-            if (const auto virtual_handle = file_table.virtual_disc_handles.find(fd);
-                virtual_handle != file_table.virtual_disc_handles.end() && whence >= 0 && whence <= 2) {
-                VirtualDiscHandle &handle = virtual_handle->second;
-                std::int64_t target = offset;
-                if (whence == 1) target += static_cast<std::int64_t>(handle.position);
-                if (whence == 2) target += static_cast<std::int64_t>(handle.length);
-                if (target < 0) target = 0;
-                if (static_cast<std::uint64_t>(target) > handle.length) target =
-                    static_cast<std::int64_t>(handle.length);
-                handle.position = static_cast<std::uint64_t>(target);
-                ctx.set_gpr(2, static_cast<std::uint32_t>(handle.position));
-                ctx.set_gpr(3, static_cast<std::uint32_t>(handle.position >> 32u));
-                return;
-            }
-            const auto it = file_table.files.find(fd);
-            if (it == file_table.files.end() || whence < 0 || whence > 2) {
-                ctx.set_gpr(2, 0x80010009u);
-                ctx.set_gpr(3, 0xFFFFFFFFu);
-                return;
-            }
-            std::ios_base::seekdir direction = std::ios::beg;
-            if (whence == 1) direction = std::ios::cur;
-            if (whence == 2) direction = std::ios::end;
-            it->second.clear();
-            const auto raw = file_table.raw_sector_files.find(fd);
-            if (raw != file_table.raw_sector_files.end()) {
-                std::int64_t target = offset;
-                if (whence == 0) target += static_cast<std::int64_t>(raw->second.base);
-                if (whence == 1) target += static_cast<std::int64_t>(it->second.tellg());
-                if (whence == 2) {
-                    target += static_cast<std::int64_t>(raw->second.base + raw->second.size);
-                }
-                it->second.seekg(static_cast<std::streamoff>(target), std::ios::beg);
-            } else {
-                it->second.seekg(static_cast<std::streamoff>(offset), direction);
-            }
-            if (!it->second) {
-                ctx.set_gpr(2, 0x80010016u);
-                ctx.set_gpr(3, 0xFFFFFFFFu);
-                return;
-            }
-            auto position = static_cast<std::uint64_t>(it->second.tellg());
-            if (raw != file_table.raw_sector_files.end()) {
-                position = position >= raw->second.base ? position - raw->second.base : 0ull;
-            }
-            ctx.set_gpr(2, static_cast<std::uint32_t>(position));
-            ctx.set_gpr(3, static_cast<std::uint32_t>(position >> 32u));
+            const auto file = static_cast<std::int32_t>(ctx.gpr[4]);
+            const std::int32_t count = gt::host::read(file, ctx.gpr[5], static_cast<std::int32_t>(ctx.gpr[6]));
+            if (count > 0 && gt::host::is_disc_place(file)) (void)defer_current_thread_for_io_handoff(ctx, static_cast<std::uint32_t>(count));
+            else ctx.set_gpr(2, static_cast<std::uint32_t>(count));
         });
-
-    runtime.register_hle("IoFileMgrForUser", 0xACE946E8u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::string path = rt.memory().read_c_string(ctx.gpr[4]);
-            const std::uint32_t stat_address = ctx.gpr[5];
-            if (stat_address == 0u || !rt.memory().contains(stat_address, 0x58u)) {
-                ctx.set_gpr(2, 0x80010016u);
-                return;
-            }
-            std::error_code error;
-            const auto native = rt.translate_path(path);
-            const bool directory = std::filesystem::is_directory(native, error);
-            const bool regular = std::filesystem::is_regular_file(native, error);
-            if (!directory && !regular) {
-                ctx.set_gpr(2, 0x80010002u);
-                return;
-            }
-            rt.memory().zero(stat_address, 0x58u);
-            rt.memory().store32(stat_address + 0x00u, (directory ? 0x1000u : 0x2000u) | 0x01FFu);
-            rt.memory().store32(stat_address + 0x04u, directory ? 0x0010u : 0x0020u);
-            const std::uint64_t size = regular
-                ? static_cast<std::uint64_t>(std::filesystem::file_size(native, error)) : 0u;
-            rt.memory().store32(stat_address + 0x08u, static_cast<std::uint32_t>(size));
-            rt.memory().store32(stat_address + 0x0Cu, static_cast<std::uint32_t>(size >> 32u));
-            const auto written = std::filesystem::last_write_time(native, error);
-            const auto system_time = std::chrono::clock_cast<std::chrono::system_clock>(written);
-            const std::time_t seconds = std::chrono::system_clock::to_time_t(system_time);
-            std::tm parts{};
-#if defined(_WIN32)
-            localtime_s(&parts, &seconds);
-#else
-            localtime_r(&seconds, &parts);
-#endif
-            for (std::uint32_t stamp : {0x10u, 0x20u, 0x30u}) {
-                const std::uint32_t base = stat_address + stamp;
-                rt.memory().store16(base + 0u, static_cast<std::uint16_t>(parts.tm_year + 1900));
-                rt.memory().store16(base + 2u, static_cast<std::uint16_t>(parts.tm_mon + 1));
-                rt.memory().store16(base + 4u, static_cast<std::uint16_t>(parts.tm_mday));
-                rt.memory().store16(base + 6u, static_cast<std::uint16_t>(parts.tm_hour));
-                rt.memory().store16(base + 8u, static_cast<std::uint16_t>(parts.tm_min));
-                rt.memory().store16(base + 10u, static_cast<std::uint16_t>(parts.tm_sec));
-            }
-            set_success(ctx);
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0xB29DDF9Cu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            try {
-                const auto native = rt.translate_path(rt.memory().read_c_string(ctx.gpr[4]));
-                if (!std::filesystem::is_directory(native)) {
-                    ctx.set_gpr(2, 0x80010002u);
-                    return;
-                }
-                DirectoryHandle handle;
-                for (const auto &entry : std::filesystem::directory_iterator(native)) handle.entries.push_back(entry);
-                std::sort(handle.entries.begin(), handle.entries.end(), [](const auto &a, const auto &b) {
-                    return disc_directory_name(a.path()) < disc_directory_name(b.path());
-                });
-                const auto fd = file_table.next_fd++;
-                file_table.directories.emplace(fd, std::move(handle));
-                ctx.set_gpr(2, static_cast<std::uint32_t>(fd));
-            } catch (...) {
-                ctx.set_gpr(2, 0x80010002u);
-            }
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0xE3EB004Cu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::uint32_t dirent = ctx.gpr[5];
-            const auto it = file_table.directories.find(fd);
-            if (it == file_table.directories.end() || !rt.memory().contains(dirent, 0x160u)) {
-                ctx.set_gpr(2, 0x80010009u);
-                return;
-            }
-            if (it->second.index >= it->second.entries.size()) {
-                ctx.set_gpr(2, 0u);
-                return;
-            }
-            const auto &entry = it->second.entries[it->second.index++];
-            rt.memory().zero(dirent, 0x160u);
-            const bool is_directory = entry.is_directory();
-            const std::uint32_t mode = is_directory ? 0x1000u : 0x2000u;
-            rt.memory().store32(dirent, mode);
-            if (!is_directory) {
-                if (const auto *disc_file = register_virtual_disc_file(entry.path())) {
-                    rt.memory().store32(dirent + 8u, static_cast<std::uint32_t>(disc_file->size));
-                    rt.memory().store32(dirent + 12u, static_cast<std::uint32_t>(disc_file->size >> 32u));
-                    rt.memory().store32(dirent + 0x40u, disc_file->start_sector);
-                }
-            }
-            const std::string name = disc_directory_name(entry.path());
-            std::vector<std::uint8_t> bytes(name.begin(), name.end());
-            bytes.push_back(0u);
-            if (bytes.size() > 256u) bytes.resize(256u);
-            rt.memory().copy_in(dirent + 0x58u, bytes);
-            ctx.set_gpr(2, 1u);
-        });
-
-    runtime.register_hle("IoFileMgrForUser", 0xEB092469u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            ctx.set_gpr(2, file_table.directories.erase(fd) == 1u ? 0u : 0x80010009u);
-        });
-
     runtime.register_hle("LoadExecForUser", 0x4AC57943u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
@@ -5093,12 +4566,11 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
                         state->second.source_path =
                             find_pmf_on_disc(rt.translate_path("disc0:/"), header);
                     }
-                    if (const auto origin = psmf_read_origins.find(buffer);
-                        state->second.source_path.empty() && origin != psmf_read_origins.end()) {
-                        const std::uint64_t end = origin->second.offset + header.stream_offset +
+                    if (const auto *origin = gt::host::film_read_into(buffer); state->second.source_path.empty() && origin != nullptr) {
+                        const std::uint64_t end = origin->offset + header.stream_offset +
                             static_cast<std::uint64_t>(header.stream_size);
-                        state->second.source_path = "subfile,,start," + std::to_string(origin->second.offset) +
-                            ",end," + std::to_string(end) + ",,:" + origin->second.file.string();
+                        state->second.source_path = "subfile,,start," + std::to_string(origin->offset) +
+                            ",end," + std::to_string(end) + ",,:" + origin->path.string();
                     }
                     if (mpeg_log_enabled())
                         std::cerr << "[mpeg] stream at " << psprecomp::hex32(buffer) << " -> '"
@@ -5912,7 +5384,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("ModuleMgrForUser", 0xB7F46618u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
             const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (!file_table.files.contains(fd)) {
+            if (!gt::host::is_open(fd)) {
                 ctx.set_gpr(2, 0x80010009u);
                 return;
             }
@@ -5957,23 +5429,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("scePower", 0xDFA8BAF8u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
-    runtime.register_hle("sceUmdUser", 0xAEE7404Du,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-    runtime.register_hle("sceUmdUser", 0xBD2BDE07u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-    runtime.register_hle("sceUmdUser", 0x46EBB729u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 1u); });
-    runtime.register_hle("sceUmdUser", 0x6B4A146Cu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x32u); });
-    runtime.register_hle("sceUmdUser", 0x8EF08FCEu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-    runtime.register_hle("sceUmdUser", 0xC6183D47u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            umd_activated = true;
-            notify_umd_callback();
-            set_success(ctx);
-        });
-
     runtime.register_hle("sceWlanDrv", 0xD7763699u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0u); });
 
@@ -5997,8 +5452,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
             ctx.set_gpr(2, static_cast<std::uint32_t>(virtual_time_us));
         });
-    runtime.register_hle("SysMemUserForUser", 0x13A5ABEFu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
     runtime.register_hle("sceRtc", 0x6FF40ACCu,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

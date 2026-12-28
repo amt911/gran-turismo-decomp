@@ -177,6 +177,8 @@ add_library(gt_host_objs OBJECT
     host/pad_sequence.cpp
     host/gt_kernel.cpp
     host/absent_answers.cpp
+    host/platform/by_number.cpp
+    host/platform/files.cpp
     host/own_module.cpp
     host/saves_folder.cpp
     host/utility_dialog.cpp
@@ -505,6 +507,10 @@ foreach(answers absent_answers own_module saves_folder utility_dialog)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
+add_executable(platform_files_tests host/tests/platform_files_test.cpp host/platform/files.cpp host/platform/by_number.cpp host/saves_folder.cpp)
+target_include_directories(platform_files_tests PRIVATE host include)
+target_link_libraries(platform_files_tests PRIVATE psprecomp_core)
+add_test(NAME platform_files COMMAND platform_files_tests)
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
 target_include_directories(synth_case_tests PRIVATE host)
 add_test(NAME synth_case COMMAND synth_case_tests)

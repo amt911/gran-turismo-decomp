@@ -1,0 +1,113 @@
+"""The host's answers to the PSP's system functions, by name: `gt::host::close(file)`.
+
+An answer used to be a piece of code that read its arguments from the processor's registers (`ctx.gpr[4]`) and left the result in another. In the areas
+that have moved, the answer is a C++ function with names and types, and what touches the registers is written here from config/platform.tsv: a name in
+the table and a function with other types do not compile. Two files, both of this tool:
+  host/platform/answers.hpp     the functions, for a person to read and for the game's own code to call
+  host/platform/by_number.cpp   takes the arguments from their registers, for who still calls by library and number
+
+Usage (from the repository root):
+    .venv/bin/python -m tools.host_names --write
+    .venv/bin/python -m tools.host_names --check     exit 1 when a file is not what the table gives
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Collection, Mapping, Sequence
+from pathlib import Path
+
+from tools.platform_names import AREAS
+from tools.platform_table import TABLE, WIDE, Import, read_table
+
+HEADER = Path("host/platform/answers.hpp")
+ADAPTERS = Path("host/platform/by_number.cpp")
+MOVED = ("files",)
+# What does more than its answer. The answer is a function like the others; what goes around it is written by hand.
+BY_HAND = {"read": "after a read of the disc it gives the turn to another thread (gt_kernel.cpp)"}
+_FROM = {"s32": "number", "u32": "word", "s64": "wide", "u64": "wide_bits"}
+_WIDTH = 160
+
+
+def _folded(line: str, indent: str) -> str:
+    if len(line) <= _WIDTH:
+        return line
+    at = line.rindex(", ", 0, _WIDTH - 1) + 1
+    return line[:at] + "\n" + _folded(indent + line[at + 1:], indent)
+
+
+def _called(i: Import) -> str:
+    return i.name or f"{i.library} {i.number:08X}"
+
+
+def declaration(i: Import) -> str:
+    text = f"{i.result} {i.cxx}({', '.join(f'{kind} {name}' for kind, name in i.arguments or ())});"
+    line = f"{text}  // {_called(i)}"
+    return line if len(line) <= _WIDTH else f"// {_called(i)}\n" + _folded(text, " " * 8)
+
+
+def adapter(i: Import) -> str:
+    """The registration of an answer. The arguments are in a0-a3 and t0-t3, registers 4 to 11; one of 64 bits starts in an even register."""
+    if i.arguments is None:
+        raise ValueError(f"{_called(i)}: nobody published its arguments")
+    taken, place = [], 4
+    for kind, _ in i.arguments:
+        place += place % 2 if kind in WIDE else 0
+        taken.append(f"{_FROM[kind]}(registers, {place})")
+        place += 2 if kind in WIDE else 1
+    if place > 12:
+        raise ValueError(f"{_called(i)}: the ninth argument is on the stack")
+    call = f"host::{i.cxx}({', '.join(taken)})"
+    body = f"{call};" if i.result == "void" else f"give(registers, {call});"
+    head = f'    runtime.register_hle("{i.library}", 0x{i.number:08X}u,  // {_called(i)}\n'
+    line = f"        [](Runtime &, Registers &registers) {{ {body} }});"
+    if len(line) <= _WIDTH:
+        return head + line + "\n"
+    return head + "        [](Runtime &, Registers &registers) {\n" + _folded(f"            {body}", " " * 16) + "\n        });\n"
+
+
+def answers_header(table: Mapping[int, Import], moved: Collection[str]) -> str:
+    areas = [f"// {AREAS[area]}\n" + "".join(declaration(i) + "\n" for _, i in sorted(table.items()) if i.area == area) for area in AREAS if area in moved]
+    return ("// The host's answers to the PSP's system functions. Generated from config/platform.tsv (tools/host_names.py).\n"
+            "// An address of the game is a u32; a negative s32 is an error of the PSP.\n#pragma once\n\n#include \"gt/memory.hpp\"\n\n"
+            "namespace gt::host {\n\nusing s64 = std::int64_t;\nusing u64 = std::uint64_t;\n\n" + "\n".join(areas) + "\n}  // namespace gt::host\n")
+
+
+def by_number(table: Mapping[int, Import], moved: Collection[str], by_hand: Mapping[str, str]) -> str:
+    mine = [i for _, i in sorted(table.items()) if i.area in moved]
+    if unknown := by_hand.keys() - {i.cxx for i in mine}:
+        raise ValueError(f"no function called {', '.join(sorted(unknown))} in the areas that moved")
+    lines = "".join(f"    // {_called(i)}: {by_hand[i.cxx]}\n" if i.cxx in by_hand else adapter(i) for i in mine)
+    return ("// The host's answers for who calls by library and number: the arguments come from the registers and the result goes back to them.\n"
+            "// Generated from config/platform.tsv (tools/host_names.py).\n"
+            '#include "platform/by_number.hpp"\n\n#include "platform/answers.hpp"\n\n'
+            "namespace gt::host {\nnamespace {\n\nusing psprecomp::Runtime;\nusing Registers = psprecomp::AllegrexContext;\n\n"
+            "u32 word(const Registers &registers, unsigned first) { return registers.gpr[first]; }\n"
+            "s32 number(const Registers &registers, unsigned first) { return static_cast<s32>(registers.gpr[first]); }\n"
+            "[[maybe_unused]] u64 wide_bits(const Registers &registers, unsigned first) { return registers.gpr[first] | static_cast<u64>(registers.gpr[first + 1]) << 32; }\n"
+            "s64 wide(const Registers &registers, unsigned first) { return static_cast<s64>(wide_bits(registers, first)); }\n\n"
+            "template <class T>\nvoid give(Registers &registers, T result) {\n    registers.set_gpr(2, static_cast<u32>(result));\n"
+            "    if constexpr (sizeof(T) == 8) registers.set_gpr(3, static_cast<u32>(static_cast<u64>(result) >> 32));\n}\n\n}  // namespace\n\n"
+            "void register_by_number(Runtime &runtime) {\n" + lines + "}\n\n}  // namespace gt::host\n")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    what = parser.add_mutually_exclusive_group(required=True)
+    what.add_argument("--write", action="store_true")
+    what.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    table = read_table(TABLE.read_text())
+    wrong = 0
+    for path, text in ((HEADER, answers_header(table, MOVED)), (ADAPTERS, by_number(table, MOVED, BY_HAND))):
+        if args.write:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        elif not path.exists() or path.read_text() != text:
+            print(f"{path}: is not what config/platform.tsv gives; run --write")
+            wrong = 1
+    return wrong
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
