@@ -4900,3 +4900,10 @@ function keeps the registers in the last words of its own frame and reads on fro
 frame (`tools.native_frames`) does not see it; what does is `sw t3, size-4(sp)`. 51 frames stay in the emulated stack for that (`GT_SHARED_FRAME`).
 Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
 stack. Only `tools/both_forms.sh` does.
+
+## A PSP thread that ends does not come back to its fiber (2026-12-28)
+
+A decompiled function that waits keeps its native stack (a fiber, `host/fiber.cpp`) until its thread returns to it. A thread that calls
+`sceKernelExitDeleteThread`, or that another one deletes, never does, and its fibers stayed taken for good: 112 after the start of the game, one more for each
+loader thread. Nothing showed it while each stack came from the system on demand; in the plain form they come from the 64 MB where the game's addresses
+reach, and the 65th stopped the program. The kernel now tells the fibers when it deletes a thread (`gt::fiber::thread_ended`).

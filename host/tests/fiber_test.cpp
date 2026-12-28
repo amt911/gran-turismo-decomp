@@ -26,6 +26,7 @@ void check(bool condition, const char *what) {
 constexpr std::uint32_t kBlocking = 0x08900400u;   // blocks: switches to thread B
 constexpr std::uint32_t kAfterWake = 0x08900500u;  // rest of the blocking call, back on thread A
 constexpr std::uint32_t kThreadB = 0x08900600u;    // thread B: runs, then switches back to A
+constexpr std::uint32_t kExit = 0x08900800u;       // ends the thread that calls it
 constexpr std::uint32_t kEntry = 0x08900700u;      // the decompiled function's address
 constexpr std::uint32_t kCallerReturn = 0x08A00000u;
 
@@ -88,6 +89,28 @@ int placed_stacks() {
     const auto *first = static_cast<const std::uint8_t *>(variables[0]), *second = static_cast<const std::uint8_t *>(variables[1]);
     check(first >= area && first < area + kArea && second >= area && second < area + kArea, "the stacks are in the area");
     check(first - second >= 1024 * 1024 || second - first >= 1024 * 1024, "one after the other");
+    // Both are waiting in thread 1. When it ends nobody comes back to them, and their stacks are for the next ones.
+    gt::fiber::thread_ended(2);
+    check(gt::fiber::in_use() == 2u, "the end of another thread changes nothing");
+    gt::fiber::thread_ended(1);
+    check(gt::fiber::in_use() == 0u, "the fibers of a thread that ended are free");
+    start();
+    start();
+    check(gt::fiber::created() == 2u && gt::fiber::in_use() == 2u, "and used again");
+    // A thread that ends itself: the fiber is still running then, and free once the next thread runs.
+    gt::fiber::thread_ended(1);
+    psprecomp::AllegrexContext ctx{};
+    ctx.gpr[31] = kCallerReturn;
+    psprecomp::set_runtime_thread_identity(1, "A");
+    rt.register_function(kExit, [](psprecomp::Runtime &runtime, psprecomp::AllegrexContext &c) {
+        gt::fiber::thread_ended(1);
+        check(gt::fiber::in_use() == 1u, "a fiber that is running is not free yet");
+        blocking(runtime, c);
+    }, "test_exit");
+    gt::fiber::run(rt, ctx, [](psprecomp::Runtime &runtime, psprecomp::AllegrexContext &c) { gt::call_guest(runtime, c, kExit, {}); }, kEntry);
+    check(gt::fiber::in_use() == 0u && gt::fiber::created() == 2u, "a thread that ends itself leaves its fiber too");
+    start();
+    start();
     std::fflush(nullptr);
     const pid_t child = fork();
     if (child == 0) {

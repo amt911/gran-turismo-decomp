@@ -32,8 +32,11 @@ struct Fiber {
     psprecomp::AllegrexContext *local{};  // call_guest's context while suspended
     DecompiledFn fn{};
     std::uint32_t entry{};
+    std::int32_t thread{};  // the PSP thread it runs for
     bool done{};
     bool suspended{};
+    bool running{};    // it, or what it called, is on its stack now
+    bool abandoned{};  // its thread ended meanwhile: free as soon as it stops running
 };
 
 std::vector<std::unique_ptr<Fiber>> g_fibers;  // index = id
@@ -61,14 +64,22 @@ void fiber_main() {
     swapcontext(&f.context, f.parent);
 }
 
+void release(Fiber &f) {
+    f.suspended = f.abandoned = false;
+    f.done = true;
+    g_free.push_back(&f);
+}
+
 void switch_into(Fiber &f) {
     ucontext_t here;
     f.parent = &here;
     Fiber *previous = g_current;
     g_current = &f;
+    f.running = true;
     swapcontext(&here, &f.context);
+    f.running = false;
     g_current = previous;
-    if (f.done) g_free.push_back(&f);
+    if (f.done || f.abandoned) release(f);
 }
 
 // Registered at every fiber's return address: the fiber's PSP thread came back from the guest call
@@ -127,8 +138,8 @@ void run(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, DecompiledFn f
     f.live = &ctx;
     f.fn = fn;
     f.entry = entry;
-    f.done = false;
-    f.suspended = false;
+    f.thread = psprecomp::runtime_thread_uid();
+    f.done = f.suspended = f.abandoned = false;
     getcontext(&f.context);
     f.context.uc_stack.ss_sp = f.stack;
     f.context.uc_stack.ss_size = f.bytes;
@@ -144,6 +155,15 @@ void stacks_from(std::span<std::uint8_t> area) noexcept {
 
 bool on_fiber() noexcept { return g_current != nullptr; }
 std::size_t created() noexcept { return g_fibers.size(); }
+std::size_t in_use() noexcept { return g_fibers.size() - g_free.size(); }
+
+void thread_ended(std::int32_t uid) {
+    for (const auto &f : g_fibers) {
+        if (f->done || f->thread != uid) continue;
+        if (f->running) f->abandoned = true;
+        else release(*f);
+    }
+}
 
 std::size_t max_stack_used() noexcept {  // mmap'd stacks start zeroed: the lowest non-zero byte is the high-water mark
     std::size_t most = 0u;

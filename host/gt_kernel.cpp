@@ -47,6 +47,7 @@
 #include "lcs_menu.hpp"
 #include "psmf_hle.hpp"
 #include "font_hle.hpp"
+#include "fiber.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 #include "ge_trace.hpp"
@@ -1644,6 +1645,12 @@ void wake_thread_end_waiters(std::int32_t completed_uid, std::uint32_t result = 
         enqueue_continuation(waiter.uid, waiter.context);
     }
     thread_table.thread_end_waiters.erase(found);
+}
+
+// The fibers of a deleted thread will not be resumed. Not in a case of the harness, which puts the threads back afterwards.
+void forget_thread(decltype(thread_table.threads)::iterator thread) {
+    if (!gt::kernel_isolated()) gt::fiber::thread_ended(thread->first);
+    thread_table.threads.erase(thread);
 }
 
 void complete_current_thread(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx) {
@@ -3274,7 +3281,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             remove_thread_from_wait_queues(uid);
             async_return_frames.erase(uid);
             release_thread_stack(found->second);
-            thread_table.threads.erase(found);
+            forget_thread(found);
         });
 
     runtime.register_hle("ThreadManForUser", 0x383F7BCCu,
@@ -3301,7 +3308,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             else wake_thread_end_waiters(uid, 0u);
             remove_thread_from_wait_queues(uid);
             release_thread_stack(found->second);
-            thread_table.threads.erase(found);
+            forget_thread(found);
             set_success(ctx);
         });
 
@@ -3326,7 +3333,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             remove_thread_from_wait_queues(uid);
             async_return_frames.erase(uid);
             release_thread_stack(found->second);
-            thread_table.threads.erase(found);
+            forget_thread(found);
             set_success(ctx);
         });
 
