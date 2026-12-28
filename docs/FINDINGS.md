@@ -4814,3 +4814,11 @@ Fix (`tools/types.py`): a first pass learns which variables are pointers (someth
 compared with small numbers, counted from zero), following them through calls; the pointer of a sum is the one that is known to be one. About 800 sums of
 which nothing says it stay plain addresses, which is right in both forms.
 Rule: what only one of the two forms can get wrong needs a run in that form. `tools/both_forms.sh` is that run.
+
+## An index of 32 bits goes around; a pointer of 64 bits does not
+
+The game reads element -1 of an array inside an object (`self + 0x13C + i * 4` with `i` = 0xFFFFFFFF, `08936544`): the sum goes around at 32 bits and
+gives the word before the array. In the plain form `self->f13C[i]` was C++'s own array, and `i` a number of 32 bits without sign: 16 GB further on. The
+route with a saved game found it; the race and the garage do not get there.
+Fix: an array inside a struct is a `Row` (`include/gt/memory.hpp`), whose index goes around like the address. For the same reason a pointer near the end
+of the memory is good even if its struct would end after it: what is there can be smaller than the struct says.

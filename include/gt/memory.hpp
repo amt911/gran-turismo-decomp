@@ -302,6 +302,7 @@ u8 *reserve_nowhere();  // host/typed_memory.cpp
 // The host address of an object of `bytes` bytes. Everything outside the main memory is rare: video memory, or no memory at all.
 [[gnu::noinline, gnu::cold]] inline u8 *host_elsewhere(u32 address, u32 bytes) {
     if (u8 *found = memory->raw_pointer(address, bytes)) return found;
+    if (u8 *found = memory->raw_pointer(address, 1u)) return found;  // near the end of the memory, and smaller than its struct
     return nowhere + address;
 }
 [[gnu::noinline, gnu::cold]] inline u32 address_elsewhere(const u8 *at) {
@@ -419,9 +420,17 @@ template <typename T>
 struct Stored<Ptr<T>> {
     using type = Link<T>;
 };
+// An array inside a struct. An index is a number of 32 bits, like the address it is added to: with 0xFFFFFFFF the game reads the element before
+// the first one.
+template <typename T, std::size_t N>
+struct Row {
+    T first[N];
+    T &operator[](u32 index) { return *reinterpret_cast<T *>(reinterpret_cast<u8 *>(this) + static_cast<s32>(index * static_cast<u32>(sizeof(T)))); }
+    const T &operator[](u32 index) const { return const_cast<Row &>(*this)[index]; }
+};
 template <typename T, std::size_t N>
 struct Stored<T[N]> {
-    using type = typename Stored<T>::type[N];
+    using type = Row<typename Stored<T>::type, N>;
 };
 
 }  // namespace detail

@@ -237,6 +237,16 @@ int main() {
 #ifndef GT_PLAIN_MEMORY
     check(thrown([&] { (void)static_cast<gt::u8>(null->flag); }) == thrown([&] { (void)memory.load8(0u); }), "the same error as the access by address");
 #endif
+    // An index is a number of 32 bits, like the address it is added to: 0xFFFFFFFF is the element before the first one.
+    volatile u32 before = 0xFFFFFFFFu;
+    memory.store32(base + 0x20u, 55u);
+    check(static_cast<u32>(body->pointers[before]) == memory.load32(base + 0x54u) && gt::bits(body->corners[before].z) == 55u, "the element before the first of an array");
+    body->bytes[before - 1u] = 9;
+    check(memory.load8(base + 0x3Au) == 9u && gt::address_of(body->corners[before]) == base + 0x18u, "and what is written there");
+    const Ptr<Body> last = 0x0A000000u - 0x10u;  // the pointer can be to something smaller than the struct says
+    last->count = 78u;
+    check(memory.load32(0x0A000000u - 0xCu) == 78u && last->count == 78u, "a struct that would end after the memory");
+
     // An empty list is a null pointer, and the game works out where its elements would be without reading them.
     const Ptr<Vector> none = 0u, past = 0x0A000000u, high = 0xFFFFFF00u;
     check(gt::address_of(none->x) == 0u && gt::address_of(none->z) == 8u && gt::address_of(none[3u].y) == 0x28u, "the address of a field of nothing");
