@@ -404,3 +404,39 @@ def test_an_index_ends_where_a_looser_operator_starts(place):
 def test_an_index_in_parentheses_is_one():
     text = rewritten(function(A, ["self", "n"], "put_float(game, self + 0x14u + (1u - n) * 0x2Cu, 1.0f);")).text
     assert body(text, A) == "self[1u - n].f14 = 1.0f;"
+
+
+TABLE = function(B, [], "return 0x08CDD114u;", kind="Word").replace(f"{B:08X}", "08944000")
+READ_AT = "put8(game, 0x08D00000u, u8_at(game, {}));"
+
+
+@pytest.mark.parametrize("place", ["mode + table + 0x20u", "table + mode + 0x20u"])
+def test_the_pointer_of_two_names_is_the_one_that_is_known_to_be_one(place):
+    """`mode + table` is element `mode` of the table, not element `table` of what `mode` points to: `mode` is 1, and nothing is there."""
+    lines = f"const u32 table = func_08944000(game);\n{READ_AT.format(place)}\nif (mode == 3u) put8(game, 0x08D00001u, 1u);"
+    assert "table->f20[mode]" in body(rewritten(TABLE + function(A, ["mode"], lines)).text, A)
+
+
+@pytest.mark.parametrize("number", ["for (u32 n = 0u; n < 4u; ++n) {}", "put(game, 0x08D00000u, n * 12u);", "put(game, 0x08D00000u, n >> 2);", "if (n < 9u) {}", "n = u8_at(game, 0x08D00000u);", "n = 5u;", "n = static_cast<u32>(k * 4);", "n = (k + 7u) >> 3;"])
+def test_the_pointer_of_two_names_is_the_one_that_is_not_a_number(number):
+    lines = f"u32 n = word(game, 0x08D00008u);\n{number}\n{READ_AT.format('n + a + 6u')}" if "for" not in number else f"for (u32 n = 0u; n < 4u; ++n) {READ_AT.format('n + a + 6u')}"
+    assert "a->f6[n]" in body(rewritten(function(A, ["a", "k"], lines)).text, A)
+
+
+def test_what_is_passed_says_which_of_two_names_is_the_pointer():
+    callee = function(B, ["n", "a"], READ_AT.format("n + a")).replace(f"{B:08X}", "08944000")
+    text = rewritten(callee + function(A, ["self"], "put(game, self + 8u, 1u);\nfunc_08944000(game, 3u, self);")).text
+    assert "a[n]" in body(text, 0x08944000)
+    callee = function(B, ["a"], "put(game, a, 1u);\nput(game, a + 8u, 1u);").replace(f"{B:08X}", "08944000")
+    text = rewritten(callee + function(A, ["n", "a"], f"{READ_AT.format('n + a + 0x10u')}\nfunc_08944000(game, a);")).text
+    assert "a->f10[n]" in body(text, A)
+
+
+def test_two_names_of_which_nothing_is_known_stay_as_they_are():
+    line = READ_AT.format("a + b + 4u")
+    assert body(rewritten(function(A, ["a", "b"], line)).text, A) == line
+
+
+def test_two_pointers_are_not_an_object_and_an_index():
+    lines = f"put(game, a + 8u, 1u);\nput(game, b + 8u, 1u);\n{READ_AT.format('a + b + 4u')}"
+    assert body(rewritten(function(A, ["a", "b"], lines)).text, A).splitlines()[-1] == READ_AT.format("a + b + 4u")

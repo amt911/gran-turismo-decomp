@@ -172,6 +172,7 @@ class Function:
     scopes: dict[tuple[str, int], tuple[int, int]] = field(default_factory=dict)  # a life → that of its declaration, and where the block of that ends
     changing: Mapping[str, set[int]] = field(default_factory=dict)  # what takes `u32 &`, and which arguments, from the last one: 1, 2…
     others: set[tuple[str, int]] = field(default_factory=set)  # lives of a number or a float of the same name as an address
+    on_stack: set[str] = field(default_factory=set)  # variables that point to the function's own stack
 
     def variable(self, name: str, at: int) -> Node | None:
         for of, start, end, parameters in self.inner:
@@ -393,9 +394,16 @@ def _enough(knows: Collection[int], many: int = MANY_FIELDS, far: int = FAR) -> 
     return len(knows) >= many or max(knows, default=0) >= far
 
 
+_LITTLE = r"(?!0x0[89A][0-9A-Fa-f]{6}u?\b|0u?\b)(?:0x[0-9A-Fa-f]+|\d+)u?(?![\w.])"
+_COUNTED = re.compile(rf"(?<![\w.>])(?:(\w+) (?:\*|<<|>>|%|/) (?=\w)|(\w+) (?:==|!=|<=?|>=?) (?={_LITTLE})|\bfor \(u32 (\w+) = 0u;(?= ))")
+
+
 class Solver:
-    def __init__(self, functions: Sequence[Function]) -> None:
+    def __init__(self, functions: Sequence[Function], known: tuple[set[Node], set[Node]] = (set(), set())) -> None:
         self.functions = functions
+        self.pointers, self.numbers = known  # what an earlier solver learned: which of two names in a sum is the pointer
+        self.passed: list[tuple[Node, Node]] = []  # a variable, and the parameter or result it is
+        self.shown: tuple[set[Node], set[Node]] = (set(), set())  # what the text itself says is a pointer, or a number
         self.by_key = {f.key: f for f in functions}
         self.parent: dict[Node, Node] = {}
         self.accesses: dict[Node, dict[int, Counter[str]]] = {}
@@ -554,10 +562,31 @@ class Solver:
                 f.moves[name] = int(next(iter(steps))) if len(steps) == 1 and next(iter(steps)).isdigit() else 1
         return [(node, one, at) for node, text, at in assigned for one in _choices(text)]
 
+    def ordered(self, f: Function, terms: list[str], at: int) -> list[str] | None:
+        """The terms of a sum with the pointer first: `index + table` is `table + index`. None: two names, and nothing says which one is the pointer."""
+        plain = [n for n, x in enumerate(terms) if not _NUMBER.match(x) and x not in f.constants and self._scaled(f, x, at) is None]
+        if len(plain) != 2 or not re.fullmatch(r"\w+", terms[plain[1]]):
+            return terms
+        if terms[plain[1]] in f.on_stack:
+            return None
+        first, second = (self._pointer(f, terms[n], at) for n in plain)
+        if second is None or first is None:  # an `s32`: a number
+            return terms
+        one, other = ((x.node in self.pointers) - (x.node in self.numbers) for x in (first, second))
+        if one == other or one < other and not re.fullmatch(r"\w+", terms[plain[0]]):
+            return None
+        if one < other:
+            a, b = plain
+            terms = [*terms[:a], terms[b], *terms[a + 1:b], terms[a], *terms[b + 1:]]
+        return terms
+
     def place(self, f: Function, expression: str, at: int) -> Place | None:
         base: Place | None = None
         offset = stride = count = 0
-        for term in _terms(expression):
+        terms = self.ordered(f, _terms(expression), at)
+        if terms is None:
+            return None
+        for term in terms:
             if _NUMBER.match(term):
                 offset += int(term.rstrip("u"), 0)
             elif term in f.constants:
@@ -620,7 +649,7 @@ class Solver:
         return Place(given)
 
     def read(self, f: Function) -> None:
-        stack = set(re.findall(r"\bu32 (\w+) = \w*frame\w*\.at\(", f.body)) | set(re.findall(r"\bu32 (\w+) = \w+\.at\(", f.body))
+        stack = f.on_stack = set(re.findall(r"\bu32 (\w+) = \w*frame\w*\.at\(", f.body)) | set(re.findall(r"\bu32 (\w+) = \w+\.at\(", f.body))
         integers = [name for kind, name in f.parameters if kind in ("u32", "s32")]
         assigned = self.lives(f)
         for name in stack:
@@ -628,7 +657,9 @@ class Solver:
         for number, name in enumerate(integers):
             if name in f.versions:
                 self.union(("p", f.key, number), ("v", f.key, name, 0))
+        self._shown_by_use(f)
         for node, text, at in assigned:
+            self._shown_by_value(node, text)
             if node[2] in stack:
                 continue
             place = self.place(f, text, at)
@@ -645,19 +676,22 @@ class Solver:
         if f.kind not in ("Void", "Float"):
             returned = [self.place(f, m[1], m.start()) for m in re.finditer(r"\breturn ([^;]+);", f.body)
                         if m[1].count("(") == m[1].count(")")]  # else it is cut inside a function written there
+            for m in re.finditer(r"\breturn ([^;]+);", f.body):
+                self._shown_by_value(("r", f.key), m[1])
             places = list(dict.fromkeys(x for x in returned if x is not None))
             if len(places) == 1:
                 self.same(("r", f.key), places[0])
             else:  # one of them can be what the register had
                 self.returned[f.key] = places
+                self.passed += [(x.node, ("r", f.key)) for x in places if not x.stride]
         for of, start, _, parameters in f.inner:
             for number, (kind, name) in enumerate(parameters):
                 if kind == "u32" and (node := f.variable(name, start)) is not None:
                     self.union(("p", f"{f.key}@{of}", number), node)
             for m in re.finditer(rf"(?<![\w.>]){of}\(", f.body):
                 for number, ((kind, _), text) in enumerate(zip(parameters, arguments(f.body[m.end():closing(f.body, m.end() - 1)]), strict=False)):
-                    if kind == "u32" and text.strip() and (place := self.place(f, text, m.start())) is not None:
-                        self.pending[f"{f.key}@{of}", number].append(place)
+                    if kind == "u32" and text.strip():
+                        self._passes(f, text, m.start(), (f"{f.key}@{of}", number))
         for m in _CALL.finditer(f.body):
             given = arguments(f.body[m.end(1) + 1:closing(f.body, m.end(1))])[1:]
             if m[1] in READS or m[1] in WRITES:
@@ -666,9 +700,61 @@ class Solver:
                 wanted = [kind in ("u32", "s32") for kind, _ in callee.parameters]
                 number = 0
                 for integer, text in zip(wanted, given, strict=False):
-                    if integer and (place := self.place(f, text, m.start())) is not None:
-                        self.pending[callee.key, number].append(place)
+                    if integer:
+                        self._passes(f, text, m.start(), (callee.key, number))
                     number += integer
+
+    def _passes(self, f: Function, text: str, at: int, to: tuple[str, int]) -> None:
+        self._shown_by_value(("p", *to), text)
+        if (place := self.place(f, text, at)) is not None:
+            self.pending[to].append(place)
+            if not place.stride:
+                self.passed.append((place.node, ("p", *to)))
+
+    # which of two names in a sum is the pointer
+
+    def _shown_by_value(self, node: Node, text: str) -> None:
+        """A small number is no address, and neither is a product, a shift or a remainder."""
+        text = _inner(text.strip())
+        while (m := re.match(r"(?:static_cast<(?:u32|s32|std::uint32_t|std::int32_t|s16|s8)>|signed_of)\(", text)) and closing(text, m.end() - 1) == len(text) - 1:
+            text = _inner(text[m.end():-1])
+        if _NUMBER.match(text) and (value := int(text.rstrip("u"), 0)):
+            self.shown[value < GAME_MEMORY].add(node)
+        elif re.match(r"(?:u8|s8|u16|s16)_at\(", text) and closing(text, text.index("(")) == len(text) - 1:
+            self.shown[1].add(node)
+        elif not any(len(_split(text, x)) > 1 for x in (" + ", " - ", " & ", " | ", " ^ ", " ? ", " == ", " != ", " < ", " > ", " && ", " || ")) and any(
+                len(_split(text, x)) > 1 for x in (" * ", " / ", " % ", " << ", " >> ")):
+            self.shown[1].add(node)
+
+    def _shown_by_use(self, f: Function) -> None:
+        """What is multiplied, shifted, compared with a small number or counted from zero is a number."""
+        for m in _COUNTED.finditer(f.body):
+            name = next(x for x in m.groups() if x)
+            if name in f.versions and (node := f.variable(name, m.end() - 1)) is not None:
+                self.shown[1].add(node)
+
+    def learned(self) -> tuple[set[Node], set[Node]]:
+        """The variables that are a pointer and those that are a number: what the text says of them, of what they are joined with, and of what they are passed to."""
+        said = [{self.find(x) for x in those} for those in self.shown]
+        said[0] |= {self.find(x) for known in (self.accesses, self.arrays, self.links, self.table) for x, what in list(known.items()) if what}
+        edges = [(self.find(x), self.find(to)) for x, to in self.passed]
+        edges += [(self.find(x), self.find(("r", key))) for key, those in self.results.items() for x in those]
+        inside = [(self.find(root), self.find(node), stride) for root, parts in list(self.parts.items()) for (_, stride), (node, _) in list(parts.items())]
+        out: list[set[Node]] = []
+        for number, known in enumerate(said):
+            while True:  # what a function does with its parameter holds for all that is passed to it
+                more = {x for x, to in edges if to in known} | {b for a, b, stride in inside if a in known and not (number and stride)} | {a for a, b, stride in inside if b in known and not (number and stride)}
+                if more <= known:
+                    break
+                known |= more
+            out.append(known)
+        given: dict[Node, set[int]] = defaultdict(set)  # and what all its callers pass is what it gets
+        for x, to in edges:
+            given[to] |= {n for n in (0, 1) if x in out[n]}
+        for to, kinds in given.items():
+            if len(kinds) == 1 and not any(to in known for known in out):
+                out[next(iter(kinds))].add(to)
+        return {x for x in list(self.parent) if self.find(x) in out[0]}, {x for x in list(self.parent) if self.find(x) in out[1]}
 
     def _access(self, f: Function, name: str, given: list[str], at: int) -> None:
         place = self.place(f, given[0], at)
@@ -1373,11 +1459,13 @@ def with_methods(seen: Seen, rodata: Rodata) -> dict[tuple[int, int], dict[int, 
 
 
 def analyse(sources: Mapping[str, str], tables: Mapping[int, Sequence[int]] | None = None, hand: Hand = Hand(), seen: Seen | None = None) -> Builder:
-    solver = Solver(read_functions(sources))
     split = []
     for (one,) in hand.of("split"):
         address, _, number = one.partition(".")
         split.append((address, int(number)))
+    before = Solver(read_functions(sources))  # a sum of two names says nothing until it is known which one is the pointer
+    before.solve(tables or {}, split, seen)
+    solver = Solver(read_functions(sources), before.learned())
     generic = solver.solve(tables or {}, split, seen)
     builder = Builder(solver, hand)
     builder.build().generic = {(address, number) for key, number in generic if key in solver.by_key and (address := solver.by_key[key].address) is not None}

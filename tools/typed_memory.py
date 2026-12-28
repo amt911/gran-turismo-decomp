@@ -239,7 +239,7 @@ class Rewriter:
         base = index = None
         offset = stride = 0
         terms = self._written_out(_terms(expression), at)
-        if terms is None:
+        if terms is None or (terms := self.solver.ordered(self.f, terms, at)) is None:
             return None
         for term in terms:
             if _NUMBER.match(term):
