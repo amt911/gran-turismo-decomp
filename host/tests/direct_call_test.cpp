@@ -105,6 +105,7 @@ GT_FUNCTION(0x08901300u, with_locals, Word, (Game &game, u32 depth)) {
     text[2] = 3;
     st::put8(game, frame.at(0x27u), 4u);
     if (st::word(game, frame.at(0x14u)) != depth || link->count != depth || gt::address_of(thing) != frame.at(0x10u)) return 0u;
+    if (gt::pointer_cast<gt::u32>(&thing) != frame.at(0x10u) || gt::pointer_cast<float>(&number) != frame.at(0x18u)) return 0u;
     if (gt::address_of(number) != frame.at(0x18u) || gt::address_of(text[1]) != frame.at(0x25u) || gt::address_of(link) != frame.at(0x20u)) return 0u;
     const u32 below = depth == 0u ? 0u : with_locals(game, depth - 1u);  // its variables are others
     (void)sleeps(game);                                                    // another thread runs meanwhile

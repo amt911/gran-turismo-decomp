@@ -456,5 +456,11 @@ template <typename To, typename From>
 Ptr<To> pointer_cast(const From &pointer) {
     return static_cast<u32>(pointer);
 }
+#ifdef GT_PLAIN_MEMORY
+template <typename To, typename From>
+Ptr<To> pointer_cast(From *object) {  // the address of a local variable (gt/locals.hpp)
+    return static_cast<u32>(address_of(*object));
+}
+#endif
 
 }  // namespace gt
