@@ -264,8 +264,8 @@ GT_FUNCTION(0x08B7721Cu, func_08B7721C, Word, (Game &game, u32 key, Ptr<Object_0
         const Ptr<Object_08B76150> candidate = g_08D72CF8;
         if (candidate == 0u) break;
         const Ptr<Object_08B76150> next = candidate->f14.f0;
+        g_08D72CF8 = next;  // before the call, as the original (the store is in its delay slot)
         entry = func_08B76AC0(game, candidate, key);
-        g_08D72CF8 = next;
         node = candidate;
         const u32 node_key = candidate->f0;
         Ptr<Object_08B76150> root = g_08D72CF4;
