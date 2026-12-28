@@ -64,8 +64,8 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         const u32 stack_base = self->f44;
         local_10.f0 = program_base == 0u ? 0u : program_base + 0x100u;
         local_10.f4 = stack_base == 0u ? 0u : stack_base + 0x80u;
+        const Ptr<Object_08AC0248_1> holder = pointer_cast<Object_08AC0248_1>(self->f48.f0);  // read before the call below
         func_08963418(game, frame.at(0x18u), &local_10);
-        const Ptr<Object_08AC0248_1> holder = pointer_cast<Object_08AC0248_1>(self->f48.f0);
         const u32 slot_value = word(game, frame.at(0x18u));
         holder->f4.f18 = slot_value;
         func_08BAEF98(game, holder + 0x20u, frame.at(0x1Cu));

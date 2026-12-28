@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, Ptr<Object_08A838C0> 
     const u32 low = self->f18;
     const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
-    const GuestResult method = own_call_virtual(game, object, 0x40u, {object});
+    const GuestResult method = call_virtual(game, object, 0x40u, {object});
     const bool match = method.v0 == low && method.v1 == high;
     adhoc_new_bool_object(game, frame.at(0), (false ? match : !match) ? 1u : 0u);
     {

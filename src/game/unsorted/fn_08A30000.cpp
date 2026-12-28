@@ -30,8 +30,6 @@ using namespace structured;
 GT_FUNCTION(0x08A3013Cu, MPDINetwork_getAdHocMatchingMemberList, Word, (Game &game, u32 result)) {
     GT_FRAME(0xA00u);
     const u32 base = frame.at(0u);
-    put(game, frame.at(0x9A8u), result);
-    put(game, frame.at(0x9A0u), base);
     const Ptr<Object_08B2F44C> matching = func_08B09A04(game, word(game, 0x08CF6648u));
     const u32 count = func_08B2FC48(game, matching, base + 0x20u, 0x10u, 1u, 1u);
     if (static_cast<s32>(count) <= 0) return count;
@@ -39,10 +37,8 @@ GT_FUNCTION(0x08A3013Cu, MPDINetwork_getAdHocMatchingMemberList, Word, (Game &ga
     func_08A98C1C(game, list, count);
 
     const u32 last = count - 1u;
-    put(game, frame.at(0x9A4u), last * 4u);
     Frame entries_frame(game, (last * 4u + 0x22u) & ~0xFu);
     const u32 entries = entries_frame.at(0u);
-    put(game, frame.at(0x9ACu), entries);
     if (last != 0xFFFFFFFFu) {
         for (u32 i = 0u; i < count; ++i) func_08A6BA44(game, entries + i * 4u);
     }
@@ -57,7 +53,6 @@ GT_FUNCTION(0x08A3013Cu, MPDINetwork_getAdHocMatchingMemberList, Word, (Game &ga
 
         const u32 id_member = func_08A6BBE8(game, entry, 0x08CAC7BCu);
         const Ptr<u32> id_value = base + 0x18u;
-        put(game, frame.at(0x9B0u), offset);
         adhoc_new_long_object(game, id_value, 0u, record->f0, record->f4);
         if (id_member != id_value) gt_core_holder_reset(game, id_member, *id_value);
         gt_core_holder_destroy(game, id_value);
@@ -88,7 +83,7 @@ GT_FUNCTION(0x08A3013Cu, MPDINetwork_getAdHocMatchingMemberList, Word, (Game &ga
         gt_core_holder_destroy(game, boolean_value);
 
         const Ptr<Object_0881B068> holder = *list;
-        const u32 element = holder->f0[1u].f0 + word(game, frame.at(0x9B0u));
+        const u32 element = holder->f0[1u].f0 + offset;
         func_08A76ABC(game, element_value, entry);
         if (element != element_value) gt_core_holder_reset(game, element, *element_value);
         gt_core_holder_destroy(game, element_value);
@@ -96,15 +91,13 @@ GT_FUNCTION(0x08A3013Cu, MPDINetwork_getAdHocMatchingMemberList, Word, (Game &ga
         ++index;
     } while (index != count);
 
-    const u32 target = word(game, frame.at(0x9A8u));
-    if (target != list) gt_core_holder_reset(game, target, *list);
-    const u32 first = word(game, frame.at(0x9ACu));
-    const u32 end = first + word(game, frame.at(0x9A4u)) + 4u;
-    if (first != end) {
+    if (result != list) gt_core_holder_reset(game, result, *list);
+    const u32 end = entries + last * 4u + 4u;
+    if (entries != end) {
         u32 at = end - 4u;
         while (true) {
             gt_core_holder_destroy(game, at);
-            if (word(game, frame.at(0x9ACu)) == at) break;
+            if (entries == at) break;
             at -= 4u;
         }
     }

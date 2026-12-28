@@ -225,9 +225,9 @@ GT_FUNCTION(0x08888988u, func_08888988, Void, (Game &game, Ptr<Object_08888988> 
         if (word(game, pair) != 0u) {
             const Ptr<Object_08888988_item> item = call_pointer(game, first->f0->f18, {first, index}).v0;
             bool ready = call_pointer(game, item->f0->fC, {item}).v0 != 0u;
-            if (ready) ready = call_address(game, item->f0->f10, {item}).v0 != 0u;
+            if (ready) ready = call_pointer(game, item->f0->f10, {item}).v0 != 0u;
             if (ready) {
-                const u32 answer = call_address(game, first->f0->f1C, {first, index}).v0;
+                const u32 answer = call_pointer(game, first->f0->f1C, {first, index}).v0;
                 if (answer != 0u) {
                     const u32 chosen = call_pointer(game, second->f0->f64, {second}).v0;
                     const Ptr<Object_08888988_object> object = word(game, pair);

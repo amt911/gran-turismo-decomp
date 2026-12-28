@@ -143,6 +143,8 @@ GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> 
         if (has_colon) {
             rest = text + colon + 1u;
         }
+        low_word_before(game, has_colon ? text + colon : vtable.address);
+        high_word_before(game, method);
         result = call_address(game, method, {object, out, rest}).v0;
     }
     release_string_716(game.rt, game.ctx, whole.f0, frame.at(0u));

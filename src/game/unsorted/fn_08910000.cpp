@@ -715,7 +715,6 @@ GT_FUNCTION(0x08911D80u, func_08911D80, Void, (Game &game, Ptr<Object_0891126C> 
 // Calls 0x08911D88 with the caller's arguments. Then, when the word at a1 is set and the word at +4 of a2 is set, tail-calls the
 // object's virtual slot 3 (+0xC) with the object, 0, 0 and that word as a3. Otherwise returns the call's v0 (0 when the a2 word is clear).
 GT_FUNCTION(0x08911ED8u, func_08911ED8, Void, (Game &game, Ptr<Object_08911D88> object, Ptr<Object_08911D88_1> slot, Ptr<Object_08911ED8_2> context)) {
-    u32 target = 0u;
     Ptr<Object_08911D88_answer> receiver = 0u;
     u32 value = 0u;
     {
@@ -725,10 +724,8 @@ GT_FUNCTION(0x08911ED8u, func_08911ED8, Void, (Game &game, Ptr<Object_08911D88> 
         if (receiver == 0u) return;
         value = context->f4;
         if (value == 0u) return;
-        const Ptr<Object_08911ED8_table> table = receiver->f0;
-        target = table->fC;
     }
-    if (target != 0u) call_address(game, target, {receiver, 0u, 0u, value});
+    call_virtual(game, receiver, 0xCu, {receiver, 0u, 0u, value});
 }
 
 // func_08912A10(self = a0): constructor. func_08B28DCC(self), the flag bytes / words, four func_08AB9284 rows at

@@ -191,7 +191,8 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
                         if ((hy & 0x80000000u) != 0u) z = divd(one, z);
                         if ((hx & 0x80000000u) != 0u) {
                             if (((ix - 0x3FF00000u) | yisint) == 0u) {
-                                z = divd(sub(z, z), sub(z, z));  // (-1)**non-integer is NaN
+                                const Dbl difference = sub(z, z);
+                                z = divd(difference, difference);  // (-1)**non-integer is NaN
                             } else if (yisint == 1u) {
                                 z = negated(z);
                             }
@@ -203,7 +204,8 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
             }
             if (!answered) {
                 if ((hx & 0x80000000u) != 0u && yisint == 0u) {
-                    answer = divd(sub(x, x), sub(x, x));  // (negative)**(non-integer) is NaN
+                    const Dbl difference = sub(x, x);
+                    answer = divd(difference, difference);  // (negative)**(non-integer) is NaN
                     answered = true;
                 }
             }

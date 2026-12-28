@@ -88,6 +88,7 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
         if ((flags & 0x1000u) != 0u) {
             position = file->f40.f10;
         } else {
+            low_word_before(game, 0u);  // the flag test that leads here leaves 0
             position = call_address(game, seek, {file->f1C, 0u, 1u}).v0;
             if (position == 0xFFFFFFFFu) {
                 return 0xFFFFFFFFu;
@@ -148,6 +149,7 @@ GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<O
         if ((flags & 0x1000u) != 0u) {
             position = file->f40.f10;
         } else {
+            low_word_before(game, 0u);  // the flag test that leads here leaves 0
             position = call_address(game, seek, {file->f1C, 0u, 1u}).v0;
             if (position == 0xFFFFFFFFu) {
                 return flush_and_seek();

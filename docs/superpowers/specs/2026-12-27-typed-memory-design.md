@@ -162,7 +162,7 @@ the comparison of memory between both forms on three routes.
 | Structs and fields | 21,662 and 48,151, in 74 headers of `include/gt/types/` |
 | Sources converted | 2,535, by script; three were prepared by hand |
 | Same instructions as before | 25,004 of 35,094 functions (71 %), counted before the last correction, which wrote 774 functions again |
-| Compared with the original by random inputs | those whose instructions changed and those written again later, 10,482: 10,321 equal, 135 that already differed before the types (a later correcting PR), 26 that the tool cannot run (read side by side with their old form) |
+| Compared with the original by random inputs | those whose instructions changed and those written again later, 10,482: 10,321 equal, 135 that already differed before the types (37 corrected later, the others only in impossible states: FINDINGS), 26 that the tool cannot run (read side by side with their old form) |
 
 - **What is left plain** (42,825 accesses): the function's own stack 17,371, an address computed in another way 11,073, globals 6,810, no field there
   5,737, an offset computed at run time 1,838, others 19. The pilot's 79 % is not reached: general code (lists, copies, allocators) takes any object.
