@@ -19,7 +19,7 @@ from pathlib import Path
 
 from tools.family_members import TextImage
 from tools.platform_table import TABLE as IMPORTS
-from tools.platform_table import read_table
+from tools.platform_table import Import, read_table
 from tools.progress import LOAD_BASE, load_functions
 
 ARGS = (4, 5, 6, 7, 8, 9, 10, 11)  # a0-a3, t0-t3 (EABI)
@@ -465,6 +465,16 @@ def short_imports(body: str, reads: Mapping[int, int], helpers: frozenset[str] =
     return [(target, count, reads[target]) for _, target, count in c_calls(body, helpers) if count < reads.get(target, 0)]
 
 
+def by_number(source: str, table: Mapping[int, Import]) -> str:
+    """The source with the calls by name (`platform::`) that this audit has to look at written with the address of the stub: those of functions whose
+    arguments nobody published. The compiler counts the arguments of the others."""
+    for stub, i in table.items():
+        source = source.replace(f"platform::stub::{i.cxx},", f"0x{stub:08X}u,")
+        if i.arguments is None:
+            source = source.replace(f"platform::{i.cxx}(game, {{", f"call_address(game, 0x{stub:08X}u, {{")
+    return source
+
+
 def lost_v1(body: str, helpers: set[str]) -> list[str]:
     """Lines that read v1 after a call through a v0-only helper, with no assignment to v1 in between."""
     hits = []
@@ -503,7 +513,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--functions-tsv", type=Path, default=Path("recomp/analysis/functions.tsv"))
     parser.add_argument("--imports", type=Path, default=IMPORTS)
     args = parser.parse_args(argv)
-    imports = {stub: i for stub, i in read_table(args.imports.read_text()).items() if i.arguments is not None}
+    table = read_table(args.imports.read_text())
+    imports = {stub: i for stub, i in table.items() if i.arguments is not None}
     names = {stub: i.name for stub, i in imports.items()}
     reads = {stub: max(i.registers(), default=-1) + 1 for stub, i in imports.items()}
     words_of = _load_words_of(args.elf, args.functions_tsv)
@@ -511,7 +522,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     memo = {stub: frozenset(ARGS[:count]) for stub, count in reads.items()}  # a stub has no asm to tell
     total = 0
     for path in files:
-        source = path.read_text()
+        source = by_number(path.read_text(), table)
         helpers = v0_only_helpers(source)
         callers = call_helpers(source)
         local = local_helpers(source, callers)

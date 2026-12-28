@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from tools import call_audit as ca
+from tools.platform_table import read_table
 
 BASE = 0x08804000  # runtime = ELF vaddr + BASE
 
@@ -451,6 +452,14 @@ def test_main_reports_an_import_given_too_little(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: lambda address: None)
     assert ca.main([str(source), "--imports", str(imports)]) == 1
     assert "sceAudioSetChannelDataLen reads 2 arguments, C passes 1" in capsys.readouterr().out
+
+
+def test_a_system_function_called_by_its_name_is_a_call():
+    """Where the table has the arguments the compiler counts them; the rest are read as before, and so is a stub that is handed on."""
+    table = read_table("08C7B228\tscesupPreAcc\t0A3B4C5D\t?\tnobody\tmodules\tu32\t?\tpreacc_0a3b4c5d\n"
+                       "08C7A840\tIoFileMgrForUser\t810C4BC3\tsceIoClose\tsha1\tfiles\ts32\ts32 file\tclose\n")
+    source = "platform::preacc_0a3b4c5d(game, {a}); platform::close(game, file); call_address(game, platform::stub::close, {file});"
+    assert ca.by_number(source, table) == "call_address(game, 0x08C7B228u, {a}); platform::close(game, file); call_address(game, 0x08C7A840u, {file});"
 
 
 def test_a_function_registered_with_its_parameters_has_a_body():
