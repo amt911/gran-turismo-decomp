@@ -45,9 +45,9 @@ that is written as a number. 104 older ones use `GuestFrame`, 34 a frame of vari
 - [x] `tools/native_locals.py` writes them; what it cannot decide stays `frame.at(offset)` and is listed.
 
 ### 5. The comparison
-- [ ] `tools/both_forms.sh` without the stacks: in the dumps a word that points to a stack equals any word that points to one. A sabotage of its own: a changed
+- [x] `tools/both_forms.sh` without the stacks: in the dumps a word that points to a stack equals any word that points to one. A sabotage of its own: a changed
       word outside the stacks is told apart, and a run with two frame patterns is equal to itself.
-- [ ] Three routes, both patterns.
+- [x] Three routes, both patterns.
 
 ### 6. Pull request
-- [ ] Results in the spec, FINDINGS, the workflow document; full verdict.
+- [x] Results in the spec, FINDINGS, the workflow document; full verdict.
