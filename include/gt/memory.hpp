@@ -459,7 +459,7 @@ Ptr<Ptr<T>> address_of(const detail::Link<T> &field) {
 // The same address seen as a pointer to another struct.
 template <typename To, typename From>
     requires(!std::integral<From>)  // a pointer, or a field that is one
-Ptr<To> pointer_cast(const From &pointer) {
+constexpr Ptr<To> pointer_cast(const From &pointer) {
     return static_cast<u32>(pointer);
 }
 #ifdef GT_PLAIN_MEMORY

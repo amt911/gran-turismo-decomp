@@ -145,8 +145,8 @@ def test_a_number_that_looks_like_a_text_and_is_read_is_a_number():
 
 
 def test_the_upper_half_of_an_address_is_no_address():
-    lines, table = run("if (i == 0u) return 0x08D40000u;", "return word(game, 0x08D50000u);")
-    assert lines == ["if (i == 0u) return 0x08D40000u;", "return g_08D50000;"] and list(table) == [0x08D50000]
+    lines, table = run("if (i == 0u) return 0x08D40000u;", "if (i == 1u) return 0x08D50000u;", "return word(game, 0x08D50000u);")
+    assert lines == ["if (i == 0u) return 0x08D40000u;", "if (i == 1u) return 0x08D50000u;", "return g_08D50000;"] and list(table) == [0x08D50000]
 
 
 def test_a_field_that_is_a_pointer_gets_one():
@@ -172,3 +172,9 @@ def test_a_list_of_addresses_is_one_of_numbers():
 def test_a_pointer_that_gets_its_value_later():
     lines, _ = run("Ptr<Object_Pair> pair = 0u;", "if (i != 0u) pair = 0x08CC1860u;", "return pair->f0;", content={0x08CC1860: "methods"})
     assert lines[1] == "if (i != 0u) pair = pointer_cast<Object_Pair>(methods_08CC1860);"
+
+
+def test_a_source_of_another_part_says_where_the_names_are():
+    source = '#include "a.hpp"\nnamespace gt::adhoc {\nconstexpr u32 kEmpty = 0x08CF6ED8u;\nu32 count(Game &game) { return word(game, 0x08D69174u); }\n}\n'
+    text = convert(source, declare(evidence(source, KNOWN), KNOWN, {}), KNOWN)
+    assert "kEmpty = game::data_08CF6ED8;" in text and "return game::g_08D69174;" in text

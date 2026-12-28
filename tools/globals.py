@@ -18,7 +18,7 @@ import struct
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from tools.direct_calls import closing, scope_end
@@ -121,6 +121,11 @@ def evidence(source: str, known: Known, into: dict[int, list[Use]] | None = None
     return found
 
 
+def _is_place(u: Use) -> bool:
+    """Half an address, 0x08D40000, is a leftover of how the original loads one, unless something is read there or a function takes what is there."""
+    return bool(u.offset & 0xFFFF) or u.what not in ("address", "unknown", "choice") or u.kind.startswith("Ptr<")
+
+
 def _declare(address: int, uses: Sequence[Use], known: Known, content: str) -> Global:
     taken = Counter(m[1] for u in uses if u.what == "address" and (m := re.fullmatch(r"Ptr<(.+)>", u.kind)))
     taken.update(known.plain[u.to] for u in uses if u.what == "address" and u.to in known.plain)
@@ -146,9 +151,9 @@ def _declare(address: int, uses: Sequence[Use], known: Known, content: str) -> G
 
 
 def declare(found: Mapping[int, Sequence[Use]], known: Known, content: Mapping[int, str], old: Mapping[int, Global] | None = None) -> dict[int, Global]:
-    """The variables of a table: what it had, and the new addresses. Half an address (a leftover of how the original loads one) is none."""
+    """The variables of a table: what it had, and the new addresses."""
     return {**{a: _declare(a, uses, known, content.get(a, "")) for a, uses in sorted(found.items())
-               if a & 0xFFFF or any(u.what not in ("address", "unknown", "choice") or u.kind.startswith("Ptr<") for u in uses)}, **(old or {})}
+               if any(_is_place(u) for u in uses)}, **(old or {})}
 
 
 def _written(g: Global, u: Use, known: Known, code: str) -> str:
@@ -174,12 +179,13 @@ def _written(g: Global, u: Use, known: Known, code: str) -> str:
 def convert(source: str, table: Mapping[int, Global], known: Known) -> str:
     edits: list[tuple[int, int, str]] = []
     pages: set[str] = set()
+    space = "game::" if re.search(r"^namespace gt::(?!game\b)", source, re.M) and not re.search(r"\bnamespace (?:gt::)?game\b", source) else ""
     clean = masked(source)
     takes = {**known.takes, **read_known([], [clean]).takes}
     for u in find(source, known):
-        if u.start < 0 or u.offset not in table:
+        if u.start < 0 or u.offset not in table or not _is_place(u):
             continue
-        g = table[u.offset]
+        g = replace(table[u.offset], name=space + table[u.offset].name)
         pages.add(f"{u.offset >> 12:05X}")
         new = _written(g, u, known, clean)
         if not new:  # read with another width than the variable's: only the address is written another way

@@ -159,6 +159,10 @@ void test_globals(psprecomp::Runtime &rt) {
     check(from_word->id == 9u && gt::pointer_cast<Entry>(g_head)->key == memory.load32(0x08810010u), "a pointer kept in a word, or seen as another");
     check(gt::game::hot::word(rt, &g_count) == 14u, "its address where a number is expected");
 
+    constexpr Ptr<Entry> kFirst = gt::pointer_cast<Entry>(&g_node);
+    constexpr u32 kNode = &g_node;
+    check(kFirst == 0x08810010u && kNode == 0x08810010u, "an address that the compiler knows");
+
     table_curve[2u] = 4.0f;
     check(memory.load32(0x08810038u) == 0x40800000u && table_curve[2u] == 4.0f, "a table");
     memory.store32(0x08810040u, 0x00636261u);
