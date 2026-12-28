@@ -1,6 +1,6 @@
 # The platform layer: the game stops asking a PSP for things
 
-Status: **waiting for the user's approval**. Stage 4 of [no emulation](2026-10-19-no-emulation-design.md) (4c in the status reports). Comes after
+Status: **approved by the user on 2026-12-28**, with a yes to the three questions below. Stage 4 of [no emulation](2026-10-19-no-emulation-design.md) (4c in the status reports). Comes after
 [native memory](2026-12-28-native-memory-design.md).
 
 ## Intent and why
@@ -92,9 +92,8 @@ Each check is seen failing first, with a fault put in on purpose.
 Steps 1 and 2 are like what was done this week with calls and memory: a day or two each, most of it machine time. Step 3 is new code and the one with
 risk: several days. 4 and 5 are smaller. **It does not fit before the end of December**; step 1 may.
 
-## Questions for the user
+## Questions for the user (answered on 2026-12-28: yes to the three)
 
-1. **Order.** Recommended: the system by name first (mechanical, and it removes the last calls by number), then the renderer. The other way round gives
-   speed earlier.
-2. **Threads.** Keep them taking turns, as recommended?
-3. **Multiplayer.** Leave it for a design of its own, as recommended?
+1. **Order.** The system by name first (mechanical, and it removes the last calls by number), then the renderer.
+2. **Threads.** They keep taking turns.
+3. **Multiplayer.** Left for a design of its own.
