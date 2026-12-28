@@ -171,7 +171,9 @@ the comparison of memory between both forms on three routes.
 - **What each check found.** Random inputs: an index read wrong (`a - n * size`), in 49 sources. A race played to its end: the same fault, as a crash. Both
   forms compared in play: the plain form stopped at the first empty list, and at the end of a race, where the index of a sum had been taken for its
   pointer (`mode + table`, 375 sources), and on the route with a saved game, which reads the element before the first of an array (an index of 32 bits
-  goes around). Now the three routes leave the same in both forms: 514 files of memory, pictures and saved games. Compiling both forms, the place of every field and the unit tests: nothing of this.
+  goes around). Now the three routes leave the same in both forms: 558 files of memory,
+  pictures and saved games, with memory taken during the race too. The first version of that comparison did not look there: a field put wrong on purpose
+  went unseen, and three of three are seen since (each in code the race runs; what no route runs is not seen). Compiling both forms, the place of every field and the unit tests: nothing of this.
 
 ## Risks
 
