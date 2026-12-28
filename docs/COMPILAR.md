@@ -220,6 +220,26 @@ dibujo, con el mismo resultado. El perfil (`recomp/analysis/pgo/gt_play.profdata
 no se sube; tras cambios grandes vuelve a ejecutar el script (un perfil viejo sigue ayudando, solo deja sin optimizar
 lo que cambió). Para quitarlo: `cmake -S . -B build -DGT_PGO_PROFILE=` y compilar.
 
+## 5d. La forma para jugar: la memoria del juego sin comprobaciones (opcional)
+
+Con las opciones por defecto cada acceso a la memoria del juego se comprueba, y así es como se compara con el original. Para jugar hay otra forma: la
+memoria del juego está en las direcciones de la PSP dentro del propio programa, un campo de una estructura es una variable normal de C++ y las
+variables locales viven en la pila del programa.
+
+```bash
+cmake -B build-plain -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DGT_PLAIN_MEMORY=ON
+cmake --build build-plain -j8
+build-plain/gt_play                      # como el de siempre; --decomp diff no se admite en esta forma
+build-plain/gt_native --memory 64 ...    # 64 MB en vez de 32, como los modelos posteriores de la PSP: el juego usa lo que sobra
+tools/both_forms.sh                      # juega tres rutas con las dos formas (build/ y build-plain/) y compara lo que dejan
+```
+
+Si el sistema no da al programa las direcciones bajas de la memoria, se dice al arrancar; `-DGT_POINTER_BASE=ON` compila lo mismo con la memoria en
+cualquier otro sitio. Solo está probado en Linux: ni en Windows ni en Android.
+
+La primera compilación prepara las cabeceras del juego una sola vez (`GT_PRECOMPILED_HEADERS`, activado con clang; ocupa unos 450 MB en cada carpeta de
+compilación).
+
 ## 6. Comparar con el juego original en PPSSPP
 
 La referencia se graba una vez (30 s, ~190 MB de log; va a disco, no a `/tmp`, que aquí está en RAM):
