@@ -25,6 +25,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <limits>
 #include <map>
 #include <stdexcept>
@@ -141,16 +142,19 @@ int main(int argc, char **argv) {
     // reuse their decode; in GT's races that costs more than decoding them again (race, GPU mode: 77 -> 83
     // vblanks/s without it; docs/FINDINGS.md). PSPRECOMP_GE_VERTEX_CACHE=1 turns it back on.
     setenv("PSPRECOMP_GE_VERTEX_CACHE", "0", 0);
+#ifdef GT_PLAIN_MEMORY
+    std::optional<gt::GameWindow> window;  // until the end: the reports below look at the stacks in it
+#endif
     try {
         auto elf = psprecomp::Elf32Image::from_file(options.elf);
 #ifdef GT_PLAIN_MEMORY
         // The comparison runs copies of the process (fork), and the copies would share this memory.
         if (options.decomp == gt::DecompMode::Diff) throw std::runtime_error("this build is for playing: --decomp diff needs one without GT_PLAIN_MEMORY");
-        const gt::GameWindow window(options.memory_mb * 1024u * 1024u);
-        psprecomp::Runtime runtime(window.ram(), window.video());
+        window.emplace(options.memory_mb * 1024u * 1024u);
+        psprecomp::Runtime runtime(window->ram(), window->video());
         // The local variables of the decompiled functions are in the threads' own stacks: where the game's addresses reach, and known to GuestMemory.
-        runtime.memory().give(gt::GameWindow::kStacks, window.stacks());
-        gt::fiber::stacks_from(window.stacks());
+        runtime.memory().give(gt::GameWindow::kStacks, window->stacks());
+        gt::fiber::stacks_from(window->stacks());
 #else
         if (options.decomp == gt::DecompMode::Diff && options.memory_mb != 32u) throw std::runtime_error("--decomp diff compares with the PSP's own memory: not with --memory");
         psprecomp::Runtime runtime(options.memory_mb * 1024u * 1024u);
