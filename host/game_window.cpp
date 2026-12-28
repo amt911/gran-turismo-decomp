@@ -18,7 +18,7 @@ namespace gt {
 namespace {
 
 constexpr std::uint32_t kRam = 0x08000000u, kVideo = 0x04000000u, kVideoBytes = 2u * 1024u * 1024u, kVideoTimes = 4u;
-constexpr std::uint32_t kStacksBytes = 64u * 1024u * 1024u;
+constexpr std::uint32_t kStacksBytes = kVideo - GameWindow::kStacks;
 constexpr std::array<std::uint32_t, 3> kViews{0u, 0x40000000u, 0x80000000u};
 #ifdef GT_POINTER_BASE
 constexpr std::uint64_t kWindowBytes = 0x100000000u + 0x1000000u;  // every address, and a field after the last one

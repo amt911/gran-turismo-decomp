@@ -32,10 +32,15 @@ def test_the_stacks_themselves_are_left_out():
 
 def test_a_pointer_to_a_variable_is_one_whichever_stack_it_is_in():
     left = memory({BASE + 0x10: STACK[0] + 0x40})
-    assert differences(left, memory({BASE + 0x10: 0x0C123450}), [STACK]) == []
+    assert differences(left, memory({BASE + 0x10: 0x00223450}), [STACK]) == []
     assert differences(left, memory({BASE + 0x10: BASE + 0x40}), [STACK]) == [(BASE + 0x10, STACK[0] + 0x40, BASE + 0x40)]
-    assert differences(memory({BASE + 0x10: 1}), memory({BASE + 0x10: 0x0C123450}), [STACK]) == [(BASE + 0x10, 1, 0x0C123450)]
-    assert differences(memory({BASE + 0x10: STACK[1]}), memory({BASE + 0x10: 0x10000000}), [STACK]) == [(BASE + 0x10, STACK[1], 0x10000000)]
+    assert differences(memory({BASE + 0x10: 1}), memory({BASE + 0x10: 0x00223450}), [STACK]) == [(BASE + 0x10, 1, 0x00223450)]
+    assert differences(memory({BASE + 0x10: STACK[1]}), memory({BASE + 0x10: 0x04000000}), [STACK]) == [(BASE + 0x10, STACK[1], 0x04000000)]
+
+
+def test_a_frame_that_stays_in_the_emulated_stack_is_at_another_depth():
+    left = memory({BASE + 0x10: STACK[0] + 0x40})
+    assert differences(left, memory({BASE + 0x10: STACK[0] + 0x60}), [STACK]) == []
 
 
 def test_memories_of_two_sizes_do_not_compare():

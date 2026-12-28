@@ -4,7 +4,8 @@ In the plain form of the game's memory a GT_FRAME is an array of the function, i
 stack when somebody else finds things there by the stack pointer: a function that takes more arguments than fit in registers, and
 whoever calls it. The original says which ones do (a load past the end of its own frame). A call through a pointer that has all eight registers
 taken, in a function that writes at the bottom of its frame, counts as such a call too, and so does one to a variadic function with all of them
-taken: it keeps the registers at the end of its own frame and reads on from there, through a pointer.
+taken: it keeps the registers at the end of its own frame and reads on from there, through a pointer. The game also finds out which thread is running
+by looking for the address of a local variable in its table of stacks.
 
 A frame that is a GT_FRAME already and has to stay becomes a GT_SHARED_FRAME: the same, in the emulated stack in both forms.
 
@@ -33,6 +34,8 @@ _POINTER_CALL = re.compile(r"\bcall_(?:virtual|address|pointer|table|slot|guest)
 _TAKES_A_FRAME = r"\b(?:Saved|SavedAndReloaded|SavedFloats) \w+\((?:game\.rt, game\.ctx|game), {name},|\bsave_floats\(game, {name},"
 _LOADS = frozenset({0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x31, 0x32, 0x35, 0x36})
 _SP = 29
+_HOST_READS = frozenset({0x08AF1524})  # the layer loop: the mods' camera finds the view's scratch matrix in its frame (host/mod_camera.cpp)
+_THREAD_OF = 0x08B2E13C  # looks an address up in the table of the threads' stacks (0x08D68DC0): "who am I" is asked with a local's address
 
 
 @dataclass
@@ -118,10 +121,14 @@ def _shared(address: int, code: str, readers: Collection[int], variadic: Mapping
         return "it takes arguments from its caller's frame"
     if address in variadic:
         return "it is variadic"
+    if address in _HOST_READS:
+        return "the host reads its frame"
     for m in re.finditer(r"\b(func_([0-9A-F]{8})|[a-z]\w*)\(|\b0x(08[0-9A-F]{6})u?\b", code):
         called = int(m[2] or m[3], 16) if m[2] or m[3] else names.get(m[1])
         if called in readers:
             return f"{m[1] or f'func_{m[3]}'} takes arguments from this frame"
+    if re.search(rf"\bfunc_{_THREAD_OF:08X}\(game, frame\.at\(", code):
+        return f"func_{_THREAD_OF:08X} looks for the thread that owns this frame"
     for m in re.finditer(r"\b(\w+)\(game, ", code):
         if m[1] in variadic.values() and _arguments(code, m.end(1)) > 8:  # the game and eight registers
             return f"{m[1]} may take arguments from this frame"

@@ -323,7 +323,7 @@ GT_FUNCTION(0x08B2E55Cu, func_08B2E55C, Void, (Game &game)) {
     constexpr u32 table = &g_08D68DC0;
     u32 saved_state;
     {
-        GT_FRAME(0x10u);
+        GT_SHARED_FRAME(0x10u);
         saved_state = call_address(game, 0x08C7A888u, {}).v0;
         const u32 index = func_08B2E13C(game, frame.at(0u));
         const u32 count = count_address->f0;

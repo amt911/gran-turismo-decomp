@@ -4898,7 +4898,11 @@ The first run of the plain form with the stack frames as C++ arrays stopped at o
 in a configuration text that `08AC864C` writes with `sprintf` and nineteen values. Six go in registers, the rest at the start of the caller's frame. A variadic
 function keeps the registers in the last words of its own frame and reads on from there **through a pointer**, so looking for loads past the end of the
 frame (`tools.native_frames`) does not see it; what does is `sw t3, size-4(sp)`. 51 frames stay in the emulated stack for that (`GT_SHARED_FRAME`).
-Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
+Two more stay for another reason: `08B2E55C` and `08B2E6DC` ask which thread is running by looking for the address of a local variable in the game's table of
+stacks (`08B2E13C`, table at `0x08D68DC0`); with the local elsewhere the index came out negative and the first one overwrote the variables before the table.
+**The place of the native stacks matters**: `memset` (`08B36018`) and `memcpy` look at bit 26 of the address, and with it set (video memory, `0x04000000`)
+they leave the blocks of 64 bytes out. At `0x0C000000` local variables of 0x80 bytes or more were not cleared; coordinates changed in their last bits. They are
+at `0x00100000`. Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
 stack. Only `tools/both_forms.sh` does.
 
 ## A PSP thread that ends does not come back to its fiber (2026-12-28)
@@ -4907,3 +4911,7 @@ A decompiled function that waits keeps its native stack (a fiber, `host/fiber.cp
 `sceKernelExitDeleteThread`, or that another one deletes, never does, and its fibers stayed taken for good: 112 after the start of the game, one more for each
 loader thread. Nothing showed it while each stack came from the system on demand; in the plain form they come from the 64 MB where the game's addresses
 reach, and the 65th stopped the program. The kernel now tells the fibers when it deletes a thread (`gt::fiber::thread_ended`).
+
+The larger part were not threads: `08B25968` (gzip) leaves with `longjmp` at the end of each file, over its own frame into that of `08B181E0`, and so never
+returns either: 41 in the thread that loads files. When a call is made again from the same place (ra) at the same depth (sp) of the same thread, the
+one before it is over, and its fiber is taken back. A lower sp alone says nothing: a callback may run on another stack.

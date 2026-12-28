@@ -9,7 +9,7 @@
 //
 // GT_SHARED_FRAME(0x40u) is the frame of a function that does not have it for itself: arguments that do not fit in the registers go at the start
 // of the caller's frame, and the callee (a variadic function, or one with more than eight) finds them there by the stack pointer. It is in the
-// emulated stack in both forms. `tools.native_frames` says which ones.
+// emulated stack in both forms. So is one whose address answers "which thread am I" (08B2E13C). `tools.native_frames` says which ones.
 //
 // Checked form: the room is in the emulated stack, at the original's addresses. Plain form: it is an array of this function, so in this program's
 // own stack, which host/fiber.hpp keeps where the game's addresses reach. The variables keep their places in it: some structs are longer than we

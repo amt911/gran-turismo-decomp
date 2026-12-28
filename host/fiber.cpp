@@ -33,6 +33,7 @@ struct Fiber {
     DecompiledFn fn{};
     std::uint32_t entry{};
     std::int32_t thread{};  // the PSP thread it runs for
+    std::uint32_t sp{}, ra{};  // where it was called from
     bool done{};
     bool suspended{};
     bool running{};    // it, or what it called, is on its stack now
@@ -133,12 +134,19 @@ void run(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, DecompiledFn f
         if (ctx.pc == entry) ctx.pc = ctx.gpr[31];
         return;
     }
+    const std::int32_t thread = psprecomp::runtime_thread_uid();
+    // The same call at the same depth of the same thread: whoever made it is not waiting for the first one any more. The game leaves the end of a
+    // compressed file with a longjmp.
+    for (const auto &f : g_fibers)
+        if (f->suspended && f->thread == thread && f->sp == ctx.gpr[29] && f->ra == ctx.gpr[31]) release(*f);
     Fiber &f = acquire(rt);
     f.rt = &rt;
+    f.thread = thread;
+    f.sp = ctx.gpr[29];
+    f.ra = ctx.gpr[31];
     f.live = &ctx;
     f.fn = fn;
     f.entry = entry;
-    f.thread = psprecomp::runtime_thread_uid();
     f.done = f.suspended = f.abandoned = false;
     getcontext(&f.context);
     f.context.uc_stack.ss_sp = f.stack;

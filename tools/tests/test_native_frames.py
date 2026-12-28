@@ -118,6 +118,19 @@ def test_a_named_function_that_reads_its_callers_frame():
     assert convert(source, {A + 8}, {}, {"gt_reader": A}).text == source
 
 
+def test_a_function_that_asks_which_thread_owns_its_stack():
+    source = function("    GT_FRAME(0x10u);\n    const u32 index = func_08B2E13C(game, frame.at(0u));")
+    done = convert(source, set())
+    assert "GT_SHARED_FRAME" in done.text and done.left == [(A, "func_08B2E13C looks for the thread that owns this frame")]
+    other = function("    GT_FRAME(0x10u);\n    const u32 index = func_08B2E13C(game, self);")
+    assert convert(other, set()).text == other
+
+
+def test_the_frame_that_the_camera_of_the_mods_looks_into():
+    source = function("    GT_FRAME(0x140u);", 0x08AF1524)
+    assert "GT_SHARED_FRAME(0x140u)" in convert(source, set()).text
+
+
 def test_a_shared_frame_is_not_changed_again():
     source = function("    GT_SHARED_FRAME(0x40u);")
     assert convert(source, {A}, {}).text == source

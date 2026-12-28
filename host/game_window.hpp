@@ -4,9 +4,10 @@
 // addresses needs GT_POINTER_BASE, which puts the window where there is room (docs/superpowers/specs/2026-12-28-native-memory-design.md).
 //
 // What the window holds, as on the console: the main memory at 0x08000000 and the video memory at 0x04000000 (its 2 MB, four times in a row),
-// and both once more with 0x40000000 (without cache) and with 0x80000000 (the kernel's) added. And what the console does not have: 64 MB at 0x0C000000 for
-// the stacks of the threads (host/fiber.hpp), where the graphics chip's addresses of 28 bits still reach. The rest of the addresses have nothing:
-// reading there is a fault.
+// and both once more with 0x40000000 (without cache) and with 0x80000000 (the kernel's) added. And what the console does not have: 63 MB at 0x00100000 for
+// the stacks of the threads (host/fiber.hpp). There, because the graphics chip's addresses have 28 bits, and because the game's memset and memcpy take
+// an address with bit 26 for video memory, and leave its blocks of 64 bytes as they were: at 0x0C000000 they did that with local variables. The rest
+// of the addresses have nothing: reading there is a fault.
 #pragma once
 
 #include <cstdint>
@@ -24,7 +25,7 @@ public:
 
     std::span<std::uint8_t> ram() const { return ram_; }
     std::span<std::uint8_t> video() const { return video_; }
-    static constexpr std::uint32_t kStacks = 0x0C000000u;
+    static constexpr std::uint32_t kStacks = 0x00100000u;
     std::span<std::uint8_t> stacks() const { return stacks_; }
     std::uint8_t *base() const { return base_; }
 

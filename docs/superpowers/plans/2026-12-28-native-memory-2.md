@@ -12,8 +12,9 @@ that is written as a number. 104 older ones use `GuestFrame`, 34 a frame of vari
 - **The room keeps its layout.** `GT_FRAME(0x20u)` is, in the plain form, an array of 0x20 bytes in the function, and each variable is a name for a place in
   it. The compiler removes what nobody uses. Separate variables would be shorter to write, but the game's structs are known by their lowest size, and one
   that is really longer would write over another variable; here it writes where the original writes. With a type that is certain it can become separate later.
-- **The stacks of the threads are at 0x0C000000-0x10000000**, after the largest memory a PSP has. The graphics chip's commands have 28 bits of address, so a
-  vertex list in the stack is still reachable. 64 stacks of 1 MB; the host's `GuestMemory` gets that range as one more region, so the 22 functions
+- **The stacks of the threads are at 0x00100000-0x04000000**, before the video memory. The graphics chip's commands have 28 bits of address, so a
+  vertex list in the stack is still reachable. (They were first at 0x0C000000: the game's `memset` takes an address with bit 26 for video memory and does not
+  clear its blocks of 64 bytes.) 63 stacks of 1 MB; the host's `GuestMemory` gets that range as one more region, so the 22 functions
   still recompiled and the host read a variable of a decompiled one.
 - **A function that takes arguments from the stack** still gets them in the emulated one: whoever calls it keeps `Frame`.
 
