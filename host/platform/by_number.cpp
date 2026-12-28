@@ -145,6 +145,65 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::libc_clock()); });
     runtime.register_hle("UtilsForUser", 0x27CC57F0u,  // sceKernelLibcTime
         [](Runtime &, Registers &registers) { give(registers, host::libc_time(word(registers, 4))); });
+    runtime.register_hle("sceAtrac3plus", 0x0E2A73ABu,  // sceAtracSetData
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_set_data(number(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceAtrac3plus", 0x132F1ECAu,  // sceAtracReinit
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_reinit(number(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceAtrac3plus", 0x36FAABFBu,  // sceAtracGetNextSample
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_get_next_sample(number(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceAtrac3plus", 0x5D268707u,  // sceAtracGetStreamDataInfo
+        [](Runtime &, Registers &registers) {
+            give(registers, host::atrac_get_stream_data_info(number(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("sceAtrac3plus", 0x61EB33F5u,  // sceAtracReleaseAtracID
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_release_atrac_id(number(registers, 4))); });
+    runtime.register_hle("sceAtrac3plus", 0x6A8C3CD5u,  // sceAtracDecodeData
+        [](Runtime &, Registers &registers) {
+            give(registers, host::atrac_decode_data(number(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8)));
+        });
+    runtime.register_hle("sceAtrac3plus", 0x780F88D1u,  // sceAtracGetAtracID
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_get_atrac_id(word(registers, 4))); });
+    runtime.register_hle("sceAtrac3plus", 0x7A20E7AFu,  // sceAtracSetDataAndGetID
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_set_data_and_get_id(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceAtrac3plus", 0x7DB31251u,  // sceAtracAddStreamData
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_add_stream_data(number(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceAtrac3plus", 0x868120B5u,  // sceAtracSetLoopNum
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_set_loop_num(number(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceAtrac3plus", 0x9AE849A7u,  // sceAtracGetRemainFrame
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_get_remain_frame(number(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceAtrac3plus", 0xA2BBA8BEu,  // sceAtracGetSoundSample
+        [](Runtime &, Registers &registers) {
+            give(registers, host::atrac_get_sound_sample(number(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("sceAtrac3plus", 0xD6A5F2F7u,  // sceAtracGetMaxSample
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_get_max_sample(number(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceAtrac3plus", 0xECA32A99u,  // sceAtracIsSecondBufferNeeded
+        [](Runtime &, Registers &registers) { give(registers, host::atrac_is_second_buffer_needed(number(registers, 4))); });
+    runtime.register_hle("sceAudio", 0x01562BA3u,  // sceAudioOutput2Reserve
+        [](Runtime &, Registers &registers) { give(registers, host::audio_output2_reserve(number(registers, 4))); });
+    // sceAudioOutput2OutputBlocking: waits as long as the buffer sounds (gt_kernel.cpp)
+    runtime.register_hle("sceAudio", 0x43196845u,  // sceAudioOutput2Release
+        [](Runtime &, Registers &registers) { give(registers, host::audio_output2_release()); });
+    // sceAudioOutputBlocking: waits until the buffer begins to sound (gt_kernel.cpp)
+    // sceAudioOutputPannedBlocking: waits until the buffer begins to sound (gt_kernel.cpp)
+    runtime.register_hle("sceAudio", 0x5EC81C55u,  // sceAudioChReserve
+        [](Runtime &, Registers &registers) { give(registers, host::audio_ch_reserve(number(registers, 4), number(registers, 5), number(registers, 6))); });
+    runtime.register_hle("sceAudio", 0x6FC46853u,  // sceAudioChRelease
+        [](Runtime &, Registers &registers) { give(registers, host::audio_ch_release(number(registers, 4))); });
+    runtime.register_hle("sceAudio", 0x95FD0C2Du,  // sceAudioChangeChannelConfig
+        [](Runtime &, Registers &registers) { give(registers, host::audio_change_channel_config(number(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceAudio", 0xB011922Fu,  // sceAudioGetChannelRestLength
+        [](Runtime &, Registers &registers) { give(registers, host::audio_get_channel_rest_length(number(registers, 4))); });
+    runtime.register_hle("sceAudio", 0xB7E1D8E7u,  // sceAudioChangeChannelVolume
+        [](Runtime &, Registers &registers) {
+            give(registers, host::audio_change_channel_volume(number(registers, 4), word(registers, 5), word(registers, 6)));
+        });
+    runtime.register_hle("sceAudio", 0xCB2E439Eu,  // sceAudioSetChannelDataLen
+        [](Runtime &, Registers &registers) { give(registers, host::audio_set_channel_data_len(number(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceAudio", 0xE2D56B2Du,  // sceAudioOutputPanned
+        [](Runtime &, Registers &registers) {
+            give(registers, host::audio_output_panned(number(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
     runtime.register_hle("sceCtrl", 0x1F4011E6u,  // sceCtrlSetSamplingMode
         [](Runtime &, Registers &registers) { give(registers, host::ctrl_set_sampling_mode(word(registers, 4))); });
     // sceCtrlReadBufferPositive: waits for the next picture (gt_kernel.cpp)
@@ -154,6 +213,19 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::hprm_is_headphone_exist()); });
     runtime.register_hle("sceImpose", 0x36AA6E91u,  // sceImposeSetLanguageMode
         [](Runtime &, Registers &registers) { give(registers, host::impose_set_language_mode(number(registers, 4), number(registers, 5))); });
+    // sceMp3ReserveMp3Handle: this host does not have it (absent_answers.cpp)
+    // sceMp3NotifyAddStreamData: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("sceMp3", 0x35750070u,  // sceMp3InitResource
+        [](Runtime &, Registers &registers) { give(registers, host::mp3_init_resource()); });
+    // sceMp3TermResource: this host does not have it (absent_answers.cpp)
+    // sceMp3SetLoopNum: this host does not have it (absent_answers.cpp)
+    // sceMp3Init: this host does not have it (absent_answers.cpp)
+    // sceMp3GetMaxOutputSample: this host does not have it (absent_answers.cpp)
+    // sceMp3GetSamplingRate: this host does not have it (absent_answers.cpp)
+    // sceMp3GetInfoToAddStreamData: this host does not have it (absent_answers.cpp)
+    // sceMp3Decode: this host does not have it (absent_answers.cpp)
+    // sceMp3CheckStreamDataNeeded: this host does not have it (absent_answers.cpp)
+    // sceMp3ReleaseMp3Handle: this host does not have it (absent_answers.cpp)
     // sceNetTerm: this host does not have it (absent_answers.cpp)
     runtime.register_hle("sceNet", 0x39AF39A6u,  // sceNetInit
         [](Runtime &, Registers &registers) {
@@ -223,6 +295,72 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::rtc_set_tick(word(registers, 4), word(registers, 5))); });
     runtime.register_hle("sceRtc", 0xE7C27D1Bu,  // sceRtcGetCurrentClockLocalTime
         [](Runtime &, Registers &registers) { give(registers, host::rtc_get_current_clock_local_time(word(registers, 4))); });
+    runtime.register_hle("sceSasCore", 0x019B25EBu,  // __sceSasSetADSR
+        [](Runtime &, Registers &registers) {
+            give(registers, host::sas_set_adsr(word(registers, 4), number(registers, 5), number(registers, 6), number(registers, 7), number(registers, 8),
+                number(registers, 9), number(registers, 10)));
+        });
+    // __sceSasGetAllEnvelopeHeights: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("sceSasCore", 0x267A6DD2u,  // __sceSasRevParam
+        [](Runtime &, Registers &registers) { give(registers, host::sas_rev_param(word(registers, 4), number(registers, 5), number(registers, 6))); });
+    runtime.register_hle("sceSasCore", 0x2C8E6AB3u,  // __sceSasGetPauseFlag
+        [](Runtime &, Registers &registers) { give(registers, host::sas_get_pause_flag(word(registers, 4))); });
+    runtime.register_hle("sceSasCore", 0x33D4AB37u,  // __sceSasRevType
+        [](Runtime &, Registers &registers) { give(registers, host::sas_rev_type(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceSasCore", 0x42778A9Fu,  // __sceSasInit
+        [](Runtime &, Registers &registers) {
+            give(registers, host::sas_init(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8)));
+        });
+    runtime.register_hle("sceSasCore", 0x440CA7D8u,  // __sceSasSetVolume
+        [](Runtime &, Registers &registers) {
+            give(registers, host::sas_set_volume(word(registers, 4), number(registers, 5), number(registers, 6), number(registers, 7), number(registers, 8),
+                number(registers, 9)));
+        });
+    runtime.register_hle("sceSasCore", 0x50A14DFCu,  // __sceSasCoreWithMix
+        [](Runtime &, Registers &registers) {
+            give(registers, host::sas_core_with_mix(word(registers, 4), word(registers, 5), number(registers, 6), number(registers, 7)));
+        });
+    runtime.register_hle("sceSasCore", 0x5F9529F6u,  // __sceSasSetSL
+        [](Runtime &, Registers &registers) { give(registers, host::sas_set_sl(word(registers, 4), number(registers, 5), number(registers, 6))); });
+    runtime.register_hle("sceSasCore", 0x68A46B95u,  // __sceSasGetEndFlag
+        [](Runtime &, Registers &registers) { give(registers, host::sas_get_end_flag(word(registers, 4))); });
+    runtime.register_hle("sceSasCore", 0x74AE582Au,  // __sceSasGetEnvelopeHeight
+        [](Runtime &, Registers &registers) { give(registers, host::sas_get_envelope_height(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceSasCore", 0x76F01ACAu,  // __sceSasSetKeyOn
+        [](Runtime &, Registers &registers) { give(registers, host::sas_set_key_on(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceSasCore", 0x787D04D5u,  // __sceSasSetPause
+        [](Runtime &, Registers &registers) { give(registers, host::sas_set_pause(word(registers, 4), word(registers, 5), number(registers, 6))); });
+    runtime.register_hle("sceSasCore", 0x99944089u,  // __sceSasSetVoice
+        [](Runtime &, Registers &registers) {
+            give(registers, host::sas_set_voice(word(registers, 4), number(registers, 5), word(registers, 6), number(registers, 7), number(registers, 8)));
+        });
+    runtime.register_hle("sceSasCore", 0x9EC3676Au,  // __sceSasSetADSRmode
+        [](Runtime &, Registers &registers) {
+            give(registers, host::sas_set_adsr_mode(word(registers, 4), number(registers, 5), number(registers, 6), number(registers, 7), number(registers,
+                8), number(registers, 9), number(registers, 10)));
+        });
+    runtime.register_hle("sceSasCore", 0xA0CF2FA4u,  // __sceSasSetKeyOff
+        [](Runtime &, Registers &registers) { give(registers, host::sas_set_key_off(word(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceSasCore", 0xA3589D81u,  // __sceSasCore
+        [](Runtime &, Registers &registers) { give(registers, host::sas_core(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceSasCore", 0xAD84D37Fu,  // __sceSasSetPitch
+        [](Runtime &, Registers &registers) { give(registers, host::sas_set_pitch(word(registers, 4), number(registers, 5), number(registers, 6))); });
+    runtime.register_hle("sceSasCore", 0xB7660A23u,  // __sceSasSetNoise
+        [](Runtime &, Registers &registers) { give(registers, host::sas_set_noise(word(registers, 4), number(registers, 5), number(registers, 6))); });
+    // __sceSasGetGrain: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("sceSasCore", 0xCBCD4F79u,  // __sceSasSetSimpleADSR
+        [](Runtime &, Registers &registers) {
+            give(registers, host::sas_set_simple_adsr(word(registers, 4), number(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    // __sceSasSetGrain: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("sceSasCore", 0xD5A229C9u,  // __sceSasRevEVOL
+        [](Runtime &, Registers &registers) { give(registers, host::sas_rev_evol(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceSasCore", 0xE175EF66u,  // __sceSasGetOutputmode
+        [](Runtime &, Registers &registers) { give(registers, host::sas_get_outputmode(word(registers, 4))); });
+    // __sceSasSetVoicePCM: this host does not have it (absent_answers.cpp)
+    // __sceSasSetOutputmode: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("sceSasCore", 0xF983B186u,  // __sceSasRevVON
+        [](Runtime &, Registers &registers) { give(registers, host::sas_rev_von(word(registers, 4), number(registers, 5), number(registers, 6))); });
     runtime.register_hle("sceSuspendForUser", 0x090CCB3Fu,  // sceKernelPowerTick
         [](Runtime &, Registers &registers) { give(registers, host::power_tick(number(registers, 4))); });
     runtime.register_hle("sceUmdUser", 0x340B7686u,  // sceUmdGetDiscInfo

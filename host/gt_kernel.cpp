@@ -22,21 +22,20 @@
 #include "texture_dump.hpp"
 #include "pad_record.hpp"
 #include "scripted_run.hpp"
-#include "atrac_decoder.hpp"
 #include "audio_dump.hpp"
 #include "frame_dump.hpp"
 #include "frame_log.hpp"
 #include "diff_harness.hpp"
 #include "pad_script.hpp"
 #include "host_hooks.hpp"
+#include "atrac_decoder.hpp"
+#include "lcs_media_decoder.hpp"
 #include "vblank_pacer.hpp"
 #include "lcs_profile.hpp"
 #include "display_window.hpp"
 #include "lcs_ge_exec.hpp"
 #include "ge_renderer.hpp"
-#include "lcs_sas.hpp"
 #include "ge_gpu_backend.hpp"
-#include "lcs_media_decoder.hpp"
 #include "lcs_audio_output.hpp"
 #include "lcs_fps_overlay.hpp"
 #include "lcs_frame_limit.hpp"
@@ -53,6 +52,7 @@
 #include "platform/dialogs.hpp"
 #include "platform/files.hpp"
 #include "platform/saved_games.hpp"
+#include "platform/sound.hpp"
 #include "platform/user_memory.hpp"
 #include "fiber.hpp"
 #include "kernel_isolation.hpp"
@@ -266,19 +266,6 @@ void notify_umd_callback() {
         umd_callback_notified = true;
     }
 }
-std::uint32_t general_purpose_io{};
-struct AudioChannelState {
-    bool reserved{};
-    std::uint32_t sample_count{};
-    std::uint32_t format{};
-    std::uint64_t busy_until_us{};
-    std::uint64_t queue_anchor_us{};
-    std::uint64_t queued_frames{};
-    bool queue_active{};
-};
-
-std::array<AudioChannelState, 8> audio_channels{};
-
 struct MpegStreamState {
     std::uint32_t type{};
     std::uint32_t number{};
@@ -469,250 +456,6 @@ std::uint32_t mpeg_au_limit(const MpegContextState &state) {
 std::unordered_map<std::uint32_t, MpegContextState> mpeg_contexts;
 std::uint32_t next_mpeg_stream_id{1u};
 
-struct ParsedAtracHeader {
-    std::uint16_t format_tag{};
-    std::uint16_t channels{};
-    std::uint32_t sample_rate{};
-    std::uint32_t average_bytes_per_second{};
-    std::uint16_t block_align{};
-    std::uint16_t bits_per_sample{};
-    std::uint32_t data_offset{};
-    std::uint32_t data_size{};
-    std::uint32_t file_size{};
-    std::uint32_t total_samples{};
-    std::int32_t loop_start{-1};
-    std::int32_t loop_end{-1};
-    bool atrac3plus{};
-};
-
-struct AtracContextState {
-    bool allocated{};
-    ParsedAtracHeader header{};
-    std::uint32_t buffer_address{};
-    std::uint32_t initial_read_size{};
-    std::uint32_t buffer_size{};
-    std::uint32_t buffered_encoded_bytes{};
-    std::uint32_t next_file_offset{};
-    std::uint32_t write_offset{};
-    std::uint32_t last_writable_bytes{};
-    std::uint64_t sample_position{};
-    std::int32_t loop_num{};
-    std::uint32_t internal_error{};
-    std::filesystem::path source_path;
-    AudioStreamDecoder decoder;
-    bool decoder_eof{};
-    // GT: no file on disc, so the data the game streams into its buffer is kept here by file offset
-    // (header and first block at load, each AddStreamData chunk) and decoded frame by frame.
-    std::vector<std::uint8_t> stream_bytes;
-    std::vector<std::uint8_t> stream_filled;
-    gt::AtracFrameDecoder frame_decoder;
-    std::int64_t last_decoded_frame{-2};
-    std::int64_t cached_frame{-1};
-    std::vector<std::int16_t> cached_pcm;
-};
-
-std::array<AtracContextState, 6> atrac_contexts{};
-
-std::uint16_t read_le16(std::span<const std::uint8_t> bytes, std::size_t offset) {
-    return static_cast<std::uint16_t>(bytes[offset]) |
-        static_cast<std::uint16_t>(static_cast<std::uint16_t>(bytes[offset + 1u]) << 8u);
-}
-
-std::uint32_t read_le32(std::span<const std::uint8_t> bytes, std::size_t offset) {
-    return static_cast<std::uint32_t>(bytes[offset]) |
-        (static_cast<std::uint32_t>(bytes[offset + 1u]) << 8u) |
-        (static_cast<std::uint32_t>(bytes[offset + 2u]) << 16u) |
-        (static_cast<std::uint32_t>(bytes[offset + 3u]) << 24u);
-}
-
-bool parse_atrac_header(std::span<const std::uint8_t> bytes, ParsedAtracHeader &header) {
-    if (bytes.size() < 12u || std::memcmp(bytes.data(), "RIFF", 4u) != 0 ||
-        std::memcmp(bytes.data() + 8u, "WAVE", 4u) != 0) return false;
-    const std::uint64_t declared_file_size = static_cast<std::uint64_t>(read_le32(bytes, 4u)) + 8u;
-    if (declared_file_size > 0xFFFFFFFFull) return false;
-    header = ParsedAtracHeader{};
-    header.file_size = static_cast<std::uint32_t>(declared_file_size);
-    bool have_fmt = false;
-    bool have_data = false;
-    for (std::size_t offset = 12u; offset + 8u <= bytes.size();) {
-        const std::uint32_t chunk_size = read_le32(bytes, offset + 4u);
-        const std::size_t payload = offset + 8u;
-        const std::uint64_t next64 = static_cast<std::uint64_t>(payload) + chunk_size + (chunk_size & 1u);
-        if (next64 > bytes.size()) {
-            if (std::memcmp(bytes.data() + offset, "data", 4u) == 0) {
-                header.data_offset = static_cast<std::uint32_t>(payload);
-                header.data_size = chunk_size;
-                have_data = true;
-            }
-            break;
-        }
-        if (std::memcmp(bytes.data() + offset, "fmt ", 4u) == 0 && chunk_size >= 16u) {
-            header.format_tag = read_le16(bytes, payload + 0u);
-            header.channels = read_le16(bytes, payload + 2u);
-            header.sample_rate = read_le32(bytes, payload + 4u);
-            header.average_bytes_per_second = read_le32(bytes, payload + 8u);
-            header.block_align = read_le16(bytes, payload + 12u);
-            header.bits_per_sample = read_le16(bytes, payload + 14u);
-            have_fmt = true;
-        } else if (std::memcmp(bytes.data() + offset, "fact", 4u) == 0 && chunk_size >= 4u) {
-            header.total_samples = read_le32(bytes, payload);
-        } else if (std::memcmp(bytes.data() + offset, "smpl", 4u) == 0 && chunk_size >= 60u) {
-            const std::uint32_t loop_count = read_le32(bytes, payload + 28u);
-            if (loop_count != 0u) {
-                header.loop_start = static_cast<std::int32_t>(read_le32(bytes, payload + 44u));
-                header.loop_end = static_cast<std::int32_t>(read_le32(bytes, payload + 48u));
-            }
-        } else if (std::memcmp(bytes.data() + offset, "data", 4u) == 0) {
-            header.data_offset = static_cast<std::uint32_t>(payload);
-            header.data_size = chunk_size;
-            have_data = true;
-        }
-        offset = static_cast<std::size_t>(next64);
-    }
-    if (!have_fmt || !have_data || header.channels == 0u || header.channels > 2u ||
-        header.sample_rate == 0u || header.block_align == 0u) return false;
-    header.atrac3plus = header.format_tag == 0xFFFEu;
-    if (!header.atrac3plus && header.format_tag != 0x0270u) return false;
-    if (header.total_samples == 0u) {
-        const std::uint32_t samples_per_frame = header.atrac3plus ? 2048u : 1024u;
-        header.total_samples = (header.data_size / header.block_align) * samples_per_frame;
-    }
-    return true;
-}
-
-bool is_atrac_extension(const std::filesystem::path &path) {
-    std::string extension = path.extension().string();
-    std::transform(extension.begin(), extension.end(), extension.begin(),
-                   [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
-    return extension == ".AT3" || extension == ".AA3" || extension == ".OMA";
-}
-
-bool atrac_file_matches(const std::filesystem::path &path, std::span<const std::uint8_t> header) {
-    const std::size_t compare_size = std::min<std::size_t>(header.size(), 256u);
-    std::vector<std::uint8_t> candidate(compare_size);
-    std::ifstream input(path, std::ios::binary);
-    if (!input) return false;
-    input.read(reinterpret_cast<char *>(candidate.data()),
-               static_cast<std::streamsize>(candidate.size()));
-    return input.gcount() == static_cast<std::streamsize>(candidate.size()) &&
-        std::equal(candidate.begin(), candidate.end(), header.begin());
-}
-
-std::filesystem::path identify_atrac_source(const std::filesystem::path &disc_root,
-                                            std::span<const std::uint8_t> header,
-                                            const ParsedAtracHeader &parsed) {
-    for (const auto &[key, file] : gt::host::disc_files()) {
-        if (file.bytes != parsed.file_size || !is_atrac_extension(file.path)) continue;
-        if (atrac_file_matches(file.path, header)) return file.path;
-    }
-    std::error_code error;
-    if (disc_root.empty() || !std::filesystem::is_directory(disc_root, error)) return {};
-    for (std::filesystem::recursive_directory_iterator it(disc_root, error), end; it != end;
-         it.increment(error)) {
-        if (error) break;
-        if (!it->is_regular_file(error) || !is_atrac_extension(it->path())) continue;
-        if (std::filesystem::file_size(it->path(), error) != parsed.file_size || error) continue;
-        if (atrac_file_matches(it->path(), header)) return it->path();
-    }
-    return {};
-}
-
-constexpr std::uint32_t kAtracOutputChannels = 2u;
-
-void close_atrac_decoder(AtracContextState &state) {
-    state.decoder.close();
-    state.decoder_eof = false;
-}
-
-// GT: its music sits inside GT.VOL, so there is no file for AudioStreamDecoder. Such a context
-// decodes the bytes the game streamed into its buffer (stream_bytes); frames whose bytes never
-// arrived, and ATRAC3 (not plus) streams, decode as silence.
-bool atrac_is_silent(const AtracContextState &state) { return state.source_path.empty(); }
-
-void atrac_keep_stream(AtracContextState &state, std::uint32_t file_offset, std::span<const std::uint8_t> bytes) {
-    if (state.stream_bytes.empty() || file_offset >= state.stream_bytes.size()) return;
-    const std::size_t count = std::min<std::size_t>(bytes.size(), state.stream_bytes.size() - file_offset);
-    std::copy_n(bytes.begin(), count, state.stream_bytes.begin() + file_offset);
-    std::fill_n(state.stream_filled.begin() + file_offset, count, std::uint8_t{1});
-}
-
-// The stereo PCM of frame `frame` (2048 samples); silence when its bytes are missing.
-const std::vector<std::int16_t> &atrac_stream_frame(AtracContextState &state, std::int64_t frame) {
-    constexpr std::size_t kSamplesPerFrame = 2048u;
-    if (frame == state.cached_frame) return state.cached_pcm;
-    state.cached_frame = frame;
-    state.cached_pcm.assign(kSamplesPerFrame * 2u, 0);
-    const std::uint32_t block = state.header.block_align;
-    const std::uint64_t offset = state.header.data_offset + static_cast<std::uint64_t>(frame) * block;
-    if (block == 0u || offset + block > state.stream_bytes.size() ||
-        std::find(state.stream_filled.begin() + static_cast<std::ptrdiff_t>(offset),
-                  state.stream_filled.begin() + static_cast<std::ptrdiff_t>(offset + block),
-                  std::uint8_t{0}) != state.stream_filled.begin() + static_cast<std::ptrdiff_t>(offset + block)) {
-        state.last_decoded_frame = -2;  // the next decoded frame restarts the decoder
-        return state.cached_pcm;
-    }
-    if (!state.frame_decoder.is_open() &&
-        !state.frame_decoder.open(state.header.channels, state.header.sample_rate, block))
-        return state.cached_pcm;
-    if (frame != state.last_decoded_frame + 1) state.frame_decoder.reset();
-    state.last_decoded_frame = frame;
-    const auto pcm = state.frame_decoder.decode(
-        std::span<const std::uint8_t>(state.stream_bytes.data() + offset, block));
-    std::copy_n(pcm.begin(), std::min(pcm.size(), state.cached_pcm.size()), state.cached_pcm.begin());
-    return state.cached_pcm;
-}
-
-void read_atrac_stream_pcm(AtracContextState &state, std::span<std::uint8_t> output) {
-    constexpr std::uint64_t kSamplesPerFrame = 2048u;
-    std::uint64_t position = state.sample_position;
-    std::size_t written = 0u;
-    while (written + 4u <= output.size()) {
-        const auto &pcm = atrac_stream_frame(state, static_cast<std::int64_t>(position / kSamplesPerFrame));
-        const std::uint64_t within = position % kSamplesPerFrame;
-        const std::size_t take = std::min<std::size_t>(kSamplesPerFrame - within, (output.size() - written) / 4u);
-        std::memcpy(output.data() + written, pcm.data() + within * 2u, take * 4u);
-        written += take * 4u;
-        position += take;
-    }
-}
-
-bool open_atrac_decoder(AtracContextState &state) {
-    if (atrac_is_silent(state)) return true;
-    if (state.decoder.is_open()) return true;
-    std::uint64_t seek = state.sample_position;
-    if (state.header.total_samples != 0u && seek > state.header.total_samples)
-        seek = state.header.total_samples;
-    if (!state.decoder.open(state.source_path, state.header.sample_rate,
-                            kAtracOutputChannels, seek))
-        return false;
-    state.decoder_eof = false;
-    return true;
-}
-
-std::size_t read_atrac_pcm(AtracContextState &state, std::span<std::uint8_t> output) {
-    if (atrac_is_silent(state)) {
-        if (state.header.atrac3plus && !state.stream_bytes.empty()) read_atrac_stream_pcm(state, output);
-        else std::fill(output.begin(), output.end(), std::uint8_t{0});
-        return output.size();
-    }
-    if (!open_atrac_decoder(state)) return 0u;
-    const std::size_t total = state.decoder.read(output);
-    if (total < output.size()) state.decoder_eof = true;
-    return total;
-}
-
-std::uint32_t atrac_samples_per_frame(const AtracContextState &state) {
-    return state.header.atrac3plus ? 2048u : 1024u;
-}
-
-std::uint32_t atrac_bitrate_kbps(const AtracContextState &state) {
-    if (state.header.atrac3plus) {
-        const std::uint32_t raw = (static_cast<std::uint32_t>(state.header.block_align) * 352800u) / 1000u;
-        return ((raw >> 11u) + 8u) & 0xFFFFFFF0u;
-    }
-    return (static_cast<std::uint32_t>(state.header.block_align) * 352800u / 1000u + 511u) >> 10u;
-}
-
 struct SubInterruptRecord {
     std::uint32_t handler{};
     std::uint32_t argument{};
@@ -772,29 +515,6 @@ std::uint64_t virtual_time_us{};
 std::uint64_t umd_stream_flag_last_rearm_us{};
 
 constexpr std::uint32_t kGameRenderWidthAddress = 0x08B5698Cu;
-
-std::uint32_t audio_remaining_samples(const AudioChannelState &channel) {
-    if (!channel.reserved || channel.busy_until_us <= virtual_time_us) return 0u;
-    const std::uint64_t remaining_us = channel.busy_until_us - virtual_time_us;
-    const std::uint64_t samples = (remaining_us * 44100u + 999999u) / 1000000u;
-    return static_cast<std::uint32_t>(std::min<std::uint64_t>(samples, channel.sample_count));
-}
-
-std::uint64_t audio_queue_buffer(AudioChannelState &channel, std::uint32_t frames) {
-    const auto elapsed_us = [](std::uint64_t sample_frames) {
-        return (sample_frames * 1000000ull) / 44100ull;
-    };
-    std::uint64_t start = channel.queue_anchor_us + elapsed_us(channel.queued_frames);
-    if (!channel.queue_active || start < virtual_time_us) {
-        channel.queue_active = true;
-        channel.queue_anchor_us = virtual_time_us;
-        channel.queued_frames = 0u;
-        start = virtual_time_us;
-    }
-    channel.queued_frames += frames;
-    channel.busy_until_us = channel.queue_anchor_us + elapsed_us(channel.queued_frames);
-    return start;
-}
 
 void set_success(psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0u); }
 
@@ -2015,8 +1735,6 @@ std::int32_t g_next_lwmutex_uid = 0x300;
 constexpr std::uint32_t kMutexRecursive = 0x200u;
 constexpr std::uint32_t kErrorMutexLocked = 0x800201C4u;  // unverified: never hit in the 30 s reference
 
-std::uint32_t g_output2_samples = 0u;
-
 void install_gt_additions(psprecomp::Runtime &runtime) {
     // --- ThreadManForUser ---
     runtime.register_hle("ThreadManForUser", 0x94AA61EEu,  // sceKernelGetThreadCurrentPriority
@@ -2223,20 +1941,14 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
     // --- sceGe_user / sceAudio / power / misc ---
     runtime.register_hle("sceGe_user", 0x03444EB4u,  // sceGeListSync: lists complete synchronously here
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ge_worker_wait_idle(2); set_success(ctx); });
-    runtime.register_hle("sceAudio", 0x01562BA3u,  // sceAudioOutput2Reserve(samples)
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { g_output2_samples = ctx.gpr[4]; set_success(ctx); });
-    runtime.register_hle("sceAudio", 0x43196845u,  // sceAudioOutput2Release()
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, g_output2_samples != 0u ? 0u : 0x80260008u);  // not reserved (PPSSPP v1.20.4, Core/HLE/ErrorCodes.h)
-            g_output2_samples = 0u;
-        });
     runtime.register_hle("sceAudio", 0x2D53F36Eu,  // sceAudioOutput2OutputBlocking(vol, buf): blocks one buffer
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             // GT's whole mix (SAS) goes out here: 16-bit stereo at 44.1 kHz. Sent to the host's
             // output as channel 7 (GT reserves no normal channels), queued back to back in guest time.
             constexpr std::uint32_t kOutput2Channel = 7u;
             static std::uint64_t next_start_us = 0u;
-            const std::uint32_t samples = g_output2_samples != 0u ? g_output2_samples : 0x200u;
+            const std::uint32_t reserved = gt::host::main_output_samples();
+            const std::uint32_t samples = reserved != 0u ? reserved : 0x200u;
             const std::uint32_t volume = ctx.gpr[4];
             const std::uint32_t buffer = ctx.gpr[5];
             const std::uint64_t duration_us = static_cast<std::uint64_t>(samples) * 1'000'000u / 44'100u;
@@ -2281,9 +1993,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             // other threads (vblank waiters) run first. Returning at once reorders the boot.
             (void)delay_current_thread(rt, ctx, 25'000u, 0u);
         });
-    runtime.register_hle("sceSasCore", 0xE175EF66u, succeed);       // __sceSasGetOutputmode -> 0 (stereo)
-    runtime.register_hle("sceAtrac3plus", 0x132F1ECAu, succeed);    // sceAtracReinit
-    runtime.register_hle("sceMp3", 0x35750070u, succeed);           // sceMp3InitResource (PPSSPP: 0)
     gt::psmf::install_hle(runtime);
     gt::absent::install(runtime);
     gt::host::register_by_number(runtime);
@@ -2341,16 +2050,14 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     umd_callback_notified = false;
     gt::host::start_saved_games();
     gt::host::start_dialogs();
+    gt::host::start_sound();
     gt::host::start_files([] {
         umd_activated = true;
         notify_umd_callback();
     });
-    general_purpose_io = 0u;
     ge_worker_stop();
     pending_ge_callbacks.clear();
     mpeg_contexts.clear();
-    for (auto &state : atrac_contexts) close_atrac_decoder(state);
-    atrac_contexts = {};
     sub_interrupts.clear();
     display_state = DisplayState{};
     display_vblank_index = 0u;
@@ -3599,7 +3306,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
 
     runtime.register_hle("UtilsForUser", 0x6AD345D7u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            general_purpose_io = ctx.gpr[4];
             set_success(ctx);
         });
 
@@ -3813,471 +3519,17 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             set_success(ctx);
         });
 
-    constexpr std::uint32_t kAtracErrorApiFail = 0x80630002u;
-    constexpr std::uint32_t kAtracErrorNoId = 0x80630003u;
-    constexpr std::uint32_t kAtracErrorBadId = 0x80630005u;
-    constexpr std::uint32_t kAtracErrorUnknownFormat = 0x80630006u;
-    constexpr std::uint32_t kAtracErrorAllDataLoaded = 0x80630009u;
-    constexpr std::uint32_t kAtracErrorIncorrectReadSize = 0x80630013u;
-    constexpr std::uint32_t kAtracErrorBadAddress = 0x800200D3u;
 
-    const auto get_atrac = [](std::uint32_t id) -> AtracContextState * {
-        if (id >= atrac_contexts.size() || !atrac_contexts[id].allocated) return nullptr;
-        return &atrac_contexts[id];
-    };
-
-    // Loads an AT3/AT3+ header into atrac_contexts[id] (allocating a free id when id < 0). Returns the
-    // id, or an sceAtrac error code. Shared by SetHalfwayBufferAndGetID, SetDataAndGetID, SetData.
-    const auto atrac_load = [](psprecomp::Runtime &rt, std::int32_t id, std::uint32_t buffer,
-                               std::uint32_t read_size, std::uint32_t buffer_size) -> std::uint32_t {
-            if (read_size > buffer_size) return kAtracErrorIncorrectReadSize;
-            if (read_size < 12u || !rt.memory().contains(buffer, read_size)) return kAtracErrorUnknownFormat;
-            std::vector<std::uint8_t> header_bytes(read_size);
-            rt.memory().copy_out(buffer, header_bytes);
-            ParsedAtracHeader parsed{};
-            if (!parse_atrac_header(header_bytes, parsed)) return kAtracErrorUnknownFormat;
-            if (id < 0) {
-                for (std::size_t i = 0u; i < atrac_contexts.size(); ++i) {
-                    if (!atrac_contexts[i].allocated) { id = static_cast<std::int32_t>(i); break; }
-                }
-                if (id < 0) return kAtracErrorNoId;
-            }
-            auto &state = atrac_contexts[static_cast<std::size_t>(id)];
-            close_atrac_decoder(state);
-            state = AtracContextState{};
-            state.allocated = true;
-            state.header = parsed;
-            state.buffer_address = buffer;
-            state.initial_read_size = read_size;
-            state.buffer_size = buffer_size;
-            state.buffered_encoded_bytes = read_size > parsed.data_offset ? read_size - parsed.data_offset : 0u;
-            state.buffered_encoded_bytes = std::min(state.buffered_encoded_bytes, parsed.data_size);
-            state.next_file_offset = std::min(read_size, parsed.file_size);
-            state.write_offset = buffer_size == 0u ? 0u : read_size % buffer_size;
-            state.source_path = identify_atrac_source(rt.translate_path("disc0:/"), header_bytes, parsed);
-            if (state.source_path.empty() && parsed.atrac3plus) {
-                state.stream_bytes.assign(parsed.file_size, 0u);
-                state.stream_filled.assign(parsed.file_size, 0u);
-                atrac_keep_stream(state, 0u, header_bytes);
-            }
-            return static_cast<std::uint32_t>(id);
-        };
-    runtime.register_hle("sceAtrac3plus", 0x0FAE370Eu,  // sceAtracSetHalfwayBufferAndGetID(buf, read, size)
-        [atrac_load](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, atrac_load(rt, -1, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6]));
-        });
-    runtime.register_hle("sceAtrac3plus", 0x7A20E7AFu,  // sceAtracSetDataAndGetID(buf, size)
-        [atrac_load](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, atrac_load(rt, -1, ctx.gpr[4], ctx.gpr[5], ctx.gpr[5]));
-        });
-    runtime.register_hle("sceAtrac3plus", 0x0E2A73ABu,  // sceAtracSetData(id, buf, size)
-        [atrac_load, get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (!get_atrac(ctx.gpr[4])) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            const std::uint32_t result =
-                atrac_load(rt, static_cast<std::int32_t>(ctx.gpr[4]), ctx.gpr[5], ctx.gpr[6], ctx.gpr[6]);
-            ctx.set_gpr(2, result == ctx.gpr[4] ? 0u : result);
-        });
-    runtime.register_hle("sceAtrac3plus", 0x780F88D1u,  // sceAtracGetAtracID(codec): an empty context
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            for (std::size_t i = 0u; i < atrac_contexts.size(); ++i) {
-                if (atrac_contexts[i].allocated) continue;
-                atrac_contexts[i] = AtracContextState{};
-                atrac_contexts[i].allocated = true;
-                atrac_contexts[i].header.atrac3plus = ctx.gpr[4] == 0x1000u;
-                ctx.set_gpr(2, static_cast<std::uint32_t>(i));
-                return;
-            }
-            ctx.set_gpr(2, kAtracErrorNoId);
-        });
-    runtime.register_hle("sceAtrac3plus", 0xECA32A99u,  // sceAtracIsSecondBufferNeeded: no (PPSSPP: 0)
-        [get_atrac](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, get_atrac(ctx.gpr[4]) ? 0u : kAtracErrorBadId);
-        });
-    runtime.register_hle("sceAtrac3plus", 0x36FAABFBu,  // sceAtracGetNextSample(id, out)
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            if (!rt.memory().contains(ctx.gpr[5], 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-            const std::uint64_t left = state->header.total_samples > state->sample_position ?
-                state->header.total_samples - state->sample_position : 0u;
-            rt.memory().store32(ctx.gpr[5], static_cast<std::uint32_t>(
-                std::min<std::uint64_t>(left, atrac_samples_per_frame(*state))));
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0x61EB33F5u,
-        [get_atrac](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            close_atrac_decoder(*state);
-            *state = AtracContextState{};
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0x5D268707u,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            const std::uint32_t write_ptr_addr = ctx.gpr[5];
-            const std::uint32_t writable_addr = ctx.gpr[6];
-            const std::uint32_t read_offset_addr = ctx.gpr[7];
-            for (const std::uint32_t address : {write_ptr_addr, writable_addr, read_offset_addr}) {
-                if (address != 0u && !rt.memory().contains(address, 4u)) {
-                    ctx.set_gpr(2, kAtracErrorBadAddress); return;
-                }
-            }
-            const std::uint32_t remaining_file = state->next_file_offset < state->header.file_size ?
-                state->header.file_size - state->next_file_offset : 0u;
-            const std::uint32_t free_bytes = state->buffer_size > state->buffered_encoded_bytes ?
-                state->buffer_size - state->buffered_encoded_bytes : 0u;
-            const std::uint32_t contiguous = state->buffer_size == 0u ? 0u : state->buffer_size - state->write_offset;
-            const std::uint32_t writable = std::min({remaining_file, free_bytes, contiguous});
-            state->last_writable_bytes = writable;
-            if (write_ptr_addr != 0u) rt.memory().store32(write_ptr_addr, state->buffer_address + state->write_offset);
-            if (writable_addr != 0u) rt.memory().store32(writable_addr, writable);
-            if (read_offset_addr != 0u) rt.memory().store32(read_offset_addr, state->next_file_offset);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0x7DB31251u,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            const std::uint32_t bytes = ctx.gpr[5];
-            if (state->next_file_offset >= state->header.file_size) {
-                ctx.set_gpr(2, bytes == 0u ? 0u : kAtracErrorAllDataLoaded); return;
-            }
-            if (bytes > state->last_writable_bytes) {
-                ctx.set_gpr(2, kAtracErrorIncorrectReadSize); return;
-            }
-            if (!state->stream_bytes.empty() && bytes != 0u &&
-                rt.memory().contains(state->buffer_address + state->write_offset, bytes)) {
-                std::vector<std::uint8_t> chunk(bytes);
-                rt.memory().copy_out(state->buffer_address + state->write_offset, chunk);
-                atrac_keep_stream(*state, state->next_file_offset, chunk);
-            }
-            state->buffered_encoded_bytes = std::min(state->buffer_size, state->buffered_encoded_bytes + bytes);
-            state->next_file_offset = std::min(state->header.file_size, state->next_file_offset + bytes);
-            if (state->buffer_size != 0u) state->write_offset = (state->write_offset + bytes) % state->buffer_size;
-            state->last_writable_bytes = 0u;
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0x6A8C3CD5u,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            const std::uint32_t output = ctx.gpr[5];
-            const std::uint32_t samples_addr = ctx.gpr[6];
-            const std::uint32_t finish_addr = ctx.gpr[7];
-            const std::uint32_t remain_addr = ctx.gpr[8];
-            for (const std::uint32_t address : {samples_addr, finish_addr, remain_addr}) {
-                if (address != 0u && !rt.memory().contains(address, 4u)) {
-                    ctx.set_gpr(2, kAtracErrorBadAddress); return;
-                }
-            }
-            const std::uint32_t max_samples = atrac_samples_per_frame(*state);
-            const std::size_t max_bytes =
-                static_cast<std::size_t>(max_samples) * kAtracOutputChannels * 2u;
-            if (output != 0u && !rt.memory().contains(output, max_bytes)) {
-                ctx.set_gpr(2, kAtracErrorBadAddress); return;
-            }
-            auto restart_for_loop = [&]() -> bool {
-                if (state->loop_num == 0) return false;
-                if (state->header.loop_start < 0) return false;
-                if (state->loop_num > 0) --state->loop_num;
-                state->sample_position = static_cast<std::uint32_t>(state->header.loop_start);
-                close_atrac_decoder(*state);
-                return open_atrac_decoder(*state);
-            };
-            if (state->sample_position >= state->header.total_samples && !restart_for_loop()) {
-                if (samples_addr != 0u) rt.memory().store32(samples_addr, 0u);
-                if (finish_addr != 0u) rt.memory().store32(finish_addr, 1u);
-                if (remain_addr != 0u) rt.memory().store32(remain_addr, 0u);
-                set_success(ctx);
-                return;
-            }
-            const std::uint32_t requested_samples = static_cast<std::uint32_t>(std::min<std::uint64_t>(
-                max_samples, state->header.total_samples - state->sample_position));
-            static std::vector<std::uint8_t> pcm;
-            const std::size_t pcm_bytes =
-                static_cast<std::size_t>(requested_samples) * kAtracOutputChannels * 2u;
-            if (pcm.size() < pcm_bytes) pcm.resize(pcm_bytes);
-            const std::span<std::uint8_t> pcm_span(pcm.data(), pcm_bytes);
-            std::size_t got = read_atrac_pcm(*state, pcm_span);
-            if (got == 0u && restart_for_loop()) got = read_atrac_pcm(*state, pcm_span);
-            const std::size_t bytes_per_sample = static_cast<std::size_t>(kAtracOutputChannels) * 2u;
-            const std::uint32_t samples = static_cast<std::uint32_t>(got / bytes_per_sample);
-            got = static_cast<std::size_t>(samples) * bytes_per_sample;
-            if (output != 0u && got != 0u)
-                rt.memory().copy_in(output, std::span<const std::uint8_t>(pcm.data(), got));
-            state->sample_position += samples;
-            if (state->buffered_encoded_bytes >= state->header.block_align)
-                state->buffered_encoded_bytes -= state->header.block_align;
-            else
-                state->buffered_encoded_bytes = 0u;
-            const bool finished = samples == 0u ||
-                (state->sample_position >= state->header.total_samples && state->loop_num == 0);
-            const std::uint32_t remaining_frames = state->header.block_align == 0u ? 0u :
-                state->buffered_encoded_bytes / state->header.block_align;
-            if (samples_addr != 0u) rt.memory().store32(samples_addr, samples);
-            if (finish_addr != 0u) rt.memory().store32(finish_addr, finished ? 1u : 0u);
-            if (remain_addr != 0u) rt.memory().store32(remain_addr, remaining_frames);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0x9AE849A7u,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            if (!rt.memory().contains(ctx.gpr[5], 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-            const std::uint32_t remaining = state->next_file_offset >= state->header.file_size ? 0xFFFFFFFFu :
-                state->buffered_encoded_bytes / state->header.block_align;
-            rt.memory().store32(ctx.gpr[5], remaining);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0xA554A158u,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            if (!rt.memory().contains(ctx.gpr[5], 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-            rt.memory().store32(ctx.gpr[5], atrac_bitrate_kbps(*state));
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0xA2BBA8BEu,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            const std::array<std::pair<std::uint32_t, std::uint32_t>, 3> outputs{{
-                {ctx.gpr[5], state->header.total_samples == 0u ? 0u : state->header.total_samples - 1u},
-                {ctx.gpr[6], static_cast<std::uint32_t>(state->header.loop_start)},
-                {ctx.gpr[7], static_cast<std::uint32_t>(state->header.loop_end)},
-            }};
-            for (const auto &[address, value] : outputs) {
-                if (address != 0u) {
-                    if (!rt.memory().contains(address, 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-                    rt.memory().store32(address, value);
-                }
-            }
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0xFAA4F89Bu,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            if (ctx.gpr[5] != 0u) {
-                if (!rt.memory().contains(ctx.gpr[5], 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-                rt.memory().store32(ctx.gpr[5], static_cast<std::uint32_t>(state->loop_num));
-            }
-            if (ctx.gpr[6] != 0u) {
-                if (!rt.memory().contains(ctx.gpr[6], 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-                rt.memory().store32(ctx.gpr[6], state->header.loop_start >= 0 ? 1u : 0u);
-            }
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0x868120B5u,
-        [get_atrac](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            state->loop_num = static_cast<std::int32_t>(ctx.gpr[5]);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAtrac3plus", 0xE88F759Bu,
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            if (ctx.gpr[5] != 0u) {
-                if (!rt.memory().contains(ctx.gpr[5], 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-                rt.memory().store32(ctx.gpr[5], state->internal_error);
-            }
-            set_success(ctx);
-        });
-
-    const auto buffer_info_for_resetting =
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            const std::uint32_t sample = ctx.gpr[5];
-            const std::uint32_t info = ctx.gpr[6];
-            if (!rt.memory().contains(info, 32u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-            const std::uint32_t frame = sample / atrac_samples_per_frame(*state);
-            const std::uint64_t pos64 = static_cast<std::uint64_t>(state->header.data_offset) +
-                static_cast<std::uint64_t>(frame) * state->header.block_align;
-            const std::uint32_t file_pos = static_cast<std::uint32_t>(std::min<std::uint64_t>(pos64, state->header.file_size));
-            const std::uint32_t writable = std::min(state->buffer_size, state->header.file_size - file_pos);
-            rt.memory().store32(info + 0u, state->buffer_address);
-            rt.memory().store32(info + 4u, writable);
-            rt.memory().store32(info + 8u, std::min<std::uint32_t>(writable, state->header.block_align));
-            rt.memory().store32(info + 12u, file_pos);
-            rt.memory().zero(info + 16u, 16u);
-            set_success(ctx);
-        };
-    runtime.register_hle("sceAtrac3plus", 0xCA3CA3D2u, buffer_info_for_resetting);
-    runtime.register_hle("sceAtrac3plus", 0xD6A5F2F7u,  // sceAtracGetMaxSample(id, out): samples per frame
-        [get_atrac](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            if (!rt.memory().contains(ctx.gpr[5], 4u)) { ctx.set_gpr(2, kAtracErrorBadAddress); return; }
-            rt.memory().store32(ctx.gpr[5], atrac_samples_per_frame(*state));
-            set_success(ctx);
-        });
-    runtime.register_hle("sceAtrac3plus", 0x2DD3E298u, buffer_info_for_resetting);
-
-    runtime.register_hle("sceAtrac3plus", 0x644E5607u,
-        [get_atrac](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            auto *state = get_atrac(ctx.gpr[4]);
-            if (!state) { ctx.set_gpr(2, kAtracErrorBadId); return; }
-            const std::uint32_t sample = std::min(ctx.gpr[5], state->header.total_samples);
-            const std::uint32_t bytes_first = ctx.gpr[6];
-            const std::uint32_t frame = sample / atrac_samples_per_frame(*state);
-            const std::uint64_t pos64 = static_cast<std::uint64_t>(state->header.data_offset) +
-                static_cast<std::uint64_t>(frame) * state->header.block_align;
-            state->sample_position = sample;
-            state->next_file_offset = static_cast<std::uint32_t>(std::min<std::uint64_t>(pos64 + bytes_first, state->header.file_size));
-            state->buffered_encoded_bytes = std::min(bytes_first, state->buffer_size);
-            state->write_offset = state->buffer_size == 0u ? 0u : bytes_first % state->buffer_size;
-            close_atrac_decoder(*state);
-            set_success(ctx);
-        });
-
-    register_sas_hle(runtime);
-
-    runtime.register_hle("sceAudio", 0x5EC81C55u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            auto channel = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::uint32_t sample_count = ctx.gpr[5];
-            const std::uint32_t format = ctx.gpr[6];
-            if (sample_count == 0u || (sample_count & 63u) != 0u || sample_count > 65472u) {
-                ctx.set_gpr(2, 0x80260006u);
-                return;
-            }
-            if (channel < 0) {
-                channel = -1;
-                for (std::int32_t candidate = 0; candidate < 8; ++candidate) {
-                    if (!audio_channels[static_cast<std::size_t>(candidate)].reserved) {
-                        channel = candidate;
-                        break;
-                    }
-                }
-                if (channel < 0) {
-                    ctx.set_gpr(2, 0x80260001u);
-                    return;
-                }
-            } else if (channel >= 8 || audio_channels[static_cast<std::size_t>(channel)].reserved) {
-                ctx.set_gpr(2, 0x80260001u);
-                return;
-            }
-            auto &state = audio_channels[static_cast<std::size_t>(channel)];
-            audio_output_reset_channel(static_cast<std::uint32_t>(channel));
-            state = AudioChannelState{};
-            state.reserved = true;
-            state.sample_count = sample_count;
-            state.format = format;
-            ctx.set_gpr(2, static_cast<std::uint32_t>(channel));
-        });
-
-    runtime.register_hle("sceAudio", 0x6FC46853u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t channel = ctx.gpr[4];
-            if (channel >= 8u) { ctx.set_gpr(2, 0x80260003u); return; }
-            if (!audio_channels[channel].reserved) { ctx.set_gpr(2, 0x80260001u); return; }
-            audio_channels[channel] = {};
-            audio_output_reset_channel(channel);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAudio", 0xB011922Fu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t channel = ctx.gpr[4];
-            if (channel >= 8u) { ctx.set_gpr(2, 0x80260003u); return; }
-            ctx.set_gpr(2, audio_remaining_samples(audio_channels[channel]));
-        });
-
-    runtime.register_hle("sceAudio", 0xCB2E439Eu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t channel = ctx.gpr[4];
-            const std::uint32_t length = ctx.gpr[5];
-            if (channel >= 8u) { ctx.set_gpr(2, 0x80260003u); return; }
-            if (!audio_channels[channel].reserved) { ctx.set_gpr(2, 0x80260001u); return; }
-            if (length == 0u || (length & 63u) != 0u || length > 65472u) {
-                ctx.set_gpr(2, 0x80260006u);
-                return;
-            }
-            audio_channels[channel].sample_count = length;
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAudio", 0x95FD0C2Du,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t channel = ctx.gpr[4];
-            if (channel >= 8u) { ctx.set_gpr(2, 0x80260003u); return; }
-            if (!audio_channels[channel].reserved) { ctx.set_gpr(2, 0x80260001u); return; }
-            audio_channels[channel].format = ctx.gpr[5];
-            set_success(ctx);
-        });
-
-    runtime.register_hle("sceAudio", 0xB7E1D8E7u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t channel = ctx.gpr[4];
-            if (channel >= 8u) { ctx.set_gpr(2, 0x80260003u); return; }
-            if (!audio_channels[channel].reserved) { ctx.set_gpr(2, 0x80260001u); return; }
-            set_success(ctx);
-        });
-
-    auto audio_output_common = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
-                                  std::uint32_t left, std::uint32_t right,
-                                  std::uint32_t buffer, bool blocking) {
-        const std::uint32_t channel = ctx.gpr[4];
-        if (channel >= 8u) { ctx.set_gpr(2, 0x80260003u); return; }
-        auto &state = audio_channels[channel];
-        if (!state.reserved) { ctx.set_gpr(2, 0x80260001u); return; }
-        if (!blocking && audio_remaining_samples(state) != 0u) {
-            ctx.set_gpr(2, 0x80260002u);
-            return;
-        }
-        const bool stereo = state.format == 0u;
-        const std::uint32_t frames = state.sample_count;
-        const std::size_t samples = static_cast<std::size_t>(frames) * (stereo ? 2u : 1u);
-        const std::uint64_t start_us = audio_queue_buffer(state, frames);
-        if (buffer != 0u && frames != 0u &&
-            rt.memory().contains(buffer, samples * sizeof(std::int16_t))) {
-            std::vector<std::int16_t> pcm(samples);
-            for (std::size_t index = 0; index < samples; ++index) {
-                pcm[index] = static_cast<std::int16_t>(
-                    rt.memory().load16(buffer + static_cast<std::uint32_t>(index * 2u)));
-            }
-            gt::audio_dump(channel, pcm, stereo, 44100u);
-            audio_output_submit(pcm, frames, stereo, left, right, 44100u, channel, start_us,
-                                virtual_time_us);
-        }
-        const std::uint64_t wait_us = start_us > virtual_time_us ? start_us - virtual_time_us : 0u;
-        if (blocking) {
-            (void)delay_current_thread(rt, ctx, static_cast<std::uint32_t>(wait_us), frames);
-        } else {
-            ctx.set_gpr(2, frames);
-        }
+    // sceAudioOutputBlocking(channel, volume, buffer) and sceAudioOutputPannedBlocking(channel, left, right, buffer)
+    const auto send_and_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t right, std::uint32_t buffer) {
+        const auto sent = gt::host::send_to_channel(static_cast<std::int32_t>(ctx.gpr[4]), ctx.gpr[5], right, buffer);
+        if (sent.answer < 0) ctx.set_gpr(2, static_cast<std::uint32_t>(sent.answer));
+        else (void)delay_current_thread(rt, ctx, static_cast<std::uint32_t>(sent.wait), static_cast<std::uint32_t>(sent.answer));
     };
     runtime.register_hle("sceAudio", 0x136CAF51u,
-        [audio_output_common](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            audio_output_common(rt, ctx, ctx.gpr[5], ctx.gpr[5], ctx.gpr[6], true);
-        });
-    runtime.register_hle("sceAudio", 0x8C1009B2u,
-        [audio_output_common](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            audio_output_common(rt, ctx, ctx.gpr[5], ctx.gpr[5], ctx.gpr[6], false);
-        });
-    runtime.register_hle("sceAudio", 0xE2D56B2Du,
-        [audio_output_common](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            audio_output_common(rt, ctx, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], false);
-        });
+        [send_and_wait](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { send_and_wait(rt, ctx, ctx.gpr[5], ctx.gpr[6]); });
     runtime.register_hle("sceAudio", 0x13F592BCu,
-        [audio_output_common](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            audio_output_common(rt, ctx, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], true);
-        });
+        [send_and_wait](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { send_and_wait(rt, ctx, ctx.gpr[6], ctx.gpr[7]); });
 
     runtime.register_hle("sceMpeg", 0x42560F23u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {

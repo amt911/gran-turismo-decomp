@@ -84,6 +84,54 @@ s32 set_compiled_sdk_version(s32 version);  // sceKernelSetCompiledSdkVersion500
 s32 set_compiler_version(s32 version);  // sceKernelSetCompilerVersion
 s32 np_drm_set_licensee_key(u32 key);  // sceNpDrmSetLicenseeKey
 
+// Sound: output, the mixer of voices (SAS), ATRAC3 and MP3.
+s32 atrac_set_data(s32 atrac, u32 buffer, u32 bytes);  // sceAtracSetData
+s32 atrac_reinit(s32 atrac3, s32 atrac3plus);  // sceAtracReinit
+s32 atrac_get_next_sample(s32 atrac, u32 samples);  // sceAtracGetNextSample
+s32 atrac_get_stream_data_info(s32 atrac, u32 write_position, u32 writable_bytes, u32 read_offset);  // sceAtracGetStreamDataInfo
+s32 atrac_release_atrac_id(s32 atrac);  // sceAtracReleaseAtracID
+s32 atrac_decode_data(s32 atrac, u32 out, u32 samples, u32 end, u32 remaining_frames);  // sceAtracDecodeData
+s32 atrac_get_atrac_id(u32 codec);  // sceAtracGetAtracID
+s32 atrac_set_data_and_get_id(u32 buffer, u32 bytes);  // sceAtracSetDataAndGetID
+s32 atrac_add_stream_data(s32 atrac, u32 bytes);  // sceAtracAddStreamData
+s32 atrac_set_loop_num(s32 atrac, s32 loops);  // sceAtracSetLoopNum
+s32 atrac_get_remain_frame(s32 atrac, u32 remaining_frames);  // sceAtracGetRemainFrame
+s32 atrac_get_sound_sample(s32 atrac, u32 end_sample, u32 loop_start, u32 loop_end);  // sceAtracGetSoundSample
+s32 atrac_get_max_sample(s32 atrac, u32 samples);  // sceAtracGetMaxSample
+s32 atrac_is_second_buffer_needed(s32 atrac);  // sceAtracIsSecondBufferNeeded
+s32 audio_output2_reserve(s32 samples);  // sceAudioOutput2Reserve
+s32 audio_output2_release();  // sceAudioOutput2Release
+s32 audio_ch_reserve(s32 channel, s32 samples, s32 format);  // sceAudioChReserve
+s32 audio_ch_release(s32 channel);  // sceAudioChRelease
+s32 audio_change_channel_config(s32 channel, s32 format);  // sceAudioChangeChannelConfig
+s32 audio_get_channel_rest_length(s32 channel);  // sceAudioGetChannelRestLength
+s32 audio_change_channel_volume(s32 channel, u32 left, u32 right);  // sceAudioChangeChannelVolume
+s32 audio_set_channel_data_len(s32 channel, s32 samples);  // sceAudioSetChannelDataLen
+s32 audio_output_panned(s32 channel, u32 left, u32 right, u32 buffer);  // sceAudioOutputPanned
+s32 mp3_init_resource();  // sceMp3InitResource
+s32 sas_set_adsr(u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release);  // __sceSasSetADSR
+s32 sas_rev_param(u32 core, s32 delay, s32 feedback);  // __sceSasRevParam
+u32 sas_get_pause_flag(u32 core);  // __sceSasGetPauseFlag
+s32 sas_rev_type(u32 core, s32 type);  // __sceSasRevType
+s32 sas_init(u32 core, u32 grain, u32 max_voices, u32 output_mode, u32 sample_rate);  // __sceSasInit
+s32 sas_set_volume(u32 core, s32 voice, s32 left, s32 right, s32 effect_left, s32 effect_right);  // __sceSasSetVolume
+s32 sas_core_with_mix(u32 core, u32 in_out, s32 left, s32 right);  // __sceSasCoreWithMix
+s32 sas_set_sl(u32 core, s32 voice, s32 level);  // __sceSasSetSL
+u32 sas_get_end_flag(u32 core);  // __sceSasGetEndFlag
+s32 sas_get_envelope_height(u32 core, s32 voice);  // __sceSasGetEnvelopeHeight
+s32 sas_set_key_on(u32 core, s32 voice);  // __sceSasSetKeyOn
+s32 sas_set_pause(u32 core, u32 voices, s32 pause);  // __sceSasSetPause
+s32 sas_set_voice(u32 core, s32 voice, u32 data, s32 bytes, s32 loop);  // __sceSasSetVoice
+s32 sas_set_adsr_mode(u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release);  // __sceSasSetADSRmode
+s32 sas_set_key_off(u32 core, s32 voice);  // __sceSasSetKeyOff
+s32 sas_core(u32 core, u32 out);  // __sceSasCore
+s32 sas_set_pitch(u32 core, s32 voice, s32 pitch);  // __sceSasSetPitch
+s32 sas_set_noise(u32 core, s32 voice, s32 frequency);  // __sceSasSetNoise
+s32 sas_set_simple_adsr(u32 core, s32 voice, u32 first, u32 second);  // __sceSasSetSimpleADSR
+s32 sas_rev_evol(u32 core, u32 left, u32 right);  // __sceSasRevEVOL
+s32 sas_get_outputmode(u32 core);  // __sceSasGetOutputmode
+s32 sas_rev_von(u32 core, s32 dry, s32 wet);  // __sceSasRevVON
+
 // Buttons and stick.
 s32 ctrl_set_sampling_mode(u32 mode);  // sceCtrlSetSamplingMode
 s32 ctrl_set_sampling_cycle(u32 cycle);  // sceCtrlSetSamplingCycle

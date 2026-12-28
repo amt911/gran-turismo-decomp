@@ -146,6 +146,7 @@ add_custom_target(gt_kirk_slot_keys DEPENDS "${GT_GENERATED_DIR}/kirk_slot_keys.
 # The host's answers to the PSP's system functions, by name (host/platform/answers.hpp). Their tests use the same objects.
 add_library(gt_platform OBJECT
     host/platform/by_number.cpp
+    host/platform/channels.cpp
     host/platform/clock.cpp
     host/platform/console.cpp
     host/platform/controls.cpp
@@ -154,14 +155,18 @@ add_library(gt_platform OBJECT
     host/platform/modules.cpp
     host/platform/network.cpp
     host/platform/saved_games.cpp
+    host/platform/songs.cpp
     host/platform/user_memory.cpp
+    host/platform/voices.cpp
+    host/atrac_decoder.cpp
+    host/audio_dump.cpp
     host/own_module.cpp
     host/psp_savedata_crypto.cpp
     host/saves_folder.cpp
     host/utility_dialog.cpp
 )
-target_include_directories(gt_platform PRIVATE host include "${GT_GENERATED_DIR}")
-target_link_libraries(gt_platform PRIVATE psprecomp_core PkgConfig::LIBCRYPTO)
+target_include_directories(gt_platform PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
+target_link_libraries(gt_platform PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_platform gt_kirk_slot_keys)
 add_library(gt_host_objs OBJECT
     host/main.cpp
@@ -187,8 +192,6 @@ add_library(gt_host_objs OBJECT
     host/dirty_pages.cpp
     host/pgf.cpp
     host/font_hle.cpp
-    host/atrac_decoder.cpp
-    host/audio_dump.cpp
     host/frame_dump.cpp
     host/image_ppm.cpp
     host/pad_script.cpp
@@ -196,7 +199,6 @@ add_library(gt_host_objs OBJECT
     host/pad_sequence.cpp
     host/gt_kernel.cpp
     host/absent_answers.cpp
-    "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
     "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
     host/gt_ge_exec.cpp
     host/texture_dump.cpp
@@ -521,10 +523,10 @@ foreach(answers absent_answers saves_folder utility_dialog)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
-foreach(answers own_module platform_console platform_dialogs platform_files)
+foreach(answers own_module platform_console platform_dialogs platform_files platform_sound)
     add_executable(${answers}_tests host/tests/${answers}_test.cpp $<TARGET_OBJECTS:gt_platform>)
-    target_include_directories(${answers}_tests PRIVATE host include)
-    target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::LIBCRYPTO)
+    target_include_directories(${answers}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+    target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
