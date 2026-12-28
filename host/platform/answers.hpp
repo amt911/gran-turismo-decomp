@@ -9,6 +9,32 @@ namespace gt::host {
 using s64 = std::int64_t;
 using u64 = std::uint64_t;
 
+// Threads, what they wait for (semaphores, flags, mutexes) and interrupts.
+s32 register_sub_intr_handler(u32 interrupt, u32 slot, u32 handler, u32 argument);  // sceKernelRegisterSubIntrHandler
+s32 release_sub_intr_handler(u32 interrupt, u32 slot);  // sceKernelReleaseSubIntrHandler
+s32 enable_sub_intr(u32 interrupt, u32 slot);  // sceKernelEnableSubIntr
+s32 cpu_suspend_intr();  // sceKernelCpuSuspendIntr
+s32 try_lock_lw_mutex(u32 mutex, s32 count);  // sceKernelTryLockLwMutex
+void cpu_resume_intr(u32 state);  // sceKernelCpuResumeIntr
+s32 create_fixed_pool(u32 name, s32 partition, u32 attributes, u32 block_bytes, u32 blocks, u32 options);  // sceKernelCreateFpl
+s32 create_semaphore(u32 name, u32 attributes, s32 count, s32 max_count, u32 options);  // sceKernelCreateSema
+s32 create_callback(u32 name, u32 function, u32 argument);  // sceKernelCreateCallback
+s32 change_current_thread_attr(u32 clear, u32 set);  // sceKernelChangeCurrentThreadAttr
+s32 delete_fixed_pool(s32 pool);  // sceKernelDeleteFpl
+s32 delete_callback(s32 callback);  // sceKernelDeleteCallback
+s32 get_thread_id();  // sceKernelGetThreadId
+s32 create_thread(u32 name, u32 entry, u32 priority, s32 stack_bytes, u32 attributes, u32 options);  // sceKernelCreateThread
+s32 get_thread_stack_free_size(s32 thread);  // sceKernelGetThreadStackFreeSize
+s32 create_event_flag(u32 name, u32 attributes, u32 bits, u32 options);  // sceKernelCreateEventFlag
+s32 delete_lw_mutex(u32 mutex);  // sceKernelDeleteLwMutex
+s32 try_allocate_from_fixed_pool(s32 pool, u32 block);  // sceKernelTryAllocateFpl
+s32 refer_thread_status(u32 thread, u32 status);  // sceKernelReferThreadStatus
+s32 get_thread_current_priority();  // sceKernelGetThreadCurrentPriority
+s32 delete_thread(s32 thread);  // sceKernelDeleteThread
+s32 create_lw_mutex(u32 mutex, u32 name, u32 attributes, s32 count, u32 options);  // sceKernelCreateLwMutex
+s32 delete_mutex(s32 mutex);  // sceKernelDeleteMutex
+s32 create_mutex(u32 name, u32 attributes, s32 count, u32 options);  // sceKernelCreateMutex
+
 // The time of day, the time since the start, alarms.
 u32 get_system_time_low();  // sceKernelGetSystemTimeLow
 s32 set_alarm(u32 microseconds, u32 handler, u32 argument);  // sceKernelSetAlarm

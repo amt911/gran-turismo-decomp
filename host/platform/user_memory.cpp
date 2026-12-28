@@ -15,6 +15,8 @@ using host::Piece;
 
 constexpr s32 kNoRoom = static_cast<s32>(0x80020190u);  // PPSSPP v1.20.4, Core/HLE/ErrorCodes.h
 constexpr s32 kNoBlock = static_cast<s32>(0x800200CBu);
+constexpr s32 kNoPool = static_cast<s32>(0x800201A8u);
+constexpr s32 kWrongPool = static_cast<s32>(0x800201B0u);
 constexpr u32 kFromTheHighEnd = 1u;
 
 host::UserMemory state;
@@ -81,6 +83,7 @@ void host::start_user_memory(u32 low, u32 high) {
     state.low = up(low);
     state.high = high;
     state.next_number = 0x100;
+    state.next_pool = 0x500;
 }
 
 std::optional<u32> host::take_from_the_low_end(u32 bytes) {
@@ -136,6 +139,34 @@ u32 host::get_block_head_addr(s32 block) {
 }
 
 s32 host::free_partition_memory(s32 block) { return state.partitions.erase(block) == 1u ? 0 : kNoBlock; }
+
+s32 host::create_fixed_pool(u32, s32, u32, u32 block_bytes, u32 blocks, u32) {
+    if (block_bytes == 0u || blocks == 0u || block_bytes > 0xFFFFFFFFu / blocks) return kWrongPool;
+    const auto address = take_from_the_low_end(block_bytes * blocks);
+    if (!address) return kNoRoom;
+    state.pools.emplace(state.next_pool, Pool{*address, block_bytes, std::vector<bool>(blocks)});
+    return state.next_pool++;
+}
+
+s32 host::try_allocate_from_fixed_pool(s32 pool, u32 block) {
+    const auto found = state.pools.find(pool);
+    if (found == state.pools.end() || !memory().contains(block, 4u)) return kNoPool;
+    auto &[address, block_bytes, taken] = found->second;
+    const auto free = std::ranges::find(taken, false);
+    if (free == taken.end()) return kNoRoom;
+    *free = true;
+    memory().store32(block, address + static_cast<u32>(free - taken.begin()) * block_bytes);
+    return 0;
+}
+
+s32 host::delete_fixed_pool(s32 pool) {
+    const auto found = state.pools.find(pool);
+    if (found == state.pools.end()) return kNoPool;
+    const auto &[address, block_bytes, taken] = found->second;
+    if (address + up(block_bytes * static_cast<u32>(taken.size())) == state.low) state.low = address;
+    state.pools.erase(found);
+    return 0;
+}
 
 // The processor of the computer has no copies to put in order.
 void host::dcache_writeback_all() {}

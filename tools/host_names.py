@@ -25,7 +25,7 @@ from tools.platform_table import TABLE, WIDE, Import, read_table
 HEADER = Path("host/platform/answers.hpp")
 ADAPTERS = Path("host/platform/by_number.cpp")
 ABSENT = Path("host/absent_answers.cpp")
-MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network", "sound", "films", "screen", "fonts")
+MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network", "sound", "films", "screen", "fonts", "threads")
 # What does more than its answer. The answer is a function like the others; what goes around it is written by hand.
 BY_HAND = {"read": "after a read of the disc it gives the turn to another thread (gt_kernel.cpp)"}
 # What gives the turn to another thread before it answers: it is not a function that returns.
@@ -39,6 +39,12 @@ WAITS = {
     "audio_output_blocking": "waits until the buffer begins to sound (gt_kernel.cpp)",
     "audio_output_panned_blocking": "waits until the buffer begins to sound (gt_kernel.cpp)",
     "audio_output2_output_blocking": "waits as long as the buffer sounds (gt_kernel.cpp)",
+    **dict.fromkeys(
+        ("unlock_lw_mutex", "lock_lw_mutex", "lock_lw_mutex_cb", "lock_mutex", "unlock_mutex", "wait_semaphore", "signal_semaphore", "delete_semaphore",
+         "wait_event_flag", "set_event_flag", "delete_event_flag", "start_thread", "exit_thread", "exit_delete_thread", "terminate_delete_thread",
+         "wait_thread_end", "suspend_thread", "resume_thread", "change_thread_priority", "sleep_thread", "sleep_thread_cb", "wakeup_thread", "delay_thread",
+         "check_callback"),
+        "another thread may go on, with the registers that it had (gt_kernel.cpp)"),
 }
 _FROM = {"s32": "number", "u32": "word", "s64": "wide", "u64": "wide_bits"}
 _WIDTH = 160

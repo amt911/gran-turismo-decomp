@@ -15,13 +15,23 @@ struct Piece {
     bool operator==(const Piece &) const = default;
 };
 
+// Blocks of one size, one after another.
+struct Pool {
+    u32 address{};
+    u32 block_bytes{};
+    std::vector<bool> taken;
+    bool operator==(const Pool &) const = default;
+};
+
 struct UserMemory {
     u32 low{};   // from here to `high` nothing was given
     u32 high{};
     std::vector<Piece> holes;       // given back, outside that; in order and never two together
     std::map<s32, Piece> blocks;    // sceKernelAllocMemoryBlock
     std::map<s32, Piece> partitions;  // sceKernelAllocPartitionMemory: they are never used again
+    std::map<s32, Pool> pools;      // sceKernelCreateFpl
     s32 next_number{};
+    s32 next_pool{};
     bool operator==(const UserMemory &) const = default;
 };
 

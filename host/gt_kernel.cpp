@@ -40,7 +40,6 @@
 #include "lcs_lang.hpp"
 #include "lcs_menu.hpp"
 #include "absent_answers.hpp"
-#include "thread_stack.hpp"
 #include "platform/answers.hpp"
 #include "platform/by_number.hpp"
 #include "platform/console.hpp"
@@ -52,6 +51,7 @@
 #include "platform/fonts.hpp"
 #include "platform/screen.hpp"
 #include "platform/sound.hpp"
+#include "platform/threads.hpp"
 #include "platform/user_memory.hpp"
 #include "fiber.hpp"
 #include "kernel_isolation.hpp"
@@ -81,7 +81,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <map>
 #include <span>
 #include <string>
 #include <unordered_map>
@@ -100,125 +99,8 @@ VblankTickFn vblank_tick() { return g_vblank_tick.load(std::memory_order_acquire
 }  // namespace gt
 
 namespace lcs {
+using namespace gt::threads;
 namespace {
-
-enum class ThreadState {
-    Created,
-    Ready,
-    Running,
-    Sleeping,
-    Delayed,
-    Completed,
-    IoDeferred,
-};
-
-struct ThreadRecord {
-    std::string name;
-    std::uint32_t entry{};
-    std::uint32_t priority{};
-    std::uint32_t stack_size{};
-    std::uint32_t attributes{};
-    std::uint32_t stack_top{};
-    std::uint32_t stack_bottom{};
-    std::uint32_t kernel_context{};
-    ThreadState state{ThreadState::Created};
-    std::uint32_t exit_status{};
-    bool externally_suspended{};
-    psprecomp::AllegrexContext suspended_context{};
-    std::uint32_t wakeup_count{};
-    std::uint64_t delay_until_us{};
-    std::uint64_t delay_sequence{};
-};
-
-struct ThreadContinuation {
-    std::int32_t uid{};
-    psprecomp::AllegrexContext context{};
-    std::uint64_t ready_sequence{};
-};
-
-struct FreeThreadStack {
-    std::uint32_t bottom{};
-    std::uint32_t top{};
-};
-
-struct ThreadTable {
-    std::int32_t next_uid{1};
-    std::int32_t current_uid{0};
-
-    std::uint32_t lowest_stack{0xFFFFFFFFu};  // the lowest address that a stack ever had
-    std::uint64_t next_ready_sequence{1u};
-    std::uint64_t next_delay_sequence{1u};
-    std::unordered_map<std::int32_t, ThreadRecord> threads;
-    std::vector<ThreadContinuation> continuations;
-    std::unordered_map<std::int32_t, std::vector<ThreadContinuation>> thread_end_waiters;
-    std::vector<FreeThreadStack> free_stacks;
-};
-
-struct CallbackRecord {
-    std::string name;
-    std::uint32_t function{};
-    std::uint32_t common{};
-    std::int32_t owner_uid{};
-    std::uint32_t notify_count{};
-    std::uint32_t notify_argument{};
-};
-
-struct CallbackTable {
-    std::int32_t next_uid{0x200};
-    std::unordered_map<std::int32_t, CallbackRecord> callbacks;
-};
-
-struct SemaphoreWaiter {
-    std::int32_t uid{};
-    psprecomp::AllegrexContext context{};
-    std::int32_t requested{};
-};
-
-struct SemaphoreRecord {
-    std::string name;
-    std::int32_t count{};
-    std::int32_t maximum{};
-    std::vector<SemaphoreWaiter> waiters;
-};
-
-struct SemaphoreTable {
-    std::int32_t next_uid{0x300};
-    std::unordered_map<std::int32_t, SemaphoreRecord> semaphores;
-};
-
-struct EventFlagWaiter {
-    std::int32_t uid{};
-    psprecomp::AllegrexContext context{};
-    std::uint32_t requested{};
-    std::uint32_t mode{};
-    std::uint32_t output_address{};
-};
-
-struct EventFlagRecord {
-    std::string name;
-    std::uint32_t attributes{};
-    std::uint32_t initial_pattern{};
-    std::uint32_t current_pattern{};
-    std::vector<EventFlagWaiter> waiters;
-};
-
-struct EventFlagTable {
-    std::int32_t next_uid{0x600};
-    std::unordered_map<std::int32_t, EventFlagRecord> flags;
-};
-
-struct FixedPoolRecord {
-    std::string name;
-    std::uint32_t address{};
-    std::uint32_t block_size{};
-    std::uint32_t block_count{};
-    std::vector<bool> allocated;
-};
-
-struct FixedPoolTable {
-    std::int32_t next_uid{0x500};
-    std::unordered_map<std::int32_t, FixedPoolRecord> pools;
-};
 
 enum class AsyncReturnKind {
     UserCallback,
@@ -244,35 +126,7 @@ struct PendingGeCallback {
     std::uint32_t user_argument{};
 };
 
-ThreadTable thread_table;
-CallbackTable callback_table;
-SemaphoreTable semaphore_table;
-EventFlagTable event_flag_table;
-FixedPoolTable fixed_pool_table;
-
 bool volatile_memory_locked{};
-bool umd_activated{};
-bool umd_callback_notified{};
-
-void notify_umd_callback() {
-    if (!umd_activated || umd_callback_notified) return;
-    for (auto &[id, callback] : callback_table.callbacks) {
-        if (callback.name != "UMDCallback") continue;
-        callback.notify_count = 1u;
-        callback.notify_argument = 0x6u;  // PSP_UMD_PRESENT | PSP_UMD_READY
-        umd_callback_notified = true;
-    }
-}
-struct SubInterruptRecord {
-    std::uint32_t handler{};
-    std::uint32_t argument{};
-    bool enabled{};
-};
-std::unordered_map<std::uint64_t, SubInterruptRecord> sub_interrupts;
-std::uint64_t sub_interrupt_key(std::uint32_t interrupt_number, std::uint32_t sub_number) {
-    return (static_cast<std::uint64_t>(interrupt_number) << 32u) | sub_number;
-}
-
 constexpr std::uint32_t kVblankInterrupt = 30u;
 
 // GT: the enabled VBlank sub-handler with the lowest sub number >= `first` (the PSP runs every
@@ -354,11 +208,6 @@ void maybe_rearm_umd_stream_flag() {
         flag.current_pattern &= ~0x1u;
         return;
     }
-}
-
-std::uint32_t thread_priority(std::int32_t uid) {
-    const auto found = thread_table.threads.find(uid);
-    return found != thread_table.threads.end() ? found->second.priority : 0xFFFFFFFFu;
 }
 
 auto best_ready_thread() {
@@ -542,80 +391,6 @@ std::uint32_t wake_thread(std::int32_t uid) {
     return 0u;
 }
 
-void release_thread_stack(const ThreadRecord &thread) {
-    if (thread.stack_bottom == 0u || thread.stack_top <= thread.stack_bottom) return;
-    thread_table.free_stacks.push_back({thread.stack_bottom, thread.stack_top});
-    std::sort(thread_table.free_stacks.begin(), thread_table.free_stacks.end(),
-              [](const FreeThreadStack &left, const FreeThreadStack &right) {
-                  return left.bottom < right.bottom;
-              });
-    std::vector<FreeThreadStack> merged;
-    for (const FreeThreadStack block : thread_table.free_stacks) {
-        if (!merged.empty() && block.bottom <= merged.back().top) {
-            merged.back().top = std::max(merged.back().top, block.top);
-        } else {
-            merged.push_back(block);
-        }
-    }
-    thread_table.free_stacks = std::move(merged);
-
-    for (;;) {
-        const auto adjacent = std::find_if(thread_table.free_stacks.begin(), thread_table.free_stacks.end(),
-            [](const FreeThreadStack &block) { return block.bottom == gt::host::user_memory().high; });
-        if (adjacent == thread_table.free_stacks.end()) break;
-        gt::host::user_memory().high = adjacent->top;
-        thread_table.free_stacks.erase(adjacent);
-    }
-}
-
-bool allocate_thread_stack(std::uint32_t stack_size, std::uint32_t &bottom, std::uint32_t &top) {
-    auto best = thread_table.free_stacks.end();
-    for (auto it = thread_table.free_stacks.begin(); it != thread_table.free_stacks.end(); ++it) {
-        const std::uint32_t size = it->top - it->bottom;
-        if (size < stack_size) continue;
-        if (best == thread_table.free_stacks.end() || size < best->top - best->bottom) best = it;
-    }
-    if (best != thread_table.free_stacks.end()) {
-        top = best->top;
-        bottom = top - stack_size;
-        if (bottom == best->bottom)
-            thread_table.free_stacks.erase(best);
-        else
-            best->top = bottom;
-        return true;
-    }
-
-    top = gt::host::user_memory().high & ~0xFFu;
-    if (top < stack_size) return false;
-    bottom = top - stack_size;
-    if (bottom < gt::host::user_memory().low) return false;
-    gt::host::user_memory().high = bottom;
-    thread_table.lowest_stack = std::min(thread_table.lowest_stack, bottom);
-    return true;
-}
-
-void remove_thread_from_wait_queues(std::int32_t uid) {
-    for (auto &[semaphore_uid, semaphore] : semaphore_table.semaphores) {
-        (void)semaphore_uid;
-        semaphore.waiters.erase(std::remove_if(semaphore.waiters.begin(), semaphore.waiters.end(),
-            [uid](const SemaphoreWaiter &waiter) { return waiter.uid == uid; }), semaphore.waiters.end());
-    }
-    for (auto &[flag_uid, flag] : event_flag_table.flags) {
-        (void)flag_uid;
-        flag.waiters.erase(std::remove_if(flag.waiters.begin(), flag.waiters.end(),
-            [uid](const EventFlagWaiter &waiter) { return waiter.uid == uid; }), flag.waiters.end());
-    }
-    for (auto &[target_uid, waiters] : thread_table.thread_end_waiters) {
-        (void)target_uid;
-        waiters.erase(std::remove_if(waiters.begin(), waiters.end(),
-            [uid](const ThreadContinuation &waiter) { return waiter.uid == uid; }), waiters.end());
-    }
-    std::erase_if(thread_table.thread_end_waiters,
-                  [](const auto &entry) { return entry.second.empty(); });
-    std::erase_if(callback_table.callbacks,
-                  [uid](const auto &entry) { return entry.second.owner_uid == uid; });
-}
-
 void wake_thread_end_waiters(std::int32_t completed_uid, std::uint32_t result = 0u) {
     const auto found = thread_table.thread_end_waiters.find(completed_uid);
     if (found == thread_table.thread_end_waiters.end()) return;
@@ -624,12 +399,6 @@ void wake_thread_end_waiters(std::int32_t completed_uid, std::uint32_t result = 
         enqueue_continuation(waiter.uid, waiter.context);
     }
     thread_table.thread_end_waiters.erase(found);
-}
-
-// The fibers of a deleted thread will not be resumed. Not in a case of the harness, which puts the threads back afterwards.
-void forget_thread(decltype(thread_table.threads)::iterator thread) {
-    if (!gt::kernel_isolated()) gt::fiber::thread_ended(thread->first);
-    thread_table.threads.erase(thread);
 }
 
 void complete_current_thread(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx) {
@@ -1466,50 +1235,13 @@ void ge_worker_shutdown() {
 // ---------------------------------------------------------------------------------------------
 namespace {
 
-// Kernel mutexes (sceKernelCreateMutex & co), same wait/wake pattern as the semaphores above.
-struct MutexWaiter { std::int32_t uid; psprecomp::AllegrexContext context; std::int32_t count; };
-struct MutexRecord {
-    std::string name;
-    std::uint32_t attributes{};
-    std::int32_t owner{-1};
-    std::int32_t count{};
-    std::deque<MutexWaiter> waiters;
-};
-std::unordered_map<std::int32_t, MutexRecord> g_mutexes;
-std::int32_t g_next_mutex_uid = 0x284;  // first uid PPSSPP hands out here; any positive value works
-
-// Lightweight mutexes live in a guest work area: +0 count, +4 owner thread, +8 attributes,
-// +12 waiting threads, +16 uid. Lock/unlock are user-mode on hardware; contention suspends here.
-struct LwMutexWaiter { std::int32_t uid; psprecomp::AllegrexContext context; std::int32_t count; };
-std::unordered_map<std::uint32_t, std::deque<LwMutexWaiter>> g_lwmutex_waiters;  // by work area
-std::int32_t g_next_lwmutex_uid = 0x300;
-constexpr std::uint32_t kMutexRecursive = 0x200u;
-constexpr std::uint32_t kErrorMutexLocked = 0x800201C4u;  // unverified: never hit in the 30 s reference
-
 void install_gt_additions(psprecomp::Runtime &runtime) {
     // --- ThreadManForUser ---
-    runtime.register_hle("ThreadManForUser", 0x94AA61EEu,  // sceKernelGetThreadCurrentPriority
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, thread_priority(thread_table.current_uid)); });
-    runtime.register_hle("ThreadManForUser", 0xB7D098C6u,  // sceKernelCreateMutex(name, attr, count, opt)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            MutexRecord mutex;
-            mutex.name = ctx.gpr[4] != 0u ? rt.memory().read_c_string(ctx.gpr[4], 32u) : "mutex";
-            mutex.attributes = ctx.gpr[5];
-            mutex.count = static_cast<std::int32_t>(ctx.gpr[6]);
-            mutex.owner = mutex.count > 0 ? thread_table.current_uid : -1;
-            const std::int32_t uid = g_next_mutex_uid++;
-            g_mutexes.emplace(uid, std::move(mutex));
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-    runtime.register_hle("ThreadManForUser", 0xF8170FBEu,  // sceKernelDeleteMutex
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, g_mutexes.erase(static_cast<std::int32_t>(ctx.gpr[4])) == 1u ? 0u : 0x800201C3u);
-        });
     runtime.register_hle("ThreadManForUser", 0xB011B11Fu,  // sceKernelLockMutex(uid, count, timeout)
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto it = g_mutexes.find(static_cast<std::int32_t>(ctx.gpr[4]));
+            const auto it = mutexes.find(static_cast<std::int32_t>(ctx.gpr[4]));
             const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
-            if (it == g_mutexes.end() || count <= 0) { ctx.set_gpr(2, 0x800201C3u); return; }
+            if (it == mutexes.end() || count <= 0) { ctx.set_gpr(2, 0x800201C3u); return; }
             MutexRecord &mutex = it->second;
             if (mutex.count == 0) { mutex.owner = thread_table.current_uid; mutex.count = count; set_success(ctx); return; }
             if (mutex.owner == thread_table.current_uid && (mutex.attributes & kMutexRecursive) != 0u) {
@@ -1522,9 +1254,9 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         });
     runtime.register_hle("ThreadManForUser", 0x6B30100Fu,  // sceKernelUnlockMutex(uid, count)
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto it = g_mutexes.find(static_cast<std::int32_t>(ctx.gpr[4]));
+            const auto it = mutexes.find(static_cast<std::int32_t>(ctx.gpr[4]));
             const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
-            if (it == g_mutexes.end() || count <= 0) { ctx.set_gpr(2, 0x800201C3u); return; }
+            if (it == mutexes.end() || count <= 0) { ctx.set_gpr(2, 0x800201C3u); return; }
             MutexRecord &mutex = it->second;
             if (mutex.owner != thread_table.current_uid || mutex.count < count) { ctx.set_gpr(2, 0x800201C7u); return; }
             if (gt::kernel_isolated() && mutex.count == count && !mutex.waiters.empty()) {
@@ -1546,101 +1278,12 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             set_success(ctx);
             if (!gt::kernel_isolated()) (void)preempt_if_higher_priority(ctx, "mutex-unlock");
         });
-    runtime.register_hle("ThreadManForUser", 0x19CFF145u,  // sceKernelCreateLwMutex(work, name, attr, count, opt)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t work = ctx.gpr[4];
-            if (!rt.memory().contains(work, 32u)) { ctx.set_gpr(2, 0x800200D3u); return; }
-            const auto count = static_cast<std::int32_t>(ctx.gpr[7]);
-            rt.memory().zero(work, 32u);
-            rt.memory().store32(work + 0u, static_cast<std::uint32_t>(count));
-            rt.memory().store32(work + 4u, count > 0 ? static_cast<std::uint32_t>(thread_table.current_uid) : 0u);
-            rt.memory().store32(work + 8u, ctx.gpr[6]);
-            rt.memory().store32(work + 16u, static_cast<std::uint32_t>(g_next_lwmutex_uid++));
-            set_success(ctx);
-        });
-    runtime.register_hle("ThreadManForUser", 0x60107536u,  // sceKernelDeleteLwMutex(work)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (gt::kernel_isolated()) {
-                const auto waiting = g_lwmutex_waiters.find(ctx.gpr[4]);
-                if (waiting != g_lwmutex_waiters.end() && !waiting->second.empty()) {
-                    gt::break_kernel_isolation();  // would drop waiters
-                    return;
-                }
-            }
-            if (rt.memory().contains(ctx.gpr[4], 32u)) rt.memory().store32(ctx.gpr[4] + 16u, 0u);
-            g_lwmutex_waiters.erase(ctx.gpr[4]);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x52089CA1u,  // sceKernelGetThreadStackFreeSize(uid)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto requested = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto it = thread_table.threads.find(requested == 0 ? thread_table.current_uid : requested);
-            ctx.set_gpr(2, it == thread_table.threads.end() ? 0x80020198u : gt::untouched_stack(rt.memory(), it->second.stack_bottom, it->second.stack_top));
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x17C1684Eu,  // sceKernelReferThreadStatus(uid, info)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            // SceKernelThreadInfo (pspsdk layout, 0x68 bytes). PPSSPP never logs this call, so the
-            // fields follow the SDK definition; uid 0 means the calling thread.
-            const auto requested = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::int32_t uid = requested == 0 ? thread_table.current_uid : requested;
-            const auto it = thread_table.threads.find(uid);
-            const std::uint32_t info = ctx.gpr[5];
-            if (it == thread_table.threads.end()) { ctx.set_gpr(2, 0x80020198u); return; }
-            if (info == 0u || !rt.memory().contains(info, 0x68u)) { ctx.set_gpr(2, 0x800200D3u); return; }
-            const std::uint32_t size = std::min<std::uint32_t>(rt.memory().load32(info), 0x68u);
-            if (size < 0x54u) { ctx.set_gpr(2, 0x800200D2u); return; }
-            const ThreadRecord &thread = it->second;
-            std::uint32_t status = 0x10u;  // DORMANT: created and not started, or finished
-            switch (thread.state) {
-            case ThreadState::Running: status = 0x01u; break;
-            case ThreadState::Ready: status = 0x02u; break;
-            case ThreadState::Sleeping:
-            case ThreadState::Delayed:
-            case ThreadState::IoDeferred: status = 0x04u; break;
-            case ThreadState::Created:
-            case ThreadState::Completed: status = 0x10u; break;
-            }
-            rt.memory().zero(info + 4u, size - 4u);
-            for (std::size_t i = 0; i < thread.name.size() && i < 31u; ++i)
-                rt.memory().store8(info + 0x04u + static_cast<std::uint32_t>(i), static_cast<std::uint8_t>(thread.name[i]));
-            rt.memory().store32(info + 0x24u, thread.attributes);
-            rt.memory().store32(info + 0x28u, status);
-            rt.memory().store32(info + 0x2Cu, thread.entry);
-            rt.memory().store32(info + 0x30u, thread.stack_bottom);
-            rt.memory().store32(info + 0x34u, thread.stack_size);
-            rt.memory().store32(info + 0x38u, ctx.gpr[28]);  // one module: every thread shares $gp
-            rt.memory().store32(info + 0x3Cu, thread.priority);
-            rt.memory().store32(info + 0x40u, thread.priority);
-            rt.memory().store32(info + 0x4Cu, thread.wakeup_count);
-            rt.memory().store32(info + 0x50u, thread.exit_status);
-            set_success(ctx);
-        });
 
     // --- Kernel_Library: lightweight mutexes and interrupt masking (user-mode on hardware) ---
-    auto lwmutex_try = [](psprecomp::Runtime &rt, std::uint32_t work, std::int32_t count) -> bool {
-        const auto held = static_cast<std::int32_t>(rt.memory().load32(work + 0u));
-        const auto owner = static_cast<std::int32_t>(rt.memory().load32(work + 4u));
-        if (held == 0) {
-            rt.memory().store32(work + 0u, static_cast<std::uint32_t>(count));
-            rt.memory().store32(work + 4u, static_cast<std::uint32_t>(thread_table.current_uid));
-            return true;
-        }
-        if (owner == thread_table.current_uid && (rt.memory().load32(work + 8u) & kMutexRecursive) != 0u) {
-            rt.memory().store32(work + 0u, static_cast<std::uint32_t>(held + count));
-            return true;
-        }
-        return false;
-    };
-    runtime.register_hle("Kernel_Library", 0xDC692EE3u,  // sceKernelTryLockLwMutex(work, count)
-        [lwmutex_try](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, lwmutex_try(rt, ctx.gpr[4], static_cast<std::int32_t>(ctx.gpr[5])) ? 0u : kErrorMutexLocked);
-        });
-    auto lwmutex_lock = [lwmutex_try](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    auto lwmutex_lock = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const std::uint32_t work = ctx.gpr[4];
         const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
-        if (lwmutex_try(rt, work, count)) { set_success(ctx); return; }
+        if (gt::host::try_lock_lw_mutex(work, count) == 0) { set_success(ctx); return; }
         if (gt::kernel_isolated()) {  // would queue and switch
             static char text[96];
             std::snprintf(text, sizeof text, "LwMutex contention, work 0x%08X ra=0x%08X", work, ctx.gpr[31]);
@@ -1648,7 +1291,7 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             return;
         }
         const psprecomp::AllegrexContext suspended = make_wait_context(ctx);
-        g_lwmutex_waiters[work].push_back(LwMutexWaiter{thread_table.current_uid, suspended, count});
+        light_mutex_waiters[work].push_back(MutexWaiter{thread_table.current_uid, suspended, count});
         rt.memory().store32(work + 12u, rt.memory().load32(work + 12u) + 1u);
         (void)suspend_current_thread(rt, ctx, suspended, "lwmutex");
     };
@@ -1661,8 +1304,8 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             const auto held = static_cast<std::int32_t>(rt.memory().load32(work + 0u));
             if (held < count) { ctx.set_gpr(2, 0x800201C7u); return; }
             if (gt::kernel_isolated() && held - count == 0) {
-                const auto waiting = g_lwmutex_waiters.find(work);
-                if (waiting != g_lwmutex_waiters.end() && !waiting->second.empty()) {
+                const auto waiting = light_mutex_waiters.find(work);
+                if (waiting != light_mutex_waiters.end() && !waiting->second.empty()) {
                     gt::break_kernel_isolation();  // would wake a waiter
                     return;
                 }
@@ -1670,9 +1313,9 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             rt.memory().store32(work + 0u, static_cast<std::uint32_t>(held - count));
             if (held - count == 0) {
                 rt.memory().store32(work + 4u, 0u);
-                auto waiters = g_lwmutex_waiters.find(work);
-                if (waiters != g_lwmutex_waiters.end() && !waiters->second.empty()) {
-                    LwMutexWaiter next = std::move(waiters->second.front());
+                auto waiters = light_mutex_waiters.find(work);
+                if (waiters != light_mutex_waiters.end() && !waiters->second.empty()) {
+                    MutexWaiter next = std::move(waiters->second.front());
                     waiters->second.pop_front();
                     rt.memory().store32(work + 0u, static_cast<std::uint32_t>(next.count));
                     rt.memory().store32(work + 4u, static_cast<std::uint32_t>(next.uid));
@@ -1684,10 +1327,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             set_success(ctx);
             if (!gt::kernel_isolated()) (void)preempt_if_higher_priority(ctx, "lwmutex-unlock");
         });
-    runtime.register_hle("Kernel_Library", 0x092968F4u,  // sceKernelCpuSuspendIntr: returns the old mask
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 1u); });
-    runtime.register_hle("Kernel_Library", 0x5F10D406u,  // sceKernelCpuResumeIntr(mask)
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &) {});
 
     // --- sceGe_user / sceAudio / power / misc ---
     runtime.register_hle("sceAudio", 0x2D53F36Eu,  // sceAudioOutput2OutputBlocking(vol, buf): blocks one buffer
@@ -1777,7 +1416,7 @@ gt::host::Drawn draw(std::uint32_t list) {
 } // namespace
 
 void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start) {
-    thread_table = ThreadTable{};
+    start_threads();
     lcs_menu_init(runtime);
 
     ThreadRecord module_thread{};
@@ -1792,35 +1431,20 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     module_thread.state = ThreadState::Running;
     if (!runtime.memory().contains(module_thread.stack_bottom, module_thread.stack_size))
         throw psprecomp::Error("LCS module_start stack falls outside PSP user RAM");
-    runtime.memory().zero(module_thread.stack_bottom, module_thread.stack_size);
-    runtime.memory().store32(module_thread.stack_bottom, 0u);
-    runtime.memory().store32(module_thread.kernel_context + 0xC0u, 0u);
-    runtime.memory().store32(module_thread.kernel_context + 0xC8u, module_thread.stack_bottom);
-    runtime.memory().store32(module_thread.kernel_context + 0xF8u, 0xFFFFFFFFu);
-    runtime.memory().store32(module_thread.kernel_context + 0xFCu, 0xFFFFFFFFu);
+    lay_stack(module_thread, 0);
     runtime.cpu().set_gpr(26, module_thread.kernel_context);
     runtime.cpu().set_gpr(29, module_thread.kernel_context);
     thread_table.threads.emplace(0, std::move(module_thread));
 
-    callback_table = CallbackTable{};
-    semaphore_table = SemaphoreTable{};
-    event_flag_table = EventFlagTable{};
-    fixed_pool_table = FixedPoolTable{};
     volatile_memory_locked = false;
-    umd_activated = false;
-    umd_callback_notified = false;
     gt::host::start_saved_games();
     gt::host::start_dialogs();
     gt::host::start_sound();
-    gt::host::start_files([] {
-        umd_activated = true;
-        notify_umd_callback();
-    });
+    gt::host::start_files(disc_ready);
     ge_worker_stop();
     pending_ge_callbacks.clear();
     gt::host::start_films();
     gt::host::start_fonts();
-    sub_interrupts.clear();
     shown = {.width = 512u};
     gt::host::start_screen();
     display_vblank_index = 0u;
@@ -1849,48 +1473,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
             set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x446D8DE6u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::string name = ctx.gpr[4] != 0u ? rt.memory().read_c_string(ctx.gpr[4], 128u) : "unnamed";
-            const std::uint32_t requested_stack = ctx.gpr[7];
-            if (requested_stack < 0x200u) {
-                ctx.set_gpr(2, 0x80020194u);
-                return;
-            }
-            const std::uint32_t stack_size = (requested_stack + 0xFFu) & ~0xFFu;
-            std::uint32_t stack_bottom = 0u;
-            std::uint32_t stack_top = 0u;
-            if (!allocate_thread_stack(stack_size, stack_bottom, stack_top) ||
-                !rt.memory().contains(stack_bottom, stack_size)) {
-                std::cerr << "[thread] create \"" << name << "\" failed: no stack space for "
-                          << stack_size << " bytes (threads=" << thread_table.threads.size()
-                          << " free_blocks=" << thread_table.free_stacks.size() << ")\n";
-                ctx.set_gpr(2, 0x80020190u);
-                return;
-            }
-
-            ThreadRecord record{
-                name,
-                ctx.gpr[5],
-                ctx.gpr[6],
-                stack_size,
-                ctx.gpr[8],
-            };
-            const std::int32_t uid = thread_table.next_uid++;
-            record.stack_top = stack_top;
-            record.stack_bottom = stack_bottom;
-            record.kernel_context = stack_top - 0x100u;
-            rt.memory().zero(stack_bottom, stack_size);
-            rt.memory().store32(stack_bottom, static_cast<std::uint32_t>(uid));
-            rt.memory().store32(record.kernel_context + 0xC0u, static_cast<std::uint32_t>(uid));
-            rt.memory().store32(record.kernel_context + 0xC8u, stack_bottom);
-            rt.memory().store32(record.kernel_context + 0xF8u, 0xFFFFFFFFu);
-            rt.memory().store32(record.kernel_context + 0xFCu, 0xFFFFFFFFu);
-            thread_table.threads.emplace(uid, std::move(record));
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
         });
 
     runtime.register_hle("ThreadManForUser", 0xF475845Du,
@@ -1965,12 +1547,9 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             const std::int32_t uid = thread_table.current_uid;
             complete_current_thread(rt, ctx);
             if (uid == 0 || uid == thread_table.current_uid) return;
-            const auto found = thread_table.threads.find(uid);
-            if (found == thread_table.threads.end()) return;
-            remove_thread_from_wait_queues(uid);
+            if (!thread_table.threads.contains(uid)) return;
             async_return_frames.erase(uid);
-            release_thread_stack(found->second);
-            forget_thread(found);
+            forget_thread(uid);
         });
 
     runtime.register_hle("ThreadManForUser", 0x383F7BCCu,
@@ -1995,34 +1574,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             async_return_frames.erase(uid);
             if (was_active) wake_thread_end_waiters(uid, 0x800201ACu);
             else wake_thread_end_waiters(uid, 0u);
-            remove_thread_from_wait_queues(uid);
-            release_thread_stack(found->second);
-            forget_thread(found);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x9FA03CD3u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const std::int32_t uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (uid == 0 || uid == thread_table.current_uid) {
-                ctx.set_gpr(2, 0x800201A4u);
-                return;
-            }
-            const auto found = thread_table.threads.find(uid);
-            if (found == thread_table.threads.end()) {
-                ctx.set_gpr(2, 0x80020198u);
-                return;
-            }
-            if (found->second.state != ThreadState::Created &&
-                found->second.state != ThreadState::Completed) {
-                ctx.set_gpr(2, 0x800201A4u);
-                return;
-            }
-            remove_thread_from_wait_queues(uid);
-            async_return_frames.erase(uid);
-            release_thread_stack(found->second);
-            forget_thread(found);
+            forget_thread(uid);
             set_success(ctx);
         });
 
@@ -2084,12 +1636,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
                 enqueue_continuation(uid, thread.suspended_context);
             set_success(ctx);
             (void)preempt_if_higher_priority(ctx, "thread-resume");
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x293B45B8u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            ctx.set_gpr(2, static_cast<std::uint32_t>(thread_table.current_uid));
         });
 
     runtime.register_hle("ThreadManForUser", 0x71BC9871u,
@@ -2212,22 +1758,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("ThreadManForUser", 0x64D4540Eu, refer_profiler);
     runtime.register_hle("ThreadManForUser", 0x8218B4DDu, refer_profiler);
 
-    runtime.register_hle("ThreadManForUser", 0xEA748E31u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const std::uint32_t reserved = ctx.gpr[4];
-            const std::uint32_t attributes = ctx.gpr[5];
-            if (reserved != 0u) {
-                ctx.set_gpr(2, 0x800200D2u);
-                return;
-            }
-            if (auto current = thread_table.threads.find(thread_table.current_uid);
-                current != thread_table.threads.end()) {
-                current->second.attributes |= attributes;
-            }
-            set_success(ctx);
-        });
-
     auto sleep_thread = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         // In a diff-harness case only a sleep that a pending wakeup satisfies at once is allowed (no
         // thread switch, recordable); anything else would switch: refuse it (host/kernel_isolation.hpp).
@@ -2332,23 +1862,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("ThreadManForUser", 0xCEADEB47u, delay_thread);
     runtime.register_hle("ThreadManForUser", 0x68DA9E36u, delay_thread_cb);
 
-    runtime.register_hle("ThreadManForUser", 0xE81CAF8Fu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::string name = ctx.gpr[4] != 0u ? rt.memory().read_c_string(ctx.gpr[4], 128u) : "callback";
-            const std::int32_t uid = callback_table.next_uid++;
-            callback_table.callbacks.emplace(uid, CallbackRecord{
-                name, ctx.gpr[5], ctx.gpr[6], thread_table.current_uid, 0u, 0u});
-            notify_umd_callback();
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-    runtime.register_hle("ThreadManForUser", 0xEDBA5844u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            ctx.set_gpr(2, callback_table.callbacks.erase(uid) == 1u ? 0u : 0x800201A1u);
-        });
-
     runtime.register_hle("ThreadManForUser", 0x349D6D6Cu,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
@@ -2361,23 +1874,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             }
         });
 
-    runtime.register_hle("ThreadManForUser", 0xD6DA4BA1u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::string name = ctx.gpr[4] != 0u ? rt.memory().read_c_string(ctx.gpr[4], 128u) : "semaphore";
-            const auto initial = static_cast<std::int32_t>(ctx.gpr[6]);
-            const auto maximum = static_cast<std::int32_t>(ctx.gpr[7]);
-            // GT: the SGX sound init creates "sgx-psp-freq-free-sema" with initial 0 and maximum 0;
-            // PPSSPP returns a UID for it. Rejecting maximum 0 made the whole SGX init (and every init
-            // step chained after it) fail, later crashing on a NULL global (docs/FINDINGS.md).
-            if (initial < 0 || maximum < 0 || initial > maximum) {
-                ctx.set_gpr(2, 0x800201B0u);
-                return;
-            }
-            const std::int32_t uid = semaphore_table.next_uid++;
-            semaphore_table.semaphores.emplace(uid, SemaphoreRecord{name, initial, maximum, {}});
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
     runtime.register_hle("ThreadManForUser", 0x28B6489Cu,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
@@ -2482,16 +1978,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             set_success(ctx);
         });
 
-    runtime.register_hle("ThreadManForUser", 0x55C20A00u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::string name = ctx.gpr[4] != 0u ? rt.memory().read_c_string(ctx.gpr[4], 128u) : "event_flag";
-            const std::int32_t uid = event_flag_table.next_uid++;
-            std::uint32_t initial_pattern = ctx.gpr[6];
-            if (name == "UmdStreamEventFlag") initial_pattern |= 0x1u;
-            event_flag_table.flags.emplace(uid, EventFlagRecord{name, ctx.gpr[5], ctx.gpr[6], initial_pattern, {}});
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
     runtime.register_hle("ThreadManForUser", 0xEF9E4C70u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
@@ -2616,98 +2102,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             if (ctx.gpr[7] != 0u && rt.memory().contains(ctx.gpr[7], 4u))
                 rt.memory().store32(ctx.gpr[7], it->second.current_pattern);
             consume_event_flag(it->second, requested, mode);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xC07BB470u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::string name = ctx.gpr[4] != 0u ? rt.memory().read_c_string(ctx.gpr[4], 128u) : "fpl";
-            const std::uint32_t block_size = ctx.gpr[7];
-            const std::uint32_t block_count = ctx.gpr[8];
-            if (block_size == 0u || block_count == 0u ||
-                block_size > 0xFFFFFFFFu / block_count) {
-                ctx.set_gpr(2, 0x800201B0u);
-                return;
-            }
-            const std::optional<std::uint32_t> address = gt::host::take_from_the_low_end(block_size * block_count);
-            if (!address) {
-                ctx.set_gpr(2, 0x80020190u);
-                return;
-            }
-            const std::int32_t uid = fixed_pool_table.next_uid++;
-            fixed_pool_table.pools.emplace(uid, FixedPoolRecord{name, *address, block_size, block_count,
-                std::vector<bool>(block_count, false)});
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xD979E9BFu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::uint32_t output = ctx.gpr[5];
-            const auto it = fixed_pool_table.pools.find(uid);
-            if (it == fixed_pool_table.pools.end() || !rt.memory().contains(output, 4u)) {
-                ctx.set_gpr(2, 0x800201A8u);
-                return;
-            }
-            auto &pool = it->second;
-            const auto free_it = std::find(pool.allocated.begin(), pool.allocated.end(), false);
-            if (free_it == pool.allocated.end()) {
-                ctx.set_gpr(2, 0x80020190u);
-                return;
-            }
-            const std::size_t index = static_cast<std::size_t>(free_it - pool.allocated.begin());
-            pool.allocated[index] = true;
-            rt.memory().store32(output, pool.address + static_cast<std::uint32_t>(index) * pool.block_size);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x623AE665u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            rt.invoke_import("ThreadManForUser", 0xD979E9BFu, ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xF6414A71u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const std::uint32_t block = ctx.gpr[5];
-            const auto it = fixed_pool_table.pools.find(uid);
-            if (it == fixed_pool_table.pools.end()) {
-                ctx.set_gpr(2, 0x800201A8u);
-                return;
-            }
-            auto &pool = it->second;
-            if (block < pool.address || pool.block_size == 0u) {
-                ctx.set_gpr(2, 0x800201A9u);
-                return;
-            }
-            const std::uint32_t offset = block - pool.address;
-            const std::size_t index = offset / pool.block_size;
-            if (offset % pool.block_size != 0u || index >= pool.allocated.size()) {
-                ctx.set_gpr(2, 0x800201A9u);
-                return;
-            }
-            pool.allocated[index] = false;
-            set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0xED1410E0u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto it = fixed_pool_table.pools.find(uid);
-            if (it == fixed_pool_table.pools.end()) {
-                ctx.set_gpr(2, 0x800201A8u);
-                return;
-            }
-
-            const auto &pool = it->second;
-            constexpr std::uint32_t alignment = 0x100u;
-            const std::uint32_t reserved =
-                (pool.block_size * pool.block_count + alignment - 1u) & ~(alignment - 1u);
-            if (pool.address + reserved == gt::host::user_memory().low)
-                gt::host::user_memory().low = pool.address;
-            fixed_pool_table.pools.erase(it);
             set_success(ctx);
         });
 
@@ -2955,37 +2349,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.register_hle("sceUtility", 0x64D50C56u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
-    runtime.register_hle("InterruptManager", 0xCA04A2B9u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t interrupt_number = ctx.gpr[4];
-            const std::uint32_t sub_number = ctx.gpr[5];
-            const std::uint32_t handler = ctx.gpr[6];
-            const std::uint32_t argument = ctx.gpr[7];
-            if (interrupt_number >= 67u || handler == 0u) {
-                ctx.set_gpr(2, 0x80020064u);
-                return;
-            }
-            const std::uint64_t key = sub_interrupt_key(interrupt_number, sub_number);
-            if (sub_interrupts.contains(key)) {
-                ctx.set_gpr(2, 0x80020067u);
-                return;
-            }
-            sub_interrupts.emplace(key, SubInterruptRecord{handler, argument, false});
-            set_success(ctx);
-        });
-    runtime.register_hle("InterruptManager", 0xD61E6961u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint64_t key = sub_interrupt_key(ctx.gpr[4], ctx.gpr[5]);
-            ctx.set_gpr(2, sub_interrupts.erase(key) == 1u ? 0u : 0x80020068u);
-        });
-    runtime.register_hle("InterruptManager", 0xFB8E22ECu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto found = sub_interrupts.find(sub_interrupt_key(ctx.gpr[4], ctx.gpr[5]));
-            if (found == sub_interrupts.end()) { ctx.set_gpr(2, 0x80020068u); return; }
-            found->second.enabled = true;
-            set_success(ctx);
-        });
-
 
     // sceAudioOutputBlocking(channel, volume, buffer) and sceAudioOutputPannedBlocking(channel, left, right, buffer)
     const auto send_and_wait = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t right, std::uint32_t buffer) {
@@ -3076,10 +2439,10 @@ KernelReplayState save_kernel_replay_state() {
     state.next_address = memory.low;
     state.next_uid = memory.next_number;
     state.next_stack_top = memory.high;
-    for (const auto &[uid, thread] : lcs::thread_table.threads) state.thread_priorities.push_back({uid, thread.priority});
+    for (const auto &[uid, thread] : threads::thread_table.threads) state.thread_priorities.push_back({uid, thread.priority});
     std::sort(state.thread_priorities.begin(), state.thread_priorities.end());
-    state.next_lwmutex_uid = lcs::g_next_lwmutex_uid;
-    for (const auto &[uid, mutex] : lcs::g_mutexes) state.mutexes.push_back({uid, {mutex.owner, mutex.count}});
+    state.next_lwmutex_uid = threads::next_light_mutex;
+    for (const auto &[uid, mutex] : threads::mutexes) state.mutexes.push_back({uid, {mutex.owner, mutex.count}});
     std::sort(state.mutexes.begin(), state.mutexes.end());
     return state;
 }
@@ -3094,13 +2457,13 @@ void restore_kernel_replay_state(const KernelReplayState &state) {
     memory.next_number = state.next_uid;
     memory.high = state.next_stack_top;
     for (const auto &[uid, priority] : state.thread_priorities) {
-        const auto thread = lcs::thread_table.threads.find(uid);
-        if (thread != lcs::thread_table.threads.end()) thread->second.priority = priority;
+        const auto thread = threads::thread_table.threads.find(uid);
+        if (thread != threads::thread_table.threads.end()) thread->second.priority = priority;
     }
-    lcs::g_next_lwmutex_uid = state.next_lwmutex_uid;
+    threads::next_light_mutex = state.next_lwmutex_uid;
     for (const auto &[uid, held] : state.mutexes) {
-        const auto mutex = lcs::g_mutexes.find(uid);
-        if (mutex != lcs::g_mutexes.end()) {
+        const auto mutex = threads::mutexes.find(uid);
+        if (mutex != threads::mutexes.end()) {
             mutex->second.owner = held.first;
             mutex->second.count = held.second;
         }
@@ -3116,16 +2479,16 @@ void host::show(const Picture &picture) { lcs::show(picture); }
 host::Drawn host::draw(u32 list) { return lcs::draw(list); }
 void host::wait_until_drawn(int why) { lcs::ge_worker_wait_idle(why); }
 void host::call_when_drawn(s32 callback, u32 function, u32 number, u32 argument) {
-    lcs::pending_ge_callbacks[lcs::thread_table.current_uid].push_back({callback, function, number, argument});
+    lcs::pending_ge_callbacks[threads::thread_table.current_uid].push_back({callback, function, number, argument});
 }
 
 std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
     std::vector<std::pair<std::uint32_t, std::uint32_t>> stacks;
-    for (const auto &[uid, thread] : lcs::thread_table.threads)
+    for (const auto &[uid, thread] : threads::thread_table.threads)
         if (thread.stack_bottom != 0u) stacks.emplace_back(thread.stack_bottom, thread.stack_top);
-    for (const auto &block : lcs::thread_table.free_stacks) stacks.emplace_back(block.bottom, block.top);
+    for (const auto &block : threads::thread_table.free_stacks) stacks.emplace_back(block.bottom, block.top);
     // The last stacks to be given back are free memory again: nobody owns it, and it holds what those threads left.
-    const std::uint32_t free_from = std::max(gt::host::user_memory().low, lcs::thread_table.lowest_stack);
+    const std::uint32_t free_from = std::max(gt::host::user_memory().low, threads::thread_table.lowest_stack);
     if (free_from < gt::host::user_memory().high) stacks.emplace_back(free_from, gt::host::user_memory().high);
     return stacks;
 }
@@ -3134,7 +2497,7 @@ std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
 // still counts vblanks on another thread, so the stall shows here and not in the [pad] line.
 void kernel_thread_report() {
     static const char *const kStates[] = {"created", "ready", "running", "sleeping", "delayed", "completed", "io-deferred"};
-    const auto &table = lcs::thread_table;
+    const auto &table = threads::thread_table;
     std::fprintf(stderr, "[threads] current %d, virtual time %llu us\n", table.current_uid,
                  static_cast<unsigned long long>(lcs::virtual_time_us));
     for (const auto &[uid, thread] : table.threads) {

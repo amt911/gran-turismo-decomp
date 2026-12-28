@@ -24,6 +24,14 @@ void give(Registers &registers, T result) {
 }  // namespace
 
 void register_by_number(Runtime &runtime) {
+    runtime.register_hle("InterruptManager", 0xCA04A2B9u,  // sceKernelRegisterSubIntrHandler
+        [](Runtime &, Registers &registers) {
+            give(registers, host::register_sub_intr_handler(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("InterruptManager", 0xD61E6961u,  // sceKernelReleaseSubIntrHandler
+        [](Runtime &, Registers &registers) { give(registers, host::release_sub_intr_handler(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("InterruptManager", 0xFB8E22ECu,  // sceKernelEnableSubIntr
+        [](Runtime &, Registers &registers) { give(registers, host::enable_sub_intr(word(registers, 4), word(registers, 5))); });
     runtime.register_hle("IoFileMgrForUser", 0x06A70004u,  // sceIoMkdir
         [](Runtime &, Registers &registers) { give(registers, host::mkdir(word(registers, 4), number(registers, 5))); });
     runtime.register_hle("IoFileMgrForUser", 0x42EC03ACu,  // sceIoWrite
@@ -59,6 +67,15 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::rmdir(word(registers, 4))); });
     runtime.register_hle("IoFileMgrForUser", 0x27EB27B8u,  // sceIoLseek
         [](Runtime &, Registers &registers) { give(registers, host::lseek(number(registers, 4), wide(registers, 6), number(registers, 8))); });
+    runtime.register_hle("Kernel_Library", 0x092968F4u,  // sceKernelCpuSuspendIntr
+        [](Runtime &, Registers &registers) { give(registers, host::cpu_suspend_intr()); });
+    runtime.register_hle("Kernel_Library", 0xDC692EE3u,  // sceKernelTryLockLwMutex
+        [](Runtime &, Registers &registers) { give(registers, host::try_lock_lw_mutex(word(registers, 4), number(registers, 5))); });
+    // sceKernelUnlockLwMutex: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelLockLwMutexCB: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("Kernel_Library", 0x5F10D406u,  // sceKernelCpuResumeIntr
+        [](Runtime &, Registers &registers) { host::cpu_resume_intr(word(registers, 4)); });
+    // sceKernelLockLwMutex: another thread may go on, with the registers that it had (gt_kernel.cpp)
     runtime.register_hle("LoadExecForUser", 0x05572A5Fu,  // sceKernelExitGame
         [](Runtime &, Registers &) { host::exit_game(); });
     runtime.register_hle("LoadExecForUser", 0x4AC57943u,  // sceKernelRegisterExitCallback
@@ -121,14 +138,85 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::get_block_head_addr(number(registers, 4))); });
     runtime.register_hle("SysMemUserForUser", 0xB6D61D02u,  // sceKernelFreePartitionMemory
         [](Runtime &, Registers &registers) { give(registers, host::free_partition_memory(number(registers, 4))); });
+    runtime.register_hle("ThreadManForUser", 0xC07BB470u,  // sceKernelCreateFpl
+        [](Runtime &, Registers &registers) {
+            give(registers, host::create_fixed_pool(word(registers, 4), number(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8),
+                word(registers, 9)));
+        });
+    // sceKernelDelayThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelWakeupThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0xD6DA4BA1u,  // sceKernelCreateSema
+        [](Runtime &, Registers &registers) {
+            give(registers, host::create_semaphore(word(registers, 4), word(registers, 5), number(registers, 6), number(registers, 7), word(registers, 8)));
+        });
+    // sceKernelSetEventFlag: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0xE81CAF8Fu,  // sceKernelCreateCallback
+        [](Runtime &, Registers &registers) { give(registers, host::create_callback(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("ThreadManForUser", 0xEA748E31u,  // sceKernelChangeCurrentThreadAttr
+        [](Runtime &, Registers &registers) { give(registers, host::change_current_thread_attr(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("ThreadManForUser", 0xED1410E0u,  // sceKernelDeleteFpl
+        [](Runtime &, Registers &registers) { give(registers, host::delete_fixed_pool(number(registers, 4))); });
+    runtime.register_hle("ThreadManForUser", 0xEDBA5844u,  // sceKernelDeleteCallback
+        [](Runtime &, Registers &registers) { give(registers, host::delete_callback(number(registers, 4))); });
+    // sceKernelDeleteEventFlag: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelStartThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelWaitThreadEnd: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelDeleteSema: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0x293B45B8u,  // sceKernelGetThreadId
+        [](Runtime &, Registers &registers) { give(registers, host::get_thread_id()); });
+    // sceKernelCheckCallback: another thread may go on, with the registers that it had (gt_kernel.cpp)
     runtime.register_hle("ThreadManForUser", 0x369ED59Du,  // sceKernelGetSystemTimeLow
         [](Runtime &, Registers &registers) { give(registers, host::get_system_time_low()); });
+    // sceKernelTerminateDeleteThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelSignalSema: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelWaitEventFlag: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0x446D8DE6u,  // sceKernelCreateThread
+        [](Runtime &, Registers &registers) {
+            give(registers, host::create_thread(word(registers, 4), word(registers, 5), word(registers, 6), number(registers, 7), word(registers, 8),
+                word(registers, 9)));
+        });
+    // sceKernelWaitSema: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0x52089CA1u,  // sceKernelGetThreadStackFreeSize
+        [](Runtime &, Registers &registers) { give(registers, host::get_thread_stack_free_size(number(registers, 4))); });
+    runtime.register_hle("ThreadManForUser", 0x55C20A00u,  // sceKernelCreateEventFlag
+        [](Runtime &, Registers &registers) {
+            give(registers, host::create_event_flag(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("ThreadManForUser", 0x60107536u,  // sceKernelDeleteLwMutex
+        [](Runtime &, Registers &registers) { give(registers, host::delete_lw_mutex(word(registers, 4))); });
+    runtime.register_hle("ThreadManForUser", 0x623AE665u,  // sceKernelTryAllocateFpl
+        [](Runtime &, Registers &registers) { give(registers, host::try_allocate_from_fixed_pool(number(registers, 4), word(registers, 5))); });
     runtime.register_hle("ThreadManForUser", 0x6652B8CAu,  // sceKernelSetAlarm
         [](Runtime &, Registers &registers) { give(registers, host::set_alarm(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    // sceKernelChangeThreadPriority: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelResumeThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
     runtime.register_hle("ThreadManForUser", 0x7E65B999u,  // sceKernelCancelAlarm
         [](Runtime &, Registers &registers) { give(registers, host::cancel_alarm(number(registers, 4))); });
+    // sceKernelExitDeleteThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelSleepThreadCB: another thread may go on, with the registers that it had (gt_kernel.cpp)
     runtime.register_hle("ThreadManForUser", 0x82BC5777u,  // sceKernelGetSystemTimeWide
         [](Runtime &, Registers &registers) { give(registers, host::get_system_time_wide()); });
+    runtime.register_hle("ThreadManForUser", 0x17C1684Eu,  // sceKernelReferThreadStatus
+        [](Runtime &, Registers &registers) { give(registers, host::refer_thread_status(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("ThreadManForUser", 0x94AA61EEu,  // sceKernelGetThreadCurrentPriority
+        [](Runtime &, Registers &registers) { give(registers, host::get_thread_current_priority()); });
+    // sceKernelSuspendThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelSleepThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0x9FA03CD3u,  // sceKernelDeleteThread
+        [](Runtime &, Registers &registers) { give(registers, host::delete_thread(number(registers, 4))); });
+    // sceKernelExitThread: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0x19CFF145u,  // sceKernelCreateLwMutex
+        [](Runtime &, Registers &registers) {
+            give(registers, host::create_lw_mutex(word(registers, 4), word(registers, 5), word(registers, 6), number(registers, 7), word(registers, 8)));
+        });
+    runtime.register_hle("ThreadManForUser", 0xF8170FBEu,  // sceKernelDeleteMutex
+        [](Runtime &, Registers &registers) { give(registers, host::delete_mutex(number(registers, 4))); });
+    // sceKernelUnlockMutex: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    // sceKernelLockMutex: another thread may go on, with the registers that it had (gt_kernel.cpp)
+    runtime.register_hle("ThreadManForUser", 0xB7D098C6u,  // sceKernelCreateMutex
+        [](Runtime &, Registers &registers) {
+            give(registers, host::create_mutex(word(registers, 4), word(registers, 5), number(registers, 6), word(registers, 7)));
+        });
     runtime.register_hle("UtilsForUser", 0x79D1C3FAu,  // sceKernelDcacheWritebackAll
         [](Runtime &, Registers &) { host::dcache_writeback_all(); });
     runtime.register_hle("UtilsForUser", 0xB435DEC5u,  // sceKernelDcacheWritebackInvalidateAll

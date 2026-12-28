@@ -1,7 +1,9 @@
 // What the answers of host/platform/ ask the kernel, the script of the buttons and what plays the sound and shows the pictures, for tests that have none of them.
 #pragma once
 
+#include "fiber.hpp"
 #include "ge_gpu_backend.hpp"
+#include "kernel_isolation.hpp"
 #include "lcs_audio_output.hpp"
 #include "pad_script.hpp"
 #include "platform/console.hpp"
@@ -54,3 +56,11 @@ inline std::vector<std::pair<gt::u32, std::size_t>> pictures_written;  // where,
 void lcs::ge_gpu_backend_note_guest_write(std::uint32_t address, std::uint32_t bytes) noexcept { pictures_written.emplace_back(address, bytes); }
 bool gt::texture_dump::enabled() noexcept { return false; }
 void gt::texture_dump::note_video(std::uint32_t, std::size_t) {}
+
+inline bool isolated = false;  // in a case of the harness
+inline int refused = 0;        // what such a case cannot do
+inline std::vector<gt::s32> ended;  // threads that will not come back
+
+bool gt::kernel_isolated() noexcept { return isolated; }
+void gt::break_kernel_isolation(const char *) noexcept { ++refused; }
+void gt::fiber::thread_ended(std::int32_t uid) { ended.push_back(uid); }
