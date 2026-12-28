@@ -126,6 +126,11 @@ def test_a_function_that_asks_which_thread_owns_its_stack():
     assert convert(other, set()).text == other
 
 
+def test_the_frame_that_the_camera_of_the_mods_looks_into():
+    source = function("    GT_FRAME(0x140u);", 0x08AF1524)
+    assert "GT_SHARED_FRAME(0x140u)" in convert(source, set()).text
+
+
 def test_a_shared_frame_is_not_changed_again():
     source = function("    GT_SHARED_FRAME(0x40u);")
     assert convert(source, {A}, {}).text == source

@@ -34,6 +34,7 @@ _POINTER_CALL = re.compile(r"\bcall_(?:virtual|address|pointer|table|slot|guest)
 _TAKES_A_FRAME = r"\b(?:Saved|SavedAndReloaded|SavedFloats) \w+\((?:game\.rt, game\.ctx|game), {name},|\bsave_floats\(game, {name},"
 _LOADS = frozenset({0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x31, 0x32, 0x35, 0x36})
 _SP = 29
+_HOST_READS = frozenset({0x08AF1524})  # the layer loop: the mods' camera finds the view's scratch matrix in its frame (host/mod_camera.cpp)
 _THREAD_OF = 0x08B2E13C  # looks an address up in the table of the threads' stacks (0x08D68DC0): "who am I" is asked with a local's address
 
 
@@ -120,6 +121,8 @@ def _shared(address: int, code: str, readers: Collection[int], variadic: Mapping
         return "it takes arguments from its caller's frame"
     if address in variadic:
         return "it is variadic"
+    if address in _HOST_READS:
+        return "the host reads its frame"
     for m in re.finditer(r"\b(func_([0-9A-F]{8})|[a-z]\w*)\(|\b0x(08[0-9A-F]{6})u?\b", code):
         called = int(m[2] or m[3], 16) if m[2] or m[3] else names.get(m[1])
         if called in readers:
