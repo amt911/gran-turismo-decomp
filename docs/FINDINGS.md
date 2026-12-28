@@ -4804,3 +4804,13 @@ Fix: an address without memory lands in 4 GB of address space that is reserved a
 into the same number, and a read or a write there stops the program.
 
 Found: 2026-12-28 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp
+
+## In a sum of two names, the first one is not always the pointer
+
+`u8_at(game, mode + table + 0x20u)` became `mode->f20[table]`: the converter to structs took the first name for the pointer. `mode` is 1 and `table` is
+the address of a table. The sum is the same number, so the checked form, the random inputs and the gate saw nothing; the plain form follows `mode`,
+finds nothing at address 1 and stops (at the end of a race, `088BAE08`). There were 166 such sums among 5,339 of two names.
+Fix (`tools/types.py`): a first pass learns which variables are pointers (something is read through them) and which are numbers (multiplied, shifted,
+compared with small numbers, counted from zero), following them through calls; the pointer of a sum is the one that is known to be one. About 800 sums of
+which nothing says it stay plain addresses, which is right in both forms.
+Rule: what only one of the two forms can get wrong needs a run in that form. `tools/both_forms.sh` is that run.

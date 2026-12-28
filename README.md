@@ -28,6 +28,9 @@ compilers are not public).
 > - **🔌 Direct calls:** 35,913 functions are ordinary C++ functions with parameters and a result now, and call each other directly instead of
 >   through the emulated registers (2026-12-27). The other 96 are the 22 above, 53 that throw an exception, and 21 others, most of which work on the
 >   console's stack or registers; they change when the emulated processor goes.
+> - **🧱 Objects with fields:** the code says `car->f1BDC` instead of "the word at address `car + 0x1BDC`" (2026-12-28). 88,253 of 131,078 memory
+>   accesses are fields of a structure now (67.3 %; 77.6 % without the functions' own stack). The structures come from what the code does, so many
+>   classes are still in several pieces and nearly every field is called by its place. The objects still live in the emulated memory: that is next.
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).
@@ -41,7 +44,7 @@ compilers are not public).
 | 1. Runs on PC | the original code, translated by a program, runs natively | done |
 | 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
 | 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,663 of 7,764 (99 %), **in progress** |
-| 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; memory and the PSP's own libraries are next |
+| 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; 67 % of the memory accesses are fields of a structure; moving the objects out of the emulated memory and the PSP's own libraries are next |
 | 5. Understood | real names and types, so that anyone can change the game | 1,680 of 36,009 functions named (4.7 %) |
 
 ## Map of what is left

@@ -19,24 +19,24 @@ running game showed.
 ## Tasks
 
 ### 1. Structs with evidence (`tools/types.py`)
-- [ ] A class has one method table: two pointers with different tables are never joined.
-- [ ] What a call gives is an object of its own until something says what it is.
-- [ ] A parameter joins what it gets when it gets one object, when those agree on three fields, or when the function knows enough of it.
-- [ ] Two structs never share a name.
-- [ ] The whole game in under a minute, and in 3 GB.
+- [x] A class has one method table: two pointers with different tables are never joined.
+- [x] What a call gives is an object of its own until something says what it is.
+- [x] A parameter joins what it gets when it gets one object, when those agree on three fields, or when the function knows enough of it.
+- [x] Two structs never share a name.
+- [x] The whole game in under a minute, and in 3 GB.
 
 ### 2. Headers and rewriter for the whole game
-- [ ] The structs in pages, each source includes those it uses.
-- [ ] Every source converted compiles in both forms.
+- [x] The structs in pages, each source includes those it uses.
+- [x] Every source converted compiles in both forms.
 
 ### 3. The pilot's two checks in the tools
-- [ ] `tools.types_header --places`: a source that asserts the size of every struct and the place of every field in the plain form; the unit tests build it.
-- [ ] `tools/both_forms.sh`: three routes with each form, and memory, frames, file reads and saves compared.
+- [x] `tools.types_header --places`: a source that asserts the size of every struct and the place of every field in the plain form; the unit tests build it.
+- [x] `tools/both_forms.sh`: three routes with each form, and memory, frames, file reads and saves compared.
 
 ### 4. Conversion
-- [ ] Everything converted; `tools.same_code`; random inputs for what is not the same.
-- [ ] Routes and scenes against the original, both forms compared.
-- [ ] PRs with a full verdict each.
+- [x] Everything converted; `tools.same_code`; random inputs for what is not the same.
+- [x] Routes and scenes against the original, both forms compared.
+- [x] PRs with a full verdict each.
 
 ### 5. Results
-- [ ] The spec's results page, ROADMAP and README.
+- [x] The spec's results page, ROADMAP and README.
