@@ -59,14 +59,123 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::rmdir(word(registers, 4))); });
     runtime.register_hle("IoFileMgrForUser", 0x27EB27B8u,  // sceIoLseek
         [](Runtime &, Registers &registers) { give(registers, host::lseek(number(registers, 4), wide(registers, 6), number(registers, 8))); });
+    runtime.register_hle("LoadExecForUser", 0x05572A5Fu,  // sceKernelExitGame
+        [](Runtime &, Registers &) { host::exit_game(); });
+    runtime.register_hle("LoadExecForUser", 0x4AC57943u,  // sceKernelRegisterExitCallback
+        [](Runtime &, Registers &registers) { give(registers, host::register_exit_callback(number(registers, 4))); });
+    runtime.register_hle("ModuleMgrForUser", 0x2E0911AAu,  // sceKernelUnloadModule
+        [](Runtime &, Registers &registers) { give(registers, host::unload_module(word(registers, 4))); });
+    runtime.register_hle("ModuleMgrForUser", 0xD1FF982Au,  // sceKernelStopModule
+        [](Runtime &, Registers &registers) {
+            give(registers, host::stop_module(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8)));
+        });
+    runtime.register_hle("ModuleMgrForUser", 0xD8B73127u,  // sceKernelGetModuleIdByAddress
+        [](Runtime &, Registers &registers) { give(registers, host::get_module_id_by_address(word(registers, 4))); });
+    runtime.register_hle("ModuleMgrForUser", 0xF0A26395u,  // sceKernelGetModuleId
+        [](Runtime &, Registers &registers) { give(registers, host::get_module_id()); });
+    runtime.register_hle("ModuleMgrForUser", 0x50F0C1ECu,  // sceKernelStartModule
+        [](Runtime &, Registers &registers) {
+            give(registers, host::start_module(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8)));
+        });
+    runtime.register_hle("ModuleMgrForUser", 0x644395E2u,  // sceKernelGetModuleIdList
+        [](Runtime &, Registers &registers) { give(registers, host::get_module_id_list(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("ModuleMgrForUser", 0x748CBED9u,  // sceKernelQueryModuleInfo
+        [](Runtime &, Registers &registers) { give(registers, host::query_module_info(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("ModuleMgrForUser", 0x977DE386u,  // sceKernelLoadModule
+        [](Runtime &, Registers &registers) { give(registers, host::load_module(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("ModuleMgrForUser", 0x8F2DF740u,  // sceKernelStopUnloadSelfModuleWithStatus
+        [](Runtime &, Registers &registers) {
+            give(registers, host::stop_unload_self_module_with_status(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7),
+                word(registers, 8)));
+        });
     runtime.register_hle("StdioForUser", 0x172D316Eu,  // sceKernelStdin
         [](Runtime &, Registers &registers) { give(registers, host::standard_input()); });
     runtime.register_hle("StdioForUser", 0xA6BAB2E9u,  // sceKernelStdout
         [](Runtime &, Registers &registers) { give(registers, host::standard_output()); });
     runtime.register_hle("StdioForUser", 0xF78BA90Au,  // sceKernelStderr
         [](Runtime &, Registers &registers) { give(registers, host::standard_error()); });
+    runtime.register_hle("SysMemUserForUser", 0xF919F628u,  // sceKernelTotalFreeMemSize
+        [](Runtime &, Registers &registers) { give(registers, host::total_free_mem_size()); });
+    runtime.register_hle("SysMemUserForUser", 0xFE707FDFu,  // SysMemUserForUser_FE707FDF
+        [](Runtime &, Registers &registers) {
+            give(registers, host::alloc_memory_block(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("SysMemUserForUser", 0x50F61D8Au,  // SysMemUserForUser_50F61D8A
+        [](Runtime &, Registers &registers) { give(registers, host::free_memory_block(word(registers, 4))); });
+    runtime.register_hle("SysMemUserForUser", 0x91DE343Cu,  // sceKernelSetCompiledSdkVersion500_505
+        [](Runtime &, Registers &registers) { give(registers, host::set_compiled_sdk_version(number(registers, 4))); });
+    runtime.register_hle("SysMemUserForUser", 0xA291F107u,  // sceKernelMaxFreeMemSize
+        [](Runtime &, Registers &registers) { give(registers, host::max_free_mem_size()); });
+    runtime.register_hle("SysMemUserForUser", 0xDB83A952u,  // SysMemUserForUser_DB83A952
+        [](Runtime &, Registers &registers) { give(registers, host::get_memory_block_address(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("SysMemUserForUser", 0xF77D77CBu,  // sceKernelSetCompilerVersion
+        [](Runtime &, Registers &registers) { give(registers, host::set_compiler_version(number(registers, 4))); });
     runtime.register_hle("SysMemUserForUser", 0x13A5ABEFu,  // sceKernelPrintf
         [](Runtime &, Registers &registers) { give(registers, host::print(word(registers, 4))); });
+    runtime.register_hle("SysMemUserForUser", 0x237DBD4Fu,  // sceKernelAllocPartitionMemory
+        [](Runtime &, Registers &registers) {
+            give(registers, host::alloc_partition_memory(number(registers, 4), word(registers, 5), number(registers, 6), word(registers, 7), word(registers,
+                8)));
+        });
+    runtime.register_hle("SysMemUserForUser", 0x9D9A5BA1u,  // sceKernelGetBlockHeadAddr
+        [](Runtime &, Registers &registers) { give(registers, host::get_block_head_addr(number(registers, 4))); });
+    runtime.register_hle("SysMemUserForUser", 0xB6D61D02u,  // sceKernelFreePartitionMemory
+        [](Runtime &, Registers &registers) { give(registers, host::free_partition_memory(number(registers, 4))); });
+    runtime.register_hle("ThreadManForUser", 0x369ED59Du,  // sceKernelGetSystemTimeLow
+        [](Runtime &, Registers &registers) { give(registers, host::get_system_time_low()); });
+    runtime.register_hle("ThreadManForUser", 0x6652B8CAu,  // sceKernelSetAlarm
+        [](Runtime &, Registers &registers) { give(registers, host::set_alarm(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("ThreadManForUser", 0x7E65B999u,  // sceKernelCancelAlarm
+        [](Runtime &, Registers &registers) { give(registers, host::cancel_alarm(number(registers, 4))); });
+    runtime.register_hle("ThreadManForUser", 0x82BC5777u,  // sceKernelGetSystemTimeWide
+        [](Runtime &, Registers &registers) { give(registers, host::get_system_time_wide()); });
+    runtime.register_hle("UtilsForUser", 0x79D1C3FAu,  // sceKernelDcacheWritebackAll
+        [](Runtime &, Registers &) { host::dcache_writeback_all(); });
+    runtime.register_hle("UtilsForUser", 0xB435DEC5u,  // sceKernelDcacheWritebackInvalidateAll
+        [](Runtime &, Registers &) { host::dcache_writeback_invalidate_all(); });
+    runtime.register_hle("UtilsForUser", 0xBFA98062u,  // sceKernelDcacheInvalidateRange
+        [](Runtime &, Registers &registers) { host::dcache_invalidate_range(word(registers, 4), word(registers, 5)); });
+    runtime.register_hle("UtilsForUser", 0x34B9FA9Eu,  // sceKernelDcacheWritebackInvalidateRange
+        [](Runtime &, Registers &registers) { host::dcache_writeback_invalidate_range(word(registers, 4), word(registers, 5)); });
+    runtime.register_hle("UtilsForUser", 0x3EE30821u,  // sceKernelDcacheWritebackRange
+        [](Runtime &, Registers &registers) { host::dcache_writeback_range(word(registers, 4), word(registers, 5)); });
+    runtime.register_hle("UtilsForUser", 0x71EC4271u,  // sceKernelLibcGettimeofday
+        [](Runtime &, Registers &registers) { give(registers, host::libc_gettimeofday(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("UtilsForUser", 0x91E4F6A7u,  // sceKernelLibcClock
+        [](Runtime &, Registers &registers) { give(registers, host::libc_clock()); });
+    runtime.register_hle("UtilsForUser", 0x27CC57F0u,  // sceKernelLibcTime
+        [](Runtime &, Registers &registers) { give(registers, host::libc_time(word(registers, 4))); });
+    runtime.register_hle("sceCtrl", 0x1F4011E6u,  // sceCtrlSetSamplingMode
+        [](Runtime &, Registers &registers) { give(registers, host::ctrl_set_sampling_mode(word(registers, 4))); });
+    // sceCtrlReadBufferPositive: waits for the next picture (gt_kernel.cpp)
+    runtime.register_hle("sceCtrl", 0x6A2774F3u,  // sceCtrlSetSamplingCycle
+        [](Runtime &, Registers &registers) { give(registers, host::ctrl_set_sampling_cycle(word(registers, 4))); });
+    runtime.register_hle("sceHprm", 0x7E69EDA4u,  // sceHprmIsHeadphoneExist
+        [](Runtime &, Registers &registers) { give(registers, host::hprm_is_headphone_exist()); });
+    runtime.register_hle("sceImpose", 0x36AA6E91u,  // sceImposeSetLanguageMode
+        [](Runtime &, Registers &registers) { give(registers, host::impose_set_language_mode(number(registers, 4), number(registers, 5))); });
+    runtime.register_hle("scePower", 0x04B7766Eu,  // scePowerRegisterCallback
+        [](Runtime &, Registers &registers) { give(registers, host::power_register_callback(number(registers, 4), number(registers, 5))); });
+    runtime.register_hle("scePower", 0xDFA8BAF8u,  // scePowerUnregisterCallback
+        [](Runtime &, Registers &registers) { give(registers, host::power_unregister_callback(number(registers, 4))); });
+    // scePowerSetClockFrequency350: takes 150 ms (gt_kernel.cpp)
+    runtime.register_hle("scePower", 0xFDB5BFE9u,  // scePowerGetCpuClockFrequencyInt
+        [](Runtime &, Registers &registers) { give(registers, host::power_get_cpu_clock_frequency_int()); });
+    // sceNpDrmEdataSetupKey: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("scePspNpDrm_user", 0xA1336091u,  // sceNpDrmSetLicenseeKey
+        [](Runtime &, Registers &registers) { give(registers, host::np_drm_set_licensee_key(word(registers, 4))); });
+    runtime.register_hle("sceRtc", 0x011F03C1u,  // sceRtcGetAccumulativeTime
+        [](Runtime &, Registers &registers) { give(registers, host::rtc_get_accumulative_time()); });
+    runtime.register_hle("sceRtc", 0x34885E0Du,  // sceRtcConvertUtcToLocalTime
+        [](Runtime &, Registers &registers) { give(registers, host::rtc_convert_utc_to_local_time(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceRtc", 0x3F7AD767u,  // sceRtcGetCurrentTick
+        [](Runtime &, Registers &registers) { give(registers, host::rtc_get_current_tick(word(registers, 4))); });
+    runtime.register_hle("sceRtc", 0x7ED29E40u,  // sceRtcSetTick
+        [](Runtime &, Registers &registers) { give(registers, host::rtc_set_tick(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceRtc", 0xE7C27D1Bu,  // sceRtcGetCurrentClockLocalTime
+        [](Runtime &, Registers &registers) { give(registers, host::rtc_get_current_clock_local_time(word(registers, 4))); });
+    runtime.register_hle("sceSuspendForUser", 0x090CCB3Fu,  // sceKernelPowerTick
+        [](Runtime &, Registers &registers) { give(registers, host::power_tick(number(registers, 4))); });
     runtime.register_hle("sceUmdUser", 0x340B7686u,  // sceUmdGetDiscInfo
         [](Runtime &, Registers &registers) { give(registers, host::umd_get_disc_info(word(registers, 4))); });
     runtime.register_hle("sceUmdUser", 0x46EBB729u,  // sceUmdCheckMedium
@@ -85,6 +194,18 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::umd_unregister_callback(number(registers, 4))); });
     runtime.register_hle("sceUmdUser", 0xC6183D47u,  // sceUmdActivate
         [](Runtime &, Registers &registers) { give(registers, host::umd_activate(number(registers, 4), word(registers, 5))); });
+    // sceUsbActivate: this host does not have it (absent_answers.cpp)
+    // sceUsbStart: this host does not have it (absent_answers.cpp)
+    // sceUsbStop: this host does not have it (absent_answers.cpp)
+    // sceUsbDeactivate: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc 049D3ECE: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc 110E318B: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc 2EC3F4D9: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc 7ADA3927: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc 86DEBD66: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc A0EAF444: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc AD639111: this host does not have it (absent_answers.cpp)
+    // scesupPreAcc B03FF882: this host does not have it (absent_answers.cpp)
 }
 
 }  // namespace gt::host

@@ -9,6 +9,35 @@ namespace gt::host {
 using s64 = std::int64_t;
 using u64 = std::uint64_t;
 
+// The time of day, the time since the start, alarms.
+u32 get_system_time_low();  // sceKernelGetSystemTimeLow
+s32 set_alarm(u32 microseconds, u32 handler, u32 argument);  // sceKernelSetAlarm
+s32 cancel_alarm(s32 alarm);  // sceKernelCancelAlarm
+u64 get_system_time_wide();  // sceKernelGetSystemTimeWide
+s32 libc_gettimeofday(u32 time, u32 zone);  // sceKernelLibcGettimeofday
+u32 libc_clock();  // sceKernelLibcClock
+s32 libc_time(u32 time);  // sceKernelLibcTime
+u64 rtc_get_accumulative_time();  // sceRtcGetAccumulativeTime
+s32 rtc_convert_utc_to_local_time(u32 utc, u32 local);  // sceRtcConvertUtcToLocalTime
+s32 rtc_get_current_tick(u32 tick);  // sceRtcGetCurrentTick
+s32 rtc_set_tick(u32 date, u32 tick);  // sceRtcSetTick
+s32 rtc_get_current_clock_local_time(u32 date);  // sceRtcGetCurrentClockLocalTime
+
+// Blocks of the console's memory, and the processor's cache.
+u32 total_free_mem_size();  // sceKernelTotalFreeMemSize
+s32 alloc_memory_block(u32 name, u32 type, u32 bytes, u32 options);  // SysMemUserForUser_FE707FDF
+s32 free_memory_block(u32 block);  // SysMemUserForUser_50F61D8A
+u32 max_free_mem_size();  // sceKernelMaxFreeMemSize
+s32 get_memory_block_address(u32 block, u32 address);  // SysMemUserForUser_DB83A952
+s32 alloc_partition_memory(s32 partition, u32 name, s32 type, u32 bytes, u32 address);  // sceKernelAllocPartitionMemory
+u32 get_block_head_addr(s32 block);  // sceKernelGetBlockHeadAddr
+s32 free_partition_memory(s32 block);  // sceKernelFreePartitionMemory
+void dcache_writeback_all();  // sceKernelDcacheWritebackAll
+void dcache_writeback_invalidate_all();  // sceKernelDcacheWritebackInvalidateAll
+void dcache_invalidate_range(u32 address, u32 bytes);  // sceKernelDcacheInvalidateRange
+void dcache_writeback_invalidate_range(u32 address, u32 bytes);  // sceKernelDcacheWritebackInvalidateRange
+void dcache_writeback_range(u32 address, u32 bytes);  // sceKernelDcacheWritebackRange
+
 // Files, directories and the disc.
 s32 mkdir(u32 path, s32 mode);  // sceIoMkdir
 s32 write(s32 file, u32 data, s32 bytes);  // sceIoWrite
@@ -38,5 +67,33 @@ s32 umd_wait_drive_stat(u32 state);  // sceUmdWaitDriveStat
 s32 umd_register_callback(u32 callback);  // sceUmdRegisterUMDCallBack
 s32 umd_unregister_callback(s32 callback);  // sceUmdUnRegisterUMDCallBack
 s32 umd_activate(s32 mode, u32 drive);  // sceUmdActivate
+
+// The program and its modules.
+void exit_game();  // sceKernelExitGame
+s32 register_exit_callback(s32 callback);  // sceKernelRegisterExitCallback
+s32 unload_module(u32 module);  // sceKernelUnloadModule
+s32 stop_module(u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options);  // sceKernelStopModule
+s32 get_module_id_by_address(u32 address);  // sceKernelGetModuleIdByAddress
+s32 get_module_id();  // sceKernelGetModuleId
+s32 start_module(u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options);  // sceKernelStartModule
+s32 get_module_id_list(u32 list, u32 bytes, u32 count);  // sceKernelGetModuleIdList
+s32 query_module_info(u32 module, u32 info);  // sceKernelQueryModuleInfo
+s32 load_module(u32 path, u32 flags, u32 options);  // sceKernelLoadModule
+s32 stop_unload_self_module_with_status(u32 status, u32 argument_bytes, u32 argument, u32 result, u32 options);  // sceKernelStopUnloadSelfModuleWithStatus
+s32 set_compiled_sdk_version(s32 version);  // sceKernelSetCompiledSdkVersion500_505
+s32 set_compiler_version(s32 version);  // sceKernelSetCompilerVersion
+s32 np_drm_set_licensee_key(u32 key);  // sceNpDrmSetLicenseeKey
+
+// Buttons and stick.
+s32 ctrl_set_sampling_mode(u32 mode);  // sceCtrlSetSamplingMode
+s32 ctrl_set_sampling_cycle(u32 cycle);  // sceCtrlSetSamplingCycle
+
+// The console itself: power, USB, headphones, language of its menu.
+u32 hprm_is_headphone_exist();  // sceHprmIsHeadphoneExist
+s32 impose_set_language_mode(s32 language, s32 buttons);  // sceImposeSetLanguageMode
+s32 power_register_callback(s32 slot, s32 callback);  // scePowerRegisterCallback
+s32 power_unregister_callback(s32 slot);  // scePowerUnregisterCallback
+s32 power_get_cpu_clock_frequency_int();  // scePowerGetCpuClockFrequencyInt
+s32 power_tick(s32 type);  // sceKernelPowerTick
 
 }  // namespace gt::host

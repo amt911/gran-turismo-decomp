@@ -143,6 +143,15 @@ add_custom_command(
     DEPENDS tools/savedata.py config/kirk_slot_keys.sha256 tools/src/pspdecrypt/libkirk/kirk_engine.c
     VERBATIM)
 add_custom_target(gt_kirk_slot_keys DEPENDS "${GT_GENERATED_DIR}/kirk_slot_keys.hpp")
+set(GT_PLATFORM_SOURCES
+    host/platform/by_number.cpp
+    host/platform/clock.cpp
+    host/platform/console.cpp
+    host/platform/controls.cpp
+    host/platform/files.cpp
+    host/platform/modules.cpp
+    host/platform/user_memory.cpp
+)
 add_library(gt_host_objs OBJECT
     host/psp_savedata_crypto.cpp
     host/main.cpp
@@ -177,8 +186,7 @@ add_library(gt_host_objs OBJECT
     host/pad_sequence.cpp
     host/gt_kernel.cpp
     host/absent_answers.cpp
-    host/platform/by_number.cpp
-    host/platform/files.cpp
+    ${GT_PLATFORM_SOURCES}
     host/own_module.cpp
     host/saves_folder.cpp
     host/utility_dialog.cpp
@@ -501,16 +509,18 @@ add_executable(pgf_tests host/tests/pgf_test.cpp host/pgf.cpp)
 target_include_directories(pgf_tests PRIVATE host)
 add_test(NAME pgf COMMAND pgf_tests)
 # Answers of the host to the game's system calls, each unit on its own.
-foreach(answers absent_answers own_module saves_folder utility_dialog)
+foreach(answers absent_answers saves_folder utility_dialog)
     add_executable(${answers}_tests host/tests/${answers}_test.cpp host/${answers}.cpp)
     target_include_directories(${answers}_tests PRIVATE host)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
-add_executable(platform_files_tests host/tests/platform_files_test.cpp host/platform/files.cpp host/platform/by_number.cpp host/saves_folder.cpp)
-target_include_directories(platform_files_tests PRIVATE host include)
-target_link_libraries(platform_files_tests PRIVATE psprecomp_core)
-add_test(NAME platform_files COMMAND platform_files_tests)
+foreach(answers own_module platform_console platform_files)
+    add_executable(${answers}_tests host/tests/${answers}_test.cpp ${GT_PLATFORM_SOURCES} host/own_module.cpp host/saves_folder.cpp)
+    target_include_directories(${answers}_tests PRIVATE host include)
+    target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
+    add_test(NAME ${answers} COMMAND ${answers}_tests)
+endforeach()
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
 target_include_directories(synth_case_tests PRIVATE host)
 add_test(NAME synth_case COMMAND synth_case_tests)

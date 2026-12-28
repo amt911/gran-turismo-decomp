@@ -29,6 +29,7 @@ def test_the_adapter_takes_the_arguments_from_their_registers():
 
 def test_an_answer_without_a_result_leaves_the_register_as_it_is():
     assert "{ host::cpu_resume_intr(word(registers, 4)); }" in adapter(RESUME)
+    assert "[](Runtime &, Registers &) { host::cpu_resume_intr(); }" in adapter(replace(RESUME, arguments=()))
 
 
 def test_a_number_of_64_bits_without_a_sign():
@@ -54,9 +55,17 @@ def test_an_adapter_written_by_hand_is_not_written_here_and_says_where_it_is():
     assert "host::read(" not in text
 
 
-def test_a_reason_for_a_function_that_is_not_there_is_refused():
+def test_what_is_not_a_function_here_is_not_declared_and_says_where_it_is():
+    elsewhere = {"close": "it waits (gt_kernel.cpp)"}
+    assert " close(" not in answers_header(TABLE, ["files"], elsewhere) and " lseek(" in answers_header(TABLE, ["files"], elsewhere)
+    text = by_number(TABLE, ["files"], {}, elsewhere)
+    assert "    // sceIoClose: it waits (gt_kernel.cpp)\n" in text and "host::close(" not in text
+
+
+@pytest.mark.parametrize("where", [({"reed": "a mistake"}, {}), ({}, {"reed": "a mistake"})])
+def test_a_reason_for_a_function_that_is_not_there_is_refused(where):
     with pytest.raises(ValueError, match="reed"):
-        by_number(TABLE, ["files"], {"reed": "a mistake"})
+        by_number(TABLE, ["files"], *where)
 
 
 def test_a_function_whose_arguments_nobody_published_is_refused():

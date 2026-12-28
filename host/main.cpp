@@ -11,7 +11,7 @@
 #include "game_window.hpp"
 #include "import_lists.hpp"
 #include "lcs_profile.hpp"
-#include "own_module.hpp"
+#include "platform/modules.hpp"
 #include "probes.hpp"
 #include "psprecomp/common.hpp"
 #include "psprecomp/elf32.hpp"
@@ -179,7 +179,7 @@ int main(int argc, char **argv) {
         const auto module = elf.find_module_info(runtime.memory(), kLoadBase);
         if (!module) throw psprecomp::Error("PSP module info not found after relocation");
         runtime.cpu().set_gpr(28, module->gp);
-        gt::own_module::install(runtime, gt::own_module::describe(elf, *module, kLoadBase));
+        gt::host::set_program(gt::own_module::describe(elf, *module, kLoadBase));
 
         // Which imports run in both runs of a case, which are recorded: host/import_lists.hpp.
         const auto &kReplaySafeNids = gt::replay_safe_nids();

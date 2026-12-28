@@ -30,7 +30,14 @@ def compiled_sources(cmake: str, lcs_host: Path) -> list[Path]:
     block = re.search(r"add_library\(gt_host_objs OBJECT(.*?)\n\)", cmake, re.DOTALL)
     if block is None:
         raise ValueError("CMakeLists.txt has no add_library(gt_host_objs OBJECT ...)")
-    names = re.findall(r'^\s*"?([^"\s#]+\.cpp)"?', block[1], re.MULTILINE)
+    def listed(name: re.Match[str]) -> str:
+        found = re.search(rf"^set\({name[1]}\n(.*?)\n\)", cmake, re.DOTALL | re.MULTILINE)
+        if found is None:
+            raise ValueError(f"CMakeLists.txt has no list called {name[1]}")
+        return found[1]
+
+    sources = re.sub(r"^\s*\$\{(\w+)\}$", listed, block[1], flags=re.MULTILINE)
+    names = re.findall(r'^\s*"?([^"\s#]+\.cpp)"?', sources, re.MULTILINE)
     return [lcs_host / name.removeprefix("${GT_LCS_HOST_DIR}/") if name.startswith("${GT_LCS_HOST_DIR}/") else Path(name) for name in names]
 
 

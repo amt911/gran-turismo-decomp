@@ -1,9 +1,9 @@
 // Unit tests for the files that the game has open (host/platform/files.cpp), used as a person would: open, write, go to a place, read, close. On a folder
 // of its own under the system's temporary one. Plain executable, run by CTest.
-#include "pad_script.hpp"
 #include "platform/answers.hpp"
 #include "platform/by_number.hpp"
 #include "platform/files.hpp"
+#include "platform_stand_in.hpp"
 #include "saves_folder.hpp"
 
 #include <cstdio>
@@ -19,7 +19,6 @@ using gt::s32;
 using gt::u32;
 
 int failures = 0;
-std::uint64_t noted_place = 0u;
 psprecomp::Runtime *runtime = nullptr;
 
 void check(bool condition, const char *what) {
@@ -45,10 +44,6 @@ std::string data(s32 bytes, u32 at = kData) {
 
 }  // namespace
 
-// The script of the buttons, which waits for the game to go to a place in a file.
-void gt::pad_script_note_seek(std::uint64_t offset) { noted_place = offset; }
-std::uint64_t gt::pad_script_vblanks() { return 0u; }
-
 int main() {
     namespace host = gt::host;
     const fs::path base = fs::temp_directory_path() / ("gt_platform_files_test." + std::to_string(::getpid()));
@@ -62,7 +57,8 @@ int main() {
     runtime = &rt;
     rt.set_game_root(base / "disc");
     int asked_for_the_disc = 0;
-    host::start_files(rt, [&] { return base / "saves"; }, [&] { ++asked_for_the_disc; });
+    host::start_console(rt);
+    host::start_files([&] { return base / "saves"; }, [&] { ++asked_for_the_disc; });
     auto &memory = rt.memory();
 
     // Open, go to a place, read, close.
@@ -155,7 +151,7 @@ int main() {
     rt.invoke_import("IoFileMgrForUser", 0x27EB27B8u, registers);
     check(registers.gpr[2] == 0x80010009u && registers.gpr[3] == 0xFFFFFFFFu, "its error fills both");
 
-    host::start_files(rt, [&] { return base / "saves"; }, [] {});
+    host::start_files([&] { return base / "saves"; }, [] {});
     check(!host::is_open(archive) && host::disc_files().empty() && host::film_read_into(kData) == nullptr, "a new start has nothing open");
     fs::remove_all(base);
     if (failures == 0) std::puts("platform_files: ok");

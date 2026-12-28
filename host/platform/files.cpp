@@ -3,6 +3,7 @@
 
 #include "pad_script.hpp"
 #include "platform/answers.hpp"
+#include "platform/console.hpp"
 #include "psprecomp/common.hpp"
 #include "saves_folder.hpp"
 
@@ -25,7 +26,11 @@ namespace gt {
 namespace {
 
 namespace fs = std::filesystem;
+using host::console;
+using host::memory;
 using host::s64;
+using host::store;
+using host::text_at;
 using host::u64;
 
 // PPSSPP v1.20.4, Core/HLE/ErrorCodes.h:26-63.
@@ -53,7 +58,6 @@ struct OpenDirectory {
 };
 
 struct State {
-    psprecomp::Runtime *runtime{};
     std::function<fs::path()> saves;
     std::function<void()> disc_ready;
     s32 next_number{3};  // 0, 1 and 2 are the standard files
@@ -66,9 +70,6 @@ struct State {
     std::unordered_map<u32, host::PlaceInFile> films;
 };
 State state;
-
-psprecomp::GuestMemory &memory() { return state.runtime->memory(); }
-std::string text_at(u32 address) { return memory().read_c_string(address); }
 
 // GT_IO_LOG=1: every absolute seek and every read, in the order the game makes them (to compare with PPSSPP's sceIoLseek / sceIoRead log lines).
 bool logged() {
@@ -101,11 +102,6 @@ struct Entry {
 static_assert(sizeof(Entry) == 0x160u);
 
 constexpr u32 kDirectory = 0x1000u, kFile = 0x2000u, kEverybody = 0x01FFu;
-
-template <class Record>
-void store(u32 address, const Record &record) {
-    memory().copy_in(address, {reinterpret_cast<const std::uint8_t *>(&record), sizeof record});
-}
 
 Date date_of(const fs::path &path) {
     std::error_code error;
@@ -202,9 +198,8 @@ s64 go_to(DiscPlace &place, s64 offset, s32 whence) {
 
 // ---- For the rest of the host
 
-void host::start_files(psprecomp::Runtime &runtime, std::function<fs::path()> saves, std::function<void()> disc_ready) {
+void host::start_files(std::function<fs::path()> saves, std::function<void()> disc_ready) {
     state = State{};
-    state.runtime = &runtime;
     state.saves = std::move(saves);
     state.disc_ready = std::move(disc_ready);
 }
@@ -233,7 +228,7 @@ s32 host::open(u32 path, s32 flags, s32) {
     std::ios::openmode mode{};
     if ((flags & 1) != 0) mode |= std::ios::in;
     if ((flags & 2) != 0) mode |= std::ios::out;
-    return open_path(state.runtime->translate_path(name), mode);
+    return open_path(console().translate_path(name), mode);
 }
 
 s32 host::close(s32 file) { return state.places.erase(file) + state.files.erase(file) != 0u ? 0 : kNotOpen; }
@@ -292,7 +287,7 @@ s64 host::lseek(s32 file, s64 offset, s32 whence) {
 }
 
 s32 host::getstat(u32 path, u32 status) {
-    const fs::path file = state.runtime->translate_path(text_at(path));
+    const fs::path file = console().translate_path(text_at(path));
     if (status == 0u || !memory().contains(status, sizeof(Status))) return kBadArgument;
     std::error_code error;
     const bool directory = fs::is_directory(file, error);
@@ -317,7 +312,7 @@ s32 host::print(u32) { return 0; }
 s32 host::dopen(u32 path) {
     try {
         OpenDirectory opened;
-        for (const auto &entry : fs::directory_iterator(state.runtime->translate_path(text_at(path)))) opened.entries.push_back(entry);
+        for (const auto &entry : fs::directory_iterator(console().translate_path(text_at(path)))) opened.entries.push_back(entry);
         std::ranges::sort(opened.entries, {}, [](const fs::directory_entry &entry) { return name_on_disc(entry.path()); });
         state.directories.emplace(state.next_number, std::move(opened));
         return state.next_number++;

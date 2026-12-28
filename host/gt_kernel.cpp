@@ -21,7 +21,6 @@
 #include <unistd.h>
 #include "texture_dump.hpp"
 #include "pad_record.hpp"
-#include "guest_clock.hpp"
 #include "scripted_run.hpp"
 #include "atrac_decoder.hpp"
 #include "audio_dump.hpp"
@@ -52,7 +51,10 @@
 #include "utility_dialog.hpp"
 #include "platform/answers.hpp"
 #include "platform/by_number.hpp"
+#include "platform/console.hpp"
+#include "platform/controls.hpp"
 #include "platform/files.hpp"
+#include "platform/user_memory.hpp"
 #include "fiber.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
@@ -149,7 +151,6 @@ struct ThreadTable {
     std::int32_t next_uid{1};
     std::int32_t current_uid{0};
 
-    std::uint32_t next_stack_top{0x0A000000u};
     std::uint32_t lowest_stack{0xFFFFFFFFu};  // the lowest address that a stack ever had
     std::uint64_t next_ready_sequence{1u};
     std::uint64_t next_delay_sequence{1u};
@@ -157,18 +158,6 @@ struct ThreadTable {
     std::vector<ThreadContinuation> continuations;
     std::unordered_map<std::int32_t, std::vector<ThreadContinuation>> thread_end_waiters;
     std::vector<FreeThreadStack> free_stacks;
-};
-
-struct PartitionBlock {
-    std::string name;
-    std::uint32_t address{};
-    std::uint32_t size{};
-};
-
-struct PartitionTable {
-    std::int32_t next_uid{0x100};
-    std::uint32_t next_address{};
-    std::unordered_map<std::int32_t, PartitionBlock> blocks;
 };
 
 struct CallbackRecord {
@@ -262,14 +251,11 @@ struct PendingGeCallback {
 };
 
 ThreadTable thread_table;
-PartitionTable partition_table;
 CallbackTable callback_table;
 SemaphoreTable semaphore_table;
 EventFlagTable event_flag_table;
 FixedPoolTable fixed_pool_table;
 
-std::unordered_map<std::int32_t, bool> loaded_modules;
-std::int32_t next_module_uid{0x400};
 bool volatile_memory_locked{};
 bool umd_activated{};
 bool umd_callback_notified{};
@@ -1102,12 +1088,6 @@ std::uint32_t execute_savedata_operation(psprecomp::Runtime &runtime, std::uint3
     }
 }
 
-struct ControllerState {
-    std::uint32_t sampling_cycle{};
-    std::uint32_t sampling_mode{};
-};
-ControllerState controller_state;
-
 struct DisplayState {
     std::uint32_t mode{};
     std::uint32_t width{480u};
@@ -1138,13 +1118,6 @@ std::unordered_map<std::int32_t, std::deque<PendingGeCallback>> pending_ge_callb
 
 std::uint64_t virtual_time_us{};
 
-// The wall clock the game reads through the libc time calls: host time, or GT_FIXED_CLOCK + virtual time (guest_clock.hpp).
-std::uint64_t guest_wall_clock_us() {
-    static const std::optional<std::uint64_t> fixed = gt::fixed_clock_from_env();
-    const auto host = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
-        std::chrono::system_clock::now().time_since_epoch()).count());
-    return gt::guest_unix_microseconds(fixed, virtual_time_us, host);
-}
 std::uint64_t umd_stream_flag_last_rearm_us{};
 
 constexpr std::uint32_t kGameRenderWidthAddress = 0x08B5698Cu;
@@ -1173,8 +1146,6 @@ std::uint64_t audio_queue_buffer(AudioChannelState &channel, std::uint32_t frame
 }
 
 void set_success(psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0u); }
-
-std::uint64_t system_time_microseconds() { return virtual_time_us; }
 
 void enqueue_continuation(std::int32_t uid, const psprecomp::AllegrexContext &context) {
     auto thread = thread_table.threads.find(uid);
@@ -1433,9 +1404,9 @@ void release_thread_stack(const ThreadRecord &thread) {
 
     for (;;) {
         const auto adjacent = std::find_if(thread_table.free_stacks.begin(), thread_table.free_stacks.end(),
-            [](const FreeThreadStack &block) { return block.bottom == thread_table.next_stack_top; });
+            [](const FreeThreadStack &block) { return block.bottom == gt::host::user_memory().high; });
         if (adjacent == thread_table.free_stacks.end()) break;
-        thread_table.next_stack_top = adjacent->top;
+        gt::host::user_memory().high = adjacent->top;
         thread_table.free_stacks.erase(adjacent);
     }
 }
@@ -1457,11 +1428,11 @@ bool allocate_thread_stack(std::uint32_t stack_size, std::uint32_t &bottom, std:
         return true;
     }
 
-    top = thread_table.next_stack_top & ~0xFFu;
+    top = gt::host::user_memory().high & ~0xFFu;
     if (top < stack_size) return false;
     bottom = top - stack_size;
-    if (bottom < partition_table.next_address) return false;
-    thread_table.next_stack_top = bottom;
+    if (bottom < gt::host::user_memory().low) return false;
+    gt::host::user_memory().high = bottom;
     thread_table.lowest_stack = std::min(thread_table.lowest_stack, bottom);
     return true;
 }
@@ -2373,79 +2344,6 @@ void ge_worker_shutdown() {
 // ---------------------------------------------------------------------------------------------
 namespace {
 
-// sceKernelAllocMemoryBlock & co: first-fit reuse of freed ranges, otherwise bump the shared
-// partition cursor (GT allocates/frees hundreds of blocks in seconds; the bump-only partition
-// allocator would leak them all).
-struct MemoryBlock { std::uint32_t address; std::uint32_t size; };
-std::unordered_map<std::int32_t, MemoryBlock> g_memory_blocks;
-std::vector<MemoryBlock> g_free_memory_ranges;
-
-// GT asks for "high" blocks (type 1, PSP_SMEM_High) in ~96 % of its allocations (PPSSPP log): they
-// come from the top of the free user memory, which thread stacks also take from
-// (thread_table.next_stack_top); low blocks come from the bottom (partition_table.next_address).
-// Freed ranges are kept sorted and merged, and a range touching either cursor gives the space back
-// to it. Without merging, a race's 6.6 MB load block failed with 10.5 MB free in 1,141 pieces.
-std::uint32_t alloc_memory_range(psprecomp::Runtime &rt, std::uint32_t size, std::uint32_t type) {
-    const std::uint32_t aligned = (size + 0xFFu) & ~0xFFu;
-    if (aligned == 0u) return 0u;
-    std::uint32_t address = 0u;
-    if (type == 1u) {
-        for (auto it = g_free_memory_ranges.rbegin(); it != g_free_memory_ranges.rend(); ++it) {
-            if (it->size < aligned) continue;
-            address = it->address + it->size - aligned;
-            it->size -= aligned;
-            if (it->size == 0u) g_free_memory_ranges.erase(std::next(it).base());
-            break;
-        }
-        if (address == 0u) {
-            const std::uint32_t top = thread_table.next_stack_top & ~0xFFu;
-            const std::uint32_t floor = (partition_table.next_address + 0xFFu) & ~0xFFu;
-            if (top < floor || top - floor < aligned) return 0u;
-            address = top - aligned;
-            thread_table.next_stack_top = address;
-        }
-    } else {
-        for (auto it = g_free_memory_ranges.begin(); it != g_free_memory_ranges.end(); ++it) {
-            if (it->size < aligned) continue;
-            address = it->address;
-            it->address += aligned;
-            it->size -= aligned;
-            if (it->size == 0u) g_free_memory_ranges.erase(it);
-            break;
-        }
-        if (address == 0u) {
-            const std::uint32_t floor = (partition_table.next_address + 0xFFu) & ~0xFFu;
-            if (floor + aligned > (thread_table.next_stack_top & ~0xFFu)) return 0u;
-            address = floor;
-            partition_table.next_address = floor + aligned;
-        }
-    }
-    if (!rt.memory().contains(address, aligned)) return 0u;
-    rt.memory().zero(address, aligned);
-    return address;
-}
-
-void free_memory_range(MemoryBlock block) {
-    auto at = std::lower_bound(g_free_memory_ranges.begin(), g_free_memory_ranges.end(), block,
-                               [](const MemoryBlock &a, const MemoryBlock &b) { return a.address < b.address; });
-    at = g_free_memory_ranges.insert(at, block);
-    if (std::next(at) != g_free_memory_ranges.end() && at->address + at->size == std::next(at)->address) {
-        at->size += std::next(at)->size;
-        g_free_memory_ranges.erase(std::next(at));
-    }
-    if (at != g_free_memory_ranges.begin() && std::prev(at)->address + std::prev(at)->size == at->address) {
-        std::prev(at)->size += at->size;
-        at = std::prev(g_free_memory_ranges.erase(at));
-    }
-    if (at->address + at->size == partition_table.next_address) {
-        partition_table.next_address = at->address;
-        g_free_memory_ranges.erase(at);
-    } else if (at->address == thread_table.next_stack_top) {
-        thread_table.next_stack_top = at->address + at->size;
-        g_free_memory_ranges.erase(at);
-    }
-}
-
 // Kernel mutexes (sceKernelCreateMutex & co), same wait/wake pattern as the semaphores above.
 struct MutexWaiter { std::int32_t uid; psprecomp::AllegrexContext context; std::int32_t count; };
 struct MutexRecord {
@@ -2467,138 +2365,8 @@ constexpr std::uint32_t kMutexRecursive = 0x200u;
 constexpr std::uint32_t kErrorMutexLocked = 0x800201C4u;  // unverified: never hit in the 30 s reference
 
 std::uint32_t g_output2_samples = 0u;
-std::int32_t g_next_fake_uid = 0x400;  // modules, alarms, fonts
-
-// sceRtc: ticks are microseconds since 0001-01-01 00:00 UTC. The clock is deterministic — a fixed
-// start date plus the virtual time — so runs stay reproducible; the zone is UTC.
-constexpr std::uint64_t kRtcUnixEpochTicks = 62135596800000000ull;
-constexpr std::uint64_t kRtcStartUnixSeconds = 1254355200ull;  // 2009-10-01, GT PSP's release month
-std::uint64_t rtc_now_ticks() { return kRtcUnixEpochTicks + kRtcStartUnixSeconds * 1000000ull + virtual_time_us; }
-
-// ScePspDateTime { u16 year, month, day, hour, minute, second; u32 microsecond } from ticks.
-void rtc_write_date(psprecomp::GuestMemory &memory, std::uint32_t address, std::uint64_t ticks) {
-    const std::uint64_t microsecond = ticks % 1000000ull;
-    std::uint64_t seconds = ticks / 1000000ull;
-    const std::int64_t days = static_cast<std::int64_t>(seconds / 86400ull) - 719162;  // days since 1970-01-01
-    seconds %= 86400ull;
-    // civil_from_days (H. Hinnant).
-    const std::int64_t z = days + 719468;
-    const std::int64_t era = (z >= 0 ? z : z - 146096) / 146097;
-    const auto doe = static_cast<std::uint64_t>(z - era * 146097);
-    const std::uint64_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-    const std::uint64_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    const std::uint64_t mp = (5 * doy + 2) / 153;
-    const auto day = static_cast<std::uint32_t>(doy - (153 * mp + 2) / 5 + 1);
-    const auto month = static_cast<std::uint32_t>(mp < 10 ? mp + 3 : mp - 9);
-    const auto year = static_cast<std::uint32_t>(static_cast<std::int64_t>(yoe) + era * 400 + (month <= 2 ? 1 : 0));
-    memory.store16(address + 0u, static_cast<std::uint16_t>(year));
-    memory.store16(address + 2u, static_cast<std::uint16_t>(month));
-    memory.store16(address + 4u, static_cast<std::uint16_t>(day));
-    memory.store16(address + 6u, static_cast<std::uint16_t>(seconds / 3600u));
-    memory.store16(address + 8u, static_cast<std::uint16_t>((seconds / 60u) % 60u));
-    memory.store16(address + 10u, static_cast<std::uint16_t>(seconds % 60u));
-    memory.store32(address + 12u, static_cast<std::uint32_t>(microsecond));
-}
 
 void install_gt_additions(psprecomp::Runtime &runtime) {
-    // --- sceRtc (see rtc_now_ticks) ---
-    runtime.register_hle("sceRtc", 0x3F7AD767u,  // sceRtcGetCurrentTick(u64 *tick)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (!rt.memory().contains(ctx.gpr[4], 8u)) { ctx.set_gpr(2, 0x80000103u); return; }
-            const std::uint64_t now = rtc_now_ticks();
-            rt.memory().store32(ctx.gpr[4], static_cast<std::uint32_t>(now));
-            rt.memory().store32(ctx.gpr[4] + 4u, static_cast<std::uint32_t>(now >> 32u));
-            set_success(ctx);
-        });
-    runtime.register_hle("sceRtc", 0x011F03C1u,  // sceRtcGetAccumulativeTime() -> u64 ticks (PPSSPP: current tick)
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint64_t now = rtc_now_ticks();
-            ctx.set_gpr(2, static_cast<std::uint32_t>(now));
-            ctx.set_gpr(3, static_cast<std::uint32_t>(now >> 32u));
-        });
-    runtime.register_hle("sceRtc", 0x34885E0Du,  // sceRtcConvertUtcToLocalTime(const u64 *utc, u64 *local): UTC zone
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (!rt.memory().contains(ctx.gpr[4], 8u) || !rt.memory().contains(ctx.gpr[5], 8u)) {
-                ctx.set_gpr(2, 0x80000103u);
-                return;
-            }
-            rt.memory().store32(ctx.gpr[5], rt.memory().load32(ctx.gpr[4]));
-            rt.memory().store32(ctx.gpr[5] + 4u, rt.memory().load32(ctx.gpr[4] + 4u));
-            set_success(ctx);
-        });
-    runtime.register_hle("sceRtc", 0x7ED29E40u,  // sceRtcSetTick(ScePspDateTime *date, const u64 *tick)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (!rt.memory().contains(ctx.gpr[4], 16u) || !rt.memory().contains(ctx.gpr[5], 8u)) {
-                ctx.set_gpr(2, 0x80000103u);
-                return;
-            }
-            const std::uint64_t ticks = rt.memory().load32(ctx.gpr[5]) |
-                                        (static_cast<std::uint64_t>(rt.memory().load32(ctx.gpr[5] + 4u)) << 32u);
-            rtc_write_date(rt.memory(), ctx.gpr[4], ticks);
-            set_success(ctx);
-        });
-    runtime.register_hle("sceRtc", 0xE7C27D1Bu,  // sceRtcGetCurrentClockLocalTime(ScePspDateTime *time)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (!rt.memory().contains(ctx.gpr[4], 16u)) { ctx.set_gpr(2, 0x80000103u); return; }
-            rtc_write_date(rt.memory(), ctx.gpr[4], rtc_now_ticks());
-            set_success(ctx);
-        });
-
-    // --- SysMemUserForUser ---
-    runtime.register_hle("SysMemUserForUser", 0x91DE343Cu,  // sceKernelSetCompiledSdkVersion500_505
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-    runtime.register_hle("SysMemUserForUser", 0xFE707FDFu,  // sceKernelAllocMemoryBlock(name, type, size, opt)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t address = alloc_memory_range(rt, ctx.gpr[6], ctx.gpr[5]);
-            if (address == 0u) {
-                std::uint64_t free_total = 0u, largest = 0u;
-                for (const auto &range : g_free_memory_ranges) {
-                    free_total += range.size;
-                    largest = std::max<std::uint64_t>(largest, range.size);
-                }
-                std::cerr << "[mem] sceKernelAllocMemoryBlock(" << rt.memory().read_c_string(ctx.gpr[4], 32u)
-                          << ", type " << ctx.gpr[5] << ", " << psprecomp::hex32(ctx.gpr[6]) << ") failed: cursor "
-                          << psprecomp::hex32(partition_table.next_address) << ", " << g_free_memory_ranges.size()
-                          << " free ranges, " << free_total << " bytes free, largest " << largest << "\n";
-                ctx.set_gpr(2, 0x80020190u);
-                return;
-            }
-            const std::int32_t uid = partition_table.next_uid++;
-            g_memory_blocks.emplace(uid, MemoryBlock{address, (ctx.gpr[6] + 0xFFu) & ~0xFFu});
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-    runtime.register_hle("SysMemUserForUser", 0xDB83A952u,  // sceKernelGetMemoryBlockAddr(uid, *addr)
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto it = g_memory_blocks.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            if (it == g_memory_blocks.end()) { ctx.set_gpr(2, 0x800200CBu); return; }
-            if (ctx.gpr[5] != 0u) rt.memory().store32(ctx.gpr[5], it->second.address);
-            set_success(ctx);
-        });
-    runtime.register_hle("SysMemUserForUser", 0x50F61D8Au,  // sceKernelFreeMemoryBlock(uid)
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto it = g_memory_blocks.find(static_cast<std::int32_t>(ctx.gpr[4]));
-            if (it == g_memory_blocks.end()) { ctx.set_gpr(2, 0x800200CBu); return; }
-            free_memory_range(it->second);
-            g_memory_blocks.erase(it);
-            set_success(ctx);
-        });
-
-    runtime.register_hle("SysMemUserForUser", 0xF919F628u,  // sceKernelTotalFreeMemSize: the free blocks too, not only the largest
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t low = (partition_table.next_address + 0xFFu) & ~0xFFu;
-            const std::uint32_t high = thread_table.next_stack_top & ~0xFFu;
-            std::uint32_t total = high > low ? high - low : 0u;
-            for (const auto &range : g_free_memory_ranges) total += range.size;
-            ctx.set_gpr(2, total);
-        });
-
-    // --- ModuleMgrForUser ---
-    auto own_module_id = [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x112u); };
-    runtime.register_hle("ModuleMgrForUser", 0xF0A26395u, own_module_id);  // sceKernelGetModuleId
-    runtime.register_hle("ModuleMgrForUser", 0xD8B73127u, own_module_id);  // sceKernelGetModuleIdByAddress
-    runtime.register_hle("ModuleMgrForUser", 0x977DE386u,  // sceKernelLoadModule: libraries are HLE
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, static_cast<std::uint32_t>(g_next_fake_uid++)); });
-
     // --- ThreadManForUser ---
     runtime.register_hle("ThreadManForUser", 0x94AA61EEu,  // sceKernelGetThreadCurrentPriority
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, thread_priority(thread_table.current_uid)); });
@@ -2683,11 +2451,7 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             g_lwmutex_waiters.erase(ctx.gpr[4]);
             set_success(ctx);
         });
-    runtime.register_hle("ThreadManForUser", 0x6652B8CAu,  // sceKernelSetAlarm: accepted, not fired yet
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, static_cast<std::uint32_t>(g_next_fake_uid++)); });
 
-    runtime.register_hle("ThreadManForUser", 0x7E65B999u,  // sceKernelCancelAlarm: none of them is waiting to fire
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
     runtime.register_hle("ThreadManForUser", 0x52089CA1u,  // sceKernelGetThreadStackFreeSize(uid)
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const auto requested = static_cast<std::int32_t>(ctx.gpr[4]);
@@ -2854,8 +2618,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             }
             (void)delay_current_thread(rt, ctx, static_cast<std::uint32_t>(duration_us), samples);
         });
-    runtime.register_hle("scePower", 0xFDB5BFE9u,  // scePowerGetCpuClockFrequencyInt
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 333u); });
     runtime.register_hle("scePower", 0xEBD177D6u,  // scePowerSetClockFrequency(pll, cpu, bus)
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             // PPSSPP's trace: the caller sleeps ~150 ms (idle thread runs) and then continues.
@@ -2870,12 +2632,9 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         });
     runtime.register_hle("sceUtility", 0xE49BFE92u, succeed);       // sceUtilityUnloadModule
     runtime.register_hle("sceNet", 0x39AF39A6u, succeed);           // sceNetInit
-    runtime.register_hle("sceImpose", 0x36AA6E91u, succeed);        // sceImposeSetLanguageMode
-    runtime.register_hle("sceHprm", 0x7E69EDA4u, succeed);          // sceHprmIsHeadphoneExist -> 0 (no)
     runtime.register_hle("sceSasCore", 0xE175EF66u, succeed);       // __sceSasGetOutputmode -> 0 (stereo)
     runtime.register_hle("sceAtrac3plus", 0x132F1ECAu, succeed);    // sceAtracReinit
     runtime.register_hle("sceMp3", 0x35750070u, succeed);           // sceMp3InitResource (PPSSPP: 0)
-    runtime.register_hle("scePspNpDrm_user", 0xA1336091u, succeed); // sceNpDrmSetLicenseeKey (PPSSPP: 0)
     gt::psmf::install_hle(runtime);
     gt::absent::install(runtime);
     gt::dialogs::install(runtime);
@@ -2900,9 +2659,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             set_success(ctx);
         });
     // Data-cache maintenance by range: guest memory has no cache here, so these are no-ops (PPSSPP: 0).
-    runtime.register_hle("UtilsForUser", 0xBFA98062u, succeed);     // sceKernelDcacheInvalidateRange
-    runtime.register_hle("UtilsForUser", 0x3EE30821u, succeed);     // sceKernelDcacheWritebackRange
-    runtime.register_hle("UtilsForUser", 0x34B9FA9Eu, succeed);     // sceKernelDcacheWritebackInvalidateRange
 
     // --- sceLibFont: real glyphs from the user's PGF fonts (host/font_hle.cpp) ---
     gt::font::install_hle(runtime);
@@ -2921,7 +2677,8 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     module_thread.stack_top = 0x08000000u + static_cast<std::uint32_t>(runtime.memory().bytes().size());  // 0x0A000000 on the PSP (--memory)
     module_thread.stack_bottom = module_thread.stack_top - module_thread.stack_size;
     module_thread.kernel_context = module_thread.stack_top - 0x100u;
-    thread_table.next_stack_top = module_thread.stack_bottom;
+    gt::host::start_console(runtime);
+    gt::host::start_user_memory(user_arena_start, module_thread.stack_bottom);
     module_thread.state = ThreadState::Running;
     if (!runtime.memory().contains(module_thread.stack_bottom, module_thread.stack_size))
         throw psprecomp::Error("LCS module_start stack falls outside PSP user RAM");
@@ -2935,18 +2692,14 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     runtime.cpu().set_gpr(29, module_thread.kernel_context);
     thread_table.threads.emplace(0, std::move(module_thread));
 
-    partition_table = PartitionTable{};
-    partition_table.next_address = (user_arena_start + 0xFFu) & ~0xFFu;
     callback_table = CallbackTable{};
     semaphore_table = SemaphoreTable{};
     event_flag_table = EventFlagTable{};
     fixed_pool_table = FixedPoolTable{};
-    loaded_modules.clear();
-    next_module_uid = 0x400;
     volatile_memory_locked = false;
     umd_activated = false;
     umd_callback_notified = false;
-    gt::host::start_files(runtime, [&runtime] { return savedata_root(runtime); }, [] {
+    gt::host::start_files([&runtime] { return savedata_root(runtime); }, [] {
         umd_activated = true;
         notify_umd_callback();
     });
@@ -2987,53 +2740,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
             set_success(ctx);
-        });
-    runtime.register_hle("SysMemUserForUser", 0xF77D77CBu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            set_success(ctx);
-        });
-
-    runtime.register_hle("SysMemUserForUser", 0xA291F107u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const std::uint32_t low = (partition_table.next_address + 0xFFu) & ~0xFFu;
-            const std::uint32_t high = thread_table.next_stack_top & ~0xFFu;
-            ctx.set_gpr(2, high > low ? high - low : 0u);
-        });
-
-    runtime.register_hle("SysMemUserForUser", 0x237DBD4Fu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-
-            const std::string name = ctx.gpr[5] != 0u ? rt.memory().read_c_string(ctx.gpr[5], 128u) : "partition";
-            const std::uint32_t size = ctx.gpr[7];
-            const std::uint32_t alignment = 0x100u;
-            const std::uint32_t aligned_size = (size + alignment - 1u) & ~(alignment - 1u);
-            const std::uint32_t address = (partition_table.next_address + alignment - 1u) & ~(alignment - 1u);
-            if (aligned_size == 0u || !rt.memory().contains(address, aligned_size)) {
-                ctx.set_gpr(2, 0x80020190u);
-                return;
-            }
-            rt.memory().zero(address, aligned_size);
-            const std::int32_t uid = partition_table.next_uid++;
-            partition_table.blocks.emplace(uid, PartitionBlock{name, address, aligned_size});
-            partition_table.next_address = address + aligned_size;
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-
-    runtime.register_hle("SysMemUserForUser", 0x9D9A5BA1u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto it = partition_table.blocks.find(uid);
-            ctx.set_gpr(2, it == partition_table.blocks.end() ? 0u : it->second.address);
-        });
-
-    runtime.register_hle("SysMemUserForUser", 0xB6D61D02u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            ctx.set_gpr(2, partition_table.blocks.erase(uid) == 1u ? 0u : 0x800200CBu);
         });
 
     runtime.register_hle("ThreadManForUser", 0x446D8DE6u,
@@ -3385,24 +3091,10 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
                 ctx.set_gpr(2, 0x800200D3u);
                 return;
             }
-            const std::uint64_t usec = system_time_microseconds();
+            const std::uint64_t usec = virtual_time_us;
             rt.memory().store32(output, static_cast<std::uint32_t>(usec));
             rt.memory().store32(output + 4u, static_cast<std::uint32_t>(usec >> 32u));
             set_success(ctx);
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x82BC5777u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            const std::uint64_t usec = system_time_microseconds();
-            ctx.set_gpr(2, static_cast<std::uint32_t>(usec));
-            ctx.set_gpr(3, static_cast<std::uint32_t>(usec >> 32u));
-        });
-
-    runtime.register_hle("ThreadManForUser", 0x369ED59Du,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-
-            ctx.set_gpr(2, static_cast<std::uint32_t>(system_time_microseconds()));
         });
 
     const auto refer_profiler = [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
@@ -3829,19 +3521,14 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
                 ctx.set_gpr(2, 0x800201B0u);
                 return;
             }
-            const std::uint32_t alignment = 0x100u;
-            const std::uint32_t total = block_size * block_count;
-            const std::uint32_t address = (partition_table.next_address + alignment - 1u) & ~(alignment - 1u);
-            const std::uint32_t reserved = (total + alignment - 1u) & ~(alignment - 1u);
-            if (!rt.memory().contains(address, reserved) || address + reserved > thread_table.next_stack_top) {
+            const std::optional<std::uint32_t> address = gt::host::take_from_the_low_end(block_size * block_count);
+            if (!address) {
                 ctx.set_gpr(2, 0x80020190u);
                 return;
             }
-            rt.memory().zero(address, reserved);
             const std::int32_t uid = fixed_pool_table.next_uid++;
-            fixed_pool_table.pools.emplace(uid, FixedPoolRecord{name, address, block_size, block_count,
+            fixed_pool_table.pools.emplace(uid, FixedPoolRecord{name, *address, block_size, block_count,
                 std::vector<bool>(block_count, false)});
-            partition_table.next_address = address + reserved;
             ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
         });
 
@@ -3909,8 +3596,8 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             constexpr std::uint32_t alignment = 0x100u;
             const std::uint32_t reserved =
                 (pool.block_size * pool.block_count + alignment - 1u) & ~(alignment - 1u);
-            if (pool.address + reserved == partition_table.next_address)
-                partition_table.next_address = pool.address;
+            if (pool.address + reserved == gt::host::user_memory().low)
+                gt::host::user_memory().low = pool.address;
             fixed_pool_table.pools.erase(it);
             set_success(ctx);
         });
@@ -3926,38 +3613,9 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             if (count > 0 && gt::host::is_disc_place(file)) (void)defer_current_thread_for_io_handoff(ctx, static_cast<std::uint32_t>(count));
             else ctx.set_gpr(2, static_cast<std::uint32_t>(count));
         });
-    runtime.register_hle("LoadExecForUser", 0x4AC57943u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
-    runtime.register_hle("sceCtrl", 0x6A2774F3u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t previous = controller_state.sampling_cycle;
-            controller_state.sampling_cycle = ctx.gpr[4];
-            ctx.set_gpr(2, previous);
-        });
-    runtime.register_hle("sceCtrl", 0x1F4011E6u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            if (ctx.gpr[4] > 1u) {
-                ctx.set_gpr(2, 0x80000107u);
-                return;
-            }
-            const std::uint32_t previous = controller_state.sampling_mode;
-            controller_state.sampling_mode = ctx.gpr[4];
-            ctx.set_gpr(2, previous);
-        });
     runtime.register_hle("sceCtrl", 0x1F803938u,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t destination = ctx.gpr[4];
-            const std::uint32_t count = ctx.gpr[5];
-            constexpr std::uint32_t sample_size = 16u;
-            if (count == 0u) {
-                ctx.set_gpr(2, 0u);
-                return;
-            }
-            if (count > 64u || !rt.memory().contains(destination, static_cast<std::size_t>(count) * sample_size)) {
-                ctx.set_gpr(2, 0x80000103u);
-                return;
-            }
             // GT_SYNTH: GT_SYNTH_AFTER vblanks (default 300) after the pad script is done, this thread's pad read runs the
             // synthetic cases on a copy of its context, then the run ends (diff_harness.hpp).
             if (gt::synthetic_mode()) {
@@ -3983,16 +3641,12 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             }
             if (const gt::PadFilterFn filter = gt::pad_filter()) filter(display_vblank_index, buttons, analog_x, analog_y);  // gt_play: the pad menu
             gt::pad_record_pad(gt::pad_script_vblanks(), buttons, analog_x, analog_y);  // GT_PAD_RECORD: what the game reads
-            for (std::uint32_t index = 0u; index < count; ++index) {
-                const std::uint32_t sample = destination + index * sample_size;
-                rt.memory().store32(sample, static_cast<std::uint32_t>(system_time_microseconds()));
-                rt.memory().store32(sample + 4u, buttons);
-                rt.memory().store8(sample + 8u, analog_x);
-                rt.memory().store8(sample + 9u, analog_y);
-                rt.memory().store8(sample + 10u, 128u);
-                rt.memory().store8(sample + 11u, 128u);
-                rt.memory().zero(sample + 12u, 4u);
+            const std::int32_t written = gt::host::write_buttons(ctx.gpr[4], ctx.gpr[5], {buttons, analog_x, analog_y});
+            if (written <= 0) {
+                ctx.set_gpr(2, static_cast<std::uint32_t>(written));
+                return;
             }
+            const auto count = static_cast<std::uint32_t>(written);
             // GT: the pad is sampled once per vblank; a second read by the same thread inside one
             // sample period blocks until the next sample (PPSSPP: "ctrl buffer waited"). Without this
             // a GT thread polls in a tight loop and starves every other thread. The period must be the
@@ -4301,20 +3955,12 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
             ctx.set_gpr(2, ctx.gpr[4] == 0u ? 0u : 0x80000107u);
         });
-    runtime.register_hle("sceSuspendForUser", 0x090CCB3Fu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
 
     runtime.register_hle("UtilsForUser", 0x6AD345D7u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
             general_purpose_io = ctx.gpr[4];
             set_success(ctx);
         });
-    auto cache_maintenance = [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-        set_success(ctx);
-    };
-    runtime.register_hle("UtilsForUser", 0x79D1C3FAu, cache_maintenance);
-    runtime.register_hle("UtilsForUser", 0xB435DEC5u, cache_maintenance);
-
     runtime.register_hle("sceUtility", 0x50C4CD57u,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const std::uint32_t parameter = ctx.gpr[4];
@@ -4412,7 +4058,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         });
     runtime.register_hle("sceUtility", 0x1579A159u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, static_cast<std::uint32_t>(next_module_uid++));
+            ctx.set_gpr(2, static_cast<std::uint32_t>(gt::host::new_number()));
         });
     runtime.register_hle("sceUtility", 0x64D50C56u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
@@ -5381,77 +5027,8 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             set_success(ctx);
         });
 
-    runtime.register_hle("ModuleMgrForUser", 0xB7F46618u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto fd = static_cast<std::int32_t>(ctx.gpr[4]);
-            if (!gt::host::is_open(fd)) {
-                ctx.set_gpr(2, 0x80010009u);
-                return;
-            }
-            const std::int32_t uid = next_module_uid++;
-            loaded_modules.emplace(uid, false);
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-    runtime.register_hle("ModuleMgrForUser", 0x50F0C1ECu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto found = loaded_modules.find(uid);
-            if (found == loaded_modules.end()) {
-                ctx.set_gpr(2, 0x8002012Eu);
-                return;
-            }
-            const std::uint32_t status = ctx.gpr[7];
-            if (status != 0u && rt.memory().contains(status, 4u)) rt.memory().store32(status, 0u);
-            found->second = true;
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-    runtime.register_hle("ModuleMgrForUser", 0xD1FF982Au,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            const auto found = loaded_modules.find(uid);
-            if (found == loaded_modules.end()) {
-                ctx.set_gpr(2, 0x8002012Eu);
-                return;
-            }
-            const std::uint32_t status = ctx.gpr[7];
-            if (status != 0u && rt.memory().contains(status, 4u)) rt.memory().store32(status, 0u);
-            found->second = false;
-            ctx.set_gpr(2, 0u);
-        });
-    runtime.register_hle("ModuleMgrForUser", 0x2E0911AAu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const auto uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            ctx.set_gpr(2, loaded_modules.erase(uid) == 1u ? 0u : 0x8002012Eu);
-        });
-
-    runtime.register_hle("scePower", 0x04B7766Eu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-    runtime.register_hle("scePower", 0xDFA8BAF8u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
-
     runtime.register_hle("sceWlanDrv", 0xD7763699u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0u); });
-
-    runtime.register_hle("UtilsForUser", 0x27CC57F0u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto seconds = static_cast<std::uint32_t>(guest_wall_clock_us() / 1000000ull);  // GT_FIXED_CLOCK
-            if (ctx.gpr[4] != 0u && rt.memory().contains(ctx.gpr[4], 4u)) rt.memory().store32(ctx.gpr[4], seconds);
-            ctx.set_gpr(2, seconds);
-        });
-    runtime.register_hle("UtilsForUser", 0x71EC4271u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto micros = guest_wall_clock_us();  // GT_FIXED_CLOCK
-            if (ctx.gpr[4] != 0u && rt.memory().contains(ctx.gpr[4], 8u)) {
-                rt.memory().store32(ctx.gpr[4], static_cast<std::uint32_t>(micros / 1000000));
-                rt.memory().store32(ctx.gpr[4] + 4u, static_cast<std::uint32_t>(micros % 1000000));
-            }
-            if (ctx.gpr[5] != 0u && rt.memory().contains(ctx.gpr[5], 8u)) rt.memory().zero(ctx.gpr[5], 8u);
-            set_success(ctx);
-        });
-    runtime.register_hle("UtilsForUser", 0x91E4F6A7u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, static_cast<std::uint32_t>(virtual_time_us));
-        });
 
     runtime.register_hle("sceRtc", 0x6FF40ACCu,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -5501,12 +5078,12 @@ namespace gt {
 
 KernelReplayState save_kernel_replay_state() {
     KernelReplayState state;
-    for (const auto &[uid, block] : lcs::g_memory_blocks) state.blocks.push_back({uid, {block.address, block.size}});
-    std::sort(state.blocks.begin(), state.blocks.end());
-    for (const auto &range : lcs::g_free_memory_ranges) state.free_ranges.push_back({range.address, range.size});
-    state.next_address = lcs::partition_table.next_address;
-    state.next_uid = lcs::partition_table.next_uid;
-    state.next_stack_top = lcs::thread_table.next_stack_top;
+    const host::UserMemory &memory = host::user_memory();
+    for (const auto &[number, block] : memory.blocks) state.blocks.push_back({number, {block.address, block.bytes}});
+    for (const auto &hole : memory.holes) state.free_ranges.push_back({hole.address, hole.bytes});
+    state.next_address = memory.low;
+    state.next_uid = memory.next_number;
+    state.next_stack_top = memory.high;
     for (const auto &[uid, thread] : lcs::thread_table.threads) state.thread_priorities.push_back({uid, thread.priority});
     std::sort(state.thread_priorities.begin(), state.thread_priorities.end());
     state.next_lwmutex_uid = lcs::g_next_lwmutex_uid;
@@ -5516,13 +5093,14 @@ KernelReplayState save_kernel_replay_state() {
 }
 
 void restore_kernel_replay_state(const KernelReplayState &state) {
-    lcs::g_memory_blocks.clear();
-    for (const auto &[uid, block] : state.blocks) lcs::g_memory_blocks.emplace(uid, lcs::MemoryBlock{block.first, block.second});
-    lcs::g_free_memory_ranges.clear();
-    for (const auto &[address, size] : state.free_ranges) lcs::g_free_memory_ranges.push_back(lcs::MemoryBlock{address, size});
-    lcs::partition_table.next_address = state.next_address;
-    lcs::partition_table.next_uid = state.next_uid;
-    lcs::thread_table.next_stack_top = state.next_stack_top;
+    host::UserMemory &memory = host::user_memory();
+    memory.blocks.clear();
+    for (const auto &[number, block] : state.blocks) memory.blocks.emplace(number, host::Piece{block.first, block.second});
+    memory.holes.clear();
+    for (const auto &[address, bytes] : state.free_ranges) memory.holes.push_back({address, bytes});
+    memory.low = state.next_address;
+    memory.next_number = state.next_uid;
+    memory.high = state.next_stack_top;
     for (const auto &[uid, priority] : state.thread_priorities) {
         const auto thread = lcs::thread_table.threads.find(uid);
         if (thread != lcs::thread_table.threads.end()) thread->second.priority = priority;
@@ -5541,6 +5119,7 @@ void restore_kernel_replay_state(const KernelReplayState &state) {
 
 namespace gt {
 void wait_for_ge_idle() { lcs::ge_worker_wait_idle(); }
+std::uint64_t host::microseconds() { return lcs::virtual_time_us; }
 
 std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
     std::vector<std::pair<std::uint32_t, std::uint32_t>> stacks;
@@ -5548,8 +5127,8 @@ std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
         if (thread.stack_bottom != 0u) stacks.emplace_back(thread.stack_bottom, thread.stack_top);
     for (const auto &block : lcs::thread_table.free_stacks) stacks.emplace_back(block.bottom, block.top);
     // The last stacks to be given back are free memory again: nobody owns it, and it holds what those threads left.
-    const std::uint32_t free_from = std::max(lcs::partition_table.next_address, lcs::thread_table.lowest_stack);
-    if (free_from < lcs::thread_table.next_stack_top) stacks.emplace_back(free_from, lcs::thread_table.next_stack_top);
+    const std::uint32_t free_from = std::max(gt::host::user_memory().low, lcs::thread_table.lowest_stack);
+    if (free_from < gt::host::user_memory().high) stacks.emplace_back(free_from, gt::host::user_memory().high);
     return stacks;
 }
 

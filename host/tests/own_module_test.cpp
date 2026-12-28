@@ -1,6 +1,9 @@
 // Unit tests for what the game asks about its own program (host/own_module.hpp) and about its stacks (host/thread_stack.hpp).
 // Plain executable, run by CTest. With a path, it also describes that program: the user's own EBOOT.
 #include "own_module.hpp"
+#include "platform/answers.hpp"
+#include "platform/modules.hpp"
+#include "platform_stand_in.hpp"
 #include "thread_stack.hpp"
 
 #include <cstdio>
@@ -69,26 +72,18 @@ int main(int argc, char **argv) {
 
     psprecomp::Runtime rt;
     auto &memory = rt.memory();
-    install(rt, module);
-    const auto call = [&](std::uint32_t number, std::uint32_t a0, std::uint32_t a1 = 0u, std::uint32_t a2 = 0u, const char *library = "ModuleMgrForUser") {
-        auto ctx = rt.cpu();
-        ctx.set_gpr(4, a0);
-        ctx.set_gpr(5, a1);
-        ctx.set_gpr(6, a2);
-        rt.invoke_import(library, number, ctx);
-        return ctx.gpr[2];
-    };
-    constexpr std::uint32_t kIdList = 0x644395E2u, kQuery = 0x748CBED9u;
+    gt::host::start_console(rt);
+    gt::host::set_program(module);
 
     memory.store32(kIds, 0xAAAAAAAAu), memory.store32(kIds + 4u, 0xBBBBBBBBu);
-    check(call(kIdList, kIds, 0x40u, kCount) == 0u && memory.load32(kCount) == 1u && memory.load32(kIds) == kId, "one module");
+    check(gt::host::get_module_id_list(kIds, 0x40u, kCount) == 0 && memory.load32(kCount) == 1u && memory.load32(kIds) == kId, "one module");
     check(memory.load32(kIds + 4u) == 0xBBBBBBBBu, "nothing after it");
     memory.store32(kIds, 0xAAAAAAAAu);
-    check(call(kIdList, kIds, 0u, kCount) == 0u && memory.load32(kCount) == 1u && memory.load32(kIds) == 0xAAAAAAAAu, "without room, only how many");
+    check(gt::host::get_module_id_list(kIds, 0u, kCount) == 0 && memory.load32(kCount) == 1u && memory.load32(kIds) == 0xAAAAAAAAu, "without room, only how many");
 
     memory.zero(kInfo, 0x80u);
     memory.store32(kInfo, 0x60u);
-    check(call(kQuery, kId, kInfo) == 0u, "what the module is");
+    check(gt::host::query_module_info(kId, kInfo) == 0, "what the module is");
     check(memory.load32(kInfo) == 0x60u && memory.load8(kInfo + 4u) == 2u, "the number of parts");
     check(memory.load32(kInfo + 8u) == kBase && memory.load32(kInfo + 12u) == kBase + 0x80u && memory.load32(kInfo + 16u) == 0u, "where they are");
     check(memory.load32(kInfo + 0x18u) == 0x60u && memory.load32(kInfo + 0x1Cu) == 0x120u && memory.load32(kInfo + 0x20u) == 0u, "how long");
@@ -101,17 +96,16 @@ int main(int argc, char **argv) {
           "attributes, version and name");
     memory.zero(kInfo, 0x80u);
     memory.store32(kInfo, 0x40u);
-    check(call(kQuery, kId, kInfo) == 0u && memory.load32(kInfo + 0x40u) == 0u && memory.load32(kInfo + 0x44u) == 0u, "the older record has no name");
-    check(call(kQuery, 0x113u, kInfo) == 0x8002012Eu, "another module is not there");
-    check(call(kQuery, kId, 0u) == 0xFFFFFFFFu, "no record to fill in");
+    check(gt::host::query_module_info(kId, kInfo) == 0 && memory.load32(kInfo + 0x40u) == 0u && memory.load32(kInfo + 0x44u) == 0u, "the older record has no name");
+    check(gt::host::query_module_info(0x113u, kInfo) == static_cast<gt::s32>(0x8002012Eu), "another module is not there");
+    check(gt::host::query_module_info(kId, 0u) == -1, "no record to fill in");
 
     check(!rt.stopped(), "the game still runs");
-    call(0x05572A5Fu, 0u, 0u, 0u, "LoadExecForUser");
+    gt::host::exit_game();
     check(rt.stopped() && rt.stop_reason() == kEnded, "sceKernelExitGame ends it");
     psprecomp::Runtime other;
-    install(other, module);
-    auto ctx = other.cpu();
-    other.invoke_import("ModuleMgrForUser", 0x8F2DF740u, ctx);
+    gt::host::start_console(other);
+    gt::host::stop_unload_self_module_with_status(0u, 0u, 0u, 0u, 0u);
     check(other.stopped() && other.stop_reason() == kEnded, "sceKernelStopUnloadSelfModuleWithStatus ends it");
 
     // The stacks: this host fills a new one with 0, and writes the thread's number at its bottom.
