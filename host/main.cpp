@@ -6,6 +6,7 @@
 
 #include "pad_record.hpp"
 #include "diff_harness.hpp"
+#include "fiber.hpp"
 #include "frontend.hpp"
 #include "game_window.hpp"
 #include "import_lists.hpp"
@@ -138,6 +139,9 @@ int main(int argc, char **argv) {
         if (options.decomp == gt::DecompMode::Diff) throw std::runtime_error("this build is for playing: --decomp diff needs one without GT_PLAIN_MEMORY");
         const gt::GameWindow window;
         psprecomp::Runtime runtime(window.ram(), window.video());
+        // The local variables of the decompiled functions are in the threads' own stacks: where the game's addresses reach, and known to GuestMemory.
+        runtime.memory().give(gt::GameWindow::kStacks, window.stacks());
+        gt::fiber::stacks_from(window.stacks());
 #else
         psprecomp::Runtime runtime;
 #endif

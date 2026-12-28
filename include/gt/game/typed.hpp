@@ -4,6 +4,7 @@
 
 #include "direct_call.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/locals.hpp"
 
 namespace gt::game::structured {
 
@@ -65,18 +66,22 @@ inline GuestResult call_slot(Game &game, u32 object, u32 slot, std::initializer_
 }
 
 // ---- What a few functions see of the console's registers besides their parameters.
-inline Saved::Saved(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) : Saved(game.rt, game.ctx, frame, slots) {}
-inline SavedAndReloaded::SavedAndReloaded(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
+template <typename AnyFrame>
+inline Saved::Saved(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) : Saved(game.rt, game.ctx, frame, slots) {}
+template <typename AnyFrame>
+inline SavedAndReloaded::SavedAndReloaded(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
     : SavedAndReloaded(game.rt, game.ctx, frame, slots) {}
 inline VisibleRegisters::VisibleRegisters(Game &game) : VisibleRegisters(game.ctx) {}
 // The float registers f20... of the caller in the frame slots where the original's prologue stores them: `count` of them from `offset` on.
-inline void save_floats(Game &game, const GuestFrame &frame, u32 offset, unsigned count) {
+template <typename AnyFrame>
+inline void save_floats(Game &game, const AnyFrame &frame, u32 offset, unsigned count) {
     for (unsigned n = 0u; n < count; ++n) put_float(game, frame.at(offset + 4u * n), game.ctx.fpr[20u + n]);
 }
 // The same, and the end of the scope reads them back, as the original's epilogue does: a callee that is handed a wild pointer can write over them.
 class SavedFloats {
   public:
-    SavedFloats(Game &game, const GuestFrame &frame, u32 offset, unsigned count) : game_(game), slots_(frame.at(offset)), count_(count) {
+    template <typename AnyFrame>
+    SavedFloats(Game &game, const AnyFrame &frame, u32 offset, unsigned count) : game_(game), slots_(frame.at(offset)), count_(count) {
         save_floats(game, frame, offset, count);
     }
     ~SavedFloats() {

@@ -165,23 +165,27 @@ inline constexpr u32 with_bit_field(u32 value, u32 source, unsigned position, un
 // when a callee throws, the exception unwinder reads the caller's registers back from these slots.
 class Saved {
 public:
-    Saved(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) {
+    template <typename AnyFrame>  // the emulated stack's, or this program's (gt/locals.hpp)
+    Saved(Runtime &rt, AllegrexContext &ctx, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) {
         for (const auto &[reg, offset] : slots) put(rt, frame.at(offset), ctx.gpr[reg]);
     }
-    inline Saved(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
+    template <typename AnyFrame>
+    inline Saved(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
 };
 // As Saved, and the end of the scope reads the registers back from their slots, as the original's epilogue does: a callee that
 // is handed a wild pointer can write over them.
 class SavedAndReloaded {
   public:
-    SavedAndReloaded(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
+    template <typename AnyFrame>
+    SavedAndReloaded(Runtime &rt, AllegrexContext &ctx, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
         : rt_(rt), ctx_(ctx) {
         for (const auto &[reg, offset] : slots) {
             put(rt, frame.at(offset), ctx.gpr[reg]);
             slots_[count_++] = {reg, frame.at(offset)};
         }
     }
-    inline SavedAndReloaded(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
+    template <typename AnyFrame>
+    inline SavedAndReloaded(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
     ~SavedAndReloaded() {
         for (unsigned n = 0u; n < count_; ++n) ctx_.gpr[slots_[n].first] = word(rt_, slots_[n].second);
     }

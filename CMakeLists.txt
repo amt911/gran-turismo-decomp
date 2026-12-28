@@ -88,6 +88,10 @@ if(GT_PLAIN_MEMORY)
     if(GT_POINTER_BASE)
         add_compile_definitions(GT_POINTER_BASE)
     endif()
+    set(GT_FRAME_PATTERN "" CACHE STRING "A byte that fills each function's local variables at its start: shows who reads one before writing it")
+    if(NOT GT_FRAME_PATTERN STREQUAL "")
+        add_compile_definitions(GT_FRAME_PATTERN=${GT_FRAME_PATTERN})
+    endif()
 elseif(GT_POINTER_BASE)
     message(FATAL_ERROR "GT_POINTER_BASE is a kind of GT_PLAIN_MEMORY")
 endif()
@@ -533,6 +537,7 @@ add_executable(fiber_tests host/tests/fiber_test.cpp host/guest_call.cpp host/fi
 target_include_directories(fiber_tests PRIVATE host)
 target_link_libraries(fiber_tests PRIVATE psprecomp_core)
 add_test(NAME fiber COMMAND fiber_tests)
+add_test(NAME fiber_placed COMMAND fiber_tests placed)
 
 # Branch coverage of chosen decompiled sources (tools.decomp_gate coverage): the listed files (relative to the
 # repository root) are compiled with LLVM source-based coverage and the executables link its runtime. Empty

@@ -6043,6 +6043,14 @@ void restore_kernel_replay_state(const KernelReplayState &state) {
 namespace gt {
 void wait_for_ge_idle() { lcs::ge_worker_wait_idle(); }
 
+std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> stacks;
+    for (const auto &[uid, thread] : lcs::thread_table.threads)
+        if (thread.stack_bottom != 0u) stacks.emplace_back(thread.stack_bottom, thread.stack_top);
+    for (const auto &block : lcs::thread_table.free_stacks) stacks.emplace_back(block.bottom, block.top);
+    return stacks;
+}
+
 // The PSP threads and where each one stands, for a run that stalls (a pad WAIT that timed out): a deadlocked game
 // still counts vblanks on another thread, so the stall shows here and not in the [pad] line.
 void kernel_thread_report() {

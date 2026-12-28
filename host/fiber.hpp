@@ -12,6 +12,7 @@
 #include "psprecomp/runtime.hpp"
 
 #include <cstdint>
+#include <span>
 
 namespace gt::fiber {
 
@@ -27,6 +28,10 @@ void run(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, DecompiledFn f
 bool on_fiber() noexcept;
 std::uint32_t return_address() noexcept;
 void suspend(psprecomp::AllegrexContext &local);
+
+// Takes the stacks of the fibers from this memory from now on, 1 MB for each, instead of asking the system. The plain form of the game's memory needs
+// it: a local variable of a decompiled function has an address that the game can hold (host/game_window.hpp). Without room the program stops.
+void stacks_from(std::span<std::uint8_t> area) noexcept;
 
 // Fibers created and suspensions so far (for the --decomp report).
 std::size_t created() noexcept;

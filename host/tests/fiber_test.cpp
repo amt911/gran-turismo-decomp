@@ -7,8 +7,10 @@
 #include <csignal>
 #include <cstdio>
 #include <cstring>
+#include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <vector>
 
 namespace {
 
@@ -63,7 +65,44 @@ void decompiled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 } // namespace
 
-int main() {
+// Fibers whose stacks the caller places: in the plain form a local variable needs an address of the game.
+int placed_stacks() {
+    constexpr std::size_t kArea = 3u * 1024u * 1024u;
+    auto *area = static_cast<std::uint8_t *>(mmap(nullptr, kArea, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0));
+    gt::fiber::stacks_from({area, kArea});
+    psprecomp::Runtime rt;
+    rt.register_function(kBlocking, &blocking, "test_blocking");
+    static std::vector<const void *> variables;
+    const auto start = [&] {
+        psprecomp::AllegrexContext ctx{};
+        ctx.gpr[31] = kCallerReturn;
+        psprecomp::set_runtime_thread_identity(1, "A");
+        gt::fiber::run(rt, ctx, [](psprecomp::Runtime &runtime, psprecomp::AllegrexContext &c) {
+            volatile int variable = 1;
+            variables.push_back(const_cast<const int *>(&variable));
+            gt::call_guest(runtime, c, kBlocking, {});  // never comes back: the fiber stays in use
+        }, kEntry);
+    };
+    start();
+    start();
+    const auto *first = static_cast<const std::uint8_t *>(variables[0]), *second = static_cast<const std::uint8_t *>(variables[1]);
+    check(first >= area && first < area + kArea && second >= area && second < area + kArea, "the stacks are in the area");
+    check(first - second >= 1024 * 1024 || second - first >= 1024 * 1024, "one after the other");
+    std::fflush(nullptr);
+    const pid_t child = fork();
+    if (child == 0) {
+        std::freopen("/dev/null", "w", stderr);
+        for (int i = 0; i < 4; ++i) start();
+        _exit(0);
+    }
+    int status = 0;
+    waitpid(child, &status, 0);
+    check(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT, "with no room for another one the program stops");
+    return failures;
+}
+
+int main(int argc, char **) {
+    if (argc > 1) return placed_stacks() == 0 ? 0 : 1;
     psprecomp::Runtime rt;
     rt.register_function(kBlocking, &blocking, "test_blocking");
     rt.register_function(kAfterWake, &after_wake, "test_after_wake");

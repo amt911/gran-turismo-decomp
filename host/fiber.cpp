@@ -15,6 +15,7 @@ namespace gt::fiber {
 namespace {
 
 constexpr std::size_t kStackBytes = 2u * 1024u * 1024u;  // recompiled code runs nested on it too
+constexpr std::size_t kPage = 4096u, kPlacedBytes = 1024u * 1024u;  // with the guard page
 // Each fiber's return address. Below guest RAM, so the runtime keeps it out of its direct tables
 // (like its own 0x0 / 0x4 thread and callback returns).
 constexpr std::uint32_t kReturnBase = 0x00000100u;
@@ -22,7 +23,8 @@ constexpr std::uint32_t kReturnBase = 0x00000100u;
 struct Fiber {
     ucontext_t context{};
     ucontext_t *parent{};                 // where to switch when done or suspended
-    char *stack{};  // mmap'd: a PROT_NONE guard page below kStackBytes (an overflow faults at once)
+    char *stack{};  // a PROT_NONE guard page is below it (an overflow faults at once)
+    std::size_t bytes{};
     std::uint32_t id{};
     psprecomp::Runtime *rt{};
     psprecomp::AllegrexContext *live{};   // the runtime's context
@@ -37,6 +39,8 @@ struct Fiber {
 std::vector<std::unique_ptr<Fiber>> g_fibers;  // index = id
 std::vector<Fiber *> g_free;
 Fiber *g_current = nullptr;
+std::span<std::uint8_t> g_area;  // what is left of stacks_from
+bool g_placed = false;
 std::uint64_t g_suspensions = 0u;
 
 std::uint32_t return_of(const Fiber &f) { return kReturnBase + f.id * 8u; }
@@ -89,13 +93,20 @@ Fiber &acquire(psprecomp::Runtime &rt) {
     }
     auto fiber = std::make_unique<Fiber>();
     fiber->id = static_cast<std::uint32_t>(g_fibers.size());
-    const std::size_t page = 4096u;
-    void *block = mmap(nullptr, kStackBytes + page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-    if (block == MAP_FAILED || mprotect(block, page, PROT_NONE) != 0) {
-        std::fprintf(stderr, "[fiber] stack allocation failed\n");
+    void *block = MAP_FAILED;
+    if (!g_placed) {
+        fiber->bytes = kStackBytes;
+        block = mmap(nullptr, kStackBytes + kPage, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    } else if (g_area.size() >= kPlacedBytes) {
+        fiber->bytes = kPlacedBytes - kPage;
+        block = g_area.data();
+        g_area = g_area.subspan(kPlacedBytes);
+    }
+    if (block == MAP_FAILED || mprotect(block, kPage, PROT_NONE) != 0) {
+        std::fprintf(stderr, "[fiber] no room for the stack of fiber %zu\n", g_fibers.size());
         std::abort();
     }
-    fiber->stack = static_cast<char *>(block) + page;  // zero pages, committed on use
+    fiber->stack = static_cast<char *>(block) + kPage;  // zero pages, committed on use
     rt.register_function(return_of(*fiber), &resume_at_return, "fiber_return");
     g_fibers.push_back(std::move(fiber));
     return *g_fibers.back();
@@ -120,10 +131,15 @@ void run(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, DecompiledFn f
     f.suspended = false;
     getcontext(&f.context);
     f.context.uc_stack.ss_sp = f.stack;
-    f.context.uc_stack.ss_size = kStackBytes;
+    f.context.uc_stack.ss_size = f.bytes;
     f.context.uc_link = nullptr;
     makecontext(&f.context, &fiber_main, 0);
     switch_into(f);
+}
+
+void stacks_from(std::span<std::uint8_t> area) noexcept {
+    g_area = area;
+    g_placed = true;
 }
 
 bool on_fiber() noexcept { return g_current != nullptr; }
@@ -133,8 +149,8 @@ std::size_t max_stack_used() noexcept {  // mmap'd stacks start zeroed: the lowe
     std::size_t most = 0u;
     for (const auto &f : g_fibers) {
         std::size_t i = 0u;
-        while (i < kStackBytes && f->stack[i] == 0) i += 64u;
-        if (kStackBytes - i > most) most = kStackBytes - i;
+        while (i < f->bytes && f->stack[i] == 0) i += 64u;
+        if (f->bytes - i > most) most = f->bytes - i;
     }
     return most;
 }

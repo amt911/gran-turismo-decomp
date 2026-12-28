@@ -2,6 +2,8 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
+#include <utility>
 
 namespace psprecomp {
 class Runtime;
@@ -22,5 +24,6 @@ void pad_script_note_virtual_time(std::uint64_t microseconds);
 std::uint64_t pad_script_vblanks();
 std::uint64_t pad_script_done_vblank();  // the vblank the GT_PAD script finished at, 0 before
 void kernel_thread_report();  // host/gt_kernel.cpp: the PSP threads, printed when a WAIT times out  // vblank waits so far: the clock GT_PAD times are written in
+std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks();  // host/gt_kernel.cpp: from, to; in use or given back
 
 } // namespace gt

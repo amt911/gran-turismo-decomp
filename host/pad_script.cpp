@@ -150,6 +150,9 @@ void ram_dump(psprecomp::Runtime &runtime, std::uint64_t vblank) {
     std::filesystem::create_directories(plan.directory);
     std::ofstream out(std::filesystem::path(plan.directory) / ("ram_" + std::to_string(vblank) + ".bin"), std::ios::binary);
     out.write(reinterpret_cast<const char *>(bytes), static_cast<std::streamsize>(kEnd - kBase));
+    // Where the emulated stacks are: tools/compare_memory.py leaves them out.
+    std::ofstream stacks(std::filesystem::path(plan.directory) / ("stacks_" + std::to_string(vblank) + ".txt"));
+    for (const auto &[from, to] : kernel_thread_stacks()) stacks << std::hex << from << ' ' << to << '\n';
     std::fprintf(stderr, "[ram-dump] vblank %llu\n", static_cast<unsigned long long>(vblank));
 }
 

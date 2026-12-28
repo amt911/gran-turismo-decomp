@@ -29,6 +29,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -151,6 +152,7 @@ struct Field<T, Offset> : Access<Field<T, Offset>, T> {
         return *this;
     }
     const Field &operator=(T value) const { return set(value); }
+    Ptr<T> operator&() const { return object + Offset; }
     const Field &operator=(const Field &other) const { return set(other.get()); }
 };
 
@@ -165,6 +167,7 @@ struct Field<BigEndian<V>, Offset> : Access<Field<BigEndian<V>, Offset>, V> {
         return *this;
     }
     const Field &operator=(V value) const { return set(value); }
+    Ptr<BigEndian<V>> operator&() const { return object + Offset; }
     const Field &operator=(const Field &other) const { return set(other.get()); }
 };
 
@@ -179,6 +182,7 @@ struct Field<Ptr<T>, Offset> {
     auto operator->() const { return get().operator->(); }
     decltype(auto) operator*() const { return *get(); }
     decltype(auto) operator[](u32 index) const { return get()[index]; }
+    Ptr<Ptr<T>> operator&() const { return object + Offset; }
     const Field &operator=(Ptr<T> value) const {
         store<u32>(object + Offset, value.address);
         return *this;
@@ -220,7 +224,7 @@ struct Ptr {
     auto operator->() const {
         struct Arrow {
             typename detail::Member<T, 0u>::type object;
-            const auto *operator->() const { return &object; }
+            const auto *operator->() const { return std::addressof(object); }
         };
         return Arrow{typename detail::Member<T, 0u>::type{address}};
     }
@@ -278,7 +282,8 @@ detail::Field<u32, Offset> bits(const detail::Field<float, Offset> &field) {
 #define GT_STRUCT_BEGIN(Name, bytes)                                         \
     ::gt::u32 gt_object;                                                     \
     using gt_type = Name;                                                    \
-    static constexpr ::gt::u32 gt_bytes = bytes, gt_offset = GtOffset;
+    static constexpr ::gt::u32 gt_bytes = bytes, gt_offset = GtOffset;        \
+    ::gt::Ptr<Name> operator&() const { return gt_object + GtOffset; }
 #define GT_MEMBER(T, name, offset)     \
     GT_MEMBER_CHECK(T, name, offset);  \
     typename ::gt::detail::Member<T, GtOffset + (offset)>::type name
@@ -303,6 +308,9 @@ struct Gap {
 };
 template <typename Of>
 struct Gap<0u, Of> {};
+
+template <typename T>
+struct Stored;  // how a field of type T is kept
 
 // The word that holds a float.
 struct Bits {
@@ -344,6 +352,9 @@ struct Ptr {
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
     constexpr Ptr(std::nullptr_t) : address(0u) {}
     Ptr(const detail::Bits &at) : address(at) {}
+    template <typename Object>
+        requires std::same_as<Object, typename detail::Stored<T>::type>
+    Ptr(const Object *object) : address(static_cast<u32>(reinterpret_cast<std::uintptr_t>(object) - detail::window)) {}
     constexpr operator u32() const { return address; }
 
     T *operator->() const { return detail::host<T>(address); }

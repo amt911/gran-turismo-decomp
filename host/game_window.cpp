@@ -18,6 +18,7 @@ namespace gt {
 namespace {
 
 constexpr std::uint32_t kRam = 0x08000000u, kVideo = 0x04000000u, kVideoBytes = 2u * 1024u * 1024u, kVideoTimes = 4u;
+constexpr std::uint32_t kStacksBytes = 64u * 1024u * 1024u;
 constexpr std::array<std::uint32_t, 3> kViews{0u, 0x40000000u, 0x80000000u};
 #ifdef GT_POINTER_BASE
 constexpr std::uint64_t kWindowBytes = 0x100000000u + 0x1000000u;  // every address, and a field after the last one
@@ -43,8 +44,14 @@ Block new_block(std::size_t bytes) {
     return block;
 }
 void close_block(Block block) { CloseHandle(block); }
-bool map(Block block, std::uint8_t *at, std::size_t bytes) { return MapViewOfFileEx(block, FILE_MAP_ALL_ACCESS, 0u, 0u, bytes, at) == at; }
-void unmap(std::span<std::uint8_t> view) { UnmapViewOfFile(view.data()); }
+const Block kNoBlock = nullptr;  // memory of one place alone
+bool map(Block block, std::uint8_t *at, std::size_t bytes) {
+    if (block == kNoBlock) return VirtualAlloc(at, bytes, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) == at;
+    return MapViewOfFileEx(block, FILE_MAP_ALL_ACCESS, 0u, 0u, bytes, at) == at;
+}
+void unmap(std::span<std::uint8_t> view) {
+    if (!UnmapViewOfFile(view.data())) VirtualFree(view.data(), 0u, MEM_RELEASE);
+}
 
 #else
 
@@ -55,19 +62,21 @@ Block new_block(std::size_t bytes) {
     return block;
 }
 void close_block(Block block) { close(block); }
+constexpr Block kNoBlock = -1;  // memory of one place alone, which is taken as it is used
 bool map(Block block, std::uint8_t *at, std::size_t bytes) {
 #ifdef GT_POINTER_BASE
     constexpr int kPlace = MAP_FIXED;  // inside the window, which is ours
 #else
     constexpr int kPlace = MAP_FIXED_NOREPLACE;
 #endif
-    void *got = mmap(at, bytes, PROT_READ | PROT_WRITE, MAP_SHARED | kPlace, block, 0);
+    const int kind = block == kNoBlock ? MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE : MAP_SHARED;
+    void *got = mmap(at, bytes, PROT_READ | PROT_WRITE, kind | kPlace, block, 0);
     if (got == MAP_FAILED) return false;
     if (got != at) {  // a kernel older than MAP_FIXED_NOREPLACE takes the address as a wish
         munmap(got, bytes);
         return false;
     }
-    madvise(got, bytes, MADV_HUGEPAGE);
+    if (block != kNoBlock) madvise(got, bytes, MADV_HUGEPAGE);
     return true;
 }
 void unmap(std::span<std::uint8_t> view) { munmap(view.data(), view.size()); }
@@ -100,6 +109,7 @@ GameWindow::GameWindow(std::uint32_t ram_bytes) {
         need(ram, view + kRam, ram_bytes);
         for (std::uint32_t i = 0u; i < kVideoTimes; ++i) need(video, view + kVideo + i * kVideoBytes, kVideoBytes);
     }
+    need(kNoBlock, kStacks, kStacksBytes);
     close_block(ram);
     close_block(video);
     if (failed != 0u) {
@@ -108,6 +118,7 @@ GameWindow::GameWindow(std::uint32_t ram_bytes) {
     }
     ram_ = views_[0];
     video_ = views_[1];
+    stacks_ = views_[view_count_ - 1u];
 }
 
 GameWindow::~GameWindow() { release(); }
