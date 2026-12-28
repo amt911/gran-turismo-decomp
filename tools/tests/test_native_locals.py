@@ -192,3 +192,9 @@ def test_a_float_that_was_moved_as_a_word():
 def test_a_place_used_before_it_gets_its_name_stays():
     lines = ["put(game, frame.at(4u), 1u);", "const u32 a = frame.at(4u);", "return word(game, a);"]
     assert body(*lines) == ["GT_FRAME(0x20u);", *lines]
+
+
+def test_one_place_that_two_blocks_use_as_two_types_has_one_name_only():
+    lines = ["put(game, frame.at(8u), 1u);", "{", "const u32 found = frame.at(4u);", "takes_word(game, found);", "takes_pair(game, frame.at(8u), 1u);", "}", "return word(game, frame.at(8u));"]
+    text = "\n".join(body(*lines))
+    assert text.count("GT_LOCAL(") == text.count("local_8, 8u);") + 1 and text.count("local_8, 8u);") == 1

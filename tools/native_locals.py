@@ -402,14 +402,15 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
         scope = _read(clean[start:end], number(frame[2]), takes)
         variables = [v for unit in scope.units for v in _variables(scope, unit, known, done.left)]
         edits: list[tuple[int, int, str]] = []
-        lines: set[tuple[int, str]] = set()
+        lines: dict[str, tuple[int, str]] = {}
         for v in variables:
             text = f"{v.offset:#x}".replace("0x", "0x").upper().replace("0X", "0x") + "u" if v.offset > 9 else f"{v.offset}u"
             line = f"GT_LOCAL({v.kind}, {v.name}, {text});"
             if v.declared:
                 edits.append((*v.declared, line))
-            else:
-                lines.add((v.offset, line))
+            elif lines.setdefault(v.name, (v.offset, line)) != (v.offset, line):  # another block has another type there
+                done.left["two types take its address"] += len({u.offset for u in v.uses})
+                continue
             for u in v.uses:
                 new = _written(v, u, known)
                 if u.what == "store":
@@ -427,7 +428,7 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
         for a, b, new in sorted(edits, reverse=True):
             body = body[:a] + new + body[b:]
         used |= {known.page[v.kind] for v in variables if v.kind in known.page}
-        done.text = done.text[:start] + "".join(f"\n{frame[1]}{line}" for _, line in sorted(lines)) + body + done.text[end:]
+        done.text = done.text[:start] + "".join(f"\n{frame[1]}{line}" for _, line in sorted(lines.values())) + body + done.text[end:]
     if wanted := "".join(line for page in sorted(used) if (line := f'#include "gt/types/{page}"\n') not in source):
         first = done.text.index("#include")
         done.text = done.text[:first] + wanted + done.text[first:]
