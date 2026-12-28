@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
 // Forwards to 0x08BBD0E4 with the eight argument registers a0-t3, after storing a2-t3 in the frame's outgoing slots (a2 is then 0).
 GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, Ptr<Object_08B9BD70> first, u32 second, u32 third, u32 fourth, u32 fifth,
                                               u32 sixth, u32 seventh, u32 eighth)) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);

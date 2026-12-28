@@ -16,7 +16,7 @@ using namespace structured;
 // Unless bit 0x200 of self->flags (+0x58) is set, clears self +0x28, prints `first` with a stacked copy of the six words
 // (0x08A4D79C) and restores self +0x3C. Returns self +0x28 after the print, or 0 when skipped.
 GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8> self, u32 first, u32 w0, u32 w1, u32 w2, u32 w3, u32 w4, u32 w5)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved_registers(game, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
     const u32 block = frame.at(0x28u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AEDA20u, func_08AEDA20, Word, (Game &game, u32 index, u32 compla
     const u32 extra0 = later_argument(game, 6u);
     const u32 extra1 = later_argument(game, 7u);
     constexpr u32 kBlock = 0x08D41AD0u;
-    GT_FRAME(0x10u);
+    GT_SHARED_FRAME(0x10u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     if (signed_of(index) >= 0 && signed_of(index) <= signed_of(word(game, kBlock + 0x47Cu) - 1u)) {
         const Ptr<Object_08AEDA20_result> record = word(game, kBlock + 0x478u) + index * 0x60B0u;

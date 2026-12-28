@@ -165,7 +165,7 @@ GT_FUNCTION(0x08AC960Cu, func_08AC960C, Void, (Game &game, Ptr<Object_08AC9294> 
 GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>, u32 a1, u32 a2)) {
     const u32 first = a1;
     const u32 second = a2;
-    GT_FRAME(0x10u);
+    GT_SHARED_FRAME(0x10u);
     if (first == 0u || second == 0u) {
         return 0x80001000u;
     }

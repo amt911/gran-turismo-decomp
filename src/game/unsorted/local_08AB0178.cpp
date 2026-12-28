@@ -50,7 +50,7 @@ GT_FUNCTION(0x08ACAE20u, func_08ACAE20, Word, (Game &game, u32, u32 file, Ptr<u3
 // Builds a string record on the stack (text, length, callback 0x08B7B5D0, the five variable arguments) and passes it with the
 // stream `to` and the format `form` to 0x08B7F220.
 GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, u32 text, u32 form, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
-    GT_FRAME(0x90u);
+    GT_SHARED_FRAME(0x90u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[5], local_7C, 0x7Cu);
     local_7C[0] = value3;

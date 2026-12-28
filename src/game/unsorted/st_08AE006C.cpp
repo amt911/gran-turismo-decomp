@@ -16,7 +16,7 @@ using namespace structured;
 // then 0x08ADFC5C clamps a1 to [-0x80, 0x80] and 0x08AE1280 is called with the buffer, its result, the message and f12.
 GT_FUNCTION(0x08AE1418u, func_08AE1418, Void,
             (Game &game, u32 format, u32 amount, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7, float value)) {
-    GT_FRAME(0x440u);
+    GT_SHARED_FRAME(0x440u);
     GT_LOCAL(s8, buffer, 0u);
     GT_LOCAL(u32[6], message, 0x428u);
     message[0] = extra2;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AE1418u, func_08AE1418, Void,
 // 0x08AE1280 with the buffer, the volume (f12) clamped and scaled to an integer, the message and f13.
 GT_FUNCTION(0x08AE1498u, func_08AE1498, Void,
             (Game &game, u32 format, u32 extra1, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7, float volume, float value)) {
-    GT_FRAME(0x440u);
+    GT_SHARED_FRAME(0x440u);
     GT_LOCAL(s8, buffer, 0u);
     GT_LOCAL(u32[7], message, 0x424u);
     message[0] = extra1;

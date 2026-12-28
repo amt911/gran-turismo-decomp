@@ -1202,7 +1202,7 @@ GT_FUNCTION(0x08ABE53Cu, func_08ABE53C, Word, (Game &game, u32 low, u32 high, Pt
 // Formats the unpacked form of a 64-bit value (first, second) into buffer: a signed half and five bytes (looks like a date and time),
 // in an order chosen by func_08B49688. A zero value goes to func_08B7C830 with the string at 0x08C906BC instead.
 GT_FUNCTION(0x08ABE8B8u, func_08ABE8B8, Void, (Game &game, u32 first, u32 second, Ptr<u8> buffer, u32 size)) {
-    GT_FRAME(0x60u);
+    GT_SHARED_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_20, 0x20u);
     GT_LOCAL(u32, local_24, 0x24u);

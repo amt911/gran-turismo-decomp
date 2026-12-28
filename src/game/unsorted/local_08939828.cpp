@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B5D6B0u, func_08B5D6B0, Void, (Game &game, Ptr<Object_08B5D3DC> 
 
 // A variadic-style wrapper (spills a2..t3 into its own dead frame): returns func_08C46D6C(object).
 GT_FUNCTION(0x08C46D74u, func_08C46D74, Word, (Game &game, Ptr<Object_08AFD524> object, u32)) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     for (u32 number = 2u; number < 8u; ++number) put(game, frame.at(0x10u + 4u * number), later_argument(game, number));
     return func_08C46D6C(game, object);

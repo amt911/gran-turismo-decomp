@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AC8644u, func_08AC8644, Void, (Game &game, u32 a0)) {
 
 // Sets up the video system: memory blocks, the display set-up, callbacks and the first task.
 GT_FUNCTION(0x08AC864Cu, func_08AC864C, Word, (Game &game)) {
-    GT_FRAME(0x260u);
+    GT_SHARED_FRAME(0x260u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

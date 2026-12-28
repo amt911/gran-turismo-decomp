@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AC4658u, func_08AC4658, Void, (Game &game)) {
 // printf-like: spills the seven variadic words to the stack, formats them with `fmt` into a stack buffer and passes the text
 // to 0x08ADF94C with `f`.
 GT_FUNCTION(0x08ADFA70u, func_08ADFA70, Void, (Game &game, u32 fmt, u32 w1, u32 w2, u32 w3, u32 w4, u32 w5, u32 w6, u32 w7, float f)) {
-    GT_FRAME(0x440u);
+    GT_SHARED_FRAME(0x440u);
     GT_LOCAL(s8, local_0, 0u);
     GT_LOCAL(u32[7], local_424, 0x424u);
     local_424[0] = w1;

@@ -79,7 +79,7 @@ GT_FUNCTION(0x08ABD79Cu, func_08ABD79C, Word, (Game &game)) {
 // Forwards self (a0) and a1 to the virtual slot 0x10 of *self, with a2 pointing at the six words a2..t3 (also passed as
 // the first stack argument at sp+0).
 GT_FUNCTION(0x08ABDEECu, func_08ABDEEC, Word, (Game &game, u32 self, u32 second, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[6], args, 0x28u);
     args[0] = a2;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08ABDEECu, func_08ABDEEC, Word, (Game &game, u32 self, u32 second,
 // bytes) goes to 0x08B3767C with format 0x08CB468C (year, month, day, hour, minute) or, when 0x08B49688(word at
 // 0x08D69524) is nonzero, 0x08CB46A8 (day, month, year, hour, minute).
 GT_FUNCTION(0x08ABE778u, func_08ABE778, Void, (Game &game, u32 low, u32 high, Ptr<u8> buffer, u32 size)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_10, 0x10u);

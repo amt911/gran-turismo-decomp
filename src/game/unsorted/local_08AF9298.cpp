@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B1C7E4u, func_08B1C7E4, Void, (Game &game, Ptr<Object_08B1C500> 
 
 // sprintf(buffer, format, ...): spills the arguments from the third on as a list and passes it to vsprintf.
 GT_FUNCTION(0x08B37640u, gt_libc_sprintf, Word, (Game &game, u32 buffer, u32 format)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{31u, 0x10u}});
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x20u + 4u * n), later_argument(game, n));
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B37640u, gt_libc_sprintf, Word, (Game &game, u32 buffer, u32 for
 
 // snprintf(buffer, size, format, ...): spills the arguments from the fourth on as a list and passes it to vsnprintf.
 GT_FUNCTION(0x08B3767Cu, gt_libc_snprintf, Void, (Game &game, u32 buffer, u32 size, u32 format)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{31u, 0x10u}});
     for (u32 n = 3u; n < 8u; ++n) put(game, frame.at(0x20u + 4u * n), later_argument(game, n));
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B3767Cu, gt_libc_snprintf, Void, (Game &game, u32 buffer, u32 si
 
 // Variadic front end: spills the arguments after the first as a list and calls 08B3A710(object, list).
 GT_FUNCTION(0x08B376B4u, func_08B376B4, Word, (Game &game, u32 object)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{31u, 0x10u}});
     for (u32 n = 1u; n < 8u; ++n) put(game, frame.at(0x20u + 4u * n), later_argument(game, n));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B376B4u, func_08B376B4, Word, (Game &game, u32 object)) {
 
 // Variadic front end: spills the arguments after the first as a list and calls 08B3A6AC(first, list).
 GT_FUNCTION(0x08B3A3D0u, func_08B3A3D0, Void, (Game &game, u32 first)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{31u, 0x10u}});
     for (u32 n = 1u; n < 8u; ++n) put(game, frame.at(0x20u + 4u * n), later_argument(game, n));
@@ -115,13 +115,13 @@ GT_FUNCTION(0x08B796C4u, func_08B796C4, Word, (Game &game)) {
 
 // Variadic stub: only spills the arguments after the first into its own frame.
 GT_FUNCTION(0x08B8E380u, func_08B8E380, Void, (Game &game, u32)) {
-    GT_FRAME(0x20u);
+    GT_SHARED_FRAME(0x20u);
     for (u32 n = 1u; n < 8u; ++n) put(game, frame.at(4u * n), later_argument(game, n));
 }
 
 // Forwards to 08C46DA4 with the second argument sign-extended from 16 bits; the arguments from the fourth on are stored in the frame.
 GT_FUNCTION(0x08C46DACu, func_08C46DAC, Void, (Game &game, Ptr<Object_08C46DA4> first, u32 second, u32)) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     for (u32 n = 3u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     func_08C46DA4(game, first, static_cast<u32>(static_cast<s32>(static_cast<s16>(second))));

@@ -79,7 +79,7 @@ GT_FUNCTION(0x089C3DA8u, func_089C3DA8, Void, (Game &game, u32 matrix, float x, 
 // function at +0x20 with the arguments unchanged.
 GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, Ptr<Object_08A9E224> self, u32 first, u32 second, u32 third, u32 fourth,
                                                u32 fifth, u32 sixth, u32 seventh)) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     const Ptr<Object_08A9E224_table> table = self->f0;
     const u32 variadic = frame.at(0x18u);
     put(game, variadic, second);

@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AB2DC0u, func_08AB2DC0, Word, (Game &game, u32 object, u32 sourc
 // Variadic wrapper: formats into a 0x400-byte buffer and passes it to func_08ADF54C with `self` and `extra`.
 GT_FUNCTION(0x08ADF614u, func_08ADF614, Word, (Game &game, u32 self, u32 format, u32 extra, u32 first, u32 second,
                                                    u32 third, u32 fourth, u32 fifth)) {
-    GT_FRAME(0x430u);
+    GT_SHARED_FRAME(0x430u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u32[5], local_41C, 0x41Cu);
     local_41C[0] = first;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08ADF614u, func_08ADF614, Word, (Game &game, u32 self, u32 format,
 // Variadic wrapper: formats into a 0x100-byte buffer and passes it to func_08AEAA00 with `self`.
 GT_FUNCTION(0x08AEAABCu, func_08AEAABC, Word, (Game &game, u32 self, u32 format, u32 first, u32 second,
                                                    u32 third, u32 fourth, u32 fifth, u32 sixth)) {
-    GT_FRAME(0x130u);
+    GT_SHARED_FRAME(0x130u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u32[6], local_118, 0x118u);
     local_118[0] = first;

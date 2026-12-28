@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BD2B0Cu, func_08BD2B0C, Word, (Game &game, u32 a0, u32 a1)) {
 }
 
 GT_FUNCTION(0x08BD2B48u, func_08BD2B48, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 a1, Ptr<s8>, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x10u);
+    GT_SHARED_FRAME(0x10u);
     self->f0 = 0u;
     self->f4 = 0u;
     self->f8 = 0u;

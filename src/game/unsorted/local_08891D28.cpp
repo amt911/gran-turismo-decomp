@@ -75,7 +75,7 @@ GT_FUNCTION(0x08AA9070u, func_08AA9070, Void, (Game &game, Ptr<Object_08AA9070> 
 
 // printf-style: formats `format` with the other arguments into a 0x100-byte stack buffer and prints it through 0x08ADBD84.
 GT_FUNCTION(0x08ADBE50u, func_08ADBE50, Word, (Game &game, u32 format, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g)) {
-    GT_FRAME(0x130u);
+    GT_SHARED_FRAME(0x130u);
     const u32 values[] = {a, b, c, d, e, f, g};
     u32 offset = 0x114u;
     for (const u32 value : values) {

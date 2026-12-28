@@ -1050,7 +1050,7 @@ GT_FUNCTION(0x08A337F8u, func_08A337F8, Word, (Game &game, u32 self, Ptr<Object_
 // for 0x08B3767C (a0 = frame + 0x12, a1 = 0x80, a2 = 0x08CACD28, a3 = s0, t0 = t0); then 0x08B85EB8 (self, frame + 0x12, frame + 0x10).
 // v0 = self in both cases.
 GT_FUNCTION(0x08A33850u, func_08A33850, Void, (Game &game, u32 self, Ptr<Object_08A331D4> record)) {
-    GT_FRAME(0xC0u);
+    GT_SHARED_FRAME(0xC0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 flag_slot = frame.at(0x11u);

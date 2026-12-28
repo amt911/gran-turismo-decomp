@@ -41,7 +41,7 @@ static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, 
 // Indented printf of the log `self` with `format` and the variadic arguments after it: at a line start it first writes +0x20 tabs;
 // +0x24 remembers whether the format ended in a newline. Returns the end of the format string.
 GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, u32 format)) {
-    GT_FRAME(0x250u);
+    GT_SHARED_FRAME(0x250u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{19u, 0x21Cu}, {17u, 0x214u}, {31u, 0x224u}, {20u, 0x220u}, {18u, 0x218u}, {16u, 0x210u}});
     const u32 line_start = self->f24;

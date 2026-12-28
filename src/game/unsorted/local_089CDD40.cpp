@@ -75,7 +75,7 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> p
     const u32 value_b = later_argument(game, 5u);
     const u32 extra_a = later_argument(game, 6u);
     const u32 extra_b = later_argument(game, 7u);
-    GT_FRAME(0x830u);
+    GT_SHARED_FRAME(0x830u);
     GT_LOCAL(u32[4], local_820, 0x820u);
     local_820[0] = value_a;
     local_820[1] = value_b;

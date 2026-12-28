@@ -86,7 +86,7 @@ GT_FUNCTION(0x089C3DF0u, func_089C3DF0, Void, (Game &game, Ptr<Object_089C3CF0> 
 // Spills a2..a7 to sp+0x418, formats with gt_libc_vsprintf(sp, format, sp+0x418), then calls func_08ADF94C(sp, argument_one, 0.0f).
 GT_FUNCTION(0x08ADFA18u, func_08ADFA18, Void, (Game &game, u32 format, u32 argument_one,
             u32 extra_two, u32 extra_three, u32 extra_four, u32 extra_five, u32 extra_six, u32 extra_seven)) {
-    GT_FRAME(0x430u);
+    GT_SHARED_FRAME(0x430u);
     GT_LOCAL(s8, local_0, 0u);
     GT_LOCAL(u32[6], local_418, 0x418u);
     local_418[0] = extra_two;

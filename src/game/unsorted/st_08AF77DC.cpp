@@ -245,7 +245,7 @@ GT_FUNCTION(0x08AFA6CCu, func_08AFA6CC, Void, (Game &game, u32 self, u32 first, 
 // Formats a name from a1/a2, builds a record from it and the source (a3); if that leaves no error, builds a second one
 // from the source, a0 and a1 * a2 * 12 bytes. v0 = 1 when the record ends as zero.
 GT_FUNCTION(0x08AFC55Cu, func_08AFC55C, Word, (Game &game, u32 data, u32 width, u32 height, u32 source, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x360u);
+    GT_SHARED_FRAME(0x360u);
     GT_LOCAL(Object_08B0EF1C, local_2C0, 0x2C0u);
     GT_LOCAL(Object_08B0EF1C, local_300, 0x300u);
     const u32 name = frame.at(0xC0u);
