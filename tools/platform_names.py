@@ -14,15 +14,13 @@ from __future__ import annotations
 
 import argparse
 import re
-import struct
 import sys
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
-from tools.family_members import _sections
+from tools.import_stubs import imports_of
 from tools.platform_table import TABLE, WIDE, Import, number_of, read_table
-from tools.progress import LOAD_BASE
 from tools.types import masked
 
 HEADERS = Path("include/gt/platform")
@@ -57,24 +55,6 @@ def cxx_name(sony: str) -> str:
     name = re.sub(r"^_*sce(?:Kernel|Io)?", "", sony)
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
     return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
-
-
-def imports_of(elf: bytes) -> list[tuple[int, str, int]]:
-    """(stub, library, number) of each function that the program imports: the tables that the console's loader reads."""
-    sections = [(name, header) for name, header in _sections(elf)]
-
-    def place(address: int) -> int:
-        return next(h[4] + address - h[3] for _, h in sections if h[3] and h[1] != 8 and h[3] <= address < h[3] + h[5])
-
-    found = []
-    table = next(h for name, h in sections if name.startswith(b".lib.stub") and h[5] > 8)
-    at = table[4]
-    while at < table[4] + table[5]:
-        name, _, words, _, count, numbers, stubs = struct.unpack_from("<IIBBHII", elf, at)
-        library = elf[place(name):].split(b"\0", 1)[0].decode()
-        found += [(LOAD_BASE + stubs + 8 * n, library, struct.unpack_from("<I", elf, place(numbers) + 4 * n)[0]) for n in range(count)]
-        at += words * 4
-    return found
 
 
 def problems(table: Mapping[int, Import], program: Iterable[tuple[int, str, int]]) -> list[str]:
