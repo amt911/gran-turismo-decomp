@@ -131,7 +131,9 @@ def _call_around(code: str, at: int) -> tuple[str, int, int] | None:
 
 
 def takes_anything(code: str, start: int, takes: Mapping[str, list[str]]) -> bool:
-    """Is what starts there one of the arguments of a function with `auto... more`? It takes the type it is given, so it must be given a value."""
+    """Is what starts there an argument for `auto... more`, or what a lambda returns? Both take the type they are given, so it must be a value."""
+    if re.search(r"\[[^\][]*\]\([^()]*\) (?:mutable )?\{[^{}]*\breturn $", code[max(0, start - 400):start]):
+        return True
     call = _call_around(code, start)
     known = takes.get(call[0], []) if call else []
     return bool(call and known and known[-1] == "auto..." and call[1] >= len(known) - 1)
