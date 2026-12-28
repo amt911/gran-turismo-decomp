@@ -1331,8 +1331,8 @@ adhoc_init_2B2654::readChar = 0x08AB6564; // adhoc native (registrar 0x383108, i
 adhoc_init_2B29B0::GetMicroSecond = 0x08AB6964; // adhoc native (registrar 0x382fb0, initializer 0x2b29b0)
 adhoc_init_2B2AD0::GetFileModifyTime = 0x08AB6BA0; // adhoc native (registrar 0x382fb0, initializer 0x2b2ad0)
 adhoc_init_2B2AD0::GetFileSize = 0x08AB6E80; // adhoc native (registrar 0x382fb0, initializer 0x2b2ad0)
-gt::libc::page_heap::heap_lock = 0x08B344E0; // hand: j sceKernelLockMutex(m, 1, 0); src/libc/page_heap.cpp
-gt::libc::page_heap::heap_unlock = 0x08B3457C; // hand: j sceKernelUnlockMutex(m, 1)
+gt::libc::page_heap::heap_lock = 0x08B344E0; // hand: j sceKernelLockLwMutex(m, 1, 0); src/libc/page_heap.cpp
+gt::libc::page_heap::heap_unlock = 0x08B3457C; // hand: j sceKernelUnlockLwMutex(m, 1)
 gt::libc::page_heap::size_class = 0x08B34DE0; // hand: memalign's size -> class (43 = own page)
 gt::libc::page_heap::release_page = 0x08B34E44; // hand: frees a page block, returns its descriptor
 gt::libc::page_heap::find_page = 0x08B34FD4; // hand: binary search of the page tables; free/memalign

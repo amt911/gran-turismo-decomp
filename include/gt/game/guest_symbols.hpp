@@ -249,8 +249,8 @@ inline constexpr std::uint32_t new_float_object = 0x08A87EECu;  // (holder*, flo
 inline constexpr std::uint32_t construct_bool = 0x08A973BCu;  // base object ctor, vtable 0x08CBCC00, byte at +0x14
 inline constexpr std::uint32_t new_bool_object = 0x08A97A6Cu;  // (holder*, value & 0xFF) allocates 0x18 bytes; ...
 inline constexpr std::uint32_t crc32 = 0x08B29E88u;  // zlib crc32(crc, buf, len) — IEEE table at 0x08CDA288 (0, ...
-inline constexpr std::uint32_t heap_lock = 0x08B344E0u;  // j sceKernelLockMutex(m, 1, 0); src/libc/page_heap.cpp
-inline constexpr std::uint32_t heap_unlock = 0x08B3457Cu;  // j sceKernelUnlockMutex(m, 1)
+inline constexpr std::uint32_t heap_lock = 0x08B344E0u;  // j sceKernelLockLwMutex(m, 1, 0); src/libc/page_heap.cpp
+inline constexpr std::uint32_t heap_unlock = 0x08B3457Cu;  // j sceKernelUnlockLwMutex(m, 1)
 inline constexpr std::uint32_t size_class = 0x08B34DE0u;  // memalign's size -> class (43 = own page)
 inline constexpr std::uint32_t release_page = 0x08B34E44u;  // frees a page block, returns its descriptor
 inline constexpr std::uint32_t find_page = 0x08B34FD4u;  // binary search of the page tables; free/memalign

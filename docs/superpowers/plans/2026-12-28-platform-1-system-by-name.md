@@ -104,12 +104,15 @@ inline s32 close(Game &game, s32 file) { return signed_of(call_address(game, stu
   Result: of 3,815 functions in the files that changed, 3,590 have the same instructions and 225 do not (three more after the error codes got their sign). 220 of the 228 are the
   same by random inputs; two of them (`08ACAE20`, `08B77524`) pass 0 in the register that `sceIoLseek` does not read, and are the same without it. Eight cannot run in the tool
   (`08AEEB08 08AED010 08AEEEF4 08AEEFD4 08AF0B78 08AEFFE0 08B58EE4 08B5908C`: an instruction it does not have) and were read side by side.
-- [ ] `tools/both_forms.sh` runs with `--trace` and compares the traces. Failing first: a build in which `platform::delay_thread` calls the stub of `delay_thread_cb` has to be told apart.
-- [ ] Three routes in both forms, and the trace of the checked form against the one of main: equal, call by call.
-- [ ] Commit.
+- [x] `tools/both_forms.sh` runs with `--trace` and compares the traces. Failing first: a build in which `platform::delay_thread` calls the stub of `delay_thread_cb` has to be told apart.
+  Ruling: `lock_lw_mutex` for its `_cb` in its place, because the routes call it a million times and hardly wait with `delay_thread`. Told apart by the order of the calls alone.
+- [x] Three routes in both forms, and the trace of the checked form against the one of main: equal, call by call.
+  Result: the checked form of before against the plain form of now, so one comparison covers the names and the two forms. Equal: 13,133,480, 10,269,899 and 11,473,202 calls. The first
+  time the list was cut at four million calls and only a third was compared; the tool now writes them all and says so when it does not. The checked form of now plays in the verdict.
+- [x] Commit.
 
 ### Task 5: close
 
-- [ ] The spec's results, `docs/agents/decomp-workflow.md` (how to call the system in new code), FINDINGS; the wrong names that this corrects in comments
+- [x] The spec's results, `docs/agents/decomp-workflow.md` (how to call the system in new code), FINDINGS; the wrong names that this corrects in comments
   (`0x08C7A8B0` is `sceKernelLockLwMutex`, not `sceKernelLockMutex`; `0x08C7B158` is `sceUsbStop`).
 - [ ] Self-review as a separate pass (no subagents: modo eficiente), pull request with a manual test plan, full verdict.
