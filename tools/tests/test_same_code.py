@@ -177,3 +177,42 @@ def test_a_changed_header_is_said(repo, capsys):
 def test_nothing_to_compare_is_an_error(repo, capsys):
     assert main(["--base", "HEAD"]) == 2
     assert "nothing" in capsys.readouterr().err
+
+
+@pytest.fixture
+def game(repo):
+    """The same with the headers of the game, which every source needs."""
+    (repo / "include/gt/game").mkdir()
+    (repo / "include/gt/types").mkdir()
+    (repo / "include/gt/game/typed.hpp").write_text('#pragma once\n#include "psprecomp/runtime.hpp"\n#include "f.hpp"\n')
+    (repo / "include/gt/vfpu.hpp").write_text("#pragma once\n")
+    (repo / "include/gt/types/0800.hpp").write_text('#pragma once\n#include "gt/game/typed.hpp"\ntemplate <int At> int &cell(Runtime &r) { return r.memory().cells[At]; }\n')
+    (repo / "src/a.cpp").write_text('#include "gt/types/0800.hpp"\nGT_FUNCTION(0x08000010u, func_08000010, Void, (Runtime &r)) { cell<3>(r) = 4; }\n')
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+    git("add", ".")
+    git("commit", "-qm", "two")
+    return repo
+
+
+def test_the_headers_of_the_game_are_compiled_once_for_each_side(game, tmp_path, capsys):
+    assert main(["--base", "HEAD", "src/a.cpp", "src/b.cpp"]) == 0
+    assert "2 functions: 2 same" in capsys.readouterr().out
+    kept = {p: p.stat().st_mtime_ns for p in (tmp_path / "cache").rglob("*.pch")}
+    assert len(kept) == 2
+    assert main(["--base", "HEAD", "src/a.cpp"]) == 0
+    assert {p: p.stat().st_mtime_ns for p in (tmp_path / "cache").rglob("*.pch")} == kept
+
+
+def test_a_changed_header_replaces_the_one_that_was_kept(game, tmp_path, capsys):
+    assert main(["--base", "HEAD", "src/a.cpp"]) == 0
+    path = game / "include/gt/types/0800.hpp"
+    path.write_text(path.read_text().replace("cells[At]", "cells[At + 1]"))
+    assert main(["--base", "HEAD", "src/a.cpp"]) == 0
+    assert "08000010 different src/a.cpp" in capsys.readouterr().out
+    assert len(list((tmp_path / "cache").rglob("*.pch"))) == 2
+
+
+def test_a_header_that_does_not_compile_is_said(game, capsys):
+    (game / "include/gt/types/0801.hpp").write_text("nonsense\n")
+    assert main(["--base", "HEAD", "src/a.cpp"]) == 1
+    assert "0801.hpp" in capsys.readouterr().err
