@@ -1,7 +1,7 @@
 # Platform layer, step 1: the system by name
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (native execution, chosen by the
-> user for this line of work). Steps use checkbox (`- [ ]`) syntax for tracking.
+> user for this line of work). Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** the game's code calls `platform::close(game, file)`, never `call_address(game, 0x08C7A840u, {file})`: no address of a system function is left in `src/`.
 
@@ -45,8 +45,9 @@ Each function of those headers makes the same call as today, so the gate, the re
 | File | What for |
 | --- | --- |
 | `config/platform.tsv` | the 329 functions, one line each |
-| `tools/platform.py`, `tools/tests/test_platform.py` | reads and checks the table, writes the headers, rewrites the calls |
-| `include/gt/platform/{threads,clock,memory,files,modules,sound,films,fonts,screen,controls,dialogs,network,console}.hpp` | generated |
+| `tools/platform_table.py` | reads the table (also for `tools.signatures` and `tools.call_audit`) |
+| `tools/platform_names.py`, `tools/tests/test_platform_names.py` | checks the table, writes the headers, rewrites the calls (`platform` is a module of Python) |
+| `include/gt/platform/{threads,clock,memory,files,modules,sound,films,fonts,screen,controls,dialogs,network,machine}.hpp` | generated |
 | `tools/both_forms.sh` | also compares the order of the system calls |
 
 ### Task 1: the table
@@ -59,12 +60,12 @@ Columns: stub, library, number, Sony's name, proof (`sha1` or where it comes fro
 The C++ name: without `__`, `sce`, and then `Kernel` or `Io`, in snake_case (`sceIoClose` → `close`, `__sceSasSetPitch` → `sas_set_pitch`). By hand where a C
 library has it as a macro (`stdin` → `standard_input`, `printf` → `print`) and for the eight without a name (`preacc_049d3ece`).
 
-- [ ] Failing tests: `number_of("sceIoClose") == 0x810C4BC3`; a line whose name does not give its number is a problem; one that says `sha1` and is wrong too; an import of the
+- [x] Failing tests: `number_of("sceIoClose") == 0x810C4BC3`; a line whose name does not give its number is a problem; one that says `sha1` and is wrong too; an import of the
   program that is not in the table, one that is not in the program, and two with the same C++ name are problems.
-- [ ] Implement; fill the table from the lists used for the measurements above. The names of the arguments come from the comments of `host/gt_kernel.cpp` where they
+- [x] Implement; fill the table from the lists used for the measurements above. The names of the arguments come from the comments of `host/gt_kernel.cpp` where they
   exist and are `a0`, `a1`… where not.
-- [ ] `tools.signatures` and `tools.call_audit` read it; `config/import_arguments.tsv` deleted. Expected: `tools.signatures --check` clean, `tools.call_audit` the same 3 findings.
-- [ ] Commit.
+- [x] `tools.signatures` and `tools.call_audit` read it; `config/import_arguments.tsv` deleted. Expected: `tools.signatures --check` clean, `tools.call_audit` the same 3 findings.
+- [x] Commit.
 
 ### Task 2: the headers
 
@@ -76,26 +77,26 @@ namespace stub { inline constexpr u32 close = 0x08C7A840u; }
 inline s32 close(Game &game, s32 file) { return signed_of(call_address(game, stub::close, {static_cast<u32>(file)}).v0); }
 ```
 
-- [ ] Failing tests of `header(area, table) -> str`: the one above, word for word; `lseek(Game &game, s32 file, u64 offset, s32 whence)` passes
+- [x] Failing tests of `header(area, table) -> str`: the one above, word for word; `lseek(Game &game, s32 file, u64 offset, s32 whence)` passes
   `{file, 0u, low, high, whence}` and joins v0 and v1; a `void` one returns nothing; a ninth argument is refused (it goes on the stack: `sceNetAdhocMatchingCreate`, by hand).
-- [ ] `host/tests/platform_headers_test.cpp`, in both forms, with `<cstdio>`, `<fcntl.h>` and `<unistd.h>` included first: each kind of result, `open` with an error is `< 0`.
-- [ ] Implement `python -m tools.platform --headers`; `--check` compares them with the files.
-- [ ] Commit.
+- [x] `host/tests/platform_names_test.cpp`, in both forms, with `<cstdio>`, `<fcntl.h>` and `<unistd.h>` included first: each kind of result, `open` with an error is `< 0`.
+- [x] Implement `python -m tools.platform_names --headers`; `--check` compares them with the files.
+- [x] Commit.
 
 ### Task 3: the calls
 
-**Produces:** `rewrite(source: str, table) -> tuple[str, list[str]]`, the new text and what it left with the reason; `python -m tools.platform --write`.
+**Produces:** `rewrite(source: str, table) -> tuple[str, list[str]]`, the new text and what it left with the reason; `python -m tools.platform_names --write`.
 
-- [ ] Failing tests, one for each rule:
+- [x] Failing tests, one for each rule:
   - `call_address(game, 0x08C7A840u, {handle});` → `platform::close(game, handle);` and the header of the area is included;
   - `const u32 id = call_address(…).v0;` → `const u32 id = platform::create_sema(…);`; `signed_of(call_address(…).v0)` → `platform::…(…)`; anywhere else the result of
     an `s32` function gets `static_cast<u32>(…)`;
   - arguments that nobody reads go; one with a call inside is left and listed;
   - too few arguments, `.v1` of a function that gives one word, a number that is not a call: left and listed.
-- [ ] Implement. Run over `src/`; write by hand what it lists (about 40 places; a number that is a value becomes `platform::stub::NAME`).
-- [ ] `--check` also fails when `src/` has a number between `0x08C7A7F8` and the end of the stubs. Expected: seen failing with one put back, then clean.
-- [ ] Comments that call a function by its number get the name (`// 0x08C7AE80(id)`), by the same tool.
-- [ ] Both forms compile (`-fsyntax-only`, whole game), commit.
+- [x] Implement. Run over `src/`; write by hand what it lists (about 40 places; a number that is a value becomes `platform::stub::NAME`).
+- [x] `--check` also fails when `src/` has a number between `0x08C7A7F8` and the end of the stubs. Expected: seen failing with one put back, then clean.
+- [x] Comments that call a function by its number get the name (`// 0x08C7AE80(id)`), by the same tool.
+- [x] Both forms compile (`-fsyntax-only`, whole game), commit.
 
 ### Task 4: it does the same
 

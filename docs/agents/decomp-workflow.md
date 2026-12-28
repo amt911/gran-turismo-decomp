@@ -385,6 +385,10 @@ GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale
   `tools.globals --write FILE...` gives it its name and type and adds the declaration. A type or a name that is better than the computed one is written in
   `config/globals.tsv`: what is there is kept. `tools.globals --check` says whether the headers are those of the table. The repo says where a text is, never
   what it says.
+- **The PSP's system functions have names** (`include/gt/platform/`, one header for each area): `platform::close(game, file)`, never `call_address(game, 0x08C7A840u, …)`.
+  They have the arguments and the result of Sony's function: an `s32` result is an error when it is negative, a place in a file is one `s64`. `config/platform.tsv`
+  is the table (Sony's name, how it is proven, arguments); `tools.platform_names --headers` writes the headers from it, `--write FILE...` rewrites a draft that
+  calls by number, and `--check` fails when a source has a number left. `platform::stub::close` is the address, for code that passes the function on.
 - **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
   registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
   another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and

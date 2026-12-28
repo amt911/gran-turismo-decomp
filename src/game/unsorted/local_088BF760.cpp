@@ -49,7 +49,7 @@ GT_FUNCTION(0x089C2024u, func_089C2024, Void, (Game &game, Ptr<Vector4> first, P
     func_089C1FDC(game, address_of(first->w), address_of(second->w), factor, strength);
 }
 
-// sceSasSetEffectType(core, type) behind the guard of the sound library: nothing is called without its state, or when the
+// __sceSasRevType(core, type) behind the guard of the sound library: nothing is called without its state, or when the
 // state is 1 and platform::sas_get_outputmode answers 1.
 GT_FUNCTION(0x08B84564u, func_08B84564, Void, (Game &game, u32 type)) {
     GT_FRAME(0x10u);

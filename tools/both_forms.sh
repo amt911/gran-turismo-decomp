@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # both_forms.sh [--sabotage] [ROUTE...]: plays routes with the game's structs in their checked form (build/) and in the plain one
 # (build-plain/: a field is a plain member, `-DGT_PLAIN_MEMORY=ON`) and compares what each leaves: the memory every 1500 vblanks, a picture every
-# 120 frames, the files it read and what it saved. When a route differs the checked form plays it once more, so that what is not repeatable shows as
+# 120 frames, the files it read, what it saved and the calls to the system of the PSP, in their order (the first four million). When a route differs the checked form plays it once more, so that what is not repeatable shows as
 # that and not as a difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
 # The plain form keeps the local variables of the functions in this program's own stack, so the emulated stacks are left out of its comparison
 # (tools/compare_memory.py); everything else in the memory has to be equal.
@@ -32,7 +32,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     case $4 in save_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
-        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "$2/gt_native" --max-seconds "$seconds" --decomp on > "$d/log" 2>&1
+        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "$2/gt_native" --max-seconds "$seconds" --trace "$d/trace" --trace-limit 4000000 --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
 }
 
@@ -48,6 +48,7 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
         echo "$f"
     done
     diff <(grep -a '\[io\]' "$a/log") <(grep -a '\[io\]' "$b/log") > /dev/null || echo "the files it read"
+    what=$(cmp "$a/trace" "$b/trace" 2>&1) || echo "the calls to the system: ${what##*, }"
 }
 
 running() { jobs -rp | wc -l; }
@@ -82,7 +83,8 @@ for route in "${routes[@]}"; do
         echo "$route: $files files, $(wc -l < "$out/second.$route/differ") differ between two runs of the checked form, $(wc -l < "$out/plain.$route/differ") in the plain one"
         cat "$out/second.$route/differ" "$out/plain.$route/differ" | head -n 6 | sed 's/^/    /'
     else
-        echo "$route: $files files, the same"
+        echo "$route: $files files and $(wc -l < "$out/first.$route/trace") calls to the system, the same"
+        rm -f "$out"/{first,plain}."$route"/trace  # about 60 MB each
     fi
 done
 [ $all = 1 ] || { echo "both forms: NOT COMPARED, a run did not reach its end"; exit 3; }
