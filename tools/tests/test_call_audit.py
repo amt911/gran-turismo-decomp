@@ -447,7 +447,7 @@ def test_main_reports_an_import_given_too_little(tmp_path, monkeypatch, capsys):
     source.write_text("GT_FUNCTION(0x08900000u, func_08900000, Void, (Game &game, u32 channel, u32 samples)) {\n"
                       "    call_address(game, 0x08C7ABD8u, {channel});\n}\n")
     imports = tmp_path / "imports.tsv"
-    imports.write_text("# a comment\n08C7ABD8\t03\tint\tsceAudioSetChannelDataLen\tprototype\n")
+    imports.write_text("# a comment\n08C7ABD8\tsceAudio\tCB2E439E\tsceAudioSetChannelDataLen\tsha1\tsound\tu32\ts32 channel, s32 samples\taudio_set_channel_data_len\n")
     monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: lambda address: None)
     assert ca.main([str(source), "--imports", str(imports)]) == 1
     assert "sceAudioSetChannelDataLen reads 2 arguments, C passes 1" in capsys.readouterr().out

@@ -18,6 +18,8 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from tools.family_members import TextImage
+from tools.platform_table import TABLE as IMPORTS
+from tools.platform_table import read_table
 from tools.progress import LOAD_BASE, load_functions
 
 ARGS = (4, 5, 6, 7, 8, 9, 10, 11)  # a0-a3, t0-t3 (EABI)
@@ -499,11 +501,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     parser.add_argument("--functions-tsv", type=Path, default=Path("recomp/analysis/functions.tsv"))
-    parser.add_argument("--imports", type=Path, default=Path("config/import_arguments.tsv"))
+    parser.add_argument("--imports", type=Path, default=IMPORTS)
     args = parser.parse_args(argv)
-    imports = [line.split("\t") for line in args.imports.read_text().splitlines() if line and not line.startswith("#")]
-    names = {int(stub, 16): name for stub, _, _, name, *_ in imports}
-    reads = {int(stub, 16): int(registers, 16).bit_length() for stub, registers, *_ in imports}
+    imports = {stub: i for stub, i in read_table(args.imports.read_text()).items() if i.arguments is not None}
+    names = {stub: i.name for stub, i in imports.items()}
+    reads = {stub: max(i.registers(), default=-1) + 1 for stub, i in imports.items()}
     words_of = _load_words_of(args.elf, args.functions_tsv)
     files = args.files or sorted(Path("src").rglob("*.cpp"))
     memo = {stub: frozenset(ARGS[:count]) for stub, count in reads.items()}  # a stub has no asm to tell
