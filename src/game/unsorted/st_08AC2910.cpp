@@ -4,6 +4,7 @@
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -75,12 +76,12 @@ GT_FUNCTION(0x08AC2CB8u, func_08AC2CB8, Void, (Game &game, Ptr<Object_08AC2CB8> 
 }
 
 // Takes the s32 handle at *holder: a negative one is returned unchanged; otherwise it is cleared to -1 and
-// 0x08C7A860(handle) is tail-called.
+// platform::dclose(handle) is tail-called.
 GT_FUNCTION(0x08AC2CDCu, func_08AC2CDC, Word, (Game &game, Ptr<Object_08AC2CDC> holder)) {
     const u32 handle = holder->f0;
     if (signed_of(holder->f0) < 0) return handle;
     holder->f0 = 0xFFFFFFFFu;
-    return call_address(game, 0x08C7A860u, {handle}).v0;
+    return platform::dclose(game, handle);
 }
 
 // When holder+4 is null returns it; otherwise tail-calls slot 0x34 of holder[0]'s vtable with (holder[0], holder[4]).

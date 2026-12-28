@@ -7,6 +7,8 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -37,15 +39,15 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
             if (answer == 0u) return;
         }
         const u32 handle = handle_slot->f0;
-        const GuestResult both = call_address(game, 0x08C7A880u, {handle, 0u, offset, static_cast<u32>(signed_of(offset) >> 31), 0u});
-        u32 moved = both.v0;
-        if (signed_of(both.v1) >= 0) {
+        const s64 place = platform::lseek(game, handle, signed_of(offset), 0);
+        u32 moved = static_cast<u32>(place);
+        if (place >= 0) {
             if (word(game, frame.at(4u)) == 0u) {  // reloaded: the slot sits next to the out word of 0x08AEE744
                 moved = 0u;
             } else {
                 u32 done = 0u;
                 for (;;) {
-                    const u32 got = call_address(game, 0x08C7A830u, {handle, buffer + done, length - done}).v0;
+                    const u32 got = platform::read(game, handle, buffer + done, length - done);
                     done += got;
                     if (signed_of(got) < 0) {
                         moved = got;
@@ -66,7 +68,7 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
         if (signed_of(moved) < 0) {
             if (func_08AEE5C8(game, path) != 0u) {
                 func_08AEE8C0(game, path, handle_slot->f0);
-                call_address(game, 0x08C7A988u, {10000u});
+                platform::delay_thread(game, 10000u);
                 const u32 old_handle = handle_slot->f0;
                 handle_slot->f0 = 0xFFFFFFFFu;
                 func_08AEE744(game, path, address_of(handle_slot->f0), frame.at(0u), stop);
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
 
 // Sets up the subsystem: 0x08AD8960(arg0, 0x08C925D4, &0x08D42014, 2) reads the count, 0x08AD84B4(count * 64, 1)
 // allocates the block kept at 0x08D42010, the two list heads at 0x08D42018/0x08D42028 are initialised and filled by
-// 0x08AD8C18, and the handles from 0x08C7A998 / 0x08C7AA30 go to 0x08D42008/0x08D4200C. Returns 1, or on any failure
+// 0x08AD8C18, and the handles from platform::create_semaphore / platform::create_event_flag go to 0x08D42008/0x08D4200C. Returns 1, or on any failure
 // calls 0x08AEFF5C (after logging through 0x08AD83B8 when bit 0 of 0x08CDFB3C is set) and returns 0.
 GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
     constexpr u32 kCount = &g_08D42014;
@@ -112,14 +114,14 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
     put(game, kSecondHead + 4u, kSecondHead);
     put(game, kFirstHead, kFirstHead);
     func_08AD8C18(game, kSecondHead, block, count, 0x40u);
-    const u32 first = call_address(game, 0x08C7A998u, {text_08C925E4, 0u, 1u, 1u, 0u}).v0;
+    const u32 first = platform::create_semaphore(game, text_08C925E4, 0u, 1, 1, 0u);
     put(game, kFirstHandle, first);
     if (signed_of(first) < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
         func_08AEFF5C(game);
         return 0u;
     }
-    const u32 second = call_address(game, 0x08C7AA30u, {text_08C925F0, 0x200u, 0u, 0u}).v0;
+    const u32 second = platform::create_event_flag(game, text_08C925F0, 0x200u, 0u, 0u);
     put(game, kSecondHandle, second);
     if (signed_of(second) < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);

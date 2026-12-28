@@ -1844,12 +1844,12 @@ GT_FUNCTION(0x08BBFAACu, func_08BBFAAC, Void, (Game &game, Ptr<Object_08BBF46C> 
     }
 }
 
-// 0x08B2E2B8: j 0x08C7A988; nop  (0x08C7A988 is a `.sceStub.text` entry: ThreadManForUser import
+// 0x08B2E2B8: j platform::delay_thread; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import
 // 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
 // implementation the caller's a0 unchanged, as the original does)
 // 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 0x1
 // 0x08B3027C: j 0x08B301C4; nop
-// 0x08B35444: j 0x08C7A928; nop  (0x08C7A928 is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
+// 0x08B35444: j platform::total_free_mem_size; nop  (platform::total_free_mem_size is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
 // a0-a3 go to the host HLE implementation unchanged)
 // 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
 GT_FUNCTION(0x08BBFF7Cu, func_08BBFF7C, Word, (Game &game, Ptr<Object_08BBD3B4> a0, Ptr<Object_08BBEA18> a1)) {

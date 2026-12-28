@@ -11,6 +11,7 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -52,7 +53,7 @@ GT_FUNCTION(0x08A867C8u, func_08A867C8, Void, (Game &game, u32 self, u32 out, u3
 }
 
 // Starts the subsystem: opens `name` with 0x08B83CE8, sets up 0x08B8443C/0x08B844D0, allocates `count` records of 0x6C bytes
-// and gets a handle from 0x08C7A998. Returns 1, or 0 after cleanup (logs when 0x08CDFB3C & 1).
+// and gets a handle from platform::create_semaphore. Returns 1, or 0 after cleanup (logs when 0x08CDFB3C & 1).
 GT_FUNCTION(0x08AEC030u, func_08AEC030, Word, (Game &game, u32 count, u32 name)) {
     constexpr Ptr<Object_08AEC030_handle_address> handle_address = &g_08D41F6C;
     constexpr Ptr<Object_08AEC030_records_address> records_address = &g_08D41F80;
@@ -61,7 +62,7 @@ GT_FUNCTION(0x08AEC030u, func_08AEC030, Word, (Game &game, u32 count, u32 name))
         if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, line, message);
     };
     const auto cleanup = [&]() -> u32 {
-        if (static_cast<s32>(handle_address->f0) >= 0) call_address(game, 0x08C7A9E0u, {handle_address->f0});
+        if (static_cast<s32>(handle_address->f0) >= 0) platform::delete_semaphore(game, handle_address->f0);
         if (records_address->f0 != 0u) func_08AD85C8(game, records_address->f0);
         func_08B84698(game);
         return 0u;
@@ -78,7 +79,7 @@ GT_FUNCTION(0x08AEC030u, func_08AEC030, Word, (Game &game, u32 count, u32 name))
     const u32 records = func_08AD84B4(game, count * 0x6Cu, 1u);
     records_address->f0 = records;
     if (records == 0u) return cleanup();
-    const u32 handle = call_address(game, 0x08C7A998u, {text_08C92084, 0u, 1u, 1u, 0u}).v0;
+    const u32 handle = platform::create_semaphore(game, text_08C92084, 0u, 1, 1, 0u);
     handle_address->f0 = handle;
     if (static_cast<s32>(handle) < 0) {
         log(0x569u, text_08C9209C);

@@ -25,6 +25,7 @@
 #include "gt/functions/08C3.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -33,7 +34,7 @@ using namespace structured;
 namespace {
 
 // 0x08B5DE48: a once-only initialiser guarded by the flag byte at 0x08D6E11C (counter byte at +1): the thread that raises the counter to
-// 1 runs 0x08B5DDFC and sets the flag; the others wait on it (0x08C7A988 with 0x64) after 0x08C7A8A8; when the word at 0x08D6E124 is zero the
+// 1 runs 0x08B5DDFC and sets the flag; the others wait on it (platform::delay_thread with 0x64) after platform::cpu_resume_intr; when the word at 0x08D6E124 is zero the
 // function tail-jumps to 0x08B5DDFC. v0 = 0x08D70000 otherwise.
 void run_once_guard(Game &game) {
     u32 answer = 0u;
@@ -44,20 +45,20 @@ void run_once_guard(Game &game) {
         GT_FRAME(0x10u);
         const u32 flag = static_cast<u32>(s8_at(game, kFlag));
         if (flag == 0u) {
-            const u32 token = call_address(game, 0x08C7A888u, {}).v0;
+            const u32 token = platform::cpu_suspend_intr(game);
             const u32 counter = u8_at(game, kFlag + 1u) + 1u;
             const u32 count = static_cast<u32>(static_cast<s32>(static_cast<s8>(counter)));
             put8(game, kFlag + 1u, static_cast<u8>(count));
             if (count == 1u) {
-                call_address(game, 0x08C7A8A8u, {token});
+                platform::cpu_resume_intr(game, token);
                 func_08B5DDFC(game);
                 put8(game, kFlag, static_cast<u8>(count));
             } else {
-                call_address(game, 0x08C7A8A8u, {token});
+                platform::cpu_resume_intr(game, token);
                 answer = static_cast<u32>(s8_at(game, kFlag));
                 if (answer == 0u) {
                     do {
-                        call_address(game, 0x08C7A988u, {0x64u});
+                        platform::delay_thread(game, 0x64u);
                     } while (static_cast<u32>(s8_at(game, kFlag)) == 0u);
                 }
             }

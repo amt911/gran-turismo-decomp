@@ -18,6 +18,8 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/dialogs.hpp"
+#include "gt/platform/films.hpp"
 
 #include <bit>
 
@@ -74,25 +76,25 @@ GT_FUNCTION(0x08ACC4ACu, func_08ACC4AC, Word, (Game &game, Ptr<Object_08ACC2BC> 
     return result;
 }
 
-// 0x08ACC504 (a0 = object): under the 0x08B34888 lock, 0x08C7B1C8 gives a state; a set byte at +0x8C with a state
-// outside 1..4 makes 0x08C7B170 create the object at +0x98 (recorded at +0x90, +0x8D set when it failed), otherwise
-// state 2/3 run 0x08C7B1B8(1) / 0x08C7B1A0 and state 0 with +0x8D set hands the value at +0x2D8 to +0x94 and
+// 0x08ACC504 (a0 = object): under the 0x08B34888 lock, platform::utility_msg_dialog_get_status gives a state; a set byte at +0x8C with a state
+// outside 1..4 makes platform::utility_msg_dialog_init_start create the object at +0x98 (recorded at +0x90, +0x8D set when it failed), otherwise
+// state 2/3 run platform::utility_msg_dialog_update(1) / platform::utility_msg_dialog_shutdown_start and state 0 with +0x8D set hands the value at +0x2D8 to +0x94 and
 // 0x08B34CA0; state 0 with +0x8D clear returns 0 without releasing. The object's +0x60 goes on to 0x08B34B24.
 GT_FUNCTION(0x08ACC504u, func_08ACC504, Word, (Game &game, Ptr<Object_08ACC2BC> self)) {
     GT_FRAME(0x10u);
     func_08B34888(game, address_of(self->f60));
-    const u32 state = call_address(game, 0x08C7B1C8u, {}).v0;
+    const u32 state = platform::utility_msg_dialog_get_status(game);
     if (u8_at(game, self + 0x8Cu) != 0u && state - 1u >= 4u) {
         put8(game, self + 0x8Cu, 0u);
-        const u32 created = call_address(game, 0x08C7B170u, {self + 0x98u}).v0;
+        const u32 created = platform::utility_msg_dialog_init_start(game, self + 0x98u);
         self->f60.f2C.f4 = created;
         if (created == 0u) {
             put8(game, self + 0x8Du, 1u);
         }
     } else if (state == 2u) {
-        call_address(game, 0x08C7B1B8u, {1u});
+        platform::utility_msg_dialog_update(game, 1);
     } else if (state == 3u) {
-        call_address(game, 0x08C7B1A0u, {});
+        platform::utility_msg_dialog_shutdown_start(game);
     } else if (state == 0u) {
         if (u8_at(game, self + 0x8Du) == 0u) {
         } else {
@@ -106,12 +108,12 @@ GT_FUNCTION(0x08ACC504u, func_08ACC504, Word, (Game &game, Ptr<Object_08ACC2BC> 
     return static_cast<u32>(func_08B34B24(game, address_of(self->f60)));
 }
 
-// 0x08ACC5DC (a0 = object): lock object + 0x60, 0x08C7B180 asks for a value, unlock; v0 = (value < 1).
+// 0x08ACC5DC (a0 = object): lock object + 0x60, platform::utility_msg_dialog_abort asks for a value, unlock; v0 = (value < 1).
 GT_FUNCTION(0x08ACC5DCu, func_08ACC5DC, Void, (Game &game, Ptr<Object_08ACC5DC> a0)) {
     const Ptr<Object_08ACD404_1> handle = address_of(a0->f60);
     GT_FRAME(0x10u);
     func_08B34888(game, handle);
-    call_address(game, 0x08C7B180u, {handle});
+    platform::utility_msg_dialog_abort(game);
     func_08B34B24(game, handle);
 }
 
@@ -274,16 +276,16 @@ GT_FUNCTION(0x08ACCD34u, func_08ACCD34, Word, (Game &game, Ptr<Object_08ACCD34>,
     const u32 argument3 = word(game, object + 0xD0u);
     const u32 argument0 = word(game, object + 0xB4u);
     const Ptr<Object_08ACCD34_argument1> argument1 = object->f0.fBC;  // the jump's delay slot runs before the tail call
-    return call_address(game, 0x08C7AD20u, {argument0, argument1, argument3, &g_08D00408, last}).v0;
+    return platform::mpeg_avc_decode(game, argument0, argument1, argument3, &g_08D00408, last);
 }
 
-// 0x08ACCD54 (a1 = object, a3 = a pointer to a word): tail jump into 0x08C7AD78(object[0xB0], object[0xB8], a2, *a3)
+// 0x08ACCD54 (a1 = object, a3 = a pointer to a word): tail jump into platform::mpeg_atrac_decode(object[0xB0], object[0xB8], a2, *a3)
 // with v0 = object; v0, v1 and f0 are the callee's.
 GT_FUNCTION(0x08ACCD54u, func_08ACCD54, Word, (Game &game, Ptr<Object_08ACCD54>, Ptr<Object_08ACCD54_1> object, u32 a2, Ptr<Object_08ACCD54_3> a3)) {
     const u32 value = a3->f0;
     const Ptr<Object_08ACCD54_second> second = word(game, object + 0xB8u);
     const u32 first = word(game, object + 0xB0u);
-    const u32 result = call_address(game, 0x08C7AD78u, {first, second, a2, value}).v0;
+    const u32 result = platform::mpeg_atrac_decode(game, first, second, a2, value);
     return result;
 }
 
@@ -410,7 +412,7 @@ GT_FUNCTION(0x08ACD4A8u, func_08ACD4A8, Void, (Game &game, Ptr<Object_08ACCD34>,
 }
 
 // 0x08ACD5D4 (a0 = the owner, a1 = the object): a state-machine step of a loader: while the flag byte at object + 0xE8
-// is set, it locks the object's mutex (0x08B344E0 / 0x08B3457C around the work), asks 0x08C7ADE8 for a status from
+// is set, it locks the object's mutex (0x08B344E0 / 0x08B3457C around the work), asks platform::mpeg_get_avc_au for a status from
 // the words at + 0xB4 / + 0xBC / + 0xC0, and either appends a 0xC-byte record to the list its arithmetic on the words
 // at + 4 / + 0x10 / + 0x14 addresses (0x08B79A88 sizes the buffer), waits (0x08B2E2B8) and repeats, or clears the
 // flag and returns. Status 0x80618001 with the owner's byte at + 0x304 set raises the hurry flag at + 0xE1 and waits
@@ -429,7 +431,7 @@ GT_FUNCTION(0x08ACD5D4u, func_08ACD5D4, Word, (Game &game, Ptr<Object_08ACCD34> 
         const u32 inner = word(game, object + 0xB0u) + 0x164u;
         gt_libc_page_heap_heap_lock(game, inner);
         const u32 hurry = owner->f304 & 0xFFu;
-        const u32 status = call_address(game, 0x08C7ADE8u, {word(game, object + 0xB4u), object->f0.fC0, object->f0.fBC, sp}).v0;
+        const u32 status = platform::mpeg_get_avc_au(game, word(game, object + 0xB4u), object->f0.fC0, object->f0.fBC, sp);
         gt_libc_page_heap_heap_unlock(game, inner);
         if (status != 0u) {
             if (status != 0x80618001u) {
@@ -502,8 +504,8 @@ GT_FUNCTION(0x08ACD86Cu, func_08ACD86C, Void, (Game &game, Ptr<Object_08ACCD54>,
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08ACD920 (a0 = owner, a1 = state block): submit/poll loop under the lock at word(state+0xAC)+0x164. Byte state+0xD4
-// clear returns the unlock's result at once. Word state+0xCC picks the path: 1 runs the 0x08C7AD88 dispatch up to 16
-// times (each null answer repeats it), 0 the 0x08C7ADD8 dispatch and its 0x08ACCD54 / 0x08B24580 follow-up, anything
+// clear returns the unlock's result at once. Word state+0xCC picks the path: 1 runs the platform::mpeg_get_pcm_au dispatch up to 16
+// times (each null answer repeats it), 0 the platform::mpeg_get_atrac_au dispatch and its 0x08ACCD54 / 0x08B24580 follow-up, anything
 // else sleeps 20 s and starts over. s7 counts the mode-1 attempts; the per-attempt record at sp+0xC is 0x140 bytes.
 GT_FUNCTION(0x08ACD920u, func_08ACD920, Word, (Game &game, Ptr<Object_08ACCD54> owner, Ptr<Object_08ACCD54_1> state)) {
     const u32 lock = state + 0x80u;
@@ -519,7 +521,7 @@ GT_FUNCTION(0x08ACD920u, func_08ACD920, Word, (Game &game, Ptr<Object_08ACCD54> 
         const u32 guard = word(game, state + 0xACu) + 0x164u;
         gt_libc_page_heap_heap_lock(game, guard);
         const u32 owner_flag = owner->f304;
-        result = call_address(game, 0x08C7ADD8u, {word(game, state + 0xB0u), word(game, state + 0xBCu), word(game, state + 0xB8u), frame.at(8u)}).v0;
+        result = platform::mpeg_get_atrac_au(game, word(game, state + 0xB0u), word(game, state + 0xBCu), word(game, state + 0xB8u), frame.at(8u));
         const u32 answer = result;
         result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, guard));
         if (answer != 0u) {
@@ -569,7 +571,7 @@ GT_FUNCTION(0x08ACD920u, func_08ACD920, Word, (Game &game, Ptr<Object_08ACCD54> 
             gt_libc_page_heap_heap_lock(game, guard);
             const u32 owner_flag = owner->f304;
             const u32 pending = u8_at(game, state + 0xD4u);
-            result = call_address(game, 0x08C7AD88u, {word(game, state + 0xB0u), word(game, state + 0xBCu), word(game, state + 0xB8u), frame.at(4u)}).v0;
+            result = platform::mpeg_get_pcm_au(game, word(game, state + 0xB0u), word(game, state + 0xBCu), word(game, state + 0xB8u), frame.at(4u));
             const u32 answer = result;
             result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, guard));
             const Ptr<Object_0880D054_2> slot = record;
@@ -677,14 +679,14 @@ GT_FUNCTION(0x08ACDD14u, func_08ACDD14, Void, (Game &game, Ptr<Object_08ACCB50> 
         u32 slot = self;
         s32 k = 0;
         do {
-            call_address(game, 0x08C7AD50u, {word(game, self + 0x244u)});
+            platform::mpeg_avc_decode_flush(game, word(game, self + 0x244u));
             ++k;
             gt_libc_free(game, word(game, slot + 0x410u));
             const u32 first = word(game, slot + 0x3ECu);
-            if (first != 0u) call_address(game, 0x08C7ADC0u, {word(game, self + 0x244u), first});
+            if (first != 0u) platform::mpeg_free_avc_es_buf(game, word(game, self + 0x244u), first);
             const u32 second = word(game, slot + 0x3F4u);
             put(game, slot + 0x3ECu, 0u);
-            if (second != 0u) call_address(game, 0x08C7AD58u, {word(game, self + 0x244u), second});
+            if (second != 0u) platform::mpeg_unregister_stream(game, word(game, self + 0x244u), second);
             put(game, slot + 0x3F4u, 0u);
             slot += 0xECu;
         } while (k < count(0x328u));
@@ -700,7 +702,7 @@ GT_FUNCTION(0x08ACDD14u, func_08ACDD14, Void, (Game &game, Ptr<Object_08ACCB50> 
                 put(game, slot + 0x4D4u, 0u);
             }
             const u32 handle = word(game, slot + 0x4DCu);
-            if (handle != 0u) call_address(game, 0x08C7AD58u, {word(game, self + 0x244u), handle});
+            if (handle != 0u) platform::mpeg_unregister_stream(game, word(game, self + 0x244u), handle);
             put(game, slot + 0x4DCu, 0u);
             slot += 0xF0u;
         } while (k < count(0x32Cu));
@@ -716,8 +718,8 @@ GT_FUNCTION(0x08ACDD14u, func_08ACDD14, Void, (Game &game, Ptr<Object_08ACCB50> 
     self->f328 = 0u;
     self->f32C = 0u;
     if (open != 0u) {
-        call_address(game, 0x08C7AD60u, {word(game, self + 0x244u)});
-        call_address(game, 0x08C7AD28u, {self + 0x1C0u});
+        platform::mpeg_delete(game, word(game, self + 0x244u));
+        platform::mpeg_ringbuffer_destruct(game, self + 0x1C0u);
         put8(game, self + 0x162u, 0u);
     }
     for (const u32 offset : {0x31Cu, 0x30Cu, 0x314u}) {
@@ -731,8 +733,6 @@ GT_FUNCTION(0x08ACDD14u, func_08ACDD14, Void, (Game &game, Ptr<Object_08ACCB50> 
 GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> self, u32 open_first, Ptr<Object_08AC04B4_4> open_second)) {
     constexpr u32 kHeaderSize = 0x800u;
     constexpr u32 kRingbufferCallback = 0x08ACCDB4u;
-    constexpr u32 kMpegQueryAtracEsSize = 0x08C7ADE0u;
-    constexpr u32 kMpegQueryPcmEsSize = 0x08C7ADB0u;
     GT_FRAME(0x8E0u);
     const u32 sp = frame.at(0u);
     const u32 header = sp + 0x90u;  // 0x800 bytes
@@ -750,37 +750,37 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
     put(game, sp + 0x30u, header);
     put(game, sp + 0x34u, kHeaderSize);
     if (func_08B0C650(game, file, sp + 0x30u) != kHeaderSize) { teardown(); return; }
-    if (call_address(game, 0x08C7AF88u, {header}).v0 != 0u) { teardown(); return; }
+    if (platform::psmf_verify_psmf(game, header) != 0u) { teardown(); return; }
 
-    const u32 ring_size = call_address(game, 0x08C7ADC8u, {0x400u}).v0;
+    const u32 ring_size = platform::mpeg_ringbuffer_query_mem_size(game, 0x400);
     self->f310 = ring_size;
     const u32 ring_data = func_08B2B5E0(game, ring_size);
     const u32 ring = self + 0x1C0u;
     const u32 ring_bytes = self->f310;
     self->f314 = ring_data;
-    if (call_address(game, 0x08C7AD40u, {ring, 0x400u, ring_data, ring_bytes, kRingbufferCallback, self}).v0 != 0u) {
+    if (platform::mpeg_ringbuffer_construct(game, ring, 0x400u, ring_data, ring_bytes, kRingbufferCallback, self) != 0u) {
         { teardown(); return; }
     }
 
-    const u32 mpeg_size = call_address(game, 0x08C7ADB8u, {0u}).v0;
+    const u32 mpeg_size = platform::mpeg_query_mem_size(game, 0);
     self->f308 = mpeg_size;
     const u32 mpeg_data = static_cast<u32>(gt_libc_memalign(game, 0x40u, mpeg_size));
     const u32 handle = self + 0x240u;
     const u32 data_size = self->f308;
     self->f30C = mpeg_data;
     put(game, self + 0x244u, handle);
-    if (call_address(game, 0x08C7ADD0u, {handle, mpeg_data, data_size, ring, 0x200u, 0u, 0u}).v0 != 0u) { teardown(); return; }
+    if (platform::mpeg_create(game, handle, mpeg_data, data_size, ring, 0x200u, 0u, 0u) != 0u) { teardown(); return; }
 
     const u32 pixel_mode = word(game, self + 0x514u);
     if (static_cast<s32>(pixel_mode) < 0) { teardown(); return; }
     const u32 decode_mpeg = word(game, self + 0x244u);
     put(game, sp + 0x40u, 0xFFFFFFFFu);
     put(game, sp + 0x44u, pixel_mode);
-    if (call_address(game, 0x08C7AD90u, {decode_mpeg, sp + 0x40u}).v0 != 0u) { teardown(); return; }
-    if (call_address(game, 0x08C7AD38u, {word(game, self + 0x244u), header, sp}).v0 != 0u) { teardown(); return; }
-    if (call_address(game, 0x08C7AD68u, {header, sp + 4u}).v0 != 0u) { teardown(); return; }
-    if (call_address(game, 0x08C7AF98u, {header, sp + 8u}).v0 != 0u) { teardown(); return; }
-    if (call_address(game, 0x08C7AFB8u, {header, sp + 0xCu}).v0 != 0u) { teardown(); return; }
+    if (platform::mpeg_avc_decode_mode(game, decode_mpeg, sp + 0x40u) != 0) { teardown(); return; }
+    if (platform::mpeg_query_stream_offset(game, word(game, self + 0x244u), header, sp) != 0) { teardown(); return; }
+    if (platform::mpeg_query_stream_size(game, header, sp + 4u) != 0u) { teardown(); return; }
+    if (platform::psmf_query_stream_offset(game, header, sp + 8u) != 0u) { teardown(); return; }
+    if (platform::psmf_query_stream_size(game, header, sp + 0xCu) != 0u) { teardown(); return; }
     const u32 offset = word(game, sp);
     if (offset != word(game, sp + 8u)) { teardown(); return; }
     const u32 stream_size = word(game, sp + 4u);
@@ -803,18 +803,18 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
         func_08B0C650(game, file, sp + 0x28u);
     }
 
-    if (call_address(game, 0x08C7AFD0u, {psmf, self->f31C}).v0 != 0u) { teardown(); return; }
-    call_address(game, 0x08C7AFE0u, {psmf});
-    if (call_address(game, 0x08C7AFA8u, {psmf, sp + 0x10u}).v0 != 0u) { teardown(); return; }
-    if (call_address(game, 0x08C7AFC8u, {psmf, sp + 0x14u}).v0 != 0u) { teardown(); return; }
+    if (platform::psmf_set_psmf(game, psmf, self->f31C) != 0u) { teardown(); return; }
+    platform::psmf_get_psmf_version(game, psmf);
+    if (platform::psmf_get_presentation_start_time(game, psmf, sp + 0x10u) != 0u) { teardown(); return; }
+    if (platform::psmf_get_presentation_end_time(game, psmf, sp + 0x14u) != 0u) { teardown(); return; }
     const u32 end_time = word(game, sp + 0x14u);
     const u32 start_time = word(game, sp + 0x10u);
     self->f324 = end_time;
     self->f320 = start_time;
-    const s32 video_streams = static_cast<s32>(call_address(game, 0x08C7AFA0u, {psmf, 0u}).v0);
-    call_address(game, 0x08C7AFA0u, {psmf, 1u});
-    call_address(game, 0x08C7AFA0u, {psmf, 2u});
-    const s32 audio_streams = static_cast<s32>(call_address(game, 0x08C7AFA0u, {psmf, 0xFu}).v0);
+    const s32 video_streams = platform::psmf_get_number_of_specific_streams(game, psmf, 0);
+    platform::psmf_get_number_of_specific_streams(game, psmf, 1);
+    platform::psmf_get_number_of_specific_streams(game, psmf, 2);
+    const s32 audio_streams = platform::psmf_get_number_of_specific_streams(game, psmf, 0xF);
     const s32 count = static_cast<s32>(static_cast<u32>(video_streams) + static_cast<u32>(audio_streams));
     put(game, sp + 0x894u, static_cast<u32>(count));
     if (video_streams <= 0 || audio_streams < 0 || video_streams >= 2 || audio_streams >= 2) { teardown(); return; }
@@ -830,21 +830,21 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
         u32 video = self;
         do {
             const u32 index = word(game, sp + 0x890u);
-            if (call_address(game, 0x08C7AF90u, {psmf, index}).v0 != 0u) { teardown(); return; }
-            if (call_address(game, 0x08C7AFD8u, {psmf, sp + 0x20u, sp + 0x24u}).v0 != 0u) { teardown(); return; }
+            if (platform::psmf_specify_stream(game, psmf, index) != 0) { teardown(); return; }
+            if (platform::psmf_get_current_stream_type(game, psmf, sp + 0x20u, sp + 0x24u) != 0) { teardown(); return; }
             const s32 type = static_cast<s32>(word(game, sp + 0x20u));
             if (type == 0) {
                 if (videos == 0u) {
-                    if (call_address(game, 0x08C7AF90u, {psmf, word(game, sp + 0x890u)}).v0 == 0u &&
-                        call_address(game, 0x08C7AFC0u, {psmf}).v0 == 0u) {
+                    if (platform::psmf_specify_stream(game, psmf, word(game, sp + 0x890u)) == 0 &&
+                        platform::psmf_check_e_pmap(game, psmf) == 0u) {
                         put8(game, self + 0x161u, 1u);
                     }
-                    if (call_address(game, 0x08C7AF80u, {psmf, sp + 0x38u}).v0 != 0u) { teardown(); return; }
+                    if (platform::psmf_get_video_info(game, psmf, sp + 0x38u) != 0) { teardown(); return; }
                     const u32 channel = word(game, sp + 0x24u);
-                    const u32 stream = call_address(game, 0x08C7AD48u, {word(game, self + 0x244u), 0u, channel}).v0;
+                    const u32 stream = platform::mpeg_register_stream(game, word(game, self + 0x244u), 0u, channel);
                     if (stream == 0u) { teardown(); return; }
-                    const u32 es = call_address(game, 0x08C7AD98u, {word(game, self + 0x244u)}).v0;
-                    if (call_address(game, 0x08C7AD30u, {word(game, self + 0x244u), es, au}).v0 != 0u) { teardown(); return; }
+                    const u32 es = platform::mpeg_malloc_avc_es_buf(game, word(game, self + 0x244u));
+                    if (platform::mpeg_init_au(game, word(game, self + 0x244u), es, au) != 0) { teardown(); return; }
                     const u32 packets = word(game, self + 0x518u);
                     ++videos;
                     const u32 pictures = func_08B2B4D8(game, 0x40u, (packets << 13) + (packets << 17));
@@ -874,13 +874,13 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
                 }
             } else if (type > 0 && type < 3 && audios == 0u) {
                 const u32 channel = word(game, sp + 0x24u);
-                const u32 stream = call_address(game, 0x08C7AD48u, {word(game, self + 0x244u), static_cast<u32>(type), channel}).v0;
+                const u32 stream = platform::mpeg_register_stream(game, word(game, self + 0x244u), static_cast<u32>(type), channel);
                 if (stream == 0u) { teardown(); return; }
-                const u32 query = word(game, sp + 0x20u) == 1u ? kMpegQueryAtracEsSize : kMpegQueryPcmEsSize;
+                const u32 query = word(game, sp + 0x20u) == 1u ? platform::stub::mpeg_query_atrac_es_size : platform::stub::mpeg_query_pcm_es_size;
                 call_address(game, query, {word(game, self + 0x244u), sp + 0x18u, sp + 0x1Cu});
                 const u32 es = static_cast<u32>(gt_libc_memalign(game, 0x40u, word(game, sp + 0x18u)));
                 if (es == 0u) { teardown(); return; }
-                if (call_address(game, 0x08C7AD30u, {word(game, self + 0x244u), es, au}).v0 != 0u) { teardown(); return; }
+                if (platform::mpeg_init_au(game, word(game, self + 0x244u), es, au) != 0) { teardown(); return; }
                 const u32 final_type = word(game, sp + 0x20u);
                 put(game, audio + 0x4DCu, stream);
                 ++audios;
@@ -924,7 +924,7 @@ GT_FUNCTION(0x08ACE4F4u, func_08ACE4F4, Void, (Game &game, Ptr<Object_08ACCB50> 
     GT_FRAME(0x10u);
     self->f0 = methods_08CD6B28;
     func_08ACDD14(game, self);
-    call_address(game, 0x08C7AD80u, {});
+    platform::mpeg_finish(game);
     func_08B2EE2C(game, address_of(self->f2C));
     func_08B2EE2C(game, address_of(self->f18));
     func_08B2EE2C(game, address_of(self->f4));
@@ -981,9 +981,9 @@ GT_FUNCTION(0x08ACE7A8u, func_08ACE7A8, Void, (Game &game, Ptr<Object_08ACCB50> 
     bool release = false;
     {
         GT_FRAME(0x10u);
-        const u32 entry = call_address(game, 0x08C7ADA8u, {self + 0x1C0u}).v0;
+        const u32 entry = platform::mpeg_ringbuffer_available_size(game, self + 0x1C0u);
         if (entry == 0u) return;  // v0 = 0, the lookup's answer
-        const s32 code = static_cast<s32>(call_address(game, 0x08C7ADA0u, {self + 0x1C0u, entry, entry}).v0);
+        const s32 code = static_cast<s32>(platform::mpeg_ringbuffer_put(game, self + 0x1C0u, entry, entry));
         if (code <= 0) {
             release = true;
         } else {
@@ -1096,12 +1096,12 @@ GT_FUNCTION(0x08ACEBC4u, func_08ACEBC4, Word, (Game &game, Ptr<Object_08ACCB50> 
     func_08B2EEB8(game, member_a);
     func_08B2EEB8(game, member_b);
     func_08B2EEB8(game, member_c);
-    result = call_address(game, 0x08C7AD70u, {member_c}).v0;
+    result = platform::mpeg_init(game);
     put(game, self + 0x240u, 0u);
     return result;
 }
 
-// 0x208 (0x08ACEE34, a0 = object): stores the vtable 0x08CD6B28 at +0 and runs 0x08ACDD14, 0x08C7AD80 and 0x08B2EE2C
+// 0x208 (0x08ACEE34, a0 = object): stores the vtable 0x08CD6B28 at +0 and runs 0x08ACDD14, platform::mpeg_finish and 0x08B2EE2C
 // on +0x2C, +0x18 and +4. Unless this+0x420 is the address of its second half (+0x510) it also runs 0x08B28DC4 on
 // +0x4A0, 0x08B28BE0 on +0x474 and +0x448 and 0x08B28DC4 on +0x420; unless this+0x334 is that same address, 0x08B28DC4
 // on +0x3B8 and 0x08B28BE0 on +0x38C, +0x360 and +0x334. 0x08B28DC4(+0x164) runs either way and the work goes on in
@@ -1113,7 +1113,7 @@ GT_FUNCTION(0x08ACEE34u, func_08ACEE34, Word, (Game &game, Ptr<Object_08ACCB50> 
         GT_FRAME(0x10u);
         self->f0 = methods_08CD6B28;
         func_08ACDD14(game, self);
-        call_address(game, 0x08C7AD80u, {});
+        platform::mpeg_finish(game);
         func_08B2EE2C(game, address_of(self->f2C));
         func_08B2EE2C(game, address_of(self->f18));
         func_08B2EE2C(game, address_of(self->f4));
@@ -1134,7 +1134,7 @@ GT_FUNCTION(0x08ACEE34u, func_08ACEE34, Word, (Game &game, Ptr<Object_08ACCB50> 
     return func_08B0C808(game, address_of(self->f40));
 }
 
-// 0x08ACEF04 (a0 = this): destructor: vtable 0x08CD6B28; 0x08ACDD14(this), 0x08C7AD80(), the three 0x08B2EE2C members (+0x2C, +0x18,
+// 0x08ACEF04 (a0 = this): destructor: vtable 0x08CD6B28; 0x08ACDD14(this), platform::mpeg_finish(), the three 0x08B2EE2C members (+0x2C, +0x18,
 // +4), the two inline tables at +0x420 / +0x334 (each with its own two sub-tables, unless it is null or the table after it) and
 // 0x08B28DC4(+0x164); ends with a tail call 0x08B0C808(this + 0x40).
 GT_FUNCTION(0x08ACEF04u, func_08ACEF04, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
@@ -1144,7 +1144,7 @@ GT_FUNCTION(0x08ACEF04u, func_08ACEF04, Word, (Game &game, Ptr<Object_08ACCB50> 
         const Ptr<Object_08ACD404_1> second = self + 0x334u;
         self->f0 = methods_08CD6B28;
         func_08ACDD14(game, self);
-        call_address(game, 0x08C7AD80u, {});
+        platform::mpeg_finish(game);
         func_08B2EE2C(game, address_of(self->f2C));
         func_08B2EE2C(game, address_of(self->f18));
         func_08B2EE2C(game, address_of(self->f4));

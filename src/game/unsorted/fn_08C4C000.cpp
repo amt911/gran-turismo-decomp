@@ -1274,10 +1274,10 @@ GT_FUNCTION(0x08C4FC40u, func_08C4FC40, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x2u;
 }
 
-// 0x08B2E2B8: j func_08C7A988; nop  (0x08C7A988 is a `.sceStub.text` entry: ThreadManForUser import 0xCEADEB47)
+// 0x08B2E2B8: j func_08C7A988; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import 0xCEADEB47)
 // 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 1
 // 0x08B3027C: j 0x08B301C4; nop
-// 0x08B35444: j func_08C7A928; nop  (0x08C7A928 is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628)
+// 0x08B35444: j func_08C7A928; nop  (platform::total_free_mem_size is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628)
 // 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
 // 0x08C4FD3C: j 0x08C4FC50; nop
 GT_FUNCTION(0x08C4FD3Cu, func_08C4FD3C, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08B1EDE8> a2, u32 a3)) {

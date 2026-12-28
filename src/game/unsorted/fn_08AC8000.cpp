@@ -24,6 +24,8 @@
 #include "gt/functions/08C1.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/dialogs.hpp"
+#include "gt/platform/sound.hpp"
 
 namespace gt::game {
 
@@ -153,7 +155,7 @@ GT_FUNCTION(0x08AC864Cu, func_08AC864C, Word, (Game &game)) {
     func_08AD9738(game, 0x08AC8634u);
     func_08AD9748(game, 0x08AC8644u);
     func_08AD90AC(game, &local_50);
-    call_address(game, 0x08C7AB20u, {0u, 2u});
+    platform::atrac_reinit(game, 0, 2);
     func_08AEFB40(game, 0u, 5u);
     func_08AEFC14(game, 0u, 0x23u, 0x23u);
     func_08AEFC74(game, 0u, 0u, 0x1Eu);
@@ -1045,25 +1047,25 @@ GT_FUNCTION(0x08ACB360u, func_08ACB360, Word, (Game &game, Ptr<Object_08ACB168> 
     return result;
 }
 
-// 0x208 (0x08ACB3B4, a0 = object): takes the 0x08B34888 lock on this+0x60, asks 0x08C7B1A8 for a state and, when the byte
-// at +0x8C is set and the state is not 1..4, asks 0x08C7B190(word at +0x94) for a value (+0x90 = it, byte +0x8D = 1 when
-// it is null) and clears +0x8C. Otherwise state 2 runs 0x08C7B1D8(1), state 3 0x08C7B1C0, and state 0 clears +0x8D
+// 0x208 (0x08ACB3B4, a0 = object): takes the 0x08B34888 lock on this+0x60, asks platform::utility_savedata_get_status for a state and, when the byte
+// at +0x8C is set and the state is not 1..4, asks platform::utility_savedata_init_start(word at +0x94) for a value (+0x90 = it, byte +0x8D = 1 when
+// it is null) and clears +0x8C. Otherwise state 2 runs platform::utility_savedata_update(1), state 3 platform::utility_savedata_shutdown_start, and state 0 clears +0x8D
 // with 0x08B34CA0 when it was set. The lock is released by 0x08B34B24, which the function jumps to with this+0x60.
 GT_FUNCTION(0x08ACB3B4u, func_08ACB3B4, Word, (Game &game, Ptr<Object_08ACB168> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f60);
     {
         GT_FRAME(0x10u);
         func_08B34888(game, lock);
-        const u32 state = call_address(game, 0x08C7B1A8u, {lock}).v0;
+        const u32 state = platform::utility_savedata_get_status(game);
         if (u8_at(game, self + 0x8Cu) != 0u && state - 1u >= 4u) {
-            const u32 value = call_address(game, 0x08C7B190u, {self->f60.f2C.f8.f0}).v0;
+            const u32 value = platform::utility_savedata_init_start(game, self->f60.f2C.f8.f0);
             self->f60.f2C.f4 = value;
             if (value == 0u) put8(game, self + 0x8Du, 1u);
             put8(game, self + 0x8Cu, 0u);
         } else if (state == 2u) {
-            call_address(game, 0x08C7B1D8u, {1u});
+            platform::utility_savedata_update(game, 1);
         } else if (state == 3u) {
-            call_address(game, 0x08C7B1C0u, {lock});
+            platform::utility_savedata_shutdown_start(game);
         } else if (state == 0u && u8_at(game, self + 0x8Du) != 0u) {
             put8(game, self + 0x8Du, 0u);
             func_08B34CA0(game, lock);
@@ -1171,25 +1173,25 @@ GT_FUNCTION(0x08ACBA4Cu, func_08ACBA4C, Word, (Game &game, Ptr<Object_08ACBA4C> 
     return inner->fA4;
 }
 
-// 0x08ACBACC (a0 = object): under the lock at a0+0xA8, 0x08C7B198's state with the byte at +0xA5 set and a state of
-// 1..4 goes to 0x08C7B188 on +0x60 (a non-negative answer sets the byte at +0xA4); otherwise state 2 asks 0x08C7B1B0
-// and states 3 or a negative answer ask 0x08C7B1E8, after whose success a zero state clears +0xA4 through 0x08B34CA0.
+// 0x08ACBACC (a0 = object): under the lock at a0+0xA8, platform::utility_netconf_get_status's state with the byte at +0xA5 set and a state of
+// 1..4 goes to platform::utility_netconf_init_start on +0x60 (a non-negative answer sets the byte at +0xA4); otherwise state 2 asks platform::utility_netconf_update
+// and states 3 or a negative answer ask platform::utility_netconf_shutdown_start, after whose success a zero state clears +0xA4 through 0x08B34CA0.
 // The lock is always released by the tail call 0x08B34B24.
 GT_FUNCTION(0x08ACBACCu, func_08ACBACC, Word, (Game &game, Ptr<Object_08ACB73C> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->fA8);
     {
         GT_FRAME(0x10u);
         func_08B34888(game, lock);
-        const u32 state = call_address(game, 0x08C7B198u, {}).v0;
+        const u32 state = platform::utility_netconf_get_status(game);
         if (self->fA5 != 0u && !(state - 1u < 4u)) {
-            const s32 answer = static_cast<s32>(call_address(game, 0x08C7B188u, {self + 0x60u}).v0);
+            const s32 answer = platform::utility_netconf_init_start(game, self + 0x60u);
             if (answer >= 0) self->fA4 = 1u;
             self->fA5 = 0u;
         } else {
             u32 compared = 0u;
-            if (state == 2u) compared = call_address(game, 0x08C7B1B0u, {1u}).v0;
+            if (state == 2u) compared = platform::utility_netconf_update(game, 1);
             const bool proceed = state == 3u || static_cast<s32>(compared) < 0
-                                     ? static_cast<s32>(call_address(game, 0x08C7B1E8u, {}).v0) >= 0
+                                     ? platform::utility_netconf_shutdown_start(game) >= 0
                                      : true;
             if (proceed && state == 0u && self->fA4 != 0u) {
                 self->fA4 = 0u;
@@ -1200,12 +1202,12 @@ GT_FUNCTION(0x08ACBACCu, func_08ACBACC, Word, (Game &game, Ptr<Object_08ACB73C> 
     return static_cast<u32>(func_08B34B24(game, lock));
 }
 
-// 0x08ACBBA8 (a0 = object): lock object + 0xA8, 0x08C7B1E8 asks for a value, unlock; v0 = the negation of its sign bit.
+// 0x08ACBBA8 (a0 = object): lock object + 0xA8, platform::utility_netconf_shutdown_start asks for a value, unlock; v0 = the negation of its sign bit.
 GT_FUNCTION(0x08ACBBA8u, func_08ACBBA8, Word, (Game &game, Ptr<Object_08ACBBA8> a0)) {
     const Ptr<Object_08ACD404_1> handle = address_of(a0->fA8);
     GT_FRAME(0x10u);
     func_08B34888(game, handle);
-    const u32 value = call_address(game, 0x08C7B1E8u, {handle}).v0;
+    const u32 value = platform::utility_netconf_shutdown_start(game);
     const u32 sign = value >> 31u;
     func_08B34B24(game, handle);
     return sign ^ 1u;

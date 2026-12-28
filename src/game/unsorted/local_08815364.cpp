@@ -21,6 +21,7 @@
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
 
 
 namespace gt::game {
@@ -157,11 +158,8 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
     if (self->fE == 1) {
         // Mode 1: the time since the stamp at +0x18 picks how the position at +0x2C8 moves; it wraps at 16 * handled.
         const Ptr<Object_089D83F4> inner = pointer_cast<Object_089D83F4>(self->fC0->f84.fC);
-        const GuestResult now = call_address(game, 0x08C7AFF8u, {u32(u8(self->fE)), 0u});
-        const u32 low = now.v0 - self->f18;
-        const u32 borrow = now.v0 < low ? 1u : 0u;
-        const u32 high = now.v1 - self->f1C - borrow;
-        const u32 elapsed_raw = static_cast<u32>(func_08B702B4(game, low, high, 0x3E8u, 0u));
+        const u64 passed = platform::rtc_get_accumulative_time(game) - pair(self->f18, self->f1C);
+        const u32 elapsed_raw = static_cast<u32>(func_08B702B4(game, static_cast<u32>(passed), static_cast<u32>(passed >> 32), 0x3E8u, 0u));
         const float elapsed = static_cast<float>(elapsed_raw) / 1000.0f;
         s32 scale = 0;  // 16 * handled, read from the frame where each branch of the original does
         u32 position = 0u;

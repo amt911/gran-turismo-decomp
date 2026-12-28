@@ -10,6 +10,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/dialogs.hpp"
+#include "gt/platform/modules.hpp"
 
 
 namespace gt::game {
@@ -73,25 +75,25 @@ GT_FUNCTION(0x08A65658u, func_08A65658, Void, (Game &game, Ptr<Object_08A63714> 
     init_word_value(game, object, 9u, bits_of(value), methods_08CD29F8);
 }
 
-// Shuts down the object by the state at +0. 1: 0x08C7A8D0 then 0x08C7A8C8 on the handle at +0x10, if any.
-// 2: 0x08C7B1E0 on the word at +0xC when the byte at +4 is set, and that byte is cleared. Other states do nothing.
+// Shuts down the object by the state at +0. 1: platform::stop_module then platform::unload_module on the handle at +0x10, if any.
+// 2: platform::utility_unload_module on the word at +0xC when the byte at +4 is set, and that byte is cleared. Other states do nothing.
 GT_FUNCTION(0x08B2EE2Cu, func_08B2EE2C, Word, (Game &game, Ptr<Object_08B2EDD4> object)) {
     GT_FRAME(0x10u);
     const u32 state = object->f0;
     if (state == 1u) {
         const u32 current = object->f10;
         if (current == 0u) return current;
-        const GuestResult result = call_address(game, 0x08C7A8D0u, {current, 0u, 0u, 0u, 0u});
+        platform::stop_module(game, current, 0u, 0u, 0u, 0u);
         const u32 handle = object->f10;
         frame.close();
-        return call_address(game, 0x08C7A8C8u, {handle, result.a1}).v0;
+        return platform::unload_module(game, handle);
     }
     if (state == 2u) {
         const u32 active = object->f4;
         if (active != 0u) {
-            const GuestResult result = call_address(game, 0x08C7B1E0u, {object->fC});
+            const u32 result = platform::utility_unload_module(game, object->fC);
             object->f4 = 0u;
-            return result.v0;
+            return result;
         }
         object->f4 = 0u;
         return 0u;

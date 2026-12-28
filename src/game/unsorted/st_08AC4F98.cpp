@@ -12,6 +12,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -106,11 +108,11 @@ GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> 
     self->f0 = 0u;
 }
 
-// Under the object's lock, asks 0x08C7AB58(object + 0x2C value, argument); a negative answer sets byte +0x28 and returns 0, else returns 1.
+// Under the object's lock, asks platform::atrac_add_stream_data(object + 0x2C value, argument); a negative answer sets byte +0x28 and returns 0, else returns 1.
 GT_FUNCTION(0x08AC7428u, func_08AC7428, Word, (Game &game, Ptr<Object_08AC6FE0> self, u32 value)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
-    const s32 answer = static_cast<s32>(call_address(game, 0x08C7AB58u, {self->f2C, value}).v0);
+    const s32 answer = static_cast<s32>(platform::atrac_add_stream_data(game, self->f2C, value));
     u32 result = 1u;
     if (answer < 0) {
         self->f28 = 1u;
@@ -186,7 +188,7 @@ GT_FUNCTION(0x08ACA460u, func_08ACA460, Word, (Game &game, Ptr<Object_08ACA460> 
     return func_08ACA3B8(game, address_of(self->f22C));
 }
 
-// Moves up to remaining bytes from source through 0x08C7A830 (handle, at most 0x4000 per call) and stores the total
+// Moves up to remaining bytes from source through platform::read (handle, at most 0x4000 per call) and stores the total
 // at *moved_slot; a negative result goes through 0x08ACA144. Returns 0x80001000 for bad arguments.
 GT_FUNCTION(0x08ACA880u, func_08ACA880, Word, (Game &game, u32, u32 handle, u32 source, u32 remaining, Ptr<Object_08ACA880_4> moved_slot)) {
     GT_FRAME(0x20u);
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08ACA880u, func_08ACA880, Word, (Game &game, u32, u32 handle, u32 
     u32 moved = 0u;
     for (;;) {
         const u32 chunk = remaining < 0x4001u ? remaining : 0x4000u;
-        const u32 done = call_address(game, 0x08C7A830u, {handle, source, chunk}).v0;
+        const u32 done = platform::read(game, handle, source, chunk);
         remaining -= done;
         if (done == 0u) break;
         source += done;

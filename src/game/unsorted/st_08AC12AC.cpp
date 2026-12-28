@@ -11,6 +11,8 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -109,7 +111,7 @@ GT_FUNCTION(0x08AC2FB8u, func_08AC2FB8, Void, (Game &game, Ptr<Object_08AC2FB8> 
     call_address(game, table->f3C, {object, field_4}, {f0});
 }
 
-// Clears the record (a1), brings the source (a0) to position a2 and reads into the record with 0x08C7A858. Returns 1 and
+// Clears the record (a1), brings the source (a0) to position a2 and reads into the record with platform::dread. Returns 1 and
 // advances the position at source+8 when something was read, else 0.
 GT_FUNCTION(0x08AC35F0u, func_08AC35F0, Word, (Game &game, Ptr<Object_08AC2D10> source, Ptr<Object_08AC35F0_1> record, s32 wanted)) {
     GT_FRAME(0x10u);
@@ -132,7 +134,7 @@ GT_FUNCTION(0x08AC35F0u, func_08AC35F0, Word, (Game &game, Ptr<Object_08AC2D10> 
         func_08AC2CDC(game, pointer_cast<Object_08AC2CDC>(source));
         return 0u;
     }
-    const s32 status = signed_of(call_address(game, 0x08C7A858u, {source->f0, record}).v0);
+    const s32 status = platform::dread(game, source->f0, record);
     if (status < 0) {
         func_08AC2CDC(game, pointer_cast<Object_08AC2CDC>(source));
         return 0u;
@@ -186,7 +188,7 @@ GT_FUNCTION(0x08AC4398u, func_08AC4398, Void, (Game &game)) {
     func_08AC3308(game, singleton);
 }
 
-// Gets a buffer of count * 0x9A00 bytes (count from 0x08C1A1B8), hands it to 0x08B2B760 and finishes with 0x08C7ACD0.
+// Gets a buffer of count * 0x9A00 bytes (count from 0x08C1A1B8), hands it to 0x08B2B760 and finishes with platform::mp3_init_resource.
 GT_FUNCTION(0x08AC45F4u, func_08AC45F4, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08AC45F4u, func_08AC45F4, Word, (Game &game)) {
         func_08B2B760(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4), buffer, size, 0x9A00u);
         func_08B2EEB8(game, &g_08CFFCB8);
     }
-    return call_address(game, 0x08C7ACD0u, {}).v0;
+    return platform::mp3_init_resource(game);
 }
 
 } // namespace gt::game

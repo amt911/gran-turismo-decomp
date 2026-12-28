@@ -16,6 +16,12 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
+#include "gt/platform/dialogs.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/machine.hpp"
+#include "gt/platform/network.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -484,12 +490,12 @@ GT_FUNCTION(0x08B2D2C0u, func_08B2D2C0, Word, (Game &game)) {
     return g_08D68CF8;
 }
 
-// 0x08B2D2CC (a0): 0x08C7A828(a0, 0x03416102, &out = 0, 4, 0, 0); a negative answer sets the word at 0x08D68CF8 to 7.
+// 0x08B2D2CC (a0): platform::ioctl(a0, 0x03416102, &out = 0, 4, 0, 0); a negative answer sets the word at 0x08D68CF8 to 7.
 // v0 = the call's result.
 GT_FUNCTION(0x08B2D2CCu, func_08B2D2CC, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
-    const u32 result = call_address(game, 0x08C7A828u, {a0, 0x03416102u, frame.at(0u), 4u, 0u, 0u}).v0;
+    const u32 result = platform::ioctl(game, a0, 0x03416102u, frame.at(0u), 4, 0u, 0);
     if (static_cast<s32>(result) < 0) g_08D68CF8 = 7u;
     return result;
 }
@@ -499,13 +505,13 @@ GT_FUNCTION(0x08B2D2CCu, func_08B2D2CC, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08B2D4E0u, func_08B2D4E0, Word, (Game &game)) {
     GT_FRAME(0x10u);
     g_08D68CFC->f0 = 0u;
-    u32 status = call_address(game, 0x08C7B150u, {text_08CB541C, 0u, 0u}).v0;
+    u32 status = platform::usb_start(game, text_08CB541C, 0u, 0u);
     if (static_cast<s32>(status) >= 0) {
         g_08D68CFC->f0 = 1u;
-        status = call_address(game, 0x08C7B150u, {text_08CB5400, 0x40u, &g_08D68D00}).v0;
+        status = platform::usb_start(game, text_08CB5400, 0x40u, &g_08D68D00);
         if (static_cast<s32>(status) >= 0) {
             g_08D68CFC->f0 = 2u;
-            status = call_address(game, 0x08C7B148u, {0x1CBu, 0x40u, &g_08D68D00}).v0;
+            status = platform::usb_activate(game, 0x1CBu);
             if (static_cast<s32>(status) >= 0) {
                 g_08D68CFC->f0 = 3u;
             } else {
@@ -524,19 +530,19 @@ GT_FUNCTION(0x08B2D4E0u, func_08B2D4E0, Word, (Game &game)) {
 GT_FUNCTION(0x08B2D584u, func_08B2D584, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        while (g_08D68D4C != 0u) call_address(game, 0x08C7A988u, {0x64u});
-        call_address(game, 0x08C7A820u, {text_08CB542C, 0x03415002u, &g_08D68D48, 4u, 0u, 0u});
+        while (g_08D68D4C != 0u) platform::delay_thread(game, 0x64u);
+        platform::devctl(game, text_08CB542C, 0x03415002u, &g_08D68D48, 4, 0u, 0);
         func_08B2D45C(game);
         if (g_08D68D44 != 0u) {
             func_08B2EE2C(game, g_08D68D44);
             func_08B64654(game, g_08D68D44);
         }
     }
-    call_address(game, 0x08C7AA00u, {g_08D68D48});
+    platform::terminate_delete_thread(game, g_08D68D48);
 }
 
 GT_FUNCTION(0x08B2DBD8u, func_08B2DBD8, Void, (Game &game, u32 a0)) {
-    call_address(game, 0x08C7B0F8u, {a0});
+    platform::power_tick(game, a0);
 }
 
 GT_FUNCTION(0x08B2DBE0u, func_08B2DBE0, Void, (Game &game)) {
@@ -545,7 +551,7 @@ GT_FUNCTION(0x08B2DBE0u, func_08B2DBE0, Void, (Game &game)) {
 
 // 0x08B2DBF0 (a0 = a value): picks an (a0, a2) constant pair by the value's signed range — 0x14D/0xA6 from 0x14E up,
 // 0x10A/0x85 in [0xDF, 0x10B), 0xDE/0x6F in [0xBF, 0xDF), 0xBE/0x5F below (with a1 = 1 when it is not positive) — calls
-// 0x08C7AF70(first, value, second) and answers 1 when its result was 0 (`sltiu v0, v0, 1`).
+// platform::power_set_clock_frequency(first, value, second) and answers 1 when its result was 0 (`sltiu v0, v0, 1`).
 GT_FUNCTION(0x08B2DBF0u, func_08B2DBF0, Void, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
     u32 first = 0x14Du;
@@ -576,24 +582,24 @@ GT_FUNCTION(0x08B2DBF0u, func_08B2DBF0, Void, (Game &game, u32 value)) {
     } else {
         argument_value = 0x14Du;
     }
-    call_address(game, 0x08C7AF70u, {first, argument_value, second});
+    platform::power_set_clock_frequency(game, first, argument_value, second);
 }
 
 // Pure forwarders (tail calls; the registers the target reads are untouched): func_08B2DC70 (func_08C7AF78), func_088EF80C (func_088EF8C4 with
 // 1), func_08ACE760 (func_08ACE6E0), func_08ACCD2C (func_08ACCCB4), func_08B2ED6C (func_08C7B178).
 GT_FUNCTION(0x08B2DC70u, func_08B2DC70, Word, (Game &game)) {
-    return call_address(game, 0x08C7AF78u, {}).v0;
+    return platform::power_get_cpu_clock_frequency_int(game);
 }
 
 // 0x08B2DD2C (no arguments): creates the object 0x08B2ECAC(0x08CB546C, 0x08B2DC98, 0) once, remembered at 0x08D68D64, and
-// registers it with 0x08C7AF60(-1, object), keeping that answer at 0x08CE0C78.
+// registers it with platform::power_register_callback(-1, object), keeping that answer at 0x08CE0C78.
 GT_FUNCTION(0x08B2DD2Cu, func_08B2DD2C, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 existing = g_08D68D64;
     if (static_cast<s32>(existing) > 0) return;
     const u32 created = func_08B2ECAC(game, text_08CB546C, 0x08B2DC98u, 0u);
     g_08D68D64 = created;
-    g_08CE0C78 = call_address(game, 0x08C7AF60u, {0xFFFFFFFFu, created}).v0;
+    g_08CE0C78 = platform::power_register_callback(game, -1, created);
 }
 
 GT_FUNCTION(0x08B2DDE8u, func_08B2DDE8, Word, (Game &game)) {
@@ -611,60 +617,60 @@ GT_FUNCTION(0x08B2DE38u, func_08B2DE38, Word, (Game &game, Ptr<u8> self, u32 a1)
     return self;
 }
 
-// 0x08B2DF58: 0x08C7B008(frame) then 0x08C7B010(frame + 8, frame); either failure answers v0 = v1 = -1, success runs
+// 0x08B2DF58: platform::rtc_get_current_tick(frame) then platform::rtc_set_tick(frame + 8, frame); either failure answers v0 = v1 = -1, success runs
 // 0x08B2DE94(frame + 8) and keeps its v0 / v1.
 GT_FUNCTION(0x08B2DF58u, func_08B2DF58, DoubleWord, (Game &game)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B2DE94, local_8, 8u);
-    if (call_address(game, 0x08C7B008u, {frame.at(0)}).v0 != 0u) {
+    if (platform::rtc_get_current_tick(game, frame.at(0)) != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    if (call_address(game, 0x08C7B010u, {address_of(local_8), frame.at(0)}).v0 != 0u) {
+    if (platform::rtc_set_tick(game, address_of(local_8), frame.at(0)) != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     return func_08B2DE94(game, &local_8);
 }
 
-// ---- 0x08B2E064: r = 0x08C7A9E8(); r == 0x80020064 tails to 0x08B32A34(0x7D0), otherwise 0x08C7A988(). ----
+// ---- 0x08B2E064: r = platform::get_thread_id(); r == 0x80020064 tails to 0x08B32A34(0x7D0), otherwise platform::delay_thread(). ----
 GT_FUNCTION(0x08B2E064u, func_08B2E064, Void, (Game &game)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = call_address(game, 0x08C7A9E8u, {}).v0;
+        result = platform::get_thread_id(game);
     }
     // The `bne` delay slot sets a0 = 0x7D0 on both paths, so the else branch carries it too.
     if (result == 0x80020064u) {
         func_08B32A34(game);
     } else {
-        call_address(game, 0x08C7A988u, {0x7D0u});
+        platform::delay_thread(game, 0x7D0u);
     }
 }
 
 GT_FUNCTION(0x08B2E09Cu, func_08B2E09C, Word, (Game &game)) {
-    return call_address(game, 0x08C7AA88u, {}).v0;
+    return platform::get_thread_current_priority(game);
 }
 
-// func_08B2E0A4(state): the import at 0x08C7AA50 (0, state); func_08B2E0B0() -> the import at
-// 0x08C7AA88's result, after the 0x08C7AA50 import (0, 16).
+// func_08B2E0A4(state): the import at platform::change_thread_priority (0, state); func_08B2E0B0() -> the import at
+// platform::get_thread_current_priority's result, after the platform::change_thread_priority import (0, 16).
 GT_FUNCTION(0x08B2E0A4u, func_08B2E0A4, Word, (Game &game, u32 a0)) {
-    return call_address(game, 0x08C7AA50u, {0u, a0}).v0;
+    return platform::change_thread_priority(game, 0, a0);
 }
 
 GT_FUNCTION(0x08B2E0B0u, func_08B2E0B0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = call_address(game, 0x08C7AA88u, {}).v0;
-    (void)call_address(game, 0x08C7AA50u, {0u, 16u});
+    const u32 result = platform::get_thread_current_priority(game);
+    platform::change_thread_priority(game, 0, 16);
     return result;
 }
 
 GT_FUNCTION(0x08B2E0E4u, func_08B2E0E4, Word, (Game &game, u32 a0, u32 a1)) {
-    return call_address(game, 0x08C7AA50u, {a0, a1}).v0;
+    return platform::change_thread_priority(game, a0, a1);
 }
 
 // Import wrappers: func_08B2E0EC(x) -> func_08C7AA50(0, x); func_08B2E224(this) -> func_08C7A9D8(*this, 0); func_08B2E214(this) ->
 // func_08C7A9D0(*this, 32, this).
 GT_FUNCTION(0x08B2E0ECu, func_08B2E0EC, Void, (Game &game, u32 a0)) {
-    call_address(game, 0x08C7AA50u, {0u, a0});
+    platform::change_thread_priority(game, 0, a0);
 }
 
 // Runs both halves of an operation and returns the first result.
@@ -706,21 +712,21 @@ GT_FUNCTION(0x08B2E20Cu, func_08B2E20C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08B2E214u, func_08B2E214, Word, (Game &game, Ptr<u32> a0)) {
-    return call_address(game, 0x08C7A9D0u, {*a0, 32u, a0}).v0;
+    return platform::start_thread(game, *a0, 32, a0);
 }
 
-// 0x08B2E224: a0 = *a0; j 0x08C7A9D8; a1 = 0 — 0x08C7A9D8 is a `.sceStub.text` entry (host HLE import).
+// 0x08B2E224: a0 = *a0; j platform::wait_thread_end; a1 = 0 — platform::wait_thread_end is a `.sceStub.text` entry (host HLE import).
 GT_FUNCTION(0x08B2E224u, func_08B2E224, Void, (Game &game, Ptr<u32> a0)) {
-    call_address(game, 0x08C7A9D8u, {*a0, 0u});
+    platform::wait_thread_end(game, *a0, 0u);
 }
 
 // Calls the first routine with (0, 1) and ends in the second.
 GT_FUNCTION(0x08B2E230u, func_08B2E230, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        call_address(game, 0x08C7AA50u, {0u, 1u});
+        platform::change_thread_priority(game, 0, 1);
     }
-    return call_address(game, 0x08C7AA70u, {}).v0;
+    return platform::sleep_thread_cb(game);
 }
 
 // 0x08B2E250: a two-word local {0x08B2E230, 0} handed to 0x08B1B96C(&local, 0, 1); its result is stored at 0x08D68D84 and
@@ -734,7 +740,7 @@ GT_FUNCTION(0x08B2E250u, func_08B2E250, Void, (Game &game)) {
     g_08D68D84 = handle;
 }
 
-// func_08B2E28C(slot = a0): func_08B2E1AC(slot, 0), then the tail jump to the import stub 0x08C7AAA0 (sceKernelDeleteThread) with a0 = *slot (the thread id; the load sits in the delay slot of the jal). v0 / v1 are the import's.
+// func_08B2E28C(slot = a0): func_08B2E1AC(slot, 0), then the tail jump to the import stub platform::delete_thread (sceKernelDeleteThread) with a0 = *slot (the thread id; the load sits in the delay slot of the jal). v0 / v1 are the import's.
 GT_FUNCTION(0x08B2E28Cu, func_08B2E28C, Word, (Game &game, Ptr<Object_08B2E1AC> a0)) {
     u32 thread;
     {
@@ -742,7 +748,7 @@ GT_FUNCTION(0x08B2E28Cu, func_08B2E28C, Word, (Game &game, Ptr<Object_08B2E1AC> 
         thread = a0->f0;
         func_08B2E1AC(game, a0);
     }
-    return call_address(game, 0x08C7AAA0u, {thread}).v0;
+    return platform::delete_thread(game, thread);
 }
 
 // 0x08A8DB8C: j 0x08A8DAB4; addiu a2, zero, 0x5
@@ -750,11 +756,11 @@ GT_FUNCTION(0x08B2E28Cu, func_08B2E28C, Word, (Game &game, Ptr<Object_08B2E1AC> 
 // 0x08ACC6B4: j 0x08ACC640; lw a0, 0x0(a0)
 // 0x08AD096C: j 0x08B2E9F8; nop
 // 0x08B19FEC: j 0x08B19FB0; lw a0, 0x0(a0)
-// 0x08B2E2B8: j 0x08C7A988; nop  (0x08C7A988 is a `.sceStub.text` entry: ThreadManForUser import
+// 0x08B2E2B8: j platform::delay_thread; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import
 // 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
 // implementation the caller's a0 unchanged, as the original does)
 GT_FUNCTION(0x08B2E2B8u, func_08B2E2B8, Word, (Game &game, u32 a0)) {
-    return call_address(game, 0x08C7A988u, {a0}).v0;
+    return platform::delay_thread(game, a0);
 }
 
 // 0x08B2E2E4: s0 = *a0, v0 = func_08B2E2C0(a1), tail func_08C7AA50(s0, v0).
@@ -763,7 +769,7 @@ GT_FUNCTION(0x08B2E2E4u, func_08B2E2E4, Word, (Game &game, Ptr<Object_08B2E2E4> 
     const u32 inner = a0->f0;
     const u32 result = func_08B2E2C0(game, a1);
     frame.close();
-    return call_address(game, 0x08C7AA50u, {inner, result}).v0;
+    return platform::change_thread_priority(game, inner, result);
 }
 
 // func_08B2E314(index = a0, x = a1): clamps x plus a per-index offset into a per-index range (the original stores the three candidates in a stack array and picks with movz; signed compares): index 0 answers 0x10; 1, 4 and every index >= 7: x + 0x40 into [0x30, 0x4F]; 2: x + 0x60 into [0x50, 0x6F]; 3: x + 0x18 into [0x11, 0x1F]; 5: x + 0x28 into [0x20, 0x2F]; 6: x + 0x19 into [0x11, 0x1F].
@@ -797,14 +803,14 @@ GT_FUNCTION(0x08B2E6DCu, func_08B2E6DC, Word, (Game &game)) {
     u32 record;
     {
         GT_SHARED_FRAME(0x10u);
-        const u32 flags = call_address(game, 0x08C7A888u, {}).v0;
+        const u32 flags = platform::cpu_suspend_intr(game);
         const u32 index = func_08B2E13C(game, frame.at(0u));
         record = static_cast<s32>(index) < 0 ? 0u : word(game, &g_08D68DC0 + index * 12u);
-        (void)call_address(game, 0x08C7A8A8u, {flags});
+        platform::cpu_resume_intr(game, flags);
     }
     result = record;
     if (record != 0u) return result;
-    return call_address(game, 0x08C7A9E8u, {}).v0;
+    return platform::get_thread_id(game);
 }
 
 GT_FUNCTION(0x08B2E750u, func_08B2E750, Word, (Game &game)) {
@@ -823,7 +829,7 @@ GT_FUNCTION(0x08B2E758u, func_08B2E758, Void, (Game &game)) {
         const u32 item = entry->f0;
         ++index;
         ++entry;
-        if (current != item) call_address(game, 0x08C7AA00u, {item});
+        if (current != item) platform::terminate_delete_thread(game, item);
     } while (index < static_cast<s32>(g_08D68D88->f0));
 }
 
@@ -836,20 +842,20 @@ GT_FUNCTION(0x08B2E7DCu, func_08B2E7DC, Word, (Game &game, Ptr<Object_08B2E7DC> 
     u32 stack = 5120u;
     const u32 requested = params->f4;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
-    const u32 flags = call_address(game, 0x08C7A888u, {}).v0;
+    const u32 flags = platform::cpu_suspend_intr(game);
     const u32 counter = g_08D773FC + 1u;
     g_08D773FC = counter;
-    (void)call_address(game, 0x08C7A8A8u, {flags});
+    platform::cpu_resume_intr(game, flags);
     (void)gt_libc_sprintf(game, frame.at(0u), text_08CB547C, counter);
     u32 thread;
     for (;;) {
-        thread = call_address(game, 0x08C7AA18u, {frame.at(0u), 0x08B2E620u, priority, stack, 0u, 0u}).v0;
+        thread = platform::create_thread(game, frame.at(0u), 0x08B2E620u, priority, stack, 0u, 0u);
         if (thread != 0xFFFFFFFFu) break;
         (void)func_08B2E064(game);
     }
     (void)gt_libc_memset(game, frame.at(32u), 0u, 108u);
     put(game, frame.at(32u), 108u);
-    (void)call_address(game, 0x08C7AA80u, {thread, frame.at(32u)});
+    platform::refer_thread_status(game, thread, frame.at(32u));
     const u32 low = word(game, frame.at(80u));
     const u32 high = word(game, frame.at(84u));
     const Ptr<Object_08B1BA0C> record = static_cast<u32>(func_08B62344(game, 24u));
@@ -868,7 +874,7 @@ GT_FUNCTION(0x08B2E7DCu, func_08B2E7DC, Word, (Game &game, Ptr<Object_08B2E7DC> 
 // func_08AF76E8(a, b) -> func_08C4063C(b, a + 4); func_08ACF184(this, flag) -> func_08AF5164(this + 0xFC,
 // flag); func_089099F4(this): clears *this, then func_089099B8(this).
 GT_FUNCTION(0x08B2E924u, func_08B2E924, Void, (Game &game)) {
-    call_address(game, 0x08C7A9B0u, {0u, 0x4000u});
+    platform::change_current_thread_attr(game, 0u, 0x4000u);
 }
 
 // Calls with the three fields and keeps the result in the first word.
@@ -877,7 +883,7 @@ GT_FUNCTION(0x08B2E930u, func_08B2E930, Word, (Game &game, Ptr<Object_08B2E930> 
     GT_FRAME(0x10u);
     const u32 second = self->f8;
     const u32 third = self->fC;
-    self->f0 = (result = call_address(game, 0x08C7A9A8u, {self->f4, second, third}).v0);
+    self->f0 = (result = static_cast<u32>(platform::create_callback(game, self->f4, second, third)));
     return result;
 }
 
@@ -928,9 +934,9 @@ GT_FUNCTION(0x08B2EA94u, func_08B2EA94, Word, (Game &game)) {
 // ---------------------------------------------------------------------------------------------------------------
 GT_FUNCTION(0x08B2EAC8u, func_08B2EAC8, Word, (Game &game)) {
     GT_FRAME(0x30u);
-    const u32 answer = call_address(game, 0x08C7A9E8u, {}).v0;
+    const u32 answer = platform::get_thread_id(game);
     g_08D690F0 = answer;  // the suspend state, in the second call's delay slot
-    const u32 alarm = call_address(game, 0x08C7AA48u, {0x1046Au, 0x08B2E964u, 0u}).v0;
+    const u32 alarm = platform::set_alarm(game, 0x1046Au, 0x08B2E964u, 0u);
     u32 pending = g_08D690F4;
     while (pending != 0u) {
         func_08B34888(game, &g_08D690C4);
@@ -947,21 +953,21 @@ GT_FUNCTION(0x08B2EAC8u, func_08B2EAC8, Word, (Game &game)) {
             func_08B28C74(game, address_of(node->f4));
             node = next;
         }
-        call_address(game, 0x08C7A9F0u, {});
+        platform::check_callback(game);
         pending = g_08D690F4;
     }
     frame.close();
-    return call_address(game, 0x08C7AA60u, {alarm}).v0;
+    return platform::cancel_alarm(game, alarm);
 }
 
-// 0x200 (0x08B2EBE4, a0 = a function, a1 = its argument): when 0x08C7A9E8() answers the word at 0x08D690F0 the function
+// 0x200 (0x08B2EBE4, a0 = a function, a1 = its argument): when platform::get_thread_id() answers the word at 0x08D690F0 the function
 // runs directly with the argument (a zero function answers nothing). Otherwise the frame keeps the two at sp+0x30 /
 // sp+0x34 and sp itself at 0x08D690C0 between 0x08B28D34() and the 0x08D690C4 dispatches 0x08B34888, 0x08B34B24,
 // 0x08B34888, 0x08B34C1C and 0x08B34B24, then 0x08B28C44(sp + 4) and 0x08B28BE0(sp + 4) run. v0 = the last result.
 GT_FUNCTION(0x08B2EBE4u, func_08B2EBE4, Void, (Game &game, u32 function, u32 argument_value)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 current = call_address(game, 0x08C7A9E8u, {function, argument_value}).v0;
+    const u32 current = platform::get_thread_id(game);
     if (current == g_08D690F0) {
         if (function != 0u) call_address(game, function, {argument_value});
         return;
@@ -1001,11 +1007,11 @@ GT_FUNCTION(0x08B2ECE8u, func_08B2ECE8, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08B2ED6Cu, func_08B2ED6C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return call_address(game, 0x08C7B178u, {a0, a1, a2}).v0;
+    return platform::utility_get_system_param_string(game, a0, a1, a2);
 }
 
 GT_FUNCTION(0x08B2ED74u, func_08B2ED74, Word, (Game &game, u32 a0, u32 a1)) {
-    return call_address(game, 0x08C7B1D0u, {a0, a1}).v0;
+    return platform::utility_get_system_param_int(game, a0, a1);
 }
 
 // Clears the object, with -1 in two fields.
@@ -1082,7 +1088,7 @@ GT_FUNCTION(0x08B2EFDCu, func_08B2EFDC, Void, (Game &game, u32 a0, u32 a1)) {
 // 0x08ACC6B4: j 0x08ACC640; lw a0, 0x0(a0)
 // 0x08AD096C: j 0x08B2E9F8; nop
 // 0x08B19FEC: j 0x08B19FB0; lw a0, 0x0(a0)
-// 0x08B2E2B8: j 0x08C7A988; nop  (0x08C7A988 is a `.sceStub.text` entry: ThreadManForUser import
+// 0x08B2E2B8: j platform::delay_thread; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import
 // 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
 // implementation the caller's a0 unchanged, as the original does)
 // 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 0x1
@@ -1215,7 +1221,7 @@ GT_FUNCTION(0x08B2F948u, func_08B2F948, Word, (Game &game, Ptr<Object_08B2F44C> 
 }
 
 // 0x08B2FBEC: a0's word at +0xC (a signed status) below zero returns 0 at once. Otherwise, with a2 above zero and a3
-// set, 0x08C7AE90(status, a1, a2, a3) runs; without them 0x08C7AEB0(status, a1) does. Either result not negative
+// set, platform::net_adhoc_matching_cancel_target_with_opt(status, a1, a2, a3) runs; without them platform::net_adhoc_matching_cancel_target(status, a1) does. Either result not negative
 // returns 1, a negative one 0 (the two `bgezl` delay slots hold the 1).
 GT_FUNCTION(0x08B2FBECu, func_08B2FBEC, Word, (Game &game, Ptr<Object_08B2F44C> a0, Ptr<Object_08B2F5D0_1> a1, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
@@ -1225,9 +1231,9 @@ GT_FUNCTION(0x08B2FBECu, func_08B2FBEC, Word, (Game &game, Ptr<Object_08B2F44C> 
     }
     s32 result;
     if (static_cast<s32>(a2) > 0 && a3 != 0u) {
-        result = static_cast<s32>(call_address(game, 0x08C7AE90u, {static_cast<u32>(status), a1, a2, a3}).v0);
+        result = platform::net_adhoc_matching_cancel_target_with_opt(game, status, a1, a2, a3);
     } else {
-        result = static_cast<s32>(call_address(game, 0x08C7AEB0u, {static_cast<u32>(status), a1}).v0);
+        result = platform::net_adhoc_matching_cancel_target(game, status, a1);
     }
     return result >= 0 ? 1u : 0u;
 }

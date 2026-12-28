@@ -101,7 +101,7 @@ void func_08B64564(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A1C0FC: 0x08B2D584(), then v0 = 0.
 // 0x08AE30C0 (a0 = object, a1 = second argument): 0x08ADA9A0(signed half at a0+0x1C, a1), then
 // v0 = the unsigned byte at the record it answers.
-// 0x08B31960: 0x08C7B1F8(); the `xori v0, v0, 1; sltiu v0, v0, 1` pair answers v0 == 1.
+// 0x08B31960: platform::wlan_get_switch_state(); the `xori v0, v0, 1; sltiu v0, v0, 1` pair answers v0 == 1.
 // 0x08B61F9C: 0x08B7E89C(2, 0x08CB5B50, 0x1B) (a forwarder into 0x08B778B0), then the fatal
 // 0x08B6459C; no epilogue.
 // 0x08B645CC: a0 = the word at 0x08CE0E08 (another function pointer), 0x08B645B4(a0); then

@@ -11,6 +11,9 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/network.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -29,18 +32,18 @@ using namespace structured;
 using namespace st_08B32460;
 
 // Resets the subsystem at self: clears self+4, ends the session at 0x08CE0C84 when it is active, queries
-// 0x08C7AEF0(&flag) and ends the stream when the status and the flag are both non-zero, then tears down
-// self+0x18 with 0x08B323E4 and calls 0x08C7AE40.
+// platform::net_adhocctl_get_state(&flag) and ends the stream when the status and the flag are both non-zero, then tears down
+// self+0x18 with 0x08B323E4 and calls platform::net_adhoc_term.
 GT_FUNCTION(0x08B32460u, func_08B32460, Void, (Game &game, Ptr<Object_08B31950> self)) {
     GT_FRAME(0x20u);
     self->f4 = 0u;
     const u32 handle = g_08CE0C84;
-    if (static_cast<s32>(handle) >= 0) call_address(game, 0x08C7AEE8u, {handle});
-    const s32 status = static_cast<s32>(call_address(game, 0x08C7AEF0u, {frame.at(0u)}).v0);
+    if (static_cast<s32>(handle) >= 0) platform::net_adhocctl_del_handler(game, handle);
+    const s32 status = platform::net_adhocctl_get_state(game, frame.at(0u));
     const u32 flag = word(game, frame.at(0u));
-    if (status >= 0 && flag != 0u) call_address(game, 0x08C7AED8u, {});
+    if (status >= 0 && flag != 0u) platform::net_adhocctl_disconnect(game);
     func_08B323E4(game, address_of(self->f18));
-    call_address(game, 0x08C7AE40u, {});
+    platform::net_adhoc_term(game);
 }
 
 // Constructor for the object at self: installs the vtable 0x08CDA730, clears self+4 and self+8, allocates
@@ -75,16 +78,16 @@ GT_FUNCTION(0x08B331E4u, func_08B331E4, Void, (Game &game, Ptr<Object_08B331E4> 
     self->f10 = 0u;
 }
 
-// If the counter at 0x08D69274 is positive, writes it into a stack slot, runs 0x08C7A820(0x08CB54FC,
-// 0x02415822, &slot, 4, 0, 0), releases the counter through 0x08C7A9C0 and clears it.
+// If the counter at 0x08D69274 is positive, writes it into a stack slot, runs platform::devctl(0x08CB54FC,
+// 0x02415822, &slot, 4, 0, 0), releases the counter through platform::delete_callback and clears it.
 GT_FUNCTION(0x08B340D0u, func_08B340D0, Void, (Game &game)) {
     constexpr u32 kCounter = &g_08D69274;
     GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(word(game, kCounter));
     if (count <= 0) return;
     put(game, frame.at(0u), static_cast<u32>(count));
-    call_address(game, 0x08C7A820u, {text_08CB54FC, 0x02415822u, frame.at(0u), 4u, 0u, 0u});
-    call_address(game, 0x08C7A9C0u, {word(game, kCounter)});
+    platform::devctl(game, text_08CB54FC, 0x02415822u, frame.at(0u), 4, 0u, 0);
+    platform::delete_callback(game, word(game, kCounter));
     put(game, kCounter, 0u);
 }
 

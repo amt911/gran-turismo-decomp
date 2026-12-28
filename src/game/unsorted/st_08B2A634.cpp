@@ -13,36 +13,18 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
+#include "gt/platform/dialogs.hpp"
+#include "gt/platform/machine.hpp"
+#include "gt/platform/modules.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B2A634 {
-
-using namespace gt::game::structured;
-
-namespace {
-
-// Writes `value` to the handle with request 0x03416102 (a 4-byte block on the stack). A negative answer sets the state
-// word 0x08D68CF8 to 7; v0 stays the answer.
-static void send_value_636(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 value) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), value);
-    give(ctx, value);
-    const u32 answer = call(rt, ctx, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (signed_of(answer) < 0) put(rt, &g_08D68CF8, 7u);
-}
-
-} // namespace
-
-} // namespace st_08B2A634
-} // namespace gt::game
-
-namespace gt::game {
 
 using namespace structured;
-using namespace st_08B2A634;
 
 // Forwards a0-a2 with a3 = 0x08B2A3D0 and a fifth argument pointing to a stack pair {a3, t0}. With t0 == 0 it tail-jumps
 // to 0x08C501D8, otherwise it calls 0x08C501E0.
@@ -119,12 +101,12 @@ GT_FUNCTION(0x08B2D314u, func_08B2D314, Word, (Game &game, u32, Ptr<Object_08B2D
     if ((events & 1u) != 0u) {
         put(game, frame.at(0u), 0xFFu);
         state_address->f0 = 1u;
-        const u32 handle = call_address(game, 0x08C7AA18u, {text_08CB53E8, 0x08B2D824u, 0x20u, 0x1000u, 0x00200000u, 0u, 1u}).v0;
+        const u32 handle = platform::create_thread(game, text_08CB53E8, 0x08B2D824u, 0x20u, 0x1000, 0x00200000u, 0u);
         handle_address->f0 = handle;
         if (signed_of(handle) < 0) {
             state_address->f0 = 2u;
         } else {
-            call_address(game, 0x08C7A9D0u, {handle, 4u, frame.at(0u)});
+            platform::start_thread(game, handle, 4, frame.at(0u));
             *busy_address = 0u;
         }
         return 0u;
@@ -154,26 +136,26 @@ GT_FUNCTION(0x08B2DD88u, func_08B2DD88, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const s32 handle = signed_of(*handle_address);
     if (handle >= 0) {
-        call_address(game, 0x08C7AF68u, {static_cast<u32>(handle)});
+        platform::power_unregister_callback(game, handle);
         *handle_address = 0xFFFFFFFFu;
     }
     const s32 block = signed_of(*block_address);
     if (block > 0) {
-        call_address(game, 0x08C7A9C0u, {static_cast<u32>(block)});
+        platform::delete_callback(game, block);
         *block_address = 0u;
     }
 }
 
-// Reads a 64-bit value through 0x08C7B008, 0x08C7B000, 0x08C7B010 and 0x08B2DE94 using stack buffers; returns -1 (both
+// Reads a 64-bit value through platform::rtc_get_current_tick, platform::rtc_convert_utc_to_local_time, platform::rtc_set_tick and 0x08B2DE94 using stack buffers; returns -1 (both
 // words) when the first or third step answers nonzero.
 GT_FUNCTION(0x08B2DEE4u, func_08B2DEE4, DoubleWord, (Game &game)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B2DE94, local_10, 0x10u);
-    if (call_address(game, 0x08C7B008u, {frame.at(0u)}).v0 != 0u) {
+    if (platform::rtc_get_current_tick(game, frame.at(0u)) != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    call_address(game, 0x08C7B000u, {frame.at(0u), frame.at(8u)});
-    if (call_address(game, 0x08C7B010u, {address_of(local_10), frame.at(8u)}).v0 != 0u) {
+    platform::rtc_convert_utc_to_local_time(game, frame.at(0u), frame.at(8u));
+    if (platform::rtc_set_tick(game, address_of(local_10), frame.at(8u)) != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     return func_08B2DE94(game, &local_10);
@@ -194,12 +176,12 @@ GT_FUNCTION(0x08B2DFB4u, func_08B2DFB4, DoubleWord, (Game &game)) {
 }
 
 // Step of the state object a0. State 1 with a name at +8: builds the path, opens it (retrying), keeps the handle at +0x10
-// and sets byte +4. State 2: checks the result of 0x08C7B168(word +0xC). Any other state returns 2.
+// and sets byte +4. State 2: checks the result of platform::utility_load_module(word +0xC). Any other state returns 2.
 GT_FUNCTION(0x08B2EEB8u, func_08B2EEB8, Void, (Game &game, Ptr<Object_08B2EDD4> object)) {
     GT_FRAME(0x220u);
     const u32 state = object->f0;
     if (state == 2u) {
-        const u32 code = call_address(game, 0x08C7B168u, {object->fC}).v0;
+        const u32 code = platform::utility_load_module(game, object->fC);
         if (code == 0x80111102u) {
             return;
         }
@@ -222,13 +204,13 @@ GT_FUNCTION(0x08B2EEB8u, func_08B2EEB8, Void, (Game &game, Ptr<Object_08B2EDD4> 
     func_08B23A70(game, builder, object->f8);
     func_08B1CD8C(game, builder, table_08C93A74);
     func_08B0EB48(game, word(game, builder), path, 0x100u);
-    u32 handle = call_address(game, 0x08C7A900u, {path, 0u, 0u}).v0;
+    u32 handle = platform::load_module(game, path, 0u, 0u);
     while (signed_of(handle) <= 0) {
         func_08B2E064(game);
-        handle = call_address(game, 0x08C7A900u, {path, 0u, 0u}).v0;
+        handle = platform::load_module(game, path, 0u, 0u);
     }
     object->f10 = handle;
-    call_address(game, 0x08C7A8E8u, {handle, 0u, 0u, 0u, 0u});
+    platform::start_module(game, handle, 0u, 0u, 0u, 0u);
     object->f4 = 1u;
 }
 

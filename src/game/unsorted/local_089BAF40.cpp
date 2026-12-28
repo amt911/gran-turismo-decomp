@@ -23,6 +23,7 @@
 #include "gt/functions/08C4.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 
 #include <cmath>
 
@@ -267,7 +268,7 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
             const u32 fourth = func_08B47BC0(game, message, 0u);
             const u32 fifth = func_08B47BB4(game, message);
             const u32 waited =
-                call_address(game, 0x08C7AE48u, {peer, object, short_value & 0xFFFFu, fourth, fifth, 0xF4240u, mode}).v0;
+                platform::net_adhoc_pdp_send(game, peer, object, short_value & 0xFFFFu, fourth, fifth, 0xF4240, mode);
             if (signed_of(waited) < 0) {
                 result = 0u;
             } else {
@@ -278,7 +279,7 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
     } else {
         local_0 = func_08B47BB4(game, message);
         const u32 sent = func_08B47BC0(game, message, 0u);
-        const u32 outcome = call_address(game, 0x08C7AE08u, {peer, sent, address_of(local_0), 0xF4240u, mode}).v0;
+        const u32 outcome = platform::net_adhoc_ptp_send(game, peer, sent, address_of(local_0), 0xF4240, mode);
         if (outcome == 0x80410001u) {
             result = 0u;
         } else if (signed_of(outcome) >= 0) {

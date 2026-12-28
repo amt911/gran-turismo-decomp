@@ -14,6 +14,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -32,7 +33,7 @@ GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08
 }
 
 // Takes the 0x08D41AD0 lock, scans the word table at +0x500 for `target` (count at +0x510), releases the lock; with a
-// non-zero `wait` it signals 0x08C7AA10(+0x4FC, 1 << target) and starts over while the target is found or held at +0x514.
+// non-zero `wait` it signals platform::wait_event_flag(+0x4FC, 1 << target) and starts over while the target is found or held at +0x514.
 // Returns 1 when found (or held at +0x514), else 0.
 GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) {
     constexpr u32 kState = &g_08D41AD0;
@@ -40,7 +41,7 @@ GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) 
     GT_FRAME(0x30u);
     u32 found = 0u;
     for (;;) {
-        call_address(game, 0x08C7AA20u, {word(game, kState + 0x4F8u), 1u, 0u});
+        platform::wait_semaphore(game, word(game, kState + 0x4F8u), 1, 0u);
         found = 0u;
         const s32 limit = signed_of(word(game, kState + 0x510u));
         if (limit > 0) {
@@ -60,11 +61,11 @@ GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) 
             }
         }
         const u32 answer = word(game, kState + 0x514u) == target ? 1u : found;
-        call_address(game, 0x08C7AA08u, {word(game, kState + 0x4F8u), 1u});
+        platform::signal_semaphore(game, word(game, kState + 0x4F8u), 1);
         if (answer == 0u || !wait) {
             return answer;
         }
-        call_address(game, 0x08C7AA10u, {word(game, kState + 0x4FCu), 1u << (target & 31u), 0x20u, 0u, 0u});
+        platform::wait_event_flag(game, word(game, kState + 0x4FCu), 1u << (target & 31u), 0x20u, 0u, 0u);
     }
 }
 

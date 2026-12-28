@@ -4,6 +4,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 
 namespace gt::game {
 
@@ -14,9 +15,9 @@ namespace {
 u32 start_service(Game &game) {
     if (func_08B321C8(game) == 0u) return 0u;
     func_08B2EEB8(game, &g_08D690FC);
-    if (static_cast<s32>(call_address(game, 0x08C7AF50u, {}).v0) < 0) return 0u;
-    if (static_cast<s32>(call_address(game, 0x08C7AF48u, {0x8000u, 0x11u}).v0) < 0) return 0u;
-    const u32 id = call_address(game, 0x08C7AF38u, {0x08B322C4u, 0u}).v0;
+    if (platform::net_inet_init(game) < 0) return 0u;
+    if (platform::net_apctl_init(game, 0x8000, 0x11) < 0) return 0u;
+    const u32 id = platform::net_apctl_add_handler(game, 0x08B322C4u, 0u);
     if (static_cast<s32>(id) < 0) return 0u;
     g_08CE0C88 = id;
     return 1u;

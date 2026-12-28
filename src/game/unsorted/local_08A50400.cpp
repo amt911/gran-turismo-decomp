@@ -7,6 +7,7 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/fonts.hpp"
 
 namespace gt::game {
 
@@ -56,13 +57,13 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
     put(game, second_request + 0x24u, last4);
     put(game, second_request, self);
 
-    const u32 first_handle = call_address(game, 0x08C7AC98u, {first_request, address_of(error)}).v0;
+    const u32 first_handle = platform::font_new_lib(game, first_request, address_of(error));
     u32 status = error;
     self->f0 = first_handle;
     if (status != 0u) {
         return;
     }
-    const u32 second_handle = call_address(game, 0x08C7AC98u, {second_request, address_of(error)}).v0;
+    const u32 second_handle = platform::font_new_lib(game, second_request, address_of(error));
     status = error;
     self->f4 = second_handle;
     if (status != 0u) {

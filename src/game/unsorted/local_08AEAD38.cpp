@@ -9,6 +9,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -27,9 +28,9 @@ u32 teardown_block(Game &game) {
     func_08AEFF5C(game);
     func_08AEE490(game);
     func_08B82FFC(game);
-    call_address(game, 0x08C7AA38u, {kBlock + 0x10u});
+    platform::delete_lw_mutex(game, kBlock + 0x10u);
     const u32 sema = word(game, kBlock + 0xCu);
-    if (!(static_cast<s32>(sema) < 0)) (void)call_address(game, 0x08C7A9E0u, {sema});
+    if (!(static_cast<s32>(sema) < 0)) platform::delete_semaphore(game, sema);
     return 0u;
 }
 
@@ -100,7 +101,7 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
         put(game, kBlock + 0x34u, 0x08AEB7BCu);
     }
 
-    const u32 sema = call_address(game, 0x08C7A998u, {text_08C91F34, 0u, 1u, 1u, 0u}).v0;
+    const u32 sema = platform::create_semaphore(game, text_08C91F34, 0u, 1, 1, 0u);
     put(game, kBlock + 0xCu, sema);
     if ((static_cast<s32>(sema) < 0)) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
@@ -108,7 +109,7 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     }
         return teardown_block(game);
     }
-    if ((static_cast<s32>(call_address(game, 0x08C7AAB0u, {kBlock + 0x10u, text_08C91F40, 0u, 0u, 0u}).v0) < 0)) {
+    if ((platform::create_lw_mutex(game, kBlock + 0x10u, text_08C91F40, 0u, 0, 0u) < 0)) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
         func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x21Cu, text_08C91F70);
     }

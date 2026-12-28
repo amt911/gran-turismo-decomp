@@ -4,6 +4,7 @@
 #include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -53,7 +54,7 @@ GT_FUNCTION(0x08B82B54u, func_08B82B54, Word, (Game &game, u32 index, u32 x, u32
     cell->f8 = static_cast<u32>(scaled_coord(x));
     cell->fC = static_cast<u32>(scaled_coord(y));
     cell->f28 = 0u;
-    call_address(game, 0x08C7A9A0u, {owner, 1u});
+    platform::set_event_flag(game, owner, 1u);
     return 0u;
 }
 

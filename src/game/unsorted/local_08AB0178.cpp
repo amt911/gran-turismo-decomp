@@ -11,6 +11,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 
 
 namespace gt::game {
@@ -41,11 +42,10 @@ GT_FUNCTION(0x08AB0178u, func_08AB0178, Word, (Game &game, Ptr<Object_08AAFBB8> 
 GT_FUNCTION(0x08ACAE20u, func_08ACAE20, Word, (Game &game, u32, u32 file, Ptr<u32> size_out)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(file) < 0 || size_out == 0u) return 0x80001000u;
-    const GuestResult size = call_address(game, 0x08C7A880u, {file, file, 0u, 0u, 2u});
-    if (static_cast<s32>(size.v1) < 0) return 0x80001063u;
-    *size_out = size.v0;
-    const GuestResult position = call_address(game, 0x08C7A880u, {file, 0u, 0u, 0u, 0u});
-    return static_cast<s32>(position.v1) < 0 ? 0x80001063u : 0u;
+    const s64 size = platform::lseek(game, file, 0, 2);
+    if (size < 0) return 0x80001063u;
+    *size_out = static_cast<u32>(size);
+    return platform::lseek(game, file, 0, 0) < 0 ? 0x80001063u : 0u;
 }
 
 // Builds a string record on the stack (text, length, callback 0x08B7B5D0, the five variable arguments) and passes it with the

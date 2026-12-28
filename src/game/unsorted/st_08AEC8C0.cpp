@@ -4,6 +4,7 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -20,8 +21,8 @@ GT_FUNCTION(0x08AED98Cu, func_08AED98C, Word, (Game &game, u32 arg0, u32 arg1, u
     return func_08AED688(game, arg0, 0u, arg1, arg2, arg3, 0u, arg4, arg5);
 }
 
-// When 0x08D41AD0 + 0x4DC is set, tears down the sound session: stops the handle +0x4EC (0x08C7AA08 / 0x08C7A9D8 /
-// 0x08C7AAA0, clearing +0x4E8), closes the handles +0x4FC..+0x4F0 (0x08C7A9C8 / 0x08C7A9E0) and frees +0x500 (0x08AD85C8);
+// When 0x08D41AD0 + 0x4DC is set, tears down the sound session: stops the handle +0x4EC (platform::signal_semaphore / platform::wait_thread_end /
+// platform::delete_thread, clearing +0x4E8), closes the handles +0x4FC..+0x4F0 (platform::delete_event_flag / platform::delete_semaphore) and frees +0x500 (0x08AD85C8);
 // then zeroes the 8 words at +0x514 and returns that address.
 GT_FUNCTION(0x08AEE490u, func_08AEE490, Void, (Game &game)) {
     constexpr u32 kBlock = &g_08D41AD0;
@@ -31,25 +32,25 @@ GT_FUNCTION(0x08AEE490u, func_08AEE490, Void, (Game &game)) {
     }
     if (signed_of(word(game, kBlock + 0x4ECu)) >= 0) {
         put(game, kBlock + 0x4E8u, 0u);
-        call_address(game, 0x08C7AA08u, {word(game, kBlock + 0x4F0u), 1u});
-        call_address(game, 0x08C7A9D8u, {word(game, kBlock + 0x4ECu), 0u});
-        call_address(game, 0x08C7AAA0u, {word(game, kBlock + 0x4ECu)});
+        platform::signal_semaphore(game, word(game, kBlock + 0x4F0u), 1);
+        platform::wait_thread_end(game, word(game, kBlock + 0x4ECu), 0u);
+        platform::delete_thread(game, word(game, kBlock + 0x4ECu));
         put(game, kBlock + 0x4ECu, 0xFFFFFFFFu);
     }
     if (signed_of(word(game, kBlock + 0x4FCu)) >= 0) {
-        call_address(game, 0x08C7A9C8u, {word(game, kBlock + 0x4FCu)});
+        platform::delete_event_flag(game, word(game, kBlock + 0x4FCu));
         put(game, kBlock + 0x4FCu, 0xFFFFFFFFu);
     }
     if (signed_of(word(game, kBlock + 0x4F8u)) >= 0) {
-        call_address(game, 0x08C7A9E0u, {word(game, kBlock + 0x4F8u)});
+        platform::delete_semaphore(game, word(game, kBlock + 0x4F8u));
         put(game, kBlock + 0x4F8u, 0xFFFFFFFFu);
     }
     if (signed_of(word(game, kBlock + 0x4F4u)) >= 0) {
-        call_address(game, 0x08C7A9E0u, {word(game, kBlock + 0x4F4u)});
+        platform::delete_semaphore(game, word(game, kBlock + 0x4F4u));
         put(game, kBlock + 0x4F4u, 0xFFFFFFFFu);
     }
     if (signed_of(word(game, kBlock + 0x4F0u)) >= 0) {
-        call_address(game, 0x08C7A9E0u, {word(game, kBlock + 0x4F0u)});
+        platform::delete_semaphore(game, word(game, kBlock + 0x4F0u));
         put(game, kBlock + 0x4F0u, 0xFFFFFFFFu);
     }
     if (word(game, kBlock + 0x500u) != 0u) {
@@ -67,7 +68,7 @@ GT_FUNCTION(0x08AEE490u, func_08AEE490, Void, (Game &game)) {
     cleared->f1C = 0u;
 }
 
-// Polls the word at a0 up to ten times, calling 0x08C7A988(100000) between polls; returns the word when it turns non-zero,
+// Polls the word at a0 up to ten times, calling platform::delay_thread(100000) between polls; returns the word when it turns non-zero,
 // else the last wait's answer.
 GT_FUNCTION(0x08AEE6E0u, func_08AEE6E0, Void, (Game &game, Ptr<Object_08AEE6E0> pointer)) {
     GT_FRAME(0x10u);
@@ -77,7 +78,7 @@ GT_FUNCTION(0x08AEE6E0u, func_08AEE6E0, Void, (Game &game, Ptr<Object_08AEE6E0> 
         if (value != 0u) {
             return;
         }
-        call_address(game, 0x08C7A988u, {100000u});
+        platform::delay_thread(game, 100000u);
         if (tries >= 10u) return;
     }
 }

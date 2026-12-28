@@ -10,6 +10,7 @@
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 
 
 namespace gt::game {
@@ -20,17 +21,17 @@ namespace {
 
 // Asks the source that matches `kind` (0, 1 or 2; other values stand for themselves) for a number and, unless it is
 // negative (then -9), hands it with p and q to the function at `final_callee`.
-u32 dispatch_by_kind(Game &game, u32 kind, u32 p, u32 q, u32 final_callee) {
-    u32 number = kind;
+u32 dispatch_by_kind(Game &game, u32 kind, u32 p, u32 q, s32 (*transfer)(Game &, s32, u32, s32)) {
+    s32 number = kind;
     if (kind == 1u) {
-        number = call_address(game, 0x08C7A918u, {kind, p, q}).v0;
+        number = platform::standard_output(game);
     } else if (kind == 0u) {
-        number = call_address(game, 0x08C7A910u, {kind, 2u, q}).v0;
+        number = platform::standard_input(game);
     } else if (kind == 2u) {
-        number = call_address(game, 0x08C7A920u, {kind, 2u, q}).v0;
+        number = platform::standard_error(game);
     }
-    if (static_cast<s32>(number) < 0) return 0xFFFFFFF7u;
-    return call_address(game, final_callee, {number, p, q}).v0;
+    if (number < 0) return 0xFFFFFFF7u;
+    return transfer(game, number, p, q);
 }
 
 } // namespace
@@ -129,13 +130,13 @@ GT_FUNCTION(0x08B0C5C0u, func_08B0C5C0, DoubleWord, (Game &game, Ptr<Object_08AC
 // Dispatches on kind to one source, then hands the result with p and q to 08C7A830; -9 when the result is negative.
 GT_FUNCTION(0x08B7780Cu, func_08B7780C, Word, (Game &game, u32 kind, u32 p, u32 q)) {
     GT_FRAME(0x10u);
-    return dispatch_by_kind(game, kind, p, q, 0x08C7A830u);
+    return dispatch_by_kind(game, kind, p, q, platform::read);
 }
 
 // As 08B7780C, with 08C7A818 as the final callee.
 GT_FUNCTION(0x08B778B0u, func_08B778B0, Word, (Game &game, u32 kind, u32 p, u32 q)) {
     GT_FRAME(0x10u);
-    return dispatch_by_kind(game, kind, p, q, 0x08C7A818u);
+    return dispatch_by_kind(game, kind, p, q, platform::write);
 }
 
 } // namespace gt::game

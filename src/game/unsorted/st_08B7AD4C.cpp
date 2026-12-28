@@ -7,6 +7,7 @@
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -84,7 +85,7 @@ GT_FUNCTION(0x08B83B24u, func_08B83B24, Void, (Game &game, Ptr<u8> destination, 
     } while (true);
 }
 
-// Calls 0x08C7B050(0x08D74100, a, b, c, d, e) when the word at 0x08D740F8 is nonzero, else returns 0x80420100.
+// Calls platform::sas_set_volume(0x08D74100, a, b, c, d, e) when the word at 0x08D740F8 is nonzero, else returns 0x80420100.
 GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
     const u32 a = a0;
     const u32 b = a1;
@@ -95,7 +96,7 @@ GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 a0, u32 a1, u32 a
     if (g_08D740F8 == 0u) {
         return;
     }
-    call_address(game, 0x08C7B050u, {data_08D74100, a, b, c, d, e});
+    platform::sas_set_volume(game, data_08D74100, a, b, c, d, e);
 }
 
 // Asks the object's vtable slots +0x78, then +0x90 and +0xAC (each only while the earlier ones answered 0) and returns 1

@@ -22,6 +22,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 
 
 namespace gt::game {
@@ -111,7 +112,7 @@ GT_FUNCTION(0x08AC858Cu, func_08AC858C, Word, (Game &game, Ptr<Object_08AC84E4> 
 GT_FUNCTION(0x08B322A0u, func_08B322A0, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        call_address(game, 0x08C7ADF0u, {});
+        platform::net_term(game);
     }
     g_08D6916C = 0u;
 }

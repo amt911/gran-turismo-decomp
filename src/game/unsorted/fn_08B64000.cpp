@@ -16,6 +16,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <bit>
 
@@ -69,18 +70,18 @@ GT_FUNCTION(0x08B64188u, func_08B64188, Void, (Game &game)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B64188_node> node = g_08CE1F30;
     while (node != 0u) {
-        call_address(game, 0x08C7AAB8u, {node->f0});
+        platform::delete_mutex(game, node->f0);
         node = node->f4;
     }
     g_08CE1F30 = 0u;
 }
 
-// 0x08B641D0: 0x08C7AAD0(0x08CB5B6C, 0x200, 0, 0) makes the node stored at 0x08D721B8; the list head at 0x08CE1F30
+// 0x08B641D0: platform::create_mutex(0x08CB5B6C, 0x200, 0, 0) makes the node stored at 0x08D721B8; the list head at 0x08CE1F30
 // becomes the node (its word at +4 the old head), the head being empty first built by 0x08B77B1C(0x08B64188).
 // v0 = 0x08D721B8.
 GT_FUNCTION(0x08B641D0u, func_08B641D0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 node = call_address(game, 0x08C7AAD0u, {text_08CB5B6C, 0x200u, 0u, 0u}).v0;
+    const u32 node = platform::create_mutex(game, text_08CB5B6C, 0x200u, 0, 0u);
     g_08D721B8 = node;
     u32 head = g_08CE1F30;
     if (head == 0u) {

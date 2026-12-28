@@ -10,6 +10,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -66,9 +67,9 @@ GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> 
     } while (element != 0u);
 }
 
-// Initialises self with 0x08B5DE48(self, pointer), stores 0x08C7A888's answer at 0x08D6E134, retains *pointer and
+// Initialises self with 0x08B5DE48(self, pointer), stores platform::cpu_suspend_intr's answer at 0x08D6E134, retains *pointer and
 // replaces the word at 0x08D6E120 with it; builds a smart pointer at sp+4 with 0x08B5C4B0, runs 0x08B79794(0) when
-// 0x08C73E84 finds it unequal to 0x08CB57CC, releases the pointed block, then 0x08C7A8A8 and 0x08B5C14C close and
+// 0x08C73E84 finds it unequal to 0x08CB57CC, releases the pointed block, then platform::cpu_resume_intr and 0x08B5C14C close and
 // returns self.
 GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> a0, Ptr<Object_08B5DF40_1> a1)) {
     const Ptr<Object_08B5C14C> self = a0;
@@ -76,7 +77,7 @@ GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> 
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     func_08B5DE48(game);
-    g_08D6E134 = call_address(game, 0x08C7A888u, {}).v0;
+    g_08D6E134 = platform::cpu_suspend_intr(game);
     const u32 previous = g_08D6E120;
     func_08B6085C(game, pointer->f0, 1u);
     g_08D6E120 = pointer->f0;
@@ -90,37 +91,37 @@ GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> 
             func_08C74884(game, object - 0xCu);
         }
     }
-    call_address(game, 0x08C7A8A8u, {g_08D6E134});
+    platform::cpu_resume_intr(game, g_08D6E134);
     func_08B5C14C(game, self, previous);
     return self;
 }
 
-// Clears self's first word, calls 0x08B5DE48(self), keeps 0x08C7A888's answer at 0x08D6E134, retains *(0x08D6E120)
-// with 0x08B6085C and stores *(0x08D6E120) to self, then calls 0x08C7A8A8 with the kept answer.
+// Clears self's first word, calls 0x08B5DE48(self), keeps platform::cpu_suspend_intr's answer at 0x08D6E134, retains *(0x08D6E120)
+// with 0x08B6085C and stores *(0x08D6E120) to self, then calls platform::cpu_resume_intr with the kept answer.
 GT_FUNCTION(0x08B5E0ECu, func_08B5E0EC, Void, (Game &game, Ptr<Object_08B5C450> self)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;
     func_08B5DE48(game);
-    g_08D6E134 = call_address(game, 0x08C7A888u, {}).v0;
+    g_08D6E134 = platform::cpu_suspend_intr(game);
     func_08B6085C(game, g_08D6E120, 1u);
     const Ptr<Object_08B5CC1C> current = g_08D6E120;
     self->f0 = current;
-    call_address(game, 0x08C7A8A8u, {g_08D6E134});
+    platform::cpu_resume_intr(game, g_08D6E134);
 }
 
-// Clears self's first word, calls 0x08B5DE48(self), keeps 0x08C7A888's answer at 0x08D6E134, retains *(0x08D6E120)
-// with 0x08B6085C and stores *(0x08D6E120) to self, then calls 0x08C7A8A8 with the kept answer.
+// Clears self's first word, calls 0x08B5DE48(self), keeps platform::cpu_suspend_intr's answer at 0x08D6E134, retains *(0x08D6E120)
+// with 0x08B6085C and stores *(0x08D6E120) to self, then calls platform::cpu_resume_intr with the kept answer.
 GT_FUNCTION(0x08B5E1DCu, func_08B5E1DC, Void, (Game &game, Ptr<Object_08B5E1DC> self)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;
     func_08B5DE48(game);
-    g_08D6E134 = call_address(game, 0x08C7A888u, {}).v0;
+    g_08D6E134 = platform::cpu_suspend_intr(game);
     func_08B6085C(game, g_08D6E120, 1u);
     const u32 current = g_08D6E120;
     self->f0 = current;
-    call_address(game, 0x08C7A8A8u, {g_08D6E134});
+    platform::cpu_resume_intr(game, g_08D6E134);
 }
 
 // Sets the vtable word of self to 0x08CDAEE0; unlinks the node behind self (link at +4, less 0xC) unless it is the

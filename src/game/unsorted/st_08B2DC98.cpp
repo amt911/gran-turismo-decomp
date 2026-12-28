@@ -10,6 +10,8 @@
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -18,15 +20,15 @@ namespace gt::game {
 
 using namespace structured;
 
-// Calls 0x08C7A888 then 0x08C7A8A8 (a0 = first result); stores the mask a1 at 0x08D68D5C and bumps 0x08D68D60 when bits
+// Calls platform::cpu_suspend_intr then platform::cpu_resume_intr (a0 = first result); stores the mask a1 at 0x08D68D5C and bumps 0x08D68D60 when bits
 // 16..19 are set. Calls the callback (+8) of every list entry at 0x08D773F8 with (a0 = mask, a1 = object+0xC). Returns 0.
 GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
     GT_FRAME(0x10u);
-    const u32 answer = call_address(game, 0x08C7A888u, {a0, mask}).v0;
+    const u32 answer = platform::cpu_suspend_intr(game);
     const u32 result = answer;
     g_08D68D5C = mask;
     if ((mask & 0xF0000u) != 0u) g_08D68D60 = g_08D68D60 + 1u;
-    call_address(game, 0x08C7A8A8u, {result});
+    platform::cpu_resume_intr(game, result);
     for (Ptr<Object_08B2DC98_entry> entry = g_08D773F8; entry != 0u; entry = entry->f0) {
         const Ptr<Object_08B2DC98_object> object = entry->f4;
         const u32 callback = object->f8;
@@ -56,7 +58,7 @@ GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2
     return func_08B1B668(game, buffer);
 }
 
-// Sends a 0x2400-byte buffer over the socket at [packet]: builds a header, asks 0x08C7AE30 to send, skips on
+// Sends a 0x2400-byte buffer over the socket at [packet]: builds a header, asks platform::net_adhoc_ptp_recv to send, skips on
 // would-block/error/flag, else fills the buffer and dispatches complete messages through vtable +0xB0.
 GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
@@ -67,7 +69,7 @@ GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> 
     func_08B3FA98(game, &header);
     const u32 socket = packet->f0;
     size_word = 0x2400u;
-    const u32 answer = call_address(game, 0x08C7AE30u, {socket, buffer, address_of(size_word), 0u, 1u, 0x2400u}).v0;
+    const u32 answer = platform::net_adhoc_ptp_recv(game, socket, buffer, address_of(size_word), 0, 1);
     if (answer == 0x80410709u || signed_of(answer) < 0 || flag != 0u) {
         return;
     }

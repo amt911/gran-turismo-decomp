@@ -14,6 +14,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -128,34 +129,34 @@ GT_FUNCTION(0x08B83CE8u, func_08B83CE8, Word, (Game &game, u32 grain)) {
     if (*started != 0u) {
         return 0x80420101u;
     }
-    if ((result = call_address(game, 0x08C7B048u, {core, grain, 32u, 0u, 44100u}).v0) != 0u) return result;
+    if ((result = platform::sas_init(game, core, grain, 32u, 0u, 44100u)) != 0u) return result;
     for (u32 voice = 0u; voice < 32u; ++voice) {
         if (*started == 0u) continue;
-        call_address(game, 0x08C7B0A8u, {core, voice, 0x1000u});
+        platform::sas_set_pitch(game, core, voice, 0x1000);
         if (*started == 0u) continue;
-        call_address(game, 0x08C7B0C0u, {core, voice, 0xFu, 0x5FC0u});
+        platform::sas_set_simple_adsr(game, core, voice, 0xFu, 0x5FC0u);
         if (*started == 0u) continue;
-        call_address(game, 0x08C7B050u, {core, voice, 0u, 0u, 0u, 0u});
+        platform::sas_set_volume(game, core, voice, 0, 0, 0, 0);
     }
     *started = 1u;
     return 0u;
 }
 
-// When the sound library is started and voice < 32, calls 0x08C7B080 with the voice's bit and the second argument.
+// When the sound library is started and voice < 32, calls platform::sas_set_pause with the voice's bit and the second argument.
 GT_FUNCTION(0x08B83E60u, func_08B83E60, Void, (Game &game, u32 voice, u32 setting)) {
     const u32 started = g_08D740F8;
     GT_FRAME(0x10u);
     if (started == 0u) {
         return;
     }
-    if (voice < 32u) call_address(game, 0x08C7B080u, {data_08D74100, 1u << (voice & 31u), setting});
+    if (voice < 32u) platform::sas_set_pause(game, data_08D74100, 1u << (voice & 31u), setting);
 }
 
-// When the sound library is started, passes the value to 0x08C7B070 for the Sas core.
+// When the sound library is started, passes the value to platform::sas_get_envelope_height for the Sas core.
 GT_FUNCTION(0x08B842ACu, func_08B842AC, Word, (Game &game, u32 value)) {
     const u32 started = g_08D740F8;
     GT_FRAME(0x10u);
-    if (started != 0u) return call_address(game, 0x08C7B070u, {data_08D74100, value}).v0;
+    if (started != 0u) return platform::sas_get_envelope_height(game, data_08D74100, value);
     return 0x80420100u;
 }
 

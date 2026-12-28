@@ -9,6 +9,8 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -29,15 +31,15 @@ GT_FUNCTION(0x08B2BB44u, func_08B2BB44, Void, (Game &game, Ptr<Object_08B2B918> 
     func_08B7A3BC(game, arg0, arg1, 8u, 0x08B2B8D0u);
 }
 
-// Calls 0x08C7A930(0x08CB5490, (a1 & 0xFF) ^ 1, a0, 0) and returns the result clamped to at least 0 (v1 = 0).
+// Calls platform::alloc_memory_block(0x08CB5490, (a1 & 0xFF) ^ 1, a0, 0) and returns the result clamped to at least 0 (v1 = 0).
 GT_FUNCTION(0x08B2F17Cu, func_08B2F17C, Word, (Game &game, u32 value, u32 flag)) {
     GT_FRAME(0x10u);
-    const u32 result = call_address(game, 0x08C7A930u, {text_08CB5490, (flag & 0xFFu) ^ 1u, value, 0u}).v0;
+    const u32 result = platform::alloc_memory_block(game, text_08CB5490, (flag & 0xFFu) ^ 1u, value, 0u);
     return signed_of(result) < 0 ? 0u : result;
 }
 
 // Under the lock at self+0x8FC, takes the first free of the 15 slots at self+0x9B8 (stride 0x98; free when the words at
-// +8 and +0xC are zero), fills its header from the 6-byte record at a1 and the index+1, runs 0x08C7AF00 into a stack
+// +8 and +0xC are zero), fills its header from the 6-byte record at a1 and the index+1, runs platform::net_adhocctl_get_name_by_addr into a stack
 // buffer and, when non-negative, copies 0x80 bytes to the slot's data through 0x08B7C830. v0 = unlock result.
 GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2F5D0_1> record)) {
     GT_FRAME(0xA0u);
@@ -52,7 +54,7 @@ GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> 
             const u32 last_byte = record->f5;
             slot->f10 = index + 1u;
             put8(game, slot + 0xDu, last_byte);
-            const u32 status = call_address(game, 0x08C7AF00u, {record, address_of(local_0), slot, index + 1u}).v0;
+            const u32 status = platform::net_adhocctl_get_name_by_addr(game, record, address_of(local_0));
             if (signed_of(status) >= 0) {
                 func_08B7C830(game, address_of(self->f9D0[index].f0), &local_0, 0x80u);
             }
@@ -96,7 +98,7 @@ GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, Ptr<Object_08B2F1EC> 
 }
 
 // Sets up the object (a0) with the pool (a1) unless its byte +4 is already set (then returns 1). When every setup step
-// succeeds and 0x08C7AE70(pool+0x1000) is non-negative, sets the byte and returns 1; on that last failure stores
+// succeeds and platform::net_adhoc_matching_init(pool+0x1000) is non-negative, sets the byte and returns 1; on that last failure stores
 // 0x08B2F17C's result at 0x08D69164. Any failure returns 0.
 GT_FUNCTION(0x08B30000u, func_08B30000, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 pool)) {
     GT_FRAME(0x20u);
@@ -114,7 +116,7 @@ GT_FUNCTION(0x08B30000u, func_08B30000, Word, (Game &game, Ptr<Object_08B2F44C> 
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
     func_08B2F1B4(game, &g_08D69164);
-    const s32 status = signed_of(call_address(game, 0x08C7AE70u, {pool + 0x1000u}).v0);
+    const s32 status = platform::net_adhoc_matching_init(game, pool + 0x1000u);
     if (status < 0) {
         const u32 error = func_08B2F17C(game, 0x1800u, 1u);
         g_08D69164->f0 = error;

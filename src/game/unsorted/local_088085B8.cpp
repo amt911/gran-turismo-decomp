@@ -17,6 +17,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 
 
 namespace gt::game {
@@ -30,9 +31,9 @@ u32 send_value_636(Game &game, u32 handle, u32 value) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), value);
     low_word_before(game, value);
-    const GuestResult answer = call_address(game, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (signed_of(answer.v0) < 0) g_08D68CF8 = 7u;
-    return answer.v0;
+    const s32 answer = platform::ioctl(game, handle, 0x03416102u, frame.at(0u), 4, 0u, 0);
+    if (answer < 0) g_08D68CF8 = 7u;
+    return answer;
 }
 
 } // namespace

@@ -7,6 +7,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -106,7 +107,7 @@ GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> 
     u32 extra = 0xFFFFFFFFu;
     const u32 key = func_08B2E6DC(game);
     if (flag) extra = func_08B2E0B0(game);
-    const u32 state = call_address(game, 0x08C7A888u, {}).v0;
+    const u32 state = platform::cpu_suspend_intr(game);
     const u32 count = object->f20;
     bool matched = false;
     if (count == 0u) {
@@ -121,7 +122,7 @@ GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> 
         object->f24 = count;
         object->f1C = extra;
     }
-    call_address(game, 0x08C7A8A8u, {state});
+    platform::cpu_resume_intr(game, state);
     const u32 answer = matched ? 1u : 0u;
     if (flag && !matched) {
         func_08B2E0A4(game, extra);

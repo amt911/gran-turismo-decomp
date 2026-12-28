@@ -13,6 +13,10 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/screen.hpp"
+#include "gt/platform/sound.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -566,7 +570,7 @@ GT_FUNCTION(0x08AEB320u, func_08AEB320, Void, (Game &game)) {
         u32 offset = 0u;
         do {
             const Ptr<Object_08AEB320_entry> entry = table->f478 + offset;
-            while (entry->f38 != 0u) call_address(game, 0x08C7A988u, {0x2710u});
+            while (entry->f38 != 0u) platform::delay_thread(game, 0x2710u);
             ++index;
             offset += 0x60B0u;
         } while (index < static_cast<s32>(table->f47C));
@@ -645,12 +649,12 @@ GT_FUNCTION(0x08AEB4CCu, func_08AEB4CC, Void, (Game &game)) {
     G->f4B8 = func_08AEC61C(game);
 }
 
-// Counted initialisation: the first use stores what 0x08C7A888 returns, every use counts up.
+// Counted initialisation: the first use stores what platform::cpu_suspend_intr returns, every use counts up.
 GT_FUNCTION(0x08AEB6ECu, func_08AEB6EC, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 count = g_08D42038;
     if (count == 0u) {
-        const u32 handle = call_address(game, 0x08C7A888u, {}).v0;
+        const u32 handle = platform::cpu_suspend_intr(game);
         g_08D4203C = handle;
         count = g_08D42038;
     }
@@ -666,13 +670,13 @@ GT_FUNCTION(0x08AEB734u, func_08AEB734, Void, (Game &game)) {
     g_08D42038 = count;
     if (count != 0u) return;
       // the address's high half: the import returns nothing, so the original's v0 keeps it
-    call_address(game, 0x08C7A8A8u, {g_08D4203C});
+    platform::cpu_resume_intr(game, g_08D4203C);
 }
 
 // Calls func_08C7AA20 on a global handle.
 GT_FUNCTION(0x08AEB770u, func_08AEB770, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7AA20u, {g_08D41ADC, 1u, 0u}).v0;
+    return platform::wait_semaphore(game, g_08D41ADC, 1, 0u);
 }
 
 // func_08AEB808() / func_08AEB82C(): call the function pointers at 0x08D41B04 / 0x08D41B08 (the
@@ -690,20 +694,17 @@ GT_FUNCTION(0x08AEB82Cu, func_08AEB82C, Word, (Game &game)) {
     return call_address(game, word(game, kLeaveHook), {}).v0;
 }
 
-// func_08AEB954() -> the import at 0x08C7A9E8 (arguments passed through).
+// func_08AEB954() -> the import at platform::get_thread_id (arguments passed through).
 GT_FUNCTION(0x08AEB954u, func_08AEB954, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7A9E8u, {}).v0;
+    return platform::get_thread_id(game);
 }
 
 GT_FUNCTION(0x08AEB970u, func_08AEB970, Void, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(a0) < 0) return;
-    if (a1 == 0u) {
-                                                                                                     const GuestResult result = call_address(game, 0x08C7AA58u, {a0, a1});
-                                                                                                 } else {
-                                                                                                                                           const GuestResult result = call_address(game, 0x08C7AA90u, {a0, a1});
-                                                                                                                                       }
+    if (a1 == 0u) platform::resume_thread(game, a0);
+    else platform::suspend_thread(game, a0);
 }
 
 // Passes a0 to every record of two tables.
@@ -765,8 +766,8 @@ GT_FUNCTION(0x08AEBCB8u, func_08AEBCB8, Void, (Game &game, Ptr<Object_08AEBCB8> 
     GT_FRAME(0x10u);
     answer = self->f0;
     if (answer != 0u) {
-        call_address(game, 0x08C7A9D8u, {self->fC, 0u});
-        call_address(game, 0x08C7AAA0u, {self->fC, 0u});
+        platform::wait_thread_end(game, self->fC, 0u);
+        platform::delete_thread(game, self->fC);
         self->fC = 0xFFFFFFFFu;
         func_08AD85C8(game, self->f20);
         self->f20 = 0u;
@@ -778,7 +779,7 @@ GT_FUNCTION(0x08AEBCB8u, func_08AEBCB8, Void, (Game &game, Ptr<Object_08AEBCB8> 
 GT_FUNCTION(0x08AEBD10u, func_08AEBD10, Word, (Game &game, u32, Ptr<Object_08AEBD10_1> job)) {
     GT_FRAME(0x20u);
     if (g_08D41AD4 == 1u) {
-        const u32 status = call_address(game, 0x08C7AB88u, {job->f10}).v0;
+        const u32 status = platform::audio_output2_reserve(game, job->f10);
         if (status == 0u) {
             if ((g_08CDFB3C->f0 & 0x4u) != 0u) func_08AD8464(game, text_08C92044);
         } else {
@@ -802,8 +803,8 @@ GT_FUNCTION(0x08AEBD10u, func_08AEBD10, Word, (Game &game, u32, Ptr<Object_08AEB
             const Ptr<Object_08AEC210> buffer = job->f24 + ((size * side) << 2);
             u32 filled = 1u;
             if (job->f18 != 0u) {
-                call_address(game, 0x08C7AC10u, {job->f18});
-                call_address(game, 0x08C7A988u, {job->f1C});
+                platform::display_wait_vblank(game);
+                platform::delay_thread(game, job->f1C);
             }
             u32 kind = job->f4;
             if (kind == 0u || kind == 2u) {
@@ -818,9 +819,9 @@ GT_FUNCTION(0x08AEBD10u, func_08AEBD10, Word, (Game &game, u32, Ptr<Object_08AEB
             if (filled != 0u) gt_libc_memset(game, pointer_cast<u8>(buffer), 0u, job->f10 << 2);
             const u32 callback = g_08D41B68->f0;
             if (callback != 0u) call_pointer(game, callback, {buffer, job->f10});
-            call_address(game, 0x08C7AAE0u, {});
+            platform::dcache_writeback_invalidate_all(game);
             if (g_08D41AD4 != 0u) {
-                call_address(game, 0x08C7AB90u, {0x8000u, buffer});
+                platform::audio_output2_output_blocking(game, 0x8000u, buffer);
             } else {
                 func_08B82F94(game, job->f14, 0x8000u, 0x8000u, buffer);
             }
@@ -831,11 +832,11 @@ GT_FUNCTION(0x08AEBD10u, func_08AEBD10, Word, (Game &game, u32, Ptr<Object_08AEB
     if (mode == 0u) {
         func_08B82F94(game, job->f14, 0x8000u, 0x8000u, 0u);
     } else if (mode == 1u) {
-        call_address(game, 0x08C7AB90u, {0x8000u, 0u});
-        call_address(game, 0x08C7AB98u, {});
+        platform::audio_output2_output_blocking(game, 0x8000u, 0u);
+        platform::audio_output2_release(game);
     }
     if ((g_08CDFB3C->f0 & 0x4u) != 0u) {
-        const u32 now = call_address(game, 0x08C7AA28u, {0u}).v0;
+        const u32 now = platform::get_thread_stack_free_size(game, 0);
         func_08AD8464(game, text_08C92014, now, static_cast<u32>(g_08D41B64));
     }
     return 0u;

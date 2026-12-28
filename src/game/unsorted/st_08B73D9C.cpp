@@ -9,6 +9,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -68,7 +70,7 @@ GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
         return 0u;
     }
     const Ptr<Object_08B76940_lock_word> lock_word = &g_08D72CEC;
-    const u32 token = call_address(game, 0x08C7A888u, {key}).v0;
+    const u32 token = platform::cpu_suspend_intr(game);
     u32 slot = &g_08D72CF8;
     u32 node = Ptr<Object_08B76940_slot>(slot)->f0;
     lock_word->f0 = token;
@@ -77,7 +79,7 @@ GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
             const Ptr<Object_08B76940_next> next = Ptr<Object_08B76940_next>(node)->f14.f0;
             const u32 held = lock_word->f0;
             Ptr<Object_08B76940_slot>(slot)->f0 = next;
-            call_address(game, 0x08C7A8A8u, {held});
+            platform::cpu_resume_intr(game, held);
             return node;
         }
         slot = node + 0x14u;
@@ -90,34 +92,34 @@ GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
             if (*Ptr<Object_08B76940_next_v2>(node)->fC == key) {
                 Ptr<Object_08B76940_slot_v2>(slot)->f0 = Ptr<Object_08B76940_next_v2>(node)->f14.f0;
                 gt_libc_free(game, Ptr<Object_08B76940_next_v2>(node)->fC);
-                call_address(game, 0x08C7A8A8u, {lock_word->f0});
+                platform::cpu_resume_intr(game, lock_word->f0);
                 return node;
             }
         } else if (Ptr<Object_08B76940_next_v2>(node)->fC == key) {
             const Ptr<Object_08B76940_next_v2> next = Ptr<Object_08B76940_next_v2>(node)->f14.f0;
             const u32 held = lock_word->f0;
             Ptr<Object_08B76940_slot_v2>(slot)->f0 = next;
-            call_address(game, 0x08C7A8A8u, {held});
+            platform::cpu_resume_intr(game, held);
             return node;
         }
         slot = node + 0x14u;
         node = Ptr<Object_08B76940_next_v2>(node)->f14.f0;
     }
-    call_address(game, 0x08C7A8A8u, {token});
+    platform::cpu_resume_intr(game, token);
     const Ptr<Object_08B76940_next_v2> replacement = static_cast<u32>(func_08B77B04(game));
     Ptr<Object_08B76940_slot_v2>(slot)->f0 = replacement;
     gt_libc_free(game, Ptr<Object_08B76940_next_v2>(node)->fC);
-    call_address(game, 0x08C7A8A8u, {lock_word->f0});
+    platform::cpu_resume_intr(game, lock_word->f0);
     return node;
 }
 
-// Releases the object held in the global 0x08D72D08 through 0x08C7A978 and clears the global.
+// Releases the object held in the global 0x08D72D08 through platform::free_partition_memory and clears the global.
 GT_FUNCTION(0x08B77A54u, func_08B77A54, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B77A54_holder> holder = &g_08D72D08;
     const u32 object = holder->f0;
     if (object == 0u) return;
-    call_address(game, 0x08C7A978u, {object});
+    platform::free_partition_memory(game, object);
     holder->f0 = 0u;
 }
 

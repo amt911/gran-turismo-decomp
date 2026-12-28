@@ -11,6 +11,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -77,12 +78,12 @@ GT_FUNCTION(0x08B46628u, func_08B46628, Void, (Game &game, Ptr<Object_08B46270> 
     func_08B1FDA4(game, address_of(self->f2C));
 }
 
-// When the word at +0x4898 of self is not negative: calls 0x08C7AEE8 with that word as a0, then stores -1 there.
+// When the word at +0x4898 of self is not negative: calls platform::net_adhocctl_del_handler with that word as a0, then stores -1 there.
 GT_FUNCTION(0x08B46880u, func_08B46880, Void, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
     const u32 handle = self->f4898;
     if (static_cast<s32>(handle) >= 0) {
-        call_address(game, 0x08C7AEE8u, {handle});
+        platform::net_adhocctl_del_handler(game, handle);
         self->f4898 = 0xFFFFFFFFu;
     }
 }

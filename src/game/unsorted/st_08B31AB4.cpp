@@ -5,6 +5,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -19,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, Ptr<Object_08B31950> object)) {
     GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x64u, {object}).v0 != 0u) {
-        if (signed_of(call_address(game, 0x08C7AF30u, {frame.at(0u)}).v0) < 0) {
+        if (platform::net_apctl_get_state(game, frame.at(0u)) < 0) {
             return 0u;
         }
         return word(game, frame.at(0u)) == 4u ? 1u : 0u;
@@ -27,7 +28,7 @@ GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, Ptr<Object_08B31950> 
     if (call_virtual(game, object, 0x60u, {object}).v0 == 0u) {
         return 0u;
     }
-    if (signed_of(call_address(game, 0x08C7AEF0u, {frame.at(0u)}).v0) < 0) {
+    if (platform::net_adhocctl_get_state(game, frame.at(0u)) < 0) {
         return 0u;
     }
     return word(game, frame.at(0u)) == 1u ? 1u : 0u;
@@ -38,9 +39,9 @@ GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, Ptr<Object_08B31950> 
 GT_FUNCTION(0x08B32350u, func_08B32350, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 value = g_08CE0C88;
-    if (signed_of(value) >= 0) call_address(game, 0x08C7AF28u, {value});
-    call_address(game, 0x08C7AF40u, {});
-    call_address(game, 0x08C7AF58u, {});
+    if (signed_of(value) >= 0) platform::net_apctl_del_handler(game, value);
+    platform::net_apctl_term(game);
+    platform::net_inet_term(game);
     frame.close();
     func_08B2EE2C(game, &g_08D690FC);
 }

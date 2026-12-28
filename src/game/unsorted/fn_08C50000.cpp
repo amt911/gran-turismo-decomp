@@ -20,6 +20,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <bit>
 #include <cmath>
@@ -39,12 +40,12 @@ using namespace structured;
 // 0x08ACC6B4: j 0x08ACC640; lw a0, 0x0(a0)
 // 0x08AD096C: j 0x08B2E9F8; nop
 // 0x08B19FEC: j 0x08B19FB0; lw a0, 0x0(a0)
-// 0x08B2E2B8: j 0x08C7A988; nop  (0x08C7A988 is a `.sceStub.text` entry: ThreadManForUser import
+// 0x08B2E2B8: j platform::delay_thread; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import
 // 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
 // implementation the caller's a0 unchanged, as the original does)
 // 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 0x1
 // 0x08B3027C: j 0x08B301C4; nop
-// 0x08B35444: j 0x08C7A928; nop  (0x08C7A928 is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
+// 0x08B35444: j platform::total_free_mem_size; nop  (platform::total_free_mem_size is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
 // a0-a3 go to the host HLE implementation unchanged)
 // 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
 // 0x08C501D8: j 0x08C50034; nop
@@ -63,20 +64,20 @@ GT_FUNCTION(0x08C503DCu, func_08C503DC, Word, (Game &game, Ptr<Object_08C503DC> 
     u32 stack = 5120u;
     const u32 requested = params->f4;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
-    const u32 flags = call_address(game, 0x08C7A888u, {}).v0;
+    const u32 flags = platform::cpu_suspend_intr(game);
     const u32 counter = g_08D773FC + 1u;
     g_08D773FC = counter;
-    (void)call_address(game, 0x08C7A8A8u, {flags});
+    platform::cpu_resume_intr(game, flags);
     (void)gt_libc_sprintf(game, frame.at(0u), text_08CB547C, counter);
     u32 thread;
     for (;;) {
-        thread = call_address(game, 0x08C7AA18u, {frame.at(0u), 0x08B2E620u, priority, stack, 0u, 0u}).v0;
+        thread = platform::create_thread(game, frame.at(0u), 0x08B2E620u, priority, stack, 0u, 0u);
         if (thread != 0xFFFFFFFFu) break;
         (void)func_08B2E064(game);
     }
     (void)gt_libc_memset(game, frame.at(32u), 0u, 108u);
     put(game, frame.at(32u), 108u);
-    (void)call_address(game, 0x08C7AA80u, {thread, frame.at(32u)});
+    platform::refer_thread_status(game, thread, frame.at(32u));
     const u32 low = word(game, frame.at(80u));
     const u32 high = word(game, frame.at(84u));
     const Ptr<Object_08B1BA0C> record = static_cast<u32>(func_08B62344(game, 24u));

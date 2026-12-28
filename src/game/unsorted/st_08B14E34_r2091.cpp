@@ -11,6 +11,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -79,7 +81,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
 
     put(game, frame.at(0x2F0u), parse_values);
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(self));
-    const u32 handle = call_address(game, 0x08C7A850u, {name}).v0;
+    const u32 handle = platform::dopen(game, name);
     if (signed_of(handle) < 0) {
         self->f0 = func_08B1830C(game, handle);
         return;
@@ -91,7 +93,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
         u32 index = 0u;
         do {
             put(game, frame.at(0x2A8u), 0u);
-            const u32 status = call_address(game, 0x08C7A858u, {handle, record}).v0;
+            const u32 status = platform::dread(game, handle, record);
             if (signed_of(status) < 0) {
                 self->f0 = func_08B1830C(game, status);
                 break;
@@ -151,7 +153,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
             ++index;
         } while (index < count);
     }
-    call_address(game, 0x08C7A860u, {handle});
+    platform::dclose(game, handle);
 }
 
 // Finds the object's entry in the list at 0x08D688FC (next at +4, text at +8): the result of 0x08B18FA8(self) when it is not
@@ -255,7 +257,7 @@ GT_FUNCTION(0x08B3141Cu, func_08B3141C, Word, (Game &game, Ptr<Object_08B2F44C> 
     }
 }
 
-// Walks the list that 0x08C7AEF8 returns for the record at a0 (whose word +4 must be 2) and copies up to a2 entries of
+// Walks the list that platform::net_adhocctl_get_scan_info returns for the record at a0 (whose word +4 must be 2) and copies up to a2 entries of
 // 0x14 bytes into the output at a1: word +4 to +0, words +8..+0xF to +4, and the six bytes at +0x10 to +0xC. Returns
 // -1 when the record is not of type 2, 0 for an empty or failed list, else the number of entries copied.
 GT_FUNCTION(0x08B31FACu, func_08B31FAC, Word, (Game &game, Ptr<Object_08B31FAC> record, Ptr<Object_08B31FAC_1> out, u32 count)) {
@@ -264,12 +266,12 @@ GT_FUNCTION(0x08B31FACu, func_08B31FAC, Word, (Game &game, Ptr<Object_08B31FAC> 
     u32 written = 0xFFFFFFFFu;
     if (record->f4 == 2u) {
         local_0 = 0u;
-        const s32 status = signed_of(call_address(game, 0x08C7AEF8u, {address_of(local_0), 0u}).v0);
+        const s32 status = platform::net_adhocctl_get_scan_info(game, address_of(local_0), 0u);
         if (status >= 0) {
             if (local_0 == 0u) {
                 written = 0u;
             } else {
-                const s32 second_status = signed_of(call_address(game, 0x08C7AEF8u, {address_of(local_0), frame.at(4u)}).v0);
+                const s32 second_status = platform::net_adhocctl_get_scan_info(game, address_of(local_0), frame.at(4u));
                 if (second_status >= 0 && local_0 != 0u) {
                     u32 node = frame.at(4u);  // the first entry is in the buffer itself
                     Ptr<Object_08B31FAC_1> dest = out;

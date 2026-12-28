@@ -11,6 +11,7 @@
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -19,16 +20,16 @@ namespace gt::game {
 
 using namespace structured;
 
-// When the word at 0x08D72E4C is 1, frees the handle at 0x08D740D8 and the three at 0x08D740EC with 0x08C7ABB8(handle, 1),
+// When the word at 0x08D72E4C is 1, frees the handle at 0x08D740D8 and the three at 0x08D740EC with platform::audio_ch_release(handle, 1),
 // then clears three words; answers 0x80440002 unless it ran, then 0.
 GT_FUNCTION(0x08B82FFCu, func_08B82FFC, Void, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D72E4C == 1u) {
-        call_address(game, 0x08C7ABB8u, {g_08D740D8, 1u});
+        platform::audio_ch_release(game, g_08D740D8);
         const Ptr<Object_08B82FFC_table> table = pointer_cast<Object_08B82FFC_table>(table_08D740EC);
-        call_address(game, 0x08C7ABB8u, {table->f0, 1u});
-        call_address(game, 0x08C7ABB8u, {table->f4, 1u});
-        call_address(game, 0x08C7ABB8u, {table->f8, 1u});
+        platform::audio_ch_release(game, table->f0);
+        platform::audio_ch_release(game, table->f4);
+        platform::audio_ch_release(game, table->f8);
         g_08D740E4 = 0u;
         g_08D72E4C = 0u;
         g_08D740E0 = 0u;
@@ -36,7 +37,7 @@ GT_FUNCTION(0x08B82FFCu, func_08B82FFC, Void, (Game &game)) {
 }
 
 // Answers 0x80420100 while 0x08D740F8 is 0, 0x80420005 when `address` is 0 or not 64-aligned, else the result of
-// 0x08C7B058(0x08D74100, address, size, flags).
+// platform::sas_core_with_mix(0x08D74100, address, size, flags).
 GT_FUNCTION(0x08B83C84u, func_08B83C84, Word, (Game &game, u32 address, u32 size, u32 flags)) {
     GT_FRAME(0x10u);
     if (g_08D740F8 == 0u) {
@@ -45,7 +46,7 @@ GT_FUNCTION(0x08B83C84u, func_08B83C84, Word, (Game &game, u32 address, u32 size
     if (address == 0u || (address & 0x3Fu) != 0u) {
         return 0x80420005u;
     }
-    return call_address(game, 0x08C7B058u, {data_08D74100, address, size, flags}).v0;
+    return platform::sas_core_with_mix(game, data_08D74100, address, size, flags);
 }
 
 // Deleting destructor of `object`: installs the vtable 0x08CB6FE0, releases the 26 pointers object+0xA0..+0x3C and the one at

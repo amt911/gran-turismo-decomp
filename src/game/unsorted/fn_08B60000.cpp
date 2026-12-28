@@ -14,6 +14,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -53,10 +54,10 @@ GT_FUNCTION(0x08B601D0u, func_08B601D0, Word, (Game &game, u32 kind, u32 priorit
 // func_08B60804(p*, n) -> the old *p, after *p += n under suspended interrupts.
 GT_FUNCTION(0x08B60804u, func_08B60804, Word, (Game &game, Ptr<Object_08B60804> target, u32 amount)) {
     GT_FRAME(0x10u);
-    const u32 state = call_address(game, 0x08C7A888u, {target}).v0;
+    const u32 state = platform::cpu_suspend_intr(game);
     const u32 old = target->f0;
     target->f0 += amount;
-    (void)call_address(game, 0x08C7A8A8u, {state});
+    platform::cpu_resume_intr(game, state);
     return old;
 }
 
@@ -193,16 +194,16 @@ GT_FUNCTION(0x08B61BD0u, func_08B61BD0, Word, (Game &)) {
     return 0u;
 }
 
-// 0x08B61E98 (a0 = a size): an allocation of size + 0x50 bytes (0x08B35DA0); when it fails the interrupts are suspended (0x08C7A888, the state
+// 0x08B61E98 (a0 = a size): an allocation of size + 0x50 bytes (0x08B35DA0); when it fails the interrupts are suspended (platform::cpu_suspend_intr, the state
 // kept at 0x08D6E198) and, for sizes up to 0x200 + 0x50, the first clear bit of the pool mask at 0x08D6E194 gives a 0x200-byte pool block at
-// 0x08D6E1A0 + 512 * bit (the bit is set); the interrupts are restored (0x08C7A8A8) and without a block 0x08B6459C runs. A block is counted
+// 0x08D6E1A0 + 512 * bit (the bit is set); the interrupts are restored (platform::cpu_resume_intr) and without a block 0x08B6459C runs. A block is counted
 // (the word +4 of 0x08B62100()), cleared (0x08B36018(block, 0, 0x50)) and block + 0x50 is returned.
 GT_FUNCTION(0x08B61E98u, func_08B61E98, Word, (Game &game, u32 size)) {
     GT_FRAME(0x10u);
     const u32 total = size + 0x50u;
     Ptr<Object_08B61E98_block> block = static_cast<u32>(gt_libc_malloc(game, total));
     if (block == 0u) {
-        const u32 state = call_address(game, 0x08C7A888u, {}).v0;
+        const u32 state = platform::cpu_suspend_intr(game);
         g_08D6E198 = state;
         if (total < 0x201u) {
             const u32 mask = g_08D6E194->f0;
@@ -218,7 +219,7 @@ GT_FUNCTION(0x08B61E98u, func_08B61E98, Word, (Game &game, u32 size)) {
                 block = data_08D6E1A0 + (bit << 9);
             }
         }
-        call_address(game, 0x08C7A8A8u, {state});
+        platform::cpu_resume_intr(game, state);
         if (block == 0u) {
             return static_cast<u32>(func_08B6459C(game));
         }

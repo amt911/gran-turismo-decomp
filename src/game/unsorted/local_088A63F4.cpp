@@ -9,6 +9,7 @@
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/screen.hpp"
 
 #include <cmath>
 
@@ -61,10 +62,10 @@ GT_FUNCTION(0x08B513B0u, func_08B513B0, Float, (Game &game, float a, float b, fl
     return plus(sum, times(stacked, times(e, a)));
 }
 
-// Calls 0x08C7AC18 `count` times (signed; none when not positive) and returns the word at 0x08D6CE20.
+// Calls platform::display_wait_vblank_start_cb `count` times (signed; none when not positive) and returns the word at 0x08D6CE20.
 GT_FUNCTION(0x08B599E0u, func_08B599E0, Word, (Game &game, u32 count)) {
     GT_FRAME(0x10u);
-    for (s32 index = 0; index < static_cast<s32>(count); ++index) call_address(game, 0x08C7AC18u, {count});
+    for (s32 index = 0; index < static_cast<s32>(count); ++index) platform::display_wait_vblank_start_cb(game);
     return g_08D6CE20;
 }
 

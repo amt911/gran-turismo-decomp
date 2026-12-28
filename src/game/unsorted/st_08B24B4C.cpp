@@ -10,6 +10,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -293,7 +295,7 @@ GT_FUNCTION(0x08B2D61Cu, func_08B2D61C, Word, (Game &game, Ptr<u8> name, u32 fie
     state->f48 = 0u;
     gt_libc_memset(game, address_of(state->f0), 0u, 0x40u);
     func_08B7C830(game, address_of(state->f0), name, 4u);
-    const u32 channel = call_address(game, 0x08C7AA18u, {text_08CB5438, 0x08B2D314u, 0x20u, 0x1000u, 0x200000u, 0u}).v0;
+    const u32 channel = platform::create_thread(game, text_08CB5438, 0x08B2D314u, 0x20u, 0x1000, 0x200000u, 0u);
     state->f48 = channel;
     if (signed_of(channel) < 0) {
         return 1u;
@@ -304,27 +306,27 @@ GT_FUNCTION(0x08B2D61Cu, func_08B2D61C, Word, (Game &game, Ptr<u8> name, u32 fie
     func_08B2EEB8(game, object);
     if (signed_of(func_08B2D4E0(game)) < 0) {
         func_08B2EE2C(game, state->f44);
-        call_address(game, 0x08C7AA00u, {state->f48});
+        platform::terminate_delete_thread(game, state->f48);
         return 3u;
     }
-    if (signed_of(call_address(game, 0x08C7A820u, {text_08CB542C, 0x03415001u, state + 0x48u, 4u, 0u, 0u}).v0) < 0) {
+    if (platform::devctl(game, text_08CB542C, 0x03415001u, state + 0x48u, 4, 0u, 0) < 0) {
         func_08B2D45C(game);
         func_08B2EE2C(game, state->f44);
-        call_address(game, 0x08C7AA00u, {state->f48});
+        platform::terminate_delete_thread(game, state->f48);
         return 2u;
     }
     return 0u;
 }
 
 // Removes the entry that 0x08B2E13C picks from the table of 12-byte records at 0x08D68DC0 (count at 0x08D68D88), moving the later
-// ones down; runs between 0x08C7A888 and 0x08C7A8A8, the second taking what the first returned.
+// ones down; runs between platform::cpu_suspend_intr and platform::cpu_resume_intr, the second taking what the first returned.
 GT_FUNCTION(0x08B2E55Cu, func_08B2E55C, Void, (Game &game)) {
     constexpr Ptr<Object_08B2E55C_count_address> count_address = &g_08D68D88;
     constexpr u32 table = &g_08D68DC0;
     u32 saved_state;
     {
         GT_SHARED_FRAME(0x10u);
-        saved_state = call_address(game, 0x08C7A888u, {}).v0;
+        saved_state = platform::cpu_suspend_intr(game);
         const u32 index = func_08B2E13C(game, frame.at(0u));
         const u32 count = count_address->f0;
         const u32 last = count - 1u;
@@ -340,7 +342,7 @@ GT_FUNCTION(0x08B2E55Cu, func_08B2E55C, Void, (Game &game)) {
         }
         count_address->f0 = last;
     }
-    call_address(game, 0x08C7A8A8u, {saved_state});
+    platform::cpu_resume_intr(game, saved_state);
 }
 
 } // namespace gt::game

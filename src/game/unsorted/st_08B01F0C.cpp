@@ -8,6 +8,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/modules.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -53,8 +54,8 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
     const u32 save = func_08B1D7F0(game, text_08CB4BA0, 0u);
-    call_address(game, 0x08C7B218u, {save});
-    const u32 busy = call_address(game, 0x08C7B210u, {save}).v0;
+    platform::preacc_7ada3927(game, {save});
+    const u32 busy = platform::preacc_2ec3f4d9(game, {save});
     if (busy != 0u) {
         put(game, self + 0x278u, func_08B120BC(game, busy));
         return 0u;
@@ -71,7 +72,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
         const u64 position = func_08B33B30(game, file, 0u, word(game, self + 0x254u), 0u, 0u);
         if (word(game, self + 0x254u) != static_cast<u32>(position) || static_cast<u32>(position >> 32) != 0u) {
             put(game, self + 0x278u, 2u);
-            call_address(game, 0x08C7B228u, {});
+            platform::preacc_a0eaf444(game, {});
         } else {
             u64 done = 0u;
             for (;;) {
@@ -80,13 +81,13 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
                 local_0 = 0x20000u;
                 if (u8_at(game, self + 0x27Cu) != 0u) {
                     put(game, self + 0x278u, 1u);
-                    call_address(game, 0x08C7B228u, {});
+                    platform::preacc_a0eaf444(game, {});
                     break;
                 }
                 const u32 current_bytes = func_08B3412C(game);
                 if (local_C != current_bytes) {
                     put(game, self + 0x278u, 2u);
-                    call_address(game, 0x08C7B228u, {});
+                    platform::preacc_a0eaf444(game, {});
                     break;
                 }
                 u64 chunk = 0x20000u;
@@ -100,21 +101,21 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
                 local_8 = read;
                 if (read != wanted) {
                     put(game, self + 0x278u, 2u);
-                    call_address(game, 0x08C7B228u, {});
+                    platform::preacc_a0eaf444(game, {});
                     break;
                 }
-                const u32 written = call_address(game, 0x08C7B238u, {text_08CB4BD4, 0u, static_cast<u32>(done), static_cast<u32>(done >> 32), local_10, local_4}).v0;
+                const u32 written = platform::preacc_b03ff882(game, {text_08CB4BD4, 0u, static_cast<u32>(done), static_cast<u32>(done >> 32), local_10, local_4});
                 remaining -= chunk;
                 done += chunk;
                 if (written != local_8) {
                     put(game, self + 0x278u, func_08B120BC(game, written));
-                    call_address(game, 0x08C7B228u, {});
+                    platform::preacc_a0eaf444(game, {});
                     break;
                 }
                 const u32 copied = word(game, self + 0x274u) + local_4;
                 put(game, self + 0x274u, copied);
                 if (remaining == 0u) {
-                    const u32 error = call_address(game, 0x08C7B208u, {}).v0;
+                    const u32 error = platform::preacc_110e318b(game, {});
                     if (error != 0u) put(game, self + 0x278u, func_08B120BC(game, error));
                     break;
                 }
@@ -142,15 +143,15 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
         put8(game, key_block + i, byte ^ key);
         key = byte;
     }
-    u32 error = call_address(game, 0x08C7B210u, {save, key}).v0;
+    u32 error = platform::preacc_2ec3f4d9(game, {save, key});
     if (error == 0u) {
-        const u32 written = call_address(game, 0x08C7B230u, {text_08CB4BE4, key_block, 0x40u}).v0;
+        const u32 written = platform::preacc_ad639111(game, {text_08CB4BE4, key_block, 0x40u});
         if (written != 0x40u) {
             put(game, self + 0x278u, func_08B120BC(game, written));
-            call_address(game, 0x08C7B228u, {});
+            platform::preacc_a0eaf444(game, {});
             return word(game, self + 0x278u) == 0u ? 1u : 0u;
         }
-        error = call_address(game, 0x08C7B208u, {}).v0;
+        error = platform::preacc_110e318b(game, {});
         if (error == 0u) {
             return word(game, self + 0x278u) == 0u ? 1u : 0u;
         }

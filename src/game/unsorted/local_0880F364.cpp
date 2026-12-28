@@ -15,6 +15,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
 
 
 namespace gt::game {
@@ -22,7 +23,7 @@ namespace gt::game {
 using namespace structured;
 
 // Script native: with arguments, stores a new handle in the object's member at +0xE8, records which of its nodes carry the
-// two known names (+0xCC, +0xC8), sets its flag at +0xE and stamps the 64-bit result of 0x08C7AFF8 at +0x18.
+// two known names (+0xCC, +0xC8), sets its flag at +0xE and stamps the 64-bit result of platform::rtc_get_accumulative_time at +0x18.
 GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0880B184_2> args)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
@@ -50,9 +51,9 @@ GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 
     }
     member->fE = 1u;
     low_word_before(game, 1u);
-    const GuestResult stamp = call_address(game, 0x08C7AFF8u, {});
-    member->f18 = stamp.v0;
-    member->f1C = stamp.v1;
+    const u64 stamp = platform::rtc_get_accumulative_time(game);
+    member->f18 = static_cast<u32>(stamp);
+    member->f1C = static_cast<u32>(stamp >> 32);
     gt_core_holder_destroy(game, &object_holder.f0);
 }
 

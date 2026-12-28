@@ -95,8 +95,8 @@ private:
 // object + 4 up to (not including) the one at object + 0, keeps the last slot read, unlocks (0x08B3457C) and returns
 // that word. The load sits in the loop's branch delay slot, so it runs on the exit iteration too.
 
-// 0x08B2DEE4: three guest calls on three stack objects (0x08C7B008(&first), 0x08C7B000(&first),
-// 0x08C7B010(&third, &second)); a nonzero answer either time returns -1 in v0 and v1, everything zero goes on in
+// 0x08B2DEE4: three guest calls on three stack objects (platform::rtc_get_current_tick(&first), platform::rtc_convert_utc_to_local_time(&first),
+// platform::rtc_set_tick(&third, &second)); a nonzero answer either time returns -1 in v0 and v1, everything zero goes on in
 // 0x08B2DE94(&third) and returns its answer.
 
 // 0x08B56D4C (a0 = object): when bit 10 of the word at +0xD1C is set, clear it, take the matrix 0x08B56A88(object)
@@ -295,11 +295,11 @@ void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
 // 64-bit difference is the same twice in a row, then returns the low word in v0 and the high one in v1. The previous
 // difference starts at -1 / -1.
 
-// 0x08B323E4 (a0 = out): 0x08B2E0B0(), the lock 0x08B35214(), under it 0x08B344E0(lock) and 0x08C7AF08(), then
+// 0x08B323E4 (a0 = out): 0x08B2E0B0(), the lock 0x08B35214(), under it 0x08B344E0(lock) and platform::net_adhocctl_term(), then
 // 0x08B318E4(0x2C00) answers a block kept at *out, the lock is released (0x08B3457C) and 0x08B2E0A4(lock) finishes.
-// v0 = the 0x08C7AF08 answer.
+// v0 = the platform::net_adhocctl_term answer.
 
-// 0x08B33218: 0x08C7ABE8(1) and 0x08C7ABF8(0), then the one-time block at 0x08D691D8: when its word +8 is zero,
+// 0x08B33218: platform::ctrl_set_sampling_mode(1) and platform::ctrl_set_sampling_cycle(0), then the one-time block at 0x08D691D8: when its word +8 is zero,
 // 0x08B2E314(3, 0), 0x08B2E134(answer) and 0x08B1BA54(&block, answer) build it (the answer is kept at +8) and
 // 0x08B2E214(answer) runs with the bytes at +0xC cleared.
 

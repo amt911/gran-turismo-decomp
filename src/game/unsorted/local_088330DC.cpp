@@ -10,6 +10,7 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 
 
 namespace gt::game {
@@ -82,8 +83,7 @@ GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream,
     local_0 = 0u;
     local_4 = 0u;
     put(game, frame.at(8u), 0u);
-    const GuestResult status = call_address(game, 0x08C7AD00u, {file, address_of(local_0), address_of(local_4), frame.at(8u)});
-    if (static_cast<s32>(status.v0) < 0) return failure;
+    if (platform::mp3_get_info_to_add_stream_data(game, file, address_of(local_0), address_of(local_4), frame.at(8u)) < 0) return failure;
     const u32 offset = local_0;
     const u32 length = local_4;
     const u32 upper = span + lower;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream,
     const s32 count = static_cast<s32>(got);
     if (count < 0) return failure;
     if (flag != 0u && count < s32_at(game, address_of(local_4))) *flag = 1u;
-    if (count > 0 && static_cast<s32>(call_address(game, 0x08C7ACC8u, {file, got}).v0) < 0) return failure;
+    if (count > 0 && platform::mp3_notify_add_stream_data(game, file, got) < 0) return failure;
     return got;
 }
 

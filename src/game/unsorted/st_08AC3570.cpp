@@ -9,6 +9,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -171,7 +172,7 @@ GT_FUNCTION(0x08AC67B0u, func_08AC67B0, Void, (Game &game, Ptr<Object_08AC4E60> 
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
-// Releases the handle at +0x2C of `object` when it is valid (>= 0): locks, marks the field -1, calls 0x08C7AB38 on the
+// Releases the handle at +0x2C of `object` when it is valid (>= 0): locks, marks the field -1, calls platform::atrac_release_atrac_id on the
 // handle and unlocks. Returns 1 either way.
 GT_FUNCTION(0x08AC7140u, func_08AC7140, Void, (Game &game, Ptr<Object_08AC6FE0> object)) {
     GT_FRAME(0x10u);
@@ -179,7 +180,7 @@ GT_FUNCTION(0x08AC7140u, func_08AC7140, Void, (Game &game, Ptr<Object_08AC6FE0> 
         gt_libc_page_heap_heap_lock(game, object);
         const u32 handle = object->f2C;
         object->f2C = 0xFFFFFFFFu;
-        call_address(game, 0x08C7AB38u, {handle});
+        platform::atrac_release_atrac_id(game, handle);
         gt_libc_page_heap_heap_unlock(game, object);
     }
 }

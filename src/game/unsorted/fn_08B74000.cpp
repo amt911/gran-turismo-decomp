@@ -7,6 +7,11 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/modules.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -238,13 +243,13 @@ GT_FUNCTION(0x08B76A8Cu, func_08B76A8C, Void, (Game &game, Ptr<Object_08B76A8C> 
 }
 
 // --- 0x08B7721C: find or take a node for a key in a keyed table (a0 key, a1 output block) -------------------------------
-// 0x08C7A888(key, output) locks and its answer is kept at 0x08D72CEC; 0x08C7A8A8 unlocks with it. The tree at
+// platform::cpu_suspend_intr(key, output) locks and its answer is kept at 0x08D72CEC; platform::cpu_resume_intr unlocks with it. The tree at
 // 0x08D72CF4 is walked while the key is below a node's word +0 and 0x08B76AC0(node, key) answers the node's entry. A
 // missing entry pops 0x08D72CF8 and re-asks, linking the popped node into the tree (its +0x14 holds the subtree whose keys
 // are not below it) before it retries or finishes. The output block gets word(node+4), word(node+8) and, through
 // 0x08B75DA0, word(node+0x10) bits 3..10 and the entry at +8. v0 = the entry, 0 when nothing was found.
 GT_FUNCTION(0x08B7721Cu, func_08B7721C, Word, (Game &game, u32 key, Ptr<Object_08B7721C_1> output)) {
-    const u32 lock = call_address(game, 0x08C7A888u, {key, output}).v0;
+    const u32 lock = platform::cpu_suspend_intr(game);
     g_08D72CEC->f0 = lock;
     Ptr<Object_08B76150> node = g_08D72CF4;
     Ptr<Object_08B7634C_1> entry = 0u;
@@ -289,7 +294,7 @@ GT_FUNCTION(0x08B7721Cu, func_08B7721C, Word, (Game &game, u32 key, Ptr<Object_0
         link->f0 = candidate;
         if (entry != 0u) break;
     }
-    call_address(game, 0x08C7A8A8u, {g_08D72CEC->f0});
+    platform::cpu_resume_intr(game, g_08D72CEC->f0);
     if (entry == 0u) {
         return 0u;
     }
@@ -306,27 +311,27 @@ GT_FUNCTION(0x08B7721Cu, func_08B7721C, Word, (Game &game, u32 key, Ptr<Object_0
 }
 
 // 0x08B77654 (a0 = an object): the weak-symbol guard (0x08B79E68 is always present) then 0x08B79E68 / 0x08B796C4; when they
-// differ, 0x08C7A960(0x08C96B9C, 0x08C96B94) and 0x08C7AAA8(a0) run; 0x08B7AE14 / 0x08B7A0A8 on the first result, and when
-// 0x08C7A8E0() answers something else than that, 0x08C7A8D0 (with a frame word), 0x08C7A8C8 and 0x08C7AAA8(a0); ends
-// with 0x08C7A908(1, 0, 0, 0, 0).
+// differ, platform::print(0x08C96B9C, 0x08C96B94) and platform::exit_thread(a0) run; 0x08B7AE14 / 0x08B7A0A8 on the first result, and when
+// platform::get_module_id() answers something else than that, platform::stop_module (with a frame word), platform::unload_module and platform::exit_thread(a0); ends
+// with platform::stop_unload_self_module_with_status(1, 0, 0, 0, 0).
 GT_FUNCTION(0x08B77654u, func_08B77654, Void, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     // The guard's operands stay live at the call: a0 = %hi of the symbol, v1 = the symbol.
     const Ptr<Object_08B35E30> first = func_08B79E68(game);
     const u32 second = func_08B796C4(game);
     if (first != second) {
-        call_address(game, 0x08C7A960u, {text_08C96B9C, text_08C96B94, 0x08C90000u});
-        call_address(game, 0x08C7AAA8u, {self});
+        platform::print(game, text_08C96B9C);
+        platform::exit_thread(game, self);
     }
     func_08B7AE14(game, first);
     const u32 handle = func_08B7A0A8(game, first);
-    const u32 current = call_address(game, 0x08C7A8E0u, {}).v0;
+    const u32 current = platform::get_module_id(game);
     if (current != handle) {
-        call_address(game, 0x08C7A8D0u, {handle, 0u, 0u, frame.at(0), 0u});
-        call_address(game, 0x08C7A8C8u, {handle});
-        call_address(game, 0x08C7AAA8u, {self});
+        platform::stop_module(game, handle, 0u, 0u, frame.at(0), 0u);
+        platform::unload_module(game, handle);
+        platform::exit_thread(game, self);
     }
-    call_address(game, 0x08C7A908u, {1u, 0u, 0u, 0u, 0u});
+    platform::stop_unload_self_module_with_status(game, 1u, 0u, 0u, 0u, 0u);
 }
 
 // func_08B7771C(size = a0): a bump allocator over a block the first call obtains (the words 0x08D72D00 base, 0x08D72CFC cursor, 0x08D72D04 end, 0x08D72D08 the block id). With no base yet: the id comes from the import func_08C7A968(2, 0x08C96BCC, 3, 0x10000, 0x1000), is stored, and when positive func_08C7A970(id) gives the start, so base = cursor = start and end = start + 0x10000 (the other arm of the original's first test is a null weak symbol and never taken). Then v0 = the old cursor and cursor += size, or -1 when there is no base, the new cursor falls below the base or goes past the end.
@@ -334,10 +339,10 @@ GT_FUNCTION(0x08B7771Cu, func_08B7771C, Void, (Game &game, u32 size)) {
     GT_FRAME(0x10u);
     if (g_08D72D00 == 0u) {
         constexpr u32 kBytes = 0x10000u;
-        const u32 id = call_address(game, 0x08C7A968u, {2u, text_08C96BCC, 3u, kBytes, 0x1000u}).v0;
+        const u32 id = platform::alloc_partition_memory(game, 2, text_08C96BCC, 3, kBytes, 0x1000u);
         g_08D72D08->f0 = id;
         if (signed_of(id) > 0) {
-            const u32 start = call_address(game, 0x08C7A970u, {id}).v0;
+            const u32 start = platform::get_block_head_addr(game, id);
             g_08D72D04 = start + kBytes;
             g_08D72CFC = start;
             g_08D72D00 = start;
@@ -361,10 +366,10 @@ GT_FUNCTION(0x08B779E8u, func_08B779E8, Word, (Game &)) {
     return 1u;
 }
 
-// 0x08B779F0: calls 0x08C7A838 with the arguments unchanged; returns its v0.
+// 0x08B779F0: calls platform::rename with the arguments unchanged; returns its v0.
 GT_FUNCTION(0x08B779F0u, func_08B779F0, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7A838u, {a0, a1}).v0;
+    return platform::rename(game, a0, a1);
 }
 
 GT_FUNCTION(0x08B77A0Cu, func_08B77A0C, Word, (Game &)) {
@@ -403,16 +408,16 @@ GT_FUNCTION(0x08B77A4Cu, func_08B77A4C, Word, (Game &)) {
     return 0xFFFFFFFFu;
 }
 
-// 0x08B77AAC: calls 0x08C7AB10 with the arguments unchanged; returns its v0.
+// 0x08B77AAC: calls platform::libc_time with the arguments unchanged; returns its v0.
 GT_FUNCTION(0x08B77AACu, func_08B77AAC, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7AB10u, {a0}).v0;
+    return platform::libc_time(game, a0);
 }
 
-// 0x08B77AC8: calls 0x08C7AB00 with the arguments unchanged; returns its v0.
+// 0x08B77AC8: calls platform::libc_gettimeofday with the arguments unchanged; returns its v0.
 GT_FUNCTION(0x08B77AC8u, func_08B77AC8, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7AB00u, {a0, a1}).v0;
+    return platform::libc_gettimeofday(game, a0, a1);
 }
 
 GT_FUNCTION(0x08B77AE4u, func_08B77AE4, Word, (Game &)) {

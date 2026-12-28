@@ -10,6 +10,8 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -46,10 +48,10 @@ using namespace structured;
 using namespace st_08B346BC;
 
 // With interrupts masked, detaches the object's pending list (+8 head, +0xC tail) and appends it to the list at +0x14 when +0x20 is set.
-// Otherwise every detached node is passed on (its word +4) to 0x08C7A990 after unmasking.
+// Otherwise every detached node is passed on (its word +4) to platform::wakeup_thread after unmasking.
 GT_FUNCTION(0x08B346BCu, func_08B346BC, Void, (Game &game, Ptr<Object_08B346BC> object)) {
     GT_FRAME(0x10u);
-    const u32 mask = call_address(game, 0x08C7A888u, {object}).v0;
+    const u32 mask = platform::cpu_suspend_intr(game);
     const u32 state = object->f20;
     Ptr<Object_08B346BC_head> head = object->f8;
     const Ptr<Object_08B346BC_queue_tail> tail = object->fC;
@@ -62,11 +64,11 @@ GT_FUNCTION(0x08B346BCu, func_08B346BC, Void, (Game &game, Ptr<Object_08B346BC> 
         object->f14 = tail;
         head = 0u;
     }
-    call_address(game, 0x08C7A8A8u, {mask, tail});
+    platform::cpu_resume_intr(game, mask);
     for (Ptr<Object_08B346BC_head> node = head; node != 0u;) {
         const u32 value = node->f4;
         const Ptr<Object_08B346BC_head> next = node->f0;
-        call_address(game, 0x08C7A990u, {value});
+        platform::wakeup_thread(game, value);
         node = next;
     }
 }
@@ -81,7 +83,7 @@ GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1
     do {
         u32 id = 0xFFFFFFFFu;
         if (flag != 0u) id = func_08B2E0B0(game);
-        const Ptr<Object_08B34748_answer> mask = call_address(game, 0x08C7A888u, {}).v0;
+        const Ptr<Object_08B34748_answer> mask = platform::cpu_suspend_intr(game);
         const Ptr<Object_08B34748_answer> depth = lock->f20;
         u32 answer;
         queued = false;
@@ -115,10 +117,10 @@ GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1
                 lock->f1C = id;
             }
         }
-        call_address(game, 0x08C7A8A8u, {mask});
+        platform::cpu_resume_intr(game, mask);
         if (queued) {
             if (flag != 0u) func_08B2E0A4(game, id);
-            call_address(game, 0x08C7AA98u, {});
+            platform::sleep_thread(game);
         }
     } while (queued);
 }
@@ -131,7 +133,7 @@ GT_FUNCTION(0x08B34B2Cu, func_08B34B2C, Void, (Game &game, Ptr<Object_08ACD404_1
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
     const u32 thread = func_08B2E6DC(game);
-    const u32 mask = call_address(game, 0x08C7A888u, {}).v0;
+    const u32 mask = platform::cpu_suspend_intr(game);
     const Ptr<Object_08B34748_answer> depth = object->f20;
     bool released = false;
     if (depth != 0u) {
@@ -155,9 +157,9 @@ GT_FUNCTION(0x08B34B2Cu, func_08B34B2C, Void, (Game &game, Ptr<Object_08ACD404_1
             released = true;
         }
     }
-    call_address(game, 0x08C7A8A8u, {mask, depth});
+    platform::cpu_resume_intr(game, mask);
     if (!released) return;
-    if (static_cast<u32>(func_08B349C4(game, object, 0u)) != 0u) call_address(game, 0x08C7AA98u, {object});
+    if (static_cast<u32>(func_08B349C4(game, object, 0u)) != 0u) platform::sleep_thread(game);
     func_08B34748(game, object, 0u);
     const Ptr<Object_08B34748_answer> saved_depth = local_C;
     const Ptr<Object_08B34748_answer> saved_24 = local_10;
@@ -167,17 +169,17 @@ GT_FUNCTION(0x08B34B2Cu, func_08B34B2C, Void, (Game &game, Ptr<Object_08ACD404_1
     object->f24 = saved_24;
 }
 
-// Opens with 0x08C7A930 on the object's four words; if the handle lies across the region described at 0x08D694C0/C4, it is
-// opened again (recursively) and the first one is closed with 0x08C7A938. Returns the handle.
+// Opens with platform::alloc_memory_block on the object's four words; if the handle lies across the region described at 0x08D694C0/C4, it is
+// opened again (recursively) and the first one is closed with platform::free_memory_block. Returns the handle.
 GT_FUNCTION(0x08B35598u, func_08B35598, Word, (Game &game, Ptr<Object_08B35598> object)) {
     GT_FRAME(0x20u);
     const u32 size_argument = object->f8;
     const u32 last_argument = object->fC;
     const u32 second_argument = object->f4;
-    u32 handle = call_address(game, 0x08C7A930u, {object->f0, second_argument, size_argument, last_argument}).v0;
+    u32 handle = platform::alloc_memory_block(game, object->f0, second_argument, size_argument, last_argument);
     if (signed_of(handle) > 0) {
         put(game, frame.at(0u), 0u);
-        call_address(game, 0x08C7A950u, {handle, frame.at(0u)});
+        platform::get_memory_block_address(game, handle, frame.at(0u));
         const u32 size = object->f8;
         const u32 region_size = g_08D694C0;
         const u32 address = word(game, frame.at(0u));
@@ -186,7 +188,7 @@ GT_FUNCTION(0x08B35598u, func_08B35598, Word, (Game &game, Ptr<Object_08B35598> 
         const u32 region_end = region + ((region_size + 0xFFu) & 0xFFFFFF00u);
         if (region < end && address < region_end) {
             const u32 replacement = func_08B35598(game, object);
-            call_address(game, 0x08C7A938u, {handle});
+            platform::free_memory_block(game, handle);
             handle = replacement;
         }
     }

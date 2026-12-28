@@ -19,6 +19,7 @@
 #include "gt/functions/08C4.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
 
 #include <bit>
 
@@ -1023,7 +1024,7 @@ GT_FUNCTION(0x08B1ECACu, func_08B1ECAC, Word, (Game &game, Ptr<Object_08B1ECAC> 
 GT_FUNCTION(0x08B1ECC8u, func_08B1ECC8, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 first = func_08B1ED60(game, &g_08D68B2C);
-    return first + call_address(game, 0x08C7A9F8u, {&g_08D68B2C}).v0;
+    return first + platform::get_system_time_low(game);
 }
 
 // func_08B1ECFC(scale) -> func_08B1EFF8(func_08B1ECC8()) * scale.

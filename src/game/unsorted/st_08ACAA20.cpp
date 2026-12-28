@@ -14,6 +14,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/films.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -39,7 +41,7 @@ GT_FUNCTION(0x08ACAA20u, func_08ACAA20, Word, (Game &game, Ptr<Object_08ACA300>,
         return 0x80001000u;
     }
     count_out->f0 = 0u;
-    const u32 handle = call_address(game, 0x08C7A850u, {path}).v0;
+    const u32 handle = platform::dopen(game, path);
     if (signed_of(handle) < 0) {
         return func_08ACA144(game, handle);
     }
@@ -49,7 +51,7 @@ GT_FUNCTION(0x08ACAA20u, func_08ACAA20, Word, (Game &game, Ptr<Object_08ACA300>,
     u32 matched = 0u;
     for (;;) {
         put(game, frame.at(0x158u), 0u);
-        const u32 status = call_address(game, 0x08C7A858u, {handle, entry}).v0;
+        const u32 status = platform::dread(game, handle, entry);
         if (signed_of(status) < 0) break;
         if (status == 0u) {
             count_out->f0 = stored;
@@ -70,7 +72,7 @@ GT_FUNCTION(0x08ACAA20u, func_08ACAA20, Word, (Game &game, Ptr<Object_08ACA300>,
         }
         if (++matched >= 0x80u) break;
     }
-    call_address(game, 0x08C7A860u, {handle});
+    platform::dclose(game, handle);
     return 0u;
 }
 
@@ -117,13 +119,13 @@ GT_FUNCTION(0x08ACC070u, func_08ACC070, Word, (Game &game, Ptr<Object_08ACB910> 
     return func_08ACBC78(game, object, &block);
 }
 
-// Runs 0x08C7AF90 on the member at +0x2C8 of the object (a0) and, if that succeeds, 0x08C7AFB0 with `value` (a2) and a scratch
+// Runs platform::psmf_specify_stream on the member at +0x2C8 of the object (a0) and, if that succeeds, platform::psmf_get_ep_with_timestamp with `value` (a2) and a scratch
 // buffer. Returns 1 only when both returned 0.
 GT_FUNCTION(0x08ACCE9Cu, func_08ACCE9C, Word, (Game &game, Ptr<Object_08ACCB50> a0, u32 a1, u32 value)) {
     const u32 member = a0 + 0x2C8u;
     GT_FRAME(0x20u);
     bool done = false;
-    if (call_address(game, 0x08C7AF90u, {member, a1}).v0 == 0u) done = call_address(game, 0x08C7AFB0u, {member, value, frame.at(0u)}).v0 == 0u;
+    if (platform::psmf_specify_stream(game, member, a1) == 0) done = platform::psmf_get_ep_with_timestamp(game, member, value, frame.at(0u)) == 0u;
     return done ? 1u : 0u;
 }
 

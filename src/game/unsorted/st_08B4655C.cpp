@@ -10,6 +10,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -58,12 +59,12 @@ GT_FUNCTION(0x08B4655Cu, func_08B4655C, Word, (Game &game, Ptr<Object_08B46270> 
     return 0u;
 }
 
-// Prepares self, then asks 0x08C7AED0 for a handle with 0x08B46868 as its function. A non-negative one goes to self + 0x4898
+// Prepares self, then asks platform::net_adhocctl_add_handler for a handle with 0x08B46868 as its function. A non-negative one goes to self + 0x4898
 // and the answer is 1, else 0.
 GT_FUNCTION(0x08B468BCu, func_08B468BC, Word, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
     func_08B46880(game, self);
-    const s32 handle = signed_of(call_address(game, 0x08C7AED0u, {0x08B46868u, self}).v0);
+    const s32 handle = signed_of(platform::net_adhocctl_add_handler(game, 0x08B46868u, self));
     if (handle < 0) {
         return 0u;
     }

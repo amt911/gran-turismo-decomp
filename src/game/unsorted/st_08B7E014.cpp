@@ -7,6 +7,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -59,13 +60,13 @@ GT_FUNCTION(0x08B826A0u, func_08B826A0, Word, (Game &game)) {
     for (u32 index = 0u; index < 8u; ++index) func_08B82DD4(game, index);
     const u32 handle = g_08D740E8;
     g_08D72E50 = 1u;
-    call_address(game, 0x08C7A9A0u, {handle, 1u});
-    call_address(game, 0x08C7A9D8u, {g_08D740D4, 0u});
-    call_address(game, 0x08C7AAA0u, {g_08D740D4});
+    platform::set_event_flag(game, handle, 1u);
+    platform::wait_thread_end(game, g_08D740D4, 0u);
+    platform::delete_thread(game, g_08D740D4);
     const u32 last = g_08D740E8;
     g_08D72E50 = 0u;
     g_08D72E4C = 1u;
-    call_address(game, 0x08C7A9C8u, {last});
+    platform::delete_event_flag(game, last);
     g_08D740E8 = 0xFFFFFFFFu;
     return 0u;
 }

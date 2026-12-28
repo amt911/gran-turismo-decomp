@@ -7,6 +7,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -25,12 +27,12 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 } // namespace
 
 // 0x08B2D824 (a0 unused, a1 = an argument block whose first word it reads): a worker entry. It opens 0x08CB5454 (the
-// first result must not be negative), prepares a stream from it (0x08C7AA40 / 0x08C7A820 / 0x08C7A870) and writes a
+// first result must not be negative), prepares a stream from it (platform::try_allocate_from_fixed_pool / platform::devctl / platform::open) and writes a
 // header: the word of 0x08D68D50 at the stream buffer, four bytes, then four bytes of zeros; the unaligned word the
 // header covers is checked. It then copies the block at 0x08D68D54 (0x08D68D50 bytes, 0x10000 at a time, 08C7A818
 // per piece, 08B2D2CC between the last piece and the block) and reads back in 0x10000-byte chunks, comparing each with
 // 08B36170 against the block and counting the matches, until a chunk is shorter than 0x10000. Finally the count is
-// written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = 0x08C7AA68(0)'s result.
+// written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = platform::exit_delete_thread(0)'s result.
 // Error paths close the handle, set the state (2, 3, 4, 6 or 7) and keep going (or answer 0 for the first two).
 GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D824_1> a1)) {
     GT_FRAME(0x70u);
@@ -41,51 +43,51 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     GT_LOCAL(u32[3], local_18, 0x18u);
     constexpr u32 kState = &g_08D68CF8;
     const u32 argument_word = a1->f0;
-    // 0x08C7A980(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).
+    // platform::create_fixed_pool(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).
     local_10[0] = 8u;
     local_10[1] = 0x40u;
     const s32 handle = static_cast<s32>(
-        call_address(game, 0x08C7A980u, {text_08CB5454, 2u, 0u, 0x10000u, 1u, address_of(local_10[0])}).v0);
+        static_cast<u32>(platform::create_fixed_pool(game, text_08CB5454, 2, 0u, 0x10000u, 1u, address_of(local_10[0]))));
     if (handle < 0) {
         put(game, kState, 2u);
         return 0u;
     }
     const u32 file = static_cast<u32>(handle);
-    if (static_cast<s32>(call_address(game, 0x08C7AA40u, {file, address_of(local_0[0])}).v0) < 0) {
-        call_address(game, 0x08C7A9B8u, {file});
+    if (platform::try_allocate_from_fixed_pool(game, file, address_of(local_0[0])) < 0) {
+        platform::delete_fixed_pool(game, file);
         put(game, kState, 2u);
         return 0u;
     }
-    // 0x08C7A820(0x08CB542C, 0x03435005, {0xC, argument_word, 0}, 0xC, sp + 0x24, 0x10).
+    // platform::devctl(0x08CB542C, 0x03435005, {0xC, argument_word, 0}, 0xC, sp + 0x24, 0x10).
     local_18[0] = 0xCu;
     local_18[1] = argument_word;
     local_18[2] = 0u;
-    if (static_cast<s32>(call_address(game, 0x08C7A820u, {text_08CB542C, 0x03435005u, address_of(local_18[0]), 0xCu, frame.at(0x24u), 0x10u}).v0) < 0) {
-        call_address(game, 0x08C7A9B8u, {file});  // the state store is the delay slot of the jump out, after the close
+    if (platform::devctl(game, text_08CB542C, 0x03435005u, address_of(local_18[0]), 0xC, frame.at(0x24u), 0x10) < 0) {
+        platform::delete_fixed_pool(game, file);  // the state store is the delay slot of the jump out, after the close
         put(game, kState, 3u);
         return 0u;
     }
-    const s32 stream = static_cast<s32>(call_address(game, 0x08C7A870u, {frame.at(0x24u), 3u, 0u}).v0);
+    const s32 stream = platform::open(game, frame.at(0x24u), 3, 0);
     if (stream < 0) {
-        call_address(game, 0x08C7A9B8u, {file});
+        platform::delete_fixed_pool(game, file);
         put(game, kState, 4u);
         return 0u;
     }
     const u32 stream_handle = static_cast<u32>(stream);
     put(game, kState, 5u);  // the delay slot of the next call
-    if (static_cast<s32>(func_08B2D7D8(game, stream_handle)) < 0) call_address(game, 0x08C7A9B8u, {file});
+    if (static_cast<s32>(func_08B2D7D8(game, stream_handle)) < 0) platform::delete_fixed_pool(game, file);
     // The header: 0x08D68D50's word at the stream buffer (an unaligned store), then four bytes.
     const u32 header_target = local_0[0];
     put_unaligned_word(game, header_target, g_08D68D50);
-    if (static_cast<s32>(call_address(game, 0x08C7A818u, {stream_handle, local_0[0], 4u}).v0) < 0) {
+    if (platform::write(game, stream_handle, local_0[0], 4) < 0) {
         put(game, kState, 6u);  // the delay slot of the close
-        call_address(game, 0x08C7A9B8u, {file});
+        platform::delete_fixed_pool(game, file);
     }
     if (static_cast<s32>(func_08B2D78C(game, stream_handle)) < 0)
-        call_address(game, 0x08C7A9B8u, {file, local_0[0]});  // a1 = [sp] was loaded in the branch's delay slot
-    if (static_cast<s32>(call_address(game, 0x08C7A830u, {stream_handle, local_0[0], 4u}).v0) < 0) {
+        platform::delete_fixed_pool(game, file);  // a1 = [sp] was loaded in the branch's delay slot
+    if (platform::read(game, stream_handle, local_0[0], 4) < 0) {
         put(game, kState, 7u);  // the delay slot of the close
-        call_address(game, 0x08C7A9B8u, {file});
+        platform::delete_fixed_pool(game, file);
     }
     u32 buffer = local_0[0];  // s3
     // The unaligned word the header covers: it must be zero.
@@ -94,7 +96,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     local_0[1] = header;
     if (header != 0u) {
         put(game, kState, 7u);  // the delay slot of the close
-        call_address(game, 0x08C7A9B8u, {file});
+        platform::delete_fixed_pool(game, file);
         buffer = local_0[0];
     }
     // Copy the block at 0x08D68D54 (0x08D68D50 bytes) through the stream buffer, 0x10000 at a time. A failing
@@ -115,7 +117,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
                 bool stop = false;
                 if (remaining == 0u) stop = static_cast<s32>(func_08B2D2CC(game, stream_handle)) < 0;
                 if (stop) break;
-                const s32 written = static_cast<s32>(call_address(game, 0x08C7A818u, {stream_handle, buffer, piece}).v0);
+                const s32 written = platform::write(game, stream_handle, buffer, piece);
                 piece = static_cast<u32>(smin(static_cast<s32>(remaining), 0x10000));
                 if (written < 0) {
                     put(game, kState, 6u);
@@ -126,7 +128,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
         }
         // 0x08B2D78C(stream) ends the copy; a clean state appends four bytes.
         if (static_cast<s32>(func_08B2D78C(game, stream_handle)) >= 0) {
-            call_address(game, 0x08C7A830u, {stream_handle, buffer, 4u});
+            platform::read(game, stream_handle, buffer, 4);
         }
         cursor = g_08D68D54;
     }
@@ -137,7 +139,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
         total = 0u;
         local_C = 0u;
         for (;;) {
-            const s32 count = static_cast<s32>(call_address(game, 0x08C7A830u, {stream_handle, buffer, 0x10000u}).v0);
+            const s32 count = platform::read(game, stream_handle, buffer, 0x10000);
             if (count <= 0) {
                 if (count < 0) {
                     put(game, kState, 7u);
@@ -155,17 +157,17 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
         }
         // The offset goes back to the stream; a failing 0x08B2D7D8 or write leaves the count at -1.
         if (static_cast<s32>(func_08B2D7D8(game, stream_handle)) >= 0) {
-            if (static_cast<s32>(call_address(game, 0x08C7A818u, {stream_handle, address_of(local_C), 4u}).v0) < 0) total = 0xFFFFFFFFu;
+            if (platform::write(game, stream_handle, address_of(local_C), 4) < 0) total = 0xFFFFFFFFu;
         } else {
             total = 0xFFFFFFFFu;
         }
     }
     local_8 = total;
-    call_address(game, 0x08C7A818u, {stream_handle, address_of(local_8), 4u});
-    call_address(game, 0x08C7A840u, {stream_handle});
+    platform::write(game, stream_handle, address_of(local_8), 4);
+    platform::close(game, stream_handle);
     put(game, kState, 1u);  // the delay slot of the close
-    call_address(game, 0x08C7A9B8u, {file});
-    return call_address(game, 0x08C7AA68u, {0u}).v0;
+    platform::delete_fixed_pool(game, file);
+    return platform::exit_delete_thread(game, 0);
 }
 
 } // namespace gt::game

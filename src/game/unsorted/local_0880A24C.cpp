@@ -28,6 +28,7 @@
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/modules.hpp"
 
 namespace gt::game {
 
@@ -396,7 +397,7 @@ void tear_down_static(Game &game) {
 
 // 0x08ACAC58: opens the object a1 for a0: a null object or a failed check (0x08ACA4BC) gives the error code 0x80001000; otherwise the
 // steps 0x08ACA460, 0x08AD3F40 and 0x08ACA754 (a0, the context, a stack record) run and, when they succeed, the record is turned into a
-// handle (0x08C7AFF0; an error goes through 0x08ACA144), registered at +4 (0x08B3412C) and linked into +0x22C (0x08ACAC0C, 0x08ACA3C8). v0 is the code.
+// handle (platform::np_drm_set_licensee_key; an error goes through 0x08ACA144), registered at +4 (0x08B3412C) and linked into +0x22C (0x08ACAC0C, 0x08ACA3C8). v0 is the code.
 u32 open_object(Game &game, u32 context, u32 object) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
@@ -412,7 +413,7 @@ u32 open_object(Game &game, u32 context, u32 object) {
             const u32 step = func_08AD3F40(game);
             code = func_08ACA754(game, context, step, &local_0);
             if (static_cast<s32>(code) >= 0) {
-                const u32 handle = call_address(game, 0x08C7AFF0u, {address_of(local_0)}).v0;
+                const u32 handle = platform::np_drm_set_licensee_key(game, address_of(local_0));
                 if (static_cast<s32>(handle) < 0) {
                     code = func_08ACA144(game, handle);
                 } else {

@@ -6,6 +6,7 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -23,16 +24,16 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AEB908;
 
-// Calls the import 0x08C7AA20(*a0, 1, 0) when a0 is non-null; leaves its result in v0, or v0 untouched.
+// Calls the import platform::wait_semaphore(*a0, 1, 0) when a0 is non-null; leaves its result in v0, or v0 untouched.
 GT_FUNCTION(0x08AEB908u, func_08AEB908, Void, (Game &game, Ptr<u32> handle)) {
     GT_FRAME(0x10u);
-    if (handle != 0u) call_address(game, 0x08C7AA20u, {*handle, 1u, 0u});
+    if (handle != 0u) platform::wait_semaphore(game, *handle, 1, 0u);
 }
 
-// Calls the import 0x08C7AA08(*a0, 1) when a0 is non-null; leaves its result in v0, or v0 untouched.
+// Calls the import platform::signal_semaphore(*a0, 1) when a0 is non-null; leaves its result in v0, or v0 untouched.
 GT_FUNCTION(0x08AEB930u, func_08AEB930, Void, (Game &game, Ptr<u32> handle)) {
     GT_FRAME(0x10u);
-    if (handle != 0u) call_address(game, 0x08C7AA08u, {*handle, 1u});
+    if (handle != 0u) platform::signal_semaphore(game, *handle, 1);
 }
 
 // Asks 0x08AEDA20(0x08C92364, a1) for an object; when it returns one, stores min(a1, 0x4000) (1 when a1 <= 0)

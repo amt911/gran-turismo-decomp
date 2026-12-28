@@ -14,6 +14,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 
 #include <bit>
 
@@ -174,9 +175,9 @@ void rebase_big_endian_object(Game &game, u32 self) {
     for (u32 index = 0u; index < wsbw(word(game, self + 0x18u)); ++index) rebase_entry(wsbw(word(game, self + 0x24u)) + index * 4u);
 }
 
-// 0x08B46FB0 (a0 = the object, a1 / a2 / a3 = the arguments passed on): with a non-zero byte +0x8C, 0x08C7AE10(object + 0x70, 0, 0x2000, 0) opens a handle (negative gives v0 = 0), the object's virtual
+// 0x08B46FB0 (a0 = the object, a1 / a2 / a3 = the arguments passed on): with a non-zero byte +0x8C, platform::net_adhoc_pdp_create(object + 0x70, 0, 0x2000, 0) opens a handle (negative gives v0 = 0), the object's virtual
 // +0xA0 gives a slot whose word +0 keeps it, the slot's block (+4) is set up from object + 0x70 (0x08B3F8C0), its bytes +0x30 / +0x32 set and the packet at sp + 6 assembled (0x08B36018, 0x08B3FA98,
-// 0x08B3F8C0, 0x08B3FA3C, 0x08B3F8A0, 0x08B3FA54) and handed to 0x08C7AE48(handle, size, length, a1, a2, 1000000, 1); the slot is passed to the virtual +0xA8, marked -1 first when it failed. v0 = 1 on success.
+// 0x08B3F8C0, 0x08B3FA3C, 0x08B3F8A0, 0x08B3FA54) and handed to platform::net_adhoc_pdp_send(handle, size, length, a1, a2, 1000000, 1); the slot is passed to the virtual +0xA8, marked -1 first when it failed. v0 = 1 on success.
 u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
     u32 answer = 0u;
     const u32 flags = a3 & 0xFFFFu;
@@ -187,7 +188,7 @@ u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
     if (answer == 0u) {
         return 0u;
     }
-    const u32 handle = call_address(game, 0x08C7AE10u, {stream, 0u, 0x2000u, 0u}).v0;
+    const u32 handle = platform::net_adhoc_pdp_create(game, stream, 0, 0x2000, 0u);
     GT_LOCAL(Object_08B3F7CC, packet, 6u);
     if (static_cast<s32>(handle) < 0) {
         return 0u;
@@ -204,7 +205,7 @@ u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
     const u32 stored = word(game, slot);
     const u32 size = func_08B3F8A0(game, address_of(packet));
     const u32 length = func_08B3FA54(game, pointer_cast<Object_08B3FA54>(&packet));
-    const s32 result = static_cast<s32>(call_address(game, 0x08C7AE48u, {stored, size, length & 0xFFFFu, first, second, 0x000F4240u, 1u}).v0);
+    const s32 result = platform::net_adhoc_pdp_send(game, stored, size, length & 0xFFFFu, first, second, 0x000F4240, 1);
     if (result >= 0) {
         call_pointer(game, word(game, word(game, object) + 0xA8u), {object, slot});
         return 1u;

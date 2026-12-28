@@ -53,8 +53,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---------------------------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08ACD920 (a0 = owner, a1 = state block): a submission/poll loop. Under the lock at state+0x80: byte +0xD4 clear
-// (else return with the unlock's result) and word +0xCC picks the path — 0 runs the 0x08C7ADD8 dispatch and its
-// 0x08ACCD54 / 0x08B2440C / 0x08B24580 follow-up, 1 runs up to 16 attempts of the 0x08C7AD88 dispatch with a
+// (else return with the unlock's result) and word +0xCC picks the path — 0 runs the platform::mpeg_get_atrac_au dispatch and its
+// 0x08ACCD54 / 0x08B2440C / 0x08B24580 follow-up, 1 runs up to 16 attempts of the platform::mpeg_get_pcm_au dispatch with a
 // 0x140-byte record per attempt at sp+0xC (0x08B79A88 copies word(word(state+0xB8)+0x10) / +0x14 into it, 0x1388 ms
 // apart), anything else sleeps 20 s. The two words at sp+0x200C / sp+0x2010 (0x2000 / 0x1400 and the +0xC4 counter)
 // and sp+0 are written exactly as the asm writes them. A null dispatch answer retries (LOOP), 0x80618001 with the

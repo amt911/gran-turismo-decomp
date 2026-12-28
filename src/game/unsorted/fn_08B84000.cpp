@@ -39,6 +39,8 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <bit>
 
@@ -53,17 +55,17 @@ GT_FUNCTION(0x08B84050u, func_08B84050, Word, (Game &game, u32 a0, u32 a1, u32 a
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return 0x80420100u;
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7B0E0u, {kBlock, a0, a1, a2, a3, 0x08D70000u, 0x80420000u, 0x80420100u}).v0;
+    return platform::sas_set_voice_pcm(game, kBlock, a0, a1, a2, a3);
 }
 
-// 0x08B840AC (a0, a1; v0 =): when the handler stored at 0x08D740F8 is set, 0x08C7B0B0(0x08D74100, a0, a1, 0x80420100) gives
+// 0x08B840AC (a0, a1; v0 =): when the handler stored at 0x08D740F8 is set, platform::sas_set_noise(0x08D74100, a0, a1, 0x80420100) gives
 // the result; otherwise 0x80420100 is the result (and v1 stays 0x80420000).
 GT_FUNCTION(0x08B840ACu, func_08B840AC, Void, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     constexpr u32 kBase = 0x80420000u;
     constexpr u32 kArgument = kBase | 0x100u;
     u32 result = kArgument;
-    if (g_08D740F8 != 0u) result = call_address(game, 0x08C7B0B0u, {data_08D74100, first, second, kArgument}).v0;
+    if (g_08D740F8 != 0u) result = platform::sas_set_noise(game, data_08D74100, first, second);
 }
 
 GT_FUNCTION(0x08B841D0u, func_08B841D0, Word, (Game &game, u32 first, u32 second)) {
@@ -72,7 +74,7 @@ GT_FUNCTION(0x08B841D0u, func_08B841D0, Word, (Game &game, u32 first, u32 second
     constexpr u32 kTable = data_08D74100;
     GT_FRAME(0x10u);
     u32 result = kLastArgument;
-    if (word(game, kGateWord) != 0u) result = call_address(game, 0x08C7B060u, {kTable, first, second, result}).v0;
+    if (word(game, kGateWord) != 0u) result = platform::sas_set_sl(game, kTable, first, second);
     return result;
 }
 
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08B8421Cu, func_08B8421C, Void, (Game &game, u32 a, u32 b, u32 c))
         return;
     }
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7B0C0u, {kFileState, a, b, c});
+    platform::sas_set_simple_adsr(game, kFileState, a, b, c);
 }
 
 // func_08B84270(): 0 while the word at 0x08D740F8 is 0, else func_08C7B068(0x08D74100, that word) (an import).
@@ -94,7 +96,7 @@ GT_FUNCTION(0x08B84270u, func_08B84270, Word, (Game &game)) {
     if (handle == 0u) {
         return 0u;
     }
-    return call_address(game, 0x08C7B068u, {data_08D74100, handle}).v0;
+    return platform::sas_get_end_flag(game, data_08D74100);
 }
 
 // func_08B83DE8 with other constants:
@@ -104,34 +106,34 @@ GT_FUNCTION(0x08B842E8u, func_08B842E8, Word, (Game &game, u32 a0)) {
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return 0x80420100u;
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7B028u, {kBlock, a0, flag}).v0;
+    return platform::sas_get_all_envelope_heights(game, kBlock, a0);
 }
 
-// ---- 0x08B84324: when the global word 0x08D740F8 is 1, v0 = 0x08C7B0C8(0x08D74100, a0, 0x80420100, 1); otherwise
+// ---- 0x08B84324: when the global word 0x08D740F8 is 1, v0 = platform::sas_set_grain(0x08D74100, a0, 0x80420100, 1); otherwise
 // v0 = 0x80420100 (lui 0x8042 | 0x100, a literal: no relocation). ----
 GT_FUNCTION(0x08B84324u, func_08B84324, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x10u);
     u32 result = 0x80420100u;
     if (g_08D740F8 == 1u)
-        result = call_address(game, 0x08C7B0C8u, {data_08D74100, argument_value, 0x80420100u, 1u}).v0;
+        result = platform::sas_set_grain(game, data_08D74100, argument_value);
     return result;
 }
 
 // ---- 0x08B8436C: a1 = 0x80420100 (lui 0x8042 + ori 0x100, in the bne delay slot); when the global word 0x08D740F8 is
-// 1, v0 = 0x08C7B0B8(0x08D74100, a1, 1) and a1 = v0; v0 = a1 in both cases. ----
+// 1, v0 = platform::sas_get_grain(0x08D74100, a1, 1) and a1 = v0; v0 = a1 in both cases. ----
 GT_FUNCTION(0x08B8436Cu, func_08B8436C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 result = 0x80420100u;
-    if (g_08D740F8 == 1u) result = call_address(game, 0x08C7B0B8u, {data_08D74100, 0x80420100u, 1u, 1u}).v0;
+    if (g_08D740F8 == 1u) result = platform::sas_get_grain(game, data_08D74100);
     return result;
 }
 
-// ---- 0x08B843B0: as 0x08B84324 with 0x08C7B0E8. ----
+// ---- 0x08B843B0: as 0x08B84324 with platform::sas_set_outputmode. ----
 GT_FUNCTION(0x08B843B0u, func_08B843B0, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x10u);
     u32 result = 0x80420100u;
     if (g_08D740F8 == 1u)
-        result = call_address(game, 0x08C7B0E8u, {data_08D74100, argument_value, 0x80420100u, 1u}).v0;
+        result = platform::sas_set_outputmode(game, data_08D74100, argument_value);
     return result;
 }
 
@@ -141,7 +143,7 @@ GT_FUNCTION(0x08B843F8u, func_08B843F8, Word, (Game &game)) {
     constexpr u32 kTable = data_08D74100;
     GT_FRAME(0x10u);
     u32 result = kLastArgument;
-    if (word(game, kGateWord) == 1u) result = call_address(game, 0x08C7B0D8u, {kTable, result}).v0;
+    if (word(game, kGateWord) == 1u) result = platform::sas_get_outputmode(game, kTable);
     return result;
 }
 
@@ -326,16 +328,16 @@ GT_FUNCTION(0x08B84B34u, func_08B84B34, Float, (Game &game, float input)) {
     return result;
 }
 
-// func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (0x08C7A7F8) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (0x08C7A808); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (0x08C7A800). v0 is the last import's.
+// func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (platform::register_sub_intr_handler) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (platform::enable_sub_intr); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (platform::release_sub_intr_handler). v0 is the last import's.
 // Branches the routes do not take (checked against the asm by hand): the release arm (no handler: sceKernelReleaseSubIntrHandler) and a failing register call (v0 < 0: no sceKernelEnableSubIntr).
 GT_FUNCTION(0x08B84B5Cu, func_08B84B5C, Word, (Game &game, u32 sub, u32 handler, Ptr<Object_08B84B5C_2> argument)) {
     u32 returned = 0u;
     GT_FRAME(0x10u);
     if (handler == 0u) {
-        return call_address(game, 0x08C7A800u, {0x1Eu, sub}).v0;
+        return platform::release_sub_intr_handler(game, 0x1Eu, sub);
     }
-    const u32 result = call_address(game, 0x08C7A7F8u, {0x1Eu, sub, handler, argument}).v0; returned = result;
-    if (signed_of(result) >= 0) (void)(returned = call_address(game, 0x08C7A808u, {0x1Eu, sub}).v0);
+    const u32 result = platform::register_sub_intr_handler(game, 0x1Eu, sub, handler, argument); returned = result;
+    if (signed_of(result) >= 0) (void)(returned = platform::enable_sub_intr(game, 0x1Eu, sub));
     return returned;
 }
 

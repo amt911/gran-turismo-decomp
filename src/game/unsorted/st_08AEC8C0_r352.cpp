@@ -8,40 +8,8 @@
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08AEC8C0_r352 {
-
-using namespace gt::game::structured;
-
-namespace {
-
-// Undoes a failed 08AEC8C0: ends the threads and semaphores of the records marked as running, frees the record table,
-// deletes the block's semaphore and leaves v0 = 0.
-static void close_voices_r352(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kBlock = &g_08D41AD0;
-    if (word(rt, kBlock + 0x478u) != 0u) {
-        for (s32 index = 0; index < s32_at(rt, kBlock + 0x47Cu); ++index) {
-            const u32 record = word(rt, kBlock + 0x478u) + static_cast<u32>(index) * 0x60B0u;
-            if (word(rt, record) != 0u) {
-                if (s32_at(rt, record + 0x14u) >= 0) call(rt, ctx, 0x08C7AAA0u, {word(rt, record + 0x14u)});
-                if (s32_at(rt, record + 0x1Cu) >= 0) call(rt, ctx, 0x08C7A9E0u, {word(rt, record + 0x1Cu)});
-                if (s32_at(rt, record + 0x18u) >= 0) call(rt, ctx, 0x08C7A9E0u, {word(rt, record + 0x18u)});
-            }
-        }
-        call(rt, ctx, 0x08AD85C8u, {word(rt, kBlock + 0x478u)});
-    }
-    if (s32_at(rt, kBlock + 0x474u) >= 0) call(rt, ctx, 0x08C7A9E0u, {word(rt, kBlock + 0x474u)});
-    give(ctx, 0u);
-}
-
-} // namespace
-
-} // namespace st_08AEC8C0_r352
-} // namespace gt::game
-
-namespace gt::game {
 
 using namespace structured;
-using namespace st_08AEC8C0_r352;
 
 // a0 = object, a1 = case 0..7, a2/a3 = values: updates the 0x6C-byte entry selected by the word at object + 0x1C in the
 // table whose pointer is at 0x08D41AD0 + 0x4B0, setting flag bits at entry + 4 (the jump table is at 0x08C92554).

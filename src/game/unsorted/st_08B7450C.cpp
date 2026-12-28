@@ -7,6 +7,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -114,7 +115,7 @@ GT_FUNCTION(0x08B76150u, func_08B76150, Word, (Game &game, Ptr<Object_08B76150> 
 }
 
 // If the object `a0` is set and its first word too, fills the record `a1` (with `a2`, `a3`) and links it at the head of the
-// list at 0x08D72CF8, between 0x08C7A888 and 0x08C7A8A8.
+// list at 0x08D72CF8, between platform::cpu_suspend_intr and platform::cpu_resume_intr.
 GT_FUNCTION(0x08B767D0u, func_08B767D0, Void, (Game &game, Ptr<Object_08B5F174> object, Ptr<Object_08B5F174> record, Ptr<Object_08B5F174> field_4, Ptr<Object_08B5F174> field_8)) {
     u32 handle = 0u;
     {
@@ -128,12 +129,12 @@ GT_FUNCTION(0x08B767D0u, func_08B767D0, Void, (Game &game, Ptr<Object_08B5F174> 
         record->f0 = 0xFFFFFFFFu;
         record->f4.f0 = pointer_cast<Object_08B5F2B8_1>(field_4);
         record->f8.f0 = field_8;
-        handle = call_address(game, 0x08C7A888u, {object, 0xFFFFFFFFu, field_4, field_8}).v0;
+        handle = platform::cpu_suspend_intr(game);
         record->f10.f4 = g_08D72CF8;
         g_08D72CF8 = record;
         g_08D72CEC->f0 = handle;
     }
-    call_address(game, 0x08C7A8A8u, {handle});
+    platform::cpu_resume_intr(game, handle);
 }
 
 // Compares the values decoded from the two strings `a1` and `a2` (`a0` is passed to the decoder): 1 when the second is

@@ -7,6 +7,8 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -23,16 +25,16 @@ static void close_voices(Game &game) {
             const u32 record = word(game, kBlock + 0x478u) + static_cast<u32>(index) * 0x60B0u;
             if (word(game, record) != 0u) {
                 if (s32_at(game, record + 0x14u) >= 0)
-                    call_address(game, 0x08C7AAA0u, {word(game, record + 0x14u)});
+                    platform::delete_thread(game, word(game, record + 0x14u));
                 if (s32_at(game, record + 0x1Cu) >= 0)
-                    call_address(game, 0x08C7A9E0u, {word(game, record + 0x1Cu)});
+                    platform::delete_semaphore(game, word(game, record + 0x1Cu));
                 if (s32_at(game, record + 0x18u) >= 0)
-                    call_address(game, 0x08C7A9E0u, {word(game, record + 0x18u)});
+                    platform::delete_semaphore(game, word(game, record + 0x18u));
             }
         }
         func_08AD85C8(game, word(game, kBlock + 0x478u));
     }
-    if (s32_at(game, kBlock + 0x474u) >= 0) call_address(game, 0x08C7A9E0u, {word(game, kBlock + 0x474u)});
+    if (s32_at(game, kBlock + 0x474u) >= 0) platform::delete_semaphore(game, word(game, kBlock + 0x474u));
 }
 
 } // namespace
@@ -45,7 +47,7 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
     GT_FRAME(0x40u);
     put(game, kBlock + 0x474u, 0xFFFFFFFFu);
     if (first != 2u && second != 2u) {
-        const u32 opened = call_address(game, 0x08C7AB20u, {first, second}).v0;
+        const u32 opened = platform::atrac_reinit(game, first, second);
         if (signed_of(opened) < 0) {
             if ((g_08CDFB3C->f0 & 1u) != 0u)
                 func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x704u, text_08C92228, opened, first, second);
@@ -63,7 +65,7 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
         close_voices(game);
         return 0u;
     }
-    const u32 block_sema = call_address(game, 0x08C7A998u, {text_08C9213C, 0u, 1u, 1u, 0u}).v0;
+    const u32 block_sema = platform::create_semaphore(game, text_08C9213C, 0u, 1, 1, 0u);
     put(game, kBlock + 0x474u, block_sema);
     if (signed_of(block_sema) < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u)
@@ -76,11 +78,11 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
     const auto fail = [&](bool logged, u32 line, u32 message) {
         if (logged) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, line, message);
         if (s32_at(game, word(game, slot) + 0x14u) >= 0)
-            call_address(game, 0x08C7AAA0u, {word(game, word(game, slot) + 0x14u)});
+            platform::delete_thread(game, word(game, word(game, slot) + 0x14u));
         if (s32_at(game, word(game, slot) + 0x1Cu) >= 0)
-            call_address(game, 0x08C7A9E0u, {word(game, word(game, slot) + 0x1Cu)});
+            platform::delete_semaphore(game, word(game, word(game, slot) + 0x1Cu));
         if (s32_at(game, word(game, slot) + 0x18u) >= 0)
-            call_address(game, 0x08C7A9E0u, {word(game, word(game, slot) + 0x18u)});
+            platform::delete_semaphore(game, word(game, word(game, slot) + 0x18u));
         close_voices(game);
     };
     const auto logging = [&]() { return (g_08CDFB3C->f0 & 1u) != 0u; };
@@ -93,14 +95,14 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
         record->f18 = 0xFFFFFFFFu;
         record->f1C = 0xFFFFFFFFu;
         record->f14 = 0xFFFFFFFFu;
-        const u32 first_sema = call_address(game, 0x08C7A998u, {text_08C92164, 0u, 0u, 1u, 0u}).v0;
+        const u32 first_sema = platform::create_semaphore(game, text_08C92164, 0u, 0, 1, 0u);
         record->f18 = first_sema;
         if (signed_of(first_sema) < 0) {
             fail(logging(), 0x738u, text_08C921E8);
             return 0u;
         }
         const Ptr<Object_08AEC8C0_current> current = word(game, slot);
-        const u32 second_sema = call_address(game, 0x08C7A998u, {text_08C92178, 0u, 1u, 1u, 0u}).v0;
+        const u32 second_sema = platform::create_semaphore(game, text_08C92178, 0u, 1, 1, 0u);
         current->f1C = second_sema;
         if (signed_of(second_sema) < 0) {
             fail(logging(), 0x743u, text_08C921C8);
@@ -109,13 +111,13 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
         const u32 priority = word(game, kBlock + 0x46Cu);
         const u32 stack_size = word(game, kBlock + 0x470u);
         const Ptr<Object_08AEC8C0_worker> worker = word(game, slot);
-        const u32 thread = call_address(game, 0x08C7AA18u, {text_08C92154, 0x08AED0ACu, priority, stack_size, 0u, 0u}).v0;
+        const u32 thread = platform::create_thread(game, text_08C92154, 0x08AED0ACu, priority, stack_size, 0u, 0u);
         worker->f14 = thread;
         if (signed_of(thread) < 0) {
             fail(logging(), 0x751u, text_08C921A8);
             return 0u;
         }
-        const u32 started = call_address(game, 0x08C7A9D0u, {word(game, word(game, slot) + 0x14u), 4u, slot}).v0;
+        const u32 started = platform::start_thread(game, word(game, word(game, slot) + 0x14u), 4, slot);
         if (signed_of(started) < 0) {
             fail(logging(), 0x757u, text_08C9218C);
             return 0u;
