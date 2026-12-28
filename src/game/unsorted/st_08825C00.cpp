@@ -52,7 +52,7 @@ GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<Object_088350E4> 
     const float value = float_at(game, source + 0x84u);
     const u32 byte_80 = u8_at(game, source + 0x80u);
     const u32 byte_81 = u8_at(game, source + 0x81u);
-    target->f84 = std::bit_cast<u32>(value);
+    target->f84 = value;
     put8(game, target + 0x80u, byte_80);
     put8(game, target + 0x81u, byte_81);
     target->f78 = 0u;

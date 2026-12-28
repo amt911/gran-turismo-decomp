@@ -28,7 +28,7 @@ GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<Object_088350E4> 
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F068> channel = func_088294D0(game, source);
     const u32 mode = u8_at(game, effect + 0x81u);
-    const float time = float_of(effect->f84);
+    const float time = effect->f84;
     func_0885F068(game, channel, mode, time);
     const float progress = func_0885F07C(game, channel);
     const Ptr<Object_08808D54> target = effect->f78;

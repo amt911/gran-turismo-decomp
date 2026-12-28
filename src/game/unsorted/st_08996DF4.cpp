@@ -208,7 +208,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
     gt_core_holder_destroy(game, &first_holder);
 
     const Ptr<Object_089D83F4> target = self->f184;
-    if (target != 0u) func_089D87E0(game, target, float_of(self->f188));
+    if (target != 0u) func_089D87E0(game, target, self->f188);
 
     GT_LOCAL(u32, second_holder, 4u);
     func_089D8A68(game, address_of(second_holder), 0x08CF6ED8u);

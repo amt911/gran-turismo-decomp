@@ -90,12 +90,12 @@ GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> 
         const u32 flag = u8_at(game, object + 0x230u);
         low_word_before(game, flag);
         const float fetched = call_address(game, flag != 0u ? 0x08A38BE0u : 0x08A38C1Cu, {handle}).f0;
-        object->f234 = std::bit_cast<u32>(fetched);
+        object->f234 = fetched;
     }
-    local_0.f0 = bits_of(float_of(object->f234));
+    local_0.f0 = bits_of(object->f234);
     local_0.f4 = bits_of(1.0f);
     func_08968F20(game, object, &local_0);
-    const float value = float_of(object->f234);
+    const float value = object->f234;
     local_10.f0 = value;
     local_8.f0 = value;
     local_10.f4 = 1.0f;
