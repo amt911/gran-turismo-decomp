@@ -790,7 +790,7 @@ GT_FUNCTION(0x08B2E6DCu, func_08B2E6DC, Word, (Game &game)) {
     u32 result = 0u;
     u32 record;
     {
-        GT_FRAME(0x10u);
+        GT_SHARED_FRAME(0x10u);
         const u32 flags = call_address(game, 0x08C7A888u, {}).v0;
         const u32 index = func_08B2E13C(game, frame.at(0u));
         record = static_cast<s32>(index) < 0 ? 0u : word(game, 0x08D68DC0u + index * 12u);
