@@ -4848,6 +4848,29 @@ they do the same. They cannot pass as "the same instructions": they go through r
 
 Found: 2026-12-28 · include/gt/locals.hpp, tools/same_code.py
 
+## A word where a float is wanted is converted without a word
+
+`float_at(game, frame.at(8u))` became `local_8`, and `local_8` was a `u32` because the function that fills it takes a `Ptr<u32>`. C++ turns the number
+into a float instead of keeping its bits. The game's own comparison would have needed that very path; random inputs saw it in half a second
+(`08C32210`), and it was in 53 places of 35 functions, nearly all of them coordinates. Fields that a later change made floats had 22 more, the other way round.
+Fix: `tools.native_locals` writes `float_of(...)` and `bits_of(...)` there, and the decompiled sources are compiled with
+`-Werror=implicit-int-float-conversion -Werror=float-conversion` (clang), which finds exactly those places and nothing else in the whole game.
+Rule: a mistake that a tool can make in a thousand files needs a check that reads all of them, not one that runs some.
+
+Found: 2026-12-28 · tools/native_locals.py, CMakeLists.txt
+
+## Nine tenths of the compile time were headers, and the usual precompiled header saves little
+
+A source of ten lines took 5.5 s, 5.1 of them in headers: the declarations of the game's functions are inline functions, and the fields are templates. A
+precompiled header with all of them only took it to 3.3 s, because every source still instantiated and checked all the inline functions. With
+`-fpch-instantiate-templates` that is done once: 0.2 to 0.9 s, and the objects are the same byte for byte (52 of 52 compared). All the sources of the
+game check in 2 minutes with four processes; it was over an hour.
+`GT_PRECOMPILED_HEADERS` is on by default with clang. ccache needs `CCACHE_SLOPPINESS=pch_defines,time_macros`; the build passes `-fno-pch-timestamp` so
+that a header that is only newer does not count as changed. A header that does change compiles the whole game again.
+Watch out: with it, a source that forgets an include compiles. `tools.same_code` and the random inputs compile without it.
+
+Found: 2026-12-28 · CMakeLists.txt
+
 ## A comparison that says "different" for the wrong reason has not been proved
 
 `tools/both_forms.sh --sabotage` gave the plain form another start time and said "different" twice, so it looked proved. The plain form was crashing in
