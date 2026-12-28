@@ -48,9 +48,9 @@ starts at 0, so the pointer is the address itself. Where the low addresses canno
 - [x] Both forms boot to the reference state.
 
 ### 6. Comparison
-- [ ] `tools/both_forms.sh` on the three routes: equal. Sabotage: a view that is not the same memory must be told apart.
+- [x] `tools/both_forms.sh` on the three routes: equal. Sabotage: a view that is not the same memory must be told apart (by the unit test: no code of the game uses those views, so no route can).
 - [x] CPU time of the race route: plain form before, now, and with a base, three runs of each in turns.
 - [x] Whether an Android app and a Windows program get the low addresses, or an honest "not tried".
 
 ### 7. Pull request
-- [ ] Results in the spec, FINDINGS, `docs/COMPILAR.md`; full verdict.
+- [x] Results in the spec, FINDINGS, `docs/COMPILAR.md`; full verdict.
