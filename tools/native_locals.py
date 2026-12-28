@@ -33,6 +33,7 @@ _DEFINED = re.compile(r"^(?:GT_FUNCTION\(0x\w+u,\s*(\w+),\s*\w+,\s*\(Game &(?:ga
 _SHORT = re.compile(r"\bauto (\w+) = \[[^\]]*\]\(([^()]*)\)")
 _FUNCTION = re.compile(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,", re.M)
 _FRAME = re.compile(rf"([ \t]*)GT_FRAME\(({_NUMBER})\);")
+_LOCAL = re.compile(rf"\bGT_LOCAL\(([\w<>\[\]:]+), \w+, ({_NUMBER})\);")
 _SAVED = re.compile(r"\b(?:Saved|SavedAndReloaded|SavedFloats)\b[^;{]*\bframe,|\bsave_floats\(game, frame,")
 
 
@@ -185,6 +186,7 @@ class _Scope:
     units: list[_Unit]
     saved: list[int]
     indexed: list[int]  # from each of these up to the next object, a place may be reached by an index
+    named: list[tuple[int, int, int, str]] = field(default_factory=list)  # what has a name already: where the name holds, its place and its type
 
 
 def _read(code: str, size: int, takes: Mapping[str, list[str]]) -> _Scope:
@@ -193,6 +195,7 @@ def _read(code: str, size: int, takes: Mapping[str, list[str]]) -> _Scope:
         end = code.find(";", m.end())
         inside = code[m.end():end]
         scope.saved += [number(o) for o in re.findall(rf"\{{\s*\d+u, ({_NUMBER})\}}", inside)] or [number(o) for o in re.findall(_NUMBER, inside)[:1]]
+    scope.named = [(m.start(), scope_end(code, m.end()), number(m[2]), m[1]) for m in _LOCAL.finditer(code)]
     spans: list[tuple[int, int]] = []
     uses: list[tuple[Use, _Unit | None]] = []
     for m in re.finditer(rf"^[ \t]*const u32 (\w+) = frame\.at\(({_NUMBER})\);", code, re.M):
@@ -328,7 +331,8 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
     roots = sorted(roots_of([unit]))
     others = roots_of(u for u in scope.units if u.start <= unit.start and unit.end <= u.end or unit.start <= u.start and u.end <= unit.end)
     places = sorted({*unit.uses, *roots})
-    ends = sorted({*scope.saved, *others, scope.size})
+    named = [(offset, offset + known.bytes_of(kind)) for start, end, offset, kind in scope.named if start < unit.end and unit.start < end]
+    ends = sorted({*scope.saved, *others, *(start for start, _ in named), scope.size})
     alone = {p: _kind(unit.uses[p]) for p in places if p not in roots}
 
     def variable(offset: int, kind: str, uses: list[Use]) -> None:
@@ -348,6 +352,9 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
         if offset in done:
             continue
         limit = min((e for e in ends if e > offset), default=offset)
+        if any(start <= offset < end for start, end in named):
+            left["there is a name for its bytes already"] += 1
+            continue
         if offset not in roots:
             kind, end = alone[offset], offset + _WIDTH.get(alone[offset] or "", 4)
             if offset in unit.bad or early(offset):

@@ -42,7 +42,9 @@ starts at 0, so the pointer is the address itself. Where the low addresses canno
 - [ ] `word`, `put`, `float_at`, `put_float`, `u8_at`… go straight to the memory in the plain form. Tests in the three forms.
 
 ### 5. The game
-- [ ] `gt_native` and `gt_play` make the window before anything else and give it to the runtime, in both forms.
+- [ ] In the plain form `gt_native` and `gt_play` make the window before anything else and give it to the runtime. The checked form keeps its own memory:
+  the comparison runs copies of the process (`fork`) and watches the writes with page protection, and copies of a process would share the window. So the
+  plain form is for playing and refuses `--decomp diff`.
 - [ ] Both forms boot to the reference state.
 
 ### 6. Comparison
