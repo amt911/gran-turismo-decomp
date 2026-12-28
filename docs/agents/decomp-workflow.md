@@ -430,9 +430,10 @@ GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, Ptr<Car> self)) {
 - **Converting a block:** `tools.typed_memory FILE...` rewrites the accesses and prints each one it leaves, and why; `tools.signature_header`
   writes the pages of declarations again; `tools.same_code --base HEAD` says which functions compile to the same instructions. Those need no
   other comparison (user, 2026-12-27); every other one goes through random inputs (`tools.equiv`).
-- `cmake -DGT_PLAIN_MEMORY=ON` builds the plain form: structs laid over the memory, with one check for each pointer followed. It is not for
-  the comparisons, because its stores do not reach their write watch.
-  Its `address_of` gives the plain address of an object: one reached through the uncached mirror (`0x4...`) loses that bit.
+- `cmake -DGT_PLAIN_MEMORY=ON` builds the plain form, the one to play: the game's memory is at the PSP's addresses (`host/game_window.hpp`), so
+  a `Ptr<T>` is a pointer of the program and a struct is a plain C++ struct there. An address without memory is a fault, not an error with a
+  text. It is not for the comparisons (`--decomp diff` refuses to start): they run copies of the process, which would share that memory.
+  `-DGT_POINTER_BASE=ON` as well puts the memory anywhere, for a system that does not give a program those addresses.
 - **What the running game says of the classes** (`config/types_seen.txt`): a run with `GT_TYPE_NOTES=FILE --decomp diff` notes which method
   table the objects passed to each function have, and `tools.types --seen FILE...` adds the runs up. Functions that get objects of one table
   take the same class, and two classes that share a C++ helper stay apart.

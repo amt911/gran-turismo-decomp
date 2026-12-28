@@ -4800,8 +4800,8 @@ Found: 2026-12-27 · tools/types.py, tools/tests/test_typed_memory.py
 reads them. The plain form of `include/gt/memory.hpp` turns the pointer into a host address before the field is named, found no memory there and
 stopped the game at start-up (`08C3D298`). The checked form only adds numbers, so the gate, the random inputs and the unit tests saw nothing; the
 first run of `tools/both_forms.sh` over the whole game did.
-Fix: an address without memory lands in 4 GB of address space that is reserved and has no memory (`host/typed_memory.cpp`); `address_of` turns it back
-into the same number, and a read or a write there stops the program.
+Fix: an address without memory is still a pointer, to a place where nothing is mapped (`host/game_window.hpp`); `address_of` turns it back into the same
+number, and a read or a write there stops the program.
 
 Found: 2026-12-28 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp
 
@@ -4829,3 +4829,13 @@ Three runs of the game stopped advancing at the same picture, in both forms, wit
 `/tmp` is a tmpfs, so 5.4 GB of old dumps of `tools/both_forms.sh` counted in the memory of `gt-heavy.slice`, which was at `MemoryHigh` and slowed down
 everything in it (`memory.pressure`: 50 % of the time). With the dumps deleted the same runs went on.
 Fix: the script writes to `build-plain/`, on the disk. When a run stops advancing, read the slice's `memory.pressure` before its stack.
+
+## Memory seen at two addresses is shared, and the comparisons fork
+
+The plain form maps the game's memory at the PSP's addresses, three times (cached, `0x4...`, `0x8...`), and that takes a shared mapping. The gate and
+the synthetic cases run each function in a copy of the process (`fork`, `host/diff_harness.cpp`) and count on the copy not touching the original: with
+a shared mapping every copy would write in the same memory. So the checked form, which is what the gate builds, keeps its own memory, and the plain
+one refuses `--decomp diff`.
+Rule: before giving memory another place, look for who copies the process, and who writes there with a write watch (`host/dirty_pages.cpp`).
+
+Found: 2026-12-28 · host/game_window.cpp, host/main.cpp
