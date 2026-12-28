@@ -65,7 +65,10 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
         const u32 last = array->f18;
         float fourth = 0.0f;
         const bool too_short = static_cast<u32>(signed_of(last - first) >> 2) < 4u;
-        if (!too_short) fourth = read_child(0xCu);
+        if (!too_short) {
+            float_before(game, 0.0f);
+            fourth = read_child(0xCu);
+        }
         values->f18 = fourth;
         return gt_core_holder_destroy(game, holder);
     }

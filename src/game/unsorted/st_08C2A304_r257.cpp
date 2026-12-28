@@ -36,6 +36,7 @@ GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> 
     if ((member1 & 1u) != 0u) {
         const Ptr<Object_08C2A304_entry> entry = this1->f0 + offset1;
         target1 = entry->f0;
+        low_word_before(game, entry);
     }
     const u32 result1 = call_address(game, target1, {this1, member1, offset1, target1}).v0;
     const u32 member2 = self->f20;

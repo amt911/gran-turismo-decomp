@@ -1131,6 +1131,7 @@ GT_FUNCTION(0x08AF6474u, func_08AF6474, Void, (Game &game, Ptr<Object_08AF6474> 
             float returned = 0.0f;
             if (object != 0u) {
                 const u32 table = vm->f4[second >> 15u];
+                float_before(game, 0.0f);  // f0 is 0 at the call: an answer that sets nothing pushes zero
                 returned = call_virtual(game, object, 0xCu, {object, first, table + (second & 0x7FFFu) * 4u}).f0;
             }
             put_float(game, stack, returned);

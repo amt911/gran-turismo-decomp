@@ -1,5 +1,6 @@
 import subprocess
 import sys
+from pathlib import Path
 
 from tools.verdict_scope import needs_synthetic
 
@@ -40,6 +41,15 @@ def test_the_disassembler_and_the_call_audit_skip_it():
     # PR 1597 changed only the first two, and its verdict compared every function in all eleven scenes until they timed out.
     assert not needs_synthetic([f"tools/{name}.py" for name in READING_TOOLS]
                                + [f"tools/tests/test_{name}.py" for name in READING_TOOLS], read)
+
+
+def test_the_comparison_of_both_forms_skips_it():
+    # It is run by hand over two finished builds. If something of the build or the gate starts to call it, take it out of verdict_scope.SKIP.
+    assert not needs_synthetic(["tools/both_forms.sh"], read)
+    root = Path(__file__).resolve().parents[2]
+    code = [root / "CMakeLists.txt", *root.glob("tools/*.py"), *root.glob("tools/*.sh"), *root.glob("cmake/*"), *root.glob("host/*.cpp")]
+    names = [p.name for p in code if p.is_file() and "both_forms" in p.read_text(errors="replace")]
+    assert sorted(names) == ["both_forms.sh", "verdict_scope.py"]
 
 
 def test_nothing_the_build_or_the_gate_runs_imports_them():

@@ -104,8 +104,8 @@ GT_FUNCTION(0x08A92A9Cu, func_08A92A9C, Void, (Game &game, Ptr<Object_089675A0> 
     if (pool != 0u && pool->f4 == 0u) pool = 0u;
     call_virtual(game, pool, 0x11Cu, {pool, first, second, holder});
     func_08B85EB8(game, frame.at(0x10u), 0x08CB1FD0u, frame.at(0x4u));
-    const u32 record = func_08A5BC20(game, 0xCu, 4u);
     const Ptr<Object_08A92A9C_current> removed = holder->f0;
+    const u32 record = func_08A5BC20(game, 0xCu, 4u);
     if (record + 0x8u != 0u) func_08B88F44(game, record + 0x8u, frame.at(0x10u));
     func_08B5C078(game, record, address_of(removed->f0));
     const u32 written = word(game, frame.at(0x10u));

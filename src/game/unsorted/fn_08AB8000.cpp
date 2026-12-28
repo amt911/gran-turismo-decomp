@@ -1791,8 +1791,8 @@ GT_FUNCTION(0x08ABB9E8u, func_08ABB9E8, Word, (Game &game, u32 a0)) {
             if (++refused == 1u) single = listener;
         }
     }
-    low_word_before(game, answered); result = answered;
-    if (refused == 1u && single != 0u && answered == 0u) return call_address(game, single->f0->f28, {single}).v0;
+    result = answered;
+    if (refused == 1u && single != 0u && answered == 0u) return call_slot(game, single, 0x28u, {single}).v0;
     return result;
 }
 

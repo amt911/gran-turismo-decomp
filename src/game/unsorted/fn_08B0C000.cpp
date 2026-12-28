@@ -91,7 +91,8 @@ GT_FUNCTION(0x08B0C3DCu, func_08B0C3DC, Word, (Game &game, Ptr<Object_08B0C3DC> 
     const u32 callback = self->f18;
     self->f8 = out;
     if (callback != 0u) {
-        const u32 result = call_pointer(game, callback, {self->f1C, self}).v0;
+        low_word_before(game, self.address + 0x18u);
+        const u32 result = call_address(game, callback, {self->f1C, self}).v0;
         if (static_cast<s32>(result) >= 0) {
             out->fB8 = result;
             out->fBC = static_cast<u32>(static_cast<s32>(result) >> 31);

@@ -645,10 +645,11 @@ GT_FUNCTION(0x08896780u, func_08896780, Word, (Game &game, Ptr<Object_08895E74> 
             }
         } else {
             if (self->fC == 0u || self->fB != 0u) {
+                const u32 offset = self->fC == 0u ? 0xEu : 0xAu;
                 const u32 level = func_0892BB10(game, self->f6C);
                 func_0892B4B0(game, state, level);
                 func_0892B440(game, state);
-                put16(game, state + (self->fC == 0u ? 0xEu : 0xAu), 1u);
+                put16(game, state + offset, 1u);
             } else {
                 mode = 1u;
                 const u32 level = func_0892BB10(game, self->f6C);
@@ -678,7 +679,7 @@ GT_FUNCTION(0x08896780u, func_08896780, Word, (Game &game, Ptr<Object_08895E74> 
                 ++i;  // the delay slot of the beqz
                 if (asked != 0u) {
                     const Ptr<Object_08895E74_1> owner = self->f60;
-                    call_pointer(game, owner->f0->fC4, {owner, extra, entry});
+                    call_virtual(game, owner, 0xC4u, {owner, extra, entry});
                 }
             }
         }

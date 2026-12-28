@@ -1093,6 +1093,7 @@ GT_FUNCTION(0x088E7BECu, func_088E7BEC, Void, (Game &game, Ptr<Object_088E7790> 
             float extent = func_088D61E0(game, address_of(self->f0->f4[0u]), entry_next);
             if (extent == 0.0f) extent = float_of(0x42480000u);
             extent = extent + base;
+            float_before(game, 0.0f);
             const float measured = call_pointer(game, table_first->f0->f14, {table_first}).f0;
             const float scaled = hot::psp_mul(measured, float_of(0x3F4CCCCDu));
             func_088E798C(game, self, self->f10, base, scaled);

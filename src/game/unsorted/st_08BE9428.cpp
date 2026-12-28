@@ -39,14 +39,23 @@ GT_FUNCTION(0x08BFC0C4u, func_08BFC0C4, Word, (Game &game, Ptr<Object_08BFC0C4> 
         const u32 function = self->f14;
         const Ptr<Object_08BFC0C4_receiver> receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
         u32 callee = function;
-        if ((adjust & 1u) != 0u) callee = word(game, receiver->f0 + function);
-        object = call_pointer(game, callee, {receiver, adjust, function}).v0;
+        if ((adjust & 1u) != 0u) {
+            const u32 entry = receiver->f0 + function;
+            callee = word(game, entry);
+            low_word_before(game, entry);
+        }
+        object = call_address(game, callee, {receiver, adjust, function, callee}).v0;
         const u32 second_adjust = self->f20;
         const u32 second_function = self->f1C;
         second = object + static_cast<u32>(signed_of(second_adjust) >> 1);
         target = second_function;
-        if ((second_adjust & 1u) != 0u) target = word(game, Ptr<Object_08BFC0C4_second>(second)->f0 + second_function);
-        low_word_before(game, target);
+        u32 slot = 0u;
+        if ((second_adjust & 1u) != 0u) {
+            slot = Ptr<Object_08BFC0C4_second>(second)->f0 + second_function;
+            target = word(game, slot);
+        }
+        // v0 at the jump: 0, or the address of the table slot of a virtual member.
+        low_word_before(game, slot);
     }
     return call_address(game, target, {second, object}, {first_value, second_value}).v0;
 }

@@ -39,8 +39,8 @@ void run_segment_check(Game &game, u32 frame, u32 object, u32 holder, u32 out, u
     const float cos_part = hot::psp_mul(cos_value, dx);
     const float difference = hot::psp_mul(dy, sin_value) - cos_part;
     if (positive ? (0.0f < difference) : (difference < 0.0f)) {
-        const float length = func_08B49D7C(game, hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy));
-        put_float(game, out + accumulated_slot, float_at(game, out + accumulated_slot) + length);
+        const float accumulated = float_at(game, out + accumulated_slot);
+        put_float(game, out + accumulated_slot, accumulated + func_08B49D7C(game, hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy)));
     }
 }
 
@@ -68,6 +68,7 @@ GT_FUNCTION(0x088B5670u, func_088B5670, Void, (Game &game, Ptr<Object_088B5534> 
     const float period = call_pointer(game, object->f0->f14, {object}).f0;
     const u32 chosen = func_088C50D4(game, buffer, static_cast<u32>(stored_mode), travel, period);
     const u32 count = buffer->f0;
+    const s32 old_index = out->f70;  // read again after the pick: what the chosen index is compared with at the end
     // 0x088B5740: a1 = chosen - 1, or count - 1 when that is negative (movn).
     const s32 before_index = static_cast<s32>(chosen - 1u);
     const u32 previous_slot = before_index < 0 ? count - 1u : static_cast<u32>(before_index);
@@ -142,7 +143,7 @@ GT_FUNCTION(0x088B5670u, func_088B5670, Void, (Game &game, Ptr<Object_088B5534> 
     out->f10 = heading;
     const Ptr<Object_088B5670_holder> holder = call_pointer(game, object->f0->f1C, {object}).v0;
     if (holder == 0u) return;
-    if (chosen == static_cast<u32>(stored_mode)) {
+    if (chosen == static_cast<u32>(old_index)) {
         return;
     }
     u32 index = chosen;
