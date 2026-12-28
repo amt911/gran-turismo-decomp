@@ -22,6 +22,7 @@ GT_STRUCT(Object_Big, 0x20) {
 CALLS = """
 GT_DECLARE(0x08900000u, takes_pair, Void, (Game &game, Ptr<Object_Pair> pair, u32 value), (game, pair, value))
 GT_DECLARE(0x08900004u, takes_big, Void, (Game &game, Ptr<Object_Big> big), (game, big))
+GT_DECLARE_VARIADIC(0x0890000Cu, prints, Word, (Game &game, u32 text, auto... more), (game, text, more...), (Game &game, u32 text), (game, text))
 GT_DECLARE(0x08900008u, takes_number, Word, (Game &game, u32 value), (game, value))
 """
 KNOWN = read_known([TYPES], [CALLS])
@@ -149,11 +150,20 @@ def test_the_upper_half_of_an_address_is_no_address():
 
 
 def test_a_field_that_is_a_pointer_gets_one():
-    lines, _ = run("const Ptr<Object_Big> big = self;", "big->f14 = 0x08D69174u;", "big->f18[1u]->f14 = 0x08D69174u;", "big->f0.f0 = 0x08D69174u;", "big->f14 == 0x08D69174u;", "return 0u;")
-    assert lines[1:5] == ["big->f14 = pointer_cast<Object_Pair>(data_08D69174);", "big->f18[1u]->f14 = pointer_cast<Object_Pair>(data_08D69174);",
-                          "big->f0.f0 = data_08D69174;", "big->f14 == data_08D69174;"]
+    lines, _ = run("const Ptr<Object_Big> big = self;", "big->f14 = 0x08CC1860u;", "big->f18[1u]->f14 = 0x08D69174u;", "big->f0.f0 = 0x08D69178u;", "return 0u;", content={0x08CC1860: "methods"})
+    assert lines[1:4] == ["big->f14 = pointer_cast<Object_Pair>(methods_08CC1860);", "big->f18[1u]->f14 = &g_08D69174;", "big->f0.f0 = data_08D69178;"]
 
 
 def test_one_of_two_values():
     lines, _ = run("put(game, 0x08D69180u, 1u);", "return i != 0u ? 0x08D69174u : 0x08D69180u;")
     assert lines[1] == "return i != 0u ? data_08D69174.address : (&g_08D69180).address;"
+
+
+def test_a_function_that_takes_any_number_of_things_gets_values():
+    lines, _ = run("prints(game, 0x08C87C78u, word(game, 0x08D69174u), 0x08C87C80u);", "return 0u;", content={0x08C87C78: "text", 0x08C87C80: "text"})
+    assert lines[0] == "prints(game, text_08C87C78, static_cast<u32>(g_08D69174), text_08C87C80.address);"
+
+
+def test_a_list_of_addresses_is_one_of_numbers():
+    lines, _ = run("for (const u32 one : {self, 0x08D69174u}) takes_number(game, one);", "return 0u;")
+    assert lines[0] == "for (const u32 one : {self, data_08D69174.address}) takes_number(game, one);"

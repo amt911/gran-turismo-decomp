@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tools.direct_calls import closing, scope_end
-from tools.native_locals import _LOADS, _NUMBER, _STORES, _WIDTH, Known, Use, _kind, _use, number, of_the_repository, plain_addresses, read_known
+from tools.native_locals import _LOADS, _NUMBER, _RESULT, _STORES, _WIDTH, Known, Use, _kind, _use, number, of_the_repository, plain_addresses, read_known, takes_anything
 from tools.progress import LOAD_BASE
 from tools.types import masked
 
@@ -101,6 +101,8 @@ def find(source: str, known: Known) -> list[Use]:
             use = Use(address, start, end, "address", field)
         elif use.what == "unknown" and re.search(r"\? $", line) or re.search(r"\?[^;]* : $", line) and not re.search(r"\bcase\b", line):
             use = Use(address, start, end, "choice")
+        elif use.what == "address" and (use.kind == "list" or takes_anything(clean, start, takes)):
+            use = Use(address, start, end, "choice")
         elif (constant := _NAMED.search(line)) and clean[end:end + 1] == ";":
             use = Use(address, start, end, "unknown")
             for u in re.finditer(rf"(?<![\w.>])\b{constant[1]}\b(?: \+ ({_NUMBER})(?![\w.]| [*]))?", clean[end:scope_end(clean, end)]):
@@ -173,6 +175,7 @@ def convert(source: str, table: Mapping[int, Global], known: Known) -> str:
     edits: list[tuple[int, int, str]] = []
     pages: set[str] = set()
     clean = masked(source)
+    takes = {**known.takes, **read_known([], [clean]).takes}
     for u in find(source, known):
         if u.start < 0 or u.offset not in table:
             continue
@@ -187,10 +190,12 @@ def convert(source: str, table: Mapping[int, Global], known: Known) -> str:
         elif u.what.endswith("load") and (cast := re.search(r"std::bit_cast<(?:float|u32|std::uint32_t)>\($", clean[:u.start])) and clean[u.end:u.end + 1] == ")":
             plain = new[5:-1] if new.startswith("bits(") else f"bits({new})" if u.kind == "float" else ""
             edits.append((cast.start(), u.end + 1, plain) if plain else (u.start, u.end, f"static_cast<u32>({new})"))
+        elif u.what.endswith("load") and takes_anything(clean, u.start, takes):
+            edits.append((u.start, u.end, f"static_cast<{_RESULT[u.kind]}>({new})"))
         else:
             edits.append((u.start, u.end, new))
             if u.what.endswith("load") and (auto := re.search(r"\bauto \w+ = $", clean[:u.start])) and clean[u.end:u.end + 1] == ";":
-                edits.append((auto.start(), auto.start() + 4, "float" if u.kind == "float" else "u32"))
+                edits.append((auto.start(), auto.start() + 4, _RESULT[u.kind]))
     for start, end, new in sorted(edits, reverse=True):
         source = source[:start] + new + source[end:]
     if wanted := "".join(line for page in sorted(pages) if (line := f'#include "gt/globals/{page}.hpp"\n') not in source):
