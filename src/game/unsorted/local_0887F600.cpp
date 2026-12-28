@@ -164,13 +164,14 @@ GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> 
         *obj = methods_08CC6768;
         func_08B64494(game, &g_08D76A18);
     }
-    const Ptr<Object_0892BB9C_record> head = self->f260.f0;
+    const auto head = [&]() { return Ptr<Object_0892BB9C_record>(self->f260.f0); };  // read again at each use, as the original
+    const Ptr<Object_0892BB9C_record> first = head();
     self->f260.f4 = obj;
-    head->f0 = 0u;
-    func_08929980(game, address_of(head->f4));
-    func_08B20BA0(game, address_of(head->f40));
-    func_08B20BA0(game, address_of(head->f5C));
-    head->f98 = 0xFFFFFFFFu;
+    first->f0 = 0u;
+    func_08929980(game, address_of(head()->f4));
+    func_08B20BA0(game, address_of(head()->f40));
+    func_08B20BA0(game, address_of(head()->f5C));
+    head()->f98 = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 

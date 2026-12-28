@@ -1775,9 +1775,9 @@ GT_FUNCTION(0x08BBFAACu, func_08BBFAAC, Void, (Game &game, Ptr<Object_08BBF46C> 
         } else {
             block = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        const Ptr<Object_088B0AA0> front = func_08BBF640(game, begin, position, block);
+        const Ptr<Object_088B0AA0> front = func_08BBF640(game, vector->f0, position, block);
         func_08BBF554(game, front, count, value);
-        const Ptr<Object_088B0AA0> back = func_08BBF640(game, position, current_end, front + count * 20u);
+        const Ptr<Object_088B0AA0> back = func_08BBF640(game, position, vector->f4, front + count * 20u);
         func_08BBF734(game, pointer_cast<Object_08BBF734>(vector->f0), vector->f4);
         const Ptr<Object_088B0AA0> old_block = vector->f0;
         if (old_block != 0u) gt_libc_free(game, old_block);

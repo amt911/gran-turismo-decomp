@@ -737,6 +737,7 @@ GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> 
         func_08A6972C(game, frame.at(4u), address_of(value->f0));
         put(game, frame.at(8u), value->f4);
         func_08A76ABC(game, address_of(local_C), value + kNodeHolder);
+        finish = vector->f4;
         // count = ((finish - 0x18) - position) / 0x0C (the exact-multiple divide), the elements to slide back.
         const u32 count = static_cast<u32>(signed_of((finish - kNodeSize - kNodeSize) - position) >> 2) * 0xAAAAAAABu;
         if (signed_of(count) > 0) {
@@ -775,7 +776,7 @@ GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> 
     u32 bytes = (capacity << 4) - (capacity << 2);
     if (count != 0u && (count << 1) < count) bytes = 0xFFFFFFFCu;
     const Ptr<u32> block = func_08A5BC20(game, bytes, 4u);
-    const Ptr<Object_08C2B7F0_head_end> head_end = func_08C2B76C(game, begin, position, pointer_cast<Object_08C2B76C_2>(block));
+    const Ptr<Object_08C2B7F0_head_end> head_end = func_08C2B76C(game, vector->f0, position, pointer_cast<Object_08C2B76C_2>(block));
     if (head_end != 0u) {
         func_08A6972C(game, address_of(head_end->f0), address_of(value->f0));
         head_end->f4 = value->f4;

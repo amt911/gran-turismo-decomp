@@ -1146,22 +1146,17 @@ GT_FUNCTION(0x08B67C70u, func_08B67C70, Float, (Game &game, float incoming)) {
     GT_LOCAL(u32, local_20, 0x20u);
     const float converted = func_08B6BE8C(game, incoming);
     const u32 state = g_08C96698;
-    if (state != 0xFFFFFFFFu) {
-        if (func_08B6EC94(game, converted) != 0u) {
-            return converted;
-        }
-        if (func_08B6EC94(game, incoming) == 0u) {
-            return converted;
-        }
-        local_0 = 3u;
-        local_4 = text_08CB5E7C;
-        local_20 = 0u;
-        const u64 pair = func_08B70F28(game, incoming);
-        local_8 = static_cast<u32>(pair);
-        local_C = static_cast<u32>(pair >> 32);
-        local_10 = static_cast<u32>(pair);
-        local_14 = static_cast<u32>(pair >> 32);
-    }
+    if (state == 0xFFFFFFFFu) return converted;
+    if (func_08B6EC94(game, converted) != 0u) return converted;
+    if (func_08B6EC94(game, incoming) == 0u) return converted;
+    local_0 = 3u;
+    local_4 = text_08CB5E7C;
+    local_20 = 0u;
+    const u64 pair = func_08B70F28(game, incoming);
+    local_8 = static_cast<u32>(pair);
+    local_C = static_cast<u32>(pair >> 32);
+    local_10 = static_cast<u32>(pair);
+    local_14 = static_cast<u32>(pair >> 32);
     const bool positive = incoming > 0.0f;
     const auto answer = [&]() {
         return func_08B71EC8(game, local_18, local_1C);

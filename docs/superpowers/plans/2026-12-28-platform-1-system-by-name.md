@@ -100,7 +100,10 @@ inline s32 close(Game &game, s32 file) { return signed_of(call_address(game, stu
 
 ### Task 4: it does the same
 
-- [ ] `tools.same_code` old against new. Every function that is not identical goes through random inputs, both modes. Expected: 0 new differences.
+- [x] `tools.same_code` old against new. Every function that is not identical goes through random inputs, both modes. Expected: 0 new differences.
+  Result: of 3,815 functions in the files that changed, 3,590 have the same instructions and 225 do not (three more after the error codes got their sign). 220 of the 228 are the
+  same by random inputs; two of them (`08ACAE20`, `08B77524`) pass 0 in the register that `sceIoLseek` does not read, and are the same without it. Eight cannot run in the tool
+  (`08AEEB08 08AED010 08AEEEF4 08AEEFD4 08AF0B78 08AEFFE0 08B58EE4 08B5908C`: an instruction it does not have) and were read side by side.
 - [ ] `tools/both_forms.sh` runs with `--trace` and compares the traces. Failing first: a build in which `platform::delay_thread` calls the stub of `delay_thread_cb` has to be told apart.
 - [ ] Three routes in both forms, and the trace of the checked form against the one of main: equal, call by call.
 - [ ] Commit.

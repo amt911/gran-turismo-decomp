@@ -4938,3 +4938,22 @@ Found: 2026-12-28 · tools/call_audit.py, src/game/unsorted/fn_08B80000.cpp
 
 It happened again on the same day: the calls of the system got names (`platform::close(game, file)`) and the audit went from its 3 known findings to 0. It reads the
 named calls now. The number of known findings is worth more than "no findings": write it down next to the check.
+
+---
+
+## A function that differs from the original "as before" is still wrong
+
+The random inputs of a rewrite answer SAME, NEW (only the new form differs) or BEFORE (the old form differs too). A rewrite only has to look at NEW, so 68 functions
+stayed with BEFORE for days. Read one by one on 2026-12-28, 55 are noise with a cause: a result register that nobody reads (`v1` after a guard, 25 functions), an argument
+that the callee does not read (`a2` of `08C0AF24`, `08C1984C`, `08C19A58`), a method that is supposed to return nothing and its result is used, a block copied over itself.
+**Twelve were mistakes of ours**, all fixed:
+
+- `08B67C70` went on working with the mode word `08C96698` at -1, where the original returns at once. The game has 1 there, so it never happened.
+- `08B7721C` stored the head of a list after a call, and the original stores it before (the store is in the delay slot of the `jal`).
+- The other ten used a value read before a call where the original reads the field again after it (`08BBFAAC`, `08C2B7F0`, `08B5F7EC`, `0892BD4C`…), or read and
+  wrote in another order (`08B2AEC4`, `088A78D4`, `08C221B0`).
+
+Nothing that a player sees changes today: the calls in between do not touch those fields. A mod that hooks one of them would have.
+Rule: a difference that is not new needs its cause written down too, and an instruction in the delay slot of a call happens **before** the call.
+
+Found: 2026-12-28 · tools/equiv, src/game/unsorted/

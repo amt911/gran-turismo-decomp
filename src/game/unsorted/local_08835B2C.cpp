@@ -77,11 +77,12 @@ u32 map_erase(Game &game, u32 argument_value, u32 holder, u32 prepare, u32 erase
 u32 string_assign(Game &game, u32 self, u32 value, u32 offset, u32 first_call, u32 marker) {
     GT_FRAME(0x10u);
     const u32 block = call_address(game, first_call, {word(game, self) + offset, word(game, self + 4u), value}).v0;
-    const u32 length = word(game, self);
+    u32 length = word(game, self);
     const u32 content = block + 0xCu;
     if (length != 0u) {
         if (length == 1u) put8(game, content, u8_at(game, self + 0xCu));
         else gt_libc_memcpy(game, content, self + 0xCu, length);
+        length = word(game, self);
     }
     const u32 terminator = u8_at(game, marker);
     put(game, block, length);
