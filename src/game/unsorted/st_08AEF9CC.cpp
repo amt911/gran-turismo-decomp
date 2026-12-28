@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AEF9CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08AF.hpp"
@@ -25,13 +26,15 @@ using namespace st_08AEF9CC;
 // table at 0x08D41AD0 (rows of 32, entries of 4 columns) as a float scaled by the float at 0x08CB615C, else 0.0.
 GT_FUNCTION(0x08AEF9CCu, func_08AEF9CC, Float, (Game &game, u32 index, u32 table)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08AEF8E4_1, local_0, 0u);
+    GT_LOCAL(Object_08AEF8E4_2, local_4, 4u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const u32 found = func_08AEF8E4(game, index, frame.at(0u), frame.at(4u));
-    const u32 row = word(game, frame.at(0u));
+    const u32 found = func_08AEF8E4(game, index, &local_0, &local_4);
+    const u32 row = local_0.f0;
     if (found == 0u) {
         return 0.0f;
     }
-    const u32 column = word(game, frame.at(4u));
+    const u32 column = local_4.f0;
     const u32 offset = (((row << 5) + column) * 4u + table) * 2u;
     const float converted = static_cast<float>(s16_at(game, 0x08D41AD0u + offset + 0xA4u));
     return converted * float_at(game, 0x08CB615Cu);

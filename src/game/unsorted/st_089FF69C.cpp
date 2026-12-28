@@ -49,59 +49,60 @@ using namespace st_089FF69C;
 static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 make_target, u32 convert, u32 slot, u32 class_name) {
     GT_FRAME(0x30u);
     if (count == 2u) {
-        const u32 target = frame.at(8u);
-        const u32 first = frame.at(4u);
-        const u32 second = frame.at(0u);
+        GT_LOCAL(u32, target, 8u);
+        GT_LOCAL(u32, first, 4u);
+        GT_LOCAL(u32, second, 0u);
         low_word_before(game, 2u);
-        call_address(game, make_target, {target, script, count, values});
-        call_address(game, convert, {first, values});
-        call_address(game, convert, {second, values + 4u});
-        const u32 object = word(game, target);
+        call_address(game, make_target, {address_of(target), script, count, values});
+        call_address(game, convert, {address_of(first), values});
+        call_address(game, convert, {address_of(second), values + 4u});
+        const u32 object = target;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 table = word(game, object);
         const u32 method = word(game, table + slot);
         low_word_before(game, table);
-        call_address(game, method, {object, 0u, word(game, first), word(game, second)});
-        gt_core_holder_destroy(game, second);
-        gt_core_holder_destroy(game, first);
-        return gt_core_holder_destroy(game, target);
+        call_address(game, method, {object, 0u, first, second});
+        gt_core_holder_destroy(game, &second);
+        gt_core_holder_destroy(game, &first);
+        return gt_core_holder_destroy(game, &target);
     }
     if (count != 3u) return 3u;
-    const u32 target = frame.at(0u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    const u32 third = frame.at(0xCu);
-    call_address(game, make_target, {target, script, count, values});
-    func_089AB370(game, first, values);
-    call_address(game, convert, {second, values + 4u});
-    call_address(game, convert, {third, values + 8u});
-    const u32 object = word(game, target);
+    GT_LOCAL(u32, target, 0u);
+    GT_LOCAL(u32, first, 4u);
+    GT_LOCAL(u32, second, 8u);
+    GT_LOCAL(u32, third, 0xCu);
+    call_address(game, make_target, {address_of(target), script, count, values});
+    func_089AB370(game, &first, values);
+    call_address(game, convert, {address_of(second), values + 4u});
+    call_address(game, convert, {address_of(third), values + 8u});
+    const u32 object = target;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 table = word(game, object);
     const u32 method = word(game, table + slot);
     low_word_before(game, table);
-    call_address(game, method, {object, word(game, first), word(game, second), word(game, third)});
-    gt_core_holder_destroy(game, third);
-    gt_core_holder_destroy(game, second);
-    gt_core_holder_destroy(game, first);
-    return gt_core_holder_destroy(game, target);
+    call_address(game, method, {object, first, second, third});
+    gt_core_holder_destroy(game, &third);
+    gt_core_holder_destroy(game, &second);
+    gt_core_holder_destroy(game, &first);
+    return gt_core_holder_destroy(game, &target);
 }
 
 // With three or more values at a3: reads an integer and two floats from their objects and passes them, with `flag`, to
 // 0x08A01C8C on the target that 0x08A01338 builds from a1.
 static void apply_three_values_081(Game &game, u32 script, s32 count, u32 values, u32 flag) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count < 3) return;
     u32 object = word(game, values);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
     const float second = member_value_081(game.rt, game.ctx, values + 4u, 0x54u);
     const float third = member_value_081(game.rt, game.ctx, values + 8u, 0x54u);
-    func_08A01338(game, frame.at(0u), script);
-    object = word(game, frame.at(0u));
+    func_08A01338(game, address_of(local_0), script);
+    object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A01C8C(game, object, flag, first, second, third);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x1D0.
@@ -113,29 +114,29 @@ GT_FUNCTION(0x089FF69Cu, MCompositeActor_replaceChild, Word, (Game &game, u32, u
 GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u32 script, u32 count, Ptr<Object_089FF904_3> values)) {
     GT_FRAME(0x20u);
     if (count == 1u) {
-        const u32 target = frame.at(4u);
-        const u32 value = frame.at(0u);
-        func_089FF65C(game, target, script);
-        func_08A0FD80(game, value, address_of(values->f0));
-        const u32 object = word(game, target);
+        GT_LOCAL(u32, target, 4u);
+        GT_LOCAL(u32, value, 0u);
+        func_089FF65C(game, address_of(target), script);
+        func_08A0FD80(game, address_of(value), address_of(values->f0));
+        const u32 object = target;
         if (object == 0u) gt_core_null_object_check(game);
-        call_virtual(game, object, 0x1CCu, {object, 0u, word(game, value)});
-        gt_core_holder_destroy(game, value);
-        return gt_core_holder_destroy(game, target);
+        call_virtual(game, object, 0x1CCu, {object, 0u, value});
+        gt_core_holder_destroy(game, &value);
+        return gt_core_holder_destroy(game, &target);
     }
     if (count != 2u) return 2u;
-    const u32 target = frame.at(0u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    func_089FF65C(game, target, script);
-    func_089AB370(game, first, pointer_cast<Object_089AB2C4_1>(values));
-    func_08A0FD80(game, second, address_of(values->f4));
-    const u32 object = word(game, target);
+    GT_LOCAL(u32, target, 0u);
+    GT_LOCAL(u32, first, 4u);
+    GT_LOCAL(u32, second, 8u);
+    func_089FF65C(game, address_of(target), script);
+    func_089AB370(game, &first, pointer_cast<Object_089AB2C4_1>(values));
+    func_08A0FD80(game, address_of(second), address_of(values->f4));
+    const u32 object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0x1CCu, {object, word(game, first), word(game, second)});
-    gt_core_holder_destroy(game, second);
-    gt_core_holder_destroy(game, first);
-    return gt_core_holder_destroy(game, target);
+    call_virtual(game, object, 0x1CCu, {object, first, second});
+    gt_core_holder_destroy(game, &second);
+    gt_core_holder_destroy(game, &first);
+    return gt_core_holder_destroy(game, &target);
 }
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x1C4.
@@ -147,15 +148,15 @@ GT_FUNCTION(0x089FFA1Cu, MCompositeActor_insertChild, Word, (Game &game, u32, u3
 GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 script, s32 count, Ptr<Object_0880B184_2> values)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 target = frame.at(0u);
-    const u32 value = frame.at(4u);
-    func_08A01338(game, target, script);
-    func_08969244(game, value, values);
-    const Ptr<Object_08A003F8> object = word(game, target);
+    GT_LOCAL(u32, target, 0u);
+    GT_LOCAL(u32, value, 4u);
+    func_08A01338(game, address_of(target), script);
+    func_08969244(game, address_of(value), values);
+    const Ptr<Object_08A003F8> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A003F8(game, object, word(game, value));
-    gt_core_holder_destroy(game, value);
-    gt_core_holder_destroy(game, target);
+    func_08A003F8(game, object, value);
+    gt_core_holder_destroy(game, &value);
+    gt_core_holder_destroy(game, &target);
 }
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x230.
@@ -176,17 +177,17 @@ GT_FUNCTION(0x08A01FFCu, MComposite_arrangeColAuto, Void, (Game &game, u32, u32 
 // Stores into the string at a0 the text that 0x08A76AAC makes from the value of the object of script a1.
 GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 target = frame.at(8u);
-    const u32 text = frame.at(4u);
-    const u32 value = frame.at(0u);
-    func_08A01338(game, target, a1);
-    const Ptr<Object_08A00B0C> object = word(game, target);
+    GT_LOCAL(u32, target, 8u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, value, 0u);
+    func_08A01338(game, address_of(target), a1);
+    const Ptr<Object_08A00B0C> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    put(game, value, func_08A00B0C(game, object));
-    func_08A76AAC(game, text, value);
-    if (string != text) gt_core_holder_reset(game, string, word(game, text));
-    gt_core_holder_destroy(game, text);
-    return gt_core_holder_destroy(game, target);
+    value = func_08A00B0C(game, object);
+    func_08A76AAC(game, address_of(text), address_of(value));
+    if (string != address_of(text)) gt_core_holder_reset(game, string, text);
+    gt_core_holder_destroy(game, &text);
+    return gt_core_holder_destroy(game, &target);
 }
 
 // Assigns the string a1 points to (length at text - 0xC) to the one at a0 + 0x104, then calls 0x08A02110(a0, 1). An equal

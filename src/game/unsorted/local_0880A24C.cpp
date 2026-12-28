@@ -393,6 +393,7 @@ void tear_down_static(Game &game) {
 // handle (0x08C7AFF0; an error goes through 0x08ACA144), registered at +4 (0x08B3412C) and linked into +0x22C (0x08ACAC0C, 0x08ACA3C8). v0 is the code.
 u32 open_object(Game &game, u32 context, u32 object) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     u32 code = context;
     if (object == 0u) {
         code = 0x80001000u;
@@ -403,9 +404,9 @@ u32 open_object(Game &game, u32 context, u32 object) {
         } else {
             func_08ACA460(game, object);
             const u32 step = func_08AD3F40(game);
-            code = func_08ACA754(game, context, step, frame.at(0u));
+            code = func_08ACA754(game, context, step, &local_0);
             if (static_cast<s32>(code) >= 0) {
-                const u32 handle = call_address(game, 0x08C7AFF0u, {frame.at(0u)}).v0;
+                const u32 handle = call_address(game, 0x08C7AFF0u, {address_of(local_0)}).v0;
                 if (static_cast<s32>(handle) < 0) {
                     code = func_08ACA144(game, handle);
                 } else {
@@ -512,18 +513,19 @@ void heap_sift_up(Game &game, u32 array, u32 hole_start, u32 root, u32 value, u3
 // 16 bytes at a time with the last eight bytes at +0x80. v0 = the source word at +0x84.
 void copy_block(Game &game, u32 a1, u32 count, u32 holder) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    const u32 first_slot = frame.at(4u);
-    func_088435A8(game, first_slot, a1);
-    u32 object = word(game, first_slot);
+    GT_LOCAL(u32, first_slot, 4u);
+    func_088435A8(game, &first_slot, a1);
+    u32 object = first_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 destination = func_08843404(game, object);
-    gt_core_holder_destroy(game, first_slot);
-    func_088435A8(game, frame.at(0u), holder);
-    object = word(game, frame.at(0u));
+    gt_core_holder_destroy(game, &first_slot);
+    func_088435A8(game, &local_0, holder);
+    object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 source = func_08843404(game, object);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     u32 to = destination;
     const u32 end = source + 0x80u;
     do {

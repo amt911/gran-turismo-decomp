@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089D.hpp"
@@ -107,74 +109,74 @@ u32 insert_with_hint(Game &game, u32 tree, u32 hint, u32 key, u32 insert_unique,
 void scene_lookup(Game &game, u32 self, u32 argument_value) {
     GT_FRAME(0x60u);
     if (word(game, word(game, argument_value) - 0xCu) == 0u) {
-        const u32 temporary = frame.at(0x10u);
-        func_08A696E4(game, temporary);
-        func_08A6A23C(game, self + 0x58u, temporary);
-        func_08A69D68(game, temporary);
+        GT_LOCAL(u32, temporary, 0x10u);
+        func_08A696E4(game, &temporary);
+        func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&temporary));
+        func_08A69D68(game, &temporary);
         return;
     }
     const u32 search = func_08A7BDBC(game, self);
     if (search == 0u) return;  // v0 = 0, as the search left it
-    const u32 key = frame.at(0x14u);
-    const u32 stored = frame.at(0x18u);
-    const u32 wanted = frame.at(0x1Cu);
-    const u32 probe = frame.at(0x20u);
-    func_08A5D438(game, key);
+    GT_LOCAL(Object_08A7E6E0_2, key, 0x14u);
+    GT_LOCAL(u32, stored, 0x18u);
+    GT_LOCAL(Object_08A69654, wanted, 0x1Cu);
+    GT_LOCAL(u32, probe, 0x20u);
+    func_08A5D438(game, &key.f0);
     const u32 name = func_08A7BCC0(game, self);
-    func_08A7D5FC(game, search, key, name);
-    if (word(game, key) == 0u) {
-        gt_core_holder_destroy(game, key);
+    func_08A7D5FC(game, search, address_of(key), name);
+    if (key.f0 == 0u) {
+        gt_core_holder_destroy(game, &key.f0);
         return;
     }
     const u32 cache = func_089BA9B4(game, self);
     if (cache == 0u) {
-        const u32 temporary = frame.at(0u);
-        func_08A69654(game, temporary, argument_value);
-        func_08A6A23C(game, self + 0x58u, temporary);
-        func_08A69D68(game, temporary);
-        gt_core_holder_destroy(game, key);
+        GT_LOCAL(Object_08A6A23C_1, temporary, 0u);
+        func_08A69654(game, pointer_cast<Object_08A69654>(&temporary), argument_value);
+        func_08A6A23C(game, self + 0x58u, &temporary);
+        func_08A69D68(game, pointer_cast<u32>(&temporary));
+        gt_core_holder_destroy(game, &key.f0);
         return;
     }
-    func_08A6972C(game, stored, self + 0x58u);
-    func_08A69654(game, wanted, argument_value);
-    func_08A5D438(game, probe);
-    func_08A7D5FC(game, cache, probe, stored);
-    if (word(game, probe) == 0u) {
-        if (word(game, stored) != word(game, wanted))
-            func_08A6A23C(game, self + 0x58u, wanted);
-        func_08A7E6E0(game, cache, self + 0x58u, key);
+    func_08A6972C(game, &stored, self + 0x58u);
+    func_08A69654(game, &wanted, argument_value);
+    func_08A5D438(game, &probe);
+    func_08A7D5FC(game, cache, address_of(probe), &stored);
+    if (probe == 0u) {
+        if (stored != wanted.f0)
+            func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&wanted));
+        func_08A7E6E0(game, cache, self + 0x58u, &key);
     } else {
-        const u32 value = frame.at(0x24u);
-        const u32 slot = frame.at(0xCu);
-        func_08A76AA0(game, value);
-        const u32 found = word(game, probe);
+        GT_LOCAL(u32, value, 0x24u);
+        GT_LOCAL(u32, slot, 0xCu);
+        func_08A76AA0(game, address_of(value));
+        const u32 found = probe;
         if (found == 0u) (void)gt_core_null_object_check(game);
         const u32 method = word(game, word(game, found) + 0x1Cu);
-        func_08A76AA0(game, slot);
-        call_address(game, method, {found, value, slot});  // a0 = the object, a1 / a2 the holders
-        gt_core_holder_destroy(game, slot);
-        if (word(game, value) != self) {
-            const u32 inserted = frame.at(4u);
-            func_08A7F5FC(game, inserted, cache, wanted);
-            func_08A6A23C(game, self + 0x58u, inserted);
-            func_08A69D68(game, inserted);
-            func_08A7E6E0(game, cache, self + 0x58u, key);
-        } else if (word(game, stored) != word(game, wanted)) {
-            const u32 inserted = frame.at(8u);
+        func_08A76AA0(game, address_of(slot));
+        call_address(game, method, {found, address_of(value), address_of(slot)});  // a0 = the object, a1 / a2 the holders
+        gt_core_holder_destroy(game, &slot);
+        if (value != self) {
+            GT_LOCAL(u32, inserted, 4u);
+            func_08A7F5FC(game, &inserted, cache, &wanted.f0);
+            func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
+            func_08A69D68(game, &inserted);
+            func_08A7E6E0(game, cache, self + 0x58u, &key);
+        } else if (stored != wanted.f0) {
+            GT_LOCAL(u32, inserted, 8u);
             gt_core_object_retain(game, self);
-            func_08A7DE18(game, cache, stored);
-            func_08A7F5FC(game, inserted, cache, wanted);
-            func_08A6A23C(game, self + 0x58u, inserted);
-            func_08A69D68(game, inserted);
-            func_08A7E6E0(game, cache, self + 0x58u, key);
+            func_08A7DE18(game, cache, address_of(stored));
+            func_08A7F5FC(game, &inserted, cache, &wanted.f0);
+            func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
+            func_08A69D68(game, &inserted);
+            func_08A7E6E0(game, cache, self + 0x58u, &key);
             gt_core_object_release(game, self);
         }
-        gt_core_holder_destroy(game, value);
+        gt_core_holder_destroy(game, &value);
     }
-    gt_core_holder_destroy(game, probe);
-    func_08A69D68(game, wanted);
-    func_08A69D68(game, stored);
-    gt_core_holder_destroy(game, key);
+    gt_core_holder_destroy(game, &probe);
+    func_08A69D68(game, &wanted.f0);
+    func_08A69D68(game, &stored);
+    gt_core_holder_destroy(game, &key.f0);
 }
 
 // --- the image-shape floats 0x089DC808 ----------------------------------------------------
@@ -190,12 +192,12 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
 // last call's (the shape holder's destruction at sp+0x14), not a constant.
 u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer) {
     GT_FRAME(0x70u);
-    const u32 shape_slot = frame.at(0x14u);
-    func_089DB3B4(game, shape_slot, a1);  // a1 is the caller's, never set here
+    GT_LOCAL(u32, shape_slot, 0x14u);
+    func_089DB3B4(game, address_of(shape_slot), a1);  // a1 is the caller's, never set here
       // the asm's v0 = 1 before the mode test
     if (mode == 0u) {
         func_08A98C1C(game, frame.at(0x20u), 4u);
-        u32 shape = word(game, shape_slot);
+        u32 shape = shape_slot;
         if (shape == 0u) (void)gt_core_null_object_check(game);
         const u32 floats = func_089DA904(game, shape);
         for (u32 index = 0u; index < 4u; ++index) {
@@ -230,15 +232,17 @@ u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer
                 gt_core_holder_destroy(game, target);
             }
         }
-        holder = word(game, shape_slot);
+        holder = shape_slot;
         if (holder == 0u) (void)gt_core_null_object_check(game);
         func_089DA90C(game, holder, frame.at(0x20u));
     }
-    return gt_core_holder_destroy(game, shape_slot);
+    return gt_core_holder_destroy(game, &shape_slot);
 }
 
 u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 peer, u32 a5) {
     GT_FRAME(0x5A0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08B3F7CC, local_8, 8u);
     const u32 mode = a5 & 0xFFu;
     if (u8_at(game, self + 0x8Cu) == 0u) return 0u;   // 0x08B47A7C: no message yet, nothing to destroy
     if (signed_of(peer) < 0) return 0u;
@@ -250,7 +254,7 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
     put(game, frame.at(0x54u), status.v1);
     put(game, frame.at(0x5Cu), first);
     func_08B47AE8(game, message, second, third);
-    put(game, frame.at(0u), 0u);
+    local_0 = 0u;
     if (func_08B464E0(game, self, peer) != 0u) {
         func_08B3FA98(game, frame.at(4u));
         if (func_08B47708(game, self, peer, 0u, frame.at(4u)) == 0u) {
@@ -265,14 +269,14 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
             if (signed_of(waited) < 0) {
                 result = 0u;
             } else {
-                put(game, frame.at(0u), func_08B47BB4(game, message));
+                local_0 = func_08B47BB4(game, message);
                 result = 1u;
             }
         }
     } else {
-        put(game, frame.at(0u), func_08B47BB4(game, message));
+        local_0 = func_08B47BB4(game, message);
         const u32 sent = func_08B47BC0(game, message, 0u);
-        const u32 outcome = call_address(game, 0x08C7AE08u, {peer, sent, frame.at(0u), 0xF4240u, mode}).v0;
+        const u32 outcome = call_address(game, 0x08C7AE08u, {peer, sent, address_of(local_0), 0xF4240u, mode}).v0;
         if (outcome == 0x80410001u) {
             result = 0u;
         } else if (signed_of(outcome) >= 0) {
@@ -289,9 +293,9 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
                 // two empty holder objects at sp+8 and sp+0x1E, then the zeros at sp+0x34..sp+0x47
                 // (overwritten by the copy) and the 0x11 words of the peer's block at sp+4
                 put(game, frame.at(4u), 0u);
-                func_08B3FA98(game, frame.at(8u));
+                func_08B3FA98(game, &local_8);
                 func_08B3FA98(game, frame.at(0x1Eu));
-                func_08B3F838(game, frame.at(8u));
+                func_08B3F838(game, pointer_cast<u8>(&local_8));
                 func_08B3F838(game, frame.at(0x1Eu));
                 put8(game, frame.at(0x34u), 0u);
                 put8(game, frame.at(0x35u), 0u);
@@ -486,6 +490,7 @@ u32 token_dispatch(Game &game, u32 self) {
 
 u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 total = 0u;
     if (size == 0u) return 0u;
     for (;;) {
@@ -522,7 +527,7 @@ u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
             const u32 request = (size + 0x3FFu) & ~0x3FFu;
             put(game, frame.at(8u), request);
             put(game, frame.at(4u), 0x2000u);
-            put(game, frame.at(0u), 0x400u);
+            local_0 = 0x400u;
             const u32 chosen = request < 0x2001u ? frame.at(8u) : frame.at(4u);
             u32 limit = word(game, chosen);
             if (limit < 0x400u) limit = 0x400u;

@@ -53,12 +53,13 @@ GT_FUNCTION(0x08A983C4u, func_08A983C4, Word, (Game &game)) {
 // runs 0x08A9ABA0, checks a null object, and destroys the holder; other modes do nothing and return 1 in v0.
 GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC_3> a1, u32 mode, Ptr<Object_08A9ABA0_1> second)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {
-        func_08A98674(game, frame.at(0u), a1);
-        const Ptr<Object_08A9ABA0> value = word(game, frame.at(0u));
+        func_08A98674(game, &local_0, a1);
+        const Ptr<Object_08A9ABA0> value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         func_08A9ABA0(game, value, second);
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;
 }

@@ -41,6 +41,7 @@ GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, Ptr<Object_089343A8> 
 // not all equal to +0xF0, or byte +0x15E is set; else 1.
 GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, Ptr<Object_089344D8> record)) {
     GT_FRAME(0x100u);
+    GT_LOCAL(Object_0880D054_2, local_20, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
 
     const Ptr<Object_089364AC> reader = func_089363FC(game);
@@ -53,7 +54,7 @@ GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, Ptr<Object_089344D8> 
         return 0u;
     }
     const Ptr<Object_089364AC> copy_reader = func_089363FC(game);
-    func_08936584(game, copy_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
+    func_08936584(game, copy_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), &local_20);
 
     static const u32 kPairs[][2] = {
         {0x18u, 0x20u}, {0x1Cu, 0x24u}, {0x20u, 0x28u}, {0x24u, 0x2Cu}, {0x28u, 0x48u}, {0x2Cu, 0x4Cu},

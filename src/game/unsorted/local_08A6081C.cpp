@@ -21,12 +21,13 @@ namespace {
 u32 boxed_binary(Game &game, u32 holder, u32 field, u32 argument, u32 slot, u32 (*combine)(u32 field, u32 value),
                  void (*report)(Game &game, u32 out, u32 result)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 box = word(game, argument);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, box, slot, {box}).v0;
-    report(game, frame.at(0u), combine(field, value));
-    if (holder != frame.at(0u)) gt_core_holder_reset(game, holder, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    report(game, address_of(local_0), combine(field, value));
+    if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 u32 shift_right(u32 field, u32 value) { return field >> (value & 31u); }

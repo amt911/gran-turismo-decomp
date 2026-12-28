@@ -87,6 +87,7 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
             (Game &game, u32 field_40, Ptr<Object_0889C2C0_2> source, u32 text, u32 field_58, u32 a4, Ptr<Object_0889C2C0_5> user_holder, Ptr<Object_0890A188_6> shared)) {
     const u32 flag = a4 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_8, 8u);
     const Ptr<Object_08873ADC_node> block = shared->f4;
     const u32 object = shared->f0;
     retain_block(game, block);
@@ -133,14 +134,14 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
     control->fC = task;
     control->f10 = user;
     hold_user_046(game.rt, game.ctx, user);
-    put(game, frame.at(8u), control);
+    local_8 = control;
 
     drop_user_046(game.rt, game.ctx, user);
-    if (word(game, frame.at(8u)) == 0u) call_virtual(game, task, 4u, {task});
+    if (local_8 == 0u) call_virtual(game, task, 4u, {task});
     drop_user_046(game.rt, game.ctx, user);
-    func_08BD6600(game, frame.at(8u), task + 0x20u, task);
+    func_08BD6600(game, address_of(local_8), task + 0x20u, task);
     func_08BD8780(game, word(game, frame.at(4u)));
-    release_block(game, word(game, frame.at(8u)));
+    release_block(game, local_8);
     drop_user_046(game.rt, game.ctx, user);
     release_block(game, block);
 }
@@ -164,6 +165,8 @@ GT_FUNCTION(0x0890F10Cu, func_0890F10C, Void, (Game &game, Ptr<Object_0890F10C> 
 // of each entry, and an unchanged value takes a different update than a changed one.
 GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, Ptr<Object_0890F664> self, Ptr<Object_0890F664_1> list, u32 holder)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(Vector4, local_14, 0x14u);
     const u32 holder_total = call_virtual(game, holder, 8u, {holder}).v0;
     put(game, frame.at(4u), holder_total);
     const u32 list_total = func_08AB8718(game);
@@ -180,13 +183,13 @@ GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, Ptr<Object_0890F664> 
         const u32 value = call_virtual(game, object, 0x24u, {object}).v0;
         const u32 previous = self->f80[index];
         self->f80[index] = value;
-        call_virtual(game, object, 0x10u, {object, frame.at(8u)});
-        func_08AB8A28(game, list, index, frame.at(8u));
-        call_virtual(game, object, 0x14u, {object, frame.at(0x14u)});
-        func_08AB8930(game, list, index, frame.at(0x14u));
+        call_virtual(game, object, 0x10u, {object, address_of(local_8)});
+        func_08AB8A28(game, list, index, &local_8);
+        call_virtual(game, object, 0x14u, {object, address_of(local_14)});
+        func_08AB8930(game, list, index, &local_14);
         if (value == previous) {
-            call_virtual(game, object, 0x18u, {object, frame.at(8u)});
-            func_08AB8A04(game, list, index, frame.at(8u));
+            call_virtual(game, object, 0x18u, {object, address_of(local_8)});
+            func_08AB8A04(game, list, index, &local_8);
         } else {
             func_08AB8720(game, list);
         }

@@ -172,6 +172,7 @@ GT_FUNCTION(0x08B0C9ACu, func_08B0C9AC, Word, (Game &game, Ptr<Object_08AC0290_1
 // Starts or continues a transfer request on a stream; returns the transferred amount or -1 with the error in request+4.
 GT_FUNCTION(0x08B0C9B8u, func_08B0C9B8, Word, (Game &game, u32, Ptr<Object_08AC0290_1> request)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<Object_08AC0248_1> stream = request->f8;
     const u32 offset_high = request->f20.f4.f0;
     const u32 offset_low = request->f20.f0;
@@ -217,9 +218,9 @@ GT_FUNCTION(0x08B0C9B8u, func_08B0C9B8, Word, (Game &game, u32, Ptr<Object_08AC0
                     put(game, frame.at(0xCu), length);
                     result = func_08B0C650(game, request, frame.at(0x8u));
                 } else if (mode == 1u) {
-                    put(game, frame.at(0x4u), length);
-                    put(game, frame.at(0u), buffer);
-                    result = func_08B0C508(game, request, frame.at(0u));
+                    local_0[1] = length;
+                    local_0[0] = buffer;
+                    result = func_08B0C508(game, request, address_of(local_0[0]));
                     const u32 saved_error = request->f4;
                     const u32 status = func_08B0C4B8(game, request);
                     const u32 error = request->f4;
@@ -1005,12 +1006,12 @@ GT_FUNCTION(0x08B0FB90u, func_08B0FB90, Word, (Game &game, u32 a0, u32 a1, Ptr<O
     const u32 flags = a3 & 0xFFu;
     const u32 lo = src->f0;
     const u32 hi = src->f4;
-    const u32 sp = frame.at(0u);
-    put(game, sp + 0xCu, hi);
-    put(game, sp + 8u, lo);
-    put(game, sp, 0u);
-    put(game, sp + 4u, 0u);
-    return func_08B0F8F0(game, a0, a1, sp, flags);
+    GT_LOCAL(Object_08B0F840_3, sp, 0u);
+    sp.fC = hi;
+    sp.f8 = lo;
+    sp.f0 = 0u;
+    sp.f4 = 0u;
+    return func_08B0F8F0(game, a0, a1, &sp, flags);
 }
 
 GT_FUNCTION(0x08B0FDECu, func_08B0FDEC, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0FDEC_2> src, u32 a3)) {
@@ -1018,12 +1019,12 @@ GT_FUNCTION(0x08B0FDECu, func_08B0FDEC, Word, (Game &game, u32 a0, u32 a1, Ptr<O
     const u32 flags = a3 & 0xFFu;
     const u32 lo = src->f0;
     const u32 hi = src->f4;
-    const u32 sp = frame.at(0u);
-    put(game, sp, lo);
-    put(game, sp + 4u, hi);
-    put(game, sp + 8u, 0u);
-    put(game, sp + 0xCu, 0u);
-    return func_08B0F8F0(game, a0, a1, sp, flags);
+    GT_LOCAL(Object_08B0F840_3, sp, 0u);
+    sp.f0 = lo;
+    sp.f4 = hi;
+    sp.f8 = 0u;
+    sp.fC = 0u;
+    return func_08B0F8F0(game, a0, a1, &sp, flags);
 }
 
 // 0x08B0FE5C (164 B): copies the 8-byte record at a2 to a local buffer, calls 0x08B0F570 on it, then copies the 0x3C bytes

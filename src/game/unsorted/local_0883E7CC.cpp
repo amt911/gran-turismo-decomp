@@ -65,6 +65,7 @@ GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 
 // releases both.
 GT_FUNCTION(0x08A5E4E0u, func_08A5E4E0, Word, (Game &game, Ptr<Object_08A5E4E0> self, u32 output, u32, Ptr<Object_08A5E4E0_3> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 high = self->f1C;
     const u32 low = self->f18;
     const auto convert = [&](u32 lo, u32 hi) -> u64 {
@@ -82,10 +83,10 @@ GT_FUNCTION(0x08A5E4E0u, func_08A5E4E0, Word, (Game &game, Ptr<Object_08A5E4E0> 
     const u64 denominator = convert(size.v0, size.v1);
     const u64 quotient = func_08B6683C(game, static_cast<u32>(numerator), static_cast<u32>(numerator >> 32), static_cast<u32>(denominator), static_cast<u32>(denominator >> 32));
     const u64 converted = func_08B6F1B8(game, static_cast<u32>(quotient), static_cast<u32>(quotient >> 32));
-    adhoc_new_long_object(game, frame.at(0u), static_cast<u32>(converted), static_cast<u32>(converted), static_cast<u32>(converted >> 32));
-    const u32 made = word(game, frame.at(0u));
-    if (output != frame.at(0u)) gt_core_holder_reset(game, output, made);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, static_cast<u32>(converted), static_cast<u32>(converted), static_cast<u32>(converted >> 32));
+    const u32 made = local_0;
+    if (output != address_of(local_0)) gt_core_holder_reset(game, output, made);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

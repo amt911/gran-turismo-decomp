@@ -19,6 +19,7 @@ using namespace structured;
 // to a decoder, and on success hands the decoded value to the caller's out slot; returns that value (0 otherwise).
 GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> owner, u32 entry_a1, u32 entry_a2, u32 entry_a3, Ptr<Object_08936748_4> out)) {
     GT_FRAME(0x240u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<Object_08938E50> sub = address_of(owner->f2D0);
     const u32 first = func_0893656C(game, owner, entry_a1, entry_a2, entry_a3);
     const u32 second = func_08936578(game, owner, entry_a1, entry_a2, entry_a3);
@@ -27,19 +28,19 @@ GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> 
         const u32 handle = func_08939920(game, sub, second);
         if (handle != 0xFFFFFFFFu) {
             const u32 buffer = frame.at(0x108u);
-            const u32 iterator = frame.at(0x8u);
+            GT_LOCAL(u8, iterator, 8u);
             const Ptr<Object_08936748_entry> entry = func_08938EF0(game, sub, handle);
             func_08B0CC04(game, buffer);
-            func_08B7BB6C(game, iterator, owner + 0xCu);
-            func_08B7B9AC(game, iterator, 0x08CA21B8u);
-            const u32 status = func_08B0C99C(game, buffer, iterator, 0u, 0u);
+            func_08B7BB6C(game, address_of(iterator), owner + 0xCu);
+            func_08B7B9AC(game, &iterator, 0x08CA21B8u);
+            const u32 status = func_08B0C99C(game, buffer, address_of(iterator), 0u, 0u);
             if (static_cast<s32>(status) >= 0) {
                 func_08B0C5C0(game, buffer, 0u, entry->f4, 0u);
                 const Ptr<Object_08936748_result> value = func_08937AF4(game, entry->f8);
                 result = value;
-                put(game, frame.at(4u), entry->f8);
-                put(game, frame.at(0u), value);
-                func_08B0C650(game, buffer, frame.at(0u));
+                local_0[1] = entry->f8;
+                local_0[0] = value;
+                func_08B0C650(game, buffer, address_of(local_0[0]));
                 func_08B0C778(game, buffer);
                 out->f0 = entry->f8;
             }

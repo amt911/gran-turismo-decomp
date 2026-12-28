@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A2.hpp"
@@ -19,12 +20,13 @@ namespace {
 
 u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *names, const u32 *handlers, unsigned count) {
     GT_FRAME(0x20u);
-    func_08A69B3C(game, frame.at(0u), text);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    func_08A69B3C(game, &local_0, text);
     const u32 p = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, p, frame.at(0u));
+    func_08A7E914(game, p, &local_0.f0);
     put(game, frame.at(4u), p);
     func_08A76AB4(game, self, frame.at(4u));
-    func_08A69D68(game, frame.at(0u));
+    func_08A69D68(game, &local_0.f0);
     for (unsigned i = 0; i < count; ++i) {
         const u32 object = word(game, self);
         if (object == 0u) (void)gt_core_null_object_check(game);
@@ -37,19 +39,22 @@ u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *n
 // q = word at sp + 8 (null: func_08A5BB7C(D_08C9A1A8) runs first); func_08A52AB8(sp, q, r, -1, 0, 0); unless `out` is sp func_08A5BAD8(out, [sp]) copies; func_08A5B9EC(sp) and func_08A5B9EC(sp + 8) end it. v0 is the last call's.
 u32 convert_and_copy(Game &game, u32 out, u32 a1, u32 convert) {
     GT_FRAME(0x30u);
-    func_088248E4(game, frame.at(4u), a1);
-    const u32 holder_object = word(game, frame.at(4u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    func_088248E4(game, &local_4, a1);
+    const u32 holder_object = local_4;
     if (holder_object == 0u) (void)gt_core_null_object_check(game);
     const u32 source = word(game, holder_object + 0x14u);
-    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_4);
     const u32 converted = call_address(game, convert, {source}).v0;
-    func_08824774(game, frame.at(8u));
-    const u32 target = word(game, frame.at(8u));
+    func_08824774(game, address_of(local_8));
+    const u32 target = local_8;
     if (target == 0u) (void)gt_core_null_object_check(game);
-    func_08A52AB8(game, frame.at(0u), target, converted, 0xFFFFFFFFu, 0u, 0u);
-    if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, frame.at(8u));
+    func_08A52AB8(game, &local_0, target, converted, 0xFFFFFFFFu, 0u, 0u);
+    if (out != address_of(local_0)) (void)gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 } // namespace

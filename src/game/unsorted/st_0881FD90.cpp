@@ -67,13 +67,13 @@ GT_FUNCTION(0x08829538u, func_08829538, Void, (Game &game, Ptr<Object_0881B068> 
 // 0x088294D0(object), destroys the holder (guest::holder_destroy) and passes the result with a1 = 0 to 0x0885E18C.
 GT_FUNCTION(0x088298E8u, MOrganizer_setBufferDecryptManager, Void, (Game &game, u32, u32 a1, s32 count)) {
     GT_FRAME(0x20u);
-    const u32 holder = frame.at(0u);
+    GT_LOCAL(u32, holder, 0u);
     if (count <= 0) return;
-    func_088297A8(game, holder, a1);
-    const Ptr<Object_0881B068> object = word(game, holder);
+    func_088297A8(game, &holder, a1);
+    const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 item = func_088294D0(game, object);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     func_0885E18C(game, item, 0u);
 }
 
@@ -83,20 +83,20 @@ GT_FUNCTION(0x088298E8u, MOrganizer_setBufferDecryptManager, Void, (Game &game, 
 GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0882B5AC_3> pair)) {
     GT_FRAME(0x30u);
     if (count < 2) return;
-    const u32 probe = frame.at(4u);
-    func_088297A8(game, probe, a1);
-    const Ptr<Object_0881B068> object = word(game, probe);
+    GT_LOCAL(u32, probe, 4u);
+    func_088297A8(game, &probe, a1);
+    const Ptr<Object_0881B068> object = probe;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E41C> item = func_088294D0(game, object);
-    gt_core_holder_destroy(game, probe);
+    gt_core_holder_destroy(game, &probe);
     Ptr<Object_0885F844_1> second = 0u;
     if (pair->f0 != 0u) {
-        const u32 inner_slot = frame.at(0u);
-        func_08847008(game, inner_slot, pair);
-        const u32 inner = word(game, inner_slot);
+        GT_LOCAL(u32, inner_slot, 0u);
+        func_08847008(game, &inner_slot, pair);
+        const u32 inner = inner_slot;
         if (inner == 0u) gt_core_null_object_check(game);
         second = func_08846E50(game, inner);
-        gt_core_holder_destroy(game, inner_slot);
+        gt_core_holder_destroy(game, &inner_slot);
     }
     const u32 target = pair->f4;
     if (target == 0u) gt_core_null_object_check(game);

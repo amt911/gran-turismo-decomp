@@ -78,17 +78,17 @@ GT_FUNCTION(0x08935B88u, func_08935B88, Word, (Game &game, u32 target, Ptr<Objec
 // Builds a temporary object from `source`; the 64-bit answer of 0x08B1B668 for it becomes a new value that the holder `target` takes.
 GT_FUNCTION(0x08A33BD4u, MTime_getBySecond, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x30u);
-    const u32 value = frame.at(0x0u);
-    const u32 temporary = frame.at(0x4u);
-    func_08A33604(game, temporary, source);
-    const Ptr<Object_08A33BD4_object> object = word(game, temporary);
+    GT_LOCAL(u32, value, 0u);
+    GT_LOCAL(u32, temporary, 4u);
+    func_08A33604(game, &temporary, source);
+    const Ptr<Object_08A33BD4_object> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u64 answer = func_08B1B668(game, address_of(object->f14));
     // a1 is passed on as the destructor of the temporary left it.
-    const u32 leftover = call_address(game, 0x08A5B9ECu, {temporary}).a1;
-    func_08A83160(game, value, leftover, static_cast<u32>(answer), static_cast<u32>(answer >> 32));
-    if (target != value) gt_core_holder_reset(game, target, word(game, value));
-    return gt_core_holder_destroy(game, value);
+    const u32 leftover = call_address(game, 0x08A5B9ECu, {address_of(temporary)}).a1;
+    func_08A83160(game, &value, leftover, static_cast<u32>(answer), static_cast<u32>(answer >> 32));
+    if (target != address_of(value)) gt_core_holder_reset(game, target, value);
+    return gt_core_holder_destroy(game, &value);
 }
 
 // Stores in the holder `target` a new integer object: the signed byte at source+0x14 combined by 0x08B67720 with the number
@@ -100,10 +100,10 @@ GT_FUNCTION(0x08A9661Cu, func_08A9661C, Word, (Game &game, Ptr<Object_08A9661C> 
     if (object == 0u) gt_core_null_object_check(game);
     const s32 factor = signed_of(call_virtual(game, object, 0x34u, {object}).v0);
     const float answer = func_08B67720(game, number, static_cast<float>(factor));
-    const u32 value = frame.at(0u);
-    adhoc_new_integer_object(game, value, truncated_word(answer));
-    if (target != value) gt_core_holder_reset(game, target, word(game, value));
-    return gt_core_holder_destroy(game, value);
+    GT_LOCAL(u32, value, 0u);
+    adhoc_new_integer_object(game, address_of(value), truncated_word(answer));
+    if (target != address_of(value)) gt_core_holder_reset(game, target, value);
+    return gt_core_holder_destroy(game, &value);
 }
 
 // Marks `item` (bit 0x4000 of +0xE2) and puts its index in `list` at the head of `link`, counting it; returns `link`.

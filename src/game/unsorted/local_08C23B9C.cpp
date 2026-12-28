@@ -42,41 +42,49 @@ void assign_records(Game &game, u32 list, u32 begin, u32 end, u32 destination) {
 // target's arrays, and registers a derived 0x1C-byte holder with the target.
 GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> self, Ptr<Object_08A61584> target)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(Object_08A61584_1, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<Object_08A5D7F0_1> owner = self->f8;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A907CC> node = func_08A5BC20(game, 0x34u, 4u);
     func_08A90D6C(game, node, owner);
-    put(game, frame.at(0xCu), node);
-    func_08A90470(game, frame.at(0x1Cu), frame.at(0xCu));
-    u32 holder = word(game, frame.at(0x1Cu));
+    local_C = node;
+    func_08A90470(game, &local_1C, address_of(local_C));
+    u32 holder = local_1C;
     if (holder == 0u) gt_core_null_object_check(game);
     u32 list = holder + 0x24u;
     Ptr<u32> destination = func_08A6159C(game, target, record_count(Ptr<Object_08C23B9C_holder>(holder)->f24.f0, Ptr<Object_08C23B9C_list>(list)->f4));
     assign_records(game, list, Ptr<Object_08C23B9C_holder>(holder)->f24.f0, Ptr<Object_08C23B9C_list>(list)->f4, destination);
-    holder = word(game, frame.at(0x1Cu));
+    holder = local_1C;
     if (holder == 0u) gt_core_null_object_check(game);
     list = holder + 0x18u;
     destination = func_08A6159C(game, target, record_count(Ptr<Object_08C23B9C_holder_v2>(holder)->f18.f0, Ptr<Object_08C23B9C_list_v2>(list)->f4));
     assign_records(game, list, Ptr<Object_08C23B9C_holder_v2>(holder)->f18.f0, Ptr<Object_08C23B9C_list_v2>(list)->f4, destination);
     const u32 total = func_08A61624(game, target);
-    holder = word(game, frame.at(0x1Cu));
+    holder = local_1C;
     if (holder == 0u) gt_core_null_object_check(game);
     func_08A90BF4(game, holder, total);
-    func_08A6972C(game, frame.at(0x14u), 0x08CF6FE8u);
-    func_08A76AA0(game, frame.at(0x10u));
-    func_08A6972C(game, frame.at(0u), frame.at(0x14u));
-    func_08A74A4C(game, frame.at(4u), frame.at(0u), frame.at(0x1Cu));
+    func_08A6972C(game, &local_14, 0x08CF6FE8u);
+    func_08A76AA0(game, address_of(local_10));
+    func_08A6972C(game, &local_0, &local_14);
+    func_08A74A4C(game, &local_4, address_of(local_0), address_of(local_1C));
     const Ptr<Object_08A80468> object = func_08A5BC20(game, 0x1Cu, 4u);
-    func_08A80550(game, object, frame.at(0x10u), frame.at(4u));
-    put(game, frame.at(8u), object);
-    func_08A76AB4(game, frame.at(0x18u), frame.at(8u));
-    gt_core_holder_destroy(game, frame.at(4u));
-    func_08A69D68(game, frame.at(0u));
-    func_08A61584(game, target, frame.at(0x18u));
-    gt_core_holder_destroy(game, frame.at(0x18u));
-    gt_core_holder_destroy(game, frame.at(0x10u));
-    func_08A69D68(game, frame.at(0x14u));
-    return gt_core_holder_destroy(game, frame.at(0x1Cu));
+    func_08A80550(game, object, &local_10, address_of(local_4));
+    local_8 = object;
+    func_08A76AB4(game, &local_18.f0, address_of(local_8));
+    gt_core_holder_destroy(game, &local_4);
+    func_08A69D68(game, &local_0);
+    func_08A61584(game, target, &local_18);
+    gt_core_holder_destroy(game, &local_18.f0);
+    gt_core_holder_destroy(game, &local_10);
+    func_08A69D68(game, &local_14);
+    return gt_core_holder_destroy(game, &local_1C);
 }
 
 } // namespace gt::game

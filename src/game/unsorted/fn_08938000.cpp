@@ -153,8 +153,9 @@ GT_FUNCTION(0x089386DCu, func_089386DC, Word, (Game &game, Ptr<Object_089382B0> 
 // ---- 0x08938940: 0x08938428(a0, a1, &frame, a3); 0x08938808(this, &frame, a2). ----
 GT_FUNCTION(0x08938940u, func_08938940, Void, (Game &game, Ptr<Object_089382B0> self, u32 a1, Ptr<Object_0880D054_2> last)) {
     GT_FRAME(0x1F0u);
-    func_08938428(game, self, a1, frame.at(0u));
-    func_08938808(game, self, frame.at(0u), last);
+    GT_LOCAL(Object_08938808_1, local_0, 0u);
+    func_08938428(game, self, a1, address_of(local_0));
+    func_08938808(game, self, &local_0, last);
 }
 
 // 0x08938AA4 (a0 = the object, a1 = a record): stores the record at obj+4 and its base (record + 0x10) at obj+0xC, then the entry at

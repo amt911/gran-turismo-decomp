@@ -17,19 +17,19 @@ using namespace structured;
 GT_FUNCTION(0x08AE1418u, func_08AE1418, Void,
             (Game &game, u32 format, u32 amount, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7, float value)) {
     GT_FRAME(0x440u);
-    const u32 buffer = frame.at(0u);
-    const u32 message = frame.at(0x428u);
-    put(game, message, extra2);
-    put(game, message + 4u, extra3);
-    put(game, message + 8u, extra4);
-    put(game, message + 12u, extra5);
-    put(game, message + 16u, extra6);
-    put(game, message + 20u, extra7);
-    gt_libc_vsprintf(game, buffer, format, message);
+    GT_LOCAL(s8, buffer, 0u);
+    GT_LOCAL(u32[6], message, 0x428u);
+    message[0] = extra2;
+    message[1] = extra3;
+    message[2] = extra4;
+    message[3] = extra5;
+    message[4] = extra6;
+    message[5] = extra7;
+    gt_libc_vsprintf(game, address_of(buffer), format, address_of(message[0]));
     const s32 signed_amount = signed_of(amount);
     const u32 clamped = static_cast<u32>(signed_amount < -0x80 ? -0x80 : (signed_amount < 0x80 ? signed_amount : 0x80));
     const u32 result = func_08ADFC5C(game, clamped);
-    func_08AE1280(game, buffer, result, value);
+    func_08AE1280(game, &buffer, result, value);
 }
 
 // Formats the message at 0x08B373EC into the frame buffer with format (a0) and the variadic arguments a1..t3, then calls
@@ -37,16 +37,16 @@ GT_FUNCTION(0x08AE1418u, func_08AE1418, Void,
 GT_FUNCTION(0x08AE1498u, func_08AE1498, Void,
             (Game &game, u32 format, u32 extra1, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7, float volume, float value)) {
     GT_FRAME(0x440u);
-    const u32 buffer = frame.at(0u);
-    const u32 message = frame.at(0x424u);
-    put(game, message, extra1);
-    put(game, message + 4u, extra2);
-    put(game, message + 8u, extra3);
-    put(game, message + 12u, extra4);
-    put(game, message + 16u, extra5);
-    put(game, message + 20u, extra6);
-    put(game, message + 24u, extra7);
-    gt_libc_vsprintf(game, buffer, format, message);
+    GT_LOCAL(s8, buffer, 0u);
+    GT_LOCAL(u32[7], message, 0x424u);
+    message[0] = extra1;
+    message[1] = extra2;
+    message[2] = extra3;
+    message[3] = extra4;
+    message[4] = extra5;
+    message[5] = extra6;
+    message[6] = extra7;
+    gt_libc_vsprintf(game, address_of(buffer), format, address_of(message[0]));
     const float lowest = float_at(game, 0x08CB60DCu);
     float level = lowest;
     if (volume < lowest) {
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AE1498u, func_08AE1498, Void,
     }
     const float scaled = level * float_at(game, 0x08CB60E4u);
     const u32 truncated = static_cast<u32>(gt::trunc_word(scaled));
-    func_08AE1280(game, buffer, truncated, value);
+    func_08AE1280(game, &buffer, truncated, value);
 }
 
 // Looks up the record (36 bytes each) at table 0x08D40930 index (a0) in the range word(+0x28); when its +0xC has bit 0 set

@@ -158,24 +158,27 @@ GT_FUNCTION(0x08B2A034u, func_08B2A034, Void, (Game &game, u32 color, Ptr<float>
 GT_FUNCTION(0x08B2A680u, func_08B2A680, Word, (Game &game, Ptr<Object_08B2A680> data, u32 data_end, u32 key, u32 a3, float scale, float first_scale)) {
     const u32 flag = a3 & 0xFFu;
     GT_FRAME(0x13E0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08B1EDE8, local_4, 4u);
+    GT_LOCAL(Object_08B1EDE8, local_9CC, 0x9CCu);
     const Ptr<Object_08B2A634> checksum_field = address_of(data->f4);
     const Ptr<u8> body = address_of(data->f8);
     const u32 length_after_first = data_end - 4u;
     const u32 body_length = data_end - 8u;
     func_08B2A370(game, data, data_end, pointer_cast<u8>(data), 4u, first_scale);
     if (flag != 0u) {
-        func_08B1EDE0(game, frame.at(4u), key ^ __builtin_bswap32(data->f0));
-        func_08B2A634(game, checksum_field, length_after_first, frame.at(4u), 0u, 0u);
+        func_08B1EDE0(game, address_of(local_4), key ^ __builtin_bswap32(data->f0));
+        func_08B2A634(game, checksum_field, length_after_first, &local_4, 0u, 0u);
     }
     func_08B2A370(game, checksum_field, length_after_first, pointer_cast<u8>(checksum_field), 4u, scale);
     const u32 seed_word = data->f0;
     const u32 seed = __builtin_bswap32(data->f4.f0) + __builtin_bswap32(seed_word);
-    put(game, frame.at(4u), seed_word);
-    func_08B1EDE0(game, frame.at(0x9CCu), seed);
+    local_4.f0[0] = seed_word;
+    func_08B1EDE0(game, address_of(local_9CC), seed);
     const u32 header = data->f0;
-    put(game, frame.at(0u), __builtin_bswap32(data->f4.f0) ^ __builtin_bswap32(header));
-    put(game, frame.at(4u), header);
-    func_08C4FE98(game, body, body_length, frame.at(0x9CCu), frame.at(0u));
+    local_0 = __builtin_bswap32(data->f4.f0) ^ __builtin_bswap32(header);
+    local_4.f0[0] = header;
+    func_08C4FE98(game, body, body_length, &local_9CC, address_of(local_0));
     checksum_field->f0 = __builtin_bswap32(key ^ __builtin_bswap32(checksum_field->f0));
     const u32 crc = gt_game_crc32(game, 0u, body, body_length);
     return crc == __builtin_bswap32(checksum_field->f0) ? body_length : 0xFFFFFFFFu;

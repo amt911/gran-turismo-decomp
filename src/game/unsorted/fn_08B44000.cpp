@@ -204,13 +204,15 @@ GT_FUNCTION(0x08B47134u, func_08B47134, Word, (Game &game, Ptr<Object_08B46270> 
 GT_FUNCTION(0x08B471FCu, func_08B471FC, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> holder, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     GT_FRAME(0x40u);
-    func_08B3FA98(game, frame.at(8u));
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08B3F7CC, local_8, 8u);
+    func_08B3FA98(game, &local_8);
     const u32 object = holder->f0;
-    put(game, frame.at(4u), 0x2400u);
-    const u32 name = func_08B3F8A0(game, frame.at(8u));
-    const u32 answer = call_address(game, 0x08C7AE50u, {object, name, frame.at(0u), self + 0x8Du, frame.at(4u), 0u, 1u}).v0;
+    local_4 = 0x2400u;
+    const u32 name = func_08B3F8A0(game, address_of(local_8));
+    const u32 answer = call_address(game, 0x08C7AE50u, {object, name, frame.at(0u), self + 0x8Du, address_of(local_4), 0u, 1u}).v0;
     if (static_cast<s32>(answer) >= 0 && flag == 0u) {
-        call_pointer(game, self->f0->fB0, {self, frame.at(8u), self + 0x8Du, word(game, frame.at(4u))});
+        call_pointer(game, self->f0->fB0, {self, address_of(local_8), self + 0x8Du, local_4});
         return;
     }
 }

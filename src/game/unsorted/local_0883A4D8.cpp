@@ -82,9 +82,11 @@ GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, Ptr<Object_0883A4D8> 
         {0x08C9C390u, 0x08840F04u}, {0x08C9C398u, 0x08840FA8u},
     };
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     make_script_class(game, holder, 0x08C9BD74u, frame.at(0u), frame.at(4u));
-    add_long_constant(game, holder, frame.at(0xCu), 0x08C9BD84u, 0xFFFFFFFFu);
-    add_long_constant(game, holder, frame.at(8u), 0x08C9BD90u, 0u);
+    add_long_constant(game, holder, address_of(local_C), 0x08C9BD84u, 0xFFFFFFFFu);
+    add_long_constant(game, holder, address_of(local_8), 0x08C9BD90u, 0u);
     register_methods(game, holder, kMethods);
     return holder;
 }
@@ -103,12 +105,13 @@ GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> 
         {0x08CAA5DCu, 0x08A1F328u},
     };
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     register_methods(game, holder, kFirst);
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), 0x481907FFu);
-    func_08B86E98(game, object, 0x08CAA56Cu, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), 0x481907FFu);
+    func_08B86E98(game, object, 0x08CAA56Cu, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return register_methods(game, holder, kSecond);
 }
 

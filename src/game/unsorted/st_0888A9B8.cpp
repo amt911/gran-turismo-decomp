@@ -141,6 +141,7 @@ GT_FUNCTION(0x0888E81Cu, func_0888E81C, Word, (Game &game, Ptr<Object_0888B1F8> 
     const u32 first = a1;
     const u32 second = a2;
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_20, 0x20u);
     const Ptr<Object_0888E81C_record> record = func_0889417C(game, object->fC);
     const u32 flags = record->f0;
     const Ptr<Object_088D1858_2> enabled_byte = pointer_cast<Object_088D1858_2>(object->f4->f5E8.f28.f8);
@@ -169,7 +170,7 @@ GT_FUNCTION(0x0888E81Cu, func_0888E81C, Word, (Game &game, Ptr<Object_0888B1F8> 
             continue;
         }
         const u32 position = entry + 0x1BCu;
-        put(game, frame.at(0x20u), position);
+        local_20 = position;
         const Ptr<Object_0888E81C_other> other = func_088DA788(game, object->f4, which != 0u ? first : second);
         const u32 difference = frame.at(0xCu);
         const Ptr<Object_0888E81C_other_position> other_position = address_of(other->f1BC);
@@ -233,21 +234,21 @@ GT_FUNCTION(0x08890330u, func_08890330, Void, (Game &game, u32 a0, u32 a1, s32 i
     const u32 object = a0;
     const u32 key = a1;
     GT_FRAME(0x30u);
-    const u32 selection = frame.at(0u);
-    func_088A79AC(game, selection, 0u);
+    GT_LOCAL(Object_0881AFA0_1, selection, 0u);
+    func_088A79AC(game, &selection, 0u);
     const auto apply = [&] {
-        if (func_088902EC(game, object, key, selection) == 0u) return false;
+        if (func_088902EC(game, object, key, &selection) == 0u) return false;
         const Ptr<Object_08890330_record> record = func_0888FEF0(game, object, key);
         if (record == 0u) return false;
         if (item >= signed_of(func_0888FE78(game, object, key))) return false;
         const Ptr<Object_08890330_items> items = swapped_028(record->f14);
         const u32 id = items[item].f0;
-        CarParameter_car_code(game, selection);
+        CarParameter_car_code(game, address_of(selection));
         func_08897F60(game, target, swapped_028(id));
         return true;
     };
     const u32 success = apply() ? 1u : 0u;
-    func_088A7548(game, selection);
+    func_088A7548(game, &selection);
 }
 
 // Compacts the data of the two record tables (+0xE8 and +0xF0) of the object's big-endian header so that each block

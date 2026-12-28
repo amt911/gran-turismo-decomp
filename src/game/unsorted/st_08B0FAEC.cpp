@@ -17,22 +17,24 @@ using namespace structured;
 GT_FUNCTION(0x08B0FBC8u, func_08B0FBC8, Word, (Game &game, u32 value0, u32 value1, u32 value2, Ptr<Object_08B0FBC8_3> record, u32 a4)) {
     const u32 mode = a4 & 0xFFu;
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(8u), record->f0);
-    put(game, frame.at(0xCu), record->f4);
-    return func_08B0F840(game, value0, value1, value2, frame.at(0u), mode);
+    GT_LOCAL(Object_08B0F840_3, local_0, 0u);
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    local_0.f8 = record->f0;
+    local_0.fC = record->f4;
+    return func_08B0F840(game, value0, value1, value2, &local_0, mode);
 }
 
 // Copies the record at a3 to the top of a block {w0, w1, 0, 0} and calls 0x08B0F840(a0, a1, a2, &block, t0 & 0xFF).
 GT_FUNCTION(0x08B0FE24u, func_08B0FE24, Word, (Game &game, u32 value0, u32 value1, u32 value2, Ptr<Object_08B0FE24_3> record, u32 a4)) {
     const u32 mode = a4 & 0xFFu;
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), record->f0);
-    put(game, frame.at(4u), record->f4);
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    return func_08B0F840(game, value0, value1, value2, frame.at(0u), mode);
+    GT_LOCAL(Object_08B0F840_3, local_0, 0u);
+    local_0.f0 = record->f0;
+    local_0.f4 = record->f4;
+    local_0.f8 = 0u;
+    local_0.fC = 0u;
+    return func_08B0F840(game, value0, value1, value2, &local_0, mode);
 }
 
 // Builds a zeroed 16-byte block on the stack and calls 0x08B0F840(a0, a1, a2, &block, a3 & 0xFF).

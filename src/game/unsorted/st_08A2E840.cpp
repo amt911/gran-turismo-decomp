@@ -147,16 +147,17 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
 // Passes the singleton at 0x08D77154 (built on the first call) to 0x08A76AB4 together with the output argument.
 GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (word(game, 0x08D77154u) == 0u) {
         const Ptr<Object_08A2DE64> created = func_08A5BC20(game, 0x14u, 4u);
         func_08A2DED0(game, created);
         put(game, 0x08D77154u, created);
         gt_core_object_retain(game, created);
-        func_08A9DD14(game, frame.at(0u));
-        const Ptr<Object_08A9BACC> pointer = word(game, frame.at(0u));
+        func_08A9DD14(game, address_of(local_0));
+        const Ptr<Object_08A9BACC> pointer = local_0;
         if (pointer == 0u) gt_core_null_object_check(game);
         func_08A9BACC(game, pointer, 0x08C1A988u);
-        gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, &local_0);
     }
     const u32 singleton = word(game, 0x08D77154u);
     put(game, frame.at(4u), singleton);
@@ -167,21 +168,21 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
 // finds none), then releases the formatted string.
 GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 self)) {
     GT_FRAME(0xB0u);
-    const u32 buffer = frame.at(0x14u);
-    if (func_08B31B3C(game, 0x08D69170u, buffer, 0x80u) != 0u) {
-        const u32 text = frame.at(0xCu);
-        const u32 holder = frame.at(0x10u);
-        func_08B85EB8(game, text, buffer, frame.at(3u));
-        func_08A6D2D4(game, holder, text);
-        assign_and_destroy_362(game.rt, game.ctx, self, holder);
-        release_string_362(game.rt, game.ctx, word(game, text), frame.at(1u));
+    GT_LOCAL(u8, buffer, 0x14u);
+    if (func_08B31B3C(game, 0x08D69170u, address_of(buffer), 0x80u) != 0u) {
+        GT_LOCAL(u32, text, 0xCu);
+        GT_LOCAL(u32, holder, 0x10u);
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(3u));
+        func_08A6D2D4(game, &holder, &text);
+        assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
+        release_string_362(game.rt, game.ctx, text, frame.at(1u));
     } else {
-        const u32 text = frame.at(4u);
-        const u32 holder = frame.at(8u);
-        func_08B85EB8(game, text, 0x08C8E67Cu, frame.at(2u));
-        func_08A6D2D4(game, holder, text);
-        assign_and_destroy_362(game.rt, game.ctx, self, holder);
-        release_string_362(game.rt, game.ctx, word(game, text), frame.at(0u));
+        GT_LOCAL(u32, text, 4u);
+        GT_LOCAL(u32, holder, 8u);
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), 0x08C8E67Cu, frame.at(2u));
+        func_08A6D2D4(game, &holder, &text);
+        assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
+        release_string_362(game.rt, game.ctx, text, frame.at(0u));
     }
 }
 

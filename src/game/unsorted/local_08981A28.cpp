@@ -32,13 +32,13 @@ struct Accessor {
 u32 property_accessor(Game &game, u32 out, u32 source, u32 mode, u32 holder, const Accessor &accessor) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 handle_slot = frame.at(4u);
-        const u32 result_slot = frame.at(8u);
-        call_address(game, accessor.fill_handle, {handle_slot, source});
-        const u32 object = word(game, handle_slot);
+        GT_LOCAL(u32, handle_slot, 4u);
+        GT_LOCAL(u32, result_slot, 8u);
+        call_address(game, accessor.fill_handle, {address_of(handle_slot), source});
+        const u32 object = handle_slot;
         if (object == 0u) gt_core_null_object_check(game);
         if (accessor.get_kind == FieldKind::Float) {
-            adhoc_new_float_object(game, result_slot, float_at(game, object + accessor.get_offset));
+            adhoc_new_float_object(game, address_of(result_slot), float_at(game, object + accessor.get_offset));
         } else {
             u32 field = 0u;
             if (accessor.get_kind == FieldKind::Word) {
@@ -46,17 +46,17 @@ u32 property_accessor(Game &game, u32 out, u32 source, u32 mode, u32 holder, con
             } else {
                 field = static_cast<u32>(s16_at(game, object + accessor.get_offset));
             }
-            adhoc_new_integer_object(game, result_slot, field);
+            adhoc_new_integer_object(game, address_of(result_slot), field);
         }
-        const u32 value = word(game, result_slot);
-        if (out != result_slot) gt_core_holder_reset(game, out, value);
-        gt_core_holder_destroy(game, result_slot);
-        return gt_core_holder_destroy(game, handle_slot);
+        const u32 value = result_slot;
+        if (out != address_of(result_slot)) gt_core_holder_reset(game, out, value);
+        gt_core_holder_destroy(game, &result_slot);
+        return gt_core_holder_destroy(game, &handle_slot);
     }
     if (mode != 1u) return 1u;
-    const u32 handle_slot = frame.at(0u);
-    call_address(game, accessor.fill_handle, {handle_slot, source});
-    const u32 object = word(game, handle_slot);
+    GT_LOCAL(u32, handle_slot, 0u);
+    call_address(game, accessor.fill_handle, {address_of(handle_slot), source});
+    const u32 object = handle_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
@@ -81,7 +81,7 @@ u32 property_accessor(Game &game, u32 out, u32 source, u32 mode, u32 holder, con
         break;
     }
     }
-    return gt_core_holder_destroy(game, handle_slot);
+    return gt_core_holder_destroy(game, &handle_slot);
 }
 
 } // namespace

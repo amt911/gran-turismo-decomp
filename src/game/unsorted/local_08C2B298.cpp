@@ -29,6 +29,7 @@ namespace {
 // range destroyed (destroy_range on it) and its block freed (func_08A5BC54); begin/finish/end are updated.
 void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move_element, u32 copy_range, u32 destroy_range, u32 message) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 finish = word(game, self + 4u);
     if (finish == word(game, self + 8u)) {
         const u32 begin = word(game, self);
@@ -57,7 +58,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
     if (finish != 0u) call_address(game, move_element, {finish, finish - 4u});
     const u32 grown = word(game, self + 4u);
     put(game, self + 4u, grown + 4u);
-    call_address(game, move_element, {frame.at(4u), source});
+    call_address(game, move_element, {address_of(local_4), source});
     const u32 new_finish = word(game, self + 4u);
     u32 destination = new_finish - 8u;
     u32 from = new_finish - 0xCu;
@@ -67,8 +68,8 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
         destination -= 4u;
         from -= 4u;
     }
-    if (position != frame.at(4u)) gt_core_holder_reset(game, position, word(game, frame.at(4u)));
-    gt_core_holder_destroy(game, frame.at(4u));
+    if (position != address_of(local_4)) gt_core_holder_reset(game, position, local_4);
+    gt_core_holder_destroy(game, &local_4);
 }
 
 // The locale-step pair 0x08C55DF0 / 0x08C55FDC (identical code): (out = a0, text = a1, flag = a2): byte out cleared, the

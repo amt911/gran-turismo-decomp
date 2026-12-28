@@ -33,6 +33,8 @@ u32 store16(Runtime &rt, u32 address, u32 value) {
 // and then 0x088BF94C.
 GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(Object_088C50B8, local_4, 4u);
     const Ptr<Object_088BB57C> state = self->f24;  // s2
     const u32 mode = state->f10;
     if (mode != 3u) {
@@ -60,8 +62,8 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
         func_088BF978(game, 6u, 0u, self);
         return;
     }
-    func_088C50B8(game, frame.at(4u), object, 4u);
-    if (static_cast<s32>(word(game, frame.at(4u))) < 6) {
+    func_088C50B8(game, &local_4, object, 4u);
+    if (static_cast<s32>(local_4.f0) < 6) {
         func_088BF978(game, 6u, 0u, self);
         return;
     }
@@ -72,20 +74,20 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
         const Ptr<Object_088C2E20_found> found = func_088DF13C(game, chain->f8, chain->fC);
         early_slot = found->f25 == 0u;
     }
-    if (early_slot) (void)vcall(game, object, 0x40u, {object, frame.at(0u)});
-    else (void)vcall(game, object, 0x44u, {object, frame.at(0u)});
+    if (early_slot) (void)vcall(game, object, 0x40u, {object, address_of(local_0)});
+    else (void)vcall(game, object, 0x44u, {object, address_of(local_0)});
     const float span = call_virtual(game, object, 0x14u, {object}).f0;  // f22
     const float half = hot::psp_mul(span, 0.5f);                                 // f21
     const float reach = span + half;                                        // f1
-    const float timer = float_at(game, frame.at(0u));                         // f2
-    if (reach <= timer) put_float(game, frame.at(0u), timer - span);
+    const float timer = local_0;                         // f2
+    if (reach <= timer) local_0 = timer - span;
     u32 table = func_088DF13C(game, chain->f8, chain->fC);
     float low = *Ptr<float>{table};                                        // f20
     table = func_088DF13C(game, chain->f8, chain->fC);
     float high = Ptr<Object_088C2E20_table_v2>(table)->f4;                                  // f0
     if (low < half) low = low + span;
     if (high < half) high = high + span;
-    const float window = float_at(game, frame.at(0u));
+    const float window = local_0;
       // v0 is the last 0x088DF13C result on both early exits
     if (!(high < window)) return;
     if (!(window <= low)) return;

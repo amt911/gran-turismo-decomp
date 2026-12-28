@@ -61,6 +61,7 @@ GT_FUNCTION(0x08A782D8u, func_08A782D8, Void, (Game &game, Ptr<Object_0881C378> 
 // the holder `out` through 0x08A83160 (and the frame temporary), then drops the temporary.
 GT_FUNCTION(0x08A83474u, func_08A83474, Word, (Game &game, Ptr<Object_08A83474> self, u32 out, u32, Ptr<Object_08A83474_3> ptr)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
@@ -71,15 +72,16 @@ GT_FUNCTION(0x08A83474u, func_08A83474, Word, (Game &game, Ptr<Object_08A83474> 
     const u32 diff_lo = low - result_lo;
     const u32 borrow = low < diff_lo ? 1u : 0u;
     const u32 diff_hi = high - result_hi - borrow;
-    func_08A83160(game, frame.at(0u), out, diff_lo, diff_hi);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A83160(game, &local_0, out, diff_lo, diff_hi);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // ORs the 64-bit value of *ptr's vtable +0x50 with self[0x1C]:self[0x18], passes the two words to 0x08A83160 over the
 // frame temporary, then resets the holder `out` and drops the temporary.
 GT_FUNCTION(0x08A83F28u, func_08A83F28, Word, (Game &game, Ptr<Object_08A83F28> self, u32 out, u32, Ptr<Object_08A83F28_3> ptr)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
     const u32 low_mask = self->f18;
     const u32 high_mask = self->f1C;
@@ -87,9 +89,9 @@ GT_FUNCTION(0x08A83F28u, func_08A83F28, Word, (Game &game, Ptr<Object_08A83F28> 
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 result_lo = both.v0;
     const u32 result_hi = both.v1;
-    func_08A83160(game, frame.at(0u), out, low_mask | result_lo, high_mask | result_hi);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A83160(game, &local_0, out, low_mask | result_lo, high_mask | result_hi);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Pops the last element of the array at self+0x14 (end pointer at self+0x18): unless that slot is the one at self+0x20,

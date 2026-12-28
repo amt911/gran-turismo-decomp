@@ -17,10 +17,10 @@ namespace {
 template <class Init, class Finish>
 u32 combine_member_pair(Game &game, u32 source, u32 mode, u32 members, Init init, u32 second_method, Finish finish) {
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(0u);
+    GT_LOCAL(u32, holder, 0u);
     if (mode != 2u) return 2u;
-    init(game, holder, source);
-    const u32 object = word(game, holder);
+    init(game, address_of(holder), source);
+    const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = word(game, members);
     if (first == 0u) gt_core_null_object_check(game);
@@ -29,7 +29,7 @@ u32 combine_member_pair(Game &game, u32 source, u32 mode, u32 members, Init init
     if (second == 0u) gt_core_null_object_check(game);
     const u32 second_value = call_virtual(game, second, second_method, {second}).v0;
     finish(game, object, first_value, second_value);
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace

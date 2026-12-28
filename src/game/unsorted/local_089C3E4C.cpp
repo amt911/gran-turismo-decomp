@@ -93,6 +93,7 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> 
 GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C9F24_1> holder, u32 source, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_8, 8u);
     // The holder's word, asserting when it is null.
     const auto target = [&]() {
         const u32 object = holder->f0;
@@ -100,16 +101,16 @@ GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> 
         return object;
     };
     func_08B85EB8(game, frame.at(4u), 0x08CA6680u, frame.at(2u));
-    func_089C8818(game, frame.at(8u), source, frame.at(4u));
+    func_089C8818(game, address_of(local_8), source, frame.at(4u));
     release_string(game, word(game, frame.at(4u)), frame.at(1u));
     func_08B2E05C(game);
     u32 result = 0u;
     func_089C843C(game, self);
-    if (func_089C9CE4(game, frame.at(8u), pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
+    if (func_089C9CE4(game, &local_8, pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
         const Ptr<Object_08808D54> owner = self->f30.fC;
         if (owner == 0u) gt_core_null_object_check(game);
         func_08A7CE50(game, owner, pointer_cast<Object_08A7CE50_1>(holder));
-        func_089B47EC(game, target(), frame.at(8u));
+        func_089B47EC(game, target(), &local_8);
         u32 object = target();
         call_virtual(game, object, 0x12Cu, {object});
         object = target();
@@ -122,7 +123,7 @@ GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> 
     }
     func_089C83A4(game, self);
     func_08B2E05C(game);
-    release_string(game, word(game, frame.at(8u)), frame.at(0u));
+    release_string(game, local_8, frame.at(0u));
     return result;
 }
 

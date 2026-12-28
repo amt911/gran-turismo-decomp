@@ -16,15 +16,19 @@ using namespace structured;
 GT_FUNCTION(0x08969B98u, func_08969B98, Word, (Game &game, Ptr<Object_08965BE0> layout, Ptr<float> x, Ptr<float> y, Ptr<float> w, Ptr<float> h)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x24u}});
     const u32 mode = func_08965BD4(game, pointer_cast<Object_08808D54>(layout));
     if (mode == 2u) {
-        put(game, frame.at(8u), 0u);
-        put(game, frame.at(12u), 0u);
+        bits(local_8) = 0u;
+        bits(local_C) = 0u;
         const u32 parent = func_08965BE0(game, layout); result = parent;
-        if (parent != 0u) result = func_08969B98(game, parent, frame.at(8u), frame.at(12u), 0u, 0u);
-        if (x != 0u) *x = layout->f70 + float_at(game, frame.at(8u));
-        if (y != 0u) *y = layout->f74 + float_at(game, frame.at(12u));
+        if (parent != 0u) result = func_08969B98(game, parent, &local_8, &local_C, 0u, 0u);
+        if (x != 0u) *x = layout->f70 + local_8;
+        if (y != 0u) *y = layout->f74 + local_C;
     } else if (mode == 3u) {
         if (x != 0u) *x = layout->f70;
         if (y != 0u) *y = layout->f74;
@@ -32,11 +36,11 @@ GT_FUNCTION(0x08969B98u, func_08969B98, Word, (Game &game, Ptr<Object_08965BE0> 
     } else if (mode == 1u) {
         const u32 parent = func_08965BE0(game, layout); result = parent;
         if (parent == 0u) return result;
-        result = func_08969B98(game, parent, frame.at(0u), frame.at(4u), frame.at(12u), frame.at(8u));
-        const float px = float_at(game, frame.at(0u));
-        const float py = float_at(game, frame.at(4u));
-        const float pw = float_at(game, frame.at(12u));
-        const float ph = float_at(game, frame.at(8u));
+        result = func_08969B98(game, parent, &local_0, &local_4, &local_C, &local_8);
+        const float px = local_0;
+        const float py = local_4;
+        const float pw = local_C;
+        const float ph = local_8;
         if (x != 0u) *x = psp_mul(layout->f70, pw) + px;
         if (y != 0u) *y = psp_mul(layout->f74, ph) + py;
         if (w != 0u) *w = psp_mul(layout->f78, pw);

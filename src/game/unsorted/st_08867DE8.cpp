@@ -101,6 +101,8 @@ using namespace st_08867DE8;
 // a0 = self, a1 = event object, a2 = entry source; without a usable event and source only the records' flags are cleared.
 GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32> event, Ptr<Object_08867DE8_2> source, u32 a3)) {
     GT_FRAME(0xC0u);
+    GT_LOCAL(Object_088676F0_4, local_0, 0u);
+    GT_LOCAL(Object_088676F0_3, local_4, 4u);
     const Ptr<Object_08889BB4> session = address_of(self->f600);
     // The frame slots where the original keeps its arguments and locals; callees see them.
     put(game, frame.at(0x64u), self);
@@ -305,11 +307,11 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
             resize_pairs_r2004(game.rt, game.ctx, ahead, ahead_count, frame.at(0x8u));
             sort_pairs_r2004(game.rt, game.ctx, behind);
             sort_pairs_r2004(game.rt, game.ctx, ahead);
-            put(game, frame.at(4u), 0u);
-            put(game, frame.at(0u), 0u);
-            func_088676F0(game, self, event, behind, frame.at(4u), frame.at(0u), player);
-            func_088676F0(game, self, event, ahead, frame.at(4u), frame.at(0u), player);
-            table->f263C = word(game, frame.at(4u));
+            local_4.f0 = 0u;
+            local_0.f0 = 0u;
+            func_088676F0(game, self, event, behind, &local_4, &local_0, player);
+            func_088676F0(game, self, event, ahead, &local_4, &local_0, player);
+            table->f263C = local_4.f0;
         }
     } else {
         table->f263C = 0u;
@@ -382,7 +384,7 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
                     put(game, frame.at(0x40u), total);
                     if (signed_of(total) > 0 &&
                         signed_of(func_088A3B8C(game, detail, 0xFFFFFFFFu)) >= signed_of(total)) {
-                        const u32 picked = func_088A3BAC(game, detail, total, frame.at(0u), frame.at(4u));
+                        const u32 picked = func_088A3BAC(game, detail, total, &local_0.f0, &local_4.f0);
                         const u32 picked_index = func_088A3B8C(game, detail, total);
                         const u32 flag_14 = marked->f14;
                         const u32 flag_15 = marked->f15;
@@ -400,8 +402,8 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
                         record->f38 = bits;
                         record->f40 = picked;
                         record->f3C = total;
-                        record->f44 = word(game, frame.at(0u));
-                        record->f48 = word(game, frame.at(4u));
+                        record->f44 = local_0.f0;
+                        record->f48 = local_4.f0;
                     }
                 }
             }

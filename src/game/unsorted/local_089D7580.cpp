@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/08A7.hpp"
@@ -20,9 +21,9 @@ using namespace structured;
 // Builds the value of the text at 0x08C8CFE8 with the word at `holder` and hands it to 0x089D72D0 for `self`.
 GT_FUNCTION(0x089D7580u, func_089D7580, Word, (Game &game, Ptr<Object_089D72D0> self, Ptr<Object_089D7580_1> holder)) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(0x0u);
-    func_08B20920(game, slot, 0x08C8CFE8u);
-    const u32 value = func_08B20A54(game, slot, holder->f0, 0u);
+    GT_LOCAL(Object_08B20920, slot, 0u);
+    func_08B20920(game, &slot, 0x08C8CFE8u);
+    const u32 value = func_08B20A54(game, pointer_cast<Object_08B209C4>(&slot), holder->f0, 0u);
     return func_089D72D0(game, self, value);
 }
 
@@ -77,17 +78,19 @@ GT_FUNCTION(0x08B2EFF8u, func_08B2EFF8, Word, (Game &game)) {
 // then to the hook at 0x08D694F0 (if installed) with the message at 0x08CB563C.
 GT_FUNCTION(0x08B3A5E8u, func_08B3A5E8, Void, (Game &game, u32, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0x24u), first);
-    put(game, frame.at(0x28u), second);
-    put(game, frame.at(0x2Cu), third);
-    put(game, frame.at(0x30u), fourth);
-    put(game, frame.at(0x34u), fifth);
-    put(game, frame.at(0x38u), sixth);
-    put(game, frame.at(0x3Cu), seventh);
-    put(game, frame.at(0x0u), frame.at(0x24u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[7], local_24, 0x24u);
+    local_24[0] = first;
+    local_24[1] = second;
+    local_24[2] = third;
+    local_24[3] = fourth;
+    local_24[4] = fifth;
+    local_24[5] = sixth;
+    local_24[6] = seventh;
+    local_0 = address_of(local_24[0]);
     func_08B3DF80(game);
     const u32 hook = word(game, 0x08D694F0u);
-    if (hook != 0u) call_pointer(game, hook, {0x08CB563Cu, word(game, frame.at(0x0u)), 0u});
+    if (hook != 0u) call_pointer(game, hook, {0x08CB563Cu, local_0, 0u});
 }
 
 // Copies `count` 0x28-byte records from `source` to `dest`, giving each the vtable 0x08CCE6E0. A null dest skips the copy

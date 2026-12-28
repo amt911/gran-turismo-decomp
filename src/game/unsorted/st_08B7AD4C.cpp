@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B7AD4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,6 +20,8 @@ using namespace structured;
 // `object` is the allocator. Returns base.
 GT_FUNCTION(0x08B81F40u, func_08B81F40, Word, (Game &game, Ptr<Object_08B35E30> object, u32, u32 count, u32 packed, Ptr<u32> out_a, Ptr<u32> out_b)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B815E4, local_0, 0u);
+    GT_LOCAL(Object_08B815E4, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u},
                                     {31u, 0x2Cu}});
     const Ptr<Object_08B81630_1> base = func_08B82260(game, object, 1u);
@@ -26,32 +29,32 @@ GT_FUNCTION(0x08B81F40u, func_08B81F40, Word, (Game &game, Ptr<Object_08B35E30> 
     const u32 e = (packed & 0x7FFFFFFFu) >> 20;
     u32 word4 = packed & 0x000FFFFFu;
     if (e != 0u) word4 |= 0x00100000u;
-    put(game, frame.at(0x4u), word4);
+    local_4.f0 = word4;
     u32 level;
     u32 offset;
     if (count != 0u) {
-        put(game, frame.at(0x0u), count);
-        offset = func_08B815E4(game, frame.at(0x0u));
+        local_0.f0 = count;
+        offset = func_08B815E4(game, &local_0);
         if (offset == 0u) {
-            entry->f0[0u].f0 = word(game, frame.at(0x0u));
-            const u32 w4 = word(game, frame.at(0x4u));
+            entry->f0[0u].f0 = local_0.f0;
+            const u32 w4 = local_4.f0;
             level = w4 == 0u ? 1u : 2u;
             entry->f4 = w4;
             base->f10 = level;
         } else {
-            const u32 shifted_low = (word(game, frame.at(0x4u)) << ((0u - offset) & 31u)) | word(game, frame.at(0x0u));
+            const u32 shifted_low = (local_4.f0 << ((0u - offset) & 31u)) | local_0.f0;
             entry->f0[0u].f0 = shifted_low;
-            const u32 shifted = word(game, frame.at(0x4u)) >> (offset & 31u);
+            const u32 shifted = local_4.f0 >> (offset & 31u);
             level = shifted == 0u ? 1u : 2u;
-            put(game, frame.at(0x4u), shifted);
+            local_4.f0 = shifted;
             base->f10 = level;
             entry->f4 = shifted;
         }
     } else {
-        offset = func_08B815E4(game, frame.at(0x4u)) + 0x20u;
+        offset = func_08B815E4(game, &local_4) + 0x20u;
         base->f10 = 1u;
         level = 1u;
-        entry->f0[0u].f0 = word(game, frame.at(0x4u));
+        entry->f0[0u].f0 = local_4.f0;
     }
     if (e != 0u) {
         *out_a = offset + e - 0x433u;
@@ -124,12 +127,13 @@ GT_FUNCTION(0x08B85200u, func_08B85200, Word, (Game &game, Ptr<Object_08B85200> 
 GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<Object_08A695FC> a0, Ptr<Object_08B85860_1> holder)) {
     const Ptr<u32> member = address_of(a0->f14);
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0x5Cu, {frame.at(0u), object});
-    func_08A6A23C(game, member, frame.at(0u));
-    func_08A69D68(game, frame.at(0u));
+    call_virtual(game, object, 0x5Cu, {address_of(local_0), object});
+    func_08A6A23C(game, member, &local_0);
+    func_08A69D68(game, pointer_cast<u32>(&local_0));
 }
 
 } // namespace gt::game

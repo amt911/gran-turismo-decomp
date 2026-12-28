@@ -80,7 +80,10 @@ GT_FUNCTION(0x08BC0DA8u, func_08BC0DA8, Void, (Game &game, Ptr<Object_08BC0DA8> 
 GT_FUNCTION(0x08BC1AFCu, func_08BC1AFC, Void, (Game &game, Ptr<Object_08BBCFA0> registry, Ptr<Object_08BC1AFC_1> name, Ptr<Object_08BC1AFC_2> member, Ptr<Object_08AC032C> object)) {
     Ptr<Object_08BBD5F8> kept_v1 = 0u;
     GT_FRAME(0x50u);
-    put(game, frame.at(0x10u), member->f0); // the function word lives on the stack and is reloaded after the calls
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    local_10 = member->f0; // the function word lives on the stack and is reloaded after the calls
     const u32 adjustment = member->f4;
     const Ptr<Object_08BBD3B4> implementation = registry->f0;
     if (implementation == 0u) {
@@ -99,8 +102,8 @@ GT_FUNCTION(0x08BC1AFCu, func_08BC1AFC, Void, (Game &game, Ptr<Object_08BBCFA0> 
             const u32 entry_length = word(game, entry_name - 0xCu);
             const u32 key_length = word(game, key - 0xCu);
             const u32 common = key_length < entry_length ? key_length : entry_length;
-            put(game, frame.at(0x0u), entry_length);
-            put(game, frame.at(0x4u), key_length);
+            local_0 = entry_length;
+            local_4 = key_length;
             kept_v1 = key_length < entry_length ? 1u : 0u; // v1 passes through the compare
             const u32 order = gt_libc_memcmp(game, entry_name, key, common);
             if (order == 0u && entry_length == key_length) break;
@@ -115,7 +118,7 @@ GT_FUNCTION(0x08BC1AFCu, func_08BC1AFC, Void, (Game &game, Ptr<Object_08BBCFA0> 
             handler->f0 = 0x08CC52D0u;
             handler->f8 = object;
             handler->f10 = adjustment;
-            const u32 function = word(game, frame.at(0x10u));
+            const u32 function = local_10;
             handler->f4 = 0u;
             handler->fC = function;
             const Ptr<Object_08BBD1B8> list = address_of(entry->f18);
@@ -131,10 +134,10 @@ GT_FUNCTION(0x08BC1AFCu, func_08BC1AFC, Void, (Game &game, Ptr<Object_08BBCFA0> 
             u32 target;
             if ((adjustment & 1u) == 0u) {
                 kept_v1 = static_cast<u32>(static_cast<s32>(adjustment) >> 1);
-                target = word(game, frame.at(0x10u));
+                target = local_10;
             } else {
                 const Ptr<Object_08BC1AFC_table> table = target_object->f0;
-                kept_v1 = word(game, frame.at(0x10u));
+                kept_v1 = local_10;
                 target = table->f0;
             }
             call_address(game, target, {target_object});

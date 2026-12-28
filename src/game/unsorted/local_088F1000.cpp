@@ -68,14 +68,15 @@ GT_FUNCTION(0x0899AC9Cu, func_0899AC9C, Void, (Game &game, Ptr<Object_0899AC9C> 
 // at `out`; the slot is released either way.
 GT_FUNCTION(0x08AA08B8u, func_08AA08B8, Void, (Game &game, Ptr<float> out, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x30u);
-    adhoc_new_float_object(game, frame.at(0u), 0.0f);
-    const bool found = func_08AA0690(game, frame.at(0u), first, second, third) != 0u;
-    const Ptr<Object_08A87824> object = word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    adhoc_new_float_object(game, address_of(local_0), 0.0f);
+    const bool found = func_08AA0690(game, address_of(local_0), first, second, third) != 0u;
+    const Ptr<Object_08A87824> object = local_0;
     if (found && object != 0u) {
         const float value = func_08A87824(game, object);
         *out = value;
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

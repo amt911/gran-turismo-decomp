@@ -1048,14 +1048,14 @@ GT_FUNCTION(0x08C4F47Cu, func_08C4F47C, Void, (Game &game, Ptr<Object_08B38CF0> 
 GT_FUNCTION(0x08C4F62Cu, func_08C4F62C, Word, (Game &game, Ptr<Object_08C4F62C> object, Ptr<u8> appended, Ptr<Object_08C4F62C_2> array)) {
     GT_FRAME(0x20u);
     const u32 value = object->f8;
-    const u32 slot = frame.at(0u);
+    GT_LOCAL(Object_08C4F48C_2, slot, 0u);
     *appended = 0u;
     const Ptr<Object_08C4F48C_1> current = array->f4;
     const u32 end = array->f8;
-    put(game, slot, value);
-    put(game, slot + 0x4u, value);
+    slot.f0 = value;
+    slot.f4 = value;
     if (current == end) {
-        return func_08C4F48C(game, pointer_cast<Object_08C4F48C>(array), current, slot);
+        return func_08C4F48C(game, pointer_cast<Object_08C4F48C>(array), current, &slot);
     }
     u32 next;
     if (current == 0u) {

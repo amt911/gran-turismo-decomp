@@ -24,22 +24,22 @@ using namespace structured;
 GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_089C151C_3> source)) {
     if (count < 2) return;
     GT_FRAME(0x30u);
-    const u32 first_holder = frame.at(0u);
-    const u32 second_holder = frame.at(4u);
-    const u32 third_holder = frame.at(8u);
-    func_089BEE4C(game, first_holder, a1);
-    func_089AB370(game, second_holder, pointer_cast<Object_089AB2C4_1>(source));
-    func_08A6C410(game, third_holder, address_of(source->f4));
-    const Ptr<Object_089C1440> first = word(game, first_holder);
+    GT_LOCAL(u32, first_holder, 0u);
+    GT_LOCAL(u32, second_holder, 4u);
+    GT_LOCAL(u32, third_holder, 8u);
+    func_089BEE4C(game, address_of(first_holder), a1);
+    func_089AB370(game, &second_holder, pointer_cast<Object_089AB2C4_1>(source));
+    func_08A6C410(game, &third_holder, address_of(source->f4));
+    const Ptr<Object_089C1440> first = first_holder;
     if (first == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A6BFFC> third = word(game, third_holder);
-    const u32 second = word(game, second_holder);
+    const Ptr<Object_08A6BFFC> third = third_holder;
+    const u32 second = second_holder;
     if (third == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08A6BFFC(game, third);
     func_089C1440(game, first, second, converted);
-    gt_core_holder_destroy(game, third_holder);
-    gt_core_holder_destroy(game, second_holder);
-    gt_core_holder_destroy(game, first_holder);
+    gt_core_holder_destroy(game, &third_holder);
+    gt_core_holder_destroy(game, &second_holder);
+    gt_core_holder_destroy(game, &first_holder);
 }
 
 // Jumps to 0x089C17B4 with (1, 0xFFFF).

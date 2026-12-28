@@ -91,6 +91,7 @@ GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
 // object of the product in a local holder and assigns it to `destination`.
 GT_FUNCTION(0x08A5E294u, func_08A5E294, Word, (Game &game, Ptr<Object_08A5E294> self, u32 destination, u32, Ptr<Object_08A5E294_3> object_address)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5E294_object> object = object_address->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
@@ -100,9 +101,9 @@ GT_FUNCTION(0x08A5E294u, func_08A5E294, Word, (Game &game, Ptr<Object_08A5E294> 
     high_word_before(game, table);
     const GuestResult answer = call_pointer(game, method, {object});
     const u64 product = pair(low, high) * pair(answer.v0, answer.v1);
-    adhoc_new_long_object(game, frame.at(0u), answer.a1, static_cast<u32>(product), static_cast<u32>(product >> 32));
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, answer.a1, static_cast<u32>(product), static_cast<u32>(product >> 32));
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

@@ -46,16 +46,17 @@ void construct_once(Game &game, u32 flag, u32 object, u32 klass, u32 size, u32 c
 // released (0x08A5B9EC); the result is that answer.
 u32 answer_virtual(Game &game, u32 self, u32 fallback, u32 slot) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 available = call_pointer(game, word(game, word(game, self) + 0x28u), {self}).v0;
     u32 result;
     if (available == 0u) {
         result = call_address(game, fallback, {self, self}).v0;
     } else {
-        func_08A56884(game, frame.at(0u), self);
-        const u32 object = word(game, frame.at(0u));
+        func_08A56884(game, pointer_cast<Object_08A56884>(&local_0), self);
+        const u32 object = local_0;
         if (object == 0u) gt_core_null_object_check(game);
         result = call_pointer(game, word(game, word(game, object) + slot), {object}).v0;
-        gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, &local_0);
     }
     return result;
 }

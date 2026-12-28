@@ -46,12 +46,18 @@ GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> a0, Ptr<
     const Ptr<float> angle_b = a4;
     const Ptr<float> angle_c = a5;
     GT_FRAME(0x40u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), *angle_a);
-    func_08B498AC(game, frame.at(8u), frame.at(12u), *angle_b);
-    func_08B498AC(game, frame.at(16u), frame.at(20u), *angle_c);
-    const float sin_a = float_at(game, frame.at(0u)), cos_a = float_at(game, frame.at(4u));
-    const float sin_b = float_at(game, frame.at(8u)), cos_b = float_at(game, frame.at(12u));
-    const float sin_c = float_at(game, frame.at(16u)), cos_c = float_at(game, frame.at(20u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    func_08B498AC(game, address_of(local_0), &local_4, *angle_a);
+    func_08B498AC(game, address_of(local_8), &local_C, *angle_b);
+    func_08B498AC(game, address_of(local_10), &local_14, *angle_c);
+    const float sin_a = local_0, cos_a = local_4;
+    const float sin_b = local_8, cos_b = local_C;
+    const float sin_c = local_10, cos_c = local_14;
     const float sin_a_cos_b = mul_r387(sin_a, cos_b), sin_a_sin_b = mul_r387(sin_a, sin_b);
     const float y0 = sub_r387(mul_r387(cos_c, cos_b), mul_r387(sin_a_sin_b, sin_c));
     const float y1 = add_r387(mul_r387(sin_c, cos_b), mul_r387(sin_a_sin_b, cos_c));
@@ -90,11 +96,16 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
     u32 answer_2 = 0u;
     const u32 flag = a7 & 0xFFu;
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
     const Ptr<u8> owner_c = pointer_cast<u8>(owner->record);
     const Ptr<CarState> block = owner->state;
     const Ptr<World> object = owner->world;
-    put(game, frame.at(0x10u), flag);
-    put(game, frame.at(0xCu), owner_c);
+    local_10 = flag;
+    local_C = owner_c;
     if (arg6 != 0u) {
         func_08945E80(game, owner, arg6);
         answer_2 = 0x7Fu;
@@ -115,21 +126,21 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
     const u32 saved_byte = record->f1F0[5u];
     const u32 saved_b = record->f210.f64[index * 192u + 5u];
     const u32 saved_c = record->f210.f64[(index + 3u) * 192u + 5u];
-    put(game, frame.at(0x8u), saved_byte);
-    put(game, frame.at(0x0u), saved_b);
-    put(game, frame.at(0x4u), saved_c);
+    local_8 = saved_byte;
+    local_0 = saved_b;
+    local_4 = saved_c;
     if (func_0894D050(game, object) == 2u) {
         record->f1F0[5u] = index;
         record->f210.f64[index * 192u + 5u] = record->f210.f64[index * 192u + 15u];
         record->f210.f64[(index + 3u) * 192u + 5u] = record->f210.f64[(index + 3u) * 192u + 15u];
     }
     // The owner's word and the flag byte are read back from the frame, as are the three saved bytes below.
-    func_089426C4(game, word(game, frame.at(0xCu)), record, static_cast<u32>(block->f3), 0u, word(game, frame.at(0x10u)), address_of(object->fE0), arg6);
+    func_089426C4(game, local_C, record, static_cast<u32>(block->f3), 0u, local_10, address_of(object->fE0), arg6);
     func_08940290(game, owner, arg5);
     if (func_0894D050(game, object) == 2u) {
-        record->f1F0[5u] = word(game, frame.at(0x8u));
-        record->f210.f64[index * 192u + 5u] = word(game, frame.at(0x0u));
-        record->f210.f64[(index + 3u) * 192u + 5u] = word(game, frame.at(0x4u));
+        record->f1F0[5u] = local_8;
+        record->f210.f64[index * 192u + 5u] = local_0;
+        record->f210.f64[(index + 3u) * 192u + 5u] = local_4;
     }
     func_08940218(game, owner, arg5, 1u);
 }

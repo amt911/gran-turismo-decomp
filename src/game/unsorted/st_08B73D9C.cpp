@@ -27,22 +27,25 @@ using namespace st_08B73D9C;
 // 'P' follows a reference, 'L' skips a byte, 'R' returns the byte at the position; anything else returns 0.
 GT_FUNCTION(0x08B75F68u, func_08B75F68, Word, (Game &game, Ptr<Object_08B75F68> text)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08B75D48_1, local_8, 8u);
     const Ptr<u8> header = address_of(text->f9);
     if (*header != 0x7Au) {
         return 0u;
     }
     const u32 length = gt_libc_strlen(game, header);
-    Ptr<u8> position = func_08B75D14(game, address_of(header[length + 1u]), frame.at(4u));
-    position = func_08B75D48(game, position, frame.at(8u));
+    Ptr<u8> position = func_08B75D14(game, address_of(header[length + 1u]), address_of(local_4));
+    position = func_08B75D48(game, position, &local_8);
     const u32 flag = text->f8;
     Ptr<u8> next = address_of(position[1u]);
-    if (flag != 1u) next = func_08B75D14(game, position, frame.at(4u));
-    position = func_08B75D14(game, next, frame.at(4u));
+    if (flag != 1u) next = func_08B75D14(game, position, address_of(local_4));
+    position = func_08B75D14(game, next, address_of(local_4));
     Ptr<u8> cursor = address_of(header[1u]);
     u32 operation = *cursor;
     while (operation != 0x52u) {
         if (operation == 0x50u) {
-            position = func_08B75DA0(game, *position & 0x7Fu, 0u, address_of(position[1u]), frame.at(0u));
+            position = func_08B75DA0(game, *position & 0x7Fu, 0u, address_of(position[1u]), address_of(local_0));
         } else if (operation == 0x4Cu) {
             ++position;
         } else {

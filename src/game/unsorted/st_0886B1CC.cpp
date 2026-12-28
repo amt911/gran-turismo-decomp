@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0886B1CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
@@ -72,17 +73,17 @@ GT_FUNCTION(0x0886B1CCu, func_0886B1CC, Word, (Game &game, Ptr<Object_0886AF24> 
     if (func_08AC2690(game, source) != 0x45534947u) {
         return 0u;
     }
-    const u32 second_stream = frame.at(0x8u);
-    func_08AC2730(game, second_stream, source, 0u);
-    const u32 second = func_08AC28B8(game, second_stream);
+    GT_LOCAL(Object_08AC28B8, second_stream, 8u);
+    func_08AC2730(game, address_of(second_stream), source, 0u);
+    const u32 second = func_08AC28B8(game, &second_stream);
     func_08AC26DC(game);
-    const u32 first_stream = frame.at(0x4u);
-    func_08AC2730(game, first_stream, source, 1u);
-    const u32 first = func_08AC2900(game, first_stream);
+    GT_LOCAL(Object_08AC2900, first_stream, 4u);
+    func_08AC2730(game, address_of(first_stream), source, 1u);
+    const u32 first = func_08AC2900(game, &first_stream);
     func_08AC26DC(game);
-    const u32 third_stream = frame.at(0x0u);
-    func_08AC2730(game, third_stream, source, 2u);
-    const u32 third = func_08AC2900(game, third_stream);
+    GT_LOCAL(Object_08AC2900, third_stream, 0u);
+    func_08AC2730(game, address_of(third_stream), source, 2u);
+    const u32 third = func_08AC2900(game, &third_stream);
     func_08AC26DC(game);
     func_0886B1AC(game, object, second, first, third);
     return 1u;
@@ -174,9 +175,9 @@ GT_FUNCTION(0x0886E0E0u, func_0886E0E0, Void, (Game &game, Ptr<Object_0886DE00> 
     } else if (tag == 0x414E494Du) {  // ANIM
         const u32 part = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(object), 5u);
         if (part == 0u) return;
-        const u32 settings = frame.at(0x50u);
-        const u32 flags = with_bit_field(word(game, settings), 2u, 5u, 3u);
-        put(game, settings, flags);
+        GT_LOCAL(u32, settings, 0x50u);
+        const u32 flags = with_bit_field(settings, 2u, 5u, 3u);
+        settings = flags;
         func_0886F854(game);
         func_0886F894(game);
     } else if (tag == 0x4C495441u) {  // LITA

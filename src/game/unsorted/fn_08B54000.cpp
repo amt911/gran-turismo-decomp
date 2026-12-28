@@ -485,11 +485,13 @@ GT_FUNCTION(0x08B556A0u, func_08B556A0, Void, (Game &game, u32 a0, u32 a1, u32 a
 // (sp, sp+8); v0 = its result.
 GT_FUNCTION(0x08B557B0u, func_08B557B0, Word, (Game &game, float f0, float f1, float f2, float f3)) {
     GT_FRAME(0x20u);
-    put_float(game, frame.at(0x0u), f0);
-    put_float(game, frame.at(0x4u), f1);
-    put_float(game, frame.at(0x8u), f2);
-    put_float(game, frame.at(0xCu), f3);
-    return func_08B5A878(game, frame.at(0x0u), frame.at(0x8u));
+    GT_LOCAL(Object_08B5A878, local_0, 0u);
+    GT_LOCAL(Object_08B5A878_1, local_8, 8u);
+    local_0.f0 = f0;
+    local_0.f4 = f1;
+    local_8.f0 = f2;
+    local_8.f4 = f3;
+    return func_08B5A878(game, &local_0, &local_8);
 }
 
 // func_08B55AAC(a0, a1): func_08B5596C(a0, a1, 0x08D6D048) returns a mask; it is or-ed into the words +0x27C and +0x278 of the state, and flag 0x80 is

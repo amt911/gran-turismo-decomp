@@ -51,6 +51,7 @@ using namespace st_08B94ED0;
 // shared, clones it with 0x08B94288 (capacity at least the length), releases the old body and stores the new text.
 GT_FUNCTION(0x08B951FCu, func_08B951FC, Void, (Game &game, Ptr<Object_08B951FC> string, u32 capacity)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 data = string->f0;
     const Ptr<Object_08B854DC> rep = data - 0xCu;
     if (rep->f4 == capacity) {
@@ -61,9 +62,9 @@ GT_FUNCTION(0x08B951FCu, func_08B951FC, Void, (Game &game, Ptr<Object_08B951FC> 
     }
     const u32 length = word(game, data - 0xCu);
     if (capacity < length) capacity = length;
-    const u32 clone = func_08B94288(game, rep, frame.at(0u), capacity - length);
+    const u32 clone = func_08B94288(game, rep, address_of(local_0), capacity - length);
     const u32 old_data = string->f0;
-    release_string_139(game.rt, game.ctx, old_data, frame.at(0u));
+    release_string_139(game.rt, game.ctx, old_data, address_of(local_0));
     string->f0 = clone;
 }
 

@@ -52,22 +52,22 @@ GT_FUNCTION(0x08B46A3Cu, func_08B46A3C, Void, (Game &game, Ptr<Object_08B46270> 
 // and matches the sender against the eight names at +0x489C.
 GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> source)) {
     GT_FRAME(0x80u);
-    const u32 port = frame.at(0u);
-    const u32 address = frame.at(2u);
-    func_08B3FA98(game, address);
+    GT_LOCAL(u16, port, 0u);
+    GT_LOCAL(Object_08B3F7CC, address, 2u);
+    func_08B3FA98(game, &address);
     const u32 socket = source->f0;
-    const u32 raw = func_08B3F8A0(game, address);
-    const u32 received = call_address(game, 0x08C7AE38u, {socket, raw, port, 0u, 1u}).v0;
+    const u32 raw = func_08B3F8A0(game, address_of(address));
+    const u32 received = call_address(game, 0x08C7AE38u, {socket, raw, address_of(port), 0u, 1u}).v0;
     if (signed_of(received) < 0) return;
 
     if (self->f18 != 0u) {
-        const u32 packet = frame.at(0x18u);
-        const u32 packet_name = frame.at(0x1Cu);
+        GT_LOCAL(u32, packet, 0x18u);
+        GT_LOCAL(Object_08B3F7CC, packet_name, 0x1Cu);
         const u32 name = frame.at(0x32u);
-        func_08B3FA98(game, packet_name);
+        func_08B3FA98(game, &packet_name);
         func_08B3FA98(game, name);
-        put(game, packet, 0u);
-        func_08B3F838(game, packet_name);
+        packet = 0u;
+        func_08B3F838(game, pointer_cast<u8>(&packet_name));
         func_08B3F838(game, name);
         put8(game, frame.at(0x48u), 0u);
         put8(game, frame.at(0x49u), 0u);
@@ -76,15 +76,15 @@ GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> 
         put(game, frame.at(0x50u), 0u);
         put(game, frame.at(0x54u), 0u);
         put(game, frame.at(0x58u), 0u);
-        put(game, packet, received);
-        func_08B3F8C0(game, packet_name, self + 0x70u);
-        func_08B3F7CC(game, name, address);
-        func_08B3FA3C(game, name, u16_at(game, port));
+        packet = received;
+        func_08B3F8C0(game, &packet_name, self + 0x70u);
+        func_08B3F7CC(game, name, &address);
+        func_08B3FA3C(game, name, port);
         const u32 handler = self->f18;
         const u32 cookie = self->f1C;
         put8(game, frame.at(0x4Au), 0u);
-        if (call_pointer(game, handler, {packet, cookie}).v0 == 0u) {
-            call_virtual(game, self, 0xACu, {self, packet});
+        if (call_pointer(game, handler, {address_of(packet), cookie}).v0 == 0u) {
+            call_virtual(game, self, 0xACu, {self, address_of(packet)});
             return;
         }
     }
@@ -93,8 +93,8 @@ GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> 
     entry->f0 = received;
     const Ptr<Object_08B3F7CC> entry_name = address_of(entry->f1A);
     func_08B3F8C0(game, address_of(entry->f4), self + 0x70u);
-    func_08B3F7CC(game, entry_name, address);
-    func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(entry_name), u16_at(game, port));
+    func_08B3F7CC(game, entry_name, &address);
+    func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(entry_name), port);
     put8(game, entry + 0x30u, 1u);
     put8(game, entry + 0x32u, 0u);
     func_08B46904(game, self, entry);

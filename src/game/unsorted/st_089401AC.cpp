@@ -119,10 +119,11 @@ GT_FUNCTION(0x08947C74u, func_08947C74, Void, (Game &game, Ptr<Car> self, float 
 GT_FUNCTION(0x089498F4u, func_089498F4, Word, (Game &game, Ptr<Object_0893C2C0> object, u32 source, u32 replacement, Ptr<s16> third, Ptr<s16> fourth)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
+    GT_LOCAL(s16, local_0, 0u);
     const u32 previous = u16(object->f150);
     object->f150 = replacement;
-    func_089494D4(game, object, source, frame.at(0u), 0u);
-    result = func_08949730(game, object->f155, frame.at(0u), third, fourth);
+    func_089494D4(game, object, source, pointer_cast<u16>(&local_0), 0u);
+    result = func_08949730(game, object->f155, &local_0, third, fourth);
     object->f150 = previous;
     return result;
 }

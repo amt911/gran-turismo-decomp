@@ -22,6 +22,14 @@ using namespace structured;
 // if none) and scrolls (+0x168..+0x174) to keep the node in the window [+0x160, +0x164]. Returns whether it moved, or the plain list step.
 GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 step)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(float, local_18, 0x18u);
+    GT_LOCAL(float, local_1C, 0x1Cu);
     const Ptr<Object_08B2068C> list = object + 0x138u;
     if (object->f124 == 0u || u8_at(game, object + 0x158u) == 0u) {
         return func_08B2068C(game, list, step);
@@ -42,22 +50,22 @@ GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> 
     const u32 node = func_089B5E10(game, object);
     if (node != 0u) {
         // Each rectangle is four floats: the second is its top, the fourth its height.
-        func_08969B98(game, node, frame.at(0x0u), frame.at(0x4u), frame.at(0x8u), frame.at(0xCu));
-        const float top = float_at(game, frame.at(0x4u));
+        func_08969B98(game, node, &local_0, &local_4, &local_8, &local_C);
+        const float top = local_4;
         if (top < float_at(game, object + 0x160u)) {
-            func_08969B98(game, pointer_cast<Object_08965BE0>(object->f120), frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu));
-            const float other = float_at(game, frame.at(0x14u));
+            func_08969B98(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
+            const float other = local_14;
             object->f168.f4 = 0u;
             object->f168.f8 = other;
-            const float node_top = float_at(game, frame.at(0x4u));
+            const float node_top = local_4;
             const float window_start = float_at(game, object + 0x160u);
             object->f168.f0 = 0u;
             object->f174 = (window_start - node_top) + other;
-        } else if (object->f164 < top + float_at(game, frame.at(0xCu))) {
-            func_08969B98(game, pointer_cast<Object_08965BE0>(object->f120), frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu));
-            const float height = float_at(game, frame.at(0xCu));
-            const float other = float_at(game, frame.at(0x14u));
-            const float node_top = float_at(game, frame.at(0x4u));
+        } else if (object->f164 < top + local_C) {
+            func_08969B98(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
+            const float height = local_C;
+            const float other = local_14;
+            const float node_top = local_4;
             object->f168.f8 = other;
             object->f168.f4 = 0u;
             const float window_end = object->f164;

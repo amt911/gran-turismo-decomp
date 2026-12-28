@@ -51,6 +51,8 @@ static float clamp_0_05_4(float value) {
 // One update of the object `self` with its helper and owner objects. Every exit unlocks the heap and returns what that gave.
 GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1> self, u32 helper, u32 owner)) {
     GT_FRAME(0x170u);
+    GT_LOCAL(Object_08911594, local_0, 0u);
+    GT_LOCAL(u32[3], local_C, 0xCu);
     // The two objects are spilled and re-read from the frame: a callee can change them.
     const u32 helper_slot = frame.at(0x10Cu);
     const u32 owner_slot = frame.at(0x110u);
@@ -91,20 +93,20 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
     call_virtual(game, object, 0x18u, {object, anchor});
     object = word(game, owner_slot);
     if (call_virtual(game, object, 0x38u, {object}).v0 != 0u) {
-        func_08911594(game, frame.at(0u), self);
+        func_08911594(game, &local_0, self);
     } else {
-        put_float(game, frame.at(0u), anchor->x);
-        put_float(game, frame.at(4u), anchor->y);
-        put_float(game, frame.at(8u), anchor->z);
+        local_0.f0 = anchor->x;
+        local_0.f4 = anchor->y;
+        local_0.f8 = anchor->z;
     }
-    func_08AB89CC(game, word(game, helper_slot), float_at(game, frame.at(0u)), float_at(game, frame.at(4u)), float_at(game, frame.at(8u)));
+    func_08AB89CC(game, word(game, helper_slot), local_0.f0, local_0.f4, local_0.f8);
     const Ptr<Object_08911044> centre = address_of(self->f120);
     object = word(game, owner_slot);
     call_virtual(game, object, 0x14u, {object, frame.at(0x18u)});
     func_08AB89F4(game, word(game, helper_slot), frame.at(0x18u));
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x14u), 0u);
+    local_C[0] = 0u;
+    local_C[1] = 0u;
+    local_C[2] = 0u;
     object = word(game, owner_slot);
     centre->f0 = call_virtual(game, object, 0x7Cu, {object}).f0;
     object = word(game, owner_slot);
@@ -341,7 +343,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
             }
         }
         child = self->f0.f28.fE4;
-        if (child != 0u) call_virtual(game, child, 0x30u, {child, frame.at(0xCu)});
+        if (child != 0u) call_virtual(game, child, 0x30u, {child, address_of(local_C[0])});
     } else {
         if (s8_at(game, self + 0x2Eu) == s8_at(game, self + 0x2Du)) {
             put8(game, self + 0x2Eu, u8_at(game, self + 0x2Du));

@@ -17,31 +17,31 @@ namespace {
 u32 float_property(Game &game, u32 out, u32 arg, u32 mode, u32 third, u32 getter, u32 setter) {
     GT_FRAME(0x30u);
     if (mode == 0u) {
-        const u32 holder = frame.at(4u);
-        func_089A0D48(game, holder, arg);
-        const u32 object = word(game, holder);
+        GT_LOCAL(u32, holder, 4u);
+        func_089A0D48(game, address_of(holder), arg);
+        const u32 object = holder;
         if (object == 0u) {
             gt_core_null_object_check(game);
         }
         const float value = call_address(game, getter, {object, 0u}).f0;
-        const u32 result = frame.at(8u);
-        func_08B8C5AC(game, result, value);
+        GT_LOCAL(u32, result, 8u);
+        func_08B8C5AC(game, address_of(result), value);
           // the delay slot of the compare: it runs on both paths
-        if (out != result) (void)gt_core_holder_reset(game, out, word(game, result));
-        gt_core_holder_destroy(game, result);
-        return gt_core_holder_destroy(game, holder);
+        if (out != address_of(result)) (void)gt_core_holder_reset(game, out, result);
+        gt_core_holder_destroy(game, &result);
+        return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
     const float value = func_08B8C5D4(game, third);
-    const u32 holder = frame.at(0u);
-    func_089A0D48(game, holder, arg);
-    const u32 object = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_089A0D48(game, address_of(holder), arg);
+    const u32 object = holder;
       // the delay slot of the test: it runs on both paths
     if (object == 0u) {
         gt_core_null_object_check(game);
     }
     call_address(game, setter, {object}, {value});
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace

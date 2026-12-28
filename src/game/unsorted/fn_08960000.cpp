@@ -304,6 +304,7 @@ GT_FUNCTION(0x089628B0u, func_089628B0, Word, (Game &game, Ptr<Object_089628B0> 
 // non-null name builds the object through temporary shared pointers and copies it into the output.
 GT_FUNCTION(0x0896301Cu, func_0896301C, Void, (Game &game, Ptr<Object_0896301C> out, Ptr<Object_0896301C_1> names)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_0896301C_temporary_assign, local_10, 0x10u);
 
     const u32 first = names->f0;
     const u32 second = names->f4;
@@ -348,8 +349,8 @@ GT_FUNCTION(0x0896301Cu, func_0896301C, Void, (Game &game, Ptr<Object_0896301C> 
     if (second == 0u) return;
     const u32 allocated = func_08B59AC8(game, second);
     func_08BE43E4(game, frame.at(8u), allocated, 0x08B59ADCu);
-    func_08BE449C(game, frame.at(0x10u), frame.at(8u), second, 0u);
-    assign(out + 8u, frame.at(0x10u));
+    func_08BE449C(game, pointer_cast<Object_08BE449C>(&local_10), frame.at(8u), second, 0u);
+    assign(out + 8u, &local_10);
     release_block(game, word(game, frame.at(0x0Cu)));
 }
 

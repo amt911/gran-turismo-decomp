@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0888062C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
@@ -78,6 +79,7 @@ using namespace st_0888062C;
 GT_FUNCTION(0x0888062Cu, func_0888062C, Word, (Game &game, Ptr<Object_0888062C> self, u32 item)) {
     u32 returned = 0u;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08886E88, local_0, 0u);
     const Ptr<Object_0888062C_object> object = self->fC;
     const u32 flags = object->f38;
     const Ptr<Object_0886AF24> target = self->f8;
@@ -93,11 +95,11 @@ GT_FUNCTION(0x0888062Cu, func_0888062C, Word, (Game &game, Ptr<Object_0888062C> 
     const u32 result = call_virtual(game, item, 0x24u, {item}).v0;
     const Ptr<Object_08887054_1> found = func_0886B038(game, self->f8, 0u);
     if (result == 0u || found == 0u) return found;
-    func_08887074(game, frame.at(0u), found);
+    func_08887074(game, &local_0, found);
     const Ptr<Object_0888062C_object> owner = self->fC;
     const u32 receiver = owner->f30;
-    call_virtual(game, receiver, 0xCu, {receiver, result, owner + 0x20u, frame.at(0u)});
-    put(game, frame.at(0u), 0x08CBF428u);
+    call_virtual(game, receiver, 0xCu, {receiver, result, owner + 0x20u, address_of(local_0)});
+    local_0.f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
@@ -106,24 +108,26 @@ GT_FUNCTION(0x0888062Cu, func_0888062C, Word, (Game &game, Ptr<Object_0888062C> 
 GT_FUNCTION(0x0888233Cu, func_0888233C, Void, (Game &game, Ptr<Vector3> self, Ptr<Object_0888233C_1> table, u32 index, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08B4BAB0_1, local_0, 0u);
+    GT_LOCAL(Vector4, local_10, 0x10u);
     func_08BA5174(game, self, address_of(table->f458[index].f14));
     const float scale = flag != 0u ? -0.5f : 0.5f;
     const float half = scale * table->f178[index].f48;
     const float field_45C = table->f458[index].f4;
     const float field_458 = table->f458[index].f0;
     const float field_460 = table->f458[index].f8;
-    put_float(game, frame.at(0u), half);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    func_08B4CA94(game, frame.at(0x10u), field_458, field_460, field_45C);
-    func_08B4BAF8(game, frame.at(0x10u), frame.at(0u));
-    const float offset_x = float_at(game, frame.at(0u));
+    local_0.f0.x = half;
+    bits(local_0.f0.y) = 0u;
+    bits(local_0.f0.z) = 0u;
+    bits(local_0.f0.w) = 0u;
+    func_08B4CA94(game, &local_10, field_458, field_460, field_45C);
+    func_08B4BAF8(game, &local_10, &local_0);
+    const float offset_x = local_0.f0.x;
     const float x = self->x;
-    const float offset_y = float_at(game, frame.at(4u));
+    const float offset_y = local_0.f0.y;
     const float y = self->y;
     const float z = self->z;
-    const float offset_z = float_at(game, frame.at(8u));
+    const float offset_z = local_0.f0.z;
     self->x = x + offset_x;
     self->z = z + offset_z;
     self->y = y + offset_y;
@@ -187,9 +191,9 @@ GT_FUNCTION(0x088853F0u, func_088853F0, Void, (Game &game, Ptr<Object_088737EC> 
 // the node at +0x48 selects (virtual +0x4C), filtered by it (virtual +0x58); zero if there is none. a0 = self, a1 = out.
 GT_FUNCTION(0x08885790u, func_08885790, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08885790_1> out)) {
     GT_FRAME(0x20u);
-    const u32 point = frame.at(0u);
+    GT_LOCAL(Object_088854DC_1, point, 0u);
     if (s16_at(game, self + 0x7Au) > 0) {
-        func_088854DC(game, self, point, 0u);
+        func_088854DC(game, self, &point, 0u);
     } else {
         const Ptr<Object_08884B98_object> node = bits(self->f48.f0);
         u32 index = 0u;
@@ -208,19 +212,19 @@ GT_FUNCTION(0x08885790u, func_08885790, Void, (Game &game, Ptr<Object_088737EC> 
         const u32 z = position->f8;
         const u32 y = position->f4;
         const Ptr<Object_08884B98_object> filter = bits(self->f48.f0);
-        put(game, point, x);
-        put(game, point + 4u, y);
-        put(game, point + 8u, z);
-        put_float(game, point + 0xCu, 1.0f);
+        point.f0 = x;
+        point.f4 = y;
+        point.f8 = z;
+        point.fC = 1.0f;
         if (filter != 0u) {
             const u32 transform = call_virtual(game, filter, 0x58u, {filter, 0u}).v0;
-            func_08B4A774(game, point, transform, point);
+            func_08B4A774(game, address_of(point), transform, address_of(point));
         }
     }
-    func_08B4A774(game, point, self, point);
-    const u32 y = word(game, point + 4u);
-    const u32 z = word(game, point + 8u);
-    const u32 x = word(game, point);
+    func_08B4A774(game, address_of(point), self, address_of(point));
+    const u32 y = point.f4;
+    const u32 z = point.f8;
+    const u32 x = point.f0;
     out->f4 = y;
     out->f0 = x;
     out->f8 = z;

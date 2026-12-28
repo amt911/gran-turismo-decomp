@@ -144,6 +144,7 @@ GT_FUNCTION(0x08BD3DE4u, func_08BD3DE4, Word, (Game &game, Ptr<Object_08BD3DE4> 
 GT_FUNCTION(0x08BD4654u, func_08BD4654, Word, (Game &game, Ptr<Object_08BD343C> self, u32 a1, Ptr<Object_08BD4654_2> out)) {
     u32 result = 0u;
     GT_FRAME(0x50u);
+    GT_LOCAL(Object_08BD3088, local_20, 0x20u);
     const Ptr<Object_089099A0> list = address_of(self->fC);
     const u32 enabled = u16_at(game, self + 0x26u) & 1u;
     if (enabled == 0u) return enabled;
@@ -158,8 +159,8 @@ GT_FUNCTION(0x08BD4654u, func_08BD4654, Word, (Game &game, Ptr<Object_08BD343C> 
     put(game, frame.at(0u), out);
     put(game, frame.at(4u), owner);
     put8(game, frame.at(8u), bit_field(flags, 17u, 1u));
-    func_08BD3088(game, frame.at(0x20u), first, second, frame.at(0u));
-    return u8_at(game, frame.at(0x28u));
+    func_08BD3088(game, &local_20, first, second, frame.at(0u));
+    return local_20.f8;
 }
 
 // Runs 0x08BD5B24(a0, a1, a2), then 0x08908F00 on each of the a2 64-byte entries of the table at *a1 (if any) with a0.

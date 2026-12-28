@@ -41,13 +41,13 @@ using namespace st_088F381C;
 // at +0x34 and updates the flags at +0x100. Returns the flags as they were before their low byte was cleared.
 GT_FUNCTION(0x088F6DFCu, func_088F6DFC, Void, (Game &game, Ptr<Object_088F5BB8_2> object, u32 first, Ptr<Vector3> second, Ptr<Vector4> third, float field_38, float field_00)) {
     GT_FRAME(0x50u);
-    const u32 sphere = frame.at(0u);
-    func_088F63C8(game, sphere, 7874.0f, 2.6f, 0.001f);
-    func_088F7364(game, object, first, second, sphere);
+    GT_LOCAL(Object_088F63C8, sphere, 0u);
+    func_088F63C8(game, &sphere, 7874.0f, 2.6f, 0.001f);
+    func_088F7364(game, object, first, second, pointer_cast<Object_088F7364_3>(&sphere));
 
     const Ptr<Object_088F6DFC_block> block = address_of(object->f34);
-    const float scaled = float_at(game, sphere + 0xCu) * 0.5f * float_at(game, sphere + 4u);
-    const float divisor = float_at(game, sphere + 8u);
+    const float scaled = sphere.fC * 0.5f * sphere.f4;
+    const float divisor = sphere.f8;
     block->f0 = field_00;
     block->f4 = 27.0f;
     block->f18 = scaled / divisor;

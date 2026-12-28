@@ -104,6 +104,7 @@ using namespace st_08C75FF8;
 // overlapping or foreign sources are handled through a temporary, and 0x08C74D38 does the work. Returns self or that call's result.
 GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> self, u32 position, u32 count, Ptr<u8> source, u32 source_length)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<u8> data = self->f0;
     const u32 length = word(game, data - 0xCu);
     Ptr<Object_08C75FF8> result = self;
@@ -128,9 +129,9 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
                 }
             }
             if (overlap) {
-                func_08C749D0(game, frame.at(4u), source, source_length, frame.at(1u));
-                result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, word(game, frame.at(4u)), source_length);
-                const u32 text = word(game, frame.at(4u));
+                func_08C749D0(game, &local_4, source, source_length, frame.at(1u));
+                result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, local_4, source_length);
+                const u32 text = local_4;
                 if (text - 0xCu != 0x08D77498u) {
                     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
                         func_08C74884(game, text - 0xCu);

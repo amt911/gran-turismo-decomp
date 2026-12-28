@@ -31,21 +31,21 @@ void release_string_data(Game &game, u32 data) {
 template <typename Apply>
 void read_string_then(Game &game, u32 self, u32 visitor, Apply apply) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(4u);
+    GT_LOCAL(u32, text, 4u);
     const u32 descriptor = frame.at(8u);
     const u32 table = word(game, visitor);
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
     put(game, descriptor + 0x4u, 0x08D74FDCu);
-    put(game, text, 0x08D74FDCu);
+    text = 0x08D74FDCu;
     put(game, descriptor, 0x08CCD9D8u);
-    put(game, descriptor + 0xCu, text);
+    put(game, descriptor + 0xCu, address_of(text));
     high_word_before(game, 0x08D74FDCu);
     call_pointer(game, word(game, table + 0x8u), {visitor, descriptor, table});
     const u32 name = word(game, descriptor + 0x4u);
     put(game, descriptor, 0x08CCD990u);
     release_string_data(game, name);
-    apply(game, self, text);
-    release_string_data(game, word(game, text));
+    apply(game, self, address_of(text));
+    release_string_data(game, text);
 }
 
 } // namespace

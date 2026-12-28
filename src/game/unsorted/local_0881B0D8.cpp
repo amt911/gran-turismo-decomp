@@ -558,14 +558,15 @@ GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> 
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (inner == 0u) {`; `put16(rt, dest + 2u, half_u(rt, dest + 2u) != 0u ? 0u : 0x48u);`
 GT_FUNCTION(0x08B32B5Cu, func_08B32B5C, Word, (Game &game, Ptr<Object_08B32A98> dest, Ptr<Object_08B32B5C_1> object)) {
     GT_FRAME(0x3D0u);
+    GT_LOCAL(Object_08B218A4, local_EE, 0xEEu);
     const Ptr<Object_08B32B5C_inner> inner = object->f4;
     if (inner == 0u) {
         func_08B215B8(game, pointer_cast<Object_08B215B8>(dest), 0u, 0u, 0u, 0u);
     } else {
         const u32 buffer = frame.at(0x1E0u);
         call_pointer(game, inner->f0->f8, {buffer, inner});
-        copy_bytes(game, frame.at(0xEEu), buffer, 0xEDu);
-        func_08B22E94(game, frame.at(0x2D0u), frame.at(0xEEu), object->f8);
+        copy_bytes(game, address_of(local_EE), buffer, 0xEDu);
+        func_08B22E94(game, frame.at(0x2D0u), &local_EE, object->f8);
         copy_bytes(game, dest, frame.at(0x2D0u), 0xEDu);
     }
     put16(game, dest + 2u, u16_at(game, dest + 2u) != 0u ? 0u : 0x48u);

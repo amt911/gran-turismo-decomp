@@ -22,18 +22,18 @@ u32 convert_object_member(Game &game, u32 target, u32 source, u32 mode, u32 hold
                           u32 (*convert)(Game &, u32, u32), void (*box)(Game &, u32, u32)) {
     if (mode != 1u) return 1u;
     GT_FRAME(0x30u);
-    const u32 result = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    fetch(game, slot, source);
-    const u32 object = word(game, slot);
+    GT_LOCAL(u32, result, 0u);
+    GT_LOCAL(u32, slot, 4u);
+    fetch(game, address_of(slot), source);
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 script_value = word(game, holder);
     if (script_value == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, script_value, 0x3Cu, {script_value}).v0;
-    box(game, result, convert(game, object, value));
-    if (target != result) gt_core_holder_reset(game, target, word(game, result));
-    gt_core_holder_destroy(game, result);
-    return gt_core_holder_destroy(game, slot);
+    box(game, address_of(result), convert(game, object, value));
+    if (target != address_of(result)) gt_core_holder_reset(game, target, result);
+    gt_core_holder_destroy(game, &result);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 } // namespace

@@ -91,6 +91,7 @@ GT_FUNCTION(0x08BFDB48u, func_08BFDB48, Word, (Game &game, Ptr<Object_08BFDB48> 
 // first member gives the object of the second, which is called with the temporary that 0x08BF7BE0 builds from a2.
 GT_FUNCTION(0x08BFDD50u, func_08BFDD50, Word, (Game &game, Ptr<Object_08BFDD50> binding, Ptr<Object_08BFDD50_1> target_reference, u32 source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const s32 adjustment = binding->f18;
     const u32 target = target_reference->f0;
     const u32 function = binding->f14;
@@ -108,9 +109,9 @@ GT_FUNCTION(0x08BFDD50u, func_08BFDD50, Word, (Game &game, Ptr<Object_08BFDD50> 
     } else {
         next_code = binding->f24;
     }
-    func_08BF7BE0(game, frame.at(0u), source);
-    call_address(game, next_code, {next_object, frame.at(0u)});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08BF7BE0(game, address_of(local_0), source);
+    call_address(game, next_code, {next_object, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.

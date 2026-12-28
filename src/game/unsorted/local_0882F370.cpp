@@ -24,16 +24,17 @@ struct LookupInsert {
 GT_FUNCTION(0x0882F370u, MOrganizer_synchronizedManagement, Word, (Game &game, u32 destination, u32 a1)) {
     const LookupInsert & plan = {0x088297A8u, 0x088294D0u, 0x0885FCA4u, 0x08A97A6Cu, 0x08C9A2F8u};
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(4u);
-    call_address(game, plan.create, {temporary, a1});
-    const u32 object = word(game, temporary);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, temporary, 4u);
+    call_address(game, plan.create, {address_of(temporary), a1});
+    const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = call_address(game, plan.lookup, {object}).v0;
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     const u32 value = call_address(game, plan.convert, {found}).v0;
-    call_address(game, plan.insert, {frame.at(0u), value});
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, plan.insert, {address_of(local_0), value});
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

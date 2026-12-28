@@ -52,6 +52,8 @@ GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
     float x = f0, y = f1;
     const float z = f2, angle = f3;
     GT_FRAME(0xB0u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const Ptr<World> entry = self->world;
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> spec = self->record;
@@ -64,9 +66,9 @@ GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
         offset = -spec->f70;
     }
     if (mode == 1u || mode == 2u) {
-        func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
-        x = add_zr451(x, psp_mul(offset, float_at(game, frame.at(0u))));
-        y = sub_zr451(y, psp_mul(offset, float_at(game, frame.at(4u))));
+        func_08B498AC(game, address_of(local_0), &local_4, angle);
+        x = add_zr451(x, psp_mul(offset, local_0));
+        y = sub_zr451(y, psp_mul(offset, local_4));
     }
     put_float(game, frame.at(0xCu), z);
     put_float(game, frame.at(0x10u), -y);

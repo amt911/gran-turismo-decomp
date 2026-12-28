@@ -80,10 +80,11 @@ GT_FUNCTION(0x089A9064u, func_089A9064, Void, (Game &game, u32 result, u32 corne
 // `self` through 0x08BEED1C and returns self.
 GT_FUNCTION(0x08AAB9D8u, func_08AAB9D8, Word, (Game &game, u32 self, float scale)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     const u64 value = func_08B70F28(game, scale);
-    gt_libc_snprintf(game, frame.at(0u), 0x20u, 0x08CB31A8u, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
-    const u32 length = gt_libc_strlen(game, frame.at(0u));
-    func_08BEED1C(game, self, frame.at(0u), length);
+    gt_libc_snprintf(game, address_of(local_0), 0x20u, 0x08CB31A8u, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    const u32 length = gt_libc_strlen(game, address_of(local_0));
+    func_08BEED1C(game, self, &local_0, length);
     return self;
 }
 
@@ -101,15 +102,17 @@ GT_FUNCTION(0x08AC4658u, func_08AC4658, Void, (Game &game)) {
 // to 0x08ADF94C with `f`.
 GT_FUNCTION(0x08ADFA70u, func_08ADFA70, Void, (Game &game, u32 fmt, u32 w1, u32 w2, u32 w3, u32 w4, u32 w5, u32 w6, u32 w7, float f)) {
     GT_FRAME(0x440u);
-    put(game, frame.at(0x424u), w1);
-    put(game, frame.at(0x428u), w2);
-    put(game, frame.at(0x42Cu), w3);
-    put(game, frame.at(0x430u), w4);
-    put(game, frame.at(0x434u), w5);
-    put(game, frame.at(0x438u), w6);
-    put(game, frame.at(0x43Cu), w7);
-    gt_libc_vsprintf(game, frame.at(0u), fmt, frame.at(0x424u));
-    func_08ADF94C(game, frame.at(0u), 0u, f);
+    GT_LOCAL(s8, local_0, 0u);
+    GT_LOCAL(u32[7], local_424, 0x424u);
+    local_424[0] = w1;
+    local_424[1] = w2;
+    local_424[2] = w3;
+    local_424[3] = w4;
+    local_424[4] = w5;
+    local_424[5] = w6;
+    local_424[6] = w7;
+    gt_libc_vsprintf(game, address_of(local_0), fmt, address_of(local_424[0]));
+    func_08ADF94C(game, &local_0, 0u, f);
 }
 
 // The 64-bit result of a virtual method (slot 0x1C) of the object at +0xB0, plus the 64-bit value at +0x920.

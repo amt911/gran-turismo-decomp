@@ -22,12 +22,14 @@ using namespace structured;
 // 0x08C286C4 and returns the count.
 GT_FUNCTION(0x08C2973Cu, func_08C2973C, Void, (Game &game, Ptr<Object_08C28648> self, Ptr<Object_08C287AC_1> key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C287AC(game, self, key);
     const u32 last = func_08C295D0(game, self, key);
     u32 count = 0u;
     for (Ptr<Object_08B5F174> node = first; node != last; ++count) node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C286C4(game, self, first, last);
 }
 
@@ -35,6 +37,7 @@ GT_FUNCTION(0x08C2973Cu, func_08C2973C, Void, (Game &game, Ptr<Object_08C28648> 
 // method at +0x24/+0x28 on what it returned, with a temporary holder built from the third argument.
 GT_FUNCTION(0x08C29D7Cu, func_08C29D7C, Word, (Game &game, Ptr<Object_08C29D7C> self, Ptr<Object_08C29D7C_1> object_slot, u32 source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 getter_flags = self->f18;
     const u32 object = object_slot->f0;
     const u32 getter = self->f14;
@@ -53,9 +56,9 @@ GT_FUNCTION(0x08C29D7Cu, func_08C29D7C, Word, (Game &game, Ptr<Object_08C29D7C> 
     } else {
         method = self->f24;
     }
-    func_08BF7BE0(game, frame.at(0u), source);
-    call_pointer(game, method, {base, frame.at(0u)});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08BF7BE0(game, address_of(local_0), source);
+    call_pointer(game, method, {base, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Frees a tree of 0x18-byte nodes from the second argument: the child at +0xC (recursively), the members at +0x14 and
@@ -107,12 +110,14 @@ GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_
 // 0x08C2BD64 and returns the count.
 GT_FUNCTION(0x08C2BE98u, func_08C2BE98, Void, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C2B064(game, self, key);
     const Ptr<Object_08B5F174> last = func_08C2B09C(game, self, key);
     u32 count = 0u;
     for (Ptr<Object_08B5F174> node = first; node != last; ++count) node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C2BD64(game, self, first, last);
 }
 

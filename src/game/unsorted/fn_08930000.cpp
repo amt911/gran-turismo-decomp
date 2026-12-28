@@ -65,16 +65,18 @@ GT_FUNCTION(0x089301B8u, func_089301B8, Word, (Game &game, Ptr<Object_08838DA8_1
 
 GT_FUNCTION(0x089301C4u, func_089301C4, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x90u);
-    const u32 found = func_0892FFE0(game, a0, a1, frame.at(0u), 128u);
-    return found != 0u ? func_089300CC(game, 0u, frame.at(0u)) : 0xFFFFFFFFu;
+    GT_LOCAL(Object_08838DA8_1, local_0, 0u);
+    const u32 found = func_0892FFE0(game, a0, a1, pointer_cast<u8>(&local_0), 128u);
+    return found != 0u ? func_089300CC(game, 0u, &local_0) : 0xFFFFFFFFu;
 }
 
 // func_08930204 / func_089301C4(a, b) -> func_089300CC(34 / 0, buffer) for the 128-byte buffer
 // func_0892FFE0(a, b, buffer, 128) fills, or -1 when it fails.
 GT_FUNCTION(0x08930204u, func_08930204, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x90u);
-    const u32 found = func_0892FFE0(game, a0, a1, frame.at(0u), 128u);
-    return found != 0u ? func_089300CC(game, 34u, frame.at(0u)) : 0xFFFFFFFFu;
+    GT_LOCAL(Object_08838DA8_1, local_0, 0u);
+    const u32 found = func_0892FFE0(game, a0, a1, pointer_cast<u8>(&local_0), 128u);
+    return found != 0u ? func_089300CC(game, 34u, &local_0) : 0xFFFFFFFFu;
 }
 
 // func_08930290(a0, a1): (s0, s1) = (v0, v1) of func_08930244(); the tail jump func_0893665C(func_089363FC(), a1, s0, s1).
@@ -114,10 +116,11 @@ GT_FUNCTION(0x08930308u, func_08930308, DoubleWord, (Game &game, Ptr<Object_0883
 // Branches the routes do not take (checked against the asm by hand): func_08935B10 answering zero (the saved answer 0).
 GT_FUNCTION(0x08930458u, func_08930458, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x190u);
-    func_0893600C(game, frame.at(0u));
-    const u32 found = func_08935B10(game, frame.at(0u), second, first, second);
+    GT_LOCAL(Object_0892C9F0, local_0, 0u);
+    func_0893600C(game, &local_0);
+    const u32 found = func_08935B10(game, address_of(local_0), second, first, second);
     u32 result = 0u;
-    if (found != 0u) result = func_0893273C(game, frame.at(0u));
+    if (found != 0u) result = func_0893273C(game, pointer_cast<Object_0893273C>(&local_0));
     func_08932448(game);
     return result;
 }
@@ -133,8 +136,9 @@ GT_FUNCTION(0x089304C8u, SpecDB_extract_id, Word, (Game &, u32 first)) {
 // 0x089306BC: func_089305CC(a0, a1, sp) fills the frame's first word; v0 = that word.
 GT_FUNCTION(0x089306BCu, func_089306BC, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x30u);
-    func_089305CC(game, a0, a1, frame.at(0u));
-    return word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_089305CC(game, a0, a1, &local_0);
+    return local_0;
 }
 
 // 0x089306DC (a0 = index, a1 = flag; v0 = 1): the table at 0x08CF297C holds, per index (4 bytes), an object created on first use: 0x08B62344(0x64) is handed to
@@ -203,10 +207,11 @@ GT_FUNCTION(0x08930A9Cu, func_08930A9C, Word, (Game &game, u32 a0, u32 a1, Ptr<u
     u32 result = 0u;
     u32 answer = 0u;
     GT_FRAME(0x20u);
-    answer = func_08930A28(game, a0, a1, frame.at(0u)); result = answer;
+    GT_LOCAL(Object_08930A28_2, local_0, 0u);
+    answer = func_08930A28(game, a0, a1, &local_0); result = answer;
     if (answer == 0u) return result;
     const Ptr<Object_08930A9C_table> table = func_089363FC(game);
-    const Ptr<u8> name = func_08937D90(game, table->f1F0, word(game, frame.at(8u)));
+    const Ptr<u8> name = func_08937D90(game, table->f1F0, local_0.f8);
     return static_cast<u32>(func_08B7C830(game, out, name, n));
 }
 
@@ -319,10 +324,11 @@ GT_FUNCTION(0x089311CCu, func_089311CC, Word, (Game &game)) {
 // Branches the routes do not take (checked against the asm by hand): func_08930A28 answering zero (v0 = 0).
 GT_FUNCTION(0x089311ECu, func_089311EC, Word, (Game &game, u32 a0, u32 a1, Ptr<u8> sink, u32 tail)) {
     GT_FRAME(0x20u);
-    const u32 found = func_08930A28(game, a0, a1, frame.at(0u));
+    GT_LOCAL(Object_08930A28_2, local_0, 0u);
+    const u32 found = func_08930A28(game, a0, a1, &local_0);
     if (found == 0u) return found;
     const Ptr<Object_089311EC_owner> owner = func_089363FC(game);
-    const Ptr<u8> answer = func_08937D90(game, owner->f1F0, word(game, frame.at(0u)));
+    const Ptr<u8> answer = func_08937D90(game, owner->f1F0, local_0.f0);
     return static_cast<u32>(func_08B7C830(game, sink, answer, tail));
 }
 

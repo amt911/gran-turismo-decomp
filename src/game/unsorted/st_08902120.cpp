@@ -38,18 +38,18 @@ using namespace st_08902120;
 // segment `ray` (origin, direction) clipped to `box`, handing each leaf cell to 0x0890171C; returns 1 as soon as one answers non-zero.
 GT_FUNCTION(0x08902120u, func_08902120, Word, (Game &game, Ptr<Object_08900DE8> tree, Ptr<Object_088D2D10_1> query, Ptr<float> box, Ptr<Object_08902120_3> ray)) {
     GT_FRAME(0x600u);
-    const u32 span = frame.at(0u);          // t at entry, t at exit
-    const u32 near_point = frame.at(8u);
-    const u32 far_point = frame.at(0x14u);
+    GT_LOCAL(float[2], span, 0u);          // t at entry, t at exit
+    GT_LOCAL(Vector3, near_point, 8u);
+    GT_LOCAL(Vector3, far_point, 0x14u);
     const u32 lower_bounds = frame.at(0x20u);
     const u32 upper_bounds = frame.at(0x2Cu);
     const u32 stack = frame.at(0x38u);      // records of 0x2C bytes: t_min, t_max, node, cell, level, box[6]
 
-    if (func_08908260(game, box, address_of(ray->f0), span, span + 4u) == 0u) {
+    if (func_08908260(game, box, address_of(ray->f0), &span[0], &span[1]) == 0u) {
         return 0u;
     }
-    put_float(game, stack, float_at(game, span));
-    put_float(game, stack + 4u, float_at(game, span + 4u));
+    put_float(game, stack, span[0]);
+    put_float(game, stack + 4u, span[1]);
     put(game, stack + 0x10u, tree->f94 - 1u);
     for (u32 i = 0u; i < 6u; ++i) put(game, stack + 0x14u + i * 4u, bits(box[i]));
     put(game, stack + 8u, 0u);
@@ -60,9 +60,9 @@ GT_FUNCTION(0x08902120u, func_08902120, Word, (Game &game, Ptr<Object_08900DE8> 
         --depth;
         Ptr<Object_08902120_record> record = stack + static_cast<u32>(depth) * 0x2Cu;
         const float t_min = record->f0;
-        put_float(game, span, t_min);
+        span[0] = t_min;
         float t_max = record->f4;
-        put_float(game, span + 4u, t_max);
+        span[1] = t_max;
         u32 node = record->f8;
         s32 level = signed_of(record->f10);
         u32 cell = record->fC;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08902120u, func_08902120, Word, (Game &game, Ptr<Object_08900DE8> 
                 t_max = t;
                 ++depth;
                 ++record;
-                put_float(game, span + 4u, t);
+                span[1] = t;
                 node = first_node;
                 cell = first_cell;
             }
@@ -133,13 +133,13 @@ GT_FUNCTION(0x08902120u, func_08902120, Word, (Game &game, Ptr<Object_08900DE8> 
         const float x = ray->f0;
         const float y = ray->f4;
         const float z = ray->f8;
-        put_float(game, near_point, x + psp_mul(t_min, dx));
-        put_float(game, far_point, x + psp_mul(dx, t_max));
-        put_float(game, near_point + 4u, y + psp_mul(t_min, dy));
-        put_float(game, far_point + 4u, y + psp_mul(t_max, dy));
-        put_float(game, near_point + 8u, z + psp_mul(t_min, dz));
-        put_float(game, far_point + 8u, z + psp_mul(t_max, dz));
-        if (func_0890171C(game, tree, query, near_point, far_point, cell) != 0u) {
+        near_point.x = x + psp_mul(t_min, dx);
+        far_point.x = x + psp_mul(dx, t_max);
+        near_point.y = y + psp_mul(t_min, dy);
+        far_point.y = y + psp_mul(t_max, dy);
+        near_point.z = z + psp_mul(t_min, dz);
+        far_point.z = z + psp_mul(t_max, dz);
+        if (func_0890171C(game, tree, query, &near_point, &far_point, cell) != 0u) {
             return 1u;
         }
     } while (depth > 0);
@@ -173,18 +173,18 @@ GT_FUNCTION(0x08902554u, func_08902554, Word, (Game &game, Ptr<Object_08900DE8> 
     } else {
         const float ceiling = object->f30;
         const float x = position->x;
-        const u32 low_end = frame.at(0u);
-        const u32 high_end = frame.at(0xCu);
-        put_float(game, low_end, x);
+        GT_LOCAL(float[3], low_end, 0u);
+        GT_LOCAL(float[3], high_end, 0xCu);
+        low_end[0] = x;
         if (!(height < ceiling)) height = ceiling;
         const u32 last = object->f94 - 1u;
         const float z = position->z;
-        put_float(game, low_end + 4u, height);
-        put_float(game, high_end, x);
-        put_float(game, high_end + 4u, floor);
-        put_float(game, high_end + 8u, z);
-        put_float(game, low_end + 8u, z);
-        return func_08901DB8(game, object, query, address_of(object->f20), low_end, high_end, 0u, last, 0u);
+        low_end[1] = height;
+        high_end[0] = x;
+        high_end[1] = floor;
+        high_end[2] = z;
+        low_end[2] = z;
+        return func_08901DB8(game, object, query, address_of(object->f20), &low_end[0], &high_end[0], 0u, last, 0u);
     }
 }
 
@@ -193,17 +193,17 @@ GT_FUNCTION(0x08902554u, func_08902554, Word, (Game &game, Ptr<Object_08900DE8> 
 GT_FUNCTION(0x089030ECu, func_089030EC, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> query, Ptr<Object_088FA58C_2> from, Ptr<Object_088FA58C_3> to)) {
     u32 result = 0u;
     GT_FRAME(0x50u);
-    const u32 delta = frame.at(0u);
+    GT_LOCAL(float[3], delta, 0u);
     const u32 segment = frame.at(0x18u);
 
     if (object->f8C != 0u) {
         const Ptr<Object_0890171C_grid> second_list = object->f90;
         if (second_list != 0u) {
             const Ptr<float> bounds = address_of(object->f20);
-            const u32 clipped = frame.at(0xCu);
-            if ((result = func_088FB8F8(game, bounds, delta, clipped, address_of(from->f0), address_of(to->f0))) != 0u) {
+            GT_LOCAL(Object_088FB8F8_2, clipped, 0xCu);
+            if ((result = func_088FB8F8(game, bounds, pointer_cast<Object_088FB8F8_1>(&delta[0]), &clipped, address_of(from->f0), address_of(to->f0))) != 0u) {
                 const u32 last = object->f94 - 1u;
-                return func_08901DB8(game, object, query, bounds, delta, clipped, 0u, last, 0u);
+                return func_08901DB8(game, object, query, bounds, &delta[0], &clipped.f0, 0u, last, 0u);
             }
             return result;
         }
@@ -212,11 +212,11 @@ GT_FUNCTION(0x089030ECu, func_089030EC, Word, (Game &game, Ptr<Object_08900DE8> 
     const float dx = float_at(game, to) - float_at(game, from);
     const float dy = to->f4 - from->f4;
     const float dz = dz_end - from->f8;
-    put_float(game, delta, dx);
-    put_float(game, delta + 4u, dy);
-    put_float(game, delta + 8u, dz);
+    delta[0] = dx;
+    delta[1] = dy;
+    delta[2] = dz;
     gt_libc_memmove(game, segment, address_of(from->f0), 12u);
-    gt_libc_memmove(game, segment + 12u, delta, 12u);
+    gt_libc_memmove(game, segment + 12u, pointer_cast<u8>(&delta[0]), 12u);
     return func_08908A14(game, query, object, segment);
 }
 
@@ -236,48 +236,48 @@ GT_FUNCTION(0x08904A8Cu, func_08904A8C, Void, (Game &game, Ptr<Object_088D2D2C> 
     const float span = func_08903568(game, track, 0u, following->f24, length);
     const float ratio = travelled / span;
 
-    const u32 origin = frame.at(0x78u);
-    const u32 step = frame.at(0x60u);
-    const u32 centre = frame.at(0x6Cu);
-    copy_vector_044(game, origin, current + 0xCu);
-    copy_vector_044(game, step, following + 0xCu);
-    copy_vector_044(game, centre, following + 0xCu);
+    GT_LOCAL(float, origin, 0x78u);
+    GT_LOCAL(float, step, 0x60u);
+    GT_LOCAL(float, centre, 0x6Cu);
+    copy_vector_044(game, address_of(origin), current + 0xCu);
+    copy_vector_044(game, address_of(step), following + 0xCu);
+    copy_vector_044(game, address_of(centre), following + 0xCu);
     // The centre point: origin + (following - origin) * ratio (0x08B4AA68 subtracts, 0x08B4A5E8 scales, 0x08B4AA34 adds).
-    func_08B4AA68(game, step, step, origin);
-    const u32 centre_step = frame.at(0x48u);
-    copy_vector_044(game, centre_step, step);
-    copy_vector_044(game, centre, step);
-    func_08B4A5E8(game, centre_step, ratio);
-    const u32 centre_sum = frame.at(0x54u);
-    copy_vector_044(game, centre_sum, centre_step);
-    func_08B4AA34(game, centre_sum, centre_sum, origin);
+    func_08B4AA68(game, &step, &step, &origin);
+    GT_LOCAL(float, centre_step, 0x48u);
+    copy_vector_044(game, address_of(centre_step), address_of(step));
+    copy_vector_044(game, address_of(centre), address_of(step));
+    func_08B4A5E8(game, &centre_step, ratio);
+    GT_LOCAL(float, centre_sum, 0x54u);
+    copy_vector_044(game, address_of(centre_sum), address_of(centre_step));
+    func_08B4AA34(game, &centre_sum, &centre_sum, &origin);
     const float lateral = input->f0;
-    copy_vector_044(game, centre, centre_sum);
+    copy_vector_044(game, address_of(centre), address_of(centre_sum));
 
     // The same interpolation on the edge of the side asked for.
     const u32 side = 0.0f <= lateral ? 0x18u : 0u;
-    const u32 edge_step = frame.at(0x3Cu);
-    copy_vector_044(game, origin, current + side);
-    copy_vector_044(game, edge_step, following + side);
-    func_08B4AA68(game, edge_step, edge_step, origin);
-    const u32 edge_scaled = frame.at(0x24u);
-    copy_vector_044(game, edge_scaled, edge_step);
-    func_08B4A5E8(game, edge_scaled, ratio);
-    const u32 edge_sum = frame.at(0x30u);
-    copy_vector_044(game, edge_sum, edge_scaled);
-    func_08B4AA34(game, edge_sum, edge_sum, origin);
+    GT_LOCAL(float, edge_step, 0x3Cu);
+    copy_vector_044(game, address_of(origin), current + side);
+    copy_vector_044(game, address_of(edge_step), following + side);
+    func_08B4AA68(game, &edge_step, &edge_step, &origin);
+    GT_LOCAL(float, edge_scaled, 0x24u);
+    copy_vector_044(game, address_of(edge_scaled), address_of(edge_step));
+    func_08B4A5E8(game, &edge_scaled, ratio);
+    GT_LOCAL(float, edge_sum, 0x30u);
+    copy_vector_044(game, address_of(edge_sum), address_of(edge_scaled));
+    func_08B4AA34(game, &edge_sum, &edge_sum, &origin);
 
     // Unit vector from the centre to the edge, scaled by the offset and added to the centre.
-    const u32 across = frame.at(0x18u);
-    copy_vector_044(game, across, edge_sum);
-    func_08B4AA68(game, across, across, centre);
-    const u32 direction = frame.at(0x84u);
-    copy_vector_044(game, direction, across);
-    const float squared = func_08B4A720(game, direction);
-    func_08B4A5E8(game, direction, 1.0f / std::sqrt(squared));
+    GT_LOCAL(float, across, 0x18u);
+    copy_vector_044(game, address_of(across), address_of(edge_sum));
+    func_08B4AA68(game, &across, &across, &centre);
+    GT_LOCAL(Vector3, direction, 0x84u);
+    copy_vector_044(game, address_of(direction), address_of(across));
+    const float squared = func_08B4A720(game, &direction);
+    func_08B4A5E8(game, &direction.x, 1.0f / std::sqrt(squared));
     const u32 offset = frame.at(0xCu);
     const float distance = std::fabs(float(input->f0));
-    copy_vector_044(game, offset, direction);
+    copy_vector_044(game, offset, address_of(direction));
     func_08B4A5E8(game, offset, distance);
     const u32 point = frame.at(0u);
     const u32 x = word(game, offset);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08904A8Cu, func_08904A8C, Void, (Game &game, Ptr<Object_088D2D2C> 
     put(game, point, x);
     put(game, point + 4u, y);
     put(game, point + 8u, z);
-    func_08B4AA34(game, point, point, centre);
+    func_08B4AA34(game, point, point, &centre);
 
     const float height = float_at(game, point + 4u) + 3.0f;
     const u32 final_z = word(game, point + 8u);
@@ -298,10 +298,10 @@ GT_FUNCTION(0x08904A8Cu, func_08904A8C, Void, (Game &game, Ptr<Object_088D2D2C> 
     bits(out->f0.x) = final_x;
     out->f0.y = height;
 
-    const u32 hit = frame.at(0x90u);
-    put(game, hit + 0x34u, 0xFFFFFFFFu);
-    put(game, hit + 0x30u, 0u);
-    if (func_08904A04(game, track, hit, address_of(out->f0)) != 0u) bits(out->f0.y) = word(game, hit + 4u);
+    GT_LOCAL(Object_088D2D10_1, hit, 0x90u);
+    hit.f34 = 0xFFFFFFFFu;
+    hit.f30 = 0u;
+    if (func_08904A04(game, track, &hit, address_of(out->f0)) != 0u) bits(out->f0.y) = bits(hit.f4);
 }
 
 // Releases what the resource at self+0x48 holds (0x08AF98F0 / 0x08AF771C); then, if the block at self+0xA8 is tagged

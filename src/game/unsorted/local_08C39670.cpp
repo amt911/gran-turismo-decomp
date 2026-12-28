@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -20,25 +22,26 @@ namespace {
 // handed to 0x08A7C5C8(this, that pointer), and the pointer is released. v0 = the release's.
 void build_record_object(Game &game, u32 self, u32 a1, u32 from, u32 to, u32 vtable) {
     GT_FRAME(0x40u);
-    const u32 local = frame.at(8u);
-    const u32 pointer = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A69B3C, local, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, pointer, 4u);
     const u32 from0 = word(game, from);
     const u32 from1 = word(game, from + 4u);
     const u32 to0 = word(game, to);
     const u32 to1 = word(game, to + 4u);
-    func_08A69B3C(game, local, a1);
+    func_08A69B3C(game, &local, a1);
     const u32 block = func_08A5BC20(game, 0x24u, 4u);
-    func_08A80214(game, block, local);
+    func_08A80214(game, block, address_of(local));
     put(game, block, vtable);
     put(game, block + 0x18u, from1);
     put(game, block + 0x14u, from0);
     put(game, block + 0x20u, to1);
     put(game, block + 0x1Cu, to0);
-    func_08A69D68(game, local);
-    put(game, frame.at(0u), block);
-    func_08A5D414(game, pointer, frame.at(0u));
-    func_08A7C5C8(game, self, pointer);
-    gt_core_holder_destroy(game, pointer);
+    func_08A69D68(game, &local.f0);
+    local_0 = block;
+    func_08A5D414(game, &pointer.f0, address_of(local_0));
+    func_08A7C5C8(game, self, &pointer);
+    gt_core_holder_destroy(game, &pointer.f0);
 }
 
 } // namespace

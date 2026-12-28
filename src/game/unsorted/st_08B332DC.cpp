@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B332DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -52,11 +53,12 @@ GT_FUNCTION(0x08B33A7Cu, func_08B33A7C, Word, (Game &game, u32 object)) {
 // word at 0x08D69270 into 0x08CE0DA0 before 0x08B34D80.
 GT_FUNCTION(0x08B34228u, func_08B34228, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    func_08B34DA8(game, frame.at(0u));
-    func_08B34D40(game, frame.at(0u));
+    GT_LOCAL(Object_08B2C2C8, local_0, 0u);
+    func_08B34DA8(game, &local_0);
+    func_08B34D40(game, &local_0);
     const u32 negated = 0u - word(game, 0x08D69270u);
     put(game, 0x08CE0DA0u, negated);
-    func_08B34D80(game, frame.at(0u));
+    func_08B34D80(game, &local_0);
     func_08B34DA0(game);
 }
 
@@ -66,13 +68,14 @@ GT_FUNCTION(0x08B34228u, func_08B34228, Void, (Game &game)) {
 GT_FUNCTION(0x08B34270u, func_08B34270, Word, (Game &game, u32, u32 mode)) {
     {
         GT_FRAME(0x20u);
+        GT_LOCAL(Object_08B2C2C8, local_0, 0u);
         if (mode == 1u) {
-            func_08B34DA8(game, frame.at(0u));
-            func_08B34D40(game, frame.at(0u));
+            func_08B34DA8(game, &local_0);
+            func_08B34D40(game, &local_0);
             const u32 count = word(game, 0x08D69270u) + 1u;
             put(game, 0x08CE0DA0u, count);
             put(game, 0x08D69270u, count);
-            func_08B34D80(game, frame.at(0u));
+            func_08B34D80(game, &local_0);
             func_08B34DA0(game);
         } else if (mode == 2u || signed_of(mode) < 0) {
             func_08B34228(game);

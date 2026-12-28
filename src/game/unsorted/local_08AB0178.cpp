@@ -51,11 +51,13 @@ GT_FUNCTION(0x08ACAE20u, func_08ACAE20, Word, (Game &game, u32, u32 file, Ptr<u3
 // stream `to` and the format `form` to 0x08B7F220.
 GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, u32 text, u32 form, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
     GT_FRAME(0x90u);
-    put(game, frame.at(0x7Cu), value3);
-    put(game, frame.at(0x80u), value4);
-    put(game, frame.at(0x84u), value5);
-    put(game, frame.at(0x88u), value6);
-    put(game, frame.at(0x8Cu), value7);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[5], local_7C, 0x7Cu);
+    local_7C[0] = value3;
+    local_7C[1] = value4;
+    local_7C[2] = value5;
+    local_7C[3] = value6;
+    local_7C[4] = value7;
     put(game, frame.at(4u), text);
     put(game, frame.at(0x14u), text);
     put16(game, frame.at(0x10u), 4u);
@@ -65,8 +67,8 @@ GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, u32 text, u32
     put(game, frame.at(8u), length);
     put(game, frame.at(0x34u), 0u);
     put(game, frame.at(0x48u), 0u);
-    put(game, frame.at(0u), frame.at(0x7Cu));
-    return func_08B7F220(game, to, frame.at(4u), form, frame.at(0x7Cu));
+    local_0 = address_of(local_7C[0]);
+    return func_08B7F220(game, to, frame.at(4u), form, address_of(local_7C[0]));
 }
 
 // Stores the word answered by slot 0x4C of the object at `source` into self+0x14 and returns it.

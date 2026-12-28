@@ -21,14 +21,15 @@ namespace {
 // virtual method at +0x50, and releases the temporary holder through the constructor and cleanup calls.
 u32 or_pair_into_string(Game &game, u32 klass, u32 build, u32 self, u32 destination, u32 list) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, list);
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult answer = call_virtual(game, object, 0x50u, {object});
-    adhoc_new_long_object(game, frame.at(0u), destination, low | answer.v0, high | answer.v1);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, destination, low | answer.v0, high | answer.v1);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
@@ -37,6 +38,7 @@ u32 or_pair_into_string(Game &game, u32 klass, u32 build, u32 self, u32 destinat
 // func_08A76AA0 for a node in the frame, releases a non-zero node, and destroys the temporary.
 GT_FUNCTION(0x089F240Cu, func_089F240C, Void, (Game &game, u32 map, Ptr<Object_089F240C_1> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 tree = holder->f0;
     if (tree == 0u) {
         gt_core_holder_reset(game, map, 0u);
@@ -47,10 +49,10 @@ GT_FUNCTION(0x089F240Cu, func_089F240C, Void, (Game &game, u32 map, Ptr<Object_0
         gt_core_holder_reset(game, map, holder->f0);
         return;
     }
-    func_08A76AA0(game, frame.at(0u));
-    const u32 node = word(game, frame.at(0u));
+    func_08A76AA0(game, address_of(local_0));
+    const u32 node = local_0;
     if (node != 0u) gt_core_holder_reset(game, map, node);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Builds the string 0x08CB0080 for destination from self and list, then releases the temporary holder.

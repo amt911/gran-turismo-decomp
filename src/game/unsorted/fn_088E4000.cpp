@@ -581,6 +581,8 @@ GT_FUNCTION(0x088E5DC4u, func_088E5DC4, Word, (Game &game, Ptr<Object_088DE24C_2
 
 GT_FUNCTION(0x088E60B4u, func_088E60B4, Void, (Game &game, Ptr<Object_088E60B4> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     gt_libc_page_heap_heap_lock(game, self->f0 + 0xC4u);
     if (self->f4 != 0u) gt_libc_page_heap_heap_lock(game, self->f4 + 0xC4u);
     const auto unlock = [&] {
@@ -599,12 +601,12 @@ GT_FUNCTION(0x088E60B4u, func_088E60B4, Void, (Game &game, Ptr<Object_088E60B4> 
         unlock();
         return;
     }
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
+    local_0 = 0u;
+    local_4 = 0u;
     u32 second = 0u;
     if (func_088ECA38(game, self->f0) == 0u) {
         const Ptr<Object_088EC56C_2> holder = self->f0;
-        second = call_virtual(game, holder, 0x54u, {holder, entry, frame.at(0u), frame.at(4u)}).v0;
+        second = call_virtual(game, holder, 0x54u, {holder, entry, address_of(local_0), address_of(local_4)}).v0;
     }
     Ptr<Object_088EC56C_2> host = self->f0;
     if (second != 0u) {
@@ -616,7 +618,7 @@ GT_FUNCTION(0x088E60B4u, func_088E60B4, Void, (Game &game, Ptr<Object_088E60B4> 
     if (callback != 0u) {
         put(game, frame.at(8u), 0u);
         put(game, frame.at(0xCu), host->fC0);
-        const u32 cursor = word(game, frame.at(4u));
+        const u32 cursor = local_4;
         put(game, frame.at(0x18u), 0xFFFFFFFFu);
         put(game, frame.at(0x14u), entry->f4);
         put8(game, frame.at(0x20u), 0u);
@@ -625,7 +627,7 @@ GT_FUNCTION(0x088E60B4u, func_088E60B4, Void, (Game &game, Ptr<Object_088E60B4> 
             put(game, frame.at(0x1Cu), 0u);
             call_pointer(game, callback, {0u, frame.at(8u), host->fBC, host});
         } else {
-            put(game, frame.at(0x10u), word(game, frame.at(0u)));
+            put(game, frame.at(0x10u), local_0);
             put(game, frame.at(0x1Cu), cursor);
             func_088EDD5C(game, host, second, frame.at(8u));
         }

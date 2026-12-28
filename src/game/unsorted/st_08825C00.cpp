@@ -89,23 +89,23 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
     put(game, frame.at(0x20u), name3);
     put(game, frame.at(0x24u), name4);
     if (count <= 0) return;
-    const u32 spec = frame.at(0x28u);
-    func_0893600C(game, spec);
+    GT_LOCAL(Object_0892C9F0, spec, 0x28u);
+    func_0893600C(game, &spec);
     const u64 code = func_0883B848(game, value);
-    func_08935B10(game, spec, static_cast<u32>(count), static_cast<u32>(code), static_cast<u32>(code >> 32));
+    func_08935B10(game, address_of(spec), static_cast<u32>(count), static_cast<u32>(code), static_cast<u32>(code >> 32));
     u32 source;
     u32 text;
     u32 name;
     u32 allocator;
     u32 scratch;
-    if (func_08932944(game, spec) == 0u) {
+    if (func_08932944(game, pointer_cast<Object_08932944>(&spec)) == 0u) {
         source = frame.at(0xCu);
         text = frame.at(0x10u);
         name = 0x08C9C45Cu;
         allocator = frame.at(3u);
         scratch = frame.at(1u);
     } else {
-        const u32 kind = func_08932890(game, spec);
+        const u32 kind = func_08932890(game, pointer_cast<Object_08932890>(&spec));
         source = frame.at(4u);
         text = frame.at(8u);
         name = word(game, frame.at(0x14u) + kind * 4u);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A57CB0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A9.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/types/shared.hpp"
@@ -20,18 +21,19 @@ using namespace structured;
 GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 self, u32 a1, u32 kind, Ptr<Object_08A57CB0_3> source)) {
     {
         GT_FRAME(0x30u);
+        GT_LOCAL(u32, local_0, 0u);
         if (kind == 1u) {
-            const u32 slot = frame.at(4u);
-            func_08A57854(game, frame.at(0u), a1);
-            const Ptr<Object_08A56504_1> target = word(game, frame.at(0u));
+            GT_LOCAL(u32, slot, 4u);
+            func_08A57854(game, &local_0, a1);
+            const Ptr<Object_08A56504_1> target = local_0;
             if (target == 0u) gt_core_null_object_check(game);
             const u32 object = source->f0;
             if (object == 0u) gt_core_null_object_check(game);
             const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
-            func_08A56784(game, slot, target, value);
-            if (self != slot) gt_core_holder_reset(game, self, word(game, slot));
-            gt_core_holder_destroy(game, slot);
-            return gt_core_holder_destroy(game, frame.at(0u));
+            func_08A56784(game, pointer_cast<Object_08A54104_1>(&slot), target, value);
+            if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
+            gt_core_holder_destroy(game, &slot);
+            return gt_core_holder_destroy(game, &local_0);
         }
     }
     return 1u;
@@ -77,46 +79,59 @@ GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<Object_08A56884>,
 // Varargs register-save prologue: spills a1-a3 and t0-t3 into the caller's frame slots sp+4..sp+0x1C.
 GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0x04u), a1);
-    put(game, frame.at(0x08u), a2);
-    put(game, frame.at(0x0Cu), a3);
-    put(game, frame.at(0x10u), a4);
-    put(game, frame.at(0x14u), a5);
-    put(game, frame.at(0x18u), a6);
-    put(game, frame.at(0x1Cu), a7);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    local_4 = a1;
+    local_8 = a2;
+    local_C = a3;
+    local_10 = a4;
+    local_14 = a5;
+    local_18 = a6;
+    local_1C = a7;
 }
 
 // Varargs register-save prologue: spills a2-a3 and t0-t3 into the caller's frame slots sp+8..sp+0x1C.
 GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0x08u), a2);
-    put(game, frame.at(0x0Cu), a3);
-    put(game, frame.at(0x10u), a4);
-    put(game, frame.at(0x14u), a5);
-    put(game, frame.at(0x18u), a6);
-    put(game, frame.at(0x1Cu), a7);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    local_8 = a2;
+    local_C = a3;
+    local_10 = a4;
+    local_14 = a5;
+    local_18 = a6;
+    local_1C = a7;
 }
 
 // Constructor (self, value, ...): stores the variadic words a2-t3 in the frame, runs the base constructor 0x08A5CB28, sets the
 // vtable 0x08D74FDC and builds the frame block with 0x08A9E138, 0x08A9E20C and 0x08A9E848. Returns self.
 GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 value, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
     GT_FRAME(0x60u);
-    const u32 sp = frame.at(0u);
-    const u32 args = frame.at(0x48u);
-    const u32 block = frame.at(4u);
-    put(game, frame.at(0x48u), a2);
-    put(game, frame.at(0x4Cu), a3);
-    put(game, frame.at(0x50u), a4);
-    put(game, frame.at(0x54u), a5);
-    put(game, frame.at(0x58u), a6);
-    put(game, frame.at(0x5Cu), a7);
+    GT_LOCAL(u32, sp, 0u);
+    GT_LOCAL(u32[6], args, 0x48u);
+    GT_LOCAL(Object_08A9E0F4, block, 4u);
+    args[0] = a2;
+    args[1] = a3;
+    args[2] = a4;
+    args[3] = a5;
+    args[4] = a6;
+    args[5] = a7;
     func_08A5CB28(game);
     *self = 0x08D74FDCu;
-    func_08A9E138(game, block, self);
-    put(game, sp, args);
-    func_08A9E20C(game, block, value, args);
-    put(game, block, 0x08CD48E0u);
-    func_08A9E848(game, block);
+    func_08A9E138(game, &block, self);
+    sp = address_of(args[0]);
+    func_08A9E20C(game, pointer_cast<Object_08A9E20C>(&block), value, address_of(args[0]));
+    block.f0 = 0x08CD48E0u;
+    func_08A9E848(game, &block.f0);
     return self;
 }
 

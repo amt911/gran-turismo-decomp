@@ -32,13 +32,13 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
     const Ptr<Vector3> side = address_of(result->fC);
     GT_FRAME(0x110u);
     const u32 relative = frame.at(0u);    // 2D: edge start - from
-    const u32 sweep = frame.at(8u);       // 2D: to - from
+    GT_LOCAL(float[2], sweep, 8u);       // 2D: to - from
     const u32 edge = frame.at(0x10u);     // 2D: edge end - edge start
-    const u32 projected = frame.at(0x18u);  // the unit normal, projected
-    const u32 offset = frame.at(0x24u);
-    const u32 sum = frame.at(0x30u);
-    const u32 middle = frame.at(0x3Cu);
-    const u32 list = frame.at(0x48u);
+    GT_LOCAL(float[3], projected, 0x18u);  // the unit normal, projected
+    GT_LOCAL(float, offset, 0x24u);
+    GT_LOCAL(float, sum, 0x30u);
+    GT_LOCAL(Vector3, middle, 0x3Cu);
+    GT_LOCAL(u32[3], list, 0x48u);
     const u32 normal = frame.at(0x54u);
     const u32 ground = frame.at(0x60u);
     const u32 query = frame.at(0x90u);
@@ -53,24 +53,24 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
     side->z = 0.0f;
     result->f2C = 0u;
     if (func_088DB5C4(game, holder->f0) == 0u) return;
-    copy_vector(game, sum, from);
+    copy_vector(game, address_of(sum), from);
     put(game, query + 4u, 0xFFFFFFFFu);
     put(game, query, 0u);
-    func_08B4AA34(game, sum, sum, address_of(to->f0));
-    copy_vector(game, middle, sum);
-    func_08B4A5E8(game, middle, 0.5f);
-    put_float(game, middle + 4u, float_at(game, middle + 4u) + 2.0f);
+    func_08B4AA34(game, &sum, &sum, address_of(to->f0));
+    copy_vector(game, address_of(middle), address_of(sum));
+    func_08B4A5E8(game, &middle.x, 0.5f);
+    middle.y = middle.y + 2.0f;
     const Ptr<Object_08898918_1> ground_owner = func_088DB5C4(game, holder->f0);
-    if (func_088FAB84(game, ground_owner, ground, middle) == 0u) return;
+    if (func_088FAB84(game, ground_owner, ground, &middle) == 0u) return;
     const Ptr<Object_088FAD1C_1> list_owner = func_088DB5C4(game, holder->f0);
     func_088FAD1C(game, found, list_owner, query);
     Ptr<s16> cursor = word(game, found + 4u);
     const Ptr<Object_088D351C_vertices> vertices = word(game, found);
     const u32 end = word(game, found + 8u);
     put(game, direction_slot, result + 0x18u);
-    put(game, list, vertices);
-    put(game, list + 4u, cursor);
-    put(game, list + 8u, end);
+    list[0] = vertices;
+    list[1] = cursor;
+    list[2] = end;
 
     while (cursor < end && vertices != 0u) {
         const s32 index = *cursor;
@@ -80,15 +80,15 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
         u32 next = vertex + 0x10u;
         if (link < 0) next += static_cast<u32>(link) << 4;
 
-        put_float(game, sweep, to->f0 - from->f0);
-        put_float(game, sweep + 4u, to->f8 - from->f8);
+        sweep[0] = to->f0 - from->f0;
+        sweep[1] = to->f8 - from->f8;
         put_float(game, edge, float_at(game, next) - vertices->f0[index].f0);
         put_float(game, edge + 4u, float_at(game, next + 8u) - vertices->f0[index].f8);
-        const float denominator = func_08B4ABEC(game, sweep, edge);
+        const float denominator = func_08B4ABEC(game, pointer_cast<Object_088AB868_2>(&sweep[0]), edge);
         if (denominator == 0.0f) continue;
         put_float(game, relative, vertices->f0[index].f0 - from->f0);
         put_float(game, relative + 4u, vertices->f0[index].f8 - from->f8);
-        const float along_sweep = func_08B4ABEC(game, relative, sweep);
+        const float along_sweep = func_08B4ABEC(game, relative, pointer_cast<Object_088AB868_2>(&sweep[0]));
         const float along_edge = func_08B4ABEC(game, relative, edge);
         const float fraction = along_edge / denominator;
         if (fraction <= 0.0f) continue;
@@ -98,9 +98,9 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
         if (1.0f <= across) continue;
 
         result->f2C = 1u;
-        copy_vector(game, offset, to);
-        func_08B4AA68(game, offset, offset, address_of(from->f0));
-        copy_vector(game, result, offset);
+        copy_vector(game, address_of(offset), to);
+        func_08B4AA68(game, &offset, &offset, address_of(from->f0));
+        copy_vector(game, result, address_of(offset));
         func_08B4A5E8(game, address_of(result->f0.x), fraction);
         result->f28 = fraction;
         const float length = std::sqrt(func_08B4A720(game, address_of(result->f0)));
@@ -115,15 +115,15 @@ GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> 
         const float side_length = std::sqrt(func_08B4A720(game, side));
         func_08B4A5E8(game, address_of(side->x), 1.0f / side_length);
         copy_vector(game, normal, side);
-        func_08B4A560(game, sweep, fraction - 1.0f);
+        func_08B4A560(game, &sweep[0], fraction - 1.0f);
 
-        const float dot_x = psp_mul(float_at(game, normal), float_at(game, sweep));
-        const float dot_z = psp_mul(float_at(game, normal + 8u), float_at(game, sweep + 4u));
-        copy_vector(game, projected, side);
-        func_08B4A5E8(game, projected, dot_x + dot_z);
-        const float x = float_at(game, projected);
-        const float y = float_at(game, projected + 4u);
-        const float z = float_at(game, projected + 8u);
+        const float dot_x = psp_mul(float_at(game, normal), sweep[0]);
+        const float dot_z = psp_mul(float_at(game, normal + 8u), sweep[1]);
+        copy_vector(game, address_of(projected[0]), side);
+        func_08B4A5E8(game, &projected[0], dot_x + dot_z);
+        const float x = projected[0];
+        const float y = projected[1];
+        const float z = projected[2];
         put_float(game, normal, x);
         result->f18 = -x;
         const Ptr<Object_088D351C_direction> direction = word(game, direction_slot);

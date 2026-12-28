@@ -165,15 +165,17 @@ GT_FUNCTION(0x08A00BF4u, func_08A00BF4, Word, (Game &game, Ptr<Object_08A00B0C> 
 // to the two measures. Returns the number of nodes measured.
 GT_FUNCTION(0x08A01014u, func_08A01014, Word, (Game &game, Ptr<Object_08A01014> object, Ptr<float> largest_first, Ptr<float> largest_second)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     u32 count = 0u;
     Ptr<Object_08808D54> node = object->fF4;
     while (node != 0u) {
         if ((node->fE0 & 0x1000u) == 0u) {
             ++count;
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, frame.at(0u), frame.at(4u));
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_0, &local_4);
             float first = *largest_first;
-            const float measured_first = float_at(game, frame.at(0u));
-            const float measured_second = float_at(game, frame.at(4u));
+            const float measured_first = local_0;
+            const float measured_second = local_4;
             if (first < measured_first) first = measured_first;
             *largest_first = first;
             float second = *largest_second;
@@ -189,10 +191,10 @@ GT_FUNCTION(0x08A01014u, func_08A01014, Word, (Game &game, Ptr<Object_08A01014> 
 // destroys it. Returns a0.
 GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> object, Ptr<Object_08A03ABC_1> table, u32 index)) {
     GT_FRAME(0x20u);
-    const u32 holder = frame.at(0u);
-    adhoc_new_float_object(game, holder, table->f20[index]);
-    func_08A76ABC(game, object, holder);
-    gt_core_holder_destroy(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    adhoc_new_float_object(game, address_of(holder), table->f20[index]);
+    func_08A76ABC(game, object, &holder);
+    gt_core_holder_destroy(game, &holder);
     return object;
 }
 

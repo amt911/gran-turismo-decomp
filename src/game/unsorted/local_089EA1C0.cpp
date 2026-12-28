@@ -56,6 +56,16 @@ void hold_cell(Game &game, u32 holder_slot, u32 temp_slot, u32 scratch_slot, u32
 // delegates. Arguments: the window object (self) and the owner that supplies the frame time scale.
 GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_08809BB0_1> owner)) {
     GT_FRAME(0xA0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
+    GT_LOCAL(u32, local_38, 0x38u);
+    GT_LOCAL(u32, local_3C, 0x3Cu);
 
     // ---- 0x1DC: a flagged window is rebuilt cell by cell, then an empty one is reset.
     if (self->f1DC != 0u) {
@@ -119,7 +129,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         // 0x3A0: the step of one cell plus its half extent, and the four window edges func_0899A9E4 fills.
         const float x_step = self->f150.f8[0u].f8 + as_float(s16_at(game, self + 0x128u));
         const float y_step = self->f150.f14 + as_float(s16_at(game, self + 0x12Au));
-        func_0899A9E4(game, self, frame.at(0x20u), frame.at(0x24u), frame.at(0x28u), frame.at(0x2Cu));
+        func_0899A9E4(game, self, address_of(local_20), address_of(local_24), address_of(local_28), address_of(local_2C));
 
         // 0x3E0: one-frame steps for both axes (f20 / f21) and the current X.
         const float x_max = func_089E56D4(game, self);
@@ -150,9 +160,9 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         } else {
             const u32 count = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
             const float x_position = float_at(game, self + 0x194u);
-            const float first_edge = -x_position - as_float(static_cast<s32>(word(game, frame.at(0x20u))));
+            const float first_edge = -x_position - as_float(static_cast<s32>(local_20));
             const float second_edge =
-                (x_max - x_position) + as_float(static_cast<s32>(word(game, frame.at(0x24u))));
+                (x_max - x_position) + as_float(static_cast<s32>(local_24));
             const float span = psp_mul(x_step, as_float(static_cast<s32>(count))) + self->f150.f8[0u].f8;
             if (span < first_edge) {
                 self->f1B8 = count + truncated_word((first_edge - span) / x_step) + 1u;
@@ -201,9 +211,9 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         } else {
             const u32 count = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
             const float y_position = float_at(game, self + 0x198u);
-            const float first_edge = -y_position - as_float(static_cast<s32>(word(game, frame.at(0x28u))));
+            const float first_edge = -y_position - as_float(static_cast<s32>(local_28));
             const float second_edge =
-                (y_max - y_position) + as_float(static_cast<s32>(word(game, frame.at(0x2Cu))));
+                (y_max - y_position) + as_float(static_cast<s32>(local_2C));
             const float span = psp_mul(y_step, as_float(static_cast<s32>(count))) + self->f150.f14;
             if (span < first_edge) {
                 self->f1C0 = count + truncated_word((first_edge - span) / y_step) + 1u;
@@ -240,13 +250,13 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
             const float y_origin = float_at(game, self + 0x198u);  // f21
             float cell_x = 0.0f;                                  // f26: the current cell's x
             float cell_y = y_origin + psp_mul(y_step, as_float(static_cast<s32>(row_first))) +
-                           as_float(static_cast<s32>(word(game, frame.at(0x28u))));  // f27
+                           as_float(static_cast<s32>(local_28));  // f27
             u32 column_end = self->f1BC;
             float y_base = self->f150.f14;
             for (;;) {
                 u32 column = self->f1B8;
                 cell_x = float_at(game, self + 0x194u) + psp_mul(x_step, as_float(static_cast<s32>(column))) +
-                         as_float(static_cast<s32>(word(game, frame.at(0x20u))));
+                         as_float(static_cast<s32>(local_20));
                 if (!less(column_end, column)) {
                     for (;;) {
                         if (less(column, self->f150.f4) && less(row, bits(self->f150.f8[0u].f0))) {
@@ -303,10 +313,10 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         if (static_cast<s32>(self->f1A4) < 0) {
             func_089E6D0C(game, self, self->f19C, self->f150.f0 & 1u);
         }
-        const u32 low_holder = frame.at(0x30u);   // s7
-        const u32 high_holder = frame.at(0x34u);  // fp
-        func_08A983D8(game, low_holder, 0x08CF6ED8u);
-        func_08A983D8(game, high_holder, 0x08CF6ED8u);
+        GT_LOCAL(u32, low_holder, 0x30u);   // s7
+        GT_LOCAL(u32, high_holder, 0x34u);  // fp
+        func_08A983D8(game, &low_holder, 0x08CF6ED8u);
+        func_08A983D8(game, &high_holder, 0x08CF6ED8u);
 
         // ---- 0x9E8: the cells of the new window that were already visible count down (func_089E716C, func_089E7020);
         // the ones outside the previous window are marked and placed.
@@ -330,7 +340,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
                             const u32 remaining = countdown - 1u;
                             if (static_cast<s32>(countdown) > 0) {
                                 if (remaining == 0u) {
-                                    hold_cell(game, high_holder, frame.at(0x1Cu), frame.at(0x18u), cell);
+                                    hold_cell(game, address_of(high_holder), address_of(local_1C), frame.at(0x18u), cell);
                                 }
                                 func_089E7020(game, self, cell, remaining);
                             }
@@ -339,7 +349,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
                             func_089E7020(game, self, cell, 0u);
                             if (func_089E7520(game, self, cell) != 0u &&
                                 func_089E7340(game, self, cell) != 0u) {
-                                hold_cell(game, low_holder, frame.at(0x14u), frame.at(0x10u), cell);
+                                hold_cell(game, address_of(low_holder), address_of(local_14), frame.at(0x10u), cell);
                             }
                         }
                         column_end = self->f1BC;
@@ -375,7 +385,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
                             func_089E7020(game, self, cell, 0u);
                             if (func_089E7520(game, self, cell) != 0u &&
                                 func_089E7340(game, self, cell) != 0u) {
-                                hold_cell(game, low_holder, frame.at(0x0Cu), frame.at(0x08u), cell);
+                                hold_cell(game, address_of(low_holder), address_of(local_C), frame.at(0x08u), cell);
                             }
                         }
                         if (!still_visible) old_column_end = self->f1CC;
@@ -391,38 +401,38 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         }
 
         // ---- 0xAE00: the two delegates of the window itself, each a value object with a delay in its +0x18.
-        if (self->f188 != 0u && word(game, low_holder) != 0u) {
-            const u32 box = frame.at(0x38u);  // s3
-            func_08A98C1C(game, box, 1u);
-            const u32 inner = word(game, word(game, box) + 0x14u);
-            if (inner != low_holder) {
-                (void)gt_core_holder_reset(game, inner, word(game, low_holder));
+        if (self->f188 != 0u && low_holder != 0u) {
+            GT_LOCAL(u32, box, 0x38u);  // s3
+            func_08A98C1C(game, &box, 1u);
+            const u32 inner = word(game, box + 0x14u);
+            if (inner != address_of(low_holder)) {
+                (void)gt_core_holder_reset(game, inner, low_holder);
             }
-            func_0899C97C(game, frame.at(0x3Cu), owner, self, self + 0x188u, box);
-            const Ptr<Object_089EA1C0_value> value = word(game, frame.at(0x3Cu));
+            func_0899C97C(game, address_of(local_3C), owner, self, self + 0x188u, address_of(box));
+            const Ptr<Object_089EA1C0_value> value = local_3C;
             if (value == 0u) gt_core_null_object_check(game);
             value->f18 = 0x0Au;
-            func_0897783C(game, owner->f14, frame.at(0x3Cu));
-            (void)gt_core_holder_destroy(game, frame.at(0x3Cu));
-            (void)gt_core_holder_destroy(game, box);
+            func_0897783C(game, owner->f14, &local_3C);
+            (void)gt_core_holder_destroy(game, &local_3C);
+            (void)gt_core_holder_destroy(game, &box);
         }
-        if (self->f184 != 0u && word(game, high_holder) != 0u) {
-            const u32 box = frame.at(0x3Cu);  // s3
-            func_08A98C1C(game, box, 1u);
-            const u32 inner = word(game, word(game, box) + 0x14u);
-            if (inner != high_holder) {
-                (void)gt_core_holder_reset(game, inner, word(game, high_holder));
+        if (self->f184 != 0u && high_holder != 0u) {
+            GT_LOCAL(u32, box, 0x3Cu);  // s3
+            func_08A98C1C(game, &box, 1u);
+            const u32 inner = word(game, box + 0x14u);
+            if (inner != address_of(high_holder)) {
+                (void)gt_core_holder_reset(game, inner, high_holder);
             }
-            func_0899C97C(game, frame.at(0x38u), owner, self, self + 0x184u, box);
-            const Ptr<Object_089EA1C0_value_v2> value = word(game, frame.at(0x38u));
+            func_0899C97C(game, address_of(local_38), owner, self, self + 0x184u, address_of(box));
+            const Ptr<Object_089EA1C0_value_v2> value = local_38;
             if (value == 0u) gt_core_null_object_check(game);
             value->f18 = 0x14u;
-            func_0897783C(game, owner->f14, frame.at(0x38u));
-            (void)gt_core_holder_destroy(game, frame.at(0x38u));
-            (void)gt_core_holder_destroy(game, box);
+            func_0897783C(game, owner->f14, &local_38);
+            (void)gt_core_holder_destroy(game, &local_38);
+            (void)gt_core_holder_destroy(game, &box);
         }
-        (void)gt_core_holder_destroy(game, high_holder);
-        (void)gt_core_holder_destroy(game, low_holder);
+        (void)gt_core_holder_destroy(game, &high_holder);
+        (void)gt_core_holder_destroy(game, &low_holder);
     }
 
     // ---- 0xAF38: the selected-cell delegate (self[0x18C]) when the selection changed.
@@ -431,26 +441,26 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         if (!less(current, 0u)) {
             const u32 previous = self->f1A0;
             if (current != previous) {
-                const u32 box = frame.at(0x38u);
-                func_08A98C1C(game, box, 2u);
-                const u32 first_slot = frame.at(0x04u);
-                const u32 inner = word(game, word(game, box) + 0x14u);
-                adhoc_new_integer_object(game, first_slot, current);
-                if (inner != first_slot) {
-                    (void)gt_core_holder_reset(game, inner, word(game, first_slot));
+                GT_LOCAL(u32, box, 0x38u);
+                func_08A98C1C(game, &box, 2u);
+                GT_LOCAL(u32, first_slot, 4u);
+                const u32 inner = word(game, box + 0x14u);
+                adhoc_new_integer_object(game, address_of(first_slot), current);
+                if (inner != address_of(first_slot)) {
+                    (void)gt_core_holder_reset(game, inner, first_slot);
                 }
-                (void)gt_core_holder_destroy(game, first_slot);
-                const u32 second_slot = word(game, word(game, box) + 0x14u) + 4u;
-                adhoc_new_integer_object(game, frame.at(0u), previous);
-                if (second_slot != frame.at(0u)) {
-                    (void)gt_core_holder_reset(game, second_slot, word(game, frame.at(0u)));
+                (void)gt_core_holder_destroy(game, &first_slot);
+                const u32 second_slot = word(game, box + 0x14u) + 4u;
+                adhoc_new_integer_object(game, address_of(local_0), previous);
+                if (second_slot != address_of(local_0)) {
+                    (void)gt_core_holder_reset(game, second_slot, local_0);
                 }
-                (void)gt_core_holder_destroy(game, frame.at(0u));
+                (void)gt_core_holder_destroy(game, &local_0);
                 self->f1A0 = current;
-                func_0899C97C(game, frame.at(0x3Cu), owner, self, self + 0x18Cu, box);
-                func_0897783C(game, owner->f14, frame.at(0x3Cu));
-                (void)gt_core_holder_destroy(game, frame.at(0x3Cu));
-                (void)gt_core_holder_destroy(game, box);
+                func_0899C97C(game, address_of(local_3C), owner, self, self + 0x18Cu, address_of(box));
+                func_0897783C(game, owner->f14, &local_3C);
+                (void)gt_core_holder_destroy(game, &local_3C);
+                (void)gt_core_holder_destroy(game, &box);
             }
         }
     }

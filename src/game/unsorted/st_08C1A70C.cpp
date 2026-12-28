@@ -124,7 +124,8 @@ GT_FUNCTION(0x08C24790u, func_08C24790, Word, (Game &game, Ptr<Object_08AAFBB8> 
 // with the string, and destroys the string (0x08A5B9EC).
 GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> self, u32, Ptr<Object_08C2626C_2> object_holder, u32, Ptr<u32> text)) {
     GT_FRAME(0x20u);
-    func_08A76ABC(game, frame.at(0u), text);
+    GT_LOCAL(u32, local_0, 0u);
+    func_08A76ABC(game, address_of(local_0), text);
     const u32 object = object_holder->f0;
     const u32 pointer = self->f14;
     const u32 adjust = self->f18;
@@ -135,8 +136,8 @@ GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> 
     const Ptr<Object_08C2626C_target2> target2 = result + static_cast<u32>(signed_of(adjust2) >> 1);
     const u32 pointer2 = self->f1C;
     const u32 function2 = (adjust2 & 1u) != 0u ? word(game, target2->f0 + pointer2) : pointer2;
-    call_pointer(game, function2, {target2, frame.at(0u)});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_pointer(game, function2, {target2, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Resets the object a0: sets its vtable to 0x08CD4108, resets the part at +0xC (0x08C00860), destroys the part at +8

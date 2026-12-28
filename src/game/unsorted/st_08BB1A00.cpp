@@ -99,12 +99,13 @@ GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> a0, Ptr<u32>
     const Ptr<u32> last = a1;
     const u32 function = a2;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     for (Ptr<u32> cursor = first; cursor != last; ++cursor) {
         const Ptr<Object_08BB27BC_element> element = *cursor;
-        put(game, frame.at(0x0u), element);
+        local_0 = element;
         if (element != 0u) element->f10 += 1u;
-        call_pointer(game, function, {frame.at(0x0u)});
-        drop_reference_142(game.rt, game.ctx, word(game, frame.at(0x0u)), frame.at(0x4u));
+        call_pointer(game, function, {address_of(local_0)});
+        drop_reference_142(game.rt, game.ctx, local_0, frame.at(0x4u));
     }
 }
 
@@ -115,12 +116,13 @@ GT_FUNCTION(0x08BB295Cu, func_08BB295C, Void, (Game &game, Ptr<Object_08BB295C> 
     const Ptr<Object_08BB295C> last = a1;
     const u32 function = a2;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     for (Ptr<Object_08BB295C> node = first; node != last; node = func_08B5F16C(game, node)) {
         const Ptr<Object_08BB295C_element> element = node->f10;
-        put(game, frame.at(0x0u), element);
+        local_0 = element;
         if (element != 0u) element->f10 += 1u;
-        call_pointer(game, function, {frame.at(0x0u)});
-        drop_reference_142(game.rt, game.ctx, word(game, frame.at(0x0u)), frame.at(0x4u));
+        call_pointer(game, function, {address_of(local_0)});
+        drop_reference_142(game.rt, game.ctx, local_0, frame.at(0x4u));
     }
 }
 

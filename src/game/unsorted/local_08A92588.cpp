@@ -36,12 +36,16 @@ u32 build_entry(Game &game, u32 out, u32 key, u32 seed, u32 temporary, u32 resul
 // node at map+0x38 directly; the one at 0x08CF6F14 is never created.
 GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> map, Ptr<Object_08A92588_1> out, Ptr<u32> key)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_14, 0x14u);
     if (*key == word(game, 0x08CF6F08u)) {
         const Ptr<Object_08808D54> root = word(game, map + 0x38u);
         Ptr<Object_08808D54> chosen = 0u;
         if (root != 0u && root->f4 != 0u) chosen = root;
-        put(game, frame.at(0xCu), chosen);
-        return build_entry(game, out, key, frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
+        local_C = chosen;
+        return build_entry(game, out, key, address_of(local_C), frame.at(0x10u), address_of(local_14));
     }
     func_08A7D708(game, map, out, key);
     const u32 existing = out->f0;
@@ -55,8 +59,8 @@ GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> 
     if (*key != found_key) {
         call_virtual(game, node, 0x10Cu, {node, out, key});
     } else {
-        put(game, frame.at(0u), node);
-        build_entry(game, out, key, frame.at(0u), frame.at(4u), frame.at(8u));
+        local_0 = node;
+        build_entry(game, out, key, address_of(local_0), frame.at(4u), address_of(local_8));
     }
     return func_08A7BEBC(game, pointer_cast<Object_08808D54>(map), key, out);
 }

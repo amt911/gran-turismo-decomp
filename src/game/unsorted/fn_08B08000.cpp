@@ -1,4 +1,5 @@
 // Functions from 08B08000 on, in address order.
+#include "gt/types/08AC.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/08B0.hpp"
@@ -1163,53 +1164,55 @@ GT_FUNCTION(0x08B0B748u, func_08B0B748, Void, (Game &game, Ptr<Object_08B0B748> 
 // func_08B0C808(reader), whose v0/v1 are the result.
 GT_FUNCTION(0x08B0B8CCu, func_08B0B8CC, Word, (Game &game, Ptr<Object_08A3D710> self, u32 source)) {
     GT_FRAME(0x190u);
+    GT_LOCAL(u32[2], local_0, 0u);
+    GT_LOCAL(u32[2], local_8, 8u);
     const u32 reader = frame.at(0x50u);
     func_08B0B630(game, self);
     func_08B0CC04(game, reader);
     if (self->f8 != 0u) {
-        const u32 record = frame.at(0x20u);
+        GT_LOCAL(Object_08AC04B4_4, record, 0x20u);
         const u32 last = self->f10;
-        put(game, record, 1u);
-        put(game, record + 4u, self->fC);
-        put(game, record + 8u, last);
-        func_08B0C9AC(game, reader, source, record);
+        record.f0 = 1u;
+        record.f4 = self->fC;
+        record.f8 = last;
+        func_08B0C9AC(game, reader, source, &record);
     } else {
         func_08B0C99C(game, reader, source, 0u, 0u);
     }
     if (word(game, frame.at(0x54u)) != 0u) {
         return func_08B0C808(game, reader);
     }
-    const u32 header = frame.at(0x2Cu);
-    const u32 request = frame.at(0x18u);
-    put(game, request, header);
-    put(game, request + 4u, 0x10u);
-    func_08B0C650(game, reader, request);
-    if (__builtin_bswap32(word(game, header)) == 0x33627067u) {
+    GT_LOCAL(u32[4], header, 0x2Cu);
+    GT_LOCAL(u32[2], request, 0x18u);
+    request[0] = address_of(header[0]);
+    request[1] = 0x10u;
+    func_08B0C650(game, reader, address_of(request[0]));
+    if (__builtin_bswap32(header[0]) == 0x33627067u) {
         const u32 second = frame.at(0x3Cu);
-        const u32 request2 = frame.at(0x10u);
-        put(game, request2, second);
-        put(game, request2 + 4u, 0x10u);
-        func_08B0C650(game, reader, request2);
+        GT_LOCAL(u32[2], request2, 0x10u);
+        request2[0] = second;
+        request2[1] = 0x10u;
+        func_08B0C650(game, reader, address_of(request2[0]));
         u32 size = __builtin_bswap32((word(game, frame.at(0x44u))));
         const Ptr<Object_08B0B1F8> block = func_08B2B4D8(game, 0x10u, size);
-        const u32 values[8] = {word(game, frame.at(0x2Cu)), word(game, frame.at(0x30u)), word(game, frame.at(0x34u)),
-                               word(game, frame.at(0x38u)), word(game, frame.at(0x3Cu)), word(game, frame.at(0x40u)),
+        const u32 values[8] = {header[0], header[1], header[2],
+                               header[3], word(game, frame.at(0x3Cu)), word(game, frame.at(0x40u)),
                                word(game, frame.at(0x44u)), word(game, frame.at(0x48u))};
         // The original's swl/swr pairs at +3 / +0: on the little-endian guest both store the word as-is.
         for (u32 index = 0u; index < 8u; ++index) block->f0[index] = values[index];
         Ptr<Object_08B0B1D8> entry = address_of(block->f20);
         size -= 0x20u;
-        put(game, frame.at(0xCu), size);
-        put(game, frame.at(8u), entry);
-        func_08B0C650(game, reader, frame.at(8u));
+        local_8[1] = size;
+        local_8[0] = entry;
+        func_08B0C650(game, reader, address_of(local_8[0]));
         func_08B0B508(game, block);
         for (s32 index = 0; index < signed_of(__builtin_bswap32(block->f0[3u])); ++index) {
             const u32 amount = __builtin_bswap32(entry->f8);
             const u32 tag = __builtin_bswap32(entry->f4);
             ++entry;
-            put(game, frame.at(0u), tag);
-            put(game, frame.at(4u), (amount + 0xFu) & ~0xFu);
-            func_08B0C650(game, reader, frame.at(0u));
+            local_0[0] = tag;
+            local_0[1] = (amount + 0xFu) & ~0xFu;
+            func_08B0C650(game, reader, address_of(local_0[0]));
         }
         func_08B0B1F8(game, block, block);
         self->f4 = block;

@@ -35,29 +35,29 @@ GT_FUNCTION(0x0895C140u, func_0895C140, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x40u);
     const Ptr<Object_0893EB08> block = address_of(q->f270);
     if (block->f0 == 7u) (void)func_08948324(game, self);
-    const u32 slot = frame.at(0u);
+    GT_LOCAL(float, slot, 0u);
     for (u32 i = 0u; i != 2u; ++i) {
         const u32 a = 2u * i;
         const u32 b = a ^ 1u;
         if (block->f14[i] - 6u > 1u) continue;
-        put(game, slot, 0u);
+        bits(slot) = 0u;
         if (r->speed < std::bit_cast<float>(0x4031C71Du)) continue;
         float g;
-        if (func_0895B5B0(game, self, slot) != 0u) {
-            g = float_at(game, slot);
+        if (func_0895B5B0(game, self, &slot) != 0u) {
+            g = slot;
         } else {
             if (std::bit_cast<float>(0x42480001u) < r->speed) continue;
             g = r->f520;
-            put_float(game, slot, g);
+            slot = g;
             if (g < 0.0f) {
                 g = -g;
-                put_float(game, slot, g);
+                slot = g;
             }
-            g = hot::psp_mul(float_at(game, slot), std::bit_cast<float>(0x40747645u));
-            put_float(game, slot, g);
+            g = hot::psp_mul(slot, std::bit_cast<float>(0x40747645u));
+            slot = g;
             if (1.0f < g) {
                 g = 1.0f;
-                put_float(game, slot, g);
+                slot = g;
             }
         }
         const float amount = hot::psp_mul(block->f1C[i], g);
@@ -1080,29 +1080,32 @@ GT_FUNCTION(0x0895F41Cu, func_0895F41C, Void, (Game &game, Ptr<Car> self)) {
 // to 1, and added to float(word(body+8)+0x67C). Ends the first time it applies; v0 = 1 while looping, else the body word.
 GT_FUNCTION(0x0895F4ECu, func_0895F4EC, Void, (Game &game, Ptr<Object_08955774> body, Ptr<Object_08955774> track)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float[3], local_4, 4u);
+    GT_LOCAL(float[3], local_10, 0x10u);
     const Ptr<Object_0895F4EC_body_parts> body_parts = body->fC;
     const Ptr<Object_0895F4EC_body_parts> track_parts = track->fC;
     const float reach = hot::psp_mul(body_parts->f8 + track_parts->f8, 0.5f);
-    func_0895F174(game, pointer_cast<Object_0895F174>(body), frame.at(0x10u));
+    func_0895F174(game, pointer_cast<Object_0895F174>(body), &local_10[0]);
     const s32 segments = static_cast<s32>(func_0895F158(game, track));
-    float base = func_0895F194(game, track, 0u, frame.at(4u), frame.at(0u));
+    float base = func_0895F194(game, track, 0u, &local_4[0], &local_0);
     if (segments <= 0) return;
     for (u32 index = 1u;; ++index) {
-        const float old_x = float_at(game, frame.at(4u));
-        const float old_y = float_at(game, frame.at(8u));
-        const float old_z = float_at(game, frame.at(0xCu));
-        float old_scale = float_at(game, frame.at(0u));
-        const float current = func_0895F194(game, track, index, frame.at(4u), frame.at(0u));
-        const float dx = float_at(game, frame.at(4u)) - old_x;
-        const float dy = float_at(game, frame.at(8u)) - old_y;
-        const float dz = float_at(game, frame.at(0xCu)) - old_z;
+        const float old_x = local_4[0];
+        const float old_y = local_4[1];
+        const float old_z = local_4[2];
+        float old_scale = local_0;
+        const float current = func_0895F194(game, track, index, &local_4[0], &local_0);
+        const float dx = local_4[0] - old_x;
+        const float dy = local_4[1] - old_y;
+        const float dz = local_4[2] - old_z;
         const float length = func_08B49D7C(game, hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy) + hot::psp_mul(dz, dz));
-        if (index != 1u) old_scale = float_at(game, frame.at(0u));
+        if (index != 1u) old_scale = local_0;
         const float ratio = length / old_scale;
         if (!(ratio < float_of(0x4131C71Du))) {
-            const float ex = float_at(game, frame.at(0x10u)) - old_x;
-            const float ey = float_at(game, frame.at(0x14u)) - old_y;
-            const float ez = float_at(game, frame.at(0x18u)) - old_z;
+            const float ex = local_10[0] - old_x;
+            const float ey = local_10[1] - old_y;
+            const float ez = local_10[2] - old_z;
             const float dot = hot::psp_mul(dx, ex) + hot::psp_mul(dy, ey) + hot::psp_mul(dz, ez);
             const float t = dot / hot::psp_mul(length, length);
             if (!(t < 0.0f) && !(float_of(0x3F8CCCCDu) < t)) {
@@ -1211,6 +1214,10 @@ GT_FUNCTION(0x0895FE28u, func_0895FE28, Void, (Game &game, Ptr<World> self)) {
 GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> aids, u32 a2)) {
     const u32 active = a2 & 0xFFu;
     GT_FRAME(0xD0u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
     const Ptr<World> course = car->world;
     const Ptr<CarState> constants = car->state;
@@ -1297,13 +1304,13 @@ GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Obj
         const u32 other = 1u - lead;
         u32 engaged = 0u;
         if (settings->brake == 0.0f) {
-            if (func_0895B668(game, car, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu)) != 0u) {
-                const float first = float_at(game, frame.at(0u));
+            if (func_0895B668(game, car, &local_0, &local_4, &local_8, &local_C) != 0u) {
+                const float first = local_0;
                 brake[lead] = brake[lead] + first;
-                if (word(game, frame.at(8u)) != 0u) brake[lead + 2u] = first + brake[lead + 2u];
-                const float second = float_at(game, frame.at(4u));
+                if (local_8 != 0u) brake[lead + 2u] = first + brake[lead + 2u];
+                const float second = local_4;
                 brake[other] = brake[other] + second;
-                if (word(game, frame.at(0xCu)) != 0u) brake[other + 2u] = second + brake[other + 2u];
+                if (local_C != 0u) brake[other + 2u] = second + brake[other + 2u];
             }
             if (aids->f30 != 0u && armed) {
                 const float push = hot::psp_mul(drive_slip - aids->f4, aids->f0);

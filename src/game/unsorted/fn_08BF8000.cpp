@@ -430,7 +430,9 @@ GT_FUNCTION(0x08BF930Cu, func_08BF930C, Void, (Game &game, Ptr<Object_08BF930C> 
 // previous result, as the asm does (t0). Returns the last call's v0.
 GT_FUNCTION(0x08BF94D8u, func_08BF94D8, Void, (Game &game, Ptr<Object_08BF8FC0> base, Ptr<Object_08BF8FC0_1> end, Ptr<Object_08BF93C8_4> carry, u32 half)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0x10u), half);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    local_10 = half;
     const s32 pair_value = static_cast<s32>(half << 1);
     s32 count = static_cast<s32>(end - base) >> 3;
     u32 pos = base;
@@ -441,9 +443,9 @@ GT_FUNCTION(0x08BF94D8u, func_08BF94D8, Void, (Game &game, Ptr<Object_08BF8FC0> 
         count = static_cast<s32>(end - pos) >> 3;
     }
     const bool half_is_shorter = static_cast<s32>(half) < count;
-    put(game, frame.at(0u), static_cast<u32>(count));
+    local_0 = static_cast<u32>(count);
     const u32 span = half_is_shorter ? half : static_cast<u32>(count);
-    put(game, frame.at(0x10u), span);
+    local_10 = span;
     func_08BF93C8(game, pos, pos + (span << 3), pos + (span << 3), end, carry);
 }
 
@@ -575,7 +577,9 @@ GT_FUNCTION(0x08BFA3E0u, func_08BFA3E0, Void, (Game &game, Ptr<Object_08BF8FC0_1
     s32 right_length = signed_of(len2);
     for (;;) {
         GT_FRAME(0x40u);
-        put(game, frame.at(4u), last);
+        GT_LOCAL(u32, local_0, 0u);
+        GT_LOCAL(u32, local_4, 4u);
+        local_4 = last;
         if (right_length < left_length) {
             if (signed_of(size) >= right_length) {
                 Ptr<Object_08BF93C8_4> parked_end = buffer;
@@ -586,7 +590,7 @@ GT_FUNCTION(0x08BFA3E0u, func_08BFA3E0, Void, (Game &game, Ptr<Object_08BF8FC0_1
                     parked_end->f0[0u].f0 = low;
                     parked_end->f0[0u].f4 = high;
                 }
-                const Ptr<Object_08BF9C34_4> end = word(game, frame.at(4u));
+                const Ptr<Object_08BF9C34_4> end = local_4;
                 frame.close();
                 func_08BF9C34(game, first, pointer_cast<Object_08BF9C34_1>(middle), buffer, address_of(parked_end->f0[0u]), end);
                 return;
@@ -600,7 +604,7 @@ GT_FUNCTION(0x08BFA3E0u, func_08BFA3E0, Void, (Game &game, Ptr<Object_08BF8FC0_1
                 parked_end->f0[0u].f0 = low;
                 parked_end->f0[0u].f4 = high;
             }
-            const u32 end = word(game, frame.at(4u));
+            const u32 end = local_4;
             frame.close();
             func_08BF9DBC(game, buffer, address_of(parked_end->f0[0u]), middle, end, first);
             return;
@@ -611,22 +615,22 @@ GT_FUNCTION(0x08BFA3E0u, func_08BFA3E0, Void, (Game &game, Ptr<Object_08BF8FC0_1
         if (right_length < left_length) {
             first_half = left_length / 2;
             first_cut = first + first_half * 8u;
-            const u32 found = func_08BFA370(game, pointer_cast<Object_08BFA370>(middle), word(game, frame.at(4u)), first_cut);
-            put(game, frame.at(0u), found);
+            const u32 found = func_08BFA370(game, pointer_cast<Object_08BFA370>(middle), local_4, first_cut);
+            local_0 = found;
             second_half = signed_of(found - middle) >> 3;
         } else {
             second_half = right_length / 2;
             const Ptr<Object_08BF8FC0_1> cut = middle + second_half * 8u;
-            put(game, frame.at(0u), cut);
+            local_0 = cut;
             first_cut = func_08BFA300(game, pointer_cast<Object_08BFA300>(first), middle, cut);
             first_half = signed_of(first_cut - first) >> 3;
         }
-        const Ptr<Object_08BF8FC0_1> new_middle = func_08BFA134(game, first_cut, middle, word(game, frame.at(0u)), left_length - first_half, second_half, buffer, size);
+        const Ptr<Object_08BF8FC0_1> new_middle = func_08BFA134(game, first_cut, middle, local_0, left_length - first_half, second_half, buffer, size);
         func_08BFA3E0(game, first, first_cut, new_middle, first_half, second_half, buffer, size);
         // The right side: the original jumps back to its own entry.
         first = new_middle;
-        middle = word(game, frame.at(0u));
-        last = word(game, frame.at(4u));
+        middle = local_0;
+        last = local_4;
         left_length -= first_half;
         right_length -= second_half;
     }
@@ -786,15 +790,16 @@ GT_FUNCTION(0x08BFAD84u, func_08BFAD84, Word, (Game &game, Ptr<Object_08BFAD84> 
 
 GT_FUNCTION(0x08BFB644u, func_08BFB644, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BFB644_2> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
     const u32 static_hi = word(game, 0x08C8C7B8u + 4u);
     const u32 static_lo = word(game, 0x08C8C7B8u);
     put(game, frame.at(12u), arg_hi);
     put(game, frame.at(8u), arg_lo);
-    put(game, frame.at(0u), static_lo);
-    put(game, frame.at(4u), static_hi);
-    func_08BFB53C(game, a0, a1, frame.at(0u), frame.at(8u));
+    local_0[0] = static_lo;
+    local_0[1] = static_hi;
+    func_08BFB53C(game, a0, a1, address_of(local_0[0]), frame.at(8u));
 }
 
 } // namespace gt::game

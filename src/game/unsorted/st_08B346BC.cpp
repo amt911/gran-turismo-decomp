@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B346BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -124,6 +125,9 @@ GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1
 // releases the lock, sleeps if 0x08B349C4 says so, takes the lock again and restores the state.
 GT_FUNCTION(0x08B34B2Cu, func_08B34B2C, Void, (Game &game, Ptr<Object_08ACD404_1> object)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
     const u32 thread = func_08B2E6DC(game);
     const u32 mask = call_address(game, 0x08C7A888u, {}).v0;
     const Ptr<Object_08B34748_answer> depth = object->f20;
@@ -153,9 +157,9 @@ GT_FUNCTION(0x08B34B2Cu, func_08B34B2C, Void, (Game &game, Ptr<Object_08ACD404_1
     if (!released) return;
     if (static_cast<u32>(func_08B349C4(game, object, 0u)) != 0u) call_address(game, 0x08C7AA98u, {object});
     func_08B34748(game, object, 0u);
-    const Ptr<Object_08B34748_answer> saved_depth = word(game, frame.at(0xCu));
-    const Ptr<Object_08B34748_answer> saved_24 = word(game, frame.at(0x10u));
-    const u32 saved_1C = word(game, frame.at(8u));
+    const Ptr<Object_08B34748_answer> saved_depth = local_C;
+    const Ptr<Object_08B34748_answer> saved_24 = local_10;
+    const u32 saved_1C = local_8;
     object->f20 = saved_depth;
     object->f1C = saved_1C;
     object->f24 = saved_24;
@@ -279,13 +283,13 @@ GT_FUNCTION(0x08B3A1C4u, func_08B3A1C4, Void, (Game &game, Ptr<Object_08B395AC_2
     GT_FRAME(0x50u);
     func_08B39B80(game, result, context, node);
     if (result->f4 != 0u) {
-        const u32 inner = frame.at(0u);
-        const u32 combined = frame.at(8u);
-        func_08B3A1C4(game, inner, context, node);
-        func_08B395AC(game, combined, context, result, inner);
-        take_value_125(game.rt, game.ctx, result, combined);
-        func_08C50CCC(game, combined);
-        func_08C50CCC(game, inner);
+        GT_LOCAL(Object_08B395AC_2, inner, 0u);
+        GT_LOCAL(Object_08B395AC, combined, 8u);
+        func_08B3A1C4(game, &inner, context, node);
+        func_08B395AC(game, &combined, context, result, pointer_cast<Object_08B395AC_3>(&inner));
+        take_value_125(game.rt, game.ctx, result, address_of(combined));
+        func_08C50CCC(game, pointer_cast<Object_08B39804>(&combined));
+        func_08C50CCC(game, pointer_cast<Object_08B39804>(&inner));
     } else if (node->f0 != 0xEu) {
         const u32 first = frame.at(0x18u);
         const u32 second = frame.at(0x10u);
@@ -316,12 +320,12 @@ GT_FUNCTION(0x08B3A480u, func_08B3A480, Void, (Game &game, u32 destination, Ptr<
     u32 count = size - 8u;
     if (count >= 8u) count = in_range != 0u ? (size - 0x10u) / 7u : 0u;
     const u32 handle = func_08B21894(game, pointer_cast<Object_08B21894>(record));
-    const u32 scratch = frame.at(0u);
-    func_08B217A0(game, scratch);
+    GT_LOCAL(Object_08B215B8_3, scratch, 0u);
+    func_08B217A0(game, &scratch.f0);
     const u32 limit = in_range != 0u ? 0x96u : 0u;
-    put8(game, scratch + 4u, 0x4Bu);
-    if (count != 0u) func_08B217AC(game, scratch, handle, 0x4Bu, limit, 0u);
-    func_08B215B8(game, destination, count, address_of(record->f4), scratch, 0u);
+    scratch.f4 = 0x4Bu;
+    if (count != 0u) func_08B217AC(game, pointer_cast<Object_08B217AC>(&scratch), handle, 0x4Bu, limit, 0u);
+    func_08B215B8(game, destination, count, address_of(record->f4), &scratch, 0u);
 }
 
 } // namespace gt::game

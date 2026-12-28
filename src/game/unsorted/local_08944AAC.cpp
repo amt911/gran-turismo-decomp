@@ -50,6 +50,7 @@ static float negate_float_r3218(float value) {
 // The ratings come from simulating both sides (index 0 and 1) through their curves. Returns the last output pointer.
 GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object, Ptr<float> out_first, u32 out_second, u32 out_third, u32 out_fourth, u32 out_fifth)) {
     GT_FRAME(0x130u);
+    GT_LOCAL(float, local_0, 0u);
     put(game, frame.at(0xBCu), out_second);
     put(game, frame.at(0xC0u), out_third);
     put(game, frame.at(0xC4u), out_fourth);
@@ -112,13 +113,13 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
         s32 index = 0;
         do {
             const float input = entries->fC[index];
-            put_float(game, frame.at(0x00u), input);
+            local_0 = input;
             put_float(game, frame.at(0x04u), 1.0f);
-            func_0895BBD8(game, state, frame.at(0x00u), frame.at(0x04u));
-            const float first = func_0894BF60(game, address_of(entries->f0), float_at(game, frame.at(0x00u)));
-            const float second = func_0894BFF4(game, entries, first, float_at(game, frame.at(0x00u)));
+            func_0895BBD8(game, state, &local_0, frame.at(0x04u));
+            const float first = func_0894BF60(game, address_of(entries->f0), local_0);
+            const float second = func_0894BFF4(game, entries, first, local_0);
             const float scale = float_at(game, frame.at(0x80u));
-            const float ratio = divide_r3218(float_at(game, frame.at(0x00u)), scale);
+            const float ratio = divide_r3218(local_0, scale);
             const float factor_third = object->f1404[0u];
             const float factor_fourth = object->f1404[1u];
             const float factor_second = object->f1400;

@@ -107,40 +107,56 @@ GT_FUNCTION(0x08AC8644u, func_08AC8644, Void, (Game &game, u32 a0)) {
 // Sets up the video system: memory blocks, the display set-up, callbacks and the first task.
 GT_FUNCTION(0x08AC864Cu, func_08AC864C, Word, (Game &game)) {
     GT_FRAME(0x260u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32[2], local_40, 0x40u);
+    GT_LOCAL(u32[2], local_48, 0x48u);
+    GT_LOCAL(s8, local_50, 0x50u);
     put(game, 0x08CDFB3Cu, 0u);
     func_08B2EEB8(game, 0x08CFFF58u);
     func_08B2EEB8(game, 0x08CFFF44u);
     func_08B2EEB8(game, 0x08CFFF30u);
-    put(game, frame.at(0u), 8u);
-    put(game, frame.at(0x18u), 0x20u);
-    put(game, frame.at(0x20u), 0x10u);
-    put(game, frame.at(0x1Cu), 0x10u);
-    put(game, frame.at(0x30u), 2u);
-    put(game, frame.at(8u), 1u);
-    put(game, frame.at(0x2Cu), 0x1000u);
-    put(game, frame.at(0x24u), 0x200u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x14u), 0u);
-    put(game, frame.at(0x28u), 0u);
-    gt_libc_sprintf(game, frame.at(0x50u), 0x08CB4780u, 0x90u, 0x20u, 0x18u, 0x18u, 0x20u, 0x30u);
+    local_0 = 8u;
+    local_18 = 0x20u;
+    local_20 = 0x10u;
+    local_1C = 0x10u;
+    local_30 = 2u;
+    local_8 = 1u;
+    local_2C = 0x1000u;
+    local_24 = 0x200u;
+    local_4 = 0u;
+    local_C = 0u;
+    local_10 = 0u;
+    local_14 = 0u;
+    local_28 = 0u;
+    gt_libc_sprintf(game, address_of(local_50), 0x08CB4780u, 0x90u, 0x20u, 0x18u, 0x18u, 0x20u, 0x30u);
     func_08AD9738(game, 0x08AC8634u);
     func_08AD9748(game, 0x08AC8644u);
-    func_08AD90AC(game, frame.at(0x50u));
+    func_08AD90AC(game, &local_50);
     call_address(game, 0x08C7AB20u, {0u, 2u});
     func_08AEFB40(game, 0u, 5u);
     func_08AEFC14(game, 0u, 0x23u, 0x23u);
     func_08AEFC74(game, 0u, 0u, 0x1Eu);
     func_08AEFC74(game, 0u, 1u, 0x1Eu);
     put8(game, 0x08CFFF99u, 1u);
-    put(game, frame.at(0x44u), 0x1000u);
-    put(game, frame.at(0x48u), 0x08AC848Cu);
-    put(game, frame.at(0x4Cu), 0u);
-    put(game, frame.at(0x40u), 0u);
+    local_40[1] = 0x1000u;
+    local_48[0] = 0x08AC848Cu;
+    local_48[1] = 0u;
+    local_40[0] = 0u;
     const u32 first = func_08B2E314(game, 2u, 0u);
     const u32 size = func_08B2E134(game, first);
-    const u32 thread = func_08B1B92C(game, frame.at(0x48u), frame.at(0x40u), size, 0u);
+    const u32 thread = func_08B1B92C(game, address_of(local_48[0]), address_of(local_40[0]), size, 0u);
     put(game, 0x08CFFF9Cu, thread);
     return func_08AEC01C(game, 0x08AC8928u);
 }
@@ -1219,11 +1235,12 @@ GT_FUNCTION(0x08ACBC78u, func_08ACBC78, Word, (Game &game, Ptr<Object_08ACB910> 
 
 GT_FUNCTION(0x08ACBF70u, func_08ACBF70, Word, (Game &game, Ptr<Object_08ACB910> self)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_08ACB788_1, local_0, 0u);
     u32 result = 0u;
     if (func_08B319A4(game) != 0u || func_08B327AC(game, 0x08D69170u, 1u) != 0u) {
-        if (func_08ACB910(game, self, frame.at(0)) != 0u) {
-            put(game, frame.at(0x30), 3u);
-            result = func_08ACBC78(game, self, frame.at(0));
+        if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&local_0)) != 0u) {
+            local_0.f0[3].f0 = 3u;
+            result = func_08ACBC78(game, self, &local_0);
         }
     }
     return result;

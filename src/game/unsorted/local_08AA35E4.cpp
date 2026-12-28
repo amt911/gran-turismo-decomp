@@ -16,7 +16,7 @@ u32 float_name_assign_u32(Game &game, u32 self, u32 a2, u32 message, u32 slot, u
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(0u);
+    GT_LOCAL(u32, temporary, 0u);
     const u32 object = word(game, a2);
     if (object == 0u) gt_core_null_object_check(game);
     kept_v1 = word(game, object);
@@ -24,9 +24,9 @@ u32 float_name_assign_u32(Game &game, u32 self, u32 a2, u32 message, u32 slot, u
     const GuestResult got = call_pointer(game, answer, {object});
     low_word_before(game, got.v0);
     const float converted = call_address(game, converter, {}, {got.f0}).f0;
-    call_address(game, maker, {temporary}, {converted});
-    if (self != temporary) gt_core_holder_reset(game, self, word(game, temporary));
-    return gt_core_holder_destroy(game, temporary);
+    call_address(game, maker, {address_of(temporary)}, {converted});
+    if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 } // namespace

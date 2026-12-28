@@ -45,6 +45,8 @@ GT_FUNCTION(0x088A25A8u, func_088A25A8, Word, (Game &game, Ptr<Object_08891080_2
 GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> out, u32 owner, Ptr<Object_08963814_2> request)) {
     constexpr u32 kControlVtable = 0x08CC2FA8u;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 size = request->f0;
     const u32 name = request->f4;
     out->f0 = 0u;
@@ -68,14 +70,14 @@ GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> 
     const Ptr<Object_08963814_holder_v2> holder = func_089624F4(game, owner);
     const Ptr<Object_089625E0> owner_base = holder->f0;
     if (owner_base == 0u) {
-        put(game, frame.at(0x00u), 0u);
-        put(game, frame.at(0x04u), 0u);
+        local_0 = 0u;
+        local_4 = 0u;
     } else {
         const u32 text = func_089625E0(game, owner_base, name, 0x80u);
         const Ptr<Object_089625E0> base = holder->f0;
         const u32 weak = holder->f4;
         retain_block(game, weak);
-        put(game, frame.at(0x00u), text);
+        local_0 = text;
         retain_block(game, weak);
         retain_block(game, weak);
         const Ptr<Object_08963814_block> block = static_cast<u32>(func_08B62344(game, 0x18u));
@@ -86,16 +88,16 @@ GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> 
         block->f10 = base;
         block->f14 = weak;
         retain_block(game, weak);
-        put(game, frame.at(0x04u), block);
+        local_4 = block;
         release_block(game, weak);
-        if (word(game, frame.at(0x04u)) == 0u) func_0896264C(game, base, text);
+        if (local_4 == 0u) func_0896264C(game, base, text);
         release_block(game, weak);
-        func_08B8E380(game, frame.at(0x04u), text, text);
+        func_08B8E380(game, address_of(local_4), text, text);
         release_block(game, weak);
     }
     const Ptr<Object_089625E0> record_base = holder->f0;
-    func_08BE449C(game, frame.at(0x08u), frame.at(0x00u), name, record_base == 0u ? 0u : record_base + 8u);
-    release_block(game, word(game, frame.at(0x04u)));
+    func_08BE449C(game, frame.at(0x08u), address_of(local_0), name, record_base == 0u ? 0u : record_base + 8u);
+    release_block(game, local_4);
     const u32 created_holder = word(game, frame.at(0x0Cu));
     out->f8 = word(game, frame.at(0x08u));
     if (created_holder != out->fC) {

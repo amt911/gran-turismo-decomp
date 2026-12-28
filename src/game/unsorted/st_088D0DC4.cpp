@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088D0DC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088D.hpp"
@@ -68,10 +69,11 @@ GT_FUNCTION(0x088D2B34u, func_088D2B34, Word, (Game &game, Ptr<Object_088D2A74> 
 // Calls 0x088FB5D8(self, 0x088DB5C4(*source), pair) with the pair {f13, f12} on the stack; returns self.
 GT_FUNCTION(0x088D2D2Cu, func_088D2D2C, Word, (Game &game, Ptr<Object_088D2D2C> self, Ptr<Object_088D2D2C_1> source, float first, float second)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_088FB5D8_2, local_0, 0u);
     const Ptr<Object_088FB5D8_1> value = func_088DB5C4(game, source->f0);
-    put_float(game, frame.at(0u), second);
-    put_float(game, frame.at(4u), first);
-    func_088FB5D8(game, self, value, frame.at(0u));
+    local_0.f0 = second;
+    local_0.f4 = first;
+    func_088FB5D8(game, self, value, &local_0);
     return self;
 }
 
@@ -139,75 +141,81 @@ GT_FUNCTION(0x088D31B0u, func_088D31B0, Void, (Game &game, Ptr<Object_088D2A74> 
 // out (a2) three angles; both are cleared first and left so when 0x088DB5C4(*source) fails. `mode` goes to 0x088D32E0.
 GT_FUNCTION(0x088D390Cu, func_088D390C, Void, (Game &game, Ptr<Object_088C9544_1> source, Ptr<Object_088D2F9C> position, Ptr<Vector3> angles, u32 mode, float ahead, float extra)) {
     GT_FRAME(0x140u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_24, 0x24u);
+    GT_LOCAL(float, local_3C, 0x3Cu);
+    GT_LOCAL(Object_088D32E0, local_48, 0x48u);
+    GT_LOCAL(Object_088D32E0, local_54, 0x54u);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, position + offset, 0u);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, angles + offset, 0u);
     if (func_088DB5C4(game, source->f0) == 0u) return;
 
     const float front_at = func_088D2BC8(game, source, (ahead + 2.0f) + extra);
     const float back_at = func_088D2BC8(game, source, ahead - 2.0f);
-    func_088D32E0(game, frame.at(0x54u), source, mode, front_at);
-    copy_vector_322(game, frame.at(0x90u), frame.at(0x54u));
-    func_088D32E0(game, frame.at(0x48u), source, mode, back_at);
-    copy_vector_322(game, frame.at(0x3Cu), frame.at(0x48u));
-    copy_vector_322(game, frame.at(0x9Cu), frame.at(0x48u));
+    func_088D32E0(game, &local_54, source, mode, front_at);
+    copy_vector_322(game, frame.at(0x90u), address_of(local_54));
+    func_088D32E0(game, &local_48, source, mode, back_at);
+    copy_vector_322(game, address_of(local_3C), address_of(local_48));
+    copy_vector_322(game, frame.at(0x9Cu), address_of(local_48));
 
     // direction between the two points, normalised
-    const u32 direction = frame.at(0x84u);
-    func_08B4AA68(game, frame.at(0x3Cu), frame.at(0x3Cu), frame.at(0x90u));
-    copy_vector_322(game, direction, frame.at(0x3Cu));
-    const float direction_length = std::sqrt(func_08B4A720(game, direction));
-    func_08B4A5E8(game, direction, 1.0f / direction_length);
-    const float first_angle = func_08B66E88(game, -float_at(game, direction + 4u));
-    const float heading_x = float_at(game, direction);
-    const float heading_z = float_at(game, direction + 8u);
+    GT_LOCAL(Vector3, direction, 0x84u);
+    func_08B4AA68(game, &local_3C, &local_3C, frame.at(0x90u));
+    copy_vector_322(game, address_of(direction), address_of(local_3C));
+    const float direction_length = std::sqrt(func_08B4A720(game, &direction));
+    func_08B4A5E8(game, &direction.x, 1.0f / direction_length);
+    const float first_angle = func_08B66E88(game, -direction.y);
+    const float heading_x = direction.x;
+    const float heading_z = direction.z;
     angles->x = first_angle;
     const float second_angle = func_08B66FBC(game, heading_x, heading_z);
     angles->y = second_angle;
 
     const u32 up = frame.at(0x6Cu);
-    const u32 side = frame.at(0x60u);
+    GT_LOCAL(Vector3, side, 0x60u);
     put(game, up, 0u);
     put_float(game, up + 4u, 1.0f);
     put(game, up + 8u, 0u);
-    func_08B4A9D0(game, side, up, direction);
-    copy_vector_322(game, frame.at(0x24u), side);
-    copy_vector_322(game, up, side);
-    func_08B4A5E8(game, frame.at(0x24u), 1.0f);
+    func_08B4A9D0(game, &side, up, &direction);
+    copy_vector_322(game, address_of(local_24), address_of(side));
+    copy_vector_322(game, up, address_of(side));
+    func_08B4A5E8(game, &local_24, 1.0f);
 
     copy_vector_322(game, frame.at(0x30u), frame.at(0x90u));
-    func_08B4AA68(game, frame.at(0x30u), frame.at(0x30u), frame.at(0x24u));
-    const u32 left = frame.at(0xA8u);
-    copy_vector_322(game, left, frame.at(0x30u));
-    put_float(game, left + 4u, float_at(game, frame.at(0x34u)) + 5.0f);
-    copy_vector_322(game, frame.at(0x0Cu), up);
-    func_08B4A5E8(game, frame.at(0x0Cu), 1.0f);
+    func_08B4AA68(game, frame.at(0x30u), frame.at(0x30u), &local_24);
+    GT_LOCAL(Vector3, left, 0xA8u);
+    copy_vector_322(game, address_of(left), frame.at(0x30u));
+    left.y = float_at(game, frame.at(0x34u)) + 5.0f;
+    copy_vector_322(game, address_of(local_C), up);
+    func_08B4A5E8(game, &local_C, 1.0f);
 
     copy_vector_322(game, frame.at(0x18u), frame.at(0x90u));
-    func_08B4AA34(game, frame.at(0x18u), frame.at(0x18u), frame.at(0x0Cu));
-    const u32 right = frame.at(0xB4u);
-    copy_vector_322(game, right, frame.at(0x18u));
-    put_float(game, right + 4u, float_at(game, frame.at(0x1Cu)) + 5.0f);
+    func_08B4AA34(game, frame.at(0x18u), frame.at(0x18u), &local_C);
+    GT_LOCAL(Vector3, right, 0xB4u);
+    copy_vector_322(game, address_of(right), frame.at(0x18u));
+    right.y = float_at(game, frame.at(0x1Cu)) + 5.0f;
 
-    const u32 projected = frame.at(0xC0u);
-    put(game, frame.at(0xF4u), 0xFFFFFFFFu);
-    put(game, frame.at(0xF0u), 0u);
+    GT_LOCAL(Object_088D2D10_1, projected, 0xC0u);
+    projected.f34 = 0xFFFFFFFFu;
+    projected.f30 = 0u;
     const Ptr<Object_08898918_1> left_course = func_088DB5C4(game, source->f0);
-    func_088FAB84(game, left_course, projected, left);
-    copy_vector_322(game, left, projected);
+    func_088FAB84(game, left_course, &projected, &left);
+    copy_vector_322(game, address_of(left), address_of(projected));
     const Ptr<Object_08898918_1> right_course = func_088DB5C4(game, source->f0);
-    func_088FAB84(game, right_course, projected, right);
-    copy_vector_322(game, frame.at(0u), projected);
-    copy_vector_322(game, right, projected);
+    func_088FAB84(game, right_course, &projected, &right);
+    copy_vector_322(game, address_of(local_0), address_of(projected));
+    copy_vector_322(game, address_of(right), address_of(projected));
 
-    func_08B4AA68(game, frame.at(0u), frame.at(0u), left);
-    copy_vector_322(game, up, frame.at(0u));
+    func_08B4AA68(game, &local_0, &local_0, &left.x);
+    copy_vector_322(game, up, address_of(local_0));
     const float across_length = std::sqrt(func_08B4A720(game, up));
     func_08B4A5E8(game, up, 1.0f / across_length);
-    func_08B4A9D0(game, side, direction, up);
+    func_08B4A9D0(game, &side, &direction, up);
 
-    const float x = float_at(game, side);
-    const float y = float_at(game, side + 4u);
-    const float z = float_at(game, side + 8u);
+    const float x = side.x;
+    const float y = side.y;
+    const float z = side.z;
     put_float(game, frame.at(0x7Cu), y);
     put_float(game, frame.at(0x80u), z);
     put_float(game, frame.at(0x78u), x);

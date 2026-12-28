@@ -124,25 +124,26 @@ GT_FUNCTION(0x08C174D4u, func_08C174D4, Void, (Game &game, Ptr<Object_08A15800_1
 // that 0x08A87824 derives from the object looked up with a3. Arguments: -, a1, count, key, holder.
 GT_FUNCTION(0x08C194B8u, func_08C194B8, Void, (Game &game, u32, u32 source, s32 count, u32 key, Ptr<Object_08C194B8_4> holder)) {
     GT_FRAME(0x30u);
-    const u32 outer = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, outer, 4u);
     const u32 function = holder->f0;
     const u32 adjustment = holder->f4;
     if (count <= 0) return;
-    func_08A23C8C(game, outer, source);
-    const u32 base = word(game, outer);
+    func_08A23C8C(game, &outer, source);
+    const u32 base = outer;
     const Ptr<Object_08C194B8_self> self = base + static_cast<u32>(signed_of(adjustment) >> 1);
     u32 target = function;
     if ((adjustment & 1u) != 0u) {
         const Ptr<Object_08C194B8_entry> entry = self->f0 + function;
         target = entry->f0;
     }
-    func_08A87CD8(game, frame.at(0u), key);
-    const Ptr<Object_08A87824> object = word(game, frame.at(0u));
+    func_08A87CD8(game, &local_0, key);
+    const Ptr<Object_08A87824> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const float amount = func_08A87824(game, object);
     call_address(game, target, {self}, {amount});
-    gt_core_holder_destroy(game, frame.at(0u));
-    gt_core_holder_destroy(game, outer);
+    gt_core_holder_destroy(game, &local_0);
+    gt_core_holder_destroy(game, &outer);
 }
 
 // Forwards to virtual +0xC of the object at +0x14, with the low byte of a1; nothing without an object.

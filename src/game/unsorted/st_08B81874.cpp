@@ -85,14 +85,16 @@ GT_FUNCTION(0x08B81874u, func_08B81874, Word, (Game &game, Ptr<Object_08B35E30> 
 // the smaller one's high word by it and hands both pairs to 0x08B71720. Returns its 64-bit result.
 GT_FUNCTION(0x08B820E0u, func_08B820E0, DoubleWord, (Game &game, Ptr<Object_08B81630_1> first, Ptr<Object_08B81630_1> second)) {
     GT_FRAME(0x30u);
-    const u64 first_pair = func_08B81D9C(game, first, frame.at(0u));
-    const u64 second_pair = func_08B81D9C(game, second, frame.at(4u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    const u64 first_pair = func_08B81D9C(game, first, &local_0);
+    const u64 second_pair = func_08B81D9C(game, second, &local_4);
     const u32 first_low = static_cast<u32>(first_pair);
     u32 first_high = static_cast<u32>(first_pair >> 32);
     const u32 second_low = static_cast<u32>(second_pair);
     u32 second_high = static_cast<u32>(second_pair >> 32);
     const u32 span = (first->f10 - second->f10) << 5;
-    const u32 difference = word(game, frame.at(0u)) - word(game, frame.at(4u)) + span;
+    const u32 difference = local_0 - local_4 + span;
     const u32 adjustment = difference << 20;
     if (signed_of(difference) > 0) {
         first_high += adjustment;
@@ -164,10 +166,10 @@ GT_FUNCTION(0x08B84698u, func_08B84698, Void, (Game &game)) {
 GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<Object_08B8522C> a0)) {
     const Ptr<u32> member = address_of(a0->f14);
     GT_FRAME(0x20u);
-    const u32 local = frame.at(0u);
-    func_08A9B748(game, local, 0x08CF6ED8u);
-    if (member != local) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), word(game, local));
-    return gt_core_holder_destroy(game, local);
+    GT_LOCAL(u32, local, 0u);
+    func_08A9B748(game, address_of(local), 0x08CF6ED8u);
+    if (member != address_of(local)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), local);
+    return gt_core_holder_destroy(game, &local);
 }
 
 // Asks the object held by `holder` (a1) through slot 0x4C and passes the answer and `value` (a2) to slot 0x88 of `self` (a0).

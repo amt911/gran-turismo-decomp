@@ -21,14 +21,16 @@ inline float ordered_add(float first, float second) { return std::isnan(first) ?
 // (one per 64 units of the wider extent), calling func_08B55218 for each piece from start to end along the second axis.
 void subdivide_pairs(Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v) {
     GT_FRAME(0x50u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const float scale = 0.015625f;
     const float width = right - left;
     const float height = end_u - start_u;
     const float scaled_width = ordered_mul(float_of(bits_of(width) & 0x7FFFFFFFu), scale);
     const float scaled_height = ordered_mul(float_of(bits_of(height) & 0x7FFFFFFFu), scale);
     const bool first_narrower = scaled_width < scaled_height;
-    put_float(game, frame.at(4u), scaled_width);
-    put_float(game, frame.at(0u), scaled_height);
+    local_4 = scaled_width;
+    local_0 = scaled_height;
     const float picked = first_narrower ? scaled_height : scaled_width;
     const float result = func_08B661E8(game, picked);
     const u32 steps = truncated_word(result);

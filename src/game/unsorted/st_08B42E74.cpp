@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B42E74 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -92,6 +93,8 @@ GT_FUNCTION(0x08B44348u, func_08B44348, Word, (Game &game, Ptr<Object_08B08450> 
 // to 0x08B41F70. Then 0x08B402AC, 0x08B43A38 and 1.
 GT_FUNCTION(0x08B44698u, func_08B44698, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B44698_1> request)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(Object_08B3E788, local_8, 8u);
     const Ptr<Object_08B3EBF4> block = address_of(self->f8DC);
     Ptr<Object_08B42618_1> entry = func_08B3F210(game, block, request->f0);
     if (entry == 0u) entry = func_08B3F144(game, block, request + 0x1Au);
@@ -105,10 +108,10 @@ GT_FUNCTION(0x08B44698u, func_08B44698, Word, (Game &game, Ptr<Object_08B08450> 
     const bool ready = call_virtual(game, self, 0xA0u, {self}).v0 != 0u;
     if (ready) {
         if (entry != 0u) {
-            func_08B3F478(game, frame.at(8u));
-            gt_libc_memset(game, frame.at(0u), 0u, 0x58u);
-            func_08B3E7FC(game, frame.at(8u), pointer_cast<Object_08B3E7FC_1>(entry));
-            func_08B42A90(game, self, 0x4E25u, frame.at(0u), 0x58u, 0u, 1u, 0u, 0u);
+            func_08B3F478(game, &local_8);
+            gt_libc_memset(game, &local_0, 0u, 0x58u);
+            func_08B3E7FC(game, &local_8, pointer_cast<Object_08B3E7FC_1>(entry));
+            func_08B42A90(game, self, 0x4E25u, &local_0, 0x58u, 0u, 1u, 0u, 0u);
             func_08B41F70(game, self, entry->f0);
         }
     } else if (entry != 0u) {

@@ -39,13 +39,16 @@ u32 dispatch_by_kind(Game &game, u32 kind, u32 p, u32 q, u32 final_callee) {
 // +0xC key / +0x10 value) updates its cached node; the dirty flag +0x18 collects the nodes' +0x15.
 GT_FUNCTION(0x08916EFCu, func_08916EFC, Word, (Game &game, Ptr<Object_08916A3C> self, u32 source, Ptr<Object_08867D0C_1> flag, Ptr<Object_08867DE8_2> list)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(4u), source);
-    put(game, frame.at(8u), flag);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    local_4 = source;
+    local_8 = flag;
     const Ptr<Object_08916AC0> prepared = func_08916A3C(game, self);
     if (list == 0u) return prepared;
     self->f18 = 0u;
     const u32 groups = call_virtual(game, list, 8u, {list}).v0;
-    put(game, frame.at(0u), groups);
+    local_0 = groups;
     if (static_cast<s32>(groups) <= 0) return groups;
     u32 group_index = 0u;
     do {
@@ -59,15 +62,15 @@ GT_FUNCTION(0x08916EFCu, func_08916EFC, Word, (Game &game, Ptr<Object_08916A3C> 
                 ++index;
                 const Ptr<Object_08916AC0> node = func_08916C58(game, self, key);
                 if (node != 0u) {
-                    func_08916D48(game, node, word(game, frame.at(4u)), word(game, frame.at(8u)), key, value, self->f19);
+                    func_08916D48(game, node, local_4, local_8, key, value, self->f19);
                     const u32 node_dirty = node->f15;
                     self->f18 = (self->f18 | node_dirty) != 0u ? 1u : 0u;
                 }
             } while (index != count);
         }
         ++group_index;
-    } while (group_index != word(game, frame.at(0u)));
-    return word(game, frame.at(0u));
+    } while (group_index != local_0);
+    return local_0;
 }
 
 // Unless the byte +0x1FCF is set: +0x1FB8 = item, func_08927148(self, item), the virtual +0x18 of the object +0x1FA4

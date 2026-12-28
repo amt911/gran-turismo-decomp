@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0897F6A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/089D.hpp"
@@ -94,17 +95,17 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
 GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089C80DC_3> value_ref)) {
     GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
-    const u32 target_holder = frame.at(4u);
-    const u32 result_holder = frame.at(8u);
-    func_089C5850(game, target_holder, a1);
-    func_08A02AB8(game, result_holder);
+    GT_LOCAL(u32, target_holder, 4u);
+    GT_LOCAL(Object_08A5BAD8, result_holder, 8u);
+    func_089C5850(game, &target_holder, a1);
+    func_08A02AB8(game, address_of(result_holder));
     const u32 source = value_ref->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 wanted_class = func_089B92A4(game);
     if (gt_game_isInstanceOf(game, source, wanted_class) != 0u) {
-        const u32 tree_holder = frame.at(0xCu);
-        func_089B9660(game, tree_holder, value_ref);
-        const Ptr<Object_089C80DC_tree> tree = word(game, tree_holder);
+        GT_LOCAL(u32, tree_holder, 0xCu);
+        func_089B9660(game, address_of(tree_holder), value_ref);
+        const Ptr<Object_089C80DC_tree> tree = tree_holder;
         if (tree == 0u) gt_core_null_object_check(game);
         Ptr<Object_089C80DC_next> next = 0u;
         for (Ptr<Object_089C80DC_next> node = tree->f70; node != 0u; node = next) {
@@ -112,35 +113,36 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
             const Ptr<Object_08808D54> first_kind = call_virtual(game, node, 0x178u, {node}).v0;
             const Ptr<Object_08808D54> second_kind = call_virtual(game, node, 0x16Cu, {node}).v0;
             if (first_kind != 0u) {
-                const Ptr<Object_089C80DC_result_v2> result = word(game, result_holder);
+                const Ptr<Object_089C80DC_result_v2> result = result_holder.f0;
                 if (result == 0u) gt_core_null_object_check(game);
                 func_089B8F30(game, address_of(result->f84), first_kind);
             } else if (second_kind != 0u) {
-                const Ptr<Object_089C80DC_result_v3> result = word(game, result_holder);
+                const Ptr<Object_089C80DC_result_v3> result = result_holder.f0;
                 if (result == 0u) gt_core_null_object_check(game);
                 func_089B8F30(game, address_of(result->fE8), second_kind);
             }
         }
-        gt_core_holder_destroy(game, tree_holder);
+        gt_core_holder_destroy(game, &tree_holder);
     } else {
-        const u32 default_holder = frame.at(0u);
-        func_08A01338(game, default_holder, value_ref);
-        gt_core_holder_reset(game, result_holder, word(game, default_holder));
-        gt_core_holder_destroy(game, default_holder);
+        GT_LOCAL(u32, default_holder, 0u);
+        func_08A01338(game, address_of(default_holder), value_ref);
+        gt_core_holder_reset(game, &result_holder, default_holder);
+        gt_core_holder_destroy(game, &default_holder);
     }
-    const Ptr<Object_089C72A0> target = word(game, target_holder);
+    const Ptr<Object_089C72A0> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089C7F40(game, target, result_holder);
-    gt_core_holder_destroy(game, result_holder);
-    return gt_core_holder_destroy(game, target_holder);
+    func_089C7F40(game, target, pointer_cast<Object_089C7F40_1>(&result_holder));
+    gt_core_holder_destroy(game, &result_holder.f0);
+    return gt_core_holder_destroy(game, &target_holder);
 }
 
 // Reads a float from the stream a1 (tag 0x08CCD9F0) and stores it at self+0x138 and +0x13C.
 GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_4, 4u);
     put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
-    put(game, frame.at(0x14u), frame.at(4u));
+    put(game, frame.at(0x14u), address_of(local_4));
     put(game, frame.at(8u), 0x08CCD9F0u);
     const u32 reader = source->f0->f8;
     call_pointer(game, reader, {source, frame.at(8u)});
@@ -152,7 +154,7 @@ GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> 
             func_08B8542C(game, text);
         }
     }
-    const float value = float_at(game, frame.at(4u));
+    const float value = local_4;
     self->f138 = value;
     self->f13C = value;
 }

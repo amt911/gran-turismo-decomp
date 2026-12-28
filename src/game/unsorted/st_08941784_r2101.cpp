@@ -156,6 +156,7 @@ GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> 
 // composer, a3 is the object count and t0 the objects (two names, and with three an optional list of names).
 GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out, u32 key, s32 count, Ptr<Object_08A1E0BC_4> objects)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(u32, local_18, 0x18u);
     put(game, frame.at(0x40u), context);
     put(game, frame.at(0x44u), out);
     const u32 lookup = frame.at(0xCu);
@@ -181,20 +182,20 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
         Ptr<Object_08A1CECC_3> records = 0u;
         const u32 name_list = objects->f8;
         if (count == 3 && name_list != 0u) {
-            const u32 list = frame.at(0x8u);
+            GT_LOCAL(u32, list, 8u);
             const s32 name_count = static_cast<s32>(call_virtual(game, name_list, 0x7Cu, {name_list}).v0);
             const u32 bytes = static_cast<u32>(name_count + 1) * 0x14u;
             records = static_cast<u32>(func_08B6461C(game, bytes));
             for (s32 i = 0; i < name_count; ++i) {
                 const u32 item = objects->f8;
                 if (item == 0u) gt_core_null_object_check(game);
-                call_virtual(game, item, 0x84u, {list, item, static_cast<u32>(i)});
-                const u32 name = word(game, list);
+                call_virtual(game, item, 0x84u, {address_of(list), item, static_cast<u32>(i)});
+                const u32 name = list;
                 if (name == 0u) gt_core_null_object_check(game);
-                call_virtual(game, name, 0xCu, {frame.at(0x18u), name});
-                gt_core_holder_destroy(game, list);
-                func_08B7C830(game, address_of(records[i].f0), word(game, frame.at(0x18u)), 0x14u);
-                const u32 string = word(game, frame.at(0x18u));
+                call_virtual(game, name, 0xCu, {address_of(local_18), name});
+                gt_core_holder_destroy(game, &list);
+                func_08B7C830(game, address_of(records[i].f0), local_18, 0x14u);
+                const u32 string = local_18;
                 if (string - 0xCu != 0x08D74FD0u) {
                     if (signed_of(func_08B60804(game, string - 4u, 0xFFFFFFFFu)) <= 0) {
                         func_08B8542C(game, string - 0xCu);
@@ -218,11 +219,11 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
             }
         }
     }
-    const u32 result = frame.at(0x4u);
-    adhoc_new_integer_object(game, result, composed);
+    GT_LOCAL(u32, result, 4u);
+    adhoc_new_integer_object(game, address_of(result), composed);
     const u32 holder = word(game, frame.at(0x44u));
-    if (holder != result) gt_core_holder_reset(game, holder, word(game, result));
-    return gt_core_holder_destroy(game, result);
+    if (holder != address_of(result)) gt_core_holder_reset(game, holder, result);
+    return gt_core_holder_destroy(game, &result);
 }
 
 } // namespace gt::game

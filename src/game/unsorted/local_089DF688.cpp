@@ -26,25 +26,25 @@ void release_path_string(Game &game, u32 data) {
 template <typename Apply>
 void path_property(Game &game, u32 visitor, Apply apply) {
     GT_FRAME(0x40u);
-    const u32 path = frame.at(4u);
-    const u32 text = frame.at(8u);
+    GT_LOCAL(u32, path, 4u);
+    GT_LOCAL(u32, text, 8u);
     const u32 descriptor = frame.at(12u);
     const u32 empty = 0x08D74FDCu;
     put(game, descriptor + 8u, 0xFFFFFFFFu);
     put(game, descriptor + 4u, empty);
-    put(game, text, empty);
+    text = empty;
     put(game, descriptor, 0x08CCD9D8u);
-    put(game, descriptor + 12u, text);
+    put(game, descriptor + 12u, address_of(text));
     const u32 table = word(game, visitor);
     high_word_before(game, empty);
     call_pointer(game, word(game, table + 8u), {visitor, descriptor, table});
     const u32 name = word(game, descriptor + 4u);
     put(game, descriptor, 0x08CCD990u);
     release_path_string(game, name);
-    func_089ECF44(game, path, visitor, text);
-    apply(path);
-    release_path_string(game, word(game, path));
-    release_path_string(game, word(game, text));
+    func_089ECF44(game, address_of(path), visitor, &text);
+    apply(address_of(path));
+    release_path_string(game, path);
+    release_path_string(game, text);
 }
 
 } // namespace

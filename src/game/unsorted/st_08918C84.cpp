@@ -100,20 +100,20 @@ GT_FUNCTION(0x0891A7D8u, func_0891A7D8, Void, (Game &game, Ptr<Object_0891A6BC> 
 GT_FUNCTION(0x0891B64Cu, func_0891B64C, Void, (Game &game, Ptr<Object_0891B64C> output, Ptr<Object_0891A698> holder, Ptr<Object_0891B64C_2> source)) {
     GT_FRAME(0xF0u);
     const u32 position = frame.at(0u);
-    const u32 angles = frame.at(0xCu);
+    GT_LOCAL(Vector3, angles, 0xCu);
     const u32 origin = frame.at(0x18u);
     const u32 result = frame.at(0x28u);
     const u32 matrix = frame.at(0x40u);
     const u32 local = frame.at(0x80u);
     const Ptr<Object_088C9544_1> path = pointer_cast<Object_088C9544_1>(holder->f8->f5E8.f28.fC);
-    func_088D390C(game, path, position, angles, 6u, source->f4, 0.0f);
+    func_088D390C(game, path, position, &angles, 6u, source->f4, 0.0f);
     func_08B4E648(game, matrix);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, local + 0x30u + offset, word(game, position + offset));
     set_unit_axes_332(game, local);
     func_08B4E9D4(game, matrix, local);
-    func_08B4F3B0(game, matrix, float_at(game, angles + 4u));
-    func_08B4F2E4(game, matrix, float_at(game, angles));
-    func_08B4F47C(game, matrix, float_at(game, angles + 8u));
+    func_08B4F3B0(game, matrix, angles.y);
+    func_08B4F2E4(game, matrix, angles.x);
+    func_08B4F47C(game, matrix, angles.z);
     put(game, local + 0x30u, source->f0);
     set_unit_axes_332(game, local);
     put(game, local + 0x34u, 0u);

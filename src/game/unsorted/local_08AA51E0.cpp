@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AA51E0u, func_08AA51E0, Void, (Game &game, u32 result, u32 text,
     const auto letter = [](u32 c) { return (c - 0x41u) < 0x1Au || (c - 0x61u) < 0x1Au; };
     const auto alnum = [&](u32 c) { return letter(c) || (c - 0x30u) < 0xAu; };
     const u32 buffer = frame.at(0x1u);
-    const u32 scratch = frame.at(0x401u);
+    GT_LOCAL(u8, scratch, 0x401u);
 
     if (word(game, *handle - 0xCu) == 0u) {
         func_08B88F44(game, result, handle);
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08AA51E0u, func_08AA51E0, Void, (Game &game, u32 result, u32 text,
         *Ptr<u8>{end} = 0u;
     }
     func_08B7B9AC(game, end, cursor);
-    func_08AA4C64(game, scratch, buffer);
-    func_08B85EB8(game, result, scratch, frame.at(0x0u));
+    func_08AA4C64(game, pointer_cast<Object_08AA4C64>(&scratch), buffer);
+    func_08B85EB8(game, result, &scratch, frame.at(0x0u));
 }
 
 } // namespace gt::game

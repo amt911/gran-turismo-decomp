@@ -54,22 +54,26 @@ GT_FUNCTION(0x08ADC230u, func_08ADC230, Word, (Game &game, u32 x)) {
 // the low 12 bits of the halfword +2 in out_index and the halfword +0 in out_value. A null or empty key returns 0 at once.
 GT_FUNCTION(0x08ADC4E0u, func_08ADC4E0, Word, (Game &game, u32 owner, Ptr<u8> key, Ptr<u32> out_type, u32 out_index, u32 out_value)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(4u), out_index);
-    put(game, frame.at(8u), out_value);
-    put(game, frame.at(0u), owner);
-    put(game, frame.at(0xCu), 0u);  // the answer
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    local_4 = out_index;
+    local_8 = out_value;
+    local_0 = owner;
+    local_C = 0u;  // the answer
     if (key == 0u || *key == 0u) return 0u;
     const auto finish = [&]() {
-        func_08ADC230(game, word(game, frame.at(0u)));
-        return word(game, frame.at(0xCu));
+        func_08ADC230(game, local_0);
+        return static_cast<u32>(local_C);
     };
     if (func_08ADC1CC(game, owner) == 0u) return finish();
-    const Ptr<Object_08ADC4E0_block> block = func_08ADB278(game, word(game, frame.at(0u)), 0x08C90EECu);
+    const Ptr<Object_08ADC4E0_block> block = func_08ADB278(game, local_0, 0x08C90EECu);
     if (block == 0u || block->f3C == 0u) return finish();
     if (out_type != 0u) *out_type = 0xFFFFFFFFu;
     // The two other outputs live in the frame, where the callees may change them: read them again at every use.
-    if (word(game, frame.at(4u)) != 0u) put(game, word(game, frame.at(4u)), 0u);
-    if (word(game, frame.at(8u)) != 0u) put(game, word(game, frame.at(8u)), 0u);
+    if (local_4 != 0u) put(game, local_4, 0u);
+    if (local_8 != 0u) put(game, local_8, 0u);
     s32 high = signed_of(block->f40 - 1u);
     if (high < 0) return finish();
     s32 low = 0;
@@ -109,13 +113,13 @@ GT_FUNCTION(0x08ADC4E0u, func_08ADC4E0, Word, (Game &game, u32 owner, Ptr<u8> ke
     if (kind >= 7u) return finish();
     if (kind == 1u || kind == 2u) {
         if (out_type != 0u) *out_type = kind == 1u ? 1u : 2u;
-        if (word(game, frame.at(4u)) != 0u) put(game, word(game, frame.at(4u)), static_cast<u32>(s16_at(game, field + 2u)) & 0xFFFu);
-        if (word(game, frame.at(8u)) != 0u) put(game, word(game, frame.at(8u)), u16_at(game, field));
-        put(game, frame.at(0xCu), 1u);
+        if (local_4 != 0u) put(game, local_4, static_cast<u32>(s16_at(game, field + 2u)) & 0xFFFu);
+        if (local_8 != 0u) put(game, local_8, u16_at(game, field));
+        local_C = 1u;
     } else if (kind >= 3u && kind <= 6u) {
         if (out_type != 0u) *out_type = kind == 3u ? 0u : 0xCu + kind;
-        if (word(game, frame.at(4u)) != 0u) put(game, word(game, frame.at(4u)), u16_at(game, field));
-        put(game, frame.at(0xCu), 1u);
+        if (local_4 != 0u) put(game, local_4, u16_at(game, field));
+        local_C = 1u;
     }
     return finish();
 }
@@ -398,26 +402,28 @@ GT_FUNCTION(0x08ADD5E0u, func_08ADD5E0, Void, (Game &game, Ptr<Object_08ADD2C4_1
 // the byte 0x80 when out1 is negative, else out1 itself.
 GT_FUNCTION(0x08ADD800u, func_08ADD800, Word, (Game &game, u32 key, Ptr<u8> value)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08ADD800_table> table = 0x08D40628u;
-    put(game, frame.at(4u), 0xFFFFFFFFu);
+    local_4 = 0xFFFFFFFFu;
     u32 offset = 0u;
     bool found = false;
     if (static_cast<s32>(key) >= 0 && static_cast<s32>(table->f40) > 0) {
         const Ptr<Object_08ADD800_record> record = func_08ADB278(game, key, 0u);
         if (record != 0u) {
-            offset = func_08ADD6FC(game, address_of(record->f78), value, frame.at(0u), frame.at(4u));
+            offset = func_08ADD6FC(game, address_of(record->f78), value, &local_0, &local_4);
             found = offset != 0u;
         }
     }
     if (!found && static_cast<s32>(table->f44) > 0) {
-        offset = func_08ADD6FC(game, address_of(table->f2C), value, frame.at(0u), frame.at(4u));
+        offset = func_08ADD6FC(game, address_of(table->f2C), value, &local_0, &local_4);
         found = offset != 0u;
     }
     u32 result;
     if (found) {
-        result = u8_at(game, offset + word(game, frame.at(0u)));
+        result = u8_at(game, offset + local_0);
     } else {
-        const u32 fallback = word(game, frame.at(4u));
+        const u32 fallback = local_4;
         result = static_cast<s32>(fallback) < 0 ? 0x80u : fallback;
     }
     return result;
@@ -468,9 +474,10 @@ GT_FUNCTION(0x08ADD8D8u, func_08ADD8D8, Void, (Game &game, u32 table_id, Ptr<u8>
 // The looked-up value when its flag bit is set, else a default string.
 GT_FUNCTION(0x08ADDA2Cu, func_08ADDA2C, Word, (Game &game, u32 a0, Ptr<u8> a1, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x30u);
-    func_08ADD8D8(game, a0, a1, frame.at(0x0u));
-    const u32 flag = word(game, frame.at(0x0u)) & 1u;
-    const u32 value = word(game, frame.at(0x4u));
+    GT_LOCAL(u32[2], local_0, 0u);
+    func_08ADD8D8(game, a0, a1, &local_0[0]);
+    const u32 flag = local_0[0] & 1u;
+    const u32 value = local_0[1];
     return flag != 0u ? value : 0x08C90E14u;
 }
 

@@ -87,14 +87,16 @@ GT_FUNCTION(0x089C3DF0u, func_089C3DF0, Void, (Game &game, Ptr<Object_089C3CF0> 
 GT_FUNCTION(0x08ADFA18u, func_08ADFA18, Void, (Game &game, u32 format, u32 argument_one,
             u32 extra_two, u32 extra_three, u32 extra_four, u32 extra_five, u32 extra_six, u32 extra_seven)) {
     GT_FRAME(0x430u);
-    put(game, frame.at(0x418u), extra_two);
-    put(game, frame.at(0x41Cu), extra_three);
-    put(game, frame.at(0x420u), extra_four);
-    put(game, frame.at(0x424u), extra_five);
-    put(game, frame.at(0x428u), extra_six);
-    put(game, frame.at(0x42Cu), extra_seven);
-    gt_libc_vsprintf(game, frame.at(0u), format, frame.at(0x418u));
-    func_08ADF94C(game, frame.at(0u), argument_one, 0.0f);
+    GT_LOCAL(s8, local_0, 0u);
+    GT_LOCAL(u32[6], local_418, 0x418u);
+    local_418[0] = extra_two;
+    local_418[1] = extra_three;
+    local_418[2] = extra_four;
+    local_418[3] = extra_five;
+    local_418[4] = extra_six;
+    local_418[5] = extra_seven;
+    gt_libc_vsprintf(game, address_of(local_0), format, address_of(local_418[0]));
+    func_08ADF94C(game, &local_0, argument_one, 0.0f);
 }
 
 // Copies 0x70-byte blocks from the base at a2 to the destination at a0, advancing both by 0x70, until the destination reaches a1.

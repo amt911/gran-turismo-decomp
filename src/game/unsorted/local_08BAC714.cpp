@@ -24,7 +24,8 @@ void copy_element(Game &game, u32 destination, u32 source) {
 // With room the value is copied to the frame and the tail shifted; without room a larger block replaces the old one.
 GT_FUNCTION(0x08BAC714u, func_08BAC714, Void, (Game &game, Ptr<Object_08BAC46C> vector, Ptr<Object_08BAC354_1> position, u32 count, Ptr<Object_08BAC5AC_2> value)) {
     GT_FRAME(0x60u);
-    put(game, frame.at(0x30u), count);
+    GT_LOCAL(u32, local_30, 0x30u);
+    local_30 = count;
     if (count == 0u) return;
     const Ptr<Object_08BAC354_1> end = vector->f4;
     if (static_cast<u32>(signed_of(vector->f8 - end) >> 5) >= count) {
@@ -65,8 +66,8 @@ GT_FUNCTION(0x08BAC714u, func_08BAC714, Void, (Game &game, Ptr<Object_08BAC46C> 
     Ptr<Object_08BAC354_1> block = 0u;
     if (capacity < size || capacity != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
     const Ptr<Object_08BAC5AC> copied = func_08BAC53C(game, vector->f0, position, block);
-    func_08BAC5AC(game, copied, word(game, frame.at(0x30u)), value);
-    const Ptr<Object_08BAC5AC> tail = (word(game, frame.at(0x30u)) << 5) + copied;
+    func_08BAC5AC(game, copied, local_30, value);
+    const Ptr<Object_08BAC5AC> tail = (local_30 << 5) + copied;
     const Ptr<Object_08BAC354_1> new_end = func_08BAC53C(game, position, vector->f4, pointer_cast<Object_08BAC354_1>(tail));
     func_08BAC238(game, vector->f0, vector->f4);
     if (vector->f0 != 0u) gt_libc_free(game, vector->f0);

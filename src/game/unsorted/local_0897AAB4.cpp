@@ -20,21 +20,21 @@ namespace {
 u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_error, u32 object_error) {
     GT_FRAME(0x30u);
     if (selector != 2u) return 2u;
-    const u32 holder_slot = frame.at(0xCu);
-    const u32 first_text = frame.at(0x8u);
-    const u32 second_text = frame.at(0x4u);
-    func_089C9C34(game, holder_slot);
-    const u32 holder = word(game, holder_slot);
+    GT_LOCAL(u32, holder_slot, 0xCu);
+    GT_LOCAL(u32, first_text, 8u);
+    GT_LOCAL(u32, second_text, 4u);
+    func_089C9C34(game, address_of(holder_slot));
+    const u32 holder = holder_slot;
     if (holder == 0u) gt_core_null_object_check(game);
     u32 object = word(game, pair_value);
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, word(game, word(game, object) + 0xCu), {first_text, object});
+    call_pointer(game, word(game, word(game, object) + 0xCu), {address_of(first_text), object});
     object = word(game, pair_value + 4u);
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, word(game, word(game, object) + 0xCu), {second_text, object});
-    func_089C8C70(game, holder, first_text, second_text);
+    call_pointer(game, word(game, word(game, object) + 0xCu), {address_of(second_text), object});
+    func_089C8C70(game, holder, &first_text, &second_text);
     const u32 empty = 0x08D74FD0u;
-    u32 text = word(game, second_text);
+    u32 text = second_text;
     u32 header = text - 0xCu;
     bool released = false;
     if (header != empty) {
@@ -43,13 +43,13 @@ u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_
         released = true;
     }
     (void)released;
-    text = word(game, first_text);
+    text = first_text;
     header = text - 0xCu;
     if (empty != header) {
         const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
     }
-    return gt_core_holder_destroy(game, holder_slot);
+    return gt_core_holder_destroy(game, &holder_slot);
 }
 
 } // namespace

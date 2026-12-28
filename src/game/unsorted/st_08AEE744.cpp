@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AEE744 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C3.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/08AF.hpp"
@@ -66,18 +67,19 @@ GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1
 // otherwise 0x08AF23C0 does the whole job.
 GT_FUNCTION(0x08AF23FCu, func_08AF23FC, Word, (Game &game, Ptr<Object_08AF23FC> record, Ptr<Object_08AF1068_1> target)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AF2B70, local_0, 0u);
     func_08AF29B8(game, target, record->f15 ^ 1u);
     if (record->f14 == 0u) {
         return func_08AF23C0(game, pointer_cast<Object_08AF23C0>(record), target);
     }
-    func_08AF2B70(game, frame.at(0u), target);
+    func_08AF2B70(game, &local_0, target);
     const u32 field_8 = record->f8;
     const u32 field_4 = record->f4;
     put(game, frame.at(8u), field_8);
     put(game, frame.at(0xCu), field_4);
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(4u), 0u);
-    func_08C3F42C(game, frame.at(0xCu), frame.at(4u), frame.at(0u));
+    func_08C3F42C(game, frame.at(0xCu), frame.at(4u), address_of(local_0));
     const Ptr<Object_08AF10C4> first_part = func_08AF296C(game, target);
     func_08AF1124(game, first_part);
     const u32 second_part = func_08AF296C(game, target);
@@ -105,19 +107,21 @@ GT_FUNCTION(0x08AF4478u, func_08AF4478, Void, (Game &game, Ptr<Object_08872548_1
 GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> tree, u32 index, Ptr<u8> work, Ptr<Object_08AF5A4C_3> out, Ptr<Object_08AF5830_1> keys)) {
     u32 result = 0u;
     GT_FRAME(0xB0u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(u8, local_40, 0x40u);
     const Ptr<Object_08AF5A4C_node> node = tree->f9C + index * 128u;
     const s32 first_child = node->f8;
     const Ptr<Object_08AF5830_1> key = index * 24u + keys;
     if (first_child >= 0) {
-        func_08B4E734(game, frame.at(0x40u), work);
-        func_08AF5A4C(game, tree, static_cast<u32>(first_child), frame.at(0x40u), out, keys);
+        func_08B4E734(game, address_of(local_40), work);
+        func_08AF5A4C(game, tree, static_cast<u32>(first_child), &local_40, out, keys);
     }
     func_08AF5830(game, work, key, address_of(node->f40), key + 0xCu, node->fC);
     result = gt_libc_memmove(game, address_of(out[index].f0), work, 0x40u);
     const s32 second_child = node->f6;
     if (second_child >= 0) {
-        func_08B4E734(game, frame.at(0u), work);
-        return func_08AF5A4C(game, tree, static_cast<u32>(second_child), frame.at(0u), out, keys);
+        func_08B4E734(game, address_of(local_0), work);
+        return func_08AF5A4C(game, tree, static_cast<u32>(second_child), &local_0, out, keys);
     }
     return result;
 }
@@ -126,17 +130,19 @@ GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> 
 // children at +8 and +6, and when +0xA names an output slot copies the matrix to that 0x48-byte entry of the array at +0x50.
 GT_FUNCTION(0x08AF5BF0u, func_08AF5BF0, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 index, Ptr<u8> matrix)) {
     GT_FRAME(0xA0u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(u8, local_40, 0x40u);
     const Ptr<Object_08AF5BF0_node> node = object->f9C + index * 128u;
     const s32 first_child = node->f8;
     if (first_child >= 0) {
-        func_08B4E734(game, frame.at(0x40u), matrix);
-        func_08AF5BF0(game, object, static_cast<u32>(first_child), frame.at(0x40u));
+        func_08B4E734(game, address_of(local_40), matrix);
+        func_08AF5BF0(game, object, static_cast<u32>(first_child), &local_40);
     }
     func_08AF5830(game, matrix, address_of(node->f50), address_of(node->f40), node + 0x5Cu, node->fC);
     const s32 second_child = node->f6;
     if (second_child >= 0) {
-        func_08B4E734(game, frame.at(0u), matrix);
-        func_08AF5BF0(game, object, static_cast<u32>(second_child), frame.at(0u));
+        func_08B4E734(game, address_of(local_0), matrix);
+        func_08AF5BF0(game, object, static_cast<u32>(second_child), &local_0);
     }
     const s32 slot = node->fA;
     if (slot < 0) {
@@ -152,6 +158,13 @@ GT_FUNCTION(0x08AF5BF0u, func_08AF5BF0, Void, (Game &game, Ptr<Object_088853F0_1
 // combines them with the node's 0x20-byte local entry, publishes the result to output[index] and recurses into the children at +8 and +6.
 GT_FUNCTION(0x08AF5D60u, func_08AF5D60, Void, (Game &game, Ptr<Object_08AF5D60> object, u32 index, Ptr<Vector4> rotation, Ptr<float> position, Ptr<Object_08AF5D60_4> output, Ptr<Object_08AF5D60_4> locals)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(Object_08C3FBBC_1, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(Object_08B4BA68_1, local_20, 0x20u);
+    GT_LOCAL(Vector4, local_2C, 0x2Cu);
+    GT_LOCAL(Vector4, local_3C, 0x3Cu);
+    GT_LOCAL(Vector4, local_4C, 0x4Cu);
     // Copies `count` words, reading them all before the first store.
     const auto copy = [&game](Ptr<u32> to, Ptr<u32> from, u32 count) {
         u32 words[4];
@@ -161,9 +174,9 @@ GT_FUNCTION(0x08AF5D60u, func_08AF5D60, Void, (Game &game, Ptr<Object_08AF5D60> 
     const Ptr<Object_08AF5D60_node> node = object->f9C + index * 128u;
     const s32 first_child = node->f8;
     if (first_child >= 0) {
-        copy(frame.at(0x3Cu), pointer_cast<u32>(rotation), 4u);
-        copy(frame.at(0x14u), pointer_cast<u32>(position), 3u);
-        func_08AF5D60(game, object, static_cast<u32>(first_child), frame.at(0x3Cu), frame.at(0x14u), output, locals);
+        copy(pointer_cast<u32>(&local_3C), pointer_cast<u32>(rotation), 4u);
+        copy(pointer_cast<u32>(&local_14), pointer_cast<u32>(position), 3u);
+        func_08AF5D60(game, object, static_cast<u32>(first_child), &local_3C, &local_14, output, locals);
     }
     const Ptr<Object_08AF5D60_4> local = index * 32u + locals;
     if (local->f1C != 0u) {
@@ -171,22 +184,22 @@ GT_FUNCTION(0x08AF5D60u, func_08AF5D60, Void, (Game &game, Ptr<Object_08AF5D60> 
         copy(pointer_cast<u32>(rotation), pointer_cast<u32>(local), 4u);
         copy(pointer_cast<u32>(position), local + 0x10u, 3u);
     } else {
-        copy(frame.at(0x4Cu), pointer_cast<u32>(local), 4u);
-        copy(frame.at(0x20u), local + 0x10u, 3u);
-        func_08B4BAA8(game, rotation, frame.at(0x20u));
-        func_08B4AA34(game, position, position, frame.at(0x20u));
-        func_08B4B858(game, rotation, frame.at(0x4Cu));
+        copy(pointer_cast<u32>(&local_4C), pointer_cast<u32>(local), 4u);
+        copy(pointer_cast<u32>(&local_20), local + 0x10u, 3u);
+        func_08B4BAA8(game, rotation, &local_20);
+        func_08B4AA34(game, position, position, &local_20.f0.x);
+        func_08B4B858(game, rotation, &local_4C);
     }
     const Ptr<Object_08AF5D60_4> result = index * 32u + output;
-    put(game, frame.at(4u), rotation);
-    func_08C3FBBC(game, result, frame.at(4u));
+    local_4.f0 = rotation;
+    func_08C3FBBC(game, result, &local_4);
     put(game, frame.at(0u), position);
     func_08C3FB94(game, address_of(result->f10), frame.at(0u));
     const s32 second_child = node->f6;
     if (second_child >= 0) {
-        copy(frame.at(0x2Cu), pointer_cast<u32>(rotation), 4u);
-        copy(frame.at(8u), pointer_cast<u32>(position), 3u);
-        func_08AF5D60(game, object, static_cast<u32>(second_child), frame.at(0x2Cu), frame.at(8u), output, locals);
+        copy(pointer_cast<u32>(&local_2C), pointer_cast<u32>(rotation), 4u);
+        copy(pointer_cast<u32>(&local_8), pointer_cast<u32>(position), 3u);
+        func_08AF5D60(game, object, static_cast<u32>(second_child), &local_2C, &local_8, output, locals);
     }
 }
 

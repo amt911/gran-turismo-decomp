@@ -27,18 +27,18 @@ void drop_string_reference(Game &game, u32 data) {
 void apply_string_member(Game &game, u32 text_member, u32 build, u32 text_object, u32 apply, bool use_field,
                          u32 target, u32 count, u32 holder) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(4u);
+    GT_LOCAL(u32, slot, 4u);
     const u32 text_slot = frame.at(8u);
     if (static_cast<s32>(count) <= 0) return;
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
     call_virtual(game, member, 0xCu, {text_slot, member});
-    call_address(game, build, {slot, target});
-    const u32 object = word(game, slot);
+    call_address(game, build, {address_of(slot), target});
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 subject = use_field ? word(game, object + 0x14u) : object;
     call_address(game, apply, {subject, word(game, text_slot)});
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     drop_string_reference(game, word(game, text_slot));
 }
 

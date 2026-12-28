@@ -160,39 +160,41 @@ GT_FUNCTION(0x088C7D50u, func_088C7D50, Void, (Game &game, Ptr<Object_088C7948> 
 // and added to the vector; v0 = the last call's result.
 GT_FUNCTION(0x088C896Cu, func_088C896C, Void, (Game &game, Ptr<Object_088C896C> object, Ptr<Vector3> vector)) {
     GT_FRAME(0xA0u);
+    GT_LOCAL(Vector3, local_18, 0x18u);
+    GT_LOCAL(Object_088D2D10_1, local_30, 0x30u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{19u, 0x7Cu}, {18u, 0x78u}, {16u, 0x70u}, {52u, 0x90u}, {31u, 0x80u}, {17u, 0x74u}});
-    const u32 direction = frame.at(0x24u);
+    GT_LOCAL(Vector3, direction, 0x24u);
     const u32 scaled = frame.at(0xCu);
     const float y = vector->y + 10.0f;
     const float x = vector->x;
     const float z = vector->z;
-    put(game, frame.at(0x64u), 0xFFFFFFFFu);
-    put_float(game, frame.at(0x18u), x);
-    put_float(game, frame.at(0x20u), z);
-    put_float(game, frame.at(0x1Cu), y);
-    put(game, frame.at(0x60u), 0u);
+    local_30.f34 = 0xFFFFFFFFu;
+    local_18.x = x;
+    local_18.z = z;
+    local_18.y = y;
+    local_30.f30 = 0u;
     u32 output;
-    if (func_088D2D10(game, object->f4, frame.at(0x30u), frame.at(0x18u)) != 0u) {
-        vector->y = float_at(game, frame.at(0x34u));
-        vector->z = float_at(game, frame.at(0x38u));
-        vector->x = float_at(game, frame.at(0x30u));
-        put_float(game, direction, float_at(game, frame.at(0x4Cu)));
-        put_float(game, direction + 4u, float_at(game, frame.at(0x50u)));
-        put_float(game, direction + 8u, float_at(game, frame.at(0x54u)));
+    if (func_088D2D10(game, object->f4, &local_30, &local_18) != 0u) {
+        vector->y = local_30.f4;
+        vector->z = local_30.f8;
+        vector->x = local_30.f0;
+        direction.x = local_30.f1C;
+        direction.y = local_30.f20;
+        direction.z = local_30.f24;
         output = scaled;
     } else {
-        put(game, direction, 0u);
-        put_float(game, direction + 4u, 1.0f);
-        put(game, direction + 8u, 0u);
+        bits(direction.x) = 0u;
+        direction.y = 1.0f;
+        bits(direction.z) = 0u;
         output = frame.at(0u);
     }
-    const float length_squared = func_08B4A720(game, direction);
+    const float length_squared = func_08B4A720(game, &direction);
     const float inverse_length = 1.0f / std::sqrt(length_squared);
-    func_08B4A5E8(game, direction, inverse_length);
-    Ptr<Vector3>(output)->x = float_at(game, direction);
-    Ptr<Vector3>(output)->y = float_at(game, direction + 4u);
-    Ptr<Vector3>(output)->z = float_at(game, direction + 8u);
+    func_08B4A5E8(game, &direction.x, inverse_length);
+    Ptr<Vector3>(output)->x = direction.x;
+    Ptr<Vector3>(output)->y = direction.y;
+    Ptr<Vector3>(output)->z = direction.z;
     func_08B4A5E8(game, address_of(Ptr<Vector3>(output)->x), 0.04f);
     func_08B4AA34(game, address_of(vector->x), address_of(vector->x), address_of(Ptr<Vector3>(output)->x));
 }

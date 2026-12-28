@@ -24,15 +24,16 @@ using namespace structured;
 
 GT_FUNCTION(0x08C100A0u, func_08C100A0, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C100A0_2> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
     const u32 static_hi = word(game, 0x08C8DC20u + 4u);
     const u32 static_lo = word(game, 0x08C8DC20u);
     put(game, frame.at(12u), arg_hi);
     put(game, frame.at(8u), arg_lo);
-    put(game, frame.at(0u), static_lo);
-    put(game, frame.at(4u), static_hi);
-    func_08C0FF98(game, a0, a1, frame.at(0u), frame.at(8u));
+    local_0[0] = static_lo;
+    local_0[1] = static_hi;
+    func_08C0FF98(game, a0, a1, address_of(local_0[0]), frame.at(8u));
 }
 
 GT_FUNCTION(0x08C100E8u, func_08C100E8, Word, (Game &game, u32 a0)) {
@@ -155,15 +156,16 @@ GT_FUNCTION(0x08C10798u, func_08C10798, Void, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08C108DCu, func_08C108DC, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C108DC_2> second, u32)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 second_hi = second->f4;
     const u32 second_lo = second->f0;
     const u32 static_hi = word(game, 0x08C8DC98u + 4u);
     const u32 static_lo = word(game, 0x08C8DC98u);
     put(game, frame.at(0xCu), second_hi);
     put(game, frame.at(8u), second_lo);
-    put(game, frame.at(0u), static_lo);
-    put(game, frame.at(4u), static_hi);
-    return func_08C107D4(game, a0, a1, frame.at(0u), frame.at(8u));
+    local_0[0] = static_lo;
+    local_0[1] = static_hi;
+    return func_08C107D4(game, a0, a1, address_of(local_0[0]), frame.at(8u));
 }
 
 GT_FUNCTION(0x08C10928u, func_08C10928, Word, (Game &game, Ptr<u32> self)) {
@@ -272,15 +274,16 @@ GT_FUNCTION(0x08C10C88u, func_08C10C88, Word, (Game &game, u32 a0)) {
 
 GT_FUNCTION(0x08C10D98u, func_08C10D98, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C10D98_2> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
     const u32 static_hi = word(game, 0x08C8DD6Cu + 4u);
     const u32 static_lo = word(game, 0x08C8DD6Cu);
     put(game, frame.at(12u), arg_hi);
     put(game, frame.at(8u), arg_lo);
-    put(game, frame.at(0u), static_lo);
-    put(game, frame.at(4u), static_hi);
-    func_08C10C90(game, a0, a1, frame.at(0u), frame.at(8u));
+    local_0[0] = static_lo;
+    local_0[1] = static_hi;
+    func_08C10C90(game, a0, a1, address_of(local_0[0]), frame.at(8u));
 }
 
 GT_FUNCTION(0x08C10DE0u, func_08C10DE0, Word, (Game &game)) {
@@ -336,15 +339,16 @@ GT_FUNCTION(0x08C10FF4u, func_08C10FF4, Void, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08C11138u, func_08C11138, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C11138_2> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
     const u32 static_hi = word(game, 0x08C8DD74u + 4u);
     const u32 static_lo = word(game, 0x08C8DD74u);
     put(game, frame.at(12u), arg_hi);
     put(game, frame.at(8u), arg_lo);
-    put(game, frame.at(0u), static_lo);
-    put(game, frame.at(4u), static_hi);
-    return func_08C11030(game, a0, a1, frame.at(0u), frame.at(8u));
+    local_0[0] = static_lo;
+    local_0[1] = static_hi;
+    return func_08C11030(game, a0, a1, address_of(local_0[0]), frame.at(8u));
 }
 
 GT_FUNCTION(0x08C11180u, func_08C11180, Word, (Game &game, Ptr<u32> self)) {

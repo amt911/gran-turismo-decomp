@@ -77,17 +77,17 @@ u32 lower_bound_string(Game &game, u32 tree, u32 key_ref) {
 // (null reported with 0x08C9A2B4) answers an argument, and `target` is called with (value, argument).
 void lookup_then_call(Game &game, u32 a1, s32 count, u32 list, u32 slot, u32 target) {
     GT_FRAME(0x20u);
-    const u32 next_a0 = frame.at(0u);
+    GT_LOCAL(u32, next_a0, 0u);
     if (count <= 0) return;
     {
-        func_088297A8(game, next_a0, a1);
+        func_088297A8(game, &next_a0, a1);
     }
-    const u32 handle = word(game, frame.at(0u));
+    const u32 handle = next_a0;
     if (handle == 0u) {
                           gt_core_null_object_check(game);
                       }
     const u32 value = func_088294D0(game, handle);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &next_a0);
     const u32 object = word(game, list);
     if (object == 0u) {
                           gt_core_null_object_check(game);

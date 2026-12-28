@@ -18,16 +18,16 @@ using namespace structured;
 // temporaries. Returns what 0x08A8220C returned.
 GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, Ptr<u32> holder, u32 name)) {
     GT_FRAME(0x30u);
-    const u32 text = frame.at(0x4u);
-    const u32 converted = frame.at(0x8u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, converted, 8u);
     const Ptr<Object_08A8220C> object = *holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08B85EB8(game, text, name, frame.at(0x1u));
-    func_08A6D2D4(game, converted, text);
-    const u32 result = func_08A8220C(game, object, converted);
-    gt_core_holder_destroy(game, converted);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(0x1u));
+    func_08A6D2D4(game, &converted, &text);
+    const u32 result = func_08A8220C(game, object, address_of(converted));
+    gt_core_holder_destroy(game, &converted);
 
-    const u32 characters = word(game, text);
+    const u32 characters = text;
     const u32 body = characters - 0xCu;
     if (body != 0x08D74FD0u) {  // not the shared empty string
         const s32 references = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));

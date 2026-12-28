@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A6CFC0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B8.hpp"
@@ -100,8 +101,8 @@ using namespace st_08A6CFC0;
 static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 args, u32 args_name, u32 value_name) {
     GT_FRAME(0x40u);
     if (mode != 3u) return 3u;
-    const u32 copy = frame.at(8u);
-    func_08A76ABC(game, copy, args);
+    GT_LOCAL(u32, copy, 8u);
+    func_08A76ABC(game, address_of(copy), args);
     const u32 key_object = word(game, args + 4u);
     if (key_object == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, key_object, 0x3Cu, {key_object}).v0;
@@ -111,24 +112,24 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
     u32 made = 0u;
     if (source != 0u) {
         const u32 text = static_cast<u32>(func_08B6461C(game, source));
-        const u32 holder = frame.at(4u);
-        func_08A71E70(game, holder, value);
-        const u32 maker = word(game, holder);
+        GT_LOCAL(u32, holder, 4u);
+        func_08A71E70(game, &holder, value);
+        const u32 maker = holder;
         if (maker == 0u) gt_core_null_object_check(game);
         made = call_virtual(game, maker, 0x110u, {maker, text, source}).v0;
-        gt_core_holder_destroy(game, holder);
-        const u32 target = word(game, copy);
+        gt_core_holder_destroy(game, &holder);
+        const u32 target = copy;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 table = word(game, target);
         low_word_before(game, table);
         call_address(game, word(game, table + 0xE0u), {target, key, text, made});
         if (text != 0u) func_08B61FC0(game, text);
     }
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, made);
-    if (out != result) gt_core_holder_reset(game, out, word(game, result));
-    gt_core_holder_destroy(game, result);
-    return gt_core_holder_destroy(game, copy);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), made);
+    if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+    gt_core_holder_destroy(game, &result);
+    return gt_core_holder_destroy(game, &copy);
 }
 
 // Appends `count` words of `items` to one object's vector, then stores in `out` what 0x08AB37F0 builds from another.
@@ -136,38 +137,38 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
 GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, Ptr<u32> a1, u32 count, Ptr<u32> items)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 result = frame.at(0u);
-    const u32 target = frame.at(4u);
-    const u32 list = frame.at(8u);
-    func_08A6C410(game, target, a1);
-    func_08A98A70(game, list);
-    append_words_097(game.rt, game.ctx, list, count, items);
-    const Ptr<Object_08A6BF88> object = word(game, target);
+    GT_LOCAL(u32, result, 0u);
+    GT_LOCAL(u32, target, 4u);
+    GT_LOCAL(u32, list, 8u);
+    func_08A6C410(game, &target, a1);
+    func_08A98A70(game, &list);
+    append_words_097(game.rt, game.ctx, address_of(list), count, items);
+    const Ptr<Object_08A6BF88> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08AB37F0(game, result, object, count, items);
-    if (out != result) gt_core_holder_reset(game, out, word(game, result));
-    gt_core_holder_destroy(game, result);
-    gt_core_holder_destroy(game, list);
-    gt_core_holder_destroy(game, target);
+    func_08AB37F0(game, address_of(result), object, count, items);
+    if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+    gt_core_holder_destroy(game, &result);
+    gt_core_holder_destroy(game, &list);
+    gt_core_holder_destroy(game, &target);
 }
 
 // Like 0x08A6CFC0, but the result comes from 0x08AB398C, which takes the list itself. Arguments: out, unused, count, items.
 GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Ptr<u32> a1, u32 count, u32 items)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 result = frame.at(0u);
-    const u32 target = frame.at(4u);
-    const u32 list = frame.at(8u);
-    func_08A6C410(game, target, a1);
-    func_08A98A70(game, list);
-    append_words_097(game.rt, game.ctx, list, count, items);
-    const Ptr<Object_08A6BFFC> object = word(game, target);
+    GT_LOCAL(u32, result, 0u);
+    GT_LOCAL(u32, target, 4u);
+    GT_LOCAL(Object_08AB398C_2, list, 8u);
+    func_08A6C410(game, &target, a1);
+    func_08A98A70(game, pointer_cast<u32>(&list));
+    append_words_097(game.rt, game.ctx, address_of(list), count, items);
+    const Ptr<Object_08A6BFFC> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08AB398C(game, result, object, list);
-    if (out != result) gt_core_holder_reset(game, out, word(game, result));
-    gt_core_holder_destroy(game, result);
-    gt_core_holder_destroy(game, list);
-    gt_core_holder_destroy(game, target);
+    func_08AB398C(game, address_of(result), object, &list);
+    if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+    gt_core_holder_destroy(game, &result);
+    gt_core_holder_destroy(game, pointer_cast<u32>(&list));
+    gt_core_holder_destroy(game, &target);
 }
 
 // Character access (out, text holder, mode, args): in mode 1, stores the character of the text at the index given by
@@ -180,55 +181,55 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<O
         const u32 index = call_virtual(game, index_object, 0x3Cu, {index_object}).v0;
         const u32 source = text_holder->f0;
         if (source == 0u) gt_core_null_object_check(game);
-        const u32 text = frame.at(0xCu);
-        call_virtual(game, source, 0xCu, {text, source});
-        u32 data = word(game, text);
+        GT_LOCAL(u32, text, 0xCu);
+        call_virtual(game, source, 0xCu, {address_of(text), source});
+        u32 data = text;
         const u32 length = word(game, data - 0xCu);
         if (index < length) {
             const s32 uses = s32_at(game, data - 0xCu + 8u);
             if (uses >= 0) {
-                func_08B88FF8(game, text);
-                data = word(game, text);
+                func_08B88FF8(game, &text);
+                data = text;
             }
             const u32 character = u8_at(game, data + index);
-            const u32 result = frame.at(8u);
-            adhoc_new_integer_object(game, result, character);
-            if (out != result) gt_core_holder_reset(game, out, word(game, result));
-            gt_core_holder_destroy(game, result);
-            release_string_097(game.rt, game.ctx, word(game, text), frame.at(0u));
+            GT_LOCAL(u32, result, 8u);
+            adhoc_new_integer_object(game, address_of(result), character);
+            if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+            gt_core_holder_destroy(game, &result);
+            release_string_097(game.rt, game.ctx, text, frame.at(0u));
             return;
         }
         release_string_097(game.rt, game.ctx, data, frame.at(0u));
     }
-    const u32 nothing = frame.at(4u);
-    func_08A76AA0(game, nothing);
-    if (out != nothing) gt_core_holder_reset(game, out, word(game, nothing));
-    gt_core_holder_destroy(game, nothing);
+    GT_LOCAL(u32, nothing, 4u);
+    func_08A76AA0(game, address_of(nothing));
+    if (out != address_of(nothing)) gt_core_holder_reset(game, out, nothing);
+    gt_core_holder_destroy(game, &nothing);
 }
 
 // (out, item, mode, args): mode 1 stores in `out` what 0x08A6F4D8 builds from args[0]; any other mode appends `item` to
 // the vector at +0x14 of a new list object and stores that object in `out`.
 GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Ptr<u32> item, u32 mode, Ptr<Object_08A6F704_3> args)) {
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(0xCu);
+    GT_LOCAL(u32, holder, 0xCu);
     if (mode == 1u) {
-        func_08A6C410(game, holder, item);
-        const Ptr<Object_08A6BFFC> unit = word(game, holder);
+        func_08A6C410(game, &holder, item);
+        const Ptr<Object_08A6BFFC> unit = holder;
         if (unit == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A6F704_object> object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A6F704_table> table = object->f0;
         const u32 text = frame.at(4u);
-        const u32 result = frame.at(8u);
+        GT_LOCAL(u32, result, 8u);
         low_word_before(game, table);
         call_address(game, table->fC, {text, object});
-        func_08A6F4D8(game, result, unit, text);
-        if (out != result) gt_core_holder_reset(game, out, word(game, result));
-        gt_core_holder_destroy(game, result);
+        func_08A6F4D8(game, &result, unit, text);
+        if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+        gt_core_holder_destroy(game, &result);
         release_string_097(game.rt, game.ctx, word(game, text), frame.at(0u));
     } else {
-        func_08A98A70(game, holder);
-        const Ptr<Object_08A6F704_object_v2> object = word(game, holder);
+        func_08A98A70(game, &holder);
+        const Ptr<Object_08A6F704_object_v2> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> vector = address_of(object->f14);
         Ptr<Object_08B859C4_1> end = vector->f4;
@@ -242,9 +243,9 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
             }
             vector->f4 = end + 4u;
         }
-        if (out != holder) gt_core_holder_reset(game, out, word(game, holder));
+        if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     }
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // Initialises the object `self`: takes a new object for +0x38 (weak reference) and registers three named entries.

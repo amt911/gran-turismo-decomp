@@ -55,32 +55,35 @@ GT_FUNCTION(0x08AFC88Cu, func_08AFC88C, Void, (Game &game, Ptr<Object_08AFC88C> 
 GT_FUNCTION(0x08B06C10u, func_08B06C10, Word,
             (Game &game, Ptr<Object_08B06C10> object, Ptr<Object_08AFEC54_1> table, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> left, Ptr<Object_08AFD524> right, u32 middle, u32 top, float scale, float cap)) {
     GT_FRAME(0xF0u);
+    GT_LOCAL(u32[2], local_48, 0x48u);
+    GT_LOCAL(u32[4], local_50, 0x50u);
+    GT_LOCAL(float, local_6C, 0x6Cu);
     put(game, frame.at(0xA4u), table);
     put(game, frame.at(0xA8u), middle);
     put(game, frame.at(0xACu), top);
 
     put(game, frame.at(0xA0u), source + 0x18u);
     const u64 difference = func_08BDCCB8(game, right + 0x20u, source + 0x18u);
-    put(game, frame.at(0x48u), static_cast<u32>(difference));
-    put(game, frame.at(0x4Cu), static_cast<u32>(difference >> 32));
+    local_48[0] = static_cast<u32>(difference);
+    local_48[1] = static_cast<u32>(difference >> 32);
     put(game, frame.at(0x90u), static_cast<u32>(difference));
     put(game, frame.at(0x94u), static_cast<u32>(difference >> 32));
-    const u64 sum = func_08C4AC70(game, frame.at(0x48u), left + 0x20u);
-    put(game, frame.at(0x50u), static_cast<u32>(sum));
-    put(game, frame.at(0x54u), static_cast<u32>(sum >> 32));
+    const u64 sum = func_08C4AC70(game, address_of(local_48[0]), left + 0x20u);
+    local_50[0] = static_cast<u32>(sum);
+    local_50[1] = static_cast<u32>(sum >> 32);
     put(game, frame.at(0x90u), static_cast<u32>(sum));
     put(game, frame.at(0x94u), static_cast<u32>(sum >> 32));
-    const u64 projected = func_08C4ACAC(game, frame.at(0x50u), source + 0xCu);
+    const u64 projected = func_08C4ACAC(game, address_of(local_50[0]), source + 0xCu);
     const Ptr<Object_08B06C10_holder> holder = static_cast<u32>(projected);
     const u32 third = static_cast<u32>(projected >> 32);
-    put(game, frame.at(0x5Cu), third);
+    local_50[3] = third;
     put(game, frame.at(0x94u), third);
     put(game, frame.at(0x90u), holder);
-    put(game, frame.at(0x58u), holder);
+    local_50[2] = holder;
     const Ptr<Object_08B06C10_pair> pair = holder->f0;
     func_08BAE2FC(game, frame.at(0x78u), pair->f0, pair->f4);
-    func_08BAC428(game, frame.at(0x6Cu), frame.at(0x78u), holder->f4);
-    func_08BAC428(game, frame.at(0x60u), frame.at(0x6Cu), word(game, frame.at(0x5Cu)));
+    func_08BAC428(game, &local_6C, frame.at(0x78u), holder->f4);
+    func_08BAC428(game, frame.at(0x60u), &local_6C, local_50[3]);
 
     for (u32 axis = 0u; axis < 3u; ++axis) {
         const Ptr<Object_08B057F0_1> block = address_of(object->f0[axis]);

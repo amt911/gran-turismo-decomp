@@ -16,79 +16,79 @@ using namespace structured;
 // 0x08905594 and the 0x08B4xxxx vector helpers, writes (length, wrapped distance or -1) to the output and returns it.
 GT_FUNCTION(0x08905000u, func_08905000, Void, (Game &game, Ptr<Object_08905000> output, Ptr<Object_08903350> object, Ptr<Object_08905000_2> first, Ptr<Object_08905000_3> second, Ptr<Object_08905000_4> third)) {
     GT_FRAME(0xB0u);
-    const u32 record = frame.at(0x48u);
+    GT_LOCAL(Vector3, record, 0x48u);
 
-    const u32 first_hit = func_08905594(game, record, first, address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);
+    const u32 first_hit = func_08905594(game, &record, first, address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);
     if (first_hit == 0u) {
-        if (func_08905594(game, record, first, address_of(second->fC), address_of(third->fC), address_of(second->f18), address_of(third->f18)) == 0u) {
+        if (func_08905594(game, &record, first, address_of(second->fC), address_of(third->fC), address_of(second->f18), address_of(third->f18)) == 0u) {
             output->f0 = 0.0f;
             output->f4 = -1.0f;
             return;
         }
     }
     float wrapped = -1.0f;
-    if (std::fabs(float_at(game, record + 8u)) < float_of(0x7F7FFFFFu)) {
+    if (std::fabs(record.z) < float_of(0x7F7FFFFFu)) {
         const float limit = second->f24;
         const float span = object->f14;
         float end = third->f24;
         if (end < limit) end += span;
-        const float fraction = float_at(game, record);
+        const float fraction = record.x;
         wrapped = limit + (end - limit) * fraction;
         if (span < wrapped) wrapped -= span;
     }
     float length;
     if (first_hit != 0u) {
-        const u32 scratch = frame.at(0x24u);
-        const u32 tail = frame.at(0x54u);
-        const u32 mid = frame.at(0x30u);
-        const u32 second_end = frame.at(0x3Cu);
-        const u32 measure = frame.at(0x60u);
-        put_float(game, scratch + 8u, third->fC.f8 - third->f0.f8);
-        put_float(game, tail + 8u, second->fC.f8 - second->f0.f8);
-        put_float(game, tail, second->fC.f0 - second->f0.f0);
-        put_float(game, scratch, third->fC.f0 - third->f0.f0);
-        put(game, tail + 4u, 0u);
-        put(game, scratch + 4u, 0u);
-        func_08B4AA68(game, scratch, scratch, tail);
-        put_float(game, mid, float_at(game, scratch));
-        put_float(game, mid + 4u, float_at(game, scratch + 4u));
-        put_float(game, mid + 8u, float_at(game, scratch + 8u));
-        func_08B4A5E8(game, mid, float_at(game, record));
-        put_float(game, second_end, float_at(game, tail));
-        put_float(game, second_end + 4u, float_at(game, tail + 4u));
-        put_float(game, second_end + 8u, float_at(game, tail + 8u));
-        func_08B4AA34(game, second_end, second_end, mid);
-        put_float(game, measure, float_at(game, second_end));
-        put_float(game, measure + 4u, float_at(game, second_end + 4u));
-        put_float(game, measure + 8u, float_at(game, second_end + 8u));
-        const float squared = func_08B4A720(game, measure);
-        length = std::sqrt(squared) * (float_at(game, record + 4u) - 1.0f);
+        GT_LOCAL(float[3], scratch, 0x24u);
+        GT_LOCAL(float[3], tail, 0x54u);
+        GT_LOCAL(float[3], mid, 0x30u);
+        GT_LOCAL(float[3], second_end, 0x3Cu);
+        GT_LOCAL(Vector3, measure, 0x60u);
+        scratch[2] = third->fC.f8 - third->f0.f8;
+        tail[2] = second->fC.f8 - second->f0.f8;
+        tail[0] = second->fC.f0 - second->f0.f0;
+        scratch[0] = third->fC.f0 - third->f0.f0;
+        bits(tail[1]) = 0u;
+        bits(scratch[1]) = 0u;
+        func_08B4AA68(game, &scratch[0], &scratch[0], &tail[0]);
+        mid[0] = scratch[0];
+        mid[1] = scratch[1];
+        mid[2] = scratch[2];
+        func_08B4A5E8(game, &mid[0], record.x);
+        second_end[0] = tail[0];
+        second_end[1] = tail[1];
+        second_end[2] = tail[2];
+        func_08B4AA34(game, &second_end[0], &second_end[0], &mid[0]);
+        measure.x = second_end[0];
+        measure.y = second_end[1];
+        measure.z = second_end[2];
+        const float squared = func_08B4A720(game, &measure);
+        length = std::sqrt(squared) * (record.y - 1.0f);
     } else {
-        const u32 scratch = frame.at(0u);
-        const u32 tail = frame.at(0x54u);
-        const u32 mid = frame.at(0xCu);
-        const u32 second_end = frame.at(0x18u);
-        const u32 measure = frame.at(0x60u);
-        put_float(game, tail + 8u, second->f18.z - second->fC.f8);
-        put_float(game, scratch + 8u, third->f18.z - third->fC.f8);
-        put_float(game, tail, second->f18.x - second->fC.f0);
-        put_float(game, scratch, third->f18.x - third->fC.f0);
-        put(game, tail + 4u, 0u);
-        put(game, scratch + 4u, 0u);
-        func_08B4AA68(game, scratch, scratch, tail);
-        put_float(game, mid, float_at(game, scratch));
-        put_float(game, mid + 4u, float_at(game, scratch + 4u));
-        put_float(game, mid + 8u, float_at(game, scratch + 8u));
-        func_08B4A5E8(game, mid, float_at(game, record));
-        put_float(game, second_end, float_at(game, tail));
-        put_float(game, second_end + 4u, float_at(game, tail + 4u));
-        put_float(game, second_end + 8u, float_at(game, tail + 8u));
-        func_08B4AA34(game, second_end, second_end, mid);
-        put_float(game, measure, float_at(game, second_end));
-        put_float(game, measure + 4u, float_at(game, second_end + 4u));
-        put_float(game, measure + 8u, float_at(game, second_end + 8u));
-        const float squared = func_08B4A720(game, measure);
-        length = std::sqrt(squared) * float_at(game, record + 4u);
+        GT_LOCAL(float[3], scratch, 0u);
+        GT_LOCAL(float[3], tail, 0x54u);
+        GT_LOCAL(float[3], mid, 0xCu);
+        GT_LOCAL(float[3], second_end, 0x18u);
+        GT_LOCAL(Vector3, measure, 0x60u);
+        tail[2] = second->f18.z - second->fC.f8;
+        scratch[2] = third->f18.z - third->fC.f8;
+        tail[0] = second->f18.x - second->fC.f0;
+        scratch[0] = third->f18.x - third->fC.f0;
+        bits(tail[1]) = 0u;
+        bits(scratch[1]) = 0u;
+        func_08B4AA68(game, &scratch[0], &scratch[0], &tail[0]);
+        mid[0] = scratch[0];
+        mid[1] = scratch[1];
+        mid[2] = scratch[2];
+        func_08B4A5E8(game, &mid[0], record.x);
+        second_end[0] = tail[0];
+        second_end[1] = tail[1];
+        second_end[2] = tail[2];
+        func_08B4AA34(game, &second_end[0], &second_end[0], &mid[0]);
+        measure.x = second_end[0];
+        measure.y = second_end[1];
+        measure.z = second_end[2];
+        const float squared = func_08B4A720(game, &measure);
+        length = std::sqrt(squared) * record.y;
     }
     output->f0 = length;
     output->f4 = wrapped;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B087C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B2.hpp"
@@ -99,14 +100,14 @@ GT_FUNCTION(0x08B09178u, func_08B09178, Word, (Game &game, Ptr<Object_08B09178> 
 // 0x08B09538.
 GT_FUNCTION(0x08B09FA0u, func_08B09FA0, Word, (Game &game, Ptr<Object_08B09B5C> first, u32 second)) {
     GT_FRAME(0x60u);
-    const u32 buffer = frame.at(0x20u);
+    GT_LOCAL(Object_088D4768_1, buffer, 0x20u);
     if (word(game, 0x08D47348u) == 0u) return 0x08D40000u;
-    func_08B09F98(game, buffer);
-    func_08B09B5C(game, first, second, buffer);
+    func_08B09F98(game, &buffer);
+    func_08B09B5C(game, first, second, &buffer);
     const u32 request = frame.at(0u);
     put(game, request, 3u);
     put(game, request + 0x10u, 0xFFFFFFFFu);
-    put(game, request + 0x14u, buffer);
+    put(game, request + 0x14u, address_of(buffer));
     put(game, request + 0x18u, 0x28u);
     put(game, request + 4u, 0u);
     put(game, request + 8u, 0u);

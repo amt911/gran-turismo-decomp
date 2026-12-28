@@ -1,4 +1,5 @@
 // Functions from 0886C000 on, in address order.
+#include "gt/types/0883.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08B9.hpp"
@@ -96,13 +97,14 @@ GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, Ptr<Object_0886B344> 
 // or the key is below the found entry's key (word +0x10), 0x08B940D8 inserts it; v0 = the byte at +0x14 of the entry.
 GT_FUNCTION(0x0886C31Cu, func_0886C31C, Word, (Game &game, Ptr<Object_0886AF24> a0, u32 key)) {
     GT_FRAME(0x30u);
-    put(game, frame.at(0x10), key);
+    GT_LOCAL(u32, local_10, 0x10u);
+    local_10 = key;
     const Ptr<Object_0886AF24_inner> owner = a0->f4;
     const Ptr<Object_089BA6E8_2> tree = owner + 0x1DCu;
-    Ptr<Object_08B93AE8_result> entry = func_08B93AE8(game, tree, frame.at(0x10));
-    const bool insert = owner + 0x1E0u == entry || static_cast<s32>(word(game, frame.at(0x10))) < static_cast<s32>(entry->f10);
+    Ptr<Object_08B93AE8_result> entry = func_08B93AE8(game, tree, &local_10);
+    const bool insert = owner + 0x1E0u == entry || static_cast<s32>(local_10) < static_cast<s32>(entry->f10);
     if (insert) {
-        put(game, frame.at(0), word(game, frame.at(0x10)));
+        put(game, frame.at(0), local_10);
         put8(game, frame.at(4), 0u);
         entry = func_08B940D8(game, tree, pointer_cast<Object_08B5F174>(entry), frame.at(0));
     }
@@ -135,11 +137,12 @@ GT_FUNCTION(0x0886C3A4u, func_0886C3A4, Word, (Game &game, Ptr<Object_0886C3A4> 
 // (its key at sp, a zero byte at sp + 4) and stores the value at +0x14; any other key stores the value in the node.
 GT_FUNCTION(0x0886CB54u, func_0886CB54, Void, (Game &game, Ptr<Object_0886CB54> self, u32 key, u32 value)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_10, 0x10u);
     const Ptr<Object_0886CB54_tree> tree = self->f4;
     const Ptr<Object_089BA6E8_2> owner = address_of(tree->f1DC);
     const u32 end = tree + 0x1E0u;
-    put(game, frame.at(0x10u), key);
-    const Ptr<Object_08B93AE8_result> found = func_08B93AE8(game, owner, frame.at(0x10u));
+    local_10 = key;
+    const Ptr<Object_08B93AE8_result> found = func_08B93AE8(game, owner, &local_10);
     if (end == found || static_cast<s32>(key) < static_cast<s32>(found->f10)) {  // `slt`: the keys are signed
         put(game, frame.at(0u), key);
         put8(game, frame.at(4u), 0u);
@@ -198,13 +201,17 @@ GT_FUNCTION(0x0886D0CCu, func_0886D0CC, Void, (Game &game, Ptr<Object_0886AF24> 
 // A zero key also converts the value and reports it, or the failure codes, through 0x0886C44C.
 GT_FUNCTION(0x0886D3ACu, func_0886D3AC, Void, (Game &game, Ptr<Object_0886C44C> writer, u32 key, Ptr<Object_08838DA8_1> value)) {
     GT_FRAME(0x150u);
+    GT_LOCAL(Object_0883B6D4_2, local_8, 8u);
+    GT_LOCAL(Object_0883B6D4_3, local_C, 0xCu);
+    GT_LOCAL(u8, local_18, 0x18u);
+    GT_LOCAL(Object_08B93AB0_1, local_120, 0x120u);
     const Ptr<Object_0886C44C_owner> base = writer->f4;
-    put(game, frame.at(0x120u), key);
+    local_120.f0 = key;
     const Ptr<Object_08B93AB0> tree = address_of(base->f1C4);
-    const Ptr<Object_08B5F174> candidate = func_08B93AB0(game, tree, frame.at(0x120u));
+    const Ptr<Object_08B5F174> candidate = func_08B93AB0(game, tree, &local_120);
     Ptr<Object_08B5F174> element = candidate;
-    if (base + 0x1C8u == candidate || s32_at(game, frame.at(0x120u)) < signed_of(candidate->f10.f0)) {
-        const u32 new_key = word(game, frame.at(0x120u));
+    if (base + 0x1C8u == candidate || s32_at(game, address_of(local_120)) < signed_of(candidate->f10.f0)) {
+        const u32 new_key = local_120.f0;
         const u32 empty = 0x08D75298u;  // the shared empty cell
         put(game, frame.at(0x4u), empty + 0xCu);
         put(game, frame.at(0x10u), new_key);
@@ -221,13 +228,13 @@ GT_FUNCTION(0x0886D3ACu, func_0886D3AC, Void, (Game &game, Ptr<Object_0886C44C> 
     }
     const u32 count = gt_libc_strlen(game, value);
     func_08B945C4(game, element + 0x14u, pointer_cast<u8>(value), count);
-    if (word(game, frame.at(0x120u)) != 0u) return;
+    if (local_120.f0 != 0u) return;
     const u64 made = func_08930170(game, value);
     const u32 made_low = static_cast<u32>(made);
     const u32 made_high = static_cast<u32>(made >> 32);
-    func_08930EBC(game, made_low, made_high, frame.at(8u), frame.at(0xCu));
-    if (s32_at(game, frame.at(0xCu)) < 0) {
-        const u32 second_code = word(game, frame.at(8u));
+    func_08930EBC(game, made_low, made_high, &local_8, &local_C);
+    if (s32_at(game, address_of(local_C)) < 0) {
+        const u32 second_code = local_8.f0;
         if (static_cast<s32>(second_code) < 0) {
             func_0886C44C(game, writer, 0x08C9F764u, 0x08C8913Cu);
         } else {
@@ -235,11 +242,11 @@ GT_FUNCTION(0x0886D3ACu, func_0886D3AC, Void, (Game &game, Ptr<Object_0886C44C> 
             func_0886C44C(game, writer, 0x08C9F764u, answer);
         }
     } else {
-        const u32 answer = func_0892C8B8(game, word(game, frame.at(0xCu)));
+        const u32 answer = func_0892C8B8(game, local_C.f0);
         func_0886C44C(game, writer, 0x08C9F764u, answer);
     }
-    func_089311EC(game, made_low, made_high, frame.at(0x18u), 0x100u);
-    func_0886C44C(game, writer, 0x08C9F774u, frame.at(0x18u));
+    func_089311EC(game, made_low, made_high, &local_18, 0x100u);
+    func_0886C44C(game, writer, 0x08C9F774u, &local_18);
 }
 
 // func_0886DEB8(o, x): func_0887C5A4(o + 100) and func_0886F86C(inner + 20) with x, then func_08873E94(inner + 40) with x (tail call).

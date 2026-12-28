@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C1B4D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A9.hpp"
@@ -56,6 +57,8 @@ GT_FUNCTION(0x08C1B4D8u, func_08C1B4D8, Word, (Game &game, Ptr<Object_08C1B4A0> 
 // 0x08C1C304. Returns the count.
 GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C1B7AC(game, object, key);
     const Ptr<Object_08B5F174> last = func_08C1BC9C(game, object, key);
     u32 count = 0u;
@@ -66,8 +69,8 @@ GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> 
             ++count;
         } while (cursor != last);
     }
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C1C304(game, object, first, last);
 }
 
@@ -75,6 +78,8 @@ GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> 
 // 0x08C1C4B8. Returns the count.
 GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C1BAF8(game, object, key);
     const Ptr<Object_08B5F174> last = func_08C1BA58(game, object, key);
     u32 count = 0u;
@@ -85,8 +90,8 @@ GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> 
             ++count;
         } while (cursor != last);
     }
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C1C4B8(game, object, first, last);
 }
 
@@ -175,25 +180,25 @@ GT_FUNCTION(0x08C1F830u, func_08C1F830, Void, (Game &game, Ptr<Object_08A61778> 
 // Builds three temporary holders from `source` and `context`, gives the last one to the object (0x08A7C5C8) and destroys them.
 GT_FUNCTION(0x08C203C8u, func_08C203C8, Void, (Game &game, Ptr<Object_08808D54> object, u32 context, Ptr<u32> source)) {
     GT_FRAME(0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(4u);
-    const u32 third = frame.at(8u);
-    func_08A76ABC(game, first, source);
-    func_08BF7C60(game, second, first);
-    func_08A758BC(game, third, context, object, second);
-    func_08A7C5C8(game, object, third);
-    gt_core_holder_destroy(game, third);
-    gt_core_holder_destroy(game, second);
-    gt_core_holder_destroy(game, first);
+    GT_LOCAL(u32, first, 0u);
+    GT_LOCAL(u32, second, 4u);
+    GT_LOCAL(Object_08A7C5C8_1, third, 8u);
+    func_08A76ABC(game, address_of(first), source);
+    func_08BF7C60(game, address_of(second), &first);
+    func_08A758BC(game, address_of(third), context, object, address_of(second));
+    func_08A7C5C8(game, object, &third);
+    gt_core_holder_destroy(game, &third.f0);
+    gt_core_holder_destroy(game, &second);
+    gt_core_holder_destroy(game, &first);
 }
 
 // Makes a temporary holder from the object's word at +8 (0x08A5FA8C), passes it to 0x08A61584 on `target` and destroys it.
 GT_FUNCTION(0x08C211D0u, func_08C211D0, Word, (Game &game, Ptr<Object_08A61958> object, Ptr<Object_08A61584> target)) {
     GT_FRAME(0x20u);
-    const u32 holder = frame.at(0u);
-    func_08A5FA8C(game, holder, object->f8.f0);
-    func_08A61584(game, target, holder);
-    return gt_core_holder_destroy(game, holder);
+    GT_LOCAL(Object_08A61584_1, holder, 0u);
+    func_08A5FA8C(game, &holder.f0, object->f8.f0);
+    func_08A61584(game, target, &holder);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Describes `object` into the three words at `out` (its +8 pointer, an index from 0x08A905B4, its +0x10 word) and returns 1;

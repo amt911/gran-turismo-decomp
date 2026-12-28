@@ -83,13 +83,15 @@ void copy_colour(Game &game, u32 colour, u32 parsed) {
 // chosen by the name. The lexer is closed afterwards, except when token 0x7D ended a list of values.
 GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> self, Ptr<Object_08970758_1> lexer)) {
     GT_FRAME(0xD0u);
+    GT_LOCAL(u32, local_38, 0x38u);
+    GT_LOCAL(u32, local_3C, 0x3Cu);
     constexpr u32 kEmptyText = 0x08D74FD0u + 0xCu;
-    const u32 token = frame.at(0x40u);
+    GT_LOCAL(u32, token, 0x40u);
     const u32 values = frame.at(0x44u);
-    if (attribute_is(game, self + 4u, 0x08CA924Cu, frame.at(0x34u), frame.at(0x20u), frame.at(0x10u), frame.at(0x3Cu), frame.at(0x38u))) {
-        put(game, token, kEmptyText);
-        read_values(game, lexer, token, values, 0x08C8DF1Cu, [&](u32 slot) {
-            put(game, slot, func_08B77BFC(game, word(game, token)));
+    if (attribute_is(game, self + 4u, 0x08CA924Cu, frame.at(0x34u), frame.at(0x20u), frame.at(0x10u), address_of(local_3C), address_of(local_38))) {
+        token = kEmptyText;
+        read_values(game, lexer, address_of(token), values, 0x08C8DF1Cu, [&](u32 slot) {
+            put(game, slot, func_08B77BFC(game, token));
         });
         float channel[4];
         for (u32 index = 0u; index < 4u; ++index) {
@@ -98,49 +100,49 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
             channel[index] = level / 255.0f;
         }
         set_colour(game, self->fC, channel);
-        release_characters(game, word(game, token));
+        release_characters(game, token);
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA9254u, frame.at(0x30u), frame.at(0x1Cu), frame.at(0xCu), frame.at(0x38u), frame.at(0x3Cu))) {
-        put(game, token, kEmptyText);
-        read_values(game, lexer, token, values, 0x08C8DF0Cu, [&](u32 slot) {
-            const u64 parsed = func_08B77BF4(game, word(game, token));
+    if (attribute_is(game, self + 4u, 0x08CA9254u, frame.at(0x30u), frame.at(0x1Cu), frame.at(0xCu), address_of(local_38), address_of(local_3C))) {
+        token = kEmptyText;
+        read_values(game, lexer, address_of(token), values, 0x08C8DF0Cu, [&](u32 slot) {
+            const u64 parsed = func_08B77BF4(game, token);
             put_float(game, slot, func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32)));
         });
         float channel[4];
         for (u32 index = 0u; index < 4u; ++index) channel[index] = float_at(game, values + index * 4u);
         set_colour(game, self->fC, channel);
-        release_characters(game, word(game, token));
+        release_characters(game, token);
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA925Cu, frame.at(0x2Cu), frame.at(0x18u), frame.at(8u), frame.at(0x3Cu), frame.at(0x38u))) {
-        put(game, token, kEmptyText);
-        func_08987A74(game, lexer, token);
-        if (func_08987A74(game, lexer, token) == 0x102u) {
+    if (attribute_is(game, self + 4u, 0x08CA925Cu, frame.at(0x2Cu), frame.at(0x18u), frame.at(8u), address_of(local_3C), address_of(local_38))) {
+        token = kEmptyText;
+        func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token));
+        if (func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x102u) {
             const Ptr<Object_08A0B264_colour> colour = self->fC;
-            const u32 parsed = frame.at(0x80u);
-            func_08A0B0CC(game, parsed, token);
-            copy_colour(game, colour, parsed);
+            GT_LOCAL(Object_08A0B050, parsed, 0x80u);
+            func_08A0B0CC(game, &parsed, address_of(token));
+            copy_colour(game, colour, address_of(parsed));
         }
         func_0898682C(game, lexer, 1);
-        release_characters(game, word(game, token));
+        release_characters(game, token);
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA9268u, frame.at(0x28u), frame.at(0x14u), frame.at(4u), frame.at(0x38u), frame.at(0x3Cu))) {
-        put(game, token, kEmptyText);
-        func_08987A74(game, lexer, token);
-        if (func_08987A74(game, lexer, token) == 0x101u) {
+    if (attribute_is(game, self + 4u, 0x08CA9268u, frame.at(0x28u), frame.at(0x14u), frame.at(4u), address_of(local_38), address_of(local_3C))) {
+        token = kEmptyText;
+        func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token));
+        if (func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x101u) {
             const Ptr<Object_08A0B264_colour> colour = self->fC;
-            const u32 index = func_08B77BFC(game, word(game, token));
-            const u32 name = frame.at(0x24u);
-            func_089F9ED4(game, name, index);
-            const u32 parsed = frame.at(0x60u);
-            func_08A0B0CC(game, parsed, name);
-            copy_colour(game, colour, parsed);
-            release_characters(game, word(game, name));
+            const u32 index = func_08B77BFC(game, token);
+            GT_LOCAL(u32, name, 0x24u);
+            func_089F9ED4(game, &name, index);
+            GT_LOCAL(Object_08A0B050, parsed, 0x60u);
+            func_08A0B0CC(game, &parsed, address_of(name));
+            copy_colour(game, colour, address_of(parsed));
+            release_characters(game, name);
         }
         func_0898682C(game, lexer, 1);
-        release_characters(game, word(game, token));
+        release_characters(game, token);
     }
 }
 

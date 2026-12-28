@@ -131,6 +131,8 @@ GT_FUNCTION(0x08883AE0u, func_08883AE0, Void, (Game &game, Ptr<Object_088737EC> 
 GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<u8> name, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (self->f16F4 != 0u) {
         return 0u;
     }
@@ -163,24 +165,24 @@ GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> 
 
     const Ptr<Object_0889DB2C> memory = static_cast<u32>(func_08B62344(game, 0x48u));
     func_0889F1DC(game, memory, item, first, second, flag, 1u);
-    put(game, frame.at(0x0u), memory);
+    local_0 = memory;
     const Ptr<Object_08B8EB80> control = static_cast<u32>(func_08B62344(game, 0x10u));
     control->f0 = 0x08CBF458u;
     control->f4 = 1u;
     control->fC = memory;
     control->f8 = 1u;
-    put(game, frame.at(0x4u), control);
-    func_08B8E380(game, frame.at(0x4u), memory, memory, 1u);
+    local_4 = control;
+    func_08B8E380(game, address_of(local_4), memory, memory, 1u);
 
     // Swap the new pointer into self+0x4C/+0x50 and release the old one.
     const Ptr<Object_0889DD64> old_object = self->f4C;
-    const Ptr<Object_0889DD64> new_object = word(game, frame.at(0x0u));
+    const Ptr<Object_0889DD64> new_object = local_0;
     const u32 old_block = self->f50;
-    const u32 new_block = word(game, frame.at(0x4u));
-    put(game, frame.at(0x0u), old_object);
+    const u32 new_block = local_4;
+    local_0 = old_object;
     self->f50 = new_block;
     self->f4C = new_object;
-    put(game, frame.at(0x4u), old_block);
+    local_4 = old_block;
     release_block(game, old_block);
 
     put(game, frame.at(0x8u), 0u);

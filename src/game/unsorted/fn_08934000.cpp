@@ -380,20 +380,20 @@ GT_FUNCTION(0x08936A00u, func_08936A00, Word, (Game &game, Ptr<Object_08936A00> 
     }
     self->f8 = mode;
 
-    const u32 text = frame.at(0u);
+    GT_LOCAL(u8, text, 0u);
     const u32 prefix = self + 0xCu;
     const auto compose = [&](u32 item, u32 suffix) {
-        func_08B7BB6C(game, text, prefix);
-        func_08B7B9AC(game, text, word(game, kItemNames + item * 4u));
-        func_08B7B9AC(game, text, word(game, kModeNames + self->f8 * 4u));
-        func_08B7B9AC(game, text, suffix);
+        func_08B7BB6C(game, address_of(text), prefix);
+        func_08B7B9AC(game, &text, word(game, kItemNames + item * 4u));
+        func_08B7B9AC(game, &text, word(game, kModeNames + self->f8 * 4u));
+        func_08B7B9AC(game, &text, suffix);
     };
 
     for (u32 item = 0u; item != 0x2Cu; ++item) {
         if (func_08936498(game, self, item) != 0u) {
             compose(item, 0x08CA21C8u);
             const Ptr<Object_089382B0> widget = self->f13C[item];
-            func_08938B0C(game, widget, text, widget->f4, widget->f8);
+            func_08938B0C(game, widget, address_of(text), widget->f4, widget->f8);
         }
     }
     for (u32 cursor = kPageItems;; ++cursor) {
@@ -403,14 +403,14 @@ GT_FUNCTION(0x08936A00u, func_08936A00, Word, (Game &game, Ptr<Object_08936A00> 
         if (func_08936498(game, self, index) != 0u) {
             compose(index, 0x08CA21D0u);
             const Ptr<Object_08937F60> widget = self->f8C[index];
-            func_08937F60(game, widget, text, widget->f4, widget->f8);
+            func_08937F60(game, widget, address_of(text), widget->f4, widget->f8);
         }
     }
-    func_08B7BB6C(game, text, prefix);
-    func_08B7B9AC(game, text, word(game, kModeNames + self->f8 * 4u));
-    func_08B7B9AC(game, text, 0x08CA21D8u);
+    func_08B7BB6C(game, address_of(text), prefix);
+    func_08B7B9AC(game, &text, word(game, kModeNames + self->f8 * 4u));
+    func_08B7B9AC(game, &text, 0x08CA21D8u);
     const Ptr<Object_08936A00_title> title = self->f1F0;
-    return func_08937CA0(game, pointer_cast<Object_08937CA0>(title), text, title->f4, title->f8);
+    return func_08937CA0(game, pointer_cast<Object_08937CA0>(title), address_of(text), title->f4, title->f8);
 }
 
 // 0x08936C58 (a0 = object): s0 keeps a0 across the callee, whose answer becomes the tail call's second argument.
@@ -550,22 +550,22 @@ GT_FUNCTION(0x08937090u, func_08937090, Word, (Game &game, u32 a0, u32 a1)) {
 GT_FUNCTION(0x0893769Cu, func_0893769C, Word, (Game &game, Ptr<Object_089364AC> self, u32 index)) {
     constexpr u32 kSeparator = 0x08CA21C8u;
     GT_FRAME(0x120u);
-    const u32 text = frame.at(0u);
+    GT_LOCAL(u8, text, 0u);
 
-    func_08B7BB6C(game, text, self + 0xCu);
-    func_08B7B9AC(game, text, word(game, 0x08CDDE40u + (index << 2)));
+    func_08B7BB6C(game, address_of(text), self + 0xCu);
+    func_08B7B9AC(game, &text, word(game, 0x08CDDE40u + (index << 2)));
     const Ptr<Object_089382B0> record = static_cast<u32>(func_08B62344(game, 0x64u));
     func_08938554(game, record);
     self->f13C[index] = record;
     if (func_08936498(game, self, index) != 0u) {
-        const Ptr<Object_08938B0C_3> first = func_089372C8(game, self, text, kSeparator);
+        const Ptr<Object_08938B0C_3> first = func_089372C8(game, self, address_of(text), kSeparator);
         const Ptr<Object_08938AA4_1> second = func_08937AFC(game, 0x10u, first);
-        func_08B7B9AC(game, text, word(game, 0x08CDDE0Cu + (self->f8 << 2)));
-        func_08B7B9AC(game, text, kSeparator);
-        return func_08938B0C(game, self->f13C[index], text, second, first);
+        func_08B7B9AC(game, &text, word(game, 0x08CDDE0Cu + (self->f8 << 2)));
+        func_08B7B9AC(game, &text, kSeparator);
+        return func_08938B0C(game, self->f13C[index], address_of(text), second, first);
     } else {
-        func_08B7B9AC(game, text, kSeparator);
-        return func_08938BEC(game, self->f13C[index], text);
+        func_08B7B9AC(game, &text, kSeparator);
+        return func_08938BEC(game, self->f13C[index], address_of(text));
     }
 }
 

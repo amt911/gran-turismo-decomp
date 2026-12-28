@@ -172,14 +172,14 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> 
     clear_word_vector_r393(game.rt, game.ctx, object + 0x168u, frame.at(0x28u), frame.at(2u));
     clear_word_vector_r393(game.rt, game.ctx, object + 0x174u, frame.at(0x1Cu), frame.at(1u));
 
-    const u32 first = frame.at(0x18u);
-    func_08969188(game, first, source_text);
-    func_089E5E90(game, object, extra, first);
-    gt_core_holder_destroy(game, first);
-    const u32 second = frame.at(0x14u);
-    func_08969188(game, second, source_text);
-    func_089E6218(game, object, extra, second);
-    gt_core_holder_destroy(game, second);
+    GT_LOCAL(u32, first, 0x18u);
+    func_08969188(game, &first, source_text);
+    func_089E5E90(game, object, extra, &first);
+    gt_core_holder_destroy(game, &first);
+    GT_LOCAL(u32, second, 0x14u);
+    func_08969188(game, &second, source_text);
+    func_089E6218(game, object, extra, &second);
+    gt_core_holder_destroy(game, &second);
 
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 slot = object + 0x184u + i * 4u;

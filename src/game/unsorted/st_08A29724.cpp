@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A29724 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -38,12 +39,13 @@ GT_FUNCTION(0x08A29724u, func_08A29724, Word, (Game &game)) {
 // calls 0x08B86FB0(self[0], name, handler). Returns self in v0.
 GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    func_08A69B3C(game, frame.at(0u), 0x08CABA2Cu);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    func_08A69B3C(game, &local_0, 0x08CABA2Cu);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, block, frame.at(0u));
+    func_08A7E914(game, block, &local_0.f0);
     put(game, frame.at(4u), block);
     func_08A76AB4(game, self, frame.at(4u));
-    func_08A69D68(game, frame.at(0u));
+    func_08A69D68(game, &local_0.f0);
     struct Pair {
         u32 name;
         u32 handler;
@@ -95,18 +97,18 @@ GT_FUNCTION(0x08A2D1ACu, func_08A2D1AC, Word, (Game &game)) {
 // (0x08A97A6C), resets `self` to it if different, then destroys both; returns the last destroy's v0.
 GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u32 value)) {
     GT_FRAME(0x30u);
-    const u32 handle = frame.at(0u);
-    const u32 record = frame.at(4u);
+    GT_LOCAL(u32, handle, 0u);
+    GT_LOCAL(u32, record, 4u);
     const u32 resolved = func_08B0979C(game);
-    func_08A2D338(game, handle, value);
-    const Ptr<Object_08A2D1B8> holder = word(game, handle);
+    func_08A2D338(game, &handle, value);
+    const Ptr<Object_08A2D1B8> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08838DA8_1> inner = func_08A2D1B8(game, holder);
     const u32 built = func_08B0A034(game, resolved, inner);
-    adhoc_new_bool_object(game, record, built);
-    if (self != record) gt_core_holder_reset(game, self, word(game, record));
-    gt_core_holder_destroy(game, record);
-    return gt_core_holder_destroy(game, handle);
+    adhoc_new_bool_object(game, address_of(record), built);
+    if (self != address_of(record)) gt_core_holder_reset(game, self, record);
+    gt_core_holder_destroy(game, &record);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 // Tail call 0x08A2D610 with the global object at 0x08CF6624; v0 holds 0x08CF0000 on entry to the callee.

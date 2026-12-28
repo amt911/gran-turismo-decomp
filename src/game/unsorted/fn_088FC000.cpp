@@ -103,6 +103,9 @@ GT_FUNCTION(0x088FC6C4u, func_088FC6C4, Word, (Game &game, Ptr<Object_088FBC04> 
 // copies and retains the source's shared members, initializes subobjects, formats a name and registers it.
 GT_FUNCTION(0x088FC794u, func_088FC794, Void, (Game &game, Ptr<Object_088FC794> self, Ptr<Object_088D8B20_1> source, u32 other, u32 flag)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(Object_08BC0808_5, local_0, 0u);
+    GT_LOCAL(u32[2], local_8, 8u);
+    GT_LOCAL(u8, local_10, 0x10u);
     const u32 masked_flag = flag & 0xFFu;
     self->f0 = 0x08CC4310u;
     const Ptr<Object_088FC794_object> object = static_cast<u32>(func_08B62344(game, 0x3Cu));
@@ -140,20 +143,23 @@ GT_FUNCTION(0x088FC794u, func_088FC794, Void, (Game &game, Ptr<Object_088FC794> 
     const Ptr<Object_08961310> list = address_of(self->f540);
     list->f4 = list;
     self->f540.f0 = list;
-    (void)func_08BC9A34(game, frame.at(8u), self, self->f530, self->f534, pointer_cast<u32>(member));
-    (void)func_08BC7ED8(game, word(game, frame.at(8u)));
-    release_block(game, word(game, frame.at(0xCu)));
+    (void)func_08BC9A34(game, address_of(local_8[0]), self, self->f530, self->f534, pointer_cast<u32>(member));
+    (void)func_08BC7ED8(game, local_8[0]);
+    release_block(game, local_8[1]);
     const u32 text = func_089312DC(game, self->f530, self->f534);
-    (void)gt_libc_snprintf(game, frame.at(0x10u), 0x40u, 0x08CA0F4Cu, text);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    (void)func_08BC0808(game, self + 0x538u, source, frame.at(0x10u), member, 0x10u, frame.at(0u));
-    release_block(game, word(game, frame.at(4u)));
+    (void)gt_libc_snprintf(game, address_of(local_10), 0x40u, 0x08CA0F4Cu, text);
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    (void)func_08BC0808(game, self + 0x538u, source, address_of(local_10), member, 0x10u, &local_0);
+    release_block(game, local_0.f4);
 }
 
 // Builds the holder object at `self` from the shared source `source`, the object `other` and a byte `flag`.
 GT_FUNCTION(0x088FCA30u, func_088FCA30, Void, (Game &game, Ptr<Object_088FC794> self, Ptr<Object_088D8B20_1> source, u32 other, u32 flag)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(Object_08BC0808_5, local_0, 0u);
+    GT_LOCAL(u32[2], local_8, 8u);
+    GT_LOCAL(u8, local_10, 0x10u);
     self->f0 = 0x08CC4310u;
     const u64 allocated = func_08B62344(game, 0x3Cu);
     const Ptr<Object_088FC794_object> object = static_cast<u32>(allocated);
@@ -191,39 +197,41 @@ GT_FUNCTION(0x088FCA30u, func_088FCA30, Void, (Game &game, Ptr<Object_088FC794> 
     const Ptr<Object_08961310> list = address_of(self->f540);
     list->f4 = list;
     self->f540.f0 = list;
-    func_08BC9A34(game, frame.at(8u), self, self->f530, self->f534, pointer_cast<u32>(member));
-    func_08BC7ED8(game, word(game, frame.at(8u)));
-    release_block(game, word(game, frame.at(0xCu)));
+    func_08BC9A34(game, address_of(local_8[0]), self, self->f530, self->f534, pointer_cast<u32>(member));
+    func_08BC7ED8(game, local_8[0]);
+    release_block(game, local_8[1]);
     const u32 text = func_089312DC(game, self->f530, self->f534);
-    gt_libc_snprintf(game, frame.at(0x10u), 0x40u, 0x08CA0F4Cu, text);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    func_08BC0808(game, self + 0x538u, source, frame.at(0x10u), member, 0x10u, frame.at(0u));
-    release_block(game, word(game, frame.at(4u)));
+    gt_libc_snprintf(game, address_of(local_10), 0x40u, 0x08CA0F4Cu, text);
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    func_08BC0808(game, self + 0x538u, source, address_of(local_10), member, 0x10u, &local_0);
+    release_block(game, local_0.f4);
 }
 
 // Creates a task object, swaps it into the owner's shared pointer and runs (or queues) the owner's callback.
 GT_FUNCTION(0x088FCCCCu, func_088FCCCC, Void, (Game &game, Ptr<Object_088FBC04> owner, Ptr<Object_088D8B20_1> parameter, u32 option)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_088FC6FC_result> holder = pointer_cast<Object_088FC6FC_result>(owner->f10.f18);
     const Ptr<Object_08BCD6A8> task = static_cast<u32>(func_08B62344(game, 0x548u));
     func_088FCA30(game, pointer_cast<Object_088FC794>(task), parameter, option, 1u);
     task->f0 = 0x08CC4300u;
-    put(game, frame.at(0u), task);
+    local_0 = task;
     const Ptr<Object_08BBD51C> control = static_cast<u32>(func_08B62344(game, 0x10u));
     control->f0 = 0x08CC4370u;
     control->f4 = 1u;
     control->fC = task;
     control->f8 = 1u;
-    put(game, frame.at(4u), control);
-    func_08B8E380(game, frame.at(4u), task, task, 1u);
+    local_4 = control;
+    func_08B8E380(game, address_of(local_4), task, task, 1u);
 
     const Ptr<Object_088FBC04_result> previous_object = holder->f0;
-    const Ptr<Object_088FBC04_result> new_object = word(game, frame.at(0u));
-    put(game, frame.at(0u), previous_object);
+    const Ptr<Object_088FBC04_result> new_object = local_0;
+    local_0 = previous_object;
     holder->f0 = new_object;
-    const Ptr<Object_088FC6FC_block> new_control = word(game, frame.at(4u));
-    put(game, frame.at(4u), holder->f4);
+    const Ptr<Object_088FC6FC_block> new_control = local_4;
+    local_4 = holder->f4;
     holder->f4 = new_control;
 
     // The original's ll/sc loops: atomic add, returning the old value.
@@ -239,7 +247,7 @@ GT_FUNCTION(0x088FCCCCu, func_088FCCCC, Void, (Game &game, Ptr<Object_088FBC04> 
         }
     };
 
-    const Ptr<Object_088FC6FC_block> previous_control = word(game, frame.at(4u));
+    const Ptr<Object_088FC6FC_block> previous_control = local_4;
     if (previous_control != 0u) release(previous_control);
 
     const Ptr<Object_088FBC04_result> current = owner->f10.f18->f0;
@@ -310,6 +318,8 @@ GT_FUNCTION(0x088FCCCCu, func_088FCCCC, Void, (Game &game, Ptr<Object_088FBC04> 
 // Arguments are self (object to update), source and other (objects checked and paired).
 GT_FUNCTION(0x088FD508u, func_088FD508, Word, (Game &game, Ptr<Object_088FD508> self, Ptr<Object_088D8B20_1> source, u32 other)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
 
     if (func_089624FC(game, source) == 0u || other == 0u) return 0u;
     const GuestResult accepted = call_virtual(game, other, 0x38u, {other});
@@ -318,23 +328,23 @@ GT_FUNCTION(0x088FD508u, func_088FD508, Word, (Game &game, Ptr<Object_088FD508> 
     const Ptr<Object_08BCCDE4> object = static_cast<u32>(func_08B62344(game, 0x548u));
     func_088FCA30(game, pointer_cast<Object_088FC794>(object), source, other, 0u);
     object->f0 = 0x08CC51A8u;
-    put(game, frame.at(0u), object);
+    local_0 = object;
 
     const Ptr<Object_08BBD564> made = static_cast<u32>(func_08B62344(game, 0x10u));
     made->f4 = 1u;
     made->f0 = 0x08CC51B8u;
     made->f8 = 1u;
     made->fC = object;
-    put(game, frame.at(4u), made);
-    func_08B8E380(game, frame.at(4u), object, object, 1u);
+    local_4 = made;
+    func_08B8E380(game, address_of(local_4), object, object, 1u);
 
     const Ptr<Object_088FC630_counted> previous = self->f14;
-    const Ptr<Object_088FBC1C_result> installed_object = word(game, frame.at(0u));
-    const Ptr<Object_088FC630_counted> installed_holder = word(game, frame.at(4u));
-    put(game, frame.at(0u), self->f10);
+    const Ptr<Object_088FBC1C_result> installed_object = local_0;
+    const Ptr<Object_088FC630_counted> installed_holder = local_4;
+    local_0 = self->f10;
     self->f14 = installed_holder;
     self->f10 = installed_object;
-    put(game, frame.at(4u), previous);
+    local_4 = previous;
     release_block(game, previous);
 
     const Ptr<Object_088FBC1C_result> current_object = previous == 0u ? installed_object : Ptr<Object_088FBC1C_result>(self->f10);

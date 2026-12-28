@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B3DE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
@@ -82,6 +83,7 @@ using namespace st_088B3DE8;
 // bits: mark runs, count set bits, and return 1 (fewer than 2 set) or the array address of the first set bit.
 GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> owner, Ptr<Object_088B16E0> sink)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08BB16EC_2, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
 
     const s32 previous = s8_at(game, owner + 0x12u);
@@ -93,8 +95,8 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> 
     }
 
     const u32 size = owner->f4;
-    put(game, frame.at(0x0u), 0xFFFFFFFFu);
-    func_08BB16EC(game, pointer_cast<u8>(owner->f0), owner->f0 + size, frame.at(0x0u));
+    local_0.f0 = 0xFFFFFFFFu;
+    func_08BB16EC(game, pointer_cast<u8>(owner->f0), owner->f0 + size, &local_0);
     const u32 bytes = ((owner->f8.f4 + 0x1Fu) >> 5) * 4u;
     gt_libc_memset(game, owner->f8.f0, 0u, bytes);
     owner->f10 = 0u;

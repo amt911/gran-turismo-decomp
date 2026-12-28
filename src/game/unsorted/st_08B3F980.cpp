@@ -68,6 +68,7 @@ GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> 
 GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
     const u32 mode = a1 & 0xFFu;
     GT_FRAME(0x550u);
+    GT_LOCAL(Object_08B47B28, local_0, 0u);
     const Ptr<Object_08B46270> source = self->fB0;
     const GuestResult both = call_virtual(game, source, 0x1Cu, {source});
     const u32 stamp_low = both.v0;
@@ -91,10 +92,10 @@ GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> 
         }
         if (high_magnitude != 0u || low_magnitude < 0xBB9u) return;
     }
-    func_08B47AB8(game, frame.at(0u));
-    put(game, frame.at(0x14u), 2u);
-    func_08B47AD4(game, frame.at(0u), 0x10u);
-    const Ptr<Object_08B42710_record> record = func_08B47B40(game, frame.at(0u), 0u);
+    func_08B47AB8(game, pointer_cast<u8>(&local_0));
+    local_0.f14 = 2u;
+    func_08B47AD4(game, &local_0.f0, 0x10u);
+    const Ptr<Object_08B42710_record> record = func_08B47B40(game, &local_0, 0u);
     record->f8 = stamp_low;
     record->fC = stamp_high;
     record->f0 = 0u;
@@ -102,7 +103,7 @@ GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> 
     self->f910[2u] = stamp_low;
     self->f910[3u] = stamp_high;
     const u32 handler = call_virtual(game, self, 0x94u, {self}).v0;
-    func_08B426A8(game, self, handler, frame.at(0u), 1u);
+    func_08B426A8(game, self, handler, pointer_cast<Object_08B42618_2>(&local_0), 1u);
     func_08B47ACC(game);
 }
 

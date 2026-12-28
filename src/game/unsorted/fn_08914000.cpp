@@ -327,12 +327,13 @@ GT_FUNCTION(0x08916C58u, func_08916C58, Word, (Game &game, Ptr<Object_08916A3C> 
 // a's +0x8, &{0x08CC58A8, d}, a's byte +0x28); the local is destroyed with func_08AF484C.
 GT_FUNCTION(0x08917060u, func_08917060, Void, (Game &game, Ptr<Object_08916AC0> self, u32 a, Ptr<Object_08867D0C_1>, Ptr<Object_08916AC0_1> d)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     (void)func_0890AEF0(game);
-    put(game, frame.at(0u), 0x08CC58A8u);
-    put(game, frame.at(4u), d);
+    local_0[0] = 0x08CC58A8u;
+    local_0[1] = d;
     (void)func_0890B00C(game);
-    put(game, frame.at(0u), 0x08CD7310u);
-    func_08AF484C(game, frame.at(0u));
+    local_0[0] = 0x08CD7310u;
+    func_08AF484C(game, &local_0[0]);
 }
 
 // func_08917300(container = a0, count = a1 signed): clears +0/+4/+8 and the bytes +0x18/+0x19, then 0x08BDC338
@@ -345,6 +346,8 @@ GT_FUNCTION(0x08917060u, func_08917060, Void, (Game &game, Ptr<Object_08916AC0> 
 // temporary's release answer when count <= 0).
 GT_FUNCTION(0x08917300u, func_08917300, Void, (Game &game, Ptr<Object_08916A3C> self, s32 count)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     self->f19 = 1u;
     self->f0 = 0u;
     self->f4 = 0u;
@@ -371,22 +374,22 @@ GT_FUNCTION(0x08917300u, func_08917300, Void, (Game &game, Ptr<Object_08916A3C> 
         for (s32 index = 0; index != count; ++index) {
             const Ptr<Object_08916A50> node = static_cast<u32>(func_08B62344(game, 0x18u));
             func_08916A50(game, node);
-            put(game, frame.at(0u), node);
+            local_0 = node;
             const Ptr<Object_08BDBF9C> reference = static_cast<u32>(func_08B62344(game, 0x10u));
             reference->f0 = 0x08CC5890u;
             reference->f4 = 1u;
             reference->f8 = 1u;
             reference->fC = node;
-            put(game, frame.at(4u), reference);
-            func_08B8E380(game, frame.at(4u), node, node);
+            local_4 = reference;
+            func_08B8E380(game, address_of(local_4), node, node);
             const Ptr<Object_08917300_base_after> element = list + static_cast<u32>(index) * 8u;
             const u32 old_element = element->f0;
-            const u32 held_node = word(game, frame.at(0u));
-            put(game, frame.at(0u), old_element);
+            const u32 held_node = local_0;
+            local_0 = old_element;
             element->f0 = held_node;
-            const Ptr<Object_08917300_held_reference> held_reference = word(game, frame.at(4u));
+            const Ptr<Object_08917300_held_reference> held_reference = local_4;
             const Ptr<Object_08917300_held_reference> old_reference = element->f4;
-            put(game, frame.at(4u), old_reference);
+            local_4 = old_reference;
             element->f4 = held_reference;
             if (old_reference != 0u) {
                 const u32 old = old_reference->f4;

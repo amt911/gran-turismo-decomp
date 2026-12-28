@@ -70,6 +70,15 @@ GT_FUNCTION(0x08B66684u, func_08B66684, Float, (Game &, float value)) {
 // when the mode at 0x08C96698 is set and the time left is positive; failures and the record's error go to the errno of 0x08B77D40.
 GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
     const u64 initial = func_08B67E04(game, first, second);
     u32 low = static_cast<u32>(initial);
     u32 high = static_cast<u32>(initial >> 32);
@@ -80,25 +89,25 @@ GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 
         const u32 limit_high = word(game, 0x08CB65DCu);
         const u32 compared = func_08B71A90(game, static_cast<u32>(next), static_cast<u32>(next >> 32), limit_low, limit_high);
         if (signed_of(compared) > 0) {
-            put(game, frame.at(0u), 1u);
-            put(game, frame.at(4u), 0x08CB5E30u);
-            put(game, frame.at(8u), first);
-            put(game, frame.at(0xCu), second);
-            put(game, frame.at(0x20u), 0u);
-            put(game, frame.at(0x10u), first);
-            put(game, frame.at(0x14u), second);
-            put(game, frame.at(0x18u), 0u);
-            put(game, frame.at(0x1Cu), 0u);
+            local_0 = 1u;
+            local_4 = 0x08CB5E30u;
+            local_8 = first;
+            local_C = second;
+            local_20 = 0u;
+            local_10 = first;
+            local_14 = second;
+            local_18 = 0u;
+            local_1C = 0u;
             if (mode == 2 || func_08B6E524(game) == 0u) {
                 const Ptr<u32> error_slot = func_08B77D40(game);
                 *error_slot = 0x21u;
             }
-            if (word(game, frame.at(0x20u)) != 0u) {
+            if (local_20 != 0u) {
                 const Ptr<u32> error_slot = func_08B77D40(game);
-                *error_slot = word(game, frame.at(0x20u));
+                *error_slot = local_20;
             }
-            low = word(game, frame.at(0x18u));
-            high = word(game, frame.at(0x1Cu));
+            low = local_18;
+            high = local_1C;
         }
     }
     return pair(low, high);

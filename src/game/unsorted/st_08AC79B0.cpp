@@ -43,15 +43,16 @@ GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, Ptr<Object_08ACA438> 
 // 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
 GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, Ptr<Object_08ACB910> self)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_08ACB788_1, local_0, 0u);
     if (func_08B319A4(game) == 0u) {
         const u32 locked = func_08B327AC(game, 0x08D69170u, 1u);
         if (locked == 0u) return 0u;
     }
-    if (func_08ACB910(game, self, frame.at(0u)) == 0u) {
+    if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&local_0)) == 0u) {
         return 0u;
     }
-    put(game, frame.at(0x30u), 1u);
-    return func_08ACBC78(game, self, frame.at(0u));
+    local_0.f0[3].f0 = 1u;
+    return func_08ACBC78(game, self, &local_0);
 }
 
 // a0 = self, a1 = 8 name pointers: sizes every named resource, loads them (through a temporary area when memory allows)

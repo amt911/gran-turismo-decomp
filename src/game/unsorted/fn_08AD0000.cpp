@@ -125,6 +125,7 @@ GT_FUNCTION(0x08AD039Cu, func_08AD039C, Word, (Game &game, Ptr<Object_08AD039C> 
 // and the byte at 0x08CB4A04 to this+0x215; v0 = the word at 0x08CB4A00.
 GT_FUNCTION(0x08AD03ECu, func_08AD03EC, Word, (Game &game, Ptr<Object_08AD03EC> self)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     self->f0 = 0xFFFFFFFEu;
     self->f428 = 1u;
     self->f420 = 1u;
@@ -142,8 +143,8 @@ GT_FUNCTION(0x08AD03ECu, func_08AD03EC, Word, (Game &game, Ptr<Object_08AD03EC> 
     self->f418 = 0u;
     self->f41C = 0u;
     self->f430 = 0u;
-    func_08B2DE38(game, frame.at(0u), 0x20u);
-    gt_libc_sprintf(game, self + 0x11u, 0x08CB49E0u, frame.at(0u));
+    func_08B2DE38(game, &local_0, 0x20u);
+    gt_libc_sprintf(game, self + 0x11u, 0x08CB49E0u, address_of(local_0));
     for (u32 i = 0; i < 4u; ++i) self->f211[i] = u8_at(game, 0x08CB4A00u + i);
     self->f215 = u8_at(game, 0x08CB4A04u);
     return word(game, 0x08CB4A00u);
@@ -478,11 +479,12 @@ GT_FUNCTION(0x08AD0FD8u, func_08AD0FD8, Void, (Game &game, Ptr<Vector3> out, Ptr
 // func_08AD10F4(this, x): func_08B4BA68(x, this + 0x4C, &{0, 0, -1}) and (x, this + 0x58, &{0, 1, 0}).
 GT_FUNCTION(0x08AD10F4u, func_08AD10F4, Void, (Game &game, Ptr<Object_08AD1040> self, Ptr<Vector4> x)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Vector3, local_C, 0xCu);
     put(game, frame.at(0x8u), std::bit_cast<u32>(-1.0f));
-    put(game, frame.at(0x10u), std::bit_cast<u32>(1.0f));
+    bits(local_C.y) = std::bit_cast<u32>(1.0f);
     for (const u32 offset : {0x0u, 0x4u, 0xCu, 0x14u}) put(game, frame.at(offset), 0u);
     (void)func_08B4BA68(game, x, address_of(self->f4C), frame.at(0u));
-    func_08B4BA68(game, x, address_of(self->f58), frame.at(0xCu));
+    func_08B4BA68(game, x, address_of(self->f58), &local_C);
 }
 
 GT_FUNCTION(0x08AD11C4u, func_08AD11C4, Void, (Game &game, Ptr<Object_08AD11C4> a0)) {
@@ -605,8 +607,9 @@ GT_FUNCTION(0x08AD1990u, func_08AD1990, Void, (Game &game, Ptr<Object_08AD1990> 
 // callee leaves v0 alone, so the original returns index << 6.
 GT_FUNCTION(0x08AD1A3Cu, func_08AD1A3C, Void, (Game &game, Ptr<Object_08AD1A3C> self, Ptr<Object_08AD1A3C_1> a1)) {
     GT_FRAME(0x50u);
-    (void)func_08B4B114(game, address_of(a1->f0), frame.at(0u), 0.0f, 0.0f, 0.0f);
-    (void)func_08B4E9D4(game, self + self->f1C0 * 80u + 0x80u, frame.at(0u));
+    GT_LOCAL(Object_08B4B114_1, local_0, 0u);
+    (void)func_08B4B114(game, address_of(a1->f0), &local_0, 0.0f, 0.0f, 0.0f);
+    (void)func_08B4E9D4(game, self + self->f1C0 * 80u + 0x80u, address_of(local_0));
       // the index scaling the original leaves in v0
     func_08B4E994(game, self, self + 0x40u, self + self->f1C0 * 80u + 0x80u);
 }
@@ -699,8 +702,9 @@ GT_FUNCTION(0x08AD1C80u, func_08AD1C80, Void, (Game &game, Ptr<Object_08AD1BE4> 
 // (+0x78), &query, arg) fills a local query.
 GT_FUNCTION(0x08AD1C88u, func_08AD1C88, Word, (Game &game, Ptr<Object_08AD1BE4> self, Ptr<Vector3> a1)) {
     GT_FRAME(0x20u);
-    (void)func_08AD15FC(game, self->f78, frame.at(0u), a1);
-    return call_pointer(game, self->f0->f40, {self, frame.at(0u)}).v0;
+    GT_LOCAL(Vector3, local_0, 0u);
+    (void)func_08AD15FC(game, self->f78, &local_0, a1);
+    return call_pointer(game, self->f0->f40, {self, address_of(local_0)}).v0;
 }
 
 // Stores f12 at +0x54 when the flag byte is clear.
@@ -968,6 +972,7 @@ GT_FUNCTION(0x08AD230Cu, func_08AD230C, Void, (Game &game, Ptr<Object_08AD230C> 
     float kept_f1 = 0.0f;
     float kept_f20 = 0.0f;
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_08AD1F9C_2, local_24, 0x24u);
     kept_f0 = 5.0f;
     kept_f20 = 1.0f;
     const Ptr<Object_08AD230C_region> region = address_of(self->f20);
@@ -981,10 +986,10 @@ GT_FUNCTION(0x08AD230Cu, func_08AD230C, Void, (Game &game, Ptr<Object_08AD230C> 
     self->f5C = 0u;
     self->f68 = 0u;
     self->f6C = 0u;
-    func_08AD5EBC(game, frame.at(0x24u));
+    func_08AD5EBC(game, &local_24);
     kept_f1 = 0.0f;
-    const u32 stored_a = word(game, frame.at(0x24u));
-    const u32 stored_b = word(game, frame.at(0x28u));
+    const u32 stored_a = local_24.f0;
+    const u32 stored_b = local_24.f4;
     const float constant = std::bit_cast<float>(0x4C088344u);
     kept_f0 = constant;
     self->f20.f0 = kept_f1;
@@ -1010,6 +1015,7 @@ GT_FUNCTION(0x08AD230Cu, func_08AD230C, Void, (Game &game, Ptr<Object_08AD230C> 
 // At or below 0 the nodes' child objects are cleared; above it the nodes are brought up to date and their children get flags and values.
 GT_FUNCTION(0x08AD2438u, func_08AD2438, Void, (Game &game, Ptr<Object_08AD1518> self, u32 flag, float, float dt)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(Vector3, local_0, 0u);
     float delta = dt;
     if (delta < 0.0f) delta = 0.0f;
     const float quarter_turn = float_of(0x3FC90FDBu);
@@ -1048,8 +1054,8 @@ GT_FUNCTION(0x08AD2438u, func_08AD2438, Void, (Game &game, Ptr<Object_08AD1518> 
             child->f8 = 0.0f;
             return;
         }
-        func_08B4AA68(game, frame.at(0u), address_of(node->f20.f0), address_of(self->f1D0.f40.x));
-        float length = std::sqrt(func_08B4A720(game, frame.at(0u)));
+        func_08B4AA68(game, &local_0.x, address_of(node->f20.f0), address_of(self->f1D0.f40.x));
+        float length = std::sqrt(func_08B4A720(game, &local_0));
         const float limit = node->f70;
         if (length < limit) length = limit;
         const float scaled = psp_mul(momentum, limit / length);
@@ -1168,6 +1174,8 @@ GT_FUNCTION(0x08AD28A8u, func_08AD28A8, Void, (Game &game, Ptr<Object_08AD1518> 
     const Ptr<Object_08AD28A8_base> base = address_of(field->f20);
     const Ptr<Object_08AD1040> state_block = address_of(self->f1D0);
     GT_FRAME(0x90u);
+    GT_LOCAL(Vector3, local_0, 0u);
+    GT_LOCAL(Vector3, local_C, 0xCu);
     const float one = 1.0f;
     // The object's virtual slot 8, then field[0x50] into the entry.
     const u32 slot8 = entry->f0->f8;
@@ -1179,16 +1187,16 @@ GT_FUNCTION(0x08AD28A8u, func_08AD28A8, Void, (Game &game, Ptr<Object_08AD1518> 
     const float geometry = func_08AD11E4(game, scratch, self + 0x234u, address_of(base->f0), field + 0x2Cu);
     entry->f14 = geometry;
     // The frame's vector and the object's axis length.
-    func_08B4AA68(game, frame.at(0u), address_of(base->f0), address_of(scratch->x));
-    const float length = func_08B4A720(game, frame.at(0u));
+    func_08B4AA68(game, &local_0.x, address_of(base->f0), address_of(scratch->x));
+    const float length = func_08B4A720(game, &local_0);
     const float inverse = 1.0f / std::sqrt(length);
     float magnitude = hot::psp_mul(length, inverse);  // the jal's delay slot: f21 = length x (1 / sqrt(length))
-    func_08B4A5E8(game, frame.at(0u), inverse);
+    func_08B4A5E8(game, &local_0.x, inverse);
     func_08B4E734(game, frame.at(0x20u), state_block);
-    func_08B4ACE0(game, frame.at(0xCu), frame.at(0x20u), base);
+    func_08B4ACE0(game, address_of(local_C), frame.at(0x20u), base);
     // The angle: sqrt(y^2 + z^2) / object[0x254] below 1 takes sqrt(1 - (y / scale)^2) with the sign of -z, else -z.
-    const float y = float_at(game, frame.at(0xCu));
-    const float z = float_at(game, frame.at(0x14u));
+    const float y = local_C.x;
+    const float z = local_C.z;
     const float scale = self->f254;
     float angle_x = y;
     float angle_z = -z;
@@ -1203,10 +1211,10 @@ GT_FUNCTION(0x08AD28A8u, func_08AD28A8, Void, (Game &game, Ptr<Object_08AD1518> 
     float gain = field->f60;
     if (field->f64 < one) {
         const Ptr<Vector3> ramp = field + 0x38u;  // the asm's $v0
-        put_float(game, frame.at(0xCu), ramp->x);
-        put_float(game, frame.at(0x10u), ramp->y);
-        put_float(game, frame.at(0x14u), ramp->z);
-        const float moved = func_08B4A9A0(game, frame.at(0u), frame.at(0xCu));
+        local_C.x = ramp->x;
+        local_C.y = ramp->y;
+        local_C.z = ramp->z;
+        const float moved = func_08B4A9A0(game, &local_0, &local_C);
         const float projected = func_08B49F3C(game, moved);
         const float limit = field->f6C;
         if (projected < limit) {

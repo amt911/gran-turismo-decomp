@@ -26,6 +26,8 @@ using namespace structured;
 // from func_088DAA8C when self+0x660 slot span is below it.
 GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (func_088DAA84(game, self) == 0u) {
         return;
     }
@@ -54,12 +56,12 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
                 break;
             }
             const Ptr<Object_088D9B9C_table> base = self->fC0;
-            const u32 flag = func_088E86D0(game, base + cursor, frame.at(0u), frame.at(4u));
+            const u32 flag = func_088E86D0(game, base + cursor, &local_0, &local_4);
             cursor += 0x2F8u;
             const s32 slot = index;
             index += 1;
             if (flag != 0u) {
-                func_088DC180(game, word(game, self + 0x130u), static_cast<u32>(slot), word(game, frame.at(0u)), word(game, frame.at(4u)));
+                func_088DC180(game, word(game, self + 0x130u), static_cast<u32>(slot), local_0, local_4);
             }
         }
     }
@@ -340,6 +342,7 @@ GT_FUNCTION(0x088E0CB8u, func_088E0CB8, Void, (Game &game, Ptr<Object_08865F04_2
 // race is the race object; a1 is carried only between calls whose declared parameters do not read it.
 GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2> race)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_088E8394_1, local_0, 0u);
     if (func_088E4AA8(game, race->f5E8.f28.f2C.f4) == 0u) return;
     const s32 completed = signed_of(word(game, race + 0x660u) - word(game, race + 0x65Cu)) >> 4;
     if (completed < signed_of(func_088DAA8C(game, race))) return;
@@ -378,13 +381,13 @@ GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2
         }
         const u32 state = car->f1C;
         if (state != 1u) continue;
-        if (func_088E8394(game, car, frame.at(0u)) == 0u) continue;
+        if (func_088E8394(game, car, &local_0) == 0u) continue;
         const u32 kind = car->f4;
         if (kind != 0u) {
-            if (kind == 1u && word(game, frame.at(0u)) == 0u) func_088D6ECC(game, race, number);
+            if (kind == 1u && local_0.f0 == 0u) func_088D6ECC(game, race, number);
             continue;
         }
-        if (word(game, frame.at(0u)) != state) continue;
+        if (local_0.f0 != state) continue;
         const Ptr<Object_088E1808_record> record = word(game, race + 0x77Cu) + number * 0x38u;
         const u32 previous = record->f20;
         if (previous != 0xFFFFFFFFu) return;
@@ -440,6 +443,9 @@ GT_FUNCTION(0x088E1B90u, func_088E1B90, Word, (Game &game, Ptr<Object_08865F04_2
 // physics substeps and the cars, the frame and replay limits, and the race state. `step` (may be null): seconds at +0, substeps at +0xC.
 GT_FUNCTION(0x088E1C04u, func_088E1C04, Void, (Game &game, Ptr<Object_08865F04_2> race, Ptr<Object_088D9DD0_1> step)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     // The frame keeps what the original reads back: car record offset +0, context +4, stepped +8, substeps +0xC, lock +0x10.
     if (word(game, race + 0x154u) != 0u) func_088F4BE0(game, word(game, race + 0x154u));
     const u64 clock = func_088D9C70(game, race);
@@ -518,13 +524,13 @@ GT_FUNCTION(0x088E1C04u, func_088E1C04, Void, (Game &game, Ptr<Object_08865F04_2
             }
         }
     };
-    const auto next_record = [&] { put(game, frame.at(0u), word(game, frame.at(0u)) + 0xD0u); };
+    const auto next_record = [&] { local_0 = local_0 + 0xD0u; };
     const auto update_cars = [&] {
-        put(game, frame.at(0u), 0u);
-        put(game, frame.at(4u), func_088FE518(game, word(game, race + 0x14u)));
+        local_0 = 0u;
+        local_4 = func_088FE518(game, word(game, race + 0x14u));
         for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, race)); ++index, next_record()) {
             const Ptr<Object_088E7E94> car = address_of(race->fC0->f0[index]);
-            func_088E8EB0(game, car, pointer_cast<Object_088D1858_2>(race->f5E8.f28.f8), word(game, frame.at(4u)), race, index);
+            func_088E8EB0(game, car, pointer_cast<Object_088D1858_2>(race->f5E8.f28.f8), local_4, race, index);
             if (car->fC == 0u || car->f4 != 1u || func_088E85E8(game, car) == 0u) continue;
             if (car->f1C == 0u) {
                 const Ptr<Object_088A3710> driver = car->fC;
@@ -536,7 +542,7 @@ GT_FUNCTION(0x088E1C04u, func_088E1C04, Void, (Game &game, Ptr<Object_08865F04_2
             }
             if (session() == 0u) continue;
             const Ptr<Object_08891080_2> world = word(game, race + 0x148u);
-            const Ptr<Object_088E1C04_entry> entry = race->f5E8.f28.f2C.f8.f0 + word(game, frame.at(0u));
+            const Ptr<Object_088E1C04_entry> entry = race->f5E8.f28.f2C.f8.f0 + local_0;
             if (call_virtual(game, world, 0x78u, {world, index, entry}).v0 == 0u || word(game, race + 0x38u) != 0x384u) continue;
             for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, entry + 0x18u + offset, word(game, entry + offset));
             entry->f30 = static_cast<u32>(func_088DAAF4(game, race));
@@ -548,11 +554,11 @@ GT_FUNCTION(0x088E1C04u, func_088E1C04, Void, (Game &game, Ptr<Object_08865F04_2
         bool substep = true;
         if (session() != 0u) {
             substep = func_088DA0BC(game, race) != 0u;
-            put(game, frame.at(8u), 0u);
+            local_8 = 0u;
         }
         if (substep) {
             run_substeps();
-            put(game, frame.at(8u), 1u);
+            local_8 = 1u;
         }
         update_cars();
         if (word(game, race + 0x14Cu) != 0u) {
@@ -565,7 +571,7 @@ GT_FUNCTION(0x088E1C04u, func_088E1C04, Void, (Game &game, Ptr<Object_08865F04_2
         }
         if (race->f5E8.f28.f18 != 0u) func_088D00B0(game, pointer_cast<Object_088CEA34>(race->f5E8.f28.f18), pointer_cast<u8>(race->f5E8.f28.f8));
         if (race->f5E8.f28.f20 != 0u) func_088E77AC(game);
-        if (race->f5C8 != 0u && word(game, frame.at(8u)) != 0u) {
+        if (race->f5C8 != 0u && local_8 != 0u) {
             if (func_088D9CCC(game, race) == 0u || u8_at(game, race + 0x44u) != 0u) {
                 const Ptr<Object_0888E77C_2> view = race->f5C8;
                 call_virtual(game, view, 0x30u, {view, race, step});

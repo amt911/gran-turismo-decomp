@@ -4,6 +4,7 @@
 // Runtime 0x08B35840 (ELF vaddr 0x331840). Name evidence: malloc(size) is memalign(4, size); the
 // function rounds the alignment up to a power of two (at least 4) and returns an address aligned to
 // it, or NULL; ~1.2 million calls on the way to a race. Heap layout: src/libc/page_heap.hpp.
+#include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -68,8 +69,8 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 siz
     GT_FRAME(0x70u);
     (void)gt_libc_page_heap_heap_lock(game, kLockObject);
     const u32 page_base_out = frame.at(0x0u);
-    const u32 table_out = frame.at(0x4u);  // also the descriptor block's address, first
-    const u32 range = frame.at(0x8u);      // {page, first slot, end}
+    GT_LOCAL(Object_08B34FD4, table_out, 4u);  // also the descriptor block's address, first
+    GT_LOCAL(Object_08B356C8_3, range, 8u);      // {page, first slot, end}
 
     // The request: alignment a power of two of at least 4 (16 for sizes that are multiples of 16);
     // a size below the alignment becomes the alignment, a larger one is rounded to min(alignment, 16).
@@ -117,46 +118,46 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 siz
         // No page with a free slot: make one, and first a descriptor block if none has spares.
         u32 descriptors = memory.load32(kHeap + kDescriptorBlocks);
         if (descriptors == 0u) {
-            memory.store32(table_out, 0u);
+            memory.store32(address_of(table_out), 0u);
             const auto id = static_cast<s32>(gt_libc_page_heap_alloc_block(game, kDescriptorBlockName, 1u, 0x1000u, 0u));
             if (id <= 0) {
                 failed = true;
             } else {
-                (void)call_address(game, kBlockHeadAddr, {static_cast<u32>(id), table_out});
-                const Ptr<u8> block = memory.load32(table_out);
+                (void)call_address(game, kBlockHeadAddr, {static_cast<u32>(id), address_of(table_out)});
+                const Ptr<u8> block = memory.load32(address_of(table_out));
                 (void)gt_libc_memset(game, block, 0u, 0xFF0u);
                 {
-                    const u32 spare_head = memory.load32(table_out);
+                    const u32 spare_head = memory.load32(address_of(table_out));
                     memory.store32(spare_head + kBlockSpare, spare_head + kBlockDescriptors);
                 }
                 {
-                    const u32 identified = memory.load32(table_out);
+                    const u32 identified = memory.load32(address_of(table_out));
                     memory.store32(identified + kBlockId, static_cast<u32>(id));
                 }
                 {
-                    const u32 counted = memory.load32(table_out);
+                    const u32 counted = memory.load32(address_of(table_out));
                     memory.store32(counted + kBlockSpareCount, kDescriptorsPerBlock);
                 }
                 for (u32 i = 0u; i < kDescriptorsPerBlock; ++i) {  // owner, prev, next
-                    const u32 owner = memory.load32(table_out);
+                    const u32 owner = memory.load32(address_of(table_out));
                     memory.store32(owner + kBlockDescriptors + i * kDescriptorBytes, owner);
-                    const u32 previous = memory.load32(table_out);
+                    const u32 previous = memory.load32(address_of(table_out));
                     const u32 descriptor_prev = previous + kBlockDescriptors + i * kDescriptorBytes;
                     memory.store32(descriptor_prev + kPagePrev, descriptor_prev - kDescriptorBytes);
-                    const u32 following = memory.load32(table_out);
+                    const u32 following = memory.load32(address_of(table_out));
                     const u32 descriptor_next = following + kBlockDescriptors + i * kDescriptorBytes;
                     memory.store32(descriptor_next + kPageNext, descriptor_next + kDescriptorBytes);
                 }
                 {
-                    const u32 first = memory.load32(table_out);
+                    const u32 first = memory.load32(address_of(table_out));
                     memory.store32(first + kBlockDescriptors + kPagePrev, 0u);
                 }
                 {
-                    const u32 last = memory.load32(table_out);
+                    const u32 last = memory.load32(address_of(table_out));
                     const u32 last_descriptor = last + kBlockDescriptors + (kDescriptorsPerBlock - 1u) * kDescriptorBytes;
                     memory.store32(last_descriptor + kPageNext, 0u);
                 }
-                const u32 stored = memory.load32(table_out);
+                const u32 stored = memory.load32(address_of(table_out));
                 memory.store32(kHeap + kDescriptorBlocks, stored);
                 descriptors = stored;
                 if (stored == 0u) failed = true;
@@ -242,12 +243,12 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 siz
         const u32 slot = memory.load32(page + kPageFreeList);
         memory.store32(page + kPageFreeList, memory.load32(slot));
         if (fresh) {
-            memory.store32(range + 0x8u, slot + span);
-            memory.store32(range + 0x0u, page);
-            memory.store32(range + 0x4u, slot);
-            memory.store32(table_out, 0u);
-            const u32 position = ~gt_libc_page_heap_find_page(game, table_out, kHeap, slot);
-            if (gt_libc_page_heap_insert_page(game, kHeap, memory.load32(table_out), position, range) == 0u) {
+            memory.store32(address_of(range.f8), slot + span);
+            memory.store32(address_of(range), page);
+            memory.store32(address_of(range.f4), slot);
+            memory.store32(address_of(table_out), 0u);
+            const u32 position = ~gt_libc_page_heap_find_page(game, &table_out, kHeap, slot);
+            if (gt_libc_page_heap_insert_page(game, kHeap, memory.load32(address_of(table_out)), position, &range) == 0u) {
                 gt_libc_page_heap_release_page(game, kHeap, cls, page);
                 failed = true;
             }

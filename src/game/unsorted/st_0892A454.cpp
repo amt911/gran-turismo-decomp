@@ -16,6 +16,7 @@ using namespace structured;
 // 0x089363FC and 0x08936584 and returns the record's byte at +2.
 GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_0880D054_2, local_0, 0u);
     const u32 field_b0 = self->fB0;
     if (field_b0 == 0xFFFFFFFFu && self->fB4 == field_b0) {
         return 0xFFFFFFFFu;
@@ -23,8 +24,8 @@ GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> 
     const Ptr<Object_089364AC> handle = func_089363FC(game);
     const u32 low = self->fB0;  // both read again after the call
     const u32 high = self->fB4;
-    func_08936584(game, handle, 0u, low, high, frame.at(0u));
-    return u8_at(game, frame.at(2u));
+    func_08936584(game, handle, 0u, low, high, &local_0);
+    return local_0.f0[2];
 }
 
 // Fills the object a0 from the records of the 64-bit id (a2, a3) and of the id that first record names. Answers 0 when a

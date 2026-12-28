@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
+#include "gt/types/08AC.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AB.hpp"
@@ -79,6 +81,7 @@ u32 field_at(Runtime &rt, u32 address, Field kind) {
 
 u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 holder = word(game, a3);
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, vtable_offset, {holder});
@@ -94,9 +97,9 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32
         value = is_signed ? signed_remainder(static_cast<s32>(dividend), static_cast<s32>(divisor))
                           : unsigned_remainder(dividend, divisor);
     }
-    call_address(game, builder, {frame.at(0u), value});
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, builder, {address_of(local_0), value});
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // -------------------------------------------------------------------------------------------------------------------------
@@ -104,23 +107,23 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32
 // chain it through 0x08ACBC78, release. Returns 0 when the lock or the chain refuses, else 0x08ACBC78's answer.
 u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
     GT_FRAME(0x70u);
-    const u32 descriptor = frame.at(0xCu);
+    GT_LOCAL(Object_08ACB788_1, descriptor, 0xCu);
     const u32 held = func_08B31990(game);
     if (held == 0u) {
         if (func_08B327AC(game, 0x08D69170u, 2u) == 0u) {
             return 0u;
         }
     }
-    if (func_08ACB910(game, self, descriptor) == 0u) {
+    if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&descriptor)) == 0u) {
         return 0u;
     }
-    put(game, frame.at(0x3Cu), mode);
+    descriptor.f0[3].f0 = mode;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
     if (text != 0u) func_08B7C830(game, frame.at(0u), text, 8u);
-    put(game, frame.at(0x40u), frame.at(0u));
-    return func_08ACBC78(game, self, descriptor);
+    descriptor.f0[3].f4 = frame.at(0u);
+    return func_08ACBC78(game, self, &descriptor);
 }
 
 } // namespace
@@ -143,10 +146,11 @@ GT_FUNCTION(0x08ACBEB0u, func_08ACBEB0, Word, (Game &game, Ptr<Object_08ACB910> 
 
 GT_FUNCTION(0x08BEBBF8u, func_08BEBBF8, Word, (Game &game, Ptr<Object_08BEBBF8> invoker, Ptr<Object_08BEBBF8_1> a1, Ptr<Object_08974C20_3> value_argument)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_089761DC, local_0, 0u);
     const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    func_08BE9098(game, frame.at(0u), value_argument);
-    return call_address(game, target.function, {target.pointer, frame.at(0u)}).v0;
+    func_08BE9098(game, &local_0, value_argument);
+    return call_address(game, target.function, {target.pointer, address_of(local_0)}).v0;
 }
 
 } // namespace gt::game

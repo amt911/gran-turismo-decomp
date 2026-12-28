@@ -17,13 +17,14 @@ using namespace structured;
 // object in `list` returns.
 GT_FUNCTION(0x08A968C4u, func_08A968C4, Word, (Game &game, Ptr<Object_08A968C4> self, u32 destination, u32, Ptr<Object_08A968C4_3> list)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = list->f0;
     const s32 field = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x34u, {object}).v0;
-    adhoc_new_bool_object(game, frame.at(0u), field < signed_of(value) ? 1u : 0u);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), field < signed_of(value) ? 1u : 0u);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Tests `count` points (3 floats each) against the view volume of the matrix at 0x08D6E090: the per-plane flags are folded with

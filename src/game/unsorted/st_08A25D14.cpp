@@ -18,14 +18,15 @@ using namespace structured;
 // and is released.
 GT_FUNCTION(0x08A25D14u, MUnit_GetTorqueForDisplayF, Void, (Game &game, u32 self, s32 count, Ptr<Object_08A25D14_2> ptr)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
     const Ptr<Object_08A25D14_object> object = ptr->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float speed = call_pointer(game, object->f0->f54, {object}).f0;
     const float torque = UnitSystem_get_torque_for_display(game, 0x08D6950Cu, speed);
-    adhoc_new_float_object(game, frame.at(0u), torque + 0.5f);
-    if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_float_object(game, address_of(local_0), torque + 0.5f);
+    if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

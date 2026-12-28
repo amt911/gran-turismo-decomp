@@ -54,8 +54,8 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
     GT_FRAME(0x60u);
     if ((result = func_08820B14(game)) == 0u) return result;
     if ((result = func_08820AC0(game)) == 0u) return result;
-    const u32 dump = frame.at(0x28u);
-    func_08A98C1C(game, dump, 8u);
+    GT_LOCAL(u32, dump, 0x28u);
+    func_08A98C1C(game, &dump, 8u);
 
     const u32 kind = record->f0;
     if (kind >= 0x21u) {
@@ -63,61 +63,61 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
         switch (kind) {
         case 2u: {
             const Ptr<Object_088D45D8_1> member = record->f14;
-            const Ptr<Object_08820DF8_object> object = word(game, dump);
+            const Ptr<Object_08820DF8_object> object = dump;
             const u32 value = member->f0[0u].f0;
             const u32 target = object->f14;
-            const u32 holder = frame.at(0x24u);
-            adhoc_new_integer_object(game, holder, value);
-            if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
-            gt_core_holder_destroy(game, holder);
-            func_08820D1C(game, 0x08C99418u, dump);
+            GT_LOCAL(u32, holder, 0x24u);
+            adhoc_new_integer_object(game, address_of(holder), value);
+            if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
+            gt_core_holder_destroy(game, &holder);
+            func_08820D1C(game, 0x08C99418u, address_of(dump));
             break;
         }
         case 3u: {
-            const Ptr<Object_08820DF8_object_v2> object = word(game, dump);
+            const Ptr<Object_08820DF8_object_v2> object = dump;
             const Ptr<Object_088D45D8_1> value = record->f14;
             const u32 target = object->f14;
-            const u32 holder = frame.at(0x20u);
-            func_08A2DCE0(game, holder, value);
-            if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
-            gt_core_holder_destroy(game, holder);
-            func_08820D1C(game, 0x08C9942Cu, dump);
+            GT_LOCAL(u32, holder, 0x20u);
+            func_08A2DCE0(game, &holder, value);
+            if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
+            gt_core_holder_destroy(game, &holder);
+            func_08820D1C(game, 0x08C9942Cu, address_of(dump));
             break;
         }
         case 4u: {
-            const Ptr<Object_08820DF8_object_v3> object = word(game, dump);
+            const Ptr<Object_08820DF8_object_v3> object = dump;
             const u32 value = record->f4;
             const u32 target = object->f14;
-            const u32 text = frame.at(0x10u);
-            const u32 holder = frame.at(0x14u);
-            func_08B85EB8(game, text, value, frame.at(0x04u));
-            func_08A6D2D4(game, holder, text);
-            if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
-            gt_core_holder_destroy(game, holder);
-            const u32 characters = word(game, text);
+            GT_LOCAL(u32, text, 0x10u);
+            GT_LOCAL(u32, holder, 0x14u);
+            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), value, frame.at(0x04u));
+            func_08A6D2D4(game, &holder, &text);
+            if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
+            gt_core_holder_destroy(game, &holder);
+            const u32 characters = text;
             release_string_705(game.rt, game.ctx, characters, frame.at(0x01u));
-            func_08820D1C(game, 0x08C99558u, dump);
+            func_08820D1C(game, 0x08C99558u, address_of(dump));
             break;
         }
         case 5u: {
-            const Ptr<Object_08820DF8_object_v4> object = word(game, dump);
+            const Ptr<Object_08820DF8_object_v4> object = dump;
             const u32 value = record->f4;
             const u32 target = object->f14;
-            const u32 text = frame.at(0x08u);
-            const u32 holder = frame.at(0x0Cu);
-            func_08B85EB8(game, text, value, frame.at(0x03u));
-            func_08A6D2D4(game, holder, text);
-            if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
-            gt_core_holder_destroy(game, holder);
-            const u32 characters = word(game, text);
+            GT_LOCAL(u32, text, 8u);
+            GT_LOCAL(u32, holder, 0xCu);
+            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), value, frame.at(0x03u));
+            func_08A6D2D4(game, &holder, &text);
+            if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
+            gt_core_holder_destroy(game, &holder);
+            const u32 characters = text;
             release_string_705(game.rt, game.ctx, characters, frame.at(0x00u));
-            func_08820D1C(game, 0x08C99564u, dump);
+            func_08820D1C(game, 0x08C99564u, address_of(dump));
             break;
         }
         case 0x20u: {
             const Ptr<Object_088D45D8_1> sub = record->f14;
-            const u32 name = frame.at(0x2Cu);
-            put(game, name, 0x08D74FD0u + 0xCu);
+            GT_LOCAL(u32, name, 0x2Cu);
+            name = 0x08D74FD0u + 0xCu;
             const u32 sub_kind = sub->f0[0u].f0;
             Ptr<u8> literal = 0u;
             u32 length = 0u;
@@ -137,44 +137,44 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             default: break;
             }
             if (literal == 0u) break;
-            func_08B8A4C0(game, name, literal, length);
+            func_08B8A4C0(game, &name, literal, length);
 
-            Ptr<Object_08820DF8_object_v5> object = word(game, dump);
+            Ptr<Object_08820DF8_object_v5> object = dump;
             const u32 low = sub->f0[0u].f8;
             const u32 high = sub->f0[0u].fC;
             u32 target = object->f14;
-            const u32 long_holder = frame.at(0x1Cu);
-            adhoc_new_long_object(game, long_holder, 0u, low, high);
-            if (target != long_holder) gt_core_holder_reset(game, target, word(game, long_holder));
-            gt_core_holder_destroy(game, long_holder);
+            GT_LOCAL(u32, long_holder, 0x1Cu);
+            adhoc_new_long_object(game, &long_holder, 0u, low, high);
+            if (target != address_of(long_holder)) gt_core_holder_reset(game, target, long_holder);
+            gt_core_holder_destroy(game, &long_holder);
 
             const s32 size = signed_of(sub->f10);
             if (size > 0) {
                 const Ptr<Object_0880D054_2> data = func_08B2B5E0(game, static_cast<u32>(size));
                 gt_libc_memcpy(game, data, sub->f14, sub->f10);
-                const u32 data_holder = frame.at(0x30u);
-                func_08A44D9C(game, data_holder, data, sub->f10, 1u);
-                object = word(game, dump);
+                GT_LOCAL(u32, data_holder, 0x30u);
+                func_08A44D9C(game, &data_holder, data, sub->f10, 1u);
+                object = dump;
                 target = object->f14 + 4u;
-                if (target != data_holder) gt_core_holder_reset(game, target, word(game, data_holder));
-                gt_core_holder_destroy(game, data_holder);
+                if (target != address_of(data_holder)) gt_core_holder_reset(game, target, data_holder);
+                gt_core_holder_destroy(game, &data_holder);
             }
 
-            object = word(game, dump);
+            object = dump;
             const u32 value = sub->f0[0u].f4;
             target = object->f14 + 8u;
-            const u32 holder = frame.at(0x18u);
-            adhoc_new_integer_object(game, holder, value);
-            if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
-            gt_core_holder_destroy(game, holder);
-            func_08820D1C(game, word(game, name), dump);
-            release_string_705(game.rt, game.ctx, word(game, name), frame.at(0x02u));
+            GT_LOCAL(u32, holder, 0x18u);
+            adhoc_new_integer_object(game, address_of(holder), value);
+            if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
+            gt_core_holder_destroy(game, &holder);
+            func_08820D1C(game, name, address_of(dump));
+            release_string_705(game.rt, game.ctx, name, frame.at(0x02u));
             break;
         }
         default: break;
         }
     }
-    return gt_core_holder_destroy(game, dump);
+    return gt_core_holder_destroy(game, &dump);
 }
 
 // Length of the zero-terminated 16-bit string at a0.
@@ -210,12 +210,12 @@ GT_FUNCTION(0x0882944Cu, func_0882944C, Word, (Game &game)) {
 // Gets a value object from 0x088297A8, converts its content and hands it through 0x0885EE58 to 0x088936D4.
 GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u32 a1)) {
     GT_FRAME(0x20u);
-    const u32 holder = frame.at(0u);
-    func_088297A8(game, holder, a1);
-    const Ptr<Object_0881B068> object = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_088297A8(game, &holder, a1);
+    const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     const Ptr<Object_088936D4> next = func_0885EE58(game, converted);
     return func_088936D4(game, next);
 }
@@ -225,12 +225,12 @@ GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, 
     GT_FRAME(0x20u);
     func_08829598(game, 0u);
     func_08829604(game, 0u);
-    const u32 holder = frame.at(0u);
-    func_088297A8(game, holder, key);
-    const Ptr<Object_0881B068> object = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_088297A8(game, &holder, key);
+    const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     func_0885E758(game, converted, 0u, 0u);
 }
 
@@ -257,52 +257,52 @@ GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 
     put16(game, frame.at(0xCu), value_of(4u));
     put16(game, frame.at(0xEu), value_of(5u));
 
-    const u32 pattern = frame.at(4u);
-    func_088297A8(game, pattern, text);
-    const Ptr<Object_0881B068> object = word(game, pattern);
+    GT_LOCAL(u32, pattern, 4u);
+    func_088297A8(game, &pattern, text);
+    const Ptr<Object_0881B068> object = pattern;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08860AD0> converted = func_088294D0(game, object);
     func_08860AD8(game, converted, first, values);
-    gt_core_holder_destroy(game, pattern);
+    gt_core_holder_destroy(game, &pattern);
 
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, 1u);
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-    gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), 1u);
+    if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+    gt_core_holder_destroy(game, &result);
 }
 
 // Stores into the holder in a0 a new bool object made from what 0x08862BF8 says about the current value object.
 GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &game, u32 destination, u32 a1)) {
     GT_FRAME(0x20u);
-    const u32 source = frame.at(4u);
-    func_088297A8(game, source, a1);
-    const Ptr<Object_0881B068> object = word(game, source);
+    GT_LOCAL(u32, source, 4u);
+    func_088297A8(game, &source, a1);
+    const Ptr<Object_0881B068> object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08862A90> converted = func_088294D0(game, object);
-    gt_core_holder_destroy(game, source);
+    gt_core_holder_destroy(game, &source);
     const u32 flag = func_08862BF8(game, converted);
-    const u32 result = frame.at(0u);
-    adhoc_new_bool_object(game, result, flag);
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-    return gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_bool_object(game, address_of(result), flag);
+    if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+    return gt_core_holder_destroy(game, &result);
 }
 
 // Like 0x08833B90, but the flag comes from 0x088DE9CC applied to what 0x0885EDF8 returns; the source object is
 // destroyed last.
 GT_FUNCTION(0x08833CACu, MOrganizer_isOnline, Word, (Game &game, u32 destination, u32 a1)) {
     GT_FRAME(0x20u);
-    const u32 source = frame.at(0u);
-    const u32 result = frame.at(4u);
-    func_088297A8(game, source, a1);
-    const Ptr<Object_0881B068> object = word(game, source);
+    GT_LOCAL(u32, source, 0u);
+    GT_LOCAL(u32, result, 4u);
+    func_088297A8(game, &source, a1);
+    const Ptr<Object_0881B068> object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> converted = func_088294D0(game, object);
     const Ptr<Object_08865F04_2> subject = func_0885EDF8(game, converted);
     const u32 flag = func_088DE9CC(game, subject);
-    adhoc_new_bool_object(game, result, flag);
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-    gt_core_holder_destroy(game, result);
-    return gt_core_holder_destroy(game, source);
+    adhoc_new_bool_object(game, address_of(result), flag);
+    if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+    gt_core_holder_destroy(game, &result);
+    return gt_core_holder_destroy(game, &source);
 }
 
 } // namespace gt::game

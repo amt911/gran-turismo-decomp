@@ -20,11 +20,11 @@ GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, Ptr<Object_088F2BA8> 
     const u32 colour = func_088F3084(game, system, pointer_cast<Object_088F3084_1>(particle));
     const float angle = record->f14;
     const u32 frame_index = u8_at(game, record + 2u) >> 6;
-    const u32 low_slot = frame.at(0u);
-    const u32 high_slot = frame.at(4u);
-    func_08B580F0(game, low_slot, high_slot, angle);
-    const float low = float_at(game, low_slot);
-    const float high = float_at(game, high_slot);
+    GT_LOCAL(float, low_slot, 0u);
+    GT_LOCAL(float, high_slot, 4u);
+    func_08B580F0(game, address_of(low_slot), address_of(high_slot), angle);
+    const float low = low_slot;
+    const float high = high_slot;
     const float size = record->f8;
     const float x = particle->x;
     const float y = particle->y;

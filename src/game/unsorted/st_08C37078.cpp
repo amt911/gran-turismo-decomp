@@ -91,10 +91,10 @@ GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, Ptr<Object_08C36BAC> 
     }
     const u32 value = call_pointer(game, next_method, {self, result}).v0;
 
-    const u32 temporary = frame.at(0u);
-    func_08BF3BD0(game, temporary, value);
-    if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
-    return gt_core_holder_destroy(game, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    func_08BF3BD0(game, address_of(temporary), value);
+    if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA2920(t0) returned.

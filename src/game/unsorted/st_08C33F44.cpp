@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C33F44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/shared.hpp"
@@ -33,13 +35,13 @@ using namespace st_08C33F44;
 // target (argument 1) and drops the string's reference.
 GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA9BEC> target, Ptr<Object_08C33F44_2> source)) {
     GT_FRAME(0x20u);
-    const u32 text = frame.at(4u);
+    GT_LOCAL(u32, text, 4u);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0xCu, {text, object});
-    func_08C33F1C(game, target, text);
+    call_virtual(game, object, 0xCu, {address_of(text), object});
+    func_08C33F1C(game, target, &text);
 
-    const u32 characters = word(game, text);
+    const u32 characters = text;
     const u32 header = characters - 0xCu;
     if (header == 0x08D74FD0u) {  // the shared empty string is not counted
         return;
@@ -52,15 +54,15 @@ GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>,
 // target (argument 1) and destroys both holders.
 GT_FUNCTION(0x08C34520u, func_08C34520, Word, (Game &game, Ptr<Object_08C32FCC>, Ptr<Object_08AA8F38> target, Ptr<Object_08C34520_2> source)) {
     GT_FRAME(0x20u);
-    const u32 copy = frame.at(0u);
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(u32, copy, 0u);
+    GT_LOCAL(u32, holder, 4u);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0xF0u, {holder, object});
-    func_08A76ABC(game, copy, holder);
-    func_08C34248(game, target, copy);
-    gt_core_holder_destroy(game, copy);
-    return gt_core_holder_destroy(game, holder);
+    call_virtual(game, object, 0xF0u, {address_of(holder), object});
+    func_08A76ABC(game, address_of(copy), &holder);
+    func_08C34248(game, target, &copy);
+    gt_core_holder_destroy(game, &copy);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // Destroys the holder at +4 of every 12-byte element in [first, end).
@@ -75,26 +77,26 @@ GT_FUNCTION(0x08C35198u, func_08C35198, Void, (Game &game, Ptr<Object_08C35198> 
 // shared pointer to it into self (argument 0). Argument 1 goes to the constructor of the temporary.
 GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, Ptr<Object_08C38B2C_2> first_pair, Ptr<Object_08C38B2C_3> second_pair)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(8u);
-    const u32 pointer = frame.at(4u);
-    const u32 raw = frame.at(0u);
+    GT_LOCAL(Object_08A69B3C, text, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, pointer, 4u);
+    GT_LOCAL(u32, raw, 0u);
     const u32 first_low = first_pair->f0;
     const u32 first_high = first_pair->f4;
     const u32 second_low = second_pair->f0;
     const u32 second_high = second_pair->f4;
-    func_08A69B3C(game, text, name);
+    func_08A69B3C(game, &text, name);
     const Ptr<Object_08C37DC4> object = func_08A5BC20(game, 0x24u, 4u);
-    func_08A80214(game, address_of(object->f0), text);
+    func_08A80214(game, address_of(object->f0), address_of(text));
     object->f0 = 0x08CD5A40u;
     object->f18 = first_high;
     object->f14 = first_low;
     object->f20 = second_high;
     object->f1C = second_low;
-    func_08A69D68(game, text);
-    put(game, raw, object);
-    func_08A5D414(game, pointer, raw);
-    func_08A7C5C8(game, self, pointer);
-    gt_core_holder_destroy(game, pointer);
+    func_08A69D68(game, &text.f0);
+    raw = object;
+    func_08A5D414(game, &pointer.f0, address_of(raw));
+    func_08A7C5C8(game, self, &pointer);
+    gt_core_holder_destroy(game, &pointer.f0);
 }
 
 // Constructor: runs 0x08B0DF38 on the object and 0x08B0C304 on its member at +0xF8, then fills in their fields.

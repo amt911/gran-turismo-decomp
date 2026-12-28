@@ -78,8 +78,9 @@ GT_FUNCTION(0x08ADEB40u, func_08ADEB40, Void, (Game &game, u32 value)) {
 // failure (when bit 0 of 0x08CDFB3C is set) and returns -2.
 GT_FUNCTION(0x08ADF39Cu, func_08ADF39C, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x30u);
-    if (func_08ADBF4C(game, self, first, frame.at(0u)) != 0u) {
-        const u32 count = word(game, frame.at(0u));
+    GT_LOCAL(Object_08ADBF4C_2, local_0, 0u);
+    if (func_08ADBF4C(game, self, first, &local_0) != 0u) {
+        const u32 count = local_0.f0;
         if (signed_of(count) > 0) {
             return func_08ADEBA0(game, 1u, self, first, second, third, 0u);
         }
@@ -95,6 +96,7 @@ GT_FUNCTION(0x08ADF39Cu, func_08ADF39C, Word, (Game &game, u32 self, u32 first, 
 GT_FUNCTION(0x08AE0830u, func_08AE0830, Word, (Game &game, u32 index, u32 first, s32 count, u32 third, u32, u32, u32, u32)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08ADDF88> entry = func_08ADDCD4(game, index, 0x08C91198u);
     if (entry == 0u) return entry;
     const s32 held = entry->f22;
@@ -112,8 +114,8 @@ GT_FUNCTION(0x08AE0830u, func_08AE0830, Word, (Game &game, u32 index, u32 first,
     if (callback == 0u) {
         return 0u;
     }
-    call_pointer(game, callback, {entry, frame.at(0u), frame.at(4u)});
-    const u32 param_a = word(game, frame.at(0u));
+    call_pointer(game, callback, {entry, address_of(local_0), frame.at(4u)});
+    const u32 param_a = local_0;
     const u32 param_b = word(game, frame.at(4u));
     return func_08ADA644(game, static_cast<u32>(entry->f22), param_a, param_b);
 }

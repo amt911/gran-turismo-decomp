@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B108C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B3.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -123,6 +124,7 @@ GT_FUNCTION(0x08B13278u, func_08B13278, Word, (Game &game, Ptr<Object_08B0CE24> 
 // 0x08B136A8 derives from the object's id (virtual +0x24). Returns 1 when all match, else 0.
 GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> object)) {
     GT_FRAME(0x1D0u);
+    GT_LOCAL(Object_08B33F44_6, local_0, 0u);
     const GuestResult both = call_virtual(game, object, 0x24u, {object});
     const u32 id_low = both.v0;
     const u32 id_high = both.v1;
@@ -137,7 +139,7 @@ GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> 
     const Ptr<Object_08B1262C> save_path = func_08B1262C(game, path);
     func_08B23A70(game, save_path, 0x08CB4BF4u);
     const u32 status = call_address(game, 0x08C7A848u, {word(game, frame.at(0x120u)), frame.at(0x48u)}).v0;
-    put(game, frame.at(0u), status);
+    local_0.f0 = status;
     if (status != 0u) {
         return 0u;
     }
@@ -148,8 +150,8 @@ GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> 
     const Ptr<Object_08B1262C> key_path = func_08B1262C(game, path);
     func_08B23A70(game, key_path, 0x08CB4BE4u);
     const u32 block = frame.at(0xDFu) & ~63u;
-    const u32 read = func_08B33F44(game, word(game, frame.at(0x120u)), 0u, 0u, 0u, block, 0x40u, frame.at(0u));
-    if (s32_at(game, frame.at(0u)) < 0 || read != 0x40u) {
+    const u32 read = func_08B33F44(game, word(game, frame.at(0x120u)), 0u, 0u, 0u, block, 0x40u, &local_0);
+    if (s32_at(game, address_of(local_0)) < 0 || read != 0x40u) {
         return 0u;
     }
     u32 key = 0xCCu;

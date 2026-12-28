@@ -178,19 +178,21 @@ GT_FUNCTION(0x08A18F74u, func_08A18F74, Word, (Game &game, Ptr<Object_08A18E28> 
 GT_FUNCTION(0x08A18FD0u, func_08A18FD0, Void, (Game &game, Ptr<Object_08A18E28> self)) {
     constexpr u32 kLookupTable = 0x08CF6ED8u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     (void)func_08A5D6D0(game, pointer_cast<Object_08A5D6D0>(self));
-    (void)func_089BAC3C(game, frame.at(0u), kLookupTable);
-    if (self + 0x14u != frame.at(0u)) (void)gt_core_holder_reset(game, self + 0x14u, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    (void)func_089BAC3C(game, &local_0, kLookupTable);
+    if (self + 0x14u != address_of(local_0)) (void)gt_core_holder_reset(game, self + 0x14u, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // ---- 0x08A19020: 0x089BB3A8(&local, a2, a2); assign local into this + 0x14 when it is not the slot itself;
 // 0x08A5B9EC(&local). v0 is the last call's. ----
 GT_FUNCTION(0x08A19020u, func_08A19020, Word, (Game &game, Ptr<Object_08A18E28> self, u32, u32 arg)) {
     GT_FRAME(0x20u);
-    func_089BB3A8(game, frame.at(0u), arg);
-    if (self + 0x14u != frame.at(0u)) gt_core_holder_reset(game, self + 0x14u, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_089BB3A8(game, address_of(local_0), arg);
+    if (self + 0x14u != address_of(local_0)) gt_core_holder_reset(game, self + 0x14u, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 GT_FUNCTION(0x08A190C4u, func_08A190C4, Word, (Game &game, Ptr<Object_08A18E28> self)) {

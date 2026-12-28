@@ -43,6 +43,9 @@ u32 pack_alpha(float value) {
 // second pair ORs (alpha << 24) or 0x00FF0000 into the colour already built.
 GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> self, u32 argument_value)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(Object_088C98F0_1, local_10, 0x10u);
+    GT_LOCAL(Object_088C98F0_1, local_20, 0x20u);
+    GT_LOCAL(Object_088C98F0_1, local_30, 0x30u);
     func_08AF26F0(game, argument_value);
     func_08B56A00(game, 0u);
     const s32 rows = signed_of(self->f28);
@@ -62,9 +65,9 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
                 const Ptr<Object_088C7948_out> object = func_08B550E0(game, 0x60u);
                 const u32 colour = pack_alpha(first_alpha);
                 func_088C98F0(game, address_of(record->fC), frame.at(0x00u));
-                func_088C98F0(game, address_of(record->f0), frame.at(0x10u));
-                func_088C98F0(game, address_of(next_record->f0), frame.at(0x20u));
-                func_088C98F0(game, address_of(next_record->fC), frame.at(0x30u));
+                func_088C98F0(game, address_of(record->f0), &local_10);
+                func_088C98F0(game, address_of(next_record->f0), &local_20);
+                func_088C98F0(game, address_of(next_record->fC), &local_30);
                 for (u32 corner = 0u; corner != 4u; ++corner)
                     func_08B5A7F0(game, frame.at(0x10u * corner), frame.at(0x10u * corner));
                 object->f0 = 0.0f;
@@ -76,24 +79,24 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
                 object->f18 = one;
                 object->f1C = 0.0f;
                 object->f20 = colour;
-                object->f24 = word(game, frame.at(0x10u));
-                object->f28 = word(game, frame.at(0x14u));
-                object->f2C = word(game, frame.at(0x18u));
+                object->f24 = local_10.f0;
+                object->f28 = local_10.f4;
+                object->f2C = local_10.f8;
                 const float second_alpha = index == 19u ? 0.0f : 204.0f;
                 const u32 second = float_to_u32(second_alpha);
                 const u32 second_colour = (second < 0x100u ? (second << 24u) : 0x00FF0000u) | colour;
                 object->f30 = 0.0f;
                 object->f34 = one;
                 object->f38 = second_colour;
-                object->f3C = word(game, frame.at(0x30u));
-                object->f40 = word(game, frame.at(0x34u));
-                object->f44 = word(game, frame.at(0x38u));
+                object->f3C = local_30.f0;
+                object->f40 = local_30.f4;
+                object->f44 = local_30.f8;
                 object->f48 = one;
                 object->f4C = one;
                 object->f50 = second_colour;
-                object->f54 = word(game, frame.at(0x20u));
-                object->f58 = word(game, frame.at(0x24u));
-                object->f5C = word(game, frame.at(0x28u));
+                object->f54 = local_20.f0;
+                object->f58 = local_20.f4;
+                object->f5C = local_20.f8;
                 func_08B569A0(game);
                 func_08B56510(game);
                 func_08B555F8(game, object);
@@ -117,6 +120,7 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
 // call's answer otherwise, and the caller's own v0 when count is 0.
 GT_FUNCTION(0x08C4C0A0u, func_08C4C0A0, Void, (Game &game, Ptr<Object_08B05DC4> vector, Ptr<Object_08C4B078> position, u32 count, u32 value)) {
     GT_FRAME(0xC0u);
+    GT_LOCAL(u32, local_8, 8u);
     put(game, frame.at(0x80u), count);
     if (count == 0u) return;
     constexpr u32 kElement = 0x70u;              // 112 bytes
@@ -126,7 +130,7 @@ GT_FUNCTION(0x08C4C0A0u, func_08C4C0A0, Void, (Game &game, Ptr<Object_08B05DC4> 
     if (spare < count) {
         const u32 begin = vector->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 4) * kInverseSeven;
-        put(game, frame.at(8u), size);
+        local_8 = size;
         if (0x2492492u - size < count) func_08B5ADDC(game, 0x08CB4AFCu);
         const u32 grow = count < size ? size : count;  // _M_check_len's max(size, count)
         const u32 length = size + grow;

@@ -130,6 +130,7 @@ GT_FUNCTION(0x08B8AFE8u, func_08B8AFE8, Void, (Game &game, Ptr<Object_08B8AFE8> 
 // first record of the upper part.
 GT_FUNCTION(0x08B8B4A4u, func_08B8B4A4, Word, (Game &game, Ptr<Object_08B8B4A4> begin, u32 end, Ptr<Object_08B8B4A4_2> pivot)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_088219F8, local_10, 0x10u);
     while (true) {
         while (func_08B8A72C(game, pointer_cast<u16>(begin->f8.f0), begin->f8.f4, pivot->f8, pivot->fC) != 0u) {
             ++begin;
@@ -145,7 +146,7 @@ GT_FUNCTION(0x08B8B4A4u, func_08B8B4A4, Word, (Game &game, Ptr<Object_08B8B4A4> 
         const u32 kept_high = begin->f4;
         put(game, frame.at(8u), kept_low);
         put(game, frame.at(0xCu), kept_high);
-        copy_vector_137(game.rt, game.ctx, frame.at(0x10u), begin + 8u, frame.at(1u));
+        copy_vector_137(game.rt, game.ctx, address_of(local_10), begin + 8u, frame.at(1u));
         const u32 low = Ptr<Object_08B8B4A4_1>(end)->f0;
         const u32 high = Ptr<Object_08B8B4A4_1>(end)->f4;
         begin->f0 = low;
@@ -155,8 +156,8 @@ GT_FUNCTION(0x08B8B4A4u, func_08B8B4A4, Word, (Game &game, Ptr<Object_08B8B4A4> 
         const u32 saved_high = word(game, frame.at(0xCu));
         Ptr<Object_08B8B4A4_1>(end)->f0 = saved_low;
         Ptr<Object_08B8B4A4_1>(end)->f4 = saved_high;
-        if (end + 8u != frame.at(0x10u)) func_08B8AD88(game, address_of(Ptr<Object_08B8B4A4_1>(end)->f8), frame.at(0x10u));
-        drop_vector_137(game.rt, game.ctx, frame.at(0x10u), frame.at(0u));
+        if (end + 8u != address_of(local_10)) func_08B8AD88(game, address_of(Ptr<Object_08B8B4A4_1>(end)->f8), &local_10);
+        drop_vector_137(game.rt, game.ctx, address_of(local_10), frame.at(0u));
         ++begin;
     }
     return begin;

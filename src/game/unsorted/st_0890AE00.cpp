@@ -92,6 +92,8 @@ GT_FUNCTION(0x0890EF6Cu, func_0890EF6C, Word, (Game &game, Ptr<Object_0890EF6C> 
 // negative byte +0x28) resets the parameters at +8..+0x14, then hands the source's three vectors and +8 to the target.
 GT_FUNCTION(0x0890FAD0u, func_0890FAD0, Void, (Game &game, Ptr<Object_0890F90C> object, Ptr<Object_0890F664_1> target, u32 source, float f0)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Vector4, local_C, 0xCu);
     const u32 value = call_virtual(game, source, 0x24u, {source}, {f0}).v0;
     const s32 state = object->f28;
     const u32 previous = object->f80;
@@ -108,12 +110,12 @@ GT_FUNCTION(0x0890FAD0u, func_0890FAD0, Void, (Game &game, Ptr<Object_0890F90C> 
         object->f8.y = 1.0f;
         func_08AB8720(game, target);
     }
-    call_virtual(game, source, 0x10u, {source, frame.at(0u)});
-    func_08AB8A28(game, target, 0u, frame.at(0u));
-    call_virtual(game, source, 0x14u, {source, frame.at(0xCu)});
-    func_08AB8930(game, target, 0u, frame.at(0xCu));
-    call_virtual(game, source, 0x18u, {source, frame.at(0u)});
-    func_08AB8A04(game, target, 0u, frame.at(0u));
+    call_virtual(game, source, 0x10u, {source, address_of(local_0)});
+    func_08AB8A28(game, target, 0u, &local_0);
+    call_virtual(game, source, 0x14u, {source, address_of(local_C)});
+    func_08AB8930(game, target, 0u, &local_C);
+    call_virtual(game, source, 0x18u, {source, address_of(local_0)});
+    func_08AB8A04(game, target, 0u, &local_0);
     func_08AB897C(game, target, 0u, 0u, object->f8.x);
 }
 

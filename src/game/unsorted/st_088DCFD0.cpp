@@ -31,6 +31,9 @@ using namespace st_088DCFD0;
 // values are below the entry's minima, 3 too few players.
 GT_FUNCTION(0x088DDA18u, func_088DDA18, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u16, local_0, 0u);
+    GT_LOCAL(u16, local_2, 2u);
+    GT_LOCAL(u16, local_4, 4u);
     if (u8_at(game, word(game, self + 0x130u) + 0xFu) != 0u) {
         return 0u;
     }
@@ -53,10 +56,10 @@ GT_FUNCTION(0x088DDA18u, func_088DDA18, Word, (Game &game, Ptr<Object_08865F04_2
         return 0u;
     }
     const Ptr<Object_088DDA18_entry> entry = self->f5E8.f28.f2C.f8.f0 + static_cast<u32>(index) * 208u;
-    RaceParameter_packet_timeouts(game, address_of(self->f4[0u]), frame.at(0u), frame.at(2u), frame.at(4u));
-    if (signed_of(u16_at(game, frame.at(0u))) < signed_of(entry->f0[0u]) ||
-        signed_of(u16_at(game, frame.at(2u))) < entry->f8 ||
-        signed_of(u16_at(game, frame.at(4u))) < entry->f10) {
+    RaceParameter_packet_timeouts(game, address_of(self->f4[0u]), &local_0, &local_2, &local_4);
+    if (signed_of(local_0) < signed_of(entry->f0[0u]) ||
+        signed_of(local_2) < entry->f8 ||
+        signed_of(local_4) < entry->f10) {
         return 2u;
     }
     return 0u;
@@ -159,6 +162,7 @@ GT_FUNCTION(0x088DFA68u, func_088DFA68, Word, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     if (flag != 0u) {
         const Ptr<Object_088DA1C8_list> field_138 = word(game, object + 0x138u);
         const Ptr<Object_088DE24C_2> screen = object->f5E8.f28.f2C.f4;
@@ -169,8 +173,8 @@ GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, Ptr<Object_08865F04_2
     if (u8_at(game, object + 0x27u) != 0u) {
         const Ptr<Object_088D1858_2> holder = pointer_cast<Object_088D1858_2>(object->f5E8.f28.f8);
         if (func_088DC858(game, object, holder->f22C.f0) == 0u) {
-            func_088D2674(game, holder, frame.at(0u));
-            func_088E4C28(game, object->f5E8.f28.f2C.f4, holder->f22C.f0, holder->f22C.f4, 0u, holder->f22C.f8, frame.at(0u));
+            func_088D2674(game, holder, &local_0);
+            func_088E4C28(game, object->f5E8.f28.f2C.f4, holder->f22C.f0, holder->f22C.f4, 0u, holder->f22C.f8, &local_0);
         }
     }
     s32 index = 0;

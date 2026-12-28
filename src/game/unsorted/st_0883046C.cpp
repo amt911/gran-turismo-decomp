@@ -148,14 +148,16 @@ GT_FUNCTION(0x088312C0u, MOrganizer_getGadgetIDFromName, Void, (Game &game, u32 
 // 0x08848DB8 and assigns that to the destination (a0).
 GT_FUNCTION(0x08833454u, MOrganizer_extractRaceParameterFromGameWorld, Void, (Game &game, u32 destination)) {
     GT_FRAME(0x20u);
-    func_088D65DC(game, frame.at(4u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08861CB0_1, local_4, 4u);
+    func_088D65DC(game, &local_4);
     const Ptr<Object_08B0980C> root = func_08B0979C(game);
     const Ptr<Object_08B089DC> node = func_08B0980C(game, root);
     const u32 data = func_08B08AC0(game, node);
-    func_088D5108(game, frame.at(4u), data);
-    func_08848DB8(game, frame.at(0u), frame.at(4u));
-    move_holder_010(game.rt, game.ctx, destination, frame.at(0u));
-    func_088D5CF0(game, frame.at(4u));
+    func_088D5108(game, &local_4, data);
+    func_08848DB8(game, address_of(local_0), address_of(local_4));
+    move_holder_010(game.rt, game.ctx, destination, address_of(local_0));
+    func_088D5CF0(game, &local_4);
 }
 
 // When count (a2) > 0, passes the context and the virtual +0xDC and +0xD8 of the object at a3 to 0x08864AC8 and stores
@@ -193,14 +195,17 @@ GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32
 // record; when there is a second one of the class 0x088292D0 gives, it is assigned to the record's +0x7C.
 GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_088355B4_3> list)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (count <= 0) return;
-    func_088354AC(game, frame.at(0u), a1);
-    func_08969244(game, frame.at(4u), address_of(list->f0));
-    const Ptr<Object_088350E4> record = word(game, frame.at(0u));
-    u32 name = word(game, frame.at(4u));
+    func_088354AC(game, address_of(local_0), a1);
+    func_08969244(game, address_of(local_4), address_of(list->f0));
+    const Ptr<Object_088350E4> record = local_0;
+    u32 name = local_4;
     if (record == 0u) {
         gt_core_null_object_check(game);
-        name = word(game, frame.at(4u));
+        name = local_4;
     }
     func_088350E4(game, record, name);
     if (count >= 2) {
@@ -208,20 +213,23 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 coun
         if (second == 0u) gt_core_null_object_check(game);
         const u32 wanted_class = func_088292D0(game);
         if (gt_game_isInstanceOf(game, second, wanted_class) != 0u) {
-            func_088297A8(game, frame.at(8u), address_of(list->f4));
-            const u32 current = word(game, frame.at(0u));
+            func_088297A8(game, &local_8, address_of(list->f4));
+            const u32 current = local_0;
             if (current == 0u) gt_core_null_object_check(game);
-            move_holder_010(game.rt, game.ctx, current + 0x7Cu, frame.at(8u));
+            move_holder_010(game.rt, game.ctx, current + 0x7Cu, address_of(local_8));
         }
     }
-    gt_core_holder_destroy(game, frame.at(4u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_4);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Sets up the object (a0): passes a temporary string to its virtual +0x108, replaces the weak reference at +0x38 and
 // registers its handlers and two attribute pairs of member-function descriptors.
 GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32[2], local_8, 8u);
+    GT_LOCAL(u32[2], local_10, 0x10u);
+    GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08C9B5DCu, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
@@ -242,19 +250,19 @@ GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 second_high = word(game, 0x08C880D0u);
     put(game, frame.at(0x20u), first_low);
     put(game, frame.at(0x24u), first_high);
-    put(game, frame.at(0x18u), second_low);
-    put(game, frame.at(0x1Cu), second_high);
-    func_08B8C958(game, object, 0x08C9B5ECu, frame.at(0x20u), frame.at(0x18u));
+    local_18[0] = second_low;
+    local_18[1] = second_high;
+    func_08B8C958(game, object, 0x08C9B5ECu, frame.at(0x20u), address_of(local_18[0]));
 
     const u32 third_low = word(game, 0x08C880C4u);
     const u32 third_high = word(game, 0x08C880C8u);
     const u32 fourth_low = word(game, 0x08C880BCu);
     const u32 fourth_high = word(game, 0x08C880C0u);
-    put(game, frame.at(0x10u), third_low);
-    put(game, frame.at(0x14u), third_high);
-    put(game, frame.at(8u), fourth_low);
-    put(game, frame.at(0xCu), fourth_high);
-    return func_08B8C7DC(game, object, 0x08C9B5F4u, frame.at(0x10u), frame.at(8u));
+    local_10[0] = third_low;
+    local_10[1] = third_high;
+    local_8[0] = fourth_low;
+    local_8[1] = fourth_high;
+    return func_08B8C7DC(game, object, 0x08C9B5F4u, address_of(local_10[0]), address_of(local_8[0]));
 }
 
 } // namespace gt::game

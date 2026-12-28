@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089E.hpp"
@@ -18,9 +19,9 @@ namespace {
 // Returns the value.
 u32 set_field_from_text(Game &game, u32 self, u32 source, u32 text, u32 offset, u32 shift, u32 mask) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(0x0u);
-    func_08B20920(game, slot, text);
-    const u32 value = func_08B20A54(game, slot, word(game, source), 0u);
+    GT_LOCAL(Object_08B20920, slot, 0u);
+    func_08B20920(game, &slot, text);
+    const u32 value = func_08B20A54(game, pointer_cast<Object_08B209C4>(&slot), word(game, source), 0u);
     put(game, self + offset, (word(game, self + offset) & ~(mask << shift)) | ((value & mask) << shift));
     return value;
 }

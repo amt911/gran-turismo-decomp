@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/0895.hpp"
@@ -85,25 +86,29 @@ GT_FUNCTION(0x0895B454u, func_0895B454, Void, (Game &game)) {
 // object held by `holder`. Returns what the last holder destroy leaves.
 GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, Ptr<Object_08A4646C> holder)) {
     GT_FRAME(0x40u);
-    func_08A69B3C(game, frame.at(0u), 0x08CAE358u);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    func_08A69B3C(game, &local_0, 0x08CAE358u);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, object, frame.at(0u));
-    put(game, frame.at(4u), object);
-    func_08A76AB4(game, frame.at(0xCu), frame.at(4u));
-    func_08A69D68(game, frame.at(0u));
+    func_08A7E914(game, object, &local_0.f0);
+    local_4 = object;
+    func_08A76AB4(game, &local_C, address_of(local_4));
+    func_08A69D68(game, &local_0.f0);
     for (Ptr<Object_08A4646C_entry> entry = 0x08CDEF40u; entry != 0x08CDEFA0u; ++entry) {
-        const Ptr<Object_08808D54> list = word(game, frame.at(0xCu));
+        const Ptr<Object_08808D54> list = local_C;
         if (list == 0u) gt_core_null_object_check(game);
         const u32 name = entry->f0;
         const u32 value = entry->f4;
-        adhoc_new_integer_object(game, frame.at(8u), value);
-        func_08B86E98(game, list, name, frame.at(8u));
-        gt_core_holder_destroy(game, frame.at(8u));
+        adhoc_new_integer_object(game, address_of(local_8), value);
+        func_08B86E98(game, list, name, &local_8);
+        gt_core_holder_destroy(game, &local_8);
     }
     const Ptr<Object_08808D54> member = holder->f0;
     if (member == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, member, frame.at(0xCu));
-    return gt_core_holder_destroy(game, frame.at(0xCu));
+    func_08A7CE50(game, member, pointer_cast<Object_08A7CE50_1>(&local_C));
+    return gt_core_holder_destroy(game, &local_C);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions from 088D0000 on, in address order.
+#include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
@@ -238,17 +239,18 @@ GT_FUNCTION(0x088D0580u, func_088D0580, Void, (Game &game, Ptr<u32> a0, u32 a1, 
 // the two maxima at +0x80 and +0x88 it exceeds, with func_088DA788(a, b)'s word beside it.
 GT_FUNCTION(0x088D05BCu, func_088D05BC, Void, (Game &game, Ptr<Object_088D0514> self, Ptr<Object_08865F04_2> a, u32 b)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_088D04F0, local_0, 0u);
     const Ptr<Object_088D05BC_object> object = func_088DCD28(game, a, b);
     const float value = call_pointer(game, object->f0->f1C, {object}).f0;
-    put(game, frame.at(0u), std::bit_cast<u32>(value));
+    bits(local_0.f0) = std::bit_cast<u32>(value);
     const Ptr<u32> extra = func_088DA788(game, a, b);
-    put(game, frame.at(4u), *extra);
-    float current = float_at(game, frame.at(0u));
+    bits(local_0.f4) = *extra;
+    float current = local_0.f0;
     if (float_of(self->f80.f0) < current) {
-        (void)func_088D04FC(game, address_of(self->f80), frame.at(0u));
-        current = float_at(game, frame.at(0u));
+        (void)func_088D04FC(game, address_of(self->f80), &local_0);
+        current = local_0.f0;
     }
-    if (float_of(self->f88.f0) < current) (void)func_088D04FC(game, address_of(self->f88), frame.at(0u));
+    if (float_of(self->f88.f0) < current) (void)func_088D04FC(game, address_of(self->f88), &local_0);
 }
 
 GT_FUNCTION(0x088D06A4u, func_088D06A4, Word, (Game &)) {
@@ -501,6 +503,7 @@ GT_FUNCTION(0x088D176Cu, func_088D176C, Word, (Game &game, Ptr<Object_088D176C> 
 // of it and runs the step functions; unless byte +0x27 or +0x25 is 1, ends with 0x088D10E4, 0x088D1034 and 0x088D0AD8.
 GT_FUNCTION(0x088D1858u, func_088D1858, Void, (Game &game, Ptr<Object_0888C228_1> self, Ptr<Vector4> vector, Ptr<Object_088D1858_2> context, Ptr<Object_08898918_1> clock, Ptr<Object_08865F04_2> converter, u32 source)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(float[4], local_10, 0x10u);
     const Ptr<Vector4> from = address_of(self->f19C);
     const Ptr<Vector4> target = address_of(self->f1AC);
     const Ptr<Object_088D1858_result> result = address_of(self->f1BC);
@@ -519,17 +522,17 @@ GT_FUNCTION(0x088D1858u, func_088D1858, Void, (Game &game, Ptr<Object_0888C228_1
     const u32 saved = self->f2C;
     from->x = vector->x;
     from->y = vector->y;
-    put_float(game, frame.at(0x14u), vector->y);
+    local_10[1] = vector->y;
     from->z = vector->z;
-    put_float(game, frame.at(0x18u), vector->z);
+    local_10[2] = vector->z;
     from->w = vector->w;
-    put_float(game, frame.at(0x1Cu), vector->w);
-    put_float(game, frame.at(0x10u), self->f19C.x);
-    func_08B4A8D4(game, frame.at(0x10u), frame.at(0x10u), address_of(target->x));
-    self->f1BC.f0 = float_at(game, frame.at(0x10u));
-    result->f4 = float_at(game, frame.at(0x14u));
-    result->f8 = float_at(game, frame.at(0x18u));
-    result->fC = float_at(game, frame.at(0x1Cu));
+    local_10[3] = vector->w;
+    local_10[0] = self->f19C.x;
+    func_08B4A8D4(game, &local_10[0], &local_10[0], address_of(target->x));
+    self->f1BC.f0 = local_10[0];
+    result->f4 = local_10[1];
+    result->f8 = local_10[2];
+    result->fC = local_10[3];
     put_float(game, frame.at(0u), vector->x);
     put_float(game, frame.at(4u), vector->y);
     put_float(game, frame.at(8u), vector->z);
@@ -592,11 +595,12 @@ GT_FUNCTION(0x088D1A90u, func_088D1A90, Void, (Game &game, Ptr<Object_0888C228_1
 // Branches the routes do not take (checked against the asm by hand): step != 0 (the func_088FB028 division and the count) and mode == 1 (the four words zeroed); r < 0 (the object[0] block skipped).
 GT_FUNCTION(0x088D1BD0u, func_088D1BD0, Word, (Game &game, Ptr<Object_0888C228_1> object, Ptr<Vector3> vector, u32 a2, Ptr<Object_08898918_1> source, u32 a4, float step)) {
     GT_FRAME(0x50);
+    GT_LOCAL(Object_088FBA1C_2, local_C, 0xCu);
     const u32 mode = a4 & 0xFFu;
     vector->y += std::bit_cast<float>(0x40400000u);
-    put(game, frame.at(0x10u), 0xFFFFFFFFu);
-    put(game, frame.at(0xCu), 0u);
-    const float r = func_088FBA1C(game, source, vector, frame.at(0xCu));
+    local_C.f4 = 0xFFFFFFFFu;
+    local_C.f0 = 0u;
+    const float r = func_088FBA1C(game, source, vector, &local_C);
     if (0.0f <= r) {
         const float clipped = (0.0f < r) ? r : 0.0f;
         object->f0 = clipped;
@@ -812,19 +816,21 @@ GT_FUNCTION(0x088D2808u, func_088D2808, Void, (Game &game, Ptr<Object_088D2808> 
     const Ptr<Object_088D1D90> slots = address_of(self->f22C);
     if (!(i < slots->f4)) return;
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_088D1D90, local_0, 0u);
+    GT_LOCAL(Object_088D1D90, local_C, 0xCu);
     (void)func_088D1DAC(game, address_of(self->f2F8), slots);
-    put(game, frame.at(12u), entry->f0);
-    put(game, frame.at(16u), i);
-    put(game, frame.at(20u), entry->f8);
-    (void)func_088D1DAC(game, slots, frame.at(12u));
+    local_C.f0 = entry->f0;
+    local_C.f4 = i;
+    local_C.f8 = entry->f8;
+    (void)func_088D1DAC(game, slots, &local_C);
     Ptr<Object_088D1D90> record = address_of(self->f238);
     for (u32 k = 0u; !(static_cast<s32>(func_088DA880(game, list)) < static_cast<s32>(k)); ++k, ++record) {
         const u32 car = entry->f0;
         const Ptr<Object_088D2808_table> table = func_088DF13C(game, list, car);
-        put(game, frame.at(0u), car);
-        put(game, frame.at(4u), table->f80[k]);
-        put(game, frame.at(8u), entry->f8);
-        (void)func_088D1DAC(game, record, frame.at(0u));
+        local_0.f0 = car;
+        local_0.f4 = table->f80[k];
+        local_0.f8 = entry->f8;
+        (void)func_088D1DAC(game, record, &local_0);
     }
 }
 
@@ -993,6 +999,7 @@ GT_FUNCTION(0x088D3020u, func_088D3020, Void, (Game &game, Ptr<Object_088D2A74> 
 // func_088FAB84(func_088DB5C4(holder->+0), &tmp, out) converts into the frame copy that becomes out.
 GT_FUNCTION(0x088D32E0u, func_088D32E0, Void, (Game &game, Ptr<Object_088D32E0> out, Ptr<Object_088C9544_1> holder, u32 third, float value)) {
     GT_FRAME(0xC0u);
+    GT_LOCAL(Object_088D2D10_1, local_0, 0u);
     out->f0.x = 0.0f;
     out->f0.y = 0.0f;
     out->f0.z = 0.0f;
@@ -1017,13 +1024,13 @@ GT_FUNCTION(0x088D32E0u, func_088D32E0, Void, (Game &game, Ptr<Object_088D32E0> 
     out->f0.y = y;
     bits(out->f0.x) = word(game, frame.at(0x60u));
     out->f0.z = -float_at(game, frame.at(0x64u));
-    put(game, frame.at(0x34u), 0xFFFFFFFFu);
-    put(game, frame.at(0x30u), 0u);
+    local_0.f34 = 0xFFFFFFFFu;
+    local_0.f30 = 0u;
     const Ptr<Object_08898918_1> context = func_088DB5C4(game, holder->f0);
-    func_088FAB84(game, context, frame.at(0u), address_of(out->f0));
-    const u32 z = word(game, frame.at(8u));
-    const u32 x = word(game, frame.at(0u));
-    const u32 y2 = word(game, frame.at(4u));
+    func_088FAB84(game, context, &local_0, address_of(out->f0));
+    const u32 z = bits(local_0.f8);
+    const u32 x = bits(local_0.f0);
+    const u32 y2 = bits(local_0.f4);
     bits(out->f0.z) = z;
     bits(out->f0.y) = y2;
     bits(out->f0.x) = x;

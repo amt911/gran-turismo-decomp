@@ -93,6 +93,7 @@ GT_FUNCTION(0x088664B4u, func_088664B4, Word, (Game &game, u32 phase, u32 priori
 // item, lets the item fill a stack buffer (virtual +0x10) and hands it to 0x088679D4 with the row's float and 0x80-byte cell.
 GT_FUNCTION(0x08867D0Cu, func_08867D0C, Void, (Game &game, Ptr<Object_0885DD70> owner, Ptr<Object_08867D0C_1> source)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Vector3, local_0, 0u);
     const Ptr<Object_08867D0C_table> table = func_08893788(game, address_of(owner->f600));
     const s32 count = table->f263C;
     for (s32 i = 0; i < count; ++i) {
@@ -103,8 +104,8 @@ GT_FUNCTION(0x08867D0Cu, func_08867D0C, Void, (Game &game, Ptr<Object_0885DD70> 
         if (item != 0u) {
             const Ptr<Object_08867D0C_methods> methods = item->f0;
             low_word_before(game, methods);
-            call_address(game, methods->f10, {item, frame.at(0u)});
-            func_088679D4(game, owner, frame.at(0u), cell, 50.0f, amount, 1.0f);
+            call_address(game, methods->f10, {item, address_of(local_0)});
+            func_088679D4(game, owner, &local_0, cell, 50.0f, amount, 1.0f);
         }
     }
 }

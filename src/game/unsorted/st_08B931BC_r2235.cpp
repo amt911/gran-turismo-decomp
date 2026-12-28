@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B931BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -61,6 +62,8 @@ using namespace st_08B931BC_r2235;
 // it in a counted pointer and hands that to 0x08A7C5C8 for `out`.
 GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08BF3EA4_2> first, Ptr<Object_08BF3EA4_3> second, Ptr<Object_08BF3EA4_4> third)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     put(game, frame.at(0x10u), out);
     const u32 record = frame.at(8u);
     const u32 first_low = first->f0;
@@ -80,10 +83,10 @@ GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 a1, Ptr<
     object->f28 = third_high;
     object->f24 = third_low;
     func_08A69D68(game, record);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), frame.at(4u));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = object;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);
+    return gt_core_holder_destroy(game, &local_4.f0);
 }
 
 } // namespace gt::game

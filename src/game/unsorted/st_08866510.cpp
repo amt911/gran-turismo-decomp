@@ -45,6 +45,7 @@ using namespace st_08866510;
 GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> a, u32, Ptr<Object_08866510_2> record, Ptr<Object_08866510_3> source, Ptr<Object_08866510_4> outputs)) {
     constexpr u32 kLock = 0x08CE2DCCu;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, kLock);
     func_088666E8(game);
     const u32 resolved = func_088666F0(game, record, a);
@@ -57,12 +58,12 @@ GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> 
             }
         }
     } else if (record->f9 != 0) {
-        func_088A79AC(game, frame.at(0u), 0u);
-        u32 value = func_088A7308(game, frame.at(0u), resolved);
+        func_088A79AC(game, &local_0, 0u);
+        u32 value = func_088A7308(game, pointer_cast<Object_08866510_3>(&local_0), resolved);
         for (u32 i = 0u; i < 2u; ++i) {
             value = func_088972BC(game, outputs + i * 0x30u, value);
         }
-        func_088A7548(game, frame.at(0u));
+        func_088A7548(game, &local_0);
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
 }

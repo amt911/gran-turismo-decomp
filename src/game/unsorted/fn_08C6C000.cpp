@@ -1,4 +1,5 @@
 // Functions from 08C6C000 on, in address order.
+#include "gt/types/shared.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B3.hpp"
@@ -198,9 +199,11 @@ GT_FUNCTION(0x08C6F818u, func_08C6F818, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 // v0 = the object.
 GT_FUNCTION(0x08C6FA80u, func_08C6FA80, Word, (Game &game, Ptr<u32> self, Ptr<u32> sink)) {
     GT_FRAME(0xC0u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(Object_08B5C450, local_4, 4u);
     const u32 buffer = frame.at(8u);
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 0u);
-    if (u8_at(game, frame.at(0u)) == 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 0u);
+    if (local_0 == 0u) {
         const Ptr<Object_08C6FA80_early> early = self + word(game, *self - 0xCu);
         func_08C54CFC(game, pointer_cast<Object_08C54CFC>(early), early->f14 | 4u);
         return self;
@@ -209,9 +212,9 @@ GT_FUNCTION(0x08C6FA80u, func_08C6FA80, Word, (Game &game, Ptr<u32> self, Ptr<u3
     const Ptr<Object_08C6FA80_header> header = self + word(game, *self - 0xCu);
     const s32 declared = signed_of(header->f8);
     const u32 limit = declared < 1 ? 0x3FFFFFFCu : static_cast<u32>(declared);
-    func_08B5C450(game, frame.at(4u), address_of(header->f6C));
-    const Ptr<Object_08C6FA80_table> table = func_08B64C80(game, frame.at(4u));
-    func_08B5D34C(game, frame.at(4u));
+    func_08B5C450(game, &local_4, address_of(header->f6C));
+    const Ptr<Object_08C6FA80_table> table = func_08B64C80(game, pointer_cast<Object_08B64C80>(&local_4));
+    func_08B5D34C(game, &local_4);
     const Ptr<Object_08C6FA80_stream> stream = word(game, self + word(game, *self - 0xCu) + 0x78u);
     const auto marked = [&](u32 code) { return (u8_at(game, table->f18 + (code & 0xFFu)) & 8u) != 0u; };
     const auto next_code = [&](u32 slot) {

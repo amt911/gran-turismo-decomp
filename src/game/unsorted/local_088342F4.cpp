@@ -66,12 +66,13 @@ u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the getter half (argc <= 0, 0x08834354), the null-object assertion and the null-argument assertion never ran: only the setter (a zero or non-zero answer) was compared.
 void bool_property_a(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set_true, u32 set_false, u32 get) {
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(4u);
-    func_088297A8(game, holder, a1);
-    const u32 object = word(game, holder);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, holder, 4u);
+    func_088297A8(game, &holder, a1);
+    const u32 object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 store = func_088294D0(game, object);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     if (signed_of(argc) > 0) {
         const u32 argument = word(game, args);
         if (argument == 0u) (void)gt_core_null_object_check(game);
@@ -82,9 +83,9 @@ void bool_property_a(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set_tr
         return;
     }
     const u32 current = call_address(game, get, {store}).v0;
-    adhoc_new_integer_object(game, frame.at(0u), current);
-    if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), current);
+    if (out != address_of(local_0)) (void)gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // func_0884A5CC / func_0884A6DC (a family: the two accessors differ): a boolean script property of o = func_08846E50(the object that func_08847008 fills in; null: func_08A5BB7C(D_08C9CBBC) first). With argc > 0 a setter: the argument object *args (null: func_08A5BB7C(D_08C9CB80)
@@ -92,13 +93,14 @@ void bool_property_a(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set_tr
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the setter half (argc > 0, 0x0884A5E8 / 0x0884A6F8), the null-object assertion of the getter and `out` being the holder never ran: only the getter was compared.
 u32 bool_property_b(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set, u32 get) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (signed_of(argc) > 0) {
-        const u32 holder = frame.at(8u);
-        func_08847008(game, holder, a1);
-        u32 object = word(game, holder);
+        GT_LOCAL(u32, holder, 8u);
+        func_08847008(game, &holder, a1);
+        u32 object = holder;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const u32 target = func_08846E50(game, object);
-        gt_core_holder_destroy(game, holder);
+        gt_core_holder_destroy(game, &holder);
         const u32 argument = word(game, args);
         if (argument == 0u) (void)gt_core_null_object_check(game);
         const u32 vtable = word(game, argument);
@@ -106,16 +108,16 @@ u32 bool_property_b(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set, u3
         const u32 answer = call_pointer(game, function, {argument}).v0;
         return call_address(game, set, {target, answer != 0u ? 1u : 0u}).v0;
     }
-    const u32 holder = frame.at(4u);
-    func_08847008(game, holder, a1);
-    const u32 object = word(game, holder);
+    GT_LOCAL(u32, holder, 4u);
+    func_08847008(game, &holder, a1);
+    const u32 object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 target = func_08846E50(game, object);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     const u32 current = call_address(game, get, {target}).v0;
-    adhoc_new_integer_object(game, frame.at(0u), current);
-    if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), current);
+    if (out != address_of(local_0)) (void)gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

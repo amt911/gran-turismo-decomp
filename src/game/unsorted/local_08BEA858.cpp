@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -21,15 +23,18 @@ namespace {
 // 0x08A7C5C8(out, &slot) and 0x08A5B9EC(&slot) finish it.
 void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
+    GT_LOCAL(Object_08A69B3C, local_8, 8u);
     const u32 first_word = word(game, pair_value);
     const u32 second_word = word(game, pair_value + 4u);
     const u32 third_first = word(game, third);
     const u32 fourth_first = word(game, fourth);
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, frame.at(8u), a1);
+    func_08A69B3C(game, &local_8, a1);
     const u32 node = func_08A5BC20(game, 0x2Cu, 4u);
-    func_08A98220(game, node, frame.at(8u));
+    func_08A98220(game, node, address_of(local_8));
     put(game, node, vtable);
     put(game, node + 0x18u, second_word);
     put(game, node + 0x14u, first_word);
@@ -37,11 +42,11 @@ void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fou
     put(game, node + 0x1Cu, third_first);
     put(game, node + 0x28u, fourth_second);
     put(game, node + 0x24u, fourth_first);
-    func_08A69D68(game, frame.at(8u));
-    put(game, frame.at(0u), node);
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, self, frame.at(4u));
-    gt_core_holder_destroy(game, frame.at(4u));
+    func_08A69D68(game, &local_8.f0);
+    local_0 = node;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, self, &local_4);
+    gt_core_holder_destroy(game, &local_4.f0);
 }
 
 } // namespace

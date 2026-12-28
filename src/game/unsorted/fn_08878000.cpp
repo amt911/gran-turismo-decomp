@@ -1,4 +1,5 @@
 // Functions from 08878000 on, in address order.
+#include "gt/types/08AB.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
@@ -25,16 +26,17 @@ using namespace structured;
 // that is non-null too, 0x08885288(second, first); the frame string is released like a shared string.
 GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> object, u32 a1)) {
     GT_FRAME(0x30u);
-    func_08AB85F0(game, frame.at(4), a1);
-    const Ptr<u8> first_value = func_08AB856C(game, frame.at(4));
+    GT_LOCAL(Object_08AB85F0, local_4, 4u);
+    func_08AB85F0(game, &local_4, a1);
+    const Ptr<u8> first_value = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
     const u32 target = func_088755B4(game, object, first_value);
-    const Ptr<u8> second_value = func_08AB856C(game, frame.at(4));
+    const Ptr<u8> second_value = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
     const u32 found = func_088756F0(game, object, 0x08CA008Cu, second_value);
     if (found != 0u) {
         const Ptr<Object_0886AAA4_1> converted = func_0886A9A0(game, found, 2u);
         if (converted != 0u) func_08885288(game, converted, target);
     }
-    const u32 text = word(game, frame.at(4));
+    const u32 text = local_4.f0;
     const u32 header = text - 0xCu;
     // v1 / v0 hold the string and the sentinel on the exit that releases nothing.
     if (header != 0x08D75298u) {
@@ -48,10 +50,11 @@ GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> 
 // otherwise 0x08B93554(header, sp).
 GT_FUNCTION(0x08879990u, func_08879990, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     GT_FRAME(0x30u);
-    func_08AB85F0(game, frame.at(4), a1);
-    const Ptr<u8> node = func_08AB856C(game, frame.at(4));
+    GT_LOCAL(Object_08AB85F0, local_4, 4u);
+    func_08AB85F0(game, &local_4, a1);
+    const Ptr<u8> node = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
     func_088757EC(game, self, node);
-    const u32 value = word(game, frame.at(4));
+    const u32 value = local_4.f0;
     const u32 header = value - 0xCu;
     if (header == 0x08D75298u) {
         return;
@@ -95,17 +98,18 @@ GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> 
 // v0 = the last release call's, or 0x08D75298 when the temporary is the shared empty one.
 GT_FUNCTION(0x08879CB8u, func_08879CB8, Void, (Game &game, Ptr<Object_08875524> self, u32 a1)) {
     GT_FRAME(0x30u);
-    func_08AB85F0(game, frame.at(4u), a1);
-    const Ptr<s8> answer_2 = func_08AB856C(game, frame.at(4u));
+    GT_LOCAL(Object_08AB85F0, local_4, 4u);
+    func_08AB85F0(game, &local_4, a1);
+    const Ptr<s8> answer_2 = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
     u32 answer = func_08B77BFC(game, answer_2);
-    if (static_cast<s32>(word(game, frame.at(0xCu))) <= 0) {
+    if (static_cast<s32>(local_4.f8) <= 0) {
         answer = func_0886B4E8(game, self->f0, 2u);
     }
     const Ptr<Object_08879CB8_object> object = func_0886B080(game, self->f0);
     if (object != 0u) call_pointer(game, object->f0->f8, {object, answer, 0u, 0u});
     func_0887BEF4(game, func_08875524(game, self), 0u);
     func_0886BFC0(game, self->f0);
-    const u32 temporary = word(game, frame.at(4u));
+    const u32 temporary = local_4.f0;
     const u32 head = temporary - 0xCu;
     if (head == 0x08D75298u) {
         // The compare leaves the shared head's address in v0 and the temporary in v1.

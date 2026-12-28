@@ -32,27 +32,27 @@ using namespace st_08AB6414;
 GT_FUNCTION(0x08AB6414u, func_08AB6414, Word, (Game &game, u32 destination, u32 source, u32 mode, Ptr<Object_08AB6414_3> object)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 holder = frame.at(4u);
-        const u32 text = frame.at(8u);
-        func_08AB61DC(game, holder, source);
-        const Ptr<Object_08AB6414_held> held = word(game, holder);
+        GT_LOCAL(u32, holder, 4u);
+        GT_LOCAL(u32, text, 8u);
+        func_08AB61DC(game, address_of(holder), source);
+        const Ptr<Object_08AB6414_held> held = holder;
         if (held == 0u) gt_core_null_object_check(game);
         const u32 value = held->f24;
-        adhoc_new_integer_object(game, text, value);
-        if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-        gt_core_holder_destroy(game, text);
-        return gt_core_holder_destroy(game, holder);
+        adhoc_new_integer_object(game, address_of(text), value);
+        if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+        gt_core_holder_destroy(game, &text);
+        return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    const u32 holder = frame.at(0u);
-    func_08AB61DC(game, holder, source);
-    const Ptr<Object_08AB6414_held_v2> held = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_08AB61DC(game, address_of(holder), source);
+    const Ptr<Object_08AB6414_held_v2> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 inner = object->f0;
     if (inner == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, inner, 0x3Cu, {inner}).v0;
     held->f24 = result;
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // (voice, value, mode, index, time, field_14, to_group): builds the message {0xC, value, table[mode], index or table[index],

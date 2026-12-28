@@ -20,10 +20,12 @@ namespace {
 // for "difference OP" in result. Common to 08A6DD60 (less than 1) and 08A6DA50 (greater than 0).
 void compare_member_string(Game &game, u32 object, u32 result, u32 passed_on, u32 member_pointer, bool greater) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 member = word(game, member_pointer);
     if (member == 0u) gt_core_null_object_check(game);
-    call_pointer(game, word(game, word(game, member) + 0xCu), {frame.at(4u), member, passed_on, member_pointer});
-    const u32 other = word(game, frame.at(4u));
+    call_pointer(game, word(game, word(game, member) + 0xCu), {address_of(local_4), member, passed_on, member_pointer});
+    const u32 other = local_4;
     const u32 own = word(game, object + 0x14u);
     const u32 own_length = word(game, own - 0xCu);
     put(game, frame.at(0xCu), own_length);
@@ -35,10 +37,10 @@ void compare_member_string(Game &game, u32 object, u32 result, u32 passed_on, u3
     if (order != 0u) difference = order;
     const s32 signed_difference = static_cast<s32>(difference);
     const bool flag = greater ? signed_difference > 0 : signed_difference < 1;
-    adhoc_new_bool_object(game, frame.at(8u), flag ? 1u : 0u);
-    if (result != frame.at(8u)) gt_core_holder_reset(game, result, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    const u32 header = word(game, frame.at(4u));
+    adhoc_new_bool_object(game, address_of(local_8), flag ? 1u : 0u);
+    if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    const u32 header = local_4;
     if (header - 0xCu != 0x08D74FD0u) {
         const u32 released = func_08B60804(game, header - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(released) <= 0) func_08B8542C(game, header - 0xCu);

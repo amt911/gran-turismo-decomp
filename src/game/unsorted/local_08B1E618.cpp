@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
@@ -31,13 +32,14 @@ GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, Ptr<u8> valu
     constexpr u32 kEnd = 0x08D68AECu;
     constexpr u32 kEmptyRep = 0x08D77498u;
     GT_FRAME(0x60u);
-    const u32 key_string = frame.at(0x14u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(Object_08C4E950_1, key_string, 0x14u);
 
     gt_libc_page_heap_heap_lock(game, kMutex);
-    func_08C74A68(game, key_string, key, frame.at(0xAu));
+    func_08C74A68(game, pointer_cast<u32>(&key_string), key, frame.at(0xAu));
 
     if (value == 0u) {
-        const Ptr<Object_08B5F174> found = func_08C4E950(game, kTable, key_string);
+        const Ptr<Object_08B5F174> found = func_08C4E950(game, kTable, &key_string);
         if (found != kEnd) {
             const u32 node = func_08B5F444(game, found, kEnd);
             release(game, node + 0x14u, frame.at(2u));
@@ -45,20 +47,20 @@ GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, Ptr<u8> valu
             func_08B64654(game, node);
             put(game, kTable + 0x14u, word(game, kTable + 0x14u) - 1u);
         }
-        release(game, key_string, frame.at(0u));
+        release(game, address_of(key_string), frame.at(0u));
         return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kMutex));
     }
 
     const u32 value_string = frame.at(0x18u);
-    const u32 lookup = frame.at(0x10u);
+    GT_LOCAL(u32, lookup, 0x10u);
     func_08C74A68(game, value_string, value, frame.at(9u));
-    func_08C74A68(game, lookup, key, frame.at(8u));
-    const Ptr<Object_08B5F174> hint = func_08C4EF88(game, kTable, lookup);
+    func_08C74A68(game, &lookup, key, frame.at(8u));
+    const Ptr<Object_08B5F174> hint = func_08C4EF88(game, kTable, pointer_cast<Object_08C4EF88_1>(&lookup));
     Ptr<Object_08B5F174> node = 0u;
     bool present = false;
     if (hint != kEnd) {
         node = hint;
-        const Ptr<Object_08838DA8_1> key_data = word(game, lookup);
+        const Ptr<Object_08838DA8_1> key_data = lookup;
         const u32 key_length = word(game, key_data - 0xCu);
         const u32 node_length = word(game, hint->f10.f0 - 0xCu);
         put(game, frame.at(0x1Cu), key_length);
@@ -70,21 +72,21 @@ GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, Ptr<u8> valu
         present = order >= 0;
     }
     if (!present) {
-        const u32 pair_value = frame.at(0x24u);
-        const u32 empty = frame.at(0xCu);
-        put(game, empty, kEmptyRep + 0xCu);
-        func_08C7464C(game, pair_value, lookup);
-        func_08C7464C(game, frame.at(0x28u), empty);
-        node = func_08C4ECB0(game, kTable, hint, pair_value);
-        release(game, frame.at(0x28u), frame.at(7u));
-        release(game, pair_value, frame.at(6u));
-        release(game, empty, frame.at(5u));
+        GT_LOCAL(u32, pair_value, 0x24u);
+        GT_LOCAL(u32, empty, 0xCu);
+        empty = kEmptyRep + 0xCu;
+        func_08C7464C(game, address_of(pair_value), address_of(lookup));
+        func_08C7464C(game, address_of(local_28), address_of(empty));
+        node = func_08C4ECB0(game, kTable, hint, address_of(pair_value));
+        release(game, address_of(local_28), frame.at(7u));
+        release(game, address_of(pair_value), frame.at(6u));
+        release(game, address_of(empty), frame.at(5u));
     }
     const u32 length = gt_libc_strlen(game, value);
     func_08C74DD8(game, node + 0x14u, value, length);
-    release(game, lookup, frame.at(4u));
+    release(game, address_of(lookup), frame.at(4u));
     release(game, value_string, frame.at(3u));
-    release(game, key_string, frame.at(0u));
+    release(game, address_of(key_string), frame.at(0u));
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kMutex));
 }
 

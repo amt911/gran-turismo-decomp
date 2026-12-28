@@ -107,21 +107,23 @@ GT_FUNCTION(0x089CEE5Cu, func_089CEE5C, Void, (Game &game, Ptr<Object_0896E9F4_1
 // is non-null with 0x08CA69B8, calls 0x089CFD28 on the three targets, and destroys the pointers. Returns 2.
 GT_FUNCTION(0x089CFDA0u, MListBox_enterDragMode, Word, (Game &game, u32, u32 arg1, u32 mode, Ptr<Object_089CFDA0_3> source)) {
     GT_FRAME(0x40u);
-    const u32 text_a = frame.at(8u);
-    const u32 text_b = frame.at(0xCu);
-    const u32 text_c = frame.at(0x10u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, text_a, 8u);
+    GT_LOCAL(u32, text_b, 0xCu);
+    GT_LOCAL(u32, text_c, 0x10u);
     if (mode == 2u) {
-        func_089CD62C(game, text_a, arg1);
-        put(game, frame.at(4u), source->f0);
-        func_089AB244(game, text_b, frame.at(4u));
-        put(game, frame.at(0u), source->f4);
-        func_08969188(game, text_c, frame.at(0u));
-        const Ptr<Object_0896E9F4_1> object = word(game, text_a);
+        func_089CD62C(game, address_of(text_a), arg1);
+        local_4 = source->f0;
+        func_089AB244(game, &text_b, address_of(local_4));
+        local_0 = source->f4;
+        func_08969188(game, &text_c, address_of(local_0));
+        const Ptr<Object_0896E9F4_1> object = text_a;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089CFD28(game, object, word(game, text_b), word(game, text_c));
-        gt_core_holder_destroy(game, text_c);
-        gt_core_holder_destroy(game, text_b);
-        return gt_core_holder_destroy(game, text_a);
+        func_089CFD28(game, object, text_b, text_c);
+        gt_core_holder_destroy(game, &text_c);
+        gt_core_holder_destroy(game, &text_b);
+        return gt_core_holder_destroy(game, &text_a);
     }
     return 2u;
 }

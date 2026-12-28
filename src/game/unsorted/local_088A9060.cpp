@@ -123,12 +123,18 @@ GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
 GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, Ptr<Object_08B9BD70> first, u32 second, u32 third, u32 fourth, u32 fifth,
                                               u32 sixth, u32 seventh, u32 eighth)) {
     GT_FRAME(0x30u);
-    put(game, frame.at(0x18u), third);
-    put(game, frame.at(0x1Cu), fourth);
-    put(game, frame.at(0x20u), fifth);
-    put(game, frame.at(0x24u), sixth);
-    put(game, frame.at(0x28u), seventh);
-    put(game, frame.at(0x2Cu), eighth);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
+    local_18 = third;
+    local_1C = fourth;
+    local_20 = fifth;
+    local_24 = sixth;
+    local_28 = seventh;
+    local_2C = eighth;
     func_08BBD0E4(game, first, second, 0u, fourth, fifth, sixth, seventh, eighth);
 }
 

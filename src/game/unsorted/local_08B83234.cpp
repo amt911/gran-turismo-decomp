@@ -220,58 +220,58 @@ void mix_channel_into_row(Game &game, u32 slot, u32 row) {
 GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
     GT_FRAME(0x50u);
     // The loop state lives in the frame and is read back from there, as the original does after its calls.
-    const u32 output_slot = frame.at(0u);
-    const u32 pass_slot = frame.at(4u);
-    const u32 any_slot = frame.at(8u);
-    const u32 row_index_slot = frame.at(0xCu);
-    const u32 playing_slot = frame.at(0x10u);
-    const u32 pass_times_8_slot = frame.at(0x14u);
-    const u32 row_offset_slot = frame.at(0x18u);
-    const u32 cursor_slot = frame.at(0x1Cu);
-    put(game, output_slot, output);
-    put(game, pass_slot, 0u);
+    GT_LOCAL(u32, output_slot, 0u);
+    GT_LOCAL(u32, pass_slot, 4u);
+    GT_LOCAL(u32, any_slot, 8u);
+    GT_LOCAL(u32, row_index_slot, 0xCu);
+    GT_LOCAL(u32, playing_slot, 0x10u);
+    GT_LOCAL(u32, pass_times_8_slot, 0x14u);
+    GT_LOCAL(u32, row_offset_slot, 0x18u);
+    GT_LOCAL(u32, cursor_slot, 0x1Cu);
+    output_slot = output;
+    pass_slot = 0u;
     while (word(game, 0x08D72E50u) == 0u) {
-        const u32 pass = word(game, pass_slot);
-        put(game, any_slot, 0u);
-        put(game, pass_times_8_slot, pass * 8u);
-        put(game, row_offset_slot, (pass * 8u - pass) * 0x100u);
-        put(game, row_index_slot, 0u);
+        const u32 pass = pass_slot;
+        any_slot = 0u;
+        pass_times_8_slot = pass * 8u;
+        row_offset_slot = (pass * 8u - pass) * 0x100u;
+        row_index_slot = 0u;
         s32 next_row;
         do {
-            const Ptr<Object_08B83234_row> row = word(game, row_offset_slot) + 0x08D72ED4u;
-            put(game, playing_slot, 0u);
+            const Ptr<Object_08B83234_row> row = row_offset_slot + 0x08D72ED4u;
+            playing_slot = 0u;
             for (u32 i = 0u; i < 0x70u; ++i) put8(game, row + i, 0u);
-            put(game, cursor_slot, kMixerChannels);
+            cursor_slot = kMixerChannels;
             for (u32 slot = 0u; slot < 8u; ++slot) {
                 const Ptr<Object_08B83234_channel> channel = kMixerChannels + slot * 0x40u;
                 if (channel->f1C != 0u) {
-                    const u32 playing = word(game, playing_slot);
+                    const u32 playing = playing_slot;
                     const u32 flags = channel->f18;
-                    put(game, playing_slot, playing + 1u);
+                    playing_slot = playing + 1u;
                     if ((flags & 0x400u) == 0u) {
                         if ((flags & 0x100u) != 0u) {
-                            stage_pcm_channel(game, channel, flags, cursor_slot);
+                            stage_pcm_channel(game, channel, flags, address_of(cursor_slot));
                         } else {
                             stage_encoded_channel(game, channel);
                         }
                     }
                     mix_channel_into_row(game, slot, row);
                 }
-                put(game, cursor_slot, word(game, cursor_slot) + 0x40u);
+                cursor_slot = cursor_slot + 0x40u;
             }
-            next_row = signed_of(word(game, row_index_slot) + 1u);
-            const u32 any = word(game, any_slot) | word(game, playing_slot);
-            const u32 next_offset = word(game, row_offset_slot) + 0x70u;
-            put(game, row_index_slot, static_cast<u32>(next_row));
-            put(game, any_slot, any);
-            put(game, row_offset_slot, next_offset);
+            next_row = signed_of(row_index_slot + 1u);
+            const u32 any = any_slot | playing_slot;
+            const u32 next_offset = row_offset_slot + 0x70u;
+            row_index_slot = static_cast<u32>(next_row);
+            any_slot = any;
+            row_offset_slot = next_offset;
         } while (next_row < 16);
-        if (word(game, any_slot) == 0u) call_address(game, 0x08C7AA10u, {word(game, 0x08D740E8u), 1u, 0x20u, 0u, 0u});
-        const u32 buffer = (word(game, pass_times_8_slot) - word(game, pass_slot)) * 0x100u + 0x08D72ED4u;
-        call_address(game, 0x08C7ABA0u, {word(game, word(game, output_slot) + 4u), 0x8000u, buffer});
-        put(game, pass_slot, word(game, pass_slot) ^ 1u);
+        if (any_slot == 0u) call_address(game, 0x08C7AA10u, {word(game, 0x08D740E8u), 1u, 0x20u, 0u, 0u});
+        const u32 buffer = (pass_times_8_slot - pass_slot) * 0x100u + 0x08D72ED4u;
+        call_address(game, 0x08C7ABA0u, {word(game, output_slot + 4u), 0x8000u, buffer});
+        pass_slot = pass_slot ^ 1u;
     }
-    call_address(game, 0x08C7ABA0u, {word(game, word(game, output_slot) + 4u), 0u, 0u});
+    call_address(game, 0x08C7ABA0u, {word(game, output_slot + 4u), 0u, 0u});
     call_address(game, 0x08C7AAA8u, {0u});
     return 0u;
 }

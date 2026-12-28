@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08BA.hpp"
@@ -51,6 +52,9 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
     const u32 owner = a1;  // s6
     const u32 key = a2;    // s1
     GT_FRAME(0xD0u);
+    GT_LOCAL(Object_08AC0C38_2, local_0, 0u);
+    GT_LOCAL(u32[3], local_8, 8u);
+    GT_LOCAL(u32, local_14, 0x14u);
     func_08B0EC60(game, frame.at(0x60u), owner);
     u32 from = frame.at(0x60u);
     u32 to = frame.at(0x18u);
@@ -70,8 +74,8 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
     const Ptr<Object_0890F1C0_pair_value> pair_value = func_089624EC(game, key);  // answers its a0: the pair_value is the key itself
     const Ptr<Object_08BBD3B4> shared = pair_value->f0;                   // s1
     if (shared == 0u) {
-        put(game, frame.at(0x10u), 0u);
-        put(game, frame.at(0x14u), 0u);
+        local_8[2] = 0u;
+        local_14 = 0u;
     } else {
         const Ptr<Object_08ACD404_1> lock = address_of(shared->f6C);
         func_08B34888(game, lock);
@@ -83,7 +87,7 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
                              Ptr<Object_0890F1C0_address> address = address_of(block->f4);
                              address->f0 += 1u;
                          }
-        put(game, frame.at(0x10u), handle);
+        local_8[2] = handle;
         if (block != 0u) {
             {
                 Ptr<Object_0890F1C0_address> address = address_of(block->f4);
@@ -105,9 +109,9 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
                              Ptr<Object_0890F1C0_address> address = address_of(block->f4);
                              address->f0 += 1u;
                          }
-        put(game, frame.at(0x14u), control);
+        local_14 = control;
         if (block != 0u) release_counted(game, block);
-        if (word(game, frame.at(0x14u)) == 0u) {
+        if (local_14 == 0u) {
             // the allocation failed: the object gives the handle back
             const Ptr<Object_08ACD404_1> inner_lock = address_of(object->f6C);  // s4
             func_08B34888(game, inner_lock);
@@ -117,13 +121,13 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
             func_08B34B24(game, inner_lock);
         }
         if (block != 0u) release_counted(game, block);
-        func_08B8E380(game, frame.at(0x14u), handle, handle);
+        func_08B8E380(game, address_of(local_14), handle, handle);
         if (block != 0u) release_counted(game, block);
     }
     // out = {frame +0x10, frame +0x14}, a shared-pointer assignment
-    Ptr<Object_088AFBA4_owner_v2> control = word(game, frame.at(0x14u));  // s0
+    Ptr<Object_088AFBA4_owner_v2> control = local_14;  // s0
     const Ptr<Object_088AFBA4_owner_v2> previous = out->f4;
-    out->f0 = word(game, frame.at(0x10u));
+    out->f0 = local_8[2];
     if (control != previous) {
         if (control != 0u) {
                                Ptr<Object_0890F1C0_address> address = address_of(control->f4);
@@ -132,18 +136,18 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
         const Ptr<Object_088AFBA4_owner_v2> old = out->f4;
         if (old != 0u) release_counted(game, old);
         out->f4 = control;
-        control = word(game, frame.at(0x14u));
+        control = local_14;
     }
     if (control != 0u) release_counted(game, control);
     const u32 pointer = out->f0;  // s1's slot: the result
     if (pointer == 0u) {
         return;
     }
-    put(game, frame.at(8u), pointer);
-    put(game, frame.at(0u), 0x0890EF6Cu);
-    put(game, frame.at(0xCu), record);
-    put(game, frame.at(4u), out);
-    func_08AC0C38(game, owner, frame.at(8u), frame.at(0u), 1u);
+    local_8[0] = pointer;
+    local_0.f0 = 0x0890EF6Cu;
+    local_8[1] = record;
+    local_0.f4 = out;
+    func_08AC0C38(game, owner, address_of(local_8[0]), &local_0, 1u);
     func_08AC0B50(game);
 }
 

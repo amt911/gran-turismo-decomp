@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B862D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A8.hpp"
@@ -39,10 +41,10 @@ GT_FUNCTION(0x08B862D8u, func_08B862D8, Word, (Game &game, Ptr<Object_08A89B20> 
 // Returns whatever the last call leaves in v0.
 GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> first, u32 a1, u32 third, u32 fourth, u32 fifth)) {
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(0u);
-    func_08A69B3C(game, holder, a1);
-    func_08A535A4(game, first, holder, third, fourth, fifth);
-    func_08A69D68(game, holder);
+    GT_LOCAL(Object_08A69B3C, holder, 0u);
+    func_08A69B3C(game, &holder, a1);
+    func_08A535A4(game, first, &holder.f0, third, fourth, fifth);
+    func_08A69D68(game, &holder.f0);
 }
 
 // Forwards the call to the object at a0+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
@@ -66,19 +68,20 @@ GT_FUNCTION(0x08B87544u, func_08B87544, Word, (Game &game, Ptr<Object_08A80F84> 
 // passes it to 0x08A7C5C8(a0, &slot) with a shared pointer slot built by 0x08A5D414 and released by 0x08A5B9EC.
 GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32 count, u32 extra)) {
     GT_FRAME(0x30u);
-    const u32 scratch = frame.at(8u);
-    const u32 slot = frame.at(4u);
-    func_08A69B3C(game, scratch, a1);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A69B3C, scratch, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, slot, 4u);
+    func_08A69B3C(game, &scratch, a1);
     const Ptr<Object_08B87684> object = func_08A5BC20(game, 0x1Cu, 4u);
-    func_08A98220(game, address_of(object->f0), scratch);
+    func_08A98220(game, address_of(object->f0), address_of(scratch));
     object->f0 = 0x08CB8CE8u;
     object->f14 = count;
     object->f18 = extra;
-    func_08A69D68(game, scratch);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, slot, frame.at(0u));
-    func_08A7C5C8(game, owner, slot);
-    return gt_core_holder_destroy(game, slot);
+    func_08A69D68(game, &scratch.f0);
+    local_0 = object;
+    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A7C5C8(game, owner, &slot);
+    return gt_core_holder_destroy(game, &slot.f0);
 }
 
 // Destructor of an object (a0 = object): stores vtable 0x08CBAF98, destroys the members at +0x34, +0x30, +0x2C, +0x28, +0x24,
@@ -153,6 +156,8 @@ GT_FUNCTION(0x08B89238u, func_08B89238, Void, (Game &game, Ptr<Object_08B89238> 
 // the rest and retries after that match. Returns the position found, or last.
 GT_FUNCTION(0x08B8D5D8u, func_08B8D5D8, Word, (Game &game, u32 first, u32 last, u32 needle, u32 needle_end, u32 predicate)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (first == last || needle == needle_end) {
         return first;
     }
@@ -188,9 +193,9 @@ GT_FUNCTION(0x08B8D5D8u, func_08B8D5D8, Word, (Game &game, u32 first, u32 last, 
         if (after == last) {
             return last;
         }
-        put(game, frame.at(0u), after);
+        local_0 = after;
         const u32 stop = (needle_end - (needle + 1u)) + after - 1u;
-        put(game, frame.at(4u), stop);
+        local_4 = stop;
         u32 position = after;
         u32 character = needle + 1u;
         bool matched = true;
@@ -199,7 +204,7 @@ GT_FUNCTION(0x08B8D5D8u, func_08B8D5D8, Word, (Game &game, u32 first, u32 last, 
                 matched = false;
                 break;
             }
-            if (position == word(game, frame.at(4u))) break;
+            if (position == local_4) break;
             ++position;
             ++character;
             if (position == last) {
@@ -207,7 +212,7 @@ GT_FUNCTION(0x08B8D5D8u, func_08B8D5D8, Word, (Game &game, u32 first, u32 last, 
             }
         }
         if (!matched) {
-            candidate = word(game, frame.at(0u));
+            candidate = local_0;
             continue;
         }
         return candidate;

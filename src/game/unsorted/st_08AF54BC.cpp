@@ -83,14 +83,15 @@ GT_FUNCTION(0x08B0DEB0u, func_08B0DEB0, Word, (Game &game, Ptr<Object_08AC0248_1
 GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08B0F3A4_4> source, u32 a5)) {
     const u32 mode = a5 & 0xFFu;
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = source->f4;
     const u32 low = source->f0;
-    put(game, frame.at(0xCu), high);
-    put(game, frame.at(8u), low);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    func_08B0F264(game, frame.at(0x10u), a1, a2, a3, frame.at(0u), mode);
+    local_0.fC = high;
+    local_0.f8 = low;
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    func_08B0F264(game, frame.at(0x10u), a1, a2, a3, &local_0, mode);
     copy_fifteen_words_r354(game, out, frame.at(0x10u));
     return out;
 }

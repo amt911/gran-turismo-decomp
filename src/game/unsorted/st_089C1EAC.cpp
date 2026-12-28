@@ -125,6 +125,8 @@ GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> 
 // and inserts (name, slot) into the registry's tree.
 GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> name, Ptr<Object_089FAFD4_2> record)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u8, local_8, 8u);
     const u32 offset = slot * 12u;
     const Ptr<Object_089E8408_current> elements = Ptr<Object_08C0E874>(func_089F9BFC(game))->f0 + offset;
     put(game, frame.at(0x30u), 0xFFFFFFFFu);
@@ -158,9 +160,9 @@ GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> na
     const u32 text = word(game, frame.at(0xCu));
     put(game, frame.at(0x64u), inserted);
     const u32 flag = u8_at(game, frame.at(0x64u));
-    put(game, frame.at(4u), node);
+    local_4 = node;
     put(game, frame.at(0x60u), node);
-    put8(game, frame.at(8u), flag);
+    local_8 = flag;
     if (text - 0xCu != 0x08D74FD0u) {
         const s32 references = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (references <= 0) func_08B8542C(game, text - 0xCu);

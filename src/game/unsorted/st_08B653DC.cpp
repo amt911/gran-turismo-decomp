@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B653DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B7.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
@@ -21,18 +22,20 @@ static u32 compare_unpacked_426(Game &game, u32 a0, u32 a1, u32 a2, u32 a3) {
     const u32 c = a2;
     const u32 d = a3;
     GT_FRAME(0x50u);
-    const u32 first = frame.at(0x10u);
-    const u32 second = frame.at(0x28u);
-    put(game, frame.at(0u), a);
-    put(game, frame.at(4u), b);
-    put(game, frame.at(8u), c);
-    put(game, frame.at(0xCu), d);
-    func_08B72314(game, frame.at(0u), first);
-    func_08B72314(game, frame.at(8u), second);
-    if (word(game, first) < 2u || word(game, second) < 2u) {
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B72314_1, first, 0x10u);
+    GT_LOCAL(Object_08B72314_1, second, 0x28u);
+    local_0.f0 = a;
+    local_0.f4 = b;
+    local_8.f0 = c;
+    local_8.f4 = d;
+    func_08B72314(game, &local_0, &first);
+    func_08B72314(game, &local_8, &second);
+    if (first.f0 < 2u || second.f0 < 2u) {
         return 0xFFFFFFFFu;
     }
-    return func_08B72440(game, first, second);
+    return func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
 }
 
 // Hands each node of the list at owner+0x18 to 0x08B64654, stopping at the first one 0x08B60804(node + 0xC, -1) reports as
@@ -85,12 +88,13 @@ GT_FUNCTION(0x08B65608u, func_08B65608, Word, (Game &game, Ptr<Object_08B65608> 
 // Sets the state words of the object in a0, then builds a local object, hands it to the member at +0x6C and destroys it.
 GT_FUNCTION(0x08B658FCu, func_08B658FC, Void, (Game &game, Ptr<Object_08B658FC> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B5C450, local_0, 0u);
     object->f4 = 6u;
     object->fC = 0x1002u;
     object->f8 = 0u;
-    func_08B5E0EC(game, frame.at(0u));
-    func_08B5D1E0(game, address_of(object->f6C), frame.at(0u));
-    func_08B5D34C(game, frame.at(0u));
+    func_08B5E0EC(game, &local_0);
+    func_08B5D1E0(game, address_of(object->f6C), pointer_cast<Object_08B5D1E0_1>(&local_0));
+    func_08B5D34C(game, &local_0);
 }
 
 // a0 = an answer, a1 = an object, a2 = a value: builds the answer from the member at object+0x6C, gives the member the value
@@ -249,15 +253,18 @@ GT_FUNCTION(0x08B71328u, func_08B71328, DoubleWord, (Game &game, u32 a0, u32 a1,
     const u32 c = a2;
     const u32 d = a3;
     GT_FRAME(0x70u);
-    const u32 first = frame.at(0x10u);
-    const u32 second = frame.at(0x28u);
-    put(game, frame.at(0u), a);
-    put(game, frame.at(4u), b);
-    put(game, frame.at(0xCu), d);
-    put(game, frame.at(8u), c);
-    func_08B72314(game, frame.at(0u), first);
-    func_08B72314(game, frame.at(8u), second);
-    const Ptr<Object_08B70F70> combined = func_08B70F70(game, first, second, frame.at(0x40u));
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B70F70, local_40, 0x40u);
+    GT_LOCAL(Object_08B70F70, first, 0x10u);
+    GT_LOCAL(Object_08B70F70, second, 0x28u);
+    local_0.f0 = a;
+    local_0.f4 = b;
+    local_8.f4 = d;
+    local_8.f0 = c;
+    func_08B72314(game, &local_0, pointer_cast<Object_08B72314_1>(&first));
+    func_08B72314(game, &local_8, pointer_cast<Object_08B72314_1>(&second));
+    const Ptr<Object_08B70F70> combined = func_08B70F70(game, &first, &second, &local_40);
     return func_08B72030(game, combined);
 }
 
@@ -275,16 +282,16 @@ GT_FUNCTION(0x08B71B30u, func_08B71B30, Word, (Game &game, u32 a0, u32 a1, u32 a
 // 0x08B72030. INT_MIN answers the constant at 0x08CB6948.
 GT_FUNCTION(0x08B71CE0u, func_08B71CE0, DoubleWord, (Game &game, u32 value)) {
     GT_FRAME(0x30u);
-    const u32 record = frame.at(0u);
+    GT_LOCAL(Object_08B70F70, record, 0u);
     const u32 sign = value >> 31;
-    put(game, record, 3u);
-    put(game, record + 4u, sign);
+    record.f0 = 3u;
+    record.f4 = sign;
     if (value == 0u) {
-        put(game, record, 2u);
-        return func_08B72030(game, record);
+        record.f0 = 2u;
+        return func_08B72030(game, &record);
     }
     u32 exponent = 0x3Cu;
-    put(game, record + 8u, exponent);
+    record.f8 = exponent;
     u32 magnitude = value;
     if (sign != 0u) {
         if (value == 0x80000000u) {
@@ -292,19 +299,19 @@ GT_FUNCTION(0x08B71CE0u, func_08B71CE0, DoubleWord, (Game &game, u32 value)) {
         }
         magnitude = 0u - value;
     }
-    put(game, record + 0x10u, magnitude);
-    put(game, record + 0x14u, static_cast<u32>(signed_of(magnitude) >> 31));
-    u32 high = word(game, record + 0x14u);
-    u32 low = word(game, record + 0x10u);
+    record.f10 = magnitude;
+    record.f14 = static_cast<u32>(signed_of(magnitude) >> 31);
+    u32 high = record.f14;
+    u32 low = record.f10;
     while (high <= 0x0FFFFFFFu) {  // normalise the mantissa
         high = high << 1 | low >> 31;
         low <<= 1;
         --exponent;
-        put(game, record + 0x10u, low);
-        put(game, record + 0x14u, high);
-        put(game, record + 8u, exponent);
+        record.f10 = low;
+        record.f14 = high;
+        record.f8 = exponent;
     }
-    return func_08B72030(game, record);
+    return func_08B72030(game, &record);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BD.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/functions/0885.hpp"
@@ -39,8 +40,9 @@ GT_FUNCTION(0x088FFFF8u, func_088FFFF8, Void, (Game &game, Ptr<Object_088FFFF8> 
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     GT_FRAME(0x20u);
-    put(game, frame.at(4u), record->f4);
-    func_08BD2A80(game, object, frame.at(4u));
+    GT_LOCAL(Object_08BD2A80_1, local_4, 4u);
+    local_4.f0 = record->f4;
+    func_08BD2A80(game, object, &local_4);
     put(game, frame.at(0u), record->f8);
     func_08BD2A58(game, address_of(object->f10), frame.at(0u));
     answer = sext(record->f0, 16u);

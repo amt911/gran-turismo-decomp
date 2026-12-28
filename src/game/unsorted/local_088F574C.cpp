@@ -59,18 +59,18 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
     if (choice == 0xFFFFFFFFu) return 0u;
     const Ptr<Object_08937918_record> record = func_08938EF0(game, records, choice);
     const u32 file = frame.at(0x108u);
-    const u32 path = frame.at(8u);
+    GT_LOCAL(u8, path, 8u);
     func_08B0CC04(game, file);
-    func_08B7BB6C(game, path, self + 0xCu);
-    func_08B7B9AC(game, path, 0x08CA2220u);
+    func_08B7BB6C(game, address_of(path), self + 0xCu);
+    func_08B7B9AC(game, &path, 0x08CA2220u);
     Ptr<Object_0880D054_2> buffer = 0u;
-    if (signed_of(func_08B0C99C(game, file, path, 0u, 0u)) >= 0) {
+    if (signed_of(func_08B0C99C(game, file, address_of(path), 0u, 0u)) >= 0) {
         func_08B0C5C0(game, file, 0u, record->f4, 0u);
         buffer = func_08937AF4(game, record->f8);
-        const u32 request = frame.at(0u);  // {buffer, size}
-        put(game, request + 4u, record->f8);
-        put(game, request, buffer);
-        func_08B0C650(game, file, request);
+        GT_LOCAL(u32[2], request, 0u);  // {buffer, size}
+        request[1] = record->f8;
+        request[0] = buffer;
+        func_08B0C650(game, file, address_of(request[0]));
         func_08B0C778(game, file);
         slot->f0 = record->f8;
     }

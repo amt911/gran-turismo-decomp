@@ -23,8 +23,8 @@ GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> 
     constexpr u32 kArgumentName = 0x08CAFB14u;
     constexpr u32 kBufferName = 0x08CAFB04u;
     GT_FRAME(0x50u);
-    const u32 element = frame.at(0u);  // the element reference
-    const u32 view = frame.at(4u);     // the view reference
+    GT_LOCAL(u32, element, 0u);  // the element reference
+    GT_LOCAL(u32, view, 4u);     // the view reference
 
     u32 object = object_of(game, argument_value, kArgumentName);
     if (call_pointer(game, Ptr<Object_08A5B070_object>(object)->f0->f78, {object}).v0 != 0u) {
@@ -44,16 +44,16 @@ GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> 
                 if (reference == 0u) gt_core_null_object_check(game);
                 data = reference->fC;
             }
-            func_08A57B54(game, view, address_of(source->f38), address_of(destination->f18), data + offset);
-            const Ptr<Object_08A5B070_made> made = word(game, view);
+            func_08A57B54(game, address_of(view), address_of(source->f38), address_of(destination->f18), data + offset);
+            const Ptr<Object_08A5B070_made> made = view;
             if (made == 0u) gt_core_null_object_check(game);
             const u32 store = made->f0->fF4;
             const Ptr<u32> item = object_of(game, argument_value, kArgumentName);
-            low_word_before(game, *item); call_slot(game, item, 0x84u, {element, item, index});
+            low_word_before(game, *item); call_slot(game, item, 0x84u, {address_of(element), item, index});
             ++index;
-            call_address(game, store, {made, element});  // jalr s2: v0 is not the target
-            gt_core_holder_destroy(game, element);
-            result = gt_core_holder_destroy(game, view);
+            call_address(game, store, {made, address_of(element)});  // jalr s2: v0 is not the target
+            gt_core_holder_destroy(game, &element);
+            result = gt_core_holder_destroy(game, &view);
             if (index == count) break;
         }
         return result;

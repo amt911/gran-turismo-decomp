@@ -23,11 +23,12 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // 0x0881D908 (a0 = the destination string): the same shape, the value being the word at +0.
 GT_FUNCTION(0x0881D908u, MCarCollection_getAllCarTypeCount, Word, (Game &game, u32 a0, u32)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     {
         const u32 out = a0;
-        const Ptr<Object_0881B068> object = produce(game, 0x0881BD98u, frame.at(4u), 0x08C98F48u);
+        const Ptr<Object_0881B068> object = produce(game, 0x0881BD98u, address_of(local_4), 0x08C98F48u);
         const Ptr<Object_0881D908_record> record = func_0881B068(game, object);
-        gt_core_holder_destroy(game, frame.at(4u));
+        gt_core_holder_destroy(game, &local_4);
         adhoc_new_integer_object(game, frame.at(0u), record->f0);
         {
             u32 temporary = frame.at(0u);

@@ -209,10 +209,10 @@ GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, Ptr<Object_08BF4728> 
     if ((second_tag & 1u) != 0u) second_target = word(game, second_argument->f0 + second_base);
     low_word_before(game, second_target);
     const float picked = call_pointer(game, second_target, {second_argument, converted}).f0;
-    const u32 text = frame.at(0u);
-    func_08B8C5AC(game, text, picked);
-    if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-    return gt_core_holder_destroy(game, text);
+    GT_LOCAL(u32, text, 0u);
+    func_08B8C5AC(game, address_of(text), picked);
+    if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+    return gt_core_holder_destroy(game, &text);
 }
 
 } // namespace gt::game

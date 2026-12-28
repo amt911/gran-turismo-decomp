@@ -45,9 +45,10 @@ GT_FUNCTION(0x08A13AD8u, func_08A13AD8, Word, (Game &game, Ptr<Object_08A12AE0> 
 // Builds a float object from the float at source + 0x14, assigns it to `target`, releases the local and gives `target`.
 GT_FUNCTION(0x08A87FC0u, func_08A87FC0, Word, (Game &game, Ptr<Object_08A876C8> target, Ptr<Object_08A87FC0_1> source)) {
     GT_FRAME(0x20u);
-    adhoc_new_float_object(game, frame.at(0u), source->f14);
-    func_08A76ABC(game, target, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    adhoc_new_float_object(game, address_of(local_0), source->f14);
+    func_08A76ABC(game, target, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return target;
 }
 

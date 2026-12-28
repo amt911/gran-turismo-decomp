@@ -22,17 +22,17 @@ struct Plan {
 // The body. v0 ends as the last release's result, as the original's `jr $ra` does.
 u32 insert_converted(Game &game, u32 destination, u32 key_source, const Plan &plan) {
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(4u);
-    const u32 result = frame.at(0u);
-    call_address(game, plan.create, {temporary, key_source});
-    const u32 object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 4u);
+    GT_LOCAL(u32, result, 0u);
+    call_address(game, plan.create, {address_of(temporary), key_source});
+    const u32 object = temporary;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 found = call_address(game, plan.lookup, {object}).v0;
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     const u32 value = call_address(game, plan.convert, {found}).v0;
-    call_address(game, plan.insert, {result, value});
-    if (destination != result) (void)gt_core_holder_reset(game, destination, word(game, result));
-    return gt_core_holder_destroy(game, result);
+    call_address(game, plan.insert, {address_of(result), value});
+    if (destination != address_of(result)) (void)gt_core_holder_reset(game, destination, result);
+    return gt_core_holder_destroy(game, &result);
 }
 
 } // namespace

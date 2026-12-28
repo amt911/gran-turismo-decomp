@@ -36,7 +36,7 @@ namespace {
 // Family 1 (a0 = the output string, a1 = pointer to the input; `type_of` = the function asked for the type first).
 u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
     GT_FRAME(0x30u);
-    const u32 local = frame.at(0u);
+    GT_LOCAL(u32, local, 0u);
     u32 done = 1u;  // s3
     const u32 text = word(game, input);
     u32 value = 0u;  // what the output is assigned from, a1 of the assignment
@@ -45,13 +45,13 @@ u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
         const u32 converted = gt_game_isInstanceOf(game, text, type);
         if (converted == 0u) {
             done = 0u;
-            func_08A76AA0(game, local);
-            const u32 result = word(game, local);
+            func_08A76AA0(game, address_of(local));
+            const u32 result = local;
             if (result != 0u) {
                 done = 1u;
                 gt_core_holder_reset(game, output, result);
             }
-            gt_core_holder_destroy(game, local);
+            gt_core_holder_destroy(game, &local);
             return done;
         }
         value = word(game, input);

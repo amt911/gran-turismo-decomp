@@ -24,6 +24,8 @@ using namespace structured;
 // returns the new 0x18-byte node.
 GT_FUNCTION(0x08C1C0A4u, func_08C1C0A4, Word, (Game &game, Ptr<Object_08C1C0A4> owner, u32 force, Ptr<Object_08C1C0A4_2> neighbour, Ptr<u32> key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 header = owner + 4u;
     u32 left = 1u;
     if (force == 0u && neighbour != header) {
@@ -31,8 +33,8 @@ GT_FUNCTION(0x08C1C0A4u, func_08C1C0A4, Word, (Game &game, Ptr<Object_08C1C0A4> 
         const Ptr<Object_08838DA8_1> other_text = neighbour->f10;
         const u32 length = word(game, text - 0xCu);
         const u32 other_length = word(game, other_text - 0xCu);
-        put(game, frame.at(0u), length);
-        put(game, frame.at(4u), other_length);
+        local_0 = length;
+        local_4 = other_length;
         const u32 shorter = other_length < length ? other_length : length;
         u32 order = length - other_length;
         const u32 compared = gt_libc_memcmp(game, text, other_text, shorter);
@@ -54,6 +56,8 @@ GT_FUNCTION(0x08C1C0A4u, func_08C1C0A4, Word, (Game &game, Ptr<Object_08C1C0A4> 
 // `force`, by the end node, or by the text comparing lower. Arguments: owner, force, node, holder.
 GT_FUNCTION(0x08C2FC7Cu, func_08C2FC7C, Word, (Game &game, Ptr<Object_08C2FC7C> owner, u32 force, Ptr<Object_08C2FC7C_2> node, Ptr<Object_08C2FC7C_3> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 end = owner + 4u;
     u32 left = 1u;
     if (force == 0u && node != end) {
@@ -61,8 +65,8 @@ GT_FUNCTION(0x08C2FC7Cu, func_08C2FC7C, Word, (Game &game, Ptr<Object_08C2FC7C> 
         const Ptr<Object_08838DA8_1> other = node->f10;
         const u32 length = word(game, text - 0xCu);
         const u32 other_length = word(game, other - 0xCu);
-        put(game, frame.at(0u), length);
-        put(game, frame.at(4u), other_length);
+        local_0 = length;
+        local_4 = other_length;
         const u32 shorter = other_length < length ? other_length : length;
         u32 order = gt_libc_memcmp(game, text, other, shorter);
         if (order == 0u) order = length - other_length;
@@ -86,6 +90,8 @@ GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> 
     const Ptr<Object_08B5F174> node = a2;
     const Ptr<Object_08C339E8_3> holder = a3;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> link = address_of(owner->f4);
     bool mark = true;
     if (flag == 0u && node != link) {
@@ -93,8 +99,8 @@ GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> 
         const Ptr<Object_08838DA8_1> node_head = node->f10.f0;
         const u32 holder_length = word(game, holder_head - 0xCu);
         const u32 node_length = word(game, node_head - 0xCu);
-        put(game, frame.at(0u), holder_length);
-        put(game, frame.at(4u), node_length);
+        local_0 = holder_length;
+        local_4 = node_length;
         const u32 shorter = node_length < holder_length ? node_length : holder_length;
         const u32 compared = gt_libc_memcmp(game, holder_head, node_head, shorter);
         const s32 verdict = signed_of(compared != 0u ? compared : holder_length - node_length);
@@ -119,6 +125,8 @@ GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> 
     const Ptr<Object_08B5F174> node = a2;
     const Ptr<Object_08C34990_3> holder = a3;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> link = address_of(owner->f4);
     bool mark = true;
     if (flag == 0u && node != link) {
@@ -132,8 +140,8 @@ GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> 
                 const Ptr<Object_08838DA8_1> node_head = node->f10.f0;
                 const u32 holder_length = word(game, holder_head - 0xCu);
                 const u32 node_length = word(game, node_head - 0xCu);
-                put(game, frame.at(0u), holder_length);
-                put(game, frame.at(4u), node_length);
+                local_0 = holder_length;
+                local_4 = node_length;
                 const u32 shorter = node_length < holder_length ? node_length : holder_length;
                 const u32 compared = gt_libc_memcmp(game, holder_head, node_head, shorter);
                 if (signed_of(compared != 0u ? compared : holder_length - node_length) >= 0) mark = false;

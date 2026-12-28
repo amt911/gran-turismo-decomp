@@ -71,13 +71,15 @@ GT_FUNCTION(0x089961A8u, func_089961A8, Word, (Game &game)) {
 // and calls 0x0896A9C4(word(object+0x130), &x, &y, 0, 0).
 GT_FUNCTION(0x089969BCu, func_089969BC, Void, (Game &game, Ptr<Object_089699D8> object, Ptr<Object_08808D54> flag)) {
     GT_FRAME(0x20u);
-    const u32 x = frame.at(0u);
-    const u32 y = frame.at(4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, x, 0u);
+    GT_LOCAL(float, y, 4u);
     if (flag == 0u) return;
-    func_089966DC(game, object, flag, x, y);
-    put(game, frame.at(0xCu), word(game, x));
-    put(game, frame.at(8u), word(game, y));
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(object->f130), frame.at(0xCu), frame.at(8u), 0u, 0u);
+    func_089966DC(game, object, flag, &x, &y);
+    bits(local_C) = bits(x);
+    bits(local_8) = bits(y);
+    func_0896A9C4(game, pointer_cast<Object_08808D54>(object->f130), &local_C, &local_8, 0u, 0u);
 }
 
 // Calls 0x08BF19D4(); if the word at result+0x14 is null, tail-calls 0x08A027C8(object).

@@ -50,6 +50,7 @@ using namespace st_0894FE10_zr902;
 GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
             (Game &game, Ptr<Car> self, Ptr<float> out_ratio, Ptr<u8> out_flag, u32 out_span, Ptr<float> out_angle, float input)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
 
     const Ptr<CarRecord> car = self->record;
     const Ptr<CarState> data = self->state;
@@ -57,7 +58,7 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
     bool limited = word(game, 0x08CF2F54u) != 0u;
     const float scale = data->speed;
     if (kind == 0xBu) limited = true;
-    put(game, frame.at(0x0u), out_span);
+    local_0 = out_span;
 
     float sum = 0.0f;
     for (u32 i = 0u; i < 4u; ++i)
@@ -89,7 +90,7 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
         float ratio = psp_mul(scale, sine) / record->f0;
         const float span = total / (scale * 4.0f);
         *out_flag = 0u;
-        put_float(game, word(game, frame.at(0x0u)), span);
+        put_float(game, local_0, span);
         *out_angle = data->f520;
         if (span < ratio) {
             *out_flag = 1u;

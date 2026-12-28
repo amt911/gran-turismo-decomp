@@ -22,6 +22,7 @@ using namespace structured;
 // at +8 is above the block's limit (+0x1C); then the result of 0x088BD288 passed through 0x088BD23C.
 GT_FUNCTION(0x088BD574u, func_088BD574, Float, (Game &game, Ptr<Object_088BBC40> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_088C50B8, local_0, 0u);
     const Ptr<Object_088BC9A8> links = address_of(self->f4);
     const Ptr<Object_088BBC70_inner> block = self->f24;
     const u32 enabled = block->f13;
@@ -31,7 +32,7 @@ GT_FUNCTION(0x088BD574u, func_088BD574, Float, (Game &game, Ptr<Object_088BBC40>
     const u32 flag = block->f10;
     const Ptr<Object_088BBC40_object> field_1C = self->f1C;
     const Ptr<Object_088BB664_1> field_18 = self->f18;
-    func_088C50B8(game, frame.at(0u), field_1C, flag);
+    func_088C50B8(game, &local_0, field_1C, flag);
     const Ptr<Object_088BD288> state = func_088BBDB8(game, self);
     const Ptr<Object_088984E4> head = self->f0;
     const Ptr<Object_088BC31C_scale_object> linked = links->f4;

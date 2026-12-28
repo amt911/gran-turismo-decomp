@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A939B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AA.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/shared.hpp"
@@ -46,12 +47,13 @@ GT_FUNCTION(0x08A95A6Cu, func_08A95A6C, Word, (Game &game, Ptr<Object_08A95A6C> 
 // the holder, and destroys the holder with 0x08A5B9EC.
 GT_FUNCTION(0x08A96B50u, func_08A96B50, Word, (Game &game, Ptr<Object_08A96B50> self, u32 out)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 count = static_cast<u32>(self->f14);
     self->f14 = count + 1u;
-    adhoc_new_integer_object(game, frame.at(0u), count);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), count);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls the callback stored at self+0x14 with (a1, a2, a3, t0) if it is set; tail call.
@@ -93,28 +95,30 @@ GT_FUNCTION(0x08A98250u, func_08A98250, Word, (Game &game, Ptr<u32> self, u32 a1
 GT_FUNCTION(0x08A983F0u, func_08A983F0, Void, (Game &game, u32 self, Ptr<Object_08A983F0_1> a1)) {
     const Ptr<Object_08A983F0_range> range = address_of(a1->f14);
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     if (range->f0 == range->f4) {
         func_08A76AA0(game, self);
     } else {
-        func_08A76ABC(game, frame.at(0u), range->f4 - 4u);
+        func_08A76ABC(game, address_of(local_0), range->f4 - 4u);
         const Ptr<u32> last = range->f4 - 4u;
         range->f4 = last;
         gt_core_holder_destroy(game, last);
-        func_08A76ABC(game, self, frame.at(0u));
-        gt_core_holder_destroy(game, frame.at(0u));
+        func_08A76ABC(game, self, &local_0);
+        gt_core_holder_destroy(game, &local_0);
     }
 }
 
 // Builds a slot with 0x08A76AAC(&slot, a1) on the stack, calls 0x08AA7464(self, last, &slot), drops the slot with 0x08A5B9EC and returns self.
 GT_FUNCTION(0x08A984F8u, func_08A984F8, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08A984F8_2> last)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 slot = frame.at(0x4u);
-    put(game, frame.at(0u), a1);
-    func_08A76AAC(game, slot, frame.at(0u));
-    func_08AA7464(game, self, last, slot);
-    gt_core_holder_destroy(game, slot);
+    GT_LOCAL(Object_08AA7464_2, slot, 4u);
+    local_0 = a1;
+    func_08A76AAC(game, address_of(slot), address_of(local_0));
+    func_08AA7464(game, self, last, &slot);
+    gt_core_holder_destroy(game, &slot.f0);
     return self;
 }
 

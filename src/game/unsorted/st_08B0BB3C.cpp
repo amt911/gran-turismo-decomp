@@ -24,37 +24,42 @@ using namespace structured;
 // read fails (after 0x08B0C778(object)).
 GT_FUNCTION(0x08B0BB3Cu, func_08B0BB3C, Word, (Game &game, Ptr<Object_08B0B294> self, u32 passed, Ptr<Object_08AC0290_1> object)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32[2], local_0, 0u);
+    GT_LOCAL(u32[2], local_8, 8u);
+    GT_LOCAL(u32[2], local_10, 0x10u);
+    GT_LOCAL(Object_08AC04B4_4, local_18, 0x18u);
+    GT_LOCAL(u32[4], local_24, 0x24u);
     if (self->f8 != 0u) {
         const u32 length = self->f10;
         const u32 data = self->fC;
-        put(game, frame.at(0x18u), 1u);
-        put(game, frame.at(0x1Cu), data);
-        put(game, frame.at(0x20u), length);
-        func_08B0C9AC(game, object, passed, frame.at(0x18u));
+        local_18.f0 = 1u;
+        local_18.f4 = data;
+        local_18.f8 = length;
+        func_08B0C9AC(game, object, passed, &local_18);
     } else {
         func_08B0C99C(game, object, passed, 0u, 0u);
     }
     if (object->f4 != 0u) {
         return 0u;
     }
-    put(game, frame.at(0x10u), frame.at(0x24u));
-    put(game, frame.at(0x14u), 0x10u);
-    if (signed_of(func_08B0C650(game, object, frame.at(0x10u))) < 0x10 ||
-        __builtin_bswap32(word(game, frame.at(0x24u))) != 0x33627067u) {
+    local_10[0] = address_of(local_24[0]);
+    local_10[1] = 0x10u;
+    if (signed_of(func_08B0C650(game, object, address_of(local_10[0]))) < 0x10 ||
+        __builtin_bswap32(local_24[0]) != 0x33627067u) {
         func_08B0C778(game, object);
         return 0u;
     }
-    put(game, frame.at(8u), frame.at(0x34u));
-    put(game, frame.at(0xCu), 0x10u);
-    if (signed_of(func_08B0C650(game, object, frame.at(8u))) < 0x10) {
+    local_8[0] = frame.at(0x34u);
+    local_8[1] = 0x10u;
+    if (signed_of(func_08B0C650(game, object, address_of(local_8[0]))) < 0x10) {
         func_08B0C778(game, object);
         return 0u;
     }
     const Ptr<Object_08B0B1F8> record = func_08B2B4D8(game, 0x10u, __builtin_bswap32(word(game, frame.at(0x3Cu))));
-    const u32 word0 = word(game, frame.at(0x24u));
-    const u32 word1 = word(game, frame.at(0x28u));
-    const u32 word2 = word(game, frame.at(0x2Cu));
-    const u32 word3 = word(game, frame.at(0x30u));
+    const u32 word0 = local_24[0];
+    const u32 word1 = local_24[1];
+    const u32 word2 = local_24[2];
+    const u32 word3 = local_24[3];
     const u32 word4 = word(game, frame.at(0x34u));
     const u32 word5 = word(game, frame.at(0x38u));
     const u32 word6 = word(game, frame.at(0x3Cu));
@@ -68,9 +73,9 @@ GT_FUNCTION(0x08B0BB3Cu, func_08B0BB3C, Word, (Game &game, Ptr<Object_08B0B294> 
     record->f0[7u] = word7;
     record->f0[0u] = word0;
     const u32 payload = __builtin_bswap32(word(game, frame.at(0x3Cu))) - 0x20u;
-    put(game, frame.at(0u), record + 0x20u);
-    put(game, frame.at(4u), payload);
-    func_08B0C650(game, object, frame.at(0u));
+    local_0[0] = record + 0x20u;
+    local_0[1] = payload;
+    func_08B0C650(game, object, address_of(local_0[0]));
     func_08B0B1F8(game, record, record);
     self->f4 = record;
     self->f0 = 0u;

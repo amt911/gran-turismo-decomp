@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0886EBD0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
@@ -73,6 +74,7 @@ GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> 
 // When the flag byte at object +0x140 is set, rebuilds the matrices of the member at +0xC from the data at +0x150 and +0x190.
 GT_FUNCTION(0x0886F0E0u, func_0886F0E0, Void, (Game &game, Ptr<Object_0886F0E0> object)) {
     GT_FRAME(0x120u);
+    GT_LOCAL(Object_08AF4504_1, local_0, 0u);
     const Ptr<Object_08872834_1> member = address_of(object->fC);
     const u32 first = frame.at(0x40u);
     const u32 second = frame.at(0xC0u);
@@ -86,8 +88,8 @@ GT_FUNCTION(0x0886F0E0u, func_0886F0E0, Void, (Game &game, Ptr<Object_0886F0E0> 
     func_088728B0(game, object);
     func_08B4E734(game, first, third);
     func_08AF4478(game, pointer_cast<Object_08872548_1>(member), first, 1.0f);
-    func_08B4E734(game, frame.at(0u), second);
-    func_08AF4504(game, member, frame.at(0u));
+    func_08B4E734(game, address_of(local_0), second);
+    func_08AF4504(game, member, &local_0);
 }
 
 // Constructor: builds the 0x1D0-byte member kept at +0x70, sets the shared static at 0x08D752F8 once (kept at +0x74) and
@@ -200,11 +202,11 @@ GT_FUNCTION(0x08872AC8u, func_08872AC8, Void, (Game &game, Ptr<Object_08872054> 
     GT_FRAME(0xE0u);
     if (source == 0u) return;
     const u32 eye = frame.at(0x78u);
-    const u32 target = frame.at(0x84u);
-    const u32 up = frame.at(0x90u);
+    GT_LOCAL(float, target, 0x84u);
+    GT_LOCAL(Object_08AF43EC_1, up, 0x90u);
     call_virtual(game, source, 0xA0u, {source, eye, source});
-    call_virtual(game, source, 0xA4u, {source, target, source->f0});
-    call_virtual(game, source, 0xA8u, {source, up});
+    call_virtual(game, source, 0xA4u, {source, address_of(target), source->f0});
+    call_virtual(game, source, 0xA8u, {source, address_of(up)});
     float angle = call_pointer(game, source->f0->fAC, {source}).f0;
     const u32 get_depth = source->f0->fB0;
     low_word_before(game, get_depth);
@@ -216,49 +218,49 @@ GT_FUNCTION(0x08872AC8u, func_08872AC8, Void, (Game &game, Ptr<Object_08872054> 
         const Ptr<float> saved_target = address_of(object->f54);
         const Ptr<float> saved_up = address_of(object->f60);
 
-        const u32 eye_delta = frame.at(0x54u);
-        const u32 eye_step = frame.at(0x60u);
-        const u32 eye_blend = frame.at(0x6Cu);
-        copy_vector_023(game, eye, eye_delta);
-        func_08B4AA68(game, eye_delta, eye_delta, saved_eye);
-        copy_vector_023(game, eye_delta, eye_step);
-        func_08B4A5E8(game, eye_step, time);
-        copy_vector_023(game, saved_eye, eye_blend);
-        func_08B4AA34(game, eye_blend, eye_blend, eye_step);
-        copy_vector_023(game, eye_blend, eye);
+        GT_LOCAL(float, eye_delta, 0x54u);
+        GT_LOCAL(float, eye_step, 0x60u);
+        GT_LOCAL(float, eye_blend, 0x6Cu);
+        copy_vector_023(game, eye, address_of(eye_delta));
+        func_08B4AA68(game, &eye_delta, &eye_delta, saved_eye);
+        copy_vector_023(game, address_of(eye_delta), address_of(eye_step));
+        func_08B4A5E8(game, &eye_step, time);
+        copy_vector_023(game, saved_eye, address_of(eye_blend));
+        func_08B4AA34(game, &eye_blend, &eye_blend, &eye_step);
+        copy_vector_023(game, address_of(eye_blend), eye);
 
-        const u32 target_delta = frame.at(0x30u);
-        const u32 target_step = frame.at(0x3Cu);
-        const u32 target_blend = frame.at(0x48u);
-        copy_vector_023(game, target, target_delta);
-        func_08B4AA68(game, target_delta, target_delta, saved_target);
-        copy_vector_023(game, target_delta, target_step);
-        func_08B4A5E8(game, target_step, time);
-        copy_vector_023(game, saved_target, target_blend);
-        func_08B4AA34(game, target_blend, target_blend, target_step);
-        copy_vector_023(game, target_blend, target);
+        GT_LOCAL(float, target_delta, 0x30u);
+        GT_LOCAL(float, target_step, 0x3Cu);
+        GT_LOCAL(float, target_blend, 0x48u);
+        copy_vector_023(game, address_of(target), address_of(target_delta));
+        func_08B4AA68(game, &target_delta, &target_delta, saved_target);
+        copy_vector_023(game, address_of(target_delta), address_of(target_step));
+        func_08B4A5E8(game, &target_step, time);
+        copy_vector_023(game, saved_target, address_of(target_blend));
+        func_08B4AA34(game, &target_blend, &target_blend, &target_step);
+        copy_vector_023(game, address_of(target_blend), address_of(target));
 
-        const u32 up_delta = frame.at(0xCu);
-        const u32 up_step = frame.at(0x18u);
-        const u32 up_blend = frame.at(0x24u);
-        copy_vector_023(game, up, up_delta);
-        func_08B4AA68(game, up_delta, up_delta, saved_up);
-        copy_vector_023(game, up_delta, up_step);
-        func_08B4A5E8(game, up_step, time);
-        copy_vector_023(game, saved_up, up_blend);
-        func_08B4AA34(game, up_blend, up_blend, up_step);
+        GT_LOCAL(float, up_delta, 0xCu);
+        GT_LOCAL(float, up_step, 0x18u);
+        GT_LOCAL(float, up_blend, 0x24u);
+        copy_vector_023(game, address_of(up), address_of(up_delta));
+        func_08B4AA68(game, &up_delta, &up_delta, saved_up);
+        copy_vector_023(game, address_of(up_delta), address_of(up_step));
+        func_08B4A5E8(game, &up_step, time);
+        copy_vector_023(game, saved_up, address_of(up_blend));
+        func_08B4AA34(game, &up_blend, &up_blend, &up_step);
 
         const float saved_depth = object->f70;
         const float saved_angle = object->f6C;
         depth = saved_depth + psp_mul(time, depth - saved_depth);
         angle = saved_angle + psp_mul(time, angle - saved_angle);
-        copy_vector_023(game, up_blend, up);
+        copy_vector_023(game, address_of(up_blend), address_of(up));
     }
-    const u32 offset = frame.at(0u);
-    copy_vector_023(game, eye, offset);
-    func_08B4AA68(game, offset, offset, target);
-    const float distance = std::sqrt(func_08B4A720(game, offset));
-    func_08AF4408(game, out, eye, target, up);
+    GT_LOCAL(Vector3, offset, 0u);
+    copy_vector_023(game, eye, address_of(offset));
+    func_08B4AA68(game, &offset.x, &offset.x, &target);
+    const float distance = std::sqrt(func_08B4A720(game, &offset));
+    func_08AF4408(game, out, eye, pointer_cast<Object_08AF43D0_1>(&target), &up);
     func_08AF4458(game, pointer_cast<Object_08AF4458>(out), angle);
     out->f3C = depth;
     out->f38 = distance;

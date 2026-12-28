@@ -43,6 +43,8 @@ using namespace st_08AB7260;
 // 0x08CB428C with both strings when they differ, 0x08CB42A0 with one when they are equal.
 GT_FUNCTION(0x08AB7260u, func_08AB7260, Void, (Game &game, Ptr<Object_08AB6F7C_1> self, Ptr<Object_08A62908_1> output)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     func_08AB7004(game, frame.at(0xCu), pointer_cast<Object_08AB7004_1>(self));
     const Ptr<Object_08838DA8_1> current = self->f14;
     const Ptr<Object_08838DA8_1> other = word(game, frame.at(0xCu));
@@ -56,14 +58,14 @@ GT_FUNCTION(0x08AB7260u, func_08AB7260, Void, (Game &game, Ptr<Object_08AB6F7C_1
     if (compared != 0u) difference = compared;
     release_string_r169(game.rt, game.ctx, other, frame.at(2u));
     if (difference != 0u) {
-        func_08AB6F7C(game, frame.at(8u), self);
+        func_08AB6F7C(game, address_of(local_8), self);
         const Ptr<Object_08838DA8_1> value = self->f14;
-        func_08A767EC(game, output, 0x08CB428Cu, word(game, frame.at(8u)), value);
-        release_string_r169(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(1u));
+        func_08A767EC(game, output, 0x08CB428Cu, static_cast<u32>(local_8), value);
+        release_string_r169(game.rt, game.ctx, local_8, frame.at(1u));
     } else {
-        func_08AB6F7C(game, frame.at(4u), self);
-        func_08A767EC(game, output, 0x08CB42A0u, word(game, frame.at(4u)));
-        release_string_r169(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+        func_08AB6F7C(game, address_of(local_4), self);
+        func_08A767EC(game, output, 0x08CB42A0u, static_cast<u32>(local_4));
+        release_string_r169(game.rt, game.ctx, local_4, frame.at(0u));
     }
 }
 
@@ -202,21 +204,22 @@ GT_FUNCTION(0x08AC7A98u, func_08AC7A98, Word, (Game &game, Ptr<Object_08AC7A98> 
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
     const Ptr<Object_08B242AC> state = address_of(self->f578);
     GT_FRAME(0x40u);
-    const u32 remaining_slot = frame.at(0x4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[2], remaining_slot, 4u);
     const u32 channels = ring->f30;
     u32 out = 0u;
     u32 filled = 0u;
     while (self->f567 != 0u) {
         const s32 request = signed_of(self->f578.f2C);
-        put(game, remaining_slot, 0u);
+        remaining_slot[0] = 0u;
         if (request > 0) {
             const u32 chunk = request < 0x801 ? static_cast<u32>(request) : 0x800u;
-            put(game, frame.at(0u), 0x800u);
+            local_0 = 0x800u;
             self->f578.f2C = static_cast<u32>(request) - chunk;
-            put(game, remaining_slot, chunk);
+            remaining_slot[0] = chunk;
             gt_libc_memset(game, samples, 0u, chunk * 4u);
         } else {
-            const u32 status = func_08AC7548(game, ring, samples, remaining_slot);
+            const u32 status = func_08AC7548(game, ring, samples, &remaining_slot[0]);
             if (status != 0u) {
                 if (status == 2u) return status;
                 func_08B2E2B8(game, 0x2710u);
@@ -225,7 +228,7 @@ GT_FUNCTION(0x08AC7A98u, func_08AC7A98, Word, (Game &game, Ptr<Object_08AC7A98> 
             }
         }
         u32 total = 0u;
-        while (word(game, remaining_slot) != 0u) {
+        while (remaining_slot[0] != 0u) {
             if (out == 0u) {
                 for (;;) {
                     func_08B34888(game, lock);
@@ -239,15 +242,15 @@ GT_FUNCTION(0x08AC7A98u, func_08AC7A98, Word, (Game &game, Ptr<Object_08AC7A98> 
                 }
                 if (self->f567 == 0u) break;
             }
-            const u32 remaining = word(game, remaining_slot);
+            const u32 remaining = remaining_slot[0];
             const u32 room = 0x400u - filled;
-            put(game, frame.at(0x8u), room);
+            remaining_slot[1] = room;
             const u32 count = room < remaining ? room : remaining;
             gt_libc_memcpy(game, out + filled * channels * 2u, samples + channels * total * 2u, channels * count * 2u);
-            const u32 left = word(game, remaining_slot) - count;
+            const u32 left = remaining_slot[0] - count;
             filled += count;
             total += count;
-            put(game, remaining_slot, left);
+            remaining_slot[0] = left;
             if (filled < 0x400u) {
                 if (func_08AC7508(game, ring) == 0u) continue;
                 gt_libc_memset(game, out + channels * filled * 2u, 0u, channels * (0x400u - filled) * 2u);

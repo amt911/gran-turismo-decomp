@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
@@ -31,23 +32,25 @@ void release_counted(Game &game, u32 text, u32 slot) {
 // 0x130 run and 0x08A7DE18(member, 0x08A7BCC0(handle)) ends. v0 = 1 when accepted, else 0.
 GT_FUNCTION(0x089CA288u, func_089CA288, Void, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089CA288_1> holder, u32 a2, Ptr<Object_089C8818_2> a3)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(0xCu);
-    const u32 handle_slot = frame.at(0x10u);
-    func_089C8818(game, text, a2, a3);
-    func_08A69654(game, frame.at(4u), text);
+    GT_LOCAL(Object_08A69654, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, text, 0xCu);
+    GT_LOCAL(u32, handle_slot, 0x10u);
+    func_089C8818(game, address_of(text), a2, a3);
+    func_08A69654(game, &local_4, address_of(text));
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, block, frame.at(4u));
-    put(game, frame.at(8u), block);
-    func_08A76AB4(game, handle_slot, frame.at(8u));
-    func_08A69D68(game, frame.at(4u));
+    func_08A7E914(game, block, &local_4.f0);
+    local_8 = block;
+    func_08A76AB4(game, &handle_slot, address_of(local_8));
+    func_08A69D68(game, &local_4.f0);
     func_089C843C(game, self);
-    if (func_089C9CE4(game, text, pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
-        Ptr<Object_08808D54> handle = word(game, handle_slot);
+    if (func_089C9CE4(game, &text, pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
+        Ptr<Object_08808D54> handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
         func_08A7CE50(game, handle, pointer_cast<Object_08A7CE50_1>(holder));
         Ptr<Object_08808D54> member = self->f30.fC;
         if (member == 0u) gt_core_null_object_check(game);
-        func_08A7CE50(game, member, handle_slot);
+        func_08A7CE50(game, member, pointer_cast<Object_08A7CE50_1>(&handle_slot));
         u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0x12Cu, {object});
@@ -56,13 +59,13 @@ GT_FUNCTION(0x089CA288u, func_089CA288, Void, (Game &game, Ptr<Object_089C4FD4> 
         call_virtual(game, object, 0x130u, {object});
         member = self->f30.fC;
         if (member == 0u) gt_core_null_object_check(game);
-        handle = word(game, handle_slot);
+        handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
         func_08A7DE18(game, member, func_08A7BCC0(game, handle));
     }
     func_089C83A4(game, self);
-    gt_core_holder_destroy(game, handle_slot);
-    release_counted(game, word(game, text), frame.at(0u));
+    gt_core_holder_destroy(game, &handle_slot);
+    release_counted(game, text, frame.at(0u));
 }
 
 } // namespace gt::game

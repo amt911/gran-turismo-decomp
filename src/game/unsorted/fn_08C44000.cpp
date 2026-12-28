@@ -1110,10 +1110,11 @@ GT_FUNCTION(0x08C46744u, func_08C46744, Void, (Game &game, Ptr<Vector4> out, Ptr
 // Branches: none, the function is straight-line.
 GT_FUNCTION(0x08C4677Cu, func_08C4677C, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector4> other)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
     const float length = func_08C46364(game, other, other);
     const float root = std::sqrt(length);
-    put_float(game, frame.at(0u), 1.0f / root);
-    func_08C46744(game, self, other, frame.at(0u));
+    local_0 = 1.0f / root;
+    func_08C46744(game, self, other, &local_0);
 }
 
 GT_FUNCTION(0x08C467D4u, func_08C467D4, Word, (Game &, Ptr<Vector4> first)) {
@@ -1298,6 +1299,8 @@ GT_FUNCTION(0x08C47104u, func_08C47104, Word, (Game &game, Ptr<Object_08C470F4> 
 // grow path.
 GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> self, Ptr<Object_08C47728_1> position, Ptr<Object_08C47728_2> value)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u16, local_8, 8u);
     const Ptr<Object_08C47728_end> end = self->f4;
     if (end == self->f8) {
         const Ptr<Object_08C470A4> begin = self->f0;
@@ -1335,8 +1338,8 @@ GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> 
     const Ptr<Object_08C47728_destination> destination = self->f4 - 6u;
     const u32 shifts = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>((destination - position))) >> 1))) * static_cast<s64>((-1431655765)));
     self->f4 = self->f4 + 6u;  // the asm bumps the end before reading the value
-    put(game, frame.at(0x04u), value->f0);
-    put16(game, frame.at(0x08u), value->f4);
+    local_4 = value->f0;
+    local_8 = value->f4;
     if (static_cast<s32>(shifts) > 0) {
         u32 source = destination;
         u32 target = destination;
@@ -1348,8 +1351,8 @@ GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> 
             target -= 6u;
         }
     }
-    position->f0 = word(game, frame.at(0x04u));
-    position->f4 = u16_at(game, frame.at(0x08u));
+    position->f0 = local_4;
+    position->f4 = local_8;
 }
 
 // func_08C47DFC(out, state, args) -> out, after: state[1] (count) decremented; v = the halfword at args[2] + 4 is recorded (as state's halfword +0

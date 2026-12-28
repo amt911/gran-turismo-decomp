@@ -141,23 +141,24 @@ GT_FUNCTION(0x089282E0u, func_089282E0, Void, (Game &game, Ptr<Object_0891FC34_3
 // otherwise the float at +0xA8 of its record (0x089277B4).
 GT_FUNCTION(0x08928794u, func_08928794, Float, (Game &game, Ptr<Object_0891FC34_3> object)) {
     GT_FRAME(0x40u);
-    const u32 offset_vector = frame.at(8u);
+    GT_LOCAL(Object_08926AB8_1, local_14, 0x14u);
+    GT_LOCAL(Object_08917F78, offset_vector, 8u);
     if (func_089277BC(game, object) != 3u) {
         const Ptr<Object_08928794_record> record = func_089277B4(game, object);
         return record->fA8;
     }
     for (u32 offset = 0x14u; offset <= 0x20u; offset += 4u) put(game, frame.at(offset), 0u);
     const Ptr<Object_08926AB8> record = func_089277B4(game, object);
-    func_08926AB8(game, record, frame.at(0x14u));
-    func_08928194(game, offset_vector, pointer_cast<Object_08928194_1>(object));
-    const float x = float_at(game, frame.at(8u)) - float_at(game, frame.at(0x14u));
-    const float y = float_at(game, frame.at(0xCu)) - float_at(game, frame.at(0x18u));
-    const float z = float_at(game, frame.at(0x10u)) - float_at(game, frame.at(0x1Cu));
-    put_float(game, frame.at(8u), x);
-    put_float(game, frame.at(0xCu), y);
-    put_float(game, frame.at(0x10u), z);
+    func_08926AB8(game, record, &local_14);
+    func_08928194(game, &offset_vector, pointer_cast<Object_08928194_1>(object));
+    const float x = offset_vector.f0 - local_14.f0;
+    const float y = offset_vector.f4 - local_14.f4;
+    const float z = offset_vector.f8 - local_14.f8;
+    offset_vector.f0 = x;
+    offset_vector.f4 = y;
+    offset_vector.f8 = z;
     put_float(game, frame.at(4u), 1.0f);
-    const float square = func_08B4A720(game, offset_vector);
+    const float square = func_08B4A720(game, pointer_cast<Vector3>(&offset_vector));
     const float reach = std::sqrt(square) - 2.0f;
     const float floor = float_at(game, frame.at(4u));
     return floor < reach ? reach : floor;
@@ -309,6 +310,7 @@ GT_FUNCTION(0x08930338u, func_08930338, Word, (Game &game, u32 name_low, u32 nam
 // 0x08936584) and answers what 0x089365F8 says about it; 0 when there is no id.
 GT_FUNCTION(0x08930918u, func_08930918, Word, (Game &game, Ptr<Object_08838DA8_1> object)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_0880D054_2, local_18, 0x18u);
     Ptr<Object_089364AC> list = func_089363FC(game);
     u64 id = func_089364AC(game, list, object, 0u);
     u32 low = static_cast<u32>(id);
@@ -331,7 +333,7 @@ GT_FUNCTION(0x08930918u, func_08930918, Word, (Game &game, Ptr<Object_08838DA8_1
         high = word(game, frame.at(4u));
     }
     list = func_089363FC(game);
-    func_08936584(game, list, 0u, low, high, frame.at(0x18u));
+    func_08936584(game, list, 0u, low, high, &local_18);
     list = func_089363FC(game);
     return func_089365F8(game, list, 0u, low, high);
 }

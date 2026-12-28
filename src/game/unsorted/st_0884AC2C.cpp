@@ -116,12 +116,12 @@ GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 a2
 // else builds a value from them and stores it in *a0.
 GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884EFAC_3> source)) {
     GT_FRAME(0x40u);
-    const u32 holder = frame.at(0xCu);
-    func_0884D660(game, holder, a1);
-    const u32 object = word(game, holder);
+    GT_LOCAL(u32, holder, 0xCu);
+    func_0884D660(game, &holder, a1);
+    const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884D3D8(game, object);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     if (mode > 0) {
         const u32 subject = source->f0;
         if (subject == 0u) gt_core_null_object_check(game);
@@ -132,13 +132,13 @@ GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 outp
         release_string_016(game.rt, game.ctx, word(game, text), frame.at(1u));
     } else {
         const u32 record = func_08896FB0(game, converted);
-        const u32 text = frame.at(4u);
-        const u32 value = frame.at(8u);
-        func_08B85EB8(game, text, record + 0x80u, frame.at(2u));
-        func_08A6D2D4(game, value, text);
-        if (output != value) gt_core_holder_reset(game, output, word(game, value));
-        gt_core_holder_destroy(game, value);
-        release_string_016(game.rt, game.ctx, word(game, text), frame.at(0u));
+        GT_LOCAL(u32, text, 4u);
+        GT_LOCAL(u32, value, 8u);
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), record + 0x80u, frame.at(2u));
+        func_08A6D2D4(game, &value, &text);
+        if (output != address_of(value)) gt_core_holder_reset(game, output, value);
+        gt_core_holder_destroy(game, &value);
+        release_string_016(game.rt, game.ctx, text, frame.at(0u));
     }
 }
 

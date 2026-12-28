@@ -163,7 +163,8 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
     const s32 time = static_cast<s32>(time_arg);
     if (text == 0u) return;
     GT_FRAME(0x50u);
-    put(game, frame.at(0u), unsigned_tail);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = unsigned_tail;
     const u32 slots = sign_mode != 0u ? 0x14u : 0x12u;
     const s32 rest = std::max(time, -time);  // INT32_MIN stays INT32_MIN, as `max`
     const Ptr<Object_08811684_font> font = address_of(self->f224);
@@ -263,7 +264,7 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
             glyph(0x12u, base);
             func_089DAEA0(game, text, 0x12u, sign_x, 0.0f, 9.0f, 16.0f);
         }
-        tail = time < 0 ? signed_tail.address : word(game, frame.at(0u));
+        tail = time < 0 ? signed_tail.address : local_0;
     }
     frame.close();
     return func_089DB5CC(game, text, tail);
@@ -276,9 +277,9 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
 GT_FUNCTION(0x08811D30u, func_08811D30, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_08811D30_3> pair)) {
     if (signed_of(a2) < 2) return;
     GT_FRAME(0x30u);
-    const u32 source = frame.at(0u);
-    func_0880F0C0(game, source, a1);
-    const Ptr<Object_08811D30_owner> owner = word(game, source);
+    GT_LOCAL(Object_0880F0C0, source, 0u);
+    func_0880F0C0(game, &source, a1);
+    const Ptr<Object_08811D30_owner> owner = source.f0;
     if (owner == 0u) gt_core_null_object_check(game);
     u32 object = pair->f0;
     const Ptr<Object_08811684> record = owner->fE8;
@@ -295,7 +296,7 @@ GT_FUNCTION(0x08811D30u, func_08811D30, Void, (Game &game, u32, u32 a1, u32 a2, 
         const Ptr<Object_08811684_3> table = record->f23C;
         func_08811684(game, record, record->f58, second, table + 0x40u, table + 0x60u, 1u);
     }
-    gt_core_holder_destroy(game, source);
+    gt_core_holder_destroy(game, &source.f0);
 }
 
 // Lays out one key of an on-screen keyboard on the window self[0x48] (nothing when null): prepares the window (4 slots)

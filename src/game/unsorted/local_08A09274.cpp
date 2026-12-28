@@ -34,32 +34,37 @@ u32 assign_bool_582(Game &game, u32 target, u32 slot, u32 value) {
 // Writes the path's name (mode 0) or passes it to the owner object (mode 1); source is forwarded to the name lookup.
 GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_08A09274_3> args)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     const auto release = [&](u32 data) {
         if (data - 0xCu != 0x08D74FD0u) {
             if (s32(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, data - 0xCu);
         }
     };
     if (mode == 0u) {
-        func_08A08228(game, frame.at(0xCu), source);
-        const Ptr<Object_08A08384_1> name = word(game, frame.at(0xCu));
+        func_08A08228(game, address_of(local_C), source);
+        const Ptr<Object_08A08384_1> name = local_C;
         if (name == 0u) gt_core_null_object_check(game);
-        func_08A08384(game, frame.at(0x10u), name);
-        func_08A6D2D4(game, frame.at(0x14u), frame.at(0x10u));
-        if (out != frame.at(0x14u)) gt_core_holder_reset(game, out, word(game, frame.at(0x14u)));
-        gt_core_holder_destroy(game, frame.at(0x14u));
-        release(word(game, frame.at(0x10u)));
-        return gt_core_holder_destroy(game, frame.at(0xCu));
+        func_08A08384(game, address_of(local_10), name);
+        func_08A6D2D4(game, &local_14, &local_10);
+        if (out != address_of(local_14)) gt_core_holder_reset(game, out, local_14);
+        gt_core_holder_destroy(game, &local_14);
+        release(local_10);
+        return gt_core_holder_destroy(game, &local_C);
     }
     if (mode == 1u) {
-        func_08A08228(game, frame.at(8u), source);
-        const u32 owner = word(game, frame.at(8u));
+        func_08A08228(game, address_of(local_8), source);
+        const u32 owner = local_8;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        call_virtual(game, object, 0xCu, {frame.at(4u), object});
-        func_08A07468(game, owner, frame.at(4u));
-        release(word(game, frame.at(4u)));
-        return gt_core_holder_destroy(game, frame.at(8u));
+        call_virtual(game, object, 0xCu, {address_of(local_4), object});
+        func_08A07468(game, owner, address_of(local_4));
+        release(local_4);
+        return gt_core_holder_destroy(game, &local_8);
     }
     return 1u;
 }

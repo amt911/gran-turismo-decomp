@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B8A338 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08B8.hpp"
@@ -91,18 +93,19 @@ GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> 
 // 0x08A7C5C8(a0, pointer) and destroys the pointer.
 GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32 value)) {
     GT_FRAME(0x30u);
-    const u32 name = frame.at(8u);
-    const u32 holder = frame.at(4u);
-    func_08A69B3C(game, name, a1);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A69B3C, name, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
+    func_08A69B3C(game, &name, a1);
     const Ptr<Object_08B8D388> object = func_08A5BC20(game, 0x18u, 4u);
-    func_08A98220(game, address_of(object->f0), name);
+    func_08A98220(game, address_of(object->f0), address_of(name));
     object->f0 = 0x08CBEB68u;
     object->f14 = value;
-    func_08A69D68(game, name);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, holder, frame.at(0u));
-    func_08A7C5C8(game, owner, holder);
-    return gt_core_holder_destroy(game, holder);
+    func_08A69D68(game, &name.f0);
+    local_0 = object;
+    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A7C5C8(game, owner, &holder);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Deleting destructor of a0: calls virtual +4 of the child at +0x38 (when set), runs the base destructor 0x08A7D4E4 and frees the
@@ -196,6 +199,7 @@ GT_FUNCTION(0x08B92AA4u, func_08B92AA4, Word, (Game &game, Ptr<Object_08B92AA4> 
 // goes to the front, any other is inserted by 0x08B92A3C.
 GT_FUNCTION(0x08B92C28u, func_08B92C28, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B92A3C_1, local_0, 0u);
     if (first == end) return;
     for (u32 next = first + 8u; next != end; next += 8u) {
         const float key = float_at(game, next);
@@ -218,9 +222,9 @@ GT_FUNCTION(0x08B92C28u, func_08B92C28, Void, (Game &game, Ptr<Object_08B92C28> 
             first->f4 = tag;
             first->f0 = key;
         } else {
-            put(game, frame.at(4u), tag);
-            put_float(game, frame.at(0u), key);
-            func_08B92A3C(game, next, frame.at(0u));
+            local_0.f4 = tag;
+            local_0.f0 = key;
+            func_08B92A3C(game, next, &local_0);
         }
     }
 }
@@ -230,15 +234,16 @@ GT_FUNCTION(0x08B92C28u, func_08B92C28, Void, (Game &game, Ptr<Object_08B92C28> 
 GT_FUNCTION(0x08B92D1Cu, func_08B92D1C, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
     {
         GT_FRAME(0x20u);
+        GT_LOCAL(Object_08B92A3C_1, local_0, 0u);
         if ((signed_of(end - first) >> 3) >= 17) {
             const Ptr<Object_08B92A3C> middle = address_of(first->f80);
             func_08B92C28(game, first, middle);
             for (Ptr<Object_08B92A3C> next = middle; next != end; ++next) {
                 const u32 high = next->f4;
                 const u32 low = bits(next->f0);
-                put(game, frame.at(0u), low);
-                put(game, frame.at(4u), high);
-                func_08B92A3C(game, next, frame.at(0u));
+                bits(local_0.f0) = low;
+                local_0.f4 = high;
+                func_08B92A3C(game, next, &local_0);
             }
             return;
         }
@@ -250,6 +255,7 @@ GT_FUNCTION(0x08B92D1Cu, func_08B92D1C, Void, (Game &game, Ptr<Object_08B92C28> 
 // into the smaller heap.
 GT_FUNCTION(0x08B92DB0u, func_08B92DB0, Void, (Game &game, Ptr<Object_08B929A0> first, u32 last)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B92850_3, local_0, 0u);
     s32 bytes = signed_of(last - first);
     if ((bytes >> 3) < 2) {
         return;
@@ -260,14 +266,14 @@ GT_FUNCTION(0x08B92DB0u, func_08B92DB0, Void, (Game &game, Ptr<Object_08B929A0> 
         const u32 tag = Ptr<Object_08B929A0_1>(last)->f4;
         const float key = Ptr<Object_08B929A0_1>(last)->f0;
         const u32 top_low = bits(first->f0);
-        put(game, frame.at(4u), tag);
-        put_float(game, frame.at(0u), key);
+        local_0.f4 = tag;
+        local_0.f0 = key;
         const u32 top_high = first->f4;
         bits(Ptr<Object_08B929A0_1>(last)->f0) = top_low;
         Ptr<Object_08B929A0_1>(last)->f4 = top_high;
         bytes -= 8;
         count = bytes >> 3;
-        func_08B92850(game, pointer_cast<Object_08B92790>(first), 0u, static_cast<u32>(count), frame.at(0u));
+        func_08B92850(game, pointer_cast<Object_08B92790>(first), 0u, static_cast<u32>(count), &local_0);
     } while (count >= 2);
 }
 

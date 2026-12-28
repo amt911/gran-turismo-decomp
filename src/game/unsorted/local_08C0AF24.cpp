@@ -15,23 +15,24 @@ namespace {
 // 0x08A85B1C or float through 0x08A87EEC) and both temporaries are released.
 u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder, u32 first, u32 builder, bool float_result) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 index = word(game, holder + 4u);
     const u32 offset = word(game, holder);
-    call_address(game, first, {frame.at(0), a1, a2, a3});
-    const u32 base = word(game, frame.at(0));
+    call_address(game, first, {address_of(local_0), a1, a2, a3});
+    const u32 base = local_0;
     const u32 half = static_cast<u32>(static_cast<s32>(index) >> 1);
     const u32 address = base + half;
     const u32 target = (index & 1u) != 0u ? word(game, word(game, address) + offset) : offset;
-    const u32 temporary = frame.at(4);
+    GT_LOCAL(u32, temporary, 4u);
     const GuestResult result = call_address(game, target, {address});
     if (float_result) {
-        call_address(game, builder, {temporary}, {result.f0});
+        call_address(game, builder, {address_of(temporary)}, {result.f0});
     } else {
-        call_address(game, builder, {temporary, result.v0});
+        call_address(game, builder, {address_of(temporary), result.v0});
     }
-    if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
-    gt_core_holder_destroy(game, temporary);
-    return gt_core_holder_destroy(game, frame.at(0));
+    if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
+    gt_core_holder_destroy(game, &temporary);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

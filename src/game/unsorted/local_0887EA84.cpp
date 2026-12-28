@@ -30,7 +30,7 @@ enum class Field { UnsignedHalf, SignedHalf, SignedByte, Word };
 // the frame itself, and `release` runs on the frame. A zero divisor leaves HI/LO unspecified on the PSP; drafted as 0.
 u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guard, u32 slot, Field field, bool is_signed, bool remainder, u32 callee) {
     GT_FRAME(0x30u);
-    const u32 sp = frame.at(0u);
+    GT_LOCAL(u32, sp, 0u);
 
     u32 object = word(game, pointer);
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -63,9 +63,9 @@ u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guar
             result = remainder ? numerator % divisor : numerator / divisor;
         }
     }
-    call_address(game, callee, {sp, result});
-    if (out != sp) (void)gt_core_holder_reset(game, out, word(game, sp));
-    return gt_core_holder_destroy(game, sp);
+    call_address(game, callee, {address_of(sp), result});
+    if (out != address_of(sp)) (void)gt_core_holder_reset(game, out, sp);
+    return gt_core_holder_destroy(game, &sp);
 }
 
 } // namespace

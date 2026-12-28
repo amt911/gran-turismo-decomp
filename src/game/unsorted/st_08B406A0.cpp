@@ -142,8 +142,9 @@ GT_FUNCTION(0x08B42310u, func_08B42310, Void, (Game &game, Ptr<Object_08B08450> 
 // Fills a 0x30-byte frame block with 0x08B3FF44 (a2 masked to 16 bits) and passes it to the virtual +0x34 of self.
 GT_FUNCTION(0x08B425D8u, func_08B425D8, Word, (Game &game, Ptr<Object_08B08450> self, u32 arg_a1, u32 arg_a2)) {
     GT_FRAME(0x30u);
-    func_08B3FF44(game, frame.at(0u), arg_a1, arg_a2 & 0xFFFFu);
-    return call_virtual(game, self, 0x34u, {self, frame.at(0u)}).v0;
+    GT_LOCAL(u8, local_0, 0u);
+    func_08B3FF44(game, &local_0, arg_a1, arg_a2 & 0xFFFFu);
+    return call_virtual(game, self, 0x34u, {self, address_of(local_0)}).v0;
 }
 
 } // namespace gt::game

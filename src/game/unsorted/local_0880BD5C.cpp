@@ -38,16 +38,17 @@ enum class Report { Word, Float };
 // $f12) and handed to `out` by `finish`, then the temporary is released; the asm leaves v0 = out.
 void report_holder(Game &game, u32 out, u32 a1, u32 slot, Report reported, u32 message, u32 finish) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 holder = word(game, a1);
     if (holder == 0u) gt_core_null_object_check(game);
     const GuestResult answer = call_virtual(game, holder, slot, {holder});
     if (reported == Report::Float) {
-        adhoc_new_float_object(game, frame.at(0u), answer.f0);
+        adhoc_new_float_object(game, address_of(local_0), answer.f0);
     } else {
-        adhoc_new_integer_object(game, frame.at(0u), answer.v0);
+        adhoc_new_integer_object(game, address_of(local_0), answer.v0);
     }
-    call_address(game, finish, {out, frame.at(0u)});
-    gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, finish, {out, address_of(local_0)});
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -80,8 +80,9 @@ u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
 // f0 = object->0x24 * frame[0] + object->0x28 * frame[4].
 GT_FUNCTION(0x088F121Cu, func_088F121C, Float, (Game &game, Ptr<Object_088F121C> object)) {
     GT_FRAME(0x20u);
-    func_08B498AC(game, frame.at(4u), frame.at(0u), object->f34);
-    const float first = float_at(game, frame.at(0u));
+    GT_LOCAL(float, local_0, 0u);
+    func_08B498AC(game, frame.at(4u), &local_0, object->f34);
+    const float first = local_0;
     const float second = float_at(game, frame.at(4u));
     const float first_product = psp_mul_first(object->f24, first);
     const float second_product = psp_mul_first(object->f28, second);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B09D50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
@@ -189,6 +190,7 @@ GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 a0, u32 a1, Ptr<u
     Ptr<Object_0880D054_2> result = 0u;
     {
         GT_FRAME(0x1850u);
+        GT_LOCAL(Object_08B24DA4, local_0, 0u);
         const Ptr<Object_0880D054_2> record = func_08B0B34C(game, a0, a1, address_of(size->f0));
         result = record;
         if (record != 0u) {
@@ -197,8 +199,8 @@ GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 a0, u32 a1, Ptr<u
             } else {
                 const u32 length = 0u - unaligned_word(game, record + 4u);
                 const Ptr<Object_0880D054_2> block = static_cast<u32>(gt_libc_memalign(game, 0x10u, length));
-                func_08B26B74(game, frame.at(0u), block, record, 1u);
-                func_08B24DB4(game, frame.at(0u));
+                func_08B26B74(game, &local_0, block, record, 1u);
+                func_08B24DB4(game, &local_0);
                 *okay = 1u;
                 if (size != 0u) size->f0 = length;
                 result = block;

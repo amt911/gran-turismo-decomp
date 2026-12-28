@@ -60,7 +60,8 @@ GT_FUNCTION(0x08B24AE8u, func_08B24AE8, Word, (Game &game, Ptr<Object_08B245FC_1
 // v0 = the last rank seen (-1 when nothing was built).
 GT_FUNCTION(0x08B26EB8u, func_08B26EB8, Word, (Game &game, Ptr<Object_08B26C84> self, s32 order, u32 size)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0x0u), size);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = size;
     s32 block = static_cast<s32>(func_08B26D94(game, self, static_cast<u32>(order)));
     if (block < 0) {
         self->fE = 1u;
@@ -95,7 +96,7 @@ GT_FUNCTION(0x08B26EB8u, func_08B26EB8, Word, (Game &game, Ptr<Object_08B26C84> 
             } while (next >= 0);
             if (order != following) {
                 const u32 needed = func_08B26E14(game, self, static_cast<u32>(block), 0u);
-                if (word(game, frame.at(0x0u)) < needed) {
+                if (local_0 < needed) {
                     block = static_cast<s32>(func_08B26D94(game, self, static_cast<u32>(order)));
                     if (block < 0) {
                         self[order].fE = 1u;

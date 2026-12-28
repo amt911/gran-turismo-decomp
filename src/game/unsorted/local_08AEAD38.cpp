@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -38,23 +39,23 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     constexpr u32 kDebugFile = 0x08C91F50u;
     GT_FRAME(0x50u);
     // Setting slots in the frame.
-    const u32 list_count = frame.at(0x0u);
-    const u32 stream_count = frame.at(0x4u);
-    const u32 voices_a = frame.at(0x8u);
-    const u32 voices_b = frame.at(0xCu);
-    const u32 extra_count = frame.at(0x10u);
-    const u32 list_size = frame.at(0x14u);
-    const u32 first_size = frame.at(0x18u);
-    const u32 second_size = frame.at(0x1Cu);
-    const u32 two_lists = frame.at(0x20u);
-    const u32 second_rate = frame.at(0x24u);
+    GT_LOCAL(Object_08AD8960_2, list_count, 0u);
+    GT_LOCAL(Object_08AD8960_2, stream_count, 4u);
+    GT_LOCAL(Object_08AD8960_2, voices_a, 8u);
+    GT_LOCAL(Object_08AD8960_2, voices_b, 0xCu);
+    GT_LOCAL(Object_08AD8960_2, extra_count, 0x10u);
+    GT_LOCAL(Object_08AD8960_2, list_size, 0x14u);
+    GT_LOCAL(Object_08AD8960_2, first_size, 0x18u);
+    GT_LOCAL(Object_08AD8960_2, second_size, 0x1Cu);
+    GT_LOCAL(Object_08AD8960_2, two_lists, 0x20u);
+    GT_LOCAL(Object_08AD8960_2, second_rate, 0x24u);
 
-    put(game, stream_count, 0x100u);
-    put(game, list_size, 0x10u);
-    put(game, second_rate, 0x3E8u);
-    put(game, list_count, 0u);
-    put(game, extra_count, 0u);
-    put(game, two_lists, 1u);
+    stream_count.f0 = 0x100u;
+    list_size.f0 = 0x10u;
+    second_rate.f0 = 0x3E8u;
+    list_count.f0 = 0u;
+    extra_count.f0 = 0u;
+    two_lists.f0 = 1u;
     gt_libc_memset(game, kBlock, 0u, 0x568u);
     put(game, kBlock + 0x4BCu, 1u);
     put(game, kBlock + 0xCu, 0xFFFFFFFFu);
@@ -64,25 +65,25 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     };
     setting(0x08C91DECu, kBlock + 0x4u, 1u);
     setting(0x08C91E00u, kBlock + 0x498u, 1u);
-    setting(0x08C91E10u, list_count, 0x20u);
-    setting(0x08C91E24u, stream_count, 0x100u);
-    setting(0x08C91E38u, voices_a, 2u);
-    setting(0x08C91E4Cu, voices_b, 2u);
-    setting(0x08C91E60u, extra_count, word(game, voices_a) + word(game, voices_b));
+    setting(0x08C91E10u, &list_count, 0x20u);
+    setting(0x08C91E24u, &stream_count, 0x100u);
+    setting(0x08C91E38u, &voices_a, 2u);
+    setting(0x08C91E4Cu, &voices_b, 2u);
+    setting(0x08C91E60u, &extra_count, voices_a.f0 + voices_b.f0);
     setting(0x08C91E74u, kBlock + 0x46Cu, 0x10u);
     setting(0x08C91E84u, kBlock + 0x468u, 1u);
     setting(0x08C91E94u, kBlock + 0x470u, 0xC000u);
     setting(0x08C91EA8u, kBlock + 0x4D8u, 0u);
-    setting(0x08C91EB8u, list_size, 0x10u);
-    setting(0x08C91EC8u, first_size, 0u);
-    setting(0x08C91ED8u, second_size, 1u);
-    setting(0x08C91EE8u, two_lists, 0u);
-    setting(0x08C91EFCu, second_rate, 0x3E8u);
+    setting(0x08C91EB8u, &list_size, 0x10u);
+    setting(0x08C91EC8u, &first_size, 0u);
+    setting(0x08C91ED8u, &second_size, 1u);
+    setting(0x08C91EE8u, &two_lists, 0u);
+    setting(0x08C91EFCu, &second_rate, 0x3E8u);
     setting(0x08C91F10u, kBlock + 0x94u, 0x4000u);
     setting(0x08C91F24u, kBlock + 0x30u, 1u);
 
-    const s32 wanted = static_cast<s32>(word(game, list_count));
-    put(game, list_count, wanted < 0 ? 0u : static_cast<u32>(wanted < 0x20 ? wanted : 0x20));
+    const s32 wanted = static_cast<s32>(list_count.f0);
+    list_count.f0 = wanted < 0 ? 0u : static_cast<u32>(wanted < 0x20 ? wanted : 0x20);
 
     const s32 mode = static_cast<s32>(word(game, kBlock + 0x30u));
     if (mode == 0) {
@@ -116,41 +117,41 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     }
         return teardown_block(game);
     }
-    if (func_08AEE144(game, handle, word(game, extra_count)) == 0u ||
+    if (func_08AEE144(game, handle, extra_count.f0) == 0u ||
         func_08AEFE28(game, handle) == 0u) {
         return teardown_block(game);
     }
     if (word(game, kBlock + 0x498u) != 0u &&
-        func_08AEC030(game, word(game, list_count), word(game, stream_count)) == 0u) {
+        func_08AEC030(game, list_count.f0, stream_count.f0) == 0u) {
         return teardown_block(game);
     }
     if (word(game, kBlock + 0x468u) != 0u &&
-        func_08AEC8C0(game, word(game, extra_count), word(game, voices_a), word(game, voices_b)) == 0u) {
+        func_08AEC8C0(game, extra_count.f0, voices_a.f0, voices_b.f0) == 0u) {
         return teardown_block(game);
     }
-    if (func_08AE942C(game, word(game, list_count) + word(game, extra_count)) == 0u) {
+    if (func_08AE942C(game, list_count.f0 + extra_count.f0) == 0u) {
         return teardown_block(game);
     }
 
     const u32 first_end = func_08AE9540(game, 0u, 0u, 0u);
-    const u32 second_end = first_end + func_08AE9540(game, 1u, first_end, word(game, list_count));
-    func_08AE9540(game, 2u, second_end, word(game, extra_count));
+    const u32 second_end = first_end + func_08AE9540(game, 1u, first_end, list_count.f0);
+    func_08AE9540(game, 2u, second_end, extra_count.f0);
     put(game, kBlock + 0x9Cu, func_08AE9528(game));
     put(game, kBlock + 0xA0u, func_08AE9534(game));
-    for (s32 index = 0; index < static_cast<s32>(word(game, list_count)); ++index) {
+    for (s32 index = 0; index < static_cast<s32>(list_count.f0); ++index) {
         const Ptr<Object_08AEAD38_entry> entry = static_cast<u32>(index) * 0x38u + word(game, kBlock + 0x9Cu);
         entry->f1C = static_cast<u32>(index);
     }
     put(game, kBlock + 0x90u, 1u);
 
-    if (word(game, two_lists) != 0u) {
-        if (func_08AEBB0C(game, kBlock + 0x3Cu, 1u, word(game, list_size), word(game, first_size), word(game, stream_count), 0u, 0u) == 0u ||
-            func_08AEBB0C(game, kBlock + 0x64u, 2u, word(game, list_size), word(game, second_size), 0x400u, 1u, word(game, second_rate)) == 0u) {
+    if (two_lists.f0 != 0u) {
+        if (func_08AEBB0C(game, kBlock + 0x3Cu, 1u, list_size.f0, first_size.f0, stream_count.f0, 0u, 0u) == 0u ||
+            func_08AEBB0C(game, kBlock + 0x64u, 2u, list_size.f0, second_size.f0, 0x400u, 1u, second_rate.f0) == 0u) {
             return teardown_block(game);
         }
         put(game, kBlock + 0x8Cu, 2u);
     } else {
-        if (func_08AEBB0C(game, kBlock + 0x3Cu, 0u, word(game, list_size), word(game, first_size), word(game, stream_count), 0u, 0u) == 0u) {
+        if (func_08AEBB0C(game, kBlock + 0x3Cu, 0u, list_size.f0, first_size.f0, stream_count.f0, 0u, 0u) == 0u) {
             return teardown_block(game);
         }
         put(game, kBlock + 0x8Cu, 1u);

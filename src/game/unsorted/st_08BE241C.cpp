@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BE241C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
@@ -195,35 +196,40 @@ GT_FUNCTION(0x08BE8C18u, func_08BE8C18, Word, (Game &game, Ptr<Object_08BE8C18> 
 // Passes a stack copy of the two floats at `source` to 0x089762F4 for the object. Returns the object.
 GT_FUNCTION(0x08BE90D8u, func_08BE90D8, Void, (Game &game, u32 object, Ptr<Object_08BE90D8_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_089762F4_1, local_0, 0u);
     const u32 x = source->f0;
     const u32 y = source->f4;
-    put(game, frame.at(4u), y);
-    put(game, frame.at(0u), x);
-    func_089762F4(game, object, frame.at(0u));
+    bits(local_0.f4) = y;
+    bits(local_0.f0) = x;
+    func_089762F4(game, object, &local_0);
 }
 
 // Calls 0x08969D2C with pointers to stack copies of the two floats at a1 (first, then second).
 GT_FUNCTION(0x08BE9188u, func_08BE9188, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08BE9188_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const u32 x = source->f0;
     const u32 y = source->f4;
-    put(game, frame.at(4u), x);
-    put(game, frame.at(0u), y);
-    func_08969D2C(game, object, frame.at(4u), frame.at(0u), 0u, 0u);
+    bits(local_4) = x;
+    bits(local_0) = y;
+    func_08969D2C(game, object, &local_4, &local_0, 0u, 0u);
 }
 
 // Calls 0x08969D2C with only its second pointer set, to a stack copy of the float argument.
 GT_FUNCTION(0x08BE91C0u, func_08BE91C0, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), bits_of(value));
-    func_08969D2C(game, object, 0u, frame.at(0u), 0u, 0u);
+    GT_LOCAL(float, local_0, 0u);
+    bits(local_0) = bits_of(value);
+    func_08969D2C(game, object, 0u, &local_0, 0u, 0u);
 }
 
 // Calls 0x08969D2C with only its first pointer set, to a stack copy of the float argument.
 GT_FUNCTION(0x08BE91ECu, func_08BE91EC, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), bits_of(value));
-    func_08969D2C(game, object, frame.at(0u), 0u, 0u, 0u);
+    GT_LOCAL(float, local_0, 0u);
+    bits(local_0) = bits_of(value);
+    func_08969D2C(game, object, &local_0, 0u, 0u, 0u);
 }
 
 } // namespace gt::game

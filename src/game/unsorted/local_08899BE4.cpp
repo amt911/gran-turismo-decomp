@@ -95,6 +95,8 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
     const u32 byte_a = a4 & 0xFFu;
     const u32 byte_b = a5 & 0xFFu;
     GT_FRAME(0x9E0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     put(game, frame.at(0x9A0u), first);
     put(game, frame.at(0x9A4u), second);
     put(game, frame.at(0x9A8u), byte_a);
@@ -120,8 +122,8 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
             const u32 hit = gt_libc_memcmp(game, frame.at(0x10u), pattern, 6u);
             cursor += 0x98u;
             if (hit != 0u) {
-                put(game, frame.at(0u), word(game, frame.at(0x9ACu)));
-                put(game, frame.at(4u), 0u);
+                local_0 = word(game, frame.at(0x9ACu));
+                local_4 = 0u;
                 const u32 result = func_08B30660(game, object, pattern, pair_low, pair_high, pass_through, word(game, frame.at(0x9A0u)), word(game, frame.at(0x9A4u)), word(game, frame.at(0x9A8u)));
                 matched += static_cast<s32>((result < 1u ? 1u : 0u));
             }
@@ -130,8 +132,8 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
     }
     const u32 low = word(game, object + 0xA8u) | 1u;
     const u32 high = word(game, object + 0xACu);
-    put(game, frame.at(0u), word(game, frame.at(0x9ACu)));
-    put(game, frame.at(4u), 0u);
+    local_0 = word(game, frame.at(0x9ACu));
+    local_4 = 0u;
     const u32 result = func_08B30660(game, object, entries, low, high, pass_through, word(game, frame.at(0x9A0u)), word(game, frame.at(0x9A4u)), word(game, frame.at(0x9A8u)));
     return result != 0u ? 1u : 0u;
 }
@@ -142,7 +144,8 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
 // flag 1); no answer gives 1.
 u32 query_flagged_entries(Game &game, u32 table, u32 mode, u32 base, u32 other, u32 extra) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0u), extra);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = extra;
     if (base == extra && word(game, table + 4u) == word(game, other + 4u)) {
         return 6u;
     }
@@ -167,7 +170,7 @@ u32 query_flagged_entries(Game &game, u32 table, u32 mode, u32 base, u32 other, 
             }
             if (!skip) {
                 const u32 object = word(game, object_cursor);
-                const u32 answer = call_pointer(game, word(game, word(game, object) + 0x20u), {object, mode, base + offset, other, word(game, frame.at(0u))}).v0;
+                const u32 answer = call_pointer(game, word(game, word(game, object) + 0x20u), {object, mode, base + offset, other, local_0}).v0;
                 if (!(static_cast<s32>(answer) < 4)) {
                     return direct ? (answer | 1u) : answer;
                 }
@@ -190,6 +193,7 @@ u32 query_flagged_entries(Game &game, u32 table, u32 mode, u32 base, u32 other, 
 // checked object whose virtual +0x30 decides: non-zero returns that index, zero goes on; the temporary strings are released (0x08A5B9EC). v0 = the index or -1.
 u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     s32 end = span + first;
     if (span < 0) end = static_cast<s32>(word(game, list + 0x18u) - word(game, list + 0x14u)) >> 2;
     if (!(first < end)) {
@@ -201,11 +205,11 @@ u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
     const u32 pair_b = frame.at(8u);
     const u32 slot_end = frame.at(0xCu);
     do {
-        func_08A76AA0(game, frame.at(0u));
+        func_08A76AA0(game, address_of(local_0));
         func_08A76ABC(game, pair_a, text);
         func_08A76ABC(game, pair_b, word(game, list + 0x14u) + offset);
-        func_08A7858C(game, frame.at(0u), 0x08CF6FC0u, 2u, pair_a);
-        const u32 object = word(game, frame.at(0u));
+        func_08A7858C(game, address_of(local_0), 0x08CF6FC0u, 2u, pair_a);
+        const u32 object = local_0;
         if (object == 0u) gt_core_null_object_check(game);
         const bool found = call_pointer(game, word(game, word(game, object) + 0x30u), {object}).v0 != 0u;
         u32 cursor = slot_end - 4u;
@@ -214,7 +218,7 @@ u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
             if (cursor == pair_a) break;
             cursor -= 4u;
         }
-        gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, &local_0);
         if (found) {
             return static_cast<u32>(index);
         }
@@ -229,14 +233,14 @@ u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
 // released, 0x08A5B9EC). v0 = 0 without a downward range, else the last call's.
 void shift_string_elements(Game &game, u32 self, s32 first, s32 last) {
     GT_FRAME(0x40u);
-    const u32 kept = frame.at(0u);
+    GT_LOCAL(u32, kept, 0u);
     const auto move_kept_into_last = [&](u32 base) {
         const u32 slot = base + (static_cast<u32>(last) << 2);
-        if (slot != kept) gt_core_holder_reset(game, slot, word(game, kept));
-        gt_core_holder_destroy(game, kept);
+        if (slot != address_of(kept)) gt_core_holder_reset(game, slot, kept);
+        gt_core_holder_destroy(game, &kept);
     };
     if (first < last) {
-        func_08A76ABC(game, kept, word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
+        func_08A76ABC(game, address_of(kept), word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
         u32 base = word(game, self + 0x14u);
         u32 destination = static_cast<u32>(first) << 2;
         u32 source = destination + 4u;
@@ -254,7 +258,7 @@ void shift_string_elements(Game &game, u32 self, s32 first, s32 last) {
         move_kept_into_last(base);
     }
     if (last < first) {
-        func_08A76ABC(game, kept, word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
+        func_08A76ABC(game, address_of(kept), word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
         u32 base = word(game, self + 0x14u);
         u32 destination = static_cast<u32>(first) << 2;
         u32 source = destination - 4u;

@@ -179,6 +179,9 @@ GT_FUNCTION(0x08952550u, func_08952550, Float, (Game &, float f0)) {
 // values at +0x518 / +0x51C and takes +0x560 from 0x0894FE10.
 GT_FUNCTION(0x08952A5Cu, func_08952A5C, Void, (Game &game, Ptr<Car> object, Ptr<Object_08952A5C_1> settings)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_C, 0xCu);
     const Ptr<CarState> state = object->state;
     const u32 previous = state->f500;
     state->f50F = 0u;
@@ -207,8 +210,8 @@ GT_FUNCTION(0x08952A5Cu, func_08952A5C, Void, (Game &game, Ptr<Car> object, Ptr<
     const float scaled = clamped * float_of(0x3F2AACDAu);
     state->f51C = range;
     state->f518 = scaled;
-    func_0894FE10(game, object, frame.at(4u), frame.at(0u), frame.at(8u), frame.at(0xCu), 0.0f);
-    state->f560 = float_at(game, frame.at(4u));
+    func_0894FE10(game, object, &local_4, &local_0, frame.at(8u), &local_C, 0.0f);
+    state->f560 = local_4;
 }
 
 // Writes to out the blend of the object's vector for wheel/entry `index` with the 12-byte record `index` of 0x089551B0 (+0xC8);

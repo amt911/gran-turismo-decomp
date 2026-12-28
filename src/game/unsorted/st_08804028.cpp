@@ -106,12 +106,13 @@ GT_FUNCTION(0x08805320u, func_08805320, Void, (Game &game, u32 phase, u32 priori
 // writes it, with its word of the table at 0x08C87CEC, into the record found for the key.
 GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 key, s32 count, Ptr<Object_08806558_3> object_slot)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 index = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_08A57854(game, frame.at(0u), key);
-    Ptr<Object_08806558_entry> entry = word(game, frame.at(0u));
+    func_08A57854(game, &local_0, key);
+    Ptr<Object_08806558_entry> entry = local_0;
     if (entry == 0u) gt_core_null_object_check(game);
     Ptr<Object_08806558_record> record = entry->f1C;
     if (record == 0u) {
@@ -119,7 +120,7 @@ GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 
         if (entry == 0u) gt_core_null_object_check(game);
         record = entry->fC;
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_08806558_table_entry> table_entry = 0x08C87CECu + index * 4u;
     const u32 value = table_entry->f0;
     record->f0 = index;
@@ -132,15 +133,15 @@ GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Objec
     GT_FRAME(0xA0u);
     const u32 built = frame.at(0x50u);
     const u32 copy = frame.at(8u);
-    const u32 holder = frame.at(0u);
+    GT_LOCAL(u32, holder, 0u);
     func_08B10204(game, built, text_slot->f0, 1u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, built + offset));
     if (word(game, copy) != 0u) {
         func_08A40C14(game, result, 0x08CF6ED8u);
         return;
     }
-    func_08A32A94(game, holder);
-    const Ptr<Object_08A32350> source = word(game, holder);
+    func_08A32A94(game, &holder);
+    const Ptr<Object_08A32350> source = holder;
     u32 item = word(game, frame.at(0x28u));
     if (source == 0u) {
         gt_core_null_object_check(game);
@@ -148,10 +149,10 @@ GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Objec
     }
     func_08A32350(game, source, item, word(game, frame.at(0x18u)));
     gt_libc_free(game, item);
-    const Ptr<Object_08808690_published> published = word(game, holder);
+    const Ptr<Object_08808690_published> published = holder;
     if (published == 0u) gt_core_null_object_check(game);
     func_08A40C24(game, result, address_of(published->f14));
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // (owner, first, second): creates an object with the two members and hands it to the owner.

@@ -313,6 +313,8 @@ GT_FUNCTION(0x08B15530u, func_08B15530, Word, (Game &game, Ptr<Object_08B15530> 
 // 128- and 16-byte pieces), then the sub-16-byte tail. v0 = the length, or the first negative answer. The lock 0x08D47840 brackets it.
 GT_FUNCTION(0x08B1554Cu, func_08B1554C, Word, (Game &game, u32 handle, u32 destination, u32 length)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(u32[2], local_0, 0u);
+    GT_LOCAL(u32[2], local_8, 8u);
     put(game, frame.at(0x58u), handle);
     put(game, frame.at(0x5Cu), length);
     gt_libc_page_heap_heap_lock(game, 0x08D47840u);
@@ -333,9 +335,9 @@ GT_FUNCTION(0x08B1554Cu, func_08B1554C, Word, (Game &game, u32 handle, u32 desti
             if (static_cast<s32>(result) < 0) return;
         }
         auto tail = [&]() {
-            put(game, frame.at(0u), destination);
-            put(game, frame.at(4u), pending);
-            result = func_08B0C650(game, handle, frame.at(0u));
+            local_0[0] = destination;
+            local_0[1] = pending;
+            result = func_08B0C650(game, handle, address_of(local_0[0]));
             if (static_cast<s32>(result) < 0) return;
             result = length;
         };
@@ -356,9 +358,9 @@ GT_FUNCTION(0x08B1554Cu, func_08B1554C, Word, (Game &game, u32 handle, u32 desti
             if (bulk > 0x7FFFu) bulk = 0x8000u;
             pending -= bulk;
             put(game, frame.at(0x20u), pending);
-            put(game, frame.at(8u), 0x08D47880u);
-            put(game, frame.at(0xCu), bulk);
-            result = func_08B0C650(game, handle, frame.at(8u));
+            local_8[0] = 0x08D47880u;
+            local_8[1] = bulk;
+            result = func_08B0C650(game, handle, address_of(local_8[0]));
             if (static_cast<s32>(result) < 0) return;
             u32 source = 0x08D47880u;
             const u32 blocks = bulk >> 7;
@@ -548,6 +550,9 @@ GT_FUNCTION(0x08B15F8Cu, func_08B15F8C, Word, (Game &game, Ptr<Object_08B159BC> 
 // Loader: +8 file (+0xB8 size), +0x20 busy, +0x28 buffer, +0x2C size limit, +0x30 buffer owned, +0x34 handlers, +0x38 typed handlers.
 GT_FUNCTION(0x08B15FC0u, func_08B15FC0, Word, (Game &game, u32, Ptr<Object_08AC0290_1> loader)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32[2], local_0, 0u);
+    GT_LOCAL(u32[2], local_8, 8u);
+    GT_LOCAL(u32[2], local_10, 0x10u);
     const auto fail = [&](u32 code) -> u32 {
         func_08B0C71C(game, loader);
         loader->f4 = code;
@@ -597,9 +602,9 @@ GT_FUNCTION(0x08B15FC0u, func_08B15FC0, Word, (Game &game, u32, Ptr<Object_08AC0
     if (size < 0x40u) return fail(3u);
 
     // {buffer, size} pairs for the reads.
-    put(game, frame.at(0x14u), 0x40u);
-    put(game, frame.at(0x10u), buffer);
-    const u32 header_read = func_08B0C650(game, loader, frame.at(0x10u));
+    local_10[1] = 0x40u;
+    local_10[0] = buffer;
+    const u32 header_read = func_08B0C650(game, loader, address_of(local_10[0]));
     if (signed_of(header_read) < 0) return fail_read(header_read);
 
     u32 native = 0u;
@@ -621,9 +626,9 @@ GT_FUNCTION(0x08B15FC0u, func_08B15FC0, Word, (Game &game, u32, Ptr<Object_08AC0
         if (buffer == 0u) return fail(3u);
         size = start;
     }
-    put(game, frame.at(8u), buffer + 0x40u);
-    put(game, frame.at(0xCu), table_size);
-    const u32 table_read = func_08B0C650(game, loader, frame.at(8u));
+    local_8[0] = buffer + 0x40u;
+    local_8[1] = table_size;
+    const u32 table_read = func_08B0C650(game, loader, address_of(local_8[0]));
     if (signed_of(table_read) < 0) return fail_read(table_read);
 
     const auto count = [&] { return u32(header->f3C); };
@@ -701,9 +706,9 @@ GT_FUNCTION(0x08B15FC0u, func_08B15FC0, Word, (Game &game, u32, Ptr<Object_08AC0
             put(game, frame.at(0x30u), placed);
             put(game, frame.at(0x34u), room);
             if (room < bytes) return fail(3u);
-            put(game, frame.at(0u), placed);
-            put(game, frame.at(4u), bytes);
-            if (signed_of(func_08B0C650(game, loader, frame.at(0u))) < 0) return fail(0x15u);
+            local_0[0] = placed;
+            local_0[1] = bytes;
+            if (signed_of(func_08B0C650(game, loader, address_of(local_0[0]))) < 0) return fail(0x15u);
         }
         put(game, frame.at(0x38u), bytes + word(game, frame.at(0x38u)));
     }
@@ -1001,9 +1006,10 @@ GT_FUNCTION(0x08B1753Cu, func_08B1753C, Word, (Game &game)) {
 GT_FUNCTION(0x08B17570u, func_08B17570, Word, (Game &game, Ptr<Object_08B17118> self)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), 0x08D59100u);
-    put(game, frame.at(4u), 0x8000u);
-    func_08B18264(game, pointer_cast<Object_08B17F30>(self), frame.at(0u));
+    GT_LOCAL(Object_08B18264_1, local_0, 0u);
+    local_0.f0 = 0x08D59100u;
+    local_0.f4 = 0x8000u;
+    func_08B18264(game, pointer_cast<Object_08B17F30>(self), &local_0);
     self->f0 = 0x08CD91A0u;
     func_08B28D34(game, address_of(self->f18D4));
     func_08B28D34(game, self + 0x1900u);
@@ -1026,10 +1032,10 @@ GT_FUNCTION(0x08B17570u, func_08B17570, Word, (Game &game, Ptr<Object_08B17118> 
 // flags and words +0x19DC..+0x19F0 are cleared. v0 is the last callee's.
 GT_FUNCTION(0x08B17604u, func_08B17604, Void, (Game &game, Ptr<Object_08B17118> self)) {
     GT_FRAME(0x20u);
-    const u32 descriptor = frame.at(0u);
-    put(game, descriptor, 0x08D59100u);
-    put(game, descriptor + 4u, 0x8000u);
-    func_08B18264(game, pointer_cast<Object_08B17F30>(self), descriptor);
+    GT_LOCAL(Object_08B18264_1, descriptor, 0u);
+    descriptor.f0 = 0x08D59100u;
+    descriptor.f4 = 0x8000u;
+    func_08B18264(game, pointer_cast<Object_08B17F30>(self), &descriptor);
     self->f0 = 0x08CD91A0u;
     func_08B28D34(game, address_of(self->f18D4));
     func_08B28D34(game, self + 0x1900u);
@@ -1081,14 +1087,15 @@ GT_FUNCTION(0x08B17744u, func_08B17744, Word, (Game &game, Ptr<Object_08B17118> 
 // 0x08B1B96C. v0 is the second handle.
 GT_FUNCTION(0x08B17924u, func_08B17924, Void, (Game &game)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     if (word(game, 0x08D62B40u) == 0u) {
-        put(game, frame.at(0), 0x08B17444u);
-        put(game, frame.at(4), 0x08D6112Cu);
+        local_0[0] = 0x08B17444u;
+        local_0[1] = 0x08D6112Cu;
         put(game, frame.at(0xC), 0x2800u);
         put(game, frame.at(8), 0u);
         const u32 token = func_08B2E314(game, 3u, 2u);
         const u32 thread = func_08B2E134(game, token);
-        put(game, 0x08D62B40u, func_08B1B92C(game, frame.at(0), frame.at(8), thread, 0u));
+        put(game, 0x08D62B40u, func_08B1B92C(game, address_of(local_0[0]), frame.at(8), thread, 0u));
     }
     if (word(game, 0x08D62B3Cu) == 0u) {
         put(game, frame.at(0xC), 0x08D6112Cu);

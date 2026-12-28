@@ -21,16 +21,17 @@ using namespace structured;
 // gets an id from 0x08B2E314(3, 0) -> 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0x300.
 GT_FUNCTION(0x08ACCCB4u, func_08ACCCB4, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     self->f305 = 1u;
     self->f306 = 0u;
     self->f304 = 0u;
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0x800u);
+    local_0[0] = 0u;
+    local_0[1] = 0x800u;
     put(game, frame.at(8u), 0x08ACE964u);
     put(game, frame.at(0xCu), self);
     const u32 answer = func_08B2E314(game, 3u, 0u);
     const u32 id = func_08B2E134(game, answer);
-    const u32 handle = func_08B1B92C(game, frame.at(8u), frame.at(0u), id, 0u);
+    const u32 handle = func_08B1B92C(game, frame.at(8u), address_of(local_0[0]), id, 0u);
     self->f300 = handle;
 }
 
@@ -87,14 +88,15 @@ GT_FUNCTION(0x08ACDC90u, func_08ACDC90, Void, (Game &game, Ptr<Object_08ACCB50> 
 // 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0xD0.
 GT_FUNCTION(0x08ACEA1Cu, func_08ACEA1C, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACEA1C_1> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     self->fD4 = 1u;
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0x2800u);
+    local_0[0] = 0u;
+    local_0[1] = 0x2800u;
     put(game, frame.at(8u), 0x08ACDBF4u);
     put(game, frame.at(0xCu), self);
     const u32 answer = func_08B2E314(game, 3u, 0u);
     const u32 id = func_08B2E134(game, answer);
-    const u32 handle = func_08B1B92C(game, frame.at(8u), frame.at(0u), id, 0u);
+    const u32 handle = func_08B1B92C(game, frame.at(8u), address_of(local_0[0]), id, 0u);
     self->fD0 = handle;
 }
 
@@ -144,6 +146,7 @@ GT_FUNCTION(0x08ACECFCu, func_08ACECFC, Void, (Game &game, Ptr<Object_08ACCB50> 
 // to self + 0x211. v0 = first four source bytes, v1 = the fifth.
 GT_FUNCTION(0x08AD04ACu, func_08AD04AC, Void, (Game &game, Ptr<Object_08AD04AC> self)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     self->f0 = 0xFFFFFFFEu;
     self->f428 = 1u;
     self->f420 = 1u;
@@ -161,8 +164,8 @@ GT_FUNCTION(0x08AD04ACu, func_08AD04AC, Void, (Game &game, Ptr<Object_08AD04AC> 
     self->f418 = 0u;
     self->f41C = 0u;
     self->f430 = 0u;
-    func_08B2DE38(game, frame.at(0u), 0x20u);
-    gt_libc_sprintf(game, self + 0x11u, 0x08CB49E0u, frame.at(0u));
+    func_08B2DE38(game, &local_0, 0x20u);
+    gt_libc_sprintf(game, self + 0x11u, 0x08CB49E0u, address_of(local_0));
     const u32 first = unaligned_word(game, 0x08CB4A00u);
     put_unaligned(game, self + 0x211u, first);
     const u32 fifth = u8_at(game, 0x08CB4A04u);

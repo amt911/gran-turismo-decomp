@@ -72,6 +72,7 @@ GT_FUNCTION(0x0880BF70u, func_0880BF70, Void, (Game &game, Ptr<Object_0880B5E8> 
 GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mode, Ptr<Object_08AA0CAC_2> object_pointer)) {
     VisibleRegisters visible(game);
     GT_FRAME(0x10u);
+    GT_LOCAL(u32, local_4, 4u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (mode == 0u) {
         func_08B77D5C(game, 0u);
@@ -84,7 +85,7 @@ GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mod
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 left = func_08B77D5C(game, answer);
     // The final jal leaves ra at its return address; the original's epilogue returns with it still there.
-    put(game, frame.at(0x4u), 0x08AA0D00u);
+    local_4 = 0x08AA0D00u;
     return left;
 }
 

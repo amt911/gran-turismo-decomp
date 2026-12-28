@@ -59,11 +59,11 @@ static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 a2, u32 n
     const u32 converted = converted_value_017(game.rt, game.ctx, frame.at(4u), source);
     const u32 block = func_088A65E8(game, converted);
     const u32 value = halfword ? u16_at(game, block + field) : u8_at(game, block + field);
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, value);
-    const u32 object = word(game, result);
-    if (output != result) gt_core_holder_reset(game, output, object);
-    return gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), value);
+    const u32 object = result;
+    if (output != address_of(result)) gt_core_holder_reset(game, output, object);
+    return gt_core_holder_destroy(game, &result);
 }
 
 // When the third argument is positive, feeds the block made from a1 and two values of the object held at a3 (virtual
@@ -79,11 +79,11 @@ GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 
     if (second_object == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, second_object, 0xD8u, {second_object}).v0;
     const u32 number = func_088A6ABC(game, converted, first, second);
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, number);
-    const u32 value = word(game, result);
-    if (output != result) gt_core_holder_reset(game, output, value);
-    gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), number);
+    const u32 value = result;
+    if (output != address_of(result)) gt_core_holder_reset(game, output, value);
+    gt_core_holder_destroy(game, &result);
 }
 
 // Combines the blocks made from a1 and a3 with 0x088A78B4 and stores the integer result in the holder at a0.
@@ -92,10 +92,10 @@ GT_FUNCTION(0x08851670u, adhoc_init_04B808_equalSettings, Word, (Game &game, u32
     const Ptr<Object_088A78B4> first = converted_value_017(game.rt, game.ctx, frame.at(8u), first_source);
     const Ptr<Object_088A78B4_1> second = converted_value_017(game.rt, game.ctx, frame.at(4u), second_source);
     const u32 combined = func_088A78B4(game, first, second);
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, combined);
-    if (output != result) gt_core_holder_reset(game, output, word(game, result));
-    return gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), combined);
+    if (output != address_of(result)) gt_core_holder_reset(game, output, result);
+    return gt_core_holder_destroy(game, &result);
 }
 
 // Reads or writes the byte at +0x142 of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.

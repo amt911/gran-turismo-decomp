@@ -68,13 +68,13 @@ GT_FUNCTION(0x08B0F780u, func_08B0F780, Word, (Game &game, u32 key, u32 field_98
 GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4)) {
     const u32 flags = a4 & 0xFFu;
     GT_FRAME(0x60u);
-    const u32 zeroed = frame.at(0u);
+    GT_LOCAL(Object_08B0F264_4, zeroed, 0u);
     const u32 result = frame.at(0x10u);
-    put(game, zeroed, 0u);
-    put(game, zeroed + 4u, 0u);
-    put(game, zeroed + 8u, 0u);
-    put(game, zeroed + 0xCu, 0u);
-    func_08B0F264(game, result, a1, a2, a3, zeroed, flags);
+    zeroed.f0 = 0u;
+    zeroed.f4 = 0u;
+    zeroed.f8 = 0u;
+    zeroed.fC = 0u;
+    func_08B0F264(game, result, a1, a2, a3, &zeroed, flags);
     copy_struct_120(game, destination, result, 60u);
 }
 
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B14864u, func_08B14864, Word, (Game &game, Ptr<Object_08B0CE24> 
     }
     const u32 found = frame.at(0x50u);
     const u32 record = frame.at(8u);
-    const u32 slot = frame.at(0u);
+    GT_LOCAL(Object_08B147E0_2, slot, 0u);
     call_virtual(game, self, 0xA0u, {found, self, file});
     copy_struct_120(game, record, found, 64u);
     copy_struct_120(game, file + 0xA8u, record, 60u);
@@ -237,8 +237,8 @@ GT_FUNCTION(0x08B14864u, func_08B14864, Word, (Game &game, Ptr<Object_08B0CE24> 
     }
     const u32 index = word(game, record + 0x3Cu);
     const u32 field_C0 = file->fA8[6u];
-    put(game, slot, 0xFFFFFFFFu);
-    const u32 result = func_08B147E0(game, self, index, slot);
+    slot.f0 = 0xFFFFFFFFu;
+    const u32 result = func_08B147E0(game, self, index, &slot);
     if (signed_of(result) < 0) {
         request->f4 = 9u;
         return result;
@@ -249,11 +249,11 @@ GT_FUNCTION(0x08B14864u, func_08B14864, Word, (Game &game, Ptr<Object_08B0CE24> 
     gt_libc_page_heap_heap_unlock(game, 0x08D477F0u);
     cell->f0 = result;
     u32 offset = index * 64u;
-    if (s32_at(game, slot) < 0) offset += word(game, self + 0x254u);
+    if (s32_at(game, address_of(slot)) < 0) offset += word(game, self + 0x254u);
     cell->f4 = offset;
     cell->fC = field_C0;
     cell->f8 = 0u;
-    cell->f10 = word(game, slot);
+    cell->f10 = slot.f0;
     request->f10 = cell;
     return result;
 }

@@ -39,7 +39,7 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 o
     const u32 masked_flag = flag & 0xFFu;
     GT_FRAME(0x50u);
     const u32 text = frame.at(4u);
-    const u32 plain = frame.at(0u);
+    GT_LOCAL(u32, plain, 0u);
     const u32 object_slot = frame.at(0x10u);
     put(game, object_slot, object);
 
@@ -64,9 +64,9 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 o
         } else {
             const Ptr<Object_08A8220C> holder = *owner;
             if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {0x08C99264u});
-            func_08857EE4(game, plain, entry, 0u);
-            const u32 after_push = push_back(game, holder + 0x14u, plain);
-            (void)call_address(game, 0x08A5B9ECu, {plain, after_push});
+            func_08857EE4(game, address_of(plain), entry, 0u);
+            const u32 after_push = push_back(game, holder + 0x14u, address_of(plain));
+            (void)call_address(game, 0x08A5B9ECu, {address_of(plain), after_push});
         }
     }
 }

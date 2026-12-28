@@ -106,24 +106,24 @@ GT_FUNCTION(0x08A69208u, func_08A69208, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A6933Cu, adhoc_init_265208_writeLine, Word, (Game &game, u32, u32 arg1, u32 mode, Ptr<Object_08A6933C_3> holder)) {
     GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
-    const u32 target = frame.at(8u);
-    const u32 value = frame.at(4u);
-    func_08A68F54(game, target, arg1);
-    const Ptr<Object_08A68D78> handle = word(game, target);
+    GT_LOCAL(u32, target, 8u);
+    GT_LOCAL(Object_08A68E00_1, value, 4u);
+    func_08A68F54(game, address_of(target), arg1);
+    const Ptr<Object_08A68D78> handle = target;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A6933C_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A6933C_table> table = object->f0;
     const u32 method = table->fC;
-    call_pointer(game, method, {value, object});
-    func_08A68E00(game, handle, value);
-    const u32 data = word(game, value);
+    call_pointer(game, method, {address_of(value), object});
+    func_08A68E00(game, handle, &value);
+    const u32 data = value.f0;
     const u32 header = data - 0xCu;
     if (header != 0x08D74FD0u) {
         const u32 answer = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(answer) <= 0) func_08B8542C(game, header);
     }
-    return gt_core_holder_destroy(game, target);
+    return gt_core_holder_destroy(game, &target);
 }
 
 // Handler (a0, a1, mode=a2, holder=a3): returns 1 unless mode == 1; then fills sp+8 via 0x08A68F54, checks it and the holder's
@@ -132,29 +132,29 @@ GT_FUNCTION(0x08A6933Cu, adhoc_init_265208_writeLine, Word, (Game &game, u32, u3
 GT_FUNCTION(0x08A69420u, adhoc_init_265208_writeChar, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A69420_3> holder)) {
     GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
-    const u32 target = frame.at(8u);
-    const u32 value = frame.at(4u);
-    func_08A68F54(game, target, a1);
-    const Ptr<Object_08A68D78> handle = word(game, target);
+    GT_LOCAL(u32, target, 8u);
+    GT_LOCAL(u32, value, 4u);
+    func_08A68F54(game, address_of(target), a1);
+    const Ptr<Object_08A68D78> handle = target;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A69420_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A69420_table> table = object->f0;
     const u32 method = table->fC;
-    call_pointer(game, method, {value, object});
-    Ptr<s8> data = word(game, value);
+    call_pointer(game, method, {address_of(value), object});
+    Ptr<s8> data = value;
     if (static_cast<s32>(word(game, data - 4u)) >= 0) {
-        func_08B88FF8(game, value);
-        data = word(game, value);
+        func_08B88FF8(game, &value);
+        data = value;
     }
     func_08A68D78(game, handle, static_cast<u32>(*data));
-    const u32 slot_value = word(game, value);
+    const u32 slot_value = value;
     const u32 body = slot_value - 0xCu;
     if (body != 0x08D74FD0u) {
         const u32 remaining = func_08B60804(game, slot_value - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, body);
     }
-    return gt_core_holder_destroy(game, target);
+    return gt_core_holder_destroy(game, &target);
 }
 
 // Message handler: logs object with 0x08CFF060, releases the object's body (word at object+4 minus 0xC, not 0x08D74FD0)

@@ -167,8 +167,9 @@ GT_FUNCTION(0x08AF49D0u, func_08AF49D0, Float, (Game &game, Ptr<Object_08AF4504_
 // The object's virtual function +8 fills a 0x40-byte stack record, from which 0x08AF4B0C computes the result.
 GT_FUNCTION(0x08AF4B1Cu, func_08AF4B1C, Void, (Game &game, u32 object)) {
     GT_FRAME(0x50u);
-    call_virtual(game, object, 8u, {frame.at(0u), object});
-    func_08AF4B0C(game, frame.at(0u));
+    GT_LOCAL(Object_08AF4B0C, local_0, 0u);
+    call_virtual(game, object, 8u, {address_of(local_0), object});
+    func_08AF4B0C(game, &local_0);
 }
 
 // 0x08AF4BF8(1, 0xFFFF).

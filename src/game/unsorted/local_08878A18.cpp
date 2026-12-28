@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/functions/0887.hpp"
@@ -19,13 +20,13 @@ namespace {
 // Runs the shared side-effect sequence on an object and a value, selecting one of two paths.
 void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
     GT_FRAME(0x30u);
-    const u32 temporary = frame.at(4u);
-    func_08AB85F0(game, temporary, value);
-    func_08AB856C(game, temporary);
-    const u32 number = func_08AB856C(game, temporary);
+    GT_LOCAL(Object_08AB85F0, temporary, 4u);
+    func_08AB85F0(game, &temporary, value);
+    func_08AB856C(game, pointer_cast<Object_088755E4_2>(&temporary));
+    const u32 number = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&temporary));
     func_088757EC(game, self, number);
     func_08876188(game, self, value, selector, 0u);
-    const u32 word_at = word(game, temporary);
+    const u32 word_at = temporary.f0;
     if (word_at - 0xCu != 0x08D75298u) {
         const u32 status = func_08B60804(game, word_at - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) {

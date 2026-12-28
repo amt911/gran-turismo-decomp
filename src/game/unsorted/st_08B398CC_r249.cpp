@@ -71,10 +71,10 @@ GT_FUNCTION(0x08B398CCu, func_08B398CC, Void, (Game &game, Ptr<Object_08B398CC> 
     } else if (state == 2u) {
         const u32 kept = func_08B1EB40(game, source->f0);
         state_holder->f0 = func_08B39148(game, source);
-        const u32 built = frame.at(8u);
-        func_08B396D4(game, built, source, state_holder);
-        assign_handle_r249(game.rt, game.ctx, held, built);
-        func_08C50CCC(game, built);
+        GT_LOCAL(Object_08B395AC_2, built, 8u);
+        func_08B396D4(game, &built, source, state_holder);
+        assign_handle_r249(game.rt, game.ctx, held, address_of(built));
+        func_08C50CCC(game, pointer_cast<Object_08B39804>(&built));
         if (state_holder->f0 != 3u) {
             state_holder->f0 = func_08B388D4(game, 0x08CB5600u);
             out->f0 = derived_table;

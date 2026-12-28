@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -41,10 +42,10 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     GT_FRAME(0x70u);
-    const u32 text_a = frame.at(0x3Cu);
-    const u32 text_b = frame.at(0x40u);
+    GT_LOCAL(u32, text_a, 0x3Cu);
+    GT_LOCAL(u32, text_b, 0x40u);
 
-    func_08A9DD14(game, text_a);
+    func_08A9DD14(game, address_of(text_a));
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, 0x08CF6F38u);
     put(game, frame.at(8u), object);
@@ -53,53 +54,53 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     // first name: 0x08A9BB40(out, text_a's data) -> 0x08C3055C(owner, 0x08CF7054, out)
     {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
-        const u32 data = word(game, text_a);
+        const u32 data = text_a;
         if (data == 0u) gt_core_null_object_check(game);
-        const u32 out = frame.at(0x38u);
-        func_08A9BB40(game, out, data);
-        func_08C3055C(game, owner, 0x08CF7054u, out);
-        gt_core_holder_destroy(game, out);
+        GT_LOCAL(u32, out, 0x38u);
+        func_08A9BB40(game, &out, data);
+        func_08C3055C(game, owner, 0x08CF7054u, address_of(out));
+        gt_core_holder_destroy(game, &out);
     }
     {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
-        const u32 data = word(game, text_a);
+        const u32 data = text_a;
         if (data == 0u) gt_core_null_object_check(game);
-        const u32 out = frame.at(0x34u);
-        func_08A9BB98(game, out, data);
-        func_08C3055C(game, owner, 0x08CF6FF0u, out);
-        gt_core_holder_destroy(game, out);
+        GT_LOCAL(u32, out, 0x34u);
+        func_08A9BB98(game, &out, data);
+        func_08C3055C(game, owner, 0x08CF6FF0u, address_of(out));
+        gt_core_holder_destroy(game, &out);
     }
     // two strings built from the literal at 0x08CB294C (1 byte at sp+5) and released, then registered
     {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
-        const u32 built = frame.at(0x2Cu);
-        const u32 out = frame.at(0x30u);
-        func_08B85EB8(game, built, 0x08CB294Cu, frame.at(5u));
-        func_08A6D2D4(game, out, built);
-        func_08C3062C(game, owner, 0x08CB2950u, out);
-        gt_core_holder_destroy(game, out);
-        release_string(game, built, frame.at(3u));
+        GT_LOCAL(Object_08B85EB8, built, 0x2Cu);
+        GT_LOCAL(u32, out, 0x30u);
+        func_08B85EB8(game, &built, 0x08CB294Cu, frame.at(5u));
+        func_08A6D2D4(game, &out, pointer_cast<u32>(&built));
+        func_08C3062C(game, owner, 0x08CB2950u, address_of(out));
+        gt_core_holder_destroy(game, &out);
+        release_string(game, address_of(built), frame.at(3u));
     }
     {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
-        const u32 built = frame.at(0x24u);
-        const u32 out = frame.at(0x28u);
-        func_08B85EB8(game, built, 0x08CB295Cu, frame.at(4u));
-        func_08A6D2D4(game, out, built);
-        func_08C3062C(game, owner, 0x08CB2968u, out);
-        gt_core_holder_destroy(game, out);
-        release_string(game, built, frame.at(2u));
+        GT_LOCAL(Object_08B85EB8, built, 0x24u);
+        GT_LOCAL(u32, out, 0x28u);
+        func_08B85EB8(game, &built, 0x08CB295Cu, frame.at(4u));
+        func_08A6D2D4(game, &out, pointer_cast<u32>(&built));
+        func_08C3062C(game, owner, 0x08CB2968u, address_of(out));
+        gt_core_holder_destroy(game, &out);
+        release_string(game, address_of(built), frame.at(2u));
     }
     {
-        const u32 built = frame.at(0x20u);
-        func_08B85EB8(game, built, 0x08CB2970u, frame.at(1u));
-        func_08A6D2D4(game, text_b, built);
-        release_string(game, built, frame.at(0u));
+        GT_LOCAL(Object_08B85EB8, built, 0x20u);
+        func_08B85EB8(game, &built, 0x08CB2970u, frame.at(1u));
+        func_08A6D2D4(game, &text_b, pointer_cast<u32>(&built));
+        release_string(game, address_of(built), frame.at(0u));
         const Ptr<Object_08808D54> owner = owner_of(game, self);
-        const u32 out = frame.at(0x1Cu);
-        func_08A6C358(game, out, text_b);
-        func_08C3062C(game, owner, 0x08CB2974u, out);
-        gt_core_holder_destroy(game, out);
+        GT_LOCAL(u32, out, 0x1Cu);
+        func_08A6C358(game, address_of(out), address_of(text_b));
+        func_08C3062C(game, owner, 0x08CB2974u, address_of(out));
+        gt_core_holder_destroy(game, &out);
     }
 
     // the once-only table (a function-local static: guard byte, acquire, fill, release)
@@ -171,8 +172,8 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
         func_08B86FB0(game, owner, entry[0], entry[1]);
     }
-    gt_core_holder_destroy(game, text_b);
-    gt_core_holder_destroy(game, text_a);
+    gt_core_holder_destroy(game, &text_b);
+    gt_core_holder_destroy(game, &text_a);
 }
 
 } // namespace gt::game

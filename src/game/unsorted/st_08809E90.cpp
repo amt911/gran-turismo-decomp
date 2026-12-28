@@ -19,27 +19,30 @@ using namespace structured;
 // objects (0x08A7BFD0 with the literals 0x08C98400 / 08 / 10) into +0x10, +0x14 and +0x18 and marks +8 ready (1).
 GT_FUNCTION(0x0880B184u, func_0880B184, Void, (Game &game, Ptr<Object_0880B184> self, u32, Ptr<Object_0880B184_2> option)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     for (u32 i = 0u; i < 4u; ++i) self->fC[i] = 0u;
-    const u32 name_holder = frame.at(0xCu);
-    const u32 text = frame.at(0x10u);
-    func_08969244(game, name_holder, option);
-    const u32 first = word(game, frame.at(0xCu));
-    gt_core_holder_destroy(game, name_holder);
+    GT_LOCAL(u32, name_holder, 0xCu);
+    GT_LOCAL(u32, text, 0x10u);
+    func_08969244(game, address_of(name_holder), option);
+    const u32 first = name_holder;
+    gt_core_holder_destroy(game, &name_holder);
     self->fC[0u] = first;
     // One entry: the literal lives in its own stack slot, and the member is stored before the literal is released.
     auto build = [&](Ptr<u32> literal, u32 string_address, u32 object, u32 member) {
         func_08A69B3C(game, pointer_cast<Object_08A69B3C>(literal), string_address);
-        func_08969160(game, text);
-        func_08A7BFD0(game, object, text, literal);
-        const u32 value = word(game, text);
-        gt_core_holder_destroy(game, text);
+        func_08969160(game, &text);
+        func_08A7BFD0(game, object, address_of(text), literal);
+        const u32 value = text;
+        gt_core_holder_destroy(game, &text);
         put(game, self + member, value);
         func_08A69D68(game, literal);
     };
-    build(frame.at(8u), 0x08C98400u, first, 0x10u);
+    build(&local_8, 0x08C98400u, first, 0x10u);
     const u32 second = self->fC[1u];
-    build(frame.at(4u), 0x08C98408u, second, 0x14u);
-    build(frame.at(0u), 0x08C98410u, second, 0x18u);
+    build(&local_4, 0x08C98408u, second, 0x14u);
+    build(&local_0, 0x08C98410u, second, 0x18u);
     self->f8 = 1u;
 }
 

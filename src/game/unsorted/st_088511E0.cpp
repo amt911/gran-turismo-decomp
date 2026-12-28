@@ -18,26 +18,27 @@ using namespace structured;
 // floats in the frame with 0x088A5CC0 and each float becomes a string object (0x08A87EEC) stored in array->data[i].
 GT_FUNCTION(0x088511E0u, adhoc_init_04B808_computeQuickTunePerformance, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> a1)) {
     GT_FRAME(0x40u);
-    const u32 temporary = frame.at(4u);
-    func_088547C4(game, temporary, a1);
-    const Ptr<Object_0881B068> object = word(game, temporary);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, temporary, 4u);
+    func_088547C4(game, &temporary, a1);
+    const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5CC0> converted = func_08854678(game, object);
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     const u32 values = frame.at(0xCu);
-    const u32 array = frame.at(8u);
+    GT_LOCAL(u32, array, 8u);
     func_088A5CC0(game, converted, values, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu));
-    func_08A98C1C(game, array, 5u);
+    func_08A98C1C(game, &array, 5u);
     for (u32 index = 0u; index != 0x14u; index += 4u) {
-        const u32 base = word(game, word(game, array) + 0x14u);
+        const u32 base = word(game, array + 0x14u);
         const float value = float_at(game, values + index);
-        adhoc_new_float_object(game, frame.at(0u), value);
+        adhoc_new_float_object(game, address_of(local_0), value);
         const u32 element = base + index;
-        if (element != frame.at(0u)) gt_core_holder_reset(game, element, word(game, frame.at(0u)));
-        gt_core_holder_destroy(game, frame.at(0u));
+        if (element != address_of(local_0)) gt_core_holder_reset(game, element, local_0);
+        gt_core_holder_destroy(game, &local_0);
     }
-    if (output != array) gt_core_holder_reset(game, output, word(game, array));
-    return gt_core_holder_destroy(game, array);
+    if (output != address_of(array)) gt_core_holder_reset(game, output, array);
+    return gt_core_holder_destroy(game, &array);
 }
 
 } // namespace gt::game

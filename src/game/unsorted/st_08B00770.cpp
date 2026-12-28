@@ -210,12 +210,12 @@ GT_FUNCTION(0x08B014BCu, func_08B014BC, Void, (Game &game, Ptr<Object_08AFD994_1
 GT_FUNCTION(0x08B01680u, func_08B01680, Word, (Game &game, Ptr<Object_08B01680> self, Ptr<Object_08B01680_1> value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089AFA10_2> vector = address_of(self->fA8);
-    const u32 slot = frame.at(0u);
+    GT_LOCAL(u32, slot, 0u);
     Ptr<Object_08C46F94_1> end = vector->f4;
     const u32 limit = vector->f8;
-    put(game, slot, value);
+    slot = value;
     if (end == limit) {
-        func_08C475C8(game, vector, end, slot);
+        func_08C475C8(game, vector, end, address_of(slot));
     } else {
         if (end != 0u) {
             end->f0 = value;
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08B01680u, func_08B01680, Word, (Game &game, Ptr<Object_08B01680> 
         }
         vector->f4 = end + 4u;
     }
-    const u32 object = word(game, slot);
+    const u32 object = slot;
     return call_virtual(game, object, 8u, {object, self}).v0;
 }
 
@@ -276,11 +276,12 @@ GT_FUNCTION(0x08B05370u, func_08B05370, Void, (Game &game, Ptr<Object_08B05370> 
 GT_FUNCTION(0x08B05500u, func_08B05500, Word, (Game &game, Ptr<Object_08B05500> self)) {
     Ptr<Object_08AFD524> result = 0u;
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     const s32 first_index = self->f1C;
     const Ptr<Object_08B05500_table> table = self->f24;
     Ptr<Object_08AFD524> element = 0u;
     if (first_index >= 0) element = self->f24->f0 + static_cast<u32>(first_index) * 0xF0u;
-    result = word(game, frame.at(0u));  // what v0 holds when the chain is empty
+    result = local_0;  // what v0 holds when the chain is empty
     while (element != 0u) {
         func_08B05444(game, element);
         const s32 next = element->fE8;

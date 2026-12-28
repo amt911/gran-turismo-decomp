@@ -19,6 +19,8 @@ using namespace structured;
 // with a ready texture (+0x210, virtual +0x28) and the resize flag +0x228, func_0896A9C4 gets its size as floats and the flag is cleared.
 GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08809BB0_1> loader)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     u32 result = 1u;
     if (self->f224 == 1u) {
         self->f224 = 0u;
@@ -39,9 +41,9 @@ GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> 
     const float height = static_cast<float>(sized->f12);
     if (current == 0u) gt_core_null_object_check(game);
     const float width = static_cast<float>(current->f14);
-    put_float(game, frame.at(4u), height);
-    put_float(game, frame.at(0u), width);
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, frame.at(4u), frame.at(0u));
+    local_4 = height;
+    local_0 = width;
+    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
     self->f228 = 0u;
     return 0u;
 }

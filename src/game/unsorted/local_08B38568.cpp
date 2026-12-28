@@ -82,19 +82,23 @@ void acquire_slot(Runtime &rt, u32 slot) {
 // entry's +9 cleared). Both temporaries are released through their vtable 0x08CDA8F8 and v0 = the result.
 GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> self, Ptr<u8> source)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_20, 0x20u);
 
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x10u), self->f0);
     put(game, frame.at(0x1Cu), 0x08CDA8E8u);
     put(game, frame.at(0x18u), 0u);
-    put(game, frame.at(0x20u), 0u);
+    local_20 = 0u;
     func_08B39804(game, frame.at(0x8u), frame.at(0x10u), pointer_cast<Object_08B39804_2>(source));
-    if (word(game, frame.at(0xCu)) == 0u) {
+    if (local_C == 0u) {
         func_08B3A3D0(game, 0x08CB5568u);
         put(game, frame.at(0x8u), 0x08CDA8F8u);
-        release_slot(game, frame.at(0xCu));
+        release_slot(game, address_of(local_C));
         put(game, frame.at(0x1Cu), 0x08CDA8F8u);
-        release_slot(game, frame.at(0x20u));
+        release_slot(game, address_of(local_20));
         return 0u;
     }
     const u32 words = func_08B37B44(game, frame.at(0x8u)) + 2u;
@@ -107,13 +111,13 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
     self->fC = second;
     func_08B38160(game, self, frame.at(0x8u), self->f8, second);
 
-    put(game, frame.at(0u), 0x08CDA908u);
-    put(game, frame.at(0x4u), 0u);  // 088B38654: the first temporary's pointer is emptied
-    release_slot(game, frame.at(0xCu));
-    put(game, frame.at(0xCu), word(game, frame.at(0x4u)));
-    acquire_slot(game, frame.at(0xCu));
-    put(game, frame.at(0u), 0x08CDA8F8u);
-    release_slot(game, frame.at(0x4u));
+    local_0 = 0x08CDA908u;
+    local_4 = 0u;  // 088B38654: the first temporary's pointer is emptied
+    release_slot(game, address_of(local_C));
+    local_C = local_4;
+    acquire_slot(game, address_of(local_C));
+    local_0 = 0x08CDA8F8u;
+    release_slot(game, address_of(local_4));
 
     const u32 result = func_08B3D4B8(game, self);
     func_08B3846C(game, self);
@@ -139,9 +143,9 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
         }
     }
     put(game, frame.at(0x8u), 0x08CDA8F8u);
-    release_slot(game, frame.at(0xCu));
+    release_slot(game, address_of(local_C));
     put(game, frame.at(0x1Cu), 0x08CDA8F8u);
-    release_slot(game, frame.at(0x20u));
+    release_slot(game, address_of(local_20));
     return made;
 }
 

@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     // The locals the original keeps in its frame.
     const u32 text = frame.at(4u);  // a std::string: the digit group lengths
     const u32 reader_slot = frame.at(0x14u);
-    const u32 end_slot = frame.at(0x10u);
+    GT_LOCAL(u32, end_slot, 0x10u);
     const u32 digits_slot = frame.at(0x18u);
     const u32 measure_low = frame.at(0x20u);
     const u32 measure_high = frame.at(0x24u);
@@ -140,8 +140,8 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
 
     put(game, reader_slot, begin_reader);
     const u32 first = peek_zr917(game.rt, game.ctx, reader_slot, character);
-    put(game, end_slot, end_reader);
-    const u32 last = peek_zr917(game.rt, game.ctx, end_slot, end_character);
+    end_slot = end_reader;
+    const u32 last = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
 
     bool finished = true;
     s32 current = 0;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
         if (current == s8_at(game, word(game, atoms_slot) + 1u) &&
             !(cache->f10 != 0u && cache->f25 == current) && cache->f24 != current) {
             const u32 staged = advance_zr917(game.rt, game.ctx, reader_slot, character);
-            const u32 other = peek_zr917(game.rt, game.ctx, end_slot, end_character);
+            const u32 other = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
             if ((staged == 0xFFFFFFFFu) == (other == 0xFFFFFFFFu)) {
                 put(game, leading_zero, 0u);
                 parse_prefix = false;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
                     break;
                 }
                 const u32 staged = advance_zr917(game.rt, game.ctx, reader_slot, character);
-                const u32 other = peek_zr917(game.rt, game.ctx, end_slot, end_character);
+                const u32 other = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
                 if ((staged == 0xFFFFFFFFu) == (other == 0xFFFFFFFFu)) break;
                 current = static_cast<s8>(peek_zr917(game.rt, game.ctx, reader_slot, character));
                 if (word(game, leading_zero) == 0u) {
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
                 }
             }
             const u32 staged = advance_zr917(game.rt, game.ctx, reader_slot, character);
-            const u32 other = peek_zr917(game.rt, game.ctx, end_slot, end_character);
+            const u32 other = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
             if ((staged == 0xFFFFFFFFu) == (other == 0xFFFFFFFFu)) {
                 finished = true;
                 break;

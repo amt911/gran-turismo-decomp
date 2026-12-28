@@ -127,23 +127,23 @@ GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, Ptr<Object_08BED9A0> 
     const u32 n = self->f8;
     if (signed_of(n) > 0) {
         const Ptr<Object_08BE5A78> vec = self->fC;
-        const u32 temp = frame.at(0x44u);
-        func_089D76A8(game, temp);
-        put(game, temp, 0x08CCDE00u);
-        put(game, frame.at(0x64u), 0u);
-        put(game, frame.at(0x68u), 0u);
-        put(game, frame.at(0x6Cu), 0u);
-        put(game, frame.at(0x70u), 0u);
+        GT_LOCAL(Object_089D76A8, temp, 0x44u);
+        func_089D76A8(game, &temp);
+        temp.f0[0].f0 = 0x08CCDE00u;
+        bits(temp.f0[0].f20) = 0u;
+        bits(temp.f0[0].f24) = 0u;
+        bits(temp.f0[0].f28) = 0u;
+        bits(temp.f0[0].f2C) = 0u;
         const Ptr<Object_08BE5F04_1> end = pointer_cast<Object_08BE5F04_1>(vec->f4);
         const Ptr<Object_0897434C> begin = pointer_cast<Object_0897434C>(vec->f0);
         const u32 count = element_count(begin, end, 4u, true);
         if (n < count) {
             func_08BE5A78(game, vec, address_of(begin->f0[n]), end);
         } else {
-            func_08BE6708(game, vec, pointer_cast<Object_08BE5F04>(end), n - count, temp);
+            func_08BE6708(game, vec, pointer_cast<Object_08BE5F04>(end), n - count, pointer_cast<Object_08BE654C_2>(&temp));
         }
-        put(game, temp, 0x08CCDE00u);
-        func_089D6684(game, temp);
+        temp.f0[0].f0 = 0x08CCDE00u;
+        func_089D6684(game, &temp.f0[0].f0);
         const u32 desc = frame.at(4u);
         for (u32 i = 0u; i != n; ++i) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->f0;
@@ -183,26 +183,27 @@ GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, Ptr<Object_08BED9A0> 
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, Ptr<Object_08C0D538> self, Ptr<Object_08970758_1> target)) {
     GT_FRAME(0xD0u);
+    GT_LOCAL(Object_089F9B34, local_84, 0x84u);
     const u32 n = self->f8;
     if (signed_of(n) > 0) {
         const Ptr<Object_08BE5A78> vec = self->fC;
-        const u32 temp = frame.at(0x54u);
-        func_089D76A8(game, temp);
-        put(game, temp, 0x08CCFC90u);
+        GT_LOCAL(u32, temp, 0x54u);
+        func_089D76A8(game, pointer_cast<Object_089D76A8>(&temp));
+        temp = 0x08CCFC90u;
         func_089FA09C(game, frame.at(0x74u));
-        func_089FA09C(game, frame.at(0x84u));
+        func_089FA09C(game, &local_84);
         const Ptr<Object_08BE7828_1> end = pointer_cast<Object_08BE7828_1>(vec->f4);
         const Ptr<Object_08BE5988> begin = pointer_cast<Object_08BE5988>(vec->f0);
         const u32 count = element_count(begin, end, 6u, false);
         if (n < count) {
             func_08BE5CB8(game, vec, begin + (n << 6u), pointer_cast<Object_08BE5CB8_2>(end));
         } else {
-            func_08BE8700(game, vec, pointer_cast<Object_08BE7828>(end), n - count, temp);
+            func_08BE8700(game, vec, pointer_cast<Object_08BE7828>(end), n - count, pointer_cast<Object_08BE84CC_2>(&temp));
         }
-        put(game, temp, 0x08CCFC90u);
-        func_089F9B74(game, frame.at(0x84u));
+        temp = 0x08CCFC90u;
+        func_089F9B74(game, &local_84);
         func_089F9B74(game, frame.at(0x74u));
-        func_089D6684(game, temp);
+        func_089D6684(game, &temp);
         const u32 desc = frame.at(4u);
         for (u32 i = 0u; i != n; ++i) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->f0;
@@ -213,9 +214,9 @@ GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, Ptr<Object_08C0D538> 
         return;
     }
     const Ptr<Object_08BE5A78> vec = self->fC;
-    const u32 temp = frame.at(0x14u);
-    func_089D76A8(game, temp);
-    put(game, temp, 0x08CCFC90u);
+    GT_LOCAL(u32, temp, 0x14u);
+    func_089D76A8(game, pointer_cast<Object_089D76A8>(&temp));
+    temp = 0x08CCFC90u;
     func_089FA09C(game, frame.at(0x34u));
     func_089FA09C(game, frame.at(0x44u));
     const Ptr<Object_08BE7828_1> end = pointer_cast<Object_08BE7828_1>(vec->f4);
@@ -224,12 +225,12 @@ GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, Ptr<Object_08C0D538> 
     if (count >= 2u) {
         func_08BE5CB8(game, vec, begin + 0x40u, pointer_cast<Object_08BE5CB8_2>(end));
     } else {
-        func_08BE8700(game, vec, pointer_cast<Object_08BE7828>(end), 1u - count, temp);
+        func_08BE8700(game, vec, pointer_cast<Object_08BE7828>(end), 1u - count, pointer_cast<Object_08BE84CC_2>(&temp));
     }
-    put(game, temp, 0x08CCFC90u);
+    temp = 0x08CCFC90u;
     func_089F9B74(game, frame.at(0x44u));
     func_089F9B74(game, frame.at(0x34u));
-    func_089D6684(game, temp);
+    func_089D6684(game, &temp);
     const u32 desc = frame.at(4u);
     const Ptr<Object_08BE5988> first = pointer_cast<Object_08BE5988>(self->fC->f0);
     descriptor_init(game, desc, 0x08CCFCE0u, first);
@@ -259,18 +260,18 @@ GT_FUNCTION(0x08C11D08u, func_08C11D08, Void, (Game &game, Ptr<Object_08C11D08> 
     const u32 n = self->f8;
     if (signed_of(n) > 0) {
         const Ptr<Object_08BE6244> vec = self->fC;
-        const u32 temp = frame.at(0x80u);
-        fill_default(temp);
+        GT_LOCAL(Object_089D76A8, temp, 0x80u);
+        fill_default(&temp);
         const Ptr<Object_08BE7730_1> end = vec->f4;
         const Ptr<Object_08BE7730> begin = vec->f0;
         const u32 count = element_count(begin, end, 5u, true);
         if (n < count) {
             func_08BE6244(game, vec, begin + n * 0x60u, end);
         } else {
-            func_08BE7DCC(game, vec, pointer_cast<Object_08BE7730>(end), n - count, temp);
+            func_08BE7DCC(game, vec, pointer_cast<Object_08BE7730>(end), n - count, pointer_cast<Object_08BE7AE0_2>(&temp));
         }
-        put(game, temp, 0x08CCFF88u);
-        func_089D6684(game, temp);
+        temp.f0[0].f0 = 0x08CCFF88u;
+        func_089D6684(game, &temp.f0[0].f0);
         const u32 desc = frame.at(4u);
         for (u32 i = 0u; i != n; ++i) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->f0;
@@ -281,18 +282,18 @@ GT_FUNCTION(0x08C11D08u, func_08C11D08, Void, (Game &game, Ptr<Object_08C11D08> 
         return;
     }
     const Ptr<Object_08BE6244> vec = self->fC;
-    const u32 temp = frame.at(0x20u);
-    fill_default(temp);
+    GT_LOCAL(Object_089D76A8, temp, 0x20u);
+    fill_default(&temp);
     const Ptr<Object_08BE7730_1> end = vec->f4;
     const Ptr<Object_08BE7730> begin = vec->f0;
     const u32 count = element_count(begin, end, 5u, true);
     if (count >= 2u) {
         func_08BE6244(game, vec, begin + 0x60u, end);
     } else {
-        func_08BE7DCC(game, vec, pointer_cast<Object_08BE7730>(end), 1u - count, temp);
+        func_08BE7DCC(game, vec, pointer_cast<Object_08BE7730>(end), 1u - count, pointer_cast<Object_08BE7AE0_2>(&temp));
     }
-    put(game, temp, 0x08CCFF88u);
-    func_089D6684(game, temp);
+    temp.f0[0].f0 = 0x08CCFF88u;
+    func_089D6684(game, &temp.f0[0].f0);
     const u32 desc = frame.at(4u);
     const Ptr<Object_08BE7730> first = self->fC->f0;
     descriptor_init(game, desc, 0x08CCFFC0u, first);

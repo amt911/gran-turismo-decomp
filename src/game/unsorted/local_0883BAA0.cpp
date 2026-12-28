@@ -32,17 +32,17 @@ s32 trunc_w_s(float value) {
 void convert_and_assign_string(Game &game, u32 destination, u32 convert) {
     u32 answer = 0u;
     GT_FRAME(0x20u);
-    const u32 temp = frame.at(8u);
+    GT_LOCAL(u32, temp, 8u);
     {
         const u32 result = call_address(game, convert, {destination}).v0;
         answer = result;
     }
-    const u32 text = frame.at(4u);
-    func_08B85EB8(game, text, answer, frame.at(1u));
-    func_08A6D2D4(game, temp, text);
-    if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
-    gt_core_holder_destroy(game, temp);
-    const u32 data = word(game, text);
+    GT_LOCAL(u32, text, 4u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), answer, frame.at(1u));
+    func_08A6D2D4(game, &temp, &text);
+    if (destination != address_of(temp)) gt_core_holder_reset(game, destination, temp);
+    gt_core_holder_destroy(game, &temp);
+    const u32 data = text;
     const u32 representation = data - 0xCu;
     if (representation != 0x08D74FD0u) {
         const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
@@ -78,11 +78,11 @@ u32 release_shared_member(Game &game, u32 self, u32 offset, u32 first, u32 last)
 void assign_string_from(Game &game, u32 destination, u32 make_arg, u32 copy) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 temp = frame.at(8u);
+    GT_LOCAL(u32, temp, 8u);
     func_08B85EB8(game, text, make_arg, frame.at(1u));
-    call_address(game, copy, {temp, text});
-    if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
-    gt_core_holder_destroy(game, temp);
+    call_address(game, copy, {address_of(temp), text});
+    if (destination != address_of(temp)) gt_core_holder_reset(game, destination, temp);
+    gt_core_holder_destroy(game, &temp);
     const u32 data = word(game, text);
     const u32 representation = data - 0xCu;
     if (representation != 0x08D74FD0u) {

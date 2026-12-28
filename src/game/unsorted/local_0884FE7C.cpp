@@ -43,14 +43,15 @@ static void copy_record(Game &game, u32 to, u32 from) {
 // and returns the new registration count.
 static u32 register_record(Game &game, u32 output, u32 source, u32 record_offset, u32 list_address) {
     GT_FRAME(0x20u);
-    const u32 converted = resolve_object(game, frame.at(4u), source);
+    GT_LOCAL(u32, local_4, 4u);
+    const u32 converted = resolve_object(game, address_of(local_4), source);
     const u32 data = func_088A5D0C(game, converted);
     const u32 block = func_08B2B5E0(game, 0x38u);
     copy_record(game, block, data + record_offset);
-    const u32 handle = frame.at(0u);
-    func_08A52AB8(game, handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
-    if (output != handle) gt_core_holder_reset(game, output, word(game, handle));
-    gt_core_holder_destroy(game, handle);
+    GT_LOCAL(u32, handle, 0u);
+    func_08A52AB8(game, &handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
+    if (output != address_of(handle)) gt_core_holder_reset(game, output, handle);
+    gt_core_holder_destroy(game, &handle);
     const u32 count = word(game, 0x08CE2CECu) + 1u;
     put(game, 0x08CE2CECu, count);
     return count;

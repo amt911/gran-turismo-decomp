@@ -138,15 +138,16 @@ GT_FUNCTION(0x08B767D0u, func_08B767D0, Void, (Game &game, Ptr<Object_08B5F174> 
 // smaller, -1 when the first is smaller, 0 when equal.
 GT_FUNCTION(0x08B773C0u, func_08B773C0, Word, (Game &game, u32 context, u32 left, u32 right)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const auto decode = [&](Ptr<Object_08B773C0_string_decode> string, u32 out) {
         const u32 header = string + 4u - string->f4;
         const u32 type = func_08B75F68(game, header) & 0xFFu;
         const u32 base = func_08B75EDC(game, type, context);
         func_08B75DA0(game, type, base, address_of(string->f8), out);
     };
-    decode(left, frame.at(0u));
+    decode(left, address_of(local_0));
     decode(right, frame.at(4u));
-    const u32 first = word(game, frame.at(0u));
+    const u32 first = local_0;
     const u32 second = word(game, frame.at(4u));
     if (second < first) return 1u;
     else if (first < second) return 0xFFFFFFFFu;
@@ -184,12 +185,12 @@ GT_FUNCTION(0x08B794F4u, func_08B794F4, Word, (Game &game, u32 block, u32 callba
 GT_FUNCTION(0x08B79618u, func_08B79618, Word, (Game &game, u32 data, u32 item_size, u32 item_count, Ptr<Object_08B6197C_1> stream)) {
     const u32 total = item_count * item_size;
     GT_FRAME(0x30u);
-    const u32 vector = frame.at(0u);
+    GT_LOCAL(u32[2], vector, 0u);
     const u32 request = frame.at(8u);
     const u32 remaining = frame.at(0x10u);
-    put(game, vector, data);
-    put(game, vector + 4u, total);
-    put(game, request, vector);
+    vector[0] = data;
+    vector[1] = total;
+    put(game, request, address_of(vector[0]));
     put(game, request + 4u, 1u);
     put(game, remaining, total);
     if (func_08B79074(game, stream, request) == 0u) {

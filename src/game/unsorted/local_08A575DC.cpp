@@ -17,11 +17,12 @@ using namespace structured;
 // the object. Answers v0 and v1 of that last result.
 GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const GuestResult answered = call_virtual(game, self, 0x28u, {self});
     if (answered.v0 == 0u) return func_08A76E00(game);
     high_word_before(game, answered.v1);
-    GuestResult last = call_address(game, 0x08A56884u, {frame.at(0u), self});
-    const Ptr<Object_08A575DC_item> item = word(game, frame.at(0u));
+    GuestResult last = call_address(game, 0x08A56884u, {address_of(local_0), self});
+    const Ptr<Object_08A575DC_item> item = local_0;
     if (item == 0u) {
         high_word_before(game, last.v1);
         last = call_address(game, 0x08A5BB7Cu, {});
@@ -32,7 +33,7 @@ GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A5
     high_word_before(game, last.v1);
     low_word_before(game, item_vtable);
     const GuestResult called = call_address(game, method, {item, method});
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return pair(called.v0, called.v1);
 }
 

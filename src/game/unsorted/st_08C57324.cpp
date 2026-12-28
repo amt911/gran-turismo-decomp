@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C57324 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -47,10 +48,11 @@ using namespace st_08C57324;
 // are OR-ed into the state word of the base object. Returns the stream.
 GT_FUNCTION(0x08C57324u, func_08C57324, Word, (Game &game, Ptr<Object_08C57324> stream, Ptr<u8> destination)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     stream->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
     u32 state = 0u;
-    if (u8_at(game, frame.at(0u)) != 0u) {
+    if (local_0 != 0u) {
         const Ptr<Object_08C57324_buffer> buffer = word(game, stream + word(game, stream->f0 - 0xCu) + 0x78u);
         const Ptr<Object_08C57324_position> position = buffer->f8;
         u32 character;
@@ -79,9 +81,10 @@ GT_FUNCTION(0x08C57324u, func_08C57324, Word, (Game &game, Ptr<Object_08C57324> 
 // Returns the stream.
 GT_FUNCTION(0x08C58700u, func_08C58700, Word, (Game &game, Ptr<u32> stream)) {
     GT_FRAME(0x20u);
-    func_08B5C450(game, frame.at(0u), stream + word(game, *stream - 0xCu) + 0x6Cu);
-    const Ptr<Object_08C58700_classes> classes = func_08B64C80(game, frame.at(0u));
-    func_08B5D34C(game, frame.at(0u));
+    GT_LOCAL(Object_08B5C450, local_0, 0u);
+    func_08B5C450(game, &local_0, stream + word(game, *stream - 0xCu) + 0x6Cu);
+    const Ptr<Object_08C58700_classes> classes = func_08B64C80(game, pointer_cast<Object_08B64C80>(&local_0));
+    func_08B5D34C(game, &local_0);
     const Ptr<Object_08C58700_reader> reader = word(game, stream + word(game, *stream - 0xCu) + 0x78u);
     u32 character = peek_byte_673(game.rt, game.ctx, reader);
     if (character != 0xFFFFFFFFu) {
@@ -113,6 +116,7 @@ GT_FUNCTION(0x08C58700u, func_08C58700, Word, (Game &game, Ptr<u32> stream)) {
 GT_FUNCTION(0x08C5921Cu, func_08C5921C, Word, (Game &game, Ptr<Object_08C5921C> object, Ptr<Object_08C5921C_1> left, Ptr<Object_08C5921C_2> right, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32[2], local_8, 8u);
     const Ptr<Object_08C5921C_table> table = object->f0;
     const u32 right_low = right->f0;
     const u32 left_high = left->f4;
@@ -121,9 +125,9 @@ GT_FUNCTION(0x08C5921Cu, func_08C5921C, Word, (Game &game, Ptr<Object_08C5921C> 
     const u32 method = table->f8;
     put(game, frame.at(0x14u), left_high);
     put(game, frame.at(0x10u), left_low);
-    put(game, frame.at(0xCu), right_high);
-    put(game, frame.at(0x8u), right_low);
-    return call_pointer(game, method, {object, frame.at(0x10u), frame.at(0x8u), flag}).v0;
+    local_8[1] = right_high;
+    local_8[0] = right_low;
+    return call_pointer(game, method, {object, frame.at(0x10u), address_of(local_8[0]), flag}).v0;
 }
 
 // Destructor: sets the vtable 0x08CDBAD8, frees the three buffers at +8, +0x14 and +0x1C when the flag at +0x64 says

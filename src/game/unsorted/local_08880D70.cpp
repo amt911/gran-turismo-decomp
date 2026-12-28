@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088F.hpp"
@@ -56,6 +57,9 @@ void assign_block(Game &game, u32 slot, u32 block) {
 // answer leaves v0 = 0 and clears self[0], otherwise func_0886BAF8(arg) runs. v0 = 0 on every path but the short one's 1.
 GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> self, Ptr<Object_0886AF24> arg, float)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08963418_1, local_8, 8u);
     const s32 state = static_cast<s32>(self->f0);
     if (state <= 0) {
         return 0u;
@@ -82,9 +86,9 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     if (state != 2) {
         return 0u;
     }
-    put(game, frame.at(8u), 0x00800000u);
-    put(game, frame.at(0xCu), 0x000F0000u);
-    func_08963418(game, frame.at(0x10u), frame.at(8u));
+    local_8.f0 = 0x00800000u;
+    local_8.f4 = 0x000F0000u;
+    func_08963418(game, frame.at(0x10u), &local_8);
     const Ptr<Object_088D8B20_1> pair_value = address_of(self->fC);
     const u32 first_block = word(game, frame.at(0x14u));
     pair_value->f0 = word(game, frame.at(0x10u));
@@ -102,23 +106,23 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     object->f4 = 0u;
     object->f10 = 0u;
     object->f14 = 0u;
-    put(game, frame.at(0u), object);
+    local_0 = object;
     const Ptr<Object_08BA4DC8> control = static_cast<u32>(func_08B62344(game, 0x10u));
     control->f0 = 0x08CC13A8u;
     control->f4 = 1u;
     control->fC = object;
     control->f8 = 1u;
-    put(game, frame.at(4u), control);
-    func_08B8E380(game, frame.at(4u), object, object, 1u);
+    local_4 = control;
+    func_08B8E380(game, address_of(local_4), object, object, 1u);
     // Through the frame slots the callee of 0x08B8E380 filled in (0x08881064..0x08881088).
     const Ptr<Object_088FD508> previous_object = self->f30;
     const u32 previous_other = self->f34;
-    const Ptr<Object_088FD508> built_object = word(game, frame.at(0u));
-    const u32 built_control = word(game, frame.at(4u));
-    put(game, frame.at(0u), previous_object);
+    const Ptr<Object_088FD508> built_object = local_0;
+    const u32 built_control = local_4;
+    local_0 = previous_object;
     self->f34 = built_control;
     self->f30 = built_object;
-    put(game, frame.at(4u), previous_other);
+    local_4 = previous_other;
     release_shared(game, previous_other);
     if (func_088FD508(game, self->f30, pair_value, self + 0x20u) != 0u) {
         return 0u;

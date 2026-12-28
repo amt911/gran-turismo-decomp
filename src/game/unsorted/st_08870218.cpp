@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08870218 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0887.hpp"
@@ -172,16 +173,16 @@ GT_FUNCTION(0x08872150u, func_08872150, Void, (Game &game, Ptr<Object_08872150> 
 GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_088726B8_1> position, Ptr<Vector3> angles, float f0)) {
     const float depth = -f0;
     GT_FRAME(0xD0u);
-    const u32 point = frame.at(0u);
+    GT_LOCAL(Object_08AF43D0_1, point, 0u);
     const u32 up = frame.at(0x10u);
     const u32 matrix = frame.at(0x20u);
     const u32 translation = frame.at(0x60u);
     const u32 member = self + 0xCu;
-    put_float(game, point + 8u, depth);
-    put_float(game, point + 0xCu, 1.0f);
+    point.f8 = depth;
+    point.fC = 1.0f;
     put_float(game, up + 4u, 1.0f);
-    put(game, point, 0u);
-    put(game, point + 4u, 0u);
+    point.f0 = 0u;
+    point.f4 = 0u;
     put(game, up, 0u);
     put(game, up + 8u, 0u);
     put(game, up + 0xCu, 0u);
@@ -209,7 +210,7 @@ GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_
     func_08B4F3B0(game, matrix, angles->y);
     func_08B4F2E4(game, matrix, angles->x);
     func_08B4F47C(game, matrix, angles->z);
-    func_08B4A774(game, point, matrix, point);
+    func_08B4A774(game, address_of(point), matrix, address_of(point));
     // The second matrix is made from whatever that call left in a1: the original does not load it again.
     func_08B4E648(game, matrix);
     func_08B4F3B0(game, matrix, angles->y);
@@ -217,7 +218,7 @@ GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_
     func_08B4F47C(game, matrix, angles->z);
     func_08B4A774(game, up, matrix, up);
     func_08AF43B4(game, member, pointer_cast<Object_08AF43B4_1>(position));
-    func_08AF43D0(game, member, point);
+    func_08AF43D0(game, member, &point);
     func_08AF43EC(game, member, up);
 }
 
@@ -227,11 +228,11 @@ GT_FUNCTION(0x088728C0u, func_088728C0, Void, (Game &game, Ptr<Object_08872054> 
     const u32 pending = self->f74;
     if (pending == 0u) return;
     const u32 first = frame.at(0x40u);
-    const u32 second = frame.at(0u);
+    GT_LOCAL(Object_08AF4504_1, second, 0u);
     func_08B4E734(game, first, self + 0x80u);
     func_08AF4478(game, output, first, 1.0f);
-    func_08B4E734(game, second, self + 0xC0u);
-    func_08AF4504(game, pointer_cast<Object_08872834_1>(output), second);
+    func_08B4E734(game, address_of(second), self + 0xC0u);
+    func_08AF4504(game, pointer_cast<Object_08872834_1>(output), &second);
     self->f74 = 0u;
 }
 

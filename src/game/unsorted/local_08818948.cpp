@@ -60,6 +60,7 @@ enum class Field { SignedHalf, SignedByte };
 
 u32 divide_through(Game &game, u32 self, u32 out, u32 holder_ref, u32 vtable_offset, u32 guard_text, Field kind) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 holder = word(game, holder_ref);
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, vtable_offset, {holder});
@@ -69,9 +70,9 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 holder_ref, u32 vtable_off
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 divisor = call_virtual(game, holder, vtable_offset, {holder}).v0;
     const u32 value = signed_remainder(static_cast<s32>(dividend), static_cast<s32>(divisor));
-    adhoc_new_integer_object(game, frame.at(0u), value);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), value);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
@@ -126,12 +127,14 @@ GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, Ptr<Object_08A737EC> 
 // 0x08A76ABC(a0, sp + 8) assigns it, 0x08A5B9EC(sp + 8) releases it and the block at sp + 4 is released. v0 = a0.
 GT_FUNCTION(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (argument_value == 0u) argument_value = word(game, word(game, 0x08CF6FDCu) + 4u);
-    func_08B85EB8(game, frame.at(4u), argument_value, frame.at(1u));
-    func_08A6D2D4(game, frame.at(8u), frame.at(4u));
-    func_08A76ABC(game, self, frame.at(8u));
-    gt_core_holder_destroy(game, frame.at(8u));
-    own_release_block(game, word(game, frame.at(4u)), frame.at(0u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), argument_value, frame.at(1u));
+    func_08A6D2D4(game, &local_8, &local_4);
+    func_08A76ABC(game, self, &local_8);
+    gt_core_holder_destroy(game, &local_8);
+    own_release_block(game, local_4, frame.at(0u));
     return self;
 }
 

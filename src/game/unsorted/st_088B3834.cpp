@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088B3834 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/functions/088B.hpp"
@@ -24,6 +26,7 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
     constexpr u32 kSentinel = 0x08D75F68u;
     constexpr u32 kUnitBytes = 8u;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u},
                                   {31u, 0x2Cu}, {16u, 0x10u}});
     out->f0 = 0x08CC30D0u;
@@ -84,12 +87,12 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
                     taken = false;
                     break;
                 }
-                put(game, frame.at(0u), chunk);
+                local_0.f0 = chunk;
                 const u32 chunk_size = word(game, kState + 0x18u);
                 put(game, kState + 0x18u, chunk_size + (chunk_size >> 1));
                 const Ptr<Object_088B3834_begin> begin = word(game, kState + 0x04u);
                 if (begin == word(game, kState + 0x08u)) {
-                    func_08BB13D4(game, kState, pointer_cast<Object_08BB13D4_1>(begin), frame.at(0u));
+                    func_08BB13D4(game, kState, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
                 } else {
                     if (begin != 0u) begin->f0 = chunk;
                     put(game, kState + 0x04u, begin + 4u);
@@ -206,11 +209,14 @@ GT_FUNCTION(0x088B52DCu, func_088B52DC, Float, (Game &game, Ptr<Object_088B4398>
 // 0x088B6758(self, frame + 8) is called with the negated source +0x64/+0x68/+0x6C.
 GT_FUNCTION(0x088B73D0u, func_088B73D0, Void, (Game &game, Ptr<Object_088B6758> self, Ptr<Object_088B73D0_1> source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(Vector3, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
 
-    func_08B498AC(game, frame.at(0u), frame.at(0x4u), source->f10);
-    const float sine = float_at(game, frame.at(0x0u));
-    const float cosine = float_at(game, frame.at(0x4u));
+    func_08B498AC(game, address_of(local_0), &local_4, source->f10);
+    const float sine = local_0;
+    const float cosine = local_4;
     self->f0 = -cosine;
     self->f4 = 0.0f;
     self->f8 = sine;
@@ -251,10 +257,10 @@ GT_FUNCTION(0x088B73D0u, func_088B73D0, Void, (Game &game, Ptr<Object_088B6758> 
     self->f80 = source->f20;
     self->f84 = source->f24;
     self->f188 = 0u;
-    put_float(game, frame.at(0x8u), -source->f64);
-    put_float(game, frame.at(0xCu), -source->f68);
-    put_float(game, frame.at(0x10u), -source->f6C);
-    func_088B6758(game, self, frame.at(0x8u));
+    local_8.x = -source->f64;
+    local_8.y = -source->f68;
+    local_8.z = -source->f6C;
+    func_088B6758(game, self, &local_8);
 }
 
 } // namespace gt::game

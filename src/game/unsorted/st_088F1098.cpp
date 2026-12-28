@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088F1098 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
@@ -45,10 +46,11 @@ GT_FUNCTION(0x088F1098u, func_088F1098, Void, (Game &game, Ptr<Object_088F1098> 
 // Clears the object's word +0 and calls 0x08BB8D60 on its part at +4, with its part at +0x14 and a local {0x08BB8D54, 0}.
 GT_FUNCTION(0x088F1288u, func_088F1288, Void, (Game &game, Ptr<Object_088F1288> object)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB8D60_2, local_0, 0u);
     object->f0 = 0u;
-    put(game, frame.at(0u), 0x08BB8D54u);
-    put(game, frame.at(4u), 0u);
-    func_08BB8D60(game, object + 4u, object + 0x14u, frame.at(0u));
+    local_0.f0 = 0x08BB8D54u;
+    local_0.f4 = 0u;
+    func_08BB8D60(game, object + 4u, object + 0x14u, &local_0);
 }
 
 // Per-frame update with the given factor: the float at +0x9BC times the factor raises the peak at +0x9C0 when larger, and

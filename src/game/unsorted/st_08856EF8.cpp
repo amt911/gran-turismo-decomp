@@ -48,29 +48,29 @@ using namespace st_08856EF8;
 static u32 quicktune_attribute_019(Game &game, u32 result, u32 a1, u32 writing, u32 holder, u32 getter, u32 setter) {
     GT_FRAME(0x20u);
     if (writing == 0u) {
-        const u32 handle = frame.at(4u);
-        func_088547C4(game, handle, a1);
-        const u32 owner = word(game, handle);
+        GT_LOCAL(u32, handle, 4u);
+        func_088547C4(game, &handle, a1);
+        const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 parameter = func_08854678(game, owner);
         const u32 value = call_address(game, getter, {parameter}).v0;
-        const u32 boxed = frame.at(8u);
-        adhoc_new_integer_object(game, boxed, value);
-        const u32 body = word(game, boxed);
-        if (result != boxed) gt_core_holder_reset(game, result, body);
-        gt_core_holder_destroy(game, boxed);
-        return gt_core_holder_destroy(game, handle);
+        GT_LOCAL(u32, boxed, 8u);
+        adhoc_new_integer_object(game, address_of(boxed), value);
+        const u32 body = boxed;
+        if (result != address_of(boxed)) gt_core_holder_reset(game, result, body);
+        gt_core_holder_destroy(game, &boxed);
+        return gt_core_holder_destroy(game, &handle);
     }
-    const u32 handle = frame.at(0u);
-    func_088547C4(game, handle, a1);
-    const u32 owner = word(game, handle);
+    GT_LOCAL(u32, handle, 0u);
+    func_088547C4(game, &handle, a1);
+    const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 parameter = func_08854678(game, owner);
     const u32 number = word(game, holder);
     if (number == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, number, 0x3Cu, {number}).v0;
     call_address(game, setter, {parameter, value});
-    return gt_core_holder_destroy(game, handle);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 // Script attribute quicktune_power: a2 = 0 reads it into the holder a0, else writes it from the holder a3.

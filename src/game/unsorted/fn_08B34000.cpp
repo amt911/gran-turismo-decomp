@@ -38,14 +38,14 @@ GT_FUNCTION(0x08B34158u, func_08B34158, Word, (Game &game, u32 initialize, u32 p
 GT_FUNCTION(0x08B3419Cu, func_08B3419C, Void, (Game &game, u32 events)) {
     GT_FRAME(0x20u);
     if ((events & 0xF0000u) == 0u) return;
-    const u32 lock = frame.at(0x0u);
-    func_08B34DA8(game, lock);
-    func_08B34D40(game, lock);
+    GT_LOCAL(Object_08B2C2C8, lock, 0u);
+    func_08B34DA8(game, &lock);
+    func_08B34D40(game, &lock);
     const u32 count = word(game, 0x08D69270u) + 1u;
     const u32 previous = word(game, 0x08CE0DA0u);
     put(game, 0x08D69270u, count);
     put(game, 0x08CE0DA0u, static_cast<s32>(previous) < 0 ? 0u - count : count);
-    func_08B34D80(game, lock);
+    func_08B34D80(game, &lock);
     func_08B34DA0(game);
 }
 

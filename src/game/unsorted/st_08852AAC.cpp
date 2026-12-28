@@ -101,53 +101,53 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
     const u32 result = a0;
     const Ptr<Object_0881BF5C_2> script = a1;
     GT_FRAME(0xD0u);
-    const u32 text = frame.at(4u);
-    const u32 handle = frame.at(8u);
-    const u32 spec_slot = frame.at(0xCu);
-    const u32 power_slot = frame.at(0x10u);
-    const u32 half_slot = frame.at(0x14u);
-    const u32 buffer = frame.at(0x18u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, handle, 8u);
+    GT_LOCAL(u32, spec_slot, 0xCu);
+    GT_LOCAL(u32, power_slot, 0x10u);
+    GT_LOCAL(u32, half_slot, 0x14u);
+    GT_LOCAL(u8, buffer, 0x18u);
     const Ptr<Object_08B48C30> unit_system = 0x08D6950Cu;
 
-    func_088547C4(game, spec_slot, script);
-    const Ptr<Object_0881B068> owner = word(game, spec_slot);
+    func_088547C4(game, &spec_slot, script);
+    const Ptr<Object_0881B068> owner = spec_slot;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 record = func_08854678(game, owner);
-    CarParameter_power(game, record, power_slot, half_slot);
-    gt_core_holder_destroy(game, spec_slot);
-    float power = float_at(game, power_slot);
+    CarParameter_power(game, record, &power_slot, &half_slot);
+    gt_core_holder_destroy(game, &spec_slot);
+    float power = power_slot;
 
     bool detailed = false;
     if (count > 0) {
         const u32 option = option_holder->f0;
         if (option == 0u) gt_core_null_object_check(game);
         detailed = call_virtual(game, option, 0x3Cu, {option}, {power}).v0 != 0u;
-        power = float_at(game, power_slot);
+        power = power_slot;
     }
 
     const float shown = UnitSystem_get_power_for_display(game, unit_system, power);
     const u32 unit = UnitSystem_get_unit_of_power(game, unit_system);
     const u32 rounded = static_cast<u32>(gt::trunc_word(shown));
     if (!detailed) {
-        gt_libc_snprintf(game, buffer, 0x80u, 0x08C9E518u, rounded, unit);
+        gt_libc_snprintf(game, address_of(buffer), 0x80u, 0x08C9E518u, rounded, unit);
     } else {
-        const u32 half = word(game, half_slot);
+        const u32 half = half_slot;
         const u32 rpm_unit = UnitSystem_get_unit_of_rpm(game, unit_system);
-        gt_libc_snprintf(game, buffer, 0x80u, 0x08C9E520u, rounded, unit, half, rpm_unit);
+        gt_libc_snprintf(game, address_of(buffer), 0x80u, 0x08C9E520u, rounded, unit, half, rpm_unit);
     }
 
-    func_08B85EB8(game, text, buffer, frame.at(1u));
-    func_08A6D2D4(game, handle, text);
-    const u32 made = word(game, handle);
-    if (result != handle) {
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(1u));
+    func_08A6D2D4(game, &handle, &text);
+    const u32 made = handle;
+    if (result != address_of(handle)) {
         gt_core_holder_reset(game, result, made);
-        gt_core_holder_destroy(game, handle);
+        gt_core_holder_destroy(game, &handle);
     } else {
-        gt_core_holder_destroy(game, handle);
+        gt_core_holder_destroy(game, &handle);
     }
 
     // Release of the std::string: the shared empty one is left alone, the last reference destroys the block.
-    const u32 characters = word(game, text);
+    const u32 characters = text;
     const u32 block = characters - 0xCu;
     const u32 empty_block = 0x08D74FD0u;
     if (block != empty_block) {
@@ -161,18 +161,18 @@ GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 a0, Ptr<Obj
     const u32 result = a0;
     const Ptr<Object_0881BF5C_2> script = a1;
     GT_FRAME(0x20u);
-    const u32 made_slot = frame.at(0u);
-    const u32 spec_slot = frame.at(4u);
-    func_088547C4(game, spec_slot, script);
-    const Ptr<Object_0881B068> owner = word(game, spec_slot);
+    GT_LOCAL(u32, made_slot, 0u);
+    GT_LOCAL(u32, spec_slot, 4u);
+    func_088547C4(game, &spec_slot, script);
+    const Ptr<Object_0881B068> owner = spec_slot;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     const Ptr<Object_08932598> block = CarParameter_selected_block_address(game, container);
-    gt_core_holder_destroy(game, spec_slot);
+    gt_core_holder_destroy(game, &spec_slot);
     const u32 flag = func_08932598(game, block);
-    adhoc_new_bool_object(game, made_slot, flag);
-    if (result != made_slot) gt_core_holder_reset(game, result, word(game, made_slot));
-    return gt_core_holder_destroy(game, made_slot);
+    adhoc_new_bool_object(game, address_of(made_slot), flag);
+    if (result != address_of(made_slot)) gt_core_holder_reset(game, result, made_slot);
+    return gt_core_holder_destroy(game, &made_slot);
 }
 
 // Calls 0x08858708 with (1, 0xFFFF).

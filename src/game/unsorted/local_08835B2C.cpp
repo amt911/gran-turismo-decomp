@@ -20,6 +20,7 @@ namespace {
 
 u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 inserted = 1u;
     const u32 tree = word(game, holder);
     if (tree == 0u) {
@@ -33,13 +34,13 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
         return inserted;
     }
     inserted = 0u;  // the call's delay slot
-    func_08A76AA0(game, frame.at(0u));
-    const u32 node = word(game, frame.at(0u));
+    func_08A76AA0(game, address_of(local_0));
+    const u32 node = local_0;
     if (node != 0u) {
         inserted = 1u;  // that call's delay slot
         gt_core_holder_reset(game, map, node);
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return inserted;
 }
 
@@ -50,19 +51,20 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
 // vtable + 0xF4 (a0 = node, a1 = the frame) does the work before the same destruction. v0 = func_08A5B9EC's.
 u32 map_erase(Game &game, u32 argument_value, u32 holder, u32 prepare, u32 erase) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 pair_value = frame.at(8u);
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, temporary, 4u);
     call_address(game, prepare, {argument_value, pair_value});
     const u32 node = word(game, holder);
     if (node == 0u) {
-        call_address(game, erase, {temporary, pair_value, word(game, pair_value), word(game, pair_value + 4u)});
-        if (holder != temporary) gt_core_holder_reset(game, holder, word(game, temporary));
-        return gt_core_holder_destroy(game, temporary);
+        call_address(game, erase, {address_of(temporary), pair_value, word(game, pair_value), word(game, pair_value + 4u)});
+        if (holder != address_of(temporary)) gt_core_holder_reset(game, holder, temporary);
+        return gt_core_holder_destroy(game, &temporary);
     }
     const u32 target = word(game, word(game, node) + 0xF4u);
-    call_address(game, erase, {frame.at(0u), pair_value, word(game, pair_value), word(game, pair_value + 4u)});
-    call_address(game, target, {node, frame.at(0u)});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, erase, {address_of(local_0), pair_value, word(game, pair_value), word(game, pair_value + 4u)});
+    call_address(game, target, {node, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // --- assign into a string object (2 addresses) ---------------------------------------------------------------

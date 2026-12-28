@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08AB.hpp"
@@ -32,17 +33,17 @@ u32 set_vtable_then_child(Game &game, u32 object, u32 vtable) {
 // count is positive, and drops the string reference; `parent` is passed on to func_08AB85F0.
 GT_FUNCTION(0x08877290u, func_08877290, Void, (Game &game, Ptr<Object_088756F0> self, u32 parent)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, parent);
-    const Ptr<u8> value = func_08AB856C(game, text);
+    GT_LOCAL(Object_08AB85F0, text, 4u);
+    func_08AB85F0(game, &text, parent);
+    const Ptr<u8> value = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     const u64 wide = func_08B77BF4(game, value);
     const float scale = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
-    const s32 count = static_cast<s32>(word(game, frame.at(0xCu)));
+    const s32 count = static_cast<s32>(text.f8);
     if (count > 0) {
         const Ptr<Object_08877290_found> found = func_088757B0(game, self, 0x08CA0074u);
         if (found != 0u) func_08AF4468(game, address_of(found->fC), scale);
     }
-    const u32 data = word(game, frame.at(4u));
+    const u32 data = text.f0;
     const u32 representation = data - 0xCu;
     if (representation == 0x08D75298u) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));

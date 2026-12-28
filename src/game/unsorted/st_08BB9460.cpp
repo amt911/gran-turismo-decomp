@@ -49,11 +49,12 @@ GT_FUNCTION(0x08BBB0DCu, func_08BBB0DC, Word, (Game &game, Ptr<Object_088F957C> 
 // Computes out = v / sqrt(0x08BBBEC4(v)) by calling 0x08BBBECC(out, v, &scale) with scale = 1/sqrt.
 GT_FUNCTION(0x08BBBEF8u, func_08BBBEF8, Void, (Game &game, Ptr<Vector3> out, Ptr<Vector3> v)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const float root = func_08BBBEC4(game, pointer_cast<Object_08BAE2B0>(v), pointer_cast<Object_08BAE2B0>(v));
     const float scale = 1.0f / std::sqrt(root);
-    put_float(game, frame.at(0u), scale);
-    func_08BBBECC(game, out, v, frame.at(0u));
+    local_0 = scale;
+    func_08BBBECC(game, out, v, &local_0);
 }
 
 // Looks up table[index] in the table at 0x08CE1248.

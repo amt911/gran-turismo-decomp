@@ -206,10 +206,10 @@ GT_FUNCTION(0x08BFE018u, func_08BFE018, Word, (Game &game, Ptr<Object_08BFE018> 
         next_target = self->f1C;
     }
     const u32 picked = call_pointer(game, next_target, {next_object, converted}).v0;
-    const u32 text = frame.at(0u);
-    func_08B8C564(game, text, picked);
-    if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-    return gt_core_holder_destroy(game, text);
+    GT_LOCAL(u32, text, 0u);
+    func_08B8C564(game, address_of(text), picked);
+    if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+    return gt_core_holder_destroy(game, &text);
 }
 
 // Destroys the tree (argument 0) from node (argument 1): recurses into the child at +0xC, releases the members at +0x14 and

@@ -64,22 +64,22 @@ using namespace st_0898F54C;
 static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source, u32 resolver, u32 holder_name, u32 source_name, u32 field) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 handle = frame.at(4u);
-        call_address(game, resolver, {handle, a1});
-        const u32 holder = word(game, handle);
+        GT_LOCAL(u32, handle, 4u);
+        call_address(game, resolver, {address_of(handle), a1});
+        const u32 holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, holder + field);
-        const u32 result = frame.at(8u);
-        adhoc_new_float_object(game, result, value);
-        const u32 created = word(game, result);
-        if (out != result) gt_core_holder_reset(game, out, created);
-        gt_core_holder_destroy(game, result);
-        return gt_core_holder_destroy(game, handle);
+        GT_LOCAL(u32, result, 8u);
+        adhoc_new_float_object(game, address_of(result), value);
+        const u32 created = result;
+        if (out != address_of(result)) gt_core_holder_reset(game, out, created);
+        gt_core_holder_destroy(game, &result);
+        return gt_core_holder_destroy(game, &handle);
     }
     if (mode != 1u) return 1u;
-    const u32 handle = frame.at(0u);
-    call_address(game, resolver, {handle, a1});
-    const u32 holder = word(game, handle);
+    GT_LOCAL(u32, handle, 0u);
+    call_address(game, resolver, {address_of(handle), a1});
+    const u32 holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, source);
     if (object == 0u) gt_core_null_object_check(game);
@@ -87,7 +87,7 @@ static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source,
     low_word_before(game, method);
     const float value = call_address(game, method, {object}).f0;
     put_float(game, holder + field, value);
-    return gt_core_holder_destroy(game, handle);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 // Float property at holder +0x1F0: with count (a2) <= 0 returns it as a new float object in *a0; otherwise sets it (and its
@@ -95,9 +95,9 @@ static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source,
 GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0898F54C_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
-        const u32 handle = frame.at(0u);
-        func_0898E170(game, handle, a1);
-        const Ptr<Object_0898F54C_holder> holder = word(game, handle);
+        GT_LOCAL(u32, handle, 0u);
+        func_0898E170(game, address_of(handle), a1);
+        const Ptr<Object_0898F54C_holder> holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0898F54C_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -107,19 +107,19 @@ GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 
         holder->f1F4 = 1u;
         holder->f1F0 = value;
         holder->f174 = value;
-        return gt_core_holder_destroy(game, handle);
+        return gt_core_holder_destroy(game, &handle);
     }
-    const u32 handle = frame.at(4u);
-    func_0898E170(game, handle, a1);
-    const Ptr<Object_0898F54C_holder_v2> holder = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_0898E170(game, address_of(handle), a1);
+    const Ptr<Object_0898F54C_holder_v2> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const float value = holder->f1F0;
-    const u32 result = frame.at(8u);
-    adhoc_new_float_object(game, result, value);
-    const u32 created = word(game, result);
-    if (out != result) gt_core_holder_reset(game, out, created);
-    gt_core_holder_destroy(game, result);
-    return gt_core_holder_destroy(game, handle);
+    GT_LOCAL(u32, result, 8u);
+    adhoc_new_float_object(game, address_of(result), value);
+    const u32 created = result;
+    if (out != address_of(result)) gt_core_holder_reset(game, out, created);
+    gt_core_holder_destroy(game, &result);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x178.

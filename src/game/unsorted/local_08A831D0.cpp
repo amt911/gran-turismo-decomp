@@ -22,16 +22,17 @@ namespace {
 // copies it into `out` and destroys the temporary. Returns `out`.
 u32 query_cell_into(Game &game, u32 out, u32 second, u32 cell, u32 slot, u32 convert) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, cell);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult answer = call_virtual(game, object, slot, {object, second});
     if (convert == 0x08A5DEE8u) {
-        adhoc_new_long_object(game, frame.at(0u), answer.a1, answer.v0, answer.v1);
+        adhoc_new_long_object(game, &local_0, answer.a1, answer.v0, answer.v1);
     } else {
-        func_08A83160(game, frame.at(0u), answer.a1, answer.v0, answer.v1);
+        func_08A83160(game, &local_0, answer.a1, answer.v0, answer.v1);
     }
-    func_08A76ABC(game, out, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    func_08A76ABC(game, out, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return out;
 }
 

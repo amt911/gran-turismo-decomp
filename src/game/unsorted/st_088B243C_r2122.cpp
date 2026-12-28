@@ -32,10 +32,10 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
     const Ptr<Object_088B3D38> text = address_of(object->f310);
     func_088B3DE8(game, text, object);
     u32 length = text->f10;
-    const u32 records_at = frame.at(0x4u);
-    const u32 last_at = frame.at(0x0u);
+    GT_LOCAL(u32, records_at, 4u);
+    GT_LOCAL(u32, last_at, 0u);
     u32 records = object->f2DC.f0;
-    put(game, records_at, object + 0x2DCu);
+    records_at = object + 0x2DCu;
     if (length == 0u) {
         return;
     }
@@ -48,13 +48,13 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
         }
     }
 
-    records = word(game, word(game, records_at));
+    records = word(game, records_at);
     const u32 total = length;
     if (total == 0u) {
         return;
     }
     const u32 last = total - 1u;
-    put(game, last_at, last);
+    last_at = last;
     if (last != 0u) {
         for (u32 i = 0u; i < last; ++i) {
             if (text->f0[i] < 0) continue;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
                 }
             }
         }
-        records = word(game, word(game, records_at));
+        records = word(game, records_at);
         length = text->f10;
     }
 

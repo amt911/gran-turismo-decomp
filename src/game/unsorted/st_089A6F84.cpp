@@ -102,33 +102,33 @@ GT_FUNCTION(0x089AAA94u, func_089AAA94, Word, (Game &game, Ptr<Object_089773D0_2
 // self is the slot itself, then destroys the slot (0x08A5B9EC).
 GT_FUNCTION(0x089ADF28u, func_089ADF28, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(0u);
-    adhoc_new_float_object(game, slot, 60.0f);
-    if (self != slot) gt_core_holder_reset(game, self, word(game, slot));
-    return gt_core_holder_destroy(game, slot);
+    GT_LOCAL(u32, slot, 0u);
+    adhoc_new_float_object(game, address_of(slot), 60.0f);
+    if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 // Only mode 1 (a2) does anything: fills a value object at frame +0 with 0x089AB370, calls 0x089AFF3C(word, value) where the
 // value is 0 if holder->+0 is zero else the word of 0x08969244(temp, holder) (destroyed after), then destroys the first.
 GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_0880B184_2> holder)) {
     GT_FRAME(0x20u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(4u);
+    GT_LOCAL(u32, first, 0u);
+    GT_LOCAL(u32, second, 4u);
     if (mode != 1u) return 1u;
-    func_089AB370(game, first, a1);
+    func_089AB370(game, &first, a1);
     const bool empty = holder->f0 == 0u;
     if (empty) {
-        const Ptr<Object_08809BB0_1> object = word(game, first);
+        const Ptr<Object_08809BB0_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
         func_089AFF3C(game, object, 0u);
     } else {
-        func_08969244(game, second, holder);
-        const Ptr<Object_08809BB0_1> object = word(game, first);
+        func_08969244(game, address_of(second), holder);
+        const Ptr<Object_08809BB0_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089AFF3C(game, object, word(game, second));
-        gt_core_holder_destroy(game, second);
+        func_089AFF3C(game, object, second);
+        gt_core_holder_destroy(game, &second);
     }
-    return gt_core_holder_destroy(game, first);
+    return gt_core_holder_destroy(game, &first);
 }
 
 } // namespace gt::game

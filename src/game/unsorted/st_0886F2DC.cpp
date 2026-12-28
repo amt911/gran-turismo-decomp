@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0886F2DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
@@ -116,16 +117,17 @@ GT_FUNCTION(0x0887661Cu, func_0887661C, Word, (Game &game, Ptr<Object_0887661C> 
 // and applies the float to its +0xC through 0x08AF4458. Then releases the temporary.
 GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08AB85F0, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    func_08AB85F0(game, frame.at(4u), a1);
-    const Ptr<u8> key = func_08AB856C(game, frame.at(4u));
+    func_08AB85F0(game, &local_4, a1);
+    const Ptr<u8> key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
     const u64 pair = func_08B77BF4(game, key);
     const float value = func_08B71EC8(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
-    if (signed_of(word(game, frame.at(0xCu))) > 0) {
+    if (signed_of(local_4.f8) > 0) {
         const Ptr<Object_08877354_found> found = func_088757B0(game, factory, 0x08CA0074u);
         if (found != 0u) func_08AF4458(game, address_of(found->fC), value);
     }
-    release_text_514(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_text_514(game.rt, game.ctx, local_4.f0, frame.at(0u));
 }
 
 } // namespace gt::game

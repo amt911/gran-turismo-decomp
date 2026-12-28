@@ -49,12 +49,13 @@ GT_FUNCTION(0x088ECBB0u, func_088ECBB0, Word, (Game &game, Ptr<Object_088ECBB0> 
 // word(self + 0x538) as (member, 2, byte(a1 + 2), 9, frame, 0xF4).
 GT_FUNCTION(0x088ECE38u, func_088ECE38, Word, (Game &game, Ptr<Object_088ECE38> self, Ptr<Object_088ECE38_1> header, u32 kind, Ptr<u8> data, u32 size)) {
     GT_FRAME(0x110u);
+    GT_LOCAL(Object_0880D054_2, local_4, 4u);
     const u32 first = header->f0;
     put8(game, frame.at(1u), kind);
     put8(game, frame.at(2u), size);
     put8(game, frame.at(0u), first);
     put8(game, frame.at(3u), 0u);
-    gt_libc_memcpy(game, frame.at(4u), data, size);
+    gt_libc_memcpy(game, &local_4, data, size);
     const u32 member = self->f538;
     const u32 channel = header->f2;
     return call_virtual(game, member, 0xF4u, {member, 2u, channel, 9u, frame.at(0u), 0xF4u}).v0;

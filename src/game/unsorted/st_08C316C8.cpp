@@ -18,6 +18,8 @@ using namespace structured;
 GT_FUNCTION(0x08C316C8u, func_08C316C8, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<Object_08C316C8_1> key_ref)) {
     const Ptr<Object_08B5F174> head = address_of(map->f4);
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     Ptr<Object_08B5F174> found = head;
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.f4.f0);
     if (node != 0u) {
@@ -26,8 +28,8 @@ GT_FUNCTION(0x08C316C8u, func_08C316C8, Word, (Game &game, Ptr<Object_0896BF44> 
             const Ptr<Object_08838DA8_1> text = node->f10.f0;
             const u32 node_length = word(game, text - 0xCu);
             const u32 key_length = word(game, key - 0xCu);
-            put(game, frame.at(4u), node_length);
-            put(game, frame.at(0u), key_length);
+            local_4 = node_length;
+            local_0 = key_length;
             const u32 shorter = key_length < node_length ? key_length : node_length;
             const u32 compared = gt_libc_memcmp(game, text, key, shorter);
             const s32 order = signed_of(compared != 0u ? compared : node_length - key_length);
@@ -44,10 +46,10 @@ GT_FUNCTION(0x08C316C8u, func_08C316C8, Word, (Game &game, Ptr<Object_0896BF44> 
     }
     const Ptr<Object_08838DA8_1> key = key_ref->f0;
     const u32 key_length = word(game, key - 0xCu);
-    put(game, frame.at(0u), key_length);
+    local_0 = key_length;
     const Ptr<Object_08838DA8_1> text = found->f10.f0;
     const u32 node_length = word(game, text - 0xCu);
-    put(game, frame.at(4u), node_length);
+    local_4 = node_length;
     const u32 shorter = node_length < key_length ? node_length : key_length;
     const u32 compared = gt_libc_memcmp(game, key, text, shorter);
     const s32 order = signed_of(compared != 0u ? compared : key_length - node_length);
@@ -58,6 +60,8 @@ GT_FUNCTION(0x08C316C8u, func_08C316C8, Word, (Game &game, Ptr<Object_0896BF44> 
 // number at +0x14, then by the text at +0x10; returns the last node from which the walk went to +8, or the head.
 GT_FUNCTION(0x08C3483Cu, func_08C3483C, Word, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08C3483C_1> key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     if (node != 0u) {
@@ -70,8 +74,8 @@ GT_FUNCTION(0x08C3483Cu, func_08C3483C, Word, (Game &game, Ptr<Object_08C345A8> 
                 const u32 key_length = word(game, key_text - 0xCu);
                 const Ptr<Object_08838DA8_1> node_text = node->f10.f0;
                 const u32 node_length = word(game, node_text - 0xCu);
-                put(game, frame.at(0u), key_length);
-                put(game, frame.at(4u), node_length);
+                local_0 = key_length;
+                local_4 = node_length;
                 const u32 shorter = node_length < key_length ? node_length : key_length;
                 const u32 compared = gt_libc_memcmp(game, key_text, node_text, shorter);
                 before = signed_of(compared != 0u ? compared : key_length - node_length) < 0;

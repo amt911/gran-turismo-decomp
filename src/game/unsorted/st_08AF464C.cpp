@@ -27,15 +27,19 @@ GT_FUNCTION(0x08AF75A0u, func_08AF75A0, Void, (Game &game, Ptr<Object_0890153C> 
 // calls 0x08AFA208(object, a1, low byte of a2, entry +4, t0) on each.
 GT_FUNCTION(0x08AFA2BCu, func_08AFA2BC, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 target, u32 selector, u32 key, Ptr<Object_08AF7FF8_1> extra)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     if (object->f34 == 0u) {
         return;
     }
     const u64 range = func_08AF9DF0(game, object, key, selector, key);
     const u32 end = static_cast<u32>(range >> 32);
-    put(game, frame.at(0x10u), static_cast<u32>(range));
-    put(game, frame.at(0x14u), end);
-    put(game, frame.at(0u), static_cast<u32>(range));
-    put(game, frame.at(4u), end);
+    local_10 = static_cast<u32>(range);
+    local_14 = end;
+    local_0 = static_cast<u32>(range);
+    local_4 = end;
     for (Ptr<Object_08AFA2BC_entry> entry = static_cast<u32>(range); entry != end; ++entry) {
         func_08AFA208(game, object, target, selector & 0xFFu, entry->f4, extra);
     }

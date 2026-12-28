@@ -46,11 +46,12 @@ GT_FUNCTION(0x08AF4504u, func_08AF4504, Void, (Game &game, Ptr<Object_08872834_1
 // the stack slot, 0x08AF4478(self, vector, amount), the source's virtual +8 into the frame, then 0x08AF4504.
 GT_FUNCTION(0x08AF4580u, func_08AF4580, Void, (Game &game, Ptr<Object_08872548_1> self, u32 source, float amount)) {
     GT_FRAME(0xA0u);
+    GT_LOCAL(Object_08AF4504_1, local_0, 0u);
     const u32 vector = frame.at(0x40u);
     call_virtual(game, source, 0xCu, {vector, source}, {amount});
     func_08AF4478(game, self, vector, amount);
-    call_virtual(game, source, 8u, {frame.at(0u), source});
-    func_08AF4504(game, pointer_cast<Object_08872834_1>(self), frame.at(0u));
+    call_virtual(game, source, 8u, {address_of(local_0), source});
+    func_08AF4504(game, pointer_cast<Object_08872834_1>(self), &local_0);
 }
 
 // index = 0x08AF5668(self); returns 0 when index is negative, else self[+0x9C] + index * 128.
@@ -105,6 +106,8 @@ GT_FUNCTION(0x08AF5830u, func_08AF5830, Void, (Game &game, u32 out, Ptr<Object_0
 GT_FUNCTION(0x08AF61A4u, func_08AF61A4, Void,
             (Game &game, Ptr<Object_08AF5D60> object, Ptr<Object_08AF5D60_4> forwarded_1, Ptr<Object_08AF5D60_4> forwarded_2, Ptr<Vector4> whole_source, Ptr<Vector3> part_source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float[3], local_0, 0u);
+    GT_LOCAL(Vector4, local_C, 0xCu);
     const Ptr<Object_08AF5D60_node> flag = object->f9C;
     if (flag == 0u) {
         return;
@@ -122,29 +125,29 @@ GT_FUNCTION(0x08AF61A4u, func_08AF61A4, Void,
         part_y = part_source->y;
         part_z = part_source->z;
     }
-    put_float(game, frame.at(0xCu), whole_x);
-    put_float(game, frame.at(0x10u), whole_y);
-    put_float(game, frame.at(0x14u), whole_z);
-    put_float(game, frame.at(0x18u), whole_w);
-    put_float(game, frame.at(0u), part_x);
-    put_float(game, frame.at(4u), part_y);
-    put_float(game, frame.at(8u), part_z);
-    func_08AF5D60(game, object, object->f8C, frame.at(0xCu), frame.at(0u), forwarded_1, forwarded_2);
+    local_C.x = whole_x;
+    local_C.y = whole_y;
+    local_C.z = whole_z;
+    local_C.w = whole_w;
+    local_0[0] = part_x;
+    local_0[1] = part_y;
+    local_0[2] = part_z;
+    func_08AF5D60(game, object, object->f8C, &local_C, &local_0[0], forwarded_1, forwarded_2);
 }
 
 // Copies the 3-float vector at a2 to the stack, 0x08AF56D8(answer, a3, t0, t1), then 0x08B4BAA8(self, sp),
 // 0x08B4AA34(a1, a1, sp) and 0x08B4B858(self, answer).
 GT_FUNCTION(0x08AF639Cu, func_08AF639C, Void, (Game &game, Ptr<Vector4> self, Ptr<float> other, Ptr<Object_08AF639C_2> vector, Ptr<Vector4> source, Ptr<Vector3> offsets, u32 mode)) {
     GT_FRAME(0x40u);
-    const u32 sp = frame.at(0u);
-    const u32 answer = frame.at(0xCu);
-    func_08AF56D8(game, answer, source, offsets, mode);
-    put(game, sp, vector->f0);
-    put(game, sp + 4u, vector->f4);
-    put(game, sp + 8u, vector->f8);
-    func_08B4BAA8(game, self, sp);
-    func_08B4AA34(game, other, other, sp);
-    func_08B4B858(game, self, answer);
+    GT_LOCAL(Object_08B4BA68_1, sp, 0u);
+    GT_LOCAL(Vector4, answer, 0xCu);
+    func_08AF56D8(game, &answer, source, offsets, mode);
+    bits(sp.f0.x) = vector->f0;
+    bits(sp.f0.y) = vector->f4;
+    bits(sp.f0.z) = vector->f8;
+    func_08B4BAA8(game, self, &sp);
+    func_08B4AA34(game, other, other, &sp.f0.x);
+    func_08B4B858(game, self, &answer);
 }
 
 } // namespace gt::game

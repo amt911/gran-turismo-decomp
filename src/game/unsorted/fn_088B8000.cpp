@@ -562,23 +562,23 @@ GT_FUNCTION(0x088BBC40u, func_088BBC40, Word, (Game &game, Ptr<Object_088BBC40> 
 GT_FUNCTION(0x088BBC70u, func_088BBC70, Word, (Game &game, Ptr<Object_088BBC40> a0, s32 count)) {
     const Ptr<Object_088BBC70_inner> inner = a0->f24;
     GT_FRAME(0x20u);
-    const u32 hash = frame.at(0u);
-    func_088C50B8(game, hash, a0->f1C, inner->f10);
+    GT_LOCAL(Object_088C50B8, hash, 0u);
+    func_088C50B8(game, &hash, a0->f1C, inner->f10);
     u32 value = inner->f11 - 1u;
     if (count >= 0) {
-        const u32 last = word(game, hash);
+        const u32 last = hash.f0;
         u32 argument = value + 1u;
         u32 index = 0u;
         do {
             const u32 mixed = last ^ argument;
             ++index;
             if (mixed == 0u) argument = 0u;
-            const u32 answer = func_088C5324(game, hash, argument);
+            const u32 answer = func_088C5324(game, &hash.f0, argument);
             value = answer;
             argument = value + 1u;
         } while (static_cast<u32>(count) + 1u != index);
     }
-    return func_088C50C4(game, hash, value);
+    return func_088C50C4(game, pointer_cast<Object_088C50C4>(&hash), value);
 }
 
 // func_088BBED4(this, id, x, y, z) -> the id (of the three at 0x08C89DC4 this answers to, virtual +0x24)

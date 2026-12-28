@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0887CDA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/08AC.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08C1.hpp"
@@ -325,9 +327,9 @@ GT_FUNCTION(0x0887FC90u, func_0887FC90, Void, (Game &game, Ptr<Object_0887F704> 
     constexpr u32 tag_itmf = 0x49544D46u;
     constexpr u32 tag_resf = 0x52455346u;
     GT_FRAME(0x40u);
-    const u32 payload = frame.at(0x18u);
-    const u32 name = frame.at(0x1Cu);
-    func_08AC26D4(game, payload, 0u);
+    GT_LOCAL(Object_08AC2900, payload, 0x18u);
+    GT_LOCAL(Object_0886C798, name, 0x1Cu);
+    func_08AC26D4(game, pointer_cast<Object_08AC26D4>(&payload), 0u);
     const u32 tag = func_08AC2690(game, node);
     if (tag == tag_itmf) {
         const u32 value = read_child_string_026(game.rt, game.ctx, frame.at(0x8u), node, 0u);
@@ -342,39 +344,39 @@ GT_FUNCTION(0x0887FC90u, func_0887FC90, Void, (Game &game, Ptr<Object_0887F704> 
                 slot->f0 = item;
                 const Ptr<Object_0887F7C8_member> holder = pointer_cast<Object_0887F7C8_member>(owner->f74.f0);
                 if (holder->f0 != 0u) {
-                    func_0886C798(game, name, owner->f1C, label);
+                    func_0886C798(game, &name, owner->f1C, label);
                     func_0887E270(game);
                     func_0887E260(game);
-                    release_name_026(game.rt, game.ctx, name, frame.at(0x0u));
+                    release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x0u));
                 }
             }
         }
     } else if (tag == tag_resf) {
         const Ptr<u8> kind = read_child_string_026(game.rt, game.ctx, frame.at(0x14u), node, 0u);
-        const u32 handle = frame.at(0x10u);
-        func_08AC2730(game, handle, node, 2u);
-        const u32 child = word(game, handle);
-        put(game, payload, child);
+        GT_LOCAL(u32, handle, 0x10u);
+        func_08AC2730(game, address_of(handle), node, 2u);
+        const u32 child = handle;
+        payload.f0 = child;
         func_08AC26DC(game);
         if (kind != 0u) {
             if (static_cast<u32>(func_08B7B8C4(game, kind, 0x08CA03B8u)) == 0u) {
                 func_08884720(game, owner->f74.f0 + 0x28u);
                 const Ptr<Object_0886AF24> context = owner->f1C;
-                const u32 string = func_08AC2900(game, payload);
-                func_0886C798(game, name, context, string);
-                func_0887F7C8(game, owner, word(game, name));
-                release_name_026(game.rt, game.ctx, name, frame.at(0x2u));
+                const u32 string = func_08AC2900(game, &payload);
+                func_0886C798(game, &name, context, string);
+                func_0887F7C8(game, owner, name.f0);
+                release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x2u));
             } else if (static_cast<u32>(func_08B7B8C4(game, kind, 0x08CA03BCu)) == 0u) {
                 const Ptr<Object_0886AF24> context = owner->f1C;
-                const u32 string = func_08AC2900(game, payload);
-                func_0886C798(game, name, context, string);
-                const u32 extra = frame.at(0xCu);
-                const u32 entry_name = word(game, name);
-                func_08AC2730(game, extra, node, 1u);
-                const u32 number = func_08AC28B8(game, extra);
+                const u32 string = func_08AC2900(game, &payload);
+                func_0886C798(game, &name, context, string);
+                GT_LOCAL(Object_08AC28B8, extra, 0xCu);
+                const u32 entry_name = name.f0;
+                func_08AC2730(game, address_of(extra), node, 1u);
+                const u32 number = func_08AC28B8(game, &extra);
                 func_0887F7E8(game, owner, entry_name, number);
                 func_08AC26DC(game);
-                release_name_026(game.rt, game.ctx, name, frame.at(0x1u));
+                release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x1u));
             } else if (static_cast<u32>(func_08B7B8C4(game, kind, 0x08CA03C0u)) != 0u) {
                 func_08B7B8C4(game, kind, 0x08CA03C4u);
             }

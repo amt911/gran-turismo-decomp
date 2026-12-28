@@ -17,6 +17,7 @@ using namespace structured;
 // else 0x08B4A5E8 scales the vector into the frame by 1 / length and 0x08B4BB00 writes out from it.
 GT_FUNCTION(0x08B4BB74u, func_08B4BB74, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector3> vector)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Vector3, local_0, 0u);
     const float length = std::sqrt(func_08B4A720(game, vector));
     if (length < float_of(0x358637BEu)) {
         out->w = 1.0f;
@@ -25,11 +26,11 @@ GT_FUNCTION(0x08B4BB74u, func_08B4BB74, Void, (Game &game, Ptr<Vector4> out, Ptr
         out->z = 0.0f;
     } else {
         const float scale = 1.0f / length;
-        put_float(game, frame.at(0u), vector->x);
-        put_float(game, frame.at(4u), vector->y);
-        put_float(game, frame.at(8u), vector->z);
-        func_08B4A5E8(game, frame.at(0u), scale);
-        func_08B4BB00(game, out, frame.at(0u), length);
+        local_0.x = vector->x;
+        local_0.y = vector->y;
+        local_0.z = vector->z;
+        func_08B4A5E8(game, &local_0.x, scale);
+        func_08B4BB00(game, out, &local_0, length);
     }
 }
 

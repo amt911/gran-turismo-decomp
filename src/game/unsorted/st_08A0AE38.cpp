@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A0AE38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089F.hpp"
@@ -55,34 +56,46 @@ using namespace st_08A0AE38;
 // Returns the third of the floats 0x08A0AD9C writes for the object in a0.
 GT_FUNCTION(0x08A0AE38u, func_08A0AE38, Float, (Game &game, u32 a0)) {
     GT_FRAME(0x20u);
-    func_08A0AD9C(game, a0, frame.at(0u), frame.at(4u), frame.at(8u));
-    return float_at(game, frame.at(8u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    func_08A0AD9C(game, a0, &local_0, &local_4, &local_8);
+    return local_8;
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the third replaced by f12.
 GT_FUNCTION(0x08A0AF60u, func_08A0AF60, Word, (Game &game, Ptr<Object_08A0AF00> object, float replacement)) {
     GT_FRAME(0x30u);
-    func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
-    const float first = float_at(game, frame.at(0u));
-    const float second = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    func_08A0AD9C(game, object, &local_0, &local_4, &local_8);
+    const float first = local_0;
+    const float second = local_4;
     return func_08A0AF00(game, object, first, second, replacement);
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the second replaced by f12.
 GT_FUNCTION(0x08A0AFB0u, func_08A0AFB0, Word, (Game &game, Ptr<Object_08A0AF00> object, float replacement)) {
     GT_FRAME(0x30u);
-    func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
-    const float first = float_at(game, frame.at(0u));
-    const float third = float_at(game, frame.at(8u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    func_08A0AD9C(game, object, &local_0, &local_4, &local_8);
+    const float first = local_0;
+    const float third = local_8;
     return func_08A0AF00(game, object, first, replacement, third);
 }
 
 // Reads the object's three floats (0x08A0AD9C) and writes them back (0x08A0AF00) with the first replaced by f12.
 GT_FUNCTION(0x08A0B000u, func_08A0B000, Word, (Game &game, Ptr<Object_08A0AF00> object, float replacement)) {
     GT_FRAME(0x30u);
-    func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
-    const float second = float_at(game, frame.at(4u));
-    const float third = float_at(game, frame.at(8u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    func_08A0AD9C(game, object, &local_0, &local_4, &local_8);
+    const float second = local_4;
+    const float third = local_8;
     return func_08A0AF00(game, object, replacement, second, third);
 }
 
@@ -172,9 +185,10 @@ GT_FUNCTION(0x08A0EF38u, func_08A0EF38, Word, (Game &game, Ptr<Object_08808D54> 
 // or as the empty string when there is none.
 GT_FUNCTION(0x08A0F990u, func_08A0F990, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0F990_1> source)) {
     GT_FRAME(0x20u);
-    func_08B20920(game, frame.at(4u), 0x08C8E004u);
+    GT_LOCAL(Object_08B20920, local_4, 4u);
+    func_08B20920(game, &local_4, 0x08C8E004u);
     const u32 index = source->f63 & 0xFu;
-    const u32 text = func_08B20968(game, frame.at(4u), index);
+    const u32 text = func_08B20968(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
@@ -187,9 +201,10 @@ GT_FUNCTION(0x08A0F990u, func_08A0F990, Word, (Game &game, Ptr<u32> result, Ptr<
 // or as the empty string when there is none.
 GT_FUNCTION(0x08A0FA1Cu, func_08A0FA1C, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0FA1C_1> source)) {
     GT_FRAME(0x20u);
-    func_08B20920(game, frame.at(4u), 0x08C8E004u);
+    GT_LOCAL(Object_08B20920, local_4, 4u);
+    func_08B20920(game, &local_4, 0x08C8E004u);
     const u32 index = bit_field(source->f60, 20u, 4u);
-    const u32 text = func_08B20968(game, frame.at(4u), index);
+    const u32 text = func_08B20968(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {

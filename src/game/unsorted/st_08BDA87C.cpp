@@ -56,6 +56,7 @@ using namespace st_08BDA87C;
 // the pair at a3 up from there with 0x08BDA784. t0 is a comparator byte.
 GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> base, u32 top, u32 size, Ptr<Object_08BDA87C_3> pair, u32 a4)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_20, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}});
     u32 child = top * 2u + 2u;
     u32 hole = top;
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> 
     put(game, frame.at(0u), key);
     // The node last read, passed on as the comparator argument; with no child at all it is what the caller had there
     // (read back from the slot where the frame saved it).
-    Ptr<Object_08BDA784> node = word(game, frame.at(0x20u));
+    Ptr<Object_08BDA784> node = local_20;
     while (signed_of(child) < signed_of(size)) {
         node = base + child * 8u;
         Ptr<u8> child_key = node->f0;
@@ -129,15 +130,17 @@ GT_FUNCTION(0x08BE6244u, func_08BE6244, Void, (Game &game, Ptr<Object_08BE6244> 
 // or the text sorts before the node's text. Returns the new 0x18-byte node.
 GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> owner, u32 flag, Ptr<Object_08BE9C90_2> node, Ptr<Object_08BE9C90_3> text_holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 list_end = owner + 4u;
     u32 mark = 1u;
     if (flag == 0u && node != list_end) {
         const Ptr<Object_08838DA8_1> text = text_holder->f0;
         const Ptr<Object_08838DA8_1> node_text = node->f10;
         const u32 length = word(game, text - 0xCu);
-        put(game, frame.at(0u), length);
+        local_0 = length;
         const u32 node_length = word(game, node_text - 0xCu);
-        put(game, frame.at(4u), node_length);
+        local_4 = node_length;
         const u32 shorter = node_length < length ? node_length : length;
         s32 order = signed_of(length - node_length);
         const u32 compared = gt_libc_memcmp(game, text, node_text, shorter);
@@ -158,6 +161,7 @@ GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> 
 // One merge-sort pass: merges pairs of runs of a3 8-byte entries from [a0, a1) into a2 with 0x08BF9ECC, the last pair being shorter.
 GT_FUNCTION(0x08BF9FACu, func_08BF9FAC, Void, (Game &game, Ptr<Object_08BF93C8_4> position, Ptr<Object_08BF9C34_1> last, Ptr<Object_08BF9ECC_4> out, u32 step)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     put(game, frame.at(0x10u), step);
     const s32 pair = signed_of(step << 1);
     s32 count = signed_of(last - position) >> 3;
@@ -169,7 +173,7 @@ GT_FUNCTION(0x08BF9FACu, func_08BF9FAC, Void, (Game &game, Ptr<Object_08BF93C8_4
         count = signed_of(last - position) >> 3;
     }
     const s32 last_step = s32_at(game, frame.at(0x10u));
-    put(game, frame.at(0u), static_cast<u32>(count));
+    local_0 = static_cast<u32>(count);
     const s32 run = last_step < count ? last_step : count;
     const Ptr<Object_08BF9C34_1> middle = address_of(position->f0[run]);
     put(game, frame.at(0x10u), static_cast<u32>(run));
@@ -180,8 +184,9 @@ GT_FUNCTION(0x08BF9FACu, func_08BF9FAC, Void, (Game &game, Ptr<Object_08BF93C8_4
 // element's key at +0x134 and then by order: cut the longer run in half, rotate, merge the left part and loop on the right.
 GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> middle, Ptr<Object_08BF8FC0_1> last, u32 length1, u32 length2)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     for (;;) {
-        put(game, frame.at(0u), last);
+        local_0 = last;
         if (length1 == 0u || length2 == 0u) return;
         if (length1 + length2 == 2u) {
             const Ptr<Object_08BF930C_first> second_element = middle->f0;
@@ -210,7 +215,7 @@ GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1
         if (signed_of(length2) < signed_of(length1)) {
             left1 = signed_of(length1) / 2;
             cut1 = first + static_cast<u32>(left1) * 8u;
-            cut2 = func_08BFA370(game, pointer_cast<Object_08BFA370>(middle), word(game, frame.at(0u)), cut1);
+            cut2 = func_08BFA370(game, pointer_cast<Object_08BFA370>(middle), local_0, cut1);
             left2 = signed_of(cut2 - middle) >> 3;
             moved = left2;
         } else {
@@ -223,7 +228,7 @@ GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1
         const Ptr<Object_08BF8FC0_1> new_middle = cut1 + static_cast<u32>(moved) * 8u;
         func_08BF95F0(game, pointer_cast<Object_08BF95B0>(Ptr<Object_08BF8FC0_1>(cut1)), pointer_cast<Object_08BF95B0_1>(middle), cut2);
         func_08BFA724(game, first, cut1, new_middle, static_cast<u32>(left1), static_cast<u32>(left2));
-        last = word(game, frame.at(0u));
+        last = local_0;
         first = new_middle;
         middle = cut2;
         length1 -= static_cast<u32>(left1);
@@ -235,15 +240,17 @@ GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1
 // list's link, or the text compares lower than the node's. Gives back the new node.
 GT_FUNCTION(0x08C0DDF8u, func_08C0DDF8, Word, (Game &game, Ptr<Object_08C0DDF8> owner, u32 flag, Ptr<Object_08C0DDF8_2> position, Ptr<Object_08C0DDF8_3> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 link = owner + 4u;
     u32 before = 1u;
     if (flag == 0u && position != link) {
         const Ptr<Object_08838DA8_1> text = holder->f0;
         const Ptr<Object_08838DA8_1> other = position->f10;
         const u32 length = word(game, text - 0xCu);
-        put(game, frame.at(0u), length);
+        local_0 = length;
         const u32 other_length = word(game, other - 0xCu);
-        put(game, frame.at(4u), other_length);
+        local_4 = other_length;
         const u32 shorter = other_length < length ? other_length : length;
         u32 order = length - other_length;
         const u32 compared = gt_libc_memcmp(game, text, other, shorter);

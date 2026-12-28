@@ -204,6 +204,8 @@ GT_FUNCTION(0x08BA6BA4u, func_08BA6BA4, Word, (Game &game, Ptr<Object_08BA6BA4> 
 // (0x08B97820, 0x088B0C18) and drops the three temporary shared pointers.
 GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_C, 0xCu);
 
     const Ptr<Object_08BA616C> inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
@@ -215,8 +217,8 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     inner_block->f4 = 1u;
     inner_block->f8 = 1u;
     inner_block->fC = inner;
-    put(game, frame.at(0xCu), inner_block);
-    func_08B8E380(game, frame.at(0xCu), inner, inner, 1u);
+    local_C = inner_block;
+    func_08B8E380(game, address_of(local_C), inner, inner, 1u);
 
     const u32 held_block = holder->f4;
     const Ptr<Object_08886B00_first_record> held_value = holder->f0;
@@ -226,7 +228,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
 
     const Ptr<Object_088B0418> outer = static_cast<u32>(func_08B62344(game, 0x68u));
     func_088B0418(game, outer, frame.at(0x10u), frame.at(8u));
-    put(game, frame.at(0u), outer);
+    local_0 = outer;
 
     const Ptr<Object_08B97770> outer_block = static_cast<u32>(func_08B62344(game, 0x10u));
     outer_block->f4 = 1u;
@@ -236,10 +238,10 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     put(game, frame.at(4u), outer_block);
     func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
 
-    func_088B0C18(game, word(game, frame.at(0u)));
+    func_088B0C18(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
-    release_block(game, word(game, frame.at(0xCu)));
+    release_block(game, local_C);
 }
 
 // Assigns the {value, shared block} pair at a2 to every 8-byte slot of [a0, a1), keeping the use counts.

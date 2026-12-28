@@ -1,4 +1,5 @@
 // Functions from 088A0000 on, in address order.
+#include "gt/types/08B4.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -319,11 +320,12 @@ GT_FUNCTION(0x088A0404u, func_088A0404, Word, (Game &game, Ptr<Object_0889FC80> 
 // func_088A05D4(o, out): out = func_08B4FC34(o's words +8 and +12, the float +20) as four floats.
 GT_FUNCTION(0x088A05D4u, func_088A05D4, Void, (Game &game, Ptr<Object_0889FC80> o, Ptr<Object_088A05D4_1> out)) {
     GT_FRAME(0x20u);
-    (void)func_08B4FC34(game, frame.at(0u), o->f8, o->fC, o->f14);
-    out->f4 = word(game, frame.at(4u));
-    out->f0 = word(game, frame.at(0u));
-    out->fC = word(game, frame.at(12u));
-    out->f8 = word(game, frame.at(8u));
+    GT_LOCAL(Object_08B4FC34, local_0, 0u);
+    (void)func_08B4FC34(game, &local_0, o->f8, o->fC, o->f14);
+    out->f4 = bits(local_0.f0.y);
+    out->f0 = bits(local_0.f0.x);
+    out->fC = bits(local_0.f0.w);
+    out->f8 = bits(local_0.f0.z);
 }
 
 // func_088A0628(self, a1): p = self[8], q = self[0xC] (two records with a four-float vector at +0x34), r = self[0x10], s = self[0x14] (floats). The vector sp[0x10..0x1C] = p's, rotated by func_08B4A6A0(sp + 0x10; f12 = r); sp[0..0xC] = q's, rotated by func_08B4A6A0(sp; f12 = s); sp[0x20..0x2C] = a copy of sp[0x10..0x1C];
@@ -767,10 +769,11 @@ GT_FUNCTION(0x088A258Cu, func_088A258C, Word, (Game &game, Ptr<Object_088A11F8> 
 // 0x088A2898(this, a1, sp) whose result is kept, and released by 0x088A7548. v0 = the kept result.
 GT_FUNCTION(0x088A28C4u, func_088A28C4, Word, (Game &game, Ptr<Object_08891080_2> self, u32 second, Ptr<Object_08838DA8_1> third)) {
     GT_FRAME(0x20u);
-    func_088A79AC(game, frame.at(0u), 0u);
-    func_088A5820(game, frame.at(0u), third);
-    const Ptr<Object_088A3710> result = func_088A2898(game, self, second, frame.at(0u));
-    func_088A7548(game, frame.at(0u));
+    GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
+    func_088A79AC(game, &local_0, 0u);
+    func_088A5820(game, address_of(local_0), third);
+    const Ptr<Object_088A3710> result = func_088A2898(game, self, second, address_of(local_0));
+    func_088A7548(game, &local_0);
     return result;
 }
 
@@ -1054,8 +1057,9 @@ GT_FUNCTION(0x088A3A8Cu, func_088A3A8C, Float, (Game &game, Ptr<Object_088A3654>
     const Ptr<Car> object = a0->f18;
     if (object == 0u) return 0.0f;
     GT_FRAME(0x20u);
-    func_08955358(game, object, frame.at(0u));
-    const float x = float_at(game, frame.at(0u)), y = float_at(game, frame.at(4u)), z = float_at(game, frame.at(8u));
+    GT_LOCAL(Object_088A444C, local_0, 0u);
+    func_08955358(game, object, &local_0);
+    const float x = local_0.f0, y = local_0.f4, z = local_0.f8;
     const float sum = hot::psp_mul(x, x) + hot::psp_mul(y, y) + hot::psp_mul(z, z);
     return hot::psp_mul(std::sqrt(sum), std::bit_cast<float>(0x40666666u));
 }

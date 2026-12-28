@@ -47,6 +47,7 @@ u32 field_at(Runtime &rt, u32 address, Field kind) {
 
 u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 holder = word(game, a3);
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, vtable_offset, {holder});
@@ -62,9 +63,9 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32
         value = is_signed ? signed_remainder(static_cast<s32>(dividend), static_cast<s32>(divisor))
                           : unsigned_remainder(dividend, divisor);
     }
-    call_address(game, builder, {frame.at(0u), value});
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, builder, {address_of(local_0), value});
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -19,12 +19,12 @@ GT_FUNCTION(0x08852494u, func_08852494, Word, (Game &game, u32 text, Ptr<Object_
     u32 result = 0u;
     GT_FRAME(0x20u);
     if (signed_of(a2) > 0) {
-        const u32 handle = frame.at(8u);
-        func_088547C4(game, handle, a1);
-        const Ptr<Object_0881B068> owner = word(game, handle);
+        GT_LOCAL(u32, handle, 8u);
+        func_088547C4(game, &handle, a1);
+        const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
-        gt_core_holder_destroy(game, handle);
+        gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08852494_object> object = CarParameter_selected_block_address(game, container);
         const u32 subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
@@ -32,19 +32,19 @@ GT_FUNCTION(0x08852494u, func_08852494, Word, (Game &game, u32 text, Ptr<Object_
         object->f145 = value;
         return result;
     }
-    const u32 handle = frame.at(4u);
-    func_088547C4(game, handle, a1);
-    const Ptr<Object_0881B068> owner = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_088547C4(game, &handle, a1);
+    const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
-    gt_core_holder_destroy(game, handle);
+    gt_core_holder_destroy(game, &handle);
     const Ptr<Object_08852494_object_v2> object = func_088A65E8(game, container);
     const u32 value = object->f145;
-    const u32 buffer = frame.at(0u);
-    adhoc_new_integer_object(game, buffer, value);
-    const u32 temporary = word(game, buffer);
-    if (text != buffer) gt_core_holder_reset(game, text, temporary);
-    return gt_core_holder_destroy(game, buffer);
+    GT_LOCAL(u32, buffer, 0u);
+    adhoc_new_integer_object(game, address_of(buffer), value);
+    const u32 temporary = buffer;
+    if (text != address_of(buffer)) gt_core_holder_reset(game, text, temporary);
+    return gt_core_holder_destroy(game, &buffer);
 }
 
 } // namespace gt::game

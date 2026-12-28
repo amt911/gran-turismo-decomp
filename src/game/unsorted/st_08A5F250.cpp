@@ -22,13 +22,13 @@ using namespace structured;
 // Formats the 64-bit field at source+0x18 through a text stream on the stack and assigns the text to *result.
 GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<Object_08A5D750> result, Ptr<Object_08A5F250_1> source)) {
     GT_FRAME(0x20u);
-    const u32 stream = frame.at(4u);
-    func_08AAB5DC(game, stream);
+    GT_LOCAL(u32, stream, 4u);
+    func_08AAB5DC(game, &stream);
     const u32 low = source->f18;  // read before the call's delay slot stores a3
-    func_08AAB98C(game, stream, 0u, low, source->f1C);
-    const Ptr<u32> text = func_08AAB540(game, stream);
+    func_08AAB98C(game, address_of(stream), 0u, low, source->f1C);
+    const Ptr<u32> text = func_08AAB540(game, &stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
-    const u32 data = word(game, frame.at(4u));
+    const u32 data = stream;
     const u32 header = data - 0xCu;
     if (header != 0x08D74FD0u) {
         const s32 count = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
@@ -47,12 +47,13 @@ GT_FUNCTION(0x08A5F780u, func_08A5F780, Word, (Game &game)) {
 GT_FUNCTION(0x08A600E4u, func_08A600E4, Word, (Game &game, Ptr<Object_08A600E4> self, u32 target, u32, Ptr<Object_08A600E4_3> a3)) {
     const u32 object = a3->f0;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 expected = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 actual = call_virtual(game, object, 0x4Cu, {object}).v0;
-    adhoc_new_bool_object(game, frame.at(0u), expected == actual ? 1u : 0u);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), expected == actual ? 1u : 0u);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Stores into the holder out a new bool object from 0x08A97A6C telling whether self+0x14 differs from virtual slot 0x4C
@@ -60,12 +61,13 @@ GT_FUNCTION(0x08A600E4u, func_08A600E4, Word, (Game &game, Ptr<Object_08A600E4> 
 GT_FUNCTION(0x08A60168u, func_08A60168, Word, (Game &game, Ptr<Object_08A60168> self, u32 out, u32, Ptr<Object_08A60168_3> a3)) {
     const u32 object = a3->f0;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 mine = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 theirs = call_virtual(game, object, 0x4Cu, {object}).v0;
-    adhoc_new_bool_object(game, frame.at(0u), mine != theirs ? 1u : 0u);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), mine != theirs ? 1u : 0u);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Tail call to 0x08A608E4 with the object at 0x08CFF1B8; v0 is preset to 0x08D00000.

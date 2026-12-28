@@ -183,13 +183,14 @@ GT_FUNCTION(0x08918CDCu, func_08918CDC, Void, (Game &game, Ptr<float> out, Ptr<O
 // its six floats become the block's +0x40 and +0x50 triples, then 0x088D2BC8(owner->0x61C, record->+0xC) is stored at record +0xC.
 GT_FUNCTION(0x0891A8F0u, func_0891A8F0, Void, (Game &game, Ptr<Object_0891A698> record, Ptr<Object_0886CBE8_1> block, Ptr<Object_08865F04_2> owner)) {
     GT_FRAME(0x30u);
-    func_088D390C(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), frame.at(0u), frame.at(0xCu), 6u, record->fC, 0.0f);
+    GT_LOCAL(Vector3, local_C, 0xCu);
+    func_088D390C(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), frame.at(0u), &local_C, 6u, record->fC, 0.0f);
     block->f40.x = float_at(game, frame.at(0u));
     block->f40.y = float_at(game, frame.at(4u));
     block->f40.z = float_at(game, frame.at(8u));
-    block->f50 = float_at(game, frame.at(0xCu));
-    block->f54 = float_at(game, frame.at(0x10u));
-    block->f58 = float_at(game, frame.at(0x14u));
+    block->f50 = local_C.x;
+    block->f54 = local_C.y;
+    block->f58 = local_C.z;
     const float value = func_088D2BC8(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), record->fC);
     record->fC = value;
 }

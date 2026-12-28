@@ -29,6 +29,15 @@ using namespace structured;
 // node's member object and stored through the wrapper's +0xF0 and the dictionary's +0xA0. Returns result (a0).
 GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> result, Ptr<Object_08A54B50_1> object, Ptr<Object_08A54B50_2> description)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A5BAB8_1, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(Object_08A5BAB8, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32, local_34, 0x34u);
     if (object->f58 != 0u) {
         Ptr<u8> data = description->f1C;
         if (data == 0u) {
@@ -39,32 +48,32 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
         u32 owner = description->f14;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 length = call_virtual(game, owner, 0x120u, {owner, object, description}).v0;
-        const u32 buffer = frame.at(0x20u);
-        func_08A950D0(game, buffer, data, length, 0x10u);
+        GT_LOCAL(u32, buffer, 0x20u);
+        func_08A950D0(game, address_of(buffer), data, length, 0x10u);
 
-        u32 held = word(game, buffer);
+        u32 held = buffer;
         if (held == 0u) gt_core_null_object_check(game);
         const Ptr<u8> head = call_virtual(game, held, 0xDCu, {held, 0u}).v0;
 
-        held = word(game, buffer);
+        held = buffer;
         if (held == 0u) gt_core_null_object_check(game);
         const u32 size = call_virtual(game, held, 0xD8u, {held}).v0;
 
         const Ptr<Object_08A56018> record = func_08A5BC20(game, 0x18u, 4u);
         func_08A56018(game, record, head, size, 0u, 0u);
-        put(game, frame.at(4u), record);
-        gt_core_holder_copy_2(game, frame.at(0x1Cu), frame.at(4u));
-        put(game, frame.at(0x14u), object);
-        func_08A52AA8(game, frame.at(0x18u), frame.at(0x14u));
-        func_08A57B54(game, frame.at(0x10u), frame.at(0x18u), frame.at(0x1Cu), head);
-        const Ptr<Object_08A56974> wrapper = word(game, frame.at(0x10u));
+        local_4.f0 = record;
+        gt_core_holder_copy_2(game, &local_1C, &local_4);
+        local_14 = object;
+        func_08A52AA8(game, frame.at(0x18u), address_of(local_14));
+        func_08A57B54(game, address_of(local_10), frame.at(0x18u), &local_1C.f0, head);
+        const Ptr<Object_08A56974> wrapper = local_10;
         if (wrapper == 0u) gt_core_null_object_check(game);
         func_08A56974(game, wrapper);
-        gt_core_holder_destroy(game, frame.at(0x10u));
-        func_08A76ABC(game, result, buffer);
+        gt_core_holder_destroy(game, &local_10);
+        func_08A76ABC(game, result, &buffer);
         gt_core_holder_destroy(game, frame.at(0x18u));
-        gt_core_holder_destroy(game, frame.at(0x1Cu));
-        gt_core_holder_destroy(game, buffer);
+        gt_core_holder_destroy(game, &local_1C.f0);
+        gt_core_holder_destroy(game, &buffer);
         return result;
     }
 
@@ -72,21 +81,21 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
     func_08A813F4(game, dictionary);
     const u32 header = object + 0x3Cu;
     Ptr<Object_08A54B50_node> node = object->f44;
-    put(game, frame.at(0x30u), header);
+    local_30 = header;
     if (header != node) {
         const u32 description_tail = description + 0x18u;
-        put(game, frame.at(0x34u), description_tail);
-        const u32 key_ref = frame.at(0x1Cu);
+        local_34 = description_tail;
+        GT_LOCAL(u32, key_ref, 0x1Cu);
         const u32 value_ref = frame.at(0x20u);
         do {
             const Ptr<Object_08A695FC> entry = func_08A5BC20(game, 0x18u, 4u);
             func_08A76ACC(game, pointer_cast<Object_08A76ACC>(entry));
             entry->f0 = 0x08CB6B88u;
             func_08A6972C(game, address_of(entry->f14), address_of(node->f10));
-            put(game, frame.at(0u), entry);
-            func_08A76AB4(game, frame.at(0x0Cu), frame.at(0u));
-            func_08A76ABC(game, key_ref, frame.at(0x0Cu));
-            gt_core_holder_destroy(game, frame.at(0x0Cu));
+            local_0 = entry;
+            func_08A76AB4(game, &local_C, address_of(local_0));
+            func_08A76ABC(game, address_of(key_ref), &local_C);
+            gt_core_holder_destroy(game, &local_C);
 
             Ptr<Object_08A54B50_member> member = node->f14;
             if (member == 0u) gt_core_null_object_check(game);
@@ -100,20 +109,20 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
             const u32 address = base + offset;
             member = node->f14;
             if (member == 0u) gt_core_null_object_check(game);
-            func_08A57B54(game, frame.at(8u), address_of(member->fC), word(game, frame.at(0x34u)), address);
+            func_08A57B54(game, address_of(local_8), address_of(member->fC), word(game, frame.at(0x34u)), address);
 
-            const u32 wrapper = word(game, frame.at(8u));
+            const u32 wrapper = local_8;
             if (wrapper == 0u) gt_core_null_object_check(game);
             call_virtual(game, wrapper, 0xF0u, {value_ref, wrapper});
-            gt_core_holder_destroy(game, frame.at(8u));
+            gt_core_holder_destroy(game, &local_8);
 
             const u32 target = word(game, dictionary);
             if (target == 0u) gt_core_null_object_check(game);
-            call_virtual(game, target, 0xA0u, {target, key_ref, value_ref});
+            call_virtual(game, target, 0xA0u, {target, address_of(key_ref), value_ref});
 
             node = func_08B5F16C(game, node);
             gt_core_holder_destroy(game, value_ref);
-            gt_core_holder_destroy(game, key_ref);
+            gt_core_holder_destroy(game, &key_ref);
         } while (word(game, frame.at(0x30u)) != node);
     }
     func_08A76ABC(game, result, dictionary);
@@ -148,6 +157,7 @@ GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> 
 // 0x08A5261C and swaps it into +0x38, registers two callbacks and registers the two 8-byte pairs copied from 0x08C8EA64 and 0x08C8EA5C.
 GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
     func_08B85EB8(game, text, 0x08CAFB60u, frame.at(0x1u));
@@ -167,9 +177,9 @@ GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> 
     func_08B8A004(game, object, 0x08CF6F24u, 0x08A5A828u);
     put(game, frame.at(0x10u), word(game, 0x08C8EA64u));
     put(game, frame.at(0x14u), word(game, 0x08C8EA64u + 4u));
-    put(game, frame.at(0x8u), word(game, 0x08C8EA5Cu));
-    put(game, frame.at(0xCu), word(game, 0x08C8EA5Cu + 4u));
-    return func_08C1EAC0(game, object, 0x08CAFB88u, frame.at(0x10u), frame.at(0x8u));
+    local_8[0] = word(game, 0x08C8EA5Cu);
+    local_8[1] = word(game, 0x08C8EA5Cu + 4u);
+    return func_08C1EAC0(game, object, 0x08CAFB88u, frame.at(0x10u), address_of(local_8[0]));
 }
 
 // Variant dispatch (self, -, kind, cell): when kind == 1, fetches a handle into frame+0, calls the object [cell]'s virtual +0x50,
@@ -177,17 +187,17 @@ GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A5DD38u, func_08A5DD38, Word, (Game &game, u32, u32 a1, u32 kind, Ptr<Object_08A5DD38_3> cell)) {
     {
         GT_FRAME(0x20u);
-        const u32 scratch = frame.at(0u);
+        GT_LOCAL(u32, scratch, 0u);
         if (kind == 1u) {
-            func_08A5DCF8(game, scratch, a1);
-            const Ptr<Object_08A5D8D4> handle = word(game, scratch);
+            func_08A5DCF8(game, &scratch, a1);
+            const Ptr<Object_08A5D8D4> handle = scratch;
             if (handle == 0u) gt_core_null_object_check(game);
             const u32 inner = cell->f0;
             if (inner == 0u) gt_core_null_object_check(game);
             const GuestResult both = call_virtual(game, inner, 0x50u, {inner});
             const u32 result = both.v0;
             func_08A5D8D4(game, handle, a1, result, both.v1);
-            return gt_core_holder_destroy(game, scratch);
+            return gt_core_holder_destroy(game, &scratch);
         }
     }
     return 1u;

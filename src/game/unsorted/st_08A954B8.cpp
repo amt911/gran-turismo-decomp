@@ -67,10 +67,10 @@ GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<Object_08A9737C> 
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x30u, {object}).v0;
-    const u32 holder = frame.at(0u);
-    adhoc_new_bool_object(game, holder, answer);
-    func_08A76ABC(game, result, holder);
-    gt_core_holder_destroy(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    adhoc_new_bool_object(game, address_of(holder), answer);
+    func_08A76ABC(game, result, &holder);
+    gt_core_holder_destroy(game, &holder);
     return result;
 }
 
@@ -141,34 +141,34 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 a0, Ptr<Object_08
     GT_FRAME(0x30u);
     u32 value = 0xFFFFFFFFu;
     if (mode == 2u) {
-        const u32 source = frame.at(8u);
-        func_08A98674(game, source, a1);
-        const Ptr<Object_08A99CB0> target = word(game, source);
+        GT_LOCAL(u32, source, 8u);
+        func_08A98674(game, &source, a1);
+        const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 first = operand_value_101(game.rt, game.ctx, args + 4u);
         value = func_08A99CB0(game, target, args, first, 0xFFFFFFFFu);
-        gt_core_holder_destroy(game, source);
+        gt_core_holder_destroy(game, &source);
     } else if (mode == 3u) {
-        const u32 source = frame.at(4u);
-        func_08A98674(game, source, a1);
-        const Ptr<Object_08A99CB0> target = word(game, source);
+        GT_LOCAL(u32, source, 4u);
+        func_08A98674(game, &source, a1);
+        const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 first = operand_value_101(game.rt, game.ctx, args + 4u);
         const u32 second = operand_value_101(game.rt, game.ctx, args + 8u);
         value = func_08A99CB0(game, target, args, first, second);
-        gt_core_holder_destroy(game, source);
+        gt_core_holder_destroy(game, &source);
     } else if (mode == 1u) {
-        const u32 source = frame.at(0xCu);
-        func_08A98674(game, source, a1);
-        const Ptr<Object_08A99CB0> target = word(game, source);
+        GT_LOCAL(u32, source, 0xCu);
+        func_08A98674(game, &source, a1);
+        const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
         value = func_08A99CB0(game, target, args, 0u, 0xFFFFFFFFu);
-        gt_core_holder_destroy(game, source);
+        gt_core_holder_destroy(game, &source);
     }
-    const u32 holder = frame.at(0u);
-    adhoc_new_integer_object(game, holder, value);
-    if (out != holder) gt_core_holder_reset(game, out, word(game, holder));
-    return gt_core_holder_destroy(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    adhoc_new_integer_object(game, address_of(holder), value);
+    if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // Refills the vector of smart pointers at self+0x14 from the object at *a1: resizes it to the count of virtual +0x7C, then
@@ -182,26 +182,26 @@ GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> 
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
     const Ptr<Object_089E8408_current> elements = address_of(self->f14);
-    const u32 blank = frame.at(0u);
-    func_08A76AA0(game, blank);
+    GT_LOCAL(u32, blank, 0u);
+    func_08A76AA0(game, address_of(blank));
     const Ptr<Object_08BF0C9C_1> begin = elements->f0[0u];
     const Ptr<Object_08BF0C9C_1> end = elements->f0[1u];
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     if (count < size) {
         func_08B85798(game, elements, begin + count * 4u, address_of(end->f0[0u].f0));
     } else {
-        func_08B85F30(game, elements, end, count - size, blank);
+        func_08B85F30(game, elements, end, count - size, &blank);
     }
-    result = gt_core_holder_destroy(game, blank);
+    result = gt_core_holder_destroy(game, &blank);
 
-    const u32 item = frame.at(4u);
+    GT_LOCAL(u32, item, 4u);
     for (u32 index = 0u; index != count; ++index) {
         object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        call_virtual(game, object, 0x84u, {item, object, index});
+        call_virtual(game, object, 0x84u, {address_of(item), object, index});
         const Ptr<Object_08A9ACC8_element> element = elements->f0[0u] + index * 4u;
-        if (element != item) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(element), word(game, item));
-        result = gt_core_holder_destroy(game, item);
+        if (element != address_of(item)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(element), item);
+        result = gt_core_holder_destroy(game, &item);
     }
     return result;
 }
@@ -240,15 +240,15 @@ GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 a0, Ptr<Object_08
     if (receiver == 0u) gt_core_null_object_check(game);
     func_08A90BF4(game, receiver, source->f0);
 
-    const u32 context = frame.at(4u);
-    func_08A62AB8(game, context);
-    const Ptr<Object_08A61584> block = word(game, context);
+    GT_LOCAL(u32, context, 4u);
+    func_08A62AB8(game, &context);
+    const Ptr<Object_08A61584> block = context;
     if (block == 0u) gt_core_null_object_check(game);
-    const u32 built = frame.at(0u);
-    func_08A64008(game, built, block, target, first_extra, second_extra, third_extra);
-    if (destination != built) gt_core_holder_reset(game, destination, word(game, built));
-    gt_core_holder_destroy(game, built);
-    gt_core_holder_destroy(game, context);
+    GT_LOCAL(u32, built, 0u);
+    func_08A64008(game, address_of(built), block, target, first_extra, second_extra, third_extra);
+    if (destination != address_of(built)) gt_core_holder_reset(game, destination, built);
+    gt_core_holder_destroy(game, &built);
+    gt_core_holder_destroy(game, &context);
 }
 
 } // namespace gt::game

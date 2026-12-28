@@ -48,6 +48,7 @@ using namespace st_0886A13C;
 // tag 0 goes to 0x088750AC, tag 1 to 0x088750C8. Returns 0 if one of those handlers answered 0, else 1.
 GT_FUNCTION(0x0886A13Cu, func_0886A13C, Void, (Game &game, Ptr<Object_0886A13C> self, float f0)) {
     GT_FRAME(0x420u);
+    GT_LOCAL(u8, local_0, 0u);
     const Ptr<Object_08875088> channel = address_of(self->f8);
     const Ptr<Object_0886A13C_ring> ring = address_of(self->fC);
     const u32 lock = self + 0x4210u;
@@ -61,7 +62,7 @@ GT_FUNCTION(0x0886A13Cu, func_0886A13C, Void, (Game &game, Ptr<Object_0886A13C> 
         Ptr<Object_08875108_1> value = 0u;
         if (head != tail) {
             const Ptr<Object_0886A13C_entry> entry = address_of(ring->f0[tail]);
-            func_08B7C830(game, frame.at(0u), address_of(entry->f5), 0x7Eu);
+            func_08B7C830(game, &local_0, address_of(entry->f5), 0x7Eu);
             const u32 next = (ring->f4202 + 1u) & 0x7Fu;
             value = entry->f0;
             ring->f4202 = next;
@@ -71,9 +72,9 @@ GT_FUNCTION(0x0886A13Cu, func_0886A13C, Void, (Game &game, Ptr<Object_0886A13C> 
         if (tag < 0) break;
         func_08875108(game, channel, value);
         if (tag == 0) {
-            if (func_088750AC(game, channel, frame.at(0u)) == 0u) result = 0u;
+            if (func_088750AC(game, channel, &local_0) == 0u) result = 0u;
         } else if (tag == 1) {
-            if (func_088750C8(game, channel, frame.at(0u)) == 0u) result = 0u;
+            if (func_088750C8(game, channel, &local_0) == 0u) result = 0u;
         }
         func_08875108(game, channel, 0u);
     }
@@ -226,15 +227,16 @@ GT_FUNCTION(0x0886B9ACu, func_0886B9AC, Word, (Game &game, Ptr<Object_0886AF24> 
 // when the key is missing. Returns the entry's value (+0x14).
 GT_FUNCTION(0x0886C638u, func_0886C638, Word, (Game &game, Ptr<Object_0886AF24> self, u32 wanted)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0x10u), wanted);
+    GT_LOCAL(Object_08B93AB0_1, local_10, 0x10u);
+    local_10.f0 = wanted;
     const Ptr<Object_0886AF24_inner> block = self->f4;
     const Ptr<Object_08B93AB0> map = address_of(block->f1C4);
     const u32 header = block + 0x1C8u;
-    const Ptr<Object_08B5F174> position = func_08B93AB0(game, map, frame.at(0x10u));
-    if (position != header && signed_of(word(game, frame.at(0x10u))) >= signed_of(position->f10.f0)) {
+    const Ptr<Object_08B5F174> position = func_08B93AB0(game, map, &local_10);
+    if (position != header && signed_of(local_10.f0) >= signed_of(position->f10.f0)) {
         return position->f10.f4;
     }
-    const u32 key = word(game, frame.at(0x10u));
+    const u32 key = local_10.f0;
     put(game, frame.at(4u), 0x08D75298u + 0xCu);
     put(game, frame.at(8u), key);
     func_08B9432C(game, frame.at(0xCu), frame.at(4u));

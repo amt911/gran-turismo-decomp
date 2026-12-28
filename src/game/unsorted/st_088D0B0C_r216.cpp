@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088D0B0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -29,8 +30,9 @@ using namespace st_088D0B0C_r216;
 // 0x088FB028, 0x088FB17C and 0x088FB100; returns as the asm leaves v0.
 GT_FUNCTION(0x088D0B0Cu, func_088D0B0C, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 first, Ptr<Object_08898918_1> context)) {
     GT_FRAME(0x30u);
-    func_088FAC80(game, frame.at(0u), context, first, object->f0);
-    const float value = float_at(game, frame.at(4u));
+    GT_LOCAL(Object_088FAC80, local_0, 0u);
+    func_088FAC80(game, &local_0, context, first, object->f0);
+    const float value = local_0.f4;
     if (value < 0.0f) return;
     object->f0 = value;
     const float clock = func_088FB000(game, context);

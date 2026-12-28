@@ -34,6 +34,7 @@ GT_FUNCTION(0x08BADF14u, func_08BADF14, Word, (Game &game, Ptr<Object_08BADF14> 
 // 0x08BB1F48's pool (0x08BB1D0C allocator, node at +0x1C, 0x08BB1FF0) when its count drops to zero. Returns self.
 GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> self, Ptr<Object_08BB2660_1> other)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB1D0C_2, local_0, 0u);
     const Ptr<Object_08BB2660_head> incoming = other->f0;
     if (incoming != 0u) incoming->f10 += 1u;
     const Ptr<Object_08BB2660_head> old = self->f0;
@@ -44,10 +45,10 @@ GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> 
         if (uses == 0u) {
             const Ptr<Object_08BB2660_head> link = old->fC;
             const Ptr<Object_08BB3B64> pool = func_08BB1F48(game);
-            put(game, frame.at(0u), 4u);
+            local_0.f0 = 4u;
             Ptr<Object_08BB2660_entry> node = pool->f34;
             if (node == 0u || node->f10 != 4u) {
-                node = Ptr<Object_08BB2660_given_v2>(func_08BB1D0C(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, frame.at(0u), 0x08BB1B40u))->f0;
+                node = Ptr<Object_08BB2660_given_v2>(func_08BB1D0C(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, &local_0, 0x08BB1B40u))->f0;
                 pool->f34 = node;
             }
             if (link != 0u) {
@@ -60,10 +61,10 @@ GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> 
             old->fC = 0u;
             func_08BB1FF0(game, pointer_cast<Object_08BB1FF0>(old));
             const Ptr<Object_08BB3B64> handles = func_08BB1F48(game);
-            put(game, frame.at(0u), 0x14u);
+            local_0.f0 = 0x14u;
             Ptr<Object_08BB2660_entry> entry = handles->f34;
             if (entry == 0u || entry->f10 != 0x14u) {
-                entry = Ptr<Object_08BB2660_given>(func_08BB1D0C(game, pointer_cast<u32>(handles->f24.f0), handles->f24.f4, frame.at(0u), 0x08BB1B40u))->f0;
+                entry = Ptr<Object_08BB2660_given>(func_08BB1D0C(game, pointer_cast<u32>(handles->f24.f0), handles->f24.f4, &local_0, 0x08BB1B40u))->f0;
                 handles->f34 = entry;
             }
             const u32 count = entry->f1C - 1u;

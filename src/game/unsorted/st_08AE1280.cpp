@@ -178,6 +178,7 @@ GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
 // first send the voice message 11 or 8; any other mode only marks it.
 GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> object, u32 first_key, u32 second_key, s32 mode)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(Object_08AE4568_1, local_0, 0u);
     const u32 head = word(game, 0x08D40938u);
     const Ptr<s16> info = object->f24;
     Ptr<Object_08AE430C_group> group = live_node_111(game.rt, game.ctx, head);
@@ -191,8 +192,8 @@ GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> 
             if (group_matches || (voice->f18 == id && static_cast<u32>(voice->f1E) == first_key &&
                                   static_cast<u32>(voice->f20) == second_key)) {
                 if (mode == 1 || mode == 0) {
-                    put(game, frame.at(0u), mode == 1 ? 8u : 0xBu);
-                    func_08AE85E8(game, static_cast<u32>(voice->f1A), frame.at(0u));
+                    local_0.f0 = mode == 1 ? 8u : 0xBu;
+                    func_08AE85E8(game, static_cast<u32>(voice->f1A), &local_0);
                 }
                 voice->f55 = 1u;
             }

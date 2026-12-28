@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C1B68 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089C.hpp"
@@ -63,28 +64,28 @@ using namespace st_089C1B68;
 static u32 access_setting_flag_350(Game &game, u32 destination, u32 context, u32 mode, u32 value_holder, u32 flag_offset) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 settings_holder = frame.at(4u);
-        const u32 boxed = frame.at(8u);
-        func_089C5850(game, settings_holder, context);
-        const u32 settings = word(game, settings_holder);
+        GT_LOCAL(u32, settings_holder, 4u);
+        GT_LOCAL(u32, boxed, 8u);
+        func_089C5850(game, &settings_holder, context);
+        const u32 settings = settings_holder;
         if (settings == 0u) gt_core_null_object_check(game);
-        adhoc_new_bool_object(game, boxed, u8_at(game, settings + flag_offset));
-        if (destination != boxed) gt_core_holder_reset(game, destination, word(game, boxed));
-        gt_core_holder_destroy(game, boxed);
-        return gt_core_holder_destroy(game, settings_holder);
+        adhoc_new_bool_object(game, address_of(boxed), u8_at(game, settings + flag_offset));
+        if (destination != address_of(boxed)) gt_core_holder_reset(game, destination, boxed);
+        gt_core_holder_destroy(game, &boxed);
+        return gt_core_holder_destroy(game, &settings_holder);
     }
     if (mode != 1u) {
         return 1u;
     }
-    const u32 settings_holder = frame.at(0u);
-    func_089C5850(game, settings_holder, context);
-    const u32 settings = word(game, settings_holder);
+    GT_LOCAL(u32, settings_holder, 0u);
+    func_089C5850(game, &settings_holder, context);
+    const u32 settings = settings_holder;
     if (settings == 0u) gt_core_null_object_check(game);
     const u32 value = word(game, value_holder);
     if (value == 0u) gt_core_null_object_check(game);
     const u32 flag = call_virtual(game, value, 0x30u, {value}).v0;
     put8(game, settings + flag_offset, flag);
-    return gt_core_holder_destroy(game, settings_holder);
+    return gt_core_holder_destroy(game, &settings_holder);
 }
 
 // Copy of the object at a1 into the one at a0: base part, two 16-byte vectors, a float, +0xC4 and four flag bytes;
@@ -226,9 +227,9 @@ GT_FUNCTION(0x089CD2C8u, func_089CD2C8, Word, (Game &game, Ptr<Object_0896E9F4_1
 // resource only the vtable is set. Returns the object.
 GT_FUNCTION(0x089CD884u, func_089CD884, Void, (Game &game, Ptr<u32> object, Ptr<Object_089CD884_1> source)) {
     GT_FRAME(0x20u);
-    const u32 name = frame.at(4u);
-    func_08B20920(game, name, 0x08C8CCC4u);
-    const u32 resource = func_08B20968(game, name, bit_field(source->f14C, 6u, 1u));
+    GT_LOCAL(Object_08B20920, name, 4u);
+    func_08B20920(game, &name, 0x08C8CCC4u);
+    const u32 resource = func_08B20968(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
     if (resource != 0u) {
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
     } else {

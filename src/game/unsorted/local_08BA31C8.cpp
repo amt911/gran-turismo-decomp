@@ -76,13 +76,15 @@ GT_FUNCTION(0x08BA3678u, func_08BA3678, Void, (Game &game)) {
 // ranges were empty): the four-element blocks and the 1-3 leftover tests.
 GT_FUNCTION(0x08BB1D9Cu, func_08BB1D9C, Word, (Game &game, u32 first, u32 last, Ptr<u16> key)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const auto found_at = [&](Ptr<Object_08BB1D9C_slot_found_at_> slot) {
         return func_088B5D6C(game, slot->f0->fC, key) != 0u;
     };
     u32 current = first;
     const s32 blocks = signed_of(last - first) >> 4;
-    put(game, frame.at(0x0u), static_cast<u32>(blocks));
-    put(game, frame.at(0x4u), last);
+    local_0 = static_cast<u32>(blocks);
+    local_4 = last;
     s32 remaining = signed_of(last - first) >> 2;
     if (blocks > 0) {
         for (s32 done = 1;; ++done) {
@@ -90,9 +92,9 @@ GT_FUNCTION(0x08BB1D9Cu, func_08BB1D9C, Word, (Game &game, u32 first, u32 last, 
                 if (found_at(current + step)) return current + step;
             }
             current += 16u;
-            if (signed_of(word(game, frame.at(0x0u))) == done) break;
+            if (signed_of(local_0) == done) break;
         }
-        remaining = signed_of(word(game, frame.at(0x4u)) - current) >> 2;
+        remaining = signed_of(local_4 - current) >> 2;
     }
     if (remaining == 3) {
         if (found_at(current)) return current;
@@ -105,7 +107,7 @@ GT_FUNCTION(0x08BB1D9Cu, func_08BB1D9C, Word, (Game &game, u32 first, u32 last, 
     if (remaining == 3 || remaining == 2 || remaining == 1) {
         if (found_at(current)) return current;
     }
-    return word(game, frame.at(0x4u));
+    return local_4;
 }
 
 } // namespace gt::game

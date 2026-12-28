@@ -24,6 +24,10 @@ static void set_setting_bits_r01(Game &game, u32 settings, u32 value, unsigned p
 // Fills a settings record (settings) from the virtual getters of a source object (source).
 GT_FUNCTION(0x088CD73Cu, func_088CD73C, Void, (Game &game, Ptr<Object_0888A2A8> settings, Ptr<Object_08867D0C_1> source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     const auto remember = [&](const GuestResult &result) {
         low_word_before(game, result.v0);
         high_word_before(game, result.v1);
@@ -72,10 +76,10 @@ GT_FUNCTION(0x088CD73Cu, func_088CD73C, Void, (Game &game, Ptr<Object_0888A2A8> 
     const u32 low = r84.v0;
     const u32 high = r84.v1;
     settings->f38 = low;
-    put(game, frame.at(0x4u), high);
-    put(game, frame.at(0x14u), high);
-    put(game, frame.at(0x10u), low);
-    put(game, frame.at(0x0u), low);
+    local_4 = high;
+    local_14 = high;
+    local_10 = low;
+    local_0 = low;
     const Ptr<Object_088CD73C_table> table = source->f0;
     settings->f3C = call_pointer(game, table->f88, {source, 0u, table}).v0;
     settings->f30 = get(0x74u).v0;

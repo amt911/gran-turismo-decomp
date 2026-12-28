@@ -34,9 +34,10 @@ GT_FUNCTION(0x08BD5C04u, func_08BD5C04, Void, (Game &game, u32 owner, Ptr<Object
 // move up one slot while guest::strcmp(key, pair) is negative. flag's low byte is stored in the frame. v0 = last comparison.
 GT_FUNCTION(0x08BDA4F0u, func_08BDA4F0, Void, (Game &game, Ptr<Object_08BDA4F0> table_end, Ptr<Object_08BDA4F0_1> source_pair, u32 flag)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     const Ptr<u8> key = source_pair->f0;
     const u32 value = source_pair->f4;
-    put8(game, frame.at(0u), flag);
+    local_0 = flag;
     Ptr<Object_08BDA4F0> hole = table_end;
     u32 pair = table_end - 8u;
     for (;;) {

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B2A634 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
@@ -43,10 +44,11 @@ using namespace st_08B2A634;
 GT_FUNCTION(0x08B2A634u, func_08B2A634, Void, (Game &game, Ptr<Object_08B2A634> first, u32 second, Ptr<Object_08B1EDE8> third, u32 value, u32 extra)) {
     {
         GT_FRAME(0x20u);
+        GT_LOCAL(Object_08C501E0_4, local_0, 0u);
         if (extra != 0u) {
-            put(game, frame.at(0u), value);
-            put(game, frame.at(4u), extra);
-            func_08C501E0(game, first, second, third, 0x08B2A3D0u, frame.at(0u));
+            local_0.f0 = value;
+            local_0.f4 = extra;
+            func_08C501E0(game, first, second, third, 0x08B2A3D0u, &local_0);
             return;
         }
     }
@@ -161,14 +163,15 @@ GT_FUNCTION(0x08B2DD88u, func_08B2DD88, Void, (Game &game)) {
 // words) when the first or third step answers nonzero.
 GT_FUNCTION(0x08B2DEE4u, func_08B2DEE4, DoubleWord, (Game &game)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B2DE94, local_10, 0x10u);
     if (call_address(game, 0x08C7B008u, {frame.at(0u)}).v0 != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     call_address(game, 0x08C7B000u, {frame.at(0u), frame.at(8u)});
-    if (call_address(game, 0x08C7B010u, {frame.at(0x10u), frame.at(8u)}).v0 != 0u) {
+    if (call_address(game, 0x08C7B010u, {address_of(local_10), frame.at(8u)}).v0 != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    return func_08B2DE94(game, frame.at(0x10u));
+    return func_08B2DE94(game, &local_10);
 }
 
 // Samples the 64-bit difference 0x08B2DEE4() - 0x08B2DF58() until it comes out the same twice in a row, and returns it.

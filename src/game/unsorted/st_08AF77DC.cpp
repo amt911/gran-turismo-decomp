@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AF77DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08BA.hpp"
@@ -167,10 +168,11 @@ GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> 
 // a0 = self, a2 = the source (nothing happens when null).
 GT_FUNCTION(0x08AF80BCu, func_08AF80BC, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 kind, Ptr<Object_08AF7FF8_1> source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AF6474, local_0, 0u);
     if (source == 0u) return;
     const u32 field_64 = self->f64;
-    put(game, frame.at(0u), field_64);
-    func_08AF80A8(game, frame.at(0u), source);
+    local_0.f0 = field_64;
+    func_08AF80A8(game, pointer_cast<Object_08AF80A8>(&local_0), source);
     u32 count = self->f10;
     if (count == 0u) return;
     u32 index = 0u;
@@ -179,7 +181,7 @@ GT_FUNCTION(0x08AF80BCu, func_08AF80BC, Void, (Game &game, Ptr<Object_088853F0_1
         const s32 id = entry->f20[kind];
         ++index;
         if (id >= 0) {
-            func_08AF6474(game, frame.at(0u), static_cast<u32>(id), source->f4);
+            func_08AF6474(game, &local_0, static_cast<u32>(id), source->f4);
             count = self->f10;
         }
     } while (signed_of(index) < signed_of(count));
@@ -244,19 +246,21 @@ GT_FUNCTION(0x08AFA6CCu, func_08AFA6CC, Void, (Game &game, u32 self, u32 first, 
 // from the source, a0 and a1 * a2 * 12 bytes. v0 = 1 when the record ends as zero.
 GT_FUNCTION(0x08AFC55Cu, func_08AFC55C, Word, (Game &game, u32 data, u32 width, u32 height, u32 source, u32 a4, u32 a5, u32 a6, u32 a7)) {
     GT_FRAME(0x360u);
+    GT_LOCAL(Object_08B0EF1C, local_2C0, 0x2C0u);
+    GT_LOCAL(Object_08B0EF1C, local_300, 0x300u);
     const u32 name = frame.at(0xC0u);
     const u32 status = frame.at(0x80u);
     gt_libc_sprintf(game, name, 0x08CB4AC4u, width, height, a4, a5, a6, a7);
     func_08B0CE58(game, status);
     const u32 length = gt_libc_strlen(game, name);
-    func_08B0F6F0(game, frame.at(0x2C0u), source, name, length);
-    copy_record_114(game, frame.at(0x40u), frame.at(0x2C0u));
+    func_08B0F6F0(game, &local_2C0, source, name, length);
+    copy_record_114(game, frame.at(0x40u), address_of(local_2C0));
     copy_record_114(game, status, frame.at(0x40u));
     if (word(game, status) != 0u) {
         return 0u;
     }
-    func_08B0EF1C(game, frame.at(0x300u), source, data, width * height * 12u);
-    copy_record_114(game, frame.at(0u), frame.at(0x300u));
+    func_08B0EF1C(game, &local_300, source, data, width * height * 12u);
+    copy_record_114(game, frame.at(0u), address_of(local_300));
     copy_record_114(game, status, frame.at(0u));
     return word(game, status) == 0u ? 1u : 0u;
 }

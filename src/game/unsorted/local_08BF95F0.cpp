@@ -81,6 +81,8 @@ GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, Ptr<Object_08BF95B0> 
 // v0 = the value's first word, or the new capacity after a grow.
 GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> container, Ptr<Object_08C470F4> position, u32 value)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 end = container->f4;
     if (end != container->f8) {
         if (end != 0u) {
@@ -91,8 +93,8 @@ GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> 
         const u32 slot = container->f4;
         container->f4 = slot + 0x8u;
         const u32 gap = slot - 0x8u - position;
-        put(game, frame.at(0x04u), unaligned_word(game, value));
-        put(game, frame.at(0x08u), unaligned_word(game, value + 0x4u));
+        local_4 = unaligned_word(game, value);
+        local_8 = unaligned_word(game, value + 0x4u);
         const s32 count = sar(static_cast<s32>(gap), 3);
         u32 destination = slot - 0x8u;
         u32 at = destination;
@@ -107,8 +109,8 @@ GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> 
                 destination -= 0x8u;
             }
         }
-        put_unaligned(game, position, word(game, frame.at(0x04u)));
-        put_unaligned(game, position + 4u, word(game, frame.at(0x08u)));
+        put_unaligned(game, position, local_4);
+        put_unaligned(game, position + 4u, local_8);
         return;
     }
     const Ptr<Object_08C470F4> begin = container->f0;

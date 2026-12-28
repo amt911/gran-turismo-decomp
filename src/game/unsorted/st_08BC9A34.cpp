@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BC9A34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08BD.hpp"
@@ -179,13 +180,14 @@ GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> 
 // reference for the duration of the call.
 GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08961928_6, local_0, 0u);
     const u32 block = pair->f4;
     const u32 value = pair->f0;
-    put(game, frame.at(4u), block);
-    put(game, frame.at(0u), value);
+    local_0.f4 = block;
+    local_0.f0 = value;
     retain_block(game, block);
-    func_08961928(game, second, third, 0x088FEFC0u, first, fourth, fifth, frame.at(0u));
-    release_block(game, word(game, frame.at(4u)));
+    func_08961928(game, second, third, 0x088FEFC0u, first, fourth, fifth, &local_0);
+    release_block(game, local_0.f4);
 }
 
 // Constructor: a0 = object, a1 = word for +4, a2 = byte for +0x14, t0/t1 = words for +0xC and +0x10. Sets bit 16 and

@@ -183,8 +183,9 @@ using namespace st_08BB515C;
 // +0xC with a use count of 1 at +0x10, and writes it to *out. Arguments: out, value. Returns out.
 GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, Ptr<Object_08BB515C> out, u32 value)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(Object_08BB1D0C_2, local_0, 0u);
     const Ptr<Object_08BB3B64> holder = func_08BB1F48(game);
-    put(game, frame.at(0x0u), 0x14u);
+    local_0.f0 = 0x14u;
     Ptr<Object_08BB3B64> pool = holder->f30;
     Ptr<Object_08BB515C_record> record = 0u;
     if (pool != 0u && pool->f10 == 0x14u) {
@@ -195,11 +196,11 @@ GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, Ptr<Object_08BB515C> 
         record = pool_pop_zr914(game, pool);
     } else {
         const Ptr<Object_08BB35FC> map = address_of(holder->f24);
-        const Ptr<Object_08BB515C_found> found = func_08BB1D0C(game, pointer_cast<u32>(holder->f24.f0), holder->f24.f4, frame.at(0x0u), 0x08BB1B40u);
+        const Ptr<Object_08BB515C_found> found = func_08BB1D0C(game, pointer_cast<u32>(holder->f24.f0), holder->f24.f4, &local_0, 0x08BB1B40u);
         bool have_pool = false;
         if (holder->f24.f4 != found) {
             pool = found->f0;
-            if (pool->f10 == word(game, frame.at(0x0u))) {
+            if (pool->f10 == local_0.f0) {
                 holder->f30 = pool;
                 have_pool = true;
             }
@@ -217,7 +218,7 @@ GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, Ptr<Object_08BB515C> 
             if (created != 0u) {
                 created->f14 = holder->f38;
                 created->f20 = 0u;
-                created->f10 = word(game, frame.at(0x0u));
+                created->f10 = local_0.f0;
                 created->f0 = 0u;
                 created->f4 = 0u;
                 created->f8 = 0u;

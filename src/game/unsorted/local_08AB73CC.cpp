@@ -43,14 +43,14 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
     GT_FRAME(0x60u);
 
     if (u8_at(game, node + 0x10u) != 0u) {
-        const u32 name = frame.at(0x14u);
-        const u32 text = frame.at(0x10u);
-        func_08AB7054(game, name, pointer_cast<Object_08AB7054_1>(node));
-        const u32 name_data = word(game, name);
-        func_08AB7004(game, text, pointer_cast<Object_08AB7004_1>(node));
-        func_08A767EC(game, log, kFormatNode, name_data, word(game, text));
-        release(game, text, frame.at(4u));
-        release(game, name, frame.at(3u));
+        GT_LOCAL(u32, name, 0x14u);
+        GT_LOCAL(u32, text, 0x10u);
+        func_08AB7054(game, address_of(name), pointer_cast<Object_08AB7054_1>(node));
+        const u32 name_data = name;
+        func_08AB7004(game, address_of(text), pointer_cast<Object_08AB7004_1>(node));
+        func_08A767EC(game, log, kFormatNode, name_data, static_cast<u32>(text));
+        release(game, address_of(text), frame.at(4u));
+        release(game, address_of(name), frame.at(3u));
         if (node->f14 != word(game, node + 0x18u)) {
             func_08A767EC(game, log, kFormatOpen);
             func_08A768CC(game, log);
@@ -76,10 +76,10 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
         func_08AAE2D4(game, name, link);
         const u32 name_data = word(game, name);
         const Ptr<Object_08AAE224_1> link_again = element_at(game, word(game, chain), index, kChainName);
-        const u32 text = frame.at(8u);
-        func_08AAE224(game, text, link_again);
-        func_08A767EC(game, log, kFormatChain, name_data, word(game, text));
-        release(game, text, frame.at(2u));
+        GT_LOCAL(u32, text, 8u);
+        func_08AAE224(game, address_of(text), link_again);
+        func_08A767EC(game, log, kFormatChain, name_data, static_cast<u32>(text));
+        release(game, address_of(text), frame.at(2u));
         release(game, name, frame.at(1u));
         func_08A768CC(game, log);
     }

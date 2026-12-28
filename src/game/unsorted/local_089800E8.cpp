@@ -16,22 +16,22 @@ namespace {
 u32 move_slot_reference(Game &game, u32 target, u32 source, u32 mode, u32 holder, u32 offset) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 temporary = frame.at(4u);
-        func_0897E844(game, temporary, source);
-        const u32 object = word(game, temporary);
+        GT_LOCAL(u32, temporary, 4u);
+        func_0897E844(game, address_of(temporary), source);
+        const u32 object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 slot = object + offset;
         if (slot != target) gt_core_holder_reset(game, target, word(game, slot));
-        return gt_core_holder_destroy(game, temporary);
+        return gt_core_holder_destroy(game, &temporary);
     }
     if (mode != 1u) return 1u;
-    const u32 temporary = frame.at(0u);
-    func_0897E844(game, temporary, source);
-    const u32 object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    func_0897E844(game, address_of(temporary), source);
+    const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 slot = object + offset;
     if (holder != slot) gt_core_holder_reset(game, slot, word(game, holder));
-    return gt_core_holder_destroy(game, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 } // namespace

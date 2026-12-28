@@ -23,25 +23,28 @@ using namespace structured;
 // reader's object, each passed as an integer object to virtual +0xA0 of a new target object.
 GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u32 a1, u32 flag)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(Object_0881799C_1, local_34, 0x34u);
+    GT_LOCAL(Object_0881799C_2, local_38, 0x38u);
+    GT_LOCAL(Object_0881799C_3, local_3C, 0x3Cu);
     if (flag != 0u) {
-        const u32 text = frame.at(0x8u);
-        func_08A76AAC(game, text, 0x08CF6ED8u);
-        if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-        return gt_core_holder_destroy(game, text);
+        GT_LOCAL(u32, text, 8u);
+        func_08A76AAC(game, address_of(text), 0x08CF6ED8u);
+        if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+        return gt_core_holder_destroy(game, &text);
     }
-    const u32 reader = frame.at(0x30u);
-    func_08817FCC(game, reader, a1);
-    const u32 held = word(game, reader);
+    GT_LOCAL(u32, reader, 0x30u);
+    func_08817FCC(game, &reader, a1);
+    const u32 held = reader;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881799C> source = func_08817A54(game, held);
-    gt_core_holder_destroy(game, reader);
+    gt_core_holder_destroy(game, &reader);
 
-    const u32 target = frame.at(0x40u);
-    put(game, frame.at(0x34u), 0u);
-    put(game, frame.at(0x38u), 0u);
-    put(game, frame.at(0x3Cu), 0u);
-    func_0881799C(game, source, frame.at(0x34u), frame.at(0x38u), frame.at(0x3Cu));
-    func_08A813F4(game, target);
+    GT_LOCAL(u32, target, 0x40u);
+    local_34.f0 = 0u;
+    local_38.f0 = 0u;
+    local_3C.f0 = 0u;
+    func_0881799C(game, source, &local_34, &local_38, &local_3C);
+    func_08A813F4(game, &target);
 
     // Frame offsets of each entry's temporaries, the format of its name and the number it carries.
     struct Entry {
@@ -60,7 +63,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     };
     const u32 empty_string_header = 0x08D74FD0u;
     for (const Entry &entry : entries) {
-        const Ptr<Object_0881A208_object> object = word(game, target);
+        const Ptr<Object_0881A208_object> object = target;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(entry.text);
         const u32 name = frame.at(entry.name);
@@ -80,8 +83,8 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
             if (uses_left <= 0) func_08B8542C(game, header);
         }
     }
-    if (destination != target) gt_core_holder_reset(game, destination, word(game, target));
-    return gt_core_holder_destroy(game, target);
+    if (destination != address_of(target)) gt_core_holder_reset(game, destination, target);
+    return gt_core_holder_destroy(game, &target);
 }
 
 // Allocates 0x1C bytes, constructs an object there with 0x0881A5B4(memory, source) and hands the pointer to 0x08A76AB4 for `holder`.
@@ -202,12 +205,12 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0881BDD8_3> object_slot)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 holder = frame.at(0u);
-    func_0881BD98(game, holder, a1);
-    const Ptr<Object_0881B068> held = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_0881BD98(game, &holder, a1);
+    const Ptr<Object_0881B068> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> handle = func_0881B068(game, held);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B660_1> answer = call_virtual(game, object, 0xDCu, {object, 0u}).v0;

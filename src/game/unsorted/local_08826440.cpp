@@ -18,20 +18,21 @@ namespace {
 template <typename Convert>
 void convert_field_value(Game &game, u32 target, u32 source, u32 count, u32 argument_holder, Convert convert) {
     GT_FRAME(0x30u);
-    const u32 slot = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, slot, 4u);
     if (static_cast<s32>(count) <= 0) return;
-    func_088248E4(game, slot, source);
-    const u32 object = word(game, slot);
+    func_088248E4(game, &slot, source);
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 field = word(game, object + 0x14u);
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 value_object = word(game, argument_holder);
     if (value_object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, value_object, 0x3Cu, {value_object}).v0;
     const u32 converted = convert(field, value);
-    adhoc_new_integer_object(game, frame.at(0u), converted);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), converted);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

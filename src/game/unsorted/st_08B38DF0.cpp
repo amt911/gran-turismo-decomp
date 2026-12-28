@@ -248,10 +248,10 @@ GT_FUNCTION(0x08B3FAC4u, func_08B3FAC4, Word, (Game &game, Ptr<Object_08B3F7CC> 
     u32 result = 0u;
     GT_FRAME(0x30u);
     if (enabled == 0u) return 0u;
-    const u32 buffer = frame.at(4u);
+    GT_LOCAL(Object_08B3F964_1, buffer, 4u);
     if ((result = func_08B3F910(game, object)) == 0u) return result;
-    func_08B3FA98(game, buffer);
-    return func_08B3F964(game, object, buffer);
+    func_08B3FA98(game, pointer_cast<Object_08B3F7CC>(&buffer));
+    return func_08B3F964(game, object, &buffer);
 }
 
 // Clears `object` with 0x08B3F838, passes `source` to 0x08B3F7B4, then runs 0x08B3F7A8(object, 2).

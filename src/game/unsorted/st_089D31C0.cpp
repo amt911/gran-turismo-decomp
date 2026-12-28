@@ -47,21 +47,21 @@ using namespace st_089D31C0;
 // object (a0) at +0x150, and releases the temporaries.
 GT_FUNCTION(0x089D43F8u, func_089D43F8, Void, (Game &game, Ptr<Object_089D43F8> object, Ptr<Object_089D43F8_1> source)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(4u);
+    GT_LOCAL(u32, text, 4u);
     const u32 stream = frame.at(8u);
     const u32 empty = 0x08D74FD0u + 0xCu;
     const Ptr<Object_089D43F8_table> table = source->f0;
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0xCu), empty);
-    put(game, text, empty);
+    text = empty;
     put(game, stream, 0x08CCD9D8u);
-    put(game, frame.at(0x14u), text);
+    put(game, frame.at(0x14u), address_of(text));
     call_pointer(game, table->f8, {source, stream, table});
     const u32 written = word(game, frame.at(0xCu));
     put(game, stream, 0x08CCD990u);
     release_text_073(game.rt, game.ctx, written, frame.at(1u));
-    func_08B855E0(game, address_of(object->f150), text);
-    release_text_073(game.rt, game.ctx, word(game, text), frame.at(0u));
+    func_08B855E0(game, address_of(object->f150), &text);
+    release_text_073(game.rt, game.ctx, text, frame.at(0u));
 }
 
 } // namespace gt::game

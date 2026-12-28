@@ -191,9 +191,9 @@ GT_FUNCTION(0x08A74ABCu, func_08A74ABC, Word, (Game &game, Ptr<Object_08A74974> 
 // Builds a descriptive text of `state` (a1) in a temporary stream and constructs the string `out` (a0) from it; returns `out`.
 GT_FUNCTION(0x08A74B34u, func_08A74B34, Word, (Game &game, Ptr<Object_08A74974> out, Ptr<Object_08A74B34_1> state)) {
     GT_FRAME(0x30u);
-    const u32 stream = frame.at(4u);
-    func_08AAB5DC(game, stream);
-    const u32 opened = func_08AABA8C(game, stream, 0x08CB0C94u);
+    GT_LOCAL(u32, stream, 4u);
+    func_08AAB5DC(game, &stream);
+    const u32 opened = func_08AABA8C(game, address_of(stream), 0x08CB0C94u);
     const Ptr<Object_08A74B34_holder> holder = state->f14;
     if (holder == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A74B34_item> item = holder->f14;
@@ -207,9 +207,9 @@ GT_FUNCTION(0x08A74B34u, func_08A74B34, Word, (Game &game, Ptr<Object_08A74974> 
     const u32 state_text = func_08A5D454(game, pointer_cast<Object_08A5D454>(state));
     const u32 after_state = func_08AABA8C(game, separated, state_text);
     func_08AABA8C(game, after_state, 0x08CB0CB0u);
-    const Ptr<u32> result = func_08AAB540(game, stream);
+    const Ptr<u32> result = func_08AAB540(game, &stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(out), result);
-    release_string_594(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_string_594(game.rt, game.ctx, stream, frame.at(0u));
     return out;
 }
 

@@ -35,12 +35,12 @@ using namespace st_08BC1DFC;
 // 0x08D75298, and +4 is cleared.
 GT_FUNCTION(0x08BC1DFCu, func_08BC1DFC, Void, (Game &game, Ptr<Object_08BC1DFC> self)) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(4u);
+    GT_LOCAL(Object_08B93CD8, slot, 4u);
     const Ptr<Object_08BBCFA0> value = self->f4;
     if (value == 0u) return;
-    func_08B93CD8(game, slot, pointer_cast<u8>(self->f8), frame.at(1u));
-    func_08BC1CB4(game, value, slot);
-    const u32 handle = word(game, slot);
+    func_08B93CD8(game, &slot, pointer_cast<u8>(self->f8), frame.at(1u));
+    func_08BC1CB4(game, value, pointer_cast<Object_08BC1CB4_1>(&slot));
+    const u32 handle = slot.f0;
     const u32 body = handle - 0xCu;
     if (body != 0x08D75298u) {
         const u32 remaining = func_08B60804(game, handle - 4u, 0xFFFFFFFFu);
@@ -53,13 +53,13 @@ GT_FUNCTION(0x08BC1DFCu, func_08BC1DFC, Void, (Game &game, Ptr<Object_08BC1DFC> 
 // 0x08B93CD8 and 0x08BC1CB4) and released the same way as in 0x08BC1DFC. The vtable ends as 0x08CC5288, which is the answer.
 GT_FUNCTION(0x08BC1F40u, func_08BC1F40, Word, (Game &game, Ptr<Object_08BC1DFC> self)) {
     GT_FRAME(0x20u);
-    const u32 moved = frame.at(4u);
+    GT_LOCAL(Object_08B93CD8, moved, 4u);
     const Ptr<Object_08BBCFA0> held = self->f4;
     self->f0 = 0x08CC5270u;
     if (held != 0u) {
-        func_08B93CD8(game, moved, pointer_cast<u8>(self->f8), frame.at(1u));
-        func_08BC1CB4(game, held, moved);
-        const u32 object = word(game, moved);
+        func_08B93CD8(game, &moved, pointer_cast<u8>(self->f8), frame.at(1u));
+        func_08BC1CB4(game, held, pointer_cast<Object_08BC1CB4_1>(&moved));
+        const u32 object = moved.f0;
         const u32 inner = object - 0xCu;
         if (inner != 0x08D75298u) {
             const u32 remaining = func_08B60804(game, object - 4u, 0xFFFFFFFFu);

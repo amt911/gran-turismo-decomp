@@ -15,21 +15,22 @@ namespace {
 // through vtable slot 0xF4 and release the temporary. v0 = 0x08A5B9EC's answer.
 u32 map_erase(Game &game, u32 tree, u32 holder, u32 find, u32 release) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 position = frame.at(8u);
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, temporary, 4u);
     call_address(game, find, {tree, position});
     const u32 node = word(game, holder);
     u32 result;
     if (node == 0u) {
-        call_address(game, release, {temporary, position, word(game, position), word(game, position + 4u)});
-        if (holder != temporary) gt_core_holder_reset(game, holder, word(game, temporary));
-        result = gt_core_holder_destroy(game, temporary);
+        call_address(game, release, {address_of(temporary), position, word(game, position), word(game, position + 4u)});
+        if (holder != address_of(temporary)) gt_core_holder_reset(game, holder, temporary);
+        result = gt_core_holder_destroy(game, &temporary);
     } else {
         const u32 vtable = word(game, node);
         const u32 destructor = word(game, vtable + 0xF4u);
-        call_address(game, release, {frame.at(0u), position, word(game, position), word(game, position + 4u)});
-        call_pointer(game, destructor, {node, frame.at(0u)});
-        result = gt_core_holder_destroy(game, frame.at(0u));
+        call_address(game, release, {address_of(local_0), position, word(game, position), word(game, position + 4u)});
+        call_pointer(game, destructor, {node, address_of(local_0)});
+        result = gt_core_holder_destroy(game, &local_0);
     }
     return result;
 }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/0886.hpp"
@@ -51,10 +52,10 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
         }
     }
     const u32 value = func_0886B31C(game, output);
-    const u32 buffer = frame.at(0x8u);
-    func_08B93CD8(game, buffer, pointer_cast<u8>(text), frame.at(0x1u));
-    func_08B95484(game, result, value, buffer);
-    const u32 characters = word(game, buffer);
+    GT_LOCAL(Object_08B93CD8, buffer, 8u);
+    func_08B93CD8(game, &buffer, pointer_cast<u8>(text), frame.at(0x1u));
+    func_08B95484(game, result, value, pointer_cast<Object_08B953B4_1>(&buffer));
+    const u32 characters = buffer.f0;
     const u32 header = characters - 0xCu;
     if (header != 0x08D75298u) {
         const s32 status = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));

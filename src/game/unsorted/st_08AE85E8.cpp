@@ -65,8 +65,8 @@ GT_FUNCTION(0x08AE86F8u, func_08AE86F8, Void, (Game &game, Ptr<Object_08AE86F8> 
 // update +0x3C. Answers the frame word.
 GT_FUNCTION(0x08AE8EACu, func_08AE8EAC, Word, (Game &game, Ptr<Object_08AE8EAC> object)) {
     GT_FRAME(0x20u);
-    const u32 flags_at = frame.at(0u);
-    put(game, flags_at, 0u);
+    GT_LOCAL(u32, flags_at, 0u);
+    flags_at = 0u;
     u32 count = 0u;
     if (static_cast<s32>(object->f36) > 0) {
         Ptr<s16> entry = address_of(object->f38);
@@ -76,14 +76,14 @@ GT_FUNCTION(0x08AE8EACu, func_08AE8EAC, Word, (Game &game, Ptr<Object_08AE8EAC> 
             ++entry;
             if (value >= 0) {
                 const u32 answer = func_08AE9EB8(game, static_cast<u32>(value));
-                put(game, flags_at, word(game, flags_at) | answer);
+                flags_at = flags_at | answer;
             }
             if (static_cast<s32>(count) >= static_cast<s32>(object->f36)) break;
             value = *entry;
         }
     }
-    const u32 flags = word(game, flags_at);
-    if ((flags & 2u) != 0u) put(game, flags_at, flags | 0x40u);
+    const u32 flags = flags_at;
+    if ((flags & 2u) != 0u) flags_at = flags | 0x40u;
     if (static_cast<s32>(object->f36) > 0) {
         const s32 first = object->f38;
         if (first >= 0 && object->f28 != 0u) {
@@ -97,11 +97,11 @@ GT_FUNCTION(0x08AE8EACu, func_08AE8EAC, Word, (Game &game, Ptr<Object_08AE8EAC> 
             const u32 value30 = object->f30;
             const u32 value3c = object->f3C;
             const u32 extra = answer_2;
-            const u32 answer_3 = func_08AE1D6C(game, context, value54, value58, value2c, value30, value3c, extra, flags_at);
+            const u32 answer_3 = func_08AE1D6C(game, context, value54, value58, value2c, value30, value3c, extra, &flags_at);
             object->f3C = answer_3;
         }
     }
-    return word(game, flags_at);
+    return flags_at;
 }
 
 // (array, text, fallback): index of the first null-terminated pointer array element whose guest::strcmp(element, text) is 0,
@@ -128,10 +128,11 @@ GT_FUNCTION(0x08AEA0F0u, func_08AEA0F0, Word, (Game &game, Ptr<u32> array, Ptr<u
 // result of 0x08B77BFC(frame[0x20]) when the frame byte is set. Answers the result of 0x08AEA178.
 GT_FUNCTION(0x08AEA204u, func_08AEA204, Word, (Game &game, Ptr<s8> arg, Ptr<Object_08AEA204_1> target, u32 value)) {
     GT_FRAME(0x30u);
-    const u32 result = func_08AEA178(game, arg, frame.at(0u), 0x20u, 0x08C91D1Cu);
+    GT_LOCAL(s8, local_0, 0u);
+    const u32 result = func_08AEA178(game, arg, &local_0, 0x20u, 0x08C91D1Cu);
     if (target != 0u) {
         u32 stored = value;
-        if (s8_at(game, frame.at(0u)) != 0) stored = func_08B77BFC(game, frame.at(0u));
+        if (local_0 != 0) stored = func_08B77BFC(game, &local_0);
         target->f0 = stored;
     }
     return result;

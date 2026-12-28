@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08C5.hpp"
@@ -115,40 +116,43 @@ void release_cell(Game &game, u32 data, u32 flag_address) {
 // release's answer.
 GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 name, u32 kind, Ptr<Object_089CA474_3> source)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const u32 empty = 0x08D74FD0u;
-    put(game, frame.at(0xCu), empty + 0xCu);
+    local_C = empty + 0xCu;
     if (kind == 1u) {
-        func_08B8A4C0(game, frame.at(0xCu), 0x08CA668Cu, 8u);
+        func_08B8A4C0(game, &local_C, 0x08CA668Cu, 8u);
     } else if (kind == 2u) {
         const Ptr<Object_089CA474_inner> inner = source->f4;
         if (inner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089CA474_vtable> vtable = inner->f0;
         const u32 target = vtable->fC;
-        call_through(game, vtable, target, {frame.at(8u), inner});
-        func_08B855E0(game, frame.at(0xCu), frame.at(8u));
-        release_cell(game, word(game, frame.at(8u)), frame.at(2u));
+        call_through(game, vtable, target, {address_of(local_8), inner});
+        func_08B855E0(game, &local_C, &local_8);
+        release_cell(game, local_8, frame.at(2u));
     }
-    const u32 handle = word(game, frame.at(0xCu));
+    const u32 handle = local_C;
     if (word(game, handle - 0xCu) == 0u) {
     } else {
-        const u32 text = frame.at(0x10u);
-        const u32 value = frame.at(0x14u);
-        func_089C5850(game, text, name);
-        func_089BAC14(game, value);
-        const Ptr<Object_089C4FD4> first = word(game, text);
+        GT_LOCAL(u32, text, 0x10u);
+        GT_LOCAL(Object_089CA288_1, value, 0x14u);
+        func_089C5850(game, &text, name);
+        func_089BAC14(game, address_of(value));
+        const Ptr<Object_089C4FD4> first = text;
         if (first == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089CA474_inner_v2> inner = source->f0;
         if (inner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089CA474_vtable_v2> vtable = inner->f0;
         const u32 target = vtable->fC;
-        call_through(game, vtable, target, {frame.at(4u), inner});
-        func_089CA288(game, first, value, frame.at(4u), frame.at(0xCu));
-        release_cell(game, word(game, frame.at(4u)), frame.at(1u));
-        if (out != value) gt_core_holder_reset(game, out, word(game, value));
-        gt_core_holder_destroy(game, value);
-        gt_core_holder_destroy(game, text);
+        call_through(game, vtable, target, {address_of(local_4), inner});
+        func_089CA288(game, first, &value, address_of(local_4), pointer_cast<Object_089C8818_2>(&local_C));
+        release_cell(game, local_4, frame.at(1u));
+        if (out != address_of(value)) gt_core_holder_reset(game, out, value.f0);
+        gt_core_holder_destroy(game, &value.f0);
+        gt_core_holder_destroy(game, &text);
     }
-    release_cell(game, word(game, frame.at(0xCu)), frame.at(0u));
+    release_cell(game, local_C, frame.at(0u));
 }
 
 // --- 0x08A24E54 ---
@@ -158,38 +162,44 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
 // releases the temporaries and the three frame cells from the last one back.
 GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> self)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(Object_08AC0880_2, local_1C, 0x1Cu);
+    GT_LOCAL(Object_08AC0880_2, local_2C, 0x2Cu);
     if (self->f58 == 0u) {
         return;
     }
     func_08A23838(game, self);
     const Ptr<Object_08ABBB60> stream = self->f58;
     const u32 empty = 0x08D74FD0u;
-    put(game, frame.at(0x14u), empty + 0xCu);
-    put(game, frame.at(0x10u), empty + 0xCu);
-    const u32 text = frame.at(0x18u);
+    local_14 = empty + 0xCu;
+    local_10 = empty + 0xCu;
+    GT_LOCAL(u32, text, 0x18u);
     const u32 name = func_08ABBB60(game, stream);
-    func_08B85EB8(game, text, name, frame.at(5u));
-    func_08B89124(game, frame.at(0xCu), address_of(self->f64), text);
-    func_08B855E0(game, frame.at(0x10u), frame.at(0xCu));
-    release_cell(game, word(game, frame.at(0xCu)), frame.at(4u));
-    func_08B89124(game, frame.at(8u), self + 0x68u, text);
-    func_08B855E0(game, frame.at(0x14u), frame.at(8u));
-    release_cell(game, word(game, frame.at(8u)), frame.at(3u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(5u));
+    func_08B89124(game, address_of(local_C), address_of(self->f64), &text);
+    func_08B855E0(game, &local_10, &local_C);
+    release_cell(game, local_C, frame.at(4u));
+    func_08B89124(game, address_of(local_8), self + 0x68u, &text);
+    func_08B855E0(game, &local_14, &local_8);
+    release_cell(game, local_8, frame.at(3u));
     // The two two-base temporaries over self + 0x10 and self + 0x34 (0x08AB930C / 0x08AB91D8 per base pair).
-    put(game, frame.at(0x2Cu), 0x08AB930Cu);
-    put(game, frame.at(0x30u), self + 0x10u);
-    put(game, frame.at(0x34u), 0x08AB91D8u);
-    put(game, frame.at(0x38u), self + 0x10u);
-    func_08AC08D4(game, word(game, frame.at(0x10u)), frame.at(0x2Cu));
-    put(game, frame.at(0x1Cu), 0x08AB930Cu);
-    put(game, frame.at(0x20u), self + 0x34u);
-    put(game, frame.at(0x24u), 0x08AB91D8u);
-    put(game, frame.at(0x28u), self + 0x34u);
-    func_08AC08D4(game, word(game, frame.at(0x14u)), frame.at(0x1Cu));
+    local_2C.f0 = 0x08AB930Cu;
+    local_2C.f4 = self + 0x10u;
+    local_2C.f8 = 0x08AB91D8u;
+    local_2C.fC = self + 0x10u;
+    func_08AC08D4(game, local_10, &local_2C);
+    local_1C.f0 = 0x08AB930Cu;
+    local_1C.f4 = self + 0x34u;
+    local_1C.f8 = 0x08AB91D8u;
+    local_1C.fC = self + 0x34u;
+    func_08AC08D4(game, local_14, &local_1C);
     func_08AC0B68(game);
-    release_cell(game, word(game, frame.at(0x18u)), frame.at(2u));
-    release_cell(game, word(game, frame.at(0x14u)), frame.at(1u));
-    release_cell(game, word(game, frame.at(0x10u)), frame.at(0u));
+    release_cell(game, text, frame.at(2u));
+    release_cell(game, local_14, frame.at(1u));
+    release_cell(game, local_10, frame.at(0u));
 }
 
 GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 value, u32 tag)) {
@@ -227,11 +237,12 @@ GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, Ptr<Object_08AFD994_1
 // 4 (nothing copied) or 0. v0 = self on every exit, as the asm leaves it.
 GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, Ptr<Object_08C57080> self, Ptr<u8> output, s32 limit, u32 a3)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     const u32 delimiter = a3 & 0xFFu;
     self->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
     u32 state = 0u;
-    if (u8_at(game, frame.at(0u)) != 0u) {
+    if (local_0 != 0u) {
         const Ptr<Object_08C57080_buffer> buffer = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);
         u32 character = stream_peek(game, buffer);
         for (;;) {

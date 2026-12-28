@@ -29,26 +29,29 @@ s32 trunc_w_s(float value) {
 u32 scale_rectangle(Game &game, u32 self, float f0, float f1, u32 query, u32 apply) {
     {
         GT_FRAME(0x30u);
+        GT_LOCAL(u32, local_0, 0u);
+        GT_LOCAL(u32, local_4, 4u);
+        GT_LOCAL(u32, local_8, 8u);
         const float scale_x = f0;
         const float scale_y = f1;
         {
             func_08A004F8(game, self, f0, f1);
         }
-        call_address(game, query, {self, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu)});
+        call_address(game, query, {self, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu)});
         auto as_int = [&](u32 slot) { return static_cast<float>(static_cast<s32>(std::bit_cast<u32>(float_at(game, slot)))); };
         const float half = 0.5f;
-        const float x = hot::psp_mul(scale_x, as_int(frame.at(0u))) + half;
-        const float y = hot::psp_mul(scale_x, as_int(frame.at(4u))) + half;
-        const float w = hot::psp_mul(scale_y, as_int(frame.at(8u))) + half;
+        const float x = hot::psp_mul(scale_x, as_int(address_of(local_0))) + half;
+        const float y = hot::psp_mul(scale_x, as_int(address_of(local_4))) + half;
+        const float w = hot::psp_mul(scale_y, as_int(address_of(local_8))) + half;
         const float h = hot::psp_mul(scale_y, as_int(frame.at(0xCu))) + half;
         const u32 x_int = static_cast<u32>(trunc_w_s(x));
         const u32 y_int = static_cast<u32>(trunc_w_s(y));
         const u32 w_int = static_cast<u32>(trunc_w_s(w));
         const u32 h_int = static_cast<u32>(trunc_w_s(h));
-        put(game, frame.at(4u), y_int);
+        local_4 = y_int;
         put(game, frame.at(0xCu), h_int);
-        put(game, frame.at(0u), x_int);
-        put(game, frame.at(8u), w_int);
+        local_0 = x_int;
+        local_8 = w_int;
         return call_address(game, apply, {self, x_int, y_int, w_int, h_int}).v0;
     }
 }
@@ -59,26 +62,29 @@ u32 scale_rectangle(Game &game, u32 self, float f0, float f1, u32 query, u32 app
 void scale_rectangle_void(Game &game, u32 self, float f0, float f1, u32 query, u32 apply) {
     {
         GT_FRAME(0x30u);
+        GT_LOCAL(u32, local_0, 0u);
+        GT_LOCAL(u32, local_4, 4u);
+        GT_LOCAL(u32, local_8, 8u);
         const float scale_x = f0;
         const float scale_y = f1;
         {
             func_08A004F8(game, self, f0, f1);
         }
-        call_address(game, query, {self, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu)});
+        call_address(game, query, {self, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu)});
         auto as_int = [&](u32 slot) { return static_cast<float>(static_cast<s32>(std::bit_cast<u32>(float_at(game, slot)))); };
         const float half = 0.5f;
-        const float x = hot::psp_mul(scale_x, as_int(frame.at(0u))) + half;
-        const float y = hot::psp_mul(scale_x, as_int(frame.at(4u))) + half;
-        const float w = hot::psp_mul(scale_y, as_int(frame.at(8u))) + half;
+        const float x = hot::psp_mul(scale_x, as_int(address_of(local_0))) + half;
+        const float y = hot::psp_mul(scale_x, as_int(address_of(local_4))) + half;
+        const float w = hot::psp_mul(scale_y, as_int(address_of(local_8))) + half;
         const float h = hot::psp_mul(scale_y, as_int(frame.at(0xCu))) + half;
         const u32 x_int = static_cast<u32>(trunc_w_s(x));
         const u32 y_int = static_cast<u32>(trunc_w_s(y));
         const u32 w_int = static_cast<u32>(trunc_w_s(w));
         const u32 h_int = static_cast<u32>(trunc_w_s(h));
-        put(game, frame.at(4u), y_int);
+        local_4 = y_int;
         put(game, frame.at(0xCu), h_int);
-        put(game, frame.at(0u), x_int);
-        put(game, frame.at(8u), w_int);
+        local_0 = x_int;
+        local_8 = w_int;
         call_address(game, apply, {self, x_int, y_int, w_int, h_int});
     }
 }
@@ -88,30 +94,30 @@ void scale_rectangle_void(Game &game, u32 self, float f0, float f1, u32 query, u
 // of that object and its field +0x18 (null message 0x08C9A304, checked twice as the original loads it twice).
 void apply_object_field(Game &game, u32 a1, u32 count, u32 source) {
     GT_FRAME(0x30u);
-    const u32 slot = frame.at(0u);
-    const u32 second_slot = frame.at(4u);
+    GT_LOCAL(u32, slot, 0u);
+    GT_LOCAL(u32, second_slot, 4u);
     if (static_cast<s32>(count) <= 0) return;
     {
-        func_088297A8(game, slot, a1);
+        func_088297A8(game, &slot, a1);
     }
-    const u32 object = word(game, slot);
+    const u32 object = slot;
     if (object == 0u) {
                           gt_core_null_object_check(game);
                       }
     const u32 value = func_088294D0(game, object);
-    gt_core_holder_destroy(game, slot);
-    func_08A449B8(game, second_slot, source);
-    const u32 first = word(game, second_slot);
+    gt_core_holder_destroy(game, &slot);
+    func_08A449B8(game, &second_slot, source);
+    const u32 first = second_slot;
     if (first == 0u) {
                          gt_core_null_object_check(game);
                      }
-    const u32 second = word(game, second_slot);
+    const u32 second = second_slot;
     const u32 field = word(game, first + 0x14u);
     if (second == 0u) {
                           gt_core_null_object_check(game);
                       }
     func_0885E164(game, value, field, word(game, second + 0x18u));
-    gt_core_holder_destroy(game, second_slot);
+    gt_core_holder_destroy(game, &second_slot);
 }
 
 // Writes four (x, y) float pairs, 8 bytes apart, at element a1 .. a1 + 3 of the table at +table_offset of the 12-byte entry picked by

@@ -75,22 +75,22 @@ bool objects_match(Game &game, u32 left, u32 right) {
 void init_member_copy(Game &game, u32 dest, u32 a1, u32 count, u32 holder_pointer, u32 query) {
     if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x30u);
-    const u32 slot = frame.at(4u);
-    const u32 result = frame.at(0u);
-    func_088248E4(game, slot, a1);
-    const u32 object = word(game, slot);
+    GT_LOCAL(u32, slot, 4u);
+    GT_LOCAL(u32, result, 0u);
+    func_088248E4(game, &slot, a1);
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = word(game, object + 0x14u);
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 holder = word(game, holder_pointer);
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 vtable = word(game, holder);
     const u32 value = call_pointer(game, word(game, vtable + 0x3Cu), {holder}).v0;
     const GuestResult both = call_address(game, query, {member, value});
     const u32 query_result = both.v0;
-    adhoc_new_long_object(game, result, value, query_result, both.v1);
-    if (dest != result) gt_core_holder_reset(game, dest, word(game, result));
-    gt_core_holder_destroy(game, result);
+    adhoc_new_long_object(game, &result, value, query_result, both.v1);
+    if (dest != address_of(result)) gt_core_holder_reset(game, dest, result);
+    gt_core_holder_destroy(game, &result);
 }
 
 u32 read_bit_fields(Game &game, u32 self, u32 table, u32 out, u32 callee) {
@@ -127,10 +127,10 @@ void destroy_bound_result(Game &game, u32 dest, s32 count, u32 holder, u32 gette
     call_pointer(game, word(game, vtable + 0xCu), {out, object});
     if (func_08B1D7BC(game, word(game, out)) != 0u) {
         const u32 value = call_address(game, getter, {word(game, out), 0u}).v0;
-        const u32 slot = frame.at(4u);
-        adhoc_new_integer_object(game, slot, value);
-        if (dest != slot) gt_core_holder_reset(game, dest, word(game, slot));
-        gt_core_holder_destroy(game, slot);
+        GT_LOCAL(u32, slot, 4u);
+        adhoc_new_integer_object(game, address_of(slot), value);
+        if (dest != address_of(slot)) gt_core_holder_reset(game, dest, slot);
+        gt_core_holder_destroy(game, &slot);
     }
     const u32 node = word(game, out) - 0xCu;
     if (node == 0x08D74FD0u) return;

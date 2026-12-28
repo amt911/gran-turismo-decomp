@@ -71,8 +71,9 @@ GT_FUNCTION(0x089E56D4u, func_089E56D4, Float, (Game &game, Ptr<Object_089699D8>
     float out = 0.0f;
     {
         GT_FRAME(0x20u);
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, frame.at(0u), 0u);
-        out = float_at(game, frame.at(0u));
+        GT_LOCAL(float, local_0, 0u);
+        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, 0u);
+        out = local_0;
     }
     const s32 hi = s16_at(game, self + 0x122u);
     const s32 lo = s16_at(game, self + 0x120u);
@@ -267,12 +268,12 @@ GT_FUNCTION(0x089EF8A8u, func_089EF8A8, Void, (Game &game, Ptr<Object_089EDA30> 
 // bit 7 of object[0x60] and returns that word.
 GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> object, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(0u);
+    GT_LOCAL(u32, slot, 0u);
     func_08B855E0(game, address_of(object->f23C), a1);
     const u32 entry = object + 0x244u;
-    func_089E4C14(game, slot, 0x08CF6ED8u);
-    if (entry != slot) gt_core_holder_reset(game, entry, word(game, slot));
-    gt_core_holder_destroy(game, slot);
+    func_089E4C14(game, &slot, 0x08CF6ED8u);
+    if (entry != address_of(slot)) gt_core_holder_reset(game, entry, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 flags = with_bit_field(object->f60, 0u, 7u, 1u);
     object->f60 = flags;
 }

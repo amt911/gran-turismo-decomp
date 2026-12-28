@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089A.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A2.hpp"
@@ -69,11 +70,12 @@ GT_FUNCTION(0x0880D148u, func_0880D148, Word, (Game &game, Ptr<Object_0880B5D8> 
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_089A33F0_1, local_4, 4u);
     const Ptr<Object_0880BEB0_1> target = self->f4;
     const u32 offset = *text == 0x2Fu ? 1u : 0u;
-    func_08B85EB8(game, frame.at(4u), address_of(text[offset]), frame.at(1u));
-    const u32 result = func_089A33F0(game, target, frame.at(4u));
-    release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), address_of(text[offset]), frame.at(1u));
+    const u32 result = func_089A33F0(game, target, &local_4);
+    release_cell(game, local_4.f0, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     return result;
 }
 
@@ -81,11 +83,12 @@ GT_FUNCTION(0x0880D1E0u, func_0880D1E0, Word, (Game &game, Ptr<Object_0880B5D8> 
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_089A32C4_1, local_4, 4u);
     const Ptr<Object_0880BEB0_1> target = self->f4;
     const u32 offset = *text == 0x2Fu ? 1u : 0u;
-    func_08B85EB8(game, frame.at(4u), address_of(text[offset]), frame.at(1u));
-    const u32 result = func_089A32C4(game, target, frame.at(4u));
-    release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), address_of(text[offset]), frame.at(1u));
+    const u32 result = func_089A32C4(game, target, &local_4);
+    release_cell(game, local_4.f0, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     return result;
 }
 

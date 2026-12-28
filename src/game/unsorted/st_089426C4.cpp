@@ -41,6 +41,9 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     constexpr Ptr<u8> slip_override = 0x08CDE04Cu;
 
     GT_FRAME(0x1C0u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float[2], local_8, 8u);
     put(game, frame.at(0x160u), engine_data);
     put(game, frame.at(0x164u), torque_mode);
 
@@ -330,10 +333,10 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     // A fixed angle with its sine and cosine.
     if (rec->f29 != 0u) {
         const float angle = mul_zr926(static_cast<float>(rec->f29), float_of(0x3AE4C388u));
-        func_08B498AC(game, frame.at(0x4u), frame.at(0x0u), angle);
+        func_08B498AC(game, address_of(local_4), &local_0, angle);
         self->f138C = angle;
-        self->f1394 = float_at(game, frame.at(0x4u));
-        self->f1390 = float_at(game, frame.at(0x0u));
+        self->f1394 = local_4;
+        self->f1390 = local_0;
     } else {
         self->f1390 = 1.0f;
         self->f138C = 0.0f;
@@ -520,9 +523,9 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     }
 
     func_089418AC(game);
-    func_0895EDA0(game, self, frame.at(0x8u));
-    func_089419D8(game, address_of(self->f360[0u]), address_of(rec->f58[0u]), rec->f8C, rec->f9E, option, float_at(game, frame.at(0x8u)));
-    func_089419D8(game, address_of(self->f360[1u]), address_of(rec->f58[1u]), rec->f8D, rec->f9E, option, float_at(game, frame.at(0xCu)));
+    func_0895EDA0(game, self, &local_8[0]);
+    func_089419D8(game, address_of(self->f360[0u]), address_of(rec->f58[0u]), rec->f8C, rec->f9E, option, local_8[0]);
+    func_089419D8(game, address_of(self->f360[1u]), address_of(rec->f58[1u]), rec->f8D, rec->f9E, option, local_8[1]);
 
     // Inverse effective masses for impulses at the two axles.
     {
@@ -684,18 +687,18 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
             u32 gear_entry = word(game, frame.at(0x158u)) + 0x4u;
             for (s32 speed = 0; speed < end_speed; speed = signed_of(static_cast<u32>(speed) + speed_step)) {
                 const float metres_per_second = mul_zr926(static_cast<float>(speed), float_of(0x3E8E38E4u));
-                put_float(game, frame.at(0x4u), 1.0f);
-                put_float(game, frame.at(0x0u), mul_zr926(metres_per_second, float_at(game, gear_entry + 0x80u)));
-                func_0895BBD8(game, word(game, frame.at(0x158u)), frame.at(0x0u), frame.at(0x4u));
+                local_4 = 1.0f;
+                local_0 = mul_zr926(metres_per_second, float_at(game, gear_entry + 0x80u));
+                func_0895BBD8(game, word(game, frame.at(0x158u)), &local_0, &local_4);
                 const s32 revs = gt::trunc_word(
-                    mul_zr926(float_at(game, frame.at(0x0u)), 60.0f) / float_of(0x40C90FDBu));
+                    mul_zr926(local_0, 60.0f) / float_of(0x40C90FDBu));
                 const float throttle =
-                    func_0894BF60(game, word(game, frame.at(0x15Cu)), float_at(game, frame.at(0x0u)));
-                const float engine_torque = func_0894BFF4(game, word(game, frame.at(0x15Cu)), throttle, float_at(game, frame.at(0x0u)));
+                    func_0894BF60(game, word(game, frame.at(0x15Cu)), local_0);
+                const float engine_torque = func_0894BFF4(game, word(game, frame.at(0x15Cu)), throttle, local_0);
                 float drive = mul_zr926(traction, mul_zr926(engine_torque, float_at(game, gear_entry + 0x80u)));
                 const float squared = mul_zr926(metres_per_second, metres_per_second);
                 if (func_0895BBA4(game, word(game, frame.at(0x158u))) != 0u)
-                    drive = mul_zr926(drive, float_at(game, frame.at(0x4u)));
+                    drive = mul_zr926(drive, local_4);
                 const float front_load = add_zr926(mul_zr926(squared, self->f1404[0u]), self->f13CC);
                 const float total_load = add_zr926(mul_zr926(squared, self->f1404[1u]), front_load);
                 const float curve = func_089467AC(game, address_of(torque_curve->f0), metres_per_second);

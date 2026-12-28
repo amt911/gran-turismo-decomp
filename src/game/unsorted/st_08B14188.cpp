@@ -70,22 +70,24 @@ GT_FUNCTION(0x08B16B1Cu, func_08B16B1C, Word, (Game &game, u32 self, Ptr<Object_
 // both through 0x08B1F67C and 0x08B1F4F4, and 0x08B1F5DC reports; returns the last 0x08B1F5DC result.
 GT_FUNCTION(0x08B1F1C4u, func_08B1F1C4, Void, (Game &game, Ptr<Object_08B1F1C4> first, Ptr<Object_08B19FF4> second)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B1F67C_1, local_0, 0u);
+    GT_LOCAL(Object_08B1F67C_1, local_4, 4u);
     const u32 size = func_08B1F4E8(game, second);
     func_08B1F6D8(game, second, 0u, size);
     for (;;) {
-        const Ptr<Object_08B1F1C4> p = func_08B1F67C(game, first, frame.at(0u));
-        const u32 q = func_08B1F67C(game, p, frame.at(4u));
-        const u32 slot = word(game, frame.at(0u));
+        const Ptr<Object_08B1F1C4> p = func_08B1F67C(game, first, &local_0);
+        const u32 q = func_08B1F67C(game, p, &local_4);
+        const u32 slot = local_0.f0;
         if ((func_08B1F4F4(game, first, p, slot) & 0xFFu) == 0u) continue;
         if (q != 0u) {
-            const u32 current = word(game, frame.at(0u));
+            const u32 current = local_0.f0;
             func_08B1F5DC(game, first, p, q, current, current + 1u);
             continue;
         }
-        const u32 slot4 = word(game, frame.at(4u));
+        const u32 slot4 = local_4.f0;
         const u32 done = func_08B1F5DC(game, p, 0u, second, slot4, slot4 + 1u);
         if ((done & 0xFFu) == 0u) continue;
-        const u32 last_slot = word(game, frame.at(0u));
+        const u32 last_slot = local_0.f0;
         func_08B1F5DC(game, first, p, second, last_slot, last_slot + 1u);
         break;
     }

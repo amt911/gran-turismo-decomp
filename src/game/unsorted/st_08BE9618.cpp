@@ -14,13 +14,13 @@ using namespace structured;
 // (self, 0, 0, scratch, 0); then frame+0x10 = scratch * -0.5 + f12 goes to 0x0896A9C4 as (self, &frame+0x10, 0, 0, 0).
 GT_FUNCTION(0x08BE9618u, func_08BE9618, Void, (Game &game, u32 self, float input)) {
     GT_FRAME(0x30u);
-    const u32 scratch = frame.at(0u);
-    const u32 value = frame.at(0x10u);
-    put_float(game, value, input);
-    func_0896A35C(game, self, 0u, 0u, scratch, 0u);
-    const float scaled = float_at(game, scratch) * -0.5f + float_at(game, value);
-    put_float(game, value, scaled);
-    func_0896A9C4(game, self, value, 0u, 0u, 0u);
+    GT_LOCAL(float, scratch, 0u);
+    GT_LOCAL(float, value, 0x10u);
+    value = input;
+    func_0896A35C(game, self, 0u, 0u, &scratch, 0u);
+    const float scaled = scratch * -0.5f + value;
+    value = scaled;
+    func_0896A9C4(game, self, &value, 0u, 0u, 0u);
 }
 
 } // namespace gt::game

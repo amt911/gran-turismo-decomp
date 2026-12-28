@@ -127,8 +127,10 @@ GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, Ptr<s8> a0, Ptr
 // *errno_out = 0x22. end_out (if not null) gets the position after the last digit, or text when there was none.
 GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     // The errno pointer and the sign stay in the frame and are read back after the calls.
-    put(game, frame.at(4u), errno_out);
+    local_4 = errno_out;
     constexpr Ptr<u8> character_classes = 0x08C96BD9u;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
 
     u32 cursor = text;
@@ -141,7 +143,7 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     u32 negative = 0u;
     if (character == '-') negative = 1u;
     const bool signed_number = character == '-' || character == '+';
-    put(game, frame.at(0u), negative);
+    local_0 = negative;
     if (signed_number) {
         character = *next;
         next = address_of(Ptr<s8>{cursor}[2u]);
@@ -188,9 +190,9 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     }
 
     if (status < 0) {
-        put(game, word(game, frame.at(4u)), 0x22u);
+        put(game, local_4, 0x22u);
         number = ~static_cast<u64>(0u);
-    } else if (word(game, frame.at(0u)) != 0u) {
+    } else if (local_0 != 0u) {
         number = 0u - number;
     }
     if (end_out != 0u) *end_out = status != 0 ? next - 1u : text.address;

@@ -14,41 +14,50 @@ namespace {
 // value from func_08B71EC8.
 float apply_constant_mode(Game &game, float input) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
     const float base = func_08B6B238(game, input);
     const u32 mode = word(game, 0x08C96698u);
     if (mode == 0xFFFFFFFFu) return base;
     if (func_08B6ECB0(game, input) != 0u || !(input <= 0.0f)) return base;
-    put(game, frame.at(4u), 0x08CB5E6Cu);
-    put(game, frame.at(0x20u), 0u);
+    local_4 = 0x08CB5E6Cu;
+    local_20 = 0u;
     const u64 value = func_08B70F28(game, input);
     const u32 low = static_cast<u32>(value);
     const u32 high = static_cast<u32>(value >> 32);
-    put(game, frame.at(8u), low);
-    put(game, frame.at(0xCu), high);
-    put(game, frame.at(0x10u), low);
-    put(game, frame.at(0x14u), high);
+    local_8 = low;
+    local_C = high;
+    local_10 = low;
+    local_14 = high;
     if (mode == 0u) {
-        put(game, frame.at(0x18u), word(game, 0x08CB6610u));
-        put(game, frame.at(0x1Cu), word(game, 0x08CB6614u));
+        local_18 = word(game, 0x08CB6610u);
+        local_1C = word(game, 0x08CB6614u);
     } else {
-        put(game, frame.at(0x18u), word(game, 0x08C96690u));
-        put(game, frame.at(0x1Cu), word(game, 0x08C96694u) ^ 0x80000000u);
+        local_18 = word(game, 0x08C96690u);
+        local_1C = word(game, 0x08C96694u) ^ 0x80000000u;
     }
     u32 code = 0u;
     if (input != 0.0f) {
-        put(game, frame.at(0u), 1u);
+        local_0 = 1u;
         if (mode == 2u) code = 0x21u;
     } else {
-        put(game, frame.at(0u), 2u);
+        local_0 = 2u;
         if (mode == 2u) code = 0x22u;
     }
     if (code == 0u && func_08B6E524(game) == 0u) code = 0x21u;
     if (code != 0u) put(game, func_08B77D40(game), code);
-    if (word(game, frame.at(0x20u)) != 0u) {
+    if (local_20 != 0u) {
         const u32 sink = func_08B77D40(game);
-        put(game, sink, word(game, frame.at(0x20u)));
+        put(game, sink, local_20);
     }
-    return func_08B71EC8(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
+    return func_08B71EC8(game, local_18, local_1C);
 }
 
 } // namespace

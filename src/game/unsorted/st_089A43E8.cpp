@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089A43E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08BF.hpp"
@@ -69,22 +70,22 @@ static u32 locked_field_065(Game &game, u32 object, u32 offset) {
 GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owner, Ptr<Object_0880B184_2> a1, u32 count, Ptr<Object_089A43E8_3> holder)) {
     GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
-    const u32 text = frame.at(0x4u);
-    const u32 source = frame.at(0x8u);
-    const u32 result = frame.at(0xCu);
-    func_089A354C(game, source, a1);
-    const Ptr<Object_0880BEB0_1> unit = word(game, source);
+    GT_LOCAL(Object_089A32C4_1, text, 4u);
+    GT_LOCAL(u32, source, 8u);
+    GT_LOCAL(u32, result, 0xCu);
+    func_089A354C(game, address_of(source), a1);
+    const Ptr<Object_0880BEB0_1> unit = source;
     if (unit == 0u) gt_core_null_object_check(game);
     const u32 item = holder->f0;
     if (item == 0u) gt_core_null_object_check(game);
-    call_virtual(game, item, 0xCu, {text, item});
-    const u32 found = func_089A32C4(game, unit, text);
-    adhoc_new_bool_object(game, result, found);
-    const u32 object = word(game, result);
-    if (owner != result) gt_core_holder_reset(game, owner, object);
-    gt_core_holder_destroy(game, result);
-    release_string_065(game.rt, game.ctx, word(game, text), frame.at(0x0u));
-    gt_core_holder_destroy(game, source);
+    call_virtual(game, item, 0xCu, {address_of(text), item});
+    const u32 found = func_089A32C4(game, unit, &text);
+    adhoc_new_bool_object(game, address_of(result), found);
+    const u32 object = result;
+    if (owner != address_of(result)) gt_core_holder_reset(game, owner, object);
+    gt_core_holder_destroy(game, &result);
+    release_string_065(game.rt, game.ctx, text.f0, frame.at(0x0u));
+    gt_core_holder_destroy(game, &source);
 }
 
 // When a2 > 0: takes a string from the first argument object (*a3, virtual +0xC), looks it up in the unit made from a1,
@@ -94,28 +95,28 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
     if (signed_of(count) <= 0) return;
     const u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 text = frame.at(0x10u);
-    call_virtual(game, object, 0xCu, {text, object});
-    const u32 unit_holder = frame.at(0xCu);
-    func_089A354C(game, unit_holder, source);
-    const Ptr<Object_0880BEB0_1> unit = word(game, unit_holder);
+    GT_LOCAL(u32, text, 0x10u);
+    call_virtual(game, object, 0xCu, {address_of(text), object});
+    GT_LOCAL(u32, unit_holder, 0xCu);
+    func_089A354C(game, address_of(unit_holder), source);
+    const Ptr<Object_0880BEB0_1> unit = unit_holder;
     if (unit == 0u) gt_core_null_object_check(game);
-    const u32 kind = frame.at(0x1u);
-    const u32 detail = frame.at(0x14u);
-    const Ptr<Object_0880D054_2> found = func_089A3348(game, unit, text, kind, detail);
-    gt_core_holder_destroy(game, unit_holder);
-    const u32 detail_value = word(game, detail);
+    GT_LOCAL(u8, kind, 1u);
+    GT_LOCAL(u32, detail, 0x14u);
+    const Ptr<Object_0880D054_2> found = func_089A3348(game, unit, &text, &kind, &detail);
+    gt_core_holder_destroy(game, &unit_holder);
+    const u32 detail_value = detail;
     u32 made;
     if (found == 0u) {
         made = frame.at(0x8u);
         func_08A44960(game, made, 0x08CF6ED8u);
     } else {
         made = frame.at(0x4u);
-        func_08A44D9C(game, made, found, detail_value, u8_at(game, kind));
+        func_08A44D9C(game, made, found, detail_value, kind);
     }
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
     gt_core_holder_destroy(game, made);
-    release_string_065(game.rt, game.ctx, word(game, text), frame.at(0x0u));
+    release_string_065(game.rt, game.ctx, text, frame.at(0x0u));
 }
 
 // When *a2 is set and the map at a0 + 0x16C passes the 0x08BF63A8 check: finds the string key a1 (inserting a default
@@ -145,16 +146,16 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
         insert = order < 0;
     }
     if (insert) {
-        const u32 fallback = frame.at(0x4u);
+        GT_LOCAL(Object_08A5BAB8, fallback, 4u);
         const u32 entry = frame.at(0x10u);  // {key string, holder}
-        const u32 built = frame.at(0x14u);
-        gt_core_holder_copy_2(game, fallback, 0x08CF6ED8u);
+        GT_LOCAL(u32, built, 0x14u);
+        gt_core_holder_copy_2(game, &fallback, 0x08CF6ED8u);
         func_08B88F44(game, entry, key);
-        func_089FE2F0(game, built, fallback);
+        func_089FE2F0(game, address_of(built), &fallback.f0);
         record = func_08BF76A8(game, map, record, entry);
-        gt_core_holder_destroy(game, built);
+        gt_core_holder_destroy(game, &built);
         release_string_065(game.rt, game.ctx, word(game, entry), frame.at(0x0u));
-        result = gt_core_holder_destroy(game, fallback);
+        result = gt_core_holder_destroy(game, &fallback.f0);
     }
     const Ptr<u32> target = record + 0x14u;
     if (output != target) return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), output->f0);

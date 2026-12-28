@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B032A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C4.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
@@ -45,16 +46,17 @@ using namespace st_08B032A8;
 // 1 when accepted, 0 when rejected.
 GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, Ptr<Object_08B032A8> object, Ptr<Vector4> point, Ptr<Object_08B032A8_2> direction, Ptr<float> entry_out, Ptr<float> exit_out)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08C45D7C, local_0, 0u);
     const u32 begin = object + 0xE0u;
     float entry = 0.0f;
     float exit = 1.0f;
     const u32 end = object + 0xE0u + bit_field(object->f1FC, 12u, 4u) * 16u;
-    put(game, frame.at(0u), begin);
+    local_0.f0 = begin;
     if (end != begin) {
         for (;;) {
-            const Ptr<Vector4> plane = func_08C45D84(game, frame.at(0u));
+            const Ptr<Vector4> plane = func_08C45D84(game, pointer_cast<Object_08C45D84>(&local_0));
             const float distance = func_08C46364(game, plane, point);
-            const Ptr<Object_08B032A8_normal> normal = func_08C45D7C(game, frame.at(0u));
+            const Ptr<Object_08B032A8_normal> normal = func_08C45D7C(game, &local_0);
             const float slope = func_08BBBEC4(game, address_of(normal->f0), address_of(direction->f0));
             if (slope == 0.0f) {
                 if (0.0f <= distance) {
@@ -71,8 +73,8 @@ GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, Ptr<Object_08B032A8> 
                     return 0u;
                 }
             }
-            const u32 next = word(game, frame.at(0u)) + 0x10u;
-            put(game, frame.at(0u), next);
+            const u32 next = local_0.f0 + 0x10u;
+            local_0.f0 = next;
             if (end == next) break;
         }
     }
@@ -122,23 +124,24 @@ GT_FUNCTION(0x08B058A0u, func_08B058A0, Void, (Game &game, Ptr<Object_089AFA10_2
 GT_FUNCTION(0x08B063FCu, func_08B063FC, Word,
             (Game &game, Ptr<Object_08B057F0_1> object, Ptr<Object_08AFEC54_1> extra, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> other, u32 middle, float scale, float cap)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(u32[4], local_18, 0x18u);
 
     const u64 difference = func_08BAC270(game, source + 0x18u, other + 0x20u);
     const u32 difference_low = static_cast<u32>(difference);
     const u32 difference_high = static_cast<u32>(difference >> 32);
-    put(game, frame.at(0x18u), difference_low);
-    put(game, frame.at(0x1Cu), difference_high);
+    local_18[0] = difference_low;
+    local_18[1] = difference_high;
     put(game, frame.at(0x40u), difference_low);
     put(game, frame.at(0x44u), difference_high);
-    const u64 projected = func_08C4AC98(game, frame.at(0x18u), source + 0xCu);
+    const u64 projected = func_08C4AC98(game, address_of(local_18[0]), source + 0xCu);
     const Ptr<Object_08B063FC_pair> pair = static_cast<u32>(projected);
     const u32 third = static_cast<u32>(projected >> 32);
-    put(game, frame.at(0x24u), third);
+    local_18[3] = third;
     put(game, frame.at(0x40u), pair);
     put(game, frame.at(0x44u), third);
-    put(game, frame.at(0x20u), pair);
+    local_18[2] = pair;
     func_08BAC428(game, frame.at(0x34u), pair->f0, pair->f4);
-    func_08BAC428(game, frame.at(0x28u), frame.at(0x34u), word(game, frame.at(0x24u)));
+    func_08BAC428(game, frame.at(0x28u), frame.at(0x34u), local_18[3]);
 
     for (u32 axis = 0u; axis < 3u; ++axis) {
         const Ptr<Object_08B057F0_1> block = object + axis * 0x70u;

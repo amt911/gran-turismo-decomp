@@ -67,14 +67,15 @@ GT_FUNCTION(0x08B0E920u, func_08B0E920, Void, (Game &game, Ptr<Object_08B0E85C> 
 // closes the frame; returns `record`.
 GT_FUNCTION(0x08B0EE34u, func_08B0EE34, Void, (Game &game, Ptr<Object_08B0EE34> record, u32 source, Ptr<Object_08B0EE34_2> pair)) {
     GT_FRAME(0x140u);
+    GT_LOCAL(Object_08B0DC34, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(record));
-    func_08B0DC34(game, frame.at(0u));
-    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), source);
+    func_08B0DC34(game, &local_0);
+    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
     if (object != 0u) {
-        put(game, frame.at(0x120u), pair->f0);
-        put(game, frame.at(0x124u), pair->f4);
-        put8(game, frame.at(0x128u), 0u);
+        local_0.fF8.f28 = pair->f0;
+        local_0.fF8.f2C = pair->f4;
+        local_0.fF8.f30 = 0u;
         put(game, object + 0x7Cu, 1u);
         put(game, object + 0x94u, 9u);
         func_08B0DE3C(game, object);
@@ -86,20 +87,21 @@ GT_FUNCTION(0x08B0EE34u, func_08B0EE34, Void, (Game &game, Ptr<Object_08B0EE34> 
         record->f38 = tail_end;
         func_08B0EA58(game, object);
     }
-    func_08B0DCA8(game, frame.at(0u));
+    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&local_0));
 }
 
 // (record, source, pair): as 0x08B0EE34 with the value 5 stored at object + 0x94.
 GT_FUNCTION(0x08B0F608u, func_08B0F608, Void, (Game &game, Ptr<Object_08B0F608> record, u32 source, Ptr<Object_08B0F608_2> pair)) {
     GT_FRAME(0x140u);
+    GT_LOCAL(Object_08B0DC34, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(record));
-    func_08B0DC34(game, frame.at(0u));
-    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), source);
+    func_08B0DC34(game, &local_0);
+    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
     if (object != 0u) {
-        put(game, frame.at(0x120u), pair->f0);
-        put(game, frame.at(0x124u), pair->f4);
-        put8(game, frame.at(0x128u), 0u);
+        local_0.fF8.f28 = pair->f0;
+        local_0.fF8.f2C = pair->f4;
+        local_0.fF8.f30 = 0u;
         put(game, object + 0x7Cu, 1u);
         put(game, object + 0x94u, 5u);
         func_08B0DE3C(game, object);
@@ -111,7 +113,7 @@ GT_FUNCTION(0x08B0F608u, func_08B0F608, Void, (Game &game, Ptr<Object_08B0F608> 
         record->f38 = tail_end;
         func_08B0EA58(game, object);
     }
-    func_08B0DCA8(game, frame.at(0u));
+    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&local_0));
 }
 
 // (record, -, value = 2 words, ranges = 2 pairs, t0 = mode byte): 0x08B0EA48 builds the record; when it is set, the object at

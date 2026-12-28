@@ -60,15 +60,15 @@ GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, Ptr<Object_088ED078> 
 // returns 1 when every element found passes, 0 otherwise. The walk stops at the first element not found.
 GT_FUNCTION(0x088ED3F4u, func_088ED3F4, Void, (Game &game, u32, Ptr<Object_088D46B8> source)) {
     GT_FRAME(0x50u);
-    const u32 scratch = frame.at(0u);
+    GT_LOCAL(Object_088D4768_1, scratch, 0u);
     const s32 count = static_cast<s32>(func_088D46B8(game, source));
-    func_08B09F98(game, scratch);
+    func_08B09F98(game, &scratch);
     u32 rejected = 0u;
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
-            if (func_088D4768(game, source, scratch, 0xFFFFFFFFu) == 0u) break;
+            if (func_088D4768(game, source, &scratch, 0xFFFFFFFFu) == 0u) break;
             const Ptr<Object_08B09C78> unit = func_08B0979C(game);
-            const u32 checked = func_08B09C78(game, unit, scratch);
+            const u32 checked = func_08B09C78(game, unit, address_of(scratch));
             rejected += checked < 1u ? 1u : 0u;
         }
     }

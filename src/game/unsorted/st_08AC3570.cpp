@@ -156,15 +156,16 @@ GT_FUNCTION(0x08AC6658u, func_08AC6658, Void, (Game &game, Ptr<Object_08AC4E60> 
 GT_FUNCTION(0x08AC67B0u, func_08AC67B0, Void, (Game &game, Ptr<Object_08AC4E60> self)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f8);
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     gt_libc_page_heap_heap_lock(game, lock);
     self->f25B2 = 1u;
-    put(game, frame.at(4u), 0x2000u);
+    local_0[1] = 0x2000u;
     put(game, frame.at(0xCu), self);
     put(game, frame.at(8u), 0x08AC6414u);
-    put(game, frame.at(0u), 0u);
+    local_0[0] = 0u;
     const u32 created = func_08B2E314(game, 1u, 0u);
     const u32 inner = func_08B2E134(game, created);
-    const u32 handle = func_08B1B92C(game, frame.at(8u), frame.at(0u), inner, 0u);
+    const u32 handle = func_08B1B92C(game, frame.at(8u), address_of(local_0[0]), inner, 0u);
     self->f25B8 = handle;
     gt_libc_page_heap_heap_unlock(game, lock);
 }

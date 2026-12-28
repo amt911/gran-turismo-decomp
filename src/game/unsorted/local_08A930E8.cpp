@@ -41,33 +41,37 @@ u32 ready_holder(Game &game, u32 self) {
 // otherwise a first node whose string equals the one at 0x08CB1FD0 is destroyed, the holder is told (+0x11C) and the node is linked back.
 GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> self, u32 first, Ptr<Object_089BA6E8_2> container, Ptr<Object_08A930E8_3> list)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
     func_08A7F3D0(game, pointer_cast<Object_08808D54>(self), first, container, pointer_cast<Object_08A76E94_3>(list));
     const Ptr<Object_08A930E8_front> node = list->f0;
     if (node == list) {
         if (ready_holder(game, self) == 0u) return;
-        const u32 key = frame.at(0x20u);
-        func_08A6972C(game, key, 0x08CF6F08u);
-        const Ptr<Object_08A930E8_found> found = func_08BFE7D0(game, container, key);
+        GT_LOCAL(u32, key, 0x20u);
+        func_08A6972C(game, &key, 0x08CF6F08u);
+        const Ptr<Object_08A930E8_found> found = func_08BFE7D0(game, container, &key);
         Ptr<Object_08A930E8_found> placed = found;
-        if (found == container + 4u || word(game, key) < found->f10) {
-            const u32 spare = frame.at(0xCu);
-            const u32 value = frame.at(0x2Cu);
-            func_08A5D438(game, spare);
-            func_08A6972C(game, value, key);
-            func_08A5D424(game, frame.at(0x30u), spare);
-            placed = func_08BFEBAC(game, container, pointer_cast<Object_08B5F174>(found), value);
-            gt_core_holder_destroy(game, frame.at(0x30u));
-            func_08A69D68(game, value);
-            gt_core_holder_destroy(game, spare);
+        if (found == container + 4u || key < found->f10) {
+            GT_LOCAL(u32, spare, 0xCu);
+            GT_LOCAL(u32, value, 0x2Cu);
+            func_08A5D438(game, &spare);
+            func_08A6972C(game, &value, &key);
+            func_08A5D424(game, &local_30, address_of(spare));
+            placed = func_08BFEBAC(game, container, pointer_cast<Object_08B5F174>(found), address_of(value));
+            gt_core_holder_destroy(game, &local_30);
+            func_08A69D68(game, &value);
+            gt_core_holder_destroy(game, &spare);
         }
         const u32 slot = placed + 0x14u;
-        put(game, frame.at(0x14u), ready_holder(game, self));
-        func_08A924F0(game, frame.at(0x18u), frame.at(0x14u));
-        func_08A91A38(game, frame.at(0x1Cu), key, frame.at(0x18u));
-        if (slot != frame.at(0x1Cu)) gt_core_holder_reset(game, slot, word(game, frame.at(0x1Cu)));
-        gt_core_holder_destroy(game, frame.at(0x1Cu));
-        gt_core_holder_destroy(game, frame.at(0x18u));
-        func_08A69D68(game, key);
+        local_14 = ready_holder(game, self);
+        func_08A924F0(game, address_of(local_18), address_of(local_14));
+        func_08A91A38(game, &local_1C, address_of(key), address_of(local_18));
+        if (slot != address_of(local_1C)) gt_core_holder_reset(game, slot, local_1C);
+        gt_core_holder_destroy(game, &local_1C);
+        gt_core_holder_destroy(game, &local_18);
+        func_08A69D68(game, &key);
         return;
     }
     const u32 temporary = frame.at(8u);
@@ -91,13 +95,13 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
     func_08A5BC54(game, front);
     const Ptr<Object_08808D54> holder = ready_holder(game, self);
     call_virtual(game, holder, 0x11Cu, {holder, first, container, list});
-    const u32 name = frame.at(0x10u);
-    func_08B85EB8(game, name, 0x08CB1FD0u, frame.at(4u));
+    GT_LOCAL(u32, name, 0x10u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), 0x08CB1FD0u, frame.at(4u));
     const Ptr<Object_08A930E8_front> head = list->f0;
     const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
-    if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, name);
+    if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, &name);
     func_08B5C078(game, fresh, address_of(head->f0));
-    drop_string(game, word(game, name));
+    drop_string(game, name);
 }
 
 } // namespace gt::game

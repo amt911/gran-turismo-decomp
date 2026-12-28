@@ -23,9 +23,10 @@ using namespace structured;
 GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> self, Ptr<Object_088705D4_1> object)) {
     u32 result = 0u;
     GT_FRAME(0xD0u);
+    GT_LOCAL(u32, local_80, 0x80u);
     const Ptr<Object_0886CBE8_1> record = self->fC;
     const Ptr<Object_0886AF24> owner = self->f8;
-    put(game, frame.at(0x80u), self + 0xCu);
+    local_80 = self + 0xCu;
     const u32 values = frame.at(0u);
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 pending = record->f98[i].f0;
@@ -66,7 +67,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
     const float step = call_pointer(game, method, {object}).f0;
     const float factor = func_0886B0F8(game, pointer_cast<Object_0886B0F8>(self->f8));
     const float amount = psp_mul(step, factor);
-    const Ptr<Object_088705D4_holder> holder = word(game, frame.at(0x80u));
+    const Ptr<Object_088705D4_holder> holder = local_80;
     const Ptr<Object_0886CBE8_1> current = holder->f0;
     const float rate = current->f94;
     float angle = current->f90;

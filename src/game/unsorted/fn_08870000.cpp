@@ -100,15 +100,19 @@ GT_FUNCTION(0x08870488u, func_08870488, Void, (Game &game, Ptr<Object_08870488> 
 // so v0 stays the source pointer.
 GT_FUNCTION(0x088704B0u, func_088704B0, Void, (Game &game, Ptr<Object_088704B0> a0, Ptr<Object_088704B0_1> destination)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
     const Ptr<Object_088704B0_source> source = a0->fC;
     const float x = source->f30;
     const float y = source->f34;
     const float z = source->f38;
     const float w = source->f3C;
-    put_float(game, frame.at(0u), x);
-    put_float(game, frame.at(4u), y);
-    put_float(game, frame.at(8u), z);
-    put_float(game, frame.at(0xCu), w);
+    local_0 = x;
+    local_4 = y;
+    local_8 = z;
+    local_C = w;
     func_08B4B114(game, address_of(destination->f0), pointer_cast<Object_08B4B114_1>(source), x, y, z);
 }
 

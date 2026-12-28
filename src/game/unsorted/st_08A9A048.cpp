@@ -31,16 +31,16 @@ GT_FUNCTION(0x08A9A948u, func_08A9A948, Void, (Game &game, u32 self, Ptr<Object_
 // output when it differs and releases both temporaries. Answers 1.
 GT_FUNCTION(0x08A9A994u, Array_unshift, Word, (Game &game, u32 self, Ptr<Object_0881E0AC_3> a1, u32 a2, Ptr<u32> extra)) {
     GT_FRAME(0x30u);
-    const u32 handle_slot = frame.at(4u);
-    const u32 out_slot = frame.at(0u);
+    GT_LOCAL(u32, handle_slot, 4u);
+    GT_LOCAL(u32, out_slot, 0u);
     if (a2 == 1u) {
-        func_08A98674(game, handle_slot, a1);
-        const Ptr<Object_08A9A948_1> handle = word(game, handle_slot);
+        func_08A98674(game, &handle_slot, a1);
+        const Ptr<Object_08A9A948_1> handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
-        func_08A9A948(game, out_slot, handle, extra);
-        if (self != out_slot) gt_core_holder_reset(game, self, word(game, out_slot));
-        gt_core_holder_destroy(game, out_slot);
-        return gt_core_holder_destroy(game, handle_slot);
+        func_08A9A948(game, address_of(out_slot), handle, extra);
+        if (self != address_of(out_slot)) gt_core_holder_reset(game, self, out_slot);
+        gt_core_holder_destroy(game, &out_slot);
+        return gt_core_holder_destroy(game, &handle_slot);
     }
     return 1u;
 }
@@ -49,9 +49,10 @@ GT_FUNCTION(0x08A9A994u, Array_unshift, Word, (Game &game, u32 self, Ptr<Object_
 // full, otherwise a slot at the end), then releases the handle. Answers 1.
 GT_FUNCTION(0x08A9AA30u, Array_push, Word, (Game &game, u32, Ptr<Object_0881E0AC_3> a1, u32 a2, Ptr<u32> value)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (a2 == 1u) {
-        func_08A98674(game, frame.at(0u), a1);
-        const Ptr<Object_08A9AA30_owner> owner = word(game, frame.at(0u));
+        func_08A98674(game, &local_0, a1);
+        const Ptr<Object_08A9AA30_owner> owner = local_0;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> begin = address_of(owner->f14);
         const Ptr<Object_08B859C4_1> current = begin->f4;
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08A9AA30u, Array_push, Word, (Game &game, u32, Ptr<Object_0881E0AC
             }
             begin->f4 = slot + 4u;
         }
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;
 }
@@ -87,25 +88,26 @@ GT_FUNCTION(0x08A9BED4u, func_08A9BED4, Void, (Game &game, Ptr<Object_08A9BED4> 
 // releases the temporary and unlocks; answers the unlock.
 GT_FUNCTION(0x08A9C650u, func_08A9C650, Void, (Game &game, Ptr<Object_08A9C650> self, u32 value)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 ring = self + 0x4Cu;
     gt_libc_page_heap_heap_lock(game, ring);
     const Ptr<Object_08A9C650_list> list = self->f74;
     const Ptr<Object_08B8A03C> node = address_of(list->f14);
     if (list == 0u) gt_core_null_object_check(game);
-    func_08A6D2D4(game, frame.at(0u), value);
+    func_08A6D2D4(game, &local_0, value);
     const Ptr<Object_08B859C4_1> end = node->f4;
     const u32 capacity = node->f8;
     if (end == capacity) {
-        func_08B8A03C(game, node, end, frame.at(0u));
+        func_08B8A03C(game, node, end, &local_0);
     } else {
         Ptr<Object_08B859C4_1> next = end;
         if (end != 0u) {
-            func_08A76ABC(game, end, frame.at(0u));
+            func_08A76ABC(game, end, &local_0);
             next = node->f4;
         }
         node->f4 = next + 4u;
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     gt_libc_page_heap_heap_unlock(game, ring);
 }
 

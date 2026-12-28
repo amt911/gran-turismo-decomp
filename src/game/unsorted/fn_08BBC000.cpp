@@ -1563,7 +1563,8 @@ GT_FUNCTION(0x08BBECF0u, func_08BBECF0, Void, (Game &game, Ptr<Object_088B0AA0> 
 // otherwise in a new block of size + max(size, count) elements.
 GT_FUNCTION(0x08BBF0D0u, func_08BBF0D0, Void, (Game &game, Ptr<Object_08BBE774> vector, Ptr<Object_088B0AA0> position, u32 count, Ptr<Object_08BBE850_2> value)) {
     GT_FRAME(0x50u);
-    put(game, frame.at(0x20u), count);
+    GT_LOCAL(u32, local_20, 0x20u);
+    local_20 = count;
     if (count == 0u) return;
     if (static_cast<u32>(signed_of(vector->f8 - vector->f4) >> 4) >= count) {
         const u32 copy = frame.at(0xCu);
@@ -1621,8 +1622,8 @@ GT_FUNCTION(0x08BBF0D0u, func_08BBF0D0, Void, (Game &game, Ptr<Object_08BBE774> 
     Ptr<Object_088B0AA0> block = 0u;
     if (overflow || grown != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
     const Ptr<Object_088B0AA0> middle = func_08BBE8D0(game, vector->f0, position, block);
-    func_08BBE850(game, middle, word(game, frame.at(0x20u)), value);
-    const Ptr<Object_088B0AA0> finish = func_08BBE8D0(game, position, vector->f4, middle + word(game, frame.at(0x20u)) * 16u);
+    func_08BBE850(game, middle, local_20, value);
+    const Ptr<Object_088B0AA0> finish = func_08BBE8D0(game, position, vector->f4, middle + local_20 * 16u);
     func_08BBEBE4(game, vector->f0, vector->f4);
     const Ptr<Object_088B0AA0> begin = vector->f0;
     if (begin != 0u) gt_libc_free(game, begin);
@@ -1745,6 +1746,7 @@ GT_FUNCTION(0x08BBFAACu, func_08BBFAAC, Void, (Game &game, Ptr<Object_08BBF46C> 
     constexpr u32 kDivideByFive = 0xCCCCCCCDu;
     constexpr u32 kEmptyStringRep = 0x08D75298u;
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const u32 element = frame.at(0x10u);
     put(game, frame.at(0x30u), count);
     if (count == 0u) return;
@@ -1754,7 +1756,7 @@ GT_FUNCTION(0x08BBFAACu, func_08BBFAAC, Void, (Game &game, Ptr<Object_08BBF46C> 
         // No room: reallocate into size + max(size, count) elements and rebuild the three ranges.
         const Ptr<Object_088B0AA0> begin = vector->f0;
         const u32 size = static_cast<u32>(signed_of(current_end - begin) >> 2) * kDivideByFive;
-        put(game, frame.at(0xCu), size);
+        local_C = size;
         if (0x0CCCCCCCu - size < count) func_08B5ADDC(game, 0x08CA0DC4u);
         const u32 grow = size < count ? count : size;
         const u32 total = size + grow;

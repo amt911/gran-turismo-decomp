@@ -54,12 +54,16 @@ GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, Ptr<Object_08B37B34> 
 GT_FUNCTION(0x08B4C1F0u, func_08B4C1F0, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
     GT_FRAME(0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), angle_b * half);
-    const float sine_a = float_at(game, frame.at(0u));
-    const float cosine_b = float_at(game, frame.at(0xCu));
-    const float cosine_a = float_at(game, frame.at(4u));
-    const float sine_b = float_at(game, frame.at(8u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    func_08B498AC(game, address_of(local_0), &local_4, angle_a * half);
+    func_08B498AC(game, address_of(local_8), &local_C, angle_b * half);
+    const float sine_a = local_0;
+    const float cosine_b = local_C;
+    const float cosine_a = local_4;
+    const float sine_b = local_8;
     out->x = psp_mul(sine_a, cosine_b);
     out->w = psp_mul(cosine_b, cosine_a);
     out->y = psp_mul(cosine_a, sine_b);
@@ -71,12 +75,16 @@ GT_FUNCTION(0x08B4C1F0u, func_08B4C1F0, Void, (Game &game, Ptr<Vector4> out, flo
 GT_FUNCTION(0x08B4C3DCu, func_08B4C3DC, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
     GT_FRAME(0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), angle_b * half);
-    const float sine_a = float_at(game, frame.at(0u));
-    const float sine_b = float_at(game, frame.at(8u));
-    const float cosine_b = float_at(game, frame.at(0xCu));
-    const float cosine_a = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    func_08B498AC(game, address_of(local_0), &local_4, angle_a * half);
+    func_08B498AC(game, address_of(local_8), &local_C, angle_b * half);
+    const float sine_a = local_0;
+    const float sine_b = local_8;
+    const float cosine_b = local_C;
+    const float cosine_a = local_4;
     out->x = psp_mul(sine_a, sine_b);
     out->w = psp_mul(cosine_b, cosine_a);
     out->y = psp_mul(sine_a, cosine_b);
@@ -88,12 +96,16 @@ GT_FUNCTION(0x08B4C3DCu, func_08B4C3DC, Void, (Game &game, Ptr<Vector4> out, flo
 GT_FUNCTION(0x08B4C5C8u, func_08B4C5C8, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
     GT_FRAME(0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), angle_b * half);
-    const float sine_a = float_at(game, frame.at(0u));
-    const float cosine_b = float_at(game, frame.at(0xCu));
-    const float sine_b = float_at(game, frame.at(8u));
-    const float cosine_a = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    func_08B498AC(game, address_of(local_0), &local_4, angle_a * half);
+    func_08B498AC(game, address_of(local_8), &local_C, angle_b * half);
+    const float sine_a = local_0;
+    const float cosine_b = local_C;
+    const float sine_b = local_8;
+    const float cosine_a = local_4;
     out->x = psp_mul(sine_a, cosine_b);
     out->w = psp_mul(cosine_b, cosine_a);
     out->y = psp_mul(sine_a, sine_b);

@@ -45,6 +45,8 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
     const Ptr<Object_08C345A8> self = a0;
     const Ptr<Object_08C34FE8_1> key = a1;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> end = address_of(self->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> candidate = end;
@@ -62,9 +64,9 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
                 const Ptr<Object_08838DA8_1> node_text = node->f10.f0;
                 const Ptr<Object_08838DA8_1> key_text = key->f0;
                 const u32 node_length = word(game, node_text - 0xCu);
-                put(game, frame.at(4u), node_length);
+                local_4 = node_length;
                 const u32 key_length = word(game, key_text - 0xCu);
-                put(game, frame.at(0u), key_length);
+                local_0 = key_length;
                 const u32 shorter = key_length < node_length ? key_length : node_length;
                 const u32 order = gt_libc_memcmp(game, node_text, key_text, shorter);
                 if (signed_of(order != 0u ? order : node_length - key_length) < 0) {
@@ -91,10 +93,10 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
     }
     const Ptr<Object_08838DA8_1> key_text = key->f0;
     const u32 key_length = word(game, key_text - 0xCu);
-    put(game, frame.at(0u), key_length);
+    local_0 = key_length;
     const Ptr<Object_08838DA8_1> candidate_text = candidate->f10.f0;
     const u32 candidate_length = word(game, candidate_text - 0xCu);
-    put(game, frame.at(4u), candidate_length);
+    local_4 = candidate_length;
     const u32 shorter = candidate_length < key_length ? candidate_length : key_length;
     const u32 order = gt_libc_memcmp(game, key_text, candidate_text, shorter);
     return signed_of(order != 0u ? order : key_length - candidate_length) < 0 ? end : candidate;
@@ -212,22 +214,23 @@ GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> 
 // [first, middle), sifts in every later record that orders before the top, then sorts the heap (0x08C36358).
 GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> middle, Ptr<Object_08C356C8_1> last)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_30, 0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}});
     // Exact division by 12: a shift, then the inverse of 3.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 2) * 0xAAAAAAABu);
     // The third argument of the final call: whatever the loops looked at last, or else the caller's saved register.
-    Ptr<u32> leftover = word(game, frame.at(0x30u));
+    Ptr<u32> leftover = local_30;
     if (count >= 2) {
-        const u32 value = frame.at(0xCu);
+        GT_LOCAL(u32, value, 0xCu);
         const u32 value_text = frame.at(0x10u);
         const u32 value_byte = frame.at(0x14u);
         const s32 parent = (count - 2) / 2;
         u32 record = first + static_cast<u32>(parent) * 12u;
         for (s32 hole = parent; hole >= 0; --hole) {
-            put(game, value, word(game, record));
+            value = word(game, record);
             func_08AAE214(game, value_text, record + 4u);
             put8(game, value_byte, u8_at(game, record + 8u));
-            func_08C36114(game, first, static_cast<u32>(hole), static_cast<u32>(count), value, record);
+            func_08C36114(game, first, static_cast<u32>(hole), static_cast<u32>(count), address_of(value), record);
             gt_core_holder_destroy(game, value_text);
             record -= 12u;
         }
@@ -241,7 +244,7 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
             if (top_key < element_key) continue;
             if (signed_of(gt_libc_strcmp(game, word(game, element), first->f0)) >= 0) continue;
         }
-        const u32 value = frame.at(0u);
+        GT_LOCAL(u32, value, 0u);
         const u32 value_text = frame.at(4u);
         const u32 value_byte = frame.at(8u);
         const u32 displaced = frame.at(0x18u);
@@ -258,10 +261,10 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
         put(game, element, top_word);
         if (text_field != first + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(text_field), first->f4);
         put8(game, element + 8u, u8_at(game, first + 8u));
-        put(game, value, word(game, displaced));
+        value = word(game, displaced);
         func_08AAE214(game, value_text, displaced_text);
         put8(game, value_byte, u8_at(game, displaced_byte));
-        func_08C36114(game, first, 0u, static_cast<u32>(count), value, text_field);
+        func_08C36114(game, first, 0u, static_cast<u32>(count), address_of(value), text_field);
         gt_core_holder_destroy(game, value_text);
         gt_core_holder_destroy(game, displaced_text);
     }

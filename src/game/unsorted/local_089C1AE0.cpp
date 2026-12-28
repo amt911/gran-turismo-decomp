@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089C.hpp"
@@ -17,20 +18,21 @@ using namespace structured;
 // two floats (factor self+0xA0) and finishes with 0x089C1AD4.
 GT_FUNCTION(0x089C1AE0u, func_089C1AE0, Void, (Game &game, Ptr<Object_089C172C> self)) {
     GT_FRAME(0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(4u);
+    GT_LOCAL(Vector4, local_10, 0x10u);
+    GT_LOCAL(float, first, 0u);
+    GT_LOCAL(float, second, 4u);
     const u32 object = self->f78;
     if (object == 0u) return;
-    func_0896A35C(game, object, 0u, 0u, first, second);
+    func_0896A35C(game, object, 0u, 0u, &first, &second);
     func_089C172C(game, self, self->f78);
     const float offset_y = self->f90.f4;
     const float offset_x = self->f90.f0;
     const float factor = self->fA0;
-    put_float(game, frame.at(0x14u), offset_y);
-    put_float(game, frame.at(0x10u), offset_x);
-    put_float(game, frame.at(0x1Cu), float_at(game, second));
-    put_float(game, frame.at(0x18u), float_at(game, first));
-    func_089C19E8(game, self, frame.at(0x10u), factor);
+    local_10.y = offset_y;
+    local_10.x = offset_x;
+    local_10.w = second;
+    local_10.z = first;
+    func_089C19E8(game, self, &local_10, factor);
     func_089C1AD4(game, self);
 }
 
@@ -38,18 +40,20 @@ GT_FUNCTION(0x089C1AE0u, func_089C1AE0, Void, (Game &game, Ptr<Object_089C172C> 
 // the structure on the stack.
 GT_FUNCTION(0x08AAE678u, func_08AAE678, Void, (Game &game, u32 self, Ptr<u32> context, Ptr<u32> text)) {
     GT_FRAME(0x40u);
-    const u32 first = frame.at(0x8u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u8, local_4, 4u);
+    GT_LOCAL(u32, first, 8u);
     const u32 second = frame.at(0xCu);
-    func_08A6972C(game, first, context);
+    func_08A6972C(game, &first, context);
     func_08AAE214(game, second, text);
-    const u64 found = func_08C35350(game, self + 0x24u, first);
+    const u64 found = func_08C35350(game, self + 0x24u, address_of(first));
     const u32 low = static_cast<u32>(found);
     put(game, frame.at(0x14u), static_cast<u32>(found >> 32));
-    put(game, frame.at(0x0u), low);
-    put8(game, frame.at(0x4u), u8_at(game, frame.at(0x14u)));
+    local_0 = low;
+    local_4 = u8_at(game, frame.at(0x14u));
     put(game, frame.at(0x10u), low);
     gt_core_holder_destroy(game, second);
-    func_08A69D68(game, first);
+    func_08A69D68(game, &first);
 }
 
 } // namespace gt::game

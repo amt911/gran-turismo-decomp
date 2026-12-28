@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0892.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08A6.hpp"
@@ -65,17 +66,17 @@ void copy_record(Runtime &rt, u32 base, u32 record) {
 // Stores the record that 0x08921AF0 fills (two vectors) at this + 0x220 (helper fill_record_at).
 GT_FUNCTION(0x08921CA0u, func_08921CA0, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
     GT_FRAME(0x30u);
-    const u32 record = frame.at(0u);
-    func_08921AF0(game, record, self, source);
-    copy_record(game, self + 0x220u, record);
+    GT_LOCAL(Object_08921AF0, record, 0u);
+    func_08921AF0(game, &record, self, source);
+    copy_record(game, self + 0x220u, address_of(record));
 }
 
 // Stores the record that 0x08921AF0 fills (two vectors) at this + 0x200 (helper fill_record_at).
 GT_FUNCTION(0x08921DACu, func_08921DAC, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
     GT_FRAME(0x30u);
-    const u32 record = frame.at(0u);
-    func_08921AF0(game, record, self, source);
-    copy_record(game, self + 0x200u, record);
+    GT_LOCAL(Object_08921AF0, record, 0u);
+    func_08921AF0(game, &record, self, source);
+    copy_record(game, self + 0x200u, address_of(record));
 }
 
 GT_FUNCTION(0x08A66604u, func_08A66604, Word, (Game &game, Ptr<Object_08A61740> self)) {

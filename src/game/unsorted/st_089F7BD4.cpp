@@ -190,30 +190,33 @@ GT_FUNCTION(0x089FBB78u, func_089FBB78, Void, (Game &game, Ptr<Object_089FBB78> 
 // temporary string made from `source`, which is released.
 GT_FUNCTION(0x089FCD60u, func_089FCD60, Void, (Game &game, Ptr<Object_08808D54> object, u32 source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     func_089BB804(game, pointer_cast<Object_0896BA38>(object));
     object->f0 = 0x08CC7808u;
     put(game, object + 0x38u, 0x08CC79A4u);
     func_08B85EB8(game, object + 0x64u, source, frame.at(2u));
     func_08A5D414(game, object + 0x68u, 0x08CF6ED8u);
-    func_08B85EB8(game, frame.at(4u), source, frame.at(1u));
-    func_089FCA70(game, object, frame.at(4u));
-    release_text_354(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), source, frame.at(1u));
+    func_089FCA70(game, object, &local_4);
+    release_text_354(game.rt, game.ctx, local_4, frame.at(0u));
 }
 
 // Only for mode (a2) 1: gets a handle with 0x089FCC58(&handle, a1), asks the source held at a3 for a string (virtual +0xC),
 // applies it to the handle with 0x089FCA70, then releases the string and the handle.
 GT_FUNCTION(0x089FD0D8u, func_089FD0D8, Word, (Game &game, u32, u32 context, u32 mode, Ptr<Object_089FD0D8_3> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (mode != 1u) return 1u;
-    func_089FCC58(game, frame.at(8u), context);
-    const Ptr<Object_08808D54> handle = word(game, frame.at(8u));
+    func_089FCC58(game, address_of(local_8), context);
+    const Ptr<Object_08808D54> handle = local_8;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    call_virtual(game, source, 0xCu, {frame.at(4u), source});
-    func_089FCA70(game, handle, frame.at(4u));
-    release_text_354(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
-    return gt_core_holder_destroy(game, frame.at(8u));
+    call_virtual(game, source, 0xCu, {address_of(local_4), source});
+    func_089FCA70(game, handle, &local_4);
+    release_text_354(game.rt, game.ctx, local_4, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 } // namespace gt::game

@@ -355,10 +355,10 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     }
 
     // The rows that entered the window and the rows that left it, as two lists of row numbers.
-    const u32 changed_list = frame.at(0x20u);
-    const u32 count_list = frame.at(0x24u);
-    func_08A983D8(game, changed_list, 0x08CF6ED8u);
-    func_08A983D8(game, count_list, 0x08CF6ED8u);
+    GT_LOCAL(u32, changed_list, 0x20u);
+    GT_LOCAL(u32, count_list, 0x24u);
+    func_08A983D8(game, &changed_list, 0x08CF6ED8u);
+    func_08A983D8(game, &count_list, 0x08CF6ED8u);
     row = self->fF0.fC0;
     last_row = self->fF0.fC4;
     u32 previous = self->fF0.fC8;
@@ -367,7 +367,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
             const u32 count = func_089CF7C8(game, self, row);
             if (signed_of(count) > 0) {
                 const u32 top_index = count - 1u;
-                if (top_index == 0u) append_row_zr920(game.rt, game.ctx, count_list, row, frame.at(0x18u), frame.at(0x1Cu));
+                if (top_index == 0u) append_row_zr920(game.rt, game.ctx, address_of(count_list), row, frame.at(0x18u), frame.at(0x1Cu));
                 func_089CE964(game, self, row, top_index);
                 last_row = self->fF0.fC4;
                 previous = self->fF0.fC8;
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
             func_089CEE00(game, self, row, 1u);
             func_089CE964(game, self, row, 0u);
             if (func_089CF924(game, self, row) != 0u && func_089CF874(game, self, row) != 0u) {
-                append_row_zr920(game.rt, game.ctx, changed_list, row, frame.at(0x10u), frame.at(0x14u));
+                append_row_zr920(game.rt, game.ctx, address_of(changed_list), row, frame.at(0x10u), frame.at(0x14u));
             }
             last_row = self->fF0.fC4;
             previous = self->fF0.fC8;
@@ -391,7 +391,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
                 func_089CEE00(game, self, row, 0u);
                 func_089CE964(game, self, row, 0u);
                 if (func_089CF924(game, self, row) != 0u && func_089CF874(game, self, row) != 0u) {
-                    append_row_zr920(game.rt, game.ctx, changed_list, row, frame.at(8u), frame.at(0xCu));
+                    append_row_zr920(game.rt, game.ctx, address_of(changed_list), row, frame.at(8u), frame.at(0xCu));
                 }
                 previous_last = self->fF0.fCC.f0;
             }
@@ -400,57 +400,57 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     }
 
     // One event per list that got entries, gated by +0x180 and +0x17C.
-    if (self->fF0.f90 != 0u && word(game, changed_list) != 0u) {
-        const u32 array = frame.at(0x28u);
-        func_08A98C1C(game, array, 1u);
-        const u32 element = word(game, word(game, array) + 0x14u);
-        const u32 event = frame.at(0x2Cu);
-        if (element != changed_list) gt_core_holder_reset(game, element, word(game, changed_list));
-        func_0899C97C(game, event, target, self, self + 0x180u, array);
-        const Ptr<Object_089D1908_object> object = word(game, event);
+    if (self->fF0.f90 != 0u && changed_list != 0u) {
+        GT_LOCAL(u32, array, 0x28u);
+        func_08A98C1C(game, &array, 1u);
+        const u32 element = word(game, array + 0x14u);
+        GT_LOCAL(u32, event, 0x2Cu);
+        if (element != address_of(changed_list)) gt_core_holder_reset(game, element, changed_list);
+        func_0899C97C(game, address_of(event), target, self, self + 0x180u, address_of(array));
+        const Ptr<Object_089D1908_object> object = event;
         if (object == 0u) gt_core_null_object_check(game);
         object->f18 = 0xAu;
-        func_0897783C(game, target->f14, event);
-        gt_core_holder_destroy(game, event);
-        gt_core_holder_destroy(game, array);
+        func_0897783C(game, target->f14, &event);
+        gt_core_holder_destroy(game, &event);
+        gt_core_holder_destroy(game, &array);
     }
-    if (self->fF0.f8C != 0u && word(game, count_list) != 0u) {
-        const u32 array = frame.at(0x2Cu);
-        func_08A98C1C(game, array, 1u);
-        const u32 element = word(game, word(game, array) + 0x14u);
-        const u32 event = frame.at(0x28u);
-        if (element != count_list) gt_core_holder_reset(game, element, word(game, count_list));
-        func_0899C97C(game, event, target, self, self + 0x17Cu, array);
-        const Ptr<Object_089D1908_object_v2> object = word(game, event);
+    if (self->fF0.f8C != 0u && count_list != 0u) {
+        GT_LOCAL(u32, array, 0x2Cu);
+        func_08A98C1C(game, &array, 1u);
+        const u32 element = word(game, array + 0x14u);
+        GT_LOCAL(u32, event, 0x28u);
+        if (element != address_of(count_list)) gt_core_holder_reset(game, element, count_list);
+        func_0899C97C(game, address_of(event), target, self, self + 0x17Cu, address_of(array));
+        const Ptr<Object_089D1908_object_v2> object = event;
         if (object == 0u) gt_core_null_object_check(game);
         object->f18 = 0x14u;
-        func_0897783C(game, target->f14, event);
-        gt_core_holder_destroy(game, event);
-        gt_core_holder_destroy(game, array);
+        func_0897783C(game, target->f14, &event);
+        gt_core_holder_destroy(game, &event);
+        gt_core_holder_destroy(game, &array);
     }
     // The cursor event (+0x184), with the new and the old position.
     if (self->fF0.f94 != 0u && self->fF0.fA8 != self->fF0.fAC) {
-        const u32 array = frame.at(0x28u);
-        func_08A98C1C(game, array, 2u);
-        const u32 new_element = word(game, word(game, array) + 0x14u);
-        const u32 new_value = frame.at(4u);
-        adhoc_new_integer_object(game, new_value, self->fF0.fA8);
-        if (new_element != new_value) gt_core_holder_reset(game, new_element, word(game, new_value));
-        gt_core_holder_destroy(game, new_value);
-        const u32 old_element = word(game, word(game, array) + 0x14u) + 4u;
-        const u32 old_value = frame.at(0u);
-        adhoc_new_integer_object(game, old_value, self->fF0.fAC);
-        if (old_element != old_value) gt_core_holder_reset(game, old_element, word(game, old_value));
-        gt_core_holder_destroy(game, old_value);
+        GT_LOCAL(u32, array, 0x28u);
+        func_08A98C1C(game, &array, 2u);
+        const u32 new_element = word(game, array + 0x14u);
+        GT_LOCAL(u32, new_value, 4u);
+        adhoc_new_integer_object(game, address_of(new_value), self->fF0.fA8);
+        if (new_element != address_of(new_value)) gt_core_holder_reset(game, new_element, new_value);
+        gt_core_holder_destroy(game, &new_value);
+        const u32 old_element = word(game, array + 0x14u) + 4u;
+        GT_LOCAL(u32, old_value, 0u);
+        adhoc_new_integer_object(game, address_of(old_value), self->fF0.fAC);
+        if (old_element != address_of(old_value)) gt_core_holder_reset(game, old_element, old_value);
+        gt_core_holder_destroy(game, &old_value);
         self->fF0.fAC = self->fF0.fA8;
-        const u32 event = frame.at(0x2Cu);
-        func_0899C97C(game, event, target, self, self + 0x184u, array);
-        func_0897783C(game, target->f14, event);
-        gt_core_holder_destroy(game, event);
-        gt_core_holder_destroy(game, array);
+        GT_LOCAL(u32, event, 0x2Cu);
+        func_0899C97C(game, address_of(event), target, self, self + 0x184u, address_of(array));
+        func_0897783C(game, target->f14, &event);
+        gt_core_holder_destroy(game, &event);
+        gt_core_holder_destroy(game, &array);
     }
-    gt_core_holder_destroy(game, count_list);
-    gt_core_holder_destroy(game, changed_list);
+    gt_core_holder_destroy(game, &count_list);
+    gt_core_holder_destroy(game, &changed_list);
 }
 
 } // namespace gt::game

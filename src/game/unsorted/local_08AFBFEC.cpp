@@ -49,12 +49,12 @@ GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, Ptr<Vector3> vertices
         put_float(game, slot + 8u, vertex->z - z0);
     }
     const u32 edge1 = frame.at(0x00u);
-    const u32 edge2 = frame.at(0x0Cu);
-    const u32 edge3 = frame.at(0x18u);
-    const u32 edge4 = frame.at(0x24u);
-    const float side1 = func_08AFBF8C(game, edge1, edge2, edge4);
-    const float side2 = func_08AFBF8C(game, edge2, edge3, edge4);
-    const float side3 = func_08AFBF8C(game, edge3, edge1, edge4);
+    GT_LOCAL(Vector3, edge2, 0xCu);
+    GT_LOCAL(Vector3, edge3, 0x18u);
+    GT_LOCAL(Vector3, edge4, 0x24u);
+    const float side1 = func_08AFBF8C(game, edge1, &edge2, &edge4);
+    const float side2 = func_08AFBF8C(game, &edge2, &edge3, &edge4);
+    const float side3 = func_08AFBF8C(game, &edge3, edge1, &edge4);
     if (*guard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
         const float squares = original_add(original_add(original_mul(side1, side1), original_mul(side2, side2)), original_mul(side3, side3));
         *tolerance = original_mul(std::sqrt(squares), float_of(0xB8D1B717u));

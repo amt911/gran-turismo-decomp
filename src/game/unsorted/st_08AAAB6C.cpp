@@ -72,6 +72,9 @@ GT_FUNCTION(0x08AAEA28u, func_08AAEA28, Word, (Game &game, Ptr<Object_08AAE288> 
 // two pairs of callbacks and three handlers on it.
 GT_FUNCTION(0x08AAF9C8u, func_08AAF9C8, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32[2], local_8, 8u);
+    GT_LOCAL(u32[2], local_10, 0x10u);
+    GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB3A60u, frame.at(1u));
@@ -91,19 +94,19 @@ GT_FUNCTION(0x08AAF9C8u, func_08AAF9C8, Word, (Game &game, Ptr<Object_08808D54> 
     put(game, object + 0x38u, handle);
     put(game, frame.at(0x20u), first_first);
     put(game, frame.at(0x24u), first_second);
-    put(game, frame.at(0x18u), other_first);
-    put(game, frame.at(0x1Cu), other_second);
-    func_08C36F84(game, object, 0x08CB3A68u, frame.at(0x20u), frame.at(0x18u));
+    local_18[0] = other_first;
+    local_18[1] = other_second;
+    func_08C36F84(game, object, 0x08CB3A68u, frame.at(0x20u), address_of(local_18[0]));
 
     first_second = word(game, 0x08C8FFE8u);
     other_second = word(game, 0x08C8FFE0u);
     first_first = word(game, 0x08C8FFE4u);
     other_first = word(game, 0x08C8FFDCu);
-    put(game, frame.at(0x10u), first_first);
-    put(game, frame.at(0x14u), first_second);
-    put(game, frame.at(8u), other_first);
-    put(game, frame.at(0xCu), other_second);
-    func_08C36E08(game, object, 0x08CB3A70u, frame.at(0x10u), frame.at(8u));
+    local_10[0] = first_first;
+    local_10[1] = first_second;
+    local_8[0] = other_first;
+    local_8[1] = other_second;
+    func_08C36E08(game, object, 0x08CB3A70u, address_of(local_10[0]), address_of(local_8[0]));
 
     func_08C261D8(game, object, 0x08CF6FC0u, 0x08AAF4F4u);
     func_08C261D8(game, object, 0x08CF6F9Cu, 0x08AAF4FCu);

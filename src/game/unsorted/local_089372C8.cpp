@@ -24,16 +24,18 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 
 GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, Ptr<Object_089364AC>, u32 name, u32 second)) {
     GT_FRAME(0x1F0u);
-    const u32 scratch = frame.at(0x80u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_180, 0x180u);
+    GT_LOCAL(u8, scratch, 0x80u);
     u32 best = 0u;
     for (Ptr<u32> entry = 0x08CDDE0Cu; entry != 0x08CDDE30u; ++entry) {
-        func_08B7BB6C(game, scratch, name);
-        func_08B7B9AC(game, scratch, *entry);
-        func_08B7B9AC(game, scratch, second);
+        func_08B7BB6C(game, address_of(scratch), name);
+        func_08B7B9AC(game, &scratch, *entry);
+        func_08B7B9AC(game, &scratch, second);
         func_08B0CE58(game, frame.at(0x40u));
-        func_08B0EC60(game, frame.at(0x180u), scratch);
-        copy_block(game, frame.at(0x180u), frame.at(0u));
-        copy_block(game, frame.at(0u), frame.at(0x40u));
+        func_08B0EC60(game, address_of(local_180), address_of(scratch));
+        copy_block(game, address_of(local_180), address_of(local_0));
+        copy_block(game, address_of(local_0), frame.at(0x40u));
         const u32 high = word(game, frame.at(0x54u));
         const u32 low = word(game, frame.at(0x50u));
         if (high > 0u || (high == 0u && best < low)) best = low;

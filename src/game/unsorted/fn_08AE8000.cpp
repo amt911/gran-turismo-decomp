@@ -423,6 +423,10 @@ GT_FUNCTION(0x08AE9534u, func_08AE9534, Word, (Game &game)) {
 GT_FUNCTION(0x08AE9540u, func_08AE9540, Word, (Game &game, u32 index, u32 base, u32 count)) {
     const u32 end = base + count - 1u;
     GT_FRAME(0x10u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     if (index >= 8u || static_cast<s32>(end) < static_cast<s32>(base)) return 0u;
     const Ptr<Object_08AE9540_table> table = 0x08D40A38u;
     const u32 length = end - base + 1u;
@@ -430,10 +434,10 @@ GT_FUNCTION(0x08AE9540u, func_08AE9540, Word, (Game &game, u32 index, u32 base, 
     table->fC[index].f0 = base;
     table->fC[index].f4 = end;
     table->fC[index].f8 = length;
-    put(game, frame.at(4u), end);
-    put(game, frame.at(8u), length);
-    put(game, frame.at(0xCu), base);
-    put(game, frame.at(0u), base);
+    local_4 = end;
+    local_8 = length;
+    local_C = base;
+    local_0 = base;
     u32 record = table + index * 512u + 0x80u;
     for (u32 i = 0; i < 32u; ++i, record += 0x10u) {
         put(game, record + 0xCu, base);
@@ -512,12 +516,12 @@ GT_FUNCTION(0x08AE9F78u, func_08AE9F78, Word, (Game &game, Ptr<Object_08AE9F78> 
 // Splits a path-like string piece by piece until nothing is left; logs when the pool is missing.
 GT_FUNCTION(0x08AEA91Cu, func_08AEA91C, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x30u);
-    const u32 sp = frame.at(0u);
+    GT_LOCAL(s8, sp, 0u);
     Ptr<s8> current = func_08ADC0F8(game, first, second);
     if (current != 0u) {
         for (;;) {
-            const Ptr<s8> next = func_08AEAB24(game, current, sp, 2u, 0x08C91DA4u, 0x08C91DA8u, 0x08C91D1Cu);
-            if (*next == 0 && s8_at(game, sp) == 0) break;
+            const Ptr<s8> next = func_08AEAB24(game, current, &sp, 2u, 0x08C91DA4u, 0x08C91DA8u, 0x08C91D1Cu);
+            if (*next == 0 && sp == 0) break;
             func_08AEA378(game, current);
             current = next;
         }

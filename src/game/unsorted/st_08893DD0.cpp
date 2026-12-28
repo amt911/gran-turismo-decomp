@@ -167,13 +167,14 @@ GT_FUNCTION(0x088963F0u, func_088963F0, Void, (Game &game, Ptr<Object_0889605C> 
 // cleared) unless suspended (+0xA9 set, counts +0xAC), kind 1 when state +0xEC is 1 and +0xF1 is set (then cleared).
 GT_FUNCTION(0x08896454u, func_08896454, Void, (Game &game, Ptr<Object_08895E74> self, u32 a, u32 b, u32 notify, u32 user)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (self->fA9 != 0u) {
         self->fAC += 1u;
     } else {
         const u32 value = self->fB0;
         if (value != 0u) {
-            put(game, frame.at(0u), value);
-            call_address(game, notify, {user, 0u, self, a, b, frame.at(0u)});
+            local_0 = value;
+            call_address(game, notify, {user, 0u, self, a, b, address_of(local_0)});
             self->fB0 = 0u;
         }
     }

@@ -1,4 +1,5 @@
 // Functions from 0890C000 on, in address order.
+#include "gt/types/08AF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088C.hpp"
@@ -53,20 +54,23 @@ GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 a0, float x, floa
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (size != 0u) half = psp_mul(float_at(rt, size), half);`; `if (size != 0u) half = psp_mul(float_at(rt, size + 4u), half);`; `if (size != 0u) s3 = call_setf(rt, ctx, 0x0890E370u, {frame.at(0x20u), s3}, {float_at(rt, size + 8u)}).v0;`.
 GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> self, u32 mode, Ptr<Vector3> size)) {
     GT_FRAME(0x100u);
-    const u32 matrix = frame.at(0x50u);
+    GT_LOCAL(Vector4, local_0, 0u);
+    GT_LOCAL(Vector4, local_10, 0x10u);
+    GT_LOCAL(Vector4, local_20, 0x20u);
+    GT_LOCAL(Object_08AF4504_1, matrix, 0x50u);
     func_08AF83AC(game);
     func_08B56A00(game, 1u);
-    func_08B567F4(game, matrix);
+    func_08B567F4(game, address_of(matrix));
     if (func_08AF2924(game, mode) != 0u) {
-        func_08AF4B4C(game, matrix, self->f4, self->fC);
+        func_08AF4B4C(game, &matrix, self->f4, self->fC);
     } else {
         float f20 = self->f4;
         const float scale = func_08B84A2C(game, std::bit_cast<float>(0x3E9C88BBu), self->f8);
         f20 = hot::psp_mul(f20, scale);
-        const float factor = func_08B84A2C(game, float_at(game, frame.at(0x64u)), self->f8);
-        func_08AF4B4C(game, matrix, hot::psp_mul(f20, factor), self->fC);
+        const float factor = func_08B84A2C(game, matrix.f14, self->f8);
+        func_08AF4B4C(game, &matrix, hot::psp_mul(f20, factor), self->fC);
     }
-    func_08B568DC(game, matrix);
+    func_08B568DC(game, address_of(matrix));
     func_08B56A00(game, 0u);
     func_08AF7DF4(game, self->f20, self->f24, self->f28);
     const Ptr<Object_0890E41C_s0> s0 = address_of(self->f3C);
@@ -74,12 +78,12 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     func_0890E3A4(game, 0u, self->f30, self->f34, self->f38);
     float half = 0.5f;
     if (size != 0u) half = hot::psp_mul(size->x, half);
-    const Ptr<Vector4> id_65_0 = func_0890E370(game, frame.at(0u), self + 0x4Cu, half);
+    const Ptr<Vector4> id_65_0 = func_0890E370(game, &local_0, self + 0x4Cu, half);
     half = 0.5f;
     if (size != 0u) half = hot::psp_mul(size->y, half);
-    const Ptr<Vector4> id_65_1 = func_0890E370(game, frame.at(0x10u), address_of(s0->f20), half);
+    const Ptr<Vector4> id_65_1 = func_0890E370(game, &local_10, address_of(s0->f20), half);
     Ptr<Vector4> s3 = address_of(s0->f30);
-    if (size != 0u) s3 = func_0890E370(game, frame.at(0x20u), s3, size->z);
+    if (size != 0u) s3 = func_0890E370(game, &local_20, s3, size->z);
     func_08B57AB8(game, 0x65u, 0u, address_of(id_65_0->x));
     func_08B57AB8(game, 0x65u, 1u, address_of(id_65_1->x));
     func_08B57AB8(game, 0x65u, 4u, address_of(s3->x));
@@ -137,6 +141,8 @@ GT_FUNCTION(0x0890E764u, func_0890E764, Word, (Game &game, u32 initialize, u32 p
 // then releases the slices and returns the result of the last release call.
 GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 owner)) {
     GT_FRAME(0x470u);
+    GT_LOCAL(Object_08AFA5C0, local_1C4, 0x1C4u);
+    GT_LOCAL(Object_08AFA5C0, local_298, 0x298u);
     put(game, frame.at(0x408u), block);
     put(game, frame.at(0x40Cu), owner);
     const Ptr<Object_0890E900_source> source = func_08AF2834(game, owner);
@@ -150,16 +156,16 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
     func_08AFAD8C(game, frame.at(0xF0u), static_cast<u32>(half_h), static_cast<u32>(half_v), 0u, 0u, 0u);
     const s32 quarter_h = (rows < 0 ? rows + 3 : rows) >> 2;
     const s32 quarter_v = (count < 0 ? count + 3 : count) >> 2;
-    func_08AFAD8C(game, frame.at(0x1C4u), static_cast<u32>(quarter_h), static_cast<u32>(quarter_v), 0u, 0u, 0u);
+    func_08AFAD8C(game, &local_1C4, static_cast<u32>(quarter_h), static_cast<u32>(quarter_v), 0u, 0u, 0u);
     const s32 eighth_h = (rows < 0 ? rows + 7 : rows) >> 3;
     const s32 eighth_v = (count < 0 ? count + 7 : count) >> 3;
     put(game, frame.at(0x400u), static_cast<u32>(eighth_h));
-    func_08AFAD8C(game, frame.at(0x298u), static_cast<u32>(eighth_h), static_cast<u32>(eighth_v), 0u, 0u, 0u);
+    func_08AFAD8C(game, &local_298, static_cast<u32>(eighth_h), static_cast<u32>(eighth_v), 0u, 0u, 0u);
 
     // A slice without its +4 or +8 word is not drawn: the three slices are released without the source.
     const bool empty = word(game, frame.at(0xF4u)) == 0u || word(game, frame.at(0xF8u)) == 0u ||
-                       word(game, frame.at(0x1C8u)) == 0u || word(game, frame.at(0x1CCu)) == 0u ||
-                       word(game, frame.at(0x29Cu)) == 0u || word(game, frame.at(0x2A0u)) == 0u;
+                       local_1C4.f0[0].f4 == 0u || local_1C4.f0[0].f8 == 0u ||
+                       local_298.f0[0].f4 == 0u || local_298.f0[0].f8 == 0u;
     if (!empty) {
         func_08AFBF3C(game);
         func_08B58874(game, 0x6Du);
@@ -196,11 +202,11 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
         put(game, frame.at(0x410u), frame.at(0xF0u));
         call_virtual(game, frame.at(0xF0u), 0x3Cu, {frame.at(0xF0u), 0u, 0u});
 
-        call_virtual(game, frame.at(0x1C4u), 0x18u, {frame.at(0x1C4u)});
+        call_virtual(game, address_of(local_1C4), 0x18u, {address_of(local_1C4)});
         func_0890E7DC(game, 0.0f, 0.0f, static_cast<float>(quarter_h), static_cast<float>(quarter_v), 0.0f, 0.0f, half_h_float, static_cast<float>(half_v));
-        call_virtual(game, frame.at(0x1C4u), 0x3Cu, {frame.at(0x1C4u), 0u, 0u});
+        call_virtual(game, address_of(local_1C4), 0x3Cu, {address_of(local_1C4), 0u, 0u});
 
-        call_virtual(game, frame.at(0x298u), 0x18u, {frame.at(0x298u)});
+        call_virtual(game, address_of(local_298), 0x18u, {address_of(local_298)});
         const float eighth_h_float = static_cast<float>(static_cast<s32>(word(game, frame.at(0x400u))));
         func_0890E7DC(game, 0.0f, 0.0f, eighth_h_float, static_cast<float>(eighth_v), 0.0f, 0.0f, static_cast<float>(quarter_h), static_cast<float>(quarter_v));
 
@@ -478,13 +484,13 @@ GT_FUNCTION(0x0890FEB0u, func_0890FEB0, Word, (Game &game, Ptr<Object_0890FEB0> 
     func_08AB8A04(game, out, static_cast<u32>(self->f28), self + 0x3Cu);
 
     // The +0x64..+0x6C floats go to the stack argument, then the call takes f12 (the entry's f12, kept in f20).
-    const u32 vec = frame.at(0x00u);
-    put_float(game, vec, self->f64);
-    put_float(game, vec + 4u, self->f68);
-    put_float(game, vec + 8u, self->f6C);
-    func_08B4A5E8(game, vec, fa);
+    GT_LOCAL(float[3], vec, 0u);
+    vec[0] = self->f64;
+    vec[1] = self->f68;
+    vec[2] = self->f6C;
+    func_08B4A5E8(game, &vec[0], fa);
 
-    func_08B4AA34(game, address_of(self->f58), address_of(self->f58), vec);
+    func_08B4AA34(game, address_of(self->f58), address_of(self->f58), &vec[0]);
     func_08AB8A28(game, out, static_cast<u32>(1 - self->f28), self + 0x58u);
     func_08AB8930(game, out, static_cast<u32>(1 - self->f28), word(game, frame.at(0x30u)));
     func_08AB8A04(game, out, static_cast<u32>(1 - self->f28), self + 0x64u);

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
@@ -17,47 +19,56 @@ namespace {
 // self, item and value are the three arguments; literal is the text used to create the object.
 u32 object_call(Game &game, u32 self, u32 item, u32 value, u32 literal) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(Object_08A69B3C, local_18, 0x18u);
+    GT_LOCAL(Object_08A5BAD8, local_28, 0x28u);
+    GT_LOCAL(Object_08A5BAD8, local_2C, 0x2Cu);
     if ((word(game, self + 0x60u) & 4u) == 0u) return 0u;
-    const u32 first = frame.at(0x1Cu);
-    const u32 second = frame.at(0x20u);
-    const u32 array = frame.at(0x24u);
+    GT_LOCAL(u32, first, 0x1Cu);
+    GT_LOCAL(u32, second, 0x20u);
+    GT_LOCAL(Object_08A5BAD8, array, 0x24u);
     const u32 array_end = frame.at(0x30u);
-    (void)func_08A76AA0(game, first);
-    func_08A69B3C(game, frame.at(0x18u), literal);
-    (void)func_08A7BFD0(game, self, first, frame.at(0x18u));
-    func_08A69D68(game, frame.at(0x18u));
-    if (word(game, first) == 0u) {
-        (void)gt_core_holder_destroy(game, first);
+    (void)func_08A76AA0(game, address_of(first));
+    func_08A69B3C(game, &local_18, literal);
+    (void)func_08A7BFD0(game, self, address_of(first), address_of(local_18));
+    func_08A69D68(game, &local_18.f0);
+    if (first == 0u) {
+        (void)gt_core_holder_destroy(game, &first);
         return 0u;
     }
-    (void)func_08A76AA0(game, second);
-    (void)func_08A76AA0(game, array);
-    (void)func_08A76AA0(game, array + 4u);
-    (void)func_08A76AA0(game, array + 8u);
-    put(game, frame.at(0x10u), item);
-    (void)func_08A76AAC(game, frame.at(0x14u), frame.at(0x10u));
-    if (array != frame.at(0x14u)) (void)gt_core_holder_reset(game, array, word(game, frame.at(0x14u)));
-    (void)gt_core_holder_destroy(game, frame.at(0x14u));
-    put(game, frame.at(8u), value);
-    (void)func_08A76AAC(game, frame.at(0xCu), frame.at(8u));
-    if (frame.at(0x28u) != frame.at(0xCu)) (void)gt_core_holder_reset(game, frame.at(0x28u), word(game, frame.at(0xCu)));
-    (void)gt_core_holder_destroy(game, frame.at(0xCu));
-    put(game, frame.at(0u), self);
-    (void)func_08A76AAC(game, frame.at(4u), frame.at(0u));
-    if (frame.at(0x2Cu) != frame.at(4u)) (void)gt_core_holder_reset(game, frame.at(0x2Cu), word(game, frame.at(4u)));
-    (void)gt_core_holder_destroy(game, frame.at(4u));
-    const u32 object = word(game, first);
+    (void)func_08A76AA0(game, address_of(second));
+    (void)func_08A76AA0(game, address_of(array));
+    (void)func_08A76AA0(game, address_of(local_28));
+    (void)func_08A76AA0(game, address_of(local_2C));
+    local_10 = item;
+    (void)func_08A76AAC(game, address_of(local_14), address_of(local_10));
+    if (address_of(array) != address_of(local_14)) (void)gt_core_holder_reset(game, &array, local_14);
+    (void)gt_core_holder_destroy(game, &local_14);
+    local_8 = value;
+    (void)func_08A76AAC(game, address_of(local_C), address_of(local_8));
+    if (address_of(local_28) != address_of(local_C)) (void)gt_core_holder_reset(game, &local_28, local_C);
+    (void)gt_core_holder_destroy(game, &local_C);
+    local_0 = self;
+    (void)func_08A76AAC(game, address_of(local_4), address_of(local_0));
+    if (address_of(local_2C) != address_of(local_4)) (void)gt_core_holder_reset(game, &local_2C, local_4);
+    (void)gt_core_holder_destroy(game, &local_4);
+    const u32 object = first;
     if (object == 0u) gt_core_null_object_check(game);
-    (void)call_virtual(game, object, 0xCCu, {object, second, 3u, array});
-    const u32 child = word(game, second);
+    (void)call_virtual(game, object, 0xCCu, {object, address_of(second), 3u, address_of(array)});
+    const u32 child = second;
     u32 result = 0u;
     if (child != 0u) result = call_virtual(game, child, 0x3Cu, {child}).v0;
     for (u32 cursor = array_end - 4u;; cursor -= 4u) {
         (void)gt_core_holder_destroy(game, cursor);
-        if (cursor == array) break;
+        if (cursor == address_of(array)) break;
     }
-    (void)gt_core_holder_destroy(game, second);
-    (void)gt_core_holder_destroy(game, first);
+    (void)gt_core_holder_destroy(game, &second);
+    (void)gt_core_holder_destroy(game, &first);
     return result;
 }
 

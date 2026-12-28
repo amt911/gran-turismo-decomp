@@ -37,6 +37,7 @@ u32 vcall(Game &game, u32 object, u32 offset, u32 argument) {
 GT_FUNCTION(0x088C22C8u, func_088C22C8, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     const Ptr<Object_088BC9A8> inner = address_of(self->f4);
     GT_FRAME(0x60u);
+    GT_LOCAL(float, local_0, 0u);
     func_088BCA5C(game, self);
     const Ptr<Object_088BB57C> state = self->f24;
     const u32 mode = state->fA5;
@@ -101,11 +102,11 @@ GT_FUNCTION(0x088C22C8u, func_088C22C8, Void, (Game &game, Ptr<Object_088BBA00_1
     }
     float ratio = div_floats(inner->f4->f720, hot::psp_mul(total, 0.25f));
     if (ratio < 0.0f) ratio = -ratio;
-    const u32 buffer = frame.at(4u);
-    put_float(game, frame.at(0x18u), ratio);
-    put(game, frame.at(0x1Cu), 0u);
-    const u32 first = func_088BFE70(game, self, buffer);
-    func_088C0738(game, self, buffer);
+    GT_LOCAL(Object_088C12B0_1, buffer, 4u);
+    buffer.f14 = ratio;
+    buffer.f18 = 0u;
+    const u32 first = func_088BFE70(game, self, pointer_cast<Object_088BC574_2>(&buffer));
+    func_088C0738(game, self, pointer_cast<Object_088C0738_1>(&buffer));
     const s32 tail = static_cast<s8>(u8(inner->f4->f3));
     if (tail != 0) {
         if (tail == 4) return;
@@ -122,13 +123,13 @@ GT_FUNCTION(0x088C22C8u, func_088C22C8, Void, (Game &game, Ptr<Object_088BBA00_1
             ((1u << (u8_at(game, base + 0x271u) & 31u)) & 0x2Cu) != 0u)
             both = 1u;
     }
-    put(game, frame.at(0x20u), both);
-    func_088C10B0(game, self, buffer);
-    put(game, frame.at(0u), 0u);
-    const float answer_3 = func_088BE248(game, self, buffer, frame.at(0u));
+    buffer.f1C = both;
+    func_088C10B0(game, self, pointer_cast<Object_088C10B0_1>(&buffer));
+    bits(local_0) = 0u;
+    const float answer_3 = func_088BE248(game, self, pointer_cast<Vector4>(&buffer), &local_0);
     const float scaled = answer_3;
     func_088BC000(game, self, scaled);
-    func_088C12B0(game, self, buffer, first, kept, float_at(game, frame.at(0u)));
+    func_088C12B0(game, self, &buffer, first, kept, local_0);
 }
 
 } // namespace gt::game

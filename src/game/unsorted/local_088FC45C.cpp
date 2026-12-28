@@ -28,7 +28,7 @@ u32 release_keeping_result(Game &game, u32 block, u32 left) {
 // a copy of the pair goes to virtual 0x1C of the object at 0x08CFFAAC. The pair's block is released at the end.
 GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> self, Ptr<Object_088FC45C_1> a, u32 b, u32 c)) {
     GT_FRAME(0x20u);
-    const u32 copy = frame.at(0u);
+    GT_LOCAL(u32[2], copy, 0u);
     const u32 result = frame.at(8u);
     const Ptr<Object_088FC45C_table> table = self->f0;
     low_word_before(game, table);
@@ -45,12 +45,12 @@ GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> 
                 const u32 value = word(game, result);
                 const Ptr<Object_088FC45C_receiver_table> receiver_table = receiver->f0;
                 const u32 method = receiver_table->f1C;
-                put(game, copy, value);
-                put(game, copy + 4u, block);
+                copy[0] = value;
+                copy[1] = block;
                 retain_block(game, block);
                 low_word_before(game, block != 0u ? 1u : receiver_table.address);
-                left = call_address(game, method, {receiver, copy, method}).v0;
-                left = release_keeping_result(game, word(game, copy + 4u), left);
+                left = call_address(game, method, {receiver, address_of(copy[0]), method}).v0;
+                left = release_keeping_result(game, copy[1], left);
             }
         }
     }

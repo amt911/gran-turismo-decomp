@@ -996,16 +996,25 @@ GT_FUNCTION(0x08BDDAA0u, func_08BDDAA0, Void, (Game &game, Ptr<Object_08BDDAA0> 
 // (func_08BDD7C8 / func_08BDD7B8) and freed at the end of the room paths.
 GT_FUNCTION(0x08BDF434u, func_08BDF434, Void, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_08BDE44C> position, u32 count, Ptr<Object_08BDF434_3> value)) {
     GT_FRAME(0x60u);
-    put(game, frame.at(0x30u), count);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_30, 0x30u);
+    local_30 = count;
     if (count == 0u) return;
     constexpr u32 kInverse = 0xB6DB6DB7u;
     const u32 end_in = vector->f4;
     const u32 room = static_cast<u32>(signed_of(vector->f8 - end_in) >> 2) * kInverse;
     if (!(room < count)) {
-        put(game, frame.at(0x14u), 0u);
-        put(game, frame.at(0x10u), value->f0);
-        put(game, frame.at(0x18u), 0u);
-        put(game, frame.at(0x1Cu), 0u);
+        local_14 = 0u;
+        local_10 = value->f0;
+        local_18 = 0u;
+        local_1C = 0u;
         const u32 half_count = static_cast<u32>(signed_of(value->f8 - value->f4) >> 1);
         u32 bytes = 0u;
         Ptr<Object_08BDD8D8_2> block = 0u;
@@ -1013,14 +1022,14 @@ GT_FUNCTION(0x08BDF434u, func_08BDF434, Void, (Game &game, Ptr<Object_0892A454> 
             bytes = half_count << 1;
             block = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        put(game, frame.at(0x14u), block);
-        put(game, frame.at(0x18u), block);
-        put(game, frame.at(0x1Cu), block + bytes);
+        local_14 = block;
+        local_18 = block;
+        local_1C = block + bytes;
         const u32 copied = func_08BDD8D8(game, value->f4, value->f8, block);
-        put(game, frame.at(0x20u), 0u);
-        put(game, frame.at(0x18u), copied);
-        put(game, frame.at(0x24u), 0u);
-        put(game, frame.at(0x28u), 0u);
+        local_20 = 0u;
+        local_18 = copied;
+        local_24 = 0u;
+        local_28 = 0u;
         const u32 second_count = static_cast<u32>(signed_of(value->f14 - value->f10) >> 1);
         u32 second_bytes = 0u;
         Ptr<Object_08BDD910_2> second_block = 0u;
@@ -1028,14 +1037,14 @@ GT_FUNCTION(0x08BDF434u, func_08BDF434, Void, (Game &game, Ptr<Object_0892A454> 
             second_bytes = second_count << 1;
             second_block = static_cast<u32>(gt_libc_malloc(game, second_bytes));
         }
-        put(game, frame.at(0x28u), second_block + second_bytes);
-        put(game, frame.at(0x20u), second_block);
-        put(game, frame.at(0x24u), second_block);
+        local_28 = second_block + second_bytes;
+        local_20 = second_block;
+        local_24 = second_block;
         const u32 second_copied =
             func_08BDD910(game, value->f10, value->f14, second_block);
         const u32 end = vector->f4;
         const u32 after_raw = static_cast<u32>(signed_of(end - position) >> 2);
-        put(game, frame.at(0x24u), second_copied);
+        local_24 = second_copied;
         const u32 after = after_raw * kInverse;
         const u32 temp = frame.at(0x10u);
         if (count < after) {
@@ -1075,7 +1084,7 @@ GT_FUNCTION(0x08BDF434u, func_08BDF434, Void, (Game &game, Ptr<Object_0892A454> 
     }
     const Ptr<Object_08BDE18C_2> begin_in = vector->f0;
     const u32 size = static_cast<u32>(signed_of(end_in - begin_in) >> 2) * kInverse;
-    put(game, frame.at(0xCu), size);
+    local_C = size;
     if (0x09249249u - size < count) func_08B5ADDC(game, 0x08CA1ABCu);
     const u32 larger = size < count ? count : size;
     const u32 total = size + larger;
@@ -1091,9 +1100,9 @@ GT_FUNCTION(0x08BDF434u, func_08BDF434, Void, (Game &game, Ptr<Object_0892A454> 
         begin = vector->f0;
     }
     const Ptr<Object_08BDE18C_2> front = func_08BDE18C(game, begin, position, block);
-    func_08BDE2F0(game, front, word(game, frame.at(0x30u)), address_of(value->f0));
+    func_08BDE2F0(game, front, local_30, address_of(value->f0));
     const u32 back =
-        func_08BDE18C(game, position, vector->f4, front + word(game, frame.at(0x30u)) * 0x1Cu);
+        func_08BDE18C(game, position, vector->f4, front + local_30 * 0x1Cu);
     func_08BDD7D8(game, pointer_cast<Object_08BDD7D8>(vector->f0), vector->f4);
     if (vector->f0 != 0u) gt_libc_free(game, vector->f0);
     vector->f8 = block + bytes;
@@ -1188,7 +1197,13 @@ GT_FUNCTION(0x08BDFA4Cu, func_08BDFA4C, Void, (Game &game, Ptr<Object_0892A698> 
 GT_FUNCTION(0x08BDFB84u, func_08BDFB84, Void, (Game &game, Ptr<Object_0892A698> vector, Ptr<Object_08BDD878_1> position, u32 count, Ptr<Object_0892A68C> value)) {
     u32 answer = 0u;
     GT_FRAME(0x50u);
-    put(game, frame.at(0x20u), count);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u16, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    local_20 = count;
     if (count == 0u) return;
     const u32 free_elements = static_cast<u32>(signed_of(vector->f8 - vector->f4) >> 4);
     if (!(free_elements < count)) {
@@ -1197,21 +1212,21 @@ GT_FUNCTION(0x08BDFB84u, func_08BDFB84, Void, (Game &game, Ptr<Object_0892A698> 
         const u32 inner_end = inner->f4;
         const u32 words = static_cast<u32>(signed_of(inner_end - inner_begin) >> 2);
         const u32 records = words * 0xB6DB6DB7u;
-        put16(game, frame.at(0x10u), value->f0);
-        put(game, frame.at(0x14u), 0u);
-        put(game, frame.at(0x18u), 0u);
-        put(game, frame.at(0x1Cu), 0u);
+        local_10 = value->f0;
+        local_14 = 0u;
+        local_18 = 0u;
+        local_1C = 0u;
         u32 bytes = 0u;
         u32 block = 0u;
         if (records != 0u) {
             bytes = words << 2;
             block = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        put(game, frame.at(0x1Cu), block + bytes);
-        put(game, frame.at(0x14u), block);
-        put(game, frame.at(0x18u), block);
+        local_1C = block + bytes;
+        local_14 = block;
+        local_18 = block;
         const u32 copied = func_08BDEAD8(game, inner->f0, inner->f4, block);
-        put(game, frame.at(0x18u), copied);
+        local_18 = copied;
         const Ptr<Object_08BDD878_1> end = vector->f4;
         const u32 after = static_cast<u32>(signed_of(end - position) >> 4);
         const u32 element = frame.at(0x10u);
@@ -1247,7 +1262,7 @@ GT_FUNCTION(0x08BDFB84u, func_08BDFB84, Void, (Game &game, Ptr<Object_0892A698> 
     }
     const Ptr<Object_0892A58C> begin = vector->f0;
     const u32 size = static_cast<u32>(signed_of(vector->f4 - begin) >> 4);
-    put(game, frame.at(0xCu), size);
+    local_C = size;
     if (0x0FFFFFFFu - size < count) func_08B5ADDC(game, 0x08CA1ABCu);
     const u32 grow = size < count ? count : size;
     const u32 total = size + grow;

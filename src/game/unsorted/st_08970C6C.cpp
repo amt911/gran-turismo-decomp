@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08970C6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/089A.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
@@ -51,20 +53,21 @@ using namespace st_08970C6C;
 // object (bit 5 of +0xE4); the nibble at bits 4-7 of +0xE0 is set to 0xF while that mark is still clear.
 static u32 load_text_341(Game &game, u32 object, u32 reader, u32 kind) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 empty_text = 0x08D74FD0u + 0xCu;
     if ((word(game, object + 0xE4u) & 0x20u) == 0u) {
         put(game, object + 0xE0u, with_bit_field(word(game, object + 0xE0u), 0xFu, 4u, 4u));
     }
     const u32 vtable = word(game, reader);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
-    put(game, frame.at(0x14u), frame.at(4u));
+    put(game, frame.at(0x14u), address_of(local_4));
     put(game, frame.at(0xCu), empty_text);
     put(game, frame.at(8u), 0x08CCD978u);
     call_virtual(game, reader, 8u, {reader, frame.at(8u), vtable, empty_text});
     const u32 text = word(game, frame.at(0xCu));
     put(game, frame.at(8u), 0x08CCD990u);
     release_string_341(game.rt, game.ctx, text, frame.at(0u));
-    func_08965DF8(game, object, kind, word(game, frame.at(4u)));
+    func_08965DF8(game, object, kind, local_4);
     const u32 flags = word(game, object + 0xE4u) | 0x20u;
     put(game, object + 0xE4u, flags);
     return flags;
@@ -121,20 +124,20 @@ GT_FUNCTION(0x08972B68u, func_08972B68, Void, (Game &game, u32, Ptr<Object_08972
 // (first argument).
 GT_FUNCTION(0x089735A0u, func_089735A0, Word, (Game &game, Ptr<Object_08969064> owner, u32 reader)) {
     GT_FRAME(0x50u);
-    const u32 value = frame.at(4u);
+    GT_LOCAL(Object_08969064_1, value, 4u);
     put(game, frame.at(0x18u), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), 0x08CCDA20u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x20u), value);
+    value.f0 = 0u;
+    value.f4 = 0u;
+    value.f8 = 0u;
+    value.fC = 0u;
+    put(game, frame.at(0x20u), address_of(value));
     call_virtual(game, reader, 8u, {reader, frame.at(0x14u)});
     const u32 text = word(game, frame.at(0x18u));
     put(game, frame.at(0x14u), 0x08CCD990u);
     release_string_341(game.rt, game.ctx, text, frame.at(0u));
-    return func_08969064(game, owner, value);
+    return func_08969064(game, owner, &value);
 }
 
 // Reads a boolean from the reader (second argument) into bit 19 of the object's word at +0xE0.
@@ -185,8 +188,9 @@ GT_FUNCTION(0x0897756Cu, func_0897756C, Word, (Game &game, Ptr<Object_089771F4> 
 // to 0x089772E0 of the target that 0x08978000 looks up.
 GT_FUNCTION(0x08978248u, MUpdateContext_setProjectionArea, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_08978248_3> values)) {
     GT_FRAME(0x30u);
-    func_08978000(game, frame.at(0u), source);
-    const Ptr<Object_089772E0> target = word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_08978000(game, &local_0, source);
+    const Ptr<Object_089772E0> target = local_0;
     if (count >= 4) {
         if (target == 0u) gt_core_null_object_check(game);
         const float x = read_float_341(game.rt, game.ctx, values->f0);
@@ -195,13 +199,14 @@ GT_FUNCTION(0x08978248u, MUpdateContext_setProjectionArea, Word, (Game &game, u3
         const float w = read_float_341(game.rt, game.ctx, values->fC);
         func_089772E0(game, target, x, y, z, w);
     }
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls virtual +0x138 of the target that 0x08978000 looks up, with the integer from the first value (virtual +0x3C) and
 // three floats from the next ones (1.0 where `count`, the third argument, has none).
 GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_0897837C_3> values)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 number = 0u;
     if (count > 0) {
         const u32 object = values->f0;
@@ -212,11 +217,11 @@ GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 
     if (count >= 2) x = read_float_341(game.rt, game.ctx, values->f4);
     if (count >= 3) y = read_float_341(game.rt, game.ctx, values->f8);
     if (count >= 4) z = read_float_341(game.rt, game.ctx, values->fC);
-    func_08978000(game, frame.at(0u), source);
-    const u32 target = word(game, frame.at(0u));
+    func_08978000(game, &local_0, source);
+    const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0x138u, {target, number}, {x, y, z});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Makes sure the object's bit vector (+0x74) has room for 32 more bits by moving it to a new one-word block, then creates
@@ -225,6 +230,7 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
     u32 result = 0u;
     const Ptr<Object_08978950_bits> bits = self + 0x74u;  // begin, +4 its bit, +8 finish, +0xC its bit, +0x10 end of storage
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_089A94B8_1, local_0, 0u);
     const u32 free_bits = (bits->f10 - bits->f0) * 8u - bits->f4;
     if (free_bits < 0x20u) {
         const Ptr<Object_08978950_destination> fresh = func_08A5BC20(game, 4u, 4u);
@@ -273,11 +279,11 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
     self->f180 = handle;
     gt_core_object_retain(game, handle);
     const Ptr<Object_089A94B8> current = self->f180;
-    put(game, frame.at(8u), first_constant);
-    put(game, frame.at(0xCu), second_constant);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    func_089A94B8(game, current, frame.at(0u));
+    local_0.f8 = first_constant;
+    local_0.fC = second_constant;
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    func_089A94B8(game, current, &local_0);
     const Ptr<Object_089A94B8> object = self->f180;
     result = call_virtual(game, object, 0x18Cu, {object}).v0;
     put8(game, self + 0x1B4u, 0u);
@@ -288,25 +294,26 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
 // 0 puts it as a new integer object into the holder (first), mode 1 sets it from the value at the fourth.
 GT_FUNCTION(0x08978F6Cu, func_08978F6C, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08978F6C_3> values)) {
     GT_FRAME(0x20u);
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {
-        func_08978000(game, holder, source);
-        const Ptr<Object_08978F6C_target> target = word(game, holder);
+        func_08978000(game, &holder, source);
+        const Ptr<Object_08978F6C_target> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
-        adhoc_new_integer_object(game, frame.at(0u), static_cast<u32>(target->f174));
-        const u32 integer = word(game, frame.at(0u));
-        if (result != frame.at(0u)) gt_core_holder_reset(game, result, integer);
-        gt_core_holder_destroy(game, frame.at(0u));
-        return gt_core_holder_destroy(game, holder);
+        adhoc_new_integer_object(game, address_of(local_0), static_cast<u32>(target->f174));
+        const u32 integer = local_0;
+        if (result != address_of(local_0)) gt_core_holder_reset(game, result, integer);
+        gt_core_holder_destroy(game, &local_0);
+        return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    func_08978000(game, holder, source);
-    const Ptr<Object_08978F6C_target_v2> target = word(game, holder);
+    func_08978000(game, &holder, source);
+    const Ptr<Object_08978F6C_target_v2> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 value = values->f0;
     if (value == 0u) gt_core_null_object_check(game);
     target->f174 = call_virtual(game, value, 0x3Cu, {value}).v0;
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace gt::game

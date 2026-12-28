@@ -22,7 +22,7 @@ GT_FUNCTION(0x08A03ED8u, func_08A03ED8, Void, (Game &game, Ptr<float> out, Ptr<O
     constexpr u32 kElementSlot = 0x84u;
     constexpr u32 kToFloatSlot = 0x54u;
     GT_FRAME(0x40u);
-    const u32 slot = frame.at(0u);
+    GT_LOCAL(u32, slot, 0u);
 
     *out = 1.0f;
     out[4u] = float_of(0xFFFFFFFFu);
@@ -34,11 +34,11 @@ GT_FUNCTION(0x08A03ED8u, func_08A03ED8, Void, (Game &game, Ptr<float> out, Ptr<O
     const u32 count = call_pointer(game, virtual_slot(game, array, kCountSlot), {array}).v0;
     for (u32 index = 0u; index != count; ++index) {
         array = holder->f0;
-        call_pointer(game, virtual_slot(game, array, kElementSlot), {slot, array, index});
-        const u32 element = word(game, slot);
+        call_pointer(game, virtual_slot(game, array, kElementSlot), {address_of(slot), array, index});
+        const u32 element = slot;
         const float value = call_pointer(game, virtual_slot(game, element, kToFloatSlot), {element}).f0;
         out[index] = value;
-        (void)gt_core_holder_destroy(game, slot);
+        (void)gt_core_holder_destroy(game, &slot);
     }
 }
 

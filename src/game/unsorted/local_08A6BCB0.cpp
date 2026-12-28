@@ -26,31 +26,31 @@ void release_text(Game &game, u32 text) {
 // Calls the virtual at +0xA0 of *object_slot with a temporary holder built from the text `name` and with `extra`, then releases both.
 GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, Ptr<Object_08A6BCB0> object_slot, u32 name, u32 extra)) {
     GT_FRAME(0x30u);
-    const u32 text = frame.at(4u);
-    const u32 holder = frame.at(8u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, holder, 8u);
     const Ptr<Object_08A6BCB0_object> object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->fA0;
-    func_08B85EB8(game, text, name, frame.at(1u));
-    func_08A6D2D4(game, holder, text);
-    call_pointer(game, method, {object, holder, extra});
-    gt_core_holder_destroy(game, holder);
-    release_text(game, word(game, text));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    func_08A6D2D4(game, &holder, &text);
+    call_pointer(game, method, {object, address_of(holder), extra});
+    gt_core_holder_destroy(game, &holder);
+    release_text(game, text);
 }
 
 // Same shape through the virtual at +0x9C, which fills `out` from *object_slot and the holder of the text `name`; returns `out`.
 GT_FUNCTION(0x08A6BD88u, func_08A6BD88, Word, (Game &game, u32 out, Ptr<Object_08A6BD88_1> object_slot, u32 name)) {
     GT_FRAME(0x30u);
-    const u32 text = frame.at(4u);
-    const u32 holder = frame.at(8u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, holder, 8u);
     const Ptr<Object_08A6BD88_object> object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->f9C;
-    func_08B85EB8(game, text, name, frame.at(1u));
-    func_08A6D2D4(game, holder, text);
-    call_pointer(game, method, {out, object, holder});
-    gt_core_holder_destroy(game, holder);
-    release_text(game, word(game, text));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    func_08A6D2D4(game, &holder, &text);
+    call_pointer(game, method, {out, object, address_of(holder)});
+    gt_core_holder_destroy(game, &holder);
+    release_text(game, text);
     return out;
 }
 

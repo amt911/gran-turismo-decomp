@@ -50,11 +50,11 @@ GT_FUNCTION(0x08B42618u, func_08B42618, Word, (Game &game, Ptr<Object_08B08450> 
     const GuestResult both = call_virtual(game, member, 0x3Cu, {member});
     out->f8 = both.v0;
     out->fC = both.v1;
-    const u32 descriptor = frame.at(0u);
-    func_08B3FF90(game, descriptor, value + 0x12u);
-    func_08B3FA3C(game, descriptor, 0x4E9Du);
+    GT_LOCAL(Object_08B3F7CC, descriptor, 0u);
+    func_08B3FF90(game, &descriptor, value + 0x12u);
+    func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(&descriptor), 0x4E9Du);
     const Ptr<Object_08B46270> member_again = self->fB0;
-    return call_virtual(game, member_again, 0x64u, {member_again, out, descriptor, flag}).v0;
+    return call_virtual(game, member_again, 0x64u, {member_again, out, address_of(descriptor), flag}).v0;
 }
 
 // 64-bit difference: the (v1:v0) that 0x08B2E05C(self) returns, minus the 64-bit value at self + 0x4890, borrow included.

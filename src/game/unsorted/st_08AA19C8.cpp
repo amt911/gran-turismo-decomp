@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AA19C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
@@ -104,10 +105,10 @@ GT_FUNCTION(0x08AA2134u, func_08AA2134, Word, (Game &game, u32 self, u32 a1)) {
     const u32 byte_value = static_cast<u32>(signed_of(a1 << 24) >> 24);
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const u32 temporary = frame.at(0u);
-    adhoc_new_integer_object(game, temporary, byte_value);
-    func_08A76ABC(game, self, temporary);
-    gt_core_holder_destroy(game, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    adhoc_new_integer_object(game, address_of(temporary), byte_value);
+    func_08A76ABC(game, self, &temporary);
+    gt_core_holder_destroy(game, &temporary);
     return self;
 }
 
@@ -115,10 +116,10 @@ GT_FUNCTION(0x08AA2134u, func_08AA2134, Word, (Game &game, u32 self, u32 a1)) {
 GT_FUNCTION(0x08AA2D10u, func_08AA2D10, Word, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const u32 record = frame.at(0u);
-    func_08A6D2D4(game, record, a1);
-    func_08A76ABC(game, self, record);
-    gt_core_holder_destroy(game, record);
+    GT_LOCAL(u32, record, 0u);
+    func_08A6D2D4(game, &record, a1);
+    func_08A76ABC(game, self, &record);
+    gt_core_holder_destroy(game, &record);
     return self;
 }
 
@@ -132,14 +133,14 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<u32> self)) {
     };
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 list = frame.at(0u);
+    GT_LOCAL(Object_08A69B3C, list, 0u);
     const u32 slot = frame.at(4u);
-    func_08A69B3C(game, list, 0x08CB2BCCu);
+    func_08A69B3C(game, &list, 0x08CB2BCCu);
     const Ptr<Object_08A7D4E4> allocated = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, allocated, list);
+    func_08A7E914(game, allocated, &list.f0);
     put(game, slot, allocated);
     func_08A76AB4(game, self, slot);
-    func_08A69D68(game, list);
+    func_08A69D68(game, &list.f0);
     const Handler handlers[18] = {
         {0x08CB2BDCu, 0x08AA34F0u}, {0x08CB2BE0u, 0x08AA3568u}, {0x08CB2BE4u, 0x08AA35E4u}, {0x08CB2BE8u, 0x08AA3660u},
         {0x08CB2BECu, 0x08AA36DCu}, {0x08CB2BF4u, 0x08AA3758u}, {0x08CB2BFCu, 0x08AA37D4u}, {0x08CB2C04u, 0x08AA3850u},
@@ -168,10 +169,10 @@ GT_FUNCTION(0x08AA3DD0u, Math_floor, Word, (Game &game, u32 self, u32, Ptr<Objec
     const u32 method = object->f0->f54;
     const float value = call_pointer(game, method, {object}).f0;
     const float converted = func_08B663B4(game, value);
-    const u32 slot = frame.at(0u);
-    adhoc_new_float_object(game, slot, converted);
-    if (self != slot) gt_core_holder_reset(game, self, word(game, slot));
-    return gt_core_holder_destroy(game, slot);
+    GT_LOCAL(u32, slot, 0u);
+    adhoc_new_float_object(game, address_of(slot), converted);
+    if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 // Tail jump to virtual 0x10C of the object held by *a0 (assert 0x08CB2EB8 when null), with a0 = object, a1 and a2

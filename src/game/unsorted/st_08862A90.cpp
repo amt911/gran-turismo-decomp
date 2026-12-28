@@ -49,28 +49,28 @@ GT_FUNCTION(0x08862A90u, func_08862A90, Word, (Game &game, Ptr<Object_08862A90> 
         return 0u;
     }
     const u32 source = func_088915C8(game, pointer_cast<Object_088915C8>(group));
-    const u32 scratch = frame.at(0u);
-    func_088D65DC(game, scratch);
-    func_08890478(game, source, scratch);
+    GT_LOCAL(Object_08861CB0_1, scratch, 0u);
+    func_088D65DC(game, &scratch);
+    func_08890478(game, source, &scratch);
     u32 result = 0u;
-    if (func_088D6114(game, address_of(table->f4[0u]), scratch) != 0u) {
+    if (func_088D6114(game, address_of(table->f4[0u]), pointer_cast<Object_088D6114_1>(&scratch)) != 0u) {
         const u32 raw = Ptr<Object_08862A90_given>(func_088915D4(game, group))->fD8;
         const u32 count = __builtin_bswap32(raw);
         if (count == func_088DD870(game, table)) {
             if (signed_of(count) <= 0) {
                 result = 1u;
             } else {
-                const u32 item = frame.at(8u);
+                GT_LOCAL(Object_0881AFA0_1, item, 8u);
                 u32 index = 0u;
                 for (;;) {
-                    func_088A79AC(game, item, 0u);
-                    func_088902EC(game, source, index, item);
+                    func_088A79AC(game, &item, 0u);
+                    func_088902EC(game, source, index, &item);
                     const Ptr<Object_088909BC_result> entry = func_088909BC(game, source, index);
                     const u32 key = __builtin_bswap32(entry->f0);
                     ++index;
                     const Ptr<Object_088A41CC> holder = func_088DCD90(game, table, key);
-                    const bool accepted = holder != 0u && func_088A41CC(game, holder, item) != 0u;
-                    func_088A7548(game, item);
+                    const bool accepted = holder != 0u && func_088A41CC(game, holder, address_of(item)) != 0u;
+                    func_088A7548(game, &item);
                     if (!accepted) break;
                     if (count == index) {
                         result = 1u;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08862A90u, func_08862A90, Word, (Game &game, Ptr<Object_08862A90> 
             }
         }
     }
-    func_088D5CF0(game, scratch);
+    func_088D5CF0(game, &scratch);
     return result;
 }
 
@@ -144,7 +144,8 @@ GT_FUNCTION(0x08865B98u, func_08865B98, Void,
     u32 kept = 0u;
     {
         GT_FRAME(0x40u);
-        put(game, frame.at(0u), selection);
+        GT_LOCAL(u32, local_0, 0u);
+        local_0 = selection;
         const Ptr<Object_08863348> table = self->f0;
         if (bottom == 0u) bottom = table->f68;
         if (row_height == 0u) row_height = table->f6C;
@@ -165,7 +166,7 @@ GT_FUNCTION(0x08865B98u, func_08865B98, Void,
         func_088638A8(game, self, field_74_value);
         const Ptr<Object_08863348> owner = self->f0;
         func_088D88A8(game, owner->f5AC, top, height, field_6c_value, field_70_value, field_74_value, count);
-        kept = word(game, frame.at(0u));
+        kept = local_0;
         if (signed_of(kept) < 0) return;
     }
     func_0885E498(game, self, kept);

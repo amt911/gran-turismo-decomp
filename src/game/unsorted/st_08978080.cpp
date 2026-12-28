@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08978080 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089A.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
@@ -133,6 +134,10 @@ GT_FUNCTION(0x08979B08u, func_08979B08, Word, (Game &game, Ptr<Object_089771F4> 
 // counter at +0x148 reaches 10 creates an object for that sector and hands it to 0x0897783C(a0, holder). Returns 1 then, else 0.
 GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> origin, u32 offset, Ptr<Object_08809BB0_1> asked, s32 input_x, s32 input_y)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_089AA95C_1, local_8, 8u);
+    GT_LOCAL(Object_089AA95C_2, local_C, 0xCu);
     const Ptr<Object_08968668> record_object = func_089AAC8C(game, asked);
     if (record_object == 0u) {
         return 0u;
@@ -165,18 +170,18 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
         return 0u;
     }
 
-    func_089AA95C(game, asked, frame.at(8u), frame.at(0xCu));
-    const float first = float_at(game, frame.at(8u));
-    const float second = float_at(game, frame.at(0xCu));
+    func_089AA95C(game, asked, &local_8, &local_C);
+    const float first = local_8.f0;
+    const float second = local_C.f0;
     const u32 entry = word(game, 0x08CDE768u + direction * 4u);
     const Ptr<Object_089D549C> block = func_08A5BC20(game, 0x40u, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(block), asked, record_object, entry, offset, 0u, first, second);
     block->f0 = 0x08CC9758u;
     block->f3C = 0u;
-    put(game, frame.at(0u), block);
-    func_089D5E8C(game, frame.at(4u), frame.at(0u));
-    func_0897783C(game, origin, frame.at(4u));
-    gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = block;
+    func_089D5E8C(game, address_of(local_4), address_of(local_0));
+    func_0897783C(game, origin, &local_4);
+    gt_core_holder_destroy(game, &local_4);
     record->f148 = 0u;
     record->f149 = direction;
     return 1u;

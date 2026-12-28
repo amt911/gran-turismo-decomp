@@ -45,6 +45,14 @@ void put_matrix(Runtime &rt, u32 at, float x, float y, float z) {
 // the asm loads into v0 before the stores) and, on the node path, v1 = the row at +0x50 it copied there.
 GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> self, Ptr<Object_08865F04_2> owner, Ptr<Object_0891F110_2> source, s32 index)) {
     GT_FRAME(0x140u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(float, local_18, 0x18u);
+    GT_LOCAL(float, local_1C, 0x1Cu);
     const float blend = source->f0;
     const float radians = std::bit_cast<float>(0x3C8EFA35u);  // degrees to radians
     const Ptr<Vector3> row_a = address_of(self->f1F8);
@@ -141,21 +149,21 @@ GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> 
             // two resolutions above were given (neither callee writes it).
             const u32 index_value = static_cast<u32>(index);
             const Ptr<Vector4> origin = call_virtual(game, node, 0x38u, {node, index_value}).v0;
-            put_float(game, frame.at(0x00), origin->x);
-            put_float(game, frame.at(0x04), origin->y);
-            put_float(game, frame.at(0x08), origin->z);
-            put_float(game, frame.at(0x0C), origin->w);
+            local_0 = origin->x;
+            local_4 = origin->y;
+            local_8 = origin->z;
+            local_C = origin->w;
             const Ptr<Vector4> angles = call_virtual(game, node, 0x3Cu, {node, index_value}).v0;
-            put_float(game, frame.at(0x10), angles->x);
-            put_float(game, frame.at(0x14), angles->y);
-            put_float(game, frame.at(0x18), angles->z);
-            put_float(game, frame.at(0x1C), angles->w);
+            local_10 = angles->x;
+            local_14 = angles->y;
+            local_18 = angles->z;
+            local_1C = angles->w;
 
-            put_matrix(game, frame.at(0xC0), float_at(game, frame.at(0x00)), float_at(game, frame.at(0x04)), float_at(game, frame.at(0x08)));
+            put_matrix(game, frame.at(0xC0), local_0, local_4, local_8);
             func_08B4E9D4(game, frame.at(0x40), frame.at(0xC0));
-            func_08B4F3B0(game, frame.at(0x40), float_at(game, frame.at(0x14)));
-            func_08B4F2E4(game, frame.at(0x40), float_at(game, frame.at(0x10)));
-            func_08B4F47C(game, frame.at(0x40), -float_at(game, frame.at(0x18)));
+            func_08B4F3B0(game, frame.at(0x40), local_14);
+            func_08B4F2E4(game, frame.at(0x40), local_10);
+            func_08B4F47C(game, frame.at(0x40), -local_18);
             func_08B4F3B0(game, frame.at(0x80), self->f22C * radians);
             func_08B4F2E4(game, frame.at(0x80), self->f228 * radians);
             put_matrix(game, frame.at(0xC0), self->f21C, self->f220, self->f224);

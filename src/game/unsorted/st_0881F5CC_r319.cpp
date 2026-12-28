@@ -62,12 +62,12 @@ using namespace st_0881F5CC_r319;
 GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_0884D6A0_3> pair)) {
     GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
-    const u32 slot = frame.at(0u);
-    func_0884D660(game, slot, a1);
-    const u32 handle = word(game, slot);
+    GT_LOCAL(u32, slot, 0u);
+    func_0884D660(game, &slot, a1);
+    const u32 handle = slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0889722C> skill = func_0884D3D8(game, handle);
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 first = pair->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 first_value = call_virtual(game, first, 0x3Cu, {first}).v0;
@@ -83,12 +83,12 @@ GT_FUNCTION(0x08851A6Cu, func_08851A6C, Word, (Game &game, u32 text, Ptr<Object_
     u32 result = 0u;
     GT_FRAME(0x20u);
     if (signed_of(a2) > 0) {
-        const u32 handle = frame.at(8u);
-        func_088547C4(game, handle, a1);
-        const Ptr<Object_0881B068> owner = word(game, handle);
+        GT_LOCAL(u32, handle, 8u);
+        func_088547C4(game, &handle, a1);
+        const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
-        gt_core_holder_destroy(game, handle);
+        gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08851A6C_object> object = CarParameter_selected_block_address(game, container);
         const u32 subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
@@ -96,19 +96,19 @@ GT_FUNCTION(0x08851A6Cu, func_08851A6C, Word, (Game &game, u32 text, Ptr<Object_
         object->f136 = value;
         return result;
     }
-    const u32 handle = frame.at(4u);
-    func_088547C4(game, handle, a1);
-    const Ptr<Object_0881B068> owner = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_088547C4(game, &handle, a1);
+    const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
-    gt_core_holder_destroy(game, handle);
+    gt_core_holder_destroy(game, &handle);
     const Ptr<Object_08851A6C_object_v2> object = func_088A65E8(game, container);
     const u32 value = object->f136;
-    const u32 buffer = frame.at(0u);
-    adhoc_new_integer_object(game, buffer, value);
-    const u32 temporary = word(game, buffer);
-    if (text != buffer) gt_core_holder_reset(game, text, temporary);
-    return gt_core_holder_destroy(game, buffer);
+    GT_LOCAL(u32, buffer, 0u);
+    adhoc_new_integer_object(game, address_of(buffer), value);
+    const u32 temporary = buffer;
+    if (text != address_of(buffer)) gt_core_holder_reset(game, text, temporary);
+    return gt_core_holder_destroy(game, &buffer);
 }
 
 } // namespace gt::game

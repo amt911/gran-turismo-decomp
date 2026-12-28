@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A243FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08B4.hpp"
@@ -50,31 +51,33 @@ using namespace st_08A243FC;
 // the first two objects to a lookup and stores the answer in the destination as a bool object.
 GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destination, s32 count, Ptr<u32> arguments)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     if (count < 2) return;
-    const u32 first_holder = frame.at(0x10u);
-    const u32 second_holder = frame.at(0x14u);
-    func_08A6C410(game, first_holder, arguments);
-    func_08A6C410(game, second_holder, arguments + 4u);
+    GT_LOCAL(u32, first_holder, 0x10u);
+    GT_LOCAL(u32, second_holder, 0x14u);
+    func_08A6C410(game, &first_holder, arguments);
+    func_08A6C410(game, &second_holder, arguments + 4u);
     const Ptr<Object_08ABBAE0> table = func_08ABB9E8(game, 0u);
 
-    const u32 first = word(game, first_holder);
+    const u32 first = first_holder;
     if (first == 0u) gt_core_null_object_check(game);
-    call_virtual(game, first, 0xCu, {frame.at(0xCu), first});
-    const u32 second = word(game, second_holder);
-    const u32 first_name = word(game, frame.at(0xCu));
+    call_virtual(game, first, 0xCu, {address_of(local_C), first});
+    const u32 second = second_holder;
+    const u32 first_name = local_C;
     if (second == 0u) gt_core_null_object_check(game);
-    call_virtual(game, second, 0xCu, {frame.at(8u), second});
+    call_virtual(game, second, 0xCu, {address_of(local_8), second});
 
-    const u32 answer = func_08ABBAE0(game, table, first_name, word(game, frame.at(8u)));
-    release_string_087(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(1u));
-    release_string_087(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(0u));
+    const u32 answer = func_08ABBAE0(game, table, first_name, local_8);
+    release_string_087(game.rt, game.ctx, local_8, frame.at(1u));
+    release_string_087(game.rt, game.ctx, local_C, frame.at(0u));
 
-    const u32 result = frame.at(4u);
-    adhoc_new_bool_object(game, result, answer);
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-    gt_core_holder_destroy(game, result);
-    gt_core_holder_destroy(game, second_holder);
-    gt_core_holder_destroy(game, first_holder);
+    GT_LOCAL(u32, result, 4u);
+    adhoc_new_bool_object(game, address_of(result), answer);
+    if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+    gt_core_holder_destroy(game, &result);
+    gt_core_holder_destroy(game, &second_holder);
+    gt_core_holder_destroy(game, &first_holder);
 }
 
 // Script function (destination holder, argument count, argument array): stores the speed the first object reports, converted
@@ -94,50 +97,50 @@ GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 des
     float shown = velocity;
     if (convert != 0u) shown = UnitSystem_get_velocity_for_display(game, unit_setting, scaled);
 
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, static_cast<u32>(gt::trunc_word(shown + 0.5f)));
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-    gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), static_cast<u32>(gt::trunc_word(shown + 0.5f)));
+    if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+    gt_core_holder_destroy(game, &result);
 }
 
 // Stores in the holder `destination` the text for the current language (index at 0x08D69514, table at 0x08CDEBC8).
 GT_FUNCTION(0x08A25FACu, MUnit_GetUnitKeywordOfTorque, Void, (Game &game, u32 destination)) {
     GT_FRAME(0x20u);
-    const u32 text = frame.at(4u);
-    const u32 result = frame.at(8u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, result, 8u);
     const u32 language = word(game, 0x08D69514u);
-    func_08B85EB8(game, text, word(game, 0x08CDEBC8u + language * 4u), frame.at(1u));
-    func_08A6D2D4(game, result, text);
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-    gt_core_holder_destroy(game, result);
-    const u32 characters = word(game, text);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), word(game, 0x08CDEBC8u + language * 4u), frame.at(1u));
+    func_08A6D2D4(game, &result, &text);
+    if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+    gt_core_holder_destroy(game, &result);
+    const u32 characters = text;
     release_string_087(game.rt, game.ctx, characters, frame.at(0u));
 }
 
 // Stores in the holder `destination` a new list of integer objects, one for each of the (up to 14) values 0x08ABD5EC reports.
 GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game &game, u32 destination)) {
     GT_FRAME(0x70u);
-    const u32 item = frame.at(0u);
-    const u32 list = frame.at(4u);
+    GT_LOCAL(u32, item, 0u);
+    GT_LOCAL(u32, list, 4u);
     const u32 values = frame.at(8u);
     const s32 count = signed_of(func_08ABD5EC(game, values, 0xEu));
-    func_08A98A70(game, list);
+    func_08A98A70(game, &list);
     for (s32 i = 0; i < count; ++i) {
-        const Ptr<Object_08A27FB0_head> head = word(game, list);
+        const Ptr<Object_08A27FB0_head> head = list;
         const Ptr<Object_08B8A03C> elements = address_of(head->f14);  // vector: end of the elements at +4, end of the storage at +8
         if (head == 0u) gt_core_null_object_check(game);
-        adhoc_new_integer_object(game, item, word(game, values + i * 4u));
+        adhoc_new_integer_object(game, address_of(item), word(game, values + i * 4u));
         const Ptr<Object_08B859C4_1> end = elements->f4;
         if (end == elements->f8) {
-            func_08B8A03C(game, elements, end, item);
+            func_08B8A03C(game, elements, end, &item);
         } else {
-            if (end != 0u) func_08A76ABC(game, end, item);
+            if (end != 0u) func_08A76ABC(game, end, &item);
             elements->f4 = elements->f4 + 4u;
         }
-        gt_core_holder_destroy(game, item);
+        gt_core_holder_destroy(game, &item);
     }
-    if (destination != list) gt_core_holder_reset(game, destination, word(game, list));
-    return gt_core_holder_destroy(game, list);
+    if (destination != address_of(list)) gt_core_holder_reset(game, destination, list);
+    return gt_core_holder_destroy(game, &list);
 }
 
 // Script function (destination holder, argument count, argument array): takes the first object's string and, when 0x08B1D7BC
@@ -150,14 +153,14 @@ GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, 
     const u32 source = frame.at(0xCu);
     call_virtual(game, object, 0xCu, {source, object});
     if (func_08B1D7BC(game, word(game, source)) != 0u) {
-        const u32 text = frame.at(4u);
-        const u32 result = frame.at(8u);
+        GT_LOCAL(u32, text, 4u);
+        GT_LOCAL(u32, result, 8u);
         const u32 characters = func_08B1D7F0(game, word(game, source), 0u);
-        func_08B85EB8(game, text, characters, frame.at(2u));
-        func_08A6D2D4(game, result, text);
-        if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-        gt_core_holder_destroy(game, result);
-        release_string_087(game.rt, game.ctx, word(game, text), frame.at(1u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(2u));
+        func_08A6D2D4(game, &result, &text);
+        if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+        gt_core_holder_destroy(game, &result);
+        release_string_087(game.rt, game.ctx, text, frame.at(1u));
     }
     release_string_087(game.rt, game.ctx, word(game, source), frame.at(0u));
 }
@@ -184,25 +187,25 @@ GT_FUNCTION(0x08A29780u, MSystemConfiguration_SetSystemAudioOutputMode, Void, (G
 // two integer objects in the two slots of a new pair, which goes to the destination holder.
 GT_FUNCTION(0x08A29B1Cu, MSystemConfiguration_GetSystemAudioOutputMode, Word, (Game &game, u32 destination)) {
     GT_FRAME(0x30u);
-    const u32 part = frame.at(0u);
-    const u32 low_part = frame.at(4u);
-    const u32 pair = frame.at(8u);
+    GT_LOCAL(u32, part, 0u);
+    GT_LOCAL(u32, low_part, 4u);
+    GT_LOCAL(u32, pair, 8u);
     const u32 packed =
         func_08AB983C(game);
-    func_08A98C1C(game, pair, 2u);
+    func_08A98C1C(game, &pair, 2u);
 
-    const u32 first_slot = word(game, word(game, pair) + 0x14u);
-    adhoc_new_integer_object(game, low_part, packed & 0x3FFu);
-    if (first_slot != low_part) gt_core_holder_reset(game, first_slot, word(game, low_part));
-    gt_core_holder_destroy(game, low_part);
+    const u32 first_slot = word(game, pair + 0x14u);
+    adhoc_new_integer_object(game, address_of(low_part), packed & 0x3FFu);
+    if (first_slot != address_of(low_part)) gt_core_holder_reset(game, first_slot, low_part);
+    gt_core_holder_destroy(game, &low_part);
 
-    const u32 second_slot = word(game, word(game, pair) + 0x14u) + 4u;
-    adhoc_new_integer_object(game, part, bit_field(packed, 10u, 6u));
-    if (second_slot != part) gt_core_holder_reset(game, second_slot, word(game, part));
-    gt_core_holder_destroy(game, part);
+    const u32 second_slot = word(game, pair + 0x14u) + 4u;
+    adhoc_new_integer_object(game, address_of(part), bit_field(packed, 10u, 6u));
+    if (second_slot != address_of(part)) gt_core_holder_reset(game, second_slot, part);
+    gt_core_holder_destroy(game, &part);
 
-    if (destination != pair) gt_core_holder_reset(game, destination, word(game, pair));
-    return gt_core_holder_destroy(game, pair);
+    if (destination != address_of(pair)) gt_core_holder_reset(game, destination, pair);
+    return gt_core_holder_destroy(game, &pair);
 }
 
 // Script function (destination holder, argument count, argument array of flags and a time value): stores the time as text,
@@ -286,28 +289,28 @@ GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u
 // hands it to the object held by `owner`.
 GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, Ptr<Object_08858E20> owner)) {
     GT_FRAME(0x30u);
-    const u32 name = frame.at(0u);
-    const u32 raw = frame.at(4u);
-    const u32 attribute = frame.at(8u);
-    const u32 holder = frame.at(0xCu);
-    func_08A69B3C(game, name, 0x08CABD04u);
+    GT_LOCAL(Object_08A69B3C, name, 0u);
+    GT_LOCAL(u32, raw, 4u);
+    GT_LOCAL(u32, attribute, 8u);
+    GT_LOCAL(u32, holder, 0xCu);
+    func_08A69B3C(game, &name, 0x08CABD04u);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, block, name);
-    put(game, raw, block);
-    func_08A76AB4(game, holder, raw);
-    func_08A69D68(game, name);
+    func_08A7E914(game, block, &name.f0);
+    raw = block;
+    func_08A76AB4(game, &holder, address_of(raw));
+    func_08A69D68(game, &name.f0);
 
-    const Ptr<Object_08808D54> object = word(game, holder);
+    const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 key = word(game, 0x08CDEC44u);
-    adhoc_new_integer_object(game, attribute, word(game, 0x08CDEC48u));
-    func_08B86E98(game, object, key, attribute);
-    gt_core_holder_destroy(game, attribute);
+    adhoc_new_integer_object(game, address_of(attribute), word(game, 0x08CDEC48u));
+    func_08B86E98(game, object, key, &attribute);
+    gt_core_holder_destroy(game, &attribute);
 
     const Ptr<Object_08808D54> target = owner->f0;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, target, holder);
-    return gt_core_holder_destroy(game, holder);
+    func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&holder));
+    return gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace gt::game

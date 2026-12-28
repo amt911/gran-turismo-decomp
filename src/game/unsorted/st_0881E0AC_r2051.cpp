@@ -25,17 +25,18 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
     const u32 want_named = a2 & 0xFFu;
     const bool exclude_named = (a3 & 0xFFu) != 0u;
     GT_FRAME(0x60u);
-    const u32 filler = frame.at(0u);
-    const u32 array = frame.at(4u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, filler, 0u);
+    GT_LOCAL(u32, array, 4u);
     const u32 entry = frame.at(8u);
     const u32 saved_result = frame.at(0x20u);
     const u32 capacity = table->f8;
     put(game, saved_result, result);
     put(game, frame.at(0x1Cu), capacity);
     put(game, frame.at(0x24u), want_named);
-    func_08A98C1C(game, array, capacity);
+    func_08A98C1C(game, &array, capacity);
     const u32 rows = table->f0;
-    put(game, frame.at(0x18u), 0u);
+    local_18 = 0u;
     put(game, frame.at(0x14u), rows);
     if (signed_of(rows) > 0) {
         put(game, frame.at(0x10u), 0u);
@@ -62,10 +63,10 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
                 if (word(game, saved_result) != 0u) {
                     func_0884CD28(game, entry, 0u, id, 0u, column, kind);
                     const s32 limit = s32_at(game, frame.at(0x1Cu));
-                    const s32 count = s32_at(game, frame.at(0x18u));
-                    const Ptr<Object_0881F5CC_holder> holder = word(game, array);
+                    const s32 count = s32_at(game, address_of(local_18));
+                    const Ptr<Object_0881F5CC_holder> holder = array;
                     if (count < limit) {
-                        const u32 slot = word(game, word(game, array) + 0x14u) + static_cast<u32>(count) * 4u;
+                        const u32 slot = word(game, array + 0x14u) + static_cast<u32>(count) * 4u;
                         if (slot != entry) gt_core_holder_reset(game, slot, word(game, entry));
                     } else {
                         if (holder == 0u) gt_core_null_object_check(game);
@@ -82,7 +83,7 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
                     }
                     gt_core_holder_destroy(game, entry);
                 }
-                put(game, frame.at(0x18u), word(game, frame.at(0x18u)) + 1u);
+                local_18 = local_18 + 1u;
             }
             const u32 next_row = word(game, frame.at(0x10u)) + 1u;
             const u32 row_count = word(game, frame.at(0x14u));
@@ -92,25 +93,25 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
         }
     }
     if (word(game, saved_result) != 0u) {
-        const Ptr<Object_0881F5CC_holder_v2> holder = word(game, array);
+        const Ptr<Object_0881F5CC_holder_v2> holder = array;
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881F5CC_entries> entries = address_of(holder->f14);
-        func_08A76AA0(game, filler);
+        func_08A76AA0(game, address_of(filler));
         const u32 begin = word(game, holder + 0x14u);
         const Ptr<u32> finish = entries->f4;
         const u32 size = static_cast<u32>(signed_of(finish - begin) >> 2);
-        const u32 wanted = word(game, frame.at(0x18u));
+        const u32 wanted = local_18;
         if (wanted < size) {
             func_08B85798(game, pointer_cast<Object_089E8408_current>(entries), begin + wanted * 4u, finish);
         } else {
-            func_08B85F30(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, filler);
+            func_08B85F30(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, &filler);
         }
-        gt_core_holder_destroy(game, filler);
+        gt_core_holder_destroy(game, &filler);
         const u32 target = word(game, saved_result);
-        if (target != array) gt_core_holder_reset(game, target, word(game, array));
+        if (target != address_of(array)) gt_core_holder_reset(game, target, array);
     }
-    gt_core_holder_destroy(game, array);
-    return word(game, frame.at(0x18u));
+    gt_core_holder_destroy(game, &array);
+    return local_18;
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B44F40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -85,19 +86,19 @@ GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, Ptr<Object_08B47F3C> 
     GT_FRAME(0x560u);
     const u32 function = owner->f4;
     if (function == 0u) return;
-    const u32 buffer = frame.at(0x18u);
+    GT_LOCAL(Object_0880D054_2, buffer, 0x18u);
     put(game, frame.at(0xCu), argument1);
     put(game, frame.at(4u), argument2);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(0x10u), 0u);
     put16(game, frame.at(8u), argument3);
     if ((argument3 & 0xFFFFu) == 0u) return;
-    func_08B47AB8(game, buffer);
+    func_08B47AB8(game, &buffer.f0[0]);
     const u32 length = u16_at(game, frame.at(8u));
-    if (func_08B47C00(game, buffer, word(game, frame.at(4u)), length) != 0u) {
+    if (func_08B47C00(game, &buffer, word(game, frame.at(4u)), length) != 0u) {
         const u32 value = owner->f8;
         const u32 target = owner->f4;
-        put(game, frame.at(0x10u), buffer);
+        put(game, frame.at(0x10u), address_of(buffer));
         call_pointer(game, target, {frame.at(0u), value});
     }
     func_08B47ACC(game);

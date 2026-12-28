@@ -65,7 +65,9 @@ u32 move_holder_010(Game &game, u32 destination, u32 holder) {
 // not positive) and stores the integer answer in the destination (a0).
 GT_FUNCTION(0x088314BCu, MOrganizer_getDisplayBestLapTime, Word, (Game &game, u32 destination, u32 source, u32 count, Ptr<Object_088314BC_3> pointer)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0885EDEC> context = script_context_010(game, frame.at(4u), source);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    const Ptr<Object_0885EDEC> context = script_context_010(game, address_of(local_4), source);
     const Ptr<Object_08865F04_2> converted = func_0885EDEC(game, context);
     u32 value = 0xFFFFFFFFu;
     if (signed_of(count) > 0) {
@@ -73,8 +75,8 @@ GT_FUNCTION(0x088314BCu, MOrganizer_getDisplayBestLapTime, Word, (Game &game, u3
         value = call_virtual(game, object, 0x3Cu, {object}).v0;
     }
     const u32 result = func_088DF324(game, converted, value, 0u);
-    adhoc_new_integer_object(game, frame.at(0u), result);
-    return move_holder_010(game, destination, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), result);
+    return move_holder_010(game, destination, address_of(local_0));
 }
 
 // Looks up the record of the 64-bit id at self+0xE0/+0xE4, passes its bytes +7 and +8 to 0x089324EC and stores the answer

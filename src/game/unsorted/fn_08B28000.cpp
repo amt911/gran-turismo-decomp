@@ -1,4 +1,5 @@
 // Functions from 08B28000 on, in address order.
+#include "gt/types/08C5.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
@@ -514,10 +515,13 @@ GT_FUNCTION(0x08B28FDCu, func_08B28FDC, Float, (Game &game, float saved22, float
     const float x = (f1 - saved22) - saved20;
     const float e = f4 - saved20;
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(float, local_18, 0x18u);
     // The prologue spills ra, f20, f21 and f22 (the caller's values, before any move) to the frame before the call.
-    put_float(game, frame.at(0x10u), kept_f20);
-    put_float(game, frame.at(0x14u), kept_f21);
-    put_float(game, frame.at(0x18u), kept_f22);
+    local_10 = kept_f20;
+    local_14 = kept_f21;
+    local_18 = kept_f22;
     // The asm moves f22 = f12, f21 = f14, f20 = f15 before the call: the callee sees those.
     kept_f22 = saved22;
     kept_f21 = saved21;
@@ -633,17 +637,17 @@ GT_FUNCTION(0x08B29858u, func_08B29858, Word, (Game &game, Ptr<Object_08B2933C> 
 GT_FUNCTION(0x08B29930u, func_08B29930, Void, (Game &game, Ptr<Object_08B29930> output, Ptr<u8> name, u32 a2)) {
     const u32 length = a2 < 0x21u ? a2 : 0x20u;
     GT_FRAME(0x70u);
-    const u32 scratch = frame.at(0u);
-    gt_libc_memset(game, scratch, 0u, 0x20u);
-    gt_libc_memcpy(game, scratch, name, length);
+    GT_LOCAL(u8[32], scratch, 0u);
+    gt_libc_memset(game, &scratch[0], 0u, 0x20u);
+    gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(&scratch[0]), name, length);
     const u32 salt = word(game, 0x08C95428u);
     const Ptr<Object_08B29930_finger> finger = 0x08C95418u;
 
     if (length < 0x11u) {
-        const u32 packed0 = ((u8_at(game, scratch) & 0xFFu) | ((u8_at(game, scratch + 1u) & 0xFFu) << 8) | ((u8_at(game, scratch + 2u) & 0xFFu) << 16) | ((u8_at(game, scratch + 3u) & 0xFFu) << 24));
-        const u32 packed1 = ((u8_at(game, scratch + 4u) & 0xFFu) | ((u8_at(game, scratch + 5u) & 0xFFu) << 8) | ((u8_at(game, scratch + 6u) & 0xFFu) << 16) | ((u8_at(game, scratch + 7u) & 0xFFu) << 24));
-        const u32 packed2 = ((u8_at(game, scratch + 8u) & 0xFFu) | ((u8_at(game, scratch + 9u) & 0xFFu) << 8) | ((u8_at(game, scratch + 0xAu) & 0xFFu) << 16) | ((u8_at(game, scratch + 0xBu) & 0xFFu) << 24));
-        const u32 packed3 = ((u8_at(game, scratch + 0xCu) & 0xFFu) | ((u8_at(game, scratch + 0xDu) & 0xFFu) << 8) | ((u8_at(game, scratch + 0xEu) & 0xFFu) << 16) | ((u8_at(game, scratch + 0xFu) & 0xFFu) << 24));
+        const u32 packed0 = ((scratch[0] & 0xFFu) | ((scratch[1] & 0xFFu) << 8) | ((scratch[2] & 0xFFu) << 16) | ((scratch[3] & 0xFFu) << 24));
+        const u32 packed1 = ((scratch[4] & 0xFFu) | ((scratch[5] & 0xFFu) << 8) | ((scratch[6] & 0xFFu) << 16) | ((scratch[7] & 0xFFu) << 24));
+        const u32 packed2 = ((scratch[8] & 0xFFu) | ((scratch[9] & 0xFFu) << 8) | ((scratch[10] & 0xFFu) << 16) | ((scratch[11] & 0xFFu) << 24));
+        const u32 packed3 = ((scratch[12] & 0xFFu) | ((scratch[13] & 0xFFu) << 8) | ((scratch[14] & 0xFFu) << 16) | ((scratch[15] & 0xFFu) << 24));
         const Ptr<Object_08B29930_constants> constants = 0x08C95408u;
         output->f0 = salt ^ constants->f0;
         output->f14 = salt ^ constants->f4;
@@ -658,14 +662,14 @@ GT_FUNCTION(0x08B29930u, func_08B29930, Void, (Game &game, Ptr<Object_08B29930> 
         output->fC = packed2;
         output->f10 = packed3;
     } else {
-        const u32 packed0 = ((u8_at(game, scratch) & 0xFFu) | ((u8_at(game, scratch + 1u) & 0xFFu) << 8) | ((u8_at(game, scratch + 2u) & 0xFFu) << 16) | ((u8_at(game, scratch + 3u) & 0xFFu) << 24));
-        const u32 packed1 = ((u8_at(game, scratch + 4u) & 0xFFu) | ((u8_at(game, scratch + 5u) & 0xFFu) << 8) | ((u8_at(game, scratch + 6u) & 0xFFu) << 16) | ((u8_at(game, scratch + 7u) & 0xFFu) << 24));
-        const u32 packed2 = ((u8_at(game, scratch + 8u) & 0xFFu) | ((u8_at(game, scratch + 9u) & 0xFFu) << 8) | ((u8_at(game, scratch + 0xAu) & 0xFFu) << 16) | ((u8_at(game, scratch + 0xBu) & 0xFFu) << 24));
-        const u32 packed3 = ((u8_at(game, scratch + 0xCu) & 0xFFu) | ((u8_at(game, scratch + 0xDu) & 0xFFu) << 8) | ((u8_at(game, scratch + 0xEu) & 0xFFu) << 16) | ((u8_at(game, scratch + 0xFu) & 0xFFu) << 24));
-        const u32 packed4 = ((u8_at(game, scratch + 0x10u) & 0xFFu) | ((u8_at(game, scratch + 0x11u) & 0xFFu) << 8) | ((u8_at(game, scratch + 0x12u) & 0xFFu) << 16) | ((u8_at(game, scratch + 0x13u) & 0xFFu) << 24));
-        const u32 packed5 = ((u8_at(game, scratch + 0x14u) & 0xFFu) | ((u8_at(game, scratch + 0x15u) & 0xFFu) << 8) | ((u8_at(game, scratch + 0x16u) & 0xFFu) << 16) | ((u8_at(game, scratch + 0x17u) & 0xFFu) << 24));
-        const u32 packed6 = ((u8_at(game, scratch + 0x18u) & 0xFFu) | ((u8_at(game, scratch + 0x19u) & 0xFFu) << 8) | ((u8_at(game, scratch + 0x1Au) & 0xFFu) << 16) | ((u8_at(game, scratch + 0x1Bu) & 0xFFu) << 24));
-        const u32 packed7 = ((u8_at(game, scratch + 0x1Cu) & 0xFFu) | ((u8_at(game, scratch + 0x1Du) & 0xFFu) << 8) | ((u8_at(game, scratch + 0x1Eu) & 0xFFu) << 16) | ((u8_at(game, scratch + 0x1Fu) & 0xFFu) << 24));
+        const u32 packed0 = ((scratch[0] & 0xFFu) | ((scratch[1] & 0xFFu) << 8) | ((scratch[2] & 0xFFu) << 16) | ((scratch[3] & 0xFFu) << 24));
+        const u32 packed1 = ((scratch[4] & 0xFFu) | ((scratch[5] & 0xFFu) << 8) | ((scratch[6] & 0xFFu) << 16) | ((scratch[7] & 0xFFu) << 24));
+        const u32 packed2 = ((scratch[8] & 0xFFu) | ((scratch[9] & 0xFFu) << 8) | ((scratch[10] & 0xFFu) << 16) | ((scratch[11] & 0xFFu) << 24));
+        const u32 packed3 = ((scratch[12] & 0xFFu) | ((scratch[13] & 0xFFu) << 8) | ((scratch[14] & 0xFFu) << 16) | ((scratch[15] & 0xFFu) << 24));
+        const u32 packed4 = ((scratch[16] & 0xFFu) | ((scratch[17] & 0xFFu) << 8) | ((scratch[18] & 0xFFu) << 16) | ((scratch[19] & 0xFFu) << 24));
+        const u32 packed5 = ((scratch[20] & 0xFFu) | ((scratch[21] & 0xFFu) << 8) | ((scratch[22] & 0xFFu) << 16) | ((scratch[23] & 0xFFu) << 24));
+        const u32 packed6 = ((scratch[24] & 0xFFu) | ((scratch[25] & 0xFFu) << 8) | ((scratch[26] & 0xFFu) << 16) | ((scratch[27] & 0xFFu) << 24));
+        const u32 packed7 = ((scratch[28] & 0xFFu) | ((scratch[29] & 0xFFu) << 8) | ((scratch[30] & 0xFFu) << 16) | ((scratch[31] & 0xFFu) << 24));
         output->f0 = salt ^ finger->f0;
         output->f4 = packed0;
         output->f8 = packed1;
@@ -956,8 +960,10 @@ GT_FUNCTION(0x08B2AB4Cu, func_08B2AB4C, Void, (Game &game, Ptr<Object_08B2A908> 
     const auto theirs = static_cast<u32>(static_cast<s32>(other->f8 - source) >> 2);
     const Ptr<Object_08B2A934_address> shared = begin + ((theirs < mine ? theirs : mine) << 2);
     GT_FRAME(0x10u);
-    put(game, frame.at(4u), mine);
-    put(game, frame.at(0u), theirs);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    local_4 = mine;
+    local_0 = theirs;
     for (Ptr<Object_08B2A934_address> at = begin; at < shared; ++at, ++source) at->f0[0u] &= *source;
     for (Ptr<Object_08B2A934_address> at = shared; !(end - 4u < at); ++at) at->f0[0u] = 0u;
 }
@@ -1010,6 +1016,7 @@ GT_FUNCTION(0x08B2ACDCu, func_08B2ACDC, Void, (Game &game, Ptr<Object_08B2ACDC> 
 // the base read again from +4) moves to +8 and 0x08B2A8E0(a0) runs.
 GT_FUNCTION(0x08B2AD5Cu, func_08B2AD5C, Word, (Game &game, Ptr<Object_08B2AD5C> self, u32 count)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     const u32 groups = (count + 0x1Fu) >> 5;
     const bool too_big = 0x3FFFFFFFu < groups;
     self->f0 = count;
@@ -1022,8 +1029,8 @@ GT_FUNCTION(0x08B2AD5Cu, func_08B2AD5C, Word, (Game &game, Ptr<Object_08B2AD5C> 
     self->fC = base + bytes;
     self->f4 = base;
     self->f8 = base;
-    put(game, frame.at(4u), 0u);
-    func_08C503D4(game, base, groups, frame.at(4u));
+    local_4.f0 = 0u;
+    func_08C503D4(game, base, groups, &local_4);
     self->f8 = bytes + self->f4;
     return func_08B2A8E0(game, pointer_cast<Object_08B2A8E0>(self));
 }
@@ -1038,14 +1045,15 @@ GT_FUNCTION(0x08B2AE10u, func_08B2AE10, Word, (Game &game, Ptr<Object_08B2A908> 
     storage_end->f4 = 0u;
     storage_end->f8 = 0u;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     if (0x3FFFFFFFu < words) (void)func_08B5A9C8(game);
     const u32 bytes = words << 2;
     const Ptr<Object_08B2A934_address> storage = static_cast<u32>(func_08B62344(game, bytes));
     storage_end->f8 = storage + bytes;
     self->f4.f0 = storage;
     storage_end->f4 = storage;
-    put(game, frame.at(4u), 0u);
-    (void)func_08C503D4(game, address_of(storage->f0[0u]), words, frame.at(4u));
+    local_4.f0 = 0u;
+    (void)func_08C503D4(game, address_of(storage->f0[0u]), words, &local_4);
     storage_end->f4 = bytes + self->f4.f0;
     return func_08B2A8E0(game, pointer_cast<Object_08B2A8E0>(self));
 }

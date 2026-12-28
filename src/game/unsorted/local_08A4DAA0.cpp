@@ -17,6 +17,7 @@ using namespace structured;
 // (0x08A4D79C) and restores self +0x3C. Returns self +0x28 after the print, or 0 when skipped.
 GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8> self, u32 first, u32 w0, u32 w1, u32 w2, u32 w3, u32 w4, u32 w5)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved_registers(game, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
     const u32 block = frame.at(0x28u);
     const u32 words[6] = {w0, w1, w2, w3, w4, w5};
@@ -27,7 +28,7 @@ GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8>
     visible.set(0u, kept);
     visible.set(1u, self);
     self->f28 = 0.0f;
-    put(game, frame.at(0u), block);
+    local_0 = block;
     func_08A4D79C(game, self, first, block, 0u, 1u);
     const float result = self->f28;
     self->f3C = kept;

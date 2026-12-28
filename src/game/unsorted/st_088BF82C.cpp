@@ -26,17 +26,17 @@ using namespace structured;
 // selection at owner+0x11, then the entry at (count + selection - 1) mod count is applied to the owner record.
 GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x40u);
-    const u32 list = frame.at(0u);
+    GT_LOCAL(Object_088C50C4, list, 0u);
     const Ptr<Object_088BB57C> owner = self->f24;
-    func_088C50B8(game, list, self->f1C, owner->f10);
+    func_088C50B8(game, pointer_cast<Object_088C50B8>(&list), self->f1C, owner->f10);
     const Ptr<Object_08865F04_2> first_field = self->f4.f8;
     const u32 second_field = self->f4.fC;
-    const s32 count = s32_at(game, list);
+    const s32 count = s32_at(game, address_of(list));
     const float scale = *Ptr<float>{func_088DF13C(game, first_field, second_field)};
     owner->f11 = static_cast<u32>(count);
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
-            const Ptr<Object_088BF82C_candidate> candidate = func_088C50C4(game, list, static_cast<u32>(index));
+            const Ptr<Object_088BF82C_candidate> candidate = func_088C50C4(game, &list, static_cast<u32>(index));
             if (scale < candidate->f14) {
                 owner->f11 = static_cast<u32>(index);
                 break;
@@ -45,8 +45,8 @@ GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1
     }
     s32 position = signed_of(static_cast<u32>(count) + owner->f11 - 1u);
     while (position >= count) position = signed_of(static_cast<u32>(position) - static_cast<u32>(count));
-    const u32 entry = func_088C52A0(game, list, static_cast<u32>(position));
-    const Ptr<u8> item = func_088C50C4(game, list, entry);
+    const u32 entry = func_088C52A0(game, pointer_cast<u32>(&list), static_cast<u32>(position));
+    const Ptr<u8> item = func_088C50C4(game, &list, entry);
     const u32 kind = *item;
     owner->f13 = kind;
     if (kind == 0u) {
@@ -287,9 +287,10 @@ GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088C
 // returns the magnitude of 0x088D2DE0(block, f12 - second record's middle float).
 GT_FUNCTION(0x088CFA9Cu, func_088CFA9C, Float, (Game &game, Ptr<Object_088CEA34> self, float target, float other)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Vector3, local_C, 0xCu);
     const Ptr<Object_088C9544_1> block = pointer_cast<Object_088C9544_1>(self->f0->f5E8.f28.fC);
-    func_088D390C(game, block, frame.at(0u), frame.at(0xCu), 6u, other, 0.0f);
-    float result = func_088D2DE0(game, target - float_at(game, frame.at(0x10u)));
+    func_088D390C(game, block, frame.at(0u), &local_C, 6u, other, 0.0f);
+    float result = func_088D2DE0(game, target - local_C.y);
     if (result < 0.0f) result = -result;
     return result;
 }

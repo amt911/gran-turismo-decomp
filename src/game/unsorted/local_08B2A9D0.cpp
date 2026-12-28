@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C5.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08BA.hpp"
@@ -27,6 +28,7 @@ bool decrement_reaches_zero(Runtime &rt, u32 address) {
 // v0 = 1: the loop's final `sltu`, whose `beql` delay does not run once the branch is not taken.
 u32 copy_vector(Game &game, u32 out, u32 source) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     put(game, out, word(game, source));
     put(game, out + 4u, 0u);
     put(game, out + 8u, 0u);
@@ -42,8 +44,8 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
     put(game, out + 0xCu, block + bytes);
     put(game, out + 4u, block);
     put(game, out + 8u, block);
-    put(game, frame.at(4u), 0u);
-    func_08C503D4(game, block, count, frame.at(4u));
+    local_4.f0 = 0u;
+    func_08C503D4(game, block, count, &local_4);
     put(game, out + 8u, block + bytes);
     u32 dest = word(game, out + 4u);
     u32 src = word(game, source + 4u);
@@ -63,6 +65,7 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
 // (the end of the copy comes from the begin that the vector holds after the fill, read before the end is stored; written without copy_vector)
 GT_FUNCTION(0x08B2A9D0u, func_08B2A9D0, Word, (Game &game, Ptr<Object_08B2A9D0> out, Ptr<Object_08B2A9D0_1> source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     out->f0 = source->f0;
     const Ptr<u32> begin = source->f4;
     const u32 end = source->f8;
@@ -78,8 +81,8 @@ GT_FUNCTION(0x08B2A9D0u, func_08B2A9D0, Word, (Game &game, Ptr<Object_08B2A9D0> 
     out->fC = block + bytes;
     out->f4 = block;
     out->f8 = block;
-    put(game, frame.at(4u), 0u);
-    func_08C503D4(game, block, count, frame.at(4u));
+    local_4.f0 = 0u;
+    func_08C503D4(game, block, count, &local_4);
     Ptr<u32> dest = out->f4;
     Ptr<u32> src = source->f4;
     out->f8 = dest + bytes;

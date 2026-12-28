@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -22,9 +23,10 @@ namespace {
 // words (its third branch stores 0 where a2[1] is 0), so the stores below are the plain ones.
 void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable, u32 upper = 0x00380000u) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     put(game, frame.at(0x10u), self);  // sw a0, 0x10(sp): reloaded into a0 for the last guest call
     const u32 temporary = frame.at(8u);  // s0 = sp + 8
-    const u32 slot = frame.at(4u);       // s4 = sp + 4
+    GT_LOCAL(Object_08A7C5C8_1, slot, 4u);       // s4 = sp + 4
     const u32 first = word(game, pair_value);
     const u32 second = word(game, pair_value + 4u);
     const u32 third_first = word(game, third);
@@ -45,11 +47,11 @@ void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 
     put(game, object + 0x28u, fourth_second);
     put(game, object + 0x24u, fourth_first);  // the delay slot of the finishing call
     func_08A69D68(game, temporary);  // a1 = a2[0] (0x8C4) on every path
-    put(game, frame.at(0u), object);  // the delay slot of the next call
-    func_08A5D414(game, slot, frame.at(0u));
+    local_0 = object;  // the delay slot of the next call
+    func_08A5D414(game, &slot.f0, address_of(local_0));
     const u32 self_reloaded = word(game, frame.at(0x10u));  // lw a0, 0x10(sp) in the delay slot
-    func_08A7C5C8(game, self_reloaded, slot);
-    gt_core_holder_destroy(game, slot);
+    func_08A7C5C8(game, self_reloaded, &slot);
+    gt_core_holder_destroy(game, &slot.f0);
 }
 
 } // namespace

@@ -63,14 +63,15 @@ GT_FUNCTION(0x089443BCu, func_089443BC, Void, (Game &game, u32 a, u32 b)) {
 // of +0x12A with them stepped (func_089443BC); else 0.
 GT_FUNCTION(0x08944418u, func_08944418, Word, (Game &game, Ptr<Object_088A6068_1> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     if (func_08944378(game, self) == 0u) return 0u;
     const u32 second = self->f12D;
     const u32 first = self->f12C;
     if (second == first) return 0u;
     put8(game, frame.at(1u), static_cast<u8>(static_cast<u8>(second)));
-    put8(game, frame.at(0u), static_cast<u8>(static_cast<u8>(first)));
-    (void)func_089443BC(game, frame.at(0u), frame.at(1u));
-    return func_08944388(game, self->f12A, u8_at(game, frame.at(0u)), u8_at(game, frame.at(1u)), 5u);
+    local_0 = static_cast<u8>(static_cast<u8>(first));
+    (void)func_089443BC(game, address_of(local_0), frame.at(1u));
+    return func_08944388(game, self->f12A, local_0, u8_at(game, frame.at(1u)), 5u);
 }
 
 // func_08944484(this): the car's (+0x8) six balance bytes +0x540.. (16 cleared first) = the average of the
@@ -327,16 +328,19 @@ GT_FUNCTION(0x08945F6Cu, func_08945F6C, Void, (Game &game, Ptr<Car> self)) {
 GT_FUNCTION(0x08946598u, func_08946598, Void, (Game &game, Ptr<Car> a0)) {
     const Ptr<CarState> state = a0->state;
     GT_FRAME(0x20u);
-    (void)func_08B498AC(game, frame.at(4u), frame.at(0u), state->euler[0u]);
-    const float c0 = float_at(game, frame.at(0u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    (void)func_08B498AC(game, address_of(local_4), &local_0, state->euler[0u]);
+    const float c0 = local_0;
     if (c0 < std::bit_cast<float>(0x3A83126Fu) && std::bit_cast<float>(0xBA83126Fu) < c0) return;
-    (void)func_08B498AC(game, frame.at(12u), frame.at(8u), state->euler[1u]);
-    const float inverse = 1.0f / float_at(game, frame.at(0u));
+    (void)func_08B498AC(game, frame.at(12u), &local_8, state->euler[1u]);
+    const float inverse = 1.0f / local_0;
     const float a = state->f6F0, b = state->f6F8, offset = state->roll_rate;
-    const float c1 = float_at(game, frame.at(8u)), s1 = float_at(game, frame.at(12u));
+    const float c1 = local_8, s1 = float_at(game, frame.at(12u));
     state->f6EC = std::bit_cast<u32>(hot::psp_mul(inverse, hot::psp_mul(b, c1) - hot::psp_mul(a, s1)));
     state->f6E4 = hot::psp_mul(a, c1) + hot::psp_mul(b, s1);
-    const float twist = hot::psp_mul(hot::psp_mul(b, c1) - hot::psp_mul(a, s1), float_at(game, frame.at(4u)));
+    const float twist = hot::psp_mul(hot::psp_mul(b, c1) - hot::psp_mul(a, s1), local_4);
     state->f6E8 = offset + hot::psp_mul(inverse, twist);
 }
 

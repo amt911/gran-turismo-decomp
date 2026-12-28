@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08895AC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
@@ -89,17 +90,17 @@ GT_FUNCTION(0x08896E38u, func_08896E38, Word, (Game &game, Ptr<Object_08896D94> 
 // (+0xA8, +0xAB, +0xAE) and clears the bytes between them.
 GT_FUNCTION(0x08897190u, func_08897190, Void, (Game &game, Ptr<Object_088970EC> holder, u32 a1, u32 key, u32 extra)) {
     GT_FRAME(0x30u);
-    const u32 scratch = frame.at(0u);
-    func_08931B74(game, scratch);
+    GT_LOCAL(Object_08838DA8, scratch, 0u);
+    func_08931B74(game, &scratch);
     // Argument 1 is whatever the first call left there.
-    if (func_08931D70(game, scratch, a1, key, extra) != 0u) {
+    if (func_08931D70(game, &scratch, a1, key, extra) != 0u) {
         const Ptr<Object_088970EC_target> record = holder->f0;
-        const u32 first = func_089317A8(game, scratch);
+        const u32 first = func_089317A8(game, pointer_cast<Object_089317A8>(&scratch));
         record->fA8.f0 = first;
-        const u32 second = func_089317CC(game, scratch);
+        const u32 second = func_089317CC(game, pointer_cast<Object_089317CC>(&scratch));
         const Ptr<Object_08897190_cell> cell = address_of(record->fA8);
         cell->f3 = second;
-        const u32 third = func_0893179C(game, scratch);
+        const u32 third = func_0893179C(game, pointer_cast<Object_0893179C>(&scratch));
         cell->f6 = third;
         cell->f4 = 0u;
         cell->f5 = 0u;
@@ -107,7 +108,7 @@ GT_FUNCTION(0x08897190u, func_08897190, Void, (Game &game, Ptr<Object_088970EC> 
         cell->f1 = 0u;
         cell->f2 = 0u;
     }
-    func_08931C38(game, scratch);
+    func_08931C38(game, &scratch);
 }
 
 // Destructor: sets the table 0x08CC20A8, destroys the owned objects at +0x38 and +0x30 (virtual +4) and goes on in 0x088F897C.
@@ -317,14 +318,14 @@ GT_FUNCTION(0x088A1D84u, func_088A1D84, Word,
     u32 object;
     {
         GT_FRAME(0x50u);
-        const u32 place_slot = frame.at(0u);
-        const u32 setting_slot = frame.at(4u);
+        GT_LOCAL(u32, place_slot, 0u);
+        GT_LOCAL(u32, setting_slot, 4u);
         const Ptr<s16> ids = self->f10;
         const Ptr<Object_088A1324_array> elements = self->f8;
         const u32 id = static_cast<u32>(ids[index]);
-        put(game, place_slot, place);
+        place_slot = place;
         object = elements + id * 0x430u;
-        put(game, setting_slot, setting);
+        setting_slot = setting;
         if (call_virtual(game, object, 0x7Cu, {object}).v0 == 0u) {
             return id * 16u;
         }
@@ -344,7 +345,7 @@ GT_FUNCTION(0x088A1D84u, func_088A1D84, Word,
         const Ptr<World> grid = self->f54;
         const Ptr<Object_0894D2E0_6> state = states[index];
         func_0894D2E0(game, grid, index, mode, kind, entry, extra, state);
-        const Ptr<Vector3> placed = word(game, place_slot);
+        const Ptr<Vector3> placed = place_slot;
         func_0894D484(game, self->f54, index, placed, heading, 0u);
         const Ptr<Car> cell = func_0894CFF8(game, self->f54, index);
         const Ptr<Object_088AF0F8> layer = self->f50;
@@ -356,7 +357,7 @@ GT_FUNCTION(0x088A1D84u, func_088A1D84, Word,
         func_088AF2C8(game, layer, index, value_a, value_b, value_c, float_of(0x3E4CCCCDu), value_d, value_e);
         const Ptr<Object_088AF0F8> current_layer = self->f50;
         call_virtual(game, current_layer, 0x10u, {current_layer, index});
-        call_virtual(game, object, 0xDCu, {object, word(game, place_slot), heading});
+        call_virtual(game, object, 0xDCu, {object, place_slot, heading});
         call_virtual(game, object, 0x30u, {object, 0u});
         const Ptr<Object_088AF28C_result> record = func_088AF28C(game, self->f50, index);
         Ptr<Object_088A3654>(object)->f20.f190.f0.f34.f0 = record;
@@ -365,7 +366,7 @@ GT_FUNCTION(0x088A1D84u, func_088A1D84, Word,
         if (kind == 1u) record->f3F8 = index;
         func_0894D5A0(game, self->f54, index);
         func_088AF2E0(game, self->f50, index);
-        func_088A386C(game, object, word(game, setting_slot), index);
+        func_088A386C(game, object, setting_slot, index);
         func_088A3980(game, object, index, self + 4u);
     }
     return func_088A3718(game, object);

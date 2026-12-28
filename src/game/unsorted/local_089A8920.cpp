@@ -37,9 +37,10 @@ u32 construct_float_pair(Game &game, u32 self, u32 arg, u32 value, float x, floa
 template <typename Build>
 u32 assign_built(Game &game, u32 self, Build build) {
     GT_FRAME(0x20u);
-    build(frame.at(0u));
-    func_08A76ABC(game, self, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    build(address_of(local_0));
+    func_08A76ABC(game, self, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return self;
 }
 

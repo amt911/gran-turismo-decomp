@@ -49,14 +49,14 @@ GT_FUNCTION(0x08C3A0A8u, func_08C3A0A8, Word, (Game &game, Ptr<Object_08C3A0A8> 
     } else {
         next_target = self->f1C;
     }
-    const u32 built = frame.at(0u);
-    const u32 shaped = frame.at(4u);
-    call_pointer(game, next_target, {built, next_adjusted, parameter});
+    GT_LOCAL(u32, built, 0u);
+    GT_LOCAL(u32, shaped, 4u);
+    call_pointer(game, next_target, {address_of(built), next_adjusted, parameter});
 
-    func_08C2DC0C(game, shaped, built);
-    if (text != shaped) gt_core_holder_reset(game, text, word(game, shaped));
-    gt_core_holder_destroy(game, shaped);
-    return gt_core_holder_destroy(game, built);
+    func_08C2DC0C(game, address_of(shaped), address_of(built));
+    if (text != address_of(shaped)) gt_core_holder_reset(game, text, shaped);
+    gt_core_holder_destroy(game, &shaped);
+    return gt_core_holder_destroy(game, &built);
 }
 
 // Destructor of the object at a0: clears the list at +0x14 and frees its storage, then destroys the base parts and the
@@ -164,6 +164,7 @@ GT_FUNCTION(0x08C3EB78u, func_08C3EB78, Word, (Game &game, Ptr<Object_08C3EB78> 
 GT_FUNCTION(0x08C3EE20u, func_08C3EE20, Void, (Game &game, Ptr<Object_08C3E840> base, Ptr<Object_08C3E840_1> middle, Ptr<Object_08C3E840_1> end)) {
     {
         GT_FRAME(0x30u);
+        GT_LOCAL(Object_08C3E6F0_3, local_0, 0u);
         func_08C3E840(game, base, middle);
         if (middle < end) {
             const u32 count = static_cast<u32>(signed_of(middle - base) >> 3);
@@ -171,13 +172,13 @@ GT_FUNCTION(0x08C3EE20u, func_08C3EE20, Void, (Game &game, Ptr<Object_08C3E840> 
                 const float key = entry->f4;
                 if (key < base->f4) {
                     const u32 value = entry->f0;
-                    put_float(game, frame.at(4u), key);
+                    local_0.f4 = key;
                     const u32 top_value = base->f0;
-                    put(game, frame.at(0u), value);
+                    local_0.f0 = value;
                     const u32 top_key = bits(base->f4);
                     entry->f0 = top_value;
                     bits(entry->f4) = top_key;
-                    func_08C3E6F0(game, pointer_cast<Object_08C3E628>(base), 0u, count, frame.at(0u));
+                    func_08C3E6F0(game, pointer_cast<Object_08C3E628>(base), 0u, count, &local_0);
                 }
             }
         }

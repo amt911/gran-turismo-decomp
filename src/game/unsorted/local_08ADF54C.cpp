@@ -17,16 +17,19 @@ using namespace structured;
 // passes them on to 0x08ADEBA0. On failure reports through 0x08AD83B8 if bit 0 of 0x08CDFB3C is set, and returns -2.
 GT_FUNCTION(0x08ADF54Cu, func_08ADF54C, Word, (Game &game, u32 index, Ptr<u8> key, u32 flags)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), index);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    local_0 = index;
     u32 status;
     if (static_cast<s32>(index) < 0)
-        status = func_08ADC764(game, key, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
+        status = func_08ADC764(game, key, address_of(local_0), &local_4, address_of(local_8), frame.at(0xCu));
     else
-        status = func_08ADC4E0(game, index, key, frame.at(4u), frame.at(8u), frame.at(0xCu));
+        status = func_08ADC4E0(game, index, key, &local_4, address_of(local_8), frame.at(0xCu));
     if (status != 0u) {
-        const u32 kind = word(game, frame.at(4u));
-        const u32 id = word(game, frame.at(0u));
-        const u32 found = word(game, frame.at(8u));
+        const u32 kind = local_4;
+        const u32 id = local_0;
+        const u32 found = local_8;
         const u32 extra = word(game, frame.at(0xCu));
         low_word_before(game, status);
         return func_08ADEBA0(game, kind, id, found, extra, flags, key);

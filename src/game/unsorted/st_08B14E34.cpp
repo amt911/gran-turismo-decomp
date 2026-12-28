@@ -28,14 +28,15 @@ GT_FUNCTION(0x08B15490u, func_08B15490, Word, (Game &game, u32 a0, u32 a1)) {
 // 0x08B159F4 runs on the temporary last; returns the object.
 GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> object, u32 source, Ptr<Object_08B15CB8_2> pair)) {
     GT_FRAME(0x150u);
+    GT_LOCAL(Object_08B159BC, local_0, 0u);
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(object));
-    func_08B15C84(game, frame.at(0u));
-    const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, frame.at(0u), source);
+    func_08B15C84(game, &local_0);
+    const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, address_of(local_0), source);
     if (record != 0u) {
-        put(game, frame.at(0x120u), pair->f0);
-        put(game, frame.at(0x124u), pair->f4);
-        put8(game, frame.at(0x10Cu), 1u);
-        put8(game, frame.at(0x128u), 0u);
+        local_0.fF8.f28 = pair->f0;
+        local_0.fF8.f2C = pair->f4;
+        local_0.fF8.f14 = 1u;
+        local_0.fF8.f30 = 0u;
         put(game, record + 0x7Cu, 0u);
         func_08B0DE3C(game, record);
         u32 from = record + 0xA8u;
@@ -54,7 +55,7 @@ GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> 
         to->f8 = word(game, from + 8u);
         func_08B0EA58(game, record);
     }
-    func_08B159F4(game, frame.at(0u));
+    func_08B159F4(game, &local_0);
 }
 
 // Stores a record into target + 0xA8: when target + 0x7C is 1, 0x08B0CE58 builds it in the frame with words +0x10 = -1 and +0x14 = 0
@@ -63,6 +64,7 @@ GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> 
 // was stored, 0 when only the first word was.
 GT_FUNCTION(0x08B16ECCu, func_08B16ECC, Word, (Game &game, Ptr<Object_08B16ECC> provider, Ptr<Object_08B16ECC_1> target)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(Object_08B16ECC_from_copy_record, local_40, 0x40u);
     const auto copy_record = [&](Ptr<Object_08B16ECC_from_copy_record> from, Ptr<Object_08B16ECC_to_copy_record> to) {
         for (u32 i = 0u; i < 0x30u; i += 4u) put(game, to + i, word(game, from + i));
         to->f30 = from->f30;
@@ -77,8 +79,8 @@ GT_FUNCTION(0x08B16ECCu, func_08B16ECC, Word, (Game &game, Ptr<Object_08B16ECC> 
         return 1u;
     }
     const Ptr<Object_08B16ECC_vtable> vtable = provider->f0;
-    call_pointer(game, vtable->fAC, {frame.at(0x40u), provider, target});
-    copy_record(frame.at(0x40u), frame.at(0u));
+    call_pointer(game, vtable->fAC, {address_of(local_40), provider, target});
+    copy_record(&local_40, frame.at(0u));
     const u32 first = word(game, frame.at(0u));
     if (first != 0u) {
         target->fA8.f0 = first;

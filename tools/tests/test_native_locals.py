@@ -220,3 +220,8 @@ def test_a_function_that_takes_any_number_of_things_gets_values():
 def test_a_list_of_addresses_is_one_of_numbers():
     assert body("takes_pair(game, frame.at(8u), 1u);", "for (const u32 one : {self, frame.at(8u)}) release(game, one);", "return 0u;")[2:4] == [
         "takes_pair(game, &local_8, 1u);", "for (const u32 one : {self, address_of(local_8).address}) release(game, one);"]
+
+
+def test_a_short_function_that_returns_a_place_returns_its_value():
+    assert body("put(game, frame.at(4u), 1u);", "const auto now = [&]() { return word(game, frame.at(4u)); };", "return now();")[1:] == [
+        "GT_LOCAL(u32, local_4, 4u);", "local_4 = 1u;", "const auto now = [&]() { return static_cast<u32>(local_4); };", "return now();"]

@@ -63,7 +63,7 @@ using namespace st_0881D994;
 // Returns the object.
 GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACA0> base)) {
     GT_FRAME(0x40u);
-    const u32 item = frame.at(0u);
+    GT_LOCAL(u32, item, 0u);
     func_08A98A70(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
         const Ptr<Object_0881ACA0_result> entry = func_0881ACA0(game, base, slot);
@@ -75,9 +75,9 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<
         const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
-        func_0884CD28(game, item, 0u, code_low, code_high, entry->f2, record);
-        push_holder_005(game.rt, game.ctx, target + 0x14u, item);
-        gt_core_holder_destroy(game, item);
+        func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->f2, record);
+        push_holder_005(game.rt, game.ctx, target + 0x14u, address_of(item));
+        gt_core_holder_destroy(game, &item);
     }
 }
 
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<
 // Returns the object.
 GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACB0> base)) {
     GT_FRAME(0x40u);
-    const u32 item = frame.at(0u);
+    GT_LOCAL(u32, item, 0u);
     func_08A98A70(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
         const Ptr<Object_0881ACB0_result> entry = func_0881ACB0(game, base, slot);
@@ -97,9 +97,9 @@ GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<u32> object, Ptr<
         const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
-        func_0884CD28(game, item, 0u, code_low, code_high, entry->f2, record);
-        push_holder_005(game.rt, game.ctx, target + 0x14u, item);
-        gt_core_holder_destroy(game, item);
+        func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->f2, record);
+        push_holder_005(game.rt, game.ctx, target + 0x14u, address_of(item));
+        gt_core_holder_destroy(game, &item);
     }
 }
 
@@ -108,28 +108,28 @@ GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<u32> object, Ptr<
 GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u32 out, u32 reference, s32 requested, Ptr<Object_0881DF14_3> name_pointer)) {
     GT_FRAME(0x30u);
     if (requested <= 0) return;
-    const u32 item = frame.at(0u);
-    const u32 list_holder = frame.at(8u);
+    GT_LOCAL(u32, item, 0u);
+    GT_LOCAL(u32, list_holder, 8u);
     const u32 engine = engine_of_005(game.rt, game.ctx, frame.at(4u), reference);
     const u32 name_object = name_pointer->f0;
     if (name_object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
     const u32 code_low = both.v0;
     const u32 code_high = both.v1;
-    func_08A98A70(game, list_holder);
+    func_08A98A70(game, &list_holder);
     const s32 count = signed_of(func_08930458(game, code_low, code_high));
     const Ptr<Object_0881DF14_entries> entries = func_0881A840(game, engine, 0u, code_low, code_high);
     for (s32 index = 0; index < count; ++index) {
         if ((entries->f2[index] & 0xFu) == 0u) {
             continue;
         }
-        const u32 list = word(game, list_holder);
+        const u32 list = list_holder;
         if (list == 0u) gt_core_null_object_check(game);
-        adhoc_new_integer_object(game, item, static_cast<u32>(index));
-        push_holder_005(game.rt, game.ctx, list + 0x14u, item);
-        gt_core_holder_destroy(game, item);
+        adhoc_new_integer_object(game, address_of(item), static_cast<u32>(index));
+        push_holder_005(game.rt, game.ctx, list + 0x14u, address_of(item));
+        gt_core_holder_destroy(game, &item);
     }
-    move_holder_005(game.rt, game.ctx, out, list_holder);
+    move_holder_005(game.rt, game.ctx, out, address_of(list_holder));
 }
 
 // When the count (a2) is positive, asks 0x0881B950 about the collections referred to by a1 and a3 and gives `out` (a0) a new
@@ -140,38 +140,40 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
     if (requested <= 0) return;
     const u32 member_value = frame.at(0u);
     const u32 first_value = frame.at(4u);
-    const u32 first_count = frame.at(0x10u);
-    const u32 second_count = frame.at(0x14u);
-    const u32 result = frame.at(0x18u);
+    GT_LOCAL(Object_0881B950_2, first_count, 0x10u);
+    GT_LOCAL(Object_0881B950_3, second_count, 0x14u);
+    GT_LOCAL(u32, result, 0x18u);
     const Ptr<Object_0881A880> first = engine_of_005(game.rt, game.ctx, frame.at(0xCu), first_reference);
     const Ptr<Object_0881A880> second = engine_of_005(game.rt, game.ctx, frame.at(8u), second_reference);
-    func_0881B950(game, first, second, first_count, second_count);
-    func_08A98C1C(game, result, 2u);
-    const u32 first_member = word(game, word(game, result) + 0x14u);
-    adhoc_new_integer_object(game, first_value, word(game, first_count));
+    func_0881B950(game, first, second, &first_count, &second_count);
+    func_08A98C1C(game, &result, 2u);
+    const u32 first_member = word(game, result + 0x14u);
+    adhoc_new_integer_object(game, first_value, first_count.f0);
     move_holder_005(game.rt, game.ctx, first_member, first_value);
-    const u32 members = word(game, word(game, result) + 0x14u);
-    adhoc_new_integer_object(game, member_value, word(game, second_count));
+    const u32 members = word(game, result + 0x14u);
+    adhoc_new_integer_object(game, member_value, second_count.f0);
     move_holder_005(game.rt, game.ctx, members + 4u, member_value);
-    move_holder_005(game.rt, game.ctx, out, result);
+    move_holder_005(game.rt, game.ctx, out, address_of(result));
 }
 
 // removeFavorite method: when the argument count (a2) is positive, removes the car named by the arguments (a3) from the
 // favorites of the collection (a1) and gives `out` (a0) the answer as a bool; false when the arguments name no car.
 GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
+    GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(count) <= 0) return;
     const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
-    func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));
-    const u32 code_low = word(game, frame.at(0x10u));
-    const u32 code_high = word(game, frame.at(0x14u));
+    func_0881BF5C(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
+    const u32 code_low = local_10.f0;
+    const u32 code_high = local_10.f4;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
         move_holder_005(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 index = word(game, frame.at(0xCu));
+    const u32 index = local_C.f0;
     const u32 answer = CarCollection_remove_favorite(game, engine, 0u, code_low, code_high, index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, answer);
@@ -182,18 +184,20 @@ GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 o
 // of the collection (a1) and gives `out` (a0) the answer as a bool; false when the arguments name no car.
 GT_FUNCTION(0x0881EAD0u, MCarCollection_pushFavorite, Void, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
+    GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(count) <= 0) return;
     const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
-    func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));
-    const u32 code_low = word(game, frame.at(0x10u));
-    const u32 code_high = word(game, frame.at(0x14u));
+    func_0881BF5C(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
+    const u32 code_low = local_10.f0;
+    const u32 code_high = local_10.f4;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
         move_holder_005(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 index = word(game, frame.at(0xCu));
+    const u32 index = local_C.f0;
     const u32 answer = CarCollection_push_favorite(game, engine, 0u, code_low, code_high, index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, answer);

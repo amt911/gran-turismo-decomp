@@ -90,16 +90,17 @@ GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, Ptr<Object_08970
 // object+0xE4, and the first time sets bits 4-7 of object+0xE0. Returns the flags word.
 GT_FUNCTION(0x08970B80u, func_08970B80, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970B80_1> stream)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x2Cu}});
     if ((object->fE4 & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }
     const u32 reader = frame.at(8u);
     const Ptr<Object_08970B80_table> table = stream->f0;
-    make_reader_r2258(game, reader, 0x08CCD978u, frame.at(4u));
+    make_reader_r2258(game, reader, 0x08CCD978u, address_of(local_4));
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_r2258(game, reader);
-    func_08965DF8(game, object, 2u, word(game, frame.at(4u)));
+    func_08965DF8(game, object, 2u, local_4);
     const u32 flags = object->fE4 | 0x20u;
     object->fE4 = flags;
     return flags;

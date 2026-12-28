@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0888B640 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0889.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
@@ -84,6 +85,7 @@ GT_FUNCTION(0x0888BAF0u, func_0888BAF0, Word, (Game &game, Ptr<Object_0888B1F8> 
 // endless, sends message 5 to +0x18 and runs the callback at +0x24 with +0x30.
 GT_FUNCTION(0x0888BC00u, func_0888BC00, Word, (Game &game, Ptr<Object_0888B1F8> self)) {
     GT_FRAME(0xC0u);
+    GT_LOCAL(Object_0889349C_1, local_0, 0u);
     const u32 state = self->f1C;
     if (state == 2u) {
         func_08891560(game, self->f14);
@@ -100,8 +102,8 @@ GT_FUNCTION(0x0888BC00u, func_0888BC00, Word, (Game &game, Ptr<Object_0888B1F8> 
             call_virtual(game, object, 0x18u, {object, 1u, 0x32u});
         }
     }
-    put(game, frame.at(0u), 5u);
-    func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+    local_0.f0 = 5u;
+    func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), &local_0);
     const u32 callback = self->f24;
     if (callback != 0u) return call_pointer(game, callback, {self->f30}).v0;
     return callback;

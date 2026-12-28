@@ -126,26 +126,29 @@ GT_FUNCTION(0x08968850u, func_08968850, Void, (Game &game, Ptr<Object_08808D54> 
 // Any other count does nothing and returns 2.
 GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object_0880B184_2> a1, u32 count, Ptr<Object_08969500_3> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}});
     if (count == 1u) {
-        func_08969244(game, frame.at(0x4u), a1);
-        func_08A0FD80(game, frame.at(0x0u), holder);
-        const u32 block = word(game, frame.at(0x4u));
+        func_08969244(game, address_of(local_4), a1);
+        func_08A0FD80(game, address_of(local_0), holder);
+        const u32 block = local_4;
         if (block == 0u) gt_core_null_object_check(game);
-        call_virtual(game, block, 0x1C8u, {block, 0u, word(game, frame.at(0x0u))});
-        gt_core_holder_destroy(game, frame.at(0x0u));
-        return gt_core_holder_destroy(game, frame.at(0x4u));
+        call_virtual(game, block, 0x1C8u, {block, 0u, local_0});
+        gt_core_holder_destroy(game, &local_0);
+        return gt_core_holder_destroy(game, &local_4);
     }
     if (count != 2u) return 2u;
-    func_08969244(game, frame.at(0x0u), a1);
-    func_089AB370(game, frame.at(0x4u), pointer_cast<Object_089AB2C4_1>(holder));
-    func_08A0FD80(game, frame.at(0x8u), holder + 4u);
-    const u32 block = word(game, frame.at(0x0u));
+    func_08969244(game, address_of(local_0), a1);
+    func_089AB370(game, &local_4, pointer_cast<Object_089AB2C4_1>(holder));
+    func_08A0FD80(game, address_of(local_8), holder + 4u);
+    const u32 block = local_0;
     if (block == 0u) gt_core_null_object_check(game);
-    call_virtual(game, block, 0x1C8u, {block, word(game, frame.at(0x4u)), word(game, frame.at(0x8u))});
-    gt_core_holder_destroy(game, frame.at(0x8u));
-    gt_core_holder_destroy(game, frame.at(0x4u));
-    return gt_core_holder_destroy(game, frame.at(0x0u));
+    call_virtual(game, block, 0x1C8u, {block, local_4, local_8});
+    gt_core_holder_destroy(game, &local_8);
+    gt_core_holder_destroy(game, &local_4);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Returns when the word at 0x08BE9C08()->+0x14 is non-zero; otherwise tail-calls 0x089BCC58(this).

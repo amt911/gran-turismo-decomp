@@ -494,6 +494,7 @@ GT_FUNCTION(0x08C7A14Cu, func_08C7A14C, Word, (Game &game, Ptr<Object_08C553B0> 
 // member functions in the asm order; the last call's result is returned.
 GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> self, Ptr<Object_08C7A274_1> x, u32 s7, u32 fp)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
 
     const u32 p8 = x->f8;
     const u32 p4 = x->f4;
@@ -512,7 +513,7 @@ GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> 
     dst_b->f0 = t0_value;
     self->f0 = p4;
     dst_c->f0 = t1_value;
-    put(game, frame.at(0x0u), x + 0x4u);
+    local_0 = x + 0x4u;
 
     const u32 v0 = self->f0;
     const u32 v1_value = x->f1C;

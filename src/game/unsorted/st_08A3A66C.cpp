@@ -82,22 +82,24 @@ GT_FUNCTION(0x08A3A788u, func_08A3A788, Word, (Game &game, Ptr<Object_08A3A788> 
 // of the object in holder a3 returns.
 GT_FUNCTION(0x08A3AB70u, func_08A3AB70, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3AB70_3> value_holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A3A9D0(game, frame.at(0u), source);
-    const Ptr<Object_08A3AB70_record> record = word(game, frame.at(0u));
+    func_08A3A9D0(game, &local_0, source);
+    const Ptr<Object_08A3AB70_record> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A3AB70_object> object = value_holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->f54;
     low_word_before(game, method);
     record->f28 = call_pointer(game, method, {object}).f0;
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls 0x08A3A480 on the object of holder a1 with a scale: 3.0, or with a positive a2 the float that the virtual +0x54 of
 // the object in holder a3 returns.
 GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3AD70_3> value_holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     float scale = 3.0f;
     if (count > 0) {
         const Ptr<Object_08A3AD70_object> object = value_holder->f0;
@@ -106,11 +108,11 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
         low_word_before(game, method);
         scale = call_pointer(game, method, {object}).f0;
     }
-    func_08A3A9D0(game, frame.at(0u), source);
-    const Ptr<Object_08A3A480> record = word(game, frame.at(0u));
+    func_08A3A9D0(game, &local_0, source);
+    const Ptr<Object_08A3A480> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     func_08A3A480(game, record, scale);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Destructor: sets the class vtable, runs 0x08A3A6FC, destroys the holders at +0x34 and +0x30 and goes on to 0x08A780B0.
@@ -129,9 +131,10 @@ GT_FUNCTION(0x08A3AEA4u, func_08A3AEA4, Word, (Game &game, Ptr<Object_08A3A480> 
 // object in holder a3 returns.
 GT_FUNCTION(0x08A3B4B4u, MMusic_setCurrentVolume, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3B4B4_3> value_holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A3A9D0(game, frame.at(0u), source);
-    const Ptr<Object_08A3A7C8> record = word(game, frame.at(0u));
+    func_08A3A9D0(game, &local_0, source);
+    const Ptr<Object_08A3A7C8> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A3B4B4_object> object = value_holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -139,19 +142,20 @@ GT_FUNCTION(0x08A3B4B4u, MMusic_setCurrentVolume, Void, (Game &game, u32, u32 so
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
     func_08A3A7C8(game, record, value);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Makes a new 0x40-byte object (0x08A3CB7C constructs it), wraps it in a holder and stores that in holder a0.
 GT_FUNCTION(0x08A3D0A4u, func_08A3D0A4, Word, (Game &game, u32 destination)) {
     GT_FRAME(0x20u);
-    const u32 created = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, created, 4u);
     const Ptr<Object_08A3CB7C> object = func_08A5BC20(game, 0x40u, 4u);
     func_08A3CB7C(game, object);
-    put(game, frame.at(0u), object);
-    func_08A76AB4(game, created, frame.at(0u));
-    if (destination != created) gt_core_holder_reset(game, destination, word(game, created));
-    return gt_core_holder_destroy(game, created);
+    local_0 = object;
+    func_08A76AB4(game, &created, address_of(local_0));
+    if (destination != address_of(created)) gt_core_holder_reset(game, destination, created);
+    return gt_core_holder_destroy(game, &created);
 }
 
 // With a positive count (a1): takes the text that the virtual +0xC of the object in holder a2 returns, hands it to
@@ -171,12 +175,13 @@ GT_FUNCTION(0x08A3D588u, MLocale_setLanguage, Void, (Game &game, u32, s32 count,
 // virtuals +0xDC (argument 0) and +0xD8 of the object in holder a3.
 GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3D940_3> value_holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A3D8B0(game, frame.at(0u), source);
-    const Ptr<Object_08A3D940_record> record = word(game, frame.at(0u));
+    func_08A3D8B0(game, &local_0, source);
+    const Ptr<Object_08A3D940_record> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08B0B154> target = record->f14;
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     const u32 first = value_holder->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<u8> value_DC = call_virtual(game, first, 0xDCu, {first, 0u}).v0;
@@ -212,13 +217,14 @@ GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<Object_08A3DB0C> 
 // object in holder a2. Returns a0.
 GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<Object_08A3EA98> result, Ptr<Object_08A3F3CC_1> source, Ptr<Object_08A3F3CC_2> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 value = func_08B21410(game, address_of(source->f14), key);
-    adhoc_new_integer_object(game, frame.at(0u), value);
-    func_08A76ABC(game, result, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), value);
+    func_08A76ABC(game, result, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return result;
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C3D6C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C3.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AF.hpp"
@@ -165,12 +166,13 @@ GT_FUNCTION(0x08C3FD78u, func_08C3FD78, Word, (Game &game, u32 first, u32 a1, u3
     Ptr<Object_08C3FC14_result> result = 0u;
     const u32 end = first + a1 * 8u;
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08C3FC14_2, local_0, 0u);
     if (first == 0u) {
         return 0u;
     }
-    put(game, frame.at(4u), field_4);
-    put(game, frame.at(0u), field_0);
-    if ((result = func_08C3FC14(game, first, end, frame.at(0u))) == end) return 0u;
+    local_0.f4 = field_4;
+    local_0.f0 = field_0;
+    if ((result = func_08C3FC14(game, first, end, &local_0)) == end) return 0u;
     return result;
 }
 

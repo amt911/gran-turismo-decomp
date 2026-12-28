@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B4.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
@@ -68,41 +69,42 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
 // when the direction has positive length.
 GT_FUNCTION(0x088AD340u, func_088AD340, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     GT_FRAME(0x60u);
-    const u32 vector_a = frame.at(0x18u);
-    const u32 vector_b = frame.at(0x28u);
+    GT_LOCAL(float[2], local_20, 0x20u);
+    GT_LOCAL(float[2], vector_a, 0x18u);
+    GT_LOCAL(Object_08B4ABCC, vector_b, 0x28u);
     const Ptr<Object_088AB868_2> position = address_of(self->f3E0);
     const Ptr<Object_088AD340_point> point = bits(self->f3E0.fC);
     const u32 index = bits(self->f3E0.f8);
     const Ptr<Object_088ABCA8_entry> entry = self + index * 68u + 0x70u;
-    put_float(game, vector_a, point->f0);
-    put_float(game, vector_a + 0x4u, -point->f8);
-    put_float(game, vector_a + 0x8u, entry->f4.f0);
-    put_float(game, vector_b, entry->f4.f0);
-    put_float(game, vector_b + 0x4u, entry->f4.f4);
-    put_float(game, frame.at(0x24u), entry->f4.f4);
+    vector_a[0] = point->f0;
+    vector_a[1] = -point->f8;
+    local_20[0] = entry->f4.f0;
+    vector_b.f0 = entry->f4.f0;
+    vector_b.f4 = entry->f4.f4;
+    local_20[1] = entry->f4.f4;
     low_word_before(game, entry);  // still in v0 if the callees leave it alone
-    func_08B4AC30(game, vector_b, vector_b, vector_a);
-    const float length = func_08B4ABEC(game, vector_b, position);
+    func_08B4AC30(game, &vector_b.f0, &vector_b.f0, &vector_a[0]);
+    const float length = func_08B4ABEC(game, pointer_cast<Object_088AB868_2>(&vector_b), position);
     if (!(0.0f < length)) return;
     const float own = func_08B4A708(game, position);
     float scale = 1.0f;
-    if (!(own == 0.0f)) scale = func_08B4ABCC(game, vector_b, pointer_cast<Object_08B4ABCC_1>(position)) / own;
-    const u32 copy = frame.at(0x8u);
-    const u32 direction = frame.at(0u);
-    const u32 moved = frame.at(0x10u);
-    const u32 target = frame.at(0x30u);
-    put_float(game, copy, float_at(game, vector_a));
-    put_float(game, copy + 0x4u, float_at(game, vector_a + 0x4u));
-    func_08B4AC30(game, copy, copy, frame.at(0x20u));
-    put_float(game, direction + 0x4u, position->f4);
-    put_float(game, direction, position->f0);
-    func_08B4A560(game, direction, scale);
-    put_float(game, moved, float_at(game, copy));
-    put_float(game, moved + 0x4u, float_at(game, copy + 0x4u));
-    func_08B4AC0C(game, moved, moved, direction);
-    put_float(game, target, float_at(game, moved));
-    put_float(game, target + 0x4u, float_at(game, moved + 0x4u));
-    func_08B4AC0C(game, address_of(self->f4.f4), address_of(self->f4.f4), target);
+    if (!(own == 0.0f)) scale = func_08B4ABCC(game, &vector_b, pointer_cast<Object_08B4ABCC_1>(position)) / own;
+    GT_LOCAL(float[2], copy, 8u);
+    GT_LOCAL(float[2], direction, 0u);
+    GT_LOCAL(float[2], moved, 0x10u);
+    GT_LOCAL(float[2], target, 0x30u);
+    copy[0] = vector_a[0];
+    copy[1] = vector_a[1];
+    func_08B4AC30(game, &copy[0], &copy[0], &local_20[0]);
+    direction[1] = position->f4;
+    direction[0] = position->f0;
+    func_08B4A560(game, &direction[0], scale);
+    moved[0] = copy[0];
+    moved[1] = copy[1];
+    func_08B4AC0C(game, &moved[0], &moved[0], &direction[0]);
+    target[0] = moved[0];
+    target[1] = moved[1];
+    func_08B4AC0C(game, address_of(self->f4.f4), address_of(self->f4.f4), &target[0]);
     func_088AB798(game, self, address_of(self->f4), 1u);
 }
 

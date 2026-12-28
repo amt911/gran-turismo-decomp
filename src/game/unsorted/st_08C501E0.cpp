@@ -102,11 +102,12 @@ GT_FUNCTION(0x08C557CCu, func_08C557CC, Word, (Game &game, Ptr<u32> object, Ptr<
 // virtual +0x1C when empty) and virtual +0x20 copies min(limit, count); -1 sets state bit 1. Returns the object's word +4.
 GT_FUNCTION(0x08C5693Cu, func_08C5693C, Word, (Game &game, Ptr<Object_08C5693C> object, u32 destination, u32 limit)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     put(game, frame.at(0x10u), limit);
     object->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) != 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 != 0u) {
         const Ptr<Object_08C5693C_base> base = object + word(game, object->f0 - 0xCu);
         const Ptr<Object_08C5693C_source> source = base->f78;
         const u32 end = source->fC;

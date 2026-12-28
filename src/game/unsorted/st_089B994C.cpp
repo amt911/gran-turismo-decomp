@@ -212,13 +212,14 @@ GT_FUNCTION(0x089BF5D0u, func_089BF5D0, Void, (Game &game, Ptr<Object_089BF5D0> 
 GT_FUNCTION(0x089BFB70u, func_089BFB70, Word, (Game &game, Ptr<Object_089BE884> self, u32 a1)) {
     const Ptr<Object_08ACD7F4_1> base = self + 0x2B0u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
     gt_libc_page_heap_heap_lock(game, base);
     if (self->f22C.f38 == 0u) {
-        func_089C5680(game, frame.at(0u), self + 0x22Cu);
+        func_089C5680(game, address_of(local_0), self + 0x22Cu);
         const Ptr<u32> slot = self + 0x264u;
-        if (slot != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, frame.at(0u)));
-        gt_core_holder_destroy(game, frame.at(0u));
+        if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);
+        gt_core_holder_destroy(game, &local_0);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, base));
 }

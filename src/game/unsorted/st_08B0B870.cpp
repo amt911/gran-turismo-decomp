@@ -25,11 +25,12 @@ GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> a0, Ptr<u32> 
 // out-parameter, otherwise returns the negated unaligned word at object+4 (0 when the object is null).
 GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880D054_2> answer = func_08B0B34C(game, a0, a1, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    const Ptr<Object_0880D054_2> answer = func_08B0B34C(game, a0, a1, &local_0);
     const Ptr<Object_0880D054_2> object = answer;
     if (object != 0u) {
         const u32 answer_2 = func_08B0B104(game, object);
-        if (answer_2 == 0u) return word(game, frame.at(0u));
+        if (answer_2 == 0u) return local_0;
         else return 0u - unaligned_word(game, object + 4u);
     }
     return 0u;

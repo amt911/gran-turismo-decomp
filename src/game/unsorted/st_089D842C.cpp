@@ -248,9 +248,10 @@ GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, Ptr<Object_089E4B34> 
 // The float 0x0896A35C(object, 0, 0, 0, &out) produces, minus the sum of the signed halves at +0x124 and +0x126.
 GT_FUNCTION(0x089E4E3Cu, func_089E4E3C, Float, (Game &game, Ptr<Object_089E4E3C> object)) {
     GT_FRAME(0x20u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, frame.at(0u));
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
     const s32 sum = object->f124 + object->f126;
-    return float_at(game, frame.at(0u)) - static_cast<float>(sum);
+    return local_0 - static_cast<float>(sum);
 }
 
 } // namespace gt::game

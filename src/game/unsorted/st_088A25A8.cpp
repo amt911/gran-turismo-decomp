@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A25A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -48,28 +49,34 @@ GT_FUNCTION(0x088ACA78u, func_088ACA78, Void, (Game &game, Ptr<Object_088AB42C> 
 // applies it to both vectors.
 GT_FUNCTION(0x088ACBA0u, func_088ACBA0, Void, (Game &game, Ptr<Object_088AB42C> self, Ptr<Vector4> first_argument, Ptr<Vector4> vector_a, Ptr<Object_088AB42C> vector_b)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(float[2], local_0, 0u);
+    GT_LOCAL(float[2], local_8, 8u);
+    GT_LOCAL(Object_08B4ABCC_1, local_10, 0x10u);
+    GT_LOCAL(Object_088AB868, local_18, 0x18u);
+    GT_LOCAL(Object_088AB868, local_20, 0x20u);
+    GT_LOCAL(float[2], local_28, 0x28u);
     const u32 index = self->f3D0;
-    func_08B4AD90(game, frame.at(0x20u), vector_a, vector_b + index * 0x28u + 0x284u);
-    put_float(game, frame.at(0u), vector_b->f4.f4);
-    put_float(game, frame.at(4u), vector_b->f4.f8);
-    func_08B4AC30(game, frame.at(0u), frame.at(0u), address_of(self->f4.f4));
-    put_float(game, frame.at(8u), float_at(game, frame.at(0u)));
-    put_float(game, frame.at(0xCu), float_at(game, frame.at(4u)));
-    func_08B4AC0C(game, frame.at(8u), frame.at(8u), frame.at(0x20u));
+    func_08B4AD90(game, &local_20, vector_a, vector_b + index * 0x28u + 0x284u);
+    local_0[0] = vector_b->f4.f4;
+    local_0[1] = vector_b->f4.f8;
+    func_08B4AC30(game, &local_0[0], &local_0[0], address_of(self->f4.f4));
+    local_8[0] = local_0[0];
+    local_8[1] = local_0[1];
+    func_08B4AC0C(game, &local_8[0], &local_8[0], pointer_cast<float>(&local_20));
     const u32 other = self->f3CC;
-    put_float(game, frame.at(0x14u), float_at(game, frame.at(0xCu)));
-    put_float(game, frame.at(0x10u), float_at(game, frame.at(8u)));
-    func_08B4AD90(game, frame.at(0x18u), first_argument, self + other * 0x28u + 0x294u);
-    const float measured = func_08B4ABCC(game, frame.at(0x18u), frame.at(0x10u));
+    local_10.f4 = local_8[1];
+    local_10.f0 = local_8[0];
+    func_08B4AD90(game, &local_18, first_argument, self + other * 0x28u + 0x294u);
+    const float measured = func_08B4ABCC(game, pointer_cast<Object_08B4ABCC>(&local_18), &local_10);
     const u32 other_index = self->f3CC;
     const float total = measured + float_at(game, self + other_index * 0x28u + 0x29Cu);
     const float scale = -total * 0.5f;
     if (total <= 0.0f) return;  // NaN goes on
-    put_float(game, frame.at(0x28u), float_at(game, frame.at(0x18u)));
-    put_float(game, frame.at(0x2Cu), float_at(game, frame.at(0x1Cu)));
-    func_08B4A560(game, frame.at(0x28u), scale);
-    func_08B4AC0C(game, address_of(vector_b->f4.f4), address_of(vector_b->f4.f4), frame.at(0x28u));
-    func_08B4AC30(game, address_of(self->f4.f4), address_of(self->f4.f4), frame.at(0x28u));
+    local_28[0] = local_18.f0;
+    local_28[1] = local_18.f4;
+    func_08B4A560(game, &local_28[0], scale);
+    func_08B4AC0C(game, address_of(vector_b->f4.f4), address_of(vector_b->f4.f4), &local_28[0]);
+    func_08B4AC30(game, address_of(self->f4.f4), address_of(self->f4.f4), &local_28[0]);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions from 08BE4000 on, in address order.
+#include "gt/types/08A7.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
@@ -1322,16 +1323,18 @@ GT_FUNCTION(0x08BE5F80u, func_08BE5F80, Float, (Game &game, Ptr<Object_0898D854>
 // func_XXXXXXXX (call slot with flag): see call_slot_with_flag.
 GT_FUNCTION(0x08BE5F88u, func_08BE5F88, Word, (Game &game, Ptr<Object_08BE4C7C> self, u32, u32 argument)) {
     GT_FRAME(0x20u);
-    (void)func_08A76AA0(game, frame.at(0u));
-    (void)call_pointer(game, self->f18, {frame.at(0u), 1u, argument});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    (void)func_08A76AA0(game, address_of(local_0));
+    (void)call_pointer(game, self->f18, {address_of(local_0), 1u, argument});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 GT_FUNCTION(0x08BE5FD8u, func_08BE5FD8, Word, (Game &game, Ptr<Object_08BE4CA4> self, u32, u32 argument)) {
     GT_FRAME(0x20u);
-    (void)func_08A76AA0(game, frame.at(0u));
-    (void)call_pointer(game, self->f14, {frame.at(0u), 1u, argument});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    (void)func_08A76AA0(game, address_of(local_0));
+    (void)call_pointer(game, self->f14, {address_of(local_0), 1u, argument});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // func_08BE6028(dest, count, source): `count` times (a non-null dest) func_0896418C(dest, source) and then dest[+16] = source[+16], dest advancing by 32;
@@ -1358,34 +1361,37 @@ GT_FUNCTION(0x08BE6028u, func_08BE6028, Void, (Game &game, Ptr<Object_08BE6028> 
 // func_08A5B9EC(&p) ends.
 GT_FUNCTION(0x08BE6098u, func_08BE6098, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(8u);
-    const u32 pointer = frame.at(4u);
-    const u32 slot = frame.at(0u);
-    func_08A69B3C(game, holder, a1);
+    GT_LOCAL(Object_08A69B3C, holder, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, pointer, 4u);
+    GT_LOCAL(u32, slot, 0u);
+    func_08A69B3C(game, &holder, a1);
     const Ptr<Object_08BE4C7C> object = func_08A5BC20(game, 0x1Cu, 4u);
-    func_08A725A0(game, address_of(object->f0), holder);
+    func_08A725A0(game, address_of(object->f0), address_of(holder));
     object->f0 = 0x08CCD5D8u;
     object->f14 = third;
     object->f18 = fourth;
-    func_08A69D68(game, holder);
-    put(game, slot, object);
-    func_08A5D414(game, pointer, slot);
-    func_08A7C5C8(game, target, pointer);
-    gt_core_holder_destroy(game, pointer);
+    func_08A69D68(game, &holder.f0);
+    slot = object;
+    func_08A5D414(game, &pointer.f0, address_of(slot));
+    func_08A7C5C8(game, target, &pointer);
+    gt_core_holder_destroy(game, &pointer.f0);
 }
 
 GT_FUNCTION(0x08BE6154u, func_08BE6154, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, u32, u32 extra)) {
     GT_FRAME(0x30u);
-    func_08A69B3C(game, frame.at(8u), a1);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
+    GT_LOCAL(Object_08A69B3C, local_8, 8u);
+    func_08A69B3C(game, &local_8, a1);
     const Ptr<Object_08BE4CA4> object = func_08A5BC20(game, 24u, 4u);
-    func_08A725A0(game, address_of(object->f0), frame.at(8u));
+    func_08A725A0(game, address_of(object->f0), address_of(local_8));
     object->f0 = 0x08CCD598u;
     object->f14 = extra;
-    func_08A69D68(game, frame.at(8u));
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, target, frame.at(4u));
-    gt_core_holder_destroy(game, frame.at(4u));
+    func_08A69D68(game, &local_8.f0);
+    local_0 = object;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, target, &local_4);
+    gt_core_holder_destroy(game, &local_4.f0);
 }
 
 // Element count of the vector at +0xA8 (40-byte elements).
@@ -1458,8 +1464,9 @@ GT_FUNCTION(0x08BE642Cu, func_08BE642C, Void, (Game &game, Ptr<Object_08BE642C> 
 // new range, func_08BE5BC0 destroys the old one, func_08B35254 frees it and begin / end / capacity are updated.
 GT_FUNCTION(0x08BE6708u, func_08BE6708, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BE5F04> position, u32 count, Ptr<Object_08BE654C_2> value)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(u32, local_40, 0x40u);
     constexpr u32 kVtable = 0x08CCDE00u;
-    put(game, frame.at(0x40u), count);
+    local_40 = count;
     if (count == 0u) return;
     const Ptr<Object_08BE5F04_1> end = pointer_cast<Object_08BE5F04_1>(vector->f4);
     const u32 room = static_cast<u32>(signed_of(vector->f8 - end) >> 4) * 0xAAAAAAABu;
@@ -1557,8 +1564,9 @@ GT_FUNCTION(0x08BE6CC4u, func_08BE6CC4, Void, (Game &game, u32 source, Ptr<Objec
 // updated.
 GT_FUNCTION(0x08BE6DB8u, func_08BE6DB8, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BE5DC0_2> position, u32 count, Ptr<Object_089D76A8> value)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(u32, local_40, 0x40u);
     constexpr u32 kVtable = 0x08CCE6E0u;
-    put(game, frame.at(0x40u), count);
+    local_40 = count;
     if (count == 0u) return;
     const Ptr<Object_08BE5EA0_1> end = pointer_cast<Object_08BE5EA0_1>(vector->f4);
     const u32 room = static_cast<u32>(signed_of(vector->f8 - end) >> 3) * 0xCCCCCCCDu;

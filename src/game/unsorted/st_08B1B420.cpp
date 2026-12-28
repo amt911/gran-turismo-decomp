@@ -179,6 +179,7 @@ GT_FUNCTION(0x08B1F7B4u, func_08B1F7B4, Word, (Game &game, u32 object, u32 value
 // of 7 from 0x10 pick a slot; a scratch entry is filled and passed to 0x08B215B8. Returns the object.
 GT_FUNCTION(0x08B20A78u, func_08B20A78, Void, (Game &game, u32 object, Ptr<Object_0892A7F0_2> record)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(Object_08B215B8_3, local_0, 0u);
     const u32 kind = record->f2;
     const u32 index = kind - 1u;
     const u32 grouped = kind - 0x10u;
@@ -189,15 +190,15 @@ GT_FUNCTION(0x08B20A78u, func_08B20A78, Void, (Game &game, u32 object, Ptr<Objec
         slot = grouped % 7u;
     }
     const u32 source = func_08B21894(game, pointer_cast<Object_08B21894>(record));
-    func_08B217A0(game, frame.at(0u));
+    func_08B217A0(game, &local_0.f0);
     const u32 flags = grouped < 0x38u ? 0x4Bu : 0u;
-    put8(game, frame.at(4u), 0x4Bu);
+    local_0.f4 = 0x4Bu;
     if (slot != 0u) {
-        func_08B217AC(game, frame.at(0u), source, 0x4Bu, flags, 0u);
+        func_08B217AC(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, flags, 0u);
     } else if (kind == 0x48u) {
-        func_08B217AC(game, frame.at(0u), source, 0x4Bu, 0u, 0u);
+        func_08B217AC(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, 0u, 0u);
     }
-    func_08B215B8(game, object, slot, address_of(record->f4), frame.at(0u), 0u);
+    func_08B215B8(game, object, slot, address_of(record->f4), &local_0, 0u);
 }
 
 // Static constructor / destructor of the two objects at 0x08D68B50 and 0x08D68B60: argument 0 is 1 to build and 0 to

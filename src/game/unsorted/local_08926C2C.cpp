@@ -39,23 +39,23 @@ GT_FUNCTION(0x08926C2Cu, func_08926C2C, Word, (Game &game, Ptr<Object_08926C2C> 
 // record (unless it is the shared empty block). Gives what the last release leaves.
 GT_FUNCTION(0x08A2D840u, func_08A2D840, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
-    const u32 local = frame.at(4u);
-    const u32 record = frame.at(8u);
-    const u32 text_local = frame.at(0xCu);
-    func_08A2D338(game, local, source);
-    const Ptr<Object_08A2D1B8> holder = word(game, local);
+    GT_LOCAL(u32, local, 4u);
+    GT_LOCAL(u32, record, 8u);
+    GT_LOCAL(u32, text_local, 0xCu);
+    func_08A2D338(game, &local, source);
+    const Ptr<Object_08A2D1B8> holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 value = func_08B09658(game, func_08A2D1B8(game, holder));
-    func_08B85EB8(game, record, value, frame.at(1u));
-    func_08A6D2D4(game, text_local, record);
-    if (out != text_local) gt_core_holder_reset(game, out, word(game, text_local));
-    gt_core_holder_destroy(game, text_local);
-    const u32 block = word(game, record);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&record), value, frame.at(1u));
+    func_08A6D2D4(game, &text_local, &record);
+    if (out != address_of(text_local)) gt_core_holder_reset(game, out, text_local);
+    gt_core_holder_destroy(game, &text_local);
+    const u32 block = record;
     const u32 inner = block - 0xCu;
     if (inner != 0x08D74FD0u) {
         if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, inner);
     }
-    return gt_core_holder_destroy(game, local);
+    return gt_core_holder_destroy(game, &local);
 }
 
 } // namespace gt::game

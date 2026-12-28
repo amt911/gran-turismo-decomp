@@ -39,14 +39,15 @@ GT_FUNCTION(0x08A56230u, func_08A56230, Word, (Game &game)) {
 // held value from the object and that value's virtual +0x5C writes the result. Returns result.
 GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
         func_08A76E0C(game, pointer_cast<u32>(result));
     } else {
-        func_08A56884(game, frame.at(0u), object);
-        const u32 value = word(game, frame.at(0u));
+        func_08A56884(game, pointer_cast<Object_08A56884>(&local_0), object);
+        const u32 value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         call_virtual(game, value, 0x5Cu, {result, value});
-        gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, &local_0);
     }
     return result;
 }
@@ -55,15 +56,16 @@ GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, Ptr<Object_08A54104_1
 // owner+0x14 receives as (result, object, owner, temporary). The temporary is destroyed; returns result.
 GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A56F80_1> owner, Ptr<Object_08A56F80_2> source_holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A56F80_target> target = owner->f14;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A56F80_table> table = target->f0;
     const u32 source = source_holder->f0;
     const u32 method = table->f148;
     if (source == 0u) gt_core_null_object_check(game);
-    call_virtual(game, source, 0x5Cu, {frame.at(0u), source});
-    call_address(game, method, {result, target, owner, frame.at(0u)});
-    func_08A69D68(game, frame.at(0u));
+    call_virtual(game, source, 0x5Cu, {address_of(local_0), source});
+    call_address(game, method, {result, target, owner, address_of(local_0)});
+    func_08A69D68(game, &local_0);
     return result;
 }
 
@@ -71,14 +73,15 @@ GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1
 // held value from the object and that value's virtual +0xC writes the result. Returns result.
 GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
         func_08A78490(game, result, object);
     } else {
-        func_08A56884(game, frame.at(0u), object);
-        const u32 value = word(game, frame.at(0u));
+        func_08A56884(game, pointer_cast<Object_08A56884>(&local_0), object);
+        const u32 value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         call_virtual(game, value, 0xCu, {result, value});
-        gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, &local_0);
     }
     return result;
 }
@@ -87,16 +90,16 @@ GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1
 // 0x08A57854 returns.
 GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 a1)) {
     GT_FRAME(0x20u);
-    const u32 source = frame.at(0u);
-    const u32 integer = frame.at(4u);
-    func_08A57854(game, source, a1);
-    const u32 object = word(game, source);
+    GT_LOCAL(u32, source, 0u);
+    GT_LOCAL(u32, integer, 4u);
+    func_08A57854(game, &source, a1);
+    const u32 object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, object, 0x7Cu, {object}).v0;
-    adhoc_new_integer_object(game, integer, number);
-    if (holder != integer) gt_core_holder_reset(game, holder, word(game, integer));
-    gt_core_holder_destroy(game, integer);
-    return gt_core_holder_destroy(game, source);
+    adhoc_new_integer_object(game, address_of(integer), number);
+    if (holder != address_of(integer)) gt_core_holder_reset(game, holder, integer);
+    gt_core_holder_destroy(game, &integer);
+    return gt_core_holder_destroy(game, &source);
 }
 
 // Runs 0x08A58118 on the object held in the global at 0x08CF6E24.

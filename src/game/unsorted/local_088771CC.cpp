@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08C7.hpp"
@@ -68,6 +69,8 @@ u32 forward_stream_flag(Game &game, u32 self, u32 stream, u32 target, u32 argume
 // slot (0x08A5D414), and registers that with the owner a0 (0x08A7C5C8) before releasing the slot (0x08A5B9EC).
 u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u32 vtable) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     const u32 second_value = word(game, second);
     const u32 first_value = word(game, first);
     const u32 second_extra = word(game, second + 4u);
@@ -79,10 +82,10 @@ u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u
     put(game, node + 0x14u, first_value);
     put(game, node + 0x20u, second_extra);
     put(game, node + 0x1Cu, second_value);
-    put(game, frame.at(0u), node);
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, owner, frame.at(4u));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = node;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, owner, &local_4);
+    return gt_core_holder_destroy(game, &local_4.f0);
 }
 
 // 0x08C1C790 and six copies: allocates a 0x24-byte node (0x08A5BC20, 4-aligned), initialises it from a1 (0x08A80214), sets its
@@ -90,6 +93,8 @@ u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u
 // slot (0x08A5D414), and registers that with the owner a0 (0x08A7C5C8) before releasing the slot (0x08A5B9EC).
 void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second, u32 vtable) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     const u32 second_value = word(game, second);
     const u32 first_value = word(game, first);
     const u32 second_extra = word(game, second + 4u);
@@ -101,10 +106,10 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
     put(game, node + 0x14u, first_value);
     put(game, node + 0x20u, second_extra);
     put(game, node + 0x1Cu, second_value);
-    put(game, frame.at(0u), node);
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, owner, frame.at(4u));
-    gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = node;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, owner, &local_4);
+    gt_core_holder_destroy(game, &local_4.f0);
 }
 
 } // namespace

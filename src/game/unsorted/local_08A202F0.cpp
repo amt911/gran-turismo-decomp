@@ -44,27 +44,30 @@ u32 move_holder_359(Game &game, u32 target, u32 holder) {
 // new boolean object holding it into the holder at target.
 GT_FUNCTION(0x08A202F0u, func_08A202F0, Word, (Game &game, u32 target, Ptr<Object_08A202F0_1>, Ptr<Object_08A202F0_1>, u32 key)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AC3360> found = func_08AC32A4(game);
     u32 flag = 0u;
     if (found != 0u) flag = func_08AC3360(game, found, key);
-    adhoc_new_bool_object(game, frame.at(0u), flag);
-    return move_holder_359(game, target, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), flag);
+    return move_holder_359(game, target, address_of(local_0));
 }
 
 // Stores into the holder at target a new boolean object made from 0x08AC3308 of the object 0x08AC32A4 finds.
 GT_FUNCTION(0x08A2055Cu, MSystemBGM_initialize, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AC3308> found = func_08AC32A4(game);
     const u32 flag = func_08AC3308(game, found);
-    adhoc_new_bool_object(game, frame.at(0u), flag);
-    return move_holder_359(game, target, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), flag);
+    return move_holder_359(game, target, address_of(local_0));
 }
 
 // Stores into the holder at target the object 0x08A983D8 makes from 0x08CF6ED8.
 GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
-    func_08A983D8(game, frame.at(0u), 0x08CF6ED8u);
-    return move_holder_359(game, target, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_08A983D8(game, &local_0, 0x08CF6ED8u);
+    return move_holder_359(game, target, address_of(local_0));
 }
 
 // Deletes a script value with members at +0x18, +0xC and +0x8.

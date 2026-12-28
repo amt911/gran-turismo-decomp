@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C05FCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C0.hpp"
@@ -66,8 +68,9 @@ static u32 call_bound_pair_153(Game &game, u32 binding, u32 object) {
 // holder to 0x08A7C5C8 for the owner and destroys the local holder. Arguments: owner, text, pair, pair, pair.
 static void make_held_object_153(Game &game, u32 owner, u32 text, u32 pair, u32 third, u32 fourth, u32 vtable) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 name = frame.at(8u);
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     put(game, frame.at(0x10u), owner);  // read back after the calls
     const u32 first = word(game, pair);
     const u32 second = word(game, pair + 4u);
@@ -86,10 +89,10 @@ static void make_held_object_153(Game &game, u32 owner, u32 text, u32 pair, u32 
     put(game, object + 0x28u, fourth_second);
     put(game, object + 0x24u, fourth_first);
     func_08A69D68(game, name);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, holder, frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), holder);
-    gt_core_holder_destroy(game, holder);
+    local_0 = object;
+    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &holder);
+    gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Calls the member bound at binding+0x14 on `object`, then the one at binding+0x1C on its answer to fill `result`.
@@ -169,11 +172,11 @@ GT_FUNCTION(0x08C0C414u, func_08C0C414, Void, (Game &game, u32 binding, u32 resu
     const BoundMember_153 second = bind_member_153(game, binding + 0x1Cu, answer);
     const Ptr<Object_089F9B34> product = call_pointer(game, second.target, {second.self, converted}).v0;
     const u32 temporary = frame.at(4u);
-    const u32 holder = frame.at(0u);
+    GT_LOCAL(u32, holder, 0u);
     func_089FA280(game, temporary, product);
-    func_08C0C384(game, holder, temporary);
-    if (result != holder) gt_core_holder_reset(game, result, word(game, holder));
-    gt_core_holder_destroy(game, holder);
+    func_08C0C384(game, address_of(holder), temporary);
+    if (result != address_of(holder)) gt_core_holder_reset(game, result, holder);
+    gt_core_holder_destroy(game, &holder);
     func_089F9B74(game, temporary);
 }
 
@@ -181,25 +184,26 @@ GT_FUNCTION(0x08C0C414u, func_08C0C414, Void, (Game &game, u32 binding, u32 resu
 // holder to 0x08A7C5C8 for the owner and destroys the local holder. Arguments: owner, text, pair, pair.
 GT_FUNCTION(0x08C0C8F4u, func_08C0C8F4, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, Ptr<Object_08C0C8F4_2> pair, Ptr<Object_08C0C8F4_3> third)) {
     GT_FRAME(0x40u);
-    const u32 name = frame.at(8u);
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A69B3C, name, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     const u32 third_first = third->f0;
     const u32 third_second = third->f4;
-    func_08A69B3C(game, name, text);
+    func_08A69B3C(game, &name, text);
     const Ptr<Object_08C0C3EC> object = func_08A5BC20(game, 0x24u, 4u);
-    func_08A80214(game, address_of(object->f0), name);
+    func_08A80214(game, address_of(object->f0), address_of(name));
     object->f0 = 0x08CCFD40u;
     object->f18 = second;
     object->f14 = first;
     object->f20 = third_second;
     object->f1C = third_first;
-    func_08A69D68(game, name);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, holder, frame.at(0u));
-    func_08A7C5C8(game, owner, holder);
-    return gt_core_holder_destroy(game, holder);
+    func_08A69D68(game, &name.f0);
+    local_0 = object;
+    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A7C5C8(game, owner, &holder);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Inserts a 0x40-byte record before `position` in a vector {begin, end, capacity}: appends in place when position is the

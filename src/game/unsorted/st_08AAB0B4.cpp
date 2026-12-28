@@ -127,13 +127,13 @@ GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, Ptr<Object
     const u32 stored_owner = entry->f8;
     if (owner != stored_owner) return;
     const u32 holder = entry + 0xCu;
-    const u32 fresh = frame.at(0u);
+    GT_LOCAL(u32, fresh, 0u);
     entry->f0 = 0u;
     entry->f4 = 0u;
     func_08A6A23C(game, address_of(entry->f8), 0x08CF6FDCu);
-    func_08A5D414(game, fresh, 0x08CF6ED8u);
-    if (holder != fresh) gt_core_holder_reset(game, holder, word(game, fresh));
-    gt_core_holder_destroy(game, fresh);
+    func_08A5D414(game, &fresh, 0x08CF6ED8u);
+    if (holder != address_of(fresh)) gt_core_holder_reset(game, holder, fresh);
+    gt_core_holder_destroy(game, &fresh);
 }
 
 } // namespace gt::game

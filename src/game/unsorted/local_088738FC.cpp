@@ -45,6 +45,8 @@ u32 current_entry_024(Game &game, u32 table) {
 // slices of the buffer (the object's, or the one of the entry at +0xC), or four empty ones when there is nothing to show.
 GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> self)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     u32 busy = self->f8;
     if (busy == 0u) {
         const Ptr<Object_088738FC_entry> entry = current_entry_024(game, self->f14);
@@ -73,8 +75,8 @@ GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> 
         u32 row = 0u;
         for (s32 index = 0;; ++index) {
             // The minimum is picked in the frame on every test.
-            put(game, frame.at(4u), 4u);
-            put(game, frame.at(0u), static_cast<u32>(slices));
+            local_4 = 4u;
+            local_0 = static_cast<u32>(slices);
             if (index >= count) break;
             const s32 area = signed_of(size * row);
             row += size;

@@ -73,19 +73,19 @@ GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 a0, u32 a1)) {
 // 0x08BEED1C(a0, sp, text) and returns a0.
 GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB3190u, sext(a1 & 0xFFu, 8u));
-    const u32 text = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, text);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB3190u, sext(a1 & 0xFFu, 8u));
+    const u32 text = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, text);
 }
 
 // 0x08AAB800: the same with a1's sign-extended half and 0x08CB3190.
 GT_FUNCTION(0x08AAB800u, func_08AAB800, Void, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB3190u, sext(a1 & 0xFFFFu, 16u));
-    const u32 text = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, text);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB3190u, sext(a1 & 0xFFFFu, 16u));
+    const u32 text = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, text);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AAEB30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B8.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
@@ -149,10 +150,10 @@ GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<u32> result, Ptr<
         const u32 size = entry->f4 - first;
         const u32 whole = source + 0x24u;
         if (length < first) func_08B5AEDC(game, 0x08CB3D90u);
-        const u32 text = frame.at(0x4u);
-        func_08B8D96C(game, text, whole, first, size);
-        func_08B855E0(game, result, text);
-        const u32 data = word(game, text);
+        GT_LOCAL(Object_08B8D96C, text, 4u);
+        func_08B8D96C(game, &text, whole, first, size);
+        func_08B855E0(game, result, &text.f0);
+        const u32 data = text.f0;
         const u32 header = data - 0xCu;
         if (header != empty_header) {
             const s32 references = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));

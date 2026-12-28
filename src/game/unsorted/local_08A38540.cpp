@@ -39,30 +39,36 @@ u32 member_number(Game &game, u32 slot, u32 source) {
 // The result is stored as a new script object in result_slot.
 GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u32 holder, u32 argc, u32 argv)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     if (signed_of(argc) < 2) {
-        func_08A38038(game, frame.at(0), holder);  // the cast of self
-        const u32 self = word(game, frame.at(0));
+        func_08A38038(game, &local_0, holder);  // the cast of self
+        const u32 self = local_0;
         if (self == 0u) gt_core_null_object_check(game);
         // Called by address: the a1 that the draw leaves is passed on.
         const GuestResult draw = call_address(game, 0x08B1EEF0u, {self + 0x14u});
         high_word_before(game, 0u);
-        func_08A83160(game, frame.at(4), draw.a1, draw.v0, 0u);
-        if (result_slot != frame.at(4)) gt_core_holder_reset(game, result_slot, word(game, frame.at(4)));
-        gt_core_holder_destroy(game, frame.at(4));
-        return gt_core_holder_destroy(game, frame.at(0));
+        func_08A83160(game, &local_4, draw.a1, draw.v0, 0u);
+        if (result_slot != address_of(local_4)) gt_core_holder_reset(game, result_slot, local_4);
+        gt_core_holder_destroy(game, &local_4);
+        return gt_core_holder_destroy(game, &local_0);
     }
-    const s32 low = signed_of(member_number(game, frame.at(0x14), argv));
-    const s32 high = signed_of(member_number(game, frame.at(0x10), argv + 4u));
-    func_08A38038(game, frame.at(8), holder);  // the cast of self
-    const Ptr<Object_08A38540_self> self = word(game, frame.at(8));
+    const s32 low = signed_of(member_number(game, address_of(local_14), argv));
+    const s32 high = signed_of(member_number(game, address_of(local_10), argv + 4u));
+    func_08A38038(game, &local_8, holder);  // the cast of self
+    const Ptr<Object_08A38540_self> self = local_8;
     if (self == 0u) gt_core_null_object_check(game);
     const float mixed = func_08B1EFBC(game, address_of(self->f14), static_cast<float>(low), static_cast<float>(high));
     const u32 whole = truncated_word(mixed);
     float_before(game, float_of(whole));
-    adhoc_new_integer_object(game, frame.at(0xC), whole);
-    if (result_slot != frame.at(0xC)) gt_core_holder_reset(game, result_slot, word(game, frame.at(0xC)));
-    gt_core_holder_destroy(game, frame.at(0xC));
-    return gt_core_holder_destroy(game, frame.at(8));
+    adhoc_new_integer_object(game, address_of(local_C), whole);
+    if (result_slot != address_of(local_C)) gt_core_holder_reset(game, result_slot, local_C);
+    gt_core_holder_destroy(game, &local_C);
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 // sceSasSetEffect(core, first, second) behind the guard.

@@ -279,9 +279,10 @@ GT_FUNCTION(0x08B20968u, func_08B20968, Word, (Game &game, Ptr<Object_08B20968> 
 // func_08B20A54(a, b, c) -> the word func_08B209C4(a, b, &word) leaves in a local initialised to c.
 GT_FUNCTION(0x08B20A54u, func_08B20A54, Word, (Game &game, Ptr<Object_08B209C4> a0, Ptr<u8> a1, u32 a2)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a2);
-    (void)func_08B209C4(game, a0, a1, frame.at(0u));
-    return word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = a2;
+    (void)func_08B209C4(game, a0, a1, &local_0);
+    return local_0;
 }
 
 // func_08B20BA0(u16 header[13]): header = {28, 0 × 12} with header[4] = 1; returns 1.

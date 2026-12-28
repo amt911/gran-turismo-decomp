@@ -51,9 +51,10 @@ using namespace st_08B71DC8;
 // a 64-bit mantissa; classes below 3 and negative exponents give 0.
 GT_FUNCTION(0x08B71DC8u, func_08B71DC8, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x30u);
-    put(game, frame.at(0u), low);
-    put(game, frame.at(4u), high);
-    func_08B72314(game, frame.at(0u), frame.at(8u));
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    local_0.f0 = low;
+    local_0.f4 = high;
+    func_08B72314(game, &local_0, frame.at(8u));
     const u32 kind = word(game, frame.at(8u));
     if (kind == 2u || kind < 2u) {
         return 0u;
@@ -123,11 +124,13 @@ GT_FUNCTION(0x08B71F2Cu, func_08B71F2C, Void, (Game &game, Ptr<Object_08B71F2C> 
 // bits 3-10 of self+0x10: 1 when the right key is below the left one, -1 when above, 0 when equal.
 GT_FUNCTION(0x08B760A8u, func_08B760A8, Word, (Game &game, Ptr<Object_08B760A8> self, Ptr<Object_08B760A8_1> left, Ptr<Object_08B760A8_2> right)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 column = func_08B75EDC(game, bit_field(self->f10, 3u, 8u), self);
-    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(left->f8), frame.at(0u));
-    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(right->f8), frame.at(4u));
-    const u32 left_key = word(game, frame.at(0u));
-    const u32 right_key = word(game, frame.at(4u));
+    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(left->f8), address_of(local_0));
+    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(right->f8), address_of(local_4));
+    const u32 left_key = local_0;
+    const u32 right_key = local_4;
     if (right_key < left_key) {
         return 1u;
     } else if (left_key < right_key) {
@@ -201,7 +204,8 @@ GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
 // the index (bit 8 when flag 8 is set), `id` and four method pointers. Returns the record or 0.
 GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 id, Ptr<Object_08B77F84_2> name)) {
     GT_FRAME(0x20u);
-    const u32 index = func_08B785BC(game, object, name, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    const u32 index = func_08B785BC(game, object, name, &local_0);
     if (index == 0u) {
         return 0u;
     }
@@ -211,7 +215,7 @@ GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 
     }
     const u32 type = static_cast<u32>(static_cast<s32>(static_cast<s16>(index)));
     record->fC = type;
-    if ((word(game, frame.at(0u)) & 8u) != 0u) record->fC = type | 0x100u;
+    if ((local_0 & 8u) != 0u) record->fC = type | 0x100u;
     record->f20 = 0x08B7B6F0u;
     record->f24 = 0x08B7B780u;
     record->fE = id;
@@ -225,7 +229,8 @@ GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 
 // flag 0x100 also runs 0x08B789A4. Returns the entry, or 0 when any step fails.
 GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, Ptr<Object_08B7865C> object, u32 path, Ptr<Object_08B77F84_2> name)) {
     GT_FRAME(0x30u);
-    const u32 flags = func_08B785BC(game, address_of(object->f0), name, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    const u32 flags = func_08B785BC(game, address_of(object->f0), name, &local_0);
     if (flags == 0u) {
         return 0u;
     }
@@ -233,7 +238,7 @@ GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, Ptr<Object_08B7865C> 
     if (entry == 0u) {
         return 0u;
     }
-    const u32 handle = func_08B7A2C8(game, object, path, word(game, frame.at(0u)), 0x1B6u);
+    const u32 handle = func_08B7A2C8(game, object, path, local_0, 0x1B6u);
     if (signed_of(handle) < 0) {
         entry->fC = 0u;
         return 0u;

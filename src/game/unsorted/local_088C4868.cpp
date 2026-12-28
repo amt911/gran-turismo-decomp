@@ -80,6 +80,7 @@ GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
 // at +0x18), combines them as floats and assigns the resulting string to `destination`.
 GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, Ptr<Object_08A8B4E4> self, u32 destination, u32, Ptr<Object_08A8B4E4_3> source_slot)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
 
     Ptr<Object_08A8B4E4_source> source = source_slot->f0;
     if (source == 0u) gt_core_null_object_check(game);
@@ -99,9 +100,9 @@ GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, Ptr<Object_08A8B4E4> 
 
     const float combined = func_08B6728C(game, first, second);
     const u64 value = func_08B70F28(game, combined);
-    func_08A8B098(game, frame.at(0u), 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A8B098(game, &local_0, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls 0x08ACB4F8 on the object, then releases the member at +4.

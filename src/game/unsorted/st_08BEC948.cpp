@@ -52,6 +52,8 @@ using namespace st_08BEC948;
 // destroys the stack holder.
 GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> self, u32 out, Ptr<Object_08BEC948_2> pointer, u32, u32 a4)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08BE90D8_1, local_4, 4u);
     const u32 prepared = func_08AA2A30(game, a4);
     const u32 member = self->f18;
     const u32 object = pointer->f0;
@@ -64,11 +66,11 @@ GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> 
     const Ptr<Object_08BEC948_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_offset) : second_offset;
     const Ptr<Object_08BEC948_pair> pair = call_pointer(game, second_function, {second_target, prepared}).v0;
-    put_float(game, frame.at(4u), pair->f0);
-    put_float(game, frame.at(8u), pair->f4);
-    func_08BE90D8(game, frame.at(0u), frame.at(4u));
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    local_4.f0 = pair->f0;
+    local_4.f4 = pair->f4;
+    func_08BE90D8(game, address_of(local_0), &local_4);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Looks up the string at argument 1 in the tree of argument 0 (header at +4, root at +8; node key at +0x10, length at -0xC of
@@ -76,6 +78,8 @@ GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> 
 GT_FUNCTION(0x08C00EB8u, func_08C00EB8, Word, (Game &game, Ptr<Object_08C00EB8> tree, Ptr<Object_08C00EB8_1> key)) {
     const Ptr<Object_08C00EB8_result> header = address_of(tree->f4);
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     Ptr<Object_08C00EB8_result> node = tree->f4.f4;
     Ptr<Object_08C00EB8_result> best = header;
     if (node != 0u) {
@@ -84,8 +88,8 @@ GT_FUNCTION(0x08C00EB8u, func_08C00EB8, Word, (Game &game, Ptr<Object_08C00EB8> 
             const Ptr<Object_08838DA8_1> node_text = node->f10;
             const u32 node_length = word(game, node_text - 0xCu);
             const u32 wanted_length = word(game, wanted - 0xCu);
-            put(game, frame.at(4u), node_length);
-            put(game, frame.at(0u), wanted_length);
+            local_4 = node_length;
+            local_0 = wanted_length;
             const u32 common = wanted_length < node_length ? wanted_length : node_length;
             s32 order = signed_of(node_length - wanted_length);
             const s32 compared = signed_of(gt_libc_memcmp(game, node_text, wanted, common));
@@ -104,8 +108,8 @@ GT_FUNCTION(0x08C00EB8u, func_08C00EB8, Word, (Game &game, Ptr<Object_08C00EB8> 
         const u32 wanted_length = word(game, wanted - 0xCu);
         const Ptr<Object_08838DA8_1> best_text = best->f10;
         const u32 node_length = word(game, best_text - 0xCu);
-        put(game, frame.at(0u), wanted_length);
-        put(game, frame.at(4u), node_length);
+        local_0 = wanted_length;
+        local_4 = node_length;
         const u32 common = wanted_length < node_length ? wanted_length : node_length;
         s32 order = signed_of(wanted_length - node_length);
         const s32 compared = signed_of(gt_libc_memcmp(game, wanted, best_text, common));

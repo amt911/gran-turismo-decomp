@@ -68,6 +68,7 @@ GT_FUNCTION(0x088F6878u, func_088F6878, Void, (Game &game, Ptr<Vector3> out, flo
 // 0x08A948A8(target, second's +0x3C). Missing objects report 0x08CB211C / 0x08CB2180.
 GT_FUNCTION(0x08A94DE0u, func_08A94DE0, Word, (Game &game, u32, u32 source, u32 count, Ptr<Object_08A94DE0_3> arguments)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08A94DE0_slot_target_of, local_0, 0u);
     auto ask = [&](u32 object, u32 offset, bool with_zero) -> u32 {
         if (object == 0u) gt_core_null_object_check(game);
         return with_zero ? call_virtual(game, object, offset, {object, 0u}).v0
@@ -80,23 +81,23 @@ GT_FUNCTION(0x08A94DE0u, func_08A94DE0, Word, (Game &game, u32, u32 source, u32 
     };
     if (count == 1u) {
         if (ask(arguments->f0, 0xD4u, false) == 0u) return 0u;
-        func_08A94DA0(game, frame.at(0u), source);
-        const Ptr<Object_08A94DE0_target_v2> target = target_of(frame.at(0u));
+        func_08A94DA0(game, &local_0.f0, source);
+        const Ptr<Object_08A94DE0_target_v2> target = target_of(&local_0);
         const u32 apply = target->f0->fE0;
         const u32 a = ask(arguments->f0, 0xDCu, true);
         const u32 b = ask(arguments->f0, 0xD8u, false);
         call_pointer(game, apply, {target, 0u, a, b});
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0.f0);
     }
     if (count != 2u) return 2u;
-    const u32 slot = frame.at(0x4u);
-    func_08A94DA0(game, slot, source);
-    u32 target = target_of(slot);
+    GT_LOCAL(Object_08A94DE0_slot_target_of, slot, 4u);
+    func_08A94DA0(game, &slot.f0, source);
+    u32 target = target_of(&slot);
     Ptr<Object_08A94DE0_target_v3>(target)->f20 = ask(arguments->f0, 0x3Cu, false);
-    target = target_of(slot);
+    target = target_of(&slot);
     const u32 second = ask(arguments->f4, 0x3Cu, false);
     func_08A948A8(game, target, second);
-    return gt_core_holder_destroy(game, slot);
+    return gt_core_holder_destroy(game, &slot.f0);
 }
 
 } // namespace gt::game

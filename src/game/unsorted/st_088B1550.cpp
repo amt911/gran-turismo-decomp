@@ -159,6 +159,7 @@ GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, Ptr<Object_088B1C94> 
 // factor at +0x300 when it is not 0) into +0x308, then resets +0x310 and runs 0x08BB0C98 over the range at +0x2E4..+0x2EC.
 GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, Ptr<Object_088B16E0> object)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB0C98_2, local_0, 0u);
     const u32 armed = u8_at(game, object + 0x328u);
     if (armed == 0u) {
         return 0u;
@@ -180,9 +181,9 @@ GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, Ptr<Object_088B16E0> 
     func_088B4080(game, address_of(object->f310), 1u);
     const Ptr<Object_08BB0C98_1> end = object->f2EC;
     const Ptr<Object_08BB0C98_1> begin = object->f2E4.f0;
-    put(game, frame.at(0u), 0x088B4938u);
-    put(game, frame.at(4u), 0u);
-    return static_cast<u32>(func_08BB0C98(game, address_of(begin->f0[0u]), end, frame.at(0u)));
+    local_0.f0 = 0x088B4938u;
+    local_0.f4 = 0u;
+    return static_cast<u32>(func_08BB0C98(game, address_of(begin->f0[0u]), end, &local_0));
 }
 
 // 0x088B3C40 with (1, 0xFFFF).

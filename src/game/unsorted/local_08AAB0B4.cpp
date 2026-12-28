@@ -33,7 +33,10 @@ void release_string(Game &game, u32 slot) {
 // self is the record object; out is passed to func_08AA9B68 before func_08AA97D4(self).
 GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> self, u32 out)) {
     GT_FRAME(0x60u);
-    put(game, frame.at(0x24u), out);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    local_24 = out;
     const auto stream = [&] {
         const Ptr<Object_08A71B00> object = self->f4;
         if (object == 0u) gt_core_null_object_check(game);
@@ -56,43 +59,43 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
         }
         const Ptr<Object_0896BF44> map = address_of(self->f8);
         const Ptr<Object_08AA97D4_node> end = self + 0xCu;
-        const u32 key = frame.at(0xCu);
+        GT_LOCAL(u32[3], key, 0xCu);
         if (count != 0u) put(game, frame.at(0x28u), end);
         for (u32 i = 0; i < count; ++i) {
             const Ptr<Object_08A71B00> source = stream();
-            func_08C33360(game, key, source);
+            func_08C33360(game, &key[0], source);
             const u32 value = number();
-            const Ptr<Object_08B5F174> found = func_08C316C8(game, map, key);
+            const Ptr<Object_08B5F174> found = func_08C316C8(game, map, pointer_cast<Object_08C316C8_1>(&key[0]));
             if (found == word(game, frame.at(0x28u))) {
                 const Ptr<Object_08C312D4> node = static_cast<u32>(func_08B62344(game, 0xCu));
                 put(game, frame.at(0x20u), node);
                 node->f8 = value;
                 node->f4 = 0u;
                 node->f0 = 0x08CD5368u;
-                const Ptr<Object_08B5F174> position = func_08C31D6C(game, map, key);
+                const Ptr<Object_08B5F174> position = func_08C31D6C(game, map, &key[0]);
                 Ptr<Object_08B5F174> entry = position;
                 bool insert = position == found;
                 if (!insert) {
-                    const Ptr<Object_08838DA8_1> mine = word(game, key);
+                    const Ptr<Object_08838DA8_1> mine = key[0];
                     const Ptr<Object_08838DA8_1> theirs = position->f10.f0;
                     const u32 my_length = word(game, mine - 0xCu);
                     const u32 their_length = word(game, theirs - 0xCu);
-                    put(game, frame.at(0x10u), my_length);
-                    put(game, frame.at(0x14u), their_length);
+                    key[1] = my_length;
+                    key[2] = their_length;
                     const u32 shorter = their_length < my_length ? their_length : my_length;
                     const u32 compared = gt_libc_memcmp(game, mine, theirs, shorter);
                     const u32 order = compared != 0u ? compared : my_length - their_length;
                     insert = static_cast<s32>(order) < 0;
                 }
                 if (insert) {
-                    func_08B88F44(game, frame.at(0x18u), key);
+                    func_08B88F44(game, frame.at(0x18u), &key[0]);
                     put(game, frame.at(0x1Cu), 0u);
                     entry = func_08C335FC(game, map, position, frame.at(0x18u));
                     release_string(game, frame.at(0x18u));
                 }
                 entry->f10.f4 = word(game, frame.at(0x20u));
             }
-            release_string(game, key);
+            release_string(game, address_of(key[0]));
         }
     } else if (version < 0xEu) {
         func_08AAA2C0(game, self);
@@ -108,23 +111,23 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
         const Ptr<Object_08C30F28> vector = address_of(self->f38);
         const Ptr<Object_08AA6178_1> begin = vector->f0;
         const u32 size = (vector->f4 - begin) >> 2u;
-        put(game, frame.at(4u), 0x08D74FDCu);
+        local_4 = 0x08D74FDCu;
         if (count < size)
             func_08C311E0(game, vector, begin + count * 4u, self->f38.f4);
         else
-            func_08C30F28(game, vector, self->f38.f4, count - size, frame.at(4u));
-        release_string(game, frame.at(4u));
+            func_08C30F28(game, vector, self->f38.f4, count - size, &local_4);
+        release_string(game, address_of(local_4));
         for (u32 i = 0; i < count; ++i) {
             const u32 slot = self->f38.f0 + i * 4u;
             const Ptr<Object_08A71B00> source = stream();
-            func_08C33360(game, frame.at(8u), source);
-            func_08B855E0(game, slot, frame.at(8u));
-            release_string(game, frame.at(8u));
+            func_08C33360(game, &local_8, source);
+            func_08B855E0(game, slot, &local_8);
+            release_string(game, address_of(local_8));
         }
         object = stream();
         virtual_call(object, 0x114u, {object, saved});
     }
-    func_08AA9B68(game, self, word(game, frame.at(0x24u)));
+    func_08AA9B68(game, self, local_24);
     func_08AA97D4(game, self);
 }
 

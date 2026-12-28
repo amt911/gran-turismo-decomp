@@ -69,16 +69,17 @@ GT_FUNCTION(0x08A97534u, func_08A97534, DoubleWord, (Game &game, Ptr<Object_08A9
 // virtual +0x30, stores (result != 0) at handle+0x14 and destroys the handle. v0 is that flag, or 1 for any other mode.
 GT_FUNCTION(0x08A978D4u, func_08A978D4, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A978D4_3> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {
-        func_08A97894(game, frame.at(0u), a1);
-        const Ptr<Object_08A978D4_handle> handle = word(game, frame.at(0u));
+        func_08A97894(game, &local_0, a1);
+        const Ptr<Object_08A978D4_handle> handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 result = call_virtual(game, object, 0x30u, {object}).v0;
         const u32 flag = result != 0u ? 1u : 0u;
         handle->f14 = flag;
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;
 }

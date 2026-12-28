@@ -20,6 +20,8 @@ using namespace structured;
 // string; returns what the last call leaves in v0 (the shared empty string address 0x08D74FD0 is in v0 on the early exits).
 GT_FUNCTION(0x08A430A8u, func_08A430A8, Void, (Game &game, Ptr<Object_08A430A8> self, Ptr<u32> a1, Ptr<u32> source)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u8, local_8, 8u);
     const Ptr<Object_0896BF44> list = address_of(self->f2C);
     const u32 text = frame.at(0xCu);
     const u32 holder = frame.at(0x10u);
@@ -33,8 +35,8 @@ GT_FUNCTION(0x08A430A8u, func_08A430A8, Void, (Game &game, Ptr<Object_08A430A8> 
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
     put(game, frame.at(0x24u), high);
-    put(game, frame.at(0x4u), low);
-    put8(game, frame.at(0x8u), u8_at(game, frame.at(0x24u)));
+    local_4 = low;
+    local_8 = u8_at(game, frame.at(0x24u));
     put(game, frame.at(0x20u), low);
     gt_core_holder_destroy(game, holder);
     const u32 chars = word(game, text);

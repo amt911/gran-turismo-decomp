@@ -40,29 +40,34 @@ u32 move_holder_010(Game &game, u32 destination, u32 holder) {
 // coming from the context of `source`, and assigns the array to `destination`.
 GT_FUNCTION(0x088330DCu, MOrganizer_getCarBestOrderList, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x30u);
-    const u32 context = script_context_010(game, frame.at(4u), source);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    const u32 context = script_context_010(game, address_of(local_4), source);
     const Ptr<Object_088936D4> member = func_0885EE58(game, context);
     const Ptr<Object_088330DC_table> table = func_08893768(game, member);
     const s32 count = table->f6;
-    func_08A98C1C(game, frame.at(8u), static_cast<u32>(count));
+    func_08A98C1C(game, &local_8, static_cast<u32>(count));
     for (s32 index = 0; index < count; ++index) {
-        const Ptr<Object_088330DC_array> array = word(game, frame.at(8u));
+        const Ptr<Object_088330DC_array> array = local_8;
         const u32 value = static_cast<u32>(table->f560[index]);
         const u32 element = array->f14 + static_cast<u32>(index) * 4u;
-        adhoc_new_integer_object(game, frame.at(0u), value);
-        move_holder_010(game, element, frame.at(0u));
+        adhoc_new_integer_object(game, address_of(local_0), value);
+        move_holder_010(game, element, address_of(local_0));
     }
-    return move_holder_010(game, destination, frame.at(8u));
+    return move_holder_010(game, destination, address_of(local_8));
 }
 
 // Stores in `destination` an integer object with what 0x088D698C reads for the context of `source`.
 GT_FUNCTION(0x08833FCCu, MOrganizer_getDriverDebugFlag, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0881B068> context = script_context_010(game, frame.at(4u), source);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    const Ptr<Object_0881B068> context = script_context_010(game, address_of(local_4), source);
     func_0885EDF8(game, context);
     const u32 value = func_088D698C(game);
-    adhoc_new_integer_object(game, frame.at(0u), value);
-    return move_holder_010(game, destination, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), value);
+    return move_holder_010(game, destination, address_of(local_0));
 }
 
 // Reads a range (offset, length, position) of `file` that must lie in [lower, lower + span] and copies it from `stream`
@@ -71,14 +76,16 @@ GT_FUNCTION(0x08833FCCu, MOrganizer_getDriverDebugFlag, Word, (Game &game, u32 d
 GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream, u32 lower, u32 span, Ptr<u8> flag)) {
     constexpr u32 failure = 0xFFFFFFFFu;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (flag != 0u) *flag = 0u;
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
+    local_0 = 0u;
+    local_4 = 0u;
     put(game, frame.at(8u), 0u);
-    const GuestResult status = call_address(game, 0x08C7AD00u, {file, frame.at(0u), frame.at(4u), frame.at(8u)});
+    const GuestResult status = call_address(game, 0x08C7AD00u, {file, address_of(local_0), address_of(local_4), frame.at(8u)});
     if (static_cast<s32>(status.v0) < 0) return failure;
-    const u32 offset = word(game, frame.at(0u));
-    const u32 length = word(game, frame.at(4u));
+    const u32 offset = local_0;
+    const u32 length = local_4;
     const u32 upper = span + lower;
     if (offset == 0u || length == 0u) return 0u;
     if (offset < lower || offset >= upper || offset + length < lower || offset + length > upper) return failure;
@@ -89,15 +96,15 @@ GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream,
     if (static_cast<s32>(position) < 0) return failure;
     const u32 position_high = 0u;
     if (size_high == position_high && position >= size_low) return failure;
-    if (s32_at(game, frame.at(4u)) <= 0) return 0u;
+    if (s32_at(game, address_of(local_4)) <= 0) return 0u;
     const GuestResult sought = call_virtual(game, stream, 0x14u, {stream, 0u, position, position_high});
     if (static_cast<s32>(sought.v1) < 0) return failure;
-    const u32 wanted_offset = word(game, frame.at(0u));
-    const u32 wanted_length = word(game, frame.at(4u));
+    const u32 wanted_offset = local_0;
+    const u32 wanted_length = local_4;
     const u32 got = call_virtual(game, stream, 0x10u, {stream, wanted_offset, wanted_length}).v0;
     const s32 count = static_cast<s32>(got);
     if (count < 0) return failure;
-    if (flag != 0u && count < s32_at(game, frame.at(4u))) *flag = 1u;
+    if (flag != 0u && count < s32_at(game, address_of(local_4))) *flag = 1u;
     if (count > 0 && static_cast<s32>(call_address(game, 0x08C7ACC8u, {file, got}).v0) < 0) return failure;
     return got;
 }

@@ -21,6 +21,7 @@ using namespace structured;
 // (object, frame, length + 0x10, 3, 1, 0), then 0x08B2F950(object, request) and returns 1.
 GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 first_word, Ptr<u8> data, u32 length)) {
     GT_FRAME(0x2E0u);
+    GT_LOCAL(Object_0880D054_2, local_10, 0x10u);
     if (length >= 0x101u) {
         return 0u;
     }
@@ -32,10 +33,10 @@ GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> 
         return 0u;
     }
     const u32 request = frame.at(0x110u);
-    const u32 payload = frame.at(0x1B8u);
+    GT_LOCAL(Object_0880D054_2, payload, 0x1B8u);
     gt_libc_memset(game, request, 0u, 0x1A8u);
     put(game, request, first_word);
-    if (positive && data != 0u) gt_libc_memcpy(game, payload, data, length);
+    if (positive && data != 0u) gt_libc_memcpy(game, &payload, data, length);
     put(game, frame.at(0x11Cu), word(game, object + 0xA4u));
     put(game, frame.at(0x114u), length);
     put(game, frame.at(0x118u), word(game, object + 0xA0u));
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> 
     put(game, frame.at(0xCu), stamp_high);
     put(game, frame.at(0x1B0u), stamp_low);
     put(game, frame.at(0x1B4u), stamp_high);
-    gt_libc_memcpy(game, frame.at(0x10u), payload, stored_length);
+    gt_libc_memcpy(game, &local_10, &payload.f0[0], stored_length);
     const u32 total = word(game, frame.at(4u)) + 0x10u;
     if (func_08B308FC(game, object, frame.at(0u), total, 3u, 1u, 0u) == 0u) {
         return 0u;
@@ -198,10 +199,11 @@ GT_FUNCTION(0x08B329D8u, func_08B329D8, Word, (Game &game, u32 phase, u32 priori
 GT_FUNCTION(0x08B33080u, func_08B33080, Void, (Game &game, Ptr<Object_08B33080> self)) {
     const u32 sub = self + 4u;
     GT_FRAME(0x20u);
-    func_08B332DC(game, frame.at(0u));
+    GT_LOCAL(Object_08B332DC, local_0, 0u);
+    func_08B332DC(game, &local_0);
     func_08B34D40(game, sub);
-    const u32 first = word(game, frame.at(0u));
-    const u32 second = word(game, frame.at(4u));
+    const u32 first = local_0.f0;
+    const u32 second = local_0.f4;
     self->f10 = second;
     self->fC = first;
     func_08B34D80(game, sub);

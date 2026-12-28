@@ -1,4 +1,5 @@
 // Functions from 088B4000 on, in address order.
+#include "gt/types/08BB.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/shared.hpp"
@@ -23,9 +24,10 @@ using namespace structured;
 GT_FUNCTION(0x088B4080u, func_088B4080, Void, (Game &game, Ptr<Object_088B3D38> self, u32 a1)) {
     if ((a1 & 255u) == 0u && u8_at(game, self + 19u) == 0u) return;
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), 0xFFFFFFFFu);
+    GT_LOCAL(Object_08BB16EC_2, local_0, 0u);
+    local_0.f0 = 0xFFFFFFFFu;
     const Ptr<s8> begin = self->f0;
-    (void)func_08BB16EC(game, pointer_cast<u8>(begin), begin + self->f4, frame.at(0u));
+    (void)func_08BB16EC(game, pointer_cast<u8>(begin), begin + self->f4, &local_0);
     (void)gt_libc_memset(game, self->f8.f0, 0u, ((self->f8.f4 + 31u) >> 5) << 2);
     put8(game, self + 19u, 0u);
     self->f10 = 0u;
@@ -929,6 +931,7 @@ GT_FUNCTION(0x088B6C1Cu, func_088B6C1C, Word, (Game &game, Ptr<Object_088B5DA4> 
 // 0x8000 = pi).
 GT_FUNCTION(0x088B6E08u, func_088B6E08, Float, (Game &game, Ptr<Object_088B6E08> a, Ptr<Object_088B6E08_1> b, Ptr<Object_088B5DA4> course)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_088B5E24, local_8, 8u);
     put16(game, frame.at(6u), b->f2);
     put8(game, frame.at(5u), b->f1);
     put8(game, frame.at(4u), b->f0);
@@ -938,12 +941,12 @@ GT_FUNCTION(0x088B6E08u, func_088B6E08, Float, (Game &game, Ptr<Object_088B6E08>
     put8(game, frame.at(0u), a->f0);
     const Ptr<Object_088B6E08_from> from = func_088B6698(game, course, frame.at(0u));
     const float tx = to->f0, ty = to->f4;
-    put_float(game, frame.at(8u), tx);
-    put_float(game, frame.at(12u), ty);
-    put_float(game, frame.at(8u), tx - from->f0);
-    put_float(game, frame.at(12u), ty - from->f4);
-    const u32 heading = func_088B5E24(game, frame.at(8u));
-    const float dx = float_at(game, frame.at(8u)), dy = float_at(game, frame.at(12u));
+    local_8.f0 = tx;
+    local_8.f4 = ty;
+    local_8.f0 = tx - from->f0;
+    local_8.f4 = ty - from->f4;
+    const u32 heading = func_088B5E24(game, &local_8);
+    const float dx = local_8.f0, dy = local_8.f4;
     const auto turn = static_cast<s16>(heading - a->f2);
     float cost = func_08B49D7C(game, hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy));
     const float low = -course->f84;

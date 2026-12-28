@@ -30,7 +30,7 @@ void copy_blocks(Runtime &rt, u32 source, u32 target) {
 // Opens two resources named by templates on the stack, then builds the two objects that use them.
 GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> self)) {
     GT_FRAME(0x70u);
-    const u32 error = frame.at(0x00u);
+    GT_LOCAL(u32, error, 0u);
     const u32 first_request = frame.at(0x04u);
     const u32 second_request = frame.at(0x30u);
 
@@ -54,14 +54,14 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
     put(game, second_request + 0x24u, last4);
     put(game, second_request, self);
 
-    const u32 first_handle = call_address(game, 0x08C7AC98u, {first_request, error}).v0;
-    u32 status = word(game, error);
+    const u32 first_handle = call_address(game, 0x08C7AC98u, {first_request, address_of(error)}).v0;
+    u32 status = error;
     self->f0 = first_handle;
     if (status != 0u) {
         return;
     }
-    const u32 second_handle = call_address(game, 0x08C7AC98u, {second_request, error}).v0;
-    status = word(game, error);
+    const u32 second_handle = call_address(game, 0x08C7AC98u, {second_request, address_of(error)}).v0;
+    status = error;
     self->f4 = second_handle;
     if (status != 0u) {
         return;

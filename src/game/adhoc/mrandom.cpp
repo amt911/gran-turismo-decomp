@@ -53,8 +53,10 @@ u32 integer_argument(Game &game, u32 holder, u32 argument) {
 GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08A38170_2> argv)) {  // today: GetValue
     if (signed_of(argc) <= 1) return;
     GT_FRAME(0x40u);
-    const u32 lo = integer_argument(game, frame.at(0x10u), argv);
-    const u32 hi = integer_argument(game, frame.at(0xCu), argv + 4u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    const u32 lo = integer_argument(game, address_of(local_10), argv);
+    const u32 hi = integer_argument(game, address_of(local_C), argv + 4u);
     if (argc == 2u) {
         const float span = static_cast<float>(signed_of(hi - lo));
         const float drawn = func_08B1ECFC(game, span) + static_cast<float>(signed_of(lo));
@@ -63,9 +65,9 @@ GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 ar
     }
     const u32 seed = argv->f8;
     if (seed == 0u) gt_core_null_object_check(game);
-    const u32 state = frame.at(0x4u);
-    put(game, state, to_int(game, seed));
-    const float drawn = func_08BB9130(game, state, static_cast<float>(signed_of(lo)), static_cast<float>(signed_of(hi)));
+    GT_LOCAL(u32, state, 4u);
+    state = to_int(game, seed);
+    const float drawn = func_08BB9130(game, address_of(state), static_cast<float>(signed_of(lo)), static_cast<float>(signed_of(hi)));
     return_integer(game, result, frame.at(0x0u), truncated_word(drawn));
 }
 

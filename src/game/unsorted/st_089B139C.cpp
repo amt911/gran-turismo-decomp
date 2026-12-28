@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089B139C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089E.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089B.hpp"
@@ -79,6 +80,9 @@ GT_FUNCTION(0x089B17B8u, func_089B17B8, Void, (Game &game, Ptr<Object_08809BB0_1
 // with 1.0 to 0x08968F20 and, as two rows, to 0x089E0550; finishes with 0x089E0620(object, a1).
 GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> object, Ptr<Object_08809BB0_1> option)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08968F20_1, local_0, 0u);
+    GT_LOCAL(Object_089E0550_2, local_8, 8u);
+    GT_LOCAL(Object_089E0550_2, local_10, 0x10u);
     const u32 handle = object->f22C;
     if (handle == 0u) {
         object->f234 = 0u;
@@ -88,16 +92,16 @@ GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> 
         const float fetched = call_address(game, flag != 0u ? 0x08A38BE0u : 0x08A38C1Cu, {handle}).f0;
         object->f234 = std::bit_cast<u32>(fetched);
     }
-    put_float(game, frame.at(0u), float_of(object->f234));
-    put_float(game, frame.at(4u), 1.0f);
-    func_08968F20(game, object, frame.at(0u));
+    local_0.f0 = float_of(object->f234);
+    local_0.f4 = 1.0f;
+    func_08968F20(game, object, &local_0);
     const float value = float_of(object->f234);
-    put_float(game, frame.at(0x10u), value);
-    put_float(game, frame.at(8u), value);
-    put_float(game, frame.at(0x14u), 1.0f);
-    put(game, frame.at(0xCu), 0u);
-    func_089E0550(game, pointer_cast<Object_08966878>(object), 1u, frame.at(8u));
-    func_089E0550(game, pointer_cast<Object_08966878>(object), 2u, frame.at(0x10u));
+    local_10.f0 = value;
+    local_8.f0 = value;
+    local_10.f4 = 1.0f;
+    bits(local_8.f4) = 0u;
+    func_089E0550(game, pointer_cast<Object_08966878>(object), 1u, &local_8);
+    func_089E0550(game, pointer_cast<Object_08966878>(object), 2u, &local_10);
     return func_089E0620(game, object, option);
 }
 
@@ -105,13 +109,13 @@ GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> 
 // word is 0), stores it in the member and destroys the temporary.
 GT_FUNCTION(0x089B49ACu, func_089B49AC, Word, (Game &game, u32 self, Ptr<Object_089B49AC_1> record)) {
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(0u);
+    GT_LOCAL(u32, temporary, 0u);
     const u32 member = self + 0x22Cu;
     const u32 first_word = record->f0;
-    if (first_word == 0u) func_08A39198(game, temporary, 0x08CF6ED8u);
-    else func_08A391F0(game, temporary, record);
-    if (member != temporary) gt_core_holder_reset(game, member, word(game, temporary));
-    return gt_core_holder_destroy(game, temporary);
+    if (first_word == 0u) func_08A39198(game, &temporary, 0x08CF6ED8u);
+    else func_08A391F0(game, &temporary, record);
+    if (member != address_of(temporary)) gt_core_holder_reset(game, member, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Forwards to the virtual function at slot +0x19C of the object.

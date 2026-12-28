@@ -1,4 +1,6 @@
 // Functions from 08BB8000 on, in address order.
+#include "gt/types/08AF.hpp"
+#include "gt/types/08B5.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088C.hpp"
@@ -1273,11 +1275,14 @@ GT_FUNCTION(0x08BBA854u, func_08BBA854, Void, (Game &game, u32 dest, u32 count, 
 
 GT_FUNCTION(0x08BBAA74u, func_08BBAA74, Void, (Game &game, Ptr<Object_08BBAA74> self, u32 actor)) {
     GT_FRAME(0x160u);
+    GT_LOCAL(Object_08B55140_2, local_C, 0xCu);
+    GT_LOCAL(Object_08AF52E4_2, local_3C, 0x3Cu);
+    GT_LOCAL(Object_08B4B114_1, local_80, 0x80u);
     if (self->f8 == 0u) {
         return;
     }
-    func_08B56790(game, 1u, frame.at(0x3Cu), 0u, 0u);
-    func_08B55140(game, 0x65u, 0xDu, frame.at(0xCu));
+    func_08B56790(game, 1u, address_of(local_3C), 0u, 0u);
+    func_08B55140(game, 0x65u, 0xDu, &local_C);
     const float scale = float_at(game, 0x08CE9ECCu);
     const float limit = hot::psp_mul(scale, scale);
     const Ptr<float> position = func_08AF26F0(game, actor);
@@ -1315,22 +1320,22 @@ GT_FUNCTION(0x08BBAA74u, func_08BBAA74, Void, (Game &game, Ptr<Object_08BBAA74> 
             put(game, frame.at(0x110u), record + 0x24u);
             put(game, frame.at(0x104u), record + 0x28u);
             put(game, frame.at(0x100u), record + 0x2Cu);
-            func_08B4B114(game, frame.at(0x2Cu), frame.at(0x80u), point->x, point->y, point->z);
+            func_08B4B114(game, frame.at(0x2Cu), &local_80, point->x, point->y, point->z);
             const Ptr<Vector4> plane = word(game, frame.at(0x28u));
             put_float(game, frame.at(0u), point->x);
             const float sum = hot::psp_mul(plane->x, point->x) +
                               hot::psp_mul(plane->z, point->z);
             put_float(game, frame.at(4u), (-(sum + plane->w)) / plane->y);
             put_float(game, frame.at(8u), point->z);
-            const float gap = func_08AF52E4(game, plane, frame.at(0u), frame.at(0x3Cu));
+            const float gap = func_08AF52E4(game, plane, frame.at(0u), &local_3C);
             if (0.0f < gap) {
                 put(game, frame.at(0x104u), record + 0x28u);
                 put(game, frame.at(0x100u), record + 0x2Cu);
                 func_08B5894C(game, hot::psp_mul(gap, std::bit_cast<float>(0xBCA3D70Au)));
                 func_08B569A0(game);
-                func_08AF5394(game, frame.at(0xC0u), frame.at(0xCu), word(game, frame.at(0x28u)));
+                func_08AF5394(game, frame.at(0xC0u), pointer_cast<Vector3>(&local_C), word(game, frame.at(0x28u)));
                 func_08B566BC(game, frame.at(0xC0u));
-                func_08B566BC(game, frame.at(0x80u));
+                func_08B566BC(game, address_of(local_80));
                 func_08B56364(game, -record->f24, -record->f28, -record->f2C);
                 const u32 slot = (static_cast<u32>(s16_at(game, frame.at(0x1Cu))) << 1) + 1u;
                 func_08AF9E88(game, self->f8, slot, value, 0u);
@@ -1338,7 +1343,7 @@ GT_FUNCTION(0x08BBAA74u, func_08BBAA74, Void, (Game &game, Ptr<Object_08BBAA74> 
                 func_08B5894C(game, 0.0f);
             }
             func_08B569A0(game);
-            func_08B566BC(game, frame.at(0x80u));
+            func_08B566BC(game, address_of(local_80));
             func_08B56364(game, -float_at(game, word(game, frame.at(0x110u))), -float_at(game, word(game, frame.at(0x104u))), -float_at(game, word(game, frame.at(0x100u))));
             const u32 half_slot = static_cast<u32>(s16_at(game, frame.at(0x1Cu))) << 1;
             const Ptr<Object_088853F0_1> current = self->f8;
@@ -1710,6 +1715,7 @@ GT_FUNCTION(0x08BBBA34u, func_08BBBA34, Void, (Game &, u32 cursor, u32 last)) {
 // destroyed (func_08BBB6E8) and freed (func_08B35254), and begin / end / capacity updated.
 GT_FUNCTION(0x08BBBA44u, func_08BBBA44, Void, (Game &game, Ptr<Object_08BBB6F8> vector, Ptr<Object_08BBB6E8> position, Ptr<Object_08BBBA44_2> value)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     Ptr<Object_08BBB6E8> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {
@@ -1721,7 +1727,7 @@ GT_FUNCTION(0x08BBBA44u, func_08BBBA44, Void, (Game &game, Ptr<Object_08BBB6F8> 
         }
         vector->f4 = end + 4u;
         const u32 copy = u8_at(game, value) | u8_at(game, value + 1u) << 8 | u8_at(game, value + 2u) << 16 | u8_at(game, value + 3u) << 24;
-        put(game, frame.at(4u), copy);
+        local_4 = copy;
         const s32 count = signed_of((end - 4u) - position) >> 2;
         u32 to = end - 4u;
         u32 from = end - 4u;

@@ -37,16 +37,17 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty_cell = 0x08D74FD0u, 
 // Branches the routes do not take (checked against the asm by hand): an empty list (the answer of the first function is 0: only the base constructor ran).
 void register_names(Game &game, u32 self, u32 base, u32 first_function) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_4, 4u);
     call_address(game, base, {self});
     u32 node = call_address(game, first_function, {0u}).v0;
     if (node == 0u) return;
     for (;;) {
-        func_08B85EB8(game, frame.at(4u), word(game, node), frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), frame.at(4u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
+        func_08B88F44(game, frame.at(0x10u), &local_4);
         put(game, frame.at(0x14u), node);
         func_08BE9D90(game, self, frame.at(0x10u));
         release_cell(game, word(game, frame.at(0x10u)), frame.at(1u));
-        release_cell(game, word(game, frame.at(4u)), frame.at(0u));
+        release_cell(game, local_4, frame.at(0u));
         node = word(game, node + 0xCu);
         if (node == 0u) break;
     }

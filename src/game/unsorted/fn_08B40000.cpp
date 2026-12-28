@@ -269,6 +269,7 @@ GT_FUNCTION(0x08B4211Cu, func_08B4211C, Word, (Game &game, Ptr<Object_08B08450> 
 // and asks the second one through its virtuals. Returns 1 and sets byte +0xAD when it starts; 0 on refusal or if already started.
 GT_FUNCTION(0x08B4235Cu, func_08B4235C, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B4235C_1> setup)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08B3F7CC, local_0, 0u);
     if (object->fAD != 0u) return 0u;
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -308,11 +309,11 @@ GT_FUNCTION(0x08B4235Cu, func_08B4235C, Word, (Game &game, Ptr<Object_08B08450> 
     if (ready) {
         const u32 timeout = setup->f0;
         object->fB4 = timeout != 0u ? timeout : 0x4E20u;
-        func_08B3FA98(game, frame.at(0u));
+        func_08B3FA98(game, &local_0);
         const Ptr<Object_08B46270> record = object->fB0;
-        if (call_virtual(game, record, 0x40u, {record, object->fB4, frame.at(0u)}).v0 != 0u) {
+        if (call_virtual(game, record, 0x40u, {record, object->fB4, address_of(local_0)}).v0 != 0u) {
             gt_libc_memset(game, address_of(object->f990), 0u, 0x348u);
-            func_08B3F7CC(game, address_of(object->fBB8), frame.at(0u));
+            func_08B3F7CC(game, address_of(object->fBB8), &local_0);
             object->fAD = 1u;
             result = 1u;
         }
@@ -339,6 +340,7 @@ GT_FUNCTION(0x08B426A8u, func_08B426A8, Void, (Game &game, Ptr<Object_08B08450> 
 // +0x8DC table's entries whose +5 flag is set through 0x08B42618).
 GT_FUNCTION(0x08B43B3Cu, func_08B43B3C, Void, (Game &game, Ptr<Object_08B08450> holder, u32 key_argument, u32 key_low, u32 key_high)) {
     GT_FRAME(0x560u);
+    GT_LOCAL(Object_08B47B28, local_0, 0u);
     const Ptr<Object_08B46270> object = holder->fB0;
     const GuestResult first = call_virtual(game, object, 0x3Cu, {object, key_argument, key_low, key_high});
     const u32 answered = first.v0;
@@ -397,12 +399,12 @@ GT_FUNCTION(0x08B43B3Cu, func_08B43B3C, Void, (Game &game, Ptr<Object_08B08450> 
                                 func_08B3E65C(game, entry);
                                 entry->f18 = key_low;
                                 entry->f1C = key_high;
-                                func_08B47AB8(game, frame.at(0u));
-                                put(game, frame.at(0x14u), 0x4E29u);
-                                put(game, frame.at(8u), answered);
-                                put(game, frame.at(0xCu), tag);
-                                func_08B47AD4(game, frame.at(0u), entry->fC + 0x18u);
-                                const Ptr<Object_08B42850_record> built = func_08B47B40(game, frame.at(0u), 0u);
+                                func_08B47AB8(game, pointer_cast<u8>(&local_0));
+                                local_0.f14 = 0x4E29u;
+                                local_0.f8 = answered;
+                                local_0.fC = tag;
+                                func_08B47AD4(game, &local_0.f0, entry->fC + 0x18u);
+                                const Ptr<Object_08B42850_record> built = func_08B47B40(game, &local_0, 0u);
                                 built->f0 = 0u;
                                 built->f8 = 0u;
                                 built->fC = 0u;
@@ -416,7 +418,7 @@ GT_FUNCTION(0x08B43B3Cu, func_08B43B3C, Void, (Game &game, Ptr<Object_08B08450> 
                                 built->f14 = entry->f1C;
                                 built->f10 = entry->f18;
                                 gt_libc_memcpy(game, address_of(built->f18), address_of(entry->f58->f0[0u]), entry->fC);
-                                const u32 marker = u16_at(game, frame.at(0u));
+                                const u32 marker = local_0.f0;
                                 if (entry->f14 != 0u || entry->f15 != 0u) {
                                     func_08B42A90(game, holder, 0x4E29u, pointer_cast<u8>(built), marker, 0u, 1u, 0u, 0u);
                                 } else {
@@ -431,7 +433,7 @@ GT_FUNCTION(0x08B43B3Cu, func_08B43B3C, Void, (Game &game, Ptr<Object_08B08450> 
                                             if (item_tag != result) {
                                                 result = item->f5;
                                                 if (result != 0u)
-                                                    result = func_08B42618(game, holder, item, frame.at(0u), 1u);
+                                                    result = func_08B42618(game, holder, item, pointer_cast<Object_08B42618_2>(&local_0), 1u);
                                             }
                                             link = link->f8;
                                             if (link == 0u) break;

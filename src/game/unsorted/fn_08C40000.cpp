@@ -14,8 +14,9 @@ using namespace structured;
 // the range header is copied to the output. v0 = a0.
 GT_FUNCTION(0x08C40088u, func_08C40088, Word, (Game &game, Ptr<Object_08C40088> out, u32 begin, u32 end, Ptr<Object_08C40088_3> range)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 flag = range->f8;
-    put(game, frame.at(0u), flag);  // spilled before the other two header words are read
+    local_0 = flag;  // spilled before the other two header words are read
     const u32 table = range->f0;
     const u32 size = range->f4;
     u32 source = begin;
@@ -33,7 +34,7 @@ GT_FUNCTION(0x08C40088u, func_08C40088, Word, (Game &game, Ptr<Object_08C40088> 
     out->f0 = table;
     out->f4 = size;
     // The flag byte comes back from the stack slot (a callee may have changed it), and stays in v1.
-    const u32 kept_flag = word(game, frame.at(0u));
+    const u32 kept_flag = local_0;
     out->f8 = kept_flag;
     return out;
 }
@@ -233,9 +234,10 @@ GT_FUNCTION(0x08C41D00u, func_08C41D00, Void, (Game &game, Ptr<Object_08AF7460_1
 GT_FUNCTION(0x08C422ACu, func_08C422AC, Word, (Game &game, Ptr<Object_08C422AC> a0, Ptr<u32> a1, Ptr<u32> a2, u32 a3)) {
     const u32 next_a1 = a1 - (a0);
     GT_FRAME(0x10u);
+    GT_LOCAL(u8, local_0, 0u);
     u32 count = static_cast<u32>(static_cast<s32>((next_a1)) >> 2u);
     Ptr<Object_08C422AC> base = a0;
-    put8(game, frame.at(0u), a3);
+    local_0 = a3;
     if (static_cast<s32>(count) > 0) {
         const s32 key = static_cast<s32>(*a2);
         u32 half = static_cast<u32>(static_cast<s32>(count) >> 1u);

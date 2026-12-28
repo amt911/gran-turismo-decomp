@@ -225,6 +225,11 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
     const Ptr<CarRecord> lanes = object->record;
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
     GT_FRAME(0x70u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
     float lead = 0.0f;                  // f20
     u32 has_lead = 0u;                  // s5
     if (func_08958904(game, object) != 0u) {
@@ -266,8 +271,8 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
                     if (target < negative) target = negative;
                     else if (limit < target) target = limit;
                 } else if (item->f30 < 0.0f) {
-                    put_float(game, frame.at(0xCu), item->f28 - kPi);
-                    target = hot::psp_mul(func_0893C60C(game, frame.at(0xCu), address_of(item->f10)), half);
+                    local_C = item->f28 - kPi;
+                    target = hot::psp_mul(func_0893C60C(game, &local_C, address_of(item->f10)), half);
                     position = item->f14;
                 } else {
                     position = item->f14;
@@ -281,10 +286,10 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
                     position = item->f14;
                     target = position;
                 } else if (item->f30 < 0.0f) {
-                    put_float(game, frame.at(0x8u), half);
-                    put_float(game, frame.at(0x0u), half);
-                    put_float(game, frame.at(0x4u), item->f28 - kPi);
-                    target = func_0893C6A8(game, frame.at(0x8u), frame.at(0x4u), frame.at(0x0u), address_of(item->f10));
+                    local_8 = half;
+                    local_0 = half;
+                    local_4 = item->f28 - kPi;
+                    target = func_0893C6A8(game, &local_8, &local_4, &local_0, address_of(item->f10));
                     position = item->f14;
                 } else {
                     const float angle = item->f28;
@@ -403,10 +408,10 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
         source->f24 = 0.0f;
         if (source->f70 != 0.0f) {
             float angle = pose->f8;
-            put_float(game, frame.at(0x10u), angle);
-            if (source->f30 < 0.0f) put_float(game, frame.at(0x10u), angle + kPi);
-            const float wrapped = func_0893C60C(game, frame.at(0x10u), address_of(source->f28));
-            put_float(game, frame.at(0x10u), wrapped);
+            local_10 = angle;
+            if (source->f30 < 0.0f) local_10 = angle + kPi;
+            const float wrapped = func_0893C60C(game, &local_10, address_of(source->f28));
+            local_10 = wrapped;
             source->f24 = wrapped;
         }
     }
