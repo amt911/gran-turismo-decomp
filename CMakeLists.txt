@@ -156,6 +156,7 @@ add_library(gt_platform OBJECT
     host/platform/modules.cpp
     host/platform/network.cpp
     host/platform/saved_games.cpp
+    host/platform/screen.cpp
     host/platform/songs.cpp
     host/platform/user_memory.cpp
     host/platform/voices.cpp
@@ -522,7 +523,7 @@ foreach(answers absent_answers saves_folder utility_dialog)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
-foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_sound)
+foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_screen platform_sound)
     add_executable(${answers}_tests host/tests/${answers}_test.cpp $<TARGET_OBJECTS:gt_platform>)
     target_include_directories(${answers}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)

@@ -5,8 +5,10 @@
 #include "lcs_audio_output.hpp"
 #include "pad_script.hpp"
 #include "platform/console.hpp"
+#include "platform/screen.hpp"
 #include "texture_dump.hpp"
 
+#include <array>
 #include <utility>
 #include <vector>
 
@@ -32,6 +34,20 @@ void lcs::audio_output_submit(std::span<const std::int16_t> pcm, std::uint32_t, 
     heard.push_back({channel, stereo, left, right, start, {pcm.begin(), pcm.end()}});
 }
 void lcs::audio_output_reset_channel(std::uint32_t) { ++channels_emptied; }
+
+inline std::vector<gt::host::Picture> shown;
+inline std::vector<gt::u32> lists;
+inline gt::host::Drawn drawn{};     // what the next list ends with
+inline std::vector<int> waited;     // until all is drawn, and why
+inline std::vector<std::array<gt::u32, 4>> called;  // when a list is drawn: callback, function, number, argument
+
+void gt::host::show(const Picture &picture) { shown.push_back(picture); }
+gt::host::Drawn gt::host::draw(u32 list) {
+    lists.push_back(list);
+    return drawn;
+}
+void gt::host::wait_until_drawn(int why) { waited.push_back(why); }
+void gt::host::call_when_drawn(s32 callback, u32 function, u32 number, u32 argument) { called.push_back({static_cast<u32>(callback), function, number, argument}); }
 
 inline std::vector<std::pair<gt::u32, std::size_t>> pictures_written;  // where, and how many bytes
 

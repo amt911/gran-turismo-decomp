@@ -172,6 +172,17 @@ s32 psmf_set_psmf(u32 psmf, u32 header);  // scePsmfSetPsmf
 s32 psmf_get_current_stream_type(u32 psmf, u32 type, u32 channel);  // scePsmfGetCurrentStreamType
 s32 psmf_get_psmf_version(u32 psmf);  // scePsmfGetPsmfVersion
 
+// The screen and the graphics chip's lists.
+s32 display_set_mode(s32 mode, s32 width, s32 height);  // sceDisplaySetMode
+s32 display_set_frame_buf(u32 buffer, s32 buffer_width, s32 format, s32 sync);  // sceDisplaySetFrameBuf
+s32 ge_list_sync(u32 list, u32 mode);  // sceGeListSync
+s32 ge_unset_callback(u32 callback);  // sceGeUnsetCallback
+u32 ge_edram_get_size();  // sceGeEdramGetSize
+s32 ge_set_callback(u32 callbacks);  // sceGeSetCallback
+s32 ge_list_enqueue(u32 list, u32 stall, s32 callback, u32 options);  // sceGeListEnQueue
+s32 ge_draw_sync(u32 mode);  // sceGeDrawSync
+u32 ge_edram_get_addr();  // sceGeEdramGetAddr
+
 // Buttons and stick.
 s32 ctrl_set_sampling_mode(u32 mode);  // sceCtrlSetSamplingMode
 s32 ctrl_set_sampling_cycle(u32 cycle);  // sceCtrlSetSamplingCycle

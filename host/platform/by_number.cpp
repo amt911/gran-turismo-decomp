@@ -209,6 +209,30 @@ void register_by_number(Runtime &runtime) {
     // sceCtrlReadBufferPositive: waits for the next picture (gt_kernel.cpp)
     runtime.register_hle("sceCtrl", 0x6A2774F3u,  // sceCtrlSetSamplingCycle
         [](Runtime &, Registers &registers) { give(registers, host::ctrl_set_sampling_cycle(word(registers, 4))); });
+    runtime.register_hle("sceDisplay", 0x0E20F177u,  // sceDisplaySetMode
+        [](Runtime &, Registers &registers) { give(registers, host::display_set_mode(number(registers, 4), number(registers, 5), number(registers, 6))); });
+    runtime.register_hle("sceDisplay", 0x289D82FEu,  // sceDisplaySetFrameBuf
+        [](Runtime &, Registers &registers) {
+            give(registers, host::display_set_frame_buf(word(registers, 4), number(registers, 5), number(registers, 6), number(registers, 7)));
+        });
+    // sceDisplayWaitVblank: waits for the next picture (gt_kernel.cpp)
+    // sceDisplayWaitVblankStartCB: waits for the next picture (gt_kernel.cpp)
+    runtime.register_hle("sceGe_user", 0x03444EB4u,  // sceGeListSync
+        [](Runtime &, Registers &registers) { give(registers, host::ge_list_sync(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceGe_user", 0x05DB22CEu,  // sceGeUnsetCallback
+        [](Runtime &, Registers &registers) { give(registers, host::ge_unset_callback(word(registers, 4))); });
+    runtime.register_hle("sceGe_user", 0x1F6752ADu,  // sceGeEdramGetSize
+        [](Runtime &, Registers &registers) { give(registers, host::ge_edram_get_size()); });
+    runtime.register_hle("sceGe_user", 0xA4FC06A4u,  // sceGeSetCallback
+        [](Runtime &, Registers &registers) { give(registers, host::ge_set_callback(word(registers, 4))); });
+    runtime.register_hle("sceGe_user", 0xAB49E76Au,  // sceGeListEnQueue
+        [](Runtime &, Registers &registers) {
+            give(registers, host::ge_list_enqueue(word(registers, 4), word(registers, 5), number(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("sceGe_user", 0xB287BD61u,  // sceGeDrawSync
+        [](Runtime &, Registers &registers) { give(registers, host::ge_draw_sync(word(registers, 4))); });
+    runtime.register_hle("sceGe_user", 0xE47E40E4u,  // sceGeEdramGetAddr
+        [](Runtime &, Registers &registers) { give(registers, host::ge_edram_get_addr()); });
     runtime.register_hle("sceHprm", 0x7E69EDA4u,  // sceHprmIsHeadphoneExist
         [](Runtime &, Registers &registers) { give(registers, host::hprm_is_headphone_exist()); });
     runtime.register_hle("sceImpose", 0x36AA6E91u,  // sceImposeSetLanguageMode

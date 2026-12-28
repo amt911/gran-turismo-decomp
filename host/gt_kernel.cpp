@@ -50,6 +50,7 @@
 #include "platform/files.hpp"
 #include "platform/saved_games.hpp"
 #include "platform/films.hpp"
+#include "platform/screen.hpp"
 #include "platform/sound.hpp"
 #include "platform/user_memory.hpp"
 #include "fiber.hpp"
@@ -288,31 +289,10 @@ const SubInterruptRecord *next_vblank_sub_interrupt(std::uint32_t first, std::ui
     return nullptr;
 }
 
-struct DisplayState {
-    std::uint32_t mode{};
-    std::uint32_t width{480u};
-    std::uint32_t height{272u};
-    std::uint32_t frame_buffer{};
-    std::uint32_t buffer_width{512u};
-    std::uint32_t pixel_format{};
-    std::uint32_t sync_mode{};
-};
-DisplayState display_state;
+gt::host::Picture shown{.width = 512u};  // the last one that the game gave
 std::uint64_t display_vblank_index{};
 constexpr std::uint64_t kVblankPeriodUs = 16683u;
 
-struct GeCallbackRecord {
-    std::uint32_t signal_function{};
-    std::uint32_t signal_argument{};
-    std::uint32_t finish_function{};
-    std::uint32_t finish_argument{};
-};
-struct GeCallbackTable {
-    std::int32_t next_uid{0x700};
-    std::unordered_map<std::int32_t, GeCallbackRecord> callbacks;
-};
-GeCallbackTable ge_callback_table;
-std::int32_t ge_next_list_id{1};
 std::unordered_map<std::int32_t, std::vector<AsyncReturnFrame>> async_return_frames;
 std::unordered_map<std::int32_t, std::deque<PendingGeCallback>> pending_ge_callbacks;
 
@@ -1268,21 +1248,15 @@ void note_screen_buffer(std::uint32_t address) {
     g_screen_stale[1] = false;
 }
 
-// sceDisplaySetFrameBuf's effect: the frame buffer the next vblank latches, counted as a flip for present_frame.
-struct Flip {
-    std::uint32_t address, stride, format, sync;
-};
-void apply_flip(const Flip &flip) {
-    display_state.frame_buffer = flip.address;
+// The picture that the next vblank shows, counted as a flip for present_frame.
+void show(const gt::host::Picture &picture) {
     g_display_flips.fetch_add(1u, std::memory_order_release);  // a finished frame: present_frame
     if (gt::FrameLog *log = gt::frame_log()) {  // GT_FRAME_LOG: when the flip took effect, by the thread that made it
         const std::int64_t now_us = gt::frame_log_now_us();
         log->add_span({'F', now_us, now_us, thread_table.current_uid});
     }
-    if (flip.address != 0u) note_screen_buffer(flip.address);
-    display_state.buffer_width = flip.stride;
-    display_state.pixel_format = flip.format;
-    display_state.sync_mode = flip.sync;
+    if (picture.at != 0u) note_screen_buffer(picture.at);
+    shown = picture;
 }
 
 std::atomic<bool> *screen_staleness(std::uint32_t address) {
@@ -1716,8 +1690,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &) {});
 
     // --- sceGe_user / sceAudio / power / misc ---
-    runtime.register_hle("sceGe_user", 0x03444EB4u,  // sceGeListSync: lists complete synchronously here
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ge_worker_wait_idle(2); set_success(ctx); });
     runtime.register_hle("sceAudio", 0x2D53F36Eu,  // sceAudioOutput2OutputBlocking(vol, buf): blocks one buffer
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             // GT's whole mix (SAS) goes out here: 16-bit stereo at 44.1 kHz. Sent to the host's
@@ -1777,6 +1749,35 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
     gt::font::install_hle(runtime);
 }
 
+// Draws a list of the game: here, or in the GE thread when there is one. A list of the vblank's own handler is only read.
+gt::host::Drawn draw(std::uint32_t list) {
+    auto &rt = gt::host::console();
+    gt::trace_ge_list(rt.memory(), list, display_vblank_index);
+    const auto read = [&]() -> gt::host::Drawn {
+        const GeListPrescan scan = prescan_ge_list(rt.memory(), list);
+        return {scan.finished, scan.finish_argument};
+    };
+    if (in_vblank_interrupt()) return read();
+    cap_frame_rate(list);
+    ge_worker_wait_idle(0);
+    lcs_menu_enqueue();
+    if (!ge_async_enabled()) {
+        execute_ge_list_frame(rt, list, display_vblank_index);
+        return {rendered_list_finished(), rendered_finish_argument()};
+    }
+    // One decision per frame (from one flip to the next): a frame whose lists straddle a vblank
+    // wait is either drawn whole or skipped whole, never shown half drawn.
+    static std::uint64_t decided_flips = ~std::uint64_t{0};
+    static bool skip = false;
+    if (const std::uint64_t flips = g_display_flips.load(std::memory_order_acquire); flips != decided_flips) {
+        decided_flips = flips;
+        skip = g_skip_frame;
+    }
+    const gt::host::Drawn drawn = read();
+    ge_worker_submit([&rt, list, vblank = display_vblank_index, skipped = skip] { execute_ge_list_frame(rt, list, vblank, skipped); });
+    return drawn;
+}
+
 } // namespace
 
 void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start) {
@@ -1823,10 +1824,9 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     pending_ge_callbacks.clear();
     gt::host::start_films();
     sub_interrupts.clear();
-    display_state = DisplayState{};
+    shown = {.width = 512u};
+    gt::host::start_screen();
     display_vblank_index = 0u;
-    ge_callback_table = GeCallbackTable{};
-    ge_next_list_id = 1;
     async_return_frames.clear();
     virtual_time_us = 0u;
     g_vblank_dispatched_index.reset();
@@ -2779,58 +2779,17 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             ctx.set_gpr(2, count);
         });
 
-    runtime.register_hle("sceDisplay", 0x0E20F177u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t mode = ctx.gpr[4];
-            const std::uint32_t width = ctx.gpr[5];
-            const std::uint32_t height = ctx.gpr[6];
-            if (mode != 0u || width == 0u || width > 480u || height == 0u || height > 272u) {
-                ctx.set_gpr(2, 0x80000107u);
-                return;
-            }
-            display_state.mode = mode;
-            display_state.width = width;
-            display_state.height = height;
-            set_success(ctx);
-        });
-    runtime.register_hle("sceDisplay", 0x289D82FEu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t address = ctx.gpr[4];
-            const std::uint32_t stride = ctx.gpr[5];
-            const std::uint32_t format = ctx.gpr[6];
-            const std::uint32_t sync = ctx.gpr[7];
-            if (address != 0u && !rt.memory().contains(address, 4u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            if (format > 3u || sync > 1u) {
-                ctx.set_gpr(2, 0x80000107u);
-                return;
-            }
-            apply_flip({address, stride, format, sync});
-            set_success(ctx);
-        });
-    runtime.register_hle("sceDisplay", 0x4D4E10ECu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::uint64_t blank = kVblankPeriodUs / 5u;
-            const std::uint64_t phase = virtual_time_us % kVblankPeriodUs;
-            ctx.set_gpr(2, phase < blank ? 1u : 0u);
-        });
-    runtime.register_hle("sceDisplay", 0x9C6EAAD7u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ctx.set_gpr(2, static_cast<std::uint32_t>(display_vblank_index));
-        });
     auto wait_vblank = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ++display_vblank_index;
         check_wall_clock_limit(rt, 0x3Fu);
         PresentRequest request{};
         request.vblank = display_vblank_index;
         request.flips = g_display_flips.load(std::memory_order_acquire);
-        request.display_buffer = display_state.frame_buffer;
-        request.display_stride = display_state.buffer_width;
-        request.pixel_format = display_state.pixel_format;
-        request.display_width = display_state.width;
-        request.display_height = display_state.height;
+        request.display_buffer = shown.at;
+        request.display_stride = shown.width;
+        request.pixel_format = shown.format;
+        request.display_width = gt::host::screen_size().width;
+        request.display_height = gt::host::screen_size().height;
         if (rt.memory().contains(kGameRenderWidthAddress, 8u)) {
             request.game_width = rt.memory().load32(kGameRenderWidthAddress);
             request.game_height = rt.memory().load32(kGameRenderWidthAddress + 4u);
@@ -2937,90 +2896,9 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
         if (dispatch_vblank_interrupt_if_due(rt, ctx, vblank_delay)) return;
         (void)delay_current_thread(rt, ctx, vblank_delay);
     };
-    runtime.register_hle("sceDisplay", 0x36CDFADEu, wait_vblank);
-    runtime.register_hle("sceDisplay", 0x984C27E7u, wait_vblank);
-    runtime.register_hle("sceDisplay", 0x46F186C3u, wait_vblank);  // sceDisplayWaitVblankStartCB (GT)
+    runtime.register_hle("sceDisplay", 0x36CDFADEu, wait_vblank);  // sceDisplayWaitVblank
+    runtime.register_hle("sceDisplay", 0x46F186C3u, wait_vblank);  // sceDisplayWaitVblankStartCB
     install_gt_additions(runtime);  // GT imports the LCS profile lacks (see block above install_profile)
-
-    runtime.register_hle("sceGe_user", 0x1F6752ADu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x00200000u); });
-    runtime.register_hle("sceGe_user", 0xE47E40E4u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x04000000u); });
-    runtime.register_hle("sceGe_user", 0xAB49E76Au,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t list_address = ctx.gpr[4];
-            gt::trace_ge_list(rt.memory(), list_address, display_vblank_index);
-            const bool from_vblank = in_vblank_interrupt();
-            if (!from_vblank) cap_frame_rate(list_address);
-            bool list_finished = false;
-            std::uint32_t finish_argument = 0u;
-            if (from_vblank) {
-                const GeListPrescan scan = prescan_ge_list(rt.memory(), list_address);
-                list_finished = scan.finished;
-                finish_argument = scan.finish_argument;
-            } else if (ge_worker_wait_idle(0); ge_async_enabled()) {
-                lcs_menu_enqueue();
-                const GeListPrescan scan = prescan_ge_list(rt.memory(), list_address);
-                list_finished = scan.finished;
-                finish_argument = scan.finish_argument;
-                const std::uint64_t vblank = display_vblank_index;
-                // One decision per frame (from one flip to the next): a frame whose lists straddle a vblank
-                // wait is either drawn whole or skipped whole, never shown half drawn.
-                static std::uint64_t decided_flips = ~std::uint64_t{0};
-                static bool frame_skip = false;
-                if (const std::uint64_t flips = g_display_flips.load(std::memory_order_acquire);
-                    flips != decided_flips) {
-                    decided_flips = flips;
-                    frame_skip = g_skip_frame;
-                }
-                const bool skip = frame_skip;
-                ge_worker_submit([&rt, list_address, vblank, skip] {
-                    execute_ge_list_frame(rt, list_address, vblank, skip);
-                });
-            } else {
-                lcs_menu_enqueue();
-                execute_ge_list_frame(rt, list_address, display_vblank_index);
-                list_finished = rendered_list_finished();
-                finish_argument = rendered_finish_argument();
-            }
-            const auto list_id = static_cast<std::uint32_t>(ge_next_list_id++);
-            const auto cbid = static_cast<std::int32_t>(ctx.gpr[6]);
-            const auto found = ge_callback_table.callbacks.find(cbid);
-            if (found != ge_callback_table.callbacks.end() && found->second.finish_function != 0u &&
-                list_finished) {
-                pending_ge_callbacks[thread_table.current_uid].push_back(PendingGeCallback{
-                    cbid, found->second.finish_function, finish_argument,
-                    found->second.finish_argument});
-            }
-            ctx.set_gpr(2, list_id);
-        });
-    runtime.register_hle("sceGe_user", 0xB287BD61u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            ge_worker_wait_idle(1);
-            ctx.set_gpr(2, 0u);
-        });
-    runtime.register_hle("sceGe_user", 0xA4FC06A4u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t callback_data = ctx.gpr[4];
-            if (callback_data == 0u || !rt.memory().contains(callback_data, 16u)) {
-                ctx.set_gpr(2, 0x800200D3u);
-                return;
-            }
-            GeCallbackRecord record{
-                rt.memory().load32(callback_data + 0u),
-                rt.memory().load32(callback_data + 4u),
-                rt.memory().load32(callback_data + 8u),
-                rt.memory().load32(callback_data + 12u),
-            };
-            const std::int32_t uid = ge_callback_table.next_uid++;
-            ge_callback_table.callbacks.emplace(uid, record);
-            ctx.set_gpr(2, static_cast<std::uint32_t>(uid));
-        });
-    runtime.register_hle("sceGe_user", 0x05DB22CEu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const std::int32_t uid = static_cast<std::int32_t>(ctx.gpr[4]);
-            ctx.set_gpr(2, ge_callback_table.callbacks.erase(uid) == 1u ? 0u : 0x80000100u);
-        });
 
     auto volatile_mem_lock = [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         constexpr std::uint32_t volatile_base = 0x08400000u;
@@ -3237,6 +3115,12 @@ void restore_kernel_replay_state(const KernelReplayState &state) {
 namespace gt {
 void wait_for_ge_idle() { lcs::ge_worker_wait_idle(); }
 std::uint64_t host::microseconds() { return lcs::virtual_time_us; }
+void host::show(const Picture &picture) { lcs::show(picture); }
+host::Drawn host::draw(u32 list) { return lcs::draw(list); }
+void host::wait_until_drawn(int why) { lcs::ge_worker_wait_idle(why); }
+void host::call_when_drawn(s32 callback, u32 function, u32 number, u32 argument) {
+    lcs::pending_ge_callbacks[lcs::thread_table.current_uid].push_back({callback, function, number, argument});
+}
 
 std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
     std::vector<std::pair<std::uint32_t, std::uint32_t>> stacks;
