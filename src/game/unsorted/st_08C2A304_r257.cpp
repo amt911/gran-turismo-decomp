@@ -113,6 +113,7 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
     }
     vector->f4 = end + 0xCu;
     GT_LOCAL(u32, copy, 4u);
+    GT_LOCAL(u8, copy_flag, 0xCu);
     const u32 copy_holder = frame.at(8u);
     copy = value->f0;
     func_08AAE214(game, copy_holder, address_of(value->f4));
@@ -120,7 +121,7 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
     const u32 flag = u8_at(game, value + 8u);
     Ptr<Object_08C356C8_destination> destination = new_end - 0x18u;
     const s32 count = signed_of(static_cast<u32>(signed_of(destination - position) >> 2) * 0xAAAAAAABu);
-    put8(game, copy + 8u, flag);
+    copy_flag = flag;
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08C356C8_destination> source = destination - 0xCu;
         destination->f0 = source->f0;
@@ -131,7 +132,6 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
     }
     position->f0[0u].f0 = copy;
     if (position + 4u != copy_holder) gt_core_holder_reset(game, position + 4u, word(game, copy_holder));
-    const u32 copy_flag = u8_at(game, copy + 8u);
     position->f0[0u].f8 = copy_flag;
     gt_core_holder_destroy(game, copy_holder);
 }

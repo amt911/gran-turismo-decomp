@@ -55,7 +55,10 @@ constexpr V other_endian(V value) {
     return static_cast<V>(sizeof(V) == 2u ? __builtin_bswap16(static_cast<u16>(value)) : __builtin_bswap32(value));
 }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> feat/native-memory-stack
 // A word and a float: C++ converts the number, and what the game's code means is the same bits (`bits(p->speed) = 0x3F000000u;`). The compiler has
 // warnings for it, but none for a constant, nor for a comparison with 0u, which -0.0 passes. A field says in `gt_number` which kind it is.
 template <typename V, typename Of>
@@ -146,6 +149,10 @@ void store(u32 address, T value) {
     else memory->store32(address, static_cast<u32>(value));
 }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> feat/native-memory-stack
 // What reads and writes have in common: Self says load() and store().
 template <typename Self, typename V>
 struct Access {

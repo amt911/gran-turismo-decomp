@@ -389,6 +389,10 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
     return found
 
 
+def _literal(offset: int) -> str:
+    return f"0x{offset:X}u" if offset > 9 else f"{offset}u"
+
+
 def _written(v: _Variable, u: Use, known: Known) -> str:
     if u.what == "address":
         whole = u.offset == v.offset and not v.kind.endswith("]")
@@ -424,8 +428,7 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
         edits: list[tuple[int, int, str]] = []
         lines: dict[str, tuple[int, str]] = {}
         for v in variables:
-            text = f"{v.offset:#x}".replace("0x", "0x").upper().replace("0X", "0x") + "u" if v.offset > 9 else f"{v.offset}u"
-            line = f"GT_LOCAL({v.kind}, {v.name}, {text});"
+            line = f"GT_LOCAL({v.kind}, {v.name}, {_literal(v.offset)});"
             if v.declared:
                 edits.append((*v.declared, line))
             elif lines.setdefault(v.name, (v.offset, line)) != (v.offset, line):  # another block has another type there
@@ -449,6 +452,11 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
                 if u.what == "load" and (auto := re.search(r"\bauto \w+ = $", scope.code[:u.start])) and scope.code[u.end:u.end + 1] == ";":
                     edits.append((auto.start(), auto.start() + 4, _RESULT[u.kind]))
             done.named += len({u.offset for u in v.uses})
+        for v in variables:  # its name was the address of the places after it too
+            for m in re.finditer(rf"(?<![\w.>])\b{v.name}\b(?: \+ ({_NUMBER})(?![\w.]| [*]))?", scope.code[v.declared[1]:scope_end(scope.code, v.declared[1])]) if v.declared else ():
+                at = v.declared[1] + m.start()
+                if not any(a <= at < b for a, b, _ in edits):
+                    edits.append((at, v.declared[1] + m.end(), f"frame.at({_literal(v.offset + (number(m[1]) if m[1] else 0))})"))
         body = done.text[start:end]
         for a, b, new in sorted(edits, reverse=True):
             body = body[:a] + new + body[b:]
