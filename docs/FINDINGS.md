@@ -4907,6 +4907,9 @@ In a normal plain build those words are garbage of the host, so compare the form
 they leave the blocks of 64 bytes out. At `0x0C000000` local variables of 0x80 bytes or more were not cleared; coordinates changed in their last bits. They are
 at `0x00100000`. Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
 stack. Only `tools/both_forms.sh` does.
+Nineteen more routes showed two differences that are not of the game: the last thread stacks to be given back are free memory, no longer in the kernel's list; and the
+tuning menu's texts ("0.5") are copied with more length than they have, so what follows the end is what was in the frame, an address of a variable among it, which is
+not at a multiple of four. `tools/compare_memory.py` knows both now.
 
 ## A PSP thread that ends does not come back to its fiber (2026-12-28)
 

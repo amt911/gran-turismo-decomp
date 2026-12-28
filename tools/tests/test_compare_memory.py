@@ -43,6 +43,18 @@ def test_a_frame_that_stays_in_the_emulated_stack_is_at_another_depth():
     assert differences(left, memory({BASE + 0x10: STACK[0] + 0x60}), [STACK]) == []
 
 
+def test_a_pointer_to_a_variable_in_the_middle_of_two_words():
+    """The rest of a text's buffer, copied from a byte that is not a multiple of four: it holds what was in the frame, an address among it."""
+    def around(pointer: int, last: int = 0x5A) -> bytes:
+        return bytes(16) + b"Z" + struct.pack("<I", pointer) + bytes([0x5A, 0x5A, last]) + bytes(8)
+
+    left = around(STACK[0] + 0x1B0)
+    assert differences(left, around(STACK[0] + 0xC70), [STACK]) == []
+    assert differences(left, around(0x00223450), [STACK]) == []
+    assert [d[0] for d in differences(left, around(BASE + 0x40), [STACK])] == [BASE + 16]
+    assert [d[0] for d in differences(left, around(STACK[0] + 0xC70, last=0), [STACK])] == [BASE + 20]  # beside the pointer
+
+
 def test_memories_of_two_sizes_do_not_compare():
     assert differences(bytes(8), bytes(4), []) == [(BASE, 8, 4)]
 
