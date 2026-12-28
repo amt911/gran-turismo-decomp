@@ -7,16 +7,18 @@
 # (tools/compare_memory.py); everything else in the memory has to be equal.
 # (Another start time, the first sabotage, changes nothing in these routes; it looked detected because the plain form crashed. So a run that
 # does not reach its end is now its own result, never a difference.)
+# GT_FORMS_PLAIN=DIR compares another build of the plain form (build-based, or one with -DGT_FRAME_PATTERN=ON: twice, with another byte each time).
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 late=0
 [ "${1:-}" = --sabotage ] && { late=30; shift; }
 routes=("$@"); [ ${#routes[@]} -eq 0 ] && routes=(race garage save_garage)
-for b in build build-plain; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
-grep -q '^GT_PLAIN_MEMORY:BOOL=ON' build-plain/CMakeCache.txt || { echo "build-plain is not the plain form"; exit 2; }
+plain=${GT_FORMS_PLAIN:-build-plain}
+for b in build $plain; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
+grep -q '^GT_PLAIN_MEMORY:BOOL=ON' $plain/CMakeCache.txt || { echo "$plain is not the plain form"; exit 2; }
 # On the disk: a dump in /tmp is memory, and counts in the limit of the slice (3 GB of old dumps slowed the runs down until they stopped).
-out=$(mktemp -d "$PWD/build-plain/both-forms.XXXXXX"); echo "logs and dumps: $out"
+out=$(mktemp -d "$PWD/$plain/both-forms.XXXXXX"); echo "logs and dumps: $out"
 
 play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks later
     local d=$out/$1.$4
@@ -46,7 +48,7 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
 
 running() { jobs -rp | wc -l; }
 for route in "${routes[@]}"; do
-    for run in "first build 0" "second build 0" "plain build-plain $late"; do
+    for run in "first build 0" "second build 0" "plain $plain $late"; do
         while [ "$(running)" -ge "${GT_FORMS_JOBS:-6}" ]; do wait -n; done
         read -r name tree delay <<< "$run"
         play "$name" "$tree" "$delay" "$route" &

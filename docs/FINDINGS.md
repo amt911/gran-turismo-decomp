@@ -4839,6 +4839,15 @@ one refuses `--decomp diff`.
 Rule: before giving memory another place, look for who copies the process, and who writes there with a write watch (`host/dirty_pages.cpp`).
 
 Found: 2026-12-28 · host/game_window.cpp, host/main.cpp
+
+## A named local has one address; `frame.at` asked for it at every use
+
+`frame.at(n)` read the emulated stack pointer again at each use, and `GT_LOCAL` keeps the address from its declaration. The compiler does not know that
+the calls in between give the stack pointer back as it was, so about 8 % of the functions with a named local compile to other instructions although
+they do the same. They cannot pass as "the same instructions": they go through random inputs, all of them.
+
+Found: 2026-12-28 · include/gt/locals.hpp, tools/same_code.py
+
 ## A comparison that says "different" for the wrong reason has not been proved
 
 `tools/both_forms.sh --sabotage` gave the plain form another start time and said "different" twice, so it looked proved. The plain form was crashing in
