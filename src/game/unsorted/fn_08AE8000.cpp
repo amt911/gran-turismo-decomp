@@ -287,7 +287,7 @@ GT_FUNCTION(0x08AE8FACu, func_08AE8FAC, Void, (Game &game, Ptr<Object_08AE8FAC> 
             owner->fC |= (flags & 0x160u);
             float time = scale;
             if ((u16_at(game, record + 2u) & 0x400u) != 0u) {
-                const float steps = static_cast<float>(static_cast<s16>((record->f14 & 0xFFFFu)));
+                const float steps = static_cast<float>(s16_at(game, record + 0x14u));
                 time = scale * (steps * time_unit);
             }
             const Ptr<float> extra = address_of(node->fA8);
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08AE8FACu, func_08AE8FAC, Void, (Game &game, Ptr<Object_08AE8FAC> 
             const u32 bit = static_cast<u32>(slot) & 31u;
             const bool in_a = ((mask_a >> bit) & 1u) != 0u;
             bool build = true;
-            if ((table->f0 & 0xFFFFu) == 0u && (record->f0 & 0xFFFFu) == 0u && !in_a &&
+            if (u16_at(game, table) == 0u && u16_at(game, record) == 0u && !in_a &&
                 ((word(game, frame.at(0x20u)) >> bit) & 1u) == 0u) {
                 build = func_08AE87C4(game, record) != 0u;
             }
@@ -306,11 +306,11 @@ GT_FUNCTION(0x08AE8FACu, func_08AE8FAC, Void, (Game &game, Ptr<Object_08AE8FAC> 
                 func_08AD8E24(game, frame.at(0u), pointer_cast<s16>(table));
                 func_08AD8E84(game, frame.at(0u), pointer_cast<u16>(record));
                 func_08AE8874(game, frame.at(0u), record, extra);
-                const u32 changed = (word(game, (frame.at(0u))) & 0xFFFFu);
+                const u32 changed = u16_at(game, frame.at(0u));
                 if ((changed & 0x10FCu) != 0u || in_a) func_08AE8A1C(game, pointer_cast<Object_08AE8A1C>(node), frame.at(0u));
                 if ((changed & 0xB00u) != 0u || ((word(game, frame.at(0x20u)) >> bit) & 1u) != 0u)
                     func_08AE8D50(game, pointer_cast<Object_08AE8D50>(node), frame.at(0u));
-                record->f0 &= 0xFFFF0000u;  // sh zero, 0x5C(node)
+                put16(game, record, 0u);
             }
         }
         node = next;

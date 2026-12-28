@@ -39,8 +39,8 @@ void run_segment_check(Game &game, u32 frame, u32 object, u32 holder, u32 out, u
     const float cos_part = hot::psp_mul(cos_value, dx);
     const float difference = hot::psp_mul(dy, sin_value) - cos_part;
     if (positive ? (0.0f < difference) : (difference < 0.0f)) {
-        const float length = func_08B49D7C(game, hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy));
-        put_float(game, out + accumulated_slot, float_at(game, out + accumulated_slot) + length);
+        const float accumulated = float_at(game, out + accumulated_slot);
+        put_float(game, out + accumulated_slot, accumulated + func_08B49D7C(game, hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy)));
     }
 }
 
