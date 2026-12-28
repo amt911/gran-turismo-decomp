@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B2D45Cu, func_08B2D45C, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 state = state_address->f0;
     if (state == 1u || state == 2u || state == 3u) {
-        if (state == 3u) call_address(game, 0x08C7B160u, {});
+        if (state == 3u) call_address(game, 0x08C7B160u, {later_argument(game, 0u)});  // sceUsbDeactivate: a0 is what was left there
         if (state != 1u) call_address(game, 0x08C7B158u, {0x08CB5400u, 0u, 0u});
         call_address(game, 0x08C7B158u, {0x08CB541Cu, 0u, 0u});
     }

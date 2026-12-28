@@ -4918,3 +4918,17 @@ reach, and the 65th stopped the program. The kernel now tells the fibers when it
 The larger part were not threads: `08B25968` (gzip) leaves with `longjmp` at the end of each file, over its own frame into that of `08B181E0`, and so never
 returns either: 41 in the thread that loads files. When a call is made again from the same place (ra) at the same depth (sp) of the same thread, the
 one before it is over, and its fiber is taken back. A lower sp alone says nothing: a callback may run on another stack.
+
+## The audit of missing arguments read nothing for two days, and two calls to the sound had lost one (2026-12-28)
+
+`sceAudioSetChannelDataLen(channel, samples)` got the channel alone (`08B82E54`), `sceAudioChangeChannelVolume` the channel without its two volumes (`08B82EC4`), and
+`sceNetAdhocMatchingSelectTarget` the id alone (`08B2FE44`, whose three other parameters were lost with it). The original never writes those registers: the
+argument arrives in one and goes on in it. While every function ran on the registers of its caller that was right; since the direct calls pass
+C++ parameters (2026-12-27) what was there is whatever some earlier call left. The random inputs and the synthetic cases put the arguments in the registers
+themselves, so they cannot see it. The first two only run when the music has no output channel of its own.
+`tools.call_audit` should have said it and said "0 findings": it looked for `void func_…(` and `call(rt, ctx, …)`, and since that day the functions start with
+`GT_FUNCTION(` and call with `call_address(game, …)`. It now reads both forms, and `config/import_arguments.tsv` has the arguments of 321 of the 329 system
+functions (it had 144), so a call that passes less than its function reads is a finding by itself.
+Rule: a check that finds nothing must be seen finding something again after the code it reads changes its shape.
+
+Found: 2026-12-28 · tools/call_audit.py, src/game/unsorted/fn_08B80000.cpp

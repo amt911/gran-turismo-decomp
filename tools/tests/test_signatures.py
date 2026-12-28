@@ -341,6 +341,12 @@ def test_a_registration_that_forgot_the_second_word_or_the_float():
     assert _declared(V0, F0) == F0 and _declared(V0, F0 | V0) == V0 and _declared(F0, V0) == F0
 
 
+def test_a_caller_that_leaves_an_argument_of_an_import_unset_is_no_error():
+    """`sceIoLseek` reads five registers; a wrapper that sets fewer passes what was left there. An import has no asm to go on with."""
+    flows = {A: flow([jalr(T9), NOP, jal(B), NOP, JR_RA, NOP], A)}
+    assert not_passed(flows, {B: 1 << A0}, set()) == {B: 1 << A0}
+
+
 def test_an_import_that_returns_nothing_leaves_the_caller_without_a_result():
     assert without_result(f"{B:08X}\t01\tvoid\tsceKernelCpuResumeIntr\tprototype\n{C:08X}\t01\tint\tsceIoClose\tprototype\n") == {B}
     ends = {A: flow([j(B), NOP], A)}

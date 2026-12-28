@@ -754,26 +754,27 @@ GT_FUNCTION(0x08B82DD4u, func_08B82DD4, Void, (Game &game, u32 index)) {
     }
 }
 
-// 0x08B82E54 (a0 = an index, a1 = a selector; v0 = a state word): with the index above 3 the answer is 0x80440010; otherwise 0x80440011 unless
-// the selector minus 0x40 is above 0xFF80 or its low six bits are set, in which case the table at 0x08D740EC indexed by a0 goes to 0x08C7ABD8
-// and its result is the answer.
-GT_FUNCTION(0x08B82E54u, func_08B82E54, Void, (Game &game, u32 index, u32 selector)) {
+// 0x08B82E54 (a0 = an index, a1 = a length in samples; v0 = a state word): with the index above 3 the answer is 0x80440010; otherwise 0x80440011 unless
+// the length minus 0x40 is above 0xFF80 or its low six bits are set; else sceAudioSetChannelDataLen (0x08C7ABD8) gets the channel, from the table
+// at 0x08D740EC indexed by a0, and the length, and its result is the answer.
+GT_FUNCTION(0x08B82E54u, func_08B82E54, Void, (Game &game, u32 index, u32 length)) {
     GT_FRAME(0x10u);
     if (index < 4u) {
-        if (selector - 0x40u <= 0xFF80u && (selector & 0x3Fu) == 0u)
-            call_address(game, 0x08C7ABD8u, {word(game, 0x08D740ECu + 4u * index)});
+        if (length - 0x40u <= 0xFF80u && (length & 0x3Fu) == 0u)
+            call_address(game, 0x08C7ABD8u, {word(game, 0x08D740ECu + 4u * index), length});
     }
 }
 
 // 0x08B82EC4 (a0 = an index, a1 / a2 = two unsigned bounds; v0 = a state word): with the index above 3, or either bound above 0x8000, the answer is
-// the constant 0x80440010 (index out of range) or 0x8044000A; otherwise the entry of the table at 0x08D740EC indexed by a0 is passed to
-// 0x08C7ABD0 and its result is the answer.
+// the constant 0x80440010 (index out of range) or 0x8044000A; otherwise sceAudioChangeChannelVolume (0x08C7ABD0) gets the entry of the table at
+// 0x08D740EC indexed by a0 and both bounds, and its result is the answer.
 GT_FUNCTION(0x08B82EC4u, func_08B82EC4, Void, (Game &game, u32 index, u32 first_bound, u32 second_bound)) {
     GT_FRAME(0x10u);
     u32 result = 0x80440010u;
     if (index < 4u) {
         result = 0x8044000Au;
-        if (first_bound <= 0x8000u && second_bound <= 0x8000u) result = call_address(game, 0x08C7ABD0u, {word(game, 0x08D740ECu + 4u * index)}).v0;
+        if (first_bound <= 0x8000u && second_bound <= 0x8000u) 
+            result = call_address(game, 0x08C7ABD0u, {word(game, 0x08D740ECu + 4u * index), first_bound, second_bound}).v0;
     }
 }
 
