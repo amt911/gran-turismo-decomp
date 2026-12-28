@@ -552,7 +552,7 @@ if(GT_NUMBER_FLAGS)
     set(GT_NUMBER_MISTAKES "6\\;implicit conversion from" "7\\;implicit conversion turns" "11\\;implicit conversion turns")
 endif()
 foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "2;the field crooked is outside its struct or not aligned"
-        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" "8;deleted" "9;deleted" "10;deleted" "12;deleted"
+        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" "8;deleted" "9;deleted" "10;deleted" "12;deleted" "13;deleted" "14;deleted"
         ${GT_NUMBER_MISTAKES})
     list(GET mistake 0 number)
     list(GET mistake 1 message)

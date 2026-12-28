@@ -25,8 +25,10 @@ struct Global : detail::GlobalPlace<T, Address> {  // a struct
 
 template <detail::Number T, u32 Address>
 struct Global<T, Address> : detail::GlobalPlace<T, Address> {
+    using gt_number = T;
     operator T() const { return **this; }
     const Global &operator=(T value) const { return **this = value, *this; }
+    template <detail::OtherKind<T> N> const Global &operator=(N) const = delete;
     const Global &operator+=(T value) const { return **this += value, *this; }
     const Global &operator-=(T value) const { return **this -= value, *this; }
     const Global &operator*=(T value) const { return **this *= value, *this; }
