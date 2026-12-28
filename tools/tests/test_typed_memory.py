@@ -406,7 +406,7 @@ def test_an_index_in_parentheses_is_one():
     assert body(text, A) == "self[1u - n].f14 = 1.0f;"
 
 
-TABLE = function(B, [], "return 0x08CDD114u;", kind="Word").replace(f"{B:08X}", "08944000")
+GIVES_A_TABLE = function(B, [], "return 0x08CDD114u;", kind="Word").replace(f"{B:08X}", "08944000")
 READ_AT = "put8(game, 0x08D00000u, u8_at(game, {}));"
 
 
@@ -414,7 +414,7 @@ READ_AT = "put8(game, 0x08D00000u, u8_at(game, {}));"
 def test_the_pointer_of_two_names_is_the_one_that_is_known_to_be_one(place):
     """`mode + table` is element `mode` of the table, not element `table` of what `mode` points to: `mode` is 1, and nothing is there."""
     lines = f"const u32 table = func_08944000(game);\n{READ_AT.format(place)}\nif (mode == 3u) put8(game, 0x08D00001u, 1u);"
-    assert "table->f20[mode]" in body(rewritten(TABLE + function(A, ["mode"], lines)).text, A)
+    assert "table->f20[mode]" in body(rewritten(GIVES_A_TABLE + function(A, ["mode"], lines)).text, A)
 
 
 @pytest.mark.parametrize("number", ["for (u32 n = 0u; n < 4u; ++n) {}", "put(game, 0x08D00000u, n * 12u);", "put(game, 0x08D00000u, n >> 2);", "if (n < 9u) {}", "n = u8_at(game, 0x08D00000u);", "n = 5u;", "n = static_cast<u32>(k * 4);", "n = (k + 7u) >> 3;"])
