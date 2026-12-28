@@ -12,7 +12,8 @@ functions, one area at a time. In the form for playing the game calls them direc
 
 **Spec:** `docs/superpowers/specs/2026-12-28-platform-layer-design.md`, step 1 ("the host implements those functions directly").
 
-Status: **a proposal, to be approved by the user.** It starts when the pull request of the first half is on main.
+Status: **approved by the user on 2026-12-28, with yes to both questions below.** Task 1 has its own pull request, from main, and does not wait for the first half; the rest starts when the
+pull request of the first half is on main.
 
 ## What was measured (2026-12-28)
 
@@ -54,10 +55,10 @@ Status: **a proposal, to be approved by the user.** It starts when the pull requ
 
 ## Task 1: none is missing
 
-**Files:** `tools/platform_names.py`, `tools/tests/test_platform_names.py`, `host/gt_kernel.cpp`, `docs/FACTS.md`.
+**Files:** create `tools/host_answers.py`, `tools/tests/test_host_answers.py`, `host/missing_hle.cpp`; modify `host/gt_kernel.cpp`, `docs/FACTS.md`.
 
-- [ ] Test first: `test_an_import_without_an_answer_is_said` gives `--check` a host source without `sceIoRename` and expects
-  `08C7A838 sceIoRename: the host does not answer it`. On the tree of today it lists 122.
+- [ ] Test first: `test_an_import_without_an_answer_is_said` gives the tool a host source without `sceIoRename` and expects
+  `08C7A838 sceIoRename: the host does not answer it`. On the tree of today it lists 122. (A tool of its own, because `tools/platform_names.py` is in the first half.)
 - [ ] `mkdir`, `rename`, `remove`, `rmdir` for real, inside the folder of the saved games only. ctest: a file is renamed; a path that leaves the folder
   gives an error and touches nothing.
 - [ ] The network's 45, USB and the network dialog: the error that Sony's library gives when it was not started, from PPSSPP's source, with file and line next to each.
@@ -98,7 +99,7 @@ Status: **a proposal, to be approved by the user.** It starts when the pull requ
 - A menu that asks for something we do not have gives the game's own error and not the end of the program.
 - `gt_kernel.cpp` goes from 6,081 lines to the threads and the clock.
 
-## Questions for the user
+## Questions for the user (both answered yes, 2026-12-28)
 
 1. Task 1 is the one that can be noticed while playing. Is it done first, with its own pull request? (Recommended: yes.)
 2. The 23 answers of the threads that give the turn to another one stay for step 5 (threads). Agreed? (Recommended: yes; moving them twice is work done twice.)
