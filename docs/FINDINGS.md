@@ -4870,7 +4870,7 @@ game check in 2 minutes with four processes; it was over an hour.
 `GT_PRECOMPILED_HEADERS` is on by default with clang. ccache needs `CCACHE_SLOPPINESS=pch_defines,time_macros` and `CCACHE_DEPEND=1`
 (without it, it preprocesses the whole header for each source: 8 s instead of 1.3); the build passes `-fno-pch-timestamp` so
 that a header that is only newer does not count as changed. A header that does change compiles the whole game again.
-Watch out: with it, a source that forgets an include compiles. `tools.same_code` and the random inputs compile without it.
+`tools.same_code` does the same for each side: ten times faster. Watch out: with it, a source that forgets an include compiles; the random inputs compile without it.
 
 Found: 2026-12-28 · CMakeLists.txt
 

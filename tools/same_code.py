@@ -15,6 +15,7 @@ Ptr<T> can come out equal.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import re
 import subprocess
@@ -268,9 +269,40 @@ def _tree(base: str) -> Path:
     return tree
 
 
+def _includes(tree: Path) -> list[str]:
+    places = [CACHE / "overlay", tree / "host", tree / "include", ROOT / "include", FRAMEWORK, FRAMEWORK.parents[1] / "stb", FRAMEWORK.parents[1] / "xxhash"]
+    return [f"-I{x}" for x in places]
+
+
+@functools.cache
+def _headers(tree: Path) -> Path | None:
+    """The headers of the game compiled once for all the sources of one side: they are nine tenths of the time of a source (docs/FINDINGS.md)."""
+    include = tree / "include"
+    if not (include / "gt/game/typed.hpp").exists():
+        return None
+    names = ["gt/game/typed.hpp", "gt/vfpu.hpp", *sorted(str(x.relative_to(include)) for kind in ("types", "functions", "globals") for x in (include / "gt" / kind).glob("*.hpp"))]
+    text = "".join(f'#include "{name}"\n' for name in names)
+    read = [*sorted(include.rglob("*.hpp")), *sorted((tree / "host").glob("*.hpp")), *sorted((CACHE / "overlay").rglob("*.hpp"))]
+    key = hashlib.sha256("\0".join([text, *FLAGS, *(x.read_text() for x in read)]).encode()).hexdigest()[:16]
+    place = CACHE / "headers" / hashlib.sha256(str(tree).encode()).hexdigest()[:16]
+    made = place / f"{key}.pch"
+    if made.exists():
+        return made
+    place.mkdir(parents=True, exist_ok=True)
+    for old in place.iterdir():  # half a gigabyte each
+        old.unlink()
+    (place / "all.hpp").write_text(text)
+    done = subprocess.run(["clang++", *(x for x in FLAGS if x != "-S"), *_includes(tree), "-x", "c++-header", "-fpch-instantiate-templates", "-Xclang", "-fno-pch-timestamp",
+                           str(place / "all.hpp"), "-o", str(place / "new")], capture_output=True, text=True)
+    if done.returncode:
+        raise RuntimeError(f"the headers of {tree} do not compile:\n{done.stderr[:2000]}")
+    (place / "new").rename(made)
+    return made
+
+
 def _assembly(tree: Path, source: str, keep: bool) -> str:
-    includes = [CACHE / "overlay", tree / "host", tree / "include", ROOT / "include", FRAMEWORK, FRAMEWORK.parents[1] / "stb", FRAMEWORK.parents[1] / "xxhash"]
-    command = ["clang++", *FLAGS, *(f"-I{x}" for x in includes), str(tree / source), "-o", "-"]
+    headers = _headers(tree)
+    command = ["clang++", *FLAGS, *_includes(tree), *(["-include-pch", str(headers)] if headers else []), str(tree / source), "-o", "-"]
     kept = tree / "assembly" / (hashlib.sha256(repr(command).encode()).hexdigest()[:20] + ".s")
     if keep and kept.exists():
         return kept.read_text()
@@ -307,6 +339,13 @@ def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], l
         return 2
     base = _tree(options.base)
     overlay(FRAMEWORK, CACHE / "overlay")
+    _headers.cache_clear()
+    try:
+        for tree in (base, ROOT):
+            _headers(tree)
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
     total: Counter[str] = Counter()
     failed = False
 
