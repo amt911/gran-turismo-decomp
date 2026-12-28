@@ -614,14 +614,14 @@ GT_FUNCTION(0x08B3FB80u, func_08B3FB80, Word, (Game &game, Ptr<Object_08B3FB80> 
         const Ptr<Object_08B3FB80> dst = a0;
         const Ptr<Object_08B3FB80_1> src = a1;
         func_08B3F838(game, pointer_cast<u8>(dst));
-        const u32 w0 = src->f0;
-        const u32 w1 = src->f4;
-        const u32 w2 = src->f8;
-        const u32 w3 = src->fC;
-        dst->f0 = w0;
-        dst->f4 = w1;
-        dst->f8 = w2;
-        dst->fC = w3;
+        const u32 w0 = unaligned_word(game, src + 0x0u);
+        const u32 w1 = unaligned_word(game, src + 0x4u);
+        const u32 w2 = unaligned_word(game, src + 0x8u);
+        const u32 w3 = unaligned_word(game, src + 0xCu);
+        put_unaligned(game, dst + 0x0u, w0);
+        put_unaligned(game, dst + 0x4u, w1);
+        put_unaligned(game, dst + 0x8u, w2);
+        put_unaligned(game, dst + 0xCu, w3);
         return w0;
     }
 }
@@ -632,14 +632,14 @@ GT_FUNCTION(0x08B3FBF0u, func_08B3FBF0, Word, (Game &game, Ptr<Object_08B3FBF0> 
         const Ptr<Object_08B3FBF0> dst = a0;
         const Ptr<Object_08B3FBF0_1> src = a1;
         func_08B3F838(game, pointer_cast<u8>(dst));
-        const u32 w0 = src->f0;
-        const u32 w1 = src->f4;
-        const u32 w2 = src->f8;
-        const u32 w3 = src->fC;
-        dst->f0 = w0;
-        dst->f4 = w1;
-        dst->f8 = w2;
-        dst->fC = w3;
+        const u32 w0 = unaligned_word(game, src + 0x0u);
+        const u32 w1 = unaligned_word(game, src + 0x4u);
+        const u32 w2 = unaligned_word(game, src + 0x8u);
+        const u32 w3 = unaligned_word(game, src + 0xCu);
+        put_unaligned(game, dst + 0x0u, w0);
+        put_unaligned(game, dst + 0x4u, w1);
+        put_unaligned(game, dst + 0x8u, w2);
+        put_unaligned(game, dst + 0xCu, w3);
         return w0;
     }
 }

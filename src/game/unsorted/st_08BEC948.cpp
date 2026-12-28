@@ -57,7 +57,12 @@ GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> 
     const u32 object = pointer->f0;
     const u32 adjust = self->f14;
     const Ptr<Object_08BEC948_target> target = object + static_cast<u32>(signed_of(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
+    u32 function = adjust;
+    if ((member & 1u) != 0u) {
+        const u32 entry = target->f0 + adjust;
+        function = word(game, entry);
+        low_word_before(game, entry);
+    }
     const u32 answer = call_address(game, function, {target, member, adjust, function}).v0;
     const u32 second_member = self->f20;
     const u32 second_offset = self->f1C;

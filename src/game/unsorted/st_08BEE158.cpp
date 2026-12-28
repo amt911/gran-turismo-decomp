@@ -181,6 +181,7 @@ GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, Ptr<Object_08BF48E4> 
         if ((delta & 1u) != 0u) {
             const Ptr<Object_08BF48E4_entry> entry = first_self->f0 + pointer;
             first_target = entry->f0;
+            low_word_before(game, entry.address);
         }
         const u32 first = call_address(game, first_target, {first_self, delta, pointer, first_target}).v0;
         const u32 next_delta = object->f20;

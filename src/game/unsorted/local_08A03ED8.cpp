@@ -29,6 +29,7 @@ GT_FUNCTION(0x08A03ED8u, func_08A03ED8, Void, (Game &game, Ptr<float> out, Ptr<O
     out[3u] = 1.0f;
     out[2u] = 1.0f;
     out[1u] = 1.0f;
+    float_before(game, 1.0f);  // f0 still holds it at the calls below
 
     u32 array = holder->f0;
     const u32 count = call_pointer(game, virtual_slot(game, array, kCountSlot), {array}).v0;

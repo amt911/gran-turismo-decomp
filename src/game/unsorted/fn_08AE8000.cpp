@@ -286,14 +286,14 @@ GT_FUNCTION(0x08AE8FACu, func_08AE8FAC, Void, (Game &game, Ptr<Object_08AE8FAC> 
         } else {
             owner->fC |= (flags & 0x160u);
             float time = scale;
-            if (((word(game, (record + 2u)) & 0xFFFFu) & 0x400u) != 0u) {
+            if ((u16_at(game, record + 2u) & 0x400u) != 0u) {
                 const float steps = static_cast<float>(static_cast<s16>((record->f14 & 0xFFFFu)));
                 time = scale * (steps * time_unit);
             }
             const Ptr<float> extra = address_of(node->fA8);
             func_08AE86F8(game, address_of(node->f14), time);
             func_08AE87F8(game, record, extra, time);
-            const s32 slot = static_cast<s8>(word(game, (node + 0xBu)) & 0xFFu);
+            const s32 slot = s8_at(game, node + 0xBu);
             const u32 bit = static_cast<u32>(slot) & 31u;
             const bool in_a = ((mask_a >> bit) & 1u) != 0u;
             bool build = true;
