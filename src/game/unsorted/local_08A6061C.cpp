@@ -79,9 +79,9 @@ GT_FUNCTION(0x08AEC030u, func_08AEC030, Word, (Game &game, u32 count, u32 name))
     const u32 records = func_08AD84B4(game, count * 0x6Cu, 1u);
     records_address->f0 = records;
     if (records == 0u) return cleanup();
-    const u32 handle = platform::create_semaphore(game, text_08C92084, 0u, 1, 1, 0u);
+    const s32 handle = platform::create_semaphore(game, text_08C92084, 0u, 1, 1, 0u);
     handle_address->f0 = handle;
-    if (static_cast<s32>(handle) < 0) {
+    if (handle < 0) {
         log(0x569u, text_08C9209C);
         return cleanup();
     }

@@ -65,9 +65,9 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
         close_voices(game);
         return 0u;
     }
-    const u32 block_sema = platform::create_semaphore(game, text_08C9213C, 0u, 1, 1, 0u);
+    const s32 block_sema = platform::create_semaphore(game, text_08C9213C, 0u, 1, 1, 0u);
     put(game, kBlock + 0x474u, block_sema);
-    if (signed_of(block_sema) < 0) {
+    if (block_sema < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u)
             func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x71Du, text_08C92208);
         close_voices(game);
@@ -95,30 +95,30 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
         record->f18 = 0xFFFFFFFFu;
         record->f1C = 0xFFFFFFFFu;
         record->f14 = 0xFFFFFFFFu;
-        const u32 first_sema = platform::create_semaphore(game, text_08C92164, 0u, 0, 1, 0u);
+        const s32 first_sema = platform::create_semaphore(game, text_08C92164, 0u, 0, 1, 0u);
         record->f18 = first_sema;
-        if (signed_of(first_sema) < 0) {
+        if (first_sema < 0) {
             fail(logging(), 0x738u, text_08C921E8);
             return 0u;
         }
         const Ptr<Object_08AEC8C0_current> current = word(game, slot);
-        const u32 second_sema = platform::create_semaphore(game, text_08C92178, 0u, 1, 1, 0u);
+        const s32 second_sema = platform::create_semaphore(game, text_08C92178, 0u, 1, 1, 0u);
         current->f1C = second_sema;
-        if (signed_of(second_sema) < 0) {
+        if (second_sema < 0) {
             fail(logging(), 0x743u, text_08C921C8);
             return 0u;
         }
         const u32 priority = word(game, kBlock + 0x46Cu);
         const u32 stack_size = word(game, kBlock + 0x470u);
         const Ptr<Object_08AEC8C0_worker> worker = word(game, slot);
-        const u32 thread = platform::create_thread(game, text_08C92154, 0x08AED0ACu, priority, stack_size, 0u, 0u);
+        const s32 thread = platform::create_thread(game, text_08C92154, 0x08AED0ACu, priority, stack_size, 0u, 0u);
         worker->f14 = thread;
-        if (signed_of(thread) < 0) {
+        if (thread < 0) {
             fail(logging(), 0x751u, text_08C921A8);
             return 0u;
         }
-        const u32 started = platform::start_thread(game, word(game, word(game, slot) + 0x14u), 4, slot);
-        if (signed_of(started) < 0) {
+        const s32 started = platform::start_thread(game, word(game, word(game, slot) + 0x14u), 4, slot);
+        if (started < 0) {
             fail(logging(), 0x757u, text_08C9218C);
             return 0u;
         }

@@ -123,14 +123,14 @@ GT_FUNCTION(0x08B18264u, func_08B18264, Void, (Game &game, Ptr<Object_08B17F30> 
 GT_FUNCTION(0x08B1837Cu, func_08B1837C, Void, (Game &game, Ptr<Object_08B1837C> record, Ptr<u8> path)) {
     GT_FRAME(0x100u);
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(record));
-    const u32 status = platform::getstat(game, path, frame.at(0u));
+    const s32 status = platform::getstat(game, path, frame.at(0u));
     u32 size_low = word(game, frame.at(8u));
     u32 size_high = word(game, frame.at(0xCu));
     u32 value = size_low;
     u32 kind;
     u32 flag;
-    if (status != 0u) {
-        if (static_cast<s32>(status) < 0) {
+    if (status != 0) {
+        if (status < 0) {
             const u32 error = func_08B1830C(game, status);
             record->f0 = error;
             return;

@@ -111,8 +111,8 @@ inline s32 mpeg_avc_decode_mode(Game &game, u32 mpeg, u32 mode) { return signed_
 inline s32 mpeg_malloc_avc_es_buf(Game &game, u32 mpeg) { return signed_of(call_address(game, stub::mpeg_malloc_avc_es_buf, {mpeg}).v0); }
 
 // sceMpegRingbufferPut
-inline u32 mpeg_ringbuffer_put(Game &game, u32 ring, u32 packets, u32 available) {
-    return call_address(game, stub::mpeg_ringbuffer_put, {ring, packets, available}).v0;
+inline s32 mpeg_ringbuffer_put(Game &game, u32 ring, u32 packets, u32 available) {
+    return signed_of(call_address(game, stub::mpeg_ringbuffer_put, {ring, packets, available}).v0);
 }
 
 // sceMpegRingbufferAvailableSize

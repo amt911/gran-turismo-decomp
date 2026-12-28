@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 
-from tools.platform_names import HEADER_OF, cxx_name, header, problems, rewrite
+from tools.platform_names import HEADER_OF, cxx_name, header, problems, rewrite, signed_results
 from tools.platform_table import Import, number_of, read_table, table_text
 
 CLOSE = Import(0x08C7A840, "IoFileMgrForUser", 0x810C4BC3, "sceIoClose", "sha1", "files", "s32", (("s32", "file"),), "close")
@@ -174,3 +174,36 @@ def test_comments_say_the_name():
 def test_nothing_to_do_twice():
     text = changed("    call_address(game, 0x08C7A840u, {handle});  // 0x08C7A840")
     assert rewrite(text, TABLE) == (text, [])
+
+
+def signed(body: str) -> str:
+    return signed_results("void f() {\n" + body + "\n}\n", TABLE).removeprefix("void f() {\n").removesuffix("\n}\n")
+
+
+@pytest.mark.parametrize(("before", "after"), [
+    ("const u32 id = platform::open(game, p, 1, 0); if (static_cast<s32>(id) < 0) return;", "const s32 id = platform::open(game, p, 1, 0); if (id < 0) return;"),
+    ("u32 id = platform::open(game, p, 1, 0); if (signed_of(id) < 0 || id == 0u) return id;", "s32 id = platform::open(game, p, 1, 0); if (id < 0 || id == 0) return id;"),
+    ("const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) < 0) f(game, id, 2u); self->f0 = id;",
+     "const s32 id = platform::open(game, p, 1, 0); if (id < 0) f(game, id, 2u); self->f0 = id;"),
+    ("const u32 id = platform::open(game, p, 1, 0); if ((signed_of(id) < 0) || id != 0x80410709u) return;",
+     "const s32 id = platform::open(game, p, 1, 0); if ((id < 0) || id != 0x80410709u) return;")])
+def test_a_result_that_is_read_as_signed_is_signed(before: str, after: str):
+    assert signed(before) == after
+
+
+@pytest.mark.parametrize("body", [
+    "const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) < 0 || id < size) return;",  # an order without sign
+    "const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) >= 0) x = id >> 2;",
+    "const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) >= 0) x = static_cast<float>(id);",
+    "const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) >= 0) call_address(game, 0x08900000u, {id});",  # a list of words takes no other type
+    "const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) >= 0) x = [&] { return id; };",
+    "u32 id = platform::open(game, p, 1, 0); if (signed_of(id) >= 0) id = 7u;",  # another value
+    "const u32 id = platform::open(game, p, 1, 0); return id;",  # nobody reads it as signed
+    "const u32 id = platform::total_free_mem_size(game); if (signed_of(id) < 0) return;"])
+def test_a_result_that_is_used_as_a_word_stays(body: str):
+    assert signed(body) == body
+
+
+def test_the_name_of_another_block_is_another_variable():
+    body = "{ const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) < 0) return; } const u32 id = g(); if (signed_of(id) < 0) return;"
+    assert signed(body) == "{ const s32 id = platform::open(game, p, 1, 0); if (id < 0) return; } const u32 id = g(); if (signed_of(id) < 0) return;"

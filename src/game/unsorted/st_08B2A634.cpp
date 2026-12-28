@@ -101,9 +101,9 @@ GT_FUNCTION(0x08B2D314u, func_08B2D314, Word, (Game &game, u32, Ptr<Object_08B2D
     if ((events & 1u) != 0u) {
         put(game, frame.at(0u), 0xFFu);
         state_address->f0 = 1u;
-        const u32 handle = platform::create_thread(game, text_08CB53E8, 0x08B2D824u, 0x20u, 0x1000, 0x00200000u, 0u);
+        const s32 handle = platform::create_thread(game, text_08CB53E8, 0x08B2D824u, 0x20u, 0x1000, 0x00200000u, 0u);
         handle_address->f0 = handle;
-        if (signed_of(handle) < 0) {
+        if (handle < 0) {
             state_address->f0 = 2u;
         } else {
             platform::start_thread(game, handle, 4, frame.at(0u));

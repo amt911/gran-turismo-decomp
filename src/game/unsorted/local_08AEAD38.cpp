@@ -101,9 +101,9 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
         put(game, kBlock + 0x34u, 0x08AEB7BCu);
     }
 
-    const u32 sema = platform::create_semaphore(game, text_08C91F34, 0u, 1, 1, 0u);
+    const s32 sema = platform::create_semaphore(game, text_08C91F34, 0u, 1, 1, 0u);
     put(game, kBlock + 0xCu, sema);
-    if ((static_cast<s32>(sema) < 0)) {
+    if ((sema < 0)) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
         func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x20Fu, text_08C91F90);
     }

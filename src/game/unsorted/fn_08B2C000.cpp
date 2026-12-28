@@ -495,8 +495,8 @@ GT_FUNCTION(0x08B2D2C0u, func_08B2D2C0, Word, (Game &game)) {
 GT_FUNCTION(0x08B2D2CCu, func_08B2D2CC, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
-    const u32 result = platform::ioctl(game, a0, 0x03416102u, frame.at(0u), 4, 0u, 0);
-    if (static_cast<s32>(result) < 0) g_08D68CF8 = 7u;
+    const s32 result = platform::ioctl(game, a0, 0x03416102u, frame.at(0u), 4, 0u, 0);
+    if (result < 0) g_08D68CF8 = 7u;
     return result;
 }
 

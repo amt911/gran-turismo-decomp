@@ -279,10 +279,10 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
     } else {
         local_0 = func_08B47BB4(game, message);
         const u32 sent = func_08B47BC0(game, message, 0u);
-        const u32 outcome = platform::net_adhoc_ptp_send(game, peer, sent, address_of(local_0), 0xF4240, mode);
+        const s32 outcome = platform::net_adhoc_ptp_send(game, peer, sent, address_of(local_0), 0xF4240, mode);
         if (outcome == 0x80410001u) {
             result = 0u;
-        } else if (signed_of(outcome) >= 0) {
+        } else if (outcome >= 0) {
             result = 1u;
         } else if (outcome != 0x8041070Cu) {
             result = 0u;

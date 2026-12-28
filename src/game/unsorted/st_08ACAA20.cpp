@@ -41,8 +41,8 @@ GT_FUNCTION(0x08ACAA20u, func_08ACAA20, Word, (Game &game, Ptr<Object_08ACA300>,
         return 0x80001000u;
     }
     count_out->f0 = 0u;
-    const u32 handle = platform::dopen(game, path);
-    if (signed_of(handle) < 0) {
+    const s32 handle = platform::dopen(game, path);
+    if (handle < 0) {
         return func_08ACA144(game, handle);
     }
     const u32 entry = frame.at(0u);
@@ -51,9 +51,9 @@ GT_FUNCTION(0x08ACAA20u, func_08ACAA20, Word, (Game &game, Ptr<Object_08ACA300>,
     u32 matched = 0u;
     for (;;) {
         put(game, frame.at(0x158u), 0u);
-        const u32 status = platform::dread(game, handle, entry);
-        if (signed_of(status) < 0) break;
-        if (status == 0u) {
+        const s32 status = platform::dread(game, handle, entry);
+        if (status < 0) break;
+        if (status == 0) {
             count_out->f0 = stored;
             break;
         }

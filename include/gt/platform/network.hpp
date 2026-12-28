@@ -202,8 +202,8 @@ inline s32 net_adhoc_matching_send_data(Game &game, s32 matching, u32 peer, s32 
 inline s32 net_adhocctl_scan(Game &game) { return signed_of(call_address(game, stub::net_adhocctl_scan, {}).v0); }
 
 // sceNetAdhocctlAddHandler
-inline u32 net_adhocctl_add_handler(Game &game, u32 handler, u32 argument) {
-    return call_address(game, stub::net_adhocctl_add_handler, {handler, argument}).v0;
+inline s32 net_adhocctl_add_handler(Game &game, u32 handler, u32 argument) {
+    return signed_of(call_address(game, stub::net_adhocctl_add_handler, {handler, argument}).v0);
 }
 
 // sceNetAdhocctlDisconnect
@@ -235,8 +235,8 @@ inline s32 net_adhocctl_term(Game &game) { return signed_of(call_address(game, s
 inline s32 net_adhocctl_get_parameter(Game &game, u32 parameters) { return signed_of(call_address(game, stub::net_adhocctl_get_parameter, {parameters}).v0); }
 
 // sceNetAdhocctlInit
-inline u32 net_adhocctl_init(Game &game, s32 stack_bytes, s32 priority, u32 product) {
-    return call_address(game, stub::net_adhocctl_init, {static_cast<u32>(stack_bytes), static_cast<u32>(priority), product}).v0;
+inline s32 net_adhocctl_init(Game &game, s32 stack_bytes, s32 priority, u32 product) {
+    return signed_of(call_address(game, stub::net_adhocctl_init, {static_cast<u32>(stack_bytes), static_cast<u32>(priority), product}).v0);
 }
 
 // sceNetApctlGetInfo

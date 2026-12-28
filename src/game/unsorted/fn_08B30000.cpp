@@ -96,8 +96,8 @@ GT_FUNCTION(0x08B30284u, func_08B30284, Word, (Game &game, Ptr<Object_08B2F44C> 
             return 0u;
         }
         put(game, frame.at(0u), handler);
-        const u32 handle = platform::net_adhoc_matching_create(game, mode, config->f4, config->fC, config->f10, config->f14, config->f18, config->f1C, config->f20);
-        if (signed_of(handle) < 0) return 0u;
+        const s32 handle = platform::net_adhoc_matching_create(game, mode, config->f4, config->fC, config->f10, config->f14, config->f18, config->f1C, config->f20);
+        if (handle < 0) return 0u;
         s32 first = config->f2C;
         s32 second = config->f34;
         if (first < 0xC00) first = signed_of(static_cast<u32>(first) + 0xC00u);
@@ -120,8 +120,8 @@ GT_FUNCTION(0x08B30284u, func_08B30284, Word, (Game &game, Ptr<Object_08B2F44C> 
         put(game, frame.at(0x10u), 0u);
         platform::get_memory_block_address(game, old_block, frame.at(0x10u));
         func_08B2F1B4(game, block_slot);
-        const u32 started = platform::net_adhoc_matching_start(game, object->fC, config->f28, first, config->f30, second, config->f38, config->f3C);
-        if (signed_of(started) < 0) {
+        const s32 started = platform::net_adhoc_matching_start(game, object->fC, config->f28, first, config->f30, second, config->f38, config->f3C);
+        if (started < 0) {
             const u32 block = func_08B2F17C(game, 0x4C00u, 0u);
             block_slot->f0 = block;
         } else {
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B30284u, func_08B30284, Word, (Game &game, Ptr<Object_08B2F44C> 
         }
         gt_libc_page_heap_heap_unlock(game, heap);
         func_08B2E0A4(game, previous);
-        if (signed_of(started) >= 0) {
+        if (started >= 0) {
             if (config->f0 == 1u) {
                 const u32 key_low = word(game, object + 0xA0u);
                 const u32 key_high = word(game, object + 0xA4u);
@@ -406,8 +406,8 @@ GT_FUNCTION(0x08B319FCu, func_08B319FC, Word, (Game &game)) {
 // at sp + 0x90 to +0x10 and +0x11 (the `lwl`/`lwr` and `swl`/`swr` pairs are aligned copies), and v0 = 1.
 GT_FUNCTION(0x08B32138u, func_08B32138, Word, (Game &game, u32, Ptr<Object_08B32138_1> out)) {
     GT_FRAME(0xB0u);
-    const u32 status = platform::net_adhocctl_get_parameter(game, frame.at(0u));
-    if (static_cast<s32>(status) < 0) {
+    const s32 status = platform::net_adhocctl_get_parameter(game, frame.at(0u));
+    if (status < 0) {
         return 0u;
     }
     const u32 first = frame.at(0u);
@@ -701,8 +701,8 @@ GT_FUNCTION(0x08B333C8u, func_08B333C8, Word, (Game &game, Ptr<Object_08B333C8> 
     const u32 pad = frame.at(0x4u);
     u32 stop = 0u;
     do {
-        const u32 read = platform::ctrl_read_buffer_positive(game, pad, 1u);
-        if (static_cast<s32>(read) >= 0) {
+        const s32 read = platform::ctrl_read_buffer_positive(game, pad, 1u);
+        if (read >= 0) {
             const u32 bit = u16_at(game, frame.at(0xAu)) & 1u;
             if (bit != last_bit) {
                 last_bit = bit;

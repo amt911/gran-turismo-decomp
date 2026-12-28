@@ -311,8 +311,8 @@ GT_FUNCTION(0x08AEE608u, func_08AEE608, Word, (Game &game)) {
 GT_FUNCTION(0x08AEE8C0u, func_08AEE8C0, Void, (Game &game, Ptr<Object_08838DA8_1>, u32 value)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(value) < 0) return;
-    const u32 result = platform::close(game, value);
-    if (static_cast<s32>(result) >= 0) return;
+    const s32 result = platform::close(game, value);
+    if (result >= 0) return;
     if ((g_08CDFB3C->f0 & 1u) != 0u) {
         func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xC0Cu, text_08C924F8, value);
     }

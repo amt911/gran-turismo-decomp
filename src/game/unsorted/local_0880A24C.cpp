@@ -413,8 +413,8 @@ u32 open_object(Game &game, u32 context, u32 object) {
             const u32 step = func_08AD3F40(game);
             code = func_08ACA754(game, context, step, &local_0);
             if (static_cast<s32>(code) >= 0) {
-                const u32 handle = platform::np_drm_set_licensee_key(game, address_of(local_0));
-                if (static_cast<s32>(handle) < 0) {
+                const s32 handle = platform::np_drm_set_licensee_key(game, address_of(local_0));
+                if (handle < 0) {
                     code = func_08ACA144(game, handle);
                 } else {
                     const u32 registered = func_08B3412C(game);

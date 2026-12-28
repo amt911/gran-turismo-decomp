@@ -59,8 +59,8 @@ GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> 
     func_08B3FA98(game, &address);
     const u32 socket = source->f0;
     const u32 raw = func_08B3F8A0(game, address_of(address));
-    const u32 received = platform::net_adhoc_ptp_accept(game, socket, raw, address_of(port), 0, 1);
-    if (signed_of(received) < 0) return;
+    const s32 received = platform::net_adhoc_ptp_accept(game, socket, raw, address_of(port), 0, 1);
+    if (received < 0) return;
 
     if (self->f18 != 0u) {
         GT_LOCAL(u32, packet, 0x18u);
@@ -114,8 +114,8 @@ GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> 
     if (u8_at(game, object + 0x8Cu) == 0u) {
         return 0u;
     }
-    const u32 status = platform::net_adhoc_ptp_listen(game, object + 0x70u, id, 0x2000, 0x7A120, 0x1E, 5, 0);
-    if (signed_of(status) < 0) {
+    const s32 status = platform::net_adhoc_ptp_listen(game, object + 0x70u, id, 0x2000, 0x7A120, 0x1E, 5, 0);
+    if (status < 0) {
         if (status == 0x8041070Au) platform::net_adhoc_ptp_close(game, id, 0);
         return 0u;
     }
@@ -139,8 +139,8 @@ GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> 
     if (u8_at(game, object + 0x8Cu) == 0u) {
         return 0xFFFFFFFFu;
     }
-    const u32 handle = platform::net_adhoc_pdp_create(game, object + 0x70u, port, 0x2000, 0u);
-    if (signed_of(handle) < 0) {
+    const s32 handle = platform::net_adhoc_pdp_create(game, object + 0x70u, port, 0x2000, 0u);
+    if (handle < 0) {
         return 0xFFFFFFFFu;
     }
     const Ptr<Object_08B46ED8_record> record = call_virtual(game, object, 0xA0u, {object, 0u}).v0;

@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B4655Cu, func_08B4655C, Word, (Game &game, Ptr<Object_08B46270> 
 GT_FUNCTION(0x08B468BCu, func_08B468BC, Word, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
     func_08B46880(game, self);
-    const s32 handle = signed_of(platform::net_adhocctl_add_handler(game, 0x08B46868u, self));
+    const s32 handle = platform::net_adhocctl_add_handler(game, 0x08B46868u, self);
     if (handle < 0) {
         return 0u;
     }

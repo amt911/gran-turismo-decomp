@@ -157,14 +157,14 @@ GT_FUNCTION(0x08ACADA8u, func_08ACADA8, Word, (Game &game, u32, u32 object, Ptr<
     {
         GT_FRAME(0x10u);
         if (object != 0u && out != 0u) {
-            const u32 handle = platform::open(game, object, 0x40000001, 0);
-            if (static_cast<s32>(handle) < 0) {
+            const s32 handle = platform::open(game, object, 0x40000001, 0);
+            if (handle < 0) {
                 frame.close();
                 return func_08ACA144(game, handle);
             }
             out->f0 = handle;
-            const u32 status = platform::np_drm_edata_setup_key(game, handle);
-            if (static_cast<s32>(status) < 0) {
+            const s32 status = platform::np_drm_edata_setup_key(game, handle);
+            if (status < 0) {
                 frame.close();
                 return func_08ACA144(game, status);
             }

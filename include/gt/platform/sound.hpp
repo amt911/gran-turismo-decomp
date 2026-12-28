@@ -111,8 +111,8 @@ inline s32 atrac_set_data_and_get_id(Game &game, u32 buffer, u32 bytes) {
 }
 
 // sceAtracAddStreamData
-inline u32 atrac_add_stream_data(Game &game, s32 atrac, u32 bytes) {
-    return call_address(game, stub::atrac_add_stream_data, {static_cast<u32>(atrac), bytes}).v0;
+inline s32 atrac_add_stream_data(Game &game, s32 atrac, u32 bytes) {
+    return signed_of(call_address(game, stub::atrac_add_stream_data, {static_cast<u32>(atrac), bytes}).v0);
 }
 
 // sceAtracSetLoopNum
@@ -126,13 +126,13 @@ inline u32 atrac_get_remain_frame(Game &game, s32 atrac, u32 remaining_frames) {
 }
 
 // sceAtracGetSoundSample
-inline u32 atrac_get_sound_sample(Game &game, s32 atrac, u32 end_sample, u32 loop_start, u32 loop_end) {
-    return call_address(game, stub::atrac_get_sound_sample, {static_cast<u32>(atrac), end_sample, loop_start, loop_end}).v0;
+inline s32 atrac_get_sound_sample(Game &game, s32 atrac, u32 end_sample, u32 loop_start, u32 loop_end) {
+    return signed_of(call_address(game, stub::atrac_get_sound_sample, {static_cast<u32>(atrac), end_sample, loop_start, loop_end}).v0);
 }
 
 // sceAtracGetMaxSample
-inline u32 atrac_get_max_sample(Game &game, s32 atrac, u32 samples) {
-    return call_address(game, stub::atrac_get_max_sample, {static_cast<u32>(atrac), samples}).v0;
+inline s32 atrac_get_max_sample(Game &game, s32 atrac, u32 samples) {
+    return signed_of(call_address(game, stub::atrac_get_max_sample, {static_cast<u32>(atrac), samples}).v0);
 }
 
 // sceAtracIsSecondBufferNeeded

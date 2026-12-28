@@ -162,12 +162,12 @@ GT_FUNCTION(0x08B46D9Cu, func_08B46D9C, Word, (Game &game, Ptr<Object_08B46270> 
     func_08B3FF90(game, record, a1);
     const u32 first = func_08B3F8A0(game, record);
     const u32 second = func_08B3FA54(game, record);
-    const u32 handle = platform::net_adhoc_ptp_open(game, object_base, 0, first, second & 0xFFFFu, 0x2000, 0x0007A120, 0x1E, 0);
-    if (static_cast<s32>(handle) < 0) {
+    const s32 handle = platform::net_adhoc_ptp_open(game, object_base, 0, first, second & 0xFFFFu, 0x2000, 0x0007A120, 0x1E, 0);
+    if (handle < 0) {
         return 0xFFFFFFFFu;
     }
-    const u32 status = platform::net_adhoc_ptp_connect(game, handle, 0, flag);
-    if (status != 0x80410709u && static_cast<s32>(status) < 0) {
+    const s32 status = platform::net_adhoc_ptp_connect(game, handle, 0, flag);
+    if (status != 0x80410709u && status < 0) {
         platform::net_adhoc_ptp_close(game, handle, 0);
         return 0xFFFFFFFFu;
     }
@@ -194,8 +194,8 @@ GT_FUNCTION(0x08B47134u, func_08B47134, Word, (Game &game, Ptr<Object_08B46270> 
         const u32 second = func_08B3FA54(game, pointer_cast<Object_08B3FA54>(Ptr<Object_08B3F8A8>(a2)));
         const u32 third = func_08B47BC0(game, a1, 0u);
         const u32 fourth = func_08B47BB4(game, a1);
-        const u32 status = platform::net_adhoc_pdp_send(game, first_word, first, second & 0xFFFFu, third, fourth, 1000000, flags);
-        result = static_cast<s32>(status) >= 0 ? 1u : 0u;
+        const s32 status = platform::net_adhoc_pdp_send(game, first_word, first, second & 0xFFFFu, third, fourth, 1000000, flags);
+        result = status >= 0 ? 1u : 0u;
     }
     return result;
 }
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08B471FCu, func_08B471FC, Void, (Game &game, Ptr<Object_08B46270> 
     const u32 object = holder->f0;
     local_4 = 0x2400u;
     const u32 name = func_08B3F8A0(game, address_of(local_8));
-    const u32 answer = platform::net_adhoc_pdp_recv(game, object, name, frame.at(0u), self + 0x8Du, address_of(local_4), 0u, 1);
-    if (static_cast<s32>(answer) >= 0 && flag == 0u) {
+    const s32 answer = platform::net_adhoc_pdp_recv(game, object, name, frame.at(0u), self + 0x8Du, address_of(local_4), 0u, 1);
+    if (answer >= 0 && flag == 0u) {
         call_pointer(game, self->f0->fB0, {self, address_of(local_8), self + 0x8Du, local_4});
         return;
     }
@@ -254,9 +254,9 @@ GT_FUNCTION(0x08B472ACu, func_08B472AC, Void, (Game &game, Ptr<Object_08B46270> 
     visible.set(0u, pointers);
     visible.set(2u, records);
     visible.set(5u, filled);
-    const u32 answer = platform::net_adhoc_poll_socket(game, records, filled, 0, 1);
-    if (answer == 0u) return;
-    if (answer != 0x80410717u && signed_of(answer) < 0) return;
+    const s32 answer = platform::net_adhoc_poll_socket(game, records, filled, 0, 1);
+    if (answer == 0) return;
+    if (answer != 0x80410717u && answer < 0) return;
 
     for (u32 index = 0u; index != filled; ++index) {
         const Ptr<Object_08B472AC_record> record = records + 0xCu * index;

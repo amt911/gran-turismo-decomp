@@ -54,8 +54,8 @@ GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> 
             const u32 last_byte = record->f5;
             slot->f10 = index + 1u;
             put8(game, slot + 0xDu, last_byte);
-            const u32 status = platform::net_adhocctl_get_name_by_addr(game, record, address_of(local_0));
-            if (signed_of(status) >= 0) {
+            const s32 status = platform::net_adhocctl_get_name_by_addr(game, record, address_of(local_0));
+            if (status >= 0) {
                 func_08B7C830(game, address_of(self->f9D0[index].f0), &local_0, 0x80u);
             }
             break;

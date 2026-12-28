@@ -203,9 +203,9 @@ GT_FUNCTION(0x08AEBB0Cu, func_08AEBB0C, Word,
     record->f20 = buffer;
     if (buffer != 0u) {
         record->f24 = (buffer + 0x3Fu) & ~0x3Fu;
-        const u32 thread = platform::create_thread(game, text_08C91FC8, 0x08AEBD10u, name, g_08D41B64, 0u, 0u);
+        const s32 thread = platform::create_thread(game, text_08C91FC8, 0x08AEBD10u, name, g_08D41B64, 0u, 0u);
         record->fC = thread;
-        if (signed_of(thread) < 0) {
+        if (thread < 0) {
             report(0x43Au, text_08C91FF4);
         } else {
             if (platform::start_thread(game, thread, 0x28, record) == 0) {

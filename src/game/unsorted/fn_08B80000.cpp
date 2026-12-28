@@ -583,17 +583,17 @@ GT_FUNCTION(0x08B82568u, func_08B82568, Word, (Game &game, u32 argument_value)) 
     GT_FRAME(0x20u);
     u32 result = 0x80440003u;
     if (g_08D72E4C == 1u) {
-        const u32 semaphore = platform::create_event_flag(game, text_08C95D18, 0x200u, 0u, 0u);
+        const s32 semaphore = platform::create_event_flag(game, text_08C95D18, 0x200u, 0u, 0u);
         g_08D740E8 = semaphore;
-        if (static_cast<s32>(semaphore) < 0) {
+        if (semaphore < 0) {
             result = semaphore;
         } else {
             g_08D72E50 = 0u;
-            const u32 thread = platform::create_thread(game, text_08C95D28, 0x08B83234u, argument_value, 0x200, 0u, 0u);
+            const s32 thread = platform::create_thread(game, text_08C95D28, 0x08B83234u, argument_value, 0x200, 0u, 0u);
             u32 error = thread != 0x80020193u ? 0x80440003u : 0x80440012u;
             g_08D740D4 = thread;
             bool started = false;
-            if (static_cast<s32>(thread) >= 0) {
+            if (thread >= 0) {
                 g_08D740DC = argument_value;
                 started = platform::start_thread(game, thread, 0xC, &g_08D740D4) == 0;
                 error = 0x80440003u;

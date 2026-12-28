@@ -22,14 +22,14 @@ bool probe_record(Game &game, u32 obj, u32 sp, s32 r1) {
     const u32 handle_size = word(game, obj + 0x2Cu);
     put(game, obj + 0x30u, 2u);
     put(game, obj + 0x38u, static_cast<u32>(static_cast<s32>(half_src) / 2));
-    if (static_cast<s32>(platform::atrac_get_max_sample(game, handle_size, sp + 0x8u)) < 0) return false;
+    if (platform::atrac_get_max_sample(game, handle_size, sp + 0x8u) < 0) return false;
     const u32 position = word(game, sp + 0x8u);
     const u32 handle_bounds = word(game, obj + 0x2Cu);
     put(game, obj + 0x34u, position);
     put(game, sp + 0xCu, 0u);
     put(game, sp + 0x10u, 0u);
     put(game, sp + 0x14u, 0u);
-    if (static_cast<s32>(platform::atrac_get_sound_sample(game, handle_bounds, sp + 0xCu, sp + 0x10u, sp + 0x14u)) < 0) {
+    if (platform::atrac_get_sound_sample(game, handle_bounds, sp + 0xCu, sp + 0x10u, sp + 0x14u) < 0) {
           // delay slot of the failure branch
         return false;
     }

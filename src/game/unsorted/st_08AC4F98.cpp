@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> 
 GT_FUNCTION(0x08AC7428u, func_08AC7428, Word, (Game &game, Ptr<Object_08AC6FE0> self, u32 value)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
-    const s32 answer = static_cast<s32>(platform::atrac_add_stream_data(game, self->f2C, value));
+    const s32 answer = platform::atrac_add_stream_data(game, self->f2C, value);
     u32 result = 1u;
     if (answer < 0) {
         self->f28 = 1u;

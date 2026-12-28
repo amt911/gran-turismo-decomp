@@ -69,8 +69,8 @@ GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> 
     func_08B3FA98(game, &header);
     const u32 socket = packet->f0;
     size_word = 0x2400u;
-    const u32 answer = platform::net_adhoc_ptp_recv(game, socket, buffer, address_of(size_word), 0, 1);
-    if (answer == 0x80410709u || signed_of(answer) < 0 || flag != 0u) {
+    const s32 answer = platform::net_adhoc_ptp_recv(game, socket, buffer, address_of(size_word), 0, 1);
+    if (answer == 0x80410709u || answer < 0 || flag != 0u) {
         return;
     }
     func_08B3F7CC(game, &header, address_of(packet->f1A));

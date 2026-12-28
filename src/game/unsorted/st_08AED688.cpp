@@ -114,16 +114,16 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
     put(game, kSecondHead + 4u, kSecondHead);
     put(game, kFirstHead, kFirstHead);
     func_08AD8C18(game, kSecondHead, block, count, 0x40u);
-    const u32 first = platform::create_semaphore(game, text_08C925E4, 0u, 1, 1, 0u);
+    const s32 first = platform::create_semaphore(game, text_08C925E4, 0u, 1, 1, 0u);
     put(game, kFirstHandle, first);
-    if (signed_of(first) < 0) {
+    if (first < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
         func_08AEFF5C(game);
         return 0u;
     }
-    const u32 second = platform::create_event_flag(game, text_08C925F0, 0x200u, 0u, 0u);
+    const s32 second = platform::create_event_flag(game, text_08C925F0, 0x200u, 0u, 0u);
     put(game, kSecondHandle, second);
-    if (signed_of(second) < 0) {
+    if (second < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
         func_08AEFF5C(game);
         return 0u;

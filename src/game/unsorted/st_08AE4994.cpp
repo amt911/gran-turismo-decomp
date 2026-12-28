@@ -262,8 +262,8 @@ GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> 
     if (!available) {
         return 0u;
     }
-    const u32 slot = platform::atrac_get_atrac_id(game, static_cast<u32>(code));
-    if (signed_of(slot) < 0) {
+    const s32 slot = platform::atrac_get_atrac_id(game, static_cast<u32>(code));
+    if (slot < 0) {
         return 0u;
     }
     self->f34 = slot;

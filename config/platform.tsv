@@ -108,11 +108,11 @@
 08C7AB40	sceAtrac3plus	6A8C3CD5	sceAtracDecodeData	sha1	sound	u32	s32 atrac, u32 out, u32 samples, u32 end, u32 remaining_frames	atrac_decode_data
 08C7AB48	sceAtrac3plus	780F88D1	sceAtracGetAtracID	sha1	sound	s32	u32 codec	atrac_get_atrac_id
 08C7AB50	sceAtrac3plus	7A20E7AF	sceAtracSetDataAndGetID	sha1	sound	s32	u32 buffer, u32 bytes	atrac_set_data_and_get_id
-08C7AB58	sceAtrac3plus	7DB31251	sceAtracAddStreamData	sha1	sound	u32	s32 atrac, u32 bytes	atrac_add_stream_data
+08C7AB58	sceAtrac3plus	7DB31251	sceAtracAddStreamData	sha1	sound	s32	s32 atrac, u32 bytes	atrac_add_stream_data
 08C7AB60	sceAtrac3plus	868120B5	sceAtracSetLoopNum	sha1	sound	u32	s32 atrac, s32 loops	atrac_set_loop_num
 08C7AB68	sceAtrac3plus	9AE849A7	sceAtracGetRemainFrame	sha1	sound	u32	s32 atrac, u32 remaining_frames	atrac_get_remain_frame
-08C7AB70	sceAtrac3plus	A2BBA8BE	sceAtracGetSoundSample	sha1	sound	u32	s32 atrac, u32 end_sample, u32 loop_start, u32 loop_end	atrac_get_sound_sample
-08C7AB78	sceAtrac3plus	D6A5F2F7	sceAtracGetMaxSample	sha1	sound	u32	s32 atrac, u32 samples	atrac_get_max_sample
+08C7AB70	sceAtrac3plus	A2BBA8BE	sceAtracGetSoundSample	sha1	sound	s32	s32 atrac, u32 end_sample, u32 loop_start, u32 loop_end	atrac_get_sound_sample
+08C7AB78	sceAtrac3plus	D6A5F2F7	sceAtracGetMaxSample	sha1	sound	s32	s32 atrac, u32 samples	atrac_get_max_sample
 08C7AB80	sceAtrac3plus	ECA32A99	sceAtracIsSecondBufferNeeded	sha1	sound	s32	s32 atrac	atrac_is_second_buffer_needed
 08C7AB88	sceAudio	01562BA3	sceAudioOutput2Reserve	sha1	sound	u32	s32 samples	audio_output2_reserve
 08C7AB90	sceAudio	2D53F36E	sceAudioOutput2OutputBlocking	sha1	sound	u32	u32 volume, u32 buffer	audio_output2_output_blocking
@@ -181,7 +181,7 @@
 08C7AD88	sceMpeg	8C1E027D	sceMpegGetPcmAu	sha1	films	u32	u32 mpeg, s32 stream, u32 unit, u32 attributes	mpeg_get_pcm_au
 08C7AD90	sceMpeg	A11C7026	sceMpegAvcDecodeMode	sha1	films	s32	u32 mpeg, u32 mode	mpeg_avc_decode_mode
 08C7AD98	sceMpeg	A780CF7E	sceMpegMallocAvcEsBuf	sha1	films	s32	u32 mpeg	mpeg_malloc_avc_es_buf
-08C7ADA0	sceMpeg	B240A59E	sceMpegRingbufferPut	sha1	films	u32	u32 ring, u32 packets, u32 available	mpeg_ringbuffer_put
+08C7ADA0	sceMpeg	B240A59E	sceMpegRingbufferPut	sha1	films	s32	u32 ring, u32 packets, u32 available	mpeg_ringbuffer_put
 08C7ADA8	sceMpeg	B5F6DC87	sceMpegRingbufferAvailableSize	sha1	films	s32	u32 ring	mpeg_ringbuffer_available_size
 08C7ADB0	sceMpeg	C02CF6B5	sceMpegQueryPcmEsSize	sha1	films	s32	u32 mpeg, u32 elementary_bytes, u32 output_bytes	mpeg_query_pcm_es_size
 08C7ADB8	sceMpeg	C132E22F	sceMpegQueryMemSize	sha1	films	u32	s32 mode	mpeg_query_mem_size
@@ -219,7 +219,7 @@
 08C7AEB8	sceNetAdhocMatching	F16EAF4F	sceNetAdhocMatchingDelete	sha1	network	s32	s32 matching	net_adhoc_matching_delete
 08C7AEC0	sceNetAdhocMatching	F79472D7	sceNetAdhocMatchingSendData	sha1	network	s32	s32 matching, u32 peer, s32 bytes, u32 data	net_adhoc_matching_send_data
 08C7AEC8	sceNetAdhocctl	08FFF7A0	sceNetAdhocctlScan	sha1	network	s32	-	net_adhocctl_scan
-08C7AED0	sceNetAdhocctl	20B317A0	sceNetAdhocctlAddHandler	sha1	network	u32	u32 handler, u32 argument	net_adhocctl_add_handler
+08C7AED0	sceNetAdhocctl	20B317A0	sceNetAdhocctlAddHandler	sha1	network	s32	u32 handler, u32 argument	net_adhocctl_add_handler
 08C7AED8	sceNetAdhocctl	34401D65	sceNetAdhocctlDisconnect	sha1	network	u32	-	net_adhocctl_disconnect
 08C7AEE0	sceNetAdhocctl	5E7F79C9	sceNetAdhocctlJoin	sha1	network	s32	u32 scan_info	net_adhocctl_join
 08C7AEE8	sceNetAdhocctl	6402490B	sceNetAdhocctlDelHandler	sha1	network	u32	u32 handler	net_adhocctl_del_handler
@@ -228,7 +228,7 @@
 08C7AF00	sceNetAdhocctl	8916C003	sceNetAdhocctlGetNameByAddr	sha1	network	s32	u32 address, u32 name	net_adhocctl_get_name_by_addr
 08C7AF08	sceNetAdhocctl	9D689E13	sceNetAdhocctlTerm	sha1	network	s32	-	net_adhocctl_term
 08C7AF10	sceNetAdhocctl	DED9D28E	sceNetAdhocctlGetParameter	sha1	network	s32	u32 parameters	net_adhocctl_get_parameter
-08C7AF18	sceNetAdhocctl	E26F226E	sceNetAdhocctlInit	sha1	network	u32	s32 stack_bytes, s32 priority, u32 product	net_adhocctl_init
+08C7AF18	sceNetAdhocctl	E26F226E	sceNetAdhocctlInit	sha1	network	s32	s32 stack_bytes, s32 priority, u32 product	net_adhocctl_init
 08C7AF20	sceNetApctl	2BEFDF23	sceNetApctlGetInfo	sha1	network	s32	s32 code, u32 info	net_apctl_get_info
 08C7AF28	sceNetApctl	5963991B	sceNetApctlDelHandler	sha1	network	s32	u32 handler	net_apctl_del_handler
 08C7AF30	sceNetApctl	5DEAC81B	sceNetApctlGetState	sha1	network	s32	u32 state	net_apctl_get_state

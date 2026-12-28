@@ -298,6 +298,55 @@ def rewrite(source: str, table: Mapping[int, Import]) -> tuple[str, list[str]]:
     return text, [f"{source.count(chr(10), 0, at) + 1}: {why}" for at, why in sorted(left)]
 
 
+def _end_of_block(code: str, at: int) -> int:
+    depth = 0
+    for k in range(at, len(code)):
+        depth += (code[k] in "([{") - (code[k] in ")]}")
+        if depth < 0:
+            return k
+    return len(code)
+
+
+def signed_results(source: str, table: Mapping[int, Import]) -> str:
+    """`const u32 id = platform::open(…)` that is read as signed becomes `const s32 id`, and `signed_of(id) < 0` becomes `id < 0`. Only where every use of the
+    variable means the same with a sign: compared with 0 or for equality, given to a function, returned, stored."""
+    signed = {i.cxx for i in table.values() if i.result == "s32"}
+    text = source
+    for m in reversed(list(re.finditer(r"\b(?:const )?(u32) (\w+) = platform::(\w+)\(", masked(source)))):
+        if m[3] not in signed:
+            continue
+        code = masked(text)
+        edits: list[tuple[int, int, str]] | None = [(m.start(1), m.end(1), "s32")]
+        wrapped = False
+        for use in re.finditer(rf"\b{m[2]}\b", code[m.end():_end_of_block(code, m.end() - 1 + _close(code[m.end() - 1:], 0))]):
+            start, end = m.end() + use.start(), m.end() + use.end()
+            before, after = code[:start].rstrip(), code[end:].lstrip()
+            if wrapper := re.search(r"\b(?:signed_of|static_cast<s32>)\($", before):
+                wrapped = True
+                edits.append((wrapper.start(), end + 1, m[2]))
+            elif literal := re.match(r" [=!]= ((?:0x[0-9A-Fa-f]+|\d+)u)\b", code[end:]):
+                if int(literal[1][:-1], 0) < 0x80000000:
+                    edits.append((end + literal.end() - 1, end + literal.end(), ""))
+            elif not (re.search(r"[(,]$", before) and after[:1] in (",", ")") and not re.search(r">\($|\b(?:float|if|while|switch|u?s?(?:8|16|64))\($", before)
+                      and _in_call(code, start) or re.search(r"\breturn$| =$", before) and after[:1] == ";" and "[&]" not in before[before.rfind(";"):]):
+                edits = None
+                break
+        if edits and wrapped:
+            for start, end, new in sorted(edits, reverse=True):
+                text = text[:start] + new + text[end:]
+    return text
+
+
+def _in_call(code: str, at: int) -> bool:
+    """Whether the innermost bracket around `at` is the one of a call: not a list `{…}`."""
+    depth = 0
+    for k in range(at - 1, -1, -1):
+        depth += (code[k] in ")]}") - (code[k] in "([{")
+        if depth < 0:
+            return code[k] == "("
+    return False
+
+
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game
     parser = argparse.ArgumentParser(prog="tools.platform_names", description=__doc__.splitlines()[0])
     parser.add_argument("files", nargs="*", type=Path)
@@ -319,6 +368,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     for path in args.files or [*sorted(Path("src").rglob("*.cpp")), *sorted(Path("include/gt/game").glob("*.hpp"))]:
         source = path.read_text()
         text, left = rewrite(source, table)
+        text = signed_results(text, table)
         if args.write and text != source:
             path.write_text(text)
         elif not args.write and text != source:

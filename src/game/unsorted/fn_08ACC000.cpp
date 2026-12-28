@@ -983,7 +983,7 @@ GT_FUNCTION(0x08ACE7A8u, func_08ACE7A8, Void, (Game &game, Ptr<Object_08ACCB50> 
         GT_FRAME(0x10u);
         const u32 entry = platform::mpeg_ringbuffer_available_size(game, self + 0x1C0u);
         if (entry == 0u) return;  // v0 = 0, the lookup's answer
-        const s32 code = static_cast<s32>(platform::mpeg_ringbuffer_put(game, self + 0x1C0u, entry, entry));
+        const s32 code = platform::mpeg_ringbuffer_put(game, self + 0x1C0u, entry, entry);
         if (code <= 0) {
             release = true;
         } else {

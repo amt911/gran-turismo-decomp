@@ -339,9 +339,9 @@ GT_FUNCTION(0x08B7771Cu, func_08B7771C, Void, (Game &game, u32 size)) {
     GT_FRAME(0x10u);
     if (g_08D72D00 == 0u) {
         constexpr u32 kBytes = 0x10000u;
-        const u32 id = platform::alloc_partition_memory(game, 2, text_08C96BCC, 3, kBytes, 0x1000u);
+        const s32 id = platform::alloc_partition_memory(game, 2, text_08C96BCC, 3, kBytes, 0x1000u);
         g_08D72D08->f0 = id;
-        if (signed_of(id) > 0) {
+        if (id > 0) {
             const u32 start = platform::get_block_head_addr(game, id);
             g_08D72D04 = start + kBytes;
             g_08D72CFC = start;

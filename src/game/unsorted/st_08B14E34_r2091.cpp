@@ -81,8 +81,8 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
 
     put(game, frame.at(0x2F0u), parse_values);
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(self));
-    const u32 handle = platform::dopen(game, name);
-    if (signed_of(handle) < 0) {
+    const s32 handle = platform::dopen(game, name);
+    if (handle < 0) {
         self->f0 = func_08B1830C(game, handle);
         return;
     }
@@ -93,12 +93,12 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
         u32 index = 0u;
         do {
             put(game, frame.at(0x2A8u), 0u);
-            const u32 status = platform::dread(game, handle, record);
-            if (signed_of(status) < 0) {
+            const s32 status = platform::dread(game, handle, record);
+            if (status < 0) {
                 self->f0 = func_08B1830C(game, status);
                 break;
             }
-            if (status == 0u) {
+            if (status == 0) {
                 self->f10 = index;
                 self->f14 = 0u;
                 break;

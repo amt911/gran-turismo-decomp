@@ -594,8 +594,8 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
                 const auto start = [&]() -> bool {
                     if (static_cast<s32>(func_08AC4CB8(game, handle, frame_stream(), data(), 0x2000u, 0u)) <= 0) return false;
                     if (platform::mp3_init(game, handle) < 0) return false;
-                    const u32 rate = platform::mp3_get_sampling_rate(game, handle);
-                    if (static_cast<s32>(rate) < 0 || rate != 0xAC44u) return false;
+                    const s32 rate = platform::mp3_get_sampling_rate(game, handle);
+                    if (rate < 0 || rate != 0xAC44) return false;
                     if (platform::mp3_set_loop_num(game, handle, 0) < 0) return false;
                     const u32 samples = platform::mp3_get_max_output_sample(game, handle);
                     return static_cast<s32>(samples) >= 0 && (samples << 2) < 0x2401u;

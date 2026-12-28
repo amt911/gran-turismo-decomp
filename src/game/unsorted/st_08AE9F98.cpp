@@ -108,9 +108,9 @@ GT_FUNCTION(0x08AEB850u, func_08AEB850, Word, (Game &game, u32 handle)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AEB850_result> block = func_08AD84B4(game, 4u, 1u);
     if (block != 0u) {
-        const u32 answer = platform::create_semaphore(game, handle, 0u, 1, 1, 0u);
+        const s32 answer = platform::create_semaphore(game, handle, 0u, 1, 1, 0u);
         block->f0 = answer;
-        if (static_cast<s32>(answer) >= 0) {
+        if (answer >= 0) {
             return block;
         }
     }

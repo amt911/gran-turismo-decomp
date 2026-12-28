@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> 
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
     func_08B31918(game, address_of(self->f18));
-    const s32 pool = static_cast<s32>(platform::net_adhocctl_init(game, 0x2C00, 0x11, frame.at(0u)));
+    const s32 pool = platform::net_adhocctl_init(game, 0x2C00, 0x11, frame.at(0u));
     if (pool < 0) self->f18.f0 = func_08B318E4(game, 0x2C00u);
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, holder);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> 
         return 0u;
     }
     self->f4 = 0u;
-    const s32 registered = static_cast<s32>(platform::net_adhocctl_add_handler(game, 0x08B323CCu, self));
+    const s32 registered = platform::net_adhocctl_add_handler(game, 0x08B323CCu, self);
     if (registered < 0) {
         func_08B323E4(game, address_of(self->f18));
         platform::net_adhoc_term(game);

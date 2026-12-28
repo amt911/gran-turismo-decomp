@@ -76,10 +76,10 @@ GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, Ptr<Object_08AC2D10> 
     }
     u32 done = 0u;
     for (;;) {
-        const u32 answer = platform::dread(game, self->f0, frame.at(0u));
+        const s32 answer = platform::dread(game, self->f0, frame.at(0u));
         self->f8 += 1u;
         ++done;
-        if (signed_of(answer) <= 0) {
+        if (answer <= 0) {
             return 0u;
         }
         if (done == count) {

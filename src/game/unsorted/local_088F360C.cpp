@@ -188,9 +188,9 @@ u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
     if (answer == 0u) {
         return 0u;
     }
-    const u32 handle = platform::net_adhoc_pdp_create(game, stream, 0, 0x2000, 0u);
+    const s32 handle = platform::net_adhoc_pdp_create(game, stream, 0, 0x2000, 0u);
     GT_LOCAL(Object_08B3F7CC, packet, 6u);
-    if (static_cast<s32>(handle) < 0) {
+    if (handle < 0) {
         return 0u;
     }
     const u32 slot = call_pointer(game, word(game, word(game, object) + 0xA0u), {object, 0u}).v0;
