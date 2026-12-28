@@ -4867,7 +4867,8 @@ A source of ten lines took 5.5 s, 5.1 of them in headers: the declarations of th
 precompiled header with all of them only took it to 3.3 s, because every source still instantiated and checked all the inline functions. With
 `-fpch-instantiate-templates` that is done once: 0.2 to 0.9 s, and the objects are the same byte for byte (52 of 52 compared). All the sources of the
 game check in 2 minutes with four processes; it was over an hour.
-`GT_PRECOMPILED_HEADERS` is on by default with clang. ccache needs `CCACHE_SLOPPINESS=pch_defines,time_macros`; the build passes `-fno-pch-timestamp` so
+`GT_PRECOMPILED_HEADERS` is on by default with clang. ccache needs `CCACHE_SLOPPINESS=pch_defines,time_macros` and `CCACHE_DEPEND=1`
+(without it, it preprocesses the whole header for each source: 8 s instead of 1.3); the build passes `-fno-pch-timestamp` so
 that a header that is only newer does not count as changed. A header that does change compiles the whole game again.
 Watch out: with it, a source that forgets an include compiles. `tools.same_code` and the random inputs compile without it.
 

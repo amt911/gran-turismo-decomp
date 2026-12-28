@@ -250,3 +250,8 @@ def test_a_list_of_addresses_is_one_of_numbers():
 def test_a_short_function_that_returns_a_place_returns_its_value():
     assert body("put(game, frame.at(4u), 1u);", "const auto now = [&]() { return word(game, frame.at(4u)); };", "return now();")[1:] == [
         "GT_LOCAL(u32, local_4, 4u);", "local_4 = 1u;", "const auto now = [&]() { return static_cast<u32>(local_4); };", "return now();"]
+
+
+def test_a_name_that_becomes_a_variable_is_no_longer_an_address_for_what_stays():
+    lines = ["const u32 copy = frame.at(4u);", "const u32 holder = frame.at(8u);", "put(game, copy, self);", "unknown(game, holder);", "put8(game, copy + 8u, self);", "return word(game, copy) + u8_at(game, copy + 8u);"]
+    assert body(*lines)[1:] == ["GT_LOCAL(u32, copy, 4u);", lines[1], "copy = self;", lines[3], "put8(game, frame.at(0xCu), self);", "return copy + u8_at(game, frame.at(0xCu));"]
