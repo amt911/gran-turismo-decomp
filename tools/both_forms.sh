@@ -10,12 +10,14 @@
 # GT_FORMS_PLAIN=DIR and GT_FORMS_CHECKED=DIR compare other builds: build-based, or both with -DGT_FRAME_PATTERN=ON. Those fill every new frame with the
 # byte of the environment (GT_FRAME_PATTERN=0x5A), so a variable that the game reads before it writes it has one value in both forms and any difference
 # left is a mistake of ours. Without it such a variable differs by itself: last bits of a coordinate, the unused half of a word.
+# GT_FORMS_JOBS=N runs at once (6) and GT_FORMS_SECONDS=N for each (1200): with more runs than cores each one needs longer.
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 late=0
 [ "${1:-}" = --sabotage ] && { late=30; shift; }
 routes=("$@"); [ ${#routes[@]} -eq 0 ] && routes=(race garage save_garage)
+seconds=${GT_FORMS_SECONDS:-1200}
 native=${GT_FORMS_PLAIN:-build-plain}; checked=${GT_FORMS_CHECKED:-build}
 for b in "$checked" "$native"; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
 grep -q '^GT_PLAIN_MEMORY:BOOL=ON' $native/CMakeCache.txt || { echo "$native is not the plain form"; exit 2; }
@@ -30,7 +32,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     case $4 in save_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
-        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout 1300 "$2/gt_native" --max-seconds 1200 --decomp on > "$d/log" 2>&1
+        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "$2/gt_native" --max-seconds "$seconds" --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
 }
 
