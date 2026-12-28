@@ -171,8 +171,8 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
     }
 
     func_089AA95C(game, asked, &local_8, &local_C);
-    const float first = local_8.f0;
-    const float second = local_C.f0;
+    const float first = float_of(local_8.f0);
+    const float second = float_of(local_C.f0);
     const u32 entry = word(game, 0x08CDE768u + direction * 4u);
     const Ptr<Object_089D549C> block = func_08A5BC20(game, 0x40u, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(block), asked, record_object, entry, offset, 0u, first, second);

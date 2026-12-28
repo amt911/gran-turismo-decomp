@@ -205,6 +205,13 @@ def test_a_short_function_inside_the_function_has_parameters_too():
         "GT_LOCAL(Object_Pair, local_8, 8u);", "const auto fill = [&](u32 value, Ptr<Object_Pair> pair) { pair->f0 = value; };", "fill(3u, &local_8);", "return local_8.f0;"]
 
 
+def test_a_word_that_is_read_and_written_as_a_float():
+    assert body("takes_word(game, frame.at(4u));", "put_float(game, frame.at(4u), 1.0f + 2.0f);", "const u32 same = std::bit_cast<u32>(float_at(game, frame.at(4u)));",
+                "return takes_word(game, float_at(game, frame.at(4u)));")[1:] == [
+        "GT_LOCAL(u32, local_4, 4u);", "takes_word(game, &local_4);", "local_4 = bits_of(1.0f + 2.0f);", "const u32 same = local_4;",
+        "return takes_word(game, float_of(local_4));"]
+
+
 def test_a_float_that_was_moved_as_a_word():
     assert body("put_float(game, frame.at(4u), 1.0f);", "const float f = std::bit_cast<float>(word(game, frame.at(4u)));", "return std::bit_cast<u32>(float_at(game, frame.at(4u)));")[1:] == [
         "GT_LOCAL(float, local_4, 4u);", "local_4 = 1.0f;", "const float f = local_4;", "return bits(local_4);"]

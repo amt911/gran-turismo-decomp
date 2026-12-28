@@ -115,14 +115,14 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
     const u32 record = func_08854678(game, owner);
     CarParameter_power(game, record, &power_slot, &half_slot);
     gt_core_holder_destroy(game, &spec_slot);
-    float power = power_slot;
+    float power = float_of(power_slot);
 
     bool detailed = false;
     if (count > 0) {
         const u32 option = option_holder->f0;
         if (option == 0u) gt_core_null_object_check(game);
         detailed = call_virtual(game, option, 0x3Cu, {option}, {power}).v0 != 0u;
-        power = power_slot;
+        power = float_of(power_slot);
     }
 
     const float shown = UnitSystem_get_power_for_display(game, unit_system, power);

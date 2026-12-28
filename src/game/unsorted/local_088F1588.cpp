@@ -74,9 +74,9 @@ GT_FUNCTION(0x088F1588u, func_088F1588, Void, (Game &game, Ptr<Object_088F1588> 
     result->fC = scaled_cos;
     result->f8 = scaled_sin;
     func_088A444C(game, &local_0, object);
-    const float up = -local_0.f8;
-    const float x = local_0.f0;
-    const float z = local_0.f4;
+    const float up = -float_of(local_0.f8);
+    const float x = float_of(local_0.f0);
+    const float z = float_of(local_0.f4);
     const float length = first_nan_add(first_nan_add(psp_mul(x, x), nan_keeping_square(up)), psp_mul(z, z));
     result->f10 = x;
     result->f14 = up;

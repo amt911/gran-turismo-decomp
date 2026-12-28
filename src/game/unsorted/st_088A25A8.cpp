@@ -72,8 +72,8 @@ GT_FUNCTION(0x088ACBA0u, func_088ACBA0, Void, (Game &game, Ptr<Object_088AB42C> 
     const float total = measured + float_at(game, self + other_index * 0x28u + 0x29Cu);
     const float scale = -total * 0.5f;
     if (total <= 0.0f) return;  // NaN goes on
-    local_28[0] = local_18.f0;
-    local_28[1] = local_18.f4;
+    local_28[0] = float_of(local_18.f0);
+    local_28[1] = float_of(local_18.f4);
     func_08B4A560(game, &local_28[0], scale);
     func_08B4AC0C(game, address_of(vector_b->f4.f4), address_of(vector_b->f4.f4), &local_28[0]);
     func_08B4AC30(game, address_of(self->f4.f4), address_of(self->f4.f4), &local_28[0]);

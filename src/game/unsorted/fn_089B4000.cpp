@@ -189,7 +189,7 @@ GT_FUNCTION(0x089B489Cu, func_089B489C, Word, (Game &game, Ptr<Object_08968ED8> 
     GT_LOCAL(Object_08968ED8_1, local_0, 0u);
     func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
     self->f234 = 0u;
-    local_0.f4 = 0.5f;
+    local_0.f4 = bits_of(0.5f);
     local_0.f0 = 0u;
     return func_08968ED8(game, self, &local_0);
 }

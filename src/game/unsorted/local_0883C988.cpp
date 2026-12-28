@@ -124,7 +124,7 @@ GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> 
         const u64 both = func_08B77BF4(game, token);
         const u32 low = static_cast<u32>(both);
         const float answer = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
-        scratch.f0 = answer;
+        scratch.f0 = bits_of(answer);
         const Ptr<float> end = word(game, floats + 4u);
         if (end == word(game, floats + 8u)) {
             func_08B9A5C4(game, floats, pointer_cast<Object_08B9A5C4_1>(end), &scratch);

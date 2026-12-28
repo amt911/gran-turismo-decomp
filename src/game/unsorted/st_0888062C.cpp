@@ -215,7 +215,7 @@ GT_FUNCTION(0x08885790u, func_08885790, Void, (Game &game, Ptr<Object_088737EC> 
         point.f0 = x;
         point.f4 = y;
         point.f8 = z;
-        point.fC = 1.0f;
+        point.fC = bits_of(1.0f);
         if (filter != 0u) {
             const u32 transform = call_virtual(game, filter, 0x58u, {filter, 0u}).v0;
             func_08B4A774(game, address_of(point), transform, address_of(point));

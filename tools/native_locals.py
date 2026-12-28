@@ -403,6 +403,8 @@ def _written(v: _Variable, u: Use, known: Known) -> str:
     found = known.member(v.kind, u.offset - v.offset)
     assert found is not None
     place = v.name + found[0]
+    if u.kind == "float" and found[1] == "u32":
+        return f"float_of({place})" if u.what == "load" else place
     return f"bits({place})" if found[1] == "float" and u.kind == "u32" else place
 
 
@@ -432,10 +434,13 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
             for u in v.uses:
                 new = _written(v, u, known)
                 if u.what == "store":
+                    word = u.kind == "float" and (place := known.member(v.kind, u.offset - v.offset)) and place[1] == "u32"  # the bits, not the number
                     edits.append((u.start, u.value[0], f"{new} ="))
-                    edits.append((u.value[1], u.end, ""))
+                    if word:
+                        edits.append((u.value[0] + 1, u.value[0] + 1, "bits_of("))
+                    edits.append((u.value[1], u.end, ")" if word else ""))
                 elif u.what == "load" and (cast := re.search(r"std::bit_cast<(?:float|u32|std::uint32_t)>\($", scope.code[:u.start])) and scope.code[u.end:u.end + 1] == ")":
-                    plain = new[5:-1] if new.startswith("bits(") else f"bits({new})" if u.kind == "float" else ""
+                    plain = new[new.index("(") + 1:-1] if new.startswith(("bits(", "float_of(")) else f"bits({new})" if u.kind == "float" else ""
                     edits.append((cast.start(), u.end + 1, plain) if plain else (u.start, u.end, f"static_cast<u32>({new})"))
                 elif u.what == "load" and takes_anything(scope.code, u.start, takes):
                     edits.append((u.start, u.end, f"static_cast<{_RESULT[u.kind]}>({new})"))

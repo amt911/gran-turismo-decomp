@@ -67,11 +67,11 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
     func_08A98C1C(game, &entries, 2u);
 
     const u32 first_slot = word(game, entries + 0x14u);
-    adhoc_new_float_object(game, address_of(first_box), first_float.f0);
+    adhoc_new_float_object(game, address_of(first_box), float_of(first_float.f0));
     if (first_slot != address_of(first_box)) gt_core_holder_reset(game, first_slot, first_box);
     gt_core_holder_destroy(game, &first_box);
 
-    const float second_value = second_float.f0;
+    const float second_value = float_of(second_float.f0);
     const u32 second_slot = word(game, entries + 0x14u) + 4u;
     adhoc_new_float_object(game, address_of(second_box), second_value);
     if (second_slot != address_of(second_box)) gt_core_holder_reset(game, second_slot, second_box);

@@ -89,7 +89,7 @@ GT_FUNCTION(0x0881FCC0u, func_0881FCC0, Void, (Game &game, u32, s32 argument_cou
     local_0.f4 = high;
     if (object == 0u) gt_core_null_object_check(game);
     const float third = call_pointer(game, Ptr<Object_0881FCC0_object_v3>(object)->f0->f54, {object}).f0;
-    local_0.f8 = third;
+    local_0.f8 = bits_of(third);
     local_0.fC = index;
     func_0881FB28(game, index, &local_0);
 }

@@ -849,14 +849,14 @@ GT_FUNCTION(0x08C32210u, func_08C32210, Word, (Game &game, Ptr<Object_08C313EC>,
     func_08C31850(game, input, &local_8);
     const Ptr<Object_08C32210_object> object = holder->f0;
     if (object == 0u) {
-        func_08B8C5AC(game, address_of(local_4), local_8);
+        func_08B8C5AC(game, address_of(local_4), float_of(local_8));
         if (holder != address_of(local_4)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_4);
         return gt_core_holder_destroy(game, &local_4);
     }
     answer = object->f0;
     const u32 slot = answer->fF4;  // the delay slot of the call below
     // a0 is frame +0 here too: the `addu $a0, $sp` in the bnez delay slot runs on both paths.
-    func_08B8C5AC(game, address_of(local_0), local_8);
+    func_08B8C5AC(game, address_of(local_0), float_of(local_8));
     call_address(game, slot, {object, address_of(local_0)});
     return gt_core_holder_destroy(game, &local_0);
 }

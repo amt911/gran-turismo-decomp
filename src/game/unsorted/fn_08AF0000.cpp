@@ -351,7 +351,7 @@ GT_FUNCTION(0x08AF10C4u, func_08AF10C4, Word, (Game &game, Ptr<Object_08AF10C4> 
     GT_LOCAL(Object_08C3EBD8_2, local_0, 0u);
     Ptr<Object_08C3EB40_1> cursor = pointer_cast<Object_08C3EB40_1>(self->f4);
     const u32 end = self->f8;
-    local_0.f4 = f0;
+    local_0.f4 = bits_of(f0);
     local_0.f0 = value;
     if (cursor == end) {
         return func_08C3EBD8(game, self, cursor, &local_0);
@@ -792,7 +792,7 @@ GT_FUNCTION(0x08AF22A4u, func_08AF22A4, Void, (Game &game, Ptr<Object_08AF22A4> 
         (void)func_08B551A8(game, &local_0, &local_4);
         (void)func_08B58960(game, self->f18, self->f1C);
         (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
-        func_08B58960(game, local_0, local_4);
+        func_08B58960(game, float_of(local_0), float_of(local_4));
         return;
     }
     const float saved_x = camera->f20, saved_y = camera->f24;

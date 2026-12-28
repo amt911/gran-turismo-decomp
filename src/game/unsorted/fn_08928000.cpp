@@ -214,7 +214,7 @@ GT_FUNCTION(0x08928A80u, func_08928A80, Void, (Game &game, Ptr<Object_0891FC34_3
     func_08928880(game, self, address_of(self->f2058));
     if (self->f1FC4 != 0u) self->f215C = func_08927128(game);
     func_089279B4(game, self, &local_2C);
-    const float x = local_2C.f0, y = local_2C.f4, z = local_2C.f8;
+    const float x = float_of(local_2C.f0), y = float_of(local_2C.f4), z = float_of(local_2C.f8);
     bits(local_0.x) = local_2C.f0;
     bits(local_0.y) = local_2C.f4;
     bits(local_0.z) = local_2C.f8;
@@ -710,9 +710,9 @@ GT_FUNCTION(0x0892981Cu, func_0892981C, Word, (Game &game, Ptr<Object_089293E4> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08917F78, local_0, 0u);
     result = func_08928194(game, &local_0, pointer_cast<Object_08928194_1>(a0->f8));
-    kept_f2 = local_0.f4;
-    kept_f1 = local_0.f8;
-    kept_f0 = local_0.f0;
+    kept_f2 = float_of(local_0.f4);
+    kept_f1 = float_of(local_0.f8);
+    kept_f0 = float_of(local_0.f0);
     destination->y = kept_f2;
     destination->x = kept_f0;
     destination->z = kept_f1;

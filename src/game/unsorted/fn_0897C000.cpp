@@ -285,8 +285,8 @@ GT_FUNCTION(0x0897CE9Cu, func_0897CE9C, Word, (Game &game, Ptr<Object_089771F4> 
     u32 index = 0;
     while (index < temporary.f114) {
         const u32 allocated = func_08B20078(game, pointer_cast<Object_08B20008>(&temporary), index);
-        const float first = local_8.f0;
-        const float second = local_C.f0;
+        const float first = float_of(local_8.f0);
+        const float second = float_of(local_C.f0);
         const Ptr<Object_089D503C> memory = func_08A5BC20(game, 0x3Cu, 4u);
         func_089D6378(game, pointer_cast<Object_089D5B74>(memory), owner, extra, allocated, flags, 0u, first, second);
         memory->f0 = 0x08CC9888u;
@@ -338,8 +338,8 @@ GT_FUNCTION(0x0897D118u, func_0897D118, Void, (Game &game, Ptr<Object_089771F4> 
     }
     func_089AA95C(game, entity, &local_1C, &local_20);
     if ((flags & 0x10u) != 0u) {
-        const u32 before = truncated_word(local_14.f0);
-        const u32 after = truncated_word(local_1C.f0);
+        const u32 before = truncated_word(float_of(local_14.f0));
+        const u32 after = truncated_word(float_of(local_1C.f0));
         if (before != after) {
             u32 attachment = func_089AA544(game, entity);
             if (attachment == 0u) attachment = func_089AA5A0(game, entity);
@@ -373,8 +373,8 @@ GT_FUNCTION(0x0897D118u, func_0897D118, Void, (Game &game, Ptr<Object_089771F4> 
             self->f160 = 1u;
         }
         if (state == 1u && self->f16C < self->f164 - self->f168) {
-            const float x = local_1C.f0;
-            const float y = local_20.f0;
+            const float x = float_of(local_1C.f0);
+            const float y = float_of(local_20.f0);
             self->f160 = 2u;
             const Ptr<Object_089D549C> object = func_08A5BC20(game, 0x40u, 4u);
             func_089D6378(game, pointer_cast<Object_089D5B74>(object), entity, handle, 0xFFD6u, 0x10u, 0u, x, y);
@@ -387,8 +387,8 @@ GT_FUNCTION(0x0897D118u, func_0897D118, Void, (Game &game, Ptr<Object_089771F4> 
             state = self->f160;
         }
         if (state == 2u && self->f164 < self->f168) {
-            const float x = local_1C.f0;
-            const float y = local_20.f0;
+            const float x = float_of(local_1C.f0);
+            const float y = float_of(local_20.f0);
             self->f160 = 0u;
             const Ptr<Object_089D503C> object = func_08A5BC20(game, 0x3Cu, 4u);
             func_089D6378(game, pointer_cast<Object_089D5B74>(object), entity, handle, 0xFFD6u, 0x10u, 0u, x, y);

@@ -196,10 +196,10 @@ GT_FUNCTION(0x089ACEE8u, func_089ACEE8, Void, (Game &game, Ptr<Object_08809BB0_1
         bottom_edge = top_edge + fourth;
     }
     func_089AA95C(game, self, &local_0, &local_4);
-    const float point_x = local_0.f0;
+    const float point_x = float_of(local_0.f0);
     if (!(left_edge <= point_x)) return;
     if (!(point_x < right_edge)) return;
-    const float point_y = local_4.f0;
+    const float point_y = float_of(local_4.f0);
     if (!(top_edge <= point_y)) return;
     if (!(point_y < bottom_edge)) return;
     if (object != 0u) gt_core_object_retain_weak(game, object);

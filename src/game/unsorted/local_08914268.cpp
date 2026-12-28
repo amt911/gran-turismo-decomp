@@ -96,10 +96,10 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         func_08911594(game, &local_0, self);
     } else {
         local_0.f0 = anchor->x;
-        local_0.f4 = anchor->y;
-        local_0.f8 = anchor->z;
+        local_0.f4 = bits_of(anchor->y);
+        local_0.f8 = bits_of(anchor->z);
     }
-    func_08AB89CC(game, word(game, helper_slot), local_0.f0, local_0.f4, local_0.f8);
+    func_08AB89CC(game, word(game, helper_slot), local_0.f0, float_of(local_0.f4), float_of(local_0.f8));
     const Ptr<Object_08911044> centre = address_of(self->f120);
     object = word(game, owner_slot);
     call_virtual(game, object, 0x14u, {object, frame.at(0x18u)});

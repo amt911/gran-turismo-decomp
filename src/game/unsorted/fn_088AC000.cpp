@@ -508,8 +508,8 @@ GT_FUNCTION(0x088AECC8u, func_088AECC8, Float, (Game &game, Ptr<Object_088AB42C>
         }
     }
     if (bits(self->f3E0.f1C) != 0u) {
-        put_float(game, self + 0x40Cu, -local_18.f0);
-        self->f414 = local_18.f4;
+        put_float(game, self + 0x40Cu, -float_of(local_18.f0));
+        self->f414 = float_of(local_18.f4);
         put(game, self + 0x410u, 0u);
         const float squared = func_08B4ABCC(game, pointer_cast<Object_08B4ABCC>(&local_10), pointer_cast<Object_08B4ABCC_1>(&local_10));
         self->f418 = squared;
