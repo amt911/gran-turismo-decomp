@@ -169,7 +169,7 @@ GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 d4 = other->fD4;
     const u32 d8 = word(game, other + 0xD8u);
     const u32 dc = other->fDC;
-    self->fD4 = d4;
+    bits(self->fD4) = d4;
     put(game, self + 0xD8u, d8);
     bits(self->fDC) = dc;
     u32 second = self->fE4;
