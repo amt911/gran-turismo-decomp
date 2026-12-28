@@ -136,7 +136,7 @@ def test_what_the_file_has_at_an_address():
     elf[at_data:at_rel], elf[at_rel:] = data, relocations
     sections = struct.pack("<10I", 0, 1, 2, 0, at_data, len(data), 0, 0, 0, 0) + struct.pack("<10I", 0, 9, 0, 0, at_rel, len(relocations), 0, 0, 0, 0)
     base = 0x08804000
-    assert contents(bytes(elf) + sections, [base + o for o in (0, 8, 16, 18, 24, 28, 0x1000)]) == {base + 8: "methods", base + 16: "text", base + 18: "text", base + 28: "methods"}
+    assert contents(bytes(elf) + sections, [base + o for o in (0, 8, 16, 18, 24, 28, 0x1000)]) == {base + 8: "method", base + 16: "text", base + 18: "text", base + 28: "methods"}
 
 
 def test_a_number_that_looks_like_a_text_and_is_read_is_a_number():

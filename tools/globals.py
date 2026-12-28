@@ -130,8 +130,8 @@ def _declare(address: int, uses: Sequence[Use], known: Known, content: str) -> G
     here = f"{address:08X}"
     if content == "text" and not rows and (not direct or kind == "u8" and len(direct) < len(uses)):
         return Global(address, "table", "u8", f"text_{here}")
-    if content == "methods":
-        return Global(address, "table", "u32", f"methods_{here}")
+    if content.startswith("method"):
+        return Global(address, "table", "u32", f"{content}_{here}")
     if rows:
         return Global(address, "table", rows.most_common(1)[0][0], f"table_{here}")
     for struct_, _ in sorted(taken.items(), key=lambda item: (-known.bytes_of(item[0]), -item[1], item[0])):
@@ -251,7 +251,8 @@ def contents(elf: bytes, addresses: Iterable[int]) -> dict[int, str]:
         end = memory.find(b"\0", at)
         text = bytes(memory[at:end])
         if at in pointers and struct.unpack_from("<I", memory, at)[0] < TEXT_END:  # the first two words of a list, for the compiler, are before it
-            found[address] = "methods"
+            alone = at + 8 <= size and not any(memory[at + 4:at + 8])  # a method and what to add to the object: how the compiler keeps a pointer to one
+            found[address] = "method" if alone else "methods"
         elif len(text) > 1 and at not in pointers and all(32 <= c < 127 or c in b"\t\n\r" for c in text) and not any(memory[end:(end + 4) & ~3]):
             found[address] = "text"
     return found
