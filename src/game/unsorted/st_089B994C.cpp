@@ -215,7 +215,7 @@ GT_FUNCTION(0x089BFB70u, func_089BFB70, Word, (Game &game, Ptr<Object_089BE884> 
     GT_LOCAL(u32, local_0, 0u);
     func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
     gt_libc_page_heap_heap_lock(game, base);
-    if (self->f22C.f38 == 0u) {
+    if (word(game, self + 0x264u) == 0u) {
         func_089C5680(game, address_of(local_0), self + 0x22Cu);
         const Ptr<u32> slot = self + 0x264u;
         if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);

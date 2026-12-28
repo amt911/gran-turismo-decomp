@@ -138,7 +138,7 @@ GT_FUNCTION(0x089BEA78u, func_089BEA78, Void, (Game &game, Ptr<Object_089BE884> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
     GT_LOCAL(float, local_C, 0xCu);
-    const u32 display = object->f22C.f38;
+    const u32 display = word(game, object + 0x264u);
     local_0 = 0u;
     local_4 = 0u;
     if (display == 0u) gt_core_null_object_check(game);
