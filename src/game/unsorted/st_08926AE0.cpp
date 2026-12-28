@@ -155,12 +155,12 @@ GT_FUNCTION(0x08928794u, func_08928794, Float, (Game &game, Ptr<Object_0891FC34_
     const Ptr<Object_08926AB8> record = func_089277B4(game, object);
     func_08926AB8(game, record, &local_14);
     func_08928194(game, &offset_vector, pointer_cast<Object_08928194_1>(object));
-    const float x = offset_vector.f0 - local_14.f0;
-    const float y = offset_vector.f4 - local_14.f4;
-    const float z = offset_vector.f8 - local_14.f8;
-    offset_vector.f0 = x;
-    offset_vector.f4 = y;
-    offset_vector.f8 = z;
+    const float x = float_of(offset_vector.f0) - float_of(local_14.f0);
+    const float y = float_of(offset_vector.f4) - float_of(local_14.f4);
+    const float z = float_of(offset_vector.f8) - float_of(local_14.f8);
+    offset_vector.f0 = bits_of(x);
+    offset_vector.f4 = bits_of(y);
+    offset_vector.f8 = bits_of(z);
     put_float(game, frame.at(4u), 1.0f);
     const float square = func_08B4A720(game, pointer_cast<Vector3>(&offset_vector));
     const float reach = std::sqrt(square) - 2.0f;

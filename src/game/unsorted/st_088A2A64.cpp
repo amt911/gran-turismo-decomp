@@ -174,7 +174,7 @@ GT_FUNCTION(0x088A6FB4u, func_088A6FB4, Void, (Game &game, Ptr<Object_088A61A4> 
     const u64 code = func_08932558(game, address_of(parameter->f38[selected]));
     CarParameter_begin_info(game, self);
     CarParameter_power(game, self, &power.f0, &half.f0);
-    const s32 tenths = gt::trunc_word(power.f0 * 10.0f);
+    const s32 tenths = gt::trunc_word(float_of(power.f0) * 10.0f);
     self->f0->f4BA = swap_bytes_in_halves_319(static_cast<u32>(tenths) & 0xFFFFu);
     const float pp = CarParameter_pp(game, self);
     const s32 scaled_pp = gt::trunc_word(pp * 10000.0f);

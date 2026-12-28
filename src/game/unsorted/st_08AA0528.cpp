@@ -127,7 +127,7 @@ GT_FUNCTION(0x08AA1E74u, func_08AA1E74, Void, (Game &game, u32 a0, Ptr<u32> out)
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AA1C2C_1, local_0, 0u);
     func_08AA1C2C(game, a0, &local_0);
-    const float value = local_0.f0;
+    const float value = float_of(local_0.f0);
     *out = bits_of(value);
 }
 

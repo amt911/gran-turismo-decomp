@@ -181,8 +181,8 @@ GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_
     const u32 matrix = frame.at(0x20u);
     const u32 translation = frame.at(0x60u);
     const u32 member = self + 0xCu;
-    point.f8 = depth;
-    point.fC = 1.0f;
+    point.f8 = bits_of(depth);
+    point.fC = bits_of(1.0f);
     put_float(game, up + 4u, 1.0f);
     point.f0 = 0u;
     point.f4 = 0u;

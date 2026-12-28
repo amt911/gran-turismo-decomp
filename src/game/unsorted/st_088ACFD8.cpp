@@ -42,8 +42,8 @@ GT_FUNCTION(0x088ACFD8u, func_088ACFD8, Void, (Game &game, Ptr<Object_088AB42C> 
     func_08B4D080(game, &local_88, matrix_b);
     func_08B4AD90(game, pointer_cast<Object_088AB868>(&local_40), matrix_a, entries_a + self->f3CC * 0x28u);
     func_088AB868(game, &local_50, matrix_a, band);
-    local_30[0] = local_50.f0;
-    local_30[1] = local_50.f4;
+    local_30[0] = float_of(local_50.f0);
+    local_30[1] = float_of(local_50.f4);
     func_08B4A560(game, &local_30[0], self->f3C.fC);
     local_38[1] = self->f3C.f4;
     local_38[0] = self->f3C.f0;
@@ -52,8 +52,8 @@ GT_FUNCTION(0x088ACFD8u, func_088ACFD8, Void, (Game &game, Ptr<Object_088AB42C> 
     const u32 index = self->f3D0;
     const float edge_y = local_38[1];
     func_088AB868(game, &local_58, matrix_b, entries_b + index * 0x28u);
-    local_20[0] = local_58.f0;
-    local_20[1] = local_58.f4;
+    local_20[0] = float_of(local_58.f0);
+    local_20[1] = float_of(local_58.f4);
     func_08B4A560(game, &local_20[0], other->f3C.fC);
     local_28[0] = other->f3C.f0;
     local_28[1] = other->f3C.f4;
@@ -68,11 +68,11 @@ GT_FUNCTION(0x088ACFD8u, func_088ACFD8, Void, (Game &game, Ptr<Object_088AB42C> 
         func_08B4ABEC(game, entries_b + self->f3D0 * 0x28u, pointer_cast<Object_088AB868_2>(&local_68));
     const float weight_b = psp_mul(dot_b, -1.0f / other->f430);
     func_088AB868(game, &local_70, matrix_b, entries_b + self->f3D0 * 0x28u);
-    local_10[0] = local_60.f0;
-    local_10[1] = local_60.f4;
+    local_10[0] = float_of(local_60.f0);
+    local_10[1] = float_of(local_60.f4);
     func_08B4A560(game, &local_10[0], weight_a);
-    local_8[0] = local_70.f0;
-    local_8[1] = local_70.f4;
+    local_8[0] = float_of(local_70.f0);
+    local_8[1] = float_of(local_70.f4);
     func_08B4A560(game, &local_8[0], weight_b);
     local_18[0] = local_10[0];
     local_18[1] = local_10[1];

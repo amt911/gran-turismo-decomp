@@ -542,7 +542,7 @@ GT_FUNCTION(0x089A26ACu, func_089A26AC, Void, (Game &game, Ptr<Object_089A26AC> 
         node = func_08968A38(game, node);
     }
     func_08A16DC0(game, pointer_cast<Object_08A16DC0>(&record), self);
-    func_08A16E88(game, address_of(record), self, record.f0, record.f4);
+    func_08A16E88(game, address_of(record), self, float_of(record.f0), float_of(record.f4));
 }
 
 GT_FUNCTION(0x089A274Cu, func_089A274C, Word, (Game &game, u32 a0, u32 a1)) {

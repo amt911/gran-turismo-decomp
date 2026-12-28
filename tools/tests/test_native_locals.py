@@ -69,6 +69,20 @@ def test_a_place_that_has_a_name_keeps_it_and_its_comment():
         "GT_FRAME(0x20u);", "GT_LOCAL(u32, found, 8u);  // what it finds", "takes_word(game, &found);", "return found;"]
 
 
+def test_what_has_a_name_already_is_left_as_it_is():
+    lines = ["GT_LOCAL(Object_Pair, pair, 8u);", "takes_pair(game, &pair, 1u);", "put(game, frame.at(0xCu), self);", "return word(game, frame.at(0x10u));"]
+    assert body(*lines) == ["GT_FRAME(0x20u);", "GT_LOCAL(u32, local_10, 0x10u);", *lines[:3], "return local_10;"]
+    # an object that starts before it ends there
+    grown = ["GT_LOCAL(u32, local_C, 0xCu);", "takes_pair(game, frame.at(8u), 1u);", "return local_C;"]
+    assert body(*grown) == ["GT_FRAME(0x20u);", *grown]
+
+
+def test_a_name_of_another_block_does_not_matter():
+    lines = ["if (self != 0u) {", "GT_LOCAL(float, local_4, 4u);", "local_4 = 1.0f;", "}"]
+    assert body(*lines, "if (self == 0u) {", "const u32 other = frame.at(4u);", "put(game, other, 1u);", "}")[1:] == [
+        *lines, "if (self == 0u) {", "GT_LOCAL(u32, other, 4u);", "other = 1u;", "}"]
+
+
 def test_an_address_given_as_a_plain_number():
     # up to the next object there is room for this word only
     assert body("takes_any(game, frame.at(4u));", "takes_word(game, frame.at(8u));", "return word(game, frame.at(4u));")[1:] == [
@@ -189,6 +203,13 @@ def test_functions_named_to_be_left():
 def test_a_short_function_inside_the_function_has_parameters_too():
     assert body("const auto fill = [&](u32 value, Ptr<Object_Pair> pair) { pair->f0 = value; };", "fill(3u, frame.at(8u));", "return word(game, frame.at(8u));")[1:] == [
         "GT_LOCAL(Object_Pair, local_8, 8u);", "const auto fill = [&](u32 value, Ptr<Object_Pair> pair) { pair->f0 = value; };", "fill(3u, &local_8);", "return local_8.f0;"]
+
+
+def test_a_word_that_is_read_and_written_as_a_float():
+    assert body("takes_word(game, frame.at(4u));", "put_float(game, frame.at(4u), 1.0f + 2.0f);", "const u32 same = std::bit_cast<u32>(float_at(game, frame.at(4u)));",
+                "return takes_word(game, float_at(game, frame.at(4u)));")[1:] == [
+        "GT_LOCAL(u32, local_4, 4u);", "takes_word(game, &local_4);", "local_4 = bits_of(1.0f + 2.0f);", "const u32 same = local_4;",
+        "return takes_word(game, float_of(local_4));"]
 
 
 def test_a_float_that_was_moved_as_a_word():

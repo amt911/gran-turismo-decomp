@@ -470,9 +470,9 @@ GT_FUNCTION(0x0888619Cu, func_0888619C, Void, (Game &game, Ptr<Object_088737EC> 
     block->f14 &= ~2u;
     if (s16_at(game, self + 0x7Au) > 0) {
         func_088854DC(game, self, &local_C, 0u);
-        const float x = local_C.f0;
-        const float y = local_C.f4;
-        const float z = local_C.f8;
+        const float x = float_of(local_C.f0);
+        const float y = float_of(local_C.f4);
+        const float z = float_of(local_C.f8);
         block->f14 |= 2u;
         block->fC = z;
         block->f4 = x;

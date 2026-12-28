@@ -874,10 +874,10 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     put(game, frame.at(0x120u), tint.v0);
     put(game, frame.at(0x24u), tint.v1);
     put(game, frame.at(0x124u), tint.v1);
-    local_14.f0 = 0.0f;
+    local_14.f0 = bits_of(0.0f);
     put_float(game, frame.at(0x1Cu), 0.0f);
-    local_18.f0 = 0.0f;
-    local_10.f0 = 1.0f;
+    local_18.f0 = bits_of(0.0f);
+    local_10.f0 = bits_of(1.0f);
     func_08BAC0D0(game, colour, frame.at(0x1Cu), &local_18, &local_14, &local_10);
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put_float(game, frame.at(offset), 1.0f);
     func_08BAC0D0(game, &white, &local_C, &local_8, &local_4, frame.at(0u));
@@ -931,7 +931,7 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
         const float fade = car_virtual(0xECu).f0;
         func_08B52E00(game, float_at(game, colour), float_at(game, colour + 4u), float_at(game, colour + 8u), psp_mul(fade, float_at(game, colour + 0x14u)));
         func_08AFA170(game, list->f0, 2u, list, 0u);
-        func_08B52E00(game, white.f0, white.f4, white.f8, white.fC);
+        func_08B52E00(game, float_of(white.f0), float_of(white.f4), float_of(white.f8), float_of(white.fC));
         func_0889B810(game, car(), 1u);
         func_08B52E00(game, 1.0f, 1.0f, 1.0f, 1.0f);
         func_08B56940(game);
@@ -980,7 +980,7 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     } else {
         func_08AFA170(game, list->f0, foggy ? 5u : 0u, list, 0u);
         func_0889A3C0(game, car());
-        func_08B52E00(game, white.f0, white.f4, white.f8, white.fC);
+        func_08B52E00(game, float_of(white.f0), float_of(white.f4), float_of(white.f8), float_of(white.fC));
         func_0889B810(game, car(), 0u);
     }
     func_08B56940(game);

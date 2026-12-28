@@ -436,6 +436,27 @@ int api_mesh_release(GtMod *self, GtModCtx *ctx, std::uint32_t copy) {
     if (!v5_mod(self, "mesh_release") || ctx == nullptr || copy == 0u) return 1;
     return api_call_guest(ctx, kGuestFree, &copy, 1u, nullptr);
 }
+bool v10_mod(GtMod *self, const char *what) {
+    if (self == nullptr) return false;
+    if (self->api_version < GT_MOD_API_VERSION_10) {
+        std::fprintf(stderr, "[mod:%s] %s refused: the mod declared api %d (needs api = 10)\n", self->id.c_str(), what, self->api_version);
+        return false;
+    }
+    return true;
+}
+int api_memory_take(GtMod *self, GtModCtx *ctx, std::uint32_t bytes, std::uint32_t *address) {
+    if (!v10_mod(self, "memory_take") || ctx == nullptr || bytes == 0u || address == nullptr) return 1;
+    std::uint32_t got = 0u;
+    if (api_call_guest(ctx, kGuestAlloc, &bytes, 1u, &got) != 0 || got == 0u) return 1;
+    if (!ctx->rt->memory().contains(got, bytes)) return 1;
+    ctx->rt->memory().zero(got, bytes);
+    *address = got;
+    return 0;
+}
+int api_memory_give_back(GtMod *self, GtModCtx *ctx, std::uint32_t address) {
+    if (!v10_mod(self, "memory_give_back") || ctx == nullptr || address == 0u) return 1;
+    return api_call_guest(ctx, kGuestFree, &address, 1u, nullptr);
+}
 int api_draw_car_model(GtMod *self, GtModCtx *ctx, std::uint32_t *car, std::uint32_t *model) {
     if (!v5_mod(self, "draw_car_model") || ctx == nullptr || ctx->ctx == nullptr || car == nullptr || model == nullptr) return 1;
     gt::game_state::CarDrawLink link;

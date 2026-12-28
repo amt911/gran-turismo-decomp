@@ -872,8 +872,8 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
                 // 0x088BFFEC: the distance to the target decides how much weight is left.
                 const float py = position->f4;
                 const float px = position->f0;
-                const float by = target.f4;  // sp + 8: the second call's y (the draft read the point's slots)
-                const float bx = target.f0;       // sp + 4: its x
+                const float by = float_of(target.f4);  // sp + 8: the second call's y (the draft read the point's slots)
+                const float bx = float_of(target.f0);       // sp + 4: its x
                 const float dy = py - by;
                 const float dx = px - bx;
                 const float distance2 = hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy);
@@ -895,8 +895,8 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
         // 0x088C00F4: steer the position toward the second call's target by the remaining weight.
         const float px = position->f0;
         const float py = position->f4;
-        position->f0 = hot::psp_mul(target.f0 - px, f3) + px;
-        position->f4 = hot::psp_mul(target.f4 - py, f3) + py;
+        position->f0 = hot::psp_mul(float_of(target.f0) - px, f3) + px;
+        position->f4 = hot::psp_mul(float_of(target.f4) - py, f3) + py;
     }
 
     // 0x088C0130: f20 / f21 keep the position this frame, as the original keeps them in $f20 / $f21.
@@ -931,8 +931,8 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
         if (func_088B5DA4(game, tracked) != 0u) {
             if (tracked->f198 != 0u) {
                 func_088B5E68(game, &target, tracked);
-                const float near_y = target.f4;
-                const float near_x = target.f0;
+                const float near_y = float_of(target.f4);
+                const float near_x = float_of(target.f0);
                 const float base_x = point.x;
                 const float base_y = point.y;
                 const float rel_x = near_x - base_x;

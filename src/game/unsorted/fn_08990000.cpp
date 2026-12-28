@@ -175,13 +175,13 @@ GT_FUNCTION(0x08990D6Cu, func_08990D6C, Word, (Game &game, Ptr<Object_0898D854> 
     func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, pointer_cast<float>(&local_0));
     Ptr<Object_08990D6C_global> global = game_global->f0;
     const float divisor = psp_mul(global->f68 + 14.0f, global->f24);
-    self->f4AC = truncated_word(local_0.f0 / divisor);
+    self->f4AC = truncated_word(float_of(local_0.f0) / divisor);
     func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, pointer_cast<float>(&local_0));
     global = game_global->f0;
     const float steps = static_cast<float>(signed_of(self->f4AC));
     const u32 mode = self->f4B4;
     const float factor = psp_mul(global->f68 + 14.0f, global->f24);
-    self->f4B0 = local_0.f0 - psp_mul(steps, factor);
+    self->f4B0 = float_of(local_0.f0) - psp_mul(steps, factor);
     if (mode == 0u) {
         func_0898DDB8(game, self);
     } else if (mode == 1u) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08990D6Cu, func_08990D6C, Word, (Game &game, Ptr<Object_0898D854> 
         self->f4B8 += static_cast<float>(static_cast<s32>(count));
         if (flag != 0u) self->f4BC = count + self->f4BC;
         func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, pointer_cast<float>(&local_0));
-        func_0898DC1C(game, self, local_0.f0);
+        func_0898DC1C(game, self, float_of(local_0.f0));
     }
     func_08983440(game, self + 0x130u);
     return func_089A8EB0(game, other);
@@ -1110,9 +1110,9 @@ GT_FUNCTION(0x089934ECu, func_089934EC, Void, (Game &game, Ptr<Object_08966DA4> 
     (void)func_08A17F08(game, pointer_cast<Object_08A17F08>(&line), self);
     (void)func_08A16DC0(game, pointer_cast<Object_08A16DC0>(&free), self);
     float width = line.f4;
-    if (const float other = free.f0; !(other < width)) width = other;
+    if (const float other = float_of(free.f0); !(other < width)) width = other;
     float height = line.f8;
-    if (const float other = free.f4; !(other < height)) height = other;
+    if (const float other = float_of(free.f4); !(other < height)) height = other;
     func_08A17B68(game, pointer_cast<Object_08A17B68>(&line), self, width, height);
 }
 

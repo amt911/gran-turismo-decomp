@@ -586,7 +586,7 @@ GT_FUNCTION(0x088A5AA0u, CarParameter_pwr, Float, (Game &game, Ptr<Object_088A5A
         GT_LOCAL(u32, local_4, 4u);
         CarParameter_power(game, self, &local_0, &local_4);
         value = static_cast<s32>(CarParameter_weight(game, self));
-        divisor = local_0;
+        divisor = float_of(local_0);
     }
     const float converted = static_cast<float>(value);
     return converted / divisor;

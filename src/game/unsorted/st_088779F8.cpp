@@ -78,7 +78,7 @@ GT_FUNCTION(0x088779F8u, func_088779F8, Void, (Game &game, Ptr<Object_08875878> 
         const float value = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
         const Ptr<float> end = word(game, frame.at(0xCu));
         const u32 limit = word(game, frame.at(0x10u));
-        local_4.f0 = value;
+        local_4.f0 = bits_of(value);
         if (end == limit) {
             func_08B9A5C4(game, frame.at(8u), pointer_cast<Object_08B9A5C4_1>(end), &local_4);
         } else if (end == 0u) {
