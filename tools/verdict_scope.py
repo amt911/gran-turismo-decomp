@@ -31,6 +31,7 @@ SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fu
         "tools/disasm.py", "tools/call_audit.py",  # reading aids: neither the build nor the gate imports them (tested)
         # and so are the family cloner, the reader of a function's constants, and the prover (tested the same way)
         "tools/family_members.py", "tools/equiv/*",
+        "tools/both_forms.sh",  # run by hand over two finished builds (tested)
         "tools/signatures.py", "config/signatures.tsv", "config/signatures_by_hand.tsv",  # the build reads the pages written from the table
         "tools/tests/test_disasm.py", "tools/tests/test_call_audit.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
