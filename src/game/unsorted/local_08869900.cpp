@@ -51,7 +51,7 @@ GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> 
 
 // Translates the open `flags` into the system's ones and opens `path` with permissions 0644.
 GT_FUNCTION(0x08B7748Cu, func_08B7748C, Word, (Game &game, u32 path, u32 flags)) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     // The variadic tail is spilled into the frame.
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     u32 mode = 0u;

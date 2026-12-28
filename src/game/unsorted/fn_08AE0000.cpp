@@ -461,7 +461,7 @@ GT_FUNCTION(0x08AE2160u, func_08AE2160, Void, (Game &game)) {
 // +0x138) when 0 <= a2 <= a1 <= word(0x08D40674 + 0x28) - 1; otherwise, with bit 0 of 0x08CDFB3C set, 0x08AD83B8(word(0x08CDFB40), 0x08C90FE4,
 // 0xC8D, 0x08C913E0) logs it (t0-t3 hold a0, a1, a2 and a1 there, as the asm copies them).
 GT_FUNCTION(0x08AE21E8u, func_08AE21E8, Void, (Game &game, u32 index, u32 first, u32 second)) {
-    GT_FRAME(0x10u);
+    GT_SHARED_FRAME(0x10u);
     bool bad = true;
     if (index < 0x20u) {
         const Ptr<Object_08AE21E8_state> state = pointer_cast<Object_08AE21E8_state>(&g_08D40674);

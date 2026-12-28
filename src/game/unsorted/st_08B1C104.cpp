@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B1C820u, func_08B1C820, Void, (Game &game, Ptr<Object_08B1C500> 
 // Variadic format wrapper: spills a2..t3 to a va_list at sp+0x28, calls 0x08B375C8(word(self), word(self+4), arg1, va_list),
 // then 0x08B1CB80(self).
 GT_FUNCTION(0x08B1CCC0u, func_08B1CCC0, Word, (Game &game, Ptr<Object_08B1262C> self, u32 arg1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[6], local_28, 0x28u);
     local_28[0] = a2;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B1CCC0u, func_08B1CCC0, Word, (Game &game, Ptr<Object_08B1262C> 
 // Variadic format wrapper: spills a2..t3 to a va_list at sp+0x28, calls 0x08B375C8(word(self)+word(self+8), word(self+4)-word(self+8),
 // arg1, va_list), then 0x08B1CB80(self).
 GT_FUNCTION(0x08B1CD20u, func_08B1CD20, Word, (Game &game, Ptr<Object_08B1262C> self, u32 arg1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[6], local_28, 0x28u);
     const u32 third = self->f8;

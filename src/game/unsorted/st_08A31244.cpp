@@ -66,7 +66,7 @@ static u32 construct_583(Game &game, u32 object) {
 // Assigns to the string holder `out` a text made of the 6 bytes 0x08B31C14 reads and/or the object the holder at a2 answers
 // (only when flag a1 > 0). Without the bytes: an object made from 0, or the fixed text at 0x08C8E67C.
 GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32 out, s32 flag, Ptr<Object_08A31244_2> source_slot)) {
-    GT_FRAME(0x60u);
+    GT_SHARED_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     u32 object = 0u;
     if (flag > 0) {

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tools.native_frames import convert, stack_readers
+from tools.native_frames import convert, stack_readers, variadics
 
 A = 0x08900000
 
@@ -90,3 +90,34 @@ def test_stack_readers_of_the_original():
     address_of = [addiu | 0xFFE0, 0x27A40000 | 0x24, 0x03E00008, addiu | 0x20]
     words = {1: reader, 2: own, 3: leaf, 4: address_of}
     assert stack_readers(words, words.get) == {1, 3, 4}
+
+
+def test_variadic_functions_of_the_original():
+    addiu, sw = 0x27BD0000, 0xAFA00000
+    list_at_the_end = [addiu | 0xFFC0, sw | (11 << 16) | 0x3C, 0x03E00008, addiu | 0x40]
+    another_place = [addiu | 0xFFC0, sw | (11 << 16) | 0x38, 0x03E00008, addiu | 0x40]
+    another_register = [addiu | 0xFFC0, sw | (10 << 16) | 0x3C, 0x03E00008, addiu | 0x40]
+    assert variadics([1, 2, 3], {1: list_at_the_end, 2: another_place, 3: another_register}.get) == {1}
+
+
+def test_a_variadic_function_shares_its_frame_and_so_do_the_callers_that_fill_every_register():
+    itself = function("    GT_FRAME(0x40u);\n    GT_LOCAL(u32, local_0, 0u);")
+    assert "GT_SHARED_FRAME(0x40u);" in convert(itself, set(), {A: "gt_print"}).text
+    full = function("    GT_FRAME(0x40u);\n    GT_LOCAL(u32, local_0, 0u);\n    gt_print(game, a, 0x08CB4780u, f(1u, 2u), 3u, 4u, 5u, 6u, 7u);", A + 4)
+    done = convert(full, set(), {A: "gt_print"})
+    assert "    GT_SHARED_FRAME(0x40u);\n    GT_LOCAL" in done.text and done.left == [(A + 4, "gt_print may take arguments from this frame")]
+    fewer = full.replace(", 7u)", ")")
+    assert convert(fewer, set(), {A: "gt_print"}).text == fewer
+    old = full.replace("GT_FRAME(0x40u)", "Frame frame(game, 0x40u)")
+    assert convert(old, set(), {A: "gt_print"}).text == old
+
+
+def test_a_named_function_that_reads_its_callers_frame():
+    source = function("    GT_FRAME(0x40u);\n    gt_reader(game, 1u);", A + 4)
+    assert "GT_SHARED_FRAME" in convert(source, {A}, {}, {"gt_reader": A}).text
+    assert convert(source, {A + 8}, {}, {"gt_reader": A}).text == source
+
+
+def test_a_shared_frame_is_not_changed_again():
+    source = function("    GT_SHARED_FRAME(0x40u);")
+    assert convert(source, {A}, {}).text == source

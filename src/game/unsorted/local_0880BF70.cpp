@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mod
 // Formats the seven variadic argument registers after `format` with vsprintf into a 0x400-byte stack buffer and hands the
 // buffer to the function pointer stored at 0x08CDFB30.
 GT_FUNCTION(0x08AD8464u, func_08AD8464, Word, (Game &game, u32 format)) {
-    GT_FRAME(0x430u);
+    GT_SHARED_FRAME(0x430u);
     const u32 values = frame.at(0x414u);
     for (u32 n = 1u; n < 8u; ++n) put(game, values + 4u * (n - 1u), later_argument(game, n));
     gt_libc_vsprintf(game, frame.at(0u), format, values);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B41F70u, func_08B41F70, Void, (Game &game, Ptr<Object_08B08450> 
 // Stores the arguments a2 to t3 where the callee 0x08BC4D2C reads its stack arguments, calls it, and keeps its answer
 // at +0 of self, value at +4 and a zero byte at +8.
 GT_FUNCTION(0x08BC4DDCu, func_08BC4DDC, Void, (Game &game, Ptr<Object_08BC4DDC> self, u32 value)) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     const Ptr<Object_08BC415C_result> answer = func_08BC4D2C(game);
     self->f0 = answer;

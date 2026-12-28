@@ -26,7 +26,7 @@ namespace {
 // The initializer's v0 and `second` become a three-word block at `out`. `initializer` is the typed function that gives the first word.
 // The integers after `second` are stored in the frame, as the original's variadic prologue does.
 void variadic_block_init(Game &game, u32 out, u32 second, u64 (*initializer)(Game &)) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     const u32 value = static_cast<u32>(initializer(game));
     put(game, out, value);

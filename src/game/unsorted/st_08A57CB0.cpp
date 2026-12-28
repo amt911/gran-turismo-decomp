@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<Object_08A56884>,
 
 // Varargs register-save prologue: spills a1-a3 and t0-t3 into the caller's frame slots sp+4..sp+0x1C.
 GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x20u);
+    GT_SHARED_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 a1, u32 a2, 
 
 // Varargs register-save prologue: spills a2-a3 and t0-t3 into the caller's frame slots sp+8..sp+0x1C.
 GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x20u);
+    GT_SHARED_FRAME(0x20u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 a2, u32
 // Constructor (self, value, ...): stores the variadic words a2-t3 in the frame, runs the base constructor 0x08A5CB28, sets the
 // vtable 0x08D74FDC and builds the frame block with 0x08A9E138, 0x08A9E20C and 0x08A9E848. Returns self.
 GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 value, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x60u);
+    GT_SHARED_FRAME(0x60u);
     GT_LOCAL(u32, sp, 0u);
     GT_LOCAL(u32[6], args, 0x48u);
     GT_LOCAL(Object_08A9E0F4, block, 4u);

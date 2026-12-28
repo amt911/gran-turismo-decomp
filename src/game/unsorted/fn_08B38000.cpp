@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> 
 
 // 0x08B3A65C: helper(0x08CB5640, a0, a1, a3), then the tail call gets (a2, a3).
 GT_FUNCTION(0x08B3A65Cu, func_08B3A65C, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    GT_FRAME(0x10u);
+    GT_SHARED_FRAME(0x10u);
     func_08B3A5E8(game, text_08CB5640, first, second, fourth, a4, a5, a6, a7);
     frame.close();
     return func_08B3A584(game, third, fourth);

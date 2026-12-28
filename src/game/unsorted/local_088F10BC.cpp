@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AD8C5Cu, func_08AD8C5C, Word, (Game &game, Ptr<Object_08AD8C5C> 
 
 // Formats (format, up to six arguments) into a stack buffer and hands the buffer and the out to func_08ADFEA0.
 GT_FUNCTION(0x08ADFF20u, func_08ADFF20, Void, (Game &game, u32 format, u32 out, u32 b, u32 c, u32 d, u32 e, u32 g, u32 h)) {
-    GT_FRAME(0x430u);
+    GT_SHARED_FRAME(0x430u);
     GT_LOCAL(s8, local_0, 0u);
     GT_LOCAL(u32[6], local_418, 0x418u);
     local_418[0] = b;

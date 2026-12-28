@@ -113,6 +113,27 @@ GT_FUNCTION(0x08901300u, with_locals, Word, (Game &game, u32 depth)) {
     return below + thing.count + number + static_cast<u32>(ratio * 2.0f) + text[2] + text[3];
 }
 
+// As sprintf: it keeps the registers of its arguments at the end of its frame and reads the list on into its caller's.
+GT_DECLARE_VARIADIC(0x08901400u, sum_of_list, Word, (Game &game, u32 count, auto... more), (game, count, more...), (Game &game, u32 count), (game, count))
+GT_FUNCTION(0x08901400u, sum_of_list, Word, (Game &game, u32 count)) {
+    GT_SHARED_FRAME(0x30u);
+    for (u32 n = 1u; n < 8u; ++n) gt::game::structured::put(game, frame.at(0x10u + 4u * n), gt::game::structured::later_argument(game, n));
+    u32 sum = 0u;
+    for (u32 n = 0u; n < count; ++n) sum += gt::game::structured::word(game, frame.at(0x14u + 4u * n));
+    return sum;
+}
+GT_DECLARE(0x08901500u, with_nine, Word, (Game &game), (game))
+GT_FUNCTION(0x08901500u, with_nine, Word, (Game &game)) {
+    GT_SHARED_FRAME(0x20u);
+    GT_LOCAL(u32, eighth, 0u);
+    GT_LOCAL(float, own, 0x10u);
+    eighth = 800u;
+    own = 1.0f;
+    gt::game::structured::put(game, frame.at(4u), 9000u);
+    const u32 sum = sum_of_list(game, 9u, 1u, 2u, 3u, 4u, 5u, 6u, 7u);
+    return sum + (own == 1.0f && gt::address_of(eighth) == frame.at(0u) && game.ctx.gpr[29] == frame.at(0u) ? 0u : 1u);
+}
+
 namespace {
 
 void add(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
@@ -221,7 +242,7 @@ int main() {
     psprecomp::set_runtime_thread_identity(1, "A");
 
     const auto &registered = gt::decompiled_functions();
-    check(registered.size() == 13u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
+    check(registered.size() == 15u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
               std::string(registered[1].name) == "wide", "a converted function registers itself like any decompiled one");
 
     // From guest code: the adapter reads integers from a0.. and floats from f12.., numbered apart, and stores the result.
@@ -278,6 +299,14 @@ int main() {
 
     // Local variables: in the plain form in this program's stack, which the game can reach; in the checked one where the original has them.
     rt.register_function(0x08901200u, &installed<&fill_entry, 0x08901200u>, "fill");
+    rt.register_function(0x08901400u, &installed<&sum_of_list_entry, 0x08901400u>, "sum_of_list");
+    rt.register_function(0x08901500u, &installed<&with_nine_entry, 0x08901500u>, "with_nine");
+    for (const bool direct : {false, true}) {
+        if (direct) for (const u32 address : {0x08901400u, 0x08901500u}) gt::allow_direct_calls(address);
+        u32 nine = 0u;
+        on_a_fiber(rt, [&](Game &game) { nine = with_nine(game); });
+        check(nine == 9828u, "the arguments that do not fit in the registers are found in the caller's frame");
+    }
     rt.register_function(0x08901300u, &installed<&with_locals_entry, 0x08901300u>, "with_locals");
     u32 locals_through = 0u, locals_direct = 0u;
     on_a_fiber(rt, [&](Game &game) { locals_through = with_locals(game, 2u); });

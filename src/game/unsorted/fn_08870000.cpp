@@ -482,7 +482,7 @@ GT_FUNCTION(0x08872E18u, func_08872E18, Void, (Game &game, Ptr<Object_08872E18> 
 
 // Prints three vectors of an object (at +0x20, +0x2C, +0x38) and then the float at +0x10 to `target`, each float turned into a double.
 GT_FUNCTION(0x08872F28u, func_08872F28, Void, (Game &game, Ptr<Object_08872150> object, Ptr<Object_08871614_1> target)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     float last = 0.0f;
     const auto print_vector = [&](Ptr<Vector3> vector, u32 format, bool read_last) {
         const u64 x = func_08B70F28(game, vector->x);

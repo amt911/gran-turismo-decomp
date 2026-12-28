@@ -4891,3 +4891,12 @@ The usual fault was a value read after a call and not before it (the load is in 
 `08B31600` (games over the network) passed its arguments one place off, and `08B3FB80`/`08B3FBF0` read with `lw` what the original reads with
 `lwl`/`lwr`, so from any address.
 Rule: in a correction, read which side of the call each load is on in the asm. The gate only sees it when the callee changes that very word.
+
+## `sprintf` found rubbish in the plain form: the arguments that go on the stack (2026-12-28)
+
+The first run of the plain form with the stack frames as C++ arrays stopped at once: a block of 2 GB asked for, from `sgx-psp-at3-nmax=202347264`
+in a configuration text that `08AC864C` writes with `sprintf` and nineteen values. Six go in registers, the rest at the start of the caller's frame. A variadic
+function keeps the registers in the last words of its own frame and reads on from there **through a pointer**, so looking for loads past the end of the
+frame (`tools.native_frames`) does not see it; what does is `sw t3, size-4(sp)`. 51 frames stay in the emulated stack for that (`GT_SHARED_FRAME`).
+Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
+stack. Only `tools/both_forms.sh` does.

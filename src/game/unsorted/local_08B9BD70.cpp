@@ -16,7 +16,7 @@ namespace {
 // Fills the 12-byte wrapper at `self` from a maker: stores the maker's low result word at +0, the second argument at +4,
 // and clears the byte at +8, leaving the stored word as v0.
 void handle_wrapper(Game &game, u32 maker, u32 self, u32 next) {
-    GT_FRAME(0x30u);
+    GT_SHARED_FRAME(0x30u);
     const Saved saved(game, frame, {{31u, 8u}, {17u, 4u}, {16u, 0u}});
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     const u32 payload = call_address(game, maker, {}).v0;

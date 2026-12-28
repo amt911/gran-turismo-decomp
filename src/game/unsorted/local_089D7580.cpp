@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B2EFF8u, func_08B2EFF8, Word, (Game &game)) {
 // Printf-style report: the first argument is unused, the other seven are the values. Hands their stack copy to 0x08B3DF80,
 // then to the hook at 0x08D694F0 (if installed) with the message at 0x08CB563C.
 GT_FUNCTION(0x08B3A5E8u, func_08B3A5E8, Void, (Game &game, u32, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
-    GT_FRAME(0x40u);
+    GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[7], local_24, 0x24u);
     local_24[0] = first;
