@@ -34,7 +34,7 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> self, Ptr<Object_088173AC_1> data, u32 mode)) {
     u32 result = 0u;
     float kept_f0 = 0.0f;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<Object_088173AC_flag_owner> handle = self->f4;
     const s32 count = data->f4;
     const u32 bytes = static_cast<u32>(count) << 2;

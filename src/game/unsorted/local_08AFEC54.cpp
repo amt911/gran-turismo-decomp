@@ -19,7 +19,7 @@ GT_FUNCTION(0x08AFEC54u, func_08AFEC54, Void, (Game &game, Ptr<Object_08AFD524> 
     const Ptr<Object_088A82F8_2> holder = self->fD8;
     const float scale = holder->f60;
     if (scale == 0.0f) return;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 vector = frame.at(0x10u);
     const u64 step = func_08C45E40(game, first, scale);
     const u32 low = static_cast<u32>(step);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AFF62Cu, func_08AFF62C, Void, (Game &game, Ptr<Object_08AFF62C> 
     const Ptr<Object_08AFF62C_holder> holder = self->fD8;
     const float scale = holder->f60;
     if (scale == 0.0f) return;
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     u64 value = func_08C45E40(game, force, scale);
     Ptr<Object_08C468E4_1> low = static_cast<u32>(value);
     u32 high = static_cast<u32>(value >> 32);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AFF62Cu, func_08AFF62C, Void, (Game &game, Ptr<Object_08AFF62C> 
 
 // Recomputes the bounding box at self + 0x98 / + 0xA4 from the mesh at self + 0xD8; returns the end of the block table.
 GT_FUNCTION(0x08AFFCF4u, func_08AFFCF4, Word, (Game &game, Ptr<Object_08AFD67C> self)) {
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     const Ptr<Object_08C45E6C> minimum = address_of(self->f98);
     const Ptr<Object_08C45E58> maximum = address_of(self->fA4);
     const u64 pair_value = func_08C45F08(game, self, self + 0x20u);

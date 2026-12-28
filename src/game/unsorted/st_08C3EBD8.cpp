@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C3EBD8u, func_08C3EBD8, Word, (Game &game, Ptr<Object_08AF10C4> 
     const Ptr<Object_08AF10C4> vector = a0;
     const Ptr<Object_08C3EB40_1> position = a1;
     const Ptr<Object_08C3EBD8_2> value = a2;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C3EB40_1> end = pointer_cast<Object_08C3EB40_1>(vector->f4);
     if (end != vector->f8) {
         if (end != 0u) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C40A80u, func_08C40A80, Word, (Game &game, Ptr<Object_08C40A80> 
     const Ptr<Object_08C40A80_2> key_address = a2;
     const u32 flag = a3;
     s32 count = signed_of(a1 - first) >> 2;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put8(game, frame.at(0u), flag);
     if (count > 0) {
         const Ptr<u8> key = key_address->f0;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08C42424u, func_08C42424, DoubleWord, (Game &game, Ptr<Object_08C4
     const Ptr<Object_08C4230C_2> key_address = a2;
     const u32 flag = a3;
     s32 count = signed_of(a1 - first) >> 3;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put8(game, frame.at(0x10u), flag);
     if (count > 0) {
         const Ptr<u8> key = key_address->f0;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08C49038u, func_08C49038, Void, (Game &game, Ptr<Object_08C49038> 
     const Ptr<Object_08C49038> first = a0;
     const Ptr<Object_08C46E38_1> end = a1;
     const Ptr<Object_08C49038_2> order = a2;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 column = order->f0;
     const Ptr<Object_08C49038_table> table = order->f4;
     if (end == first || first + 2u == end) return;

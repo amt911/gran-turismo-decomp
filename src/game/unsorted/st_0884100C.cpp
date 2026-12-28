@@ -52,7 +52,7 @@ using namespace st_0884100C;
 // With `count` above 0, gathers the ids of the car labels that equal the name the object in `*source` gives, resizes a new
 // list to the ids kept and assigns it to the holder `output`.
 GT_FUNCTION(0x0884100Cu, MSpecDB_getMakerCarCodeList, Void, (Game &game, u32 output, s32 count, Ptr<Object_0884100C_2> source)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     put(game, frame.at(0x60u), output);
     if (count <= 0) return;
     const u32 scratch = frame.at(0u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0884100Cu, MSpecDB_getMakerCarCodeList, Void, (Game &game, u32 out
 
 // Calls 0x0885D950 with the 0x188-byte record a1 of the array at word(word(a0)), passing a2 and a3 on.
 GT_FUNCTION(0x0885C250u, func_0885C250, Word, (Game &game, Ptr<Object_0885C250> owner, u32 index, u32 second, Ptr<Object_0885C1D0_3> third)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0885C250_table> table = owner->f0;
     const Ptr<Object_0885D950> record = table->f0 + index * 0x188u;
     return func_0885D950(game, record, second, third);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0885F66Cu, func_0885F66C, Void, (Game &game, Ptr<Object_0885F66C> 
     u32 extra = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08865F04_2> object = self->f0->f5AC;
         found = func_088DA588(game, object, key);
         if (found == 0u) return;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0885F66Cu, func_0885F66C, Void, (Game &game, Ptr<Object_0885F66C> 
 // request with 0x08866510, merges the source, copies or resolves the entry, rebuilds/registers it, stores the entry
 // through 0x088A26E0 and reports to the 0x0888A9B8 informer when allowed. Returns the stored value (0 if none).
 GT_FUNCTION(0x08860C80u, func_08860C80, Word, (Game &game, Ptr<Object_0885DDD8> engine, u32 index, Ptr<Object_0881AFA0_1> source, u32 mode)) {
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     const Ptr<Object_0885F938_entry> record = address_of(engine->f4120[index]);
     const u32 request = frame.at(0u);
     const u32 pair = frame.at(0x18u);

@@ -18,7 +18,7 @@ namespace {
 
 // Destroys the object at self: resets its vtable, releases its subobject members and fields, and optionally frees the subobject.
 u32 destroy_body(Game &game, u32 self, bool delete_inner) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CBF748u);
     func_0886BF44(game, self, 0u);
     for (u32 round = 0u; round != 4u; ++round) func_0886B600(game);

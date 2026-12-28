@@ -67,7 +67,7 @@ using namespace st_08A1F8FC;
 // (out, count, slot): with count > 0, formats the slot object's virtual +0x40 (instances of the class of 0x08A82A5C) or +0x3C value
 // into a temporary string and assigns it to `out` as a new object.
 GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A1F8FC_2> slot)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     if (count <= 0) return;
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
     Ptr<Object_08B0997C> receiver = 0u;
     u32 value = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         for (u32 index = 0u; index < 4u; ++index) {
             const u32 object = objects[index];
             receiver = word(game, 0x08CF6648u);  // read before the null check
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
 // (result holder, object ref): makes a second object with 0x08A3F988, copies the member +0x14 (through its virtual +0x10)
 // and the 0xED bytes at +0x18 from the source into it, and returns it in the holder.
 GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source_holder = frame.at(0u);
     const u32 clone_holder = frame.at(4u);
     func_08A3F76C(game, source_holder, a1);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 a1)) {
 // slot value's virtual +0x78 is true, stores up to that many items (virtual +0x7C / +0x84) into the list.
 GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, Ptr<Object_08A56884> self, Ptr<Object_08A54104_1> list, Ptr<Object_08A5AB64_2> slot)) {
     u32 result = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 held = slot->f0;
     if (held == 0u) {
         if (self->f38.f0[1u] != 0u) {

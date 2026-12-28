@@ -49,7 +49,7 @@ using namespace st_08AE3158;
 // Takes the free node at the head of the list at 0x08D4095C, allocates a slot for it (mode 0 or 1), fills it from the owner,
 // user, column and frame count and links it into the owner's list at +0x14. Returns the node, or 0.
 GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08AE3158_free_list> free_list = 0x08D4095Cu;
     const Ptr<Object_08AE3158_result> head = free_list->f4;
     const Ptr<Object_08AE3158_result> node = signed_of(head->f8) >= 0 ? head : nullptr;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
 // Starts a node (mode 1) for the message's key, value and frame count and stamps it with the owner's halfword +0x22; if none
 // can be made and that tag is not negative, the tag is given to 0x08ADA528.
 GT_FUNCTION(0x08AE3914u, func_08AE3914, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3914_1> message, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AE3914_owner> owner = self->f10;
     const u32 key = message->f4;
     const u32 frames = message->fC;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08AE3914u, func_08AE3914, Void, (Game &game, Ptr<Object_08AE3158> 
 // with that value to 0x08AE85E8 for each live node of the list at +0x18.
 GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> object, Ptr<Object_08AE3B24_1> source, u32, u32, u32, u32, u32, u32)) {
     u32 result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 value = source->f4;
     const u32 old_flags = object->fC;
     const u32 new_flags = value != 0u ? (old_flags | 4u) : (old_flags & ~4u);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> 
 
 // Sends the node's slot (+0x1A) a six-word message built on the stack: {0, a1, the halfword at *(+0x24), a2, a3, t0}.
 GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, Ptr<Object_08AE3678> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(4u), a1);
     put(game, frame.at(0u), 0u);
     const Ptr<s16> half_pointer = object->f24;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, Ptr<Object_08AE3678> 
 
 // Sends message 0xF {0xF, a1, a2, a3}: to the object through 0x08AE4568 when t0 is non-zero, else to its slot (+0x1A).
 GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, Ptr<Object_08AE3678> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0u), 0xFu);
     put(game, frame.at(4u), a1);
     put(game, frame.at(8u), a2);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, Ptr<Object_08AE3678> 
 
 // Passes 0x08AE3828 a five-word message {0, 0x08AE4A7C's answer, the halfword at a1 +0x18, a3, t0} for the object in a0.
 GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> source, u32 a2, u32 field_0c, u32 field_10)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 answer = func_08AE4A7C(game, self, source, a2);
     const s32 half = source->f18;
     put(game, frame.at(0xCu), field_0c);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, Ptr<Object_08AE3158> 
 
 // Returns 3 when 0x08AE35BC accepts what 0x08AE4A7C gives for the object, else 0.
 GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 item = func_08AE4A7C(game, self, a1, a2);
     const u32 found = func_08AE35BC(game, self, item);
     return found != 0u ? 3u : 0u;
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, Ptr<Object_08AE3158> 
 
 // If the block at 0x08D40978 is in use, releases its three handles (+0x24, +0x3C, +0x54) and clears its 0xC0 bytes.
 GT_FUNCTION(0x08AE687Cu, func_08AE687C, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AE687C_table> table = 0x08D40978u;
     if (table->f0 == 0u) return;
     func_08AD85C8(game, table->f24);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08AE687Cu, func_08AE687C, Void, (Game &game)) {
 // Moves a parameter (kind) of object a1 to a target (a3, added to the current value when t1 is set), clamped to the kind's
 // range: at once when the frame count t0 is not positive, else by a fade node linked into list a0. Returns the node or 0.
 GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, Ptr<Object_08AE6BCC> list, Ptr<u16> object, u32 kind, u32 amount, u32 frames, u32 relative)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08AE6E94(game, list, kind);
     const u32 current = func_08AE69A0(game, object, kind);
     const s32 wanted = signed_of(relative != 0u ? current + amount : amount);
@@ -313,7 +313,7 @@ GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, Ptr<Object_08AE6BCC> 
 // Releases a fade node: when it has an object (+0x10) first applies its kind (+0x14) and target (+0x16) through
 // 0x08AE6920, then moves the node to the free list at 0x08D409BC.
 GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, Ptr<Object_08AE6DCC> node)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<s16> object = node->f10;
     if (object != 0u) {
         const s32 kind = node->f14;
@@ -328,7 +328,7 @@ GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, Ptr<Object_08AE6DCC> 
 // level (ties: rank) with level >= / > key a1, kind 2 a random one with level >= key. Under t0 records in the group, 0x08AE9798.
 GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> range, s32 key, u32 group, s32 kind, s32 requested, u32, u32, u32)) {
     const s32 wanted = requested < 1 ? 1 : requested;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 first = signed_of(range->f0);
     const s32 last = signed_of(range->f4);
     if (kind == 0 || kind == 1) {

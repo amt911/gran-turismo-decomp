@@ -26,7 +26,7 @@ using namespace structured;
 // a0 = the thread object: 2 when its state says no more work (+0xA8), 3 when a 0x08AC03E0 check fails, 4 when a frame
 // slot comes back empty, else 1. Drives the handler at +0x38 and builds the two frame slots of the record at +0x48.
 GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                        {21u, 0x44u}, {22u, 0x48u}, {31u, 0x4Cu}});
     const Ptr<Object_08AC0248_1> state = self->f8;

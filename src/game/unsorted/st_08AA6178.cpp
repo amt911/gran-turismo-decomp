@@ -34,7 +34,7 @@ using namespace st_08AA6178;
 // 0x08AA5D2C(self, word(slot), that offset), or returns 0 when the offset is zero.
 GT_FUNCTION(0x08AA6178u, func_08AA6178, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<Object_08AA6178_1> slot)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AA5E90(game, self, word(game, slot->f0 - 0xCu));
         const u32 object = slot->f0;
         const u32 offset = word(game, object - 0xCu);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AA6178u, func_08AA6178, Word, (Game &game, Ptr<Object_08AA5D2C> 
 // `self` (argument 0) and `out` (argument 1): 0x08AA623C(self) gives a 64-bit value that is stored at out and out + 4;
 // returns self.
 GT_FUNCTION(0x08AA6298u, func_08AA6298, Word, (Game &game, u32 self, Ptr<Object_08AA6298_1> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 result = func_08AA623C(game, self);
     out->f0 = static_cast<u32>(result);
     out->f4 = static_cast<u32>(result >> 32);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<Object_08808608> 
     const bool reverse = (a1 & 0xFFu) != 0u;
     const u32 room = a3 - out->f0;
     const u32 count = a4 < room ? a4 : room;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A951B8(game, self, count);
     if (count != 0u) {
         const Ptr<u8> destination = word(game, self->f0[0u] + 0x14u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<Object_08808608> 
 // When argument 0 is 1 and argument 1 is 0xFFFF, copies 17 words from the table 0x08CDF7D8..0x08CDF804 to 0x08CFF7D8 and
 // returns 0x08CE0000; otherwise returns 1 or 0xFFFF, whichever test failed, without copying.
 GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 a0, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (a0 != 1u) return 1u;
     if (a1 != 0xFFFFu) return 0xFFFFu;
     static constexpr u32 source[17] = {0x08CDF804u, 0x08CDF7FCu, 0x08CDF7F8u, 0x08CDF7F4u, 0x08CDF7F0u,
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 a0, u32 a1)) {
 // stack output, frees its buffer (0x08A5BC54, element size 4) when set, then +0x20 (0x08C32A04), +8 (0x08C3295C),
 // +4 (0x08A5B9EC) and the object itself (0x08B64654).
 GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AA961C_list> list = self + 0x38u;
     self->f0 = 0x08CD5358u;
     func_08C2FBF8(game, list->f0, list->f4);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> 
 // object at node + 0x14 when set and advances with 0x08B5F100; resets both lists (+8 and +0x20) through 0x08C3295C /
 // 0x08C32A04, then empties the vector at +0x38 through 0x08C2FBF8(sp) and frees its buffer (0x08A5BC54) when set.
 GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0896BF44> head = address_of(self->f8);
     const Ptr<Object_08AA97D4_node> sentinel = self + 0xCu;
     Ptr<Object_08AA97D4_node> node = pointer_cast<Object_08AA97D4_node>(self->f8.f4.f8.f0);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
 // +0x18 (reporting a null one with 0x08CB32D4) and its +0xC word; 0x08A97A6C builds a value from its first byte != 0
 // on the stack, 0x08A76ABC(self, value) stores it and 0x08A5B9EC drops the temporary; returns self.
 GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<Object_08AAC6BC> self, u32, Ptr<Object_08AAC6BC_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<s8> source = object->f1C;
     if (source == 0u) {
         const Ptr<Object_08AAC6BC_fallback> fallback = object->f18;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<Object_08AAC6BC> 
 // `self` (argument 0): 0x08AACE40(self, 0), 0x08B28DC4(self + 0x84) and 0x08C345A8(self + 0x68, word(self + 0x70));
 // when self is not null and not self + 0x68, calls 0x08A69D68 on 26 words before self + 0x68, from the last backwards.
 GT_FUNCTION(0x08AAD510u, func_08AAD510, Void, (Game &game, Ptr<Object_08AACE40> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AACE40(game, self, 0u);
     const Ptr<Object_08C345A8> member = address_of(self->f68);
     func_08B28DC4(game, self + 0x84u);

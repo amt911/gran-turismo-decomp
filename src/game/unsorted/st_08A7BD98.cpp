@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A7BDA4u, func_08A7BDA4, Word, (Game &game)) {
 // Builds a temporary value from `first`, hands the object of a second temporary, `second` and that value to 0x08A9D890,
 // destroys both temporaries and returns its result.
 GT_FUNCTION(0x08A7C194u, func_08A7C194, Word, (Game &game, u32 first, u32 second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 outer = frame.at(4u);
     const u32 inner = frame.at(8u);
     func_08A9DD14(game, outer);
@@ -75,14 +75,14 @@ GT_FUNCTION(0x08A8045Cu, func_08A8045C, Word, (Game &game)) {
 
 // Returns 1 when `self` and the object `*slot` have equal words at +0x14 and +0x18, else 0.
 GT_FUNCTION(0x08A8091Cu, func_08A8091C, Word, (Game &game, u32 self, u32 slot)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
     return same ? 1u : 0u;
 }
 
 // The inverse of 0x08A8091C: returns 1 when the words at +0x14 or +0x18 of `self` and `*slot` differ, else 0.
 GT_FUNCTION(0x08A809A8u, func_08A809A8, Word, (Game &game, u32 self, u32 slot)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
     return same ? 0u : 1u;
 }
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A80F78u, func_08A80F78, Word, (Game &game)) {
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A816C4 and destroys it.
 GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A816C4_1> extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 1u) return 1u;
     func_08A810F4(game, frame.at(0u), a1);
     const Ptr<Object_08A816C4> object = word(game, frame.at(0u));
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 a1,
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A81C60 and destroys it.
 GT_FUNCTION(0x08A81E4Cu, adhoc_init_27E3E4_insert, Word, (Game &game, u32, u32 a1, u32 mode, u32 extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 1u) return 1u;
     func_08A810F4(game, frame.at(0u), a1);
     const Ptr<Object_08A80F84> object = word(game, frame.at(0u));

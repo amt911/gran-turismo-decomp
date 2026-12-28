@@ -29,7 +29,7 @@ void destroy_then_delete_db14(Game &game, u32 self) {
     u32 kept_s3 = 0u;
     u32 kept_s2 = 0u;
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     // The prologue's stores of s1 / ra / s3 / s2 / s0 (the callee-saved registers are not changed here, so nothing to give back).
     put(game, frame.at(4u), kept_s1);
     put(game, frame.at(0xCu), kept_s3);

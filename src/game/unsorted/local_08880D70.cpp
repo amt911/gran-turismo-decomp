@@ -55,7 +55,7 @@ void assign_block(Game &game, u32 slot, u32 block) {
 // self+0x30/+0x34 (releasing the previous block) and calls func_088FD508(self[0x30], self+0xC, self+0x20); a non-zero
 // answer leaves v0 = 0 and clears self[0], otherwise func_0886BAF8(arg) runs. v0 = 0 on every path but the short one's 1.
 GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> self, Ptr<Object_0886AF24> arg, float)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 state = static_cast<s32>(self->f0);
     if (state <= 0) {
         return 0u;

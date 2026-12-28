@@ -28,7 +28,7 @@ enum class Reported { Word, UnsignedHalf, UnsignedByte, Object, Address, Float }
 // the object read back from that slot, one build call with the value, then 0x08A5BAD8 for the caller's holder a0
 // (unless the holder *is* the temporary: `beq a0, sp+4`) and 0x08A5B9EC on both temporaries, the first-built one last.
 u32 report_value(Game &game, u32 holder, u32 a1, u32 constructor, u32 error_text, u32 report, Reported reported, u32 offset, bool object_below) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object_slot = frame.at(object_below ? 0u : 4u);
     const u32 value_slot = frame.at(object_below ? 4u : 0u);
     call_address(game, constructor, {object_slot, a1});
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A417A4u, func_08A417A4, Word, (Game &game, u32 holder, u32 a1)) 
 }
 
 GT_FUNCTION(0x08A6071Cu, func_08A6071C, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6071C_3> a3)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A6071C_box> box = a3->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A6071Cu, func_08A6071C, Word, (Game &game, u32 self, u32 holder,
 }
 
 GT_FUNCTION(0x08A73B50u, func_08A73B50, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A73B50_3> a3)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A73B50_box> box = a3->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
     if (box == 0u) gt_core_null_object_check(game);

@@ -23,7 +23,7 @@ u32 trunc_to_word(float value) {
 }
 
 u32 convert_vector(Game &game, u32 destination, u32 source, u32 mode, u32 extra, u32 mode_0_call, u32 mode_1_call) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode == 0u) {
         const u32 holder = frame.at(8u);
         put(game, frame.at(0x20u), 0u);

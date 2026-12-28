@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B18C78u, func_08B18C78, Word, (Game &game, Ptr<Object_08B18C78> 
 
 // Fills the record at `out` through the virtual at +0x14 of `object` (a3), or zeroes it (two words and a byte) without one. Returns out.
 GT_FUNCTION(0x08B194E0u, func_08B194E0, Void, (Game &game, Ptr<Object_08B194E0> out, u32, u32 third, Ptr<Object_08B194E0_3> object, u32 fifth)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object != 0u) {
         const Ptr<Object_08B194E0_table> table = object->f0;
         call_address(game, table->f14, {out, object, third, fifth});
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B194E0u, func_08B194E0, Void, (Game &game, Ptr<Object_08B194E0> 
 
 // When the byte at object+0x60 is set: clears it, runs 0x08B28C74 on the object, then 0x08B1B99C on the pointer at +0x5C and clears that.
 GT_FUNCTION(0x08B19F60u, func_08B19F60, Void, (Game &game, Ptr<Object_08B19F60> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 active = u8_at(game, object + 0x60u);
     if (active != 0u) {
         put8(game, object + 0x60u, 0u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B19F60u, func_08B19F60, Void, (Game &game, Ptr<Object_08B19F60> 
 // Runs 0x08B34888 on the object, sets its byte at +0x2C, then runs 0x08B34CA0 and 0x08B34B24 on it.
 GT_FUNCTION(0x08B19FB0u, func_08B19FB0, Void, (Game &game, Ptr<Object_08B19FB0> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34888(game, address_of(object->f0));
         put8(game, object + 0x2Cu, 1u);
         func_08B34CA0(game, address_of(object->f0));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B19FB0u, func_08B19FB0, Void, (Game &game, Ptr<Object_08B19FB0> 
 // Runs the handler at object+0x18, when set, with the word at +0x1C; then 0x08B19FEC on object+0x10.
 GT_FUNCTION(0x08B19FF4u, func_08B19FF4, Void, (Game &game, Ptr<Object_08B19FF4> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B19FF4_slot> slot = address_of(object->f18);
         const u32 handler = slot->f0;
         low_word_before(game, slot);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B19FF4u, func_08B19FF4, Void, (Game &game, Ptr<Object_08B19FF4> 
 // Under the lock at 0x08D689E4: sets the flag byte at 0x08D68A2D and, when the byte at 0x08D68A2E is clear, runs 0x08B1A9E4.
 GT_FUNCTION(0x08B1AB08u, func_08B1AB08, Word, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, 0x08D689E4u);
         const u32 flag = u8_at(game, 0x08D68A2Eu);
         put8(game, 0x08D68A2Du, 1u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B1AB08u, func_08B1AB08, Word, (Game &game)) {
 GT_FUNCTION(0x08B1BC98u, func_08B1BC98, Void, (Game &game, Ptr<Object_08B1BC98> object)) {
     const Ptr<Object_08ACD7F4_1> member = object + 0x98u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B28DCC(game, address_of(object->f0));
         func_08B1BB00(game, object + 0x28u);
         func_08B1BC10(game, object + 0x78u);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B1BC98u, func_08B1BC98, Void, (Game &game, Ptr<Object_08B1BC98> 
 // Under the object's own lock: updates three members and adds 1 to the float counter at +0x90.
 GT_FUNCTION(0x08B1BCFCu, func_08B1BCFC, Word, (Game &game, Ptr<Object_08B1BCFC> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
         func_08B1B1E4(game, address_of(object->f98));
         func_08B1BC20(game, address_of(object->f78));
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> 
 // Constructor: vtable 0x08CD9350, 0x08B28DCC(object+4, first, second), then first at +0x2C, second at +0x30 and 0 at +0x34.
 GT_FUNCTION(0x08B1CF70u, func_08B1CF70, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CD9350u;
     result = func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);

@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B0C454u, func_08B0C454, Word, (Game &game, u32 handle, u32 value
     u32 object;
     u32 method;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_08B0C43C(game, handle);
         if (object == 0u) {
             return 0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B0C4B8u, func_08B0C4B8, Word, (Game &game, Ptr<Object_08AC0290_1
     u32 object;
     u32 method;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
         if (object == 0u) {
             return 0xFFFFFFFFu;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B0C508u, func_08B0C508, Word, (Game &game, Ptr<Object_08AC0290_1
     u32 object;
     u32 method;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
         if (object == 0u) {
             return 0xFFFFFFFFu;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B0C650u, func_08B0C650, Word, (Game &game, u32 handle, u32 value
     u32 object;
     u32 method;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_08B0C43C(game, handle);
         if (object == 0u) {
             return 0xFFFFFFFFu;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B0C6B8u, func_08B0C6B8, Word, (Game &game, Ptr<Object_08B0C6B8> 
     u32 object;
     u32 method;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
         if (object == 0u) {
             return 0xFFFFFFFFu;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B0C6B8u, func_08B0C6B8, Word, (Game &game, Ptr<Object_08B0C6B8> 
 // Destructor of the object at a0: installs its vtable, closes it, destroys the member at +0x20 and the base parts.
 GT_FUNCTION(0x08B0C7C4u, func_08B0C7C4, Void, (Game &game, Ptr<Object_08AC0290_1> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD7B80u;
         func_08B0C778(game, object);
         func_08B0DDF0(game, address_of(object->f20));
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B0C7C4u, func_08B0C7C4, Void, (Game &game, Ptr<Object_08AC0290_1
 // Opens the object at a0 on a block taken from its pool at +0x20 (a1), with settings a2, a3 and t0.
 // v0 = the status of 0x08B0C880, or -1 when no block was given.
 GT_FUNCTION(0x08B0C8D8u, func_08B0C8D8, Word, (Game &game, Ptr<Object_08AC0290_1> object, u32 name, Ptr<Object_08AC04B4_4> mode, u32 field_7c, u32 field_94)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B0C778(game, object);
     const Ptr<Object_08AC0248_1> block = func_08B0EA48(game, object + 0x20u, name);
     object->f8 = block;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08B0C99Cu, func_08B0C99C, Word, (Game &game, Ptr<Object_08AC0290_1
 
 // Constructor of the object at a0: the base one (0x08B0CBCC), then its vtable, the function at +0x18 and empty fields.
 GT_FUNCTION(0x08B0CD6Cu, func_08B0CD6C, Void, (Game &game, Ptr<Object_08B0C23C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B0CBCC(game, pointer_cast<Object_08B0CBCC>(object));
     object->f18 = 0x08B0C9B8u;
     object->f20 = 0u;
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08B0D01Cu, func_08B0D01C, Word, (Game &game, Ptr<Object_08B0CE8C> 
     u32 table;
     u32 method;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if ((result = call_virtual(game, object, 0x3Cu, {object}).v0) != 0u) return result;
         table = object->f0;
         method = Ptr<Object_08B0D01C_table>(table)->f60;

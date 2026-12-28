@@ -87,7 +87,7 @@ constexpr Single kTwelfthThousandth = std::bit_cast<float>(0x39800000u);    // 1
 // One step of a car driven by its own input record (32 bytes): sets the transmission state, moves the steering position toward the
 // record's targets with the per-gear rate tables, then the pedal, steering and brake values of the car's constants block.
 GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8> record)) {
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     Ptr<CarState> constants = car->state;
     Ptr<CarRecord> chassis = car->record;
     // 0x08952B6C..0x08952C3C: 32 bytes copied (the original copies words when a1 is 4-aligned, halfwords otherwise,

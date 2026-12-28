@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> 
     const Ptr<Object_08C1ABE0> list = address_of(owner->f14);
     u32 end;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         end = list->f4;
         const u32 limit = list->f8;
         if (end != limit) {
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> 
 // (-, source, a2, other): builds two holders on the frame (0x08A40E90 from other, 0x08A40CF8 from source), checks the second's
 // object for null, pushes the first into that object's vector with 0x08A413B0 and destroys both holders.
 GT_FUNCTION(0x08A41414u, func_08A41414, Word, (Game &game, u32, u32 source, u32 third, u32 other)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first_holder = frame.at(4u);
     const u32 second_holder = frame.at(0u);
     func_08A40E90(game, first_holder, other);

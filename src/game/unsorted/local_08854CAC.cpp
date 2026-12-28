@@ -28,7 +28,7 @@ namespace {
 // When match_is_zero, func_08B79998 answering 0 is the match; otherwise a non-zero answer is the match.
 u32 find_byte_backward(Game &game, u32 self, u32 value, u32 start, u32 context, bool require_context,
                        bool match_is_zero) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 count = word(game, word(game, self) - 0xCu);
     if (count == 0u || (require_context && context == 0u)) return 0xFFFFFFFFu;
     const u32 last = count - 1u;
@@ -49,7 +49,7 @@ u32 find_byte_backward(Game &game, u32 self, u32 value, u32 start, u32 context, 
 // The byte form stores the high member with sb. Returns the vtable address, as the original leaves it in v0.
 u32 construct(Game &game, u32 self, u32 base, u32 vtable, u32 zero_high, u32 zero_low, bool high_is_byte,
               u32 first = 0u, u32 second = 0u) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     switch (base) {
     case 0x08A76ACCu: func_08A76ACC(game, self); break;
     case 0x0887E1E0u: func_0887E1E0(game, self); break;

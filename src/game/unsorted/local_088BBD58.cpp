@@ -23,7 +23,7 @@ s32 trunc_w_s(float value) {
 // for through 0x088BBC70(a1, 1) and the object's float field copied to it, and f0 = the float at word(a1 + 0x24) + 0x1C. Nothing
 // found leaves f0 = 0.
 float float_field_copy(Game &game, u32 object, u32 out, u32 selector, u32 field) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_088BBC40(game, object);
     if (found == 0u) return 0.0f;
     if (out != 0u) {
@@ -37,7 +37,7 @@ float float_field_copy(Game &game, u32 object, u32 out, u32 selector, u32 field)
 // Four functions (a0 = a 3-word container): the container is emptied into a local {unused, word +0, word +4, word +8} and the
 // target gets (word +0, word +4, &local); the word at +0 the call leaves in the local is released by 0x08B35254 when it is set.
 void container_step(Game &game, u32 self, u32 target) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = word(game, self);
     const u32 second = word(game, self + 4u);
     const u32 third = word(game, self + 8u);

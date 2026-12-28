@@ -30,7 +30,7 @@ u32 sext(u32 value, unsigned bits) {
 // object at its address (0x08A5BB7C reports a null one) is given `receive(object, [frame + 4])`, and both frame slots are released
 // with 0x08A5B9EC. a0 is unused; a1 / a2 / a3 = key, count, extra word.
 void query_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 query, u32 klass, u32 receive) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) <= 0) return;
     func_089AB370(game, frame.at(4u), extra);
     call_address(game, query, {frame.at(0u), key});
@@ -45,7 +45,7 @@ void query_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 query, u32
 // virtual at +4 of the object at +8, destroy the member at +0xC (0x08B61BC8), then continue into 0x08B5C280(self).
 u32 release_members_then_base(Game &game, u32 self) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, 0x08CDB7F0u);
         const u32 held = word(game, self + 0x10u);
         const u32 shared = func_08B5C274(game);
@@ -64,7 +64,7 @@ u32 release_members_then_base(Game &game, u32 self) {
 // shared empty body is `empty`): set the first vtable, drop one reference (0x08B60804(buffer - 4, -1)), release the body through
 // `release(body, frame)` when the count was not positive, set the second vtable, run 0x08B64654(self).
 void release_counted_buffer_then_base(Game &game, u32 self, u32 vtable_before, u32 empty, u32 release) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 buffer = word(game, self + 4u);
     const u32 body = buffer - 0xCu;
     put(game, self, vtable_before);
@@ -79,7 +79,7 @@ void release_counted_buffer_then_base(Game &game, u32 self, u32 vtable_before, u
 // `count == 1`: `first(frame +0, a1)` and `second(frame +4, a3)` fill two scratch slots, the object at frame +0 (0x08A5BB7C reports
 // a null one) is given `receive(object, [frame + 4])`, and frame +4 then +0 are released with 0x08A5B9EC.
 u32 fill_pair_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 first, u32 second, u32 klass, u32 receive) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     low_word_before(game, 1u);
     if (count != 1u) return 1u;
     call_address(game, first, {frame.at(0u), key});
@@ -94,7 +94,7 @@ u32 fill_pair_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 first, 
 // Copy-constructs `count` 0x10-byte records at a0 from the one at a2 (0x08B9432C(dest, source), then the words at +4, +8, +0xC);
 // null slots are skipped.
 void construct_records(Game &game, u32 dest, u32 count, u32 source) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 done = 0u;
     do {

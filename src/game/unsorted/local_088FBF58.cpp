@@ -28,7 +28,7 @@ u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
 // Takes the next pool slot's shared pointer into the ring of the member at +0x10, then continues.
 GT_FUNCTION(0x088FBF58u, func_088FBF58, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBC98_1> argument_value, Ptr<Object_088FBC98_2> extra)) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<Object_088FBE28_slots> pool = address_of(self->f10);
         const u32 index = func_08B1BE48(game, argument_value->f10);
         const Ptr<Object_088FBE28_slot> source = pool->f18;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x088FBF58u, func_088FBF58, Void, (Game &game, Ptr<Object_088FBC04> 
 GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 a0)) {
     const Ptr<Object_088F200C> self = a0 - 0xCu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 begin = self + 0x10u;
         u32 cursor = self + 0x28u;
         self->f0 = 0x08CC4280u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 a0)) {
 // Destructor (through the this-adjusting entry at -0xC): releases three shared pointers, restores the base vtables.
 GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 a0)) {
     const Ptr<Object_088F200C> self = a0 - 0xCu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 begin = self + 0x10u;
     u32 cursor = self + 0x28u;
     self->f0 = 0x08CC4280u;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 a0)) {
 // Destroys an object: releases its twelve-slot pointer array, deletes both child lists and frees it.
 GT_FUNCTION(0x08C3F200u, func_08C3F200, Void, (Game &game, Ptr<u32>, Ptr<Object_08C3F200_1> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (self == 0u) return;
         const u32 begin = self + 0x18u;
         u32 cursor = self + 0x298u;

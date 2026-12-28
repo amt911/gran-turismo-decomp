@@ -27,7 +27,7 @@ float multiply_in_order(float first, float second) { return std::isnan(first) ? 
 float blend_weight(Game &game, u32 self, float bias) { return add_in_order(func_089559C4(game, self), bias); }
 // Blend between a component of the base vector in the object at self+8 and the one at `late` in the key block.
 float blend_from_object(Game &game, u32 self, float bias, u32 late, u32 base_offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float t = blend_weight(game, self, bias);
     const u32 keys = func_089551B0(game, self);
     const u32 base = word(game, self + 0x8u);
@@ -37,7 +37,7 @@ float blend_from_object(Game &game, u32 self, float bias, u32 late, u32 base_off
 }
 // The same blend with both vectors in the key block; the base is read from a second func_089551B0 call.
 float blend_within_keys(Game &game, u32 self, float bias, u32 late, u32 base_offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float t = blend_weight(game, self, bias);
     const u32 keys = func_089551B0(game, self);
     const float scaled = multiply_in_order(t, float_at(game, keys + late));
@@ -49,7 +49,7 @@ float blend_within_keys(Game &game, u32 self, float bias, u32 late, u32 base_off
 
 // Queries `object` twice and, when both answer, passes the second answer and `extra` to func_088852BC.
 GT_FUNCTION(0x088753A0u, func_088753A0, Void, (Game &game, u32, u32 object, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088852BC> found = query_twice(game, object);
     if (found == 0u) return;
     frame.close();
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088753A0u, func_088753A0, Void, (Game &game, u32, u32 object, u32 
 
 // Queries `object` twice and, when both answer, passes the second answer and `extra` to func_088852B4.
 GT_FUNCTION(0x088758FCu, func_088758FC, Void, (Game &game, Ptr<Object_088758FC>, u32 object, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0886AAA4_1> found = query_twice(game, object);
     if (found == 0u) return;
     frame.close();

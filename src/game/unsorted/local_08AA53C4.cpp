@@ -24,7 +24,7 @@ void release_text(Game &game, u32 text) {
 // Visits a table of two records: each gives a string through slot 0xC of its table, `middle` combines the two into a third,
 // and the value made from that one is stored in the holder `object`.
 void pair_visit(Game &game, u32 object, u32 table, void (*middle)(Game &, u32, u32, u32)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first = word(game, table);
     if (first == 0u) gt_core_null_object_check(game);
     const u32 first_text = frame.at(0xCu);

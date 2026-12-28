@@ -35,7 +35,7 @@ void release_string(Game &game, u32 data, u32 allocator) {
 GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> self, Ptr<Object_08970758_1> stream)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kDefaults = 0x08C8CBDCu;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 name_at = frame.at(8u);
     const u32 literal_at = frame.at(4u);
     func_08B88F44(game, name_at, address_of(self->f4));
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> 
 // ---- 0x089C9F24 ----
 GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C9F24_1> holder, u32 source, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     // The holder's word, asserting when it is null.
     const auto target = [&]() {
         const u32 object = holder->f0;

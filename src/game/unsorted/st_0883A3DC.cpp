@@ -64,7 +64,7 @@ using namespace st_0883A3DC;
 // Fills a table of 8-byte pairs with 0x08930338 and returns the pair of entry `index` (a3): the one at +0 for selector
 // (a2) 0, the one at +0x18 for selector 1 or 2; -1 / -1 for any other selector or when the call fails.
 GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 a0, u32 a1, s32 selector, u32 index)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (func_08930338(game, a0, a1, frame.at(0u)) != 0u) {
         const u32 entry = frame.at(0u) + index * 8u;
         if (selector == 0) {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 a0, u32 a1,
 // With a positive count (a1), assigns the first entry of the list (a2) to the holder `object` (a0): as it is when it is
 // an instance of the 0x08A6BF34 class, otherwise through a new object built from its virtual +0x50 value.
 GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s32 count, Ptr<Object_0883EB00_2> list)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (count <= 0) return;
     const u32 first = list->f0;
     if (first == 0u) gt_core_null_object_check(game);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
 GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_0883F73C_2> holders)) {
     GuestResult both{};
     const bool too_few = signed_of(a1) < 2;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (too_few) return;
     u32 first = holders->f0;
     if (first == 0u) gt_core_null_object_check(game);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08843464u, func_08843464, Word, (Game &game)) {
 // Registers the script class `self` (a0): names it through its virtual +0x108, takes a weak reference of the
 // 0x08A76A94 object into +0x38 and registers its constants, methods and attributes.
 GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 set_name = table->f108;

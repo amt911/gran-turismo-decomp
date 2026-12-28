@@ -17,7 +17,7 @@ using namespace structured;
 // For event kind 0x58 (argument 4): the child at +0xB0 gets the record (argument 3) through its virtual +0x50, then 0x08B41F70 and 0x08B402AC run.
 GT_FUNCTION(0x08B42060u, func_08B42060, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B42060_3> record, u32 kind, u32 a5, u32 a6, u32 a7)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (kind != 0x58u) return;
         const Ptr<Object_08B46270> child = self->fB0;
         const u32 method = child->f0->f50;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B42100u, func_08B42100, Void, (Game &game, Ptr<Object_08B08450> 
 // One past the highest item number: starts from (virtual +0x90) * (half-word +0x934), and in the first used list of the table at +0x454
 // takes the largest number (+0) of the items whose group (+0x16) equals the virtual +0x90 result.
 GT_FUNCTION(0x08B42204u, func_08B42204, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 groups = call_virtual(game, self, 0x90u, {self}).v0;
     const u32 per_group = self->f934;
     const Ptr<Object_08B41560_table> table = self + 0x454u;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B42204u, func_08B42204, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Builds a local block from argument 2 (0x08B3FF90, then 0x08B3FA3C with 0x4E9C) and passes it to the virtual +0x60 of the helper at +0xB0.
 GT_FUNCTION(0x08B4257Cu, func_08B4257C, Void, (Game &game, Ptr<Object_08B4257C> self, u32, Ptr<Object_08B3F7CC> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 block = frame.at(0u);
     func_08B3FF90(game, block, source);
     func_08B3FA3C(game, block, 0x4E9Cu);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B4257Cu, func_08B4257C, Void, (Game &game, Ptr<Object_08B4257C> 
 
 // If the virtual +0xA4 allows it, looks up a record with 0x08B4043C and returns its first half-word; -1 otherwise.
 GT_FUNCTION(0x08B42974u, func_08B42974, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     u32 result = 0xFFFFFFFFu;
     if (call_virtual(game, self, 0xA4u, {self}).v0 != 0u) {
         const u32 record = frame.at(0u);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B42974u, func_08B42974, Word, (Game &game, Ptr<Object_08B08450> 
 // When virtual +0xA4 is true and +0xA0 false, looks up a record and passes it with arguments 1-3 and the low byte of argument 4 to 0x08B40950.
 GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> self, u32 event, Ptr<u8> data, u32 size, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     if (call_virtual(game, self, 0xA4u, {self}).v0 != 0u && call_virtual(game, self, 0xA0u, {self}).v0 == 0u) {
         const u32 record = frame.at(0u);
         func_08B3F478(game, record);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> 
 // For a 0x10-byte message (argument 4) with a timestamp at +8 (argument 3): finds the sender's slot by the key in arguments 6-7, answers it
 // with both clocks, sends it every matching item of the first used list, and finishes with event 0x4E26.
 GT_FUNCTION(0x08B43FC8u, func_08B43FC8, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1, u32, Ptr<Object_08B43FC8_3> message, u32 a4, u32, u32 a6, u32 a7)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     if (a4 != 0x10u) return;
     const Ptr<Object_08B42618_1> slot = func_08B3F098(game, address_of(self->f8DC), a1, a6, a7);
     if (slot == 0u) return;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B43FC8u, func_08B43FC8, Void, (Game &game, Ptr<Object_08B08450> 
 // Compares the clock of the member at +0xB0 with the stamp at +0x910; unless it is too recent (and argument 1's low byte is 0), stores the
 // new stamp and calls 0x08B429D0 with a cleared 12-byte block.
 GT_FUNCTION(0x08B4485Cu, func_08B4485C, Void, (Game &game, Ptr<Object_08B08450> self, u32 flags)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B46270> member = self->fB0;
     const GuestResult both = call_virtual(game, member, 0x1Cu, {member, flags});
     const u32 now_low = both.v0;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08B4485Cu, func_08B4485C, Void, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B44B24u, func_08B44B24, Word, (Game &game, Ptr<Object_08B08450> self)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->fAD == 0u) {
             return 0u;
         }
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08B44B24u, func_08B44B24, Word, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B46328u, func_08B46328, Word, (Game &game, Ptr<Object_08B46270> self)) {
     u32 last_method = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, self, 0x14u, {self});
         const Ptr<Object_08B400F0_table> table = self->f0;
         put8(game, self + 0x8Cu, 0u);

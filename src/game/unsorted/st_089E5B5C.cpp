@@ -67,7 +67,7 @@ GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, Ptr<Object_089699D8>
 // In mode 2 builds three temporary strings (from `name` and the two words at `source`), hands them to 0x089E63F0 on the object
 // of the first, and destroys them. Arguments: a1 = name, a2 = mode, a3 = source.
 GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 name, u32 mode, Ptr<Object_089E6460_3> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode != 2u) return 2u;
     const u32 text_a = frame.at(8u);
     const u32 text_b = frame.at(0xCu);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
 // Calls 0x0899B180 on the object unless the record returned by 0x08C098CC has a non-zero word at +0x14.
 GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, Ptr<Object_0899AFCC> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089E6758_record> record = func_08C098CC(game);
         if (record->f14 != 0u) return record;
     }
@@ -112,7 +112,7 @@ GT_FUNCTION(0x089E94F8u, func_089E94F8, Word, (Game &game)) {
 
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
 GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<Object_089ECFE0> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08993DEC(game, pointer_cast<Object_08993DEC>(object), 0u);
     object->f38 = 0x08CC8EA0u;
     object->f0 = 0x08CC8C48u;

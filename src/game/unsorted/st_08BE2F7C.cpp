@@ -65,7 +65,7 @@ using namespace st_08BE2F7C;
 // Update step of an object (a0): after the virtual at +0xC, the state at +4 (0, 0xA1, 0xB3 or 0xCD) selects the work.
 // A shared copy of the object is held on the stack meanwhile and released at the end.
 GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> self)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 copy = frame.at(0x30u);
     func_08BE1528(game, copy, self);
     call_virtual(game, self, 0xCu, {self, 0u});
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> 
 // Allocates a 0x1C-byte node holding x (a1) and y (a2) and, under the lock at list+0xC, puts it at the head of the
 // list (a0). Returns 1, or 0 when the allocation fails.
 GT_FUNCTION(0x08BE3F0Cu, func_08BE3F0C, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(list->fC);
     const Ptr<Object_08BE3F0C_head> node = static_cast<u32>(func_08B62344(game, 0x1Cu));
     if (node == 0u) return;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08BE3F0Cu, func_08BE3F0C, Void, (Game &game, Ptr<Object_08BE3F0C> 
 // Empties the list at a0 (head and +8), sets up its lock at +0xC and pushes the first node (a1, a2) with 0x08BE3F0C.
 GT_FUNCTION(0x08BE3FB4u, func_08BE3FB4, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         list->f4 = 0u;
         list->f8 = 0u;
         func_08B28DCC(game, address_of(list->fC));
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08BE3FB4u, func_08BE3FB4, Void, (Game &game, Ptr<Object_08BE3F0C> 
 // 0x08B8E380 on the pair.
 GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> pair, u32 object, u32 extra)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         pair->f0 = object;
         const Ptr<Object_08BE3BC0> block = static_cast<u32>(func_08B62344(game, 0x14u));
         block->f4 = 1u;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> 
 // Assigns the source (a1) to the member at a0+0x100 (0x089641C4, then the word at +0x10), unless it is that member.
 GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<Object_0897E2E0> a0, Ptr<Object_08BE571C_1> source)) {
     const Ptr<Object_08BE571C_member> member = a0 + 0x100u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (source == member) return;
     func_089641C4(game, member, source);
     member->f10 = source->f10;

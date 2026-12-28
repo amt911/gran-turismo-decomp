@@ -15,7 +15,7 @@ using namespace structured;
 // (holder, source): copies 0x60 bytes from source to *holder, re-reads *holder and copies 0x20 bytes from source + 0x60 and the
 // two bytes at source + 0x80; 0x088EF51C(*holder + 0x82) runs and 0x088D4800() answers the length; v0 = source + length.
 GT_FUNCTION(0x088D57A0u, func_088D57A0, Void, (Game &game, Ptr<Object_08861CB0_1> holder, Ptr<Object_088D57A0_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_088D57A0_destination> destination = pointer_cast<Object_088D57A0_destination>(holder->f0);
     // The source may sit at any address; blocks of four words are read whole before they are written.
     for (u32 offset = 0u; offset < 0x60u; offset += 0x10u) {

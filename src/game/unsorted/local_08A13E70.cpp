@@ -21,7 +21,7 @@ namespace {
 // 0x089C16C8(a0).
 u32 construct_with_shared_registry(Game &game, u32 self) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 sub = self + 0x10u;
         put(game, self, 0x08CD0418u);
         func_08ACF184(game, word(game, 0x08CFFAACu), 0u);

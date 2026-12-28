@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A45324u, func_08A45324, Word, (Game &game)) {
 // with the empty text (0x08A76AA0); the holder replaces the owner's text when it is not the owner's own slot, is
 // destroyed, and both texts are released.
 GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 owner, s32 count, Ptr<Object_08A46F64_2> record_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x2Cu}});
     if (count <= 0) return;
     const u32 record = record_slot->f0;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
 // pair+4 for texts (virtual +0xC into frame+8 and frame+0xC), combines them (0x08B0EFAC), builds an integer object in
 // frame+4 (0x08A85B1C), stores it in `self` when it is not the frame slot, destroys the holder and releases both texts.
 GT_FUNCTION(0x08A4B700u, pdistd_RenameFile, Void, (Game &game, u32 self, s32 count, Ptr<Object_08A4B700_2> pair)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
     if (count < 2) return;
 

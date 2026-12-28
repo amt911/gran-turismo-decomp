@@ -39,7 +39,7 @@ using namespace st_08BEBF8C;
 // points at, an even one calls the base; the first answer is the second call's argument. Copies the second answer's two words
 // to self and returns self.
 GT_FUNCTION(0x08BEBF8Cu, func_08BEBF8C, Word, (Game &game, Ptr<Object_08BEBF8C> self, Ptr<Object_08BEBF8C_1> holder, u32 base)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_tag = holder->f18;
     const u32 first_base = holder->f14;
     const Ptr<Object_08BEBF8C_first_argument> first_argument = base + static_cast<u32>(signed_of(first_tag) >> 1);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BEBF8Cu, func_08BEBF8C, Word, (Game &game, Ptr<Object_08BEBF8C> 
 // Destroys the 12-byte object at a1: 0x08B5C094 on it, holder_destroy on object + 8, then 0x08A5BC54 frees the block
 // (alignment 4). Returns the object's first word, read before the calls.
 GT_FUNCTION(0x08BEDE24u, func_08BEDE24, Void, (Game &game, u32, Ptr<Object_08BEDE24_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     gt_core_holder_destroy(game, address_of(object->f8));
     func_08A5BC54(game, object);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BEDE24u, func_08BEDE24, Void, (Game &game, u32, Ptr<Object_08BED
 // a non-zero value is destroyed: 0x08B5C094 on the node, holder_destroy on node + 8, and 0x08A5BC54 frees it. A null owner
 // first calls null_object_check with the class name 0x08CA2F7C. An empty list returns with v0 as it was.
 GT_FUNCTION(0x08BEE778u, func_08BEE778, Void, (Game &game, Ptr<Object_089FD5AC> head, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08BEDE24_1> node = head->f0;
     if (node == head) return;
     do {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BEE778u, func_08BEE778, Void, (Game &game, Ptr<Object_089FD5AC> 
 // Builds the string `out` from `text` and `other`: out gets the header 0x08D74FD0 + 0xC, 0x08B864EC reserves text's length plus
 // other's representation length (the word before its data), 0x08BEED1C appends text and 0x08B89054 appends other. Returns out.
 GT_FUNCTION(0x08BEEED0u, func_08BEEED0, Void, (Game &game, Ptr<u32> out, Ptr<u8> text, Ptr<Object_0897F1D8_1> other)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, text);
     *out = 0x08D74FD0u + 0xCu;
     const Ptr<u8> other_data = other->f0;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08BF0EF0u, func_08BF0EF0, Void, (Game &game, Ptr<u32> records, u32
 // to `to`, 0x08BF1070 is called with the new end, the old end and a frame slot, and the end drops by (from - to) rounded down
 // to 8. Returns to.
 GT_FUNCTION(0x08BF1080u, func_08BF1080, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF1070> to, Ptr<Object_08BF1080_2> from)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(vector->f0[1u] - from) >> 3;
     Ptr<Object_08BF1070> out = to;
     if (count > 0) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08BF1080u, func_08BF1080, Void, (Game &game, Ptr<Object_089E8408_c
 // 0x08BF114C copies the pairs before the slot, the pair goes in, 0x08BF114C copies the pairs after it, the old block is freed
 // when it was not empty, and the vector takes the new begin, end and capacity. Returns v0 as the asm leaves it.
 GT_FUNCTION(0x08BF15D4u, func_08BF15D4, Void, (Game &game, Ptr<Object_08BF15D4> vector, Ptr<Object_08BF15D4_1> slot, Ptr<Object_08BF15D4_2> pair)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08BF15D4_end> end = vector->f4;
     const u32 capacity = vector->f8;
     if (end != capacity) {
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08BF15D4u, func_08BF15D4, Void, (Game &game, Ptr<Object_08BF15D4> 
 // conversion of t0. Its float answer is formatted into the frame's text by 0x08B8C5AC; the text is assigned to `destination`
 // (holder_reset) unless it already is the destination, and then destroyed (holder_destroy). Returns that call's v0.
 GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, Ptr<Object_08BF4728> self, u32 destination, Ptr<Object_08BF4728_2> source, u32, u32 a4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 converted = func_08AA2A30(game, a4);
     const u32 base = source->f0;
     const u32 first_tag = self->f18;

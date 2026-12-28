@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B581BCu, func_08B581BC, Void, (Game &game, float value)) {
 
 GT_FUNCTION(0x08B581F4u, func_08B581F4, Void, (Game &game, float f0, float f1, float f2, float f3)) {
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     answer = func_08B57E40(game, f0, f1, f2, f3);
     put(game, 0x08D6CEA4u, answer);
 }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B581F4u, func_08B581F4, Void, (Game &game, float f0, float f1, f
 // The block at a0 = state[0x60] - 0x18 gets halfwords 0 at +4 / +6 and s0 at +8, and the block at a2 = state[0x60] - 0xC halfwords state[0xB0] / state[0xB2] / s0 at +4 / +6 / +8; t7 is stored at a0[0] and a2[0]. The list gets 0xD3000000 | t8 & 0xFFFFFF, 0x10000000 | (a0 >> 24) << 16, 0x01000000 | a0 & 0xFFFFFF, 0x1280011C, 0x04060002, 0xD3000000 and the pointer moves on 0x18; v0 = the old list pointer.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (limit <= product) {`.
 GT_FUNCTION(0x08B58218u, func_08B58218, Word, (Game &game, u32 mask)) {
-    const Frame original_frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B59118(game, hot::kGuState, 0x3Cu);
     u32 t7 = 0u;
     u32 t8 = 1u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B58444u, func_08B58444, Void, (Game &game, u32 a0, u32 a1)) {
 // Calls func_08B57E40 and stores its answer at the state block (+0x108 and +0x104). When the state's word at +0xF8 or
 // +0xFC is 0x30A, the flag word at +0x6C gains bit 0x800; the answer is that flag word, else the +0xFC word.
 GT_FUNCTION(0x08B58464u, func_08B58464, Word, (Game &game, float f0, float f1, float f2, float f3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 answer = func_08B57E40(game, f0, f1, f2, f3);
     put(game, hot::kGuState + 0x108u, answer);
     put(game, hot::kGuState + 0x104u, answer);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08B584F4u, func_08B584F4, Void, (Game &game, u32 a0, u32 a1, u32 a
 GT_FUNCTION(0x08B5853Cu, func_08B5853C, Void, (Game &game, u32 a0, u32 a1)) {
     const u32 selector = a0 - 0x42u;
     const u32 value = a1 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     // 0: 0x08B58590, 1: 0x08B58578, 2: 0x08B585A8, 3: 0x08B585C0, 4: 0x08B585DC, 5: 0x08B585F4, 6: 0x08B5860C,
     // 7: 0x08B58624, 8: 0x08B5863C, 9: 0x08B58654, 10: 0x08B5866C, 11: 0x08B58684, 12: 0x08B5869C, 13: 0x08B586B4,
     // 14: 0x08B586CC.
@@ -529,7 +529,7 @@ GT_FUNCTION(0x08B58E28u, func_08B58E28, Void, (Game &game, u32 a0, u32 a1, u32 a
 // bits). When +0x64 is 0 it tail-calls the import at 0x08C7AAD8 (after vflush / sync, which a host does not need).
 GT_FUNCTION(0x08B58EE4u, func_08B58EE4, Void, (Game &game)) {
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B59ED0(game, hot::kGuBlock2);
     const Ptr<Object_08B58EE4_state> state = hot::kGuState;
     const Ptr<Object_08B58EE4_list> list = state->f5C;
@@ -621,7 +621,7 @@ GT_FUNCTION(0x08B5908Cu, func_08B5908C, Void, (Game &game, u32 a, u32 b)) {
 // ---- 0x08B590D0: resets the graphics library's state — 0x08C7AC48(0), then 0x08C7AC20(word(0x08D6CE00 + 0x34), 0)
 // when that word is set, and the word is cleared. v0 is that call's result, or 0. ----
 GT_FUNCTION(0x08B590D0u, func_08B590D0, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     call_address(game, 0x08C7AC48u, {0u});
     const u32 handle = word(game, hot::kGuState + 0x34u);
     if (handle != 0u) call_address(game, 0x08C7AC20u, {handle, 0u});
@@ -766,7 +766,7 @@ GT_FUNCTION(0x08B5946Cu, func_08B5946C, Void, (Game &game)) {
 // Clears the graphics library's pending bits and re-sends three commands.
 GT_FUNCTION(0x08B594A0u, func_08B594A0, Word, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B59194> state = 0x08D6CE00u;
         const u32 dirty = state->f2E0.fD18 & ~0x7u;
         const u32 flags = state->f6C & ~0x2u;
@@ -785,7 +785,7 @@ GT_FUNCTION(0x08B594A0u, func_08B594A0, Word, (Game &game)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): bit 0 clear (the `beqz` skips the first call); bits 1 and 2 are taken and not taken.
 GT_FUNCTION(0x08B59508u, func_08B59508, Word, (Game &game, Ptr<Object_08B59194> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08B59508_block> block = address_of(self->f2E0);
         const u32 flags = block->fD18;
         block->fD18 = static_cast<u16>(flags & ~7u);
@@ -915,7 +915,7 @@ GT_FUNCTION(0x08B59838u, func_08B59838, Void, (Game &game)) {
 // polls once more. v0 = the counter.
 GT_FUNCTION(0x08B59A24u, func_08B59A24, Word, (Game &game, u32 count, u32 base, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         const u32 wanted = count - (flag < 1u ? 1u : 0u);
         if ((word(game, hot::kGuState + 0x20u) - base) < wanted) {
@@ -939,7 +939,7 @@ GT_FUNCTION(0x08B59ADCu, func_08B59ADC, Word, (Game &game, u32 a0)) {
 
 // Size of the global block in units of 8 KiB, shifted up.
 GT_FUNCTION(0x08B59AECu, func_08B59AEC, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = func_08B59F44(game, 0x08D6DE70u);
     return count << 13;
 }
@@ -989,7 +989,7 @@ GT_FUNCTION(0x08B59C9Cu, func_08B59C9C, Void, (Game &)) {
 // Returns the record's word at +8 when found at the current index or after the chain; else 0.
 // When the match is a different index than the current one, two helpers reconcile it first.
 GT_FUNCTION(0x08B59CA4u, func_08B59CA4, Word, (Game &game, Ptr<Object_08B59B38> base, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 cur = base->f0[32u].f5;
     if (cur == 0xFFu) {
         return 0u;
@@ -1020,7 +1020,7 @@ GT_FUNCTION(0x08B59CA4u, func_08B59CA4, Word, (Game &game, Ptr<Object_08B59B38> 
 // the list head index at table + 0x206, a 16-bit maximum at table + 0x208): moves record a1 to the head, adds its 16-bit count (+6) into its
 // neighbour's, calls 0x08B59BC0 or 0x08B59B7C where the asm does, and v0 = the larger of the table maximum and the moved neighbour's count.
 GT_FUNCTION(0x08B59D6Cu, func_08B59D6C, Word, (Game &game, Ptr<Object_08B59B38> self, u32 k)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B59B38_1> record = address_of(self->f0[k]);
     u32 a3 = k << 4u;
     u32 s2 = k;
@@ -1066,7 +1066,7 @@ GT_FUNCTION(0x08B59D6Cu, func_08B59D6C, Word, (Game &game, Ptr<Object_08B59B38> 
 }
 
 GT_FUNCTION(0x08B59F44u, func_08B59F44, Word, (Game &game, Ptr<Object_08B59B38> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B59ED0(game, self);
     return u16_at(game, self + 0x208u);
 }
@@ -1076,7 +1076,7 @@ GT_FUNCTION(0x08B59F44u, func_08B59F44, Word, (Game &game, Ptr<Object_08B59B38> 
 // runs func_08B59BC0(a0, +0x202, index) and func_08B59D6C(a0, index), and answers 1; no match (or a null wanted
 // word) answers 0.
 GT_FUNCTION(0x08B59F6Cu, func_08B59F6C, Word, (Game &game, Ptr<Object_08B59B38> self, u32 wanted)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (wanted == 0u) {
         return 1u;
     }
@@ -1122,7 +1122,7 @@ GT_FUNCTION(0x08B5A550u, func_08B5A550, Void, (Game &)) {
 // when the low byte of `transpose` is 0, transposed after it (E100), as the asm does.
 GT_FUNCTION(0x08B5A668u, func_08B5A668, Void, (Game &game, u32 first, u32 out, u32 v, u32 a3, u32 a4)) {
     const u32 transpose = a3 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 next_a4 = a4 & (0xFFu);
     const u32 matrix = func_08B56FAC(game, hot::kGuCommandBlock, first, next_a4 != 0u ? 1u : 0u);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
@@ -1136,7 +1136,7 @@ GT_FUNCTION(0x08B5A668u, func_08B5A668, Void, (Game &game, u32 first, u32 out, u
 // 0x08B5A6F0: a1 -> (x, y, z, 1) transformed by the matrix 0x08B56EC0 gives for the shared block (transposed, vtfm4 E100) and
 // written to the unaligned buffer a0.
 GT_FUNCTION(0x08B5A6F0u, func_08B5A6F0, Void, (Game &game, u32 target, u32 point)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 matrix = func_08B56EC0(game, hot::kGuCommandBlock, word(game, 0x08D6DDF0u));
     for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, matrix + 16u * column);
     vfpu::load_scalar(game.rt, game.ctx, 0x00u, point);
@@ -1153,19 +1153,19 @@ GT_FUNCTION(0x08B5B3DCu, func_08B5B3DC, Word, (Game &game, Ptr<Object_08B5B3DC> 
 }
 
 GT_FUNCTION(0x08B5B48Cu, func_08B5B48C, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDAE40u;
     return func_08C7464C(game, self + 4u, a1);
 }
 
 GT_FUNCTION(0x08B5B4F4u, func_08B5B4F4, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDAE40u;
     return func_08C7464C(game, self + 4u, a1);
 }
 
 GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5B3DC> self = a0;
         const u32 characters = self->f4;
@@ -1179,7 +1179,7 @@ GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> 
 }
 
 GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5B3DC> self = a0;
         const u32 characters = self->f4;
@@ -1195,7 +1195,7 @@ GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> 
 // 0x08B5B69C: drops the count at 0x08D72B90 by one (0x08B60804(0x08D72B90, -1)); when the count it returns is 2 the
 // three records 0x08D72A70, 0x08D729E4 and 0x08D72958 are released with 0x08C70238 in that order.
 GT_FUNCTION(0x08B5B69Cu, func_08B5B69C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = func_08B60804(game, 0x08D72B90u, 0xFFFFFFFFu);
     if (count != 2u) return count;
     func_08C70238(game, 0x08D72A70u);
@@ -1206,7 +1206,7 @@ GT_FUNCTION(0x08B5B69Cu, func_08B5B69C, Word, (Game &game)) {
 // 0x08B5B714: the same release as 0x08B5B69C without a tail call — 0x08B60804(0x08D72B90, -1) drops the count and,
 // when it returns 2, 0x08C70238 releases 0x08D72A70, 0x08D729E4 and 0x08D72958 in that order.
 GT_FUNCTION(0x08B5B714u, func_08B5B714, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = func_08B60804(game, 0x08D72B90u, 0xFFFFFFFFu);
     if (count != 2u) return count;
     func_08C70238(game, 0x08D72A70u);
@@ -1225,7 +1225,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
     u32 result = 0u;
     const u32 module = word(game, 0x08CB625Cu);
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         if ((result = func_08B60804(game, module, 1u)) != 0u) return result;
 
         put8(game, 0x08CE0E0Cu, 1u);  // the "initializing" flag (the first table read's delay slot)
@@ -1338,7 +1338,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
 // func_08B5BB0C(): one-time initialisation of five static record groups, a no-op (v0 = its answer) when func_08B60804([0x08CB6260], 1) is non-zero. Otherwise [0x08CE0E0C] = 1 and, for the records A = 0x08D72930, B = 0x08D72908, C = 0x08D728E0 (words +4 .. +0x18 zeroed, +0x20 = the word func_08B796C4() answers at +8 / +4 / +0xC, +0x24 = -1, vtable words 0x08CDBDF0 then 0x08CDBD28 around func_08B5E0EC(0x08D7294C / 0x08D72924 / 0x08D728FC)) and the buffers D = 0x08D72A74 (vtable 0x08CDBDA8, [0x08D72A70] = 0x08CDBD94), E = 0x08D72B04 (0x08CDB188), F = 0x08D72AFC (0x08CDB174), G = 0x08D729E8 (0x08CDBDA8, [0x08D729E4] = 0x08CDBD94) and H = 0x08D7295C (0x08CDBDA8, [0x08D72958] = 0x08CDBD94): func_08B65660(buffer), its seven zeroed words (+0x70 .. +0x84, the two at +0x74 / +0x75 bytes) and func_08C54A7C(buffer, its owner record). Last, [0x08D72B74] = 0x08D72A70, [0x08D729F4] = 0x2000 and the tail call func_08B6085C([0x08CB6260], 1).
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
 GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
-    const Frame original_frame(game, 0x30u);
+    GT_FRAME(0x30u);
     constexpr u32 kLock = 0x08CB6260u;
     const u32 answer = func_08B60804(game, word(game, kLock), 1u);
     if (answer != 0u) return answer;
@@ -1417,7 +1417,7 @@ GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
 // 0x08B5B714(frame) closes. v0 = the byte.
 GT_FUNCTION(0x08B5BE8Cu, func_08B5BE8C, Word, (Game &game, u32 a0)) {
     const u32 force = a0 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 pending = u8_at(game, 0x08CE0E0Cu);
     if (force != 0u || pending == 0u) {
         return pending;

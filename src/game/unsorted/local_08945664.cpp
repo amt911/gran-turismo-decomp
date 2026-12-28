@@ -25,7 +25,7 @@ namespace {
 // path finish in the jump to 0x08945654(constants).
 GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> control)) {
     constexpr u32 kRace = 0x08CDE508u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 follower_slot = frame.at(0x4u);
     const u32 lead_slot = frame.at(0x8u);
     const u32 limit_slip_slot = frame.at(0x0u);

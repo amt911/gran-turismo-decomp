@@ -27,7 +27,7 @@ inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scal
 // Builds a stack buffer of ((self->field_4->field_18 + 0x1E) & ~0xF) bytes and runs func_089393B4(self, source, buffer)
 // then func_089396F8(self, buffer, destination) over it.
 GT_FUNCTION(0x08939828u, func_08939828, Void, (Game &game, Ptr<Object_089382B0> self, Ptr<u8> source, Ptr<Object_0880D054_2> destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {30u, 0x1Cu}, {31u, 0x20u}});
     VariableFrame locals(game, 0u);
     const u32 count = word(game, self->f4 + 0x18u);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08939828u, func_08939828, Void, (Game &game, Ptr<Object_089382B0> 
 // Builds a stack array of (word at 0x08D4069C) words rounded up to 16 bytes, fills it with func_08ADE2B4(buffer, 0), which
 // returns the count, and hands buffer, count and self to func_08ADFD8C.
 GT_FUNCTION(0x08ADFFF4u, func_08ADFFF4, Void, (Game &game, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {30u, 0x18u}, {31u, 0x1Cu}});
     VariableFrame locals(game, 0u);
     func_08AEB808(game);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08ADFFF4u, func_08ADFFF4, Void, (Game &game, u32 self)) {
 // Gets an object from func_08B0A5F0(self, mode ^ 2) and returns its virtual +0xF0(object, mode == 2 ? value : -1, extra),
 // or 0 when there is no object; the result is also left in v1.
 GT_FUNCTION(0x08B0A6E0u, func_08B0A6E0, Word, (Game &game, Ptr<Object_08B0A5F0> self, u32 mode, u32 value, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 kind = mode ^ 2u;
     const u32 middle = kind == 0u ? value : 0xFFFFFFFFu;
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B54104u, func_08B54104, Float, (Game &game, u32 vector, u32 firs
 // func_08B5D3DC(out, value, entry). A zero or out-of-range entry is reported (func_08B5AFDC); if that returns, the original
 // runs on into func_08B5D72C with its frame still open.
 GT_FUNCTION(0x08B5D6B0u, func_08B5D6B0, Void, (Game &game, Ptr<Object_08B5D3DC> out, Ptr<Object_08B5D6B0_1> state, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 index = func_08B5C2B0(game, value);
     const u32 last = state->f8 - 1u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B5D6B0u, func_08B5D6B0, Void, (Game &game, Ptr<Object_08B5D3DC> 
 
 // A variadic-style wrapper (spills a2..t3 into its own dead frame): returns func_08C46D6C(object).
 GT_FUNCTION(0x08C46D74u, func_08C46D74, Word, (Game &game, Ptr<Object_08AFD524> object, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     for (u32 number = 2u; number < 8u; ++number) put(game, frame.at(0x10u + 4u * number), later_argument(game, number));
     return func_08C46D6C(game, object);

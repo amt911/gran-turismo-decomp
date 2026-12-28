@@ -16,7 +16,7 @@ using namespace structured;
 // inserts it as a 12-byte row {handle, sp+0x30, sp+0x34 + sp+0x30} at the position ~0x08B2E13C(sp+0x30) in the
 // table at 0x08D68DC0 (count at 0x08D68D88), shifting the later rows up, and notifies 0x08C7A8A8(s1).
 GT_FUNCTION(0x08B2E434u, func_08B2E434, Void, (Game &game)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 record = frame.at(0u);
     const u32 first_key = frame.at(0x30u);
     const u32 second_key = frame.at(0x34u);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B2ECF0u, func_08B2ECF0, Word, (Game &game, u32 mode, u32 priorit
     if (mode != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B2EE10(game, 0x08D69124u, 2u, 0x100u);
         func_08B2EE10(game, 0x08D69110u, 2u, 0x101u);
     }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B2ECF0u, func_08B2ECF0, Word, (Game &game, u32 mode, u32 priorit
 // calls the callback at self+0x14 with it and self+0x18 when that pointer is set, then unlocks.
 GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     const u32 lock = self + 0x8FCu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 descriptor = frame.at(0u);
     put(game, frame.at(0x14u), self + 0x12A8u);
     put(game, descriptor, 0xEu);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, Ptr<Object_08B2F44C> 
 // When the byte at self+5 is set, calls 0x08B2F44C(self) and sets the byte at self+6; v0 is 1 on the call path.
 GT_FUNCTION(0x08B2FE7Cu, func_08B2FE7C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flag = self->f5;
     result = flag;
     if (flag != 0u) {

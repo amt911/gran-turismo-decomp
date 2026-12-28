@@ -56,7 +56,7 @@ GT_FUNCTION(0x08817924u, func_08817924, Word, (Game &game)) {
 
 // MCalendar.getGameDay() -> integer: days since the calendar's first day. `out` receives the result, `self` is the script object.
 GT_FUNCTION(0x08818560u, MCalendar_getGameDay, Void, (Game &game, u32 out, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const View<CalendarData> calendar = engine_of_self(game, self, frame.at(4u));
     const u32 day = calendar.today();
     const u32 first = func_08817924(game);

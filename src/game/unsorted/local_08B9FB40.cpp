@@ -22,7 +22,7 @@ namespace {
 // construction; the object is a constant above the load base, so it cannot happen).
 void guarded_static_plain(Game &game, u32 guard, u32 object, u32 source, u32 constructor, u32 vtable, u32 registrar) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (s8_at(game, guard) != 0) {
             return;
         }

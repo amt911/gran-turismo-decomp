@@ -39,7 +39,7 @@ void string_release(Game &game, u32 chars) {
 // Builds an Adhoc array of four entries in out from source: either the four colour components of
 // one value, or per-value arrays of four components or a single string, as the value's flag says.
 GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 array_holder = frame.at(0x2Cu);
 
     func_08A76AA0(game, out);

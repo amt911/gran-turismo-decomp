@@ -40,7 +40,7 @@ u32 ready_holder(Game &game, u32 self) {
 // After func_08A7F3D0, only with a ready holder: an empty list gets the holder assigned to the value found or inserted in the container;
 // otherwise a first node whose string equals the one at 0x08CB1FD0 is destroyed, the holder is told (+0x11C) and the node is linked back.
 GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> self, u32 first, Ptr<Object_089BA6E8_2> container, Ptr<Object_08A930E8_3> list)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     func_08A7F3D0(game, pointer_cast<Object_08808D54>(self), first, container, pointer_cast<Object_08A76E94_3>(list));
     const Ptr<Object_08A930E8_front> node = list->f0;
     if (node == list) {

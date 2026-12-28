@@ -15,7 +15,7 @@ namespace {
 // object's virtual +8 (first) or +0xC (second) with the object. The original's ll/sc pairs leave 1 in v0, which
 // this models (a plain read-modify-write otherwise: one guest thread runs here).
 void release_reference_range(Game &game, u32 begin, u32 end, u32 a2) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 at = begin; at != end; at += 8u) {
         const u32 object = word(game, at + 4u);
         if (object == 0u) continue;

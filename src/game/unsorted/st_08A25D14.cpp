@@ -17,7 +17,7 @@ using namespace structured;
 // and 0.5 as a float to new_float_object with a frame slot; that slot goes to self (holder_reset unless it is self)
 // and is released.
 GT_FUNCTION(0x08A25D14u, MUnit_GetTorqueForDisplayF, Void, (Game &game, u32 self, s32 count, Ptr<Object_08A25D14_2> ptr)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const Ptr<Object_08A25D14_object> object = ptr->f0;
     if (object == 0u) gt_core_null_object_check(game);

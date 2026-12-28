@@ -40,7 +40,7 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
     constexpr u32 kElementLimit = 0x3FFFFFFu;
     constexpr u32 kElementSize = 0x40u;
     constexpr u32 kElementVtable = 0x08CCFC90u;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
     if (end == vector->f8) {
         // Full: 2 * size elements (0x40 bytes when empty), the element at position, then the tail.

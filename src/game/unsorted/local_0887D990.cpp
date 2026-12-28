@@ -126,7 +126,7 @@ GT_FUNCTION(0x0887D990u, func_0887D990, Void, (Game &game, Ptr<Object_0887D38C> 
     u32 answer_2 = 0u;
     u32 answer = 0u;
     Ptr<Object_0886A9E0_table> kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08BA3B84> area = pointer_cast<Object_08BA3B84>(self->f58.f0);
     bool through_release = false;
     if ((u16_at(game, area + 0x26u) & 1u) != 0u) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x0887D990u, func_0887D990, Void, (Game &game, Ptr<Object_0887D38C> 
 // + 0xA0; self->+0x34 goes to both through func_08AF1274; the rest is more state calls, slot 0 of *(self->+0x20) and
 // func_08AF484C on both records with their vtable word reset to 0x08CD7310.
 GT_FUNCTION(0x0890B92Cu, func_0890B92C, Word, (Game &game, Ptr<Object_08869D04_1> self, Ptr<Object_0890B92C_1> second, u32 object)) {
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     const Ptr<Object_0890B92C_target_slot> target_slot = address_of(self->f20);
     u32 view = 0u;
     func_08AF2C0C(game, self->f0, second, 0u);
@@ -301,7 +301,7 @@ GT_FUNCTION(0x0890B92Cu, func_0890B92C, Word, (Game &game, Ptr<Object_08869D04_1
 // name string (+0x78) equals the string 0x08CA4420; its holder goes through func_089D8A68 to self->+0x184. Last, the object
 // self->+0x184 gets virtual slot 0x198, self->+0x188 = its float +0x9C and slot 0x1B8.
 GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> self, u32 a1)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
     func_08A02218(game, pointer_cast<Object_08A02110>(self), a1);
@@ -396,7 +396,7 @@ GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> 
 // slot 0x48 is non-zero the same with the string 0x08CA5F04 (checking byte self->+0x242 afterwards); if that byte is clear
 // and o's slot 0x44 is non-zero the same with the string 0x08CA5F14.
 GT_FUNCTION(0x089C06C0u, func_089C06C0, Word, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_08809BB0_1> target)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 flag = u8_at(game, self + 0x2ACu);
     if (flag != 0u) {
         return flag;
@@ -447,7 +447,7 @@ GT_FUNCTION(0x089C06C0u, func_089C06C0, Word, (Game &game, Ptr<Object_089BE884> 
 // answers 0x102, run func_089FB374 / func_089FB570 / func_089F9B74 on self->+0xC; then func_0898682C(target, 1).
 GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> self, Ptr<Object_08970758_1> target)) {
     u32 answer = 0u;
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
     put(game, frame.at(0x80u), self);
@@ -519,7 +519,7 @@ GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> 
 // 0xC of args[1] by func_08A40E90 (via the address args + 4); otherwise both args[0] and args[1] fill a pair of temporaries
 // for func_08A43288(target, tmp_a, tmp_b). Temporaries are destroyed or released (strings) on the way out.
 GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key, u32 count, Ptr<Object_08A43398_3> args)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (signed_of(count) <= 0) return;
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
@@ -571,7 +571,7 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
 // one after it; for the third, func_08BB1FF0 recurses on it first. The nodes themselves then go back to the size-class
 // 0x14 pool (the third, the second, the first), each through func_08BB1F48's table (see return_to_class).
 GT_FUNCTION(0x08BB1FF0u, func_08BB1FF0, Void, (Game &game, Ptr<Object_08BB1FF0> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 key_slot = frame.at(0u);
     const Ptr<Object_08BB1FF0_node> node = holder->f0;
     if (node == 0u) return;
@@ -614,7 +614,7 @@ GT_FUNCTION(0x08BB1FF0u, func_08BB1FF0, Void, (Game &game, Ptr<Object_08BB1FF0> 
 // (func_08C15FE4), a copy of the value and the tail (func_08C15FE4); the old range is destroyed (func_08C15E7C) and freed
 // (func_08A5BC54) and begin / end / capacity updated (v0 = block + bytes).
 GT_FUNCTION(0x08C160CCu, func_08C160CC, Void, (Game &game, Ptr<Object_08A15F08_1> vector, Ptr<Object_08A15800_1> position, u32 value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     constexpr u32 kElementWords = 11u;
     constexpr u32 kInverse = 0xBA2E8BA3u;
     const Ptr<Object_08A15800_1> end = vector->f4;
@@ -666,7 +666,7 @@ GT_FUNCTION(0x08C160CCu, func_08C160CC, Void, (Game &game, Ptr<Object_08A15F08_1
 // followed by that element's virtual slot 0xC string (appended with func_08B35F60 as its length). Strings and value
 // objects are released/destroyed on the way out.
 GT_FUNCTION(0x08C227FCu, func_08C227FC, Word, (Game &game, u32, Ptr<Object_08A61584> key)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
     const u32 path = frame.at(0x10u);

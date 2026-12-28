@@ -45,7 +45,7 @@ using namespace st_0896C088;
 // Script binding setup of `object`: names it through its virtual +0x108, takes a weak reference into +0x38 and registers
 // all its methods and properties by name.
 GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x450u);
+    GT_FRAME(0x450u);
     const u32 name = frame.at(4u);
     const u32 get_name = object->f0->f108;
     func_08B85EB8(game, name, 0x08CA2880u, frame.at(1u));

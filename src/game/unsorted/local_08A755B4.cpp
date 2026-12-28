@@ -27,7 +27,7 @@ void own_release_block(Game &game, u32 block, u32 scratch) {
 
 // 0x08A755B4 (a0 = out, a1 = source, a2 = arg, a3 = last): three temporaries at sp+4, sp+8 and sp+0xC, released in that order.
 GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A755B4_1> source, Ptr<Object_08808D54> arg, Ptr<Object_08808608> last)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08808608> t1 = sp + 4u;
     const Ptr<Object_08808608> t2 = sp + 8u;

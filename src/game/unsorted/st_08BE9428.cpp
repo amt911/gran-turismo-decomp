@@ -16,7 +16,7 @@ using namespace structured;
 
 // Calls 0x0896A35C with the second argument (a1) as its first argument and self (a0), self+4 and two zeros after it, then returns self.
 GT_FUNCTION(0x08BE9428u, func_08BE9428, Word, (Game &game, Ptr<Object_08BE9428> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0896A35C(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
     return self;
 }
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08BFC0C4u, func_08BFC0C4, Word, (Game &game, Ptr<Object_08BFC0C4> 
     u32 second;
     u32 object;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         first_value = func_08AA2898(game, source);
         second_value = func_08AA2898(game, source + 4u);
         const u32 adjust = self->f18;

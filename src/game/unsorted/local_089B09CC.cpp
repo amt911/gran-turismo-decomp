@@ -39,7 +39,7 @@ u32 own_call_float(Game &game, u32 target, std::initializer_list<u32> arguments,
 
 // Rebuilds a list owner: clears its bounds record, orders pending items into the list, moves the current item and refreshes it.
 GT_FUNCTION(0x089B09CCu, func_089B09CC, Word, (Game &game, Ptr<Object_08809BB0_1> self, float argument_value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089AD0E0_entry> record = self->fB0;
     self->f110 = argument_value;
     self->fB4 = 0u;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x089B09CCu, func_089B09CC, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // Fills the point list of a named object from a script value (indexed pairs or a registered resource) and stores it.
 GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 a1, s32 count, Ptr<Object_0881E0AC_3> values)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     func_089EE140(game, frame.at(0x18u), a1);
     Ptr<Object_089EED04_original> owner = word(game, frame.at(0x18u));
     if (count > 0) {
@@ -345,7 +345,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 a1, s32
 
 // Reads a command name and its arguments from a script line and runs it.
 GT_FUNCTION(0x08AEA378u, func_08AEA378, Void, (Game &game, Ptr<s8> input)) {
-    Frame frame(game, 0x140u);
+    GT_FRAME(0x140u);
     const u32 text = frame.at(0x0u);
     const u32 p0 = frame.at(0x110u);
     const u32 p1 = frame.at(0x114u);

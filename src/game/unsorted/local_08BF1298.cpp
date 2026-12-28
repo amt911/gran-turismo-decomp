@@ -27,7 +27,7 @@ void copy_words(Runtime &rt, u32 to, u32 from, u32 words) {
 // count copies of the value (func_08BF0EF0) and the tail, the old range is destroyed (func_08BF0F4C) and freed
 // (func_08A5BC54) and begin / end / capacity updated. v0 = the last call's answer, or block + bytes on the full path.
 GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 position, u32 count, Ptr<u32> value)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     put(game, frame.at(0x30u), count);
     if (count == 0u) return;
     constexpr u32 kElement = 0x24u;              // 36 bytes

@@ -22,7 +22,7 @@ GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> 
     u32 result = 0u;
     constexpr u32 kArgumentName = 0x08CAFB14u;
     constexpr u32 kBufferName = 0x08CAFB04u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 element = frame.at(0u);  // the element reference
     const u32 view = frame.at(4u);     // the view reference
 

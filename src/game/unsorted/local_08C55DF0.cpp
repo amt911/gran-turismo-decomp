@@ -30,7 +30,7 @@ GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, Ptr<u8> out, Ptr<Obje
     constexpr u32 kEof = 0xFFFFFFFFu;
     const u32 noskipws = a2 & 0xFFu;
     // The original's frame: 0x20 bytes (s0-s3 / ra spilled at sp + 0 .. 0x10, restored before every exit).
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     u32 vtable = text->f0;  // a3, read before the store to `out`
     *out = 0u;

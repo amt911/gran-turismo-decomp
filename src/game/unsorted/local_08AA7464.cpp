@@ -112,7 +112,7 @@ void pack_bytes(Game &game, u32 reversed, u32 slot, u32 width, u32 out_string) {
 // as a value of type 0x10. A format token is [u|U] letter [* [count]].
 GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_08A984F8_2> format, Ptr<Object_08AA7464_2> holder)) {
     u32 cursor = format->f0;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 out_string = frame.at(0x1Cu);  // the packed text
     const u32 scratch = frame.at(0x20u);     // the number being read
     put(game, frame.at(0x3Cu), out);

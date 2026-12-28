@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B00484u, func_08B00484, Word,
 // 0x08C46D74's signed halfword index, then builds the two blocks on the frame, runs 0x08C48EC4 on them, copies second[0] to
 // first[0], sets bit 15 of second+2 and returns `first`.
 GT_FUNCTION(0x08B02D8Cu, func_08B02D8C, Word, (Game &game, Ptr<Object_08AFD994_1> record, Ptr<Object_08B02D8C_1> first, Ptr<Object_08B02D8C_2> second, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const u32 block = frame.at(0x70u);
     const u32 first_flags = first->f2;
     const u32 second_flags = second->f2;

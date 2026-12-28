@@ -86,7 +86,7 @@ using namespace st_0890A188;
 GT_FUNCTION(0x0890A188u, func_0890A188, Void,
             (Game &game, u32 field_40, Ptr<Object_0889C2C0_2> source, u32 text, u32 field_58, u32 a4, Ptr<Object_0889C2C0_5> user_holder, Ptr<Object_0890A188_6> shared)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08873ADC_node> block = shared->f4;
     const u32 object = shared->f0;
     retain_block(game, block);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
 GT_FUNCTION(0x0890F10Cu, func_0890F10C, Void, (Game &game, Ptr<Object_0890F10C> self)) {
     Ptr<Object_0890F10C_block> block = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0890EFC0(game, pointer_cast<Object_0890EFC0>(self));
         block = self->f4;
         if (block == 0u || !count_down(game, block + 4u)) return;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0890F10Cu, func_0890F10C, Void, (Game &game, Ptr<Object_0890F10C> 
 // Refreshes the entries of a list (a1) from a holder (a2), up to the smaller of both counts; a0 + 0x80 keeps the last value
 // of each entry, and an unchanged value takes a different update than a changed one.
 GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, Ptr<Object_0890F664> self, Ptr<Object_0890F664_1> list, u32 holder)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 holder_total = call_virtual(game, holder, 8u, {holder}).v0;
     put(game, frame.at(4u), holder_total);
     const u32 list_total = func_08AB8718(game);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x0890F664u, func_0890F664, Void, (Game &game, Ptr<Object_0890F664> 
 
 // Once only (byte at a0): sets up the object a1 with a2, then records it at a0 + 8 with -1 at a0 + 4.
 GT_FUNCTION(0x08910B8Cu, func_08910B8C, Void, (Game &game, Ptr<Object_08910B8C> state, Ptr<Object_08910B8C_1> object, Ptr<Object_08898918_1> context)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u || context == 0u) return;
     const u32 done = state->f0;
     if (done != 0u) {
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08910B8Cu, func_08910B8C, Void, (Game &game, Ptr<Object_08910B8C> 
 // Relocates an object (a0) that was moved: +4 holds its old address, and each pointer of the range that 0x08915D8C and
 // 0x08915D9C give, from +0x14 on, is shifted by the distance and passed to 0x08915DB4.
 GT_FUNCTION(0x08915DECu, func_08915DEC, Void, (Game &game, Ptr<Object_08910B8C_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 first = signed_of(func_08915D8C(game, self));
     const s32 end = signed_of(func_08915D9C(game, self));
     const Ptr<Object_08910B8C_1> previous = self->f4;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08915DECu, func_08915DEC, Void, (Game &game, Ptr<Object_08910B8C_1
 // Calls 0x08915E94(entry, a1, a2 & 0xFF) for each entry of the counted list at a0.
 GT_FUNCTION(0x0891601Cu, func_0891601C, Void, (Game &game, Ptr<u32> list, Ptr<Object_08898918_1> context, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(*list);
     if (count <= 0) {
         return;
@@ -247,7 +247,7 @@ GT_FUNCTION(0x0891601Cu, func_0891601C, Void, (Game &game, Ptr<u32> list, Ptr<Ob
 GT_FUNCTION(0x089161F0u, func_089161F0, Word, (Game &game, u32 request, u32 selector)) {
     constexpr Ptr<Object_089161F0_record> record = 0x08CF205Cu;
     if (request == 1u && selector == 0xFFFFu) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         record->fC = 0xFFFFFFFFu;
         record->f18 = 0u;
         record->f4 = 0u;

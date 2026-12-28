@@ -26,7 +26,7 @@ GT_FUNCTION(0x0885F938u, func_0885F938, Void, (Game &game, Ptr<Object_0885DDD8> 
     const u32 count = negative != 0u ? 0u : count_input;
     u32 final_count = 0u;
     Ptr<Object_08865F04_2> target = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     {
         const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                       {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0885F938u, func_0885F938, Void, (Game &game, Ptr<Object_0885DDD8> 
 // When self +0x58 is set: stops what runs, then for each of the two entries (self +0x10 and +0x34) whose byte +0xD is set creates a handle
 // (kept at self +0x5C / +0x60) and starts it with the entry's word +4. Ends in 0x08A238A8(self).
 GT_FUNCTION(0x08A23ABCu, func_08A23ABC, Void, (Game &game, Ptr<Object_08A23838> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     {
         VisibleRegisters visible(game);

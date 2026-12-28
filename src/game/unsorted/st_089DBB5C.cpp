@@ -53,7 +53,7 @@ GT_FUNCTION(0x089E0080u, func_089E0080, Word, (Game &game)) {
 // the flag word +0x1B0, the shared pointers +0x1A4..+0x1AC, the block +0x1C0, the string members +0x20C..+0x220 and the
 // default fields; returns 1.
 GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<Object_08966878> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
     self->f0 = 0x08CBC4E0u;
     u32 flags = self->f1B0;

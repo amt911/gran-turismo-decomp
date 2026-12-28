@@ -15,7 +15,7 @@ using namespace structured;
 // Builds a holder on the stack from argument 1 (0x0880F0C0), hands arguments 2 and 3 to the object's member at +0xE8
 // (0x08813284), then destroys the holder. A null object only runs the class-name check. Argument 0 is unused.
 GT_FUNCTION(0x088152F8u, func_088152F8, Word, (Game &game, u32, u32 source, u32 first, Ptr<Object_08813284_2> second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
     func_0880F0C0(game, frame.at(0u), source);
     const Ptr<Object_088152F8_object> object = word(game, frame.at(0u));

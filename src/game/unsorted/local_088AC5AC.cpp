@@ -58,7 +58,7 @@ union KeptFrame {
 // position (+4) to end (+0x18) span covered, advances the point at +0x10 and ends in 0x088AB798(self, self+4, 1).
 GT_FUNCTION(0x088AC5ACu, func_088AC5AC, Void, (Game &game, Ptr<Object_088AB42C> self, float value)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         const SavedFloats caller_float(game, frame, 0x10u, 1u);
         const Ptr<Object_088AC5AC_member> member = address_of(self->f2C);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x088AC5ACu, func_088AC5AC, Void, (Game &game, Ptr<Object_088AB42C> 
 GT_FUNCTION(0x08ADFCECu, func_08ADFCEC, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
     const u32 wanted = flag == 0u ? 0u : 4u;
     const Ptr<Object_08ADF670_bits> flags = self + 0x8Au;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     const u32 current = static_cast<u32>(s8(flags->f1)) & 4u;
     if (current != wanted) {
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08ADFCECu, func_08ADFCEC, Word, (Game &game, Ptr<Object_08ADDF88> 
 // [-0x80, 0x80] and converted, and the float scale.
 GT_FUNCTION(0x08AE1554u, func_08AE1554, Void, (Game &game, u32 object, u32 amount_bits, float scale)) {
     const s32 amount = signed_of(amount_bits);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {30u, 0x1Cu}, {31u, 0x20u}});
     const SavedFloats caller_float(game, frame, 0x30u, 1u);
     func_08AEB808(game);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B7564Cu, func_08B7564C, Word, (Game &game, Ptr<Object_08B7564C> 
 // at +0x18 through its virtual slot 2 (+8) to write the byte into the frame (the original loops for ever from 4 on,
 // but the test's optimized original falls through to the virtual call). v0 = the signed byte.
 GT_FUNCTION(0x08C53ED0u, func_08C53ED0, Word, (Game &game, Ptr<Object_08C53ED0> node, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game, frame, {{31u, 0x10u}});
     const u32 direct = node->f10;
     if (direct != 0u) return static_cast<u32>(s8_at(game, direct + index));

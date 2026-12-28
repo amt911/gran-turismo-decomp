@@ -28,7 +28,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // case, so the second answer only wins when it is not larger), which sent a different key pair to 0x088BD8F8.
 GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, Ptr<Object_088B1C94> self, u32 first, Ptr<Object_088BA628> second, Ptr<Object_088BDA50_3> holder, float f0_given)) {
     float phase = f0_given;  // the delay slot of the first jalr
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const float answer = call_slot(game, self, 0x14u, {self}).f0;
     const float period = answer;
     if (period <= 0.0f) {  // c.le.s $f0, 0 with bc1t

@@ -14,7 +14,7 @@ namespace {
 // Counter step shared by five functions: request 1 takes a reference, request 0 drops one, and only with value 0xFFFF.
 // Two 64-bit counters (0x08D771C0 and 0x08D771B8); the first and last use of each run an init or a teardown function.
 u32 counter_step(Game &game, u32 request, u32 value) {
-    Frame frame(game, 0x10);
+    GT_FRAME(0x10);
     if (request == 1u && value == 0xFFFFu) {
         const u32 first_low = word(game, 0x08D771C0u);
         const u32 first_high = word(game, 0x08D771C4u);

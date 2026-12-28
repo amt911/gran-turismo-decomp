@@ -27,7 +27,7 @@ using namespace structured;
 
 // Sets the member at +0xB88 to value; when it differs and value is non-zero, rebuilds +0xB8C and +0xB90 with 0x08AF94CC.
 GT_FUNCTION(0x08899AB0u, func_08899AB0, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_08899AB0_1> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->fB88 == value) return;
     if (value != 0u) {
         object->fB8C = func_08AF94CC(game, value, 0x08CA0880u);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088987E0u, func_088987E0, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Constructor: base 0x088F946C, vtable 0x08CC20A8, two allocated members at +0x30 (0x10 bytes) and +0x38 (0x14 bytes); returns the second.
 GT_FUNCTION(0x08898DB4u, func_08898DB4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088F946C(game, pointer_cast<u32>(self));
     self->f0 = 0x08CC20A8u;
     put(game, self + 0x30u, 0u);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08898DB4u, func_08898DB4, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Constructor: base 0x088F8884, member at +0x20 built by 0x08897B8C, vtable 0x08CC2190, zero byte at +0x50; returns the vtable.
 GT_FUNCTION(0x08898F30u, func_08898F30, Word, (Game &game, Ptr<Object_08898E64> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088F8884(game, self);
     self->f0 = 0x08CC2020u;
     func_08897B8C(game, address_of(self->f20));
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08898F30u, func_08898F30, Word, (Game &game, Ptr<Object_08898E64> 
 // returns the byte at +0xB09, or 0.
 GT_FUNCTION(0x0889A19Cu, func_0889A19C, Word, (Game &game, Ptr<Object_0889A19C> self, u32 a1, float scale)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (self->f8EC != 0u) {
         return 0u;
     }

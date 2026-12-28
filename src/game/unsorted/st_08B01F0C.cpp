@@ -18,7 +18,7 @@ using namespace structured;
 // 0x08B09530(a1) and, if both answer the same, clears byte +0x28 and answers 1. Otherwise, byte +0x29 still set answers 0;
 // clear, it runs 0x08B09298(record, a1), sets +0x29, clears +0x28 and answers 1.
 GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> self, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, 0x08D473C0u);
     const Ptr<Object_08B09C78_record> record = address_of(self->f0->fD4);
     if (record->f29 != 0u) {
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> 
 // Writes the save of self (a0): copies the file named at self+0xAC to storage in 0x20000-byte chunks, then the 0x40-byte
 // key block. The outcome is left at self+0x278; returns 1 when it is 0 after the key block, else 0.
 GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 save = func_08B1D7F0(game, 0x08CB4BA0u, 0u);
     call_address(game, 0x08C7B218u, {save});
     const u32 busy = call_address(game, 0x08C7B210u, {save}).v0;

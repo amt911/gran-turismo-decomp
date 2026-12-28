@@ -17,7 +17,7 @@ enum class Scalar { Half, Byte };
 
 // 0x08C247E4: a byte at +0x14 from the object's vtable slot 0x44.
 GT_FUNCTION(0x08C247E4u, func_08C247E4, Word, (Game &game, Ptr<Object_08AB133C> self, Ptr<Object_08C247E4_1> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, object, 0x44u, {object}).v0;

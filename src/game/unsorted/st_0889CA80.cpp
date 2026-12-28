@@ -41,7 +41,7 @@ using namespace st_0889CA80;
 GT_FUNCTION(0x0889D910u, func_0889D910, Word, (Game &game, Ptr<Object_0889D910> a0)) {
     const Ptr<Object_0889D910_object> object = a0->f0;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
         object->f30 = 0u;
     }
@@ -50,7 +50,7 @@ GT_FUNCTION(0x0889D910u, func_0889D910, Word, (Game &game, Ptr<Object_0889D910> 
 
 // When a0 holds a helper pointer at +4, calls its first virtual (helper, value at +0) and clears both fields.
 GT_FUNCTION(0x0889D940u, func_0889D940, Void, (Game &game, Ptr<Object_0889D940> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 helper = self->f4;
     if (helper == 0u) return;
     call_virtual(game, helper, 0u, {helper, self->f0});
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0889DC3Cu, func_0889DC3C, Word, (Game &game, Ptr<Object_0889DB2C> 
     const u32 b = a4 & 0xFFu;
     const Ptr<Object_0891126C> view = address_of(self->f30);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         bool keep = false;
         if (flag != 0u && call_virtual(game, self, 0x20u, {self}).v0 != 0u)
             keep = call_virtual(game, object, 0x30u, {object}).v0 == 0u;

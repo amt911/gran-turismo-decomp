@@ -18,7 +18,7 @@ using namespace structured;
 // then copies the 6 floats at +0x50 of every 128-byte block of the table at self+0x9C whose index is not in the mask
 // into the next entry of `dst`. Does nothing when self+0x9C is null.
 GT_FUNCTION(0x08AF54BCu, func_08AF54BC, Word, (Game &game, Ptr<Object_08AF54BC> self, Ptr<Object_08AF54BC_1> dst, Ptr<Object_08AF54BC_2> src, u32 count)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {31u, 0x30u}});
     if (self->f9C == 0u) return 0u;
     const u32 mask = frame.at(0u);

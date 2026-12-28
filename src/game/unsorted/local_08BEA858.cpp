@@ -20,7 +20,7 @@ namespace {
 // words on every path. 0x08A69D68(temporary, pair[0]), the node into the stack word, 0x08A5D414(&slot, &node),
 // 0x08A7C5C8(out, &slot) and 0x08A5B9EC(&slot) finish it.
 void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 first_word = word(game, pair_value);
     const u32 second_word = word(game, pair_value + 4u);
     const u32 third_first = word(game, third);

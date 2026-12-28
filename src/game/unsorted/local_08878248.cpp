@@ -67,7 +67,7 @@ u32 find_in_tree(Game &game, u32 self, u32 node, u32 wanted, u32 extra, u32 itse
     u32 answer_3 = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (node == wanted) {
         const u32 vtable = word(game, self);
         {
@@ -102,7 +102,7 @@ u32 find_in_tree(Game &game, u32 self, u32 node, u32 wanted, u32 extra, u32 itse
 // Fills the pair at frame+0x10 through 0x088755E4 (with the owner, frame+4 and the pair; its count at frame+0x18), and when the count is
 // at least 3 releases the owner's first member (0x0886AFA8, then 0x0887CB18 on its +4); then the pair is released (release_tail).
 GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 pair_value = frame.at(0x10u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, pair_value, a1);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> 
 // Two pairs of 0x08AB856C / 0x08B77BFC results; when the count at frame+0xC is positive, 0x0886CB54 gets the owner's first word, the
 // second pair value and the first one. Then the frame+4 pair is released (release_tail).
 GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);
     const Ptr<s8> first = func_08AB856C(game, slot);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> 
 // 0x0887051C with three zero floats. The pair is then released (release_tail).
 GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, u32 a1)) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const u32 slot = frame.at(4u);
         func_08AB85F0(game, slot, a1);
         const Ptr<u8> found = func_08AB856C(game, slot);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x088A1004u, func_088A1004, Void, (Game &game, Ptr<Object_088A1004> 
 // 0x08C24838 with a frame text (frame + 4) and a scratch byte (frame + 1); the text is copied into frame + 8 (0x08A6D2D4), assigned to the
 // destination (0x08A76ABC), and both temporaries are released (0x08A5B9EC, then release_string_data). v0 is the destination.
 GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<Object_08A6BF88> destination, Ptr<Object_08A6FC50_1> table, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 temp = frame.at(8u);
     const Ptr<u8> byte_address = table->f14 + index;

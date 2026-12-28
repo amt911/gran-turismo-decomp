@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A4A2E4u, pdistd_DumpMemoryBlock, Void, (Game &)) {
 // 0x08A4A350 (a1 = a signed count, a2 = a pointer to the holder): 1000, or with a count above zero the virtual at
 // +0x3C of the object at *a2 (0x08CAED38 names it when that is null); the answer goes to 0x08B2E2B8 as a0.
 GT_FUNCTION(0x08A4A350u, pdistd_DelayThread, Word, (Game &game, u32, u32 a1, Ptr<Object_08A4A350_2> a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 value = 0x3E8u;
     if (static_cast<s32>(a1) > 0) {
         const Ptr<Object_08A4A350_object> object = a2->f0;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A4A3A0u, func_08A4A3A0, Void, (Game &game, Ptr<Object_08858E20> 
         {0x08CAEF30u, 0x08A4C88Cu}, {0x08CAEF48u, 0x08A4A2ECu}, {0x08CAEF54u, 0x08A4C8D8u},
     };
     constexpr u32 count = sizeof(methods) / sizeof(methods[0]);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 index = 0u; index < count; ++index) {
         const Ptr<Object_08808D54> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);

@@ -76,7 +76,7 @@ inline void push_copied_node(Game &game, u32 list, u32 buffer, s32 length, u32 l
 // 0x08B35DA0(0x1C) allocates it, 0x08B6461C(n) a buffer, 0x08B5C078(node, header) links it at the end of a list and
 // 0x08C52288(header) destroys one ({next at +0, prev at +4}, the header is its own marker).
 GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> object, Ptr<Object_089613A8> output, Ptr<Object_08B3CA7C_2> mask_holder)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
 
     // One bit per gathered id, sized from the global bit count at 0x08D694E4: (count / 8, signed, rounded toward zero)
     // plus one byte, which is also every node's buffer length.

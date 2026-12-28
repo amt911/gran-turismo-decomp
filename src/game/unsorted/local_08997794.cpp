@@ -19,7 +19,7 @@ using namespace structured;
 // frame, looks the name up in the tree at `self`, then releases both strings.
 GT_FUNCTION(0x08997794u, func_08997794, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     constexpr u32 empty_string = 0x08D74FD0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     // Drops one reference of a string's cell (12 bytes before its text) and frees it at the last one.
     const auto release = [&](u32 text) {
         const u32 cell = text - 0xCu;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08997794u, func_08997794, Void, (Game &game, Ptr<Object_0896BF44> 
 // Equality of two objects of one class (1 equal, 0 at the first difference): slot 0x24 answers, words +0x18 and +0x1C, slot 0x114
 // answers, the pointers at +0x24 (null when the word at pointer + 4 is zero), then words +0x28, +0x2C and +0x30.
 GT_FUNCTION(0x089D5690u, func_089D5690, Word, (Game &game, Ptr<Object_089D549C> first, Ptr<Object_089D5690_1> second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_kind = call_virtual(game, first, 0x24u, {first}).v0;
     const u32 second_kind = call_virtual(game, second, 0x24u, {second}).v0;
     if (first_kind != second_kind) return 0u;

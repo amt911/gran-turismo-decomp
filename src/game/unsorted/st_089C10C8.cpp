@@ -23,7 +23,7 @@ using namespace structured;
 // the first and third for null, passes them to 0x089C1440 and destroys them.
 GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_089C151C_3> source)) {
     if (count < 2) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first_holder = frame.at(0u);
     const u32 second_holder = frame.at(4u);
     const u32 third_holder = frame.at(8u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x089C1AD4u, func_089C1AD4, Void, (Game &game, Ptr<Object_089C172C> 
 // Asks 0x08C00754 for its record; when the record's word at +0x14 is zero, jumps to 0x08A10154 with the object (a0).
 GT_FUNCTION(0x089C2CA8u, func_089C2CA8, Word, (Game &game, Ptr<Object_089C172C> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089C2CA8_record> record = func_08C00754(game);
         if (record->f14 != 0u) return record;
     }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089C38B0u, func_089C38B0, Word, (Game &game)) {
 GT_FUNCTION(0x089C4810u, func_089C4810, Word, (Game &game, Ptr<Object_08809BB0_1>, u32 mode)) {
     u32 last_function = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (mode == 1u) {
         } else {
             if (mode != 2u && mode != 0u) return 2u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089C4810u, func_089C4810, Word, (Game &game, Ptr<Object_08809BB0_1
 // link at +0x54), then jumps to 0x08A7D24C with the object (a0).
 GT_FUNCTION(0x089C4BB0u, func_089C4BB0, Void, (Game &game, Ptr<Object_089675A0> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         for (Ptr<Object_089C4BB0_group> group = word(game, object + 0x44u); group != 0u; group = group->f18) {
             for (Ptr<Object_089675A0> item = group->fC; item != 0u; item = word(game, item + 0x54u)) {
                 func_089C4BB0(game, item);

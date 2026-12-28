@@ -21,7 +21,7 @@ using namespace structured;
 // hands the answer of the virtual +0x5C of object[4] to 0x088BB44C, then updates the parts and tail-calls 0x088B4894(object).
 GT_FUNCTION(0x088B4938u, func_088B4938, Word, (Game &game, Ptr<Object_088B4894> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_088B4384_result> value = func_088B4384(game);
         self->f38 = value;
         for (u32 offset = 0x1B8u; offset <= 0x224u; offset += 4u) put(game, self + offset, 0u);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x088B4938u, func_088B4938, Word, (Game &game, Ptr<Object_088B4894> 
 // Fills the object (a0) with the float parameters decoded from the bytes of a record (a1); a2 holds a scale at +0xFC and a3 is a
 // mode that also indexes the percentage table returned by 0x088BA61C.
 GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> object, Ptr<u8> record, Ptr<Object_088BA628> aux, u32 mode)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float degree_step = float_of(0x3E8E38E4u);
     const float hundredth = float_of(0x3C23D70Au);
     const float radians_per_degree = float_of(0x3C8EFA35u);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> 
 // Advances the small state machine at object[0x24]: moves its sequence to the next entry, keeps the previous value when the
 // current entry allows it, and reloads the float at state+0x1C from object[4]+0x1360 or from 0x088BDEE0(object, key).
 GT_FUNCTION(0x088BE160u, func_088BE160, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BB57C> state = self->f24;
     const u32 sequence = frame.at(0u);
     func_088C50B8(game, sequence, self->f1C, state->f10);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x088BE160u, func_088BE160, Void, (Game &game, Ptr<Object_088BBA00_1
 // Whether the value for the object (a0) is available: returns 1 or 0, and when the float pointer a1 is not null stores the value
 // there, built from the lap counts, the object's rate virtual and the tuning curves.
 GT_FUNCTION(0x088BE9C4u, func_088BE9C4, Word, (Game &game, Ptr<Object_088BBA00_1> object, Ptr<float> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088BC9A8> key = address_of(object->f4);
     const Ptr<Object_08865F04_2> race = key->f8;
     const Ptr<Object_088BB664_1> settings = object->f18;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x088BE9C4u, func_088BE9C4, Word, (Game &game, Ptr<Object_088BBA00_1
 // else 1. Without the flag (a1) the state at owner[0x24] records the choice and blinks; with it only 0x088BF94C runs.
 GT_FUNCTION(0x088BF978u, func_088BF978, Void, (Game &game, u32 index, u32 a1, Ptr<Object_088BBA00_1> owner)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BBED4> proxy = owner->f1C;
     const Ptr<Object_088BB57C> state = owner->f24;
     const u32 answer = call_virtual(game, proxy, 0x24u, {proxy, index, owner}).v0;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x088BF978u, func_088BF978, Void, (Game &game, u32 index, u32 a1, Pt
 // One state step of the object (a0): when the state record at +0x24 has nothing pending and the mode byte is 2 it is cleared and
 // restarted; then states 7 and 9 run 0x088BD0C4, any other updates, drops bit 0 of the flags at +0x2C and calls 0x088BFE70.
 GT_FUNCTION(0x088C066Cu, func_088C066C, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088BB57C> record = self->f24;
     const float saved_value = record->f28;
     func_088BCA5C(game, self);
@@ -250,7 +250,7 @@ GT_FUNCTION(0x088C066Cu, func_088C066C, Void, (Game &game, Ptr<Object_088BBA00_1
 // for the next entry and raises the flag byte +0xE when that entry's span or the turn towards its target calls for it.
 GT_FUNCTION(0x088C2724u, func_088C2724, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     const Ptr<Object_088BC9A8> members = address_of(self->f4);
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Ptr<Object_088BB57C> record = self->f24;
     record->f68 = 1u;
     Ptr<CarRecord> first = self->f4.f0;

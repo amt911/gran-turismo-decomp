@@ -20,7 +20,7 @@ namespace {
 
 // Calls `first` with the object and the constant at 0x08CF6ED8, then hands object and source over to `tail`.
 static u32 check_then_tail(Game &game, u32 object, u32 source, u32 (*first)(Game &, u32, u32), u32 (*tail)(Game &, u32, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     first(game, object, 0x08CF6ED8u);
     frame.close();
     return tail(game, object, source);
@@ -31,7 +31,7 @@ static u32 check_then_tail(Game &game, u32 object, u32 source, u32 (*first)(Game
 // Calls virtual +0x3C on the two objects of each of the four slots of `self` that are not skipped (bit set at +0x2C).
 // The result is what the last load or call left.
 GT_FUNCTION(0x088F9008u, func_088F9008, Word, (Game &game, Ptr<Object_088F9008> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_088F9008_result> result = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_088F9008_result> skip_word = address_of(self->f2C[index >> 5]);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A8AEB0u, func_08A8AEB0, Word, (Game &game, u32 object, u32 sourc
 // Stores into `destination` the holder func_08A76AA0 gives. With mode 1 it first builds an object from `source` (func_08A8AE70)
 // and passes it the 64-bit value of the virtual +0x58 of the object in `source_slot`.
 GT_FUNCTION(0x08A8AF5Cu, func_08A8AF5C, Word, (Game &game, u32 destination, Ptr<Object_08A8ADC0_1> source, u32 mode, Ptr<Object_08A8AF5C_3> source_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 1u) {
         const u32 built = frame.at(4u);
         func_08A8AE70(game, built, source);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AB2DC0u, func_08AB2DC0, Word, (Game &game, u32 object, u32 sourc
 // Variadic wrapper: formats into a 0x400-byte buffer and passes it to func_08ADF54C with `self` and `extra`.
 GT_FUNCTION(0x08ADF614u, func_08ADF614, Word, (Game &game, u32 self, u32 format, u32 extra, u32 first, u32 second,
                                                    u32 third, u32 fourth, u32 fifth)) {
-    Frame frame(game, 0x430u);
+    GT_FRAME(0x430u);
     put(game, frame.at(0x41Cu), first);
     put(game, frame.at(0x420u), second);
     put(game, frame.at(0x424u), third);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08ADF614u, func_08ADF614, Word, (Game &game, u32 self, u32 format,
 // Variadic wrapper: formats into a 0x100-byte buffer and passes it to func_08AEAA00 with `self`.
 GT_FUNCTION(0x08AEAABCu, func_08AEAABC, Word, (Game &game, u32 self, u32 format, u32 first, u32 second,
                                                    u32 third, u32 fourth, u32 fifth, u32 sixth)) {
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     put(game, frame.at(0x118u), first);
     put(game, frame.at(0x11Cu), second);
     put(game, frame.at(0x120u), third);

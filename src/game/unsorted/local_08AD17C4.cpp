@@ -16,7 +16,7 @@ using namespace structured;
 // self, source = four floats (w, x, y, z): builds four rows with 0x08B4A6A0 in the frame, adds 1 to the diagonal, zeros the upper-right
 // terms and the bottom row's first three, stores the matrix at self + 0x40 and hands it to 0x08B4E994 with entry self[+0x1C0] of self + 0x80.
 GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> self, Ptr<Vector4> source)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {31u, 0x4Cu}});
     save_floats(game, frame, 0x50u, 1u);
     const Ptr<Object_08AD17C4_matrix> matrix = address_of(self->f40);

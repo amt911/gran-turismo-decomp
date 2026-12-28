@@ -14,7 +14,7 @@ using namespace structured;
 
 // Clears the two holder slots of the object's records at +0xC and +0x14, releasing each holder; the last destroy is a tail jump.
 GT_FUNCTION(0x088740A8u, func_088740A8, Void, (Game &game, Ptr<Object_088737EC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08873ADC_node> first_record = pointer_cast<Object_08873ADC_node>(object->fC.f0);
     const u32 first_slot = first_record + (u8_at(game, first_record + 0x25u) << 3) + 0x10u;
     const u32 first_holder = word(game, first_slot + 8u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088740A8u, func_088740A8, Void, (Game &game, Ptr<Object_088737EC> 
 // 0x088BCE94(object, a) when byte(word(object + 0x14) + 1) is not 0. A record + 0x28 that is neither 1.0 nor 0.0
 // sets the halfword at record + 0x38 to 12. v0 / v1 / f0-f2 stay as the asm leaves them.
 GT_FUNCTION(0x088BE83Cu, func_088BE83C, Void, (Game &game, Ptr<Object_088BBA00_1> object, float a, float b)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BB57C> record = object->f24;
     const u32 kind = func_088B1A0C(game, object->f0);
     float radius;

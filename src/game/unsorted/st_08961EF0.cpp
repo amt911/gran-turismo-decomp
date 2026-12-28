@@ -89,7 +89,7 @@ using namespace st_08961EF0;
 // Looks up two cells for `object`: returns how far the first content's size exceeds 0x80 (else 0) and what 0x08BE3B38
 // answers for the second content with 0x80 (0 without content).
 GT_FUNCTION(0x089626C8u, func_089626C8, DoubleWord, (Game &game, u32 object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089626C8_first_content> first_content = Ptr<Object_089626C8_given_v2>(func_089624EC(game, object))->f0;
     u32 excess = 0u;
     if (first_content != 0u) {
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089626C8u, func_089626C8, DoubleWord, (Game &game, u32 object)) {
 // Sets up `object`: feeds its first word and the third argument to the member at +8, caches that member's 0x80 query at
 // +0x3C and calls 0x08B28D34 on the member at +0x40.
 GT_FUNCTION(0x08962918u, func_08962918, Void, (Game &game, Ptr<Object_08962918> object, u32 a1, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08BE43B0(game, pointer_cast<Object_08BE43B0>(object), a1);
     const Ptr<Object_08BE3F0C> member = address_of(object->f8);
     func_08BE3FB4(game, member, object->f0, value);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08962918u, func_08962918, Void, (Game &game, Ptr<Object_08962918> 
 // mode 1 sets it from the object held by the holder in the third argument.
 GT_FUNCTION(0x0896429Cu, func_0896429C, Word, (Game &game, u32 out, u32 mode, Ptr<Object_0896429C_2> in)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 holder = frame.at(0u);
         adhoc_new_integer_object(game, holder, word(game, 0x08CF38F4u));
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0896429Cu, func_0896429C, Word, (Game &game, u32 out, u32 mode, Pt
 // Walks the candidates of `object` (first from virtual +0x118, next from 0x08965CE0) and returns the first non-zero
 // answer of virtual +0x11C(object, key, candidate), or 0.
 GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<Object_0896545C> object, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 found = 0u;
     for (Ptr<Object_08808D54> candidate = call_virtual(game, object, 0x118u, {object}).v0; candidate != 0u;
          candidate = func_08965CE0(game, candidate)) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<Object_0896545C> 
 // Asks virtual +0x108 of `object` with a temporary string, swaps the weak reference at +0x38 for the current one of
 // 0x089B9E60 and registers the handler 0x0896585C on the object.
 GT_FUNCTION(0x089655B4u, func_089655B4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08CA2498u, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089655B4u, func_089655B4, Word, (Game &game, Ptr<Object_08808D54> 
 // Property accessor: mode 0 gets the object of 0x08969244 and runs 0x089B8BA0 on its member +0x84; mode 1 converts
 // `value` with 0x089AB370 and passes it to the object's virtual +0x1D0. Other modes do nothing.
 GT_FUNCTION(0x08969438u, MWidget_clearActor, Word, (Game &game, u32, Ptr<Object_0880B184_2> context, u32 mode, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     if (mode == 0u) {
         func_08969244(game, holder, context);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08969438u, MWidget_clearActor, Word, (Game &game, u32, Ptr<Object_
 // Calls virtual +0x1C4 of the object of 0x08969244: kind 2 passes two values converted from `source` and source+4,
 // kind 1 passes 0 and one value converted from `source`; other kinds only release the object.
 GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object_0880B184_2> context, u32 kind, Ptr<Object_08969500_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0u);
     const u32 first = frame.at(4u);
     const u32 second = frame.at(8u);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
 // Has `reader` (virtual +8) fill a string through a stack record, applies it to `object` with 0x08965DF8 and sets flag
 // 0x20 at +0xE4; the first time it also sets the nibble at bits 4-7 of +0xE0. Returns the new flags.
 GT_FUNCTION(0x08970A94u, func_08970A94, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970A94_1> reader)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 empty_text = 0x08D74FD0u + 0xCu;
     if ((object->fE4 & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);

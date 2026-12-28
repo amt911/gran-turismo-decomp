@@ -20,7 +20,7 @@ namespace {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null a0 (v0 = 0), a null first object (the guarded static holder D_08D75878, its acquire and zeroing, 0x08BB9C68-0x08BB9CA8), the first-use initialisation of the second guarded static (0x08BB9CC8-0x08BB9CE8) and a key different from the second static (v0 = 0, 0x08BB9CF0) never ran: the key was always the virtual answer and equal to the second static.
 u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
     u32 kept_s1 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (self == 0u) {
         return 0u;
     }
@@ -65,7 +65,7 @@ u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
 // `out` by func_08A5BAD8 unless it is `out`, destroyed. Otherwise the argument object *args (null: func_08A5BB7C(D_08C9A2B4) first) answers its virtual slot 0x3C and set_true(p) / set_false(p) runs for a non-zero / zero answer. v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the getter half (argc <= 0, 0x08834354), the null-object assertion and the null-argument assertion never ran: only the setter (a zero or non-zero answer) was compared.
 void bool_property_a(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set_true, u32 set_false, u32 get) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     func_088297A8(game, holder, a1);
     const u32 object = word(game, holder);
@@ -91,7 +91,7 @@ void bool_property_a(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set_tr
 // first) answers its virtual slot 0x3C and set(o, answer != 0) stores it; otherwise a getter: func_08A85B1C(sp, get(o)), copied to `out` by func_08A5BAD8 unless it is `out`, destroyed. v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the setter half (argc > 0, 0x0884A5E8 / 0x0884A6F8), the null-object assertion of the getter and `out` being the holder never ran: only the getter was compared.
 u32 bool_property_b(Game &game, u32 out, u32 a1, u32 argc, u32 args, u32 set, u32 get) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(argc) > 0) {
         const u32 holder = frame.at(8u);
         func_08847008(game, holder, a1);

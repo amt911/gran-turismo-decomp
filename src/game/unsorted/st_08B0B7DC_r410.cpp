@@ -37,7 +37,7 @@ using namespace st_08B0B7DC_r410;
 // fourth, `a3 & 0xFF` as t0 and no ranges.
 GT_FUNCTION(0x08B0F8F0u, func_08B0F8F0, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0F840_3> a2, u32 a3)) {
     const u32 mode = a3 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);

@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 u64 give_record_product_860(Game &game) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u64 product = ~u64{0};
     if (signed_of(func_08B3433C(game, frame.at(0u))) >= 0) {
         product = static_cast<u64>(word(game, frame.at(8u))) * word(game, frame.at(0xCu)) * word(game, frame.at(4u));
@@ -34,7 +34,7 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 // of the current object; otherwise makes a new float object from that field and puts it in the holder a0.
 GT_FUNCTION(0x08A394CCu, func_08A394CC, Void, (Game &game, u32 out, u32 holder_source, u32 flag, Ptr<Object_08A394CC_3> source)) {
     const s32 set = signed_of(flag);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (set > 0) {
         const u32 holder = frame.at(8u);
         func_08A391F0(game, holder, holder_source);

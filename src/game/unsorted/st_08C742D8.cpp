@@ -60,7 +60,7 @@ using namespace st_08C742D8;
 GT_FUNCTION(0x08C7546Cu, func_08C7546C, Word, (Game &game, u32 string, u32 position, Ptr<u8> count)) {
     u32 length;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         length = gt_libc_strlen(game, count);
     }

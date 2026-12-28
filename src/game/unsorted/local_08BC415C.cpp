@@ -30,7 +30,7 @@ u32 map_find(Game &game, u32 self, u32 key) {
     const u32 end_node = self + 4u;
     u32 node = word(game, self + 8u);
     u32 bound = end_node;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (node != 0u) {
         const u32 key_string = word(game, key);
         do {
@@ -73,7 +73,7 @@ u32 getter_then_setter_args(Game &game, u32 self, u32 first, u32 a2, u32 third, 
     const u32 getter = ((getter_tagged & 1u) != 0u ? word(game, word(game, getter_object) + getter_field) : getter_field);
     u32 result;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         result = call_address(game, getter, {getter_object, getter_field, base, third, fourth, getter_tagged}).v0;
     }
     const u32 setter_tagged = word(game, self + 32u);
@@ -100,7 +100,7 @@ u32 getter_then_setter_value_u32(Game &game, u32 self, u32 a1, u32 third, u32 se
     u32 setter_object;
     u32 setter;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = call_address(game, getter, {getter_object, base, getter_field, getter_tagged}).v0;
         const u32 setter_tagged = word(game, self + setter_tagged_offset);
         setter_object = result + static_cast<u32>(static_cast<s32>(setter_tagged) >> 1);
@@ -118,7 +118,7 @@ u32 getter_then_setter_value_u32(Game &game, u32 self, u32 a1, u32 third, u32 se
 // it: the beqz after the call lands on the epilogue, whose delay slot a0 = guard is dead there, and v0 = the object is set at the epilogue itself).
 u32 static_object_record_u32(Game &game, u32 guard, u32 object, u32 pointer, u32 class_pointer) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
             put(game, object + 8u, pointer);
             put(game, object + 4u, 0u);

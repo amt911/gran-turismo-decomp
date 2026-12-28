@@ -27,7 +27,7 @@ using namespace st_088CF168;
 // as a flag) and returns 0, 1 or 2; the last test compares self's floats at +0x28 and +0x140.
 GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> other)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 count = signed_of(call_virtual(game, other, 0x8Cu, {other, other}).v0);
     if (count <= 0) {
         return 1u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, Ptr<Object_088DE24C_2
     u32 target = 0u;
     Ptr<Object_088EB410> owner = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088E59A0(game, object);
         func_088E57CC(game, pointer_cast<u32>(object));
         const Ptr<Object_088EB410> first_owner = object->f0;

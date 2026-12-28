@@ -71,7 +71,7 @@ using namespace st_08996DF4;
 // Script method (self = holder pointer, source, argument count, block). With exactly one argument it rebuilds the object in
 // `self` from it, then calls the object's method +0x88 twice with a new number object (index 0 and 1).
 GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<Object_08996DF4> self, u32 source, u32 count, Ptr<Object_0880B184_2> block)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count != 1u) return 1u;
 
     const u32 values = frame.at(0x10u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<O
 // Script accessor (self = holder pointer, -, mode, value). Mode 0 copies the object that 0x08995DA8 gives into `self`;
 // mode 1 hands `value`, converted by 0x08A76ABC, to 0x08996F50 on the object. Other modes do nothing.
 GT_FUNCTION(0x08996F6Cu, func_08996F6C, Word, (Game &game, u32 self, u32 a1, u32 mode, Ptr<Object_08808608> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     if (mode == 0u) {
         func_08996570(game, holder, a1);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08996F6Cu, func_08996F6C, Word, (Game &game, u32 self, u32 a1, u32
 // Picks the node held at self+0x154 and runs 0x089966DC(self, node, first, second) on it; returns 1 if it ran, else 0.
 // When 0x08969330 says so, the node is first replaced by the first one of the list that 0x08968C84 accepts.
 GT_FUNCTION(0x08997C1Cu, func_08997C1C, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<float> first, Ptr<float> second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_08969330(game, pointer_cast<Object_08969330>(self)) == 0u) {
         const Ptr<Object_08808D54> head = self->f150.f4;
         if (head == 0u || head->f4 == 0u) {
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08997C1Cu, func_08997C1C, Word, (Game &game, Ptr<Object_089699D8> 
 // Resets the object: releases the node at +0x154, frees the two vectors at +0x158 and +0x164, resets the flags at +0x12C
 // and the value at +0x178, and replaces the holders at +0x180 and +0x184 with ones made from 0x08CF6ED8.
 GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> self, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08994B6C(game, self, a1);
     const Ptr<Object_08808D54> node = self->f150.f4;
     if (node != 0u) gt_core_object_release_weak(game, node);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
 // Sorts the nodes of the owner's list (from +0xF4, skipping `skip`) into its five slots +0x124..+0x134 by their key
 // name, then applies a freshly built value to the node at +0x124 and to the owner.
 GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<Object_08999708> self, u32 skip)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 name_a = frame.at(0x4u);
     const u32 name_b = frame.at(0x8u);
     const u32 name_c = frame.at(0xCu);

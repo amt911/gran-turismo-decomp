@@ -42,7 +42,7 @@ GT_FUNCTION(0x088F10BCu, func_088F10BC, Word, (Game &game, u32 value, u32 count)
 
 // Constructor: builds the base from (self, source), sets the table 0x08CCFB80 and copies the word at source + 0x14C to self + 0x20.
 GT_FUNCTION(0x089F51E4u, func_089F51E4, Void, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089A41A8> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089E4AEC(game, pointer_cast<Object_089E4AEC>(self), source);
     self->f0 = 0x08CCFB80u;
     self->f20 = source->f14C;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AD78C8u, func_08AD78C8, Void, (Game &game, Ptr<Object_08AD77F0> 
     const float root = std::sqrt(psp_mul(y, z));
     float result = 0.0f;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         result = func_08B847A8(game, y / z);
     }
     func_08AD77F0(game, self, x, root, result);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AD8C5Cu, func_08AD8C5C, Word, (Game &game, Ptr<Object_08AD8C5C> 
 
 // Formats (format, up to six arguments) into a stack buffer and hands the buffer and the out to func_08ADFEA0.
 GT_FUNCTION(0x08ADFF20u, func_08ADFF20, Void, (Game &game, u32 format, u32 out, u32 b, u32 c, u32 d, u32 e, u32 g, u32 h)) {
-    Frame frame(game, 0x430u);
+    GT_FRAME(0x430u);
     put(game, frame.at(0x418u), b);
     put(game, frame.at(0x41Cu), c);
     put(game, frame.at(0x420u), d);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AFAA10u, func_08AFAA10, Void, (Game &game, Ptr<Object_08AFA5C0> 
 
 // Looks up the object for the handle and calls its method at table +0x8C with (object, handle); -1 (both words) when there is none.
 GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> handle)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
     if (object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     frame.close();
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, Ptr<Object_08AC
 
 // Stores at self + 0x14 the float that the object held by `holder` answers through slot 0x54.
 GT_FUNCTION(0x08B889D4u, func_08B889D4, Word, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08B889D4_1> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual(game, object, 0x54u, {object});

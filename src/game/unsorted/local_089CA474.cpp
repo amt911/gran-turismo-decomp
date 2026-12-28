@@ -114,7 +114,7 @@ void release_cell(Game &game, u32 data, u32 flag_address) {
 // the source's virtual +0xC, joins them with 089CA288 into the output cell and releases everything. v0 is the last
 // release's answer.
 GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 name, u32 kind, Ptr<Object_089CA474_3> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 empty = 0x08D74FD0u;
     put(game, frame.at(0xCu), empty + 0xCu);
     if (kind == 1u) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
 // (08B89124, 08B855E0), giving each copy to a two-base temporary over +0x10 / +0x34 (08AC08D4, 08AC0B68), then
 // releases the temporaries and the three frame cells from the last one back.
 GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (self->f58 == 0u) {
         return;
     }
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, Ptr<Object_08AFD994_1
     constexpr u32 kRecordValueMask = 0x7FFFu;
     constexpr u32 kHalfWordMask = 0xFFFFu;
     constexpr u32 kRecordSentinel = 0xFFFFu;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 base = frame.at(0u);
     // The record: the 15-bit value above bit 0 (the asm clears bit 0 first, so the stack word it loads is dead), the
     // 16-bit tag, then the sentinel word.
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, Ptr<Object_08AFD994_1
 }
 
 GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, Ptr<Object_08AFD994_1> self)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 base = frame.at(0u);
     // The record is the constant sentinel {0xFFFF, 0x0000, 0xFFFF}; the second argument register is reused as its first
     // word and neither of the function's value arguments is read.
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, Ptr<Object_08AFD994_1
 // counter at self + 4. The end sets (self + word(self[0] - 0xC)) + 0x14 to its old value OR-ed with 2 (end of buffer),
 // 4 (nothing copied) or 0. v0 = self on every exit, as the asm leaves it.
 GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, Ptr<Object_08C57080> self, Ptr<u8> output, s32 limit, u32 a3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 delimiter = a3 & 0xFFu;
     self->f4 = 0u;
     func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);

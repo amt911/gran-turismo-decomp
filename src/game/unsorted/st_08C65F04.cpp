@@ -18,7 +18,7 @@ using namespace structured;
 // returns that pair.
 GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
             (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C69534_1> first_range, Ptr<Object_08C69534_2> second_range, Ptr<Object_08C684A4_3> format, Ptr<Object_08B61BD8_2> flags, Ptr<float> last_value)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u},
                                           {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {31u, 0x60u}});
     const u32 second_stream = second_range->f0;

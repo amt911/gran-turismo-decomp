@@ -20,7 +20,7 @@ struct Plan {
 
 // The body. v0 ends as the last release's result, as the original's `jr $ra` does.
 u32 insert_converted(Game &game, u32 destination, u32 key_source, const Plan &plan) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     const u32 result = frame.at(0u);
     call_address(game, plan.create, {temporary, key_source});

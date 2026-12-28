@@ -23,7 +23,7 @@ namespace {
 
 // Frame 0x10: s0 = *a1; 0 gives 0. t = finder(a0..a3); check(s0, t) == 0 gives 0. Else apply(a0, *a1, a2, a3) and the answer is 1.
 u32 finder_check_apply(Game &game, u32 a0, u32 a1, u32 finder) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 s0 = word(game, a1);
     if (s0 == 0u) {
         low_word_before(game, 0u); return 0u;
@@ -39,7 +39,7 @@ u32 finder_check_apply(Game &game, u32 a0, u32 a1, u32 finder) {
 // Frame 0x10: index = worker(a0..a3); the entry is a0 + index * 16. Index 0xFF gives 0. Otherwise the entry's +0xC word is a2,
 // the worker runs on (a0, a0 + 0x204, 3, index) and v0 is the entry's +8 word.
 u32 indexed_entry(Game &game, u32 a0, u32 a1, u32 a2, u32 worker) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 index = call_address(game, worker, {a0, a1, a2}).v0;
     const u32 entry = a0 + (index << 4);
     u32 result = 0u;

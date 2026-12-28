@@ -16,7 +16,7 @@ using namespace structured;
 
 // Finishes a callback registration: fills two string holders from `pair`, binds when `count` >= 2, then destroys them.
 GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_088098AC_3> pair)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object_slot = frame.at(0u);
     const u32 first_slot = frame.at(4u);
     const u32 second_slot = frame.at(8u);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game,
 
 // Reads two members' account points through virtual slot +0x3C and passes them with field +0x14 to RaceOperator_set_account_point.
 GT_FUNCTION(0x08824924u, MRaceOperator_setAccountPoint, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_08824924_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(0u);
     if (static_cast<s32>(count) < 2) return;
     func_088248E4(game, slot, source);

@@ -40,7 +40,7 @@ static u32 chain_members_r516(Game &game, u32 binding, u32 object, u32 extra) {
     u32 self = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 result = run_first_member_r516(game.rt, game.ctx, binding, object);
         const u32 adjust = word(game, binding + 0x28u);
         self = result + static_cast<u32>(signed_of(adjust) >> 1);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BF6A54u, func_08BF6A54, Word, (Game &game, Ptr<Object_08BF2F18> 
 // Chains three bound members of a0 (+0x14, +0x1C) starting on the object *a2; 0x08BF7C30 builds a holder from the
 // last result on the stack, which is then stored into a1 and destroyed.
 GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, Ptr<Object_08BF833C> binding, u32 destination, Ptr<Object_08BF833C_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = binding->f18;
     const u32 object = source->f0;
     const u32 function = binding->f14;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08BF86E8u, func_08BF86E8, Word, (Game &game, Ptr<Object_08BF2F18> 
 // Calls the member at +0x14 of a0 on the object *a2, then the one at +0x1C, which returns a holder on the stack; a
 // second holder made from it by 0x08BF7CA0 is stored into a1 and both are destroyed.
 GT_FUNCTION(0x08BF8780u, func_08BF8780, Word, (Game &game, Ptr<Object_08BF8780> binding, u32 destination, Ptr<Object_08BF8780_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = binding->f18;
     const u32 object = source->f0;
     const u32 function = binding->f14;

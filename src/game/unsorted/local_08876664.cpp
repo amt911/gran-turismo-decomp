@@ -33,7 +33,7 @@ void release_shared(Game &game, u32 object) {
 // control block (vtable 0x08CBFD78, counts 1 / 1) pointing back at it; func_08B8E380 links the pair, the previous
 // pair is released. v0 = 5.
 GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     constexpr u32 kEmptyData = 0x08D75298u + 0xCu;
 
     self->f0 = 0u;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
 // frame) runs first, func_08B35254 frees the +0x20 object, then the four owned controls at +0x1C / +0x14 / +0xC / +4
 // are released in that order. Return value left as the original leaves it.
 GT_FUNCTION(0x08B905CCu, func_08B905CC, Void, (Game &game, Ptr<Object_08B905CC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
 
     func_08B8FE44(game, self->f20, self->f24, sp);

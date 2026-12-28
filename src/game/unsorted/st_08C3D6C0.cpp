@@ -50,7 +50,7 @@ static void call_method_18_670(Game &game, u32 object) {
 // Entry `index` (a2) of the 0x30-byte entries of the object in a0: if its handle at +0x18 is set and its check passes, runs
 // `step`(object, a1, index, owner, &handle, t0) until it answers 0. The owner is a3, or the object's +0x68 when a3 is 0. v0 = 1 if run.
 static u32 run_entry_670(Game &game, u32 object, u32 second, u32 index, u32 owner, u32 extra, u32 step) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (index >= u16_at(game, object + 0x10u)) {
         return 0u;
     }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C3DB68u, func_08C3DB68, Word, (Game &game, Ptr<Object_08C3DB68> 
 // Constructor of the object in a0: the base 0x08B1E334(object, a1, a2 byte), its own vtable, +0x14 = 0, then 0x08B1E1C0.
 GT_FUNCTION(0x08C3DF3Cu, func_08C3DF3C, Void, (Game &game, Ptr<Object_08C1A21C> object, u32 a1, u32 a2)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1E334(game, pointer_cast<Object_08B1E11C>(object), a1, a2 & 0xFFu);
         object->f0 = 0x08CD1D88u;
         object->f14 = 0u;
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08C3E2A0u, func_08C3E2A0, Void, (Game &game, Ptr<Object_08AD6A00> 
 
 // Destructor of the object in a0: sets its vtable, runs 0x08B8E4D0(+4, +8, scratch), frees +4 and leaves the base vtable.
 GT_FUNCTION(0x08C3F7A8u, func_08C3F7A8, Word, (Game &game, Ptr<Object_08869D1C_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<u32> buffer = object->f4;
     const u32 field_8 = object->f8;
     object->f0 = 0x08CD70F8u;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08C3F7A8u, func_08C3F7A8, Word, (Game &game, Ptr<Object_08869D1C_1
 GT_FUNCTION(0x08C3FD78u, func_08C3FD78, Word, (Game &game, u32 first, u32 a1, u32 field_4, u32 field_0)) {
     Ptr<Object_08C3FC14_result> result = 0u;
     const u32 end = first + a1 * 8u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first == 0u) {
         return 0u;
     }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08C3FD78u, func_08C3FD78, Word, (Game &game, u32 first, u32 a1, u3
 // Decodes one command of the byte stream whose cursor is at *t0: results go to the two words at a1, object a3 gives the case
 // table (+0xC) and a provider (+4), t1 is a mode. Returns 0 at the end of the stream, else 1.
 GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>, Ptr<Object_08C41D90_1> out, u32 context, Ptr<Object_08AF9CB0_3> object, Ptr<Object_08AF9CB0_1> cursor, u32 mode)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08C41D90_pair_skip_pair> start = cursor->f0;
     const Ptr<s32> table = object->fC;
     const u32 opcode = start->f0;

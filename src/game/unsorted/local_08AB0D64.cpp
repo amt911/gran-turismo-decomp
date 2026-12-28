@@ -57,7 +57,7 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 } // namespace
 
 GT_FUNCTION(0x08AB0D64u, func_08AB0D64, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0D64_3> a3)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AB0D64_box> box = a3->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);

@@ -31,7 +31,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08830350u, MOrganizer_getSlotIDListOnGrid, Word, (Game &game, u32 result_slot, u32 holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temp_ref = frame.at(0);
     const u32 self_ref = frame.at(4);
     const u32 list_ref = frame.at(8);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08830350u, MOrganizer_getSlotIDListOnGrid, Word, (Game &game, u32 
 }
 
 GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_08830554_3> argv)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 box = frame.at(0x0u);      // the entry box Ref
     const u32 index_box = frame.at(0x4u);  // the boxed index Ref
     const u32 self = frame.at(0x8u);     // `self` cast
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
 // slot 0x30 : 0) builds a value object that goes to target (func_08A5BB7C(0x08C9A2B4) first for a null argument object).
 GT_FUNCTION(0x0883074Cu, MOrganizer_getEntriedCarParameter, Void, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_0883074C_3> args)) {
     if (signed_of(count) <= 0) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temporary = frame.at(0u);
     const u32 source = frame.at(4u);
     func_088297A8(game, source, a1);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0883074Cu, MOrganizer_getEntriedCarParameter, Void, (Game &game, u
 }
 
 GT_FUNCTION(0x08830BA4u, MOrganizer_hasValidNetworkGameInformation, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
     const Ptr<Object_08B0980C> first = func_08B0979C(game);
     const Ptr<Object_08B089EC> second = func_08B0980C(game, first);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08830BA4u, MOrganizer_hasValidNetworkGameInformation, Word, (Game 
 }
 
 GT_FUNCTION(0x08830BFCu, MOrganizer_restartNetworkRace, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_08830BFC_3> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 result = frame.at(0u);  // the boxed result
     const u32 holder = frame.at(4u);  // the first argument cast
     const u32 self = frame.at(8u);    // `self` cast
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08830BFCu, MOrganizer_restartNetworkRace, Word, (Game &game, u32 r
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08830FCC (a0 = destination, a2 = count, a3 = spec): builds the float vectors the spec's components yield and runs 0x088E0984.
 GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 destination, u32 a1, s32 count, Ptr<Object_08830FCC_3> spec)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count < 2) {
         return 1u;
     }
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 dest
 // ones behind 0x08CE2B60 / 0x08CE2B5C (read under the lock 0x08CE2B64). Each field becomes a script value assigned into the next element of
 // an 8-value argument array. Types 30-32 and 40+ send nothing.
 GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831648_1> event)) {
-    Frame frame(game, 0x180u);
+    GT_FRAME(0x180u);
     constexpr u32 guard = 0x08CE2B64u;
     const auto live = [&](Ptr<Object_08831648_global_live> global) {
         gt_libc_page_heap_heap_lock(game, guard);
@@ -449,7 +449,7 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
 // values[0]->slot 0x3C, func_08892C28(copy, values[1]->slot 0x3C, values[2]->slot 0x3C) adjusts it. Then
 // result = func_08A52AB8(..., func_088221BC's object, copy, -1, 0x08829348, 0). Null objects go to func_08A5BB7C first.
 GT_FUNCTION(0x08832C48u, MOrganizer_getRaceDisplayReport, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<u32> values)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto checked = [&](u32 object, u32 message) {
         if (object == 0u) gt_core_null_object_check(game);
         return object;
@@ -484,7 +484,7 @@ GT_FUNCTION(0x08832C48u, MOrganizer_getRaceDisplayReport, Word, (Game &game, u32
 GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_08832E2C_3> argv)) {
     constexpr u32 kRecordSize = 0x14Cu;
     constexpr u32 kCallback = 0x08829350u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 wrapped = frame.at(0u);  // the Ref 0x08A52AB8 fills
     const u32 self = frame.at(4u);     // `self` cast
     const u32 loaded = frame.at(8u);   // the Ref 0x088221F4 loads
@@ -521,7 +521,7 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
 // halfword) elements is made by func_08A98C1C in the frame, element i set from func_08A85B1C(temp, the signed halfword
 // e->+(0x558 + 2i)); the array goes to target.
 GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 target, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temporary = frame.at(0u);
     const u32 source = frame.at(4u);
     const u32 array = frame.at(8u);
@@ -550,7 +550,7 @@ GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 targ
 
 // 0x088333C0: create(frame+4) → lookup → destroy(frame+4) → 0x0885EDF8, whose result plus 0xC is the value.
 GT_FUNCTION(0x088333C0u, MOrganizer_getBackRaceParameter, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_088297A8(game, temporary, a1);
     const Ptr<Object_0881B068> object = word(game, temporary);
@@ -566,7 +566,7 @@ GT_FUNCTION(0x088333C0u, MOrganizer_getBackRaceParameter, Word, (Game &game, u32
 // 0x08833574 (a0 = output): resolves an object through three lookups, and for a positive count builds and copies a
 // range of that many entries into the output through 0x08A44D9C.
 GT_FUNCTION(0x08833574u, MOrganizer_getSaveGhostBuffer, Void, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     func_088297A8(game, sp + 4u, a1);
     const Ptr<Object_0881B068> object = word(game, sp + 4u);
@@ -591,7 +591,7 @@ GT_FUNCTION(0x08833574u, MOrganizer_getSaveGhostBuffer, Void, (Game &game, u32 o
 // 0x08B79A88 from 0x088915E0's count and formats it with 0x08A44D9C. v0 = 0 when there was nothing, else the release.
 GT_FUNCTION(0x0883365Cu, MOrganizer_getReplayBuffer, Word, (Game &game, u32 out, u32 a1)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 handle = frame.at(4u);
     func_088297A8(game, handle, a1);
     const Ptr<Object_0881B068> holder = word(game, handle);
@@ -617,7 +617,7 @@ GT_FUNCTION(0x0883365Cu, MOrganizer_getReplayBuffer, Word, (Game &game, u32 out,
 // +0x18 word is the third argument of 0x0885E144(kept result, word(X+0x14), word(Y+0x18)). Its result goes to 0x08A97A6C(sp, r),
 // sp is released (0x08A5BAD8 for a0 when different), then sp and sp+8 are released. A zero a2 returns at once (v0 unchanged).
 GT_FUNCTION(0x08833754u, MOrganizer_checkReplayBuffer, Void, (Game &game, u32 owner, u32 a1, u32 count, u32 arg3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
 
     const u32 slot0 = frame.at(0x0u);
@@ -650,7 +650,7 @@ GT_FUNCTION(0x08833754u, MOrganizer_checkReplayBuffer, Void, (Game &game, u32 ow
 // 0x08833954 (a0 = destination, a2 = out slot): unwrap the handle at sp+4, pass the result and sp+8 to 0x0885EE7C, and
 // when non-null build the result at sp through 0x08A44D9C and store it.
 GT_FUNCTION(0x08833954u, MOrganizer_getPreparedReplayBuffer, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088297A8(game, frame.at(4), a1);
     const Ptr<Object_0881B068> handle = word(game, frame.at(4));
     if (handle == 0u) gt_core_null_object_check(game);
@@ -670,7 +670,7 @@ GT_FUNCTION(0x08833954u, MOrganizer_getPreparedReplayBuffer, Word, (Game &game, 
 // 0x0885EDF8 reduce it, then the first temporary's +0x14 through 0x08A2D1B8 is combined by 0x088D9F2C; the value is
 // assigned to a0 when it is not sp+4. Both temporaries are destroyed; v0 = the last destroy's.
 GT_FUNCTION(0x08833D44u, MOrganizer_getHostId, Word, (Game &game, u32 out, u32 arg1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A2DA98(game, frame.at(4u));
     func_088297A8(game, frame.at(0u), arg1);
     const Ptr<Object_0881B068> first = word(game, frame.at(0u));

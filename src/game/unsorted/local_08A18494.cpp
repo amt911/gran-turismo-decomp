@@ -20,7 +20,7 @@ float add_in_order(float a, float b) { return std::isnan(a) ? a + a : a + b; }
 // and the edges at self+8..+0x14 adjust them, and 0x08A1845C gets the resulting x, y, width and height.
 GT_FUNCTION(0x08A18494u, func_08A18494, Void, (Game &game, Ptr<Object_08A17B38> self, Ptr<Object_08808D54> object)) {
     VisibleRegisters visible(game);
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     visible.set(0u, self);
     visible.set(1u, object);
     const u32 x_slot = frame.at(4u);

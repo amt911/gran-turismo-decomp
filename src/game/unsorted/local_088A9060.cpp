@@ -43,7 +43,7 @@ GT_FUNCTION(0x088A9060u, func_088A9060, Float, (Game &game, Ptr<Object_08899D84>
 
 // func_088D43E4(this): func_088D43A8(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
 GT_FUNCTION(0x088D43E4u, func_088D43E4, Word, (Game &game, Ptr<Object_088D43A8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088D43A8(game, self);
     self->f7C = 0xFFFFFFFFu;
     self->f84 = 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0893A3DCu, func_0893A3DC, Word, (Game &game, Ptr<Object_08939F4C> 
 // func_08964254(color, f12 = alpha) -> the colour's four floats clamped to [0, 1], times 255, the fourth also times
 // alpha, truncated and packed into bytes (vsat0, vscl, vmul, vf2iz 23, vi2uc).
 GT_FUNCTION(0x08964254u, func_08964254, Word, (Game &game, u32 color, float alpha)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put_float(game, frame.at(0u), alpha);
     vfpu::load_quad(game.rt, game.ctx, 0x00u, color);
     vfpu::unary(game.ctx, 4u, 0x00u, 0x00u, 4u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08964254u, func_08964254, Word, (Game &game, u32 color, float alph
 
 // func_08A17C48(this) -> func_08A17B28(this), after which the words at +0x4..+0x14 are cleared.
 GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, Ptr<Object_08A17C10> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A17B28(game, pointer_cast<Object_08A17B28>(self), value);
     self->f14 = 0u;
     self->f4 = 0u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, Ptr<Object_08A17C10> 
 // Allocates an 8-byte-aligned pair from the arena at self+0x24, advances the arena pointer, and calls 0x08B71EC8 with
 // the pair's two words.
 GT_FUNCTION(0x08A9E1B0u, func_08A9E1B0, Word, (Game &game, Ptr<Object_08A9E0F4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A9E1B0_entry> entry = (self->f24 + 7u) & ~7u;
     self->f24 = address_of(entry->f8);
     const u32 low = entry->f0;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
 // Forwards to 0x08BBD0E4 with the eight argument registers a0-t3, after storing a2-t3 in the frame's outgoing slots (a2 is then 0).
 GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, Ptr<Object_08B9BD70> first, u32 second, u32 third, u32 fourth, u32 fifth,
                                               u32 sixth, u32 seventh, u32 eighth)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(0x18u), third);
     put(game, frame.at(0x1Cu), fourth);
     put(game, frame.at(0x20u), fifth);

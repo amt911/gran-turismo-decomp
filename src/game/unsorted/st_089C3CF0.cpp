@@ -14,7 +14,7 @@ using namespace structured;
 // Scales f12 by 0.017453293 (0x3C8EFA35), asks 0x08B49F68 for a factor and adds factor * (self[0], self[4]) to
 // (self[0xC], self[0x10]); f0 = factor * y (psp_mul keeps inf*0 as the PSP NaN).
 GT_FUNCTION(0x089C3CF0u, func_089C3CF0, Void, (Game &game, Ptr<Object_089C3CF0> self, float f0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float angle = psp_mul(f0, float_of(0x3C8EFA35u));
     const float scale = func_08B49F68(game, angle);
     const float x = self->f0;

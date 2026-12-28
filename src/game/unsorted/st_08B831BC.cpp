@@ -12,7 +12,7 @@ using namespace structured;
 // Calls 0x08C7ABC0(table[index]) on the table of pointers at 0x08D740EC when index (a0) < 4 (unsigned); v0 is then the
 // callee's result (0x80440010 if it leaves v0 alone), and 0x80440010 when the index is out of range.
 GT_FUNCTION(0x08B831BCu, func_08B831BC, Void, (Game &game, u32 index, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (index >= 4u) {
         return;
     }

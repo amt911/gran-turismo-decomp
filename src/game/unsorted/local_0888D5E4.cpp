@@ -26,7 +26,7 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 GT_FUNCTION(0x0888D5E4u, func_0888D5E4, Void, (Game &game, Ptr<Object_0888B1F8> manager, u32 holder, Ptr<u16> ids, s32 total)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (total <= 0) return;
 
     for (s32 index = 0; index != total; ++index, ++ids) {

@@ -29,7 +29,7 @@ using namespace structured;
 // converts it to a 64-bit value and stores that in a slot, then releases both temporaries and returns the last
 // release's result. The source word and the slot object are passed on.
 GT_FUNCTION(0x0884BB28u, MRaceParameter_getHashCodeForOnline, Word, (Game &game, u32 destination, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     const u32 slot = frame.at(4u);
     func_08847008(game, temporary, source);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0884BB28u, MRaceParameter_getHashCodeForOnline, Word, (Game &game,
 // calls the vtable slot +0 of each 0x440-byte element of the array at +0x10 from the last to the first and frees the
 // array block (array - 4); +0x10 becomes 0.
 GT_FUNCTION(0x088AF1D0u, func_088AF1D0, Void, (Game &game, Ptr<Object_088AF0F8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088ABCA8_1> first_block = self->fC;
     self->f4 = 0u;
     if (first_block != 0u) {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088AF1D0u, func_088AF1D0, Void, (Game &game, Ptr<Object_088AF0F8> 
 // record + 0x5C8 and tail-calls func_089281E4(self->field_1E0, 0); otherwise copies 0x1D0 bytes from the table's
 // +0x10 to self + 0x10, clears the byte at record + 0x1FC5 when it is 1 and returns 1.
 GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> self, Ptr<Object_08865F04_2> record, u32, u32 fourth)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_089261BC(game, self, record, fourth) != 0u) {
         func_08918298(game, record->f5C8, 0u, 0u, 0u);
         frame.close();
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> 
 // Constructor of self: vtable 0x08CCB980, zeroed fields, sub-objects built at +0x20, +0x24, +0x3C, +0x4C and +0x54
 // and the byte at +0x58 copied from 0x08CFF20C; ends with a tail call func_08C22DDC(self+0x24, 0xA).
 GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<Object_08A629FC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08C22DDC> sub = address_of(self->f24);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CCB980u;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<Object_08A629FC> 
 // 0x08B569A0, builds a 64-bit value from 0x08C45F08(self, self+0x20) into the frame records for 0x08C46184, runs
 // 0x08B566BC on the record and finishes with 0x08B053E8(self->0xD8) and 0x08B56940.
 GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, Ptr<Object_08AFD524> self)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const bool flagged = (self->fE2 & 4u) != 0u;
     func_08B5A838(game, flagged ? 0.0f : 1.0f, flagged ? 1.0f : 0.0f, 0.0f, 1.0f);
     func_08B569A0(game);

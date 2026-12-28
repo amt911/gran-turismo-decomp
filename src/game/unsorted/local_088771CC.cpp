@@ -67,7 +67,7 @@ u32 forward_stream_flag(Game &game, u32 self, u32 stream, u32 target, u32 argume
 // table to `vtable` and two (pointer, count) pairs read through a2 / a3 at +0x14/+0x18 and +0x1C/+0x20, links it into a frame
 // slot (0x08A5D414), and registers that with the owner a0 (0x08A7C5C8) before releasing the slot (0x08A5B9EC).
 u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u32 vtable) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 second_value = word(game, second);
     const u32 first_value = word(game, first);
     const u32 second_extra = word(game, second + 4u);
@@ -89,7 +89,7 @@ u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u
 // table to `vtable` and two (pointer, count) pairs read through a2 / a3 at +0x14/+0x18 and +0x1C/+0x20, links it into a frame
 // slot (0x08A5D414), and registers that with the owner a0 (0x08A7C5C8) before releasing the slot (0x08A5B9EC).
 void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second, u32 vtable) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 second_value = word(game, second);
     const u32 first_value = word(game, first);
     const u32 second_extra = word(game, second + 4u);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08C2F54Cu, func_08C2F54C, Void, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08C746F0u, func_08C746F0, Word, (Game &game, u32 count, u32 a1)) {
     const u32 empty_text = 0x08D77498u + 0xCu;
     const u32 character = sext(a1, 8);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count == 0u) {
         return empty_text;
     }

@@ -21,7 +21,7 @@ namespace {
 // Looks up the object of the first entry of `list` (its virtual at +0x50), turns it into a number with `lookup`,
 // and stores an integer object holding that number in the holder at `out`. Nothing is done when `count` is not positive.
 void store_lookup(Game &game, u32 out, u32 count, u32 list, u32 (*lookup)(Game &, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) <= 0) return;
     const u32 object = word(game, list);
     if (object == 0u) gt_core_null_object_check(game);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x0883DC54u, MSpecDB_getIndexByCourseCode, Void, (Game &game, u32 ou
 
 // Reads three floats from `source` and applies them to `object`: one reader and writer below 0.9 of its progress, another from there on.
 GT_FUNCTION(0x08B4F548u, func_08B4F548, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float progress = func_08C524CC(game, source);
     if (progress < float_of(0x3F666666u)) {
         func_08B50994(game, source, frame.at(0u), frame.at(4u), frame.at(8u));
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B4F548u, func_08B4F548, Word, (Game &game, Ptr<Vector4> object, 
 
 // As 0x08B4F548, with the three floats read from the record at `source` by the readers of 0x08C52718 / 0x08C52670.
 GT_FUNCTION(0x08B4F82Cu, func_08B4F82C, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float progress = func_08C524CC(game, source);
     if (progress < float_of(0x3F666666u)) {
         func_08C52718(game, source, frame.at(0u), frame.at(4u), frame.at(8u));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B4F82Cu, func_08B4F82C, Word, (Game &game, Ptr<Vector4> object, 
 // Turns `code` into an answer (0, 1 and 2 go through their own library call, others are the answer themselves).
 // A non-negative answer is passed to 0x08C7A840 and its result returned; a negative one gives -9.
 GT_FUNCTION(0x08B77954u, func_08B77954, Word, (Game &game, u32 code)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 answer = code;
     // On code 1 the second argument of both calls is the caller's own, which stays in its register.
     if (code == 1u) {

@@ -26,7 +26,7 @@ constexpr u32 kToSymbol = 0x5Cu;  // symbol toSymbol(this) (into a 16-byte symbo
 GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_08A53814_3> argv)) {
     if (argc != 2u && argc != 3u) return;
     const bool array = argc == 3u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 type = frame.at(0x10u);
     const u32 structure_holder = frame.at(array ? 0x4u : 0xCu);
     const u32 symbol = frame.at(array ? 0x0u : 0x8u);

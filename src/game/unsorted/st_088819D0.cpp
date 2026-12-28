@@ -34,7 +34,7 @@ using namespace st_088819D0;
 // While bit 2 of self+0x16EC is set, 0x0886B120 and 0x0886BAEC on the second argument must both return 0, which clears the bit.
 // Returns 1 when nothing blocked and the word at self+0x16F0 is not negative, else 0.
 GT_FUNCTION(0x088819D0u, func_088819D0, Word, (Game &game, Ptr<Object_088819D0> self, Ptr<Object_0886AF24> owner)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (bit_field(self->f16EC, 2u, 1u) != 0u) {
         if (func_0886B120(game, pointer_cast<Object_0886B120>(owner)) != 0u || func_0886BAEC(game, pointer_cast<Object_0886B120>(owner)) != 0u) {
             return 0u;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08881D84u, func_08881D84, Void, (Game &game, Ptr<Object_0887E1B0> 
     const u32 flag = a2 & 0xFFu;
     u32 converted;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         converted = func_0888195C(game, a1);
     }
     func_08881D40(game, self, converted, flag);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08881D84u, func_08881D84, Void, (Game &game, Ptr<Object_0887E1B0> 
 
 // Returns what the virtual at +0x20 of the object at (self+0xC)+0x4C answers (second argument 0), or 0 when there is no object.
 GT_FUNCTION(0x08881FF0u, func_08881FF0, Word, (Game &game, Ptr<Object_0887E1B0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0889DD64> object = word(game, self->f0.fC + 0x4Cu);
     u32 result = 0u;
     if (object != 0u) result = call_virtual(game, object, 0x20u, {object, 0u}).v0;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08881FF0u, func_08881FF0, Word, (Game &game, Ptr<Object_0887E1B0> 
 // (out, unused, plane): builds a 4x4 frame of the plane (a, b, c, d) at `out`: two normalised directions taken from the matrix
 // with rows (1, -a/b, 0, 0), (0, -c/b, 1, 0), (0, -d/b, 0, 1), their cross product and the matrix's translation.
 GT_FUNCTION(0x08882E34u, func_08882E34, Void, (Game &game, Ptr<Object_0887F37C_1> out, u32 a1, Ptr<Vector4> plane)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 point = frame.at(0x0u);
     const u32 along_x = frame.at(0x10u);
     const u32 along_z = frame.at(0x20u);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08882E34u, func_08882E34, Void, (Game &game, Ptr<Object_0887F37C_1
 GT_FUNCTION(0x08883AE0u, func_08883AE0, Void, (Game &game, Ptr<Object_088737EC> self, u32 holder)) {
     u32 kind;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B4E648(game, self);
         if (holder == 0u) return;
         func_0886F8CC(game);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08883AE0u, func_08883AE0, Void, (Game &game, Ptr<Object_088737EC> 
 // as the shared pointer at self+0x4C/+0x50 and tells the handler. Returns self+0x16F4, or 0 when nothing was started.
 GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<u8> name, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (self->f16F4 != 0u) {
         return 0u;
     }
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> 
 // Resets the object: its two sub-blocks, the flags at +0x16EC, sixteen 38-byte records at +0x171C (ids -1) and four slots.
 GT_FUNCTION(0x08884314u, func_08884314, Void, (Game &game, Ptr<Object_088737EC> self)) {
     const u32 block = self + 0x130u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f48.f4 = 0u;
     self->f48.f8[0u] = 0u;
     func_088A0BD8(game, self + 0x54u, block, 0u, 0.0f);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08884314u, func_08884314, Void, (Game &game, Ptr<Object_088737EC> 
 GT_FUNCTION(0x08884C80u, func_08884C80, Void, (Game &game, Ptr<Object_088737EC> self, float step)) {
     u32 object;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const float sum = float_at(game, self + 0x15Cu) + step;
         const float rate = float_at(game, self + 0x160u);
         put_float(game, self + 0x15Cu, sum);
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08884EB4u, func_08884EB4, Void, (Game &game, Ptr<Object_088737EC> 
 // Looks through the entries of resource 0x1F4 of the archive at +0x40 for the one named like the string at +0x188 and keeps
 // it at +0x18C. Returns 0 (untouched v0 without an archive).
 GT_FUNCTION(0x0888531Cu, func_0888531C, Void, (Game &game, Ptr<Object_088737EC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088853F0_1> archive = self->f38.f8[0u];
     if (archive == 0u) return;
     const Ptr<Object_089F09EC_1> wanted = address_of(self->f188);

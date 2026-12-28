@@ -15,7 +15,7 @@ using namespace structured;
 
 // Constructor of `self`: base class, vtable, a new 0xC0-byte member at +0xC and, at +0x10, the address of a lazily initialised static.
 GT_FUNCTION(0x088710DCu, func_088710DC, Void, (Game &game, Ptr<Object_08870210> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = 0x08CBF948u;
 

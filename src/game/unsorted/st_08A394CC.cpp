@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A3A4CCu, func_08A3A4CC, Void, (Game &game, Ptr<Object_08A3A480> 
         func_08A3A480(game, object, f0);
         return;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ABCC1C> handle = object->f18;
     if (handle != 0u) {
         object->f18 = 0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A3A4CCu, func_08A3A4CC, Void, (Game &game, Ptr<Object_08A3A480> 
 // new one with mode a1 and flag a2 (byte), fading in over that time if positive; f12 is the scale.
 GT_FUNCTION(0x08A3A520u, func_08A3A520, Void, (Game &game, Ptr<Object_08A3A480> object, u32 mode, u32 a2, float scale)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ABC92C> source = object->f14;
     if (source == 0u) return;
     func_08A3A4CC(game, object, object->f28);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A3A520u, func_08A3A520, Void, (Game &game, Ptr<Object_08A3A480> 
 
 // Releases the source at +0x14 of the object (a0): stops its handle at once, passes the source to 0x08ABC92C and clears it.
 GT_FUNCTION(0x08A3A6FCu, func_08A3A6FC, Void, (Game &game, Ptr<Object_08A3A480> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ABC92C> source = object->f14;
     if (source == 0u) return;
     func_08A3A4CC(game, object, 0.0f);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A3A6FCu, func_08A3A6FC, Void, (Game &game, Ptr<Object_08A3A480> 
 
 // Replaces the source at +0x14 of the object (a0) with the one 0x08ABC844 makes from a1 and a2.
 GT_FUNCTION(0x08A3A73Cu, func_08A3A73C, Void, (Game &game, Ptr<Object_08A3A480> object, u32 data, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A3A6FC(game, object);
     object->f14 = func_08ABC844(game, data, value);
 }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A3A88Cu, func_08A3A88C, Word, (Game &game)) {
 // +0x34 built by 0x08A76AA0.
 GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, Ptr<Object_08A3A480> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
         object->f0 = 0x08CBB9A0u;
         object->f1C = 0xFFFFFFFFu;

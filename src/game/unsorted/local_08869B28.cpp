@@ -17,7 +17,7 @@ using namespace structured;
 
 // Under the lock of `self`: finds an object (key, subkey) in the table at self+0x1B0 and sets `angle` on the part reached through it.
 GT_FUNCTION(0x08869B28u, func_08869B28, Void, (Game &game, Ptr<Object_08869B28> self, Ptr<u8> key, Ptr<u8> subkey, float angle)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, self);
     const u32 object = func_0886A020(game, address_of(self->f1B0), key, subkey);
     if (object != 0u) {
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08869B28u, func_08869B28, Void, (Game &game, Ptr<Object_08869B28> 
 
 // Releases the shared pointer at this->+4: drops the strong count, disposes on zero, drops the weak count, destroys on zero.
 GT_FUNCTION(0x0889A4F0u, func_0889A4F0, Void, (Game &game, Ptr<Object_08899E34> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BACAE8> shared = self->f4;
     if (shared == 0u) return;
     if (!count_down(game, shared + 4u)) return;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A65658u, func_08A65658, Void, (Game &game, Ptr<Object_08A63714> 
 // Shuts down the object by the state at +0. 1: 0x08C7A8D0 then 0x08C7A8C8 on the handle at +0x10, if any.
 // 2: 0x08C7B1E0 on the word at +0xC when the byte at +4 is set, and that byte is cleared. Other states do nothing.
 GT_FUNCTION(0x08B2EE2Cu, func_08B2EE2C, Word, (Game &game, Ptr<Object_08B2EDD4> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = object->f0;
     if (state == 1u) {
         const u32 current = object->f10;

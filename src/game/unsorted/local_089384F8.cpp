@@ -21,7 +21,7 @@ namespace {
 
 // Under the lock `key`, gives the node at self + offset when it exists and its word at +4 is not zero, else 0.
 u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, key);
     const u32 node = word(game, self + offset);
     u32 result = 0u;
@@ -34,7 +34,7 @@ u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
 
 // Constructor: stores the table 0x08CC67E8, builds the member at +0x28 and clears the fields (+8 is -1). Returns -1.
 GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089382B0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC67E8u;
     func_08939FA4(game, address_of(self->f28));
     self->f8 = 0xFFFFFFFFu;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089382B0> 
 // Blends the records of `index` (+0x48 of func_089551B0's, +0xCC of func_08955300's) by the progress of func_089559C4 plus `offset`,
 // and hands the owner's +0x520 and the blend to func_08960FD4 of the object at +0xC.
 GT_FUNCTION(0x08956650u, func_08956650, Float, (Game &game, Ptr<Car> self, u32 index, float offset)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float progress = func_089559C4(game, self) + offset;
     const Ptr<CarRecord> target = self->record;
     const Ptr<Object_08956650_record> record = func_089551B0(game, self);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08999970u, func_08999970, Word, (Game &game, u32 self)) {
 // std::string-style append of `count` copies of `character`: `self`->+0 is the data pointer, the word at -0xC of it its capacity.
 // A count over 0x3FFFFFFC raises the length error; an exact fit does nothing.
 GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, Ptr<u32> self, u32 count, u32 character)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 capacity = word(game, *self - 0xCu);
     if (count > 0x3FFFFFFCu) func_08B5ADDC(game, 0x08C9FFE4u);
     if (capacity < count) {

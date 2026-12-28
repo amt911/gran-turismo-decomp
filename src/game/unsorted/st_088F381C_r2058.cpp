@@ -60,7 +60,7 @@ GT_FUNCTION(0x08907634u, func_08907634, Void, (Game &game, Ptr<Object_08907634> 
 // the two parameters 0x08908260 writes at sp+0 and sp+4 (path+0x20, the control array a2). Each leaf asks 0x0890835C;
 // an accepted one stores its offset at out+0x34 (a0) and returns 1; 0 when the list is exhausted.
 GT_FUNCTION(0x08908A14u, func_08908A14, Word, (Game &game, Ptr<Object_088D2D10_1> out, Ptr<Object_08900DE8> path, Ptr<float> control)) {
-    Frame frame(game, 0x4F0u);
+    GT_FRAME(0x4F0u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{21u, 0x4D4u}, {22u, 0x4D8u}, {20u, 0x4D0u}, {31u, 0x4DCu}, {19u, 0x4CCu}, {18u, 0x4C8u},
                        {17u, 0x4C4u}, {16u, 0x4C0u}});

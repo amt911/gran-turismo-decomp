@@ -42,7 +42,7 @@ using namespace st_089AA1C0;
 // Object (argument 0), rows of 8-byte entries (1), row count (2), a value for 0x08B4AC54 (3), a holder (4), a scale (float 0): draws the
 // count - 1 strips between adjacent rows with 0x089A9E58, between virtual +0x150 and virtual +0x154.
 GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089A90B4_1> rows, u32 count, u32 value, Ptr<Object_089AA1C0_4> holder, float scale)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_089E4BC4> resource = holder->f0;
     put(game, frame.at(0x30u), 0u);  // the block to draw with
     if (resource != 0u) {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1
 // Grows the rectangle at bounds (a0: x, y, width, height) to contain the box each node of the list at owner (a1) + 0xF4
 // reports through 0x0896A35C; returns bounds.
 GT_FUNCTION(0x08A00D00u, func_08A00D00, Word, (Game &game, Ptr<Vector4> bounds, Ptr<Object_08808D54> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     bounds->x = 0.0f;
     bounds->y = 0.0f;
     bounds->z = 0.0f;

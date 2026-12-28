@@ -23,7 +23,7 @@ void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object,
 // and the two word pairs at a2 / a3 stored at +0x14/+0x18 and +0x1C/+0x20, is put in a frame slot, handed to 0x08A5D414 and
 // 0x08A7C5C8(a0, slot copy) and the copy released with 0x08A5B9EC.
 void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first_pair, u32 second_pair, u32 vtable) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 second_low = word(game, second_pair);
     const u32 first_low = word(game, first_pair);
     const u32 second_high = word(game, second_pair + 4u);
@@ -45,7 +45,7 @@ void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first
 // is called on the base, the member pointer at this+0x1C/+0x20 on its result, `parse(sp, result)` turns that into a frame
 // object, the slot is assigned from it when it is not the frame itself, and the frame object is released.
 u32 member_pair_call(Game &game, u32 self, u32 slot, u32 base_pointer, u32 parse) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = word(game, self + 0x18u);
     const u32 base = word(game, base_pointer);
     const u32 pointer = word(game, self + 0x14u);

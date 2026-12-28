@@ -101,7 +101,7 @@ GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, Ptr<Object_0888B1F8> 
     u32 result = 0u;
     const u32 given_mode = a4 & 0xFFu;
     const u32 flag = a5 & 0xFFu;
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     put(game, frame.at(0xA0u), key);
     put(game, frame.at(0xA4u), given_count);
     put(game, frame.at(0xA8u), given_mode);

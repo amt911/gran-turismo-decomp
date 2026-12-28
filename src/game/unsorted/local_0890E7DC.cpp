@@ -20,7 +20,7 @@ inline float ordered_add(float first, float second) { return std::isnan(first) ?
 // Subdivides the line from (left, top) to (right, bottom) into as many pieces as the smaller scaled extent allows
 // (one per 64 units of the wider extent), calling func_08B55218 for each piece from start to end along the second axis.
 void subdivide_pairs(Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float scale = 0.015625f;
     const float width = right - left;
     const float height = end_u - start_u;

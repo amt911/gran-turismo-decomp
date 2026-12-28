@@ -24,7 +24,7 @@ static void drop_reference_875(Game &game, u32 object, u32 offset) {
 GT_FUNCTION(0x08B939A8u, func_08B939A8, Void, (Game &game, Ptr<u32>, Ptr<Object_0886A804> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0886A804(game, object);
     }
     func_08B64654(game, object);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B9A594u, func_08B9A594, Word, (Game &game, Ptr<u32> a0, u32 last
 // Destructor: sets the class table, destroys the member at +4 through 0x0887C8E8, sets the base table and passes itself to 0x08B64654.
 GT_FUNCTION(0x08B9AE20u, func_08B9AE20, Void, (Game &game, Ptr<Object_0887CA00> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CBFF08u;
         func_0887C8E8(game, address_of(object->f4));
         object->f0 = 0x08CD7118u;

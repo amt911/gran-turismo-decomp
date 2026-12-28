@@ -95,7 +95,7 @@ GT_FUNCTION(0x0886B7DCu, func_0886B7DC, Word, (Game &game)) {
 
 // Returns the word that 0x08B1FE38 points at for the object held at argument 0 + 4.
 GT_FUNCTION(0x0886BC5Cu, func_0886BC5C, Word, (Game &game, Ptr<Object_0886BC5C> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0886BC5C_result_v2> result = func_08B1FE38(game, self->f4, a1);
     return result->f0;
 }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0886BC5Cu, func_0886BC5C, Word, (Game &game, Ptr<Object_0886BC5C> 
 // (target, out, text): splits "before.after:rest" and asks 0x0886B9A4(target, before, after) for an object, whose virtual +0x28
 // gets (object, out, rest or 0 when there is no ':'). Returns that answer, or 0 without text or object.
 GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> target, Ptr<Object_0886CBE8_1> out, u32 text)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     u32 result = 0u;
     if (text == 0u) {
         return result;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> 
 // takes +0x10; otherwise it is interpolated from +8 to +0x10 by the (optionally cosine-eased) ratio raised through 0x08B67720.
 GT_FUNCTION(0x08872054u, func_08872054, Void, (Game &game, Ptr<Object_08872054> a0, float step)) {
     const Ptr<Object_08872054_block> block = address_of(a0->f24);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float upper = block->f1C;
     const float lower = block->f14;
     if (lower <= upper) {
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08872054u, func_08872054, Void, (Game &game, Ptr<Object_08872054> 
 // Destructor (vtable 0x08CBFA98): 0x088740A8 on the block at +0x0C, the owner at +0x10 releases it, then 0x08B64654(object).
 GT_FUNCTION(0x088741E4u, func_088741E4, Void, (Game &game, Ptr<Object_088738E8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088737EC> held = object->fC;
         object->f0 = 0x08CBFA98u;
         func_088740A8(game, held);

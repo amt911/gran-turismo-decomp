@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 u32 test_then_act(Game &game, u32 a0, u32 a1, u32 inner) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 s0 = word(game, a1);
     if (s0 == 0u) {
         low_word_before(game, 0u);

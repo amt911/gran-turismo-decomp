@@ -15,7 +15,7 @@ using namespace structured;
 // Same body as 0x08902C00 (a0 = output pair, a1 = object, a2/a3/t0 = three geometry structs): measures the gap through
 // 0x08905594 and the 0x08B4xxxx vector helpers, writes (length, wrapped distance or -1) to the output and returns it.
 GT_FUNCTION(0x08905000u, func_08905000, Void, (Game &game, Ptr<Object_08905000> output, Ptr<Object_08903350> object, Ptr<Object_08905000_2> first, Ptr<Object_08905000_3> second, Ptr<Object_08905000_4> third)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 record = frame.at(0x48u);
 
     const u32 first_hit = func_08905594(game, record, first, address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);

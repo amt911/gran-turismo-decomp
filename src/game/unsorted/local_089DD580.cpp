@@ -12,7 +12,7 @@ namespace {
 
 // Builds a temporary holder, attaches it by mode (0: first callback and transfer, 1: second callback), then destroys it.
 u32 bind_by_mode(Game &game, u32 target, u32 source, u32 mode, u32 argument, u32 attach_first, u32 attach_second) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     func_089DB3B4(game, slot, source);
     if (mode == 0u) {

@@ -24,7 +24,7 @@ using namespace structured;
 // name is matched with 0x0886A950(found, name); on a hit (or without a name) the tail call 0x0886B9A4(owner, name, qualifier)
 // does the work, and when nothing matched v0 is the found pointer.
 GT_FUNCTION(0x088756F0u, func_088756F0, Word, (Game &game, Ptr<Object_088756F0> owner, Ptr<u8> name_argument, Ptr<u8> qualifier_argument)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<u8> name = name_argument;
     Ptr<u8> qualifier = qualifier_argument;
     if (name != 0u && *name == 0u) name = 0u;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088756F0u, func_088756F0, Word, (Game &game, Ptr<Object_088756F0> 
 // Destructor of this: sets its vtable, frees the block at +0xC, calls vtable slot 4 of the object at +8, destroys the array
 // at +4 from its last 0x7C-byte element to its first and frees its header, then tail-calls 0x08B64654(this).
 GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC27E8u;
     const Ptr<s8> block = self->fC;
     if (block != 0u) func_08B61FC0(game, block);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> 
 
 // Initialises the object at `self`: sets its vtable and field pointers, constructs four entries and two holders, then clears +0x7C.
 GT_FUNCTION(0x08A9DB10u, func_08A9DB10, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = 0x08CD48C0u;
     self->fC.f10 = self + 0x10u;

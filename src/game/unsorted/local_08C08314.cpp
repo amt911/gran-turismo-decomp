@@ -17,7 +17,7 @@ namespace {
 // before 0x08A7C5C8, because 0x08A69B3C / 0x08A98220 / 0x08A69D68 get &temp (sp+8) and may write past it. The C keeps
 // self in the frame too, so the reload sees what the original sees.
 void make_holder_self_reload(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), self);  // sw a0, 0x10(sp)
     const u32 temporary = frame.at(8u);  // s0 = sp + 8
     const u32 slot = frame.at(4u);       // s4 = sp + 4

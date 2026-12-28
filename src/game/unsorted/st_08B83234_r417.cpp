@@ -17,7 +17,7 @@ GT_FUNCTION(0x08B853DCu, func_08B853DC, Word, (Game &game, Ptr<Object_08B8522C> 
     const Ptr<Object_08B853DC_object> object = a0->f14.f0[0u];
     u32 target;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object == 0u) gt_core_null_object_check(game);
         target = object->f0->f18;
     }

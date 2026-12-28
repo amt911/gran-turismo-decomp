@@ -27,7 +27,7 @@ using namespace st_08B78808;
 
 // Measures the string in argument 0, keeps {string, length, {&string, 1, length}} on the stack and runs 0x08B79074(argument 1, &record).
 GT_FUNCTION(0x08B78808u, func_08B78808, Void, (Game &game, u32 text, Ptr<Object_08B6197C_1> destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(0u), text);
     const u32 length = gt_libc_strlen(game, text);
     put(game, frame.at(4u), length);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B78808u, func_08B78808, Void, (Game &game, u32 text, Ptr<Object_
 // fseeko of the C library: (reent, FILE, offset, whence). Moves inside the read buffer when it can, otherwise seeks the file
 // (block-aligned for optimized streams). Returns 0, or -1 with errno in the reent.
 GT_FUNCTION(0x08B789A4u, func_08B789A4, Word, (Game &game, Ptr<u32> reent, Ptr<Object_08B6197C_1> file, u32 offset, u32 whence)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
 
     if (Ptr<Object_08B789A4_given>(func_08B796C4(game))->f38 == 0u) {
         const Ptr<Object_08B35E30> current = func_08B796C4(game);
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08B79998u, func_08B79998, Word, (Game &game, Ptr<u8> start, u32 a1
 // Removes the key at object+0x37C from the chain of 32-bucket tables at 0x08D72D1C, between 0x08C7A888 and 0x08C7A8A8 (lock and
 // unlock by their shape). Returns the key, or -1 when no table holds it.
 GT_FUNCTION(0x08B7A0A8u, func_08B7A0A8, Word, (Game &game, Ptr<Object_08B35E30> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 key = object->f37C;
     const u32 owner = call_address(game, 0x08C7A888u, {object}).v0;
     const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08B7C9E4u, func_08B7C9E4, Word, (Game &game, Ptr<u8> string, u32 c
     if (character == 0u) {
         return func_08B7BA50(game, string, character);
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<u8> position = string;
     Ptr<Object_08B7C9E4_found> last = 0u;
     while (true) {
@@ -321,7 +321,7 @@ GT_FUNCTION(0x08B7E820u, func_08B7E820, Word, (Game &game, u32 destination, u32 
 
 // Calls 0x08B80668(a0, a1, scratch) with a stack buffer as the third argument.
 GT_FUNCTION(0x08B807B8u, func_08B807B8, Word, (Game &game, u32 first, Ptr<u8> second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return func_08B80668(game, first, second, frame.at(0u));
 }
 

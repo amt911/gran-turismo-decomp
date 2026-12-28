@@ -20,7 +20,7 @@ GT_FUNCTION(0x08875F1Cu, func_08875F1C, Void, (Game &game, Ptr<Object_08875974> 
     const Ptr<Object_08875F1C_entries> entries = address_of(self->f82C);
     u32 remaining;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 count = entries->f0;
         remaining = count;
         if (count != 5u) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08875F1Cu, func_08875F1C, Void, (Game &game, Ptr<Object_08875974> 
 GT_FUNCTION(0x088829A0u, func_088829A0, Void, (Game &game, Ptr<Object_088829A0> self)) {
     u32 block;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         for (u32 offset = 0x40u; offset != 0x4Cu; offset += 4u) {
             const u32 object = word(game, self + offset);
             if (object == 0u) continue;

@@ -43,7 +43,7 @@ using namespace st_08B0BCBC_r2219;
 // Unpacks an archive (object a0, source a1) into directory a3, naming entries under a2, through a buffer of t0 bytes.
 // v0 = 1 when every entry went through, 0 when the archive did not open, an entry aborted or one failed.
 GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> object, u32 source, u32 prefix, u32 root, u32 buffer_size)) {
-    Frame frame(game, 0x520u);
+    GT_FRAME(0x520u);
     const u32 chunk = frame.at(0x0u);
     const u32 request = frame.at(0x8u);
     const u32 path = frame.at(0x10u);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
 // (or both keys zero); 0x08B33A24 always releases. The handle (or its release answer, or 0x80020324 on a mismatch) goes
 // to the output word when given. Returns the read value when 0x08B33D3C's answer is non-negative, else 0.
 GT_FUNCTION(0x08B33F44u, func_08B33F44, Word, (Game &game, Ptr<u8> source, u32, u32 key_a, u32 key_b, u32 flag_t0, u32 flag_t1, Ptr<Object_08B33F44_6> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 result = 0u;
     const u32 handle = func_08B33C0C(game, source, 1u, 0u);
     u32 stored = handle;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08B33F44u, func_08B33F44, Word, (Game &game, Ptr<u8> source, u32, 
 // Parses with 0x08B38A84 / 0x08B38A14 from the reader a0 into the out-words a1 and a2, cleared first. Without a comma token
 // the first out-word is copied to the second and passed on to 0x08B388FC. Returns 5 for a closing 0x7D token, else 0xE.
 GT_FUNCTION(0x08B38B40u, func_08B38B40, Word, (Game &game, Ptr<Object_08B388FC> reader, Ptr<Object_08B38B40_1> first_out, Ptr<Object_08B38B40_2> second_out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     first_out->f0 = 0u;
     second_out->f0 = 0u;
     u32 status = 0xEu;

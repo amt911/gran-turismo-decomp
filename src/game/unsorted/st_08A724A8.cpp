@@ -27,7 +27,7 @@ GT_FUNCTION(0x08A73040u, func_08A73040, Word, (Game &game)) {
 // the object at *a3 (virtual slot 0x38) through 0x08B67720; f20 (the number) is spilled at sp+0x20 and restored into f0 at the end.
 GT_FUNCTION(0x08A738A8u, func_08A738A8, Word, (Game &game, Ptr<Object_08A738A8> holder, u32 target, u32, Ptr<Object_08A738A8_3> other)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float number = static_cast<float>(holder->f14);
     put_float(game, frame.at(0x20u), number);
     const u32 object = other->f0;

@@ -20,7 +20,7 @@ using namespace structured;
 // for ordinary kinds, appends a 16-byte entry to the list at +0x98. Returns 1 only when that entry did not fit and the mode is not 0x200.
 GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const float extra_width = self->f64;
     const u32 kind = info->f0;
 
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, Ptr<Object_08A75ED8> 
     const Ptr<Object_08808608> begin = range->f0;
     Ptr<Object_08808608> tail_end = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         u32 end = range->f4;
         const u32 count = static_cast<u32>(signed_of(end - begin) >> 2);

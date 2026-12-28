@@ -48,7 +48,7 @@ using namespace st_08AD8294;
 // (list, wanted, out): steps through `list` with 0x08AD8754, decoding each name with 0x08AD85F0 until one equals `wanted`;
 // that decoded value goes to 0x08B7BB6C(out, value) and the result is 1. Returns 0 when there is no match.
 GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, Ptr<s8> cursor, Ptr<u8> wanted, u32 out)) {
-    Frame frame(game, 0x820u);
+    GT_FRAME(0x820u);
     if (cursor == 0u) {
         return 0u;
     }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, Ptr<s8> cursor, Ptr<u
 GT_FUNCTION(0x08AD9FF0u, func_08AD9FF0, Void, (Game &game)) {
     constexpr Ptr<Object_08AD9FF0_state> state = 0x08D405FCu;
     constexpr Ptr<Object_08AD9FF0_list> list = 0x08D40600u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 active = state->f0;
     if (active == 0u) {
         return;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AD9FF0u, func_08AD9FF0, Void, (Game &game)) {
 // Releases a reference to the entry `id` (and then to each parent id at +0x12): when its count at +0x10 runs out the node goes to
 // the free list at 0x08D40610, its block at +0x18 is freed and its callback at +0x44 runs.
 GT_FUNCTION(0x08ADA528u, func_08ADA528, Void, (Game &game, u32 id)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (true) {
         const Ptr<Object_08ADA528_node> node = func_08AD9E74(game, id, 0x08C90C44u);
         if (node == 0u) break;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08ADA528u, func_08ADA528, Void, (Game &game, u32 id)) {
 // (id, offset, destination, length): when the entry `id` exists, copies `length` bytes from `offset` in pieces limited by
 // 0x08ADAB7C, each found by 0x08ADAA34. Returns the number of bytes copied.
 GT_FUNCTION(0x08ADADC8u, func_08ADADC8, Word, (Game &game, u32 id, u32 offset, u32 destination, s32 length, u32, u32, u32, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     s32 done = 0;
     if (func_08AD9E74(game, id, 0x08C90CE4u) != 0u) {
         while (done < length) {
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08ADADC8u, func_08ADADC8, Word, (Game &game, u32 id, u32 offset, u
 // Sets the flag byte +0x17 of the entry `id`: 0 when another flagged entry of the list at 0x08D40604 (other than its parent)
 // overlaps its range [+0x1C, +0x1C + +0x20), otherwise 1. Returns the flag, or 0 when there is no entry.
 GT_FUNCTION(0x08ADB138u, func_08ADB138, Word, (Game &game, u32 id)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADB138_record> record = func_08AD9E74(game, id, 0x08C90D30u);
     if (record == 0u) {
         return 0u;

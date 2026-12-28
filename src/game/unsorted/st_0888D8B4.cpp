@@ -29,7 +29,7 @@ using namespace st_0888D8B4;
 // +0x618 of *(self->+4) and runs virtual slot 0x70 with (self, second, &key, 1, 0, 0).
 GT_FUNCTION(0x0888D8B4u, func_0888D8B4, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 second, Ptr<u16> keys, u32 count)) {
     if (signed_of(count) <= 0) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (u32 index = 0u; index != count; ++index) {
         const u32 key = keys[index];
         const Ptr<Object_0888D8B4_entry> entry = func_088DA788(game, self->f4, key);

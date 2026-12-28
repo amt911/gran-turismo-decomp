@@ -24,7 +24,7 @@ using namespace structured;
 
 // Checks a stored checksum: 1 when the byte-swapped word at a0 equals the crc32 of the a2 (t0) bytes at a3, else 0.
 GT_FUNCTION(0x0890AE00u, func_0890AE00, Word, (Game &game, Ptr<Object_0890AE00> checksum, Ptr<u8> a1, u32 a2, Ptr<u8> data, u32 length)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 stored = checksum->f0;
     const u32 seed = gt_game_crc32(game, 0u, a1, a2);
     const u32 crc = gt_game_crc32(game, seed, data, length);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0890B19Cu, func_0890B19C, Void, (Game &game, u32 mode, u32 priorit
     const Ptr<Object_08BDA574> block = 0x08CDD7E8u;
     const Ptr<Object_08BDA4F0> member = address_of(block->f8);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08BDABCC(game, pointer_cast<Object_08BDABCC>(block), member, 0u);
     }
     func_08BDA64C(game, block, member, block);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x0890B19Cu, func_0890B19C, Void, (Game &game, u32 mode, u32 priorit
 // Destructor-like cleanup of the object in a0: drops the shared block at +0x100, then releases the six (value, owner)
 // pairs from +0x28 down to +0, calling the owner's virtual +0 with the value and clearing both words.
 GT_FUNCTION(0x0890B62Cu, func_0890B62C, Void, (Game &game, Ptr<Object_0890B3D0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0890B3D0(game, self);
     release_block(game, self->f100);
     for (u32 offset = 0x28u; offset != 0u; offset -= 8u) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0890B62Cu, func_0890B62C, Void, (Game &game, Ptr<Object_0890B3D0> 
 // key {object+0xC8, object+0xB8} in the table 0x08CA1784.
 GT_FUNCTION(0x0890EF6Cu, func_0890EF6C, Word, (Game &game, Ptr<Object_0890EF6C> out, Ptr<Object_0890EF6C_1> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 field_B8 = object->fB8;
     const u32 either = field_B8 | object->fBC;
     if (either == 0u) {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x0890EF6Cu, func_0890EF6C, Word, (Game &game, Ptr<Object_0890EF6C> 
 // Updates the state in a0 from the source object in a2 and pushes it to the target in a1: on a new source value (or a
 // negative byte +0x28) resets the parameters at +8..+0x14, then hands the source's three vectors and +8 to the target.
 GT_FUNCTION(0x0890FAD0u, func_0890FAD0, Void, (Game &game, Ptr<Object_0890F90C> object, Ptr<Object_0890F664_1> target, u32 source, float f0)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 value = call_virtual(game, source, 0x24u, {source}, {f0}).v0;
     const s32 state = object->f28;
     const u32 previous = object->f80;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0890FC28u, func_0890FC28, Void, (Game &game, Ptr<Object_0890F90C> 
     float factor = 2.0f;
     float last = 10.0f;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 node = call_virtual(game, source, 0xCu, {source, 0u, 0u}).v0;
         if (node != 0u) {
             if (signed_of(call_virtual(game, node, 8u, {node}).v0) > 0) {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0890FC28u, func_0890FC28, Void, (Game &game, Ptr<Object_0890F90C> 
 // Pushes the 3-float sample slot of the history at a1 (count byte +0x1AC, capped at 0x80; 12-byte entries at +0x1B0) and
 // writes to the vector a0 the average: sums the entries from the top down while shifting them up one. Returns a0.
 GT_FUNCTION(0x08911594u, func_08911594, Void, (Game &game, Ptr<Object_08911594> sum, Ptr<Object_08911594_1> history)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 top = static_cast<s32>(history->f1AC);
     s32 count = top + 1;
     u32 stored = static_cast<u32>(count) & 0xFFu;
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08911594u, func_08911594, Void, (Game &game, Ptr<Object_08911594> 
 // Calls 0x08911D88(a0, a1, a2), then tail-calls virtual +8 of the object *a1 with (object, 0, a2) when there is one.
 GT_FUNCTION(0x08911F48u, func_08911F48, Void, (Game &game, Ptr<Object_08911D88> a0, Ptr<Object_08911D88_1> holder, u32 extra)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08911D88(game, a0, holder);
     }
     const Ptr<Object_08911D88_answer> object = holder->f0;
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08911F48u, func_08911F48, Void, (Game &game, Ptr<Object_08911D88> 
 GT_FUNCTION(0x089167E8u, func_089167E8, Word, (Game &game, Ptr<Object_089164E8> object)) {
     const u32 lock = object + 0x38u;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         if (object->f4 == 0u) {
             return 0u;
         }
@@ -241,7 +241,7 @@ GT_FUNCTION(0x089167E8u, func_089167E8, Word, (Game &game, Ptr<Object_089164E8> 
 
 // Resets the object in a0: 0x0890B2F4 on its member at +4, then clears the byte +0x14 and the word +0x10.
 GT_FUNCTION(0x08916A50u, func_08916A50, Void, (Game &game, Ptr<Object_08916A50> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0890B2F4(game, address_of(object->f4));
     object->f14 = 0u;
     object->f10 = 0u;

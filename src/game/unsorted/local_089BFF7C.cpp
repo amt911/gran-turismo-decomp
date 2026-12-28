@@ -22,7 +22,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 // 0x089BFF7C: the same wrapper, reading through func_089BF228.
 GT_FUNCTION(0x089BFF7Cu, MMovieFace_getEndPts, Word, (Game &game, u32 a0, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_089BF1B0> object = produce(game, 0x089BEE4Cu, frame.at(0u), 0x08CA5EB4u);

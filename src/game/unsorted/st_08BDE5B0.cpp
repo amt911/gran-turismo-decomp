@@ -17,7 +17,7 @@ using namespace structured;
 // skips its copy and still advances by 0x40. Returns the v0 of the last call (0x08CD0000 when no copy was made).
 GT_FUNCTION(0x08BE84CCu, func_08BE84CC, Void, (Game &game, u32 dest, u32 count, Ptr<Object_08BE84CC_2> source)) {
     const u32 vtable = 0x08CCFC90u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 index = 0u;
     do {

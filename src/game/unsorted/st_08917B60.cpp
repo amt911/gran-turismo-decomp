@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, Ptr<Object_0888E77C_2> object, Ptr<Object_08865F04_2> given_argument)) {
     bool tail = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (func_08917888(game, object) != 1u) {
             if (func_08917898(game, object) != 1u) {
                 if (static_cast<s32>(call_virtual(game, object, 0x24u, {object, 0u}).v0) < 0) return;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, Ptr<Object_0888E77C_2
     u32 mode = 0u;
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (func_08917888(game, self) != 0u) {
             if (index >= 0xFu) {
                 mode = 3u;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, Ptr<Object_089382B0> 
         gt_libc_memcpy(game, dst, source_word + mask * count, count);
         return;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_memcpy(game, dst, source_word + mask * count, count);
     const s32 total = signed_of(count);
     Ptr<u8> src = bitmap + static_cast<u32>(total / 8);

@@ -19,7 +19,7 @@ using namespace structured;
 // Draws the list item index of self with a state chosen from forced (low byte of a2) and object, calls func_0894D9D0 with
 // record (t0) passed as the extra argument, then calls func_088A24D0 and tail-calls func_088A258C.
 GT_FUNCTION(0x088A25A8u, func_088A25A8, Word, (Game &game, Ptr<Object_08891080_2> self, u32 index, u32 forced, Ptr<Object_088A25A8_3> object, u32 first, u32 second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 forced_byte = forced & 0xFFu;
     u32 state = 0u;
     Ptr<Object_08940218_1> extra = 0u;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x088A25A8u, func_088A25A8, Word, (Game &game, Ptr<Object_08891080_2
 // owner into out[0..1] (func_08BE476C), and when name != 0 creates the named text record into out[2..3] (func_08BE449C).
 GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> out, u32 owner, Ptr<Object_08963814_2> request)) {
     constexpr u32 kControlVtable = 0x08CC2FA8u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 size = request->f0;
     const u32 name = request->f4;
     out->f0 = 0u;

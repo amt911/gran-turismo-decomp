@@ -19,7 +19,7 @@ namespace {
 // Resolves an object through the member-function pointer at self+0x14/+0x18 applied to *holder_slot, asks it for a float through the
 // member-function pointer at self+0x1C/+0x20, wraps the float in a temporary holder and assigns that holder to target.
 u32 call_member_float(Game &game, u32 self, u32 target, u32 holder_slot) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjustment = word(game, self + 0x18u);
     const u32 holder = word(game, holder_slot);
     u32 function = word(game, self + 0x14u);

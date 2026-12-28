@@ -27,7 +27,7 @@ float dot3(float a0, float b0, float a1, float b1, float a2, float b2) {
 // product (left columns 4 apart, right rows 0x10 apart) is built with the asm's three-term dot, then 0x08C467DC fills the
 // second operand at sp+0xC0 from word(word(sp+0x74)) and the product of that with the first one is written to a1.
 GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> object, u32 out, Ptr<Object_08AFD67C> a2)) {
-    Frame frame(game, 0x150u);
+    GT_FRAME(0x150u);
     const u32 product_target = frame.at(0x9Cu);
 
     const Ptr<Object_08AFD67C> source = func_08C45EC0(game, a2);

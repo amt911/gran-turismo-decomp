@@ -20,7 +20,7 @@ struct EscapeStrings {
 };
 
 u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     call_virtual(game, object, 0xCu, {frame.at(4), object});
     u32 text = word(game, frame.at(4));
     func_08B85EB8(game, out, strings.quote, frame.at(1));

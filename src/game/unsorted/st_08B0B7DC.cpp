@@ -20,7 +20,7 @@ using namespace structured;
 // Answers 0 when a slot answers 0 (a +0x24 failure skips +0x28 but still runs +0x2C), else 1.
 GT_FUNCTION(0x08B0DAB8u, func_08B0DAB8, Word, (Game &game)) {
     constexpr u32 kHead = 0x08D7734Cu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08B0DAB8_node> node = word(game, kHead); node != 0u; node = node->f0) {
         const u32 object = node->f4;
         if (call_virtual(game, object, 0x1Cu, {object}).v0 == 0u) {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B0DAB8u, func_08B0DAB8, Word, (Game &game)) {
 // Destroys the object in field +0x90 of `self` (0x08B2E28C) and clears the field; v0 keeps the old pointer unless the callee changes it.
 GT_FUNCTION(0x08B103ECu, func_08B103EC, Word, (Game &game, Ptr<Object_08B103EC> self)) {
     Ptr<u32> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u32> object = self->f64.f2C.f0;
     result = object;
     if (object != 0u) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B103ECu, func_08B103EC, Word, (Game &game, Ptr<Object_08B103EC> 
 GT_FUNCTION(0x08B10F7Cu, func_08B10F7C, Void, (Game &game, Ptr<Object_08B10F7C> self)) {
     if (u8_at(game, 0x08D47494u) == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34888(game, 0x08D47468u);
         func_08B1FCD4(game, 0x08D4745Cu, address_of(self->f4));
     }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) 
     if (kind == 1u) {
         if (code != 0xFFFFu) return;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             func_08B28D34(game, 0x08D47468u);
         }
         func_08C4C85C(game, 0x08D4745Cu);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) 
     if (kind != 0u) return;
     if (code != 0xFFFFu) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, 0x08D4745Cu, 0x08CD7D50u);
         func_08B1FD74(game, 0x08D4745Cu);
     }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) 
 // at +0x58, +0x4C and +0x40 sets the 0x08CD7C98 vtable and runs 0x08B1FD74; tails 0x08B28BE0(self + 0x14).
 GT_FUNCTION(0x08B11918u, func_08B11918, Void, (Game &game, Ptr<Object_08B11830> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD7CA8u;
         func_08B10F7C(game, pointer_cast<Object_08B10F7C>(self));
         func_08B28BE0(game);

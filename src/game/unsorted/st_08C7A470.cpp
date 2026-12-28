@@ -18,7 +18,7 @@ using namespace structured;
 // Sets the vtables, builds the file buffer at +0xC and opens the file; on failure bit 2 (failbit) is added to the state.
 GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> stream, u32 name, u32 mode)) {
     const Ptr<Object_08C78724> ios = address_of(stream->fB0);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     func_08B65660(game, pointer_cast<Object_08B6534C>(ios));
 

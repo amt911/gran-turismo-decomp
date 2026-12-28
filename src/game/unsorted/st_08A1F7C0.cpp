@@ -66,7 +66,7 @@ using namespace st_08A1F7C0;
 // (out, count, list): with count > 0, reads the second entry's virtual +0x3C (when count >= 2) and the first entry's
 // virtual +0x40, formats them with 0x08ABE3A4 and assigns the text to `out` as a string.
 GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A1F7C0_2> list)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (count <= 0) return;
     u32 middle = 0u;
     if (count >= 2) {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32
 // its sign-extended +0x3C value with 0x08ABE8B8 and assigns the text to `out` as a string.
 GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A1FBA0_2> slot)) {
     GuestResult both{};
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     if (count <= 0) return;
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u
 // (out, count, slot): with count > 0, formats the slot object's virtual +0x40 (instance of 0x08A82A5C) or +0x3C (other)
 // value with 0x08ABE178 and assigns the text to `out` as a string.
 GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A1FCEC_2> slot)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     if (count <= 0) return;
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u
 // (out, -, count, args): opens a block from 0x08ABC2B8 filled by 0x08ABC608. With count > 0 looks up the string of
 // args[0] (virtual +0xC) with 0x08B20A54 and stores a found index in the block; else assigns the block's entry name to `out`.
 GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 count, Ptr<u32> args)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 block = frame.at(0x10u);
     for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, block + offset, 0u);
     const u32 handle = func_08ABC2B8(game, 0x08CAAAC0u);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 cou
 // (out, count, args): builds a default text, replaced by what args[0]'s virtual +0xC writes when count > 0, turns it into
 // a 64-bit number (0x08B0E9B0) and assigns a new object holding it (0x08A83160) to `out`.
 GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out, s32 count, Ptr<u32> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(0xCu);
     func_08B85EB8(game, text, 0x08CAEFD4u, frame.at(2u));
     if (count > 0) {

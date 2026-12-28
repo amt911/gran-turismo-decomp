@@ -19,7 +19,7 @@ namespace {
 // +0x20, and 0x08A69D68(local, a2's first word) runs. The block is then held by the smart pointer at sp+4 (0x08A5D414),
 // handed to 0x08A7C5C8(this, that pointer), and the pointer is released. v0 = the release's.
 void build_record_object(Game &game, u32 self, u32 a1, u32 from, u32 to, u32 vtable) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 local = frame.at(8u);
     const u32 pointer = frame.at(4u);
     const u32 from0 = word(game, from);

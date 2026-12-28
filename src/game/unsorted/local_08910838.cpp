@@ -125,25 +125,25 @@ GT_FUNCTION(0x08A68700u, func_08A68700, Void, (Game &game, Ptr<Object_08A61978> 
 }
 
 GT_FUNCTION(0x08A6986Cu, func_08A6986C, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return raw & 0xFFFFu;
 }
 
 GT_FUNCTION(0x08A69898u, func_08A69898, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return raw & 0xFFu;
 }
 
 GT_FUNCTION(0x08A69914u, func_08A69914, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(raw)));
 }
 
 GT_FUNCTION(0x08A69940u, func_08A69940, Word, (Game &game, Ptr<Object_08A695FC> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 raw = query_slot(game, a0, frame.at(0x0u));
     return static_cast<u32>(static_cast<s32>(static_cast<s8>(raw)));
 }

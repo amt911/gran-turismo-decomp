@@ -19,7 +19,7 @@ using CopyOwner = void (*)(Game &game, u32 result, u32 member, u32 holder);
 // Builds an owner object from self[0xC] and, as far as the level in host allows (8 or more, 7 or more), resets the pointer at +8 of each
 // 12-byte entry of two of its vectors from the array the host gives. Then hands the host's result to the owner and to `finish`.
 static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(4u);
     const u32 source = word(game, self + 0xCu);
     if (source == 0u) gt_core_null_object_check(game);

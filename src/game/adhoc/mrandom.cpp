@@ -52,7 +52,7 @@ u32 integer_argument(Game &game, u32 holder, u32 argument) {
 // MRandom::GetValue: see above.
 GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08A38170_2> argv)) {  // today: GetValue
     if (signed_of(argc) <= 1) return;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 lo = integer_argument(game, frame.at(0x10u), argv);
     const u32 hi = integer_argument(game, frame.at(0xCu), argv + 4u);
     if (argc == 2u) {

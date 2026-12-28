@@ -37,7 +37,7 @@ void release_string(Game &game, u32 data) {
 // Finds the entry under key 0x08D69170 in a stack record; if there, fills the attributes of a new record and stores it in the holder `self`.
 // Returns the lookup's 0 or what the last destroy leaves.
 GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 found = func_08B32138(game, 0x08D69170u, frame.at(0x1Cu));
     if (found == 0u) return found;
 
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
 // (holder, source): asks *source (virtual slot 0xC) for a text, removes at most one character at the match of 0x08CB07C4 and of
 // 0x08CB07C8, and stores the result in *holder.
 GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, Ptr<Object_08A6EB58_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 original = frame.at(8u);

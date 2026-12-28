@@ -19,7 +19,7 @@ namespace {
 // Binary search in [begin, end) of 8-byte records sorted by the string at +0: returns the first record whose string is not
 // below the string at key_at. The caller's a3 is stored as a byte at sp+0 (the empty comparator object).
 u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, u32 comparator) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     s32 count = signed_of(end - begin) >> 3;
     u32 first = begin;
     put8(game, frame.at(0u), comparator);

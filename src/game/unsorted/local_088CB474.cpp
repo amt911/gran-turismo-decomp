@@ -27,7 +27,7 @@ namespace {
 
 // Stores value at +0x600 of the object returned by func_088CB360(index) for index 0..3; a0 is unused and returns the last object.
 GT_FUNCTION(0x088CB474u, func_088CB474, Word, (Game &game, u32, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_088CB474_result> object = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
         object = func_088CB360(game, index);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089424ECu, func_089424EC, Float, (Game &game, Ptr<CarRecord> objec
 // Rotates the 2x2 matrix at a0 (rows of two floats at +0 and +0xC) by the angle in degrees; returns nothing.
 GT_FUNCTION(0x089C3DF0u, func_089C3DF0, Void, (Game &game, Ptr<Object_089C3CF0> matrix, float degrees)) {
     const float radians = psp_mul(degrees, float_of(0x3C8EFA35u));
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put_float(game, frame.at(0u), radians);
     gt::vfpu::load_scalar(game.rt, game.ctx, 0x04u, frame.at(0u));
     gt::vfpu::constant(game.ctx, 0x24u, 1u, 5u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089C3DF0u, func_089C3DF0, Void, (Game &game, Ptr<Object_089C3CF0> 
 // Spills a2..a7 to sp+0x418, formats with gt_libc_vsprintf(sp, format, sp+0x418), then calls func_08ADF94C(sp, argument_one, 0.0f).
 GT_FUNCTION(0x08ADFA18u, func_08ADFA18, Void, (Game &game, u32 format, u32 argument_one,
             u32 extra_two, u32 extra_three, u32 extra_four, u32 extra_five, u32 extra_six, u32 extra_seven)) {
-    Frame frame(game, 0x430u);
+    GT_FRAME(0x430u);
     put(game, frame.at(0x418u), extra_two);
     put(game, frame.at(0x41Cu), extra_three);
     put(game, frame.at(0x420u), extra_four);

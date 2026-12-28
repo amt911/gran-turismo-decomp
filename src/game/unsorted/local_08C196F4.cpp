@@ -18,7 +18,7 @@ namespace {
 // adjustment} against it, makes a second object from `argument`, asks it through `query` and calls the member with (self, answer).
 void call_bound_with_query(Game &game, u32 source, u32 count, u32 argument, u32 holder, void (*build)(Game &, u32, u32),
                            void (*make)(Game &, u32, u32), u32 (*query)(Game &, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 outer = frame.at(4u);
     const u32 pointer = word(game, holder);
     const u32 adjustment = word(game, holder + 4u);

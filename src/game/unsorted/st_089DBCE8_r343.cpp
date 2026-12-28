@@ -56,7 +56,7 @@ using namespace st_089DBCE8_r343;
 // Destructor of the object at a0: resets its two vtables, releases the string at +0x134, destroys the six member arrays
 // from +0x128 down to +0xEC (two of each kind per loop) and finishes with 0x0896BC0C.
 GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     self->f0 = 0x08CBC738u;
     self->f38 = 0x08CBC970u;
     gt_core_holder_destroy(game, self + 0x13Cu);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1
 // Resizes the active vector of 16-byte elements (bit 9 of +0x140 picks it) of a0 to a2 elements, then copies a2 elements
 // from the source array a1 into it.
 GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> self, u32 source, u32 want)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float one = 1.0f;
     put_float(game, frame.at(0u), one);
     put_float(game, frame.at(4u), one);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> 
 // Appends a 16-byte float record to the vector at object (a0) + 0x3C. An empty vector takes the record at a1; otherwise the
 // new one combines it with the last (x, y = max; z, w = min; z = x, w = y when z <= x or w <= y). 0x08C16984 grows it.
 GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, Ptr<Object_08A15534> object, Ptr<Vector4> record)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C16984> vector = address_of(object->f3C);
     const Ptr<Object_08C15F9C> end = vector->f4;
     const Ptr<Object_08C15F9C> begin = vector->f0;

@@ -87,7 +87,7 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08C59B3C> context = a0;
     const Ptr<Object_08C6A6C0_1> stream_a = a1;
     const Ptr<Object_08C6A6C0_2> stream_b = a2;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     // The flag word pointer, the output pointer, b's node and the second name's state live in the frame and are read back from it.
     const auto flags = [&] { return word(game, frame.at(0x38u)); };
     const auto out = [&] { return word(game, frame.at(0x3Cu)); };
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
 
 // Compares the string *a0 (length at -0xC) with the C string a1: memcmp of the shorter length, else the difference of the lengths.
 GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, Ptr<Object_08C73E84> a0, Ptr<Object_08838DA8_1> text)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     const Ptr<Object_08838DA8_1> data = a0->f0;
     const u32 length = word(game, data - 0xCu);

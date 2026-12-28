@@ -21,7 +21,7 @@ u32 object_of(Game &game, u32 slot) {
 } // namespace
 
 GT_FUNCTION(0x08C35A60u, func_08C35A60, Void, (Game &game, Ptr<Object_08C35A60> first, Ptr<Object_08C356C8_1> end)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 temporary = frame.at(0x0u);
     const u32 temporary_slot = frame.at(0x4u);
     const u32 key_slot = frame.at(0xCu);

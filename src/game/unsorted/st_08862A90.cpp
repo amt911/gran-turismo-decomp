@@ -41,7 +41,7 @@ using namespace st_08862A90;
 // Checks every item of the owner's group against the holder found for it in the table at word(owner)+0x5AC.
 // Argument 0 is the owner; returns 1 when the counts agree and every item is accepted, else 0.
 GT_FUNCTION(0x08862A90u, func_08862A90, Word, (Game &game, Ptr<Object_08862A90> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08862A90_base> base = owner->f0;
     const Ptr<Object_08891534> group = address_of(base->f3F80);
     const Ptr<Object_08865F04_2> table = base->f5AC;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08862A90u, func_08862A90, Word, (Game &game, Ptr<Object_08862A90> 
 // When 0x08891124(first, last) agrees, refreshes the owner's group and applies the range to it.
 // Arguments: object, first, last; returns 1 when 0x08891798 accepted the range, else 0.
 GT_FUNCTION(0x08864AC8u, func_08864AC8, Word, (Game &game, Ptr<Object_0885E4AC> object, u32 first, u32 last)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0u;
     if (func_08891124(game, first) != 0u) {
         func_08864A74(game, object);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08864AC8u, func_08864AC8, Word, (Game &game, Ptr<Object_0885E4AC> 
 // the row count of the group (at least 3). Returns 1, or 0 when the group is not ready.
 GT_FUNCTION(0x08865A04u, func_08865A04, Void,
             (Game &game, Ptr<Object_0885E498> self, u32 bottom, u32 row_height, u32 field_6c_value, u32 field_70_value, u32 field_74_value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08891534> group = address_of(self->f0->f3F80);
     if (func_08891608(game, pointer_cast<Object_08891608>(group)) == 0u || func_08891544(game, group) == 0u) {
         return;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08865B98u, func_08865B98, Void,
             (Game &game, Ptr<Object_0885E498> self, u32 count, u32 bottom, u32 row_height, u32 field_6c_value, u32 field_70_value, u32 field_74_value, u32 selection)) {
     u32 kept = 0u;
     {
-        Frame frame(game, 0x40u);
+        GT_FRAME(0x40u);
         put(game, frame.at(0u), selection);
         const Ptr<Object_08863348> table = self->f0;
         if (bottom == 0u) bottom = table->f68;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08865B98u, func_08865B98, Void,
 // When the object at self+0x5AC is set, builds a record on the stack from fields of `self` and the float argument and
 // hands it to 0x08889F64 and 0x08916EFC.
 GT_FUNCTION(0x08866CD0u, func_08866CD0, Word, (Game &game, Ptr<Object_0885DD70> self, float amount)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<Object_088FBB70> player = address_of(self->f458C);
     const Ptr<Object_08867D0C_1> slot = address_of(self->f45D4);
     const Ptr<Object_08865F04_2> owner = self->f5AC;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08866CD0u, func_08866CD0, Word, (Game &game, Ptr<Object_0885DD70> 
 // Projects the 3-float point at argument 2 with the index-th matrices of `self`. Stores its depth at argument 4 (if set)
 // and its screen position (0..1) at argument 3; returns 0 and a zero position when the depth is negative, else 1.
 GT_FUNCTION(0x08867150u, func_08867150, Word, (Game &game, u32 self, u32 index, Ptr<Vector3> source, Ptr<Object_08867150_3> screen, Ptr<float> depth)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 point = frame.at(0u);
     const u32 middle = frame.at(0x10u);
     const u32 offset = index * 64u;
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08869254u, func_08869254, Void, (Game &game, Ptr<Object_08869254> 
     Ptr<Object_08869CCC_1> last = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         owner->f1BC = func_08ABF3CC(game, 0x08C9F618u, 0x100u);
         const Ptr<Object_08869CCC_1> created = func_08ABF3CC(game, 0x08C9F628u, 0x100u);
         const Ptr<Object_08869CCC_1> first = owner->f1BC;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08869254u, func_08869254, Void, (Game &game, Ptr<Object_08869254> 
 // (virtuals +0x30, +0x20, and +0x14 under the heap lock), then goes on to 0x088B0520(self+0x28).
 GT_FUNCTION(0x08869444u, func_08869444, Void, (Game &game, Ptr<Object_08869254> self, float step)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08869D1C_1> name = address_of(self->f1A0);
         func_08AF2640(game, pointer_cast<Object_08AF2640>(name));
         self->f90.f34 = pointer_cast<Object_08AF1274_1>(name);
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08869444u, func_08869444, Void, (Game &game, Ptr<Object_08869254> 
 // Builds a 0x34-byte description from 0x08AFAA04(self), hands a copy of it to the part at self+0x90 and calls the
 // virtuals of the two objects in its first two words.
 GT_FUNCTION(0x0886968Cu, func_0886968C, Void, (Game &game, Ptr<Object_08869254> self)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 source = func_08AFAA04(game);
     const u32 built = frame.at(0x40u);
     const u32 copy = frame.at(0u);
@@ -320,7 +320,7 @@ GT_FUNCTION(0x0886968Cu, func_0886968C, Void, (Game &game, Ptr<Object_08869254> 
 // argument to 0x0887051C of the object behind member 4 of the entry.
 GT_FUNCTION(0x08869BB4u, func_08869BB4, Void, (Game &game, Ptr<Object_08869BB4> self, Ptr<u8> key, Ptr<u8> value, float amount)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
         const u32 found = func_0886A020(game, address_of(self->f1B0), key, value);
         if (found != 0u) {

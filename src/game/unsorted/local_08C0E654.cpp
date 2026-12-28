@@ -19,7 +19,7 @@ namespace {
 // assign copies one live element, uninit_copy constructs a range, destroy_range and destroy_tail destroy one.
 template <typename Assign, typename Copy, typename Destroy, typename Tail>
 u32 vector_assign(Game &game, u32 self, u32 other, unsigned shift, Assign assign, Copy uninit_copy, Destroy destroy_range, Tail destroy_tail) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (other == self) return self;
     const u32 step = 1u << shift;
     u32 source = word(game, other);

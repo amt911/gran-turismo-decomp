@@ -52,7 +52,7 @@ using namespace st_08C037D0;
 // Calls two member pointers of self (+0x14/+0x18 on holder[0], then +0x1C/+0x20 on its answer, into a temporary), builds a string
 // from that temporary and assigns it to `out`. a0 = self, a1 = out, a2 = holder.
 GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> self, u32 output, Ptr<Object_08C037D0_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = self->f18;
     const u32 object = holder->f0;
     const u32 function = self->f14;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> 
 
 // Erases the 0x60-byte element at a1 from the vector a0: the later ones move down, the last is destroyed. Gives back a1.
 GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08C111CC_1> position)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->f4);
     Ptr<Object_08C111CC_source> source = position + 0x60u;
     const bool is_last = source == end;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> 
 // Heap sift of holders: in `array` of `length`, moves the hole at index `start` down to a leaf, taking the child the
 // comparator object (fifth argument, virtual +8) picks, then 0x08C2EA68 pushes a copy of `value` up from there.
 GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<Object_08808608> array, u32 start, u32 length, u32 value, Ptr<Object_08A997D0_1> comparator)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), value);
     u32 hole = start;
     u32 right = start * 2u + 2u;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<Object_08808608> 
 // Unique insert into a tree keyed by (word at key+4, string at key+0). a0 = tree, a1 = key record.
 // Returns the node found or created, and in v1 the stack word holding the "inserted" flag byte.
 GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08C34990_3> key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool less = true;
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C3
 // Compares the word at +8 of the object at a0 with a value of record a1: 0x08B1AC1C(record + 0x14) when the words at
 // record + 0x14 and record + 4 differ, else 0. Returns 1 when equal, else 0.
 GT_FUNCTION(0x08C4F420u, func_08C4F420, Word, (Game &game, Ptr<Object_08C4F420> object, Ptr<Object_08C4F420_1> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 at_14 = record->f14.f0;
     const u32 at_4 = record->f4;
     u32 value = 0u;

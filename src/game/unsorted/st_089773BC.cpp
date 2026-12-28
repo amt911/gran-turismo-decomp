@@ -66,7 +66,7 @@ GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<Object_08977674> 
     u32 target;
     u32 method;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 busy = u8_at(game, self + 0x1B4u);
         if (busy != 0u) return busy;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, Ptr<Object_08977760> 
 GT_FUNCTION(0x08977790u, func_08977790, Void, (Game &game, Ptr<Object_08977790> self, float value)) {
     u32 target;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 busy = self->f1B4;
         if (busy != 0u) return;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> 
     u32 target;
     u32 method;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 busy = u8_at(game, self + 0x1B4u);
         if (busy != 0u) return busy;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> 
 // Builds a list of four float objects from the four floats 0x089772F4 reads off the source of the second argument, converts the
 // list (0x08A983E8) and stores the result in the holder `out` (first argument).
 GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 source_slot = frame.at(0x14u);
     const u32 result_slot = frame.at(0u);
     const u32 list_slot = frame.at(0x28u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
 // When the third argument is positive, takes the source of the second argument, reads a value from it with 0x089797C0 (fourth
 // argument) and stores it as an integer object in the holder `out` (first argument).
 GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_089797C0_1> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source_slot = frame.at(0u);
     const u32 number_slot = frame.at(4u);
     if (count <= 0) return;

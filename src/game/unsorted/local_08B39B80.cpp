@@ -49,7 +49,7 @@ void empty_handle(Runtime &rt, u32 object) {
 GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> state, Ptr<Object_08B396D4_2> status)) {
     constexpr u32 kEmptyHandle = 0x08CDA908u;
     constexpr u32 kHandleOwner = 0x08CDA8F8u;
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
     const u32 current = frame.at(0xA8u);  // the handle being built
     func_08B398CC(game, current, state, status);
     if (word(game, current + 4u) != 0u) {

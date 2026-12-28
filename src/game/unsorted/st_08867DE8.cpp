@@ -100,7 +100,7 @@ using namespace st_08867DE8;
 // Builds the race session data (header table and one record per entry) of the session block at self + 0x600.
 // a0 = self, a1 = event object, a2 = entry source; without a usable event and source only the records' flags are cleared.
 GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32> event, Ptr<Object_08867DE8_2> source, u32 a3)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const Ptr<Object_08889BB4> session = address_of(self->f600);
     // The frame slots where the original keeps its arguments and locals; callees see them.
     put(game, frame.at(0x64u), self);

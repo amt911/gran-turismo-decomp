@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
     constexpr u32 kStandardName = 0x08D72E30u;
     constexpr u32 kNameFormat = 0x08CB6010u;
 
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     Ptr<u8> text = func_08B807B8(game, reent, 0x08CB6008u);
     if (text == 0u) {

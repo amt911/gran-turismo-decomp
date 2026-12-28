@@ -46,7 +46,7 @@ using namespace st_088D0B0C;
 // (holder, f12 = scale): asks 0x088DB5C4(word(holder)); when that is zero returns f0 = scale, otherwise asks again and
 // tail-calls 0x088FB0C8(answer, scale), with the answer still in v0.
 GT_FUNCTION(0x088D2BC8u, func_088D2BC8, Float, (Game &game, Ptr<Object_088C9544_1> holder, float scale)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_088DB5C4(game, holder->f0) == 0u) {
         return scale;
     }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088D2BC8u, func_088D2BC8, Float, (Game &game, Ptr<Object_088C9544_
 // (self, value): lets the object at self->vtable[0x14C] answer virtual slot 0x2C(self, value); when that answer is
 // non-null its virtual slot 0x18(answer, value) is the result, otherwise 0.
 GT_FUNCTION(0x088D2C30u, func_088D2C30, Word, (Game &game, Ptr<Object_088C9544_1> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> helper = word(game, self->f0 + 0x14Cu);
     const u32 answer = call_virtual(game, helper, 0x2Cu, {helper, value}).v0;
     u32 result = 0u;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088D2C30u, func_088D2C30, Word, (Game &game, Ptr<Object_088C9544_1
 // (self, value, f12 = scale): f0 = 0 when 0x088DB5C4(word(self)) is zero; otherwise 0x088FAC80(&pair, second answer, value)
 // with the scale, and f0 is the pair's word +4 clamped at zero from below.
 GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, Ptr<Object_088D2C8C> self, u32 value, float scale)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_088DB5C4(game, self->f0) == 0u) {
         return 0.0f;
     }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, Ptr<Object_088D2C8C>
 // (self): calls 0x08B09298(self + slot * 40) for slot = s8(self + 0x79) (wrapping to 0 and clearing it when it is 3 or
 // more), then advances byte +0x79 and, while byte +0x78 is below 3, byte +0x78; v0 = the new +0x79.
 GT_FUNCTION(0x088D45D8u, func_088D45D8, Void, (Game &game, Ptr<Object_088D45D8> self, Ptr<Object_088D45D8_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 pick = s8(self->f79);
     u32 index = static_cast<u32>(pick);
     if (pick >= 3) {

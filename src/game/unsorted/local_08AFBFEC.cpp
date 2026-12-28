@@ -35,7 +35,7 @@ inline float original_mul(float a, float b) {
 GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, Ptr<Vector3> vertices, u32 origin, u32 first, u32 second, u32 third, u32 fourth)) {
     constexpr Ptr<u8> guard = 0x08D47308u;
     constexpr Ptr<float> tolerance = 0x08D47310u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<Vector3> base = vertices + origin * 12u;
     const float x0 = base->x;
     const float y0 = base->y;

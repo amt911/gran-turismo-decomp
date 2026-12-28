@@ -26,7 +26,7 @@ float finish_math_error(Game &game, u32 record, u32 code) {
 // 0x08C96698 is -1, y or x is NaN (func_08B6ECB0) or y is not 0, a record {type 1, name 0x08CB5E5C, arg1 = x, arg2 = y, err 0} gets
 // retval = x in mode 0, else 0.0 / 0.0; in mode 2, or when matherr (func_08B6E524) does not handle it, errno = EDOM.
 GT_FUNCTION(0x08B6728Cu, func_08B6728C, Float, (Game &game, float x, float y)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float result = func_08B6AD94(game, x, y);
     const u32 mode = word(game, 0x08C96698u);
     if (mode == 0xFFFFFFFFu) return result;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B6728Cu, func_08B6728C, Float, (Game &game, float x, float y)) {
 // x > 0, a record {name 0x08CB5E64, arg1 = arg2 = x, retval = the double at 0x08CB6608 in mode 0, else minus that at 0x08C96690}
 // gets type 2 (x = 0; mode 2: errno 0x22) or 1 (x < 0); else matherr decides and errno = 0x21 when unhandled (or x < 0 in mode 2).
 GT_FUNCTION(0x08B67418u, func_08B67418, Float, (Game &game, float x)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float result = func_08B6AF7C(game, x);
     const u32 mode = word(game, 0x08C96698u);
     if (mode == 0xFFFFFFFFu) return result;

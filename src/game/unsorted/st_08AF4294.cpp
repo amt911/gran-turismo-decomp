@@ -17,7 +17,7 @@ using namespace structured;
 // Applies the holder's object (word at +4, else the word at +8) to self: runs the object's virtual at vtable + 8 with
 // (self, object), or builds a record on the stack (0x08B4E648) and applies it (0x08B4E734). Returns self in v0.
 GT_FUNCTION(0x08AF4294u, func_08AF4294, Word, (Game &game, u32 self, Ptr<Object_08AF3084_1> holder)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     Ptr<Object_08AF3084_object> object = holder->f4;
     if (object == 0u) object = holder->f8;
     if (object != 0u) {
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08AF4294u, func_08AF4294, Word, (Game &game, u32 self, Ptr<Object_
 // Fills the result record (a0) from the source (a1): +4 = 0x08B65F0C(1 / source[+0x14]) * 0x42E52EE0, +0x10 =
 // source[+0x14] / source[0], +8 = 0x08AF49B4(source), +0xC = 0x08AF49D0(source).
 GT_FUNCTION(0x08AF4504u, func_08AF4504, Void, (Game &game, Ptr<Object_08872834_1> result, Ptr<Object_08AF4504_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float inverse = func_08B65F0C(game, 1.0f / source->f14);
     result->f4 = inverse * float_of(0x42E52EE0u);
     result->f10 = source->f14 / source->f0;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08AF4504u, func_08AF4504, Void, (Game &game, Ptr<Object_08872834_1
 // Builds a record (self = a0) from the source (a1) and amount (f12): asks the source's virtual +0xC for a vector in
 // the stack slot, 0x08AF4478(self, vector, amount), the source's virtual +8 into the frame, then 0x08AF4504.
 GT_FUNCTION(0x08AF4580u, func_08AF4580, Void, (Game &game, Ptr<Object_08872548_1> self, u32 source, float amount)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const u32 vector = frame.at(0x40u);
     call_virtual(game, source, 0xCu, {vector, source}, {amount});
     func_08AF4478(game, self, vector, amount);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AF4580u, func_08AF4580, Void, (Game &game, Ptr<Object_08872548_1
 
 // index = 0x08AF5668(self); returns 0 when index is negative, else self[+0x9C] + index * 128.
 GT_FUNCTION(0x08AF569Cu, func_08AF569C, Word, (Game &game, Ptr<Object_088A7C20> self, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 index = func_08AF5668(game, self, a1, a2, a3);
     if (signed_of(index) < 0) {
         return 0u;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AF569Cu, func_08AF569C, Word, (Game &game, Ptr<Object_088A7C20> 
 // (0x08B4B114) sent to out. With axis a3 non-zero and order t0 under 6, runs the three axis setters
 // 0x08B4F2E4/0x08B4F3B0/0x08B4F47C in the order's permutation. v0 = last call, or order < 6 when axis is 0.
 GT_FUNCTION(0x08AF5830u, func_08AF5830, Void, (Game &game, u32 out, Ptr<Object_08AF5830_1> position, Ptr<Object_08AF5830_2> vector, u32 axis, u32 order)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x80u, position->f0);
     put(game, sp + 0x84u, position->f4);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AF5830u, func_08AF5830, Void, (Game &game, u32 out, Ptr<Object_0
 // vector (t0, default 0/0/0) at sp, then calls 0x08AF5D60(object, u16[+0x8C], whole, part, a1, a2). v0 = flag if clear.
 GT_FUNCTION(0x08AF61A4u, func_08AF61A4, Void,
             (Game &game, Ptr<Object_08AF5D60> object, Ptr<Object_08AF5D60_4> forwarded_1, Ptr<Object_08AF5D60_4> forwarded_2, Ptr<Vector4> whole_source, Ptr<Vector3> part_source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08AF5D60_node> flag = object->f9C;
     if (flag == 0u) {
         return;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08AF61A4u, func_08AF61A4, Void,
 // Copies the 3-float vector at a2 to the stack, 0x08AF56D8(answer, a3, t0, t1), then 0x08B4BAA8(self, sp),
 // 0x08B4AA34(a1, a1, sp) and 0x08B4B858(self, answer).
 GT_FUNCTION(0x08AF639Cu, func_08AF639C, Void, (Game &game, Ptr<Vector4> self, Ptr<float> other, Ptr<Object_08AF639C_2> vector, Ptr<Vector4> source, Ptr<Vector3> offsets, u32 mode)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     const u32 answer = frame.at(0xCu);
     func_08AF56D8(game, answer, source, offsets, mode);

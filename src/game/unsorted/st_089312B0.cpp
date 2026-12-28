@@ -27,7 +27,7 @@ using namespace st_089312B0;
 GT_FUNCTION(0x089312B0u, func_089312B0, Word, (Game &game, u32 object)) {
     Ptr<Object_08937B28> table = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089312B0_manager> manager = func_089363FC(game);
         table = manager->f1EC;
     }
@@ -36,7 +36,7 @@ GT_FUNCTION(0x089312B0u, func_089312B0, Word, (Game &game, u32 object)) {
 
 // Resolves a record for a0 (+0x40/+0x44 words) into a frame; stores four frame bytes into the out pointers a1..t0, v0 = signed byte at sp+0x2A.
 GT_FUNCTION(0x08932B74u, func_08932B74, Word, (Game &game, Ptr<Object_08932B74> self, Ptr<Object_08932B74_1> out1, Ptr<u32> out2, Ptr<u32> out3, Ptr<Object_08932B74_4> out4)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_089364AC> record = func_089363FC(game);
     func_08936584(game, record, out1, self->f40, self->f44, frame.at(0u));
     const u32 byte_2c = u8_at(game, frame.at(0x2Cu));
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08934F68u, func_08934F68, Word, (Game &game, Ptr<Object_08934F68> 
 
 // Calls 0x0893273C(self, mask) for a count, then 0x08935D44(self, i, frame); returns the first i whose frame word +0x10 matches mask, else -1.
 GT_FUNCTION(0x08935EC4u, func_08935EC4, Word, (Game &game, u32 self, u32 mask)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(func_0893273C(game, self));
     if (count <= 0) {
         return 0xFFFFFFFFu;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08935EC4u, func_08935EC4, Word, (Game &game, u32 self, u32 mask)) 
 
 // Fills a 0x30-byte frame with 0x08935D44(a0, a1) and calls 0x08937D90 with the manager's +0x1EC table and the frame's first word.
 GT_FUNCTION(0x08936154u, func_08936154, Word, (Game &game, Ptr<Object_0892C9F0> a0, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08935D44(game, pointer_cast<Object_08932730>(a0), a1, frame.at(0u));
     const Ptr<Object_08936154_manager> manager = func_089363FC(game);
     return func_08937D90(game, manager->f1EC, word(game, frame.at(0u)));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08936154u, func_08936154, Word, (Game &game, Ptr<Object_0892C9F0> 
 
 // Same as 0x08936154 but passes the frame word at +0xC to 0x08937D90.
 GT_FUNCTION(0x08936238u, func_08936238, Word, (Game &game, Ptr<Object_08936238> a0, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08935D44(game, pointer_cast<Object_08932730>(a0), a1, frame.at(0u));
     const Ptr<Object_08936238_manager> manager = func_089363FC(game);
     return func_08937D90(game, manager->f1EC, word(game, frame.at(0xCu)));
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08936238u, func_08936238, Word, (Game &game, Ptr<Object_08936238> 
 
 // Scans the 9 entries at 0x08CDDE0C with strcmp; stores the first index matching key (a1) at self+8, else the last matching 0x08CA1F38, else 0.
 GT_FUNCTION(0x08936944u, func_08936944, Void, (Game &game, Ptr<Object_089364AC> self, Ptr<u8> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 candidate = 0xFFFFFFFFu;
     for (u32 index = 0u; index < 9u; ++index) {
         const Ptr<u8> entry = word(game, 0x08CDDE0Cu + index * 4u);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08936944u, func_08936944, Void, (Game &game, Ptr<Object_089364AC> 
 
 // Builds two text buffers on self+0xC, stores sizes at self+0x1EC/+0x1F0, returns the first size plus 0x08937CA0's answer.
 GT_FUNCTION(0x08937460u, func_08937460, Word, (Game &game, Ptr<Object_089364AC> self)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     const Ptr<Object_08937B28> first = static_cast<u32>(func_08B62344(game, 0xCu));
     func_08937B44(game, first);
     self->f1EC = first;

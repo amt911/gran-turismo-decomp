@@ -266,7 +266,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
 // ones, and the leftovers of the whole walk are appended last (so `list` ends up with the old ranges and, after them,
 // what is left of the new one).
 GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_08B3B900_1> value)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 pending_new = frame.at(0x00u);
     const u32 finished = frame.at(0x08u);
     const u32 pending_old = frame.at(0x10u);

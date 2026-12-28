@@ -28,7 +28,7 @@ namespace {
 
 // Builds a temporary value object on the stack from `value`, assigns it to `self`, destroys the temporary and returns `self`.
 u32 assign_built(Game &game, u32 self, void (*build)(Game &, u32, u32), u32 value) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     build(game, frame.at(0u), value);
     func_08A76ABC(game, self, frame.at(0u));
     gt_core_holder_destroy(game, frame.at(0u));
@@ -39,7 +39,7 @@ u32 assign_built(Game &game, u32 self, void (*build)(Game &, u32, u32), u32 valu
 
 // Releases the child object and resets the three queues and the bit set of the object.
 GT_FUNCTION(0x088B1A90u, func_088B1A90, Word, (Game &game, Ptr<Object_088B16E0> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088B1A90_child> child = word(game, self + 0x330u);
     if (child != 0u) {
         const Ptr<Object_088B1A90_table> table = child->f0;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088B1A90u, func_088B1A90, Word, (Game &game, Ptr<Object_088B16E0> 
 // Builds on the stack an identity matrix with the position of `source` in its last row and gives it to the camera at
 // object + 0x10, then passes it source[4], source[3] and source[5].
 GT_FUNCTION(0x08922DF4u, func_08922DF4, Word, (Game &game, Ptr<Object_08922DF4> object, Ptr<Object_08922DF4_1> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 camera = object + 0x10u;
     const u32 matrix = frame.at(0u);
     const float x = source->f0;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08AA20B0u, func_08AA20B0, Void, (Game &game, u32 self, u32 value))
 
 // Returns a pair of words: from a table for index < 0x18, otherwise the pair of the globals advanced `index` times.
 GT_FUNCTION(0x08B821A4u, func_08B821A4, DoubleWord, (Game &game, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(index) < 0x18) {
         const Ptr<Object_08B821A4_entry> entry = 0x08C97640u + (index << 3u);
         const u32 low = entry->f0;

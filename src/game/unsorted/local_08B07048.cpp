@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> 
                                                Ptr<Object_08AFD524> second_other, u32 field_low, u32 field_high, float scale,
                                                float bound)) {
     const float lowest = float_of(0xFF7FFFFFu);
-    Frame frame(game, 0x160u);
+    GT_FRAME(0x160u);
     const u32 start_point = frame.at(0x7Cu);
     const u32 end_point = frame.at(0x88u);
     const u32 near_side = frame.at(0x94u);

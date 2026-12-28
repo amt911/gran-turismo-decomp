@@ -52,7 +52,7 @@ using namespace st_089AAB80;
 // Builds a transform (0x089A8B20(self, a1, count)), dropping its offset path unless it is the identity. Fills a block of count 0x1C-byte
 // records from the pairs at t0 and a3 (a3's moved by the transform), submits it and returns 0x08B55588(a1, count).
 GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 argument1, u32 count_in, Ptr<Object_089C5148_3> first_pairs, Ptr<Object_089C5148_4> second_pairs)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     put(game, frame.at(0x1Cu), argument1);
     put(game, frame.at(0x20u), count_in);
     const Ptr<Object_089C5148_transform> transform = func_089A8B20(game, self);

@@ -24,7 +24,7 @@ using namespace structured;
 // and notifies the listeners at +0x188 (code 2) and, if the index changed, +0x18C (code 3). `value` is the word handed to them.
 GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> self, u32 value)) {
     constexpr u32 kLock = 0x08CF575Cu;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 base = frame.at(0u);
     const Ptr<Object_08808608> key = base + 0x20u;
     gt_libc_page_heap_heap_lock(game, kLock);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
 GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
     constexpr u32 kElement = 0x28u;
     constexpr u32 kVtable = 0x08CCE6E0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 base = frame.at(0u);
     // The words at +4 to +0x1C of an element, all read before the first is written.
     const auto copy_head = [&game](Ptr<Object_08BF5120_to_copy_head> to, Ptr<Object_08BF5120_from_copy_head> from) {

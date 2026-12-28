@@ -225,7 +225,7 @@ GT_FUNCTION(0x08ADFEA0u, func_08ADFEA0, Void, (Game &game, Ptr<s8> key, u32 valu
 // (object, x, y): looks up the record for object; when its flag +0xC has 0x80, scales x and y by 0x16A2 / 4096, clamps each
 // to -0x1000..0x1000 and stores them at +0x40 (x) and +0x42 (y).
 GT_FUNCTION(0x08AEDB60u, func_08AEDB60, Void, (Game &game, u32 object, u32 input_x, u32 input_y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AEDA20_result> record = func_08AEDA20(game, object, 0x08C92358u);
     if (record == 0u) return;
     s32 x = signed_of(input_x);

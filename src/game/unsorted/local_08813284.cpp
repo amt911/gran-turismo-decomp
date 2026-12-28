@@ -352,7 +352,7 @@ void reset_state(Game &game, u32 stack, u32 self, u32 root) {
 // The screen's setup: self = screen object, mode (5 and up loads four limits), data = descriptor. Clears two pointer tables, looks
 // every widget up by name, fills two vectors from the descriptor's lists, sets its title and resets the state.
 GT_FUNCTION(0x08813284u, func_08813284, Void, (Game &game, Ptr<Object_0880DE48> self, u32 mode, Ptr<Object_08813284_2> data)) {
-    Frame frame(game, 0x230u);
+    GT_FRAME(0x230u);
     const u32 stack = frame.at(0u);
     for (u32 n = 0u; n != 0x57u; ++n) self->f24[n] = 0u;
     for (u32 n = 0u; n != 0x24u; ++n) self->f180[n] = 0u;

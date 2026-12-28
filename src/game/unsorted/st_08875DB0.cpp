@@ -19,7 +19,7 @@ using namespace structured;
 // each index below holder->+0xC whose bit in the mask at +0x28 is set calls holder->field_0's virtual +0x50 and the
 // picked object's virtual +0xD8. Leaves v0 = 0.
 GT_FUNCTION(0x0887AB44u, func_0887AB44, Void, (Game &game, Ptr<Object_0887AA74> holder, u32 a1, float f0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08891080_2> object = word(game, holder);
     if (object == 0u) return;
     call_virtual(game, object, 0x14u, {object, a1, 0u, 0u}, {f0});
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0887AB44u, func_0887AB44, Void, (Game &game, Ptr<Object_0887AA74> 
 // Constructor of a shared pointer: a new 0x60-byte block at +0 and its control block at +4, then stores in the block
 // (+0x50) the 64-bit value 0x088854A8 gives for `value` on the owner's list. Returns the object.
 GT_FUNCTION(0x0887FA54u, func_0887FA54, Word, (Game &game, Ptr<Object_0887F704> object, Ptr<Object_0887FA54_1> owner, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08BA47E0> created = static_cast<u32>(func_08B62344(game, 0x60u));
     created->f0 = 0x08CC1218u;
     object->f0 = created;

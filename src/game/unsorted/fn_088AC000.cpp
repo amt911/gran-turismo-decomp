@@ -34,7 +34,7 @@ GT_FUNCTION(0x088AC0C4u, func_088AC0C4, Float, (Game &, float value)) {
 // (f18/f19/f21), halves it and hands both objects the two float arguments 0x088AC66C takes.
 // Only the last comparison's sign survives each step, as in the asm.
 GT_FUNCTION(0x088AC6DCu, func_088AC6DC, Void, (Game &game, Ptr<Object_088AB42C> self, Ptr<Object_088AB42C> other)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float height = self->f4.fC - other->f4.fC;
     if (4.0f < std::fabs(height)) {
         return;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x088AC6DCu, func_088AC6DC, Void, (Game &game, Ptr<Object_088AB42C> 
 // entry's bit 1), and otherwise offset self+8 and entry+8 by a half-scale cross product, plus a second correction on
 // self+0x3C / entry+0x3C when the cross of two stored vectors points back. v0 = 8 on exit. ----
 GT_FUNCTION(0x088ACD24u, func_088ACD24, Void, (Game &game, Ptr<Object_088AB42C> self)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Ptr<Object_088AB868_2> pair_value = address_of(self->f3C);
     const u32 first = frame.at(0u);
     const u32 forward = frame.at(8u);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x088AD9B8u, func_088AD9B8, Void, (Game &game, Ptr<Object_088AB45C> 
 // +0x98, the frame's point at +0x70 and chain at +0x80). Each live slot walks its node path, normalises the segment
 // direction, and accumulates into the object's +0x48. v0 = 8 (the loop counter's last value).
 GT_FUNCTION(0x088AD9E0u, func_088AD9E0, Void, (Game &game, Ptr<Object_088AB42C> self)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_088AB868_2> aim = address_of(self->f3C);     // +0x38(sp)
     const Ptr<float> base = address_of(self->f4.f4);     // +0x30(sp)
     Ptr<Object_088AD9E0_chain> chain = self + 0x80u;
@@ -311,7 +311,7 @@ GT_FUNCTION(0x088AD9E0u, func_088AD9E0, Void, (Game &game, Ptr<Object_088AB42C> 
 // angular velocities (+0x48); with a part at +0x3FC and a strong enough impulse it also records an event at +0x400..+0x43F.
 // Returns the length of the impulse.
 GT_FUNCTION(0x088AE41Cu, func_088AE41C, Float, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AB42C> other)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 entry_at = frame.at(0x84u);
     const u32 point_at = frame.at(0x80u);
     const u32 sine_at = frame.at(0x0u);
@@ -439,7 +439,7 @@ GT_FUNCTION(0x088AE41Cu, func_088AE41C, Float, (Game &game, Ptr<Object_088AB42C>
 // (0x089552E8's +0xC float times 0.3 into +0x404) and +0x43F is set. v0 is not a result: $f0 = sqrt of the
 // squared length of sp+0x10.
 GT_FUNCTION(0x088AECC8u, func_088AECC8, Float, (Game &game, Ptr<Object_088AB42C> self)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const float one = 1.0f;
     func_08B67C24(game, frame.at(0x00u), frame.at(0x04u), self->f4.f10);
     const float sine = float_at(game, frame.at(0x00u));
@@ -518,7 +518,7 @@ GT_FUNCTION(0x088AECC8u, func_088AECC8, Float, (Game &game, Ptr<Object_088AB42C>
 // 2): func_088FAB84's hit fills the contact's normal and surface (+0xC..+0x34) and clears +0x2C; a miss
 // sets +0x2C.
 GT_FUNCTION(0x088AEFD4u, func_088AEFD4, Word, (Game &game, Ptr<Object_088AEFD4> self, Ptr<Object_088AEFD4_1> contact)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(64u), 0xFFFFFFFFu);
     put(game, frame.at(0u), contact->f0);
     put(game, frame.at(4u), std::bit_cast<u32>(contact->f4 + 2.0f));
@@ -563,7 +563,7 @@ GT_FUNCTION(0x088AF0F8u, func_088AF0F8, Void, (Game &game, Ptr<Object_088AF0F8> 
 
 // Allocates and constructs an array of 0x440-byte elements plus a table of pointers, cleared.
 GT_FUNCTION(0x088AF108u, func_088AF108, Word, (Game &game, Ptr<Object_088AF0F8> self, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 bytes = count << 6u;
     const Ptr<Object_088ABCA8_1> first = static_cast<u32>(func_08B6461C(game, bytes));
     bytes += count << 10u;
@@ -654,7 +654,7 @@ GT_FUNCTION(0x088AF350u, func_088AF350, Void, (Game &game, Ptr<Object_088AF0F8> 
 // contact tests and record updates follow, picking the closest hit (float at +0x3C8). Returns 1 when threshold < highest.
 GT_FUNCTION(0x088AF3C8u, func_088AF3C8, Word, (Game &game, Ptr<Object_088AF0F8> self, u32 value_to_match)) {
     const s32 threshold = static_cast<s32>(value_to_match);
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const s32 count = static_cast<s32>(self->f4);
     s32 highest = -1;
     Frame list_block(game, (static_cast<u32>(count) * 4u + 0x1Eu) & ~15u);  // where the original keeps `list`; the callees' frames go below
@@ -797,7 +797,7 @@ GT_FUNCTION(0x088AF9F4u, func_088AF9F4, Word, (Game &game, Ptr<Object_088AF0F8> 
         answer = word(game, self + offset); result = answer;
         if (answer == 0u) return result;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 i = 0u;; ++i) {
         answer_2 = func_088AF3C8(game, self, i); result = answer_2;
         if (answer_2 == 0u) break;

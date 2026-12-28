@@ -20,7 +20,7 @@ namespace {
 // 0x08A85B1C (a0 = sp) and 0x08A5BAD8 assigns the text over a0. v0 = the virtual's result on the write path, else the
 // last call's.
 u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

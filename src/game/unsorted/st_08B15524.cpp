@@ -23,7 +23,7 @@ GT_FUNCTION(0x08B15524u, func_08B15524, Word, (Game &game)) {
 GT_FUNCTION(0x08B158BCu, func_08B158BC, Word, (Game &game, Ptr<Object_08AC0290_1> self, u32 remaining)) {
     u32 result = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (remaining == 0u) return 0u;
         while (true) {
             const u32 chunk = remaining < 0x801u ? remaining : 0x800u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B15B8Cu, func_08B15B8C, Word, (Game &game)) {
 GT_FUNCTION(0x08B16C5Cu, func_08B16C5C, Word, (Game &game, u32 object, Ptr<Object_08B16C5C_1> target)) {
     u32 created;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         created = call_virtual(game, object, 0xA0u, {object}).v0;
         const u32 converted = func_08B17A98(game, created);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B16C5Cu, func_08B16C5C, Word, (Game &game, u32 object, Ptr<Objec
 // Sets the vtable at +0 of `object`, resets six sub-objects at +0x18D4..+0x19B0, then tail-calls 0x08B64654(object).
 GT_FUNCTION(0x08B171D8u, func_08B171D8, Void, (Game &game, Ptr<Object_08B17118> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
         object->f0 = 0x08CD91A0u;
         func_08B28BE0(game);

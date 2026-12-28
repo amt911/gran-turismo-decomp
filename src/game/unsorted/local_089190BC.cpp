@@ -18,7 +18,7 @@ using namespace structured;
 
 // Looks up (first, second), turns the pair found into a float through `object`, stores it at `out` and passes it on with object->0x1F8.
 GT_FUNCTION(0x089190BCu, func_089190BC, Word, (Game &game, Ptr<Object_08918B40> object, Ptr<Object_08865F04_2> first, u32 second, Ptr<float> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_089190BC_found> found = func_088DF13C(game, first, second);
     const float value = func_08918FB0(game, object, found->f18, found->f0);
     *out = value;

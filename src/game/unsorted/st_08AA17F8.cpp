@@ -47,7 +47,7 @@ using namespace st_08AA17F8;
 // For kind 1 only: the object in `slot` makes a value through its virtual +0xC, `converter` and 0x08A6D2D4 turn it into
 // a smart pointer that is stored in `target`, and the temporaries are released.
 static void assign_converted_103(Game &game, u32 target, u32 kind, u32 slot, u32 converter) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (kind != 1u) {
         return;
     }
@@ -70,7 +70,7 @@ static void assign_converted_103(Game &game, u32 target, u32 kind, u32 slot, u32
 // For kind 1 (argument 1): the object in the slot (argument 2) makes a string through its virtual +0xC, 0x08B85EB8 derives
 // a second one from it, that one is passed to 0x08A5CEB8 with line 0xA3, and both strings are released.
 GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u32 kind, Ptr<Object_08AA17F8_2> slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (kind != 1u) {
         return;
     }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
 // Makes a 0x18-byte object (vtable 0x08CB6B88) around the value the holder's object (argument 1) returns from its virtual
 // +0x5C, assigns it to the handle in argument 0 and returns that handle.
 GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_08A69A0C_1> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source = frame.at(4u);
     const u32 object = holder->f0;
     const u32 pointer = frame.at(8u);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_
 // Takes what the holder's object (argument 1) returns from its virtual +0x4C, wraps it in a temporary smart pointer,
 // assigns it to the handle in argument 0 and returns that handle.
 GT_FUNCTION(0x08AA2420u, func_08AA2420, Void, (Game &game, u32 self, Ptr<Object_08A5F800_1> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x4Cu, {object}).v0;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08AA2420u, func_08AA2420, Void, (Game &game, u32 self, Ptr<Object_
 // Assigns to the handle in argument 0 a float object holding the smallest result of virtual +0x54 over the `count`
 // (argument 1) objects listed at argument 2; FLT_MAX when the list is empty.
 GT_FUNCTION(0x08AA3850u, Math_min, Word, (Game &game, u32 target, s32 count, Ptr<u32> list)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     float smallest = float_of(0x7F7FFFFFu);
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AA3850u, Math_min, Word, (Game &game, u32 target, s32 count, Ptr
 // Assigns to the handle in argument 0 a float object holding the largest result of virtual +0x54 over the `count`
 // (argument 1) objects listed at argument 2, starting from the smallest normal float.
 GT_FUNCTION(0x08AA3928u, Math_max, Word, (Game &game, u32 target, s32 count, Ptr<u32> list)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     float largest = float_of(0x00800000u);
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08AA4B5Cu, adhoc_init_2A0468_GetBaseName, Void, (Game &game, u32 t
 // Resizes the string vector at self + 0x1C to the count 0x08AA65E4 gives (nothing when it is 0), padding with empty
 // strings, then fills each entry with the string 0x08AA6908 builds.
 GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 count = func_08AA65E4(game, self);
     if (count == 0u) return;
     const Ptr<Object_08C30F28> strings = address_of(self->f1C);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1
 // `length` bytes of the object's buffer (virtual +0xDC) to the string's tail, backwards when the flag is set.
 GT_FUNCTION(0x08AA71CCu, func_08AA71CC, Void, (Game &game, u32 a0, Ptr<Object_08808608> holder, u32 length, Ptr<Object_08AA71CC_3> string)) {
     const u32 reverse = a0 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0897783C_object> object = holder->f0[0u];
     if (object == 0u) return;
     if (length == 0xFFFFFFFFu) length = call_virtual(game, object, 0xD8u, {object, object}).v0;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08AA71CCu, func_08AA71CC, Void, (Game &game, u32 a0, Ptr<Object_08
 // (table, key string): finds the key in the map at table + 0x20 (first through 0x08C315C4, then by lower bound), inserting
 // it when missing. A first-lookup hit returns its stamp; otherwise the entry gets the table's stamp (+0x34), returned.
 GT_FUNCTION(0x08AA9BECu, func_08AA9BEC, Word, (Game &game, Ptr<Object_08AA9BEC> self, Ptr<Object_08808608> key)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_0896BF44> map = address_of(self->f20);
     const u32 end = self + 0x24u;
     const Ptr<Object_08A5D460> stamp = map->f4.f10.f0;

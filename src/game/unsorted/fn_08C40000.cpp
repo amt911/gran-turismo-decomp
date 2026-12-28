@@ -13,7 +13,7 @@ using namespace structured;
 // [begin, end) the entry at table + size/2 runs (a word from a table of tables when size is odd) with the kind byte;
 // the range header is copied to the output. v0 = a0.
 GT_FUNCTION(0x08C40088u, func_08C40088, Word, (Game &game, Ptr<Object_08C40088> out, u32 begin, u32 end, Ptr<Object_08C40088_3> range)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 flag = range->f8;
     put(game, frame.at(0u), flag);  // spilled before the other two header words are read
     const u32 table = range->f0;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C40938u, func_08C40938, Word, (Game &game, Ptr<u32> first, Ptr<u
 // after each call). v0 as the last call leaves it.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has *array == 0 (v0 = 0, the `bnez` not taken). The loop func_08C40DEC(a0, *array + 4 * i) is read from the asm only (an empty count returns the array pointer; the pointer is reloaded by the `bnel` delay slot only when the loop goes on, so the last iteration's v0 is the call's answer).
 GT_FUNCTION(0x08C40EBCu, func_08C40EBC, Void, (Game &game, Ptr<Object_08AF7460_1> first, Ptr<Object_08C40E54_1> array, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08C40E54(game, first, array);
     u32 base = array->f0;
     if (base == 0u || count == 0u) return;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08C41D00u, func_08C41D00, Void, (Game &game, Ptr<Object_08AF7460_1
 // first entry whose key is not below word(a2) (signed compare). a3 is stored at byte 0 of the frame.
 GT_FUNCTION(0x08C422ACu, func_08C422AC, Word, (Game &game, Ptr<Object_08C422AC> a0, Ptr<u32> a1, Ptr<u32> a2, u32 a3)) {
     const u32 next_a1 = a1 - (a0);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 count = static_cast<u32>(static_cast<s32>((next_a1)) >> 2u);
     Ptr<Object_08C422AC> base = a0;
     put8(game, frame.at(0u), a3);

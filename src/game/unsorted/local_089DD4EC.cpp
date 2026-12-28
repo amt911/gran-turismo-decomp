@@ -14,7 +14,7 @@ namespace {
 // When count is 1: makes a holder from source, passes its handle and `list` to receive, then calls 089DB14C with three flags
 // and destroys the holder. Gives the destroyer's result, or 1 when count is not 1.
 u32 handle_two_steps(Game &game, u32 receive, u32 source, u32 count, u32 list, u32 flag_a, u32 flag_b, u32 flag_c) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count != 1u) return 1u;
     func_089DB3B4(game, frame.at(0u), source);
     u32 handle = word(game, frame.at(0u));

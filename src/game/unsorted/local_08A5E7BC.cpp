@@ -19,7 +19,7 @@ u32 load_key(Runtime &rt, u32 address, KeyLoad kind) {
 }
 
 u32 multimap_insert(Game &game, u32 map, u32 holder, u32 prepare, u32 insert, KeyLoad kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 pair_value = frame.at(0u);
     const u32 node_slot = frame.at(4u);
     const u32 key_slot = frame.at(8u);
@@ -40,7 +40,7 @@ u32 multimap_insert(Game &game, u32 map, u32 holder, u32 prepare, u32 insert, Ke
 enum class PairOrder { UnsignedLess, UnsignedGreater, SignedLess, SignedGreater };
 
 u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 assert_text, u32 slot, PairOrder order) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 low = word(game, pair_value + 0x18u);
     const u32 high = word(game, pair_value + 0x1Cu);
     const u32 object = word(game, holder_ref);

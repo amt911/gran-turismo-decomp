@@ -23,7 +23,7 @@ u32 checked_item(Game &game, u32 slot) {
 // Looks up the target of `key` and calls its method 0xE0 with answers of up to three objects items[0..2]; `mode` 1, 2 or 3 picks which.
 // Returns what destroying the holder returns; any other mode returns 3.
 GT_FUNCTION(0x08A77940u, Object_setByteData, Word, (Game &game, u32, Ptr<Object_08808608> key, u32 mode, Ptr<Object_08A77940_3> items)) {
-    Frame frame(game, 0x30);
+    GT_FRAME(0x30);
     if (mode == 1u) {
         const u32 holder = frame.at(8u);
         func_08A76ABC(game, holder, key);

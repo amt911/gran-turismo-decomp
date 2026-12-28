@@ -64,7 +64,7 @@ void copy_entry(Runtime &rt, u32 to, u32 from) {
 // missing), the one before it (2; the last when it is first or missing) or 0; answers 0 when it equals the focused id,
 // else func_089A301C(view, id) and 1.
 GT_FUNCTION(0x08A16708u, func_08A16708, Word, (Game &game, Ptr<Object_08A15534> state, Ptr<Object_08A15F08_1> entries, Ptr<Object_08968668> view)) {
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     bits(state->fC) = view->f124;
     state->f10 = (word(game, view + 0x138u) >> 3) & 1u;
     state->f11 = (word(game, view + 0x138u) >> 4) & 1u;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A16708u, func_08A16708, Word, (Game &game, Ptr<Object_08A15534> 
 // func_08C1683C(last, value, order): libstdc++'s __unguarded_linear_insert: entries before `last` move up while
 // func_08A15D54(order, value, previous) holds, then *last = *value. v0 = value+0x28, the last word copied.
 GT_FUNCTION(0x08C1683Cu, func_08C1683C, Void, (Game &game, Ptr<Object_08A15800_1> last, Ptr<Object_08A15800_1> value, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 previous = last - 0x2Cu; func_08A15D54(game, order, value, previous) != 0u; previous -= 0x2Cu) {
         copy_entry(game, last, previous);
         last = previous;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08C1683Cu, func_08C1683C, Void, (Game &game, Ptr<Object_08A15800_1
 // the first; any other goes through func_08C1683C(i, &copy at sp+4, &order copy at sp+0x5C) (copy_order_state).
 // v0: order+0x3C for a single entry, value+0x28 after a move to the front, else the destructor's.
 GT_FUNCTION(0x08C16B9Cu, func_08C16B9C, Void, (Game &game, Ptr<Object_08C16B9C> first, u32 last, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
     if (first == last) return;
       // the delay slot of the second check
     const u32 value = frame.at(0x30u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08C16B9Cu, func_08C16B9C, Void, (Game &game, Ptr<Object_08C16B9C> 
 // then func_08C1683C(i, &value, &copy) (__unguarded_linear_insert) for each later entry, the value a copy of *i at
 // sp+8 and a fresh comparator copy each time; otherwise func_08C16B9C(first, last, &copy).
 GT_FUNCTION(0x08C16F58u, func_08C16F58, Void, (Game &game, Ptr<Object_08C16B9C> first, Ptr<Object_08A15800_1> last, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0x1A0u);
+    GT_FRAME(0x1A0u);
     const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(last - first) >> 2) * 0xBA2E8BA3u);  // (last - first) / 0x2C
     if (count < 0x11) {
         copy_order_state(game, frame.at(0x80u), order, frame.at(1u));
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08C16F58u, func_08C16F58, Void, (Game &game, Ptr<Object_08C16B9C> 
 // (cut, last) with depth - 1 and `last` becomes the cut. Each use takes a fresh comparator copy (copy_order_state).
 // v0 = 1 when the range starts short enough, the entries left (< 17) after the last cut, else the partial sort's last call.
 GT_FUNCTION(0x08C18650u, func_08C18650, Void, (Game &game, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> last, u32 depth, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0x1C0u);
+    GT_FRAME(0x1C0u);
     const auto entries = [&](Ptr<Object_08A15800_1> end) { return static_cast<s32>(static_cast<u32>(static_cast<s32>(end - first) >> 2) * 0xBA2E8BA3u); };
     s32 count = entries(last);
     while (count >= 0x11) {

@@ -29,7 +29,7 @@ GT_FUNCTION(0x08AC8A4Cu, func_08AC8A4C, Void, (Game &game)) {
 
 // Calls 0x08AD343C with 0x08D00000 and returns its result.
 GT_FUNCTION(0x08AC8D84u, func_08AC8D84, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08AD343C(game, 0x08D00000u, a1);
 }
 
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AC8F68u, func_08AC8F68, Void, (Game &game)) {
 // block that is copied to the bottom of the frame; when its first word is zero 0x08AD35C8(the word at +0x20) runs and the object gets
 // bytes +0xC / +0xD = 1, +4 = that word, +8 = the word at +0x10; v0 = 1 then, else 0.
 GT_FUNCTION(0x08AC8FDCu, func_08AC8FDC, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> a1, u32 name)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Ptr<Object_08AD337C_result> object = func_08AD337C(game, 0x08D00000u, a1);
     if (object == 0u) {
         return 0u;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AC8FDCu, func_08AC8FDC, Word, (Game &game, Ptr<Object_08AC8BDC>,
 
 // Frees 0x08B2B6F4(0x08D00178) with guest::free.
 GT_FUNCTION(0x08AC939Cu, func_08AC939C, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = func_08B2B6F4(game, 0x08D00178u);
     frame.close();
     gt_libc_free(game, block);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AC939Cu, func_08AC939C, Void, (Game &game)) {
 
 // Calls 0x08AD52AC(a1, a2) and returns its result.
 GT_FUNCTION(0x08AC9498u, func_08AC9498, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<Object_08AC9498_1> a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08AD52AC(game, a1, a2);
 }
 
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AC9630u, func_08AC9630, Word, (Game &game, Ptr<Object_08AC9294>,
 // Calls 0x08AC99A4(a0, a1); when it returns 0, allocates a 0x40-byte record (0x08B62344, initialised by 0x08AD38E4), stores
 // a0 at +0x10 and a1 at +0x14, and registers it with 0x08B1FBEC(0x08D00114, record). Returns the record, or 0 when the check fails.
 GT_FUNCTION(0x08AC99F4u, func_08AC99F4, Word, (Game &game, u32 self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_0886B5A4> record = 0u;
     const Ptr<Object_08AC99A4_result> absent = func_08AC99A4(game, self, value);
     if (absent == 0u) {
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AC99F4u, func_08AC99F4, Word, (Game &game, u32 self, u32 value))
 
 // Calls 0x08B1CE38, then tail-calls 0x08AC99F4(v0, v1) with the returned pair.
 GT_FUNCTION(0x08AC9A68u, func_08AC9A68, Word, (Game &game, Ptr<u8> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 pair = func_08B1CE38(game, a0);
     const u32 low = static_cast<u32>(pair);
     const u32 high = static_cast<u32>(pair >> 32);

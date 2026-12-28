@@ -17,7 +17,7 @@ using namespace structured;
 // Converts the script value made from `source` (a1) through a stack holder, lists its float pairs with 0x088A5B3C
 // into a 0x804-byte buffer, formats them with 0x08A44D9C and assigns the result to the output string (a0).
 GT_FUNCTION(0x08850B84u, adhoc_init_04B808_buildGearRatioData, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> source)) {
-    Frame frame(game, 0x430u);
+    GT_FRAME(0x430u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x410u}, {17u, 0x414u}, {18u, 0x418u}, {19u, 0x41Cu}, {31u, 0x420u}});
     const u32 holder_slot = frame.at(4u);
     const Ptr<Object_08850B84_buffer> buffer = func_08B2B5E0(game, 0x804u);

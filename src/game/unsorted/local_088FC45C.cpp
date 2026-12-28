@@ -27,7 +27,7 @@ u32 release_keeping_result(Game &game, u32 block, u32 left) {
 // (self, a, b, c): virtual 0x38 of self fills a {target, block} pair; if the target accepts (a, b, c) through 0x089064D8,
 // a copy of the pair goes to virtual 0x1C of the object at 0x08CFFAAC. The pair's block is released at the end.
 GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> self, Ptr<Object_088FC45C_1> a, u32 b, u32 c)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 copy = frame.at(0u);
     const u32 result = frame.at(8u);
     const Ptr<Object_088FC45C_table> table = self->f0;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> 
 // Picks the pair of record indices (bytes +9 and +0x19) of the object for the value at +0x2C (at least 200),
 // from its +0x28 records of 16 bytes at +0x24, then applies the changes pending in the two 16-byte entries at +4.
 GT_FUNCTION(0x08AD8094u, func_08AD8094, Word, (Game &game, Ptr<Object_08AD7E28> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 level = self->f2C;
     const s32 count = self->f28;
     Ptr<Object_08AD7E28_record> record = self->f24;

@@ -49,7 +49,7 @@ using namespace st_088DE8D4;
 // Updates record `index` (760 bytes each, table at object+0xC0) of the object unless its state at +4 is 3.
 // Returns 0 when it is 3 or 0x088DE24C answers 0, else 1.
 GT_FUNCTION(0x088DE8D4u, func_088DE8D4, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088E7E94> record = address_of(object->fC0->f0[index]);
     if (record->f4 == 3u) {
         return 0u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088DE8D4u, func_088DE8D4, Word, (Game &game, Ptr<Object_08865F04_2
 // Walks the object's entries (0x2F8 bytes, table at +0xC0) if the list at +0x65C has room for 0x088DAA8C's count.
 // Returns 1 when 0x088E884C accepted at least one entry, else 0.
 GT_FUNCTION(0x088DF220u, func_088DF220, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B9A958> list = object + 0x65Cu;
     const u32 list_end = list->f4;
     const Ptr<Object_088E884C_1> list_begin = word(game, object + 0x65Cu);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x088DF220u, func_088DF220, Void, (Game &game, Ptr<Object_08865F04_2
 // getter (+0x40 when the flag a3 is set, else +0x38). Returns 1, or 0 when the index or the child is missing.
 GT_FUNCTION(0x088E060Cu, func_088E060C, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 out, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(index) < 0 || !(signed_of(index) < signed_of(func_088D9F80(game, object)))) {
         return 0u;
     }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x088E060Cu, func_088E060C, Word, (Game &game, Ptr<Object_08865F04_2
 // When object+0x5D0 and +0x5D4 are set, visits the records of the list 0x088FE398 gives for object+0x14 and hands
 // every 0x30-byte entry of each record with a non-negative state to 0x088E0984.
 GT_FUNCTION(0x088E0A58u, func_088E0A58, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (object->f5D0 == 0u || object->f5D4 == 0u) {
         return;
     }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088E0A58u, func_088E0A58, Void, (Game &game, Ptr<Object_08865F04_2
 // If the owner's list (+0x65C..+0x660) has room, stamps each pending entry (+0x77C, 0x38 bytes) with the time and,
 // when 0x088E8348 accepts its state (+0xC0, 0x2F8 bytes), queues task 0x088DCFD0 for it on +0x718 and marks it done.
 GT_FUNCTION(0x088E1404u, func_088E1404, Void, (Game &game, Ptr<Object_08865F04_2> owner)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 list_end = word(game, owner + 0x660u);
     const Ptr<Object_088E884C_1> list_begin = word(game, owner + 0x65Cu);
     const s32 room = signed_of(list_end - list_begin) >> 4;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x088E1404u, func_088E1404, Void, (Game &game, Ptr<Object_08865F04_2
 // Builds up to two objects for the kinds 0x08B092F0 and 0x08B09308 answer (the second stands in when the first is 0)
 // and returns the 8-byte wrapper 0x088E4114 makes of them, or 0 without a first object.
 GT_FUNCTION(0x088E3FB8u, func_088E3FB8, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 primary_kind = func_08B092F0(game);
     u32 secondary_kind = func_08B09308(game);
     bool fell_back = false;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x088E3FB8u, func_088E3FB8, Word, (Game &game)) {
 GT_FUNCTION(0x088E4804u, func_088E4804, Void, (Game &game, Ptr<Object_088DE24C_2> handle, u32 index)) {
     u32 lock;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, handle->f0 + 0x1C8u);
         const u32 slot = handle->f0 + index * 8u;
         put(game, slot + 0x488u, 0u);
@@ -231,7 +231,7 @@ GT_FUNCTION(0x088E5234u, func_088E5234, Void, (Game &game, Ptr<Object_088DE24C_2
     u32 table;
     u32 method;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (func_088E511C(game, pointer_cast<u32>(self)) == 0u) return;
         object = self->f0;
         table = Ptr<Object_088EB410>(object)->f0;
@@ -247,7 +247,7 @@ GT_FUNCTION(0x088E537Cu, func_088E537C, Void, (Game &game, Ptr<Object_088E4114> 
     u32 table;
     u32 method;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088E4114_1> inner = self->f0;
         if (inner->fA4 != 0u) return;
         inner->fA4 = call_virtual(game, factory, 0x18u, {factory}).v0;
@@ -273,7 +273,7 @@ GT_FUNCTION(0x088E537Cu, func_088E537C, Void, (Game &game, Ptr<Object_088E4114> 
 GT_FUNCTION(0x088E57CCu, func_088E57CC, Void, (Game &game, Ptr<u32> self)) {
     u32 last;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B2E2B8(game, 0x2710u);
         for (u32 slot = 2u; slot != 0u; --slot) {
             const Ptr<Object_088EB410> child = self[slot - 1u];
@@ -304,7 +304,7 @@ GT_FUNCTION(0x088E57CCu, func_088E57CC, Void, (Game &game, Ptr<u32> self)) {
 // Unless (*a0)+0x534 is 1 or the two records from virtual +0x50 disagree, fills the record 0x088ED374 gives with
 // {a1, a2} and, if a3 is not null, its five words. Returns 1 when a record was filled, else 0.
 GT_FUNCTION(0x088E5E60u, func_088E5E60, Word, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<u8> first, u32 second, Ptr<Object_088DEA1C_3> extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088EB410> head = self->f0;
     if (head->f534 == 1u) {
         return 0u;
@@ -360,7 +360,7 @@ GT_FUNCTION(0x088E5E60u, func_088E5E60, Word, (Game &game, Ptr<Object_088DE24C_2
 GT_FUNCTION(0x088E5FE4u, func_088E5FE4, Void, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<s8> source)) {
     u32 lock;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (source == 0u) return;
         const Ptr<Object_088EB410> object = self->f0;
         call_virtual(game, object, 0x3Cu, {object, source});

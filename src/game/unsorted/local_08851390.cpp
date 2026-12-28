@@ -22,7 +22,7 @@ struct PairInsert {
 // 0x08851390: the same with 0x088547C4 / 0x08854678 / 0x088A5A90.
 GT_FUNCTION(0x08851390u, adhoc_init_04B808_getWeight, Word, (Game &game, u32 destination, u32 a1)) {
     const PairInsert & plan = {0x088547C4u, 0x08854678u, 0x088A5A90u, 0x08A85B1Cu, 0x08C9D3BCu};
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     const u32 slot = frame.at(4u);
     call_address(game, plan.create, {temporary, a1});

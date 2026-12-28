@@ -25,7 +25,7 @@ using namespace structured;
 // whose record matches the slot's name, then updates the first one according to the flag at +0x120.
 GT_FUNCTION(0x089939D4u, func_089939D4, Void, (Game &game, Ptr<Object_089939D4> object, u32 skip)) {
     VisibleRegisters visible(game);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first_name = frame.at(0u);
     const u32 second_name = frame.at(4u);
     const u32 third_name = frame.at(8u);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089939D4u, func_089939D4, Void, (Game &game, Ptr<Object_089939D4> 
 // position, keeps the remaining offset at +0x144 / +0x148; then 0x08A00C58(object, value).
 GT_FUNCTION(0x08995DB0u, func_08995DB0, Void, (Game &game, Ptr<Object_089699D8> object, Ptr<Object_08809BB0_1> value)) {
     VisibleRegisters visible(game);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     visible.set(0u, object);
     visible.set(1u, value);
     if (object->f130 != 0u) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08995DB0u, func_08995DB0, Void, (Game &game, Ptr<Object_089699D8> 
 // runs 0x089DB14C on it with (1, 1, 0) and destroys the temporary. Returns the last callee's v0, else 2.
 GT_FUNCTION(0x089DEE70u, MImageShape_updateVT, Word, (Game &game, u32, u32 input, u32 mode, Ptr<Object_089DCE68_1> source)) {
     VisibleRegisters visible(game);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     if (mode != 2u) return 2u;
     visible.set(1u, source);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x089DEE70u, MImageShape_updateVT, Word, (Game &game, u32, u32 input
 // +0x18C, +0x188 and +0x184, then the two arrays of triples at +0x168 (last first), +0x15C and the base 0x0899AFCC.
 GT_FUNCTION(0x089E67FCu, func_089E67FC, Word, (Game &game, Ptr<Object_0899AFCC> self)) {
     VisibleRegisters visible(game);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     visible.set(1u, self);
     const u32 text = self->f1E0.f0[0u];
     self->f0 = 0x08CC93B0u;

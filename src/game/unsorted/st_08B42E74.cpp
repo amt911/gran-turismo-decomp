@@ -24,7 +24,7 @@ using namespace st_08B42E74;
 // With a1 (short) below 0x20 and a2 (short) non-negative: asks the object's virtual +0xA0 and sends a 0xC-byte block on
 // the stack (inverse of that answer, -1, a1, a2) to 0x08B42A90(this, 0x4E2B, block, 0xC, 1, 1, 0, 0). Else v0 = 0.
 GT_FUNCTION(0x08B43370u, func_08B43370, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 small = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
     const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(a2)));
     if (signed_of(small) < 0x20 && signed_of(length) >= 0) {
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B43370u, func_08B43370, Void, (Game &game, Ptr<Object_08B08450> 
 // self + 0x948 + 2*half is zero: calls 0x08B40B48(self, half+8, half+0xA) and tail-calls 0x08B43370(self, the halves).
 // Otherwise v0 = 0xC, 2*half or that entry.
 GT_FUNCTION(0x08B434D0u, func_08B434D0, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B434D0_3> record, u32 tag)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (tag != 0x0Cu) return;
     const u32 index = record->f8;
     const u32 doubled = index << 1;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B434D0u, func_08B434D0, Void, (Game &game, Ptr<Object_08B08450> 
 // Otherwise returns 0. a0 = self.
 GT_FUNCTION(0x08B44348u, func_08B44348, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
     const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(index) >= 0x20) {
         return 0u;
     }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B44348u, func_08B44348, Word, (Game &game, Ptr<Object_08B08450> 
 // into a 0x58-byte frame block (0x08B3F478/0x08B36018/0x08B3E7FC) sent to 0x08B42A90(this, 0x4E25, ...) and its half +0
 // to 0x08B41F70. Then 0x08B402AC, 0x08B43A38 and 1.
 GT_FUNCTION(0x08B44698u, func_08B44698, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B44698_1> request)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_08B3EBF4> block = address_of(self->f8DC);
     Ptr<Object_08B42618_1> entry = func_08B3F210(game, block, request->f0);
     if (entry == 0u) entry = func_08B3F144(game, block, request + 0x1Au);

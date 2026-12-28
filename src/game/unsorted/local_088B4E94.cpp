@@ -21,7 +21,7 @@ namespace {
 // Empties the global list at 0x08D75F5C (begin at +0, end at +4) from the back, destroys its range and resets the fields after it,
 // then frees its storage if there is one.
 void reset_global_list(Game &game) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 head = 0x08D75F5Cu;
     u32 cursor = word(game, head + 4u);
     while (cursor != word(game, head)) {
@@ -55,7 +55,7 @@ GT_FUNCTION(0x088C3548u, func_088C3548, Void, (Game &game)) {
 // Compares the string at self+0x14 with the string that the value's method +0xC gives (length word at -0xC), and stores in `out`
 // a bool object: true when self's string is less than the other. `holder` points to the value object.
 GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, Ptr<Object_08A6DB54> self, u32 out, u32 context, Ptr<Object_08A6DB54_3> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 member = holder->f0;
     if (member == 0u) gt_core_null_object_check(game);
     call_virtual(game, member, 0xCu, {frame.at(4u), member, context, holder});

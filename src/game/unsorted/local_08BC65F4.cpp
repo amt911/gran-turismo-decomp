@@ -57,7 +57,7 @@ void release_text(Game &game, u32 slot, u32 empty, void (*destroy)(Game &, u32))
 // Reads one value of `type` from the little-endian byte stream *stream (advancing it) into `value`, a {type token, object} pair.
 // Types 0x10000 + n are records of `types` (their fields read one by one); below 16 they are scalars, strings and objects.
 GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> types, Ptr<Object_08BC65F4_1> stream, Ptr<Object_08BC65F4_2> value, u32 type)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (signed_of(type) > 0xFFFF) {
         const Ptr<Object_08BC65F4_record> record = type_record(game, types, type - 0x10000u);
         if (record == 0u) return;

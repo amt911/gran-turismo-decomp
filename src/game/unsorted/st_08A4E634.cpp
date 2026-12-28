@@ -51,7 +51,7 @@ using namespace structured;
 // string with its length. Argument 2 goes to 0x08B36358; argument 3 is a byte flag. Returns what the writer returned.
 GT_FUNCTION(0x08A4E634u, func_08A4E634, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 value, u32 flag)) {
     const u32 inverted = (flag & 0xFFu) ^ 1u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sink = frame.at(0u);
     func_08A4DEC8(game, sink, object, inverted);
     const u32 flags = object->f58;
@@ -72,7 +72,7 @@ using namespace st_08A4E634;
 // a0 = object, a1 = handle, a2 = option. A non-zero option makes one call; else a parameter block is filled from the first table
 // entry whose key 0x08C1CDCC accepts (returns 0) and passed on. Returns the last call's result, or 0 when the status is set.
 GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> object, u32 handle, u32 option)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 status = frame.at(0u);
     const u32 block = frame.at(4u);
     u32 result = 0u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> 
 GT_FUNCTION(0x08A5058Cu, func_08A5058C, Void, (Game &game, Ptr<Object_08A50400> object)) {
     u32 last;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A50EC0> first = object->fC;
         if (first != 0u) {
             func_08A514DC(game, first);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A5058Cu, func_08A5058C, Void, (Game &game, Ptr<Object_08A50400> 
 // Sets the renderer's default state and clears the object's (a0) fields +0x84..+0x90. Unless the table at 0x08CF68E8 has +0x6C
 // set, stores the third and fourth words 0x08B551D0 returns, divided by the table's floats +8 and +0xC, at +0x7C and +0x80.
 GT_FUNCTION(0x08A50B8Cu, func_08A50B8C, Void, (Game &game, Ptr<Object_08A4CDD8> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f84 = 0u;
     object->f88 = 0u;
     object->f8C = 0u;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A50B8Cu, func_08A50B8C, Void, (Game &game, Ptr<Object_08A4CDD8> 
 // Sets up the object at a0: makes a temporary string, passes it to the object's virtual +0x108, releases it, replaces the
 // weakly held object at +0x38 with a new one and registers three handlers.
 GT_FUNCTION(0x08A52C1Cu, func_08A52C1C, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 method = self->f0->f108;
     const u32 string = frame.at(4u);
     func_08B85EB8(game, string, 0x08CAF4A8u, frame.at(1u));
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A52C1Cu, func_08A52C1C, Word, (Game &game, Ptr<Object_08808D54> 
 // Builds into a0 from the source a1: a2 is a size (negative: skip the sized copy), a3 and t0 go to the second object's
 // constructor. Returns a0.
 GT_FUNCTION(0x08A52D3Cu, func_08A52D3C, Void, (Game &game, u32 destination, u32 source, s32 size, u32 option, u32 extra)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 record_holder = frame.at(0x14u);
     put(game, frame.at(0x10u), source);
     func_08A52AA8(game, record_holder, frame.at(0x10u));
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08A52D3Cu, func_08A52D3C, Void, (Game &game, u32 destination, u32 
 // Stores in the holder a0 an object made by 0x08A52D3C from the source a1; its size is the virtual +0x3C of *a3 when a2 > 0,
 // else -1.
 GT_FUNCTION(0x08A52F9Cu, func_08A52F9C, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_08A52F9C_3> reference)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 size = 0xFFFFFFFFu;
     if (count > 0) {
         const u32 object = reference->f0;
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08A52F9Cu, func_08A52F9C, Word, (Game &game, u32 out, u32 source, 
 // Looks up a3 in the tree at a1+0x38 and, when found, puts into the holder a0 the object built from that entry and the strings
 // a2. Returns a0.
 GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54830_1> tree, Ptr<Object_08A54830_2> strings, u32 key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A76AA0(game, self);
     const Ptr<Object_08A54830_node> node = func_08C1D1AC(game, address_of(tree->f38), key);
     if (node == tree + 0x3Cu) {
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<Object_08A530B8> 
 // Looks up a2 in the tree at a0+0x38 and, when found, builds an object from that entry and the strings a1 and passes it with a3
 // to 0x08A56824.
 GT_FUNCTION(0x08A54958u, func_08A54958, Word, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54958_1> strings, u32 key, u32 output)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A54958_node> node = func_08C1D1AC(game, address_of(self->f38), key);
     if (node == self + 0x3Cu) return node;
     const Ptr<Object_08A54958_cell> cell = address_of(node->f14);

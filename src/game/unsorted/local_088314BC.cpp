@@ -20,7 +20,7 @@ namespace {
 
 // Sums the pages reported by the virtual member of every object in the global list.
 u32 sum_pages_of_list(Game &game, u32 member_offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 node = word(game, 0x08D7734Cu);
     u32 total = 0u;
     while (node != 0u) {
@@ -64,7 +64,7 @@ u32 move_holder_010(Game &game, u32 destination, u32 holder) {
 // Calls 0x088DF324 with the context's converted value and the virtual +0x3C of the object at a3 (-1 when count (a2) is
 // not positive) and stores the integer answer in the destination (a0).
 GT_FUNCTION(0x088314BCu, MOrganizer_getDisplayBestLapTime, Word, (Game &game, u32 destination, u32 source, u32 count, Ptr<Object_088314BC_3> pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0885EDEC> context = script_context_010(game, frame.at(4u), source);
     const Ptr<Object_08865F04_2> converted = func_0885EDEC(game, context);
     u32 value = 0xFFFFFFFFu;

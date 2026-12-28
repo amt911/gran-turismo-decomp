@@ -45,7 +45,7 @@ using CoreCall = void (*)(Game &, u32);
 // self as `cls` into a frame holder, `use(object)`, then drop the holder.
 template <typename AsClass, typename Use>
 void with_self(Game &game, u32 self, AsClass as_class, Use use) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     as_class(game, holder, self);
     const u32 object = word(game, holder);
@@ -57,7 +57,7 @@ void with_self(Game &game, u32 self, AsClass as_class, Use use) {
 // The common shape of the MCarParameter/CarSettings natives: self as the engine class, its engine object, then
 // `engine(core)` — called after the holder is dropped (`drop_first`) or before, as each original does.
 void car_parameter_call(Game &game, u32 self, CoreCall engine, bool drop_first) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     func_088547C4(game, holder, self);
     const u32 object = word(game, holder);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08854B74u, MCarParameter_beginInfo, Void, (Game &game, u32, u32 se
 
 // MCarParameter.endInfo(): close the parameter info change.
 GT_FUNCTION(0x08854BC8u, MCarParameter_endInfo, Void, (Game &game, u32, Ptr<Object_0881BF5C_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     func_088547C4(game, holder, self);
     const Ptr<Object_0881B068> object = word(game, holder);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x0884F7B4u, adhoc_init_04B808_endSetting, Void, (Game &game, u32, u
 // MSceneFace.setClearColorBuffer(flag) -> 1 after setting the scene's clear-colour flag to
 // toInt(argv[0]) != 0; 0 (and nothing set) without an argument. Method: (result, self, argc, argv).
 GT_FUNCTION(0x0880C2D4u, MSceneFace_setClearColorBuffer, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_0880C2D4_3> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 done = 0u;
     if (static_cast<s32>(argc) > 0) {
         func_0880B8F8(game, frame.at(4u), self);
@@ -160,13 +160,13 @@ GT_FUNCTION(0x0880C2D4u, MSceneFace_setClearColorBuffer, Void, (Game &game, u32 
 
 // pdistd.IsDebugVersion() -> 0: this is the release build.
 GT_FUNCTION(0x08A4C848u, pdistd_IsDebugVersion, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return_integer(game, result, frame.at(0u), 0u);
 }
 
 // MCarParameter.getCarCode() -> the 64-bit code of the parameter's car.
 GT_FUNCTION(0x088558F8u, MCarParameter_getCarCode, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088547C4(game, frame.at(4u), self);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
     if (object == 0u) check_null_object(game);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x088558F8u, MCarParameter_getCarCode, Void, (Game &game, u32 result
 
 // MMusic.isPlaying() -> integer (the engine's state, not a boolean).
 GT_FUNCTION(0x08A3B220u, MMusic_isPlaying, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A3A9D0(game, frame.at(0u), self);
     const Ptr<Object_08A3A788> music = word(game, frame.at(0u));
     if (music == 0u) check_null_object(game);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A3B220u, MMusic_isPlaying, Void, (Game &game, u32 result, u32 se
 
 // MCarParameter.isTargetLocal() -> integer: it has a target and the target isn't remote.
 GT_FUNCTION(0x0885600Cu, MCarParameter_isTargetLocal, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088547C4(game, frame.at(4u), self);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
     if (object == 0u) check_null_object(game);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0885600Cu, MCarParameter_isTargetLocal, Void, (Game &game, u32 res
 
 // MRaceParameter.setLaunchPosition(a, b): with at least two arguments, pass both as ints to the engine.
 GT_FUNCTION(0x088472C0u, MRaceParameter_setLaunchPosition, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) < 2) return;
     func_08847008(game, frame.at(0u), self);
     const u32 object = word(game, frame.at(0u));
@@ -216,7 +216,7 @@ GT_FUNCTION(0x088472C0u, MRaceParameter_setLaunchPosition, Void, (Game &game, u3
 
 // MRaceParameter.setLaunchSpeed(a, b): as setLaunchPosition, with b passed as a byte.
 GT_FUNCTION(0x088471E4u, MRaceParameter_setLaunchSpeed, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) < 2) return;
     func_08847008(game, frame.at(0u), self);
     const u32 object = word(game, frame.at(0u));
@@ -230,7 +230,7 @@ GT_FUNCTION(0x088471E4u, MRaceParameter_setLaunchSpeed, Void, (Game &game, u32, 
 
 // MSound.fadeOutMusic([seconds = 1]).
 GT_FUNCTION(0x08A35B8Cu, MSound_fadeOutMusic, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float seconds = 1.0f;
     if (argc == 1u) seconds = argument_float(game, argv, 0u);
     func_08A354EC(game, frame.at(0u), self);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A35B8Cu, MSound_fadeOutMusic, Void, (Game &game, u32, u32 self, 
 
 // MSound.play(name[, value]): plays the named sound (with a float parameter when given).
 GT_FUNCTION(0x08A36608u, MSound_play, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) <= 0) return;
     argument_string(game, argv, 0u, frame.at(0xCu));
     if (static_cast<s32>(argc) < 2) {
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08A36608u, MSound_play, Void, (Game &game, u32, u32 self, u32 argc
 
 // MCarParameter.getPP1000() -> the parameter's PP times 1000, truncated to a whole number.
 GT_FUNCTION(0x08857A78u, MCarParameter_getPP1000, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_088547C4(game, frame.at(4u), self);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
     if (object == 0u) check_null_object(game);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08857A78u, MCarParameter_getPP1000, Void, (Game &game, u32 result,
 
 // MCarParameter.isATOnly() -> whether the transmission is automatic only.
 GT_FUNCTION(0x0885794Cu, MCarParameter_isATOnly, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088547C4(game, frame.at(4u), self);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
     if (object == 0u) check_null_object(game);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x0885794Cu, MCarParameter_isATOnly, Void, (Game &game, u32 result, 
 
 // MCarParameter.getPowerScratch() -> the parameter's power scratch value.
 GT_FUNCTION(0x08857584u, MCarParameter_getPowerScratch, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088547C4(game, frame.at(4u), self);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
     if (object == 0u) check_null_object(game);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08857584u, MCarParameter_getPowerScratch, Void, (Game &game, u32 r
 
 // MCarParameter.setRearTireCategory(category): with an argument, sets the rear tire category.
 GT_FUNCTION(0x08855E54u, MCarParameter_setRearTireCategory, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) <= 0) return;
     func_088547C4(game, frame.at(4u), self);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08855E54u, MCarParameter_setRearTireCategory, Void, (Game &game, u
 
 // MCarParameter.setFrontTireCategory(category): with an argument, sets the front tire category.
 GT_FUNCTION(0x08855D78u, MCarParameter_setFrontTireCategory, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) <= 0) return;
     func_088547C4(game, frame.at(4u), self);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
@@ -328,7 +328,7 @@ GT_FUNCTION(0x08855D78u, MCarParameter_setFrontTireCategory, Void, (Game &game, 
 
 // MRaceParameter.getDelayStartSecond(index): with an argument, returns the delay-start second at that index.
 GT_FUNCTION(0x0884BDA8u, MRaceParameter_getDelayStartSecond, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) <= 0) return;
     func_08847008(game, frame.at(4u), self);
     const u32 object = word(game, frame.at(4u));
@@ -341,7 +341,7 @@ GT_FUNCTION(0x0884BDA8u, MRaceParameter_getDelayStartSecond, Void, (Game &game, 
 
 // MRaceParameter.useLaunchData(flag): with an argument, passes whether its integer is positive.
 GT_FUNCTION(0x08847144u, MRaceParameter_useLaunchData, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(argc) <= 0) return;
     func_08847008(game, frame.at(0u), self);
     const u32 object = word(game, frame.at(0u));
@@ -354,20 +354,20 @@ GT_FUNCTION(0x08847144u, MRaceParameter_useLaunchData, Void, (Game &game, u32, u
 
 // MSystemCondition.IsExitGame() -> integer result of the system query.
 GT_FUNCTION(0x08A29540u, MSystemCondition_IsExitGame, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return_integer(game, result, frame.at(0u), func_08B1A844(game));
 }
 
 // MSystemConfiguration.SetTemporalAntialias(flag): with an argument, stores its integer as a byte flag.
 GT_FUNCTION(0x08A29730u, MSystemConfiguration_SetTemporalAntialias, Void, (Game &game, u32, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (static_cast<s32>(argc) <= 0) return;
     put8(game, kTemporalAntialias, argument_int(game, argv, 0u));
 }
 
 // MSystemConfiguration.GetEnterButtonAssign() -> "cross" or "circle" (the system's enter button).
 GT_FUNCTION(0x08A29FD8u, MSystemConfiguration_GetEnterButtonAssign, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08C19BEC(game, kEnterButtonParameter) != 0u) {
         (void)call_address(game, func_08B85EB8_address, {frame.at(0xCu), kTextCircle, frame.at(3u)});
         (void)call_address(game, func_08A6D2D4_address, {frame.at(0x10u), frame.at(0xCu)});
@@ -385,7 +385,7 @@ GT_FUNCTION(0x08A29FD8u, MSystemConfiguration_GetEnterButtonAssign, Void, (Game 
 
 // MProductInformation.GetGameRegionCode() -> the game region code string.
 GT_FUNCTION(0x08A28CE4u, MProductInformation_GetGameRegionCode, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = func_08ABDC28(game);
     (void)call_address(game, func_08B85EB8_address, {frame.at(4u), text, frame.at(1u)});
     (void)call_address(game, func_08A6D2D4_address, {frame.at(8u), frame.at(4u)});
@@ -396,7 +396,7 @@ GT_FUNCTION(0x08A28CE4u, MProductInformation_GetGameRegionCode, Void, (Game &gam
 
 // MController.getConfig([index]) -> the controller configuration.
 GT_FUNCTION(0x088387DCu, MController_getConfig, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 index = 0u;
     if (static_cast<s32>(argc) > 0) index = argument_int(game, argv, 0u);
     func_088378F0(game, frame.at(4u), self);
@@ -411,7 +411,7 @@ GT_FUNCTION(0x088387DCu, MController_getConfig, Void, (Game &game, u32 result, u
 
 // MProductInformation.GetParentalLevel() -> integer.
 GT_FUNCTION(0x08A27F20u, MProductInformation_GetParentalLevel, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return_integer(game, result, frame.at(0u), func_08ABDA84(game));
 }
 
@@ -422,7 +422,7 @@ GT_FUNCTION(0x08A35648u, MSound_stopMusic, Void, (Game &game, u32, u32 self)) {
 
 // GameRecord.CreateGameRecordStructure() -> the global game-record structure.
 GT_FUNCTION(0x08805FD0u, adhoc_init_0032F8_CreateGameRecordStructure, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), word(game, kGameRecordStructure));
     (void)call_address(game, func_08A53224_address, {frame.at(4u), frame.at(0u)});
     if (result != frame.at(4u)) reset_holder(game, result, word(game, frame.at(4u)));
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08805FD0u, adhoc_init_0032F8_CreateGameRecordStructure, Void, (Gam
 
 // GameRecord.InitializeGameRecord(record): initializes the record's data (its own, or its STData's).
 GT_FUNCTION(0x08806384u, adhoc_init_0032F8_InitializeGameRecord, Void, (Game &game, u32, u32 argc, u32 argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(argc) <= 0) return;
     (void)call_address(game, func_08A57854_address, {frame.at(0u), argv});
     const Ptr<Object_08806384_record> record = word(game, frame.at(0u));

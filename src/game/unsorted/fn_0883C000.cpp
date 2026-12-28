@@ -18,7 +18,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x0883D8C8u, MSpecDB_getCarYear, Void, (Game &game, u32 destination, u32 count, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         const u64 pair = func_0883B848(game, key);
         const u32 value = SpecDB_get_car_year(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
@@ -30,7 +30,7 @@ GT_FUNCTION(0x0883D8C8u, MSpecDB_getCarYear, Void, (Game &game, u32 destination,
 
 GT_FUNCTION(0x0883DA48u, MSpecDB_CarCode32ToCarCode64, Void, (Game &game, u32 self, u32 a1, Ptr<Object_0883DA48_2> a2)) {
     if (static_cast<s32>(a1) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0883DA48_object> object = a2->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0883DA48_table> table = object->f0;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0883DA48u, MSpecDB_CarCode32ToCarCode64, Void, (Game &game, u32 se
 // (0x08B60804, then 0x08B8542C(byte +0) when it does not report a positive count) unless its base is 0x08D74FD0. At the end
 // the object's handle (0x08A5BAD8 unless it is the +0xC one) and +0xC are released.
 GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 handle = frame.at(0xCu);
     const u32 item = frame.at(0x4u);
     const u32 entries = frame.at(0x8u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 obje
 
 GT_FUNCTION(0x0883E924u, MSpecDB_CourseCode32ToCourseCode64, Void, (Game &game, u32 self, u32 a1, Ptr<Object_0883E924_2> a2)) {
     if (static_cast<s32>(a1) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0883E924_object> object = a2->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0883E924_table> table = object->f0;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0883E924u, MSpecDB_CourseCode32ToCourseCode64, Void, (Game &game, 
 }
 
 GT_FUNCTION(0x0883F8E8u, MSpecDB_getCourseMaxEntry, Void, (Game &game, u32 destination, u32 count, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         const u64 pair = func_0883B950(game, key);
         const u32 value = SpecDB_get_course_max_entry(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0883F8E8u, MSpecDB_getCourseMaxEntry, Void, (Game &game, u32 desti
 // entries, 0x0893119C (index, cell, 0x40) and, when it is >= 0, a fill of the record's list (0x08B85EB8, 0x08A6D2D4,
 // 0x08B8A03C or 0x08A76ABC) and a size check through 0x08B60804 / 0x08B8542C; then the release.
 GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 cell1 = frame.at(0x1u);
     const u32 cell4 = frame.at(0x4u);
     const u32 cell8 = frame.at(0x8u);

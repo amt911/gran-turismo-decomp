@@ -32,7 +32,7 @@ void release_text(Game &game, u32 data) {
 
 // Walks the list of names (nodes: text at +0, next at +0xC) and inserts each into the tree `tree`.
 GT_FUNCTION(0x08975088u, func_08975088, Void, (Game &game, Ptr<Object_0896BF44> tree)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_089D7BE0(game, tree);
     for (Ptr<Object_08975088_node> node = func_08BEC8E8(game, 0u); node != 0u; node = node->fC) {
         func_08B85EB8(game, frame.at(4u), node->f0, frame.at(2u));
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08975088u, func_08975088, Void, (Game &game, Ptr<Object_0896BF44> 
 // Sets the vtable of `self` to 0x08CC6910 and drops a reference on the object at +0x10: its last one hands over and releases
 // the pair at +0x34 / +0x38. Ends with the base vtable 0x08CBF488 in `self`, which is also the result.
 GT_FUNCTION(0x08BE2D10u, func_08BE2D10, Word, (Game &game, Ptr<Object_08BE0668> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC6910u;
     const Ptr<Object_0890A188_user> object = self->f10;
     func_08B34888(game, address_of(object->f0));

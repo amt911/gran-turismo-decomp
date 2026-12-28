@@ -13,7 +13,7 @@ namespace {
 // argument (the pair's function word for the first call, the first result for the second), which dispatch_pair
 // leaves as the caller's value. Used by func_08C07D78 only, so the shared helper keeps its shape for the others.
 u32 dispatch_pair_with_a1(Game &game, u32 result_holder, u32 pairs, u32 base, u32 last_call) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_offset = word(game, pairs + 0x18u);
     const u32 first_object = base + static_cast<u32>(signed_of(first_offset) >> 1);
     const u32 first_function = word(game, pairs + 0x14u);

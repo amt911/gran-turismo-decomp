@@ -27,7 +27,7 @@ GT_FUNCTION(0x08B15490u, func_08B15490, Word, (Game &game, u32 a0, u32 a1)) {
 // the temporary from the pair (a2), 0x08B0DE3C(record), copies the 0x3C bytes of record + 0xA8 into the object, and 0x08B0EA58(record).
 // 0x08B159F4 runs on the temporary last; returns the object.
 GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> object, u32 source, Ptr<Object_08B15CB8_2> pair)) {
-    Frame frame(game, 0x150u);
+    GT_FRAME(0x150u);
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(object));
     func_08B15C84(game, frame.at(0u));
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, frame.at(0u), source);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> 
 // copied to the frame: a non-zero first word is stored alone, a zero one copies the whole record. Returns 1 when the whole record
 // was stored, 0 when only the first word was.
 GT_FUNCTION(0x08B16ECCu, func_08B16ECC, Word, (Game &game, Ptr<Object_08B16ECC> provider, Ptr<Object_08B16ECC_1> target)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const auto copy_record = [&](Ptr<Object_08B16ECC_from_copy_record> from, Ptr<Object_08B16ECC_to_copy_record> to) {
         for (u32 i = 0u; i < 0x30u; i += 4u) put(game, to + i, word(game, from + i));
         to->f30 = from->f30;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B16ECCu, func_08B16ECC, Word, (Game &game, Ptr<Object_08B16ECC> 
 // 0x08B17FD8(object).
 GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD91A0u;
         func_08B28BE0(game);
         func_08B28BE0(game);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> 
 // tail-calls 0x08B17FD8(object).
 GT_FUNCTION(0x08B17178u, func_08B17178, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD91A0u;
         func_08B28BE0(game);
         func_08B28BE0(game);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B17178u, func_08B17178, Word, (Game &game, Ptr<Object_08B17118> 
 // Locks 0x08D61100, stores 0x08D51100 at object + 0x10 and calls 0x08B181E0(object), then tail-calls the unlock 0x08B34B24.
 GT_FUNCTION(0x08B17240u, func_08B17240, Void, (Game &game, Ptr<Object_08B17240> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34888(game, 0x08D61100u);
         self->f10 = 0x08D51100u;
         func_08B181E0(game, self);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B17240u, func_08B17240, Void, (Game &game, Ptr<Object_08B17240> 
 // Installs the vtables 0x08CD91C8 at +0 and 0x08CD7C98 at +0xA0, calls 0x08B1FD74(self + 0xA0), then tail-calls 0x08B11918(self).
 GT_FUNCTION(0x08B17CBCu, func_08B17CBC, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD91C8u;
         self->fA0.f0 = 0x08CD7C98u;
         func_08B1FD74(game, address_of(self->fA0));
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B17CBCu, func_08B17CBC, Void, (Game &game, Ptr<Object_08B179F0> 
 // Calls the virtual at vtable +0x1C (this, 0), hands the pair at this + 0x1860 + index * 8 (index at +0x1874) to 0x08B24D84(this, low, high),
 // flips the index between 0 and 1, and tail-calls the virtual at vtable +0x18 (this).
 GT_FUNCTION(0x08B180F4u, func_08B180F4, Word, (Game &game, Ptr<Object_08B180F4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B180F4_vtable> vtable = self->f0;
     call_pointer(game, vtable->f1C, {self, 0u});
     const u32 record = self + self->f1874 * 8u + 0x1860u;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B18A58u, func_08B18A58, Void, (Game &game, Ptr<Object_08B18A58> 
 
 // Returns the position after the first ':' in text (0x08B7C9E4(text, 0x3A)), or text itself when there is none.
 GT_FUNCTION(0x08B18AE4u, func_08B18AE4, Word, (Game &game, Ptr<u8> text)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08B7C9E4(game, text, 0x3Au);
     return found != 0u ? found + 1u : text.address;
 }

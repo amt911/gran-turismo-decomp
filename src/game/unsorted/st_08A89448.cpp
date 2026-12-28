@@ -40,7 +40,7 @@ using namespace st_08A89448;
 // 0x08B0CC04(self + 0x20), vtables at +0 and +0x1C, +0x138 = arg, +0x13C/+0x140 = 0, +0x144 = 0; when arg is 0,
 // 0x08B6461C(0x1000) allocates the buffer and +0x144 is set to 1.
 GT_FUNCTION(0x08A89448u, func_08A89448, Void, (Game &game, Ptr<Object_08A88C48> self, Ptr<u8> buffer)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A719F0(game, pointer_cast<Object_08A719F0>(self));
     self->f0 = 0x08CCF110u;
     self->f1C = 0x08D74FDCu;

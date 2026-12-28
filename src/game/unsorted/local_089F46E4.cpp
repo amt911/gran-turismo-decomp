@@ -44,7 +44,7 @@ void visit_string(Game &game, u32 text, u32 descriptor, u32 visitor, bool vtable
 
 // Builds a path property for `self` through `visitor`, hands it to `setter`, then releases both strings.
 void path_property(Game &game, u32 self, u32 visitor, u32 setter) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     visit_string(game, frame.at(0x8u), frame.at(0xCu), visitor);
     func_089ECF44(game, frame.at(0x4u), visitor, frame.at(0x8u));
     call_address(game, setter, {self, frame.at(0x4u)});

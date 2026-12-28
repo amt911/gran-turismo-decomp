@@ -23,7 +23,7 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 } // namespace
 
 GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, Ptr<Object_089364AC>, u32 name, u32 second)) {
-    Frame frame(game, 0x1F0u);
+    GT_FRAME(0x1F0u);
     const u32 scratch = frame.at(0x80u);
     u32 best = 0u;
     for (Ptr<u32> entry = 0x08CDDE0Cu; entry != 0x08CDDE30u; ++entry) {

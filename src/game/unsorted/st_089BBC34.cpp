@@ -22,7 +22,7 @@ using namespace structured;
 // Command handler (a0 = destination holder, a1 = source for 0x089BB3A8, a2 = mode, a3 = object). Mode 0 copies into the destination
 // the holder that 0x08A76AAC builds from the owner's word at +0x4C; mode 1 hands two 0x089BB3A8 results to 0x089BA420. Else returns 1.
 GT_FUNCTION(0x089BBC34u, func_089BBC34, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         func_089BB3A8(game, frame.at(8u), source);
         const Ptr<Object_089BBC34_owner> owner = word(game, frame.at(8u));
@@ -49,7 +49,7 @@ GT_FUNCTION(0x089BBC34u, func_089BBC34, Word, (Game &game, u32 destination, u32 
 // When a2 is 1: takes the object 0x089BB3A8 gives for a1, asks the record at *a3 (virtual +0x5C) for a value and passes it to
 // 0x089BD694 on that object. Any other a2 returns 1.
 GT_FUNCTION(0x089BD844u, MNode_unloadExternalNode, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_089BD844_3> record_ref)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 1u) return 1u;
     func_089BB3A8(game, frame.at(4u), source);
     const Ptr<Object_089BD694> object = word(game, frame.at(4u));
@@ -66,7 +66,7 @@ GT_FUNCTION(0x089BD844u, MNode_unloadExternalNode, Word, (Game &game, u32, u32 s
 // the lookups are tried in turn until *a1 is set, the last one being virtual +0x10C of the object's member at +0x3C.
 GT_FUNCTION(0x089BDD18u, func_089BDD18, Word, (Game &game, Ptr<Object_089B3448> self, Ptr<Object_089BD8EC_1> out, Ptr<u32> key)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 special_key = word(game, 0x08CF6F10u);
     if (*key == special_key) {
         const Ptr<Object_089B3448> built = func_089BAB0C(game, self);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089BDD18u, func_089BDD18, Word, (Game &game, Ptr<Object_089B3448> 
 // When a2 is 1: takes the object 0x089BB3A8 gives for a1, asks the record at *a3 (virtual +0x5C) for a value and passes it with a
 // fresh 0x08A5D438 holder to 0x089BD8EC. Any other a2 returns 1.
 GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_089BDE34_3> record_ref)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
     func_08A5D438(game, frame.at(8u));
     func_089BB3A8(game, frame.at(4u), source);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 sou
 // Fits the object's picture (scale at +0x234 and +0x22C) into the screen: writes the x, y, width and height floats to a1, a2,
 // a3 and t0. A 0x780 wide screen at least 0x438 high uses a fixed placement; otherwise the picture is scaled and centred.
 GT_FUNCTION(0x089BEA78u, func_089BEA78, Void, (Game &game, Ptr<Object_089BE884> object, Ptr<float> out_x, Ptr<float> out_y, Ptr<float> out_width, Ptr<float> out_height)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 display = object->f22C.f30.f8;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089BEA78u, func_089BEA78, Void, (Game &game, Ptr<Object_089BE884> 
 
 // When a2 > 0: passes the float that virtual +0x54 of the object at *a3 returns to 0x089BF5D0 on the object 0x089BEE4C gives for a1.
 GT_FUNCTION(0x089BF634u, MMovieFace_setAudioFadeOut, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_089BF634_3> object_ref)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_089BEE4C(game, frame.at(0u), source);
     const Ptr<Object_089BF5D0> owner = word(game, frame.at(0u));
@@ -174,7 +174,7 @@ GT_FUNCTION(0x089BF6C0u, func_089BF6C0, Void, (Game &game, Ptr<Object_089BF6C0> 
     const u32 lock = self + 0x2B0u;
     const Ptr<Object_089BF6C0_block> block = address_of(self->f22C);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         block->fC = second_value;
         block->f8 = first_value;
@@ -184,7 +184,7 @@ GT_FUNCTION(0x089BF6C0u, func_089BF6C0, Void, (Game &game, Ptr<Object_089BF6C0> 
 
 // When a2 > 0: passes what virtual +0x40 of the object at *a3 returns to 0x089BF71C on the object 0x089BEE4C gives for a1.
 GT_FUNCTION(0x089BF78Cu, MMovieFace_setVideoRange, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_089BF78C_3> object_ref)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_089BEE4C(game, frame.at(0u), source);
     const Ptr<Object_089BF71C> owner = word(game, frame.at(0u));
@@ -198,7 +198,7 @@ GT_FUNCTION(0x089BF78Cu, MMovieFace_setVideoRange, Void, (Game &game, u32, u32 s
 
 // When a2 > 0: builds a value from a3 (0x08A94DA0) and passes it to 0x089BF818 on the object 0x089BEE4C gives for a1.
 GT_FUNCTION(0x089BF86Cu, MMovieFace_setKey, Void, (Game &game, u32, u32 source, s32 count, u32 extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_08A94DA0(game, frame.at(4u), extra);
     func_089BEE4C(game, frame.at(0u), source);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089BF86Cu, MMovieFace_setKey, Void, (Game &game, u32, u32 source, 
 // When a2 > 0: builds a holder from a3 (0x08A85940) and passes what 0x08A855E8 reads from it to 0x089BEA14 on the object
 // 0x089BEE4C gives for a1.
 GT_FUNCTION(0x089BFA78u, MMovieFace_setAudioIndex, Void, (Game &game, u32, u32 source, s32 count, u32 extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_08A85940(game, frame.at(4u), extra);
     func_089BEE4C(game, frame.at(0u), source);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x089BFA78u, MMovieFace_setAudioIndex, Void, (Game &game, u32, u32 s
 // When a2 > 0: takes the objects 0x089BEE4C gives for a1 and a3, and passes what 0x089BF170 returns for the second one to
 // 0x089BFC50 on the first.
 GT_FUNCTION(0x089BFCA8u, MMovieFace_refOther, Void, (Game &game, u32, u32 first_source, s32 count, u32 second_source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_089BEE4C(game, frame.at(0u), first_source);
     func_089BEE4C(game, frame.at(4u), second_source);

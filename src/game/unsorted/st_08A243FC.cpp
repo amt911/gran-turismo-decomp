@@ -49,7 +49,7 @@ using namespace st_08A243FC;
 // Script function (destination holder, argument count, argument array): with two or more arguments, feeds a name from each of
 // the first two objects to a lookup and stores the answer in the destination as a bool object.
 GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808608> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count < 2) return;
     const u32 first_holder = frame.at(0x10u);
     const u32 second_holder = frame.at(0x14u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destina
 // Script function (destination holder, argument count, argument array): stores the speed the first object reports, converted
 // for display when the unit setting at 0x08D6950C is on, rounded to an integer object.
 GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A25A9C_2> arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const Ptr<Object_08A25A9C_object> object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 des
 
 // Stores in the holder `destination` the text for the current language (index at 0x08D69514, table at 0x08CDEBC8).
 GT_FUNCTION(0x08A25FACu, MUnit_GetUnitKeywordOfTorque, Void, (Game &game, u32 destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 result = frame.at(8u);
     const u32 language = word(game, 0x08D69514u);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A25FACu, MUnit_GetUnitKeywordOfTorque, Void, (Game &game, u32 de
 
 // Stores in the holder `destination` a new list of integer objects, one for each of the (up to 14) values 0x08ABD5EC reports.
 GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game &game, u32 destination)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 item = frame.at(0u);
     const u32 list = frame.at(4u);
     const u32 values = frame.at(8u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game 
 // Script function (destination holder, argument count, argument array): takes the first object's string and, when 0x08B1D7BC
 // accepts it, stores in the destination a new string made from what 0x08B1D7F0 returns for it.
 GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A29408_2> arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, 
 GT_FUNCTION(0x08A29780u, MSystemConfiguration_SetSystemAudioOutputMode, Void, (Game &game, u32, s32 count, Ptr<Object_08A29780_2> arguments)) {
     u32 packed;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (count < 2) return;
         const u32 first = arguments->f0;
         if (first == 0u) gt_core_null_object_check(game);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A29780u, MSystemConfiguration_SetSystemAudioOutputMode, Void, (G
 // The inverse of the packing above: splits the value 0x08AB983C returns into its low 10 and next 6 bits and stores them as
 // two integer objects in the two slots of a new pair, which goes to the destination holder.
 GT_FUNCTION(0x08A29B1Cu, MSystemConfiguration_GetSystemAudioOutputMode, Word, (Game &game, u32 destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 part = frame.at(0u);
     const u32 low_part = frame.at(4u);
     const u32 pair = frame.at(8u);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A29B1Cu, MSystemConfiguration_GetSystemAudioOutputMode, Word, (G
 // Script function (destination holder, argument count, argument array of flags and a time value): stores the time as text,
 // filled into the template at 0x08CABB4C (bit 1 of the flags adds a sign; negative flags give the fixed text 0x08CABB40).
 GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A29C9C_2> arguments)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count < 2) return;
     const u32 flags_object = arguments->f0;
     if (flags_object == 0u) gt_core_null_object_check(game);
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u
 // Builds a 0x38-byte object from the text at 0x08CABD04, sets one integer attribute on it (name and value at 0x08CDEC44) and
 // hands it to the object held by `owner`.
 GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, Ptr<Object_08858E20> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 name = frame.at(0u);
     const u32 raw = frame.at(4u);
     const u32 attribute = frame.at(8u);

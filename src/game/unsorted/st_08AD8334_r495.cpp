@@ -16,7 +16,7 @@ using namespace structured;
 // and self+0x24, runs 0x08AD7CA0(self + 4, entry) and 0x08AD7CA0(self + 0x14, entry), then tail-calls 0x08AD8308(self, a3).
 GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> self, Ptr<Object_08AD5CE8_1> table, u32 a2, u32 argument_value)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->f28 = table->fC[a2].f0;
         self->f24 = table->fC[a2].f4;
         // Only the first call has the table, the entry and a3 set; the second takes what the first one left.
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> 
 // Looks up the entry 0x08AD9E74 gives for (a0, 0x08C90D1C, a2, a3, t0). With one, under the lock (0x08AEB808 / 0x08AEB82C),
 // stores a1, a2, t0 and a3 clamped to [0, the entry's word +0x2C] at +0x48, +0x50, +0x4C, +0x54, then runs 0x08ADB03C on it.
 GT_FUNCTION(0x08ADAFACu, func_08ADAFAC, Word, (Game &game, u32 a0, u32 key, u32 second, u32 third, u32 fourth)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, 0x08C90D1Cu);
     if (entry == 0u) return entry;
     const s32 limit = signed_of(entry->f2C);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08ADAFACu, func_08ADAFAC, Word, (Game &game, u32 a0, u32 key, u32 
 // Registers the record block of `self` (16-byte aligned, accepted by 0x08ADB314): takes the block at 0x08D40648 when its word
 // +8 is not negative, fills it with the records 0x08ADB33C returns, links it at the head of 0x08D40634. v0 = block[8], or -1.
 GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     constexpr u32 kFile = 0x08C90D44u;
     constexpr u32 kList = 0x08D40634u;

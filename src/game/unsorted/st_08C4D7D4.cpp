@@ -49,7 +49,7 @@ using namespace st_08C4D7D4;
 
 // Constructor shared by 0x08C54AFC and 0x08C54B74: base constructor, vtable, cleared fields, then 0x08C54A7C(object, value).
 static u32 construct_892(Game &game, u32 object, u32 value) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B65660(game, object);
     put(game, object, 0x08CDB088u);
     put(game, object + 0x70u, 0u);
@@ -65,7 +65,7 @@ static u32 construct_892(Game &game, u32 object, u32 value) {
 // Stores the 64-bit value (a2, a3) into a typed cell (a0 = {type id, destination}), converted to the cell's type.
 // Returns 1 when something was stored, else 0.
 GT_FUNCTION(0x08C4D7D4u, func_08C4D7D4, Word, (Game &game, u32 cell, u32, u32 low, u32 high)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08B9DDB0u)) {
         *Ptr<float>{target} = func_08B71EC8(game, low, high);
     } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08C4D18Cu)) {
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C4D7D4u, func_08C4D7D4, Word, (Game &game, u32 cell, u32, u32 lo
 // Stores the integer a1 into a typed cell (a0 = {type id, destination}), widened or narrowed to the cell's type.
 // Returns 1 when something was stored, else 0.
 GT_FUNCTION(0x08C4DA5Cu, func_08C4DA5C, Void, (Game &game, u32 cell, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08B9DDB0u)) {
         *Ptr<float>{target} = static_cast<float>(signed_of(value));
     } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08C4D18Cu)) {
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08C4DA5Cu, func_08C4DA5C, Void, (Game &game, u32 cell, u32 value))
 // Reads a typed cell (a0 = {type id, data}) as a 32-bit integer into the word at a1.
 // Returns 1 when something was stored, else 0.
 GT_FUNCTION(0x08C4E244u, func_08C4E244, Word, (Game &game, u32 cell, Ptr<Object_08B19ED8_1> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08B9DDB0u)) {
         out->f0 = static_cast<u32>(gt::trunc_word(*Ptr<float>{data}));
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08C4D18Cu)) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08C4E244u, func_08C4E244, Word, (Game &game, u32 cell, Ptr<Object_
 // Decodes a1 bytes at a0 in place with two generators (a2, a3): each byte-reversed word, then each remaining byte,
 // becomes x ^ (y + old), x from 0x08B1EEF0(a2) and y from 0x08B3A37C(a3).
 GT_FUNCTION(0x08C4FE98u, func_08C4FE98, Void, (Game &game, Ptr<u8> data, u32 length, Ptr<Object_08B1EDE8> first, u32 second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (length >= 4u) {
         const u32 x = func_08B1EEF0(game, first);
         const u32 y = func_08B3A37C(game, second);
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> 
 // Constructor of the object a0: base constructor on the part at +0xC, the vtables (two of them placed by the offsets
 // stored before the tables listed at 0x08CDB0E0) and cleared fields. v0 is left as the address 0x08CDB10C.
 GT_FUNCTION(0x08C550E4u, func_08C550E4, Word, (Game &game, Ptr<Object_08C550E4> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B6534C> part = address_of(object->fC);
     func_08B65660(game, part);
     const Ptr<Object_08C550E4_layout> layout = 0x08CDB0E0u;

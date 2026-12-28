@@ -45,7 +45,7 @@ using namespace st_08C4935C;
 // `comparer` is {column, table}. The hole goes to the bottom, then 0x08C4929C places the value going back up towards the start.
 GT_FUNCTION(0x08C4935Cu, func_08C4935C, Void, (Game &game, Ptr<u16> first, u32 top, s32 count, u32 a3, Ptr<Object_08C4935C_4> comparer)) {
     const u32 value = static_cast<u32>(static_cast<s16>(a3));
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 column = comparer->f0;
     const Ptr<Object_08C4935C_table> table = comparer->f4;
     u32 hole = top;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08C4935Cu, func_08C4935C, Void, (Game &game, Ptr<u16> first, u32 t
 // Heap sort of the halfword indices in [begin, end): the top goes to the end and 0x08C4935C sifts the displaced one into the smaller heap.
 // The third argument points to the comparer {column, table}.
 GT_FUNCTION(0x08C49480u, func_08C49480, Void, (Game &game, Ptr<u16> begin, u32 end, Ptr<Object_08C49480_2> comparer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 span = signed_of(end - begin);
     const u32 column = comparer->f0;
     const u32 table = comparer->f4;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08C4AD94u, func_08C4AD94, Void, (Game &game, Ptr<Object_08C4AD94> 
 // Converts a typed value {type token, payload pointer} to the 64-bit number stored at `out`, matching the token against each type.
 // Returns 1 when converted, 0 for an unknown type (or an empty payload that no later type takes).
 GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> descriptor, Ptr<Object_08B19EBC_1> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 token = descriptor->f0;
     if (token == static_cast<u32>(func_08B9DDB0(game))) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
 // Converts a typed value {type token, payload pointer} to the boolean byte stored at `out` (one type stores its raw byte).
 // Returns 1 when a type matched, 0 otherwise.
 GT_FUNCTION(0x08C4E448u, func_08C4E448, Word, (Game &game, Ptr<Object_08B19EF4> descriptor, Ptr<u8> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 token = descriptor->f0;
     if (token == static_cast<u32>(func_08B9DDB0(game))) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
@@ -388,7 +388,7 @@ GT_FUNCTION(0x08C4E448u, func_08C4E448, Word, (Game &game, Ptr<Object_08B19EF4> 
 // Checked cast of a handle: returns the held object's address + 8 when its type (virtual +8, or a default when empty) is the static at 0x08D77380,
 // else 0. Both statics are built on first use under their guards.
 GT_FUNCTION(0x08C4E6B0u, func_08C4E6B0, Word, (Game &game, Ptr<Object_08C4E6B0> handle)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (handle == 0u) {
         return 0u;
     }

@@ -31,7 +31,7 @@ u32 cast_self_record(Game &game, u32 temporary, u32 source) {
 } // namespace
 
 GT_FUNCTION(0x0884B478u, func_0884B478, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_0881E0AC_3> argv)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 table_ref = frame.at(0x20u);
     u32 values[6];
 

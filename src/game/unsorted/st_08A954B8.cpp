@@ -51,7 +51,7 @@ using namespace st_08A954B8;
 // Allocates a 0x18-byte object, constructs it from the signed byte in a1 and hands it to `self` (a0) through 0x08A76AB4.
 GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<Object_08808608> self, u32 a1)) {
     const u32 number = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A95A6C> block = func_08A5BC20(game, 0x18u, 4u);
     func_08A95AAC(game, block, number);
     put(game, frame.at(0u), block);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<Object_08808608> 
 GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<Object_08A9737C> a0, u32, Ptr<Object_08A97ACC_2> a2)) {
     const Ptr<Object_08A9737C> result = a0;
     const Ptr<Object_08A97ACC_2> args = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x30u, {object}).v0;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<Object_08A9737C> 
 // Sets up `object`: runs its virtual +0x108 with a temporary string, stores a new weakly held handle at +0x38, registers three
 // handlers and then each entry of a constant table of 0xC-byte entries, up to the sentinel. Returns the sentinel.
 GT_FUNCTION(0x08A97FF8u, func_08A97FF8, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB2310u, frame.at(1u));
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A986F4u, func_08A986F4, Word, (Game &game, Ptr<Object_08A986F4> 
     const u32 key_high = a3;
     u32 first = a4;
     u32 last = a5;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     while (first != last) {
         const u32 middle = first + static_cast<u32>(signed_of(last - first) / 2);
         const u32 item = table->f14[middle];
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 a0, Ptr<Object_08
     const u32 out = a0;
     const u32 mode = a2;
     const Ptr<Object_08808608> args = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 value = 0xFFFFFFFFu;
     if (mode == 2u) {
         const u32 source = frame.at(8u);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> 
     u32 result = 0u;
     const Ptr<Object_08A987EC> self = a0;
     const Ptr<Object_08A9ACC8_1> source = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 a0, Ptr<Object_08
     const u32 first_extra = a4;
     const u32 second_extra = a5;
     const u32 third_extra = a6;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08A76AA0(game, destination);
     Ptr<Object_08A90BF4> receiver = target->f0[0u];
     if (receiver == 0u) {

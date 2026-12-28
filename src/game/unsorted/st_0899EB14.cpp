@@ -74,7 +74,7 @@ using namespace st_0899EB14;
 static u32 construct_object_064(Game &game, u32 self) {
     const u32 record = self + 0xA8u;
     const u32 name = 0x08CCE6E0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_089D8E2C(game, self);
     put(game, self, 0x08CCB3F0u);
     put(game, self + 0x38u, 0x08CCB5DCu);
@@ -101,7 +101,7 @@ static u32 construct_object_064(Game &game, u32 self) {
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D100 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D108.
 GT_FUNCTION(0x0899EB14u, func_0899EB14, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const Ptr<Object_0899D044> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
         const float number = func_0899D100(game, object);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0899EB14u, func_0899EB14, Word, (Game &game, u32 out, u32, u32 mod
 
 // Script property (out, -, mode, args) over the float at +0x130 of the bound object: mode 0 reads it, mode 1 writes it.
 GT_FUNCTION(0x0899EF08u, func_0899EF08, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const Ptr<Object_0899EF08_object> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
         return_float_064(game.rt, game.ctx, out, frame.at(8u), object->f130);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0899EF08u, func_0899EF08, Word, (Game &game, u32 out, u32, u32 mod
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D164 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D16C.
 GT_FUNCTION(0x0899F2D4u, func_0899F2D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const Ptr<Object_0899D164> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
         const float number = func_0899D164(game, object);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x0899F2D4u, func_0899F2D4, Word, (Game &game, u32 out, u32, u32 mod
 
 // Script property (out, -, mode, args) over the float at +0x138 of the bound object: mode 0 reads it, mode 1 writes it.
 GT_FUNCTION(0x0899F3D4u, func_0899F3D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const Ptr<Object_0899F3D4_object> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
         return_float_064(game.rt, game.ctx, out, frame.at(0u), object->f138);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0899F3D4u, func_0899F3D4, Word, (Game &game, u32 out, u32, u32 mod
 // Input step of a widget (self, context, event): the key at event+0x28 may toggle bit 4 of the flags at +0x13C, then
 // 0x0896ED94 gets the event; if it declines, 0x0899D214 / 0x0899D174 get +0x134 plus the scaled +0x138 and 0x08A34DA8 is told.
 GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> context, Ptr<Object_0899FED4_2> event)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const bool active = self->f154 != 0u;
     const u32 key = event->f28;
     if (active && key == 0xFF0Du) {
@@ -233,7 +233,7 @@ GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<Object_0899D044> 
 
 // Reads the float at self+0x128 from the stream in a1 and copies it to self+0x130.
 GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), 0x08CCD9F0u, self + 0x128u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x128u, table});
@@ -243,7 +243,7 @@ GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> 
 
 // Reads the float at self+0x124 from the stream in a1 and copies it to self+0x12C.
 GT_FUNCTION(0x089A02ACu, func_089A02AC, Void, (Game &game, Ptr<Object_089A02AC> self, Ptr<Object_089A02AC_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), 0x08CCD9F0u, self + 0x124u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x124u, table});
@@ -253,7 +253,7 @@ GT_FUNCTION(0x089A02ACu, func_089A02AC, Void, (Game &game, Ptr<Object_089A02AC> 
 
 // Reads a byte from the stream in a1 and gives it to 0x0899D5C0 for the object in a0.
 GT_FUNCTION(0x089A04A0u, func_089A04A0, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A04A0_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), 0x08CCD9C0u, frame.at(1u));
     call_virtual(game, stream, 8u, {stream, frame.at(4u), table});
@@ -273,7 +273,7 @@ GT_FUNCTION(0x089A1DA4u, func_089A1DA4, Void, (Game &game, Ptr<Object_089A0710> 
 
 // Reads a float from the stream in a1 and gives it to 0x089A0AB4 for the object in a0.
 GT_FUNCTION(0x089A2234u, func_089A2234, Word, (Game &game, Ptr<Object_089A0AB4> self, Ptr<Object_089A2234_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(8u), 0x08CCD9F0u, frame.at(4u));
     call_virtual(game, stream, 8u, {stream, frame.at(8u), table});
@@ -284,7 +284,7 @@ GT_FUNCTION(0x089A2234u, func_089A2234, Word, (Game &game, Ptr<Object_089A0AB4> 
 // Event handler (self, a1, event): after 0x0896F1BC declines, event kinds 1 and 2 build an action and run it (virtual
 // +0x108). Returns the first handler's result, or 2 when the action reports success, else 0.
 GT_FUNCTION(0x089A3744u, func_089A3744, Word, (Game &game, Ptr<Object_08968668> self, u32 context, Ptr<Object_0896F1BC_2> event)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 handled = func_0896F1BC(game, self, context, event);
     if (handled != 0u) {
         return handled;

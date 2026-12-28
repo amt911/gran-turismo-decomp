@@ -22,7 +22,7 @@ namespace {
 // `text_in_a1`: the read path's `lw a1, 0(sp)` sits in the beq's delay slot, so a1 holds the built text on both branches
 // and reaches the release call at the end (func_0884A07C only; the other users keep their own register state).
 u32 convert_and_assign(Game &game, u32 output, u32 a1, s32 mode, u32 holder, u32 set, u32 get, bool flag, bool text_in_a1 = false) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode > 0) {
         const u32 temporary = frame.at(8u);
         func_08847008(game, temporary, a1);

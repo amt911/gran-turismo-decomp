@@ -17,7 +17,7 @@ namespace {
 // reloaded for the 0x08A7C5C8 call. Asm: `lw fp, 0(t0)` (fp is the fourth pair's first word, not sp), s2 = first word of
 // a2, s4 = sp + 4 (the slot), s6 = word(t0 + 4), `sw a0, 0x10(sp)` before the first call and `lw a0, 0x10(sp)` before 0x08A7C5C8.
 void make_holder_spilled(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 temp = frame.at(0x8u);
     const u32 slot = frame.at(0x4u);
     const u32 first = word(game, pair_value);

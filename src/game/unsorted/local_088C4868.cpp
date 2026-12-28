@@ -55,7 +55,7 @@ void move_to_front(Game &game, u32 node, u32 anchor) {
 
 // Empties the global list at 0x08D75F5C from the back, resets its fields and frees its storage.
 GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BB1324> head = 0x08D75F5Cu;
     u32 cursor = head->f4;
     while (cursor != head->f0) {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
 // Reads two values from the object in `source_slot` (virtual +0x58, converted by 0x08B71EC8; the first one is from self's words
 // at +0x18), combines them as floats and assigns the resulting string to `destination`.
 GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, Ptr<Object_08A8B4E4> self, u32 destination, u32, Ptr<Object_08A8B4E4_3> source_slot)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
 
     Ptr<Object_08A8B4E4_source> source = source_slot->f0;
     if (source == 0u) gt_core_null_object_check(game);
@@ -106,21 +106,21 @@ GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, Ptr<Object_08A8B4E4> 
 
 // Calls 0x08ACB4F8 on the object, then releases the member at +4.
 GT_FUNCTION(0x08ACB5BCu, func_08ACB5BC, Word, (Game &game, Ptr<Object_08A1CB1C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 left = func_08ACB4F8(game, object);
     return release_member(game, object, left);
 }
 
 // Calls 0x08ACC0EC on the object, then releases the member at +4.
 GT_FUNCTION(0x08ACC13Cu, func_08ACC13C, Word, (Game &game, Ptr<Object_08ACC0EC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 left = func_08ACC0EC(game, object);
     return release_member(game, object, left);
 }
 
 // Calls 0x08ACC6B4 on the object, then releases the member at +4.
 GT_FUNCTION(0x08ACC9D0u, func_08ACC9D0, Word, (Game &game, Ptr<Object_08ACC6B4> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 left = func_08ACC6B4(game, object);
     return release_member(game, object, left);
 }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08ACC9D0u, func_08ACC9D0, Word, (Game &game, Ptr<Object_08ACC6B4> 
 // Creates an entry for `id` with 0x08ADB278: marks it (+0x10 = 1), starts it, moves it to the front of the list at 0x08D40644,
 // then runs 0x08ADD674 on it and, if its +0x70 is set, 0x08AE2088(1).
 GT_FUNCTION(0x08ADBA04u, func_08ADBA04, Void, (Game &game, u32 id)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADD674> node = func_08ADB278(game, id, 0x08C90DECu);
     if (node == 0u) return;
     node->f10 = 1u;

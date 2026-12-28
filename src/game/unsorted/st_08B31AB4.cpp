@@ -15,7 +15,7 @@ using namespace structured;
 // (status == 4); otherwise when slot 0x60 answers non-zero, func_08C7AEF0 fills it and the result is (status == 1);
 // 0 when neither applies or the import call fails.
 GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, Ptr<Object_08B31950> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x64u, {object}).v0 != 0u) {
         if (signed_of(call_address(game, 0x08C7AF30u, {frame.at(0u)}).v0) < 0) {
             return 0u;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, Ptr<Object_08B31950> 
 // If the global word at 0x08CE0C88 is non-negative, calls func_08C7AF28 with it; then calls func_08C7AF40 and func_08C7AF58
 // and tail-calls 0x08B2EE2C with the descriptor at 0x08D690FC.
 GT_FUNCTION(0x08B32350u, func_08B32350, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = word(game, 0x08CE0C88u);
     if (signed_of(value) >= 0) call_address(game, 0x08C7AF28u, {value});
     call_address(game, 0x08C7AF40u, {});

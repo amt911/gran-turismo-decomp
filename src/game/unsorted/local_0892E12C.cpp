@@ -21,7 +21,7 @@ void load_block(Game &game, u32 position, u32 into) {
 // Loads three pairs of blocks listed in `buffer` and unpacks each pair to out+base (0xC0 apart), then loads the header
 // block and stores its bytes (and a 4) at the four `targets` offsets of `out`.
 void load_blocks(Game &game, u32 source, u32 out, u32 buffer, u32 base, const u32 (&targets)[4]) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     for (u32 index = 0u; index < 12u; ++index) put(game, frame.at(0x18u + index * 4u), word(game, buffer + 8u + index * 4u));
     for (u32 block = 0u; block < 3u; ++block) {
         load_block(game, frame.at(0x18u + block * 8u), frame.at(0x48u));

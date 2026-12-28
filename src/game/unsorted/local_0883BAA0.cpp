@@ -31,7 +31,7 @@ s32 trunc_w_s(float value) {
 // where 0x08B60804 drops a reference and 0x08B8542C frees it at zero).
 void convert_and_assign_string(Game &game, u32 destination, u32 convert) {
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temp = frame.at(8u);
     {
         const u32 result = call_address(game, convert, {destination}).v0;
@@ -54,7 +54,7 @@ void convert_and_assign_string(Game &game, u32 destination, u32 convert) {
 // at zero its virtual +8 runs and the weak count (+8) drops, at zero its virtual `offset` runs; the vtable then becomes `last`.
 u32 release_shared_member(Game &game, u32 self, u32 offset, u32 first, u32 last) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 shared = word(game, self + offset);
     put(game, self, first);
     if (shared != 0u) {
@@ -76,7 +76,7 @@ u32 release_shared_member(Game &game, u32 self, u32 offset, u32 first, u32 last)
 // temporary at frame + 8). a0 (the destination) takes the temporary unless it is that one (0x08A5BAD8 releases the old text);
 // the temporary is released (0x08A5B9EC), and the text's representation too unless it is the shared empty one at 0x08D74FD0.
 void assign_string_from(Game &game, u32 destination, u32 make_arg, u32 copy) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 temp = frame.at(8u);
     func_08B85EB8(game, text, make_arg, frame.at(1u));

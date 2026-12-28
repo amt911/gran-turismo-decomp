@@ -27,7 +27,7 @@ GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> 
     const u32 value = a3;
     const u32 flag_a = a4 & 0xFFu;
     const u32 flag_b = a5 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08AF12D0_result> pool = self->f4;
     const u32 index = pool->f298;
     put(game, frame.at(0u), value);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> 
 // Fills out[i] (0x20 bytes: quaternion, position, flag) for the object's nodes: the `count` overrides (0x1C bytes: node, pose) first,
 // then the node's own pose for every node not overridden. The override bitmap holds 256 nodes.
 GT_FUNCTION(0x08AF623Cu, func_08AF623C, Void, (Game &game, Ptr<Object_08AF623C> object, Ptr<Object_08AF5CE4> out, Ptr<Object_08AF623C_2> overrides, u32 count)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     // Past node 255 the bitmap reads run into these saved registers.
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {31u, 0x44u}});
     if (object->f9C == 0u) {
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AF623Cu, func_08AF623C, Void, (Game &game, Ptr<Object_08AF623C> 
 // each index below u16_at(object + 0x1E) looks the entry (from word(object + 0x58) + index*8) up through 0x08C40B9C and stores
 // the found node's +4 word at word(argument + 0x14) + index*4. Answers 0.
 GT_FUNCTION(0x08AF92E8u, func_08AF92E8, Void, (Game &game, Ptr<Object_088853F0_1> object, Ptr<Object_08AF7FF8_1> argument1, Ptr<Object_08AF92E8_2> second, u32 third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (second == 0u) return;
     u32 count = third;
     if (third == 0u) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AF92E8u, func_08AF92E8, Void, (Game &game, Ptr<Object_088853F0_1
 // Runs 0x08AF9E88 on every entry of the range 0x08AF9DF0 gives for self (a0), passing a2 and a3; v0 = whether any
 // answered non-zero.
 GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 a1, Ptr<Object_08AF7FF8_1> first, u32 second)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 any = 0u;
     if (self->f34 != 0u) {
         const u64 range = func_08AF9DF0(game, self, a1, 0u, second);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1
 // Copies self's (a0) 16 bytes to a2, then writes to a1 what 0x08BAC428 makes from the vector at self[0xD8] + 0x24 and the
 // object at self + 0x20.
 GT_FUNCTION(0x08AFD67Cu, func_08AFD67C, Void, (Game &game, Ptr<Object_08AFD67C> self, Ptr<float> out, Ptr<Object_08AFD67C_2> copy)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 position = frame.at(0x10u);
     const u32 result = frame.at(0x1Cu);
     const u32 field_4 = self->f4;

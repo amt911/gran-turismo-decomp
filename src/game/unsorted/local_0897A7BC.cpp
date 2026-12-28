@@ -85,7 +85,7 @@ struct StaticPair {
 };
 
 u32 guard_static_pair(Game &game, const StaticPair &p) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     auto flag_clear = [&](u32 flag) { return s8_at(game, flag) == 0; };
     auto build_record = [&](u32 record, u32 vtable) {
         put(game, record + 8u, vtable);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08BA706Cu, func_08BA706C, Word, (Game &game)) {
 
 // Two guarded one-time initialisers: each tests a flag byte, calls 0x08B6441C when it is zero, and on success writes a 3-word record and calls 0x08B64494. Returns 0x08D772AC.
 GT_FUNCTION(0x08C44A58u, func_08C44A58, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (sext(u8_at(game, 0x08D74FA8u), 8u) == 0u) {
         if (static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
             if (sext(u8_at(game, 0x08D74FC8u), 8u) == 0u) {

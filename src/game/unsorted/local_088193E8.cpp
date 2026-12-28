@@ -39,7 +39,7 @@ void own_release_block(Game &game, u32 address, u32 allocator) {
 
 GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_given, s32 count, Ptr<Object_088193E8_3> source)) {
     if (count <= 0) return;
-    Frame frame(game, 0x1D0u);
+    GT_FRAME(0x1D0u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08808608> record_slot = sp + 0x94u;
 

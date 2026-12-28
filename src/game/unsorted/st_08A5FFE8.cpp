@@ -22,7 +22,7 @@ using namespace structured;
 // Shared by 0x08A6B160 and 0x08A6B2BC. In mode 1, when the holder's object answers virtual +0xD4, builds a string from
 // its virtual +0xDC and +0xD8, hands it to the object made from `source`, and releases both temporaries.
 static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 holder) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 1u) {
         return;
     }
@@ -55,7 +55,7 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
 // Shared by the property readers 0x08A6C6B0..0x08A6CC50: stores into the holder `out` a wrapped property. Mode 0 reads it
 // from virtual `slot` of the object at `object_word`; mode 1 reads virtual +0x3C of the holder's object and converts it.
 static u32 read_property_096(Game &game, u32 out, u32 object_word, u32 mode, u32 holder, u32 slot, u32 wrap, u32 convert) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 object = word(game, object_word);
         if (object == 0u) gt_core_null_object_check(game);
@@ -88,7 +88,7 @@ static u32 read_property_096(Game &game, u32 out, u32 object_word, u32 mode, u32
 // Stores into the holder `out` (a1) the wrapped 0x08B67720 of the count at self+0x14 and the virtual +0x4C answer of the
 // object held by a3, both as floats. a0 is self.
 GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, Ptr<Object_08A5FFE8> self, u32 out, u32, Ptr<Object_08A5FFE8_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float total = static_cast<float>(self->f14);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, Ptr<Object_08A5FFE8> 
 // Builds a temporary string from `value` (a1), passes its 0x08AAB540 result to 0x08B88F44 on `self` (a0), releases the
 // temporary's block and returns self.
 GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_08A6222C_1> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_08AAB5DC(game, temporary);
     const Ptr<Object_08A6222C_field_8> field_8 = value->f8;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_
 
 // Allocates a 0x18-byte object, copies the part at +0x14 of `source` (a1) into it, and stores it in the holder `out` (a0).
 GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<Object_08A695FC> out, Ptr<Object_08A6AC10_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temporary = frame.at(4u);
     const Ptr<Object_08A695FC> object = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A6B2BCu, func_08A6B2BC, Void, (Game &game, u32, u32 source, u32 
 // Reads up to `count` (a2) bytes from the string stream `self` (a0) into `destination` (a1) and returns how many were read.
 // Starting at or past the end sets the flag at +0x14.
 GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> self, u32 destination, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08808608> buffer = address_of(self->f1C);
     Ptr<Object_0897783C_object> text = buffer->f0[0u];
     u32 position = self->f1C.f0[1u];
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> 
 GT_FUNCTION(0x08A6B880u, func_08A6B880, Word, (Game &game, Ptr<Object_08A6ACEC> self, u32 offset, Ptr<u8> source, u32 size)) {
     u32 text;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 end = offset + size;
         const Ptr<Object_08808608> buffer = address_of(self->f1C);
         text = buffer->f0[0u];

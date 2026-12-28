@@ -28,7 +28,7 @@ GT_FUNCTION(0x089CD054u, func_089CD054, Word, (Game &game)) {
 
 // True when the list of object (from 0x089CDFC4) is non-empty and either object+0x14C has bit 2 or index is in range.
 GT_FUNCTION(0x089CE03Cu, func_089CE03C, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 count = signed_of(func_089CDFC4(game, object));
     u32 result = 0u;
     if (count > 0) {
@@ -42,7 +42,7 @@ GT_FUNCTION(0x089CE03Cu, func_089CE03C, Word, (Game &game, Ptr<Object_0896E9F4_1
 GT_FUNCTION(0x089CE564u, func_089CE564, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
         func_089CE508(game, object, source, flag);
     }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x089CE564u, func_089CE564, Void, (Game &game, Ptr<Object_0896E9F4_1
 GT_FUNCTION(0x089CE6F0u, func_089CE6F0, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
         func_089CE694(game, object, source, flag);
     }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x089CE6F0u, func_089CE6F0, Void, (Game &game, Ptr<Object_0896E9F4_1
 // Runs 0x089CE964(object, source, third) under the heap lock 0x08CF5134, then unlocks it.
 GT_FUNCTION(0x089CE9B8u, func_089CE9B8, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 third)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
         func_089CE964(game, object, source, third);
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089CE9B8u, func_089CE9B8, Void, (Game &game, Ptr<Object_0896E9F4_1
 GT_FUNCTION(0x089CEB44u, func_089CEB44, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
         func_089CEAE8(game, object, source, flag);
     }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089CEB44u, func_089CEB44, Void, (Game &game, Ptr<Object_0896E9F4_1
 GT_FUNCTION(0x089CECD0u, func_089CECD0, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
         func_089CEC74(game, object, source, flag);
     }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x089CECD0u, func_089CECD0, Void, (Game &game, Ptr<Object_0896E9F4_1
 GT_FUNCTION(0x089CEE5Cu, func_089CEE5C, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
         func_089CEE00(game, object, source, flag);
     }
@@ -106,7 +106,7 @@ GT_FUNCTION(0x089CEE5Cu, func_089CEE5C, Void, (Game &game, Ptr<Object_0896E9F4_1
 // When mode (a2) is 2, fills three smart pointers on the stack (0x089CD62C, 0x089AB244, 0x08969188), checks the first
 // is non-null with 0x08CA69B8, calls 0x089CFD28 on the three targets, and destroys the pointers. Returns 2.
 GT_FUNCTION(0x089CFDA0u, MListBox_enterDragMode, Word, (Game &game, u32, u32 arg1, u32 mode, Ptr<Object_089CFDA0_3> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text_a = frame.at(8u);
     const u32 text_b = frame.at(0xCu);
     const u32 text_c = frame.at(0x10u);

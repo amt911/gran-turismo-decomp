@@ -17,7 +17,7 @@ using namespace structured;
 // Heap sift-down over 12-byte elements { value, string holder, flag byte }, then 0x08C35F34 sifts a copy of *a3 up.
 // a0 = heap array, a1 = hole index, a2 = element count, a3 = the element being placed.
 GT_FUNCTION(0x08C36114u, func_08C36114, Void, (Game &game, Ptr<Object_08C35F34> heap, u32 start, u32 count, u32 input, u32)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), start);
     put(game, frame.at(0x14u), input);
     u32 hole = start;

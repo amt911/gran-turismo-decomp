@@ -28,7 +28,7 @@ using namespace structured;
 // Constructor of the object in a0: the base constructor 0x08A0FDD8, the two vtables, 1.0 at +0x80, 2.0 at +0x88 and the
 // other fields from +0x78 to +0x99 cleared.
 GT_FUNCTION(0x089F61A0u, func_089F61A0, Void, (Game &game, Ptr<Object_089F6128> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
     object->f0 = 0x08CC7E40u;
     object->f38 = 0x08CC800Cu;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x089F61A0u, func_089F61A0, Void, (Game &game, Ptr<Object_089F6128> 
 // Sets up the vector in a0 with a 0x20-byte block: 0x08BE6028 fills one element from four 1.0 floats and the word -1.
 // Then the end is one element past the start and +0xC is -1. Returns the new end.
 GT_FUNCTION(0x089FA008u, func_089FA008, Word, (Game &game, Ptr<Object_089FA008> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     object->f0 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x089FA008u, func_089FA008, Word, (Game &game, Ptr<Object_089FA008> 
 
 // Builds something from a1 with 0x089FAEC0 and hands it to 0x089F9ED4 together with the object in a0. Returns the object.
 GT_FUNCTION(0x089FAF9Cu, func_089FAF9C, Word, (Game &game, u32 object, Ptr<Object_089F9B24> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 built = func_089FAEC0(game, source);
     func_089F9ED4(game, object, built);
     return object;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x089FAF9Cu, func_089FAF9C, Word, (Game &game, u32 object, Ptr<Objec
 // Resizes the vector of 0x20-byte elements in a0 to a1 elements (the default element is four 1.0 floats and -1). When it
 // had one element, the new ones are copies of it. Returns 1 if a1 >= 2 and nothing was copied, else 0.
 GT_FUNCTION(0x089FB168u, func_089FB168, Word, (Game &game, Ptr<Object_089F9B34> vector, u32 count)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08BE6028> end = vector->f4;
     const Ptr<Object_08BE6028> begin = vector->f0;
     put_float(game, frame.at(0u), 1.0f);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x089FB168u, func_089FB168, Word, (Game &game, Ptr<Object_089F9B34> 
 // Constructor of the object in a0: the base 0x08A5B828, the flag byte at +0x11 set, its vtable, the word a1 at +0xC and
 // the byte at +0x10 cleared.
 GT_FUNCTION(0x089FE344u, func_089FE344, Word, (Game &game, Ptr<Object_089E4B34> object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(object));
     object->f11 = 1u;
     object->f0 = 0x08CCFD98u;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089FE344u, func_089FE344, Word, (Game &game, Ptr<Object_089E4B34> 
 // at +0x120.
 GT_FUNCTION(0x089FE4A8u, func_089FE4A8, Void, (Game &game, Ptr<Object_089FE458> object, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A0D658(game, pointer_cast<Object_089A2528>(object));
         object->f0 = 0x08CC84E0u;
         object->f38 = 0x08CC8738u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089FE4A8u, func_089FE4A8, Void, (Game &game, Ptr<Object_089FE458> 
 // Constructor of the object in a0: the base 0x08A0FDD8, the two vtables, the member at +0x78 built with its owner, 1 at
 // +0x94 and the byte at +0x98 cleared. Returns 1.
 GT_FUNCTION(0x089FF1C0u, func_089FF1C0, Word, (Game &game, Ptr<Object_089FF16C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
     object->f0 = 0x08CC73A8u;
     object->f38 = 0x08CC7588u;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089FF1C0u, func_089FF1C0, Word, (Game &game, Ptr<Object_089FF16C> 
 // reached, null if the list ended.
 GT_FUNCTION(0x08A00BF4u, func_08A00BF4, Word, (Game &game, Ptr<Object_08A00B0C> owner, u32 limit)) {
     Ptr<Object_08808D54> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08808D54> entry = func_08A00B0C(game, owner); result = entry;
     if (entry == 0u || limit == 0u) return result;
     u32 walked = 0u;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A00BF4u, func_08A00BF4, Word, (Game &game, Ptr<Object_08A00B0C> 
 // Measures (0x0896A35C) every node of the list at +0xF4 of a0 that lacks flag 0x1000, and raises the floats at a1 and a2
 // to the two measures. Returns the number of nodes measured.
 GT_FUNCTION(0x08A01014u, func_08A01014, Word, (Game &game, Ptr<Object_08A01014> object, Ptr<float> largest_first, Ptr<float> largest_second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 count = 0u;
     Ptr<Object_08808D54> node = object->fF4;
     while (node != 0u) {
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A01014u, func_08A01014, Word, (Game &game, Ptr<Object_08A01014> 
 // Wraps float number a2 of the array at a1 + 0x20 in a temporary float object, passes it to 0x08A76ABC on a0 and
 // destroys it. Returns a0.
 GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> object, Ptr<Object_08A03ABC_1> table, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     adhoc_new_float_object(game, holder, table->f20[index]);
     func_08A76ABC(game, object, holder);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> 
 
 // Constructor of the object in a0: the base 0x08A76ACC, its vtable, four floats of 1.0 from +0x20 and -1 at +0x30.
 GT_FUNCTION(0x08A03D58u, func_08A03D58, Word, (Game &game, Ptr<Object_08A03ABC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = 0x08CBBE10u;
     object->f20.fC = 1.0f;

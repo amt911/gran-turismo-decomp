@@ -21,7 +21,7 @@ u32 sext(u32 value, unsigned bits) {
 // is <= 0) with a nonzero +0x94, calls the selector (0x08AD8AF0 or 0x08AD8A84, by 0x08AD8BD0(a1) != 0) with (a1, +0x94);
 // a nonzero result stores the node in the output array. v0 = the number of stored nodes.
 GT_FUNCTION(0x08ADE3A8u, func_08ADE3A8, Word, (Game &game, Ptr<u32> out, Ptr<s8> arg, u32 flag)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 selector = func_08AD8BD0(game, arg) != 0u ? 0x08AD8AF0u : 0x08AD8A84u;
     const Ptr<Object_08ADE3A8_head> head = word(game, 0x08D4067Cu);
     Ptr<Object_08ADE3A8_head> node = static_cast<s32>(head->f8) < 0 ? nullptr : head;

@@ -16,7 +16,7 @@ namespace {
 // before its `s0 != 0x08D74FD0` test, so on the equal path v0 leaves the function as that constant (the calls
 // overwrite v0 on the other path, as in the shared helper).
 void adjusted_member_call_v0(Game &game, u32 self, u32 a1, u32 out) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const u32 tmp = sp + 4u;
 

@@ -15,7 +15,7 @@ using namespace structured;
 // matches; kind 2 posts through 0x08B30660. A match, a successful post or any other kind then sends a 0x20-byte record to 0x08B09538.
 GT_FUNCTION(0x08B0A1F0u, func_08B0A1F0, Word, (Game &game, Ptr<Object_08B0A1F0> owner, Ptr<Object_08B0980C> arg)) {
     u32 result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved callers(game.rt, game.ctx, frame,
                         {{20u, 0x40u}, {16u, 0x30u}, {31u, 0x48u}, {21u, 0x44u}, {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}});
     const u32 kind = owner->f4;

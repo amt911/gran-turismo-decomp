@@ -74,7 +74,7 @@ using namespace st_08A202F0;
 // 0x08A202F0 with the same a0-a2 and a3 = 5.
 GT_FUNCTION(0x08A20360u, MSystemBGM_fadeout, Word, (Game &game, u32 target, s32 count, Ptr<Object_08A202F0_1> handle)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (count > 0) {
             const Ptr<Object_08AC3384> found = func_08AC32A4(game);
             const Ptr<Object_08A20360_object> object = handle->f0;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A20360u, MSystemBGM_fadeout, Word, (Game &game, u32 target, s32 
 // With a count (a1) above 0, passes the text made by virtual +0xC of the object at *a2 to 0x08AC4050, and stores a new
 // boolean object with its answer (0 when nothing was found) into the holder at a0.
 GT_FUNCTION(0x08A205FCu, MSystemBGM_openDirectory, Void, (Game &game, u32 target, u32 count, Ptr<Object_08A205FC_2> handle)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(count) <= 0) return;
     const Ptr<Object_08AC4050> found = func_08AC32A4(game);
     u32 answer = 0u;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A205FCu, MSystemBGM_openDirectory, Void, (Game &game, u32 target
 // Builds a string with 0x08C193EC and lets 0x08AC3554 judge it: stores into the holder at a0 the object 0x08A950D0 makes
 // from the string (last argument 0x10) when accepted, else the one 0x08A94CC4 makes from 0x08CF6ED8.
 GT_FUNCTION(0x08A206E8u, MSystemBGM_getContext, Void, (Game &game, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AC3554> found = func_08AC32A4(game);
     const u32 source = func_08AC329C(game);
     const u32 cell = frame.at(0xCu);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A206E8u, MSystemBGM_getContext, Void, (Game &game, u32 target)) 
 // With something pending at +0x18, passes it to virtual +0x34 of the object at +0x14; when the float argument is not
 // above 0 it is also passed to virtual +0x38 and the field is cleared.
 GT_FUNCTION(0x08A209A4u, func_08A209A4, Void, (Game &game, Ptr<Object_08A209A4> self, float time)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 pending = self->f18;
     if (pending == 0u) return;
     const Ptr<Object_08A209A4_owner> owner = self->f14;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A209A4u, func_08A209A4, Void, (Game &game, Ptr<Object_08A209A4> 
 // With a count (a2) above 0, takes a float from virtual +0x54 of the object at *a3 (else 0); then runs 0x08A209A4 with it
 // on the object 0x08A20CC8 gets for a1.
 GT_FUNCTION(0x08A20D94u, MStreamPlayer_stop, Word, (Game &game, u32, u32 key, s32 count, Ptr<Object_08A20D94_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float time = 0.0f;
     if (count > 0) {
         const Ptr<Object_08A20D94_object> object = arguments->f0;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08A21054u, func_08A21054, Word, (Game &game, Ptr<Object_08808D54> 
 // in 0x08A5BC54(object, 0x20, 4).
 GT_FUNCTION(0x08A21AB4u, func_08A21AB4, Void, (Game &game, Ptr<Object_08A2150C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD0808u;
         func_08A2159C(game, self);
         func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08A21AF8u, func_08A21AF8, Word, (Game &game, Ptr<Object_08808D54> 
 // With a count (a2) above 0, gets an object through 0x08A21818 and hands it (0x08A215F0) the text made by virtual +0xC of
 // the object at *a3.
 GT_FUNCTION(0x08A21D5Cu, func_08A21D5C, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A21D5C_3> handle)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(count) <= 0) return;
     const u32 holder = frame.at(4u);
     func_08A21818(game, holder, a1);

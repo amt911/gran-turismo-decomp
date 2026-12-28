@@ -24,7 +24,7 @@ using namespace structured;
 // Shared body of the two identical constructors 0x08A582D0 and 0x08A58394.
 static u32 construct_owner_holder_r236(Game &game, u32 self, u32 owner) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A76ACC(game, self);
     put(game, self, 0x08CB7730u);
     func_08A52A98(game, self + 0x14u, owner);
@@ -43,7 +43,7 @@ static u32 construct_owner_holder_r236(Game &game, u32 self, u32 owner) {
 // (key, third, count, extra), wraps it in a 0x18-byte node (vtable 0x08CD1F48) and inserts it into
 // the map at self+0x38 under `key`, or copies its payload into the entry already there.
 GT_FUNCTION(0x08A535A4u, func_08A535A4, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08808608> key, Ptr<Object_08808608> third, u32 count, u32 extra)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 flag = word(game, self + 0x54u);
     if (signed_of(flag) >= 0) return;
     const u32 value = frame.at(0x10u);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A58394u, func_08A58394, Void, (Game &game, Ptr<Object_08A54104_1
 // 0x08A72B94(self+0x3C), destroys the holders at +0x54 and +0x4C, empties the vector (0x08C1FBC4) and frees its storage,
 // releases the weak reference at +0x1C, runs the base destructor 0x08A780B0 and frees self (0x5C bytes).
 GT_FUNCTION(0x08A63B5Cu, func_08A63B5C, Void, (Game &game, Ptr<Object_08A629FC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CCB980u;
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
     while (signed_of(vector->f4 - self->f24.f0) >> 2 != 0) {
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A63B5Cu, func_08A63B5C, Void, (Game &game, Ptr<Object_08A629FC> 
 // +0x14, then 0x08B88F44(out, stream) writes it to `out`. Releases the temporary string and frees it when
 // 0x08B60804(header - 4, -1) answers <= 0 via 0x08B8542C(inner, sp). Arguments: out, object. Returns out.
 GT_FUNCTION(0x08A7531Cu, func_08A7531C, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A7531C_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     const u32 local = frame.at(4u);
     func_08AAB5DC(game, local);

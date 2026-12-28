@@ -16,7 +16,7 @@ namespace {
 // Shared body of func_08BEB8D8, func_08BFC2B4 and func_08BF6CB4: their asm is the same; only the addresses of
 // internal labels differ. A call through a pointer-to-member: bit 0 of the flags word selects a vtable slot.
 void adjusted_member_call(Game &game, u32 self, u32 a1, u32 out) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const u32 tmp = sp + 4u;
 

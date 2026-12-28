@@ -23,7 +23,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 } // namespace
 
 GT_FUNCTION(0x089F2CB8u, MFrameImageFace_getTRImagePath, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const u32 object = produce(game, 0x089F2518u, frame.at(4u), 0x08CA8158u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x089F2CB8u, MFrameImageFace_getTRImagePath, Word, (Game &game, u32 
 }
 
 GT_FUNCTION(0x089F2D40u, MFrameImageFace_getBLImagePath, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const u32 object = produce(game, 0x089F2518u, frame.at(4u), 0x08CA8158u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089F2D40u, MFrameImageFace_getBLImagePath, Word, (Game &game, u32 
 }
 
 GT_FUNCTION(0x08A396A4u, MProgress_getRemainSecond, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A38B2C> object = produce(game, 0x08A391F0u, frame.at(0u), 0x08CAD378u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A396A4u, MProgress_getRemainSecond, Word, (Game &game, u32 a0, u
 }
 
 GT_FUNCTION(0x08A3AFC8u, func_08A3AFC8, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A3A310> object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A3AFC8u, func_08A3AFC8, Word, (Game &game, u32 a0, u32)) {
 }
 
 GT_FUNCTION(0x08A3B050u, func_08A3B050, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A3A310> object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);

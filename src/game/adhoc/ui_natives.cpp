@@ -55,7 +55,7 @@ u32 checked(Game &game, u32 object) {
 // self as `self_as`, then engine(object), then the holder is dropped.
 template <typename SelfAs, typename Engine>
 void object_call(Game &game, u32 self, SelfAs self_as, Engine engine) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     self_as(game, holder, self);
     engine(game, checked(game, word(game, holder)));
@@ -66,7 +66,7 @@ void object_call(Game &game, u32 self, SelfAs self_as, Engine engine) {
 template <typename SelfAs, typename ItemWidget>
 void get_item_widget(Game &game, u32 result, u32 self, u32 argc, u32 argv, SelfAs self_as, ItemWidget item_widget) {
     if (argc != 1u && argc != 2u) return;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(0xCu);
     self_as(game, holder, self);
     u32 item_template = 0u;
@@ -89,7 +89,7 @@ void get_item_widget(Game &game, u32 result, u32 self, u32 argc, u32 argv, SelfA
 // MRootWindow.setFocus(widget): with at least one argument, focuses argv[0].
 GT_FUNCTION(0x089A358Cu, MRootWindow_setFocus, Void, (Game &game, u32, Ptr<Object_0880B184_2> self, u32 argc, Ptr<u32> argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 root = frame.at(0x4u);
     const u32 widget = frame.at(0x8u);
     func_089A354C(game, root, self);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089A358Cu, MRootWindow_setFocus, Void, (Game &game, u32, Ptr<Objec
 
 // MNode.doCopy(a, b) -> the copy.
 GT_FUNCTION(0x089BBE38u, MNode_doCopy, Void, (Game &game, u32 result, u32 self, u32 first, u32 second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 node = frame.at(0x0u);
     const u32 copy = frame.at(0x4u);
     func_089BB3A8(game, node, self);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x089BBE38u, MNode_doCopy, Void, (Game &game, u32 result, u32 self, 
 // MRenderContext.pushEvent(event): with exactly one argument, queues it on the context.
 GT_FUNCTION(0x089AB54Cu, MRenderContext_pushEvent, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
     if (argc != 1u) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 context = frame.at(0x4u);
     const u32 event = frame.at(0x0u);
     func_089AB370(game, context, self);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x089AB54Cu, MRenderContext_pushEvent, Void, (Game &game, u32, u32 s
 // MComposite.appendChild(child) / appendChild(context, child).
 GT_FUNCTION(0x08A01668u, MComposite_appendChild, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_0880B184_2> argv)) {
     if (argc == 1u) {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 composite = frame.at(0x4u);
         const u32 child = frame.at(0x0u);
         func_08A01338(game, composite, self);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A01668u, MComposite_appendChild, Void, (Game &game, u32, u32 sel
         gt_core_holder_destroy(game, child);
         gt_core_holder_destroy(game, composite);
     } else if (argc == 2u) {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 composite = frame.at(0x0u);
         const u32 context = frame.at(0x4u);
         const u32 child = frame.at(0x8u);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A01668u, MComposite_appendChild, Void, (Game &game, u32, u32 sel
 
 // MUpdateContext.getRenderContext() -> the update context's render context.
 GT_FUNCTION(0x08979514u, MUpdateContext_getRenderContext, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 raw = frame.at(0x0u);
     const u32 value = frame.at(0x4u);
     const u32 update = frame.at(0x8u);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08979514u, MUpdateContext_getRenderContext, Void, (Game &game, u32
 
 // MRenderContext.getUpdateContext() -> the render context's update context (+0x14).
 GT_FUNCTION(0x089AD804u, MRenderContext_getUpdateContext, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 context = frame.at(0x0u);
     const u32 raw = frame.at(0x4u);
     const u32 value = frame.at(0x8u);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x0897E994u, MToolTipFace_remove, Void, (Game &game, u32, u32 self))
 // MListBox.getItemCount() -> the number of items; nothing happens when called with arguments.
 GT_FUNCTION(0x089D0F04u, MListBox_getItemCount, Void, (Game &game, u32 result, u32 self, u32 argc)) {
     if (argc != 0u) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0x4u);
     func_089CD62C(game, holder, self);
     const u32 count = func_089CDFF0(game, checked(game, word(game, holder)));
@@ -206,7 +206,7 @@ GT_FUNCTION(0x089D0F04u, MListBox_getItemCount, Void, (Game &game, u32 result, u
 
 // MRootWindow.getFocusedWidget() -> the focused widget.
 GT_FUNCTION(0x089A3F54u, MRootWindow_getFocusedWidget, Void, (Game &game, u32 result, Ptr<Object_0880B184_2> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 raw = frame.at(0x0u);
     const u32 value = frame.at(0x4u);
     const u32 root = frame.at(0x8u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089A3F54u, MRootWindow_getFocusedWidget, Void, (Game &game, u32 re
 
 // MComposite.countChild() -> integer (the child count at +0xF0).
 GT_FUNCTION(0x08A022DCu, MComposite_countChild, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 composite = frame.at(0x4u);
     func_08A01338(game, composite, self);
     const u32 count = Ptr<Object_08A022DC_given>(checked(game, word(game, composite)))->fF0;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A022DCu, MComposite_countChild, Void, (Game &game, u32 result, u
 
 // MOptionMenu.Count() -> integer.
 GT_FUNCTION(0x089B6E00u, MOptionMenu_Count, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 menu = frame.at(0x0u);
     func_089B6204(game, menu, self);
     const u32 count = func_089B5828(game, checked(game, word(game, menu)));
@@ -240,7 +240,7 @@ GT_FUNCTION(0x089B6E00u, MOptionMenu_Count, Void, (Game &game, u32 result, u32 s
 
 // MOptionMenu.getItem() -> the current item; getItem(index) -> that item.
 GT_FUNCTION(0x089B6CE8u, MOptionMenu_getItem, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_089B6CE8_3> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(argc) > 0) {
         const u32 holder = frame.at(0x8u);
         func_089B6204(game, holder, self);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089B6CE8u, MOptionMenu_getItem, Void, (Game &game, u32 result, u32
 // MOptionMenu.setIndex(context, index): with at least two arguments; a nil context is passed as NULL.
 GT_FUNCTION(0x089B7FD8u, MOptionMenu_setIndex, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_089B7FD8_3> argv)) {
     if (signed_of(argc) < 2) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 menu = frame.at(0x0u);
     const u32 holder = frame.at(0x4u);
     u32 context = 0u;
@@ -283,7 +283,7 @@ GT_FUNCTION(0x089B7FD8u, MOptionMenu_setIndex, Void, (Game &game, u32, u32 self,
 // MIconBox.getItemCount() -> integer, with no arguments.
 GT_FUNCTION(0x089E98B4u, MIconBox_getItemCount, Void, (Game &game, u32 result, u32 self, u32 argc)) {
     if (argc != 0u) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0x4u);
     func_089E5E50(game, holder, self);
     const u32 count = func_089E6B00(game, checked(game, word(game, holder)));
@@ -294,7 +294,7 @@ GT_FUNCTION(0x089E98B4u, MIconBox_getItemCount, Void, (Game &game, u32 result, u
 // MIconBox.getItemVisible(index) -> boolean, with exactly one argument.
 GT_FUNCTION(0x089E9AC8u, MIconBox_getItemVisible, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_089E9AC8_3> argv)) {
     if (argc != 1u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0x4u);
     func_089E5E50(game, holder, self);
     const u32 box = checked(game, word(game, holder));
@@ -307,7 +307,7 @@ GT_FUNCTION(0x089E9AC8u, MIconBox_getItemVisible, Void, (Game &game, u32 result,
 // MComposite.getChild(index) -> the child widget, with at least one argument.
 GT_FUNCTION(0x08A0235Cu, MComposite_getChild, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_08A0235C_3> argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0x8u);
     func_08A01338(game, holder, self);
     const Ptr<Object_08A00B0C> composite = checked(game, word(game, holder));
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08A0235Cu, MComposite_getChild, Void, (Game &game, u32 result, u32
 
 // MComposite.removeChild(child) / removeChild(context, child).
 GT_FUNCTION(0x08A01558u, MComposite_removeChild, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_0880B184_2> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 composite = frame.at(0x0u);
     const u32 context = frame.at(0x4u);
     const u32 child = frame.at(0x8u);
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08A01558u, MComposite_removeChild, Void, (Game &game, u32, u32 sel
 // MComposite.clearWindow(context), with at least one argument.
 GT_FUNCTION(0x08A019A0u, MComposite_clearWindow, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 composite = frame.at(0x0u);
     const u32 context = frame.at(0x4u);
     func_08A01338(game, composite, self);
@@ -360,7 +360,7 @@ GT_FUNCTION(0x08A019A0u, MComposite_clearWindow, Void, (Game &game, u32, u32 sel
 // MNode.doInitialize(context), with at least one argument: the node's virtual initialize(context).
 GT_FUNCTION(0x089BB440u, MNode_doInitialize, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 node = frame.at(0x0u);
     const u32 context = frame.at(0x4u);
     func_089BB3A8(game, node, self);
@@ -384,7 +384,7 @@ GT_FUNCTION(0x089E9944u, MIconBox_getItemWidget, Void, (Game &game, u32 result, 
 // MIconBox.setItemCount(columns, rows), with exactly two arguments.
 GT_FUNCTION(0x089E8894u, MIconBox_setItemCount, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_089E8894_3> argv)) {
     if (argc != 2u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0x0u);
     func_089E5E50(game, holder, self);
     const Ptr<Object_0899AFCC> box = checked(game, word(game, holder));
@@ -397,7 +397,7 @@ GT_FUNCTION(0x089E8894u, MIconBox_setItemCount, Void, (Game &game, u32, u32 self
 // MRenderContext.getCommonPage(name) -> the shared page of that name, if any.
 GT_FUNCTION(0x089AE57Cu, MRenderContext_getCommonPage, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_089AE57C_3> argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 name = frame.at(0x10u);
     const u32 context = frame.at(0xCu);
     to_string(game, checked(game, argv->f0), name);
@@ -417,7 +417,7 @@ GT_FUNCTION(0x089AE57Cu, MRenderContext_getCommonPage, Void, (Game &game, u32 re
 
 // MRenderContext.filterKeyEvent(): installs the key filter on the context's update context.
 GT_FUNCTION(0x089AB3ECu, MRenderContext_filterKeyEvent, Void, (Game &game, u32, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 context = frame.at(0x0u);
     func_089AB370(game, context, self);
     const Ptr<Object_089771F4> events = Ptr<Object_089AB3EC_given>(checked(game, word(game, context)))->f14;
@@ -427,7 +427,7 @@ GT_FUNCTION(0x089AB3ECu, MRenderContext_filterKeyEvent, Void, (Game &game, u32, 
 
 // MEvent.dispatchEvent() -> integer.
 GT_FUNCTION(0x089FDBBCu, MEvent_dispatchEvent, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0x0u);
     func_089FDB7C(game, holder, self);
     const u32 event = checked(game, word(game, holder));
@@ -439,7 +439,7 @@ GT_FUNCTION(0x089FDBBCu, MEvent_dispatchEvent, Void, (Game &game, u32 result, u3
 // MUpdateContext.getPadButtonState(button) -> integer, with exactly one argument.
 GT_FUNCTION(0x08979174u, MUpdateContext_getPadButtonState, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_08979174_3> argv)) {
     if (argc != 1u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0x4u);
     func_08978000(game, holder, self);
     const Ptr<Object_089771F4> update = checked(game, word(game, holder));
@@ -452,7 +452,7 @@ GT_FUNCTION(0x08979174u, MUpdateContext_getPadButtonState, Void, (Game &game, u3
 // MOptionMenu.applyAppend(context), with at least one argument.
 GT_FUNCTION(0x089B62BCu, MOptionMenu_applyAppend, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 menu = frame.at(0x0u);
     const u32 context = frame.at(0x4u);
     func_089AB370(game, context, argv);
@@ -465,7 +465,7 @@ GT_FUNCTION(0x089B62BCu, MOptionMenu_applyAppend, Void, (Game &game, u32, u32 se
 
 // MNode.getNodePath() -> the node's path.
 GT_FUNCTION(0x089BD080u, MNode_getNodePath, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0x4u);
     const u32 path = frame.at(0x8u);
     func_089BB3A8(game, holder, self);
@@ -479,7 +479,7 @@ GT_FUNCTION(0x089BD080u, MNode_getNodePath, Void, (Game &game, u32 result, u32 s
 // where it does there, since a toString that leaves it unwritten releases what is on the stack.
 GT_FUNCTION(0x089E3334u, MImageFace_getImagePath, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_089E3334_3> argv)) {
     if (argc > 1u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0xCu);
     func_089E1104(game, holder, self);
     const u32 face = checked(game, word(game, holder));
@@ -499,7 +499,7 @@ GT_FUNCTION(0x089E3334u, MImageFace_getImagePath, Void, (Game &game, u32 result,
 // MImageFace.Texcoord(u0, v0, u1, v1), with exactly four arguments: the four corners' coordinates.
 GT_FUNCTION(0x089E14C4u, MImageFace_Texcoord, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
     if (argc != 4u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0x0u);
     func_089E1104(game, holder, self);
     float value[4];
@@ -515,7 +515,7 @@ GT_FUNCTION(0x089E14C4u, MImageFace_Texcoord, Void, (Game &game, u32, u32 self, 
 // argv[2] in context argv[1]. A null box or index value is reported and used anyway.
 GT_FUNCTION(0x089E7A00u, MIconBox_setItemWidget, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_089E7A00_3> argv)) {
     if (argc != 3u) return;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 box = frame.at(0x8u);
     const u32 context = frame.at(0xCu);
     const u32 widget = frame.at(0x10u);

@@ -17,7 +17,7 @@ using namespace structured;
 // Chains two pointer-to-member calls (self+0x14 on *source, then self+0x1C on its answer) and builds a holder from the
 // result and its word +0x10, which is stored into destination. context (t0) goes to 0x08AA2A30, whose value feeds the second call.
 GT_FUNCTION(0x08C10A58u, func_08C10A58, Word, (Game &game, Ptr<Object_08C10A58> self, u32 destination, Ptr<Object_08C10A58_2> source, u32, u32 a4)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 extra = func_08AA2A30(game, a4);
 
     const u32 object = source->f0;

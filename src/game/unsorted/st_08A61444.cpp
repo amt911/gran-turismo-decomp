@@ -26,7 +26,7 @@ using namespace structured;
 // entry+8 from owner, then tail-calls 0x08B5C078(entry, target). owner = a1, target = a0 + 0x18.
 GT_FUNCTION(0x08A61444u, func_08A61444, Void, (Game &game, Ptr<Object_08A61444> a0, u32 owner)) {
     const Ptr<Object_089613A8> target = address_of(a0->f18);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 entry = func_08A5BC20(game, 0xCu, 4u);
     const u32 slot = entry + 8u;
     if (slot != 0u) func_08A61BD0(game, slot, owner);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A61444u, func_08A61444, Void, (Game &game, Ptr<Object_08A61444> 
 // tail-calling 0x08B1A8E4(0x08CFF1FC, 0x08A61614, 0). Otherwise returns v0 = 1 and v1 = a1.
 GT_FUNCTION(0x08A619FCu, func_08A619FC, Word, (Game &game, u32 selector, u32 mode)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (selector != 1u) return 1u;
         if (mode != 0xFFFFu) return 0xFFFFu;
         func_08A92114(game, 0x08CFF1E0u, 0x08CB0214u, 0x5Cu, 0x08A615E4u, 0x08A62170u, 0x08A61608u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A619FCu, func_08A619FC, Word, (Game &game, u32 selector, u32 mod
 // Appends a 12-byte node {vtable 0x08CD3660, value a1, this[0x3C][0x1C]} to the vector at this+0x24 (0x08C22ED8
 // grows it when full), calls 0x08A615D4(this, 3) and returns the number of entries before the append. a0 = this.
 GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> self, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A726B0> owner = self->f3C;
     const u32 shared = owner->f1C;
     const Ptr<Object_08C1F670> node = func_08A5BC20(game, 0xCu, 4u);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> 
 // Destructor: stores vtable 0x08CCB980, releases the objects of the pointer vector at +0x24 from the back (virtual
 // +0xC and +4), frees the vector, releases member +0x1C weakly and calls 0x08A780B0(this).
 GT_FUNCTION(0x08A6397Cu, func_08A6397C, Word, (Game &game, Ptr<Object_08A629FC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
     self->f0 = 0x08CCB980u;
     while ((signed_of(vector->f4 - self->f24.f0) >> 2) != 0) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A6397Cu, func_08A6397C, Word, (Game &game, Ptr<Object_08A629FC> 
 // 1 returns 0x08A6158C's result, 0 returns 0x08A615C4's) and stores the result in the holder `out` (a0), which it
 // returns. a1 = machine, a2..t1 = arguments passed to 0x08A62DC8.
 GT_FUNCTION(0x08A64008u, func_08A64008, Void, (Game &game, u32 out, Ptr<Object_08A61584> machine, Ptr<Object_08808608> a2, u32 a3, u32 a4, u32 a5)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A62DC8(game, machine, a2, a3, a4, a5);
     func_08A76AA0(game, out);
     u32 state;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A64008u, func_08A64008, Void, (Game &game, u32 out, Ptr<Object_0
 
 // Constructor: runs 0x08A644FC(self, 0x1C, second) and stores vtable 0x08CD2CF0 at self+0 (a0 = self, a1 = second).
 GT_FUNCTION(0x08A64668u, func_08A64668, Word, (Game &game, Ptr<Object_08A64594> self, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, second);
     self->f0 = 0x08CD2CF0u;
     return 0x08CD2CF0u;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A64668u, func_08A64668, Word, (Game &game, Ptr<Object_08A64594> 
 // One-time setup of the static object at 0x08CFF288 guarded by the byte at 0x08CFF270 (0x08B6441C checks the guard,
 // 0x08A64D64 builds, 0x08B64494 takes the guard, 0x08B77B1C registers destructor 0x08A64E14); returns 0x08CFF288.
 GT_FUNCTION(0x08A64D88u, func_08A64D88, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<s8> once_flag = 0x08CFF270u;
     const Ptr<Object_08A63714> object = 0x08CFF288u;
     if (*once_flag == 0) {

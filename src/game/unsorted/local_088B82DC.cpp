@@ -68,7 +68,7 @@ static void free_block(Game &game, u32 pointer) {
 GT_FUNCTION(0x088B82DCu, func_088B82DC, Word, (Game &game)) {
     constexpr u32 kState = 0x08D75F9Cu;
     constexpr u32 kPool = 0x08D75F5Cu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08BB1B20(game, word(game, kState + 0x24u), word(game, kState + 0x28u));
     u32 pointer = word(game, kState + 0x24u);
     if (pointer != 0u) free_block(game, pointer);

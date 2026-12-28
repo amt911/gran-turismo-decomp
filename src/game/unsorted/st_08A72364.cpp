@@ -14,7 +14,7 @@ using namespace structured;
 // Fills a result (a0, a1, output at a2) with 0x08A77148 into sp+4; when it holds an object, 0x08A76AAC copies it to sp+8,
 // its virtual slot 0x20 is called with (a2, sp+8), and both temporaries are destroyed. Returns 1 when the body ran, else 0.
 GT_FUNCTION(0x08A772E4u, func_08A772E4, Word, (Game &game, u32 self, Ptr<Object_08808608> input, u32 output)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first = frame.at(4u);
     const u32 second = frame.at(8u);
     func_08A5D438(game, first);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A772E4u, func_08A772E4, Word, (Game &game, u32 self, Ptr<Object_
 
 // Like 0x08A772E4 but the output is a1 and the object's virtual slot 0x1C is called with (a1, sp+8).
 GT_FUNCTION(0x08A776F8u, func_08A776F8, Word, (Game &game, u32 self, u32 output, Ptr<Object_08808608> input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first = frame.at(4u);
     const u32 second = frame.at(8u);
     func_08A5D438(game, first);

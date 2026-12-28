@@ -41,7 +41,7 @@ GuestResult call_virtual_float(Game &game, u32 object, u32 slot) {
 // getIndexFavorite method: gives `out` (a0) the favorite index, in the collection (a1), of the car named by the a2 arguments
 // at a3, as an integer; a false bool when they name no car.
 GT_FUNCTION(0x0881E9C4u, MCarCollection_getIndexFavorite, Word, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_0881A880> engine = engine_of(game, frame.at(8u), reference);
     func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));
     const u32 code_low = word(game, frame.at(0x10u));
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0881E9C4u, MCarCollection_getIndexFavorite, Word, (Game &game, u32
 // used, and a null object is reported to 0x08A5BB7C first.
 GT_FUNCTION(0x08A87BD4u, func_08A87BD4, Word, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08A87BD4_1> holder)) {
     const u32 object = holder->f0;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual_float(game, object, 0x54u);
     self->f14 = result.f0;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A87BD4u, func_08A87BD4, Word, (Game &game, Ptr<Object_08A876C8> 
 // virtual +0x54 called; 0x08A87814(text, f12 = f0) runs; then the text holder is released. Always: 0x08A76AA0 fills
 // frame+0, the holder is copied into self when self is not that slot, and the slot is released.
 GT_FUNCTION(0x08A87DC4u, func_08A87DC4, Word, (Game &game, u32 self, u32 second, u32 mode, Ptr<Object_08A87DC4_3> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 1u) {
         func_08A87CD8(game, frame.at(4u), second);
         const Ptr<Object_08A87814> text = word(game, frame.at(4u));

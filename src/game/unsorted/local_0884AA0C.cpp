@@ -21,7 +21,7 @@ namespace {
 //  a0 is not sp, and the text is released. v0 = the last call's result on that path. The word at sp is loaded into a1 in
 //  the beq's delay slot, so it runs whether or not the assign call does (`read_path_loads_a1`).
 u32 convert_and_assign(Game &game, u32 output, u32 a1, s32 mode, u32 holder, u32 set, u32 get, bool flag, bool read_path_loads_a1 = false) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode > 0) {
         const u32 temporary = frame.at(8u);
         func_08847008(game, temporary, a1);

@@ -25,7 +25,7 @@ using namespace structured;
 // Starts an object once its 64-bit deadline (+0x700) has been reached by its clock (+0x90). With none armed, one is armed and,
 // if `flag` is set, waited for frame by frame. Returns 1 when started (now or before), 0 when the deadline is not waited out.
 GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (self->f5E8.f28.fE8 != 0u) return 1u;
     if (func_088D9E58(game, self) != 0u) func_088D6E9C(game, self);
 
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2
 // Under the lock 0x08CF6250: when the singleton 0x08CF6240 is null and the list of 08A17698 is not empty, copies the first node's
 // holder to 0x08CF6244, then creates the 0x130-byte object, initialises it, stores it in the singleton and runs its vtable +8.
 GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, 0x08CF6250u);
     Ptr<Object_08A17818_list> list = func_08A17698(game);
     if (list->f0 != list && word(game, 0x08CF6240u) == 0u) {

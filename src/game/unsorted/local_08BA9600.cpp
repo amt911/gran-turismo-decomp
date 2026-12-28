@@ -28,7 +28,7 @@ bool drop_reference(Game &game, u32 entry, u32 count_at, u32 slot_at) {
 // List copy (0x20 frame): the source pairs replace the destination pairs; new pointers gain a reference,
 // old ones lose one. Arguments are the destination list start, its end, and the source list.
 GT_FUNCTION(0x08BA9600u, func_08BA9600, Void, (Game &game, Ptr<Object_08BA8D90_1> dst, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA9600_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (dst == end) return;
     Ptr<Object_08BA8D90_1> current = dst;
     do {

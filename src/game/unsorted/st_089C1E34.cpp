@@ -20,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x089C6AB4u, func_089C6AB4, Void, (Game &game, Ptr<Object_089771F4> self)) {
     const u32 inline_member = self + 0x4D0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CCD338u;
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != inline_member) {

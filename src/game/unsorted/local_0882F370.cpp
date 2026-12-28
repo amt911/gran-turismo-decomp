@@ -23,7 +23,7 @@ struct LookupInsert {
 // 0x08A97A6C(sp, value) assigning into *a0.
 GT_FUNCTION(0x0882F370u, MOrganizer_synchronizedManagement, Word, (Game &game, u32 destination, u32 a1)) {
     const LookupInsert & plan = {0x088297A8u, 0x088294D0u, 0x0885FCA4u, 0x08A97A6Cu, 0x08C9A2F8u};
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     call_address(game, plan.create, {temporary, a1});
     const u32 object = word(game, temporary);

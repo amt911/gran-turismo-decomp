@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AD9E08u, func_08AD9E08, Word, (Game &game, Ptr<Object_08AD9E08> 
 
 // Gets the singleton record from 0x08B200F0 and tail-calls its vtable slot 8 with the record as a0.
 GT_FUNCTION(0x08B20168u, func_08B20168, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B20168_record> record = func_08B200F0(game);
     const Ptr<Object_08B20168_table> table = record->f0;
     const u32 target = table->f8;

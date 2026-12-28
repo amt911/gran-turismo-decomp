@@ -30,7 +30,7 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
 } // namespace
 
 GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_089613A8> list_a = self + 0x184u;
     const Ptr<Object_089613A8> list_b = self + 0x18Cu;
     const Ptr<Object_0897B800_bits> bits = self + 0x74u;

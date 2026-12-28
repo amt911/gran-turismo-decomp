@@ -70,7 +70,7 @@ GT_FUNCTION(0x089B86C4u, func_089B86C4, Word, (Game &game, Ptr<Object_089B86C4> 
 // Removes the nodes first..last (arguments 1 and 2) from the list (argument 0): notifies each, unlinks the chain, then releases each node.
 GT_FUNCTION(0x089B8A6Cu, func_089B8A6C, Word, (Game &game, Ptr<Object_089B8804> list, Ptr<Object_08808D54> first, Ptr<Object_08808D54> last)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     result = first | last;
     if ((first | last) == 0u) return result;
     for (Ptr<Object_08808D54> node = first; node != 0u; node = node->f54) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089B8A6Cu, func_089B8A6C, Word, (Game &game, Ptr<Object_089B8804> 
 
 // Static initializer of this file: runs only for (initialize = 1, priority = 0xFFFF) and registers its class and two entries.
 GT_FUNCTION(0x089B93ACu, func_089B93AC, Word, (Game &game, u32 initialize, u32 priority)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08A92114(game, 0x08CF4C68u, 0x08CA5B00u, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x089B93ACu, func_089B93AC, Word, (Game &game, u32 initialize, u32 p
 // The first time (bit 5 of +0x60) it runs virtual +0x138 of self; then virtual +0x150(value) on every child of every node of
 // the list at +0x44. On that first time, with bit 2 of +0x60 set, it also builds some holders and calls virtual +0xCC of one.
 GT_FUNCTION(0x089BBF8Cu, func_089BBF8C, Void, (Game &game, Ptr<Object_089BBF8C> self, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 flags = self->f60;
     const u32 was_set = bit_field(flags, 5u, 1u);
     if (was_set == 0u) {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x089BBF8Cu, func_089BBF8C, Void, (Game &game, Ptr<Object_089BBF8C> 
 // Builds in *out (argument 0) the string of the node (argument 1): first, recursively, that of its child at +0x4C (unless it is
 // `stop`, argument 2) followed by the separator (argument 3), then the node's own name. Returns out.
 GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08808D54> node, Ptr<Object_08808D54> stop, Ptr<u8> separator)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     out->f0[0u] = 0x08D74FD0u + 0xCu;
     const Ptr<Object_08808D54> child = node->f4C;
     if (child != 0u && stop != child) {
@@ -208,7 +208,7 @@ GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<Object_08808608> 
 
 // Opens an object (0x089BB3A8), turns the value 0x089BD4DC gets from it into a holder and assigns that to the destination (argument 0).
 GT_FUNCTION(0x089BDF0Cu, func_089BDF0C, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 opened = frame.at(0u);
     const u32 holder = frame.at(8u);
     func_089BB3A8(game, opened, a1);
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089BE26Cu, func_089BE26C, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Under the lock at +0x2B0, forwards arguments 1-3 to virtual +0x5C of the object at +0x264; returns its result, or 0 without one.
 GT_FUNCTION(0x089BF318u, func_089BF318, Word, (Game &game, Ptr<Object_089BF318> self, u32 a1, u32 third, u32 fourth)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lock = self + 0x2B0u;
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 object = self->f264;
@@ -248,7 +248,7 @@ GT_FUNCTION(0x089BF318u, func_089BF318, Word, (Game &game, Ptr<Object_089BF318> 
 GT_FUNCTION(0x089BF818u, func_089BF818, Void, (Game &game, Ptr<Object_089BF818> self, Ptr<Object_089BF818_1> value)) {
     const u32 lock = self + 0x2B0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         func_08A19BA0(game, address_of(self->f22C), 1u, value);
     }
@@ -257,7 +257,7 @@ GT_FUNCTION(0x089BF818u, func_089BF818, Void, (Game &game, Ptr<Object_089BF818> 
 
 // With two or more values (count, argument 2) at argument 3: reads the two, gets the object for argument 1 and runs 0x089BF6C0 on it.
 GT_FUNCTION(0x089BF978u, MMovieFace_setVideoSize, Void, (Game &game, u32, u32 context, s32 count, u32 values)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 2) return;
     const u32 target_holder = frame.at(0u);
     const u32 first_holder = frame.at(4u);
@@ -282,7 +282,7 @@ GT_FUNCTION(0x089BF978u, MMovieFace_setVideoSize, Void, (Game &game, u32, u32 co
 // With a positive count (argument 2): asks the object at *argument 3 for a value (virtual +0x40), passes it to 0x089BF318 and
 // assigns the answer, as an integer object, to the destination (argument 0).
 GT_FUNCTION(0x089C0094u, MMovieFace_setSeekPts, Void, (Game &game, u32 destination, u32 context, s32 count, Ptr<Object_089C0094_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 target_holder = frame.at(0u);
     const u32 result_holder = frame.at(4u);
@@ -304,7 +304,7 @@ GT_FUNCTION(0x089C0094u, MMovieFace_setSeekPts, Void, (Game &game, u32 destinati
 // A boolean property (byte +0x243 of the object for argument 1): with a positive count (argument 2) sets it from virtual +0x3C of
 // the object at *argument 3; otherwise assigns it, as an integer object, to the destination (argument 0).
 GT_FUNCTION(0x089C0270u, func_089C0270, Word, (Game &game, u32 destination, u32 context, s32 count, Ptr<Object_089C0270_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
         const u32 target_holder = frame.at(8u);
         func_089BEE4C(game, target_holder, context);

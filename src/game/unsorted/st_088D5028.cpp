@@ -58,7 +58,7 @@ GT_FUNCTION(0x088DA460u, func_088DA460, Float, (Game &game, Ptr<Object_08865F04_
     }
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_088FE518(game, pointer_cast<Object_088FE518>(inner));
     }
     if (object == 0u) {

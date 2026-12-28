@@ -23,7 +23,7 @@ using namespace structured;
 // two known names (+0xCC, +0xC8), sets its flag at +0xE and stamps the 64-bit result of 0x08C7AFF8 at +0x18.
 GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0880B184_2> args)) {
     if (signed_of(count) <= 0) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object_holder = frame.at(4u);
     func_0880F0C0(game, object_holder, source);
     const Ptr<Object_0880F364_object> object = word(game, object_holder);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 
 // Event loop enter: first lookup at 0x08978000 into sp+8; with a positive count a lookup at 0x08A5D2D4 into sp+4 and a
 // virtual +0xC4 call receiving a temporary string; then 0x0897BC08 on the first lookup and its release; returns that release.
 GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, u32 source, u32 count, u32 argument)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(8u);
     const u32 second_local = frame.at(4u);
     func_08978000(game, local, source);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
 // Adhoc init GetFileSize: source->vtable[3](sp+4, source) fills sp+4, 0x08AB6A50 turns it into the result at sp+8,
 // assigned to self when self is not sp+8; both temporaries drop their counts; returns nothing.
 GT_FUNCTION(0x08AB6E80u, adhoc_init_2B2AD0_GetFileSize, Void, (Game &game, u32 self, u32, Ptr<Object_08AB6E80_2> source_pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source = source_pointer->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const GuestResult inner = call_virtual(game, source, 0xCu, {frame.at(4u), source});

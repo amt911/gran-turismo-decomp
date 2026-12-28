@@ -15,7 +15,7 @@ namespace {
 // Builds a 0x18-byte node holding a copy of the name and of the word array of a temporary, links it into the list at
 // self+list_offset and notifies it. The two functions below differ only in that offset.
 u32 append_node(Game &game, u32 self, u32 extra, u32 list_offset) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 begin = frame.at(8u);
     const u32 end = frame.at(0x0Cu);

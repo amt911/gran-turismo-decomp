@@ -18,7 +18,7 @@ using namespace structured;
 // self = a0: stores vtable 0x08CC1460, runs 0x08882854(word(self+0xC), word(self+8)), releases the helper at self+0x10 through its slot 0 (the table
 // and word(self+0xC)), clears both fields, stores vtable 0x08CBF428 and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08882928u, func_08882928, Void, (Game &game, Ptr<Object_08881A4C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 table = 0x08CC1460u;
     const Ptr<Object_088737EC> first = self->fC;
     const Ptr<Object_0886AF24> second = self->f8;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0888BD14u, func_0888BD14, Word, (Game &game, Ptr<Object_0888B1F8> 
     u32 result = 0u;
     const u32 flag_a = a4 & 0xFFu;
     const u32 flag_b = a5 & 0xFFu;
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     const u32 found = RaceParameter_endless(game, address_of(self->f4->f4[0u]));
     if (found == 0u) {
         if (count <= 0) return found;

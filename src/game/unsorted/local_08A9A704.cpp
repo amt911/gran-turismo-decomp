@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A9A704u, func_08A9A704, Word, (Game &game, Ptr<Object_08A987EC> 
     constexpr u32 kLiteralLong = 0x08CB23E8u;
     constexpr u32 kLiteralClose = 0x08CB23F0u;
     constexpr u32 kLiteralEnd = 0x08CB23F4u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(8u);
     const u32 temporary = frame.at(4u);
     const u32 scratch = frame.at(0u);

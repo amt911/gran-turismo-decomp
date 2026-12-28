@@ -24,7 +24,7 @@ u32 sext(u32 value, unsigned bits) {
 void construct_once(Game &game, u32 flag, u32 object, u32 klass, u32 size, u32 construct, u32 vtable) {
     bool end_guard = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 guard = sext(u8_at(game, flag), 8);
         if (guard == 0u) {
             const u32 acquired = static_cast<u32>(func_08B6441C(game, flag));
@@ -45,7 +45,7 @@ void construct_once(Game &game, u32 flag, u32 object, u32 klass, u32 size, u32 c
 // (0x08A56884(frame, self)), the object at its address (0x08A5BB7C reports a null one) answers its virtual `slot`, and the handle is
 // released (0x08A5B9EC); the result is that answer.
 u32 answer_virtual(Game &game, u32 self, u32 fallback, u32 slot) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 available = call_pointer(game, word(game, word(game, self) + 0x28u), {self}).v0;
     u32 result;
     if (available == 0u) {
@@ -63,7 +63,7 @@ u32 answer_virtual(Game &game, u32 self, u32 fallback, u32 slot) {
 // Under the lock 0x08CF575C: whether 0 <= a1 < 0x089E6B00(a0) and a flag of the record 0x089E5A1C(a0, a1) (the bits of `mask` in the word
 // at +0x20) is set; v0 = 1 or 0. The lock is released with 0x08B3457C(lock).
 u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, 0x08CF575Cu);
     bool set = false;
     if (static_cast<s32>(index) >= 0) {

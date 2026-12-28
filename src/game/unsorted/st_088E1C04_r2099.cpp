@@ -18,7 +18,7 @@ using namespace structured;
 // virtual +0x5C gets the data from 0x08B08AC0(pending) with its size from 0x088D4808 and the counters are cleared.
 GT_FUNCTION(0x088EB234u, func_088EB234, Word, (Game &game, Ptr<Object_088EB088> self, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (call_virtual(game, self, 0x34u, {self, a1}).v0 != 0u) {
         if (self->f530 == 0u) self->f530 = 3u;
         return 1u;

@@ -15,7 +15,7 @@ namespace {
 // optional 0x08A5BAD8 call, so it runs on both paths: a1 = word(sp) reaches the 0x08A5B9EC release that follows
 // (convert_and_assign leaves a1 stale there).
 u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 a1, s32 mode, u32 holder, u32 set, u32 get, bool flag) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode > 0) {
         const u32 temporary = frame.at(8u);
         func_08847008(game, temporary, a1);

@@ -77,7 +77,7 @@ void quaternion_product(Game &game, u32 destination, u32 left, u32 right) {
 // Updates a painter's node caches from the self transform and paints the entries of the list at self+0x8E0.
 // self is the scene object, painter the active painter passed in a1.
 GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08899D84> painter)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<Object_0889A5BC_list> list = address_of(self->f8E0);
     self->fB04 = painter;
     (void)call_virtual(game, painter, 0x10u, {painter, frame.at(0x28u)});

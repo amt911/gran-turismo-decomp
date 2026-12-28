@@ -47,7 +47,7 @@ using namespace st_08A32678;
 // Script method with (-, source, argument count, argument array): builds a target from source and passes it two values read from
 // args[0] (virtuals +0xDC and +0xD8) and a flag, which is 0 only when a second argument exists and its integer is not 1.
 GT_FUNCTION(0x08A32678u, func_08A32678, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A32678_3> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     if (count >= 2) {
         func_08A85940(game, frame.at(4u), args + 4u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A32678u, func_08A32678, Void, (Game &game, u32, u32 source, s32 
 // Initialiser of a script class (self): calls its virtual +0x108 with a temporary name, stores a weakly held object at +0x38
 // and registers its members.
 GT_FUNCTION(0x08A32BF4u, func_08A32BF4, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08CACBA8u, frame.at(1u));
     call_pointer(game, method, {self, frame.at(4u)});
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A32BF4u, func_08A32BF4, Word, (Game &game, Ptr<Object_08808D54> 
 // Script method (-, self, argument count, argument array): calls 08A34FB8 on self's object with the value made from args[0] and
 // a float taken from args[1] (1.0 when absent).
 GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s32 count, Ptr<Object_08A36240_3> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     float amount = 1.0f;
     if (count >= 2) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
 // Constructor (self): base constructor, vtable 0x08CD17F0, a new block at +0x14 and at +0x18 the descriptor 0x08D77168, which
 // is set up once (guard byte 0x08D77160).
 GT_FUNCTION(0x08A37B88u, func_08A37B88, Void, (Game &game, Ptr<Object_08A378C8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CD17F0u;
     self->f14 = static_cast<u32>(func_08B62344(game, 1u));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A37B88u, func_08A37B88, Void, (Game &game, Ptr<Object_08A378C8> 
 // Script method (destination holder, -, argument count, argument array) with two or more arguments: makes the integer
 // first + f(second - first), where f is 0x08B1ECFC, and stores it in the destination.
 GT_FUNCTION(0x08A38304u, MRandom_getValue, Void, (Game &game, u32 destination, u32, s32 count, u32 args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 2) return;
     func_08A85940(game, frame.at(8u), args);
     Ptr<Object_0881B068> object = word(game, frame.at(8u));
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A38304u, MRandom_getValue, Void, (Game &game, u32 destination, u
 // Script method (destination holder, source, argument count, argument array): evaluates the source's curve (08B1EFBC) between
 // two floats, args[0] and args[1] when given, else 0 and 1, and stores the answer as a float object in the destination.
 GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination, u32 source, s32 count, u32 args)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count >= 2) {
         func_08A87CD8(game, frame.at(0x14u), args);
         u32 object = word(game, frame.at(0x14u));
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
 // Script method (-, self, argument count, argument array): calls 08A38F98 on self's object with two floats: (0, 1) by default,
 // (0, args[0]) with one argument, (args[0], args[1]) with two or more.
 GT_FUNCTION(0x08A392C8u, MProgress_setRange, Word, (Game &game, u32, u32 self, s32 count, Ptr<Object_08A392C8_3> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float from = 0.0f;
     float to = 1.0f;
     if (count == 1) {
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08A392C8u, MProgress_setRange, Word, (Game &game, u32, u32 self, s
 GT_FUNCTION(0x08A39E64u, func_08A39E64, Void, (Game &game, Ptr<Object_08A39E64> self, Ptr<u8> text)) {
     const u32 lock = self + 0x124u;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         s32 remaining = signed_of(gt_libc_strlen(game, text));
         bool finished = false;
         for (u32 round = 0u; round < 10u && !finished; ++round) {
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08A39E64u, func_08A39E64, Void, (Game &game, Ptr<Object_08A39E64> 
 // Script method (-, self, argument count, argument array): calls 08A3A4CC on self's object with the float of args[0]
 // (0.0 without arguments).
 GT_FUNCTION(0x08A3AC40u, MMusic_stop, Word, (Game &game, u32, u32 self, s32 count, Ptr<Object_08A3AC40_3> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float amount = 0.0f;
     if (count > 0) {
         const u32 object = args->f0;
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08A3AC40u, MMusic_stop, Word, (Game &game, u32, u32 self, s32 coun
 // (object, count, data, first holder, second holder): with count 0 resets the holders at +0x30 / +0x34 and returns 1; else,
 // if the link at +0x18 exists, assigns the two holders, passes count and data to the link and returns 1; else returns 0.
 GT_FUNCTION(0x08A3B330u, func_08A3B330, Void, (Game &game, Ptr<Object_08A3B330> object, u32 count, u32 data, Ptr<Object_08A3B330_3> first_source, Ptr<Object_08A3B330_4> second_source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first_slot = object + 0x30u;
     const u32 second_slot = object + 0x34u;
     if (count == 0u) {

@@ -50,7 +50,7 @@ static float clamp_0_05_4(float value) {
 
 // One update of the object `self` with its helper and owner objects. Every exit unlocks the heap and returns what that gave.
 GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1> self, u32 helper, u32 owner)) {
-    Frame frame(game, 0x170u);
+    GT_FRAME(0x170u);
     // The two objects are spilled and re-read from the frame: a callee can change them.
     const u32 helper_slot = frame.at(0x10Cu);
     const u32 owner_slot = frame.at(0x110u);

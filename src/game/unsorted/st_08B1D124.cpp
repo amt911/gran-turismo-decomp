@@ -28,7 +28,7 @@ using namespace st_08B1D124;
 
 // Calls the 8-byte callback stored in the table's entry for (a1, a2, a3) under the lock at +4, then returns whether one was found.
 GT_FUNCTION(0x08B1D124u, func_08B1D124, Word, (Game &game, Ptr<Object_08B1CEF0> table, u32 key_a, u32 key_b, u32 key_c, u32 callback)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
     gt_libc_page_heap_heap_lock(game, lock);
     const s32 index = static_cast<s32>(func_08B1D080(game, table, key_a, key_b, key_c));
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B1D124u, func_08B1D124, Word, (Game &game, Ptr<Object_08B1CEF0> 
 // Inserts the 64-bit key (a2, a3) with value (t0, t1) into the sorted table under the lock at +4,
 // shifting the 16-byte entries up; returns whether it was added.
 GT_FUNCTION(0x08B1D348u, func_08B1D348, Void, (Game &game, Ptr<Object_08B1CEF0> table, Ptr<u8>, u32 key_low, u32 key_high, u32 value_low, u32 value_high)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
     gt_libc_page_heap_heap_lock(game, lock);
     const s32 found = static_cast<s32>(func_08B1D080(game, table, 0u, key_low, key_high));
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B1D348u, func_08B1D348, Void, (Game &game, Ptr<Object_08B1CEF0> 
 // Looks up the value entry for key a0 and converts it to a word: float (kind 4), two-word integer
 // (kind 5), or the word at +8; a missing entry returns a1.
 GT_FUNCTION(0x08B1D900u, func_08B1D900, Word, (Game &game, u32 key, u32 fallback)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B1D900_holder> holder = static_cast<u32>(func_08B1DEB4(game, 0x08D68A94u, key));
     u32 result = fallback;
     if (holder != 0u) {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B1E334u, func_08B1E334, Void, (Game &game, Ptr<Object_08B1E11C> 
 GT_FUNCTION(0x08B1E998u, func_08B1E998, Word, (Game &game, Ptr<Object_08B1E998> self)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 inner = self->f8;
         if (inner != 0u) func_08B61FC0(game, inner);
         object = self->f0;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08B1E998u, func_08B1E998, Word, (Game &game, Ptr<Object_08B1E998> 
 // Under the lock at +8, swaps the pair (a1, a3) at +0/+4 to (a2, t0) if it matches; returns whether it swapped.
 GT_FUNCTION(0x08B1F5DCu, func_08B1F5DC, Word,
             (Game &game, Ptr<Object_08B1F1C4> self, u32 expected_first, u32 desired_first, u32 expected_second, u32 desired_second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B2C2C8> lock = address_of(self->f8);
     func_08B34D40(game, lock);
     u32 swapped = 0u;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B1F5DCu, func_08B1F5DC, Word,
 
 // Initializes the object at a0: copies two 0x100-byte tables and a 0x20-byte table, zeroes the last, sets fields; returns 5.
 GT_FUNCTION(0x08B201E0u, func_08B201E0, Word, (Game &game, Ptr<Object_08B201E0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0xFFFFFFFFu;
     self->f4 = 0u;
     self->f8 = 0u;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B201E0u, func_08B201E0, Word, (Game &game, Ptr<Object_08B201E0> 
 
 // Initializes the object at a0: copies two 0x100-byte tables and a 0x20-byte table, zeroes the last, sets fields; returns 5.
 GT_FUNCTION(0x08B20330u, func_08B20330, Word, (Game &game, Ptr<Object_08B20330> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0xFFFFFFFFu;
     self->f4 = 0u;
     self->f8 = 0u;

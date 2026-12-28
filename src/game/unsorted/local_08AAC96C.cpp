@@ -65,7 +65,7 @@ void own_release_block(Game &game, u32 block, u32 flag) {
 // object into the frame, 0x08B29E88 builds the row handle, 0x08C34FE8 looks it up among the entries at this + 0x68 and the answer is
 // whether it differs from the word at this + 0x6C. v0 = that answer (1 when the strings are equal).
 GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> self, Ptr<Object_08808608> holder)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (word(game, holder->f0[0u] - 0xCu) == 0u) { return 0u;  }
     func_08B85EB8(game, frame.at(4u), 0x08CB3374u, frame.at(2u));
     const Ptr<Object_08838DA8_1> temporary = word(game, frame.at(4u));
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> 
 // 0x08C52A3C: 08C5250C gets 2*(p0*p1 + p2*p3) (its answer goes to a3) and the angle inputs are the p1*p2 - p0*p3
 // diagonal pair; a1 receives 0 on the zero arm.
 GT_FUNCTION(0x08C52A3Cu, func_08C52A3C, Void, (Game &game, u32 a0, u32 out1, u32 out2, u32 out3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Quat q = load_quat(game, a0);
     float chord = q.p0p1 + q.p2p3;
     chord = chord + chord;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C52A3Cu, func_08C52A3C, Void, (Game &game, u32 a0, u32 out1, u32
 // 0x08C52B64: 08C5250C gets 2*(p0*p3 + p1*p2) (to a1, out1), the diagonal pair is p0*p2 - p1*p3, and a2 receives 0
 // on the zero arm.
 GT_FUNCTION(0x08C52B64u, func_08C52B64, Void, (Game &game, u32 a0, u32 out1, u32 out2, u32 out3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Quat q = load_quat(game, a0);
     float chord = q.p0p3 + q.p1p2;
     chord = chord + chord;
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08C52B64u, func_08C52B64, Void, (Game &game, u32 a0, u32 out1, u32
 // 0x08C52C8C: 08C5250C gets -2*(p0*p1 - p2*p3) (to a3), the two angle x values are p0*p2 + p1*p3 and p0*p3 + p1*p2,
 // and a2 receives 0 on the zero arm.
 GT_FUNCTION(0x08C52C8Cu, func_08C52C8C, Void, (Game &game, u32 a0, u32 out1, u32 out2, u32 out3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Quat q = load_quat(game, a0);
     float diagonal = q.p0p1 - q.p2p3;
     diagonal = diagonal * -2.0f;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C52C8Cu, func_08C52C8C, Void, (Game &game, u32 a0, u32 out1, u32
 // 0x08C52DB8: 08C5250C gets -2*(p1*p2 - p0*p3) (to a1, out1), the two angle x values are p0*p1 + p2*p3 and
 // p0*p2 + p1*p3, and a3 receives 0 on the zero arm.
 GT_FUNCTION(0x08C52DB8u, func_08C52DB8, Void, (Game &game, u32 a0, u32 out1, u32 out2, u32 out3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Quat q = load_quat(game, a0);
     float diagonal = q.p1p2 - q.p0p3;
     diagonal = diagonal * -2.0f;

@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C6AC7Cu, func_08C6AC7C, DoubleWord, (Game &game, Ptr<Object_08C5
     StreamIterator begin{first->f0, first->f4};
     StreamIterator end{last->f0, last->f4};
 
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 grouping = frame.at(4u);  // the string of the group sizes found
     const u32 base_slot = frame.at(0x30u);
 

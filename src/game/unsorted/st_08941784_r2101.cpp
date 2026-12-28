@@ -24,7 +24,7 @@ using namespace structured;
 // d > c, b > a, A = a*d - b*c > 0 and N = d*a*a - c*b*b <= 0 writes a2 = H(q), a0 = -(p*p)/q and a1 = -H(q)*H(p*p/q)
 // with p = N/(2A), q = a*b*(b-a)/A and H = 0x08B49D7C (f12 in, f0 out).
 GT_FUNCTION(0x08941784u, func_08941784, Void, (Game &game, Ptr<float> out0, Ptr<float> out1, Ptr<float> out2, float c, float a, float d, float b)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     *out2 = 0.0f;
     *out1 = 0.0f;
     if (a == 0.0f) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08944304u, func_08944304, Void, (Game &game)) {
 // a0 = self, a1 = record, a2 = mode. Other exits leave 0x08CF0000 (mode 0 or b0 == 0 unflagged), the last table byte
 // (b0 == 0 flagged) or 0 (failed order checks) in v0.
 GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> self, Ptr<Object_0895E6A8_1> record, u32 mode)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     func_0895E63C(game, self);
     if ((mode & 0xFFu) == 0u) {
@@ -155,7 +155,7 @@ GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> 
 // Builds an integer object into the holder `out` (a1) from the catalog found by `key` (a2): a0 is passed on to the
 // composer, a3 is the object count and t0 the objects (two names, and with three an optional list of names).
 GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out, u32 key, s32 count, Ptr<Object_08A1E0BC_4> objects)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     put(game, frame.at(0x40u), context);
     put(game, frame.at(0x44u), out);
     const u32 lookup = frame.at(0xCu);

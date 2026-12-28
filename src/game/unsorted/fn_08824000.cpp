@@ -24,7 +24,7 @@ GT_FUNCTION(0x0882462Cu, func_0882462C, Word, (Game &game)) {
 GT_FUNCTION(0x08824638u, func_08824638, Word, (Game &game)) {
     u32 result = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
     put(game, 0x08CE2B34u, answer);
     return result;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08824668u, func_08824668, Word, (Game &game)) {
 // func_08886AB0 with other constants:
 GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<Object_08824670> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CBD458u;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(func_08B62344(game, 0x30u));
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<Object_08824670> 
 }
 
 GT_FUNCTION(0x088246C0u, func_088246C0, Void, (Game &game, Ptr<Object_08824670> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CBD458u;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(func_08B62344(game, 0x30u));
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08824718u, func_08824718, Word, (Game &game, u32 phase, u32 priori
 }
 
 GT_FUNCTION(0x08824774u, func_08824774, Void, (Game &game, u32 a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
         const u32 self = a0;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08824838u, func_08824838, Word, (Game &game, Ptr<Object_08808608> 
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
     }
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 made = frame.at(0u);
     func_08A76AA0(game, made);
     u32 holds = 0u;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088248E4u, func_088248E4, Void, (Game &game, Ptr<Object_08808608> 
 }
 
 GT_FUNCTION(0x08824AD0u, MRaceOperator_popSeriesCourseCode, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824AD0_guard> guard = word(game, sp);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08824AD0u, MRaceOperator_popSeriesCourseCode, Word, (Game &game, u
 }
 
 GT_FUNCTION(0x08824B20u, MRaceOperator_writebackAccountParameters, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824B20_guard> guard = word(game, sp);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08824B20u, MRaceOperator_writebackAccountParameters, Word, (Game &
 }
 
 GT_FUNCTION(0x08824B70u, MRaceOperator_applyAccountParameters, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824B70_guard> guard = word(game, sp);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08824B70u, MRaceOperator_applyAccountParameters, Word, (Game &game
 }
 
 GT_FUNCTION(0x08824BC0u, MRaceOperator_clearPersonalStatus, Void, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824BC0_guard> guard = word(game, sp);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08824BC0u, MRaceOperator_clearPersonalStatus, Void, (Game &game, u
 }
 
 GT_FUNCTION(0x08824C10u, MRaceOperator_returnToPaddock, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824C10_guard> guard = word(game, sp);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08824C10u, MRaceOperator_returnToPaddock, Word, (Game &game, u32, 
 }
 
 GT_FUNCTION(0x08824C60u, MRaceOperator_disableReplay, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824C60_guard> guard = word(game, sp);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08824C60u, MRaceOperator_disableReplay, Word, (Game &game, u32, u3
 }
 
 GT_FUNCTION(0x08824D00u, MRaceOperator_clearResource, Void, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824D00_guard> guard = word(game, sp);
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08824D00u, MRaceOperator_clearResource, Void, (Game &game, u32, u3
 }
 
 GT_FUNCTION(0x08824D50u, MRaceOperator_checkOut, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824D50_guard> guard = word(game, sp);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08824D50u, MRaceOperator_checkOut, Word, (Game &game, u32, u32 a1)
 }
 
 GT_FUNCTION(0x08824E38u, MRaceOperator_destroyRace, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp, a1);
     const Ptr<Object_08824E38_guard> guard = word(game, sp);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08824E38u, MRaceOperator_destroyRace, Word, (Game &game, u32, u32 
 }
 
 GT_FUNCTION(0x08824F70u, func_08824F70, Word, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08824670> block = func_08A5BC20(game, 0x18u, 4u);
     func_088246C0(game, block);
     put(game, frame.at(0u), block);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08824F70u, func_08824F70, Word, (Game &game, Ptr<Object_08808608> 
 }
 
 GT_FUNCTION(0x08824FC0u, func_08824FC0, Void, (Game &game, Ptr<Object_08808608> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08824670> object = func_08A5BC20(game, 0x18u, 0x4u);
     func_088246C0(game, object);
     put(game, frame.at(0u), object);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<Object_08824670> 
     self->f0 = 0x08CBD458u;
     GuestResult result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = call_address(game, 0x08A780B0u, {self});
     }
     func_08A5BC54(game, self);
@@ -290,7 +290,7 @@ GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> 
         {0x08C9A0B4u, 0x088287C4u}, {0x08C9A0CCu, 0x088288DCu}, {0x08C9A0E0u, 0x0882897Cu}, {0x08C9A0F8u, 0x08828A1Cu},
         {0x08C9A108u, 0x08828ABCu}, {0x08C9A114u, 0x08828BA4u}, {0x08C9A124u, 0x08828C8Cu},
     };
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 set_name = self->f0->f108;
     func_08B85EB8(game, name, 0x08C99B4Cu, frame.at(1u));
@@ -314,7 +314,7 @@ GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 GT_FUNCTION(0x08825808u, func_08825808, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 made = frame.at(0u);
     func_08824FC0(game, made);
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
@@ -324,7 +324,7 @@ GT_FUNCTION(0x08825808u, func_08825808, Word, (Game &game, u32 out)) {
 // func_08825848(this): a holder made by func_088248E4 (func_08A5BB7C(message) when null); func_0885BD3C(the object's +0x14) goes to
 // func_08A97A6C(&local, .) whose local is assigned to this and released.
 GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)func_088248E4(game, frame.at(4u), a1);
     const Ptr<Object_08825848_object> object = word(game, frame.at(4u));
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -341,7 +341,7 @@ GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u
 
 // func_08825B74(out = a0): the resolver is func_0885BFE0.
 GT_FUNCTION(0x08825B74u, MRaceOperator_allocateResource, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x20);
+    GT_FRAME(0x20);
     const u32 holder = frame.at(4u);
     func_088248E4(game, holder, a1);
     Ptr<Object_08825B74_object> object = word(game, holder);
@@ -358,7 +358,7 @@ GT_FUNCTION(0x08825B74u, MRaceOperator_allocateResource, Word, (Game &game, u32 
 // the destination d = sp[8][0x14] + 4 * i gets func_08857EE4(sp, item, 0), the holder sp copied to d with func_08A5BAD8(d, sp[0]) unless d is sp, and func_08A5B9EC on sp and sp + 0xC. After the loop the holder sp + 8 is copied to `out` with func_08A5BAD8(out, sp[8]) unless it is `out`, and func_08A5B9EC(sp + 8) ends the function.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the null check of u (0x08826C90; D_08C99B4C), n <= 0 (0x08826CCC blez), the destination equal to sp (0x08826D2C beq), the loop ending by `i == n` (0x08826CE4 beq) rather than by `i == 4` (0x08826D4C) and `out` equal to sp + 8 (0x08826D54) never occurred.
 GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 p0 = frame.at(0u);
     const u32 p4 = frame.at(4u);
     const u32 p8 = frame.at(8u);
@@ -396,7 +396,7 @@ GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (G
 // 0x0885BBF0 of that and the record's +0x14. If that is >= 0, the second stream feeds 0x0884D660 / 0x0884D3D8 and
 // 0x0885C1D0; then 0x08A97A6C with the sign flag and the releases.
 GT_FUNCTION(0x08827200u, MRaceOperator_setTargetDriverParameter, Void, (Game &game, u32 object, u32 a1, u32 a2, Ptr<Object_08827200_3> table)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 cell0 = frame.at(0x0u);
     const u32 cell4 = frame.at(0x4u);
     const u32 cell8 = frame.at(0x8u);
@@ -435,7 +435,7 @@ GT_FUNCTION(0x08827200u, MRaceOperator_setTargetDriverParameter, Void, (Game &ga
 // The object in the slot at a3 gives the first value (its vtable's +0x3C method, called with the object), then 0x0885C2C0
 // and 0x0885C164 work on handle and value, 0x08A97A6C runs on the temporary, and 0x08A5BAD8 / 0x08A5B9EC finish it.
 GT_FUNCTION(0x08827AB4u, MRaceOperator_restoreSlotCarParameter, Void, (Game &game, u32 object, u32 a1, u32 count, Ptr<Object_08827AB4_3> slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 temp = frame.at(4u);
         func_088248E4(game, temp, a1);
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08827AB4u, MRaceOperator_restoreSlotCarParameter, Void, (Game &gam
 // +4 goes to 0x08A76AA0. Otherwise cell 0 goes to 0x08A76AA0. Then the chosen cell's word goes to 0x08A5BAD8 (with the
 // object) when the cell is not the object, and the cell is released with 0x08A5B9EC.
 GT_FUNCTION(0x08827D0Cu, MRaceOperator_getSlotDriverParameter, Void, (Game &game, u32 object, u32 a1, u32 a2, Ptr<Object_08827D0C_3> table)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 cell0 = frame.at(0x0u);
     const u32 cell4 = frame.at(0x4u);
     const u32 cell8 = frame.at(0x8u);

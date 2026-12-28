@@ -21,7 +21,7 @@ using namespace structured;
 // Decides whether `object` (a0) is active: 0 when the first probe is 0 or the second returns 3, else 0 when the third
 // returns 2, otherwise 1.
 GT_FUNCTION(0x089A7120u, func_089A7120, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_089A70D4(game, object) != 0u) {
         if (func_089A6EA4(game, object) != 3u) {
             if (func_089A6F38(game, object) != 2u) {
@@ -46,7 +46,7 @@ GT_FUNCTION(0x089A8D3Cu, func_089A8D3C, Void, (Game &game, Ptr<Object_08809BB0_1
 // 0x08A5BB7C(0x08CA50C4), calls 0x0897BB68(handle->+0x14) and releases the handle with 0x08A5B9EC(sp); v0 is untouched when
 // ratio_x is non-zero.
 GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 source, u32 mode)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 0u) return;
     func_089AB370(game, frame.at(0u), source);
     const Ptr<Object_089AB5D8_handle> handle = word(game, frame.at(0u));
@@ -60,7 +60,7 @@ GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 sour
 GT_FUNCTION(0x089AC0A0u, func_089AC0A0, Word, (Game &game, u32 object, float f0, float f1, float f2, float f3)) {
     const float x0 = f0, y0 = f1;
     const float x1 = f2, y1 = f3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float sum_x = x0 + x1;
     const float sum_y = y0 + y1;
     put_float(game, frame.at(0x10u), x0);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089AC0A0u, func_089AC0A0, Word, (Game &game, u32 object, float f0,
 // 0x089DFAAC fills two stack words and the text 0x08CA510C/114/11C/128 (chosen ext_y source+0xF0/+0xF4) is written with the
 // matching word at sp+4/3/2/1; otherwise the plain text 0x08C8C74C with sp+0. v0 = object.
 GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, Ptr<Object_08809BB0_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08808D54> pending = source->fC0;
     if (pending != 0u && source->fFC != 0u) {
         func_089DFAAC(game, pending, frame.at(8u), frame.at(0xCu));
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, Ptr<Objec
 // When `mode` (ratio_x) is 1: 0x089A354C fills the handle at sp+4 from a3, 0x089AB370 fills sp+0 from a1, a null handle reports
 // via 0x08A5BB7C(0x08CA50C4), 0x089AFC78 takes both handles and both are released with 0x08A5B9EC. v0 = 1.
 GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_0880B184_2> extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 1u) return 1u;
     func_089A354C(game, frame.at(4u), extra);
     func_089AB370(game, frame.at(0u), source);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 s
 // the old one (0x08A5B930), stores it, announces it (0x089AFE84) and tail-calls the unlock 0x08B3457C.
 GT_FUNCTION(0x089B0044u, func_089B0044, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> value)) {
     constexpr u32 kLock = 0x08CF4ACCu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     if (value != 0u) gt_core_object_retain_weak(game, value);
     const Ptr<Object_08808D54> old = object->f18.f28;

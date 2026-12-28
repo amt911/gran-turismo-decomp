@@ -12,7 +12,7 @@ namespace {
 
 void relink_members(Game &game, u32 self, u32 other, u32 member_offset) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B34888(game, self + 0x14u);
         func_08B34888(game, other + 4u);
         func_08B1FCD4(game, self + member_offset, other + 0x3Cu);

@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> 
 
 // ldexp / scalbn on the soft-float library: (low:high = a double x, n = exponent). Returns the 64-bit result in v0:v1.
 GT_FUNCTION(0x08B6E74Cu, func_08B6E74C, DoubleWord, (Game &game, u32 low, u32 high, u32 n)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const auto multiply = [&](u32 a_low, u32 a_high, u32 b_low, u32 b_high) {
         const u64 product = func_08B71394(game, a_low, a_high, b_low, b_high);
         low = static_cast<u32>(product);

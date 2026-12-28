@@ -44,7 +44,7 @@ void put_matrix(Runtime &rt, u32 at, float x, float y, float z) {
 // index does not resolve, the transform row at +0x1E4 is cleared instead. Both exits leave v0 = entity + 0x1E4 (the row
 // the asm loads into v0 before the stores) and, on the node path, v1 = the row at +0x50 it copied there.
 GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> self, Ptr<Object_08865F04_2> owner, Ptr<Object_0891F110_2> source, s32 index)) {
-    Frame frame(game, 0x140u);
+    GT_FRAME(0x140u);
     const float blend = source->f0;
     const float radians = std::bit_cast<float>(0x3C8EFA35u);  // degrees to radians
     const Ptr<Vector3> row_a = address_of(self->f1F8);

@@ -103,7 +103,7 @@ using namespace st_08C75FF8;
 // In-place replace of `count` bytes at `position` in the buffer `self` with the `source_length` bytes at `source`;
 // overlapping or foreign sources are handled through a temporary, and 0x08C74D38 does the work. Returns self or that call's result.
 GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> self, u32 position, u32 count, Ptr<u8> source, u32 source_length)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<u8> data = self->f0;
     const u32 length = word(game, data - 0xCu);
     Ptr<Object_08C75FF8> result = self;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08C76328u, func_08C76328, Word, (Game &game, Ptr<Object_08C76328> 
 
 // Calls 0x08C765E8(a1, a2, a3) and stores its result in the word at a0. Returns the result.
 GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> out, Ptr<u8> a1, u32 a2, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> result = func_08C765E8(game, a1, a2);
     out->f0 = result;
     return result;
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> 
 // Clears the buffers of the object a0: if the flag at +0x80 is set, frees the word at +0x78 (through 0x08B61FC0) and clears
 // +0x78 and +0x80; then frees the word at +0x94 and clears +0xA0, +0x94, +0x98 and +0x9C. v0 ends as the freed +0x94 word or that call's result.
 GT_FUNCTION(0x08C76AFCu, func_08C76AFC, Void, (Game &game, Ptr<Object_08C76AFC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->f80 != 0u) {
         const u32 first = object->f78;
         if (first != 0u) func_08B61FC0(game, first);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> 
     Ptr<Object_08C78514_target> target = 0u;
     u32 flags = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08C53F94> ok = func_08C7835C(game, address_of(self->fC), a1, a2);
         vtable = self->f0;
         target = self + word(game, vtable - 0xCu);

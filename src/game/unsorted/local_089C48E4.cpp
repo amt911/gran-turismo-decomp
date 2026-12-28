@@ -21,7 +21,7 @@ s32 trunc_w_s(float value) {
 
 GT_FUNCTION(0x089C48E4u, func_089C48E4, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 argument_value)) {
     // Asks the object for its rectangle and sets it, rounding the position to whole pixels.
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 rect = frame.at(0u);
     put(game, rect, 0u);
     put(game, rect + 4u, 0u);

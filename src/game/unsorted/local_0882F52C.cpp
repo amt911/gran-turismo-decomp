@@ -32,7 +32,7 @@ struct PairInsert {
 // 0x0882F52C: the same with the conversion 0x0885E9B8.
 GT_FUNCTION(0x0882F52Cu, MOrganizer_inCourse, Word, (Game &game, u32 destination, u32 a1)) {
     const LookupInsert & plan = {0x088297A8u, 0x088294D0u, 0x0885E9B8u, 0x08A97A6Cu, 0x08C9A2F8u};
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     call_address(game, plan.create, {temporary, a1});
     const u32 object = word(game, temporary);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0882F52Cu, MOrganizer_inCourse, Word, (Game &game, u32 destination
 // 0x088D46B8 and 0x08A85B1C(sp + 4, value).
 GT_FUNCTION(0x08843D64u, func_08843D64, Word, (Game &game, u32 destination, u32 a1)) {
     const PairInsert & plan = {0x088435A8u, 0x08843404u, 0x088D46B8u, 0x08A85B1Cu, 0x08C9C7CCu};
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     const u32 slot = frame.at(4u);
     call_address(game, plan.create, {temporary, a1});
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08843D64u, func_08843D64, Word, (Game &game, u32 destination, u32 
 // 0x08856CB0: the same call chain again; only the assert's text is this table's.
 GT_FUNCTION(0x08856CB0u, MCarParameter_getWeight, Word, (Game &game, u32 destination, u32 a1)) {
     const PairInsert & plan = {0x088547C4u, 0x08854678u, 0x088A5A90u, 0x08A85B1Cu, 0x08C9E188u};
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     const u32 slot = frame.at(4u);
     call_address(game, plan.create, {temporary, a1});

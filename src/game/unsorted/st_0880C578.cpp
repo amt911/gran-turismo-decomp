@@ -39,7 +39,7 @@ GT_FUNCTION(0x0880DB3Cu, func_0880DB3C, Word, (Game &game)) {
 GT_FUNCTION(0x0880DC94u, func_0880DC94, Void, (Game &game, Ptr<Object_0880DBCC> table, s32 index)) {
     u32 last_object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (index >= 10) {
             return;
         }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<Object_08817A5C> 
     u32 first;
     u32 second;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         first = func_08817A54(game, pointer_cast<Object_08817A54>(a0));
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08818168u, func_08818168, Void, (Game &game, Ptr<Object_08818168> 
     const Ptr<Object_08B89DAC> container = address_of(a0->f4);
     u32 final_word;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (container->fC == 0x64u) func_08B89DAC(game, container, 1u);
         const u32 count = container->f4;
         const Ptr<Object_08818168_record> record = container + count * 0x94u + 0x10u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08818C2Cu, func_08818C2C, Word, (Game &game)) {
 
 // Calls 0x0881AB64 with the object and its member at +0x1C4.
 GT_FUNCTION(0x0881AC30u, func_0881AC30, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, Ptr<Object_0881A880> a3, u32 a4)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0881AB64(game, object, address_of(object->f1C4), a2, a3, a4);
 }
 

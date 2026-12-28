@@ -20,7 +20,7 @@ using namespace structured;
 // three half-turns func_0893C4F0 does it).
 GT_FUNCTION(0x0893C54Cu, func_0893C54C, Float, (Game &game, Ptr<float> a0)) {
     const float angle = *a0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put_float(game, frame.at(0u), angle);
     const float pi = std::bit_cast<float>(0x40490FDBu), two_pi = std::bit_cast<float>(0x40C90FDBu), three_pi = std::bit_cast<float>(0x4116CBE4u);
     bool far = false;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x0893C54Cu, func_0893C54C, Float, (Game &game, Ptr<float> a0)) {
 GT_FUNCTION(0x0893C60Cu, func_0893C60C, Float, (Game &game, Ptr<float> a0, Ptr<float> b)) {
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
     constexpr float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float angle_a = func_0893C54C(game, a0);
     float difference = angle_a - func_0893C54C(game, b);
     if (kPi <= difference) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0893C804u, func_0893C804, Void, (Game &)) {
 // func_0893C968(this): for the four wheels, entry i (kEntryAt) = {v0, v2, -v1} of the three components
 // func_0893C80C(this, i, j, func_0893C91C(this, i)) gives.
 GT_FUNCTION(0x0893C968u, func_0893C968, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     for (u32 i = 0; i < 4u; ++i) {
         const Ptr<Object_0893C968_entry> entry = func_0893C780(game, self, i);
         const float t = func_0893C91C(game, self, i);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0893C968u, func_0893C968, Void, (Game &game, Ptr<Car> self)) {
 // at most 0 and kept in state[0x6D4] when it is above the old value. v0 = state + 0xC (the loop's leftover pointer) on
 // every path that reaches the tail; the two early exits leave 0 and the first call's answer.
 GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<Object_0893CBCC_state> state = pointer_cast<Object_0893CBCC_state>(self->state);  // s1
     if (state->f69C == 0u) {
           // the lbu of the byte
@@ -188,7 +188,7 @@ GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
 // func_0893CA3C(share) and +0x69C = func_0893C870(this, 0).
 GT_FUNCTION(0x0893CF04u, func_0893CF04, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> car = self->state;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 grounded = func_089557BC(game, self);
     if (grounded != 0u) {
         car->f6A8 = 1.0f;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> a0, u
     float answer = 0.0f;
     float kept_f21 = 0.0f;
     float kept_f20 = 0.0f;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put_float(game, frame.at(0x14u), kept_f21);
     put_float(game, frame.at(0x10u), kept_f20);
     const float first = a0->f1384[static_cast<s32>(selector) >> 1];
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0893D0F4u, func_0893D0F4, Float, (Game &game, Ptr<CarRecord> self,
 // sideways slip for types 3-4, the axle weights self+0xC +0x60 are summed, and the slip share goes to state+0x698.
 // Ends storing the counts and wheel 0's position in the state; returns the grounded count.
 GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 grounded_slot = frame.at(0u);
     const Ptr<CarState> state = self->state;
     const bool driven = !(state->f0[1u] < 0x7Du);
@@ -415,7 +415,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
 // at 0x08B49D7C and blended with the weights at 0x08CF2A28..0x08CF2A40 when the byte at 0x08CF2A48 is set.
 // v0 = f0 = the mapped value.
 GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4> block, u32 index, float input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float a18 = block->f18;
     const float a1c = block->f1C;
     const float a20 = block->f20;
@@ -504,7 +504,7 @@ GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4>
 // 3. Each axle's anti-roll term (by +0x5C: clamped constants +0x720 x +0x50 or a squared spring +0x38) and the
 //    roll / pitch terms (constants +0x6B8, +0x6A4, +0x688 / +0x68C, mode byte 0x08CDE508+0x185) give each wheel's +0xD8.
 GT_FUNCTION(0x0893D9ACu, func_0893D9AC, Void, (Game &game, Ptr<Car> car)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<CarState> constants = car->state;
     const Ptr<CarRecord> state = car->record;
     const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
@@ -685,7 +685,7 @@ GT_FUNCTION(0x0893EB60u, func_0893EB60, Word, (Game &)) {
 // records: r = (value +0x34 of both added) / 2 (made positive) goes to *out as r * the constant 0x3C449BA5 + the constant 0x3E99999A, and the result is the
 // sum of the two +0x84 values times the constant 0x3E4CCCCD.
 GT_FUNCTION(0x0893EB68u, func_0893EB68, Float, (Game &game, Ptr<Car> object, Ptr<float> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
     if (state->brake == 0.0f || state->f5EC == 0.0f) {
         *out = 1.0f;
@@ -711,7 +711,7 @@ GT_FUNCTION(0x0893EB68u, func_0893EB68, Float, (Game &game, Ptr<Car> object, Ptr
 // func_0893ECA4(this) -> func_0893EB40(&the object at +0xC's +0x270).
 GT_FUNCTION(0x0893ECA4u, func_0893ECA4, Word, (Game &game, Ptr<Car> a0)) {
     const Ptr<Object_0893EB08> target = address_of(a0->record->f270);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_0893EB40(game, target);
 }
 
@@ -741,7 +741,7 @@ GT_FUNCTION(0x0893ECC4u, func_0893ECC4, Float, (Game &game, Ptr<Car> a0, float f
 }
 
 GT_FUNCTION(0x0893F010u, func_0893F010, Word, (Game &game, Ptr<Car> self, Ptr<Object_0893F010_1> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 ret = 0u;
     if (func_0893ECA4(game, self) != 0u) {
         const Ptr<Object_0893F010_base> base = address_of(self->state->f778);

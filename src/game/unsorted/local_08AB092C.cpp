@@ -17,7 +17,7 @@ namespace {
 template <typename Apply>
 u32 boxed_operator(Game &game, u32 self, u32 holder, u32 box_pointer, bool halfword, u32 slot, Apply apply,
                    void (*emit)(Game &, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 box = word(game, box_pointer);
     const u32 field = halfword ? u16_at(game, self + 0x14u) : u8_at(game, self + 0x14u);
     if (box == 0u) gt_core_null_object_check(game);

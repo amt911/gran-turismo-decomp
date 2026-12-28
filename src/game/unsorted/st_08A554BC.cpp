@@ -27,7 +27,7 @@ using namespace st_08A554BC;
 // With a2 == 2, takes the value at *a3 (holder) and the object *a3's +4 (pointer_slot), asks the object's virtual +0x5C to fill
 // the frame, then passes the value, the frame and the object's +4 record to 0x08A565C0 and releases both; v0 = 2 otherwise.
 GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_08A57930_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A57930_3> pointer_slot = holder;
     const u32 slot = frame.at(4u);
     const u32 scratch = frame.at(0u);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u3
 // a0 = out, a1, a2 = mode, a3 = extra. Mode 0: takes a holder at frame+4, a result holder at frame+8 made from its object, stores
 // it in out (unless out is frame+8) and releases both. Mode 1: takes a holder at frame, calls 0x08A56824(object, extra), releases it.
 GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 extra)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         const u32 first = frame.at(4u);
         const u32 second = frame.at(8u);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 a1, u32 
 
 // Allocates a 0x20-byte, 4-aligned block, builds it from a1 (0x08A58394) and registers it in a0 (0x08A76AB4) through a local holder.
 GT_FUNCTION(0x08A584B8u, func_08A584B8, Word, (Game &game, Ptr<Object_08808608> self, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A54104_1> block = func_08A5BC20(game, 0x20u, 4u);
     func_08A58394(game, block, value);
     put(game, frame.at(0u), block);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A584B8u, func_08A584B8, Word, (Game &game, Ptr<Object_08808608> 
 // Copies the string object at self+0x14 (virtual +0x120) into the member holder self+0x18 and its data (destination from self+0x1C
 // or the +0xC of self+0x18) into destination a1; returns destination + the size rounded up to 16.
 GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> self, Ptr<u8> destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 member = self + 0x18u;
     const u32 text = frame.at(4u);
     u32 source = self->f14;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> 
 // adds the record's +0x1C (or the +0xC of its +0x18), resolves the result with 0x08A57B54(list, stamp, offset) into a frame
 // holder, hands it to 0x08A56974 and releases it; returns 0 (also at once when the count is 0).
 GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> self, Ptr<Object_08A5B2D0_1> record)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (self->f38.f0[1u] == 0u) {
         return 0u;
     }
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> 
 // +0x1C (or the +0xC of its +0x18), resolves that extent with 0x08A57B54(owner+0x38, record+0x18, extent) into a frame holder,
 // gives it to output through 0x08A56824 and releases it.
 GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<Object_08A56884> owner, Ptr<Object_08A5B4D8_1> record, u32 count, u32 output)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08808608> list = address_of(owner->f38);
     const Ptr<Object_08A56884> entry = owner->f38.f0[0u];
     if (entry == 0u) gt_core_null_object_check(game);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<Object_08A56884> 
 // Takes the 64-bit value at a0+0x18 (low) / +0x1C (high) through 0x08B6EE4C; when its answer is <= 0 it calls 0x08B6EE80 on the
 // value halved logically (plus the low bit) and 0x08B71328 on that result twice, else only 0x08B6EE80 on the value.
 GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<Object_08A5D750> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value_hi = record->f1C;
     const Ptr<Object_08808608> value_lo = record->f18;
     const u32 answer = func_08B6EE4C(game, value_lo, value_hi, 0u, 0u);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<Object_08A5
 // a0 = self, a2 = holder of an object whose virtual +0x4C value is wrapped by 0x08A5FA8C into a frame temporary, handed to self
 // through 0x08A76ABC and released; returns self.
 GT_FUNCTION(0x08A5FAECu, func_08A5FAEC, Word, (Game &game, Ptr<Object_08A5F3B8> self, u32, Ptr<Object_08A5FAEC_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A5FAEC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5FAEC_table> table = object->f0;

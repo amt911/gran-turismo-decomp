@@ -21,7 +21,7 @@ namespace {
 // Queries the object held at *cell through `slot` of its table, builds a temporary from the answer with `convert`,
 // copies it into `out` and destroys the temporary. Returns `out`.
 u32 query_cell_into(Game &game, u32 out, u32 second, u32 cell, u32 slot, u32 convert) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = word(game, cell);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult answer = call_virtual(game, object, slot, {object, second});
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08AA23A8u, func_08AA23A8, Void, (Game &game, u32 out, u32 cell)) {
 GT_FUNCTION(0x08AC50DCu, func_08AC50DC, Word, (Game &game, Ptr<Object_08AC4B78> self)) {
     const Ptr<Object_08ACD404_1> stream = address_of(self->f30);
     const Ptr<Object_08B242AC> list = address_of(self->f25C0);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (self->f25B3 != 0u) {
         if (self->f25B1 == 0u) {
             for (;;) {

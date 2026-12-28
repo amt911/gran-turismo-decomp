@@ -20,7 +20,7 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // 0x08C24358 and its siblings: allocates a 0x24-byte record, constructs it at a1, fills the vtable and the
 // four words read from a2/a3, then 0x08A5D414(local, record), 0x08A7C5C8(a0, local) and releases the local.
 void construct_record(Game &game, u32 out, u32 argument_value, u32 left, u32 right, u32 vtable) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(4u);
     const u32 right_first = word(game, right);
     const u32 left_first = word(game, left);
@@ -47,7 +47,7 @@ void construct_record(Game &game, u32 out, u32 argument_value, u32 left, u32 rig
 GT_FUNCTION(0x088EBAC8u, func_088EBAC8, Word, (Game &game, Ptr<Object_088EBAC8> self)) {
     Ptr<Object_088EBAC8_argument_value> argument_value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         own_call(game, 0x08B08754u, {self->f538, 0x088EE14Cu});
         own_call(game, self->f538->f0->fD4, {self->f538});
         if (self->f521 != 0u) {
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088EBAC8u, func_088EBAC8, Word, (Game &game, Ptr<Object_088EBAC8> 
 // 0x08C2B76C: uninitialised copy of 0xC-byte elements into a2: 0x08A6972C(dest, src), the word at +4, then
 // 0x08A76ABC(dest+8, src+8); v0 is the final destination.
 GT_FUNCTION(0x08C2B76Cu, func_08C2B76C, Word, (Game &game, u32 source, u32 last, Ptr<Object_08C2B76C_2> dest)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (source != last) {
         if (dest != 0u) {
             own_call(game, 0x08A6972Cu, {dest, source});

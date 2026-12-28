@@ -27,7 +27,7 @@ u32 sext(u32 value, unsigned bits) {
 // and then the object's text appended with 0x08B7B9AC; the result is built into a second buffer by 0x08AA4C64 and 0x08B85EB8 writes it out.
 // v0 = the result. The callee-saved registers hold what the asm keeps in them (their stores land on the stack).
 GT_FUNCTION(0x08AA51E0u, func_08AA51E0, Void, (Game &game, u32 result, u32 text, Ptr<Object_08808608> handle)) {
-    Frame frame(game, 0x830u);
+    GT_FRAME(0x830u);
     const auto letter = [](u32 c) { return (c - 0x41u) < 0x1Au || (c - 0x61u) < 0x1Au; };
     const auto alnum = [&](u32 c) { return letter(c) || (c - 0x30u) < 0xAu; };
     const u32 buffer = frame.at(0x1u);

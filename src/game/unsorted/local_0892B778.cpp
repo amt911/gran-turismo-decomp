@@ -35,7 +35,7 @@ GT_FUNCTION(0x0892B778u, func_0892B778, Void, (Game &game, Ptr<Object_0892B758> 
 // Runs 08B34888 on the member at +0x10, then 08ACD1F8 on the member at +0x240 when the byte at +0x1F6 is set, and
 // ends in 08B34B24 on the first member. The incoming float is read by none of them.
 GT_FUNCTION(0x08A13AD8u, func_08A13AD8, Word, (Game &game, Ptr<Object_08A12AE0> object, float)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34888(game, address_of(object->f10));
     if (u8_at(game, object + 0x1F6u) != 0u) func_08ACD1F8(game, address_of(object->f240));
     frame.close();
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A13AD8u, func_08A13AD8, Word, (Game &game, Ptr<Object_08A12AE0> 
 
 // Builds a float object from the float at source + 0x14, assigns it to `target`, releases the local and gives `target`.
 GT_FUNCTION(0x08A87FC0u, func_08A87FC0, Word, (Game &game, Ptr<Object_08A876C8> target, Ptr<Object_08A87FC0_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     adhoc_new_float_object(game, frame.at(0u), source->f14);
     func_08A76ABC(game, target, frame.at(0u));
     gt_core_holder_destroy(game, frame.at(0u));
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A87FC0u, func_08A87FC0, Word, (Game &game, Ptr<Object_08A876C8> 
 // While the first byte of `object` is 0, asks 08B643A8 about it and runs 08B64344 when the answer is 0.
 // Gives (1, 1) when 08B643A8 answered non-zero, else (0, 0).
 GT_FUNCTION(0x08B6441Cu, func_08B6441C, DoubleWord, (Game &game, Ptr<s8> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (*object != 0) return pair(0u, 0u);
     func_08B64260(game);
     if (func_08B643A8(game, object) != 0u) return pair(1u, 1u);

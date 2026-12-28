@@ -38,7 +38,7 @@ void resize_words(Game &game, u32 vector, u32 wanted, u32 zero) {
 // Starts a page: collects the arguments into a temporary word vector and hands it to the object made from `handle`.
 // `holder` points to an object that lists them itself, or else to an array of `count` sources.
 GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 handle, u32 count, Ptr<Object_0880B184_2> holder)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (signed_of(count) <= 0) return;
     const u32 vector = frame.at(0x1Cu);
     const u32 vector_end = frame.at(0x20u);

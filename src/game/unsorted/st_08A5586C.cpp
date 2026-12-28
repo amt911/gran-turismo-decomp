@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A56230u, func_08A56230, Word, (Game &game)) {
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A76E0C fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0x5C writes the result. Returns result.
 GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
         func_08A76E0C(game, pointer_cast<Object_08808608>(result));
     } else {
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, Ptr<Object_08A54104_1
 // (result, owner, source holder): the source's virtual +0x5C builds a temporary, which the virtual +0x148 of the object at
 // owner+0x14 receives as (result, object, owner, temporary). The temporary is destroyed; returns result.
 GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A56F80_1> owner, Ptr<Object_08A56F80_2> source_holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A56F80_target> target = owner->f14;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A56F80_table> table = target->f0;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A78490 fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0xC writes the result. Returns result.
 GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
         func_08A78490(game, result, object);
     } else {
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1
 // (holder): puts into the holder a new integer object with the number that virtual +0x7C of the object from
 // 0x08A57854 returns.
 GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 source = frame.at(0u);
     const u32 integer = frame.at(4u);
     func_08A57854(game, source, a1);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A582C4u, func_08A582C4, Word, (Game &game)) {
 GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, Ptr<Object_08A54104_1> stream, u32 offset, Ptr<u8> destination, u32 length)) {
     u32 data;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const auto size = [&] {
             const Ptr<Object_08A56358_result> object = stream->f14.f0[0u];
             if (object == 0u) gt_core_null_object_check(game);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A58910u, func_08A58910, Void, (Game &game, Ptr<Object_08A58910>,
 
 // (owner, value): calls virtual +4 of the object at owner+0x38, if there is one, then stores value there.
 GT_FUNCTION(0x08A58928u, func_08A58928, Void, (Game &game, Ptr<Object_08A58928> owner, Ptr<Object_08A58910> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A58910> object = owner->f38;
     if (object != 0u) {
         const Ptr<Object_08A58928_table> table = object->f0;

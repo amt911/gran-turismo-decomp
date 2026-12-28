@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B273A0u, func_08B273A0, Word, (Game &game, Ptr<Object_08B272A0> 
 // the key is stored at self+0x3C and, if zero, self+0x3E becomes 1; a non-zero key runs
 // 0x08B27474 and 0x08B27444 with (self, key).
 GT_FUNCTION(0x08B276BCu, func_08B276BC, Void, (Game &game, Ptr<Object_08B272A0> self, Ptr<Object_08B26C84> record, s32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     for (s32 index = 0; index != count; ++index) {
         const u32 key = record->fE;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B27E80u, func_08B27E80, Word, (Game &game, u32 seed, u32 pointer
 // 0x08B34B24(self).
 GT_FUNCTION(0x08B28D94u, func_08B28D94, Void, (Game &game, Ptr<Object_08ACD404_1> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34888(game, self);
         self->f28 = 0u;
         self->f29 = 0u;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B28D94u, func_08B28D94, Void, (Game &game, Ptr<Object_08ACD404_1
 // Walks the list at 0x08D773F4 (next at +0, item at +4) and calls each item's vtable slot 0x10
 // with (item, self); returns the first item whose call is non-zero, or 0.
 GT_FUNCTION(0x08B2B118u, func_08B2B118, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08B2B118_node> node = word(game, 0x08D773F4u);
     if (node != 0u) {
         for (;;) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B2B118u, func_08B2B118, Word, (Game &game, u32 self)) {
 // with (item, self, argument); returns the first non-zero result, or 0.
 GT_FUNCTION(0x08B2B37Cu, func_08B2B37C, Word, (Game &game, u32 self, u32 extra)) {
     Ptr<Object_088A5450> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08B2B37C_node> node = word(game, 0x08D773F4u);
     if (node != 0u) {
         for (;;) {

@@ -15,7 +15,7 @@ using namespace structured;
 // Reads the word table at 0x08D40674 + 0x234 + 4*`index` (a0) when the index is below 0x20; otherwise asserts through
 // 0x08AD83B8 when the flag word at 0x08CDFB3C is odd and answers 0.
 GT_FUNCTION(0x08ADEACCu, func_08ADEACC, Word, (Game &game, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     if (index < 0x20u) {
         return word(game, 0x08D40674u + index * 4u + 0x234u);
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08ADEACCu, func_08ADEACC, Word, (Game &game, u32 index)) {
 // t0 value source), fills its halfwords at +0x38 from 0x08AEF0FC(source, i), announces them with 0x08AE9E94,
 // initialises the node (0x08AE68D8, 0x08ADC1CC) and splices it into the owner's list at +0x18. Answers the node, or 0 on failure.
 GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> owner, u32 first, u32 second, s32 count, Ptr<Object_08AE70C0_4> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Saved saved(game.rt, game.ctx, frame,
                 {{30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u}, {18u, 0x18u}, {31u, 0x34u}, {23u, 0x2Cu}, {22u, 0x28u},
                  {19u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
 // a0 = object, a1 = context, a2 = kind, a3 = mode, t0 = first, t1 = count, t2 = second, t3 = third.
 GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
             (Game &game, Ptr<Object_08AE753C> object, u32 context, u32 kind, u32 mode, u32 first, u32 count, u32 second, u32 third)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     Saved saved(game.rt, game.ctx, frame,
                 {{22u, 0x88u}, {21u, 0x84u}, {20u, 0x80u}, {19u, 0x7Cu}, {18u, 0x78u}, {16u, 0x70u}, {31u, 0x94u},
                  {30u, 0x90u}, {23u, 0x8Cu}, {17u, 0x74u}});

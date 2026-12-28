@@ -57,7 +57,7 @@ s32 signed_square12(s32 value) {
 // virtual +0x84 / +0x50 and appending the result to a second list, then (unless a1 == 1 or the provider's virtual +0x3C is zero) re-reads the
 // entries through 0x08821558. v0 = the last call's result (unchanged when a1 <= 0).
 GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &game, u32, s32 mode, u32 provider)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     put(game, frame.at(0x30u), provider);
     if (mode <= 0) return;
     func_08A98A70(game, frame.at(0x10u));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
 }
 
 GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> object, Ptr<Object_08AE8A1C_1> params)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     s32 t2 = 0;
     const s32 flags = params->f2;
     const Ptr<Object_08AE8A1C_table> table = object->f10; // t0
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> 
 // (a null provider: the empty block 0x08B215B8), passes it through 0x08B22E94 when the flag is set, and copies the result to a0.
 // v0 = a0.
 GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, Ptr<Object_08B22C04> destination, Ptr<Object_08B23454_1> source)) {
-    Frame frame(game, 0x4C0u);
+    GT_FRAME(0x4C0u);
     const u32 provider = source->f4;
     const u32 shaped = frame.at(0xEEu); // s1
     if (provider != 0u) {
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, Ptr<Object_08B22C04> 
 GT_FUNCTION(0x08BCFAC0u, func_08BCFAC0, Void, (Game &game, Ptr<u32>, u32 object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         static constexpr u32 offsets[] = {0x40u, 0x38u, 0x2Cu, 0x24u, 0x1Cu, 0x10u + 4u, 0xCu};
         for (const u32 offset : offsets) release_member(game, word(game, object + offset));
     }

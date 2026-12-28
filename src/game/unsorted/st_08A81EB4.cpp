@@ -24,7 +24,7 @@ GT_FUNCTION(0x08A81EB4u, func_08A81EB4, Word, (Game &game, Ptr<Object_08A80F84> 
     const Ptr<Object_08C28648> list = address_of(self->f14);
     const Ptr<Object_08808608> receiver = self + 0x30u;
     const Ptr<Object_08C28648_1> empty = address_of(self->f14.f4);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08C28648(game, list, list->f4.f4);
     list->f4.fC = empty;
     list->f4.f10.f0[0u] = 0u;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A81EB4u, func_08A81EB4, Word, (Game &game, Ptr<Object_08A80F84> 
 // 0x08C2973C runs on self + 0x14 and, when self + 0x28 is clear, a fresh holder (0x08A76AA0) replaces self + 0x30. The slot
 // is released at the end.
 GT_FUNCTION(0x08A81F80u, func_08A81F80, Void, (Game &game, Ptr<Object_08A80F84> self, u32 original)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 slot = frame.at(4u);
     func_08A818A0(game, slot, self, original);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A81F80u, func_08A81F80, Void, (Game &game, Ptr<Object_08A80F84> 
 // Bumps the 64-bit counter at self + 0x18 / +0x1C, passes (carry, old low, old high) to 0x08A83160 over the frame
 // temporary, then resets the holder `target` and drops the temporary.
 GT_FUNCTION(0x08A83DD4u, func_08A83DD4, Word, (Game &game, Ptr<Object_08A83DD4> self, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lo = self->f18;
     const u32 hi = self->f1C;
     const u32 new_lo = lo + 1u;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A83DD4u, func_08A83DD4, Word, (Game &game, Ptr<Object_08A83DD4> 
 // ANDs the 64-bit value of *ptr's vtable +0x50 with this[0x1C]:this[0x18], passes the two words to 0x08A83160 over the
 // frame temporary, then resets the holder `out` and drops the temporary.
 GT_FUNCTION(0x08A83E98u, func_08A83E98, Word, (Game &game, Ptr<Object_08A83E98> self, u32 out, u32, Ptr<Object_08A83E98_3> ptr)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = ptr->f0;
     const u32 low_mask = self->f18;
     const u32 high_mask = self->f1C;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A83E98u, func_08A83E98, Word, (Game &game, Ptr<Object_08A83E98> 
 // keeps the low word in the high one (flag = 0x20). The flag and the two words go to 0x08A83160 over the frame temporary,
 // which is then reset into `out` and dropped.
 GT_FUNCTION(0x08A84048u, func_08A84048, Word, (Game &game, Ptr<Object_08A84048> self, u32 out, u32, Ptr<Object_08A84048_3> ptr)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A84048_target> target = ptr->f0;
     const u32 lo_in = self->f18;
     const u32 hi_in = self->f1C;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A84048u, func_08A84048, Word, (Game &game, Ptr<Object_08A84048> 
 // header, stores a new handle from 0x08A5CF74 at object + 0x38 (releasing the old one), and passes two constant
 // 16-byte pairs to 0x08C2A004 on the object.
 GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(0x4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB176Cu, frame.at(0x1u));
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> 
 // Renders the text of the object, releases it unless it is the empty header, stores a new handle from 0x08A76A94 at
 // object + 0x38 (releasing the old one), then registers 0x08A85320 under 0x08CB17FC through 0x08B8D51C.
 GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB17F0u, frame.at(1u));
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> 
 // Builds a display string in the frame buffer from the +0x14 member of `source` (asserting it is non-null), hands it
 // to 0x08B88F44 with `object`, releases the string and returns `object`.
 GT_FUNCTION(0x08A86E70u, func_08A86E70, Word, (Game &game, Ptr<Object_08A86E70> object, Ptr<Object_08A86E70_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(0x4u);
     func_08AAB5DC(game, text);
     const u32 beginning = func_08AABA8C(game, text, 0x08CB18F8u);

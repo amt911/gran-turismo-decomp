@@ -34,7 +34,7 @@ GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, Ptr<u32> dest, u32 sr
     u32 answer_3 = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     answer = call_virtual(game, src, 0x8u, {src}).v0;
     *dest = with_bit_field(*dest, answer, 0u, 1u);
     answer_2 = call_virtual(game, src, 0x14u, {src}).v0;

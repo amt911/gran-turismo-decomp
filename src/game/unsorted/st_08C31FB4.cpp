@@ -52,7 +52,7 @@ GT_FUNCTION(0x08C31FB4u, func_08C31FB4, Word, (Game &game, Ptr<Object_08C31FB4>,
     u32 first;
     u32 second;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         first = call_virtual(game, object, 0xD8u, {object}).v0;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08C31FB4u, func_08C31FB4, Word, (Game &game, Ptr<Object_08C31FB4>,
 // Calls the member function at this+0x14 on *a2, then the one at this+0x1C on its result to get a string, converts it
 // with 0x08BE9EEC and stores the holder in a1. a0 = this.
 GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, Ptr<Object_08C37320> self, u32 output, Ptr<Object_08C37320_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = self->f18;
     const u32 base = holder->f0;
     const u32 entry = self->f14;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C38048u, func_08C38048, Word, (Game &game, Ptr<Object_08C38048> 
     u32 next_object;
     u32 next;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         pair = func_08AA2854(game, key);
         const u32 adjust = self->f18;
         const u32 base = holder->f0;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08C38110u, func_08C38110, Word, (Game &game, Ptr<Object_08C37DC4> 
     u32 next_object;
     u32 next;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         value = func_08AA2898(game, key);
         const u32 adjust = self->f18;
         const u32 base = holder->f0;
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08C381C8u, func_08C381C8, Word, (Game &game, Ptr<Object_08C381C8> 
     u32 next_object;
     u32 next;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         pair = func_08AA28DC(game, key);
         const u32 adjust = self->f18;
         const u32 base = holder->f0;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, Ptr<Object_08C384B8> 
     u32 next_object;
     u32 next;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         pair = func_08AA29EC(game, key);
         const u32 adjust = self->f18;
         const u32 base = holder->f0;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08C384B8u, func_08C384B8, Word, (Game &game, Ptr<Object_08C384B8> 
 // Destructor: sets vtable 0x08CD5E30, destroys the holder at +0xC and the base, then tail-calls 0x08A5BC54(this, 0x14, 4).
 GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, Ptr<Object_08AB7190> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD5E30u;
         gt_core_holder_destroy(game, address_of(self->fC));
         func_08A5BB5C(game, address_of(self->f0));
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, Ptr<Object_08AB7190> 
 // Constructor: base 0x08B1E334(this, a1, a2 & 0xFF), vtable 0x08CD1DB8, field_14 = 0, then tail-calls 0x08B1E1C0(this).
 GT_FUNCTION(0x08C3C1F4u, func_08C3C1F4, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 a1, u32 a2)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), a1, a2 & 0xFFu);
         self->f0 = 0x08CD1DB8u;
         self->f14 = 0u;
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08C3CEDCu, func_08C3CEDC, Word, (Game &game, Ptr<Object_08C3CEDC> 
 // Erases [first, end_of_range) from the buffer: moves the tail down and shrinks the length at +4 by the span in
 // whole words. a0 = object, a1 = first, a2 = end of the erased range. Returns first.
 GT_FUNCTION(0x08C3D0C8u, func_08C3D0C8, Void, (Game &game, Ptr<Object_08C3D0C8> object, Ptr<u8> first, Ptr<u8> second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_memmove(game, first, second, object->f4 - second);
     const u32 span = (second - first) & ~3u;
     object->f4 = object->f4 - span;

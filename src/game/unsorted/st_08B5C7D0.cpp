@@ -15,7 +15,7 @@ using namespace structured;
 
 // Forwards a0 and t1 to 0x08C7464C and returns a0.
 GT_FUNCTION(0x08B608A0u, func_08B608A0, Word, (Game &game, u32 value, u32, u32, u32, u32, u32 a5)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08C7464C(game, value, a5);
     return value;
 }
@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B608A0u, func_08B608A0, Word, (Game &game, u32 value, u32, u32, 
 // and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08B60AF8u, func_08B60AF8, Void, (Game &game, Ptr<Object_08B60A94> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08C5905C> inner = self->f8;
         self->f0 = 0x08CDB800u;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B60AF8u, func_08B60AF8, Void, (Game &game, Ptr<Object_08B60A94> 
 // Same as 08B60AF8 with the vtable 0x08CDB838.
 GT_FUNCTION(0x08B60C2Cu, func_08B60C2C, Void, (Game &game, Ptr<Object_08B60910> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08C58EBC> inner = self->f8;
         self->f0 = 0x08CDB838u;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B60C2Cu, func_08B60C2C, Void, (Game &game, Ptr<Object_08B60910> 
 // Same as 08B60AF8 with the vtable 0x08CDB798.
 GT_FUNCTION(0x08B60FA4u, func_08B60FA4, Void, (Game &game, Ptr<Object_08B60F40> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08C595BC> inner = self->f8;
         self->f0 = 0x08CDB798u;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B617E4u, func_08B617E4, Word, (Game &game, Ptr<Object_08B61528> 
     const u32 count = a2;
     const Ptr<u8> second_pointer = a3;
     const u32 second_count = a4;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 total = 0u;
     if (count != 0u) {
         const u32 stream = func_08B61664(game, pointer_cast<Object_08B61664>(target));

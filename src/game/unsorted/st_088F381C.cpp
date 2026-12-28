@@ -40,7 +40,7 @@ using namespace st_088F381C;
 // Sets up the object at a0 (a1-a3 and f12, f13 are its parameters): computes the constants of a sphere, fills the block
 // at +0x34 and updates the flags at +0x100. Returns the flags as they were before their low byte was cleared.
 GT_FUNCTION(0x088F6DFCu, func_088F6DFC, Void, (Game &game, Ptr<Object_088F5BB8_2> object, u32 first, Ptr<Vector3> second, Ptr<Vector4> third, float field_38, float field_00)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sphere = frame.at(0u);
     func_088F63C8(game, sphere, 7874.0f, 2.6f, 0.001f);
     func_088F7364(game, object, first, second, sphere);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088F73ECu, func_088F73EC, Void, (Game &game, Ptr<Object_088F5BB8_2
 GT_FUNCTION(0x088F7A88u, func_088F7A88, Float, (Game &game, float x, float y)) {
     const float abs_x = std::fabs(x);
     const float abs_y = std::fabs(y);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 octant;
     float ratio;
     if (abs_x < abs_y) {
@@ -113,7 +113,7 @@ GT_FUNCTION(0x088F7A88u, func_088F7A88, Float, (Game &game, float x, float y)) {
 // four vertices of (u, v, colour, x, y, z).
 GT_FUNCTION(0x088F7C30u, func_088F7C30, Word, (Game &game, Ptr<Object_088F7C30> source, Ptr<Object_088F7C30_1> view)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_088F7C30_record> record = address_of(source->f3C);
         const float z = record->f8;
         const float view_scale = view->f120;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x088F7C30u, func_088F7C30, Word, (Game &game, Ptr<Object_088F7C30> 
 // The least non-negative value (virtual +0x2C) among the objects that 0x088F8DB4 gives for the four slots of a0 that are
 // not skipped; 0 when there is none.
 GT_FUNCTION(0x088F8E10u, func_088F8E10, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 least = 0x7FFFFFFF;
     bool found = false;
     for (u32 index = 0u; index != 4u; ++index) {
@@ -159,7 +159,7 @@ GT_FUNCTION(0x088F8E10u, func_088F8E10, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Copies the two 12-byte vectors a3 and t0 into a1 and a2, then calls 0x088FB3D8(a0, a1, a2, 0).
 GT_FUNCTION(0x088FB8F8u, func_088FB8F8, Word, (Game &game, Ptr<float> self, Ptr<Object_088FB8F8_1> first, Ptr<Object_088FB8F8_2> second, Ptr<u8> first_source, Ptr<u8> second_source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_memmove(game, pointer_cast<u8>(first), first_source, 0xCu);
     gt_libc_memmove(game, pointer_cast<u8>(second), second_source, 0xCu);
     return func_088FB3D8(game, self, address_of(first->f0), address_of(second->f0), 0u);

@@ -31,7 +31,7 @@ void write_error_string(Game &game, u32 text) {
 // entered twice) to stderr and aborts. No arguments. The guard byte at 0x08D72BA8 marks that it has been entered.
 GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
     constexpr u32 kTerminateCalled = 0x08D72BA8u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     VisibleRegisters visible(game);
     bool recursive = u8_at(game, kTerminateCalled) != 0u;

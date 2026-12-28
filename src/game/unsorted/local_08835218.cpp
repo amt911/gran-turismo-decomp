@@ -22,7 +22,7 @@ using namespace structured;
 
 // Updates the fade of an effect and answers whether it has finished.
 GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<Object_088350E4> effect)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if ((effect->f60 & 0x40000u) == 0u) return 1u;
     const Ptr<Object_0881B068> source = effect->f7C.f0[0u];
     if (source == 0u) gt_core_null_object_check(game);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<Object_088350E4> 
 // Binary search for the string `key` in the table at word(object + 4) (8-byte elements, values at +0x14, count at +4),
 // narrowed by 0x08938088 with (object, key, middle, length of key). Returns the found element's value, else -1.
 GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> object, Ptr<Object_08838DA8_1> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 length = gt_libc_strlen(game, key);
     const Ptr<Object_08937E20_member> table = object->f4;
     const u32 count = table->f4;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> 
 // Finds or inserts the unsigned key at `key` in the tree (root at +8, end node at +0xC). The low word is the node; the high word
 // is the stack word whose first byte is 1 when a node was created.
 GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2B064> tree, Ptr<Object_08C2BB8C_3> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto finish = [&](u32 node, u32 created) {
         put8(game, frame.at(4u), created);
         return pair(node, word(game, frame.at(4u)));

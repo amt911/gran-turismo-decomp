@@ -61,7 +61,7 @@ GT_FUNCTION(0x08977610u, func_08977610, Void, (Game &game, Ptr<Object_08977610> 
 
 // Calls 0x08C74FAC(self, 0, word(word(self) - 0xC), 1, a1 sign-extended from a byte), then returns self.
 GT_FUNCTION(0x08C75170u, func_08C75170, Word, (Game &game, Ptr<Object_08C75170> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 vtable = self->f0;
     const u32 tag = sext(a1, 8u);
     func_08C74FAC(game, self, 0u, word(game, vtable - 0xCu), 1u, tag);

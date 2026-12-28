@@ -22,7 +22,7 @@ GT_FUNCTION(0x08B09C54u, func_08B09C54, Word, (Game &game, u32 self)) {
 // Calls 0x08B09264(self, value), then tail-calls 0x08B09298(self, value).
 GT_FUNCTION(0x08B0A0CCu, func_08B0A0CC, Void, (Game &game, Ptr<Object_088D4768_1> self, Ptr<Object_088D45D8_1> value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B09264(game, self);
     }
     func_08B09298(game, self, value);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B0A1CCu, func_08B0A1CC, Word, (Game &game, Ptr<Object_088E49C8_1
 // Under the mutex at self+0x48 (guest::heap_lock / guest::heap_unlock), walks the 16-slot ring at self from index +4 toward
 // head +0 for steps steps; returns the +8 word of the slot reached when the steps run out, 0 otherwise.
 GT_FUNCTION(0x08B0AA7Cu, func_08B0AA7C, Word, (Game &game, Ptr<Object_08B0AA7C> self, s32 remaining)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lock = self + 0x48u;
     gt_libc_page_heap_heap_lock(game, lock);
     u32 index = self->f4;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B0ACD0u, func_08B0ACD0, Word, (Game &game)) {
 
 // Frees word(self+0xC) through guest::free, clears the byte at self+8 and zeroes self+0x10 and self+0xC.
 GT_FUNCTION(0x08B0B120u, func_08B0B120, Void, (Game &game, Ptr<Object_08B0B120> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = self->fC;
     self->f8 = 0u;
     gt_libc_free(game, block);

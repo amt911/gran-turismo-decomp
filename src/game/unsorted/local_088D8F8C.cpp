@@ -22,7 +22,7 @@ void assign_counted(Game &game, u32 slot, u32 incoming) {
 
 // Copy-assigns a holder (a vector at +0, a word at +0xC, then two shared pointer blocks around a word) from source.
 void assign_holder(Game &game, u32 holder, u32 source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (holder == source) return;
     const u32 begin = word(game, holder);
     const u32 end = word(game, holder + 4u);

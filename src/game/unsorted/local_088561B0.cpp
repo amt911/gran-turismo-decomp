@@ -16,7 +16,7 @@ namespace {
 // virtual +0x3C is forwarded to the conversion's finish call, or the temporary is built from the fallback and assigned to
 // the output. The temporary is always released; v0 is the last call's result.
 u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 lookup, u32 missing_handle_message, u32 convert, u32 missing_object_message, u32 finish, u32 fallback) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 handle = frame.at(4u);
     call_address(game, lookup, {handle, a1});
     const u32 holder = word(game, handle);

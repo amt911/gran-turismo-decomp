@@ -23,7 +23,7 @@ void clear_mark(Runtime &rt, u32 base, u32 offset) {
 GT_FUNCTION(0x08B043D8u, func_08B043D8, Void, (Game &game, Ptr<Object_0887ACD0_1> a0)) {
     Ptr<Object_08AFD994_1> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = a0->f0;
         clear_mark(game, object, 0x98u);
         put16(game, object + 0x98u, 0xFFFFu);

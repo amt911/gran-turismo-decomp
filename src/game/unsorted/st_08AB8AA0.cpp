@@ -27,7 +27,7 @@ GT_FUNCTION(0x08AB9120u, func_08AB9120, Void, (Game &game, Ptr<Object_08A237A8> 
 
 // Builds the pair (a1, a2) in two stack slots and passes it to 0x08AB9120 with dst = a0.
 GT_FUNCTION(0x08AB9144u, func_08AB9144, Void, (Game &game, Ptr<Object_08A237A8> dst, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), a1);
     put(game, frame.at(4u), a2);
     func_08AB9120(game, dst, frame.at(0u));
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08AB9168u, func_08AB9168, Void, (Game &game, Ptr<Object_08AB9168> 
 // Returns the block, or 0 when one was already present.
 GT_FUNCTION(0x08AB9448u, func_08AB9448, Word, (Game &game, Ptr<Object_08AB9448> self, u32 a1)) {
     const u32 size = (a1 + 0xFu) & ~0xFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0u;
     if (self->f4 == 0u) {
         result = func_08B2B4D8(game, 0x10u, size);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08AB95ECu, func_08AB95EC, Word, (Game &game, u32 a0)) {
 // Walks the global list at 0x08D7717C and asks each node's object through vtable slot 0x40 with (object, a0).
 // Returns 1 when any answers non-zero, else 0.
 GT_FUNCTION(0x08AB9624u, func_08AB9624, Word, (Game &game, u32 argument_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08AB9624_node> node = word(game, 0x08D7717Cu);
     if (node == 0u) {
         return 0u;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AB9624u, func_08AB9624, Word, (Game &game, u32 argument_value)) 
 // Walks the global list at 0x08D7717C and asks each node's object through vtable slot 0x30 with (object, a0).
 // Returns 1 when any answers non-zero, else 0.
 GT_FUNCTION(0x08AB98E8u, func_08AB98E8, Word, (Game &game, u32 argument_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08AB98E8_node> node = word(game, 0x08D7717Cu);
     if (node == 0u) {
         return 0u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08AB9B04u, func_08AB9B04, Void, (Game &game)) {
     constexpr u32 kList = 0x08D7717Cu;
     constexpr u32 kTable = 0x08CFFA10u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},
                                      {18u, 0x08u}, {17u, 0x04u}, {16u, 0x00u}});
         for (Ptr<Object_08AB9B04_node> node = word(game, kList); node != 0u; node = node->f0) {

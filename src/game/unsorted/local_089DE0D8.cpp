@@ -18,7 +18,7 @@ namespace {
 // Copies `count` float pairs from `source` into one of the two vectors at self + base (12 bytes apart, chosen by
 // bit `bit` of self+0x140), after shrinking (08BF1080) or growing (08BF1768) it. The vector's begin is re-read per pair.
 void assign_points(Game &game, u32 self, u32 source, u32 count, u32 base, u32 bit) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 field = self + base + bit_field(word(game, self + 0x140u), bit, 1u) * 12u;
     const u32 begin = word(game, field);
     const u32 end = word(game, field + 4u);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089DE240u, func_089DE240, Void, (Game &game, Ptr<Object_089DE0D8> 
 
 // Writes to the time held by `out` (a holder) the 64-bit difference between the time of `source` and the value of 08B2DFB4.
 GT_FUNCTION(0x08A33AA8u, MTime_toGMT, Word, (Game &game, u32 out, u32 source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u64 offset = func_08B2DFB4(game);
     func_08A33604(game, frame.at(0u), source);
     const Ptr<Object_08A33AA8_holder> holder = word(game, frame.at(0u));

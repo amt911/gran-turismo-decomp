@@ -36,7 +36,7 @@ void release_string(Game &game, u32 chars, u32 allocator) {
 
 // Serializes the script at `self` to its stream, passing a reference value `ref`; also pads and fixes up the script's string vector.
 GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08808608> ref)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08AAA2C0(game, self);
 
     u32 stream = stream_of(game, self);

@@ -171,7 +171,7 @@ u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u
 // func_0881B0D8(self, dest): the packed copy of a record with a table: 0x30 bytes of self, then func_08B79A88(dest + 0x30, self[0x30], n * 34) with n = self[0], then 0x190 bytes from self + 0x34 and 0x190 from self + 0x1C4 right behind the table (dest + 0x30 + n * 34), and for the 30 eight-byte entries from self + 0x354
 // func_088A6F74(entry, cursor) with the cursor starting behind the second block and each call's answer the next cursor. v0 = the last answer.
 GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> self, Ptr<Object_0881B0D8_1> dest)) {
-    const Frame original_frame(game, 0x10u);
+    GT_FRAME(0x10u);
     copy_blocks(game, dest, self, 0x30u);
     const u32 count = self->f0;
     gt_libc_memcpy(game, address_of(dest->f30), self->f30, (count << 1) + (count << 5));
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> 
 // around the zeroed fields 0xEC-0x108 and func_08B28DCC(s1 + 0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the low three bits of s1[0x17C] cleared) and sixteen zero words from 0x184; the two lists at 0x1C4 / 0x1DC / 0x1F4 (self-pointing heads); memset(s1 + 0x20C, 0, 0x100) and memset(s1 + 0x30C, 0, 0x20) with 14 bytes from D_08C9F754 (0x08C9F754) copied to s1 + 0x30C;
 // zero words at 0x10-0x18 and 0x1C-0x24, two entries of (0x48, 0x50 = 0, 0x58 = s1 + 0x60), three halfwords at 0x330-0x334 and self[4] = s1. v0 = s1 + 0x330, v1 = 2, f0 = 1.0f.
 GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> self)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CBF748u;
     const Ptr<Object_08B93A2C> s1 = static_cast<u32>(func_08B62344(game, 0x338u));
     func_08B93A70(game, s1);
@@ -345,7 +345,7 @@ GT_FUNCTION(0x088D2320u, func_088D2320, Void, (Game &game, Ptr<Object_088D2320> 
 // are copied into the block in three runs (0x60 bytes, 0x22 from +0x60, 0x94 from +0x82), word-wise or halfword-wise like the asm (a2 | a3 aligned or not). v0 / v1 are the last loads of the copy: the two halfwords at +0x114 / +0x112, or (both addresses +0x82 aligned) the word at +0x112 and the word at +0x106.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (static_cast<s32>(sext8(byte_u(rt, guard))) == 0) {`; `if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {`; `if (((a2 | a3) & 3u) != 0u) {`; `for (; a2 != t0; a2 += 8u, a3 += 8u) {`; `for (; a2 != t0b; a2 += 0x10u, a3 += 0x10u) {`
 GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<Object_08861CB0_1> source)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088D5AA8_result> block = static_cast<u32>(func_08B62344(game, 0x118u));
     func_088EF524(game, address_of(block->f82));
     self->f0 = block;
@@ -429,7 +429,7 @@ GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1
 // func_0897B108(self, owner): a constructor. func_08A76ACC(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] / self[0x1C] point at self + 0x18; func_08B28DCC(self + 0x20), func_08B28D34(self + 0x48); the fields at 0x74-0x90 are zeroed; 0x58 bytes from D_08C8BEAC go to self + 0x94 and 0x58 from D_08C8BE54 to self + 0xEC; words and halfwords from D_08C8BE40-D_08C8BE50 fill 0x14A-0x158;
 // the defaults 10 (0x168), 300 (0x16C), 1.0f (0x170), 20 (halfword 0x174), 6 (halfword 0x176), 0x00FFFFFF (0x17C); two more list heads at self + 0x184 and self + 0x18C; four func_08A76AA0 members at self + 0x19C..0x1A8; the floats 1.0f at 0x1BC, 0x1C4, 0x1D0 and 0x1D4, self[0x1F0] = -1 and the other fields up to 0x204 zero. The offsets follow the asm's base registers (v1 = self + 0x74, 0x15C, 0x1E0; a2 = self + 0x94 + 0x50, t2 = self + 0xEC + 0x50, a3 = self + 0x184, t0 = self + 0x18C). v0 = -1, v1 = self + 0x1E0, f0 = 1.0f.
 GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> s1, u32 owner)) {
-    const Frame original_frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(s1));
     const u32 one = 0x3F800000u;
     const Ptr<Object_08BEDD64> v1_18 = address_of(s1->f18);
@@ -525,7 +525,7 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> 
 // (a0 = a 0xED-byte buffer at sp + 0xF0, a1 = self[0x2C]) builds it and the 0xED bytes are copied to s3 (through sp: dead stack); otherwise func_08B215B8(s3, 0, 0, 0, 0) builds the default value. Then func_08B21C74(s3), func_08B24A8C(q, 1), and when self[0x64] is zero: self[0x5C] = s3 when self[0x60] is D_08D68B7C (0x08D68B7C), else the old self[0x60]; self[0x60] = s3 and self[0x68] = 1. v0 = the unlock call's answer.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (source != 0u) {`; `if (word(rt, s2 + 0x64u) == 0u) {`
 GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> s2)) {
-    Frame frame(game, 0x200u);
+    GT_FRAME(0x200u);
     const u32 s4 = s2 + 4u;
     const Ptr<Object_08B242AC> s1 = address_of(s2->f40);
     gt_libc_page_heap_heap_lock(game, s4);
@@ -557,7 +557,7 @@ GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> 
 // into a second buffer and its 0xED bytes become *dest (the copy through sp is dead stack). On both paths the halfword at dest + 2 becomes 0x48 when it was zero and 0 otherwise (movn). v0 = dest.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (inner == 0u) {`; `put16(rt, dest + 2u, half_u(rt, dest + 2u) != 0u ? 0u : 0x48u);`
 GT_FUNCTION(0x08B32B5Cu, func_08B32B5C, Word, (Game &game, Ptr<Object_08B32A98> dest, Ptr<Object_08B32B5C_1> object)) {
-    Frame frame(game, 0x3D0u);
+    GT_FRAME(0x3D0u);
     const Ptr<Object_08B32B5C_inner> inner = object->f4;
     if (inner == 0u) {
         func_08B215B8(game, pointer_cast<Object_08B215B8>(dest), 0u, 0u, 0u, 0u);
@@ -577,7 +577,7 @@ GT_FUNCTION(0x08B32B5Cu, func_08B32B5C, Word, (Game &game, Ptr<Object_08B32A98> 
 // the vtable words 0x08CC2338 (0xB40), 0x08CC2358 (0xB4C), 0x08CC2318 (0xB58), 0x08CC2378 (0xB68), 0x08CC2398 (0xB74) with the back pointer self at +4 and a zero byte at +8 of each record (a2 = self + 0xB4C, a1 = 0xB58 (+0xC = 0), a3 = 0xB68, t0 = 0xB74), self[0xB80..0xB88] = 0. Ends with a tail jump to func_08B4E648(self + 0x8A0, ...) (it stores an identity matrix); v0 = 0x08CC2378 and v1 = 0x08CC2398 stay as the original leaves them.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_d != 0u) increment_counter(rt, counted_d + 4u);`
 GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> s2, Ptr<Object_0889C2C0_2> first, Ptr<Object_0889C2C0_2> second)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s2->f0 = first->f0;
     const Ptr<Object_08873ADC_node> counted_a = first->f4;
     s2->f4 = counted_a;
@@ -664,7 +664,7 @@ GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> 
 // self[0x158] (byte) and the seven words self[0x13C..0x154] = 0. v0 = the last call's answer.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_b != 0u) increment_counter(rt, counted_b + 4u);`
 GT_FUNCTION(0x08BD5870u, func_08BD5870, Void, (Game &game, Ptr<Object_08BD2D60> self, Ptr<Object_08BD5870_1> source)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     self->f0 = 0x08CC5488u;
     self->f4 = source->f0;
     const Ptr<Object_08BD5600_shared> counted_a = source->f4;
@@ -806,7 +806,7 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
 // e = func_08C16084(begin, position, block, sp + 2), a non-null e gets the value, last = func_08C16084(position, end, e + 0x10, sp + 1), func_08C16074(begin, end, sp) destroys the old elements, a non-null old block is freed with func_08A5BC54(begin, ((capacity - begin) >> 4) << 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end == word(rt, self + 8u)) {`; `if (size == 0x0FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CA9B68u});`; `bytes = doubled < size ? 0xFFFFFFF0u : doubled << 4;`; `if (e != 0u) copy16(rt, e, value);`; `if (end != 0u) copy16(rt, end, end - 0x10u);`; `if (signed_of(moved) > 0) {`; `for (u32 done = 0u; done != moved; ++done, source -= 0x10u, dest -= 0x10u) copy16(rt, dest`; `if (position != temp) copy16(rt, position, temp);`
 GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> self, Ptr<Object_08C15F9C> position, Ptr<Vector4> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08C15F9C> end = self->f4;
     if (end == self->f8) {
         const Ptr<Object_08C15F9C> begin = self->f0;

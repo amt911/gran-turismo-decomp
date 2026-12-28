@@ -15,7 +15,7 @@ namespace {
 // Grows a vector of `size`-byte elements to hold `count` elements, reallocating with the given copy and destroy helpers.
 void vector_reserve_scaled(Game &game, u32 self, u32 count, u32 shift, u32 inverse, u32 maximum, u32 size,
                            u32 copy, u32 destroy) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (maximum < count) {
         (void)func_08B5ADDC(game, 0x08CB4AECu);
         return;

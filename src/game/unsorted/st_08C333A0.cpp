@@ -23,7 +23,7 @@ GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> 
     const u32 flag = a1;
     const Ptr<Object_08C333A0_2> node = a2;
     const Ptr<Object_08C333A0_3> holder = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 link = owner + 4u;
     bool mark = true;
     if (flag == 0u && node != link) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> 
 GT_FUNCTION(0x08C351DCu, func_08C351DC, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32)) {
     const Ptr<Object_08808608> first = a0;
     const u32 last = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 element = first; element != last; element += 4u) {
         gt_core_holder_destroy(game, element);
     }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C351DCu, func_08C351DC, Void, (Game &game, Ptr<Object_08808608> 
 GT_FUNCTION(0x08C3564Cu, func_08C3564C, Word, (Game &game, Ptr<Object_08C35198> a0, u32 a1, u32 destination)) {
     const Ptr<Object_08C35198> source = a0;
     const u32 end = a1;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 from = source; from != end; from += 0xCu, destination += 0xCu) {
         if (destination != 0u) {
             put(game, destination, word(game, from));

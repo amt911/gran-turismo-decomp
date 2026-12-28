@@ -21,7 +21,7 @@ using namespace structured;
 // (self, unused, list, counter, voices, skip): per-item voice weights of a sound mixer update; moves each voice float toward
 // the item's clamped weight, bumps *voices and starts new voices (0x088DA588/0x08892F74/0x08892FE4/0x088A3BD0) while they last.
 GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32>, Ptr<Object_088676F0_2> list, Ptr<Object_088676F0_3> counter, Ptr<Object_088676F0_4> voices, u32 skip)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     put(game, frame.at(0x84u), voices);
     put(game, frame.at(0x88u), skip);
     const Ptr<Object_08892F74> base = func_08893788(game, address_of(self->f600));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> 
 // Resets `self` (a0): sets the vtable 0x08CBFA98, calls 0x088740A8(self[0xC]), calls virtual slot 0 with
 // (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the vtable 0x08CBF428.
 GT_FUNCTION(0x088742C8u, func_088742C8, Word, (Game &game, Ptr<Object_088738E8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     self->f0 = 0x08CBFA98u;
     func_088740A8(game, self->fC);

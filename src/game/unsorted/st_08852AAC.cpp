@@ -100,7 +100,7 @@ GT_FUNCTION(0x088554CCu, func_088554CC, Word, (Game &game)) {
 GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0, Ptr<Object_0881BF5C_2> a1, s32 count, Ptr<Object_088567F4_3> option_holder)) {
     const u32 result = a0;
     const Ptr<Object_0881BF5C_2> script = a1;
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 text = frame.at(4u);
     const u32 handle = frame.at(8u);
     const u32 spec_slot = frame.at(0xCu);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
 GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 a0, Ptr<Object_0881BF5C_2> a1)) {
     const u32 result = a0;
     const Ptr<Object_0881BF5C_2> script = a1;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 made_slot = frame.at(0u);
     const u32 spec_slot = frame.at(4u);
     func_088547C4(game, spec_slot, script);

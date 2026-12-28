@@ -13,7 +13,7 @@ namespace {
 
 // Once-only setup of six guarded static tables; returns the last table's address (kZ) on every path.
 u32 initialize_tables(Game &game) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     constexpr u32 kG1 = 0x08D75148u;
     constexpr u32 kG2 = 0x08D75158u;
     constexpr u32 kG3 = 0x08D75140u;

@@ -54,7 +54,7 @@ void convert_entries(Game &game, u32 range, u32 holder_ref, u32 high_ref, u32 lo
 GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> result_ref, Ptr<Object_08838380_1> object, u32 query)) {
     constexpr u32 kFirstConstant = 0x08C9BB38u;
     constexpr u32 kSecondConstant = 0x08C9BB40u;
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 element_holder = frame.at(0x34u);
     const u32 first_holder = frame.at(0x38u);
     const u32 second_holder = frame.at(0x3Cu);

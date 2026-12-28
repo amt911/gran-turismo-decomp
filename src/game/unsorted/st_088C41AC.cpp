@@ -15,7 +15,7 @@ using namespace structured;
 // 0x08CA0A8C and 0x08CA0AA0 with 0x08AF6EA8(value, name), storing the results at +0x1C, +0x20 and +0x24.
 // v0 = value on entry and on exit.
 GT_FUNCTION(0x088C9630u, func_088C9630, Void, (Game &game, Ptr<Object_088C9630> self, Ptr<Object_088C7844_1> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     self->f18 = 0u;
     if (value == 0u) return;

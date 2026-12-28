@@ -24,7 +24,7 @@ static u32 assign_integer_016(Game &game, u32 output, u32 holder, u32 number) {
 // Attribute rolling_player_grid: with mode > 0 sets it from the value object in *source, else stores it in *output as an integer.
 GT_FUNCTION(0x0884AC2Cu, MRaceParameter_rolling_player_grid, Word, (Game &game, u32 output, u32 handle, u32 modeArg, Ptr<Object_0884AC2C_3> source)) {
     const s32 mode = signed_of(modeArg);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(mode > 0 ? 8u : 4u);
     func_08847008(game, holder, handle);
     const u32 object = word(game, holder);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x0884AC2Cu, MRaceParameter_rolling_player_grid, Word, (Game &game, 
 // else stores it in *output as an integer.
 GT_FUNCTION(0x0884AF5Cu, MRaceParameter_packet_timeout_lag, Word, (Game &game, u32 output, u32 handle, u32 modeArg, Ptr<Object_0884AF5C_3> source)) {
     const s32 mode = signed_of(modeArg);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     func_08847008(game, holder, handle);
     const u32 object = word(game, holder);

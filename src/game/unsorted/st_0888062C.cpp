@@ -33,7 +33,7 @@ using namespace structured;
 // When the holder at self+0x4C accepts (virtual +0x20), submits the 0x30-byte `source` through 0x0889A968; with `flag` set,
 // submits a second, partly zeroed copy of it too. a0 = self, a1 = source, a2 = flag byte.
 GT_FUNCTION(0x08881E10u, func_08881E10, Void, (Game &game, Ptr<Object_088819D0> self, Ptr<Object_08881E10_1> source, u32 flag)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08881E10_holder> holder = self->f4C;
     if (holder == 0u) return;
     const u32 accepted = call_virtual(game, holder, 0x20u, {holder}).v0;
@@ -77,7 +77,7 @@ using namespace st_0888062C;
 // its +0x30 is ready, asks `item` (virtual +0x24) and hands the result to the hook's virtual +0xC. a0 = self, a1 = item.
 GT_FUNCTION(0x0888062Cu, func_0888062C, Word, (Game &game, Ptr<Object_0888062C> self, u32 item)) {
     u32 returned = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0888062C_object> object = self->fC;
     const u32 flags = object->f38;
     const Ptr<Object_0886AF24> target = self->f8;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x0888062Cu, func_0888062C, Word, (Game &game, Ptr<Object_0888062C> 
 // `flag` is set), turned into a vector by 0x08B4CA94 / 0x08B4BAF8. a0 = self, a1 = table, a2 = index, a3 = flag byte.
 GT_FUNCTION(0x0888233Cu, func_0888233C, Void, (Game &game, Ptr<Vector3> self, Ptr<Object_0888233C_1> table, u32 index, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08BA5174(game, self, address_of(table->f458[index].f14));
     const float scale = flag != 0u ? -0.5f : 0.5f;
     const float half = scale * table->f178[index].f48;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0888233Cu, func_0888233C, Void, (Game &game, Ptr<Vector3> self, Pt
 // Drops the shared pointer at +0x4C/+0x50 and, when the handle at +0x16F0 is not negative, returns it to the object
 // 0x0886B080(context) gives (virtual +0x24) and sets it to -1. a0 = self, a1 = context.
 GT_FUNCTION(0x08882854u, func_08882854, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> context)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = self->f48.f8[0u];
     self->f48.f4 = 0u;
     self->f48.f8[0u] = 0u;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08884DF4u, func_08884DF4, Void, (Game &game, Ptr<Object_088737EC> 
 // tail-calls 0x08884EF8. a0 = self, a1 = source.
 GT_FUNCTION(0x088853F0u, func_088853F0, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_088853F0_1> source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self + 0x18Cu, 0u);
         self->f38.f8[0u] = source;
         if (source == 0u) return;
@@ -186,7 +186,7 @@ GT_FUNCTION(0x088853F0u, func_088853F0, Void, (Game &game, Ptr<Object_088737EC> 
 // Writes to `out` the 3D point of the object: from 0x088854DC when the count at +0x7A is positive, else from the 48-byte entry
 // the node at +0x48 selects (virtual +0x4C), filtered by it (virtual +0x58); zero if there is none. a0 = self, a1 = out.
 GT_FUNCTION(0x08885790u, func_08885790, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08885790_1> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 point = frame.at(0u);
     if (s16_at(game, self + 0x7Au) > 0) {
         func_088854DC(game, self, point, 0u);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08885790u, func_08885790, Void, (Game &game, Ptr<Object_088737EC> 
 // the buffers and installs the new front; then clears bit 16 of +0x24 and tail-calls 0x0886BAF8. a0 = self, a1 = its argument.
 GT_FUNCTION(0x08885994u, func_08885994, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> next_argument)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Ptr<Object_08AF8590> state = self->f60.f8[0u];
         const u32 active = u16_at(game, state + 0x26u) & 1u;
         if (active == 0u) return;
@@ -270,7 +270,7 @@ GT_FUNCTION(0x0888654Cu, func_0888654C, Void, (Game &game, Ptr<Object_0888654C> 
     u32 field_8 = 0u;
     Ptr<Object_0886A9C0> field_4 = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         field_8 = self->f8;
         field_4 = self->f4;
         result = call_virtual(game, query, 0x24u, {query}).v0;
@@ -285,7 +285,7 @@ GT_FUNCTION(0x088875CCu, func_088875CC, Void, (Game &game, Ptr<Object_088875CC> 
     Ptr<Object_088875CC_block> block = 0u;
     u32 destroy = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 object = self->f0;
         if (object != 0u) call_virtual(game, object, 8u, {object});
         block = self->f4;
@@ -301,7 +301,7 @@ GT_FUNCTION(0x088875CCu, func_088875CC, Void, (Game &game, Ptr<Object_088875CC> 
 // Passes the key at a1+0x10 to 0x08B1BF1C for the list at self+0x4C, then calls virtual +0x20 (with a1) on every object of the
 // vector (8-byte elements) of the list's current 12-byte record. a0 = self, a1 = context.
 GT_FUNCTION(0x088881C8u, func_088881C8, Void, (Game &game, Ptr<Object_088881C8> self, Ptr<Object_088881C8_1> context)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088881C8_list> list = address_of(self->f4C);
     func_08B1BF1C(game, pointer_cast<Object_08B1BF1C>(list), context->f10);
     const s32 current = list->f8;

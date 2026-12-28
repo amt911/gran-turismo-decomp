@@ -39,7 +39,7 @@ void visit_string(Game &game, u32 visitor, u32 text, u32 descriptor) {
 
 // Visits a string into the stack property and hands it to the member's apply callback.
 void read_string_into_member(Game &game, u32 self, u32 visitor, u32 apply) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     visit_string(game, visitor, frame.at(4u), frame.at(8u));
     const u32 member = word(game, self + 480u);
     if (member == 0u) gt_core_null_object_check(game);

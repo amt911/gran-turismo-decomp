@@ -66,7 +66,7 @@ using namespace st_08AF3870_zr461;
 // 0x3C-byte record (built at frame+0x10) to result and returns result.
 GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value1, Ptr<Object_08B0FC00_2> pair, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value
 // copies the 0x3C-byte record (built at frame+0x10) to result and returns result.
 GT_FUNCTION(0x08B0FCA4u, func_08B0FCA4, Word, (Game &game, u32 result, u32 value1, u32 value2, Ptr<Object_08B0FCA4_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);

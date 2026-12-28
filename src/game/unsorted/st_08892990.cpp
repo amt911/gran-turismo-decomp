@@ -45,7 +45,7 @@ using namespace st_08892990;
 // 0x08D75EA0 at +4, and points the object's +0x14 back at the handle. Returns the object.
 GT_FUNCTION(0x08892990u, func_08892990, Word, (Game &game, Ptr<Object_08892990> handle)) {
     const u32 holder = 0x08D75EA0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08892990_result> object = static_cast<u32>(func_08B62344(game, 0xB0u));
     object->f0 = 0u;
     object->f4 = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08892990u, func_08892990, Word, (Game &game, Ptr<Object_08892990> 
 // 0x08D75EA0 at +4, and points the object's +0x14 back at the handle. Returns the object.
 GT_FUNCTION(0x08892A7Cu, func_08892A7C, Void, (Game &game, Ptr<Object_08889BB4> handle)) {
     const Ptr<Object_08BBB6C8> holder = 0x08D75EA0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08892A7C_object> object = static_cast<u32>(func_08B62344(game, 0xB0u));
     object->f0 = 0u;
     object->f4 = 0u;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08892A7Cu, func_08892A7C, Void, (Game &game, Ptr<Object_08889BB4> 
 // Sets up the tables of the object at argument 0: header bytes, 4 groups of 3 records of 0x14C bytes, 3 blocks 0x26D0
 // apart from +0xFD8, and the cleared fields from +0x8448.
 GT_FUNCTION(0x08893054u, func_08893054, Void, (Game &game, Ptr<Object_08893054> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f2 = 2u;
     object->f3 = 1u;
     object->f0 = 0u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08893054u, func_08893054, Void, (Game &game, Ptr<Object_08893054> 
 // Sets up the tables of the object at argument 0: header bytes, 4 groups of 3 records of 0x14C bytes, 3 blocks 0x26D0
 // apart from +0xFD8, and the cleared fields from +0x8448.
 GT_FUNCTION(0x08893884u, func_08893884, Word, (Game &game, Ptr<Object_08893884> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f2 = 2u;
     object->f3 = 1u;
     object->f0 = 0u;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08893B80u, func_08893B80, Word, (Game &game, u32, s32 index)) {
 GT_FUNCTION(0x08893F7Cu, func_08893F7C, Void, (Game &game, Ptr<Object_08890418_1> handle)) {
     const Ptr<Object_08893CC0_object> holder = 0x08D75EC0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08893E30_record> block = static_cast<u32>(func_08B62344(game, 0xCu));
         block->f0 = 0u;
         block->f4 = 0u;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08893F7Cu, func_08893F7C, Void, (Game &game, Ptr<Object_08890418_1
 GT_FUNCTION(0x08894444u, func_08894444, Void, (Game &game, Ptr<Object_08890448_1> handle)) {
     const Ptr<Object_08894028_object> holder = 0x08D75ED0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088940EC_result> block = static_cast<u32>(func_08B62344(game, 0x24u));
         block->f1C = 0u;
         handle->f0 = block;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08894444u, func_08894444, Void, (Game &game, Ptr<Object_08890448_1
 // 0x08D75ED0, then the nine words of the source block. Returns the last word copied.
 GT_FUNCTION(0x08894574u, func_08894574, Void, (Game &game, Ptr<Object_08894574> handle, Ptr<Object_08846374_1> other)) {
     const u32 holder = 0x08D75ED0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08894574_block> block = static_cast<u32>(func_08B62344(game, 0x24u));
     block->f1C = 0u;
     handle->f0 = block;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08894574u, func_08894574, Void, (Game &game, Ptr<Object_08894574> 
 // Stores the unaligned word at argument 2 into +0x54 of the object (argument 0), calls 0x08898230 and returns the
 // pointer argument plus its result.
 GT_FUNCTION(0x088947C4u, func_088947C4, Word, (Game &game, Ptr<Object_0889464C> object, u32, u32 source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = unaligned_word(game, source);
     object->f54 = value;
     const u32 length = func_08898230(game);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x088947C4u, func_088947C4, Word, (Game &game, Ptr<Object_0889464C> 
 // (1 << count) + 0x08B1C958(stream, count).
 GT_FUNCTION(0x08894C6Cu, func_08894C6C, Word, (Game &game, Ptr<Object_08894B70> a0)) {
     const Ptr<Object_08B1C920> stream = address_of(a0->f28);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 count = 0u;
     while (func_08B1C958(game, stream, 1u) != 0u) ++count;
     const u32 low = static_cast<u32>(func_08B1C958(game, stream, count));
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08894C6Cu, func_08894C6C, Word, (Game &game, Ptr<Object_08894B70> 
 // Once per object (flag byte +0x18): if +0 is set, refreshes the size at +0xC when needed and writes the words +8, +0xC
 // and +0x10, byte-reversed, into the header 0x08894B60 gives. Returns the flag (1 after the set-up).
 GT_FUNCTION(0x08894EC4u, func_08894EC4, Void, (Game &game, Ptr<Object_08894B70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 done = object->f18;
     if (done != 0u) {
         return;

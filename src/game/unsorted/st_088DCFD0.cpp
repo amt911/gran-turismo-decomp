@@ -30,7 +30,7 @@ using namespace st_088DCFD0;
 // Why the session in the object cannot go on: 0 none (or flag +0xF set / no entry), 1 not ready, 2 the three packet timeout
 // values are below the entry's minima, 3 too few players.
 GT_FUNCTION(0x088DDA18u, func_088DDA18, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, word(game, self + 0x130u) + 0xFu) != 0u) {
         return 0u;
     }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088DDA18u, func_088DDA18, Word, (Game &game, Ptr<Object_08865F04_2
 // Waits until the halfword at +4 of the block at device+0x130 reaches the limit (a1): returns 1 then, 0 when the device goes
 // online without byte +0x5BC or after 0x4651 polls.
 GT_FUNCTION(0x088DEC58u, func_088DEC58, Word, (Game &game, Ptr<Object_088DEC58> device, s32 limit)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (!(signed_of(device->f130->f4) < limit)) {
         return 1u;
     }
@@ -86,7 +86,7 @@ GT_FUNCTION(0x088DEC58u, func_088DEC58, Word, (Game &game, Ptr<Object_088DEC58> 
 // Returns 1 when the object's slots in state 1 with byte +0x10 set number at least the halfword +0xA of the block at +0x130,
 // after several readiness checks; 0 otherwise.
 GT_FUNCTION(0x088DF3CCu, func_088DF3CC, Word, (Game &game, Ptr<Object_08865F04_2> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_088D9E58(game, object) == 0u) {
         return 0u;
     }
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088DF3CCu, func_088DF3CC, Word, (Game &game, Ptr<Object_08865F04_2
 // and ends with 0x088DC32C(object, flag, 0).
 GT_FUNCTION(0x088DFA68u, func_088DFA68, Word, (Game &game, Ptr<Object_08865F04_2> object, Ptr<Object_088D46B8> key, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_088DC1F0(game, object) == 0u) {
         return 0u;
     }
@@ -158,7 +158,7 @@ GT_FUNCTION(0x088DFA68u, func_088DFA68, Word, (Game &game, Ptr<Object_08865F04_2
 // the two counts.
 GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (flag != 0u) {
         const Ptr<Object_088DA1C8_list> field_138 = word(game, object + 0x138u);
         const Ptr<Object_088DE24C_2> screen = object->f5E8.f28.f2C.f4;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x088E469Cu, func_088E469C, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // Takes and clears the signed byte at offset (a1) + 0x460 of the structure held at a0, under its lock at +0x1C8.
 GT_FUNCTION(0x088E4754u, func_088E4754, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 offset)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, holder->f0 + 0x1C8u);
     const Ptr<s8> address = offset + holder->f0 + 0x460u;
     const s32 value = *address;

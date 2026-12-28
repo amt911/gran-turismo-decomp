@@ -22,7 +22,7 @@ u32 shape_key(Runtime &rt, u32 at, KeyKind kind) {
 }
 
 u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 key_at = frame.at(0u);
     const u32 temporary = frame.at(4u);
     call_address(game, find, {tree, key_at});

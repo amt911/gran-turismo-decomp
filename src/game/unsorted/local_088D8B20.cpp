@@ -24,7 +24,7 @@ void assign_counted(Game &game, u32 slot, u32 replacement, u32 previous) {
 
 // Copies four words of `source` to self + 0x6A4: the first and third plain, the second and fourth as counted pointers.
 GT_FUNCTION(0x088D8B20u, func_088D8B20, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_088D8B20_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088D8B20_1> fields = self + 0x6A4u;
     fields->f0 = source->f0;
     const Ptr<Object_088D8B20_previous> previous = fields->f4.f0;

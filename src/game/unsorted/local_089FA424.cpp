@@ -49,7 +49,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // func_089FA398(self, frame + 0x60), func_08BE5888(area begin, area end, frame + 0), and the area freed
 // (func_08B35254) when non-zero.
 GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, Ptr<Object_089F9D80> self, Ptr<Object_089FA424_1> holder)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const auto check = [&](u32 object) {
         if (object == 0u) gt_core_null_object_check(game);
     };

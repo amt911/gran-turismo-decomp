@@ -30,7 +30,7 @@ u32 copy_chain(Game &game, u32 out, u32 head) {
 
 // Calls base(self, a1), then stores a2 at self + offset and the vtable at self; returns the vtable.
 u32 base_then_stores(Game &game, void (*base)(Game &, u32, u32), u32 vtable, u32 self, u32 other, u32 value, u32 offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     base(game, self, other);
     put(game, self + offset, value);
     put(game, self, vtable);
@@ -42,7 +42,7 @@ u32 base_then_stores(Game &game, void (*base)(Game &, u32, u32), u32 vtable, u32
 // Calls 0x08ABD78C, then 0x08B0E9B8 (with a0 = 0). Returns the pair (v0, v1) of the smaller result: the second call's
 // result replaces the first when its v1 is lower, or equal with a lower v0 (unsigned compares).
 GT_FUNCTION(0x08ABD724u, func_08ABD724, DoubleWord, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 first = func_08ABD78C(game);
     const u64 second = func_08B0E9B8(game, 0u);
     u32 low = static_cast<u32>(first);

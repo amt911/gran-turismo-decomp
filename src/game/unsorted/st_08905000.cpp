@@ -13,7 +13,7 @@ using namespace structured;
 
 // First entry (among the halfword count at +2) of the box object a0 whose 0x08909184 value for point a1 is >= 0, else -1.0f.
 GT_FUNCTION(0x08909348u, func_08909348, Float, (Game &game, Ptr<Object_08908F70> bounds, Ptr<Vector3> point)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}});
     const float px = point->x;
     if (px < bounds->f28) {

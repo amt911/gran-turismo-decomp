@@ -16,7 +16,7 @@ namespace {
 // Copies at most `count` bytes from `source` to `dst` up to and including the first zero byte, then zeroes the rest.
 // The zero fill may leave v1 one byte short of the end on its aligned fast path, so the high word of the result is end or end - 1.
 u32 guarded_value(Game &game, u32 target, u32 source, u32 guard, u32 getter) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_088248E4(game, frame.at(4u), source);
     const u32 value = word(game, frame.at(4u));
     if (value == 0u) gt_core_null_object_check(game);

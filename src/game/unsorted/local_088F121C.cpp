@@ -38,7 +38,7 @@ float psp_add_first(float a, float b) {
 // Reads a float field through the object's virtual table. When the object has the flag at +0x8C set, it first asks the
 // slot at +0x1C8 for an adjusted index; then it asks the slot at +0x1D0 for the record and reads `field` from it.
 float float_slot_field(Game &game, u32 object, u32 index, u32 field) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 table = word(game, object);
     const u32 reader = word(game, table + 0x1D0u);
     if (u8_at(game, object + 0x8Cu) != 0u) {
@@ -57,7 +57,7 @@ float float_slot_field(Game &game, u32 object, u32 index, u32 field) {
 // `first` at +0x38, and records the 64-bit value of func_08B2E05C plus the pair `low_add`, `high_add` at +0x40/+0x44.
 // It ends by tail-calling func_08B1F9B4 with 0x08D68C8C and self + 0x2C.
 u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 inner = self + 0x2Cu;
     put(game, self, 0x08CD95E0u);
     func_08B28DCC(game, self + 4u);
@@ -79,7 +79,7 @@ u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
 // a0 = object: fills two floats at frame[0] and frame[4] with 0x08B498AC(frame + 4, frame, object->0x34), then returns
 // f0 = object->0x24 * frame[0] + object->0x28 * frame[4].
 GT_FUNCTION(0x088F121Cu, func_088F121C, Float, (Game &game, Ptr<Object_088F121C> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B498AC(game, frame.at(4u), frame.at(0u), object->f34);
     const float first = float_at(game, frame.at(0u));
     const float second = float_at(game, frame.at(4u));
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B23C8Cu, func_08B23C8C, Word, (Game &game, Ptr<Object_08B23BA8> 
 // Stores in *out (argument 0) what 0x08B8D8B4 builds from at most `count` (argument 3) bytes of the string at `string` (argument 1)
 // from `position` (argument 2). A position past the end goes to the out-of-range thrower 0x08B5AEDC.
 GT_FUNCTION(0x08B8D96Cu, func_08B8D96C, Void, (Game &game, Ptr<Object_08B8D96C> out, Ptr<Object_08B8D8B4_1> string, u32 position, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 data = string->f0;
     const u32 length = word(game, data - 0xCu);
     if (length < position) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B8D96Cu, func_08B8D96C, Void, (Game &game, Ptr<Object_08B8D96C> 
 
 // 0x08C0D9E0: see copy_records.
 GT_FUNCTION(0x08C0D9E0u, func_08C0D9E0, Void, (Game &game, Ptr<Object_08C0D9E0> source, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C0D9E0_2> dest)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (source != end) {
         do {
             if (dest != 0u) {

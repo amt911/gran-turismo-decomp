@@ -64,7 +64,7 @@ using namespace st_08B35DDC;
 
 // Stores the color of the object at self + 8 in self + 0x2FC, fills the 0x80-byte buffer at self + 0x1E8 and points self + 0x30 at that object.
 GT_FUNCTION(0x088A3FF0u, func_088A3FF0, Void, (Game &game, Ptr<Object_088A3654> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0881AFA0_1> inner = address_of(self->f8);
     const u32 color = CarParameter_color(game, inner);
     bits(self->f20.f190.f0.fC8[33u]) = color;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088A3FF0u, func_088A3FF0, Void, (Game &game, Ptr<Object_088A3654> 
 // below 30000) and accumulates at +0xC4 a term from 0x08B499B8(float argument 1), scaled by float argument 2.
 GT_FUNCTION(0x088CF5F4u, func_088CF5F4, Void, (Game &game, Ptr<Object_088CEA34> object, float f0, float phase, float scale)) {
     const s32 level = gt::trunc_word(f0 * 100.0f);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 counter = object->fC0;
     const bool below_limit = signed_of(counter) < 0x7530;
     object->fBC = static_cast<u32>(level);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088CF5F4u, func_088CF5F4, Void, (Game &game, Ptr<Object_088CEA34> 
 // a0 = five floats: stores f12, f13 and 2 * f14, then at +8 the value (4/3 pi f14^3) * f12 and at +0xC pi * f14^2,
 // both computed in double precision.
 GT_FUNCTION(0x088F63C8u, func_088F63C8, Void, (Game &game, Ptr<Object_088F63C8> out, float density, float second, float radius)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float square = psp_mul(radius, radius);
     out->f0 = density;
     out->f4 = second;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088F63C8u, func_088F63C8, Void, (Game &game, Ptr<Object_088F63C8> 
 GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
             (Game &game, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> first_double_out, Ptr<float> second_double_out, Ptr<float> low_out, Ptr<float> high_out, float f0, float f1, float divisor, float first_factor, float second_factor)) {
     const float input = psp_mul(f1, f0);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float result = func_08B49D7C(game, input);
     const float doubled = result + result;
     const float low = float_of(0x3E99999Au);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
 // When 0x08A69530 accepts the string made from `name`, looks up the object for it and hands it with `value` to 0x08B7C830 on
 // `self`. Returns 1 when that happened, else 0.
 GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, u32 name)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(8u);
     func_08B85EB8(game, text, name, frame.at(1u));
     const u32 accepted = func_08A69530(game, text);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08AD6854u, func_08AD6854, Void, (Game &game, Ptr<Object_08AD6334> 
     const u32 bytes = stride * padded;
     u32 answer = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08C3E138(game, self);
         func_08B2AE10(game, address_of(self->f1C), stride);
         answer = func_08B2B5E0(game, bytes);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08AD6854u, func_08AD6854, Void, (Game &game, Ptr<Object_08AD6334> 
 // Allocates the low 32 bits of the signed product a0 * a1 with 0x08B35DA0 and, when the block is not null, clears it
 // with 0x08B36018. Returns the block.
 GT_FUNCTION(0x08B35DDCu, gt_libc_calloc, Word, (Game &game, u32 first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 size = first * second;
     const Ptr<u8> block = static_cast<u32>(gt_libc_malloc(game, size));
     if (block != 0u) gt_libc_memset(game, block, 0u, size);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B35DDCu, gt_libc_calloc, Word, (Game &game, u32 first, u32 secon
 // object (a0): calls 0x08B498AC with f12 / 2 to get two floats; stores them at +0 and +0xC, zeros at +4 and +8.
 GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, float f0)) {
     const float half_angle = psp_mul(f0, 0.5f);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
     const float first = float_at(game, frame.at(0u));
     const float second = float_at(game, frame.at(4u));
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, 
 // object (a0): calls 0x08B498AC with f12 / 2; stores the two floats at +4 and +0xC, zeros at +0 and +8.
 GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, float f0)) {
     const float half_angle = psp_mul(f0, 0.5f);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
     const float first = float_at(game, frame.at(0u));
     const float second = float_at(game, frame.at(4u));
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, 
 // object (a0): calls 0x08B498AC with f12 / 2; stores the two floats at +8 and +0xC, zeros at +0 and +4.
 GT_FUNCTION(0x08B4BFE0u, func_08B4BFE0, Void, (Game &game, Ptr<Vector4> object, float f0)) {
     const float half_angle = psp_mul(f0, 0.5f);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
     const float first = float_at(game, frame.at(0u));
     const float second = float_at(game, frame.at(4u));
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08B4BFE0u, func_08B4BFE0, Void, (Game &game, Ptr<Vector4> object, 
 // number = number * 10 + digit through 0x08B81378 for the digits from index 9 on, skipping one character (the point) after the integer part.
 GT_FUNCTION(0x08B81488u, func_08B81488, Word,
             (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81488_1> digits, s32 integer_length, s32 total_length, u32 first_value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     const s32 words = signed_of(static_cast<u32>(total_length) + 8u) / 9;
     u32 size_class = 0u;

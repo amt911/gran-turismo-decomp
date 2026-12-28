@@ -20,7 +20,7 @@ using namespace structured;
 // Locks the page heap mutex (0x08CF4994), stores value into self + 0x1C, then tail-calls the unlock.
 GT_FUNCTION(0x089A6F84u, func_089A6F84, Void, (Game &game, Ptr<Object_089A6C20> self, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
         self->f1C = value;
     }
@@ -46,7 +46,7 @@ GT_FUNCTION(0x089A9300u, func_089A9300, Word, (Game &game)) {
 // +0xF9 are zero, calls 0x089A8A78(object, +0xE4, +0xE8), resets the channels at +0x74 / +0x80 for the zero flags, and
 // writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
 GT_FUNCTION(0x089AA9BCu, func_089AA9BC, Word, (Game &game, Ptr<Object_089773D0_2> object, float x, float y)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lock = 0x08CF4A2Cu;
     gt_libc_page_heap_heap_lock(game, lock);
     if (object->fF8 == 0u) object->fE4 = x;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089AA9BCu, func_089AA9BC, Word, (Game &game, Ptr<Object_089773D0_2
 // +0xF9 are zero, calls 0x089A8A78(self, +0xE4, +0xE8), copies them into the channels at +0x7C / +0x88 for the zero
 // flags, and writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
 GT_FUNCTION(0x089AAA94u, func_089AAA94, Word, (Game &game, Ptr<Object_089773D0_2> self, float dx, float dy)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lock = 0x08CF4A2Cu;
     gt_libc_page_heap_heap_lock(game, lock);
     if (self->fF8 == 0u) self->fE4 += dx;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089AAA94u, func_089AAA94, Word, (Game &game, Ptr<Object_089773D0_2
 // Allocates a float object into the stack slot (0x08A87EEC, f12 = 60.0), assigns it to self's holder (0x08A5BAD8) unless
 // self is the slot itself, then destroys the slot (0x08A5B9EC).
 GT_FUNCTION(0x089ADF28u, func_089ADF28, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     adhoc_new_float_object(game, slot, 60.0f);
     if (self != slot) gt_core_holder_reset(game, self, word(game, slot));
@@ -111,7 +111,7 @@ GT_FUNCTION(0x089ADF28u, func_089ADF28, Word, (Game &game, u32 self)) {
 // Only mode 1 (a2) does anything: fills a value object at frame +0 with 0x089AB370, calls 0x089AFF3C(word, value) where the
 // value is 0 if holder->+0 is zero else the word of 0x08969244(temp, holder) (destroyed after), then destroys the first.
 GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_0880B184_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = frame.at(0u);
     const u32 second = frame.at(4u);
     if (mode != 1u) return 1u;

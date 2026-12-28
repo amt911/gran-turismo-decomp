@@ -33,7 +33,7 @@ u32 sext(u32 value, unsigned bits) {
 // +4 / +8 / +0xC take the value at +0x78 while +0x10 / +0x14 / +0x18 and the bytes +0x81 / +0x82 are cleared.
 u32 construct_with_member(Game &game, u32 self, u32 source, u32 size, u32 limit, u32 fill) {
     u32 returned = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 result = func_08C77004(game, self);
     }
@@ -74,7 +74,7 @@ bool objects_match(Game &game, u32 left, u32 right) {
 // The result is copied to a0 when it is not sp itself (0x08A5BAD8) and sp is released.
 void init_member_copy(Game &game, u32 dest, u32 a1, u32 count, u32 holder_pointer, u32 query) {
     if (static_cast<s32>(count) <= 0) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     const u32 result = frame.at(0u);
     func_088248E4(game, slot, a1);
@@ -94,7 +94,7 @@ void init_member_copy(Game &game, u32 dest, u32 a1, u32 count, u32 holder_pointe
 }
 
 u32 read_bit_fields(Game &game, u32 self, u32 table, u32 out, u32 callee) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 count = static_cast<u32>(u8_at(game, table));
     if (count == 0u) return 0u;
     const u32 data = table + 1u;
@@ -119,7 +119,7 @@ u32 read_bit_fields(Game &game, u32 self, u32 table, u32 out, u32 callee) {
 // sentinel 0x08D74FD0 or 0x08B60804 (word - 4, -1) returns a positive value.
 void destroy_bound_result(Game &game, u32 dest, s32 count, u32 holder, u32 getter) {
     if (count <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 out = frame.at(8u);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
@@ -152,13 +152,13 @@ GT_FUNCTION(0x08826700u, MRaceOperator_getAccountPersonalID, Void, (Game &game, 
 
 // Compares two objects (a0, a1 point to pointers to them): 1 when they match (see objects_match), else 0.
 GT_FUNCTION(0x088977E4u, func_088977E4, Word, (Game &game, Ptr<Object_088977E4> a0, Ptr<Object_088977E4_1> a1, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return objects_match(game, a0->f0, a1->f0) ? 1u : 0u;
 }
 
 // Same comparison as 0x088977E4 (a copy).
 GT_FUNCTION(0x08898110u, func_08898110, Void, (Game &game, Ptr<Object_088661B8_5> a0, Ptr<Object_08898110_1> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)(objects_match(game, a0->f0, a1->f0) ? 1u : 0u);
 }
 

@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B3A37Cu, func_08B3A37C, Word, (Game &game, Ptr<Object_08B3A37C> 
 // inserted by func_08C335FC(map, node, &temp), the temporary is released and the answer is the new node + 0x14.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty temporary string (release_string returns at once) and a release that frees the string (func_08B60804 answering 0 or less: func_08B8542C(rep, &frame)).
 GT_FUNCTION(0x08C338D4u, func_08C338D4, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<Object_08808608> key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 temp = frame.at(0xCu);
     Ptr<Object_08B5F174> node = func_08C31D6C(game, map, key);
     const Ptr<Object_08B5F174> found = node;

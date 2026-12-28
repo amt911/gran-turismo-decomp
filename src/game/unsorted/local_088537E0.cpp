@@ -16,7 +16,7 @@ namespace {
 // its `beq` at 0x088538B4 (slot 0x088538B8), which runs on both branches, so a1 at the final 0x08A5B9EC call (0x088538C4)
 // is that word whether or not 0x08A5BAD8 was called. attribute_accessor does not reload a1, so this copy does.
 u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

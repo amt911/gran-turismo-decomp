@@ -50,7 +50,7 @@ using namespace st_08969F64;
 // The body of 0x08969F64 and 0x0896A09C, which differ in the kind that is left alone / handed to 0x08966040.
 static void refresh_tree_054(Game &game, u32 self, u32 a1, u32 done_kind, u32 recurse) {
     const bool recursive = (a1 & 0xFFu) != 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08965BD4(game, self) != done_kind) {
         func_08969B98(game, self, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
         func_08966040(game, self, done_kind);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0896A09Cu, func_0896A09C, Void, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x0896AD58u, func_0896AD58, Void, (Game &game, Ptr<Object_08808D54> self)) {
     constexpr u32 matrix_name = 0x08CA28B4u;
     const Ptr<Object_0896AD58_slot> slot = address_of(self->fA0);
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 flags = self->fE0;
     const Ptr<Object_0897D738> current = slot->f0;
     self->fE0 = with_bit_field(flags, 0u, 20u, 1u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0896AD58u, func_0896AD58, Void, (Game &game, Ptr<Object_08808D54> 
 // Counts the timer at object+0x20 down by 0x089A8E8C(a1); when it runs out and object+0x24 is set, builds an event from a2
 // and object+0x24 and hands it to the object at a1+0x14.
 GT_FUNCTION(0x0896D72Cu, func_0896D72C, Void, (Game &game, Ptr<Object_08965B24> object, Ptr<Object_08809BB0_1> context, Ptr<Object_08808D54> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const float timer = object->f20;
     if (!(0.0f < timer)) return;
     const float remaining = timer - func_089A8E8C(game, context);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0896D72Cu, func_0896D72C, Void, (Game &game, Ptr<Object_08965B24> 
 // object's part at +0x84 and, when *a3 is set, applies the value made from a3 to it. a1 goes on to 0x08969244.
 GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_08969500_3> source)) {
     constexpr u32 object_name = 0x08CA2880u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode == 0u) {
         const u32 current = frame.at(0u);
         const u32 field = frame.at(4u);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0
 // Mode 1: reads an array from a3 and, if it has four elements, sets the four numbers from them.
 GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_0881E0AC_3> source)) {
     constexpr u32 object_name = 0x08CA2880u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 current = frame.at(0x10u);
     const u32 array = frame.at(0x24u);
     func_08969244(game, current, handed);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0
 // When bit 2 of self+0x60 is set, calls the method found under the name at 0x08CA2B3C with the arguments (a1, a2, self) and
 // returns the number it gives (virtual +0x3C of the result), else 0.
 GT_FUNCTION(0x0896FC0Cu, func_0896FC0C, Word, (Game &game, Ptr<Object_0896FC0C> self, u32 first, u32 second)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if ((self->f60 & 0x4u) == 0u) {
         return 0u;
     }

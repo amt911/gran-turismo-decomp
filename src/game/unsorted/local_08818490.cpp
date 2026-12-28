@@ -23,7 +23,7 @@ u32 release_and_destroy(Game &game, u32 self, u32 vtable, u32 destroy) {
     put(game, self, vtable);
     const u32 object = word(game, holder + 4u);
     if (object != 0u) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 table = word(game, object);
         call_pointer(game, word(game, table), {object, word(game, self + 0x14u)});
         put(game, holder + 4u, 0u);

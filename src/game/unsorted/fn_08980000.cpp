@@ -25,7 +25,7 @@ GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, Ptr<Object_0897E2E0> 
     u32 next = 0x08982BA4u;
     Ptr<Object_0897E2E0> receiver = self;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_0897E2E0> child = word(game, self + 0x1F0u);
         if (child != 0u) {
             const Ptr<Object_08982BE8_vtable> vtable = child->f0;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, Ptr<Object_0897E2E0> 
 
 // 0x08982D24: constructor of the 0x240-byte object (the three tables at +0x21C/+0x228 and the F0 block included).
 GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
     self->f0 = 0x08CCCAB8u;
     self->f38.f0 = 0x08CCCCF4u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<Object_0897E2E0> 
 }
 
 GT_FUNCTION(0x0898302Cu, func_0898302C, Void, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0897E2E0> object = func_08A5BC20(game, 0x240u, 0x4u);
     func_08982EA8(game, object);
     put(game, frame.at(0u), object);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0898302Cu, func_0898302C, Void, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x0898307Cu, func_0898307C, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 made = frame.at(0u);
     func_0898302C(game, made);
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0898307Cu, func_0898307C, Word, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x089830BCu, func_089830BC, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 block = frame.at(0u);
     const Ptr<Object_0897E2E0> object = func_08A5BC20(game, 0x240u, 4u);
     func_08982EA8(game, object);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08983468u, func_08983468, Word, (Game &game, Ptr<Object_0897D5D0> 
 GT_FUNCTION(0x089834A4u, func_089834A4, Word, (Game &game, u32 mode, u32 marker)) {
     if (mode != 1u) return 1u;
     if (marker != 0xFFFFu) return 0xFFFFu;
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     func_0897D534(game, 0x08CF4128u, 0x08CA36D0u, 0x0898447Cu, 0x08984314u);
     // Copies the 8-byte descriptor onto the stack and registers the member.
     u32 result = 0u;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x089834A4u, func_089834A4, Word, (Game &game, u32 mode, u32 marker)
 // the screen size at 0x08CDE764 / 0x08CDE760), and the wrap width +0x3C when +0x38 (func_08A4CCE8, else
 // func_08A4D738 with 0).
 GT_FUNCTION(0x08983B2Cu, func_08983B2C, Void, (Game &game, Ptr<Object_08983B2C> self, Ptr<Object_08983B2C_1> out, Ptr<Object_08983B2C_2> layout)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto colour = [&](u32 at) { return func_08964254(game, self + at, 1.0f); };
     const auto bit = [&](u32 flags, u32 at, unsigned shift) {
         flags = (flags & ~(1u << shift)) | ((self->f0[at] & 1u) << shift);

@@ -48,7 +48,7 @@ using namespace st_089C0360;
 // Accessor of a float member of the object that 0x089C2238 yields. mode (a2) > 0 sets the member from the value
 // referenced by a3 (virtual +0x54); otherwise the member is boxed into a float object stored in the holder `out` (a0).
 static void float_member_070(Game &game, u32 out, u32 a1, u32 mode, u32 value_ref, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(mode) > 0) {
         const u32 target_holder = frame.at(8u);
         func_089C2238(game, target_holder, a1);
@@ -78,7 +78,7 @@ static void float_member_070(Game &game, u32 out, u32 a1, u32 mode, u32 value_re
 // Accessor of the float at +0x244 of the object that 0x089BEE4C yields. mode (a2) > 0 passes the value referenced by a3
 // (virtual +0x54) to 0x089BF568; otherwise the member is boxed into a float object stored in the holder `out` (a0).
 GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089C0360_3> value_ref)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(mode) > 0) {
         const u32 target_holder = frame.at(8u);
         func_089BEE4C(game, target_holder, a1);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x089C2BB0u, func_089C2BB0, Void, (Game &game, u32 out, u32 a1, u32 
 // Allocates a 0x2C-byte object, constructs it with 0x089C3684(object, a1, a2, f12, f13) and hands a pointer to it to
 // 0x08965854 together with a0.
 GT_FUNCTION(0x089C3C04u, func_089C3C04, Void, (Game &game, u32 owner, Ptr<Object_08809BB0_1> first, u32 second, float x, float y)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08965984> object = func_08A5BC20(game, 0x2Cu, 4u);
     func_089C3684(game, object, first, second, x, y);
     put(game, frame.at(0u), object);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x089C3C04u, func_089C3C04, Void, (Game &game, u32 owner, Ptr<Object
 // Loads a data block (a1) into a new buffer and gives it to the object held by a0: if the signed bytes of its magic join
 // to -0x8113B it is unpacked (size = minus the word at +4), otherwise a2 bytes are copied. Returns a0.
 GT_FUNCTION(0x089C4DE0u, func_089C4DE0, Void, (Game &game, Ptr<Object_089C4DE0> holder, Ptr<u8> data, u32 size)) {
-    Frame frame(game, 0x1850u);
+    GT_FRAME(0x1850u);
     u32 magic = 0u;
     for (u32 i = 0u; i < 4u; ++i) magic |= static_cast<u32>(s8(data[i])) << (8u * i);
     const bool packed = magic + 0x0008113Bu == 0u;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089C4DE0u, func_089C4DE0, Void, (Game &game, Ptr<Object_089C4DE0> 
 // Sets up `self` (a0): creates a 0x4D0-byte object stored in the holder at +0x38, then looks two entries up in a second
 // object into the fields at +0x3C and +0x40.
 GT_FUNCTION(0x089C6370u, func_089C6370, Void, (Game &game, u32 self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source_holder = frame.at(0u);
     const u32 raw_slot = frame.at(4u);
     const u32 new_holder = frame.at(8u);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x089C6370u, func_089C6370, Void, (Game &game, u32 self)) {
 // Lookup of key (a1) in self (a0): the cached node at +0x2C if 0x08C00C10 moves off it, else a search of the container at
 // +0x14. Returns the node's value (node + 0x14), or 0 when the search ends at the container's header.
 GT_FUNCTION(0x089C7128u, func_089C7128, Word, (Game &game, Ptr<Object_089C7128> self, u32 key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 cached = self->f2C;
     if (cached != 0u) {
         const u32 next = func_08C00C10(game, cached, key);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x089C7128u, func_089C7128, Word, (Game &game, Ptr<Object_089C7128> 
 // When count (a2) > 0: has the object referenced by a3 build a string (virtual +0xC) and passes it to virtual +0x108 of
 // the object that 0x089C5850 yields.
 GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_089C7418_3> value_ref)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 target_holder = frame.at(8u);
     const u32 text_slot = frame.at(4u);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 a1,
 // When count (a2) > 0: has the object referenced by a3 build a string (virtual +0xC), asks 0x089C677C of the object that
 // 0x089C5850 yields about it, and stores the answer as an integer object in the holder `out` (a0).
 GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_089C7508_3> value_ref)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 target_holder = frame.at(8u);
     const u32 text_slot = frame.at(4u);

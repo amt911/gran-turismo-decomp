@@ -60,7 +60,7 @@ static u32 combine_entries_342(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 c
     const u32 out = a0;
     const u32 count = a2;
     const u32 entries = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count != 2u) return 2u;
     const u32 holder = frame.at(4u);
     const u32 created = frame.at(0u);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08979060u, func_08979060, Word, (Game &game, u32 a0, u32 a1, u32 a
     const u32 out = a0;
     const u32 count = a2;
     const u32 entries = a3;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(4u);
     if (count == 0u) {
         const u32 created = frame.at(0u);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08979410u, MUpdateContext_getLastPadAnalogChannel, Word, (Game &ga
 
 // With at least one argument (a2 > 0), passes the value of the first one (a3) to 0x089798C0 on the current object.
 GT_FUNCTION(0x08979910u, MUpdateContext_removeTickCallback, Void, (Game &game, u32, u32 a1, s32 count, u32 entries)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 holder = frame.at(0u);
     func_08978000(game, holder, a1);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08979910u, MUpdateContext_removeTickCallback, Void, (Game &game, u
 
 // Resets the four holders at a0 + 0x19C, each from a temporary built by 0x08A76AAC with 0x08CF6ED8.
 GT_FUNCTION(0x0897999Cu, func_0897999C, Void, (Game &game, Ptr<Object_089771F4> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temporary = frame.at(0u);
     u32 slot = self + 0x19Cu;
     for (u32 i = 0u; i != 4u; ++i, slot += 4u) {
@@ -142,7 +142,7 @@ GT_FUNCTION(0x0897999Cu, func_0897999C, Void, (Game &game, Ptr<Object_089771F4> 
 // list at +0x18 under the lock at +0x20, and ends in 0x08A5BC6C.
 GT_FUNCTION(0x08979A6Cu, func_08979A6C, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089FD5AC> list = address_of(self->f18);
         const u32 lock = self + 0x20u;
         self->f1AC = 0u;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08979A6Cu, func_08979A6C, Word, (Game &game, Ptr<Object_089771F4> 
 GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> a0, u32 a1)) {
     const Ptr<Object_0897D76C> self = a0;
     const u32 source = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CB8E48u;
     const Ptr<Object_0897D76C_matrix> matrix = address_of(self->f14);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> 
 // Sets up the object a0: passes a formatted string to its virtual +0x108, stores a weak reference to the handle of
 // 0x08A76A94 at +0x38, and registers its handlers by name.
 GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x0897E404u, func_0897E404, Void, (Game &game, Ptr<Object_0897E2E0> self)) {
     Ptr<Object_089A2BF8> found = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         found = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
     }
     if (found != 0u) func_089A2BF8(game, found, self);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x0897E404u, func_0897E404, Void, (Game &game, Ptr<Object_0897E2E0> 
 
 // Stores in the holder a0 the object 0x08A6D2D4 builds from a temporary string made by 0x0897F134.
 GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     const u32 text = frame.at(8u);
     const u32 created = frame.at(0xCu);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 a1)) {
 GT_FUNCTION(0x08981718u, func_08981718, Word, (Game &game, u32 a0, u32 a1, s32 count, Ptr<Object_08981718_3> a3)) {
     const u32 out = a0;
     const Ptr<Object_08981718_3> entries = a3;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) {
         const u32 holder = frame.at(4u);
         const u32 created = frame.at(8u);

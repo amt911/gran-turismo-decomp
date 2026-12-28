@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 u32 build_and_assign(Game &game, u32 owner, u32 a1, u32 size, u32 constructor, u32 insert, bool narrow_argument) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 argument_value = narrow_argument ? (a1 & 0xFFu) : a1;
     const u32 object = func_08A5BC20(game, size, 4u);
     call_address(game, constructor, {object, argument_value});

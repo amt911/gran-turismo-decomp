@@ -14,7 +14,7 @@ using namespace structured;
 // (self, amount): for a positive amount calls 0x0898D8A0(self, amount), for a negative one 0x0898D854(self, -amount);
 // v0 is 0 when amount is zero. Both callees receive the amount in a1.
 GT_FUNCTION(0x0898D8D4u, func_0898D8D4, Word, (Game &game, Ptr<Object_0898D854> self, u32 amount)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (amount == 0u) {
         return 0u;
     }

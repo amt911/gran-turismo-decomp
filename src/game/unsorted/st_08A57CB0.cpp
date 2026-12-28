@@ -19,7 +19,7 @@ using namespace structured;
 // virtual +0x3C value, builds the pair (target, value) in frame+4, stores it into `self` through 0x08A5BAD8 and destroys both slots.
 GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 self, u32 a1, u32 kind, Ptr<Object_08A57CB0_3> source)) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         if (kind == 1u) {
             const u32 slot = frame.at(4u);
             func_08A57854(game, frame.at(0u), a1);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A58E68u, func_08A58E68, Word, (Game &game, Ptr<Object_08A58DEC>,
     u32 result = 0u;
     Ptr<Object_08A58E68_object> object = source->f1C;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object == 0u) {
             const Ptr<Object_08A58E68_holder> holder = source->f18;
             if (holder == 0u) gt_core_null_object_check(game);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A58E68u, func_08A58E68, Word, (Game &game, Ptr<Object_08A58DEC>,
 // Allocates a 0x14-byte object with 0x08B62344, installs vtable 0x08CD22B8, constructs the members at +4 and +8 (the second with
 // the argument passed in a frame slot) and clears +0xC and +0x10. Returns the new object.
 GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<Object_08A56884>, u32 size_arg)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C1E594> object = static_cast<u32>(func_08B62344(game, 0x14u));
     object->f0 = 0x08CD1F30u;
     func_08A76AA0(game, object + 4u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<Object_08A56884>,
 
 // Varargs register-save prologue: spills a1-a3 and t0-t3 into the caller's frame slots sp+4..sp+0x1C.
 GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0x04u), a1);
     put(game, frame.at(0x08u), a2);
     put(game, frame.at(0x0Cu), a3);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 a1, u32 a2, 
 
 // Varargs register-save prologue: spills a2-a3 and t0-t3 into the caller's frame slots sp+8..sp+0x1C.
 GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0x08u), a2);
     put(game, frame.at(0x0Cu), a3);
     put(game, frame.at(0x10u), a4);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 a2, u32
 // Constructor (self, value, ...): stores the variadic words a2-t3 in the frame, runs the base constructor 0x08A5CB28, sets the
 // vtable 0x08D74FDC and builds the frame block with 0x08A9E138, 0x08A9E20C and 0x08A9E848. Returns self.
 GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 value, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 sp = frame.at(0u);
     const u32 args = frame.at(0x48u);
     const u32 block = frame.at(4u);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 va
 GT_FUNCTION(0x08A5D950u, func_08A5D950, Float, (Game &game, Ptr<Object_08A5D750> record)) {
     const Ptr<Object_08808608> low = record->f18;
     const u32 high = record->f1C;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 sign = signed_of(func_08B6EE4C(game, low, high, 0u, 0u));
     if (sign > 0) {
         return func_08B6EF68(game, low, high);

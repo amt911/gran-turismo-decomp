@@ -37,7 +37,7 @@ void copy_element_head(Runtime &rt, u32 target, u32 source) {
 // elements' bytes, func_08BE7BDC copies the prefix (the answer is where the new element goes, constructed from *value)
 // and the suffix, func_08BE59D4 destroys the old range and func_08A5BC54 frees it. v0 is the last callee's.
 GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const Ptr<Object_089D76A8> temporary = at(0x10u);
     if (self->f4 != self->f8) {

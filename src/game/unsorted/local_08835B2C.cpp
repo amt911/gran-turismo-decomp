@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 inserted = 1u;
     const u32 tree = word(game, holder);
     if (tree == 0u) {
@@ -49,7 +49,7 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
 // that pair, and the temporary is destroyed. With a node, `erase` runs on the frame and the node's virtual at
 // vtable + 0xF4 (a0 = node, a1 = the frame) does the work before the same destruction. v0 = func_08A5B9EC's.
 u32 map_erase(Game &game, u32 argument_value, u32 holder, u32 prepare, u32 erase) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 pair_value = frame.at(8u);
     const u32 temporary = frame.at(4u);
     call_address(game, prepare, {argument_value, pair_value});
@@ -71,7 +71,7 @@ u32 map_erase(Game &game, u32 argument_value, u32 holder, u32 prepare, u32 erase
 // content (0xC) is copied when the length is 1 (func_08B79A88 otherwise), the length is stored at +0, a marker byte
 // (the const char at `marker`) follows the content, +8 is zeroed, and v0 = the block + 0xC.
 u32 string_assign(Game &game, u32 self, u32 value, u32 offset, u32 first_call, u32 marker) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = call_address(game, first_call, {word(game, self) + offset, word(game, self + 4u), value}).v0;
     const u32 length = word(game, self);
     const u32 content = block + 0xCu;

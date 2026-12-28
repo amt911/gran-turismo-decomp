@@ -20,7 +20,7 @@ u32 sext(u32 value, unsigned bits) {
 
 u32 registered_object(Game &game, u32 slot) {
     constexpr u32 kLock = 0x08CE2AE0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     const u32 object = word(game, slot);
     const u32 result = (object == 0u || word(game, object + 4u) == 0u) ? 0u : object;
@@ -29,7 +29,7 @@ u32 registered_object(Game &game, u32 slot) {
 }
 
 u32 record_bit(Game &game, u32 self, u32 key, u32 offset, bool half, u32 shift, u32 mask) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0u;
     if (func_089CE03C(game, self, key) != 0u) {
         const u32 record = func_089CEFE8(game, self, key);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AE69A0u, func_08AE69A0, Word, (Game &game, Ptr<u16> table, u32 i
 // While the flag at +0x75 is clear, the first call runs 0x08C5477C(a0, 0x20), sets the flag and keeps the call's v0 as the byte.
 GT_FUNCTION(0x08C55090u, func_08C55090, Word, (Game &game, Ptr<Object_08C55090> self, u32 a1)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = sext(a1 & 0xFFu, 8u);
     if (self->f75 == 0u) {
         const u32 answer = func_08C5477C(game, self, 0x20u);

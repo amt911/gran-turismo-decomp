@@ -30,7 +30,7 @@ void release_message_text(Game &game, u32 block) {
 // Sets the display name in `destination`. The message object is looked up from `source`. With a positive `count`, 0x80 bytes
 // are copied from its buffer to the block that the virtual +0xC of *object_pointer gives; otherwise the string is rebuilt.
 GT_FUNCTION(0x0884F138u, MCarDriverParameter_display_name, Void, (Game &game, u32 destination, u32 source, u32 count, Ptr<Object_0884F138_3> object_pointer)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 temporary = frame.at(0xCu);
     func_0884D660(game, temporary, source);
     const u32 name = word(game, temporary);

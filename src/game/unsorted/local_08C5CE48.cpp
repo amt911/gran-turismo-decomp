@@ -16,7 +16,7 @@ namespace {
 // a frame slot and `base(this, slot word, 0)` runs again; the slot is released with 0x08B61BC8.
 void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtable, u32 second_vtable, u32 base) {
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, first_vtable);
     put(game, self + 8u, 0u);

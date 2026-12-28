@@ -23,7 +23,7 @@ using namespace structured;
 // Inserts into the string-keyed tree of a0 a node for the name at a3 next to node a2 (the side flag is set by a1 or the name order);
 // returns the new 0x18-byte node.
 GT_FUNCTION(0x08C1C0A4u, func_08C1C0A4, Word, (Game &game, Ptr<Object_08C1C0A4> owner, u32 force, Ptr<Object_08C1C0A4_2> neighbour, Ptr<Object_08808608> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 header = owner + 4u;
     u32 left = 1u;
     if (force == 0u && neighbour != header) {
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C1C0A4u, func_08C1C0A4, Word, (Game &game, Ptr<Object_08C1C0A4> 
 // Inserts a new node with the text of `holder` next to `node` in the list of `owner` and returns it. `left` is forced by
 // `force`, by the end node, or by the text comparing lower. Arguments: owner, force, node, holder.
 GT_FUNCTION(0x08C2FC7Cu, func_08C2FC7C, Word, (Game &game, Ptr<Object_08C2FC7C> owner, u32 force, Ptr<Object_08C2FC7C_2> node, Ptr<Object_08C2FC7C_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 end = owner + 4u;
     u32 left = 1u;
     if (force == 0u && node != end) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> 
     const u32 flag = a1;
     const Ptr<Object_08B5F174> node = a2;
     const Ptr<Object_08C339E8_3> holder = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> link = address_of(owner->f4);
     bool mark = true;
     if (flag == 0u && node != link) {
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> 
     const Ptr<Object_08B5F174> flag = a1;
     const Ptr<Object_08B5F174> node = a2;
     const Ptr<Object_08C34990_3> holder = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> link = address_of(owner->f4);
     bool mark = true;
     if (flag == 0u && node != link) {

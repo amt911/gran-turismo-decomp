@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a
     const u32 arg3 = a3;
     const u32 arg4 = a4;
     const u32 arg5 = a5;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (word(game, 0x08D740F8u) == 0u) {
         return 0x80420100u;
     }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a
 // Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that
 // sorts before its top, and heap-sorts it.
 GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, Ptr<Object_08B8B33C_1> first, Ptr<Object_08B8B4A4_1> middle, Ptr<Object_08B8B4A4_1> last)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     // Exact division by 24 (shift, then the inverse of 3): a span that is no multiple wraps, it does not round.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 3) * 0xAAAAAAABu);
     // The third argument of the final call: the capacity end of the last temporary made. With no temporary it is still

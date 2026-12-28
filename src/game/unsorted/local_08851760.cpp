@@ -25,7 +25,7 @@ u32 context_of_holder(Game &game, u32 local, u32 source) {
 // Script accessor of one 16-bit field of the car parameter block. With arguments, stores the integer of argv[0] in it;
 // without, puts the field (sign or zero extended) in `out` as a new integer object.
 void half_field_native(Game &game, u32 out, u32 source, s32 argc, u32 argv, u32 offset, bool is_signed) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argc > 0) {
         const u32 context = context_of_holder(game, frame.at(8u), source);
         const u32 entry = CarParameter_selected_block_address(game, context);

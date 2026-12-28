@@ -20,7 +20,7 @@ enum class Field { Word, Half, Byte, Float };
 // `this` and the vtable word stored at +0; v0 is that vtable word and v1 the copied value (as the asm leaves them).
 u32 copy_ctor(Game &game, u32 self, u32 other, u32 base, u32 vtable, u32 offset, Field field) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_address(game, base, {self, other});
         u32 value = 0;
         switch (field) {

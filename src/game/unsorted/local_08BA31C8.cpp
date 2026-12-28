@@ -19,7 +19,7 @@ namespace {
 void init_static_object(Game &game, u32 guard, u32 slot, u32 text, u32 size, u32 construct, u32 vtable) {
     bool release = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (s8_at(game, guard) == 0) {
             const u64 result = func_08B6441C(game, guard);
             if (static_cast<u32>(result) != 0u) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BA3678u, func_08BA3678, Void, (Game &game)) {
 // Branches the routes do not take (checked against the asm by hand): every range with one or more elements (the compared
 // ranges were empty): the four-element blocks and the 1-3 leftover tests.
 GT_FUNCTION(0x08BB1D9Cu, func_08BB1D9C, Word, (Game &game, u32 first, u32 last, Ptr<u16> key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const auto found_at = [&](Ptr<Object_08BB1D9C_slot_found_at_> slot) {
         return func_088B5D6C(game, slot->f0->fC, key) != 0u;
     };

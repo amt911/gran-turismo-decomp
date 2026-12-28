@@ -18,7 +18,7 @@ using namespace structured;
 // e != 0 ? offset + e - 0x433 : offset - 0x432; out_b gets e != 0 ? 0x35 - offset : level * 32 - 0x08B815DC(entry[level-1], offset).
 // `object` is the allocator. Returns base.
 GT_FUNCTION(0x08B81F40u, func_08B81F40, Word, (Game &game, Ptr<Object_08B35E30> object, u32, u32 count, u32 packed, Ptr<u32> out_a, Ptr<u32> out_b)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u},
                                     {31u, 0x2Cu}});
     const Ptr<Object_08B81630_1> base = func_08B82260(game, object, 1u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 a0, u32 a1, u32 a
     const u32 c = a2;
     const u32 d = a3;
     const u32 e = a4;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (word(game, 0x08D740F8u) == 0u) {
         return;
     }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 a0, u32 a1, u32 a
 // Asks the object's vtable slots +0x78, then +0x90 and +0xAC (each only while the earlier ones answered 0) and returns 1
 // when one of them answered non-zero, else 0.
 GT_FUNCTION(0x08B8509Cu, func_08B8509C, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (call_virtual(game, self, 0x78u, {self}).v0 != 0u) {
         return 1u;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B85200u, func_08B85200, Word, (Game &game, Ptr<Object_08B85200> 
 // the record is released (0x08A69D68, whose v0 is returned).
 GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<Object_08A695FC> a0, Ptr<Object_08B85860_1> holder)) {
     const Ptr<Object_08808608> member = address_of(a0->f14);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

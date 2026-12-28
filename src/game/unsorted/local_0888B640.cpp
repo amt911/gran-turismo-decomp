@@ -34,7 +34,7 @@ u32 post_message(Game &game, u32 self, u32 message, u32 id) {
 
 // Sends message 0xF to the object at self+0x18: word +8 = first, word +0xC = second.
 GT_FUNCTION(0x0888B640u, func_0888B640, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(8u), first);
     put(game, frame.at(0xCu), second);
     return post_message(game, self, frame.at(0u), 0xFu);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0888B640u, func_0888B640, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // Sends message 0x17 to the object at self+0x18: word +0x10 = first, +8 = second, +0xC = third.
 GT_FUNCTION(0x0888B828u, func_0888B828, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(0x10u), first);
     put(game, frame.at(8u), second);
     put(game, frame.at(0xCu), third);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x0888B828u, func_0888B828, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // Sends message 0x16 to the object at self+0x18: word +8 = first, word +0xC = second.
 GT_FUNCTION(0x0888BAC0u, func_0888BAC0, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(8u), first);
     put(game, frame.at(0xCu), second);
     return post_message(game, self, frame.at(0u), 0x16u);
@@ -59,14 +59,14 @@ GT_FUNCTION(0x0888BAC0u, func_0888BAC0, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // Sends message 0x20 to the object at self+0x18: word +8 = value.
 GT_FUNCTION(0x0888C0B8u, func_0888C0B8, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 value)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(8u), value);
     return post_message(game, self, frame.at(0u), 0x20u);
 }
 
 // Looks up `key` with tag 0, then tag 0x26; on a found pair hands it to func_08935B10 and returns its result, else 0.
 GT_FUNCTION(0x08935B88u, func_08935B88, Word, (Game &game, u32 target, Ptr<Object_08838DA8_1> key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u64 found = func_089364AC(game, func_089363FC(game), key, 0u);
     if (found == ~u64{0}) {
         found = func_089364AC(game, func_089363FC(game), key, 0x26u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08935B88u, func_08935B88, Word, (Game &game, u32 target, Ptr<Objec
 
 // Builds a temporary object from `source`; the 64-bit answer of 0x08B1B668 for it becomes a new value that the holder `target` takes.
 GT_FUNCTION(0x08A33BD4u, MTime_getBySecond, Word, (Game &game, u32 target, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 value = frame.at(0x0u);
     const u32 temporary = frame.at(0x4u);
     func_08A33604(game, temporary, source);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A33BD4u, MTime_getBySecond, Word, (Game &game, u32 target, u32 s
 // Stores in the holder `target` a new integer object: the signed byte at source+0x14 combined by 0x08B67720 with the number
 // that virtual +0x34 of the object *object_slot returns, truncated.
 GT_FUNCTION(0x08A9661Cu, func_08A9661C, Word, (Game &game, Ptr<Object_08A9661C> source, u32 target, u32, Ptr<Object_08A9661C_3> object_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float number = static_cast<float>(source->f14);
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);

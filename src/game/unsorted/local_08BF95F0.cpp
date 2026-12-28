@@ -23,7 +23,7 @@ s32 sar(s32 value, unsigned bits) { return value >> bits; }
 // the elements of one side over the other (forward when the left side is smaller, backward otherwise) while the
 // saved element goes in at the seam. v0 is not part of the answer (the original leaves whatever the calls left).
 GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, Ptr<Object_08BF95B0> first, Ptr<Object_08BF95B0_1> middle, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (middle == first || middle == last) return;  // nothing to rotate
     const s32 total = sar(static_cast<s32>(last - first), 3);
     const s32 left = sar(static_cast<s32>(middle - first), 3);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, Ptr<Object_08BF95B0> 
 // rebuilds it through 0x08C47104 / 0x08C470F4 (0x08B5ADDC raises a length error past 0x1FFFFFFF elements).
 // v0 = the value's first word, or the new capacity after a grow.
 GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> container, Ptr<Object_08C470F4> position, u32 value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 end = container->f4;
     if (end != container->f8) {
         if (end != 0u) {

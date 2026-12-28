@@ -88,7 +88,7 @@ void reset_entry_tables(Game &game, u32 self, u32 flag) {
 // of that index (self + 0x4A0 + index * 0x40); then 0x08BAC1E8(scratch vector, record) runs. The group's three scratch vectors (frame +0, +0x10, +0x20) go to
 // 0x0889B0B0(slot, ...); the frame ends with 0x08B56940. v0 is the callee's (0x10 when the count is 0, the entry v0 when the block or its member is 0).
 void emit_record_groups(Game &game, u32 self, u32 argument_value) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     put(game, frame.at(0x38u), argument_value);
     const u32 owner = word(game, self + 0x58u);
     if (owner == 0u) return;
@@ -146,7 +146,7 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
 // 0x08977AE4 fill a temporary from the constant 0x08CF6ED8; 0x08A5BAD8 copies it over the member at +0x3C / +0x40 / +0x38 unless it is the same
 // address; 0x08A5B9EC releases it). v0 = the last callee's.
 void rebuild_name_members(Game &game, u32 self) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     constexpr u32 kSource = 0x08CF6ED8u;
     const u32 handle_slot = frame.at(0x14u);
     const u32 name_slot = frame.at(0x18u);
@@ -181,7 +181,7 @@ void rebuild_name_members(Game &game, u32 self) {
 // 0x08B64494(flag)), then a piecewise-linear ramp over the thresholds t1 = 0x08CE30A0 < t2 = 0x08CE309C < t3 = 0x08CE3098 with the curve's values
 // a = [+0x88], b = [+0x8C], c = [+0x90]: x <= t1 gives a, up to t2 a ramp to b, up to 125.0004 (0x42FA0001) a ramp to c, above that c.
 float ramp_between_values(Game &game, u32 curve, float x) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float c = float_at(game, curve + 0x90u);
     float result = float_at(game, curve + 0x88u);
     const float b = float_at(game, curve + 0x8Cu);
@@ -216,7 +216,7 @@ float ramp_between_values(Game &game, u32 curve, float x) {
 // record {0, f12} at +0x40 / +0x44, top); when it answers nonzero the last slot (+0x184) takes the top, the table is sifted with 0x08BB1A00(table, 0, 2,
 // old last, comparator), the new top gets f12 in its +0x44 and 0x08BB191C(table, 2, 0, last, comparator) settles it. v0 = the entry that took the value, or 0.
 u32 push_value_into_heap(Game &game, u32 self, float value) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     constexpr u32 kComparator = 0x088B5D38u;
     const u32 table = self + 0x17Cu;
     u32 entry = 0u;
@@ -260,7 +260,7 @@ u32 push_value_into_heap(Game &game, u32 self, float value) {
 // minus s5[+0x318] * s6[+0x3C], with s5 = s7 + (i / 2) * 4) give P[+0xC8] = ((f - sum) * s6[+0x6C] / P[+0xD0] - s5[+0x318] + s7[(i / 2) * 29 + 0xDB]) - r,
 // f being 0x0893C80C's float result. v0 = 4.
 void update_slot_records(Game &game, u32 object) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float zero = 0.0f;
     const float three = 3.0f;
     const u32 block6 = word(game, object + 0x8u);
@@ -315,7 +315,7 @@ void emit_color_words(Runtime &rt, u32 low24_source, u32 high8_source) {
 }
 
 void write_record_state(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B59838(game);
     const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u))))) & 0xFFFFu;
     const bool colored = (flags & 0x14u) != 0u;
@@ -357,7 +357,7 @@ void write_record_state(Game &game, u32 self) {
 // 0x08B60804, the block freed with 0x08B8542C when the count reaches zero) and the handle is released. v0 = the last call's.
 u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indirect) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 handle_slot = frame.at(0x10u);
     func_08A03E58(game, handle_slot, a1);  // a1 is passed through untouched
     const auto release_buffer = [&](u32 slot, u32 scratch) {
@@ -401,7 +401,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
 // then the holder's virtuals +0x14 and +0x10 (times 57.2958) feed 0x08B5606C and 0x08B55FB0 (the second one signed by the index parity), the part's virtual
 // +0x28 (on the part, times 0.5, signed likewise) feeds 0x08B56364 again with two zeros. v0 = the last call's (the part's, when either object is missing).
 void aim_through_virtuals(Game &game, u32 object, u32 index, u32 table) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const bool odd = (index & 1u) != 0u;
     const u32 holder = call_pointer(game, word(game, word(game, object) + 0x44u), {object}).v0;
     const u32 part = call_pointer(game, word(game, word(game, object) + 0x40u), {object, index}).v0;
@@ -432,7 +432,7 @@ void aim_through_virtuals(Game &game, u32 object, u32 index, u32 table) {
 // the object's +0x154; none gives 0): its four floats (+0x10 shifted by f21, +0x14, +0x18, +0x1C, scaled by f20) go to 0x0896A9C4(target, frame ...) and the target's
 // word +0xE0 gets bit 14 = (record flags +0x20 & 0x30000 == 0x30000), then 0x089687D8 / 0x08968850 get the flag bits 19 and 20. v0 = the target or 0.
 u32 apply_record_to_target(Game &game, u32 self, u32 key) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float scale = 1.0f;
     float offset = 0.0f;
     if ((word(game, self + 0x14Cu) & 0x10u) != 0u) {
@@ -486,7 +486,7 @@ u32 apply_record_to_target(Game &game, u32 self, u32 key) {
 // runs (0x08CA4F34 reports a missing member) and the strings are released (0x08A5B9EC). v0 = 0x089A6F84(object, 1) or the answer that stopped it.
 void run_object_with_strings(Game &game, u32 self, u32 value) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (func_089A717C(game, self) == 0u) return;
     while (func_089A6EA4(game, self) == 0u) {
         func_08B1A844(game);

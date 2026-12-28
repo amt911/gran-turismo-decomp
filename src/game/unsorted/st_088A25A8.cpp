@@ -15,7 +15,7 @@ using namespace structured;
 // Writes to out (argument 3) a capped, speed-scaled 3D direction from the second point to the first point scaled by the
 // projection ratio; the third component is the negated float at object+0x44. Arguments: object, first, second, out.
 GT_FUNCTION(0x088ACA78u, func_088ACA78, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AB868_2> first, Ptr<Object_088ACA78_2> second, Ptr<Vector3> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float length_squared = func_08B4A708(game, first);
     float ratio = 0.0f;
     if (length_squared != 0.0f) ratio = func_08B4ABCC(game, pointer_cast<Object_08B4ABCC>(second), pointer_cast<Object_08B4ABCC_1>(first)) / length_squared;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x088ACA78u, func_088ACA78, Void, (Game &game, Ptr<Object_088AB42C> 
 // 0x08B4ABCC and adds its +0x29C; when that total is above zero, runs 0x08B4A560 on the -0.5 scaled total and
 // applies it to both vectors.
 GT_FUNCTION(0x088ACBA0u, func_088ACBA0, Void, (Game &game, Ptr<Object_088AB42C> self, Ptr<Vector4> first_argument, Ptr<Vector4> vector_a, Ptr<Object_088AB42C> vector_b)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 index = self->f3D0;
     func_08B4AD90(game, frame.at(0x20u), vector_a, vector_b + index * 0x28u + 0x284u);
     put_float(game, frame.at(0u), vector_b->f4.f4);

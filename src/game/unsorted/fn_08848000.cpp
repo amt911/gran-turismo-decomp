@@ -25,7 +25,7 @@ using namespace structured;
 
 // When count > 0: picks the object matching the source's name, then copies six settings of the chosen entry into it.
 GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game &game, u32, u32 key, s32 count, Ptr<Object_08848398_3> source)) {
-    Frame frame(game, 0x40);
+    GT_FRAME(0x40);
     const u32 sp = frame.at(0);
     if (count <= 0) return;
     func_0883A2F4(game, sp + 0xC);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game 
 // the entry v0; the rest picks the object at +0 of `object` through 0x08A76F20 and fills the block with the values the
 // 0x0893xxxx getters/0x088D5xxx setters move into it. Its own a0 is written before it is read.
 GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game, u32, u32 track, u32 a2, Ptr<Object_0884865C_3> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (static_cast<s32>(a2) <= 0) return;
     const u32 holder = frame.at(0xCu);
     func_0883A2F4(game, holder);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
 GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<Object_08846E60> self, u32 a1)) {
     u32 result = 0u;
     constexpr u32 kHi0x08D7 = 0x08D70000u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CBD568u;
     const Ptr<Object_08861CB0_1> sub = static_cast<u32>(func_08B62344(game, 8u));
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<Object_08846E60> 
 // Its function-local static at 0x08D751C8u (guard byte 0x08D751C0u; first use: 0x08B6441C takes the guard, then vtable 0x08CBED98u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
 GT_FUNCTION(0x08848B00u, func_08848B00, Void, (Game &game, Ptr<Object_08846E60> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     }
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08848B00u, func_08848B00, Void, (Game &game, Ptr<Object_08846E60> 
 }
 
 GT_FUNCTION(0x08848BB0u, func_08848BB0, Void, (Game &game, Ptr<Object_08808608> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08846E60> object = func_08A5BC20(game, 0x1Cu, 0x4u);
     func_08848B00(game, object);
     put(game, frame.at(0u), object);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08848BB0u, func_08848BB0, Void, (Game &game, Ptr<Object_08808608> 
 }
 
 GT_FUNCTION(0x08848C00u, func_08848C00, Word, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08846E60> block = func_08A5BC20(game, 0x1Cu, 4u);
     func_08848B00(game, block);
     put(game, frame.at(0u), block);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08848C00u, func_08848C00, Word, (Game &game, Ptr<Object_08808608> 
 }
 
 GT_FUNCTION(0x08848E78u, func_08848E78, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 made = frame.at(0u);
     func_08848BB0(game, made);
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08848E78u, func_08848E78, Word, (Game &game, u32 out)) {
 // func_088D5A8C(object, func_088D5DA8(object)); otherwise func_08A85B1C(temp, func_088D5DF8(object)) goes to target.
 GT_FUNCTION(0x08849848u, MRaceParameter_entry_max, Word, (Game &game, u32 target, u32 a1, u32 a2, Ptr<Object_08849848_3> holder)) {
     const bool set = signed_of(a2) > 0;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source = frame.at(set ? 8u : 4u);
     func_08847008(game, source, a1);
     const u32 value = word(game, source);
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08849848u, MRaceParameter_entry_max, Word, (Game &game, u32 target
 }
 
 GT_FUNCTION(0x0884B224u, MRaceParameter_getBoostParams, Word, (Game &game, u32 result, u32 self_ref)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 object_ref = frame.at(0x18u);
     func_08847008(game, object_ref, self_ref);
     u32 object = word(game, object_ref);
@@ -315,7 +315,7 @@ GT_FUNCTION(0x0884B224u, MRaceParameter_getBoostParams, Word, (Game &game, u32 r
 // 0x0884B9D0 (a0 = a factory): 0x08847008(&temporary), 0x08846E50(temporary), release it, 0x088D47EC() as the size,
 // 0x08B2B4D8(0x10, size), 0x088D51BC(first, block), 0x08A44D9C(&temporary, block, size, 1), release the temporary.
 GT_FUNCTION(0x0884B9D0u, MRaceParameter_pack, Word, (Game &game, u32 factory, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     func_08847008(game, slot, a1);
     const u32 holder = word(game, slot);
@@ -333,7 +333,7 @@ GT_FUNCTION(0x0884B9D0u, MRaceParameter_pack, Word, (Game &game, u32 factory, u3
 // Script accessor of a race parameter's accumulation. mode > 0: sets it on the object made from `source` to the truth of *value;
 // otherwise reads it into a new integer object stored in the holder `out`.
 GT_FUNCTION(0x0884BBBCu, MRaceParameter_accumulation, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0884BBBC_3> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(mode) > 0) {
         const u32 holder = frame.at(8u);
         func_08847008(game, holder, source);

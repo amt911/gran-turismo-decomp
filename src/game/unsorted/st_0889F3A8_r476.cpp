@@ -42,7 +42,7 @@ using namespace st_0889F3A8_r476;
 // byte table at *(this + 0xC).
 GT_FUNCTION(0x088A24D0u, func_088A24D0, Word, (Game &game, Ptr<Object_088A11F8> self, u32 first, u32 second)) {
     Ptr<u8> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088A2364(game, self, first);
     result = func_088A2364(game, self, second);
     // v0 is the second call's result unless a store below leaves its address there.
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088A24D0u, func_088A24D0, Word, (Game &game, Ptr<Object_088A11F8> 
 // each set up by 0x088A0F44 (stored at +4), a 0x40-byte table from 0x08B62344 filled by 0x088A10B4 (stored at +8), and
 // an a1-byte array at +0xC set to 0xFF. v0 ends as the address of the last filled byte.
 GT_FUNCTION(0x088A2B1Cu, func_088A2B1C, Word, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
     object->f0 = 0x08CC27E8u;
     const Ptr<Object_088A2B1C_block> block = static_cast<u32>(func_08B6461C(game, count * 0x7Cu + 4u));

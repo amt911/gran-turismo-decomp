@@ -24,7 +24,7 @@ GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<Object_08808608> 
     if (last == middle) {
         return;
     }
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 total = static_cast<s32>(last - first) >> 2;
     const s32 k = static_cast<s32>(middle - first) >> 2;
     const s32 l = total - k;

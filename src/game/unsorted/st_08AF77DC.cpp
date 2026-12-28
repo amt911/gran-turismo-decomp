@@ -166,7 +166,7 @@ GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> 
 // For every entry (0x30 bytes, table at self + 0x30) runs 0x08AF6474 on its non-negative id number `kind` (a1).
 // a0 = self, a2 = the source (nothing happens when null).
 GT_FUNCTION(0x08AF80BCu, func_08AF80BC, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 kind, Ptr<Object_08AF7FF8_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (source == 0u) return;
     const u32 field_64 = self->f64;
     put(game, frame.at(0u), field_64);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08AF80BCu, func_08AF80BC, Void, (Game &game, Ptr<Object_088853F0_1
 GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, Ptr<Object_08AF8590> self, u32 object, s32 index)) {
     bool active = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         active = u8_at(game, 0x08D472ACu + 0x50u) != 0u;
         if (active) {
             func_08B569A0(game);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> 
     const u32 flag = a2 & 0xFFu;
     Ptr<Object_08B53258> value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AF9784(game, self, source);
         if (flag == 0u) return;
         func_08C4199C(game, source, self + 0x30u);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> 
 // Runs 0x08AFA208(self, a1, flag, index, a3) for every index below the count at self + 0x10.
 GT_FUNCTION(0x08AFA364u, func_08AFA364, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AFA364_1> source, u32 a2, Ptr<Object_08AF7FF8_1> extra)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(self->f10); ++index) {
         func_08AFA208(game, self, source, flag, static_cast<u32>(index), extra);
     }
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08AFA6CCu, func_08AFA6CC, Void, (Game &game, u32 self, u32 first, 
 // Formats a name from a1/a2, builds a record from it and the source (a3); if that leaves no error, builds a second one
 // from the source, a0 and a1 * a2 * 12 bytes. v0 = 1 when the record ends as zero.
 GT_FUNCTION(0x08AFC55Cu, func_08AFC55C, Word, (Game &game, u32 data, u32 width, u32 height, u32 source, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x360u);
+    GT_FRAME(0x360u);
     const u32 name = frame.at(0xC0u);
     const u32 status = frame.at(0x80u);
     gt_libc_sprintf(game, name, 0x08CB4AC4u, width, height, a4, a5, a6, a7);

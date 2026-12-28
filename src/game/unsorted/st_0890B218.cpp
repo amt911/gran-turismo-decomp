@@ -21,7 +21,7 @@ static u32 make_settings_746(Game &game, u32 out) {
     u32 result = 0u;
     constexpr u32 guard = 0x08D769D0u;
     constexpr u32 shared_static = 0x08D769D8u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 settings = static_cast<u32>(func_08B62344(game, 0x18u));
     put8(game, settings + 4u, 1u);
     put(game, settings, 0u);
@@ -43,7 +43,7 @@ static u32 make_settings_746(Game &game, u32 out) {
 // Runs 0x08910C84 on the object, then releases the shared pointers of its 8-byte slots from +0x18 down to +0x10
 // (control block at +4 of each slot).
 static void release_slots_746(Game &game, u32 object) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = object + 0x10u;
     u32 slot = object + 0x18u;
     func_08910C84(game, object);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0890E7D0u, func_0890E7D0, Word, (Game &game)) {
 GT_FUNCTION(0x0890EFC0u, func_0890EFC0, Void, (Game &game, Ptr<Object_0890EFC0> object)) {
     Ptr<Object_0890EFC0_block> block = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 held = object->f8;
         if (held == 0u) return;
         object->f8 = 0u;

@@ -21,7 +21,7 @@ using namespace structured;
 // (a0 = self, a1 = stream): reads a text (string) from the stream through its virtual +8 (vtable = *stream), drops the
 // temporary text, and stores at self + 0x70 the float 1.0f when the text word at frame+4 is zero, else 0.0f.
 GT_FUNCTION(0x0898564Cu, func_0898564C, Word, (Game &game, Ptr<Object_0898564C> self, u32 stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 text_object = frame.at(8u);
     const u32 data = frame.at(0xCu);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x0898564Cu, func_0898564C, Word, (Game &game, Ptr<Object_0898564C> 
 // computes the rectangle in the frame, calls the virtual +0x110, copies flags, positions and the source pointer, then
 // runs 0x089A932C, 0x089A8C24 and the virtual +0x114. Returns the last callee's v0.
 GT_FUNCTION(0x089E02C4u, func_089E02C4, Void, (Game &game, Ptr<Object_089BE884> settings, Ptr<Object_08809BB0_1> object, Ptr<Object_089E02C4_2> source, u32 extra)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float width = source->f18;
     const float height = source->f1C;
     const float first = func_089A8B68(game, object);

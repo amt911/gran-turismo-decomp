@@ -16,7 +16,7 @@ namespace {
 // Takes up to two entries of `entries` (count says how many) and hands them, with a freshly built object, to `apply`;
 // then stores the holder that func_08857EE4 makes from the result into `out`.
 static void update_container(Game &game, u32 out, u32 source, u32 count, u32 entries, void (*apply)(Game &, u32, u32, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
     const u32 holder = frame.at(0x0u);
     const u32 scratch = frame.at(0x4u);

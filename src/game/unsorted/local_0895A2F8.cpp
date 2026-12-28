@@ -35,7 +35,7 @@ bool jump_too_far(u32 current, u32 reference) {
 GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 now)) {
     constexpr u32 kPoseA = 0x28u;
     constexpr u32 kPoseB = 0x5Cu;
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
 
     constexpr float kTwoPi = float_of(0x40C90FDBu);   // 6.2831855
     constexpr float kPi = float_of(0x40490FDBu);      // 3.1415927

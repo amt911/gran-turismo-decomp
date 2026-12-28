@@ -51,7 +51,7 @@ using namespace st_08B398CC_r249;
 GT_FUNCTION(0x08B398CCu, func_08B398CC, Void, (Game &game, Ptr<Object_08B398CC> out, Ptr<Object_08B388FC> source, Ptr<Object_08B396D4_2> state_holder)) {
     const u32 basic_table = 0x08CDA8F8u;
     const u32 derived_table = 0x08CDA908u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 held = frame.at(0x18u);
     const u32 state = state_holder->f0;
     put(game, held + 4u, 0u);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B40BE0u, func_08B40BE0, Void, (Game &game, Ptr<Object_08B08450> 
 // the pair from virtual +0x8C(self, 0) at +0x30 / +0x34 and is passed to 0x08B40950 with 0x2711 and a zeroed block.
 GT_FUNCTION(0x08B4135Cu, func_08B4135C, Void, (Game &game, Ptr<Object_08B08450> self, u32 second, u32, u32, u32 a4, u32, u32 low, u32 high)) {
     if (a4 != 0xCu) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B42618_1> record = func_08B3F098(game, address_of(self->f8DC), second, low, high);
     if (record == 0u) return;
     const GuestResult both = call_virtual(game, self, 0x8Cu, {self, 0u});
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08B416B0u, func_08B416B0, Void, (Game &game, Ptr<Object_08B416B0> 
 // (self): clears self + 0xBC. With virtual +0xA0 nonzero, looks up the 64-bit id from the +0xB0 object's virtual +0x3C and
 // flags the entry; else passes its virtual +0x1C pair to 0x08B429D0. Returns 1, or 0 with self + 0xBC = -1.
 GT_FUNCTION(0x08B44F40u, func_08B44F40, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     self->fBC = 0u;
     if (call_virtual(game, self, 0xA0u, {self}).v0 != 0u) {
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08B44F40u, func_08B44F40, Word, (Game &game, Ptr<Object_08B08450> 
 // (mode, format, value pointer): appends the GE commands for one value to the display list and returns the new list pointer
 // (the float command returns the command word). Mode 2 returns 2, format >= 12 returns 0.
 GT_FUNCTION(0x08B57598u, func_08B57598, Word, (Game &game, u32 mode, u32 format, Ptr<Object_08B57598_2> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (mode == 2u) {
         return 2u;
     }

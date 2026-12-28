@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BAABC8u, func_08BAABC8, Void, (Game &game, Ptr<Object_08BAABC8> 
 
 // Adds the result of 0x08894D88 to the signed byte at a1.
 GT_FUNCTION(0x08BABCBCu, func_08BABCBC, Void, (Game &game, Ptr<Object_08894B70> a0, Ptr<s8> target)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 value = *target;
     const u32 amount = func_08894D88(game, a0);
     *target = static_cast<u32>(value) + amount;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08BABCBCu, func_08BABCBC, Void, (Game &game, Ptr<Object_08894B70> 
 
 // Adds the result of 0x08894D88 to the signed byte at a1 (same code as 0x08BABCBC).
 GT_FUNCTION(0x08BABCF4u, func_08BABCF4, Void, (Game &game, Ptr<Object_08894B70> a0, Ptr<s8> target)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 value = *target;
     const u32 amount = func_08894D88(game, a0);
     *target = static_cast<u32>(value) + amount;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 a0, Ptr<Object_08
 // Destructor: destroys the four 0xC-byte members ending at +0x144 and the four 0x1C-byte members ending at +0x114, last
 // first, and leaves the base vtables.
 GT_FUNCTION(0x08BAE598u, func_08BAE598, Void, (Game &game, Ptr<Object_08899D84> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC2CB8u;
     self->f4 = 0x08CC2DDCu;
     const Ptr<Object_088A4D18_v1> small_members = self + 0x114u;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08BAE598u, func_08BAE598, Void, (Game &game, Ptr<Object_08899D84> 
 GT_FUNCTION(0x08BAF270u, func_08BAF270, Void, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BAF270_1> state)) {
     Ptr<Object_08BAF064_block> keeper = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         keeper = self->f2C;
         retain_block(game, keeper);
         const u32 selector = self->f34;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08BAF270u, func_08BAF270, Void, (Game &game, Ptr<Object_088AFBA4> 
 // Runs the member function stored at +0x28..+0x34 of a0 while holding the shared block at +0x2C. Returns the word the call
 // left at +0x1C (cleared before it).
 GT_FUNCTION(0x08BAF588u, func_08BAF588, Word, (Game &game, Ptr<Object_08BAF588> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 keeper = self->f2C;
     retain_block(game, keeper);
     const u32 selector = self->f34;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08BAF588u, func_08BAF588, Word, (Game &game, Ptr<Object_08BAF588> 
 // Inserts a node for *value (a3: string, then a counted pointer) into the tree at a0, next to `position` (a2); a1 forces
 // the left side, else the strings decide. Returns the new node.
 GT_FUNCTION(0x08BAF828u, func_08BAF828, Word, (Game &game, Ptr<Object_08BAF828> tree, u32 force_left, Ptr<Object_08BAF828_2> position, Ptr<Object_08BAF828_3> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 header = tree + 4u;
     u32 insert_left = 1u;
     if (force_left == 0u && position != header) {
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08BAF828u, func_08BAF828, Word, (Game &game, Ptr<Object_08BAF828> 
 
 // Inserts *value (a2) before `position` (a1) in the vector of words at a0 {begin, end, capacity}, growing it when full.
 GT_FUNCTION(0x08BB13D4u, func_08BB13D4, Void, (Game &game, Ptr<Object_08BB13D4> vector, Ptr<Object_08BB13D4_1> position, Ptr<Object_08BB13D4_2> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08BB1314_1> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {

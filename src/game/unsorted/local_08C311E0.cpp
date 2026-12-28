@@ -13,7 +13,7 @@ namespace {
 // elements from a2 to the end are copied down one by one with `copy`, `finish(end, frame)` closes the range, and the end
 // pointer drops by the moved span (rounded down to whole words); v0 = the destination.
 void vector_move_down(Game &game, u32 vector, u32 destination, u32 source, u32 copy, u32 finish) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(word(game, vector + 4u) - source) >> 2;
     u32 to = destination;
     u32 from = source;

@@ -31,7 +31,7 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
     constexpr u32 kNameThrottleZero = 0x08C98778u;
     constexpr u32 kNameThrottleSet = 0x08C98C48u;
     constexpr u32 kLookupName = 0x08C98878u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
 
     // The mode.
     s32 mode = static_cast<s32>(p->fA8);

@@ -16,7 +16,7 @@ using namespace structured;
 // Final insertion sort of the 24-byte elements {word, word, vector of halfwords} in [first, last): insertion sort of up to 16,
 // then a linear insert of each later one through a copy on the stack. Leaves the last allocation result in v0.
 GT_FUNCTION(0x08B8B33Cu, func_08B8B33C, Void, (Game &game, Ptr<Object_08B8B0BC> first, Ptr<Object_08B8B33C_1> last)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 count = static_cast<u32>(signed_of(last - first) >> 3) * 0xAAAAAAABu;
     if (signed_of(count) < 17) {
         func_08B8B0BC(game, first, last);

@@ -18,7 +18,7 @@ using namespace structured;
 // A pending refresh (+0x224 == 1, cleared) re-reads the three textures (func_089AB194 with `loader`) under the lock 0x08CF55FC; then,
 // with a ready texture (+0x210, virtual +0x28) and the resize flag +0x228, func_0896A9C4 gets its size as floats and the flag is cleared.
 GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08809BB0_1> loader)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 result = 1u;
     if (self->f224 == 1u) {
         self->f224 = 0u;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> 
 // is the one at +0x514, then calls func_08AEEFD4(key, 1).
 GT_FUNCTION(0x08AEEEF4u, func_08AEEEF4, Void, (Game &game, u32 key)) {
     constexpr u32 kTable = 0x08D41AD0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     call_address(game, 0x08C7AA20u, {word(game, kTable + 0x4F8u), 1u, 0u});
     if (s32_at(game, kTable + 0x510u) > 0) {
         s32 index = 0;

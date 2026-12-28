@@ -67,7 +67,7 @@ void destroy_container(Game &game, u32 address) {
 
 GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->f0 = 0x08CD6B38u;
         func_08B1BFAC(game, self + 0x5F8u);
         func_08B1BFAC(game, self + 0x528u);

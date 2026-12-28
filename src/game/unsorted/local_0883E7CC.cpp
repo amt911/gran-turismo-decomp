@@ -33,7 +33,7 @@ void release_string(Game &game, u32 data) {
 // names (func_08A76F20), else its virtual +0x50.
 GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 count, Ptr<Object_0883E7CC_2> holder)) {
     if (static_cast<s32>(count) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto held = [&] {
         const u32 value = holder->f0;
         if (value == 0u) gt_core_null_object_check(game);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 
 // the same way), converts the quotient (0x08B6F1B8), stores it as a long in a frame holder (0x08A5DEE8), moves it to output and
 // releases both.
 GT_FUNCTION(0x08A5E4E0u, func_08A5E4E0, Word, (Game &game, Ptr<Object_08A5E4E0> self, u32 output, u32, Ptr<Object_08A5E4E0_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 high = self->f1C;
     const u32 low = self->f18;
     const auto convert = [&](u32 lo, u32 hi) -> u64 {

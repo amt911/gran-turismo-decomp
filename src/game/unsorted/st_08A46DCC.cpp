@@ -28,7 +28,7 @@ using namespace structured;
 // and 0x08A4CFCC is called with a flag 1 and the float is re-read), computes +0x28 from the kind in +0x58 & 3; when t0's
 // low byte is clear calls 0x08A4CFCC again with flag 0, then tail-calls 0x08A4CF24(object) with f12 = the incoming float.
 GT_FUNCTION(0x08A4CFECu, func_08A4CFEC, Void, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<u8> first, u32 second, u32 third, u32 choose, float advance)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float held = self->f30;
     self->f28 = 0.0f;
     if (held <= 0.0f) {
@@ -56,7 +56,7 @@ using namespace structured;
 // Registers five script callbacks on the holder stored in *this: builds a 0x38-byte object, a holder at frame+8 and
 // adds (name, callback) entries through 0x08B86FB0; finally calls 0x08A7CE50(this->object, holder) and destroys the holder.
 GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A69B3C(game, frame.at(0u), 0x08CAEAA4u);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, frame.at(0u));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> 
 // converts the record 0x08B1E528 returns via 0x08B7DF7C (or makes an empty entry 0x08A76AA0), puts it into the list
 // with 0x08A5BAD8 when it is not the temporary, destroys the temporary and handles the list node through 0x08B60804/0x08B8542C.
 GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A470A8_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 holder = a2->f0;
     if (holder == 0u) gt_core_null_object_check(game);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 li
 // Same callback as 0x08A470A8 but for floats: the record goes through 0x08B7DC58 (giving f0) and 0x08A87EEC creates the
 // float object in the holder; otherwise 0x08A76AA0 makes an empty one.
 GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A471A0_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 holder = a2->f0;
     if (holder == 0u) gt_core_null_object_check(game);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list
 // Same callback as 0x08A470A8 but for booleans: the record goes through 0x08B1E390 and 0x08A97A6C creates the boolean
 // object in the holder; otherwise 0x08A76AA0 makes an empty one.
 GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A47294_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 holder = a2->f0;
     if (holder == 0u) gt_core_null_object_check(game);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list,
 // Stores the opposite of the top bit of 0x08B3412C() into the boolean holder at frame+0, hands the value to the list
 // (a0) when the holder is not the list itself and destroys the holder.
 GT_FUNCTION(0x08A4C88Cu, pdistd_IsMemoryStickInserted, Word, (Game &game, u32 list)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 value = func_08B3412C(game);
     adhoc_new_integer_object(game, frame.at(0u), (~value) >> 31);
     if (list != frame.at(0u)) gt_core_holder_reset(game, list, word(game, frame.at(0u)));
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A4C88Cu, pdistd_IsMemoryStickInserted, Word, (Game &game, u32 li
 
 // Variadic wrapper: spills a2..t3 to the stack argument block and calls 0x08A4D79C(a0, a1, block, 1, 0, t1, t2, t3).
 GT_FUNCTION(0x08A4DB60u, func_08A4DB60, Void, (Game &game, Ptr<Object_08A4CDD8> a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 block = frame.at(0x28u);
     put(game, block, a2);
     put(game, block + 4u, a3);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A4DB60u, func_08A4DB60, Void, (Game &game, Ptr<Object_08A4CDD8> 
 // Calls 0x08A4F6EC(self), then the node is *(self) - 0xC: the sentinel 0x08D75298 ends with v0 = sentinel; else
 // 0x08B60804(head - 4, -1) and when its answer is not positive 0x08B93554(node, sp).
 GT_FUNCTION(0x08A4FD54u, func_08A4FD54, Void, (Game &game, Ptr<Object_08A4FD54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A4F6EC(game, pointer_cast<Object_08A4F6EC>(self));
     const u32 head = self->f0;
     const u32 node = head - 0xCu;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08A4FD54u, func_08A4FD54, Void, (Game &game, Ptr<Object_08A4FD54> 
 // non-negative result stores 0 to *out and returns the object; otherwise *out = 0x80460005, calls the object's virtual
 // +4 if non-null and returns 0.
 GT_FUNCTION(0x08A50104u, func_08A50104, Word, (Game &game, u32, u32 owner, Ptr<u32> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AC0290_1> object = static_cast<u32>(func_08B62344(game, 0x118u));
     func_08B0CC04(game, object);
     if (signed_of(func_08B0C99C(game, object, owner, 0u, 0u)) >= 0) {

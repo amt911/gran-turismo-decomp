@@ -40,7 +40,7 @@ u32 tree_find(Game &game, u32 tree, u32 key_address) {
 // Seek in a stream that is a window of a file: origin 0 start, 1 current, 2 end. Answers the new position (64-bit), or -1
 // with the error code at stream + 4. A failed seek is retried once after func_08B1297C(owner, stream).
 GT_FUNCTION(0x08B12ABCu, func_08B12ABC, DoubleWord, (Game &game, Ptr<Object_08B0CE24> owner, Ptr<Object_08B1297C_1> stream, u32 origin, u32, u32 offset)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u64 failure = pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (stream->fC != 0u) {
         stream->f4 = 2u;

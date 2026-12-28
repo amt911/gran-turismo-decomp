@@ -23,7 +23,7 @@ u32 sext(u32 value, unsigned bits) {
 // with a non-null slot and object runs the object's vtable slot 0x90 and, when it agrees, 08B43554 with the object's halfword
 // cleared. 08B3457C closes it; the result is 1 for a hit, else 0.
 GT_FUNCTION(0x08B435E0u, func_08B435E0, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     const u32 id = sext(key, 16);
     gt_libc_page_heap_heap_lock(game, lock);

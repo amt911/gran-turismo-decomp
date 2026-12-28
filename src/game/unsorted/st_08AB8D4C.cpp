@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AB8D4Cu, func_08AB8D4C, Void,
 
 // Constructor: calls 0x08AB94A4(this), installs vtable 0x08CD5F28, clears +0x10..+0x1C and +0x20; v0 = vtable.
 GT_FUNCTION(0x08AB92C8u, func_08AB92C8, Word, (Game &game, Ptr<Object_08911ED8_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AB94A4(game, pointer_cast<Object_08AB93B4>(self));
     self->f0 = 0x08CD5F28u;
     self->f20 = 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AB9ED0u, func_08AB9ED0, Void, (Game &game, Ptr<Object_08AB9E30>,
 // Constructor (a0 = this): vtable 0x08CD5FB8, links the node at +4 in front of the list head at 0x08D77180, calls
 // 0x08C3C138(this + 0xC, this, 0x08D70000), stores -1 at +0x18; v0 = -1.
 GT_FUNCTION(0x08ABA064u, func_08ABA064, Word, (Game &game, Ptr<Object_08AB9E30> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD5FB8u;
     const Ptr<Object_08AB9F60_node> node = address_of(self->f4);
     const u32 previous = word(game, 0x08D77180u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>,
 // self+0x44/0x48 list under the lock (0x08B28BE8); then tail-calls 0x08B34B24(self + 0x14).
 GT_FUNCTION(0x08ABAB9Cu, func_08ABAB9C, Word, (Game &game, Ptr<Object_08ABA43C> self, Ptr<Object_08ABAB9C_1> node)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08ACD404_1> lock = address_of(self->f14);
         func_08B34888(game, lock);
         if (node->f10 == 0u) {

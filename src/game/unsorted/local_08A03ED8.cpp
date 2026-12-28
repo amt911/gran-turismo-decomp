@@ -21,7 +21,7 @@ GT_FUNCTION(0x08A03ED8u, func_08A03ED8, Void, (Game &game, Ptr<float> out, Ptr<O
     constexpr u32 kCountSlot = 0x7Cu;
     constexpr u32 kElementSlot = 0x84u;
     constexpr u32 kToFloatSlot = 0x54u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 slot = frame.at(0u);
 
     *out = 1.0f;

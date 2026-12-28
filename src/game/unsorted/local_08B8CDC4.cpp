@@ -23,7 +23,7 @@ MemberTarget resolve_member(Runtime &rt, u32 pointer, u32 base, u32 tag) {
 
 u32 invoke_member(Game &game, u32 invoker, u32 a1, u32 value_argument, u32 convert, bool float_value) {
     const u32 index = word(game, a1);  // a1 points at the index the getter takes
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 getter_tag = word(game, invoker + 0x18u);
     const u32 getter_base = word(game, invoker + 0x14u);
     const MemberTarget getter = resolve_member(game, index, getter_base, getter_tag);
@@ -50,7 +50,7 @@ u32 invoke_member(Game &game, u32 invoker, u32 a1, u32 value_argument, u32 conve
 
 void invoke_member_void(Game &game, u32 invoker, u32 a1, u32 value_argument, u32 convert, bool float_value) {
     const u32 index = word(game, a1);  // a1 points at the index the getter takes
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 getter_tag = word(game, invoker + 0x18u);
     const u32 getter_base = word(game, invoker + 0x14u);
     const MemberTarget getter = resolve_member(game, index, getter_base, getter_tag);

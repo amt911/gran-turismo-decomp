@@ -22,7 +22,7 @@ using namespace structured;
 // vector<4-byte item>::insert(position, count, *value); the vector is {begin, end, capacity end}. With room the tail moves up
 // and the gap is filled; otherwise max(size, count) more items are allocated and the parts are copied around the gap.
 GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> vector, Ptr<Object_08BA5240_1> position, u32 count, Ptr<Object_08BA5470_3> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0x10u), count);
     if (count == 0u) return;
     const u32 capacity_end = vector->f8;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> 
 // vector<char>::insert of one byte: vector {begin, end, capacity end}, position, pointer to the byte. With spare room the
 // tail moves up in place; otherwise the size is doubled into a new buffer and the old one is freed.
 GT_FUNCTION(0x08C24AECu, func_08C24AEC, Word, (Game &game, Ptr<Object_08C24AEC> vector, Ptr<u8> position, Ptr<u8> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A70D40_begin> end = vector->f4;
     if (end != vector->f8) {
         Ptr<Object_08A70D40_begin> old_end = end;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08C24AECu, func_08C24AEC, Word, (Game &game, Ptr<Object_08C24AEC> 
 // Reserves room for `count` 16-bit elements in the vector {begin, end, capacity end}: moves them to a new block and frees
 // the old one. A negative count raises the length error.
 GT_FUNCTION(0x08C4A4ACu, func_08C4A4AC, Void, (Game &game, Ptr<Object_08C4A4AC> vector, u32 count)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C4A4AC> source = vector;  // where the capacity and the elements are read from
     if (signed_of(count) < 0) {
         // The length error throws. Should it return, the checks go on with the a0 and a1 it leaves.

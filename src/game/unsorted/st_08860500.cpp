@@ -60,7 +60,7 @@ using namespace st_08860500;
 // (self, count, x, y, z, w): replaces the counted pairs at self+0x4490 by those 0x08963418 builds from (x+y, z+w), fills a local
 // vector with `count` elements of two counted pairs, sets its two extra pairs and moves it into self+0x44A0.
 GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 block_x, u32 block_y, u32 block_z, u32 block_w)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 pair = self + 0x4490u;
     if (func_089624FC(game, pair) != 0u) return;
 

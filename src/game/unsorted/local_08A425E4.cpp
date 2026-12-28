@@ -44,7 +44,7 @@ u32 call_name(Game &game, u32 child, u32 out_slot) {
 // func_08A5BB7C calls (a `jr ra` stub in this build, so the code continues with the null pointer, as the original does).
 GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A40FB0_1> node, Ptr<u32> name, u32 depth)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     *out = kEmptyStringRep + 0xCu;
     put(game, frame.at(0xA0u), name);   // the original spills a2 / a3 to the frame at entry
     put(game, frame.at(0xA4u), depth);

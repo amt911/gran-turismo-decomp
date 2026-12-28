@@ -31,7 +31,7 @@ enum class PairOrder {
 // a3's object method at +0x58 returns a 64-bit value; `compare` combines it with a0's +0x18/+0x1c pair and returns
 // another 64-bit value whose low word the order test turns into the bool, built at sp through 0x08A97A6C.
 u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 message, u32 compare, PairOrder order) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, a3);
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);
@@ -58,7 +58,7 @@ u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 me
 // slot (base + index/2 is the object), an even one the function itself. The result is built at sp+4 (int through
 // 0x08A85B1C or float through 0x08A87EEC) and both temporaries are released.
 u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder, u32 first, u32 builder, bool float_result) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 index = word(game, holder + 4u);
     const u32 offset = word(game, holder);
     call_address(game, first, {frame.at(0), a1, a2, a3});

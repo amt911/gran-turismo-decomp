@@ -15,7 +15,7 @@ using namespace structured;
 // a0 = object, f12/f13/f14 = three floats; gets three angles from 0x089010A0(object, 0) (third/second, second/first, third/first)
 // and returns in f0 -second/first when 0 < first, second < 0, third >= 0, else second/first when first < 0, second > 0, third <= 0, else 0.
 GT_FUNCTION(0x089010ECu, func_089010EC, Float, (Game &game, Ptr<Object_08900DE8> object, float first, float second, float third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float ratio_first = func_089010A0(game, object, 0u, third, second);
     const float ratio_second = func_089010A0(game, object, 0u, second, first);
     const float ratio_third = func_089010A0(game, object, 0u, third, first);
@@ -28,7 +28,7 @@ GT_FUNCTION(0x089010ECu, func_089010EC, Float, (Game &game, Ptr<Object_08900DE8>
 // a0 = object, a1 = delta: adds delta to the nonzero fields +0x14, +0x1C, +0x24 and +0xC, then calls 0x088FB578(field +0x14, delta)
 // word(+0x10) times when that count is positive. v0 is the last field value checked or the call's last result.
 GT_FUNCTION(0x08901498u, func_08901498, Void, (Game &game, Ptr<Object_08901498> object, u32 delta)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 value = object->f14;
     if (value != 0u) object->f14 = value + delta;
     value = object->f1C;

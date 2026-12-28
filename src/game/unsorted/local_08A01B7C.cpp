@@ -18,7 +18,7 @@ using namespace structured;
 // If `object` passes 0x08965CE8 and `child` passes 0x08966168, only 0x08968CCC(child, value) and 0x0896A8F8(child) run;
 // otherwise a qualifying child first gets its position (0x0896B7AC) applied through 0x0896A9C4.
 GT_FUNCTION(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<Object_08809BB0_1> value, Ptr<Object_08965BE0> child)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     VisibleRegisters visible(game);
     visible.set(0u, child);

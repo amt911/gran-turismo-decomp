@@ -47,7 +47,7 @@ using namespace st_08979C60;
 // When the flag at self + 0x198 is set, calls virtual +0xCC of each non-null object of the four at +0x19C
 // with (name, 1, value), where value is taken from the view 0x08977260 gives.
 GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 enabled = self->f198;
     if (enabled == 0u) return;
     const u32 view_slot = frame.at(0u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> 
 // List owner, index: an index below the count (virtual +0x1C8) erases that 40-byte element of the list at +0xA8.
 // Any other index appends a new item, built on the stack, at the end of the list.
 GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08BE5A78> list = address_of(self->fA8);
     if (signed_of(index) >= 0) {
         const u32 count = call_virtual(game, self, 0x1C8u, {self, index}).v0;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> 
 // Stores the shared value *value_at (weak reference) under the string key in the map at owner + 0x154, inserting
 // the key if it is missing. A key that already holds a live value is left alone.
 GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> owner, Ptr<Object_08808608> key, Ptr<Object_08808608> value_at)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_0897783C_object> offered = value_at->f0[0u];
     if (offered == 0u) return;
     const Ptr<Object_0896BF44> map = address_of(owner->f154);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> 
 // Re-points the weak reference at self + 0x50 to what 0x089A95D0 finds for source (only if 0x089BD4DC and 0x089AAC8C
 // agree). With no source, or nothing at word(self + 0x40) + 4, the reference is released and cleared.
 GT_FUNCTION(0x089AFE84u, func_089AFE84, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     bool linked = false;
     if (source != 0u) {
         const Ptr<Object_08808D54> link = self->f18.f28;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x089AFE84u, func_089AFE84, Void, (Game &game, Ptr<Object_08809BB0_1
 // Under the lock at 0x08CF4A04 (nothing if it is not taken): takes two handles of the owner. A handle is live when its
 // +4 is set; if the live ones differ, the first is reported, 0x089B0044 gets the second, and the second is reported.
 GT_FUNCTION(0x089B00BCu, func_089B00BC, Void, (Game &game, Ptr<Object_08809BB0_1> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08B3453C(game, 0x08CF4A04u) == 0u) return;
     const Ptr<Object_089F5948_2> first = func_089AA48C(game, pointer_cast<Object_089AA48C>(owner));
     if (first != 0u) gt_core_object_retain_weak(game, first);

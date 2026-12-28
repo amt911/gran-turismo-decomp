@@ -23,7 +23,7 @@ using namespace structured;
 // (destination, -, mode, object): copies the text carried by the holder in mode 0 (through the 0x1C field) or, in mode 1,
 // stores the result of the object's virtual +0x3C (word at object+0) into the holder's +0x1C; any other mode returns 1.
 GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08AB57E4_3> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 source = frame.at(4u);
         const u32 text = frame.at(8u);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 
 // (output): looks up the text 0x08AB61DC, builds a one-byte record from its character (0x08AB5EFC) and formats it into
 // `output` (0x08A6D2D4, copied via 0x08A5BAD8); the record's text is released at the end (v0 = that release's answer).
 GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 output, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(0xCu);
     const u32 record = frame.at(4u);
     const u32 text = frame.at(8u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
 // (self): 0x08B93CD8(self, a1, frame) runs, self+8 is cleared, 0x08BAFF30(self) runs unless the count at word(self)-4 is
 // negative; self+4 takes the (reloaded) word at self and 0x08AB836C(self) ends it (v0 = its answer).
 GT_FUNCTION(0x08AB85F0u, func_08AB85F0, Void, (Game &game, Ptr<Object_08AB85F0> self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), a1, frame.at(0u));
     u32 head = self->f0;
     self->f8 = 0u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AB85F0u, func_08AB85F0, Void, (Game &game, Ptr<Object_08AB85F0> 
 GT_FUNCTION(0x08ABA410u, func_08ABA410, Word, (Game &game, Ptr<u8> a0, u32 argument_1)) {
     u32 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08AD3C38(game, a0);
     }
     return func_08AD3CB0(game, value, argument_1);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08ABAF40u, func_08ABAF40, Word,
     Ptr<Object_08ABADE0_1> answer = 0u;
     const u32 flag = a3 & 0xFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (record->f4 != 0u) {
             return 0u;
         }
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08ABAFCCu, func_08ABAFCC, Word,
     Ptr<Object_08ABADE0_1> answer = 0u;
     const u32 flags = a4 & 0xFFu;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<Object_08ABAFCC_found> found = func_08AD3C5C(game, argument_2);
         if (found == 0u) {
             return 0u;

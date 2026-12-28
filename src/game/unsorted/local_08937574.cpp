@@ -18,7 +18,7 @@ namespace {
 // calls `install` with the stored object, the buffer and both answers; otherwise one name and `fallback`. The two functions
 // differ in the size, the two calls and the stored offset only.
 u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init, u32 store_offset, u32 name, u32 install, u32 fallback) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     func_08B7BB6C(game, frame.at(0u), self + 0xCu);
     const u32 table_entry = word(game, 0x08CDDE40u + index * 4u);
     func_08B7B9AC(game, frame.at(0u), table_entry);

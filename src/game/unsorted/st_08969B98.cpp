@@ -15,7 +15,7 @@ using namespace structured;
 // position; any other mode writes nothing. v0: 1 for mode 3 and others, else what the parent calls leave.
 GT_FUNCTION(0x08969B98u, func_08969B98, Word, (Game &game, Ptr<Object_08965BE0> layout, Ptr<float> x, Ptr<float> y, Ptr<float> w, Ptr<float> h)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x24u}});
     const u32 mode = func_08965BD4(game, pointer_cast<Object_08808D54>(layout));
     if (mode == 2u) {

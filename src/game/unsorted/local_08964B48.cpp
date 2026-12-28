@@ -57,7 +57,7 @@ float unit_channel(s32 value) {
 // Branches the compared routes may not take (checked against the asm by hand): the null reports, the count == 0 exit
 // and the slot-0x78-zero payload branch.
 GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Object_08964B48_2> holder)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     put(game, frame.at(0xB0u), holder);  // the delay slot of the mode test
     if (mode != 1u) {
         return 1u;

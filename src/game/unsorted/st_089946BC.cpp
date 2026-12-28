@@ -40,7 +40,7 @@ using namespace st_089946BC;
 // The shared body of 0x0899C884 and 0x0899C900: base constructor, vtable, weak-retained object at +0x20, then the members at +0x24 and +0x28.
 static u32 construct_linked_object_566(Game &game, u32 self, u32 a1, u32 target, u32 source, u32 last_source) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_089B9EA4(game, self, a1);
         put(game, self, 0x08CBCAB0u);
         put(game, self + 0x20u, target);
@@ -53,7 +53,7 @@ static u32 construct_linked_object_566(Game &game, u32 self, u32 a1, u32 target,
 // Constructor of the object in a0: base constructor, its two vtables, then the members at +0x118 and +0x11C from 0x08CF6ED8.
 GT_FUNCTION(0x089946BCu, func_089946BC, Void, (Game &game, Ptr<Object_08994660> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A02B98(game, pointer_cast<Object_08970758>(self));
         self->f0 = 0x08CC8EC0u;
         self->f38 = 0x08CC9118u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089946BCu, func_089946BC, Void, (Game &game, Ptr<Object_08994660> 
 // Destructor of the object in a0: its two vtables, the holders at +0x11C and +0x118, then the base destructor.
 GT_FUNCTION(0x08994DC4u, func_08994DC4, Word, (Game &game, Ptr<Object_08994660> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC8EC0u;
         self->f38 = 0x08CC9118u;
         gt_core_holder_destroy(game, self + 0x11Cu);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08994DC4u, func_08994DC4, Word, (Game &game, Ptr<Object_08994660> 
 
 // Constructor of the object in a0: base 0x089946BC, its two vtables, and the words at +0x120..+0x128 cleared.
 GT_FUNCTION(0x0899501Cu, func_0899501C, Word, (Game &game, Ptr<Object_08994FD4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089946BC(game, pointer_cast<Object_08994660>(self));
     self->f0 = 0x08CC9AE8u;
     self->f38 = 0x08CC9D40u;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0899501Cu, func_0899501C, Word, (Game &game, Ptr<Object_08994FD4> 
 // Sets up the object in a0: passes a temporary string (0x08CA4294) to its virtual +0x108, replaces the weak-held object at +0x38
 // with the one from 0x08994488, and registers two callback pairs.
 GT_FUNCTION(0x08995794u, func_08995794, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 string = frame.at(0x4u);
     const Ptr<Object_0880FA20_table> vtable = self->f0;
     const u32 method = vtable->f108;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08995794u, func_08995794, Word, (Game &game, Ptr<Object_08808D54> 
 // Waits until 0x0899639C(a0) returns 2, running 0x08B1A844 and 0x089C4558(1) between polls.
 GT_FUNCTION(0x089963ECu, func_089963EC, Word, (Game &game, Ptr<Object_0899639C> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     while ((result = func_0899639C(game, object)) != 2u) {
         func_08B1A844(game);
         func_089C4558(game, 1u);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089963ECu, func_089963EC, Word, (Game &game, Ptr<Object_0899639C> 
 
 // Returns the float at +0x18 of what 0x089952D8 gives for the word at a0+0x124, or 0 when the word or that result is null.
 GT_FUNCTION(0x089996B8u, func_089996B8, Float, (Game &game, Ptr<Object_089996B8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08808D54> handle = self->f124;
     if (handle == 0u || func_089952D8(game, handle) == 0u) {
         return 0.0f;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x089996B8u, func_089996B8, Float, (Game &game, Ptr<Object_089996B8>
 
 // Under the lock at 0x08CF45FC, returns the node at a0+0x138 if it exists and its word +4 is set, else 0.
 GT_FUNCTION(0x089999CCu, func_089999CC, Word, (Game &game, Ptr<Object_089999CC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, 0x08CF45FCu);
     const Ptr<Object_089999CC_result> node = self->f138;
     const Ptr<Object_089999CC_result> found = node != 0u && node->f4 != 0u ? node : nullptr;
@@ -148,7 +148,7 @@ GT_FUNCTION(0x089999CCu, func_089999CC, Word, (Game &game, Ptr<Object_089999CC> 
 
 // Constructor of the object in a0: base 0x089946BC, its two vtables, and the six halfwords at +0x120..+0x12A cleared.
 GT_FUNCTION(0x0899A984u, func_0899A984, Word, (Game &game, Ptr<Object_0899A930> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089946BC(game, pointer_cast<Object_08994660>(self));
     self->f0 = 0x08CC9138u;
     self->f38 = 0x08CC9390u;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 a0, u32 a1)) {
     if (a1 != 0xFFFFu) {
         return 0xFFFFu;
     }
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08A92114(game, 0x08CF4634u, 0x08CA45F4u, 0x130u, 0x0899A900u, 0x0899B490u, 0x0899A924u);
     result = func_0897D534(game, 0x08CF4624u, 0x08CA45F4u, 0x0899B204u, 0x0899B1C0u);
 

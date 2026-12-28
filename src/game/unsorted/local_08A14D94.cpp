@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> 
     constexpr u32 kEmptyText = 0x08CA9B30u;
     constexpr u32 kFormatText = 0x08CA9B40u;
     constexpr u32 kWorkerEntry = 0x08A14D6Cu;
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 registry_ref = frame.at(0xCu);
     const u32 handle_ref = frame.at(0x10u);
     const Ptr<u8> name = address_of(self->f10D);

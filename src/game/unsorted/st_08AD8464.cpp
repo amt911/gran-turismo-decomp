@@ -26,14 +26,14 @@ using namespace st_08AD8464;
 
 // Allocates a block descriptor for handle -1 (a = buffer, b = size, c = arg) and answers what 0x08ADA094 returns.
 GT_FUNCTION(0x08ADA488u, func_08ADA488, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08ADA094(game, 0xFFFFFFFFu, a0, a1, a2);
 }
 
 // Looks up the record for 0x08C90C4C with 0x08AD9E74; rounds its +0x1C up to a multiple of `step` and +0x20 less that
 // growth down to a multiple of `round`, storing step/round/aligned/base at +0x30/+0x34/+0x28/+0x2C.
 GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 a0, u32 step, u32 round)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADA094_source> record = func_08AD9E74(game, a0, 0x08C90C4Cu);
     if (record == 0u) return record;
     const u32 offset = record->f1C;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 a0, u32 step, u32
 // Copies `count` bytes from `source` into the buffer 0x08AD9E74 gives for (owner, 0x08C90CDC) in chunks (0x08ADA968 /
 // 0x08B79A88, reported with 0x08ADA778), setting the buffer's +0x15 byte after each chunk; answers the bytes copied.
 GT_FUNCTION(0x08ADABE0u, func_08ADABE0, Word, (Game &game, u32 owner, u32 source, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ADABE0_buffer> buffer = func_08AD9E74(game, owner, 0x08C90CDCu);
     if (buffer == 0u) return 0u;
     u32 done = 0u;

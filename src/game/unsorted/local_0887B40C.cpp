@@ -51,7 +51,7 @@ void assign_shared(Game &game, u32 destination, u32 source) {
 // (up on the new block, 0x08B8ED98-style release with the virtual slots 8/0xC on the old), then hands the vector to
 // self+0x10 (0x08B9A958), destroys the frame element and releases the vector (0x08B8FE44, 0x08B35254).
 GT_FUNCTION(0x0887B40Cu, func_0887B40C, Void, (Game &game, Ptr<Object_0887B060> self, u32 first, u32 second)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<Object_08B9A958> across_with = address_of(self->f10);
     func_08B9AB4C(game, frame.at(0x58u));
     func_08B9A958(game, across_with, frame.at(0x58u));

@@ -28,7 +28,7 @@ void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object,
 // a frame slot and `base(this, slot word, 0)` runs again; the slot is released with 0x08B61BC8.
 void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtable, u32 second_vtable, u32 base) {
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, first_vtable);
     put(game, self + 8u, 0u);
@@ -45,7 +45,7 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
 u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
     u32 result = 0u;
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, 0x08CDB7C0u);
     const u32 member = func_08B5C230(game);
@@ -61,7 +61,7 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
 // is called on the base, the member pointer at this+0x1C/+0x20 on its result, `parse(sp, result)` turns that into a frame
 // object, the slot is assigned from it when it is not the frame itself, and the frame object is released.
 u32 member_pair_call(Game &game, u32 self, u32 slot, u32 base_pointer, u32 parse) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = word(game, self + 0x18u);
     const u32 base = word(game, base_pointer);
     const u32 pointer = word(game, self + 0x14u);

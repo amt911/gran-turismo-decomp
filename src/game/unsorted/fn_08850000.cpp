@@ -17,7 +17,7 @@ using namespace structured;
 // 0x0885017C (a0 = output): resolves an object, copies its +0x248..+0x254 block into a 0x10-byte allocation, hands
 // it to 0x08A52AB8, then bumps the global counter at 0x08CE2CEC and returns its new value.
 GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &game, u32 out, Ptr<Object_0881BF5C_2> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     // The asm reaches this jal with $a1 still the incoming value (nothing writes it first), so pass it on explicitly.
     func_088547C4(game, sp + 4u, a1);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &gam
 // 0x088A6C68 give a value that 0x08B2B5E0 maps; 0x088A748C(object, mapped, value) and 0x08A44D9C(frame + 4, mapped, value, 1)
 // build a frame string that is copied into the slot (unless it is the slot) and released.
 GT_FUNCTION(0x08850684u, adhoc_init_04B808_getSettingData, Word, (Game &game, u32 slot, Ptr<Object_0881BF5C_2> a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_088547C4(game, frame.at(0), a1);
     const Ptr<Object_0881B068> handle = word(game, frame.at(0));
     if (handle == 0u) gt_core_null_object_check(game);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08850684u, adhoc_init_04B808_getSettingData, Word, (Game &game, u3
 // Script builtin: builds the engine data table of the car in `self_ref` into `result`. argv: use raw maxima (bool), two limits used
 // when it is false, two divisors (stored as reciprocals). Entries 0 and 1 are curves, entries 2..7 are float objects.
 GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self_ref, u32 argc, u32 argv)) {
-    Frame frame(game, 0x160u);
+    GT_FRAME(0x160u);
     const s32 given = static_cast<s32>(argc);
     const auto method = [&game, argv](u32 offset, u32 slot) {
         const Ptr<Object_08850C74_object> object = word(game, argv + offset);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
 
 // 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for func_08A87EEC(frame+0).
 GT_FUNCTION(0x088512FCu, adhoc_init_04B808_getGTPerformanceIndex, Word, (Game &game, u32 destination, Ptr<Object_0881BF5C_2> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_088547C4(game, temporary, a1);
     const Ptr<Object_0881B068> object = word(game, temporary);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x088512FCu, adhoc_init_04B808_getGTPerformanceIndex, Word, (Game &g
 }
 
 GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, u32 result, Ptr<Object_0881BF5C_2> self_ref)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 record_ref = frame.at(0x10u);
     func_088547C4(game, record_ref, self_ref);
     u32 record = word(game, record_ref);
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, 
 // both paths: the final release at 0x08852B94 is called with it when the assignment is skipped. The shared helper does
 // not model that a1, so this function keeps it explicitly.
 GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852AAC_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_
 // both paths: the final release at 0x08852C94 is called with it when the assignment is skipped. The shared helper does
 // not model that a1, so this function keeps it explicitly.
 GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852BB0_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);
@@ -319,7 +319,7 @@ GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_
 // The byte accessor of field +0x129, with the registers carried from call to call.
 GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852CB4_3> holder)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);
@@ -355,7 +355,7 @@ GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_
 // $a1 = [frame + 0] (the temporary) before `beq $s1, $sp`, so $a1 is that word at the final release (0x08A5B9EC)
 // whichever way the branch goes; it is set on the context here before the branch for the same reason.
 GT_FUNCTION(0x08852EBCu, func_08852EBC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852EBC_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

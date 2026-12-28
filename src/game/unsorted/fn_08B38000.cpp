@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B388FCu, func_08B388FC, Void, (Game &game, Ptr<Object_08B388FC> 
 
 GT_FUNCTION(0x08B38A14u, func_08B38A14, Word, (Game &game, Ptr<Object_08B388FC> a0)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         const Ptr<Object_08B388FC> self = a0;
         for (;;) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> 
 // 0x08B38CF0 (a0 = this): destructor. The two members at +0x1C and +0x14 go through 0x08C50CCC; the shared object at +0x10 loses
 // a reference (word +4) and, at zero, its virtual at +4 of the vtable runs with it. v0 = 0x08CD9428 (the vtable left in this).
 GT_FUNCTION(0x08B38CF0u, func_08B38CF0, Word, (Game &game, Ptr<Object_08B38CF0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDA928u;
     func_08C50CCC(game, address_of(self->f1C));
     func_08C50CCC(game, address_of(self->f14));
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08B39548u, func_08B39548, Void, (Game &game, Ptr<Object_08B39548> 
 // its count at +4 incremented). The previous referent, if any, is released (count at +4 decremented; at zero its vtable
 // slot +4 runs). Returns out.
 GT_FUNCTION(0x08B395ACu, func_08B395AC, Void, (Game &game, Ptr<Object_08B395AC> out, Ptr<Object_08B388FC>, Ptr<Object_08B395AC_2> holder, Ptr<Object_08B395AC_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
 
     const auto add_ref = [&game](Ptr<Object_08B395AC_obj_add_ref> obj) { obj->f4 += 1u; };
 
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08B395ACu, func_08B395AC, Void, (Game &game, Ptr<Object_08B395AC> 
 // its count is bumped and the vtable is 0x08CDA908; otherwise 0x08B388D4 reports the text 0x08CB55DC, and self gets vtable
 // 0x08CDA908 with a null owner. Both end by releasing the frame's object through 0x08C50CCC. Returns self.
 GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> self, Ptr<Object_08B388FC> object, Ptr<Object_08B39804_2> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f4 = value;
     object->f8.f0 = address_of(value->f0);
     const u32 status = func_08B39148(game, object);
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> 
 
 // 0x08B3A65C: helper(0x08CB5640, a0, a1, a3), then the tail call gets (a2, a3).
 GT_FUNCTION(0x08B3A65Cu, func_08B3A65C, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B3A5E8(game, 0x08CB5640u, first, second, fourth, a4, a5, a6, a7);
     frame.close();
     return func_08B3A584(game, third, fourth);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08B3A65Cu, func_08B3A65C, Word, (Game &game, u32 first, u32 second
 // 0x08B3A710 (a0 = an object, a1 = a word): builds a 0x80-byte block, asking 0x08B3DFD0 for 1 entry of 0x40 bytes at sp + 0x30 into it, adds
 // the object and a1 through 0x08B36358, releases the block with 0x08B3E06C and 0x08B3E028, and returns 0x08B36358's answer.
 GT_FUNCTION(0x08B3A710u, func_08B3A710, Word, (Game &game, u32 object, u32 value)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 block = frame.at(0u);
     func_08B3DFD0(game, block, 1u, frame.at(0x30u), 0x40u);
     const u32 answer = func_08B36358(game, block, object, value);

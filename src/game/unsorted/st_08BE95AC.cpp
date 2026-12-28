@@ -13,7 +13,7 @@ using namespace structured;
 // Takes the float argument (f12) and the value 0x0896A35C writes to the frame, as value = out * -0.5 + f12, then calls
 // 0x0896A9C4 on self (a0) with the frame slot holding value. Arguments: self in a0, a float in f12.
 GT_FUNCTION(0x08BE95ACu, func_08BE95AC, Void, (Game &game, u32 self, float input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 out = frame.at(0u);
     const u32 value = frame.at(0x10u);
     put_float(game, value, input);

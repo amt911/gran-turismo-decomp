@@ -88,7 +88,7 @@ using namespace st_0898EDC8;
 // Script attribute "flag / number" of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0
 // (the number at +0x16C when the flag at +0x168 is set, else -1); mode 1 sets it from the holder at a3 (negative clears).
 GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 found = frame.at(8u);
     if (mode == 0u) {
         func_0898E170(game, found, context);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context,
 // Script attribute, a float at +0x1EC of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0,
 // mode 1 sets it from the object in the holder at a3.
 GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 found = frame.at(4u);
         func_0898E170(game, found, context);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context,
 // Script attribute of the object found through 0x0898E170: mode (a2) 0 returns in the holder a0 the float that
 // 0x089833AC gives for its member at +0x130; mode 1 only calls slot +0x54 of the object in the holder at a3.
 GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 found = frame.at(4u);
         func_0898E170(game, found, context);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context,
 // Script attribute, a string at +0x160 of the object found through 0x0898E170: mode (a2) 0 returns it in the holder a0,
 // mode 1 sets it from the object in the holder at a3 and marks +0x1F4.
 GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode == 0u) {
         const u32 found = frame.at(0xCu);
         func_0898E170(game, found, context);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
 // Destructor of the object a0: releases its 128 strings at +0x228..+0x424, its two word vectors (+0x214, +0x1FC), the
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
 GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     self->f0 = 0x08CCC840u;
     self->f38.f0 = 0x08CCCA9Cu;
     const Ptr<Object_08808608> holder = address_of(self->f12C);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> 
 // Script attribute of the object found through 0x08994954: mode (a2) 0 returns the value of 0x089948A8 in the holder a0,
 // mode 1 makes a value from a3 (0x08A0EBB4) and stores it with 0x08994574.
 GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         const u32 found = frame.at(8u);
         func_08994954(game, found, context);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
 // Lays out the widget a0: if it has a child (+0x130), gives it a rectangle inside the parent's size (margins from the
 // child when 0x08A008BC is positive) and keeps the margins (+0x134, +0x138) and the size less the far ones (+0x144, +0x148).
 GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, Ptr<Object_089965F0> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 width = frame.at(0u);
     const u32 height = frame.at(4u);
     const u32 margins = frame.at(0x10u);
@@ -310,7 +310,7 @@ GT_FUNCTION(0x089965F0u, func_089965F0, Void, (Game &game, Ptr<Object_089965F0> 
 // Point of a cubic Bezier curve (de Casteljau): a0 = out pair, a1 = the four control points, f12 = t. Returns a0.
 GT_FUNCTION(0x08996A18u, func_08996A18, Void, (Game &game, u32 out, Ptr<Object_08995CB0> points, float t)) {
     const float inverse = 1.0f - t;
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 ab = frame.at(0x60u);
     const u32 bc = frame.at(0x68u);
     const u32 cd = frame.at(0x70u);

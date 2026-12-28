@@ -16,7 +16,7 @@ namespace {
 // Builds an object from the holder at self+0x60, fills it with item, value and self, and calls its 0xCC slot.
 // self, item and value are the three arguments; literal is the text used to create the object.
 u32 object_call(Game &game, u32 self, u32 item, u32 value, u32 literal) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if ((word(game, self + 0x60u) & 4u) == 0u) return 0u;
     const u32 first = frame.at(0x1Cu);
     const u32 second = frame.at(0x20u);

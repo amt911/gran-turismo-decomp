@@ -30,7 +30,7 @@ void drop_text(Game &game, u32 data) {
 // Loads the text named by the handle at `handle_address` through the object of 089C9C34, copies it into a new buffer
 // and leaves that buffer in the holder `destination`. Nothing happens when `count` is not positive.
 GT_FUNCTION(0x0897AD70u, MUpdateContext_loadHostFile, Void, (Game &game, u32 destination, u32, u32 count, Ptr<Object_0897AD70_3> handle_address)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (static_cast<s32>(count) <= 0) return;
     const u32 object_slot = frame.at(0xCu);
     func_089C9C34(game, object_slot);

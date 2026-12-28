@@ -15,7 +15,7 @@ using namespace structured;
 
 // Destructor: releases the shared block at +0x100, then destroys the owned members at +0x28, +0x20, +0x18, +0x10, +0x8 and +0.
 GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, Ptr<Object_0890B3D0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0890B3D0(game, self);
     release_block(game, self->f100);
     // Each element is destroyed through virtual slot 0 with the member word it came from.
@@ -39,7 +39,7 @@ GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, Ptr<Object_0890B3D0> 
 // string, hands its text to 0x08B61A80 with `out` and `flags`, releases the string and returns the converter's pair.
 GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64BB4_1> first_range, Ptr<Object_08C64BB4_2> second_range, u32 wide, Ptr<Object_08C61C54_3> format, Ptr<u32> flags,
                                                          Ptr<Object_08B61A80_1> out)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 first_position = first_range->f4;
     const u32 first_stream = first_range->f0;
     const u32 second_stream = second_range->f0;

@@ -13,7 +13,7 @@ namespace {
 // Takes a stream object and requests a record of `size` bytes through its virtual method at slot 0x10.
 // On a sentinel record it marks the stream's flags with bit 4; returns the stream.
 u32 stream_sentry(Game &game, u32 stream, u32 size, u32 third, u32 fourth, u32 fifth) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 table = word(game, stream);
     const u32 base = stream + word(game, table - 0xCu);
     if ((word(game, base + 0x14u) & 5u) != 0u) return stream;

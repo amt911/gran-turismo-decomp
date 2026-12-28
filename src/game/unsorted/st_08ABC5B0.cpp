@@ -76,7 +76,7 @@ GT_FUNCTION(0x08ABDFFCu, func_08ABDFFC, Void, (Game &game)) {
 // Initialises the structure at self with the value argument: sets its vtable and float field, clears the 16x4 word table at
 // self+0x1C, calls 0x08B28DCC, 0x08ABF694 and the heap lock on self+0x11C, fills each row's first word with value, then unlocks.
 GT_FUNCTION(0x08ABF30Cu, func_08ABF30C, Void, (Game &game, Ptr<Object_08869CCC_1> self, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CD6390u;
     self->f8 = 1.0f;
     self->f4 = 0u;

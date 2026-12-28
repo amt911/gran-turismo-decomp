@@ -43,7 +43,7 @@ using namespace st_08B87440;
 // Destructor: sets its own table, destroys the holder at +0x38, then sets the base table and tail-calls 0x08A7D4E4 on the object (a0).
 GT_FUNCTION(0x08B87440u, func_08B87440, Word, (Game &game, Ptr<Object_08A56884> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CB8400u;
         gt_core_holder_destroy(game, address_of(object->f38));
         object->f0 = 0x08CB7440u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B87440u, func_08B87440, Word, (Game &game, Ptr<Object_08A56884> 
 // Assigns source (a1) to the member at +0x100 of the object (a0): 0x089641C4, then the word at +0x10. Self-assignment is skipped.
 GT_FUNCTION(0x08B886C4u, func_08B886C4, Void, (Game &game, Ptr<Object_08969B48> a0, Ptr<Object_08B886C4_1> source)) {
     const Ptr<Object_08B886C4_member> member = a0 + 0x100u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (source != member) {
         func_089641C4(game, member, source);
         member->f10 = source->f10;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B886C4u, func_08B886C4, Void, (Game &game, Ptr<Object_08969B48> 
 GT_FUNCTION(0x08B88F00u, func_08B88F00, Void, (Game &game, Ptr<u32>, Ptr<Object_0880BEF8> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0880BEF8(game, object);
     }
     func_08B64654(game, object);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B88F00u, func_08B88F00, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Destructor of the object in a1: the holder at +0x2D8, the vectors of 32-byte (+0x23C) and 16-byte (+0x230) elements, then the object.
 GT_FUNCTION(0x08B896E4u, func_08B896E4, Void, (Game &game, Ptr<u32>, Ptr<Object_08B896E4_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (object == 0u) return;
     gt_core_holder_destroy(game, address_of(object->f2D8));
 
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B89DD4u, func_08B89DD4, Void, (Game &game, Ptr<Object_08B89DAC> 
 
 // Calls the function pointer at +4 of a0 with a2 as its first argument.
 GT_FUNCTION(0x08B8A624u, func_08B8A624, Word, (Game &game, Ptr<Object_08B8A624> functor, u32 a1, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_pointer(game, functor->f4, {value, a1}).v0;
 }
 

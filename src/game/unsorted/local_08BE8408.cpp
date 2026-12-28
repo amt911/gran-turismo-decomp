@@ -14,7 +14,7 @@ namespace {
 
 // Copies the 0x40-byte entries in [source, end) to destination, returning the destination after the last one.
 u32 copy_entry_range(Game &game, u32 source, u32 end, u32 destination) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (source != end) {
         do {
             if (destination != 0u) {

@@ -16,7 +16,7 @@ using namespace structured;
 // Copies the text a0 into a1 (limit a2), skipping leading characters accepted by the set t0 and stopping at one accepted
 // by t1 or a3, then trims trailing characters of set t0 from the copy. Returns the source past the next run of set t0.
 GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, Ptr<s8> source, Ptr<s8> dest, u32 limit, Ptr<u8> end_set, Ptr<u8> skip_set, Ptr<u8> abort_set)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
                                        {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     const auto in_set = [&](Ptr<u8> set, s32 character) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, Ptr<s8> source, Ptr<s
 // clears byte +0 of the selected records and returns 0.
 GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> a, u32 b)) {
     constexpr Ptr<Object_08AEC210_g> g = 0x08D41AD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     put(game, frame.at(0x0u), a);

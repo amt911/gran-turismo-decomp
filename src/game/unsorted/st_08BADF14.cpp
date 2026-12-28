@@ -33,7 +33,7 @@ GT_FUNCTION(0x08BADF14u, func_08BADF14, Word, (Game &game, Ptr<Object_08BADF14> 
 // Assigns the pooled handle *other (count at +0x10 raised when non-null) to *self, releasing the old one through
 // 0x08BB1F48's pool (0x08BB1D0C allocator, node at +0x1C, 0x08BB1FF0) when its count drops to zero. Returns self.
 GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> self, Ptr<Object_08BB2660_1> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08BB2660_head> incoming = other->f0;
     if (incoming != 0u) incoming->f10 += 1u;
     const Ptr<Object_08BB2660_head> old = self->f0;

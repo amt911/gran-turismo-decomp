@@ -33,7 +33,7 @@ void release_music_string(Game &game, u32 slot) {
 // Builds in `out` an array with one map per track of the MMusic object `script` names: "index" and five string keys
 // ("" for a null answer). `holder` holds the object that gives the name. Nothing when count <= 0.
 GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 script, u32 count, Ptr<Object_08A3BE8C_3> holder)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     put(game, frame.at(0x90u), out);  // the original keeps `out` here and reads it back at the end
     if (static_cast<s32>(count) <= 0) return;
     const u32 held = holder->f0;

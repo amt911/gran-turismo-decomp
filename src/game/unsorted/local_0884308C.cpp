@@ -18,7 +18,7 @@ using namespace structured;
 
 // Looks up the object for `source`, converts it, formats the string at +0x20 of the result and stores the text in the holder `out`.
 GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder_local = frame.at(0xCu);
     const u32 record = frame.at(4u);
     const u32 text = frame.at(8u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source))
 // Finds the node with the signed key at `key` in the tree of `self` (root at +8, leftmost at +0xC), creating it when absent.
 // Returns the node, and in the high word the frame word whose low byte says whether it was created.
 GT_FUNCTION(0x08B94DF8u, func_08B94DF8, DoubleWord, (Game &game, Ptr<Object_08B93AB0> self, Ptr<s32> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(self->f4);
     bool goes_left = true;

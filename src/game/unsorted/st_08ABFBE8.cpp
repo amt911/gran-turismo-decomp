@@ -67,7 +67,7 @@ GT_FUNCTION(0x08ABFC38u, func_08ABFC38, Word, (Game &game, Ptr<Object_08ABFC38> 
 // Constructor chain: stores the vtable word at self, runs 0x08AC00D8(self, a1, a2, a3) and 0x08B28BE0(self + 4), then tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08AC0124u, func_08AC0124, Void, (Game &game, Ptr<Object_08A1AA24> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
         self->f0 = 0x08CD6450u;
         func_08AC00D8(game, self);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AC0124u, func_08AC0124, Void, (Game &game, Ptr<Object_08A1AA24> 
 // Constructor: stores the vtable word at self, runs 0x08AC00D8(self), then tail-calls 0x08B28BE0(self + 4).
 GT_FUNCTION(0x08AC0160u, func_08AC0160, Void, (Game &game, Ptr<Object_08A1AA24> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
         self->f0 = 0x08CD6450u;
         func_08AC00D8(game, self);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AC0160u, func_08AC0160, Void, (Game &game, Ptr<Object_08A1AA24> 
 // Constructor: stores the vtable word at self, runs 0x08AC00D8(self), then tail-calls 0x08B28BE0(self + 4).
 GT_FUNCTION(0x08AC0194u, func_08AC0194, Void, (Game &game, Ptr<Object_08A1AA24> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
         self->f0 = 0x08CD6450u;
         func_08AC00D8(game, self);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AC0194u, func_08AC0194, Void, (Game &game, Ptr<Object_08A1AA24> 
 // Checks `holder` with 0x08B0C880; on success runs the table callback at +0x130 with the context at +0x134 (or returns -1),
 // releases the holder and returns the result.
 GT_FUNCTION(0x08AC0290u, func_08AC0290, Word, (Game &game, u32, Ptr<Object_08AC0290_1> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 12u}});
     const Ptr<Object_08AC0248_1> table = holder->f8;
     const u32 status = func_08B0C880(game, holder);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08AC0290u, func_08AC0290, Word, (Game &game, u32, Ptr<Object_08AC0
 // stores the answer at self+0x1C and returns 1 when it is >= 0.
 GT_FUNCTION(0x08AC03E0u, func_08AC03E0, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<u32> first, u32 second, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const Ptr<Object_08C3C65C> object = word(game, self->f8 + 0x54u);
     if (flag != 0u) {

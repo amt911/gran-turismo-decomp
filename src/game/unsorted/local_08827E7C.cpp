@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *names, const u32 *handlers, unsigned count) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A69B3C(game, frame.at(0u), text);
     const u32 p = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, p, frame.at(0u));
@@ -36,7 +36,7 @@ u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *n
 // func_08827E7C / func_08827F50 (out): the holder h (sp + 4) is filled by func_088248E4(h); o = h[0] (null: func_08A5BB7C(D_08C99B4C) runs first), s = o[0x14]; func_08A5B9EC(h); r = `convert`(s); func_08824774(sp + 8);
 // q = word at sp + 8 (null: func_08A5BB7C(D_08C9A1A8) runs first); func_08A52AB8(sp, q, r, -1, 0, 0); unless `out` is sp func_08A5BAD8(out, [sp]) copies; func_08A5B9EC(sp) and func_08A5B9EC(sp + 8) end it. v0 is the last call's.
 u32 convert_and_copy(Game &game, u32 out, u32 a1, u32 convert) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_088248E4(game, frame.at(4u), a1);
     const u32 holder_object = word(game, frame.at(4u));
     if (holder_object == 0u) (void)gt_core_null_object_check(game);

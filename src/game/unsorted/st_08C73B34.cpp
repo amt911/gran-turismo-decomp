@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C73F4Cu, func_08C73F4C, Word, (Game &game, Ptr<Object_08C73F4C> 
 // offset slot, zeroes +4, sets +0xAC to 0x08CDB088 and tail-calls 0x08B6543C on +0xAC.
 GT_FUNCTION(0x08C79828u, func_08C79828, Void, (Game &game, Ptr<Object_08C79828> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDC314u;
         self->fAC.f0 = 0x08CDC328u;
         func_08C786B4(game, address_of(self->f8));

@@ -38,7 +38,7 @@ GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, Ptr<Object
     u32 end_stream = a2->f0;
     u32 held = a1->f4;
     u32 end_held = a2->f4;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                   {21u, 0x44u}, {22u, 0x48u}, {23u, 0x4Cu}, {30u, 0x50u}, {31u, 0x54u}});
     put(game, frame.at(0x14u), state_argument);

@@ -27,7 +27,7 @@ using namespace structured;
 // and end caps when style+8 / style+4 are set and draws them, then finishes with 0x089A8C24 and virtual slot 0x154.
 GT_FUNCTION(0x089AC618u, func_089AC618, Void,
             (Game &game, Ptr<Object_08809BB0_1> drawer, Ptr<Object_089A90B4_1> points, u32 transform, Ptr<Object_089AC618_3> style, float count, float width, float end_length, float end_ratio, float start_length, float start_ratio)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const u32 binding = frame.at(0x18u);
     const u32 quad = frame.at(0x78u);
     put(game, frame.at(0xA8u), points);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
 // and `self[0x152]` is 1, a table-driven path when the scale at +0x170/+0x174 is positive, else the plain draw with the
 // second argument (t1) passed along. a2/a3 are forwarded to the draw helpers. v0 is the last call's.
 GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 count, u32 arg2, Ptr<Object_089C5148_3> arg3, Ptr<Object_089C5148_4> flags, u32 extra)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     if (signed_of(count) < 0) return;
     if (flags == 0u || self->f118 == 0u) {
         func_08B54FB8(game, 2u);

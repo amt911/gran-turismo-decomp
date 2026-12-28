@@ -14,7 +14,7 @@ using namespace structured;
 
 // (self, source): passes a retained copy of the counted pair at *source to func_0886BB40(base + 0x4238, ...) and releases it.
 GT_FUNCTION(0x0886A3A4u, func_0886A3A4, Word, (Game &game, Ptr<Object_0886A3A4> self, Ptr<Object_0886A3A4_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0886A3A4_base> base = self->f4;
     const u32 control = source->f4;
     put(game, frame.at(4u), control);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x0886A3A4u, func_0886A3A4, Word, (Game &game, Ptr<Object_0886A3A4> 
 // through func_08ADCF48 when transform is set, widens it with func_08B6EE80, converts the object's word +0xC with
 // func_08B71CE0 and combines the pairs with func_08B71720, answering that pair.
 GT_FUNCTION(0x08ADD1ECu, func_08ADD1EC, DoubleWord, (Game &game, u32 obj, u32 name, u32 lo_in, u32 hi_in, u32 map, u32 flags, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ADCF48> found = func_08ADBE98(game, obj, name, 0u);
     if (found == 0u) return pair(word(game, 0x08CB65D0u), word(game, 0x08CB65D4u));
     const u32 field = found->fC;

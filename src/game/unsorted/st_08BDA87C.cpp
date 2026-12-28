@@ -55,7 +55,7 @@ using namespace st_08BDA87C;
 // Heap sift: in the heap of a2 pairs at a0, walks the hole at index a1 down along the larger child (by string), then pushes
 // the pair at a3 up from there with 0x08BDA784. t0 is a comparator byte.
 GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> base, u32 top, u32 size, Ptr<Object_08BDA87C_3> pair, u32 a4)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}});
     u32 child = top * 2u + 2u;
     u32 hole = top;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> 
 // Erase of 0x60-byte records in the vector a0 (end at +4): assigns [a2, end) onto a1, finishes with 0x08BE59D4 and
 // pulls the end back by the erased bytes. Returns a1.
 GT_FUNCTION(0x08BE6244u, func_08BE6244, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE59D4> destination, u32 source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x18u), self);
     const Ptr<Object_08BE7730_1> end = self->f4;
     put(game, frame.at(0x10u), source);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BE6244u, func_08BE6244, Void, (Game &game, Ptr<Object_08BE6244> 
 // Adds an entry with the text a3 to the list of a0 before node a2. It is marked when flag a1 is set, a2 is the list end,
 // or the text sorts before the node's text. Returns the new 0x18-byte node.
 GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> owner, u32 flag, Ptr<Object_08BE9C90_2> node, Ptr<Object_08BE9C90_3> text_holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 list_end = owner + 4u;
     u32 mark = 1u;
     if (flag == 0u && node != list_end) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> 
 
 // One merge-sort pass: merges pairs of runs of a3 8-byte entries from [a0, a1) into a2 with 0x08BF9ECC, the last pair being shorter.
 GT_FUNCTION(0x08BF9FACu, func_08BF9FAC, Void, (Game &game, Ptr<Object_08BF93C8_4> position, Ptr<Object_08BF9C34_1> last, Ptr<Object_08BF9ECC_4> out, u32 step)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0x10u), step);
     const s32 pair = signed_of(step << 1);
     s32 count = signed_of(last - position) >> 3;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08BF9FACu, func_08BF9FAC, Void, (Game &game, Ptr<Object_08BF93C8_4
 // In-place merge of the sorted runs [a0, a1) (a3 entries) and [a1, a2) (t0 entries) of 8-byte entries {element, order}, by the
 // element's key at +0x134 and then by order: cut the longer run in half, rotate, merge the left part and loop on the right.
 GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> middle, Ptr<Object_08BF8FC0_1> last, u32 length1, u32 length2)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     for (;;) {
         put(game, frame.at(0u), last);
         if (length1 == 0u || length2 == 0u) return;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1
 // Inserts the text of holder a3 into the list of owner a0 next to node a2; the side is "before" when a1 is set, a2 is the
 // list's link, or the text compares lower than the node's. Gives back the new node.
 GT_FUNCTION(0x08C0DDF8u, func_08C0DDF8, Word, (Game &game, Ptr<Object_08C0DDF8> owner, u32 flag, Ptr<Object_08C0DDF8_2> position, Ptr<Object_08C0DDF8_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 link = owner + 4u;
     u32 before = 1u;
     if (flag == 0u && position != link) {

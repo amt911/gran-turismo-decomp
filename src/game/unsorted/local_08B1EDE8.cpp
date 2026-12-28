@@ -18,7 +18,7 @@ u32 mt_twist(u32 upper, u32 lower, u32 far, u32 seed0, u32 seed1) {
 } // namespace
 
 GT_FUNCTION(0x08B1EDE8u, func_08B1EDE8, Void, (Game &game, Ptr<Object_08B1EDE8> state)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 seed0 = word(game, 0x08C93344u);
     const u32 seed1 = word(game, 0x08C93348u);
     put(game, frame.at(0u), seed0);

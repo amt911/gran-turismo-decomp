@@ -48,7 +48,7 @@ using namespace st_089DD648_r232;
 GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_08809BB0_1> target)) {
     float scale = 0.0f;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         if (take_flag_r232(game, self + 0x1B8u) == 1u) {
             gt_libc_page_heap_heap_lock(game, 0x08CF5428u);
             func_089AB194(game, target, address_of(self->f134.f0[1u]), self + 0x13Cu);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089E0428u, func_089E0428, Void, (Game &game, Ptr<Object_08966878> 
 // Returns the object that 0x08C0919C gives for a0; when its field at +0x14 is zero, goes on into 0x08A08EF8(a0), v0 still the object.
 GT_FUNCTION(0x089E2EE4u, func_089E2EE4, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089E2EE4_object> object = func_08C0919C(game);
         if (object->f14 != 0u) return object;
     }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089E2EE4u, func_089E2EE4, Word, (Game &game, Ptr<Object_089E1F4C> 
 // Takes over up to `count` entries of `self`, walking its indices upwards from the current one (wrapping when flag 2 of +0x150
 // is set), then hands the entry reached to 0x089E7C4C. Returns 1 when it did, 0 when the walk ran out.
 GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<Object_0899AFCC> self, s32 remaining)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
     const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0 && index >= 0) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<Object_0899AFCC> 
 // Returns the object that 0x08C0C010 gives for a0; when its field at +0x14 is zero, goes on into 0x08A10154(a0), v0 still the object.
 GT_FUNCTION(0x089F6EF0u, func_089F6EF0, Word, (Game &game, Ptr<Object_089F6128> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089F6EF0_object> object = func_08C0C010(game);
         if (object->f14 != 0u) return object;
     }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x089F6EF0u, func_089F6EF0, Word, (Game &game, Ptr<Object_089F6128> 
 // Returns the object that 0x08C0C7A0 gives for a0; when its field at +0x14 is zero, goes on into 0x089D7D14(a0), v0 still the object.
 GT_FUNCTION(0x089F89E4u, func_089F89E4, Word, (Game &game, Ptr<Object_089F7908> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089F89E4_object> object = func_08C0C7A0(game);
         if (object->f14 != 0u) return object;
     }

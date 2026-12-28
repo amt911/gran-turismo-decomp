@@ -13,7 +13,7 @@ using namespace structured;
 // For each of the 32 words at the object's (a0) +0x84: when the word is not negative, calls 0x08ADBA04(word) and
 // stores -1 in it.
 GT_FUNCTION(0x08AD5834u, func_08AD5834, Void, (Game &game, Ptr<Object_08AD5834> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 index = 0u; index < 32u; ++index) {
         const u32 value = self->f84[index];
           // stays in v0 unless the callee changes it

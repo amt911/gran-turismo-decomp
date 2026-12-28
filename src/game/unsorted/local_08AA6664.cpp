@@ -20,7 +20,7 @@ namespace {
 // Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with func_08B28DCC,
 // clears +0x2C, +0x30 and +0x34, and returns what that call left in v0.
 u32 init_object(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, self, 0x08CD9350u);
     const u32 left = func_08B28DCC(game, self + 4u);
     put(game, self + 0x34u, 0u);
@@ -32,7 +32,7 @@ u32 init_object(Game &game, u32 self) {
 // Calls the virtual at `slot` of the object with a stack copy of the 5-byte record in the second argument.
 // Returns the callee's v0 and, as the high word, the frame word at +4 after the low byte of the callee's v1 was stored there.
 u64 finish_record_call(Game &game, u32 object, u32 record, u32 slot, u32 count, u32 extra, bool has_flags, u32 flags) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = word(game, object);
     const u32 tag = u8_at(game, record + 4u);
     const u32 head = word(game, record);
@@ -63,7 +63,7 @@ u64 call_with_record(Game &game, u32 object, u32 record, u32 slot, u32 count, u3
 // 0x08AA6664 (self = argument 0, key = argument 1): looks the key up through func_08C0DA48; on the header's branch it inserts
 // through func_08C0DEF8 and releases the string, otherwise it reads the found node's +0x14; then func_08AA5E90 runs. Returns self.
 GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<Object_08808608> key, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_0896BF44> member = address_of(self->f4);
     const u32 slot = frame.at(0xCu);
     const Ptr<Object_08AA6664_found> found = func_08C0DA48(game, member, key);

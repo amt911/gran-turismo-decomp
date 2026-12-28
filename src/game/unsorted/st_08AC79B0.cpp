@@ -42,7 +42,7 @@ GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, Ptr<Object_08ACA438> 
 // Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through
 // 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
 GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, Ptr<Object_08ACB910> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (func_08B319A4(game) == 0u) {
         const u32 locked = func_08B327AC(game, 0x08D69170u, 1u);
         if (locked == 0u) return 0u;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, Ptr<Object_08ACB910> 
 GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> self, u32 names)) {
     u32 lock;
     {
-        Frame frame(game, 0x140u);
+        GT_FRAME(0x140u);
         const u32 pointers = frame.at(0x0u);
         const u32 sizes = frame.at(0x20u);
         const Ptr<Object_08AD0C9C_vtable> vtable = self->f0;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
 // Looks up the entry at `index` in the 0x08D405FC table (word at +0x28 entries, base at +0x24, 0x58 bytes each);
 // answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
 GT_FUNCTION(0x08AD9E74u, func_08AD9E74, Word, (Game &game, u32 index, u32 complain)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AD9E74_table> table = 0x08D405FCu;
     if (signed_of(index) >= 0 && signed_of(table->f28 - 1u) >= signed_of(index)) {
         const Ptr<Object_08AD9E74_result> entry = table->f24 + index * 0x58u;

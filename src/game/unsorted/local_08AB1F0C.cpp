@@ -24,7 +24,7 @@ u32 trunc_w_s(float value) {
 GT_FUNCTION(0x08AB1F0Cu, func_08AB1F0C, Word, (Game &game, Ptr<Object_08AB1F0C> self, u32 out, u32, Ptr<Object_08AB1F0C_3> argv)) {
     constexpr u32 kAnswerSlot = 0x44u;
     constexpr float kTwoPow31 = 2147483648.0f;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(0u);
     const float base = static_cast<float>(static_cast<s32>(self->f14));
     const Ptr<Object_08AB1F0C_value> value = argv->f0;

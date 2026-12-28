@@ -28,7 +28,7 @@ using namespace structured;
 
 // Count of the object's entries from 0x089CDFC4, plus one when its word at +0x188 is set.
 GT_FUNCTION(0x089CE0F8u, func_089CE0F8, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 extra = object->fF0.f98 != 0u ? 1u : 0u;
     const u32 count = func_089CDFC4(game, object);
     return extra + count;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x089CE0F8u, func_089CE0F8, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // The entry count (0x089CE0F8) of the object, read under the lock at 0x08CF5134.
 GT_FUNCTION(0x089CE124u, func_089CE124, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
     const u32 count = func_089CE0F8(game, object);
     gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x089CE124u, func_089CE124, Word, (Game &game, Ptr<Object_0896E9F4_1
 // Turns (object, index) into a valid entry index or -1. With bit 2 of the flags at +0x14C the index wraps around the
 // count; otherwise it must be inside the list.
 GT_FUNCTION(0x089CE170u, func_089CE170, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 count = signed_of(func_089CDFC4(game, object));
     if (count <= 0) {
         return 0xFFFFFFFFu;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089CE170u, func_089CE170, Word, (Game &game, Ptr<Object_0896E9F4_1
 // Only in mode 3 (third argument): builds three temporary holders from the argument block (fourth argument) and passes
 // their values, with the result of the block object's virtual +0x3C, to 0x089CF330.
 GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089CF6D4_3> block)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode != 3u) {
         return 3u;
     }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 a1,
 // Steps the object's current index (+0x198) forward by up to `steps` usable entries and moves to the result with
 // 0x089CE914. Answers 1 when it moved, 0 otherwise.
 GT_FUNCTION(0x089CFAB8u, func_089CFAB8, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 steps)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 index = object->fF0.fA8;
     if (steps <= 0) {
         return 0u;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x089CFAB8u, func_089CFAB8, Word, (Game &game, Ptr<Object_0896E9F4_1
 // Only in mode 1 (third argument): makes a bool object from 0x089CFC00(value, the holder object's virtual +0x3C) and
 // stores it in the target holder (first argument). The fourth argument is the holder.
 GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target, u32 a1, u32 mode, Ptr<Object_089D1118_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 1u) {
         return 1u;
     }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target,
 // Mode (third argument) 0: formats the current value with 0x089CC8DC into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2EA8 with the current value.
 GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08808608> text)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 built = frame.at(0x0u);
     const u32 source = frame.at(0x4u);
     const u32 string = frame.at(0x8u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 
 // Mode (third argument) 0: formats the current value with 0x089CC908 into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2FB0 with the current value.
 GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08808608> text)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 built = frame.at(0x0u);
     const u32 source = frame.at(0x4u);
     const u32 string = frame.at(0x8u);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 
 // Sets up the object (first argument): sends it a formatted text through virtual +0x108, keeps a weak reference to the
 // handle of 0x08965418 at +0x38 and registers its handlers.
 GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CA6E2Cu, frame.at(0x1u));
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> 
 // Destructor of the object: sets its vtables, drops the reference of the string at +0x78 (unless it is the shared empty
 // one) and runs the base destructor 0x08A101F8.
 GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<Object_089D83B8> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 data = object->f78.f0[0u];
     object->f0 = 0x08CBCDE0u;
     const u32 header = data - 0xCu;
@@ -243,7 +243,7 @@ GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<Object_089D83B8> 
 // Value (+8) of the item at `index` (virtual +0x1D0). With the byte at +0x8C set the index counts from the end
 // (virtual +0x1C8 is the count) and the answer is whether the value is zero.
 GT_FUNCTION(0x089DA370u, func_089DA370, Word, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_089D842C_table> table = object->f0;
     const u32 reversed = object->f8C;
     const u32 getter = table->f1D0;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089DA370u, func_089DA370, Word, (Game &game, Ptr<Object_089D83F4> 
 // still empty, then sets the word at +0x1B8.
 GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<Object_0880E024_1> object, u32 a1)) {
     const u32 force = a1 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, 0x08CF5428u);
     if (force != 0u || object->f134.f8 == 0u) {
         const u32 text = object->f134.f0[0u];

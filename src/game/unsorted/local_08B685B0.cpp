@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
     Dbl answer{};
     bool to_sqrt = false;
     {
-        Frame frame(game, 0x90u);
+        GT_FRAME(0x90u);
         const auto load = [&](Ptr<Object_08B685B0_address_load> address) { return Dbl{address->f0, address->f4}; };
         const auto op2 = [&](u32 target, const Dbl &a, const Dbl &b) {
             const GuestResult r = call_address(game, target, {a.lo, a.hi, b.lo, b.hi});

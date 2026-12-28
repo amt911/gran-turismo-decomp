@@ -50,7 +50,7 @@ GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, Ptr<Object_0896E9F4_1
     u32 result = 0u;
     constexpr u32 lock = 0x08CF5134u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08A01C30(game, pointer_cast<Object_08A01C30>(object), target);
         if ((result = func_08968C38(game, pointer_cast<Object_08968C38>(object))) == 0u) return result;
         gt_libc_page_heap_heap_lock(game, lock);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, Ptr<Object_0896E9F4_1
     u32 flags = 0u;
     u32 index = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 previous = object->fF0.fA8;
         if (func_089CE03C(game, object, previous) != 0u) {
             const u32 pending = object->fF0.fB0;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, Ptr<Object_0896E9F4_1
 // the text from a1 and passes it to 089CF330.
 GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
     constexpr u32 lock = 0x08CF5134u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 made = func_089CE09C(game, first, second);
     func_08969188(game, object, 0x08CF6ED8u);
     if (made != 0u) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<Object_08808608> 
 // Takes the object of the local holder 089CD62C fills. Kind (a2) 0: assigns a text made from it to the holder a0. Kind 1:
 // the object behind *a3 writes a string (virtual +0xC) that 089CD344 stores in it. Other kinds do nothing.
 GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 a1, u32 kind, Ptr<Object_089D0BE0_3> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(0x10u);
     func_089CD62C(game, holder, a1);
     if (kind == 0u) {
@@ -174,7 +174,7 @@ GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 a1, u32 
 // Property accessor on the object 089CD62C supplies. Mode (a2) 0: reads it into the holder a0. Mode 1: stores the value
 // built from a3. Other modes only answer 1.
 GT_FUNCTION(0x089D30D4u, func_089D30D4, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_08808608> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0x4u);
     if (mode == 0u) {
         func_089CD62C(game, holder, a1);

@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     constexpr u32 kDebugFlags = 0x08CDFB3Cu;
     constexpr u32 kDebugContext = 0x08CDFB40u;
     constexpr u32 kDebugFile = 0x08C91F50u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     // Setting slots in the frame.
     const u32 list_count = frame.at(0x0u);
     const u32 stream_count = frame.at(0x4u);

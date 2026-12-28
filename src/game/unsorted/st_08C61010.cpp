@@ -45,7 +45,7 @@ using namespace st_08C61010;
 GT_FUNCTION(0x08C61010u, func_08C61010, DoubleWord,
             (Game &game, u32 self, Ptr<Object_08C61010_1> left_range, Ptr<Object_08C61010_2> right_range, Ptr<Object_08C5FBAC_3> locale, u32 flags, u32 extra_argument)) {
     constexpr u32 kEnd = 0xFFFFFFFFu;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u},
                                           {22u, 0x58u}, {23u, 0x5Cu}, {30u, 0x60u}, {31u, 0x64u}});
     put(game, frame.at(0x30u), flags);

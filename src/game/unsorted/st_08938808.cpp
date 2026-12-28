@@ -15,7 +15,7 @@ using namespace structured;
 // Sets the value a2 for key a1 in the object a0: 0x08939F4C locks, 0x0893A174 looks the key up; a found index runs
 // 0x0893A3DC, copies the value with 0x08B79A88 and commits with 0x0893A13C; 0x08939F54 unlocks. Returns 1 if it ran.
 GT_FUNCTION(0x0893A414u, func_0893A414, Word, (Game &game, Ptr<Object_08939F4C> object, u32 key, Ptr<Object_0880D054_2> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08939F4C(game, object);
     const u32 index = func_0893A174(game, object, key);
     u32 ran = 0u;

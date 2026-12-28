@@ -24,7 +24,7 @@ void release_string(Game &game, u32 slot) {
 
 // Reads one record from `data`; when its count is positive, builds a 0x7C-byte object for it and attaches it to the owner.
 void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u32)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 reader = frame.at(0x8u);
     func_08AB85F0(game, reader, data);
     const u32 name_index = func_08AB856C(game, reader);

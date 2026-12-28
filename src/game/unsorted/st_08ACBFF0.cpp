@@ -20,7 +20,7 @@ using namespace structured;
 // Initialises the object self (a0): sets byte +0x305, clears +0x306 and +0x304, builds a record {0, 0x08ACE964, self, 0x800},
 // gets an id from 0x08B2E314(3, 0) -> 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0x300.
 GT_FUNCTION(0x08ACCCB4u, func_08ACCCB4, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f305 = 1u;
     self->f306 = 0u;
     self->f304 = 0u;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08ACCCB4u, func_08ACCCB4, Void, (Game &game, Ptr<Object_08ACCB50> 
 // Per-slot update: the slot at base + 236 * index has a flag byte at +0x41D. When set, calls 0x08ACD4F0(base, slot + 0x334)
 // and 0x08ACD404(base, slot + 0x334) and clears the flag. v0 = 236 * index when nothing is done, else the last call's v0.
 GT_FUNCTION(0x08ACD55Cu, func_08ACD55C, Void, (Game &game, Ptr<Object_08ACCB50> base, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 offset = index * 236u;
     const Ptr<Object_08ACD55C_slot> slot = base + offset;
     const Ptr<Object_08ACD404_1> entry = address_of(slot->f334);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08ACD7F4u, func_08ACD7F4, Void, (Game &game, Ptr<Object_08ACCB50>,
     if (pending == 0u) return;
     u32 released;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self + 0x80u);
         put8(game, self + 0xD4u, 0u);
         gt_libc_page_heap_heap_unlock(game, self + 0x80u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08ACDC90u, func_08ACDC90, Void, (Game &game, Ptr<Object_08ACCB50> 
     if (u8_at(game, record + 0x4F5u) == 0u) {
         return;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08ACD8B4(game, base, entry);
     func_08B24278(game, word(game, record + 0x4C8u));
     func_08ACDC00(game, base, entry);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08ACDC90u, func_08ACDC90, Void, (Game &game, Ptr<Object_08ACCB50> 
 // Object self (a1): sets byte +0xD4, builds a record {0, 0x08ACDBF4, self, 0x2800}, gets an id via 0x08B2E314(3, 0) ->
 // 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0xD0.
 GT_FUNCTION(0x08ACEA1Cu, func_08ACEA1C, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACEA1C_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->fD4 = 1u;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0x2800u);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08ACEA1Cu, func_08ACEA1C, Void, (Game &game, Ptr<Object_08ACCB50>,
 // zeroes +0x300..+0x330, sets +0x510 = 4, +0x514 = -1, +0x518 = 0, releases +4/+0x18/+0x2C (0x08B2EEB8), calls
 // 0x08C7AD70() and clears word(self + 0x240). v0 = 0x08C7AD70's answer.
 GT_FUNCTION(0x08ACECFCu, func_08ACECFC, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CD6B28u;
     func_08B2EE10(game, address_of(self->f4), 2u, 0x300u);
     func_08B2EE10(game, address_of(self->f18), 2u, 0x303u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08ACECFCu, func_08ACECFC, Void, (Game &game, Ptr<Object_08ACCB50> 
 // name at +0x11 via 0x08B2DE38(buf, 0x20) and 0x08B37640(self + 0x11, 0x08CB49E0, buf); copies the 5 bytes at 0x08CB4A00
 // to self + 0x211. v0 = first four source bytes, v1 = the fifth.
 GT_FUNCTION(0x08AD04ACu, func_08AD04AC, Void, (Game &game, Ptr<Object_08AD04AC> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     self->f0 = 0xFFFFFFFEu;
     self->f428 = 1u;
     self->f420 = 1u;

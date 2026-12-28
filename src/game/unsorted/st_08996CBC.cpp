@@ -57,7 +57,7 @@ using namespace st_08996CBC;
 // and registers six pairs of 8-byte constants with 0x08BF3968.
 GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0899B224_table> table = object->f0;
     const u32 method = table->f108;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
 // Script setup of `object`: hands its virtual +0x108 a formatted name, replaces the handle at +0x38 with the one of 0x08973B48,
 // installs two handlers and registers one pair of 8-byte constants.
 GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 method = table->f108;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Stores into the holder `out` the object 0x0899C764 builds from the text at 0x08C8C454.
 GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(8u);
     const u32 name = frame.at(4u);
     const u32 result = frame.at(0xCu);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
 // Then always goes on to 0x0896EFAC(self, arg1, event).
 GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<Object_0899D044> self, u32 arg1, Ptr<Object_0899D540_2> event)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 item = event->f28;
         if (func_0899D3D8(game, self, item) != 0u || func_0899D48C(game, self, item) != 0u) {
             func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<Object_0899D044> 
 // Property accessor of bit 3 of the word at +0x13C of the object 0x0899DD60 finds: mode 0 stores it into the holder `out`
 // as an integer, mode 1 sets it from virtual +0x3C of the value in `values`. Other modes return 1.
 GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899F4C8_3> values)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 found = frame.at(4u);
     if (mode == 0u) {
         func_0899DD60(game, found, a1);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 a1, u32 
 // Getter of bit 4 of the word at +0x13C of the object 0x0899DD60 finds: with mode (argument 2) 0, stores it into the holder
 // `out` as an integer; any other mode does nothing.
 GT_FUNCTION(0x0899F5CCu, func_0899F5CC, Void, (Game &game, u32 out, u32 a1, u32 mode)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 0u) return;
     const u32 found = frame.at(4u);
     func_0899DD60(game, found, a1);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x0899F5CCu, func_0899F5CC, Void, (Game &game, u32 out, u32 a1, u32 
 // Notifies an object, refreshes three values when bit 4 of self + 0x13C is set, clears bit 3 and hands bit 2 to `other`;
 // with a listener at +0x164, calls its virtual +0xCC with a one-element list holding `other`.
 GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> self, Ptr<Object_08809BB0_1> other)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 found = frame.at(8u);
     func_08A36C3C(game, found);
     const Ptr<Object_08A34DA8> object = word(game, found);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
 // Asks the value `source` (virtual +8) to fill a record on the frame, frees the record's string and calls
 // 0x0899D5C0(self, the flag the callee wrote is zero).
 GT_FUNCTION(0x089A0610u, func_089A0610, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A0610_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 flag = frame.at(4u);
     const u32 record = frame.at(8u);
     const u32 empty = 0x08D74FD0u;

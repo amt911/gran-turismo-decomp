@@ -56,7 +56,7 @@ using namespace st_08C762D4;
 
 // Runs 0x08C7464C on the object (a0), then 0x08C75D90(object, source = a2); returns the object.
 GT_FUNCTION(0x08C76554u, func_08C76554, Word, (Game &game, u32 object, u32 a1, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     func_08C7464C(game, object, a1);
     func_08C75D90(game, object, source);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C76554u, func_08C76554, Word, (Game &game, u32 object, u32 a1, u
 // Constructor of the object at a0: installs its tables, builds the parts at +0xC and +0xB0 and tail calls 0x08B64654(object).
 GT_FUNCTION(0x08C78744u, func_08C78744, Void, (Game &game, Ptr<Object_08C553B0> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->f0 = 0x08CDC454u;
         object->fB0.f0 = 0x08CDC47Cu;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C78744u, func_08C78744, Void, (Game &game, Ptr<Object_08C553B0> 
 // setbuf(buffer = a0, area = a1, size = a2): only while no file is open. Records the area and its size, or size 1 for (0, 0).
 // Returns the buffer.
 GT_FUNCTION(0x08C78960u, func_08C78960, Word, (Game &game, Ptr<Object_08C78960> buffer, u32 area, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     if (func_08B61534(game, address_of(buffer->f24)) == 0u) {
         if (area != 0u) {
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08C78960u, func_08C78960, Word, (Game &game, Ptr<Object_08C78960> 
 // Stream constructor from a 4-word table record (object = a0, record = a1): installs the four words, builds the buffer at
 // +8 and attaches it to the base through 0x08C54A7C.
 GT_FUNCTION(0x08C792ECu, func_08C792EC, Word, (Game &game, Ptr<Object_08C792EC> object, Ptr<Object_08C792EC_1> record)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     const u32 second = record->f4;
     const u32 first = record->f0;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C792ECu, func_08C792EC, Word, (Game &game, Ptr<Object_08C792EC> 
 
 // Default constructor of a file stream (object = a0): base at +0xAC, buffer at +8.
 GT_FUNCTION(0x08C793C0u, func_08C793C0, Word, (Game &game, Ptr<Object_08C793C0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;

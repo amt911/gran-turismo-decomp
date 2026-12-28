@@ -15,7 +15,7 @@ using namespace structured;
 
 // Registers the script methods and properties of another object class; self is the object.
 GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name_string = frame.at(4u);
     const u32 base_setup = self->f0->f108;
     func_08B85EB8(game, name_string, 0x08C9B7B8u, frame.at(1u));
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Registers the script methods and properties of one object class after building its base name; self is the object.
 GT_FUNCTION(0x08A22E38u, func_08A22E38, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name_string = frame.at(4u);
     const u32 base_setup = self->f0->f108;
     func_08B85EB8(game, name_string, 0x08CAAA84u, frame.at(1u));

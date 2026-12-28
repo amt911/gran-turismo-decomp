@@ -32,7 +32,7 @@ using namespace st_088ED1EC;
 // +0xAC (destroy then free), the listener at +0x114 (virtual slot 4), and the three containers at +0x1C8, +0xEC and +0xC4.
 GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, Ptr<Object_088ED078> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC3970u;
         const Ptr<Object_088EEF20> buffer = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
         if (buffer != 0u) func_08B61FC0(game, buffer);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, Ptr<Object_088ED078> 
 // Counts the elements of source (0x088D46B8) that 0x088D4768 finds into a scratch slot and that 0x08B09C78 rejects;
 // returns 1 when every element found passes, 0 otherwise. The walk stops at the first element not found.
 GT_FUNCTION(0x088ED3F4u, func_088ED3F4, Void, (Game &game, u32, Ptr<Object_088D46B8> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const s32 count = static_cast<s32>(func_088D46B8(game, source));
     func_08B09F98(game, scratch);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088EEE98u, func_088EEE98, Word, (Game &game, Ptr<Object_088EEE98> 
 // memset), linked at owner+4; then tail-calls 0x08B28DCC(owner+8).
 GT_FUNCTION(0x088EEF20u, func_088EEF20, Void, (Game &game, Ptr<Object_088EEF20> owner)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08BB86E4> object = static_cast<u32>(func_08B62344(game, 0x3Cu));
         func_08B083E4(game, pointer_cast<Object_088A10B4>(object));
         object->f0 = 0x08CC3A20u;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x088EEF20u, func_088EEF20, Void, (Game &game, Ptr<Object_088EEF20> 
 GT_FUNCTION(0x088EEFC0u, func_088EEFC0, Word, (Game &game, Ptr<Object_088EEFC0> self)) {
     const u32 mutex = self + 8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
         const u32 buffer = self->f4;
         if (buffer != 0u) func_08B61FC0(game, buffer);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088EEFC0u, func_088EEFC0, Word, (Game &game, Ptr<Object_088EEFC0> 
 // self+0x280, returns 1, and tail-calls the unlock 0x08B3457C.
 GT_FUNCTION(0x088EF2C4u, func_088EF2C4, Void, (Game &game, Ptr<Object_088EF2C4> self, Ptr<Object_088DC180> source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self + 4u);
         u32 from = source;
         u32 to = self + 0x160u;

@@ -25,7 +25,7 @@ using namespace st_08B03F10;
 // (negative: none); each record whose halfword +2 is non-negative with bit 14 clear goes to 0x08B07F6C(self+0xC8, self, record,
 // f12); the next record is the signed halfword +4 index (negative ends the walk).
 GT_FUNCTION(0x08B03F10u, func_08B03F10, Void, (Game &game, Ptr<Object_08AFD994_1> self, float value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B03F10_list> list = self->f60.f40;
     const s32 first_index = s16_at(game, self + 0x98u);
     Ptr<Object_08B059D0_2> record = 0u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B03F10u, func_08B03F10, Void, (Game &game, Ptr<Object_08AFD994_1
 // (negative: none); a record whose halfword +2 is non-negative goes to 0x08B047D0(owner, object, that, record, extra), any
 // other to 0x08B046C0(owner, object, record, extra, extra); the next record is the signed halfword link +6.
 GT_FUNCTION(0x08B04A40u, func_08B04A40, Void, (Game &game, Ptr<Object_08B03CE4> owner, Ptr<Object_08B047D0_1> object, u32 extra)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 first = object->fEC;
     if (first < 0) return;
     const Ptr<Object_08B04A40_links> links = address_of(owner->f44);

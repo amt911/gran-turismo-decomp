@@ -46,7 +46,7 @@ void construct_element(Game &game, u32 destination, u32 source) {
 
 // 0x08864B60(a0 = state object, a1 = count, a2 + a3 = the words the first element is built from).
 GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 first_word, u32 second_word)) {
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     const Ptr<Object_08864B60_state> state = address_of(self->f44CC);
 
     // 0x089624FC(&state): the pair is already built (either pointer word set) -> nothing to do.

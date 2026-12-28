@@ -16,7 +16,7 @@ namespace {
 // +0x2C is dropped — a lock-free decrement of its count at +4; at zero its virtual +8, and when its count at +8 reaches zero too, its virtual +0xC —
 // the one at +0x24 (count at +8) runs its virtual +0xC. v0 ends at 0x08CC3000, as in the asm.
 u32 release_held_members(Game &game, u32 object, u32 first_vtable) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     // a lock-free decrement of the count at `at` (the asm's ll/sc loop): true when it reached zero
     auto release = [&](u32 at) {
         const u32 count = word(game, at);

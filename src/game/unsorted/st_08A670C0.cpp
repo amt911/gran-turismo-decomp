@@ -31,7 +31,7 @@ using namespace st_08A670C0;
 
 // Constructor: stores byte 0x26 at self+4 (clearing the other three bytes), sets vtable 0x08CD2E80, builds self+8 and clears self+0x14.
 GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4;
     self->f0 = 0x08CD2E80u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> 
 // Initialises the object (argument 0): formats a text (0x08CB0A24) into the frame slot, passes it to virtual +0x108,
 // releases the text, replaces the handle at +0x38 and registers five name/handler pairs and the four-argument pair 0x08CB0A58.
 GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB0A24u, frame.at(1u));
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> 
 // Constructor: formats 0x08CB0AC8 into the buffer at frame+4, calls the object's virtual +0x108 (object, text),
 // sets the +0x38 handle from 0x08A76A94 and registers four name/handler pairs and 0x08B8D51C(object, 0x08CB0AF0, 0x08A724B4, 0).
 GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB0AC8u, frame.at(1u));
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, Ptr<Object_08808D54> 
 // block builds a new 0x240-byte one for dst, copies the root chain (0x08C2605C) and sets its leftmost/rightmost links.
 // Returns dst.
 GT_FUNCTION(0x08A781D4u, func_08A781D4, Void, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (dst == src) {
         return;
     }
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A781D4u, func_08A781D4, Void, (Game &game, Ptr<Object_08A5B8B0> 
 // 0x08A83160(&temp, helper_slot, low, high), stores the temp into `self` unless it is the temp, then destroys it.
 // Arguments: self, helper_slot.
 GT_FUNCTION(0x08A78F54u, Object_toLong, Word, (Game &game, u32 self, Ptr<Object_08A78F54_1> helper_slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 helper = helper_slot->f0;
     if (helper == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, helper, 0x40u, {helper});

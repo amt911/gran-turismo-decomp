@@ -19,7 +19,7 @@ namespace {
 // returns the pair from the virtual call (zero when there is no object).
 u64 owner_slot_query(Game &game, u32 self, u32 slot) {
     const u32 owner = self + 0x2B0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, owner);
     const u32 object = word(game, self + 0x264u);
     u32 answer = 0u;
@@ -39,7 +39,7 @@ u64 owner_slot_query(Game &game, u32 self, u32 slot) {
 // method at slot 0 with the first object as the record; both pointers are cleared. Returns the second vtable.
 GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     self->f0 = 0x08CBF948u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088737EC> first_obj = self->fC;
     const u32 x = word(game, first_obj + 0x80u);
     if (x != 0u) {
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, Ptr<Object_0886FA90> 
 // Calls func_0890EFC0, then drops a reference on the object at +4; when the counts reach zero it calls the
 // dispose method (+8) and tail-calls destroy (+0xC) through the vtable.
 GT_FUNCTION(0x0890F078u, func_0890F078, Void, (Game &game, Ptr<Object_0890F078> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0890EFC0(game, pointer_cast<Object_0890EFC0>(self));
     const Ptr<Object_0890F078_object> object = self->f4;
     if (object == 0u) return;

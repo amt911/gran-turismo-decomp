@@ -38,7 +38,7 @@ using namespace st_08AE1280;
 // Arguments: listener, loop start, loop end (negative: none), table, count, start, length, flags pointer (bit 8 set on wrap). Returns the position.
 GT_FUNCTION(0x08AE1D6Cu, func_08AE1D6C, Word,
             (Game &game, u32 listener, u32 loop_start, u32 loop_end, Ptr<Object_08AE1D6C_3> table, s32 count, u32 position, s32 length, Ptr<u32> flags)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if ((loop_start | loop_end) == 0u) {
         loop_start = 0xFFFFFFFFu;
         loop_end = 0xFFFFFFFFu;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AE1D6Cu, func_08AE1D6C, Word,
 // Starts the sound of object a0: gets a channel (0x08AE69F4), sends it a start message built from the object's fields and
 // keeps the channel at +0x98 (-1 when none). Returns 1 on success, else 0; an object without a sound id is reported.
 GT_FUNCTION(0x08AE2714u, func_08AE2714, Word, (Game &game, Ptr<Object_08AE2670> object, u32, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const s32 sound = object->f22;
     object->f98 = 0xFFFFFFFFu;
     if (sound < 0) {
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AE2714u, func_08AE2714, Word, (Game &game, Ptr<Object_08AE2670> 
 // 0x08ADBE98 finds for object a0 (id at +0x12), else from the two halves of its word at +0x14.
 GT_FUNCTION(0x08AE29E4u, func_08AE29E4, Word, (Game &game, Ptr<Object_08AE29E4> object, Ptr<u32> size_out, Ptr<Object_08AE29E4_2> result_out, u32, u32, u32, u32, u32)) {
     u32 returned = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     *size_out = 0x10u;
     const s32 id = object->f12;
     Ptr<Object_08ADCF48> record = 0u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08AE29E4u, func_08AE29E4, Word, (Game &game, Ptr<Object_08AE29E4> 
 // their free lists (0x08AD8C18). Returns 1, or 0 after freeing what it had when an allocation fails.
 GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
     const Ptr<Object_08AE2D38_manager> manager = 0x08D40930u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_memset(game, pointer_cast<u8>(manager), 0u, 0x48u);
     func_08AD8960(game, config, 0x08C91484u, address_of(manager->f28), 0x20u);
     func_08AD8960(game, config, 0x08C91494u, address_of(manager->f40), 0x20u);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
 // Marks (+0x55) every voice whose group header or own fields match object a0's id and the keys a1, a2. Mode a3: 0 and 1
 // first send the voice message 11 or 8; any other mode only marks it.
 GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> object, u32 first_key, u32 second_key, s32 mode)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 head = word(game, 0x08D40938u);
     const Ptr<s16> info = object->f24;
     Ptr<Object_08AE430C_group> group = live_node_111(game.rt, game.ctx, head);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> 
 // Sends the message a1 (through 0x08AE85E8) to every voice of each group whose header has the same id (+0x12) as the
 // header of object a0.
 GT_FUNCTION(0x08AE4568u, func_08AE4568, Void, (Game &game, Ptr<Object_08AE3678> object, Ptr<Object_08AE4568_1> message)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 head = word(game, 0x08D40938u);
     const Ptr<Object_08AE3708_current_entry> parent = object->f10;
     Ptr<Object_08AE4568_group> group = live_node_111(game.rt, game.ctx, head);

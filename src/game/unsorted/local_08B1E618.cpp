@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, Ptr<u8> valu
     constexpr u32 kTable = 0x08D68AE8u;
     constexpr u32 kEnd = 0x08D68AECu;
     constexpr u32 kEmptyRep = 0x08D77498u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 key_string = frame.at(0x14u);
 
     gt_libc_page_heap_heap_lock(game, kMutex);

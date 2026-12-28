@@ -51,7 +51,7 @@ using namespace st_08820DF8;
 // (2, 3: a member's value; 4, 5: the +4 word; 0x20: the sub-record's name, +8/+0xC, optional data and +4).
 GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> record)) {
     u32 result = 0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if ((result = func_08820B14(game)) == 0u) return result;
     if ((result = func_08820AC0(game)) == 0u) return result;
     const u32 dump = frame.at(0x28u);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x0882944Cu, func_0882944C, Word, (Game &game)) {
 
 // Gets a value object from 0x088297A8, converts its content and hands it through 0x0885EE58 to 0x088936D4.
 GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     func_088297A8(game, holder, a1);
     const Ptr<Object_0881B068> object = word(game, holder);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u3
 
 // Gets the value object for the key in a1, converts its content and passes it to 0x0885E758 with two zeros.
 GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08829598(game, 0u);
     func_08829604(game, 0u);
     const u32 holder = frame.at(0u);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0882D3D8u, func_0882D3D8, Word, (Game &game)) {
 // Formats the text in a1 with the values of the six objects held in the array at a3 (only when a2 >= 6), then replaces
 // the holder in a0 with a new integer object of value 1.
 GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 destination, u32 text, s32 count, Ptr<u32> holders)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 6) return;
     const auto value_of = [&](u32 index) {
         const u32 object = holders[index];
@@ -273,7 +273,7 @@ GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 
 
 // Stores into the holder in a0 a new bool object made from what 0x08862BF8 says about the current value object.
 GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 source = frame.at(4u);
     func_088297A8(game, source, a1);
     const Ptr<Object_0881B068> object = word(game, source);
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &gam
 // Like 0x08833B90, but the flag comes from 0x088DE9CC applied to what 0x0885EDF8 returns; the source object is
 // destroyed last.
 GT_FUNCTION(0x08833CACu, MOrganizer_isOnline, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 source = frame.at(0u);
     const u32 result = frame.at(4u);
     func_088297A8(game, source, a1);

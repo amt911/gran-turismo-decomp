@@ -58,7 +58,7 @@ using namespace st_08A9C340;
 // One-time setup of the object (flag byte at +0x7C): runs the two hooks of every node of the list from 0x08A920E0, then builds
 // the holders at +0x34 and +0x38 and links them to the members at +0x3C and +0x40.
 GT_FUNCTION(0x08A9C340u, func_08A9C340, Word, (Game &game, Ptr<Object_08A9C340> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 ready = self->f7C;
     if (ready != 0u) {
         return ready;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A9C340u, func_08A9C340, Word, (Game &game, Ptr<Object_08A9C340> 
 // Builds a string in `out` from `source` and the string at `slot`; with an empty one, `out` gets the string at 0x08C8FA68.
 // Returns `out`.
 GT_FUNCTION(0x08A9CD70u, func_08A9CD70, Void, (Game &game, u32 out, Ptr<Object_08A9BE00> source, Ptr<u32> slot)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (word(game, *slot - 0xCu) == 0u) {
         func_08B85EB8(game, out, 0x08C8FA68u, frame.at(4u));
         return;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A9CD70u, func_08A9CD70, Void, (Game &game, u32 out, Ptr<Object_0
 // Teardown of an object set up once (flag byte at +0x7C): notifies the nodes of the list at +0x24, resets the holders at
 // +0x34..+0x40, +0x74 and +0x78, re-initialises the list at +0x2C and empties the tree at +0xC.
 GT_FUNCTION(0x08A9CEFCu, func_08A9CEFC, Void, (Game &game, Ptr<Object_08A9CEFC> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08A5B8B8(game);
     func_08A7BE84(game);
     const u32 ready = u8_at(game, object + 0x7Cu);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A9CEFCu, func_08A9CEFC, Void, (Game &game, Ptr<Object_08A9CEFC> 
 
 // Fills `out` with a value looked up for `input` (the global handle 0x08CF6ED8 when `input` is null). Returns `out`.
 GT_FUNCTION(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> out, u32 input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (input == 0u) {
         func_08A76AAC(game, out, 0x08CF6ED8u);
         return;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> 
 
 // Looks up the number named by `source` and writes it as a float to *out. Returns 1 when it was written, else 0.
 GT_FUNCTION(0x08AA027Cu, func_08AA027C, Void, (Game &game, Ptr<float> out, u32 source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(8u);
     func_08B85EB8(game, text, source, frame.at(1u));
     const u32 accepted = func_08A69530(game, text);
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08AA027Cu, func_08AA027C, Void, (Game &game, Ptr<float> out, u32 s
 // Sets up the holder `out` with a new object, names it with two strings through a record from 0x08AA0DAC and attaches that
 // record and a second new object to it. Returns `out`.
 GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<Object_08808608> out)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 record = frame.at(0x14u);
 
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);

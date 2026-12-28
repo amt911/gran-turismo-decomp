@@ -17,7 +17,7 @@ namespace {
 // Builds a 0x24-byte object from `text` through a temporary at sp+8, sets its table and the two word pairs (`first` at +0x14,
 // `second` at +0x1C), wraps it in a holder and hands that to `self`.
 void make_paired_object(Game &game, u32 self, u32 text, u32 first, u32 second, u32 table) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first_low = word(game, first);
     const u32 first_high = word(game, first + 4u);
     const u32 second_low = word(game, second);

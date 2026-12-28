@@ -46,7 +46,7 @@ GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 a0, u32 a1, s32 a
     const u32 out = a0;
     const u32 context = a1;
     const Ptr<Object_08835E1C_3> args = a3;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argc > 0) {
         const u32 holder = frame.at(8u);
         func_08835BD8(game, holder, context);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 a0, u32, s32 argc
     const u32 out = a0;
     const Ptr<Object_0881E0AC_3> args = a3;
     const Ptr<Object_08836124_4> target = a4;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 array = frame.at(8u);
     if (argc > 0) {
         func_08A98674(game, array, args);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 coun
     const u32 out = a0;
     const Ptr<Object_08836FD4_3> source = a3;
     const Ptr<Object_08836FD4_4> number = a4;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
         const u32 object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 coun
 // With at least three arguments: looks up the numbers of the first two strings and hands them, with the float of the third
 // object, to 0x089107A0. Arguments: -, argc, args.
 GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, Ptr<Object_0883728C_2> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc < 3) return;
 
     const u32 first_text = frame.at(4u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, Ptr<Ob
 GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 a1, s32 argc, Ptr<Object_088381F8_3> a3)) {
     const u32 context = a1;
     const Ptr<Object_088381F8_3> args = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc <= 0) return argc < 2 ? 1u : 0u;
 
     u32 flag = 0u;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 a1, 
 GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<Object_08837438> a0, u32 a1)) {
     const Ptr<Object_08837438> out = a0;
     const u32 input = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 index = frame.at(0u);
     const u32 result = frame.at(4u);
     const u32 list = frame.at(8u);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<Object_08837438> 
 GT_FUNCTION(0x0883932Cu, func_0883932C, Word, (Game &game, u32 a0, u32 a1)) {
     const u32 out = a0;
     const u32 input = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     func_08838FBC(game, holder, input);
     const Ptr<Object_08838DC4> descriptor = word(game, holder);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object
     const Ptr<Object_0883B6D4_1> slot = a1;
     const Ptr<Object_0883B6D4_2> second = a2;
     const Ptr<Object_0883B6D4_3> third = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
 
     const u32 value = slot->f0;
@@ -290,7 +290,7 @@ GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object
 GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 a0, s32 count, Ptr<Object_0883BD4C_2> a2)) {
     const u32 out = a0;
     const Ptr<Object_0883BD4C_2> slot = a2;
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     if (count <= 0) {
           // the upper half of the address of the name's initial text
         return;
@@ -323,7 +323,7 @@ GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 a0, 
 // Puts in `out` an array with one integer object per car label; an entry whose name 0x0893119C cannot give is left as made.
 // Argument: out.
 GT_FUNCTION(0x0883BE74u, MSpecDB_getCarCodeList, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 value = frame.at(0u);
     const u32 array = frame.at(4u);
     const s32 count = signed_of(SpecDB_get_car_label_count(game));

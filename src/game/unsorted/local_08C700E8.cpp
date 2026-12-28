@@ -13,7 +13,7 @@ namespace {
 
 // Destructor of a stream sentry: flushes a unit-buffered stream and marks it bad when the flush fails.
 u32 destroy_sentry(Game &game, u32 sentry) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 stream = word(game, sentry + 4u);
     const u32 offset = word(game, word(game, stream) - 0xCu);
     const u32 unit_buffered = word(game, stream + offset + 0xCu) & 0x2000u;

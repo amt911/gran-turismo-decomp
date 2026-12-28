@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 context, u32 a4, Ptr<Object_08865F04_2> owner, u32 a6)) {
     const u32 entry_offset = a2 * 32u;
     const u32 mode = a6 & 0xFFu;
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 parameter = frame.at(0x0u);
     const u32 item = frame.at(0x8u);
     // Spill slots: the calls may change them, so they are read back from the frame.

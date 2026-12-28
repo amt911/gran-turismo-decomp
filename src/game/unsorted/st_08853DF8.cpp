@@ -62,7 +62,7 @@ using namespace st_08853DF8;
 // (output, key, count, object_pointer): with count > 0 looks the object up in the key's entry, by number or by text
 // according to its class, and gives `output` a bool object with the answer (false for a null object).
 GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output, Ptr<Object_0881BF5C_2> key, s32 count, Ptr<Object_08855990_3> object_pointer)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
     const u32 object = object_pointer->f0;
     if (object == 0u) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
 
 // (output, key): gives `output` a two-element list holding the front and rear tire categories of the key's entry.
 GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32 output, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 front = frame.at(0xCu);
     const u32 rear = frame.at(0x10u);
     const u32 list = frame.at(0x14u);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32
 
 // (output, key): gives `output` a string object with the weight of the key's entry, formatted into a text.
 GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 output, Ptr<Object_0881BF5C_2> key)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 buffer = frame.at(0x10u);
     const u32 holder = frame.at(0xCu);
     const u32 text = frame.at(4u);

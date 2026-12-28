@@ -16,7 +16,7 @@ namespace {
 // Shared body of adhoc find / rfind: takes the strings of the first argument and of the first element of `arguments` (and, with two or more
 // arguments, a position from the second one), searches, and leaves the position (-1 without arguments) as an integer object in `result`.
 static u32 scan_pair(Game &game, u32 result, u32 subject, u32 count, u32 arguments) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 number = frame.at(0x4u);
     const u32 subject_text = frame.at(0x8u);
     const u32 pattern_text = frame.at(0xCu);

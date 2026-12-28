@@ -26,7 +26,7 @@ using namespace gt::game::natives;
 // Arguments: result holder, self holder, argument count and argument array.
 GT_FUNCTION(0x08A9B05Cu, Array_resize, Void, (Game &game, u32 result, Ptr<Object_0881E0AC_3> self, u32 argc, Ptr<u32> argv)) {
     constexpr u32 kElements = 0x14u;  // std::vector<holder>: begin, end, capacity
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc == 0u) {
         const u32 array = frame.at(0x8u);
         func_08A98674(game, array, self);

@@ -52,7 +52,7 @@ GT_FUNCTION(0x0894F1A0u, func_0894F1A0, Float, (Game &game, u32 a0)) {
 // at +0x24 and +0x28 are computed again from source bytes 0 and 1.
 GT_FUNCTION(0x0894F1C8u, func_0894F1C8, Void, (Game &game, Ptr<Object_08945630> record, Ptr<u8> source, u32 a2)) {
     const u32 keep = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float hundredth = float_of(0x3C23D70Au);
     const float tenth = float_of(0x3DCCCCCDu);
     const auto number = [&](u32 offset) { return static_cast<float>(signed_of(source[offset])); };

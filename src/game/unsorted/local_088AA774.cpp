@@ -24,7 +24,7 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 
 GT_FUNCTION(0x088AA774u, func_088AA774, Void,
             (Game &game, Ptr<Object_0889C2C0_2> object, u32 a1, float scale_x, float scale_y, float scale_z, float scale_w)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 position_slot = frame.at(0x10u);
     put(game, position_slot, a1);
     const Ptr<Object_088AA6D8_member> record = object->f4C;

@@ -35,7 +35,7 @@ struct GuardedInit {
 
 u32 guarded_init(Game &game, u32 self, const GuardedInit &spec) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (spec.base != 0u) call_address(game, spec.base, {self});
     put(game, self, spec.vtable);
     if (spec.zero_second) put(game, self + 4u, 0u);
@@ -62,7 +62,7 @@ struct SingletonSpec {
 };
 
 u32 singleton_join(Game &game, u32 self, const SingletonSpec &spec) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (word(game, spec.slot) == 0u) {
         const u32 block = func_08A5BC20(game, spec.size, 4u);
         call_address(game, spec.inner, {block});

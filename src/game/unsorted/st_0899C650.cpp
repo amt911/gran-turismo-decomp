@@ -28,7 +28,7 @@ GT_FUNCTION(0x0899C650u, func_0899C650, Word, (Game &game)) {
 
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
 GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0897006C(game, pointer_cast<Object_08808D54>(self), a1, a2);
     func_0899D0D0(game, pointer_cast<Object_0899D06C>(self), self->f120);
     func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0899D8B8u, func_0899D8B8, Word, (Game &game)) {
 // If the record from 0x08BF4318() has its word at +0x14 set, returns it; otherwise tail-calls 0x08A0E050(self).
 GT_FUNCTION(0x0899E1A8u, func_0899E1A8, Word, (Game &game, Ptr<Object_0899D044> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0899E1A8_answer> answer = func_08BF4318(game);
         if (answer->f14 != 0u) return answer;
     }
@@ -59,7 +59,7 @@ GT_FUNCTION(0x0899E65Cu, func_0899E65C, Word, (Game &game)) {
 // hands argument (a1) to the object at owner+0x160 and runs 0x089AA910, 0x089AF5E8 and 0x089AB114 on it; copies the float
 // at owner+0x120 to owner+0x150 (also the returned f0) and sets the flags at owner+0x13C.
 GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<Object_0899D044> owner, Ptr<Object_08809BB0_1> argument_value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 cursor = frame.at(8u);
     if (func_0899D044(game, owner) != 0u) {
         if (func_0899D3CC(game, owner) != 0u) {
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<Object_0899D044> 
 
 // If bit 3 of owner's flags at +0x13C is set, sets bit 4 and calls 0x0899FD68, returning 2; otherwise returns 0.
 GT_FUNCTION(0x089A0120u, func_089A0120, Word, (Game &game, Ptr<Object_0899D044> owner, Ptr<Object_08809BB0_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flags = owner->f13C;
     u32 result = 0u;
     if ((flags & 8u) != 0u) {
@@ -139,7 +139,7 @@ GT_FUNCTION(0x089A0BB4u, func_089A0BB4, Float, (Game &game, Ptr<Object_089A0BB4>
 // If the record from 0x08BF4B68() has its word at +0x14 set, returns it; otherwise tail-calls 0x089D7D14(self).
 GT_FUNCTION(0x089A1584u, func_089A1584, Word, (Game &game, Ptr<Object_089A0774> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089A1584_answer> answer = func_08BF4B68(game);
         if (answer->f14 != 0u) return answer;
     }
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089A1628u, func_089A1628, Word, (Game &game, Ptr<Object_089A0710> 
     Ptr<Object_089A1628_record> result = 0u;
     u32 record;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         record = func_08BF4BE8(game);
     }
     result = record;

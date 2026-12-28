@@ -45,7 +45,7 @@ u32 word_unaligned(Runtime &rt, u32 address) {
 } // namespace
 
 GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> self, u32 first_argument, u32 second_argument)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (func_0888FC28(game, first_argument) == 0u) {
         return 0u;
     }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
 
 GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 make = table->f108;  // the slot, read before the call (its delay slot)
     func_08B85EB8(game, frame.at(4u), 0x08CAC3BCu, frame.at(1u));

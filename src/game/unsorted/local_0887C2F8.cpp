@@ -33,7 +33,7 @@ u32 sext(u32 value, unsigned bits) {
 }
 
 u32 extract_value(Game &game, u32 stream, u32 tag) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
     const u32 value_slot = frame.at(4u);
     const u32 descriptor = frame.at(8u);
@@ -60,7 +60,7 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
 // answer from a1, a1 itself and the value at *a2 (the count re-read each time), then answers count + 1 and bumps the
 // halfword. At the limit it answers 0.
 GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, Ptr<Object_0887C2BC> object, Ptr<Object_0887C2F8_1> argument1, Ptr<u32> argument2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 index = sext(object->f366, 16);
     if (static_cast<s32>(index) >= 0x30) {
         return 0u;

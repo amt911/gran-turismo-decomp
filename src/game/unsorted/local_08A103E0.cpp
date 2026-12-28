@@ -23,7 +23,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 } // namespace
 
 GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A103E0_object> object = produce(game, 0x08A0FD80u, frame.at(0u), 0x08CA97A4u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 a0, u32)) {
 }
 
 GT_FUNCTION(0x08A358F0u, MSound_isPlayingStream, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A34F08> object = produce(game, 0x08A354ECu, frame.at(0u), 0x08CACF04u);

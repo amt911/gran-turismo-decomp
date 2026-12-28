@@ -14,7 +14,7 @@ using namespace structured;
 // MManager.registerClass(class): with exactly one argument, registers it. `self` is the script object of the manager.
 GT_FUNCTION(0x089C7EC0u, MManager_registerClass, Void, (Game &game, u32, u32 self, u32 argc, u32 argument)) {
     if (argc != 1u) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 manager_holder = frame.at(0x0u);
     const u32 class_holder = frame.at(0x4u);
     func_089C5850(game, manager_holder, self);

@@ -26,7 +26,7 @@ using namespace structured;
 // Releases the loaded model's buffers, slot and +0x8; returns 0 when nothing is loaded.
 GT_FUNCTION(0x088A8420u, func_088A8420, Word, (Game &game, Ptr<Object_088A8420> self)) {
     if (self->f8 == 0u) return 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = self->f14;
     const u32 second = self->f18;
     const u32 third = self->f1C;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> 
     const u32 text = self->f78.f0[0u];
     self->f0 = 0x08CBCDE0u;
     self->f38 = 0x08CBCFCCu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 rep = text - 12u;
     if (rep != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, rep);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> 
 
 // Initializes the header fields of self and constructs two 16-byte entries at +4 and +0x14.
 GT_FUNCTION(0x08AD7D5Cu, func_08AD7D5C, Word, (Game &game, Ptr<Object_08AD7CC0> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CD6FC8u;
     self->f2C = 0xC8u;
     self->f38 = 1.0f;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AD7D5Cu, func_08AD7D5C, Word, (Game &game, Ptr<Object_08AD7CC0> 
 
 // Calls func_08B0CDC8(self), then initializes the object's vtable and fields; returns 0x08D4F8A8.
 GT_FUNCTION(0x08B15C30u, func_08B15C30, Word, (Game &game, Ptr<Object_08B15934> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B0CDC8(game, pointer_cast<Object_08B0C23C>(self));
     self->f18 = 0x08B15FC0u;
     self->f0 = 0x08CD9070u;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B15C30u, func_08B15C30, Word, (Game &game, Ptr<Object_08B15934> 
 // Moves a reference from *source_slot into *out, releasing the previous reference through its vtable.
 GT_FUNCTION(0x08BC1240u, func_08BC1240, Word, (Game &game, u32, Ptr<Object_08BC1240_1> out, Ptr<Object_08BC1240_2> source_slot)) {
     const u32 source = source_slot->f0;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 value = 0u;
     if (source != 0u) value = call_virtual(game, source, 0xCu, {source, 0u}).v0;
     const u32 previous = out->f0;

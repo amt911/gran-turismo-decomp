@@ -59,7 +59,7 @@ using namespace st_08840390;
 
 // Builds one entry per tuner into the list of a new table and assigns the table to the holder `object`.
 GT_FUNCTION(0x08840390u, MSpecDB_getTunerLabelList, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const u32 flag = frame.at(1u);
     const u32 name = frame.at(4u);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08840390u, MSpecDB_getTunerLabelList, Word, (Game &game, u32 objec
 
 // Like 0x08840390, but each entry of the new list is a pair: the tuner's name and its id. The list goes to the holder `object`.
 GT_FUNCTION(0x088404F4u, MSpecDB_getTunerLabelListPair, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const u32 flag = frame.at(1u);
     const u32 id_value = frame.at(4u);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088404F4u, MSpecDB_getTunerLabelListPair, Word, (Game &game, u32 o
 // With `count` above 0, loads the two records named after the number of `value` and assigns to the holder `destination` an
 // integer object taken from the second one (0 when either record reports an error).
 GT_FUNCTION(0x08840A0Cu, MSpecDB_getCourseLayoutCount, Void, (Game &game, u32 destination, s32 count, u32 value)) {
-    Frame frame(game, 0x230u);
+    GT_FRAME(0x230u);
     if (count <= 0) return;
     const u64 key = func_0883B950(game, value);
     const u32 number = func_089312DC(game, static_cast<u32>(key), static_cast<u32>(key >> 32));
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08840A0Cu, MSpecDB_getCourseLayoutCount, Void, (Game &game, u32 de
 // With `count` above 0, counts the car labels that equal the name the object in `*source` gives, and assigns that number to
 // the holder `object`.
 GT_FUNCTION(0x08840D84u, MSpecDB_getTunerCarLabelCount, Void, (Game &game, u32 object, s32 count, Ptr<Object_08840D84_2> source)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (count <= 0) return;
     const u32 scratch = frame.at(0u);
     const u32 result = frame.at(4u);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08840D84u, MSpecDB_getTunerCarLabelCount, Void, (Game &game, u32 o
 // With `count` above 0, combines a key made from `request` with what the first one or two objects of `items` answer, and
 // assigns what 0x08857EE4 makes of it to the holder `output`.
 GT_FUNCTION(0x088423B8u, MReplayInfo_getCarParameter, Void, (Game &game, u32 output, u32 request, s32 count, Ptr<Object_088423B8_3> items)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 holder = frame.at(0u);
     const u32 source = frame.at(4u);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x088423B8u, MReplayInfo_getCarParameter, Void, (Game &game, u32 out
 // With `count` above 0, looks `key` up and assigns to the holder `result` a bool object: true only when the match was
 // absent from the key's data and `name` was applied to it.
 GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &game, u32 result, u32 name, s32 count, u32 key)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (count <= 0) return;
     const u32 holder = frame.at(0x10u);
     const u32 table = frame.at(0x14u);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
 
 // Makes a 0x1C-byte object from `value` with 0x08844478 and hands it to the holder `output` through 0x08A76AB4.
 GT_FUNCTION(0x08844530u, func_08844530, Void, (Game &game, Ptr<Object_08808608> output, Ptr<Object_08844478_1> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08843B00> block = func_08A5BC20(game, 0x1Cu, 4u);
     func_08844478(game, block, value);
     put(game, frame.at(0u), block);

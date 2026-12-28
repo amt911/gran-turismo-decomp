@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B088F0u, func_08B088F0, Void, (Game &game, Ptr<Object_08B088F0> 
 // Allocates a 0x1AC-byte block with 0x08B62344, initialises block+0x10 with 0x08B09F98, stores it at *this and tail-calls 0x08B08AE0(this).
 GT_FUNCTION(0x08B09220u, func_08B09220, Word, (Game &game, Ptr<Object_08B08AE0> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B08AE0_object> block = static_cast<u32>(func_08B62344(game, 0x1ACu));
         func_08B09F98(game, address_of(block->f10));
         self->f0 = block;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B09298u, func_08B09298, Word, (Game &game, u32 to, u32 from)) {
 // then tail-calls 0x08B3457C(0x08D47420).
 GT_FUNCTION(0x08B093D4u, func_08B093D4, Void, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, 0x08D47420u);
         for (Ptr<Object_08B093D4_node> node = word(game, 0x08D47418u); node != 0u; node = node->f8) {
             const u32 object = node->f0;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B093D4u, func_08B093D4, Void, (Game &game)) {
 // Calls 0x08B09264(a0), then tail-calls 0x08B0957C(a0, a1).
 GT_FUNCTION(0x08B09618u, func_08B09618, Word, (Game &game, Ptr<Object_088D4768_1> self, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B09264(game, self);
     }
     return func_08B0957C(game, self, value);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B09618u, func_08B09618, Word, (Game &game, Ptr<Object_088D4768_1
 // Returns that word (v0).
 GT_FUNCTION(0x08B098A8u, func_08B098A8, Word, (Game &game, Ptr<Object_08B09824> handle)) {
     constexpr u32 kFlag = 0x08D4744Cu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 flag = word(game, kFlag);
     while (flag != 0u) {
         func_08B2EFDC(game, 0xFFFFFFFFu, 0xFFFFFFFFu);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08B098A8u, func_08B098A8, Word, (Game &game, Ptr<Object_08B09824> 
 // Builds a record from a1 into a frame buffer with 0x08B09F98(buffer, a1), tests 0x08B09438(a0, buffer), and if it is non-zero
 // returns 0x08B096DC(a1, buffer); otherwise returns 0.
 GT_FUNCTION(0x08B0A034u, func_08B0A034, Word, (Game &game, u32 self, Ptr<Object_08838DA8_1> other)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 buffer = frame.at(0u);
     func_08B09F98(game, buffer);
     const u32 found = func_08B09438(game);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B0A034u, func_08B0A034, Word, (Game &game, u32 self, Ptr<Object_
 // Calls 0x08B09DE4(a0, a2). When the flag at 0x08D47348 is set, fills a record {5, a1, 0, -1, -1, 0, 0, 0} in the frame and
 // calls 0x08B09538(record). v0 is the flag, or the record call's answer when it ran.
 GT_FUNCTION(0x08B0A340u, func_08B0A340, Void, (Game &game, Ptr<Object_08B09DE4> self, u32 value, u32 a2)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08B09DE4(game, self, a2);
     const u32 flag = word(game, 0x08D47348u);
     if (flag != 0u) {
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08B0A340u, func_08B0A340, Void, (Game &game, Ptr<Object_08B09DE4> 
 // Under the lock at 0x08D473E8 (0x08B344E0 / 0x08B3457C), returns the object at *(*(a0)+0x110) when non-null with byte +0xAC non-zero,
 // else 0.
 GT_FUNCTION(0x08B0A5F0u, func_08B0A5F0, Word, (Game &game, Ptr<Object_08B0A5F0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, 0x08D473E8u);
     const Ptr<Object_08B0A5F0_result> object = self->f0->f110;
     Ptr<Object_08B0A5F0_result> result = 0u;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08B0A5F0u, func_08B0A5F0, Word, (Game &game, Ptr<Object_08B0A5F0> 
 // Allocates 0x10 bytes with 0x08B2B4D8(0x10, a2) into a0+0xC, calls 0x08B79A88(block, a1, a2), sets byte a0+8 to 1 and word a0+0x10 to a2;
 // returns the 0x08B79A88 result.
 GT_FUNCTION(0x08B0B154u, func_08B0B154, Void, (Game &game, Ptr<Object_08B0B154> self, Ptr<u8> source, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> block = func_08B2B4D8(game, 0x10u, size);
     self->fC = block;
     gt_libc_memcpy(game, block, source, size);

@@ -66,7 +66,7 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 } // namespace
 
 GT_FUNCTION(0x08A74004u, func_08A74004, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A74004_3> a3)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A74004_box> box = a3->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A74004u, func_08A74004, Word, (Game &game, u32 self, u32 holder,
 }
 
 GT_FUNCTION(0x08A96D78u, func_08A96D78, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A96D78_3> a3)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A96D78_box> box = a3->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedByte);
     if (box == 0u) gt_core_null_object_check(game);

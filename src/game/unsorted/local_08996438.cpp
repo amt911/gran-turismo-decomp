@@ -12,7 +12,7 @@ using namespace structured;
 namespace {
 
 u32 find_check_apply(Game &game, u32 self, u32 slot, u32 find) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = word(game, slot);
     if (object == 0u) {
         low_word_before(game, 0u); return 0u;

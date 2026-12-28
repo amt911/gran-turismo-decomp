@@ -16,7 +16,7 @@ namespace {
 // to `finish` on the held object; then destroys the holder. Only mode 2 does it, any other mode returns 2.
 template <class Init, class Finish>
 u32 combine_member_pair(Game &game, u32 source, u32 mode, u32 members, Init init, u32 second_method, Finish finish) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0u);
     if (mode != 2u) return 2u;
     init(game, holder, source);

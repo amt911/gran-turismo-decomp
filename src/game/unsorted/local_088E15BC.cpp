@@ -20,7 +20,7 @@ using namespace structured;
 // Starts slot `index` of `object`: fills its 8-byte task record, starts it under the lock at +0xC8, launches
 // 0x088DF4F8 on that record through 0x08B1A338 and drops the returned shared pointer.
 GT_FUNCTION(0x088E15BCu, func_088E15BC, Word, (Game &game, u32 index, Ptr<Object_088E15BC_1> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 lock = object + 0xC8u;
     const Ptr<Object_088E15BC_task> task = word(game, object + 0x780u) + index * 8u;
     task->f0 = index;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088E15BCu, func_088E15BC, Word, (Game &game, u32 index, Ptr<Object
 
 // Destructor-like: sets the table of `self`, runs its two base steps and ends with that of the member at +0xA0.
 GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC67F8u;
     func_08938F18(game, self);
     func_08938F50(game, self);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> 
 
 // Destructor-like: sets the table of `self`, runs its base step and ends with that of the member at +0x14.
 GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC6808u;
     func_08939FEC(game, self);
     frame.close();
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> 
 // Resets `self`: releases the entries listed at +0x38 and the owner at +0x34, then moves its node to the ring at 0x08D409A4.
 GT_FUNCTION(0x08AE740Cu, func_08AE740C, Word, (Game &game, Ptr<Object_08AE740C> self)) {
     constexpr Ptr<Object_08AE740C> ring_head = 0x08D409A4u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AE6E4C(game, address_of(self->f14));
     for (s32 index = 0; index < s8_at(game, self + 0x36u); ++index) {
         const Ptr<s16> slot_address = self + 0x38u + 2u * static_cast<u32>(index);

@@ -47,7 +47,7 @@ using namespace st_08978E78;
 // Script accessor of the float at +0x170 of the object 0x08978000 finds. a0 = result holder, a2 = argument count: 0 returns the
 // value in a new float object, 1 sets it from the script value whose holder a3 points at.
 GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 a1, u32 count, Ptr<Object_08978E78_3> arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lookup = frame.at(4u);
     if (count == 0u) {
         func_08978000(game, lookup, a1);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 a1, u
 // Script method: a0 = result holder, a2 = argument count, a3 = arguments. With an argument, converts it (virtual +0xC) to a
 // string, runs 0x089C677C on it with the object of 0x089C9C34 and returns the answer as a new integer object.
 GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 result, u32, u32 count, Ptr<Object_0897A8BC_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
 
     const u32 lookup = frame.at(8u);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 r
 // Script method: a0 = result holder, a2 = argument count, a3 = arguments. With two or more, converts the first (virtual +0xC) to
 // a string, calls 0x089C4BA8 with it and two fields of the object from the second, and returns the answer as an integer object.
 GT_FUNCTION(0x0897ABF8u, MUpdateContext_saveHostFile, Void, (Game &game, u32 result, u32, u32 count, Ptr<Object_0897ABF8_3> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) < 2) return;
 
     const u32 second_lookup = frame.at(0x10u);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x0897ABF8u, MUpdateContext_saveHostFile, Void, (Game &game, u32 res
 // Script method taking one argument (a2 = count, a3 = arguments, a0 = result holder): converts it (virtual +0x3C), passes it to
 // virtual +0x108 of the object 0x08978000 finds, which fills a string, and returns that string through 0x08A6D2D4.
 GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32 result, u32 a1, u32 count, Ptr<Object_0897AFF0_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count != 1u) {
         return 1u;
     }
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, Ptr<Object_0897E2E0> 
 // the priority a1 is 0xFFFF.
 GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 priority)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (construct == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
             func_08B28DCC(game, 0x08CF4100u);

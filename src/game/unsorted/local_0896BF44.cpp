@@ -36,7 +36,7 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty_cell = 0x08D74FD0u, 
 // The tail of the "register every name of a list" constructors (a base constructor, then each node of a singly linked list that `first_function(0)` starts, next pointer at +0xC): the node's name word is copied into a string (func_08B85EB8), copied again into the first member of a (name, node) pair at sp + 0x10 (func_08B88F44) whose second member is the node, the pair is inserted into this object's map (func_08BE9D90), and both strings are released (the first with the flag sp + 1, the second with sp). `base` runs first with this. v0 is whatever the last operation left (the answer of the first function, 0, when the list is empty).
 // Branches the routes do not take (checked against the asm by hand): an empty list (the answer of the first function is 0: only the base constructor ran).
 void register_names(Game &game, u32 self, u32 base, u32 first_function) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     call_address(game, base, {self});
     u32 node = call_address(game, first_function, {0u}).v0;
     if (node == 0u) return;
@@ -60,7 +60,7 @@ void register_names(Game &game, u32 self, u32 base, u32 first_function) {
 // v0 is the result on every path; v1 = the same iterator after insert_unique (the original copies the answer pair), the hint key on the equal-key return.
 // Branches the routes do not take (checked against the asm by hand): every compared case has the hint at the header (the first arm) or a key below the hint's with a predecessor whose key is below the new key; the arms where the hint key is below the key (rightmost / successor), the equal-key return and a predecessor key not below the key (insert_unique after the predecessor) never ran.
 u32 tree_insert_hint_n_u32(Game &game, u32 tree, u32 hint, u32 value, u32 insert_unique, u32 insert_at, bool signed_keys) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const auto less = [signed_keys](u32 a, u32 b) { return signed_keys ? signed_of(a) < signed_of(b) : a < b; };
     const auto unique = [&]() {
         const u32 answer = call_address(game, insert_unique, {tree, value}).v0;

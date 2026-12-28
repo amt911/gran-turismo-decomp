@@ -43,7 +43,7 @@ inline void return_signed_long(Game &game, u32 result, u32 made, u32 low, u32 hi
 // String.toLong([base]) -> 64-bit integer: no argument converts self through its toLong vslot,
 // one argument parses self as a string in that base.
 GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A6CD70_3> argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argc == 0u) {
         const u32 self = *self_holder;
         if (self == 0u) check_null_object(game);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result
 // String.toULong([base]) -> 64-bit unsigned integer: no argument converts self through its toULong vslot,
 // one argument parses self as a string in that base.
 GT_FUNCTION(0x08A6CE98u, adhoc_init_26B010_toULong, Void, (Game &game, u32 result, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A6CE98_3> argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argc == 0u) {
         const u32 self = *self_holder;
         if (self == 0u) check_null_object(game);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A6CE98u, adhoc_init_26B010_toULong, Void, (Game &game, u32 resul
 
 // String.upcase() -> a new upper-case string, converted from self as a string.
 GT_FUNCTION(0x08A6F9ECu, adhoc_init_26B010_upcase, Void, (Game &game, u32 result, u32 self_holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)call_address(game, func_08A6C410_address, {frame.at(0x0u), self_holder});
     const u32 string = word(game, frame.at(0x0u));
     if (string == 0u) check_null_object(game);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A6F9ECu, adhoc_init_26B010_upcase, Void, (Game &game, u32 result
 // String.substr() -> self; substr(pos) / substr(pos, n) -> the substring (std::string::substr,
 // which throws when pos is past the end).
 GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result, Ptr<Object_08A6E0DC_1> self_holder, u32 argc, Ptr<Object_08A6E0DC_3> argv)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (argc == 0u) {
         (void)call_address(game, func_08A6C410_address, {frame.at(0x18u), self_holder});
         (void)call_address(game, func_08A6C410_address, {frame.at(0x14u), self_holder});
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
 
 // pdistd.AsciiStringHash(text) -> 64-bit hash. Module function: (result, argc, argv).
 GT_FUNCTION(0x08A4C8D8u, pdistd_AsciiStringHash, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08A4C8D8_2> argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(argc) <= 0) return;
     const u32 object = argv->f0;
     if (object == 0u) check_null_object(game);

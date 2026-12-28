@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AB7CD4u, func_08AB7CD4, Word, (Game &game, Ptr<Object_08AB7CD4> 
 GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> out, Ptr<Vector3> vector)) {
     const float x = vector->x, y = vector->y;
     const float ax = std::fabs(x), ay = std::fabs(y);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float z = vector->z;
     const float az = std::fabs(z);
     put_float(game, frame.at(0xCu), ax);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> 
 
 // Clamps two floats to a range, scales them to integers and passes them on.
 GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     float clamped_x = float_at(game, 0x08CB6078u);
     if (x < clamped_x) {
         const float low = float_at(game, 0x08CB607Cu);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32
 }
 
 GT_FUNCTION(0x08AE1FC4u, func_08AE1FC4, Word, (Game &game, float x, float y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     float clamped_x = float_at(game, 0x08CB6108u);
     if (x < clamped_x) {
         const float low = float_at(game, 0x08CB610Cu);

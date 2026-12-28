@@ -24,7 +24,7 @@ using namespace st_08B05444;
 // Converts the input record at `input` (float argument f12 is the scale) into two 64-bit values, through 0x08C45EA8 and
 // the scratch record built by 0x08BBBECC, and writes them with 0x08C46508 to `out` and `out+0xC`; v0 is that last call's result.
 GT_FUNCTION(0x08B057F0u, func_08B057F0, Void, (Game &game, Ptr<Object_08AFEC54_1> out, Ptr<Object_08B057F0_1> input, float scale)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 record = frame.at(0x10u);
     const u64 first = func_08C45EA8(game, input, scale);
     const Ptr<Vector3> first_low = static_cast<u32>(first);

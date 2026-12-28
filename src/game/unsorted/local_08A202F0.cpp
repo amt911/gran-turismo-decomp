@@ -25,7 +25,7 @@ template <typename Release>
 void delete_value28(Game &game, u32 object, u32 table, Release release_members) {
     put(game, object, table);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_members();
     }
     put(game, object, 0x08CD3638u);
@@ -43,7 +43,7 @@ u32 move_holder_359(Game &game, u32 target, u32 holder) {
 // Looks up an object with 0x08AC32A4, asks it for a flag through 0x08AC3360(object, key) (0 without an object) and stores a
 // new boolean object holding it into the holder at target.
 GT_FUNCTION(0x08A202F0u, func_08A202F0, Word, (Game &game, u32 target, Ptr<Object_08A202F0_1>, Ptr<Object_08A202F0_1>, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AC3360> found = func_08AC32A4(game);
     u32 flag = 0u;
     if (found != 0u) flag = func_08AC3360(game, found, key);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A202F0u, func_08A202F0, Word, (Game &game, u32 target, Ptr<Objec
 
 // Stores into the holder at target a new boolean object made from 0x08AC3308 of the object 0x08AC32A4 finds.
 GT_FUNCTION(0x08A2055Cu, MSystemBGM_initialize, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AC3308> found = func_08AC32A4(game);
     const u32 flag = func_08AC3308(game, found);
     adhoc_new_bool_object(game, frame.at(0u), flag);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A2055Cu, MSystemBGM_initialize, Word, (Game &game, u32 target)) 
 
 // Stores into the holder at target the object 0x08A983D8 makes from 0x08CF6ED8.
 GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A983D8(game, frame.at(0u), 0x08CF6ED8u);
     return move_holder_359(game, target, frame.at(0u));
 }
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, Ptr<Object_08A625E8> 
 // Stream read into a buffer: copies the readable part of the stream's window (fill pointer +0x14, end +0x18), then passes one
 // byte to the stream's vtable slot +0x34; a result of -1 ends it. Returns the number of bytes delivered.
 GT_FUNCTION(0x08C73160u, func_08C73160, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 total = 0u;
     if (static_cast<s32>(count) <= 0) return total;
     for (;;) {
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C73160u, func_08C73160, Word, (Game &game, Ptr<Object_08C5457C> 
 // Stream write from a buffer, the mirror of 0x08C73160: copies into the stream's window (fill pointer +0x08, end +0x0C), then
 // takes one byte from the vtable slot +0x28; a result of -1 ends it. Returns the number of bytes written.
 GT_FUNCTION(0x08C7327Cu, func_08C7327C, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 total = 0u;
     if (static_cast<s32>(count) <= 0) return total;
     for (;;) {

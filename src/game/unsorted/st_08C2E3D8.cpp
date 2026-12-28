@@ -49,7 +49,7 @@ using namespace st_08C2E3D8;
 // Insertion sort of the 4-byte holders in [first, last); the owner's virtual +8 says whether an element goes before the
 // first one. Arguments: first, last, owner.
 GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, Ptr<Object_08C2E7C4> first, Ptr<Object_08808608> last, Ptr<Object_08A997D0_1> owner)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (last == first) return;
     const u32 held = frame.at(4u);
     for (u32 current = first + 4u; current != last; current += 4u) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, Ptr<Object_08C2E7C4> 
 // Insertion sort of [first, last): up to 16 holders in one call of 0x08C2E7C4, else the first 16 that way and each later
 // one placed with 0x08C2E724. Arguments: first, last, owner.
 GT_FUNCTION(0x08C2E8F4u, func_08C2E8F4, Void, (Game &game, Ptr<Object_08C2E7C4> first, Ptr<Object_08808608> last, Ptr<Object_08A997D0_1> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if ((signed_of(last - first) >> 2) < 17) {
         func_08C2E7C4(game, first, last, owner);
         return;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C2E8F4u, func_08C2E8F4, Void, (Game &game, Ptr<Object_08C2E7C4> 
 GT_FUNCTION(0x08C2EA68u, func_08C2EA68, Void, (Game &game, Ptr<Object_08808608> array, u32 size, s32 top, Ptr<Object_08C2EA68_3> holder, Ptr<Object_08A997D0_1> comparator)) {
     Ptr<Object_08808608> slot = array + size * 4u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 parent = static_cast<u32>(signed_of(size - 1u) / 2);
         u32 hole = size;
         u32 result = (size - 1u) + ((size - 1u) >> 31);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08C2EA68u, func_08C2EA68, Void, (Game &game, Ptr<Object_08808608> 
 // smaller heap. Arguments: first, last, comparator. Returns 1.
 GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, Ptr<Object_08808608> first, u32 last, Ptr<Object_08A997D0_1> comparator)) {
     const u32 bytes = last - first;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if ((signed_of(bytes) >> 2) >= 2) {
         const u32 value = frame.at(0u);
         const u32 held = frame.at(4u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, Ptr<Object_08808608> 
 // Partial sort of holders: heaps [first, middle), lets every later element that compares before the top replace it, then
 // heap sorts the range. Arguments: first, middle, last, comparator (virtual +8).
 GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08808608> middle, Ptr<Object_08808608> last, Ptr<Object_08A997D0_1> comparator)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = signed_of(middle - first) >> 2;
     const u32 size = static_cast<u32>(count);
     if (count >= 2) {
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<Object_08808608> 
 // Builds a 0x24-byte object from a tag and two word pairs, wraps it in a holder and hands it to `self`.
 // Arguments: self, tag, first pair, second pair.
 GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, Ptr<Object_08808D54> self, u32 tag, Ptr<Object_08C2F6A4_2> first_pair, Ptr<Object_08C2F6A4_3> second_pair)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 name = frame.at(8u);
     const u32 shared = frame.at(4u);
     const u32 first_low = first_pair->f0;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Releases the library strings held in the 4-byte entries [first, last).
 GT_FUNCTION(0x08C309E8u, func_08C309E8, Void, (Game &game, Ptr<u32> first, u32 last)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (Ptr<u32> entry = first; entry != last; ++entry) {
         const u32 text = *entry;
         release_text_203(game.rt, game.ctx, text, frame.at(0u));
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08C309E8u, func_08C309E8, Void, (Game &game, Ptr<u32> first, u32 l
 // Reads a count and that many key/value string pairs from `stream` into the container held at `holder`, creating it when
 // there is none; an existing one may refuse them (virtual +0x90). Arguments: unused, stream, holder. Returns 0.
 GT_FUNCTION(0x08C32D1Cu, func_08C32D1C, Word, (Game &game, Ptr<Object_08C32D1C>, Ptr<Object_08AA8F38> stream, Ptr<Object_08C32D1C_2> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 count_slot = frame.at(8u);
     func_08C319D8(game, pointer_cast<Object_08AA91F8>(stream), count_slot);
     const u32 existing = holder->f0;

@@ -42,7 +42,7 @@ using namespace st_08BE241C;
 // Deleting destructor of the object: releases its shared blocks and its string, moving the vtable down the class chain,
 // drops one weak use of the block at +0x24 and frees the object with 0x08B64654.
 GT_FUNCTION(0x08BE241Cu, func_08BE241C, Void, (Game &game, Ptr<Object_08BE079C_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CC6868u;
     release_block(game, object->f84);
     release_block(game, object->f7C);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08BE241Cu, func_08BE241C, Void, (Game &game, Ptr<Object_08BE079C_2
 GT_FUNCTION(0x08BE3C80u, func_08BE3C80, Word, (Game &game, Ptr<Object_08BE3BD0> list, u32 a1, u32 a2)) {
     const u32 alignment_mask = a2 - 1u;
     const u32 size = (alignment_mask + a1) & ~alignment_mask;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (Ptr<Object_08BE3BD0_1> node = list->f4.f0; node != 0u; node = node->f8) {
         u32 capacity = node->f18;
         if (capacity < size) continue;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08BE3C80u, func_08BE3C80, Word, (Game &game, Ptr<Object_08BE3BD0> 
 GT_FUNCTION(0x08BE46A8u, func_08BE46A8, Void, (Game &game, Ptr<Object_08BE41B0> object)) {
     u32 record;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         record = object->fC;
         if (record == 0u) return;
         func_08BE427C(game, record + 0x98u);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08BE6D44u, func_08BE6D44, Void, (Game &game, Ptr<Object_08BE6D44> 
 // Sets the object's vtable, calls 0x08965A3C on it, then passes it to 0x08A5BC54 with 0x34 and 4.
 GT_FUNCTION(0x08BE72E0u, func_08BE72E0, Void, (Game &game, Ptr<Object_08A0C0A4> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CC6CE0u;
         func_08965A3C(game, pointer_cast<Object_08965984>(object));
     }
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08BE8C18u, func_08BE8C18, Word, (Game &game, Ptr<Object_08BE8C18> 
 
 // Passes a stack copy of the two floats at `source` to 0x089762F4 for the object. Returns the object.
 GT_FUNCTION(0x08BE90D8u, func_08BE90D8, Void, (Game &game, u32 object, Ptr<Object_08BE90D8_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 x = source->f0;
     const u32 y = source->f4;
     put(game, frame.at(4u), y);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08BE90D8u, func_08BE90D8, Void, (Game &game, u32 object, Ptr<Objec
 
 // Calls 0x08969D2C with pointers to stack copies of the two floats at a1 (first, then second).
 GT_FUNCTION(0x08BE9188u, func_08BE9188, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08BE9188_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 x = source->f0;
     const u32 y = source->f4;
     put(game, frame.at(4u), x);
@@ -214,14 +214,14 @@ GT_FUNCTION(0x08BE9188u, func_08BE9188, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Calls 0x08969D2C with only its second pointer set, to a stack copy of the float argument.
 GT_FUNCTION(0x08BE91C0u, func_08BE91C0, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), bits_of(value));
     func_08969D2C(game, object, 0u, frame.at(0u), 0u, 0u);
 }
 
 // Calls 0x08969D2C with only its first pointer set, to a stack copy of the float argument.
 GT_FUNCTION(0x08BE91ECu, func_08BE91EC, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), bits_of(value));
     func_08969D2C(game, object, frame.at(0u), 0u, 0u, 0u);
 }

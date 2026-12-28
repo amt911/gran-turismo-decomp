@@ -72,7 +72,7 @@ void apply_band(Sides &sides, float half, float blend, Band which) {
 
 // 0x08948324 (a0 = object): per-frame update; a1 is not read. Returns the accessor's answer in v0, as the original leaves it.
 GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<CarState> state = object->state;
     const Ptr<Object_0893EB08> unit = address_of(object->record->f270);
 

@@ -25,7 +25,7 @@ GT_FUNCTION(0x0897454Cu, func_0897454C, Word, (Game &game)) {
 
 // Copies the two floats at `source` to +0x20/+0x24 of every 0x30-byte row (table at object+0xA8); the row count is virtual +0x1C8. Returns 0.
 GT_FUNCTION(0x08974618u, func_08974618, Word, (Game &game, Ptr<Object_08974618> object, Ptr<Object_08974618_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
         const Ptr<Object_08974618_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
         row->f20 = source->f0;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08974618u, func_08974618, Word, (Game &game, Ptr<Object_08974618> 
 
 // Copies the two floats at `source` to +0x28/+0x2C of every 0x30-byte row (table at object+0xA8); the row count is virtual +0x1C8. Returns 0.
 GT_FUNCTION(0x08974698u, func_08974698, Word, (Game &game, Ptr<Object_08974698> object, Ptr<Object_08974698_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
         const Ptr<Object_08974698_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
         row->f28 = source->f0;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08974698u, func_08974698, Word, (Game &game, Ptr<Object_08974698> 
 // Passes the object to 0x089D7D14 unless the word at +0x14 of what 0x08BECDA4 returns is set.
 GT_FUNCTION(0x089751CCu, func_089751CC, Word, (Game &game, Ptr<Object_0897434C> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089751CC_state> state = func_08BECDA4(game);
         if (state->f14 != 0u) return state;
     }

@@ -26,7 +26,7 @@ using namespace structured;
 GT_FUNCTION(0x08C3DB24u, func_08C3DB24, Void, (Game &game, Ptr<u32>, Ptr<Object_08AD6950> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AD6950(game, object);
     }
     func_08B64654(game, object);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C3E19Cu, func_08C3E19C, Void, (Game &game, Ptr<Object_08C3E19C> 
 
 // Prepares a copy (0x08C402FC), then builds each of the count 32-byte elements of the array at source+0 in place with 0x08AF7684.
 GT_FUNCTION(0x08C40554u, func_08C40554, Void, (Game &game, Ptr<Object_08AF7460_1> self, Ptr<Object_08C402FC_1> source, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08C402FC(game, self, source);
     Ptr<Object_08AF7684> array = source->f0;
     if (array == 0u) {
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C4AF2Cu, func_08C4AF2C, Void, (Game &game, Ptr<u16> first, u32 e
 // Initialises a GUI object (a0): calls 0x08B2B6A4, stores vtable 0x08CD7EB0 at its head, then tail-calls 0x08C4C964.
 GT_FUNCTION(0x08C4C9DCu, func_08C4C9DC, Void, (Game &game, Ptr<Object_08C4C920> self, u32 a1, u32 a2, u32 a3)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B2B6A4(game, pointer_cast<Object_08AD68C8>(self), a1, a2, a3);
         self->f0 = 0x08CD7EB0u;
     }
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C4CB9Cu, func_08C4CB9C, Void, (Game &game, u32, Ptr<Object_08C4C
 
 // Stores a value byte (a1) into the typed value a0 according to its type tag; returns 1 when stored, 0 when no tag matched.
 GT_FUNCTION(0x08C4D2E4u, func_08C4D2E4, Word, (Game &game, Ptr<Object_08B19E30> self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 value = a1 & 0xFFu;
     const s32 signed_value = static_cast<s8>(value);
     const u32 tag = self->f0;

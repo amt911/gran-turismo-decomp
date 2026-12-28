@@ -21,7 +21,7 @@ u32 get_char(Game &game, u32 source) {
 GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1> source)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     constexpr u32 kEndOfInput = 0xFFFFFFFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 string_slot = frame.at(4u);
 
     u32 current = get_char(game, source);

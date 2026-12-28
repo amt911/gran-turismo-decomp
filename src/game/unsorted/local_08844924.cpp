@@ -125,7 +125,7 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 // of temp2's table go to frame +0x1C..+0x28; func_08893D4C(kept, record->+0's slot 0x3C, frame + 0xC) takes them. Both
 // value objects are destroyed.
 GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08844924_3> record)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (signed_of(count) < 3) return;
     const u32 first = frame.at(0u);
     const u32 second = frame.at(4u);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
 // table of temp2 (+0x14, entry 0, checked against 0x08C9CA54) virtual slot 0x3C gives d->+0 and, when the
 // +0x14 table's word +4 is set and that value is 9, entry 0 of a second func_08A98674(temp, table + 4) gives d->+4.
 GT_FUNCTION(0x08845CB0u, func_08845CB0, Word, (Game &game, u32 target, u32 a, u32 flag, Ptr<Object_0881E0AC_3> b)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 temp14 = frame.at(0x14u);
     const u32 temp10 = frame.at(0x10u);
     if (flag == 0u) {
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08845CB0u, func_08845CB0, Word, (Game &game, u32 target, u32 a, u3
 GT_FUNCTION(0x08A993B4u, func_08A993B4, Word, (Game &game, u32 self, Ptr<Object_08A993B4_1> list, u32, Ptr<Object_08A993B4_3> holder)) {
     u32 result = 0u;
     constexpr u32 message = 0x08CB2328u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x20u), holder);
     u32 object = checked(game, holder->f0, message);
     if (call_virtual(game, object, 0x78u, {object}).v0 != 0u) {
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08A993B4u, func_08A993B4, Word, (Game &game, u32 self, Ptr<Object_
 // class 4 pool, func_08BB1FF0(payload) runs with +0xC cleared, and the payload itself goes to the size class 0x14 pool);
 // the node's own block (node - 8) is freed into the pool ring (set up on first use); the left subtree (node->+8) loops.
 GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> tree, Ptr<Object_08BB2CFC_1> node)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (node == 0u) return;
     for (;;) {
         func_08BB2CFC(game, tree, node->fC);
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> 
 GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08A61584> holder)) {
     u32 answer = 0u;
     Ptr<Object_0880FA20_table> kept_v1 = 0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 a = frame.at(0x10u);
     const u32 b = frame.at(0x14u);
     const u32 c = frame.at(0x18u);

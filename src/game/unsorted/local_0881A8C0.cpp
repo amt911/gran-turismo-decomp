@@ -60,7 +60,7 @@ void build_slot_table(Game &game, u32 self, u32 first, u32 slots, u32 count_word
 
 // The low nibble of byte (offset + 2) of the record 0x0881A840 returns for the arguments it passes on.
 GT_FUNCTION(0x0881A8C0u, func_0881A8C0, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 offset)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0881A8C0_record> record = func_0881A840(game, first, second, third, fourth);
     return record->f2[offset] & 0xFu;
 }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088A3D88u, func_088A3D88, Float, (Game &game, Ptr<Object_088A3D88>
 
 // Runs 0x0896275C on *self and then tail-calls 0x0896275C on *self + 0x10.
 GT_FUNCTION(0x088AA698u, func_088AA698, Void, (Game &game, Ptr<Object_088AA698> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0896275C(game, pointer_cast<Object_088D8B20_1>(self->f0));
     const u32 second = self->f0 + 0x10u;
     frame.close();
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08AECFE4u, func_08AECFE4, Word, (Game &game, Ptr<Object_08AECF9C> 
 
 // Returns the 64-bit result of 0x08B2DF58 plus 0x7E90.
 GT_FUNCTION(0x08B2E030u, func_08B2E030, DoubleWord, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 result = func_08B2DF58(game);
     const u64 sum = result + 0x7E90u;
     return pair(static_cast<u32>(sum), static_cast<u32>(sum >> 32));

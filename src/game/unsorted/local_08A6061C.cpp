@@ -20,7 +20,7 @@ template <typename Combine>
 void held_value_op(Game &game, u32 self, u32 out, u32 holder, void (*make)(Game &, u32, u32), Combine combine) {
     const u32 held = word(game, holder);
     const u32 mine = word(game, self + 0x14u);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (held == 0u) gt_core_null_object_check(game);
     const u32 theirs = call_virtual(game, held, 0x4Cu, {held}).v0;
     make(game, frame.at(0u), combine(mine, theirs));
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A867C8u, func_08A867C8, Void, (Game &game, u32 self, u32 out, u3
 GT_FUNCTION(0x08AEC030u, func_08AEC030, Word, (Game &game, u32 count, u32 name)) {
     constexpr Ptr<Object_08AEC030_handle_address> handle_address = 0x08D41F6Cu;
     constexpr Ptr<Object_08AEC030_records_address> records_address = 0x08D41F80u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const auto log = [&](u32 line, u32 message) {
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, line, message);
     };

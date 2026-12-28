@@ -19,7 +19,7 @@ using namespace structured;
 // Normalizes the 4-float vector at `source` in a scratch copy, rebuilds it on the stack, applies 0x08B4A6A0 with `scale`
 // and hands `out` and the copy to 0x08B4A890.
 static void rescale_vector_036(Game &game, u32 source, u32 out, float scale) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 work = frame.at(0x10u);
     const u32 result = frame.at(0x0u);
     const float w = float_at(game, source + 0xCu);
@@ -48,7 +48,7 @@ static void rescale_vector_036(Game &game, u32 source, u32 out, float scale) {
 // Advances a 0..1 position by the shortest angle difference divided by `rate`. a0 = the object, a1 = the record,
 // a2 = a pointer, f12 = angle, f13 = position, f14 = rate; returns the position unchanged when out of range or no node.
 GT_FUNCTION(0x088C66E4u, func_088C66E4, Float, (Game &game, Ptr<Object_088C66E4> object, Ptr<Object_088C64AC> record, Ptr<Object_088C64AC> pointer, float angle, float position, float rate)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float height = record->f18;
     if (500.0f < height || height < -500.0f) {
         return position;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088C66E4u, func_088C66E4, Float, (Game &game, Ptr<Object_088C66E4>
 // Finds the key interval around f12 in table a0, searching outwards from index a1; writes the upper index to a2 and the
 // lower one to a3. Returns 1 below the first key, 2 at or above the last, 3 when found, 0 otherwise.
 GT_FUNCTION(0x088C6B34u, func_088C6B34, Word, (Game &game, Ptr<Object_088C6B34> table, u32 start, Ptr<Object_088C6B34_2> upper_out, Ptr<Object_088C6B34_3> lower_out, float value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 count = table->f0;
     const Ptr<Object_088C6B34_first_record> first_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), 0u);
     if (value < first_record->f14) {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088C75C4u, func_088C75C4, Void, (Game &game, Ptr<Object_088C5BF0_1
 // anything else does nothing.
 GT_FUNCTION(0x088C7C40u, func_088C7C40, Word, (Game &game, u32 mode, u32 selector)) {
     if (mode == 1u && selector == 0xFFFFu) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088C7C40_table> table = 0x08CE30D4u;
         table->f10 = 0xFFFFFFFFu;
         table->f18 = 0u;
@@ -215,7 +215,7 @@ GT_FUNCTION(0x088C8070u, func_088C8070, Void, (Game &game, Ptr<Vector4> source, 
 // Builds and draws a strip of 0x13 vertex pairs from the points of object a0, relative to the point of key a1; pairs
 // 0 to 0x11 get alpha 127, the first (counter -1) and the last (0x12) alpha 0.
 GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> object, u32 key)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 origin = frame.at(0x0u);
     const u32 scratch = frame.at(0x10u);
     const u32 projected = frame.at(0x20u);
@@ -280,7 +280,7 @@ GT_FUNCTION(0x088CA680u, func_088CA680, Void, (Game &game, Ptr<Vector4> source, 
 // Asks holder a1 for a placement and writes a 3-float position to a3, scaled by f12; a2, when not null, may adjust it
 // (clearing the flag byte selects its own height). a0 = this.
 GT_FUNCTION(0x088CB668u, func_088CB668, Void, (Game &game, Ptr<Object_088CB668> self, Ptr<Object_088CB668_1> holder, Ptr<Object_088C4D5C> adjuster, Ptr<Vector3> output, float scale)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 matrix = frame.at(0x10u);
     const u32 request = frame.at(0x48u);
     const Ptr<Object_088CB668_holder_table> holder_table = holder->f0;

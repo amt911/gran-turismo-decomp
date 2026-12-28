@@ -18,7 +18,7 @@ using namespace structured;
 // Resets a camera rig: the base at +0x10 (func_08B4E648), three vectors cleared, fov 38, near 0.1, far 8000, the timings
 // 50 / 1100 / 250, 5500 and 10, the vectors handed to func_08926008.
 GT_FUNCTION(0x08926C2Cu, func_08926C2C, Word, (Game &game, Ptr<Object_08926C2C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B4E648(game, self + 16u);
     for (u32 at = 80u; at <= 124u; at += 4u) put(game, self + at, 0u);
     put_float(game, self + 128u, 38.0f);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08926C2Cu, func_08926C2C, Word, (Game &game, Ptr<Object_08926C2C> 
 // Builds a record from a lookup and two conversions, formats a string from it into the output string `out`, and releases the
 // record (unless it is the shared empty block). Gives what the last release leaves.
 GT_FUNCTION(0x08A2D840u, func_08A2D840, Word, (Game &game, u32 out, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(4u);
     const u32 record = frame.at(8u);
     const u32 text_local = frame.at(0xCu);

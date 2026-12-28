@@ -25,7 +25,7 @@ constexpr u32 kEmptyStringRep = 0x08D74FD0u;
 
 // Fills the container from the source reader, one named value per entry, then releases the container holder.
 GT_FUNCTION(0x08C3308Cu, func_08C3308C, Word, (Game &game, u32, Ptr<Object_08AA8F38> source, u32 result_ref)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 count_slot = frame.at(0x10u);
     const u32 container_ref = frame.at(0x14u);
     const u32 name_string = frame.at(0x18u);

@@ -22,7 +22,7 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 GT_FUNCTION(0x088331F4u, MOrganizer_sec_to_finish_all_complete, Word, (Game &game, u32 result_slot, u32 self_ref, u32 argc, Ptr<Object_088331F4_3> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) > 0) {
         const Ptr<Object_088331F4_object> object = argv->f0;
         if (object == 0u) gt_core_null_object_check(game);

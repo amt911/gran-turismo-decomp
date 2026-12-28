@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B2B7D8u, func_08B2B7D8, Word, (Game &game, Ptr<Object_08AD6334> 
 // Clears the byte map a1 of pool a0 (+0x14 plus +0x18 entries), then sets the byte of each node in the list at +0x10,
 // at the index the pool's virtual +0x10 gives for the node.
 GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, Ptr<Object_08B2B828> pool, u32 map)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 total = pool->f18 + pool->f14;
     if (total != 0u) {
         u32 index = 0u;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08B2BF20u, func_08B2BF20, Void, (Game &game, Ptr<Object_08B2B918> 
     u32 following;
     u32 merged;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Ptr<Object_08B2BEE0_1> previous = 0u;
         following = heap->f0.f28.f10;
         if (following != 0u && block >= following) {
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08B2BF20u, func_08B2BF20, Void, (Game &game, Ptr<Object_08B2B918> 
 // Allocates a1 bytes (rounded up to 4, plus 0xC of header) from heap a0 under its lock. Returns the address placed,
 // or 0 when there is no room; +0x34 is the count of free bytes.
 GT_FUNCTION(0x08B2BFDCu, func_08B2BFDC, Word, (Game &game, Ptr<Object_08B2B918> heap, u32 request)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 result = 0u;
     const u32 rounded = (request + 3u) & ~3u;
     gt_libc_page_heap_heap_lock(game, heap);

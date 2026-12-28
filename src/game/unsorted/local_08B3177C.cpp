@@ -111,7 +111,7 @@ void rotation_start(Game &game, u32 matrix, float angle, u32 coefficients, bool 
 // 0x08B3177C (self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
 // time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
 GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = self->fC;
     if (static_cast<s32>(state) < 0) return;
     const u32 pending = self->f8;

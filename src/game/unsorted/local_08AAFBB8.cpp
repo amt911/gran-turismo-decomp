@@ -19,7 +19,7 @@ enum class Field { Half, Byte };
 GT_FUNCTION(0x08AAFBB8u, func_08AAFBB8, Word, (Game &game, Ptr<Object_08AAFBB8> self, u32 arg)) {
     u32 field_value = arg & 0xFFFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     }
     if (Field::Half == Field::Half) {
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08AAFBB8u, func_08AAFBB8, Word, (Game &game, Ptr<Object_08AAFBB8> 
 GT_FUNCTION(0x08AB133Cu, func_08AB133C, Word, (Game &game, Ptr<Object_08AB133C> self, u32 arg)) {
     u32 field_value = arg & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     }
     if (Field::Byte == Field::Half) {

@@ -39,7 +39,7 @@ static void destroy_composite_436(Game &game, u32 self) {
     u32 block = 0u;     // the block tail-called with (block, released)
     bool to_owner_destructor = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, 0x08CC4310u);
         func_08B34888(game, owner);
         if (word(game, owner + 0x2Cu) != 0u && u8_at(game, owner + 0x30u) == 0u) {
@@ -112,7 +112,7 @@ static void forward_pair_436(Game &game, u32 self, u32 first, u32 second, u32 va
     u32 inner = 0u;
     u32 answer = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08AF8904(game, word(game, word(game, self + 4u)), 0u);
         table = word(game, self + 4u);
         const u32 value = static_cast<u32>(s8_at(game, self + value_offset));
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> 
 
 // Builds a temporary in the frame with 0x08BBD250, then returns 0x08BCE37C(word at a0, temporary) and destroys the temporary with 0x08B18A98.
 GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> self, Ptr<Object_089000BC> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     func_08BBD250(game, slot, a1);
     func_08BCE37C(game, self->f0, slot);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> 
 // a0 = self. Retains the holder at +0x2C, calls the method at +0x30 (through the table when bit 0 of the flags at +0x34 is set) on
 // this = base + (flags >> 1), with base = the word at +0x28, then releases the holder and returns the word at +0x1C.
 GT_FUNCTION(0x08BD0364u, func_08BD0364, Word, (Game &game, Ptr<Object_08BD0364> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 holder = self->f2C;
     retain_block(game, holder);
     const u32 flags = self->f34;

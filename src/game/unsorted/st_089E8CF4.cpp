@@ -45,7 +45,7 @@ using namespace st_089E8CF4;
 // Script-binding setup of an object (a0): registers its class, replaces the weak reference at +0x38, then binds its
 // properties and methods by name.
 GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x100u}, {17u, 0x104u}, {18u, 0x108u}, {19u, 0x10Cu}, {31u, 0x110u}});
 
     // The object's virtual +0x108 fills a string at frame+4, which is released right away.

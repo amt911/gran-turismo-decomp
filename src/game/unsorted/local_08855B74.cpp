@@ -31,7 +31,7 @@ void release_string(Game &game, u32 holder) {
 
 // Writes to `out` the colour name: looks up the holder for `source`, converts its object to text and assigns that to `out`.
 GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(0xCu);
     const u32 record = frame.at(4u);
     const u32 text_local = frame.at(8u);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out,
 // Builds temporary holders and strings on the stack, formats a message with the current entry's name and number and the
 // string at `source`, hands it to the entry, and passes the result to 0x08B88F44(object, ...).
 GT_FUNCTION(0x08A5CD48u, func_08A5CD48, Void, (Game &game, u32 object, u32, u32, u32, u32, Ptr<u32> source)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     func_08B85EB8(game, frame.at(0x4u), 0x08C8EA6Cu, frame.at(0x1u));
     func_08A6B5E0(game, frame.at(0x8u), frame.at(0x4u));
     release_string(game, frame.at(0x4u));

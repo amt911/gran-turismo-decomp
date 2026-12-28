@@ -21,7 +21,7 @@ namespace {
 u32 convert_object_member(Game &game, u32 target, u32 source, u32 mode, u32 holder, void (*fetch)(Game &, u32, u32),
                           u32 (*convert)(Game &, u32, u32), void (*box)(Game &, u32, u32)) {
     if (mode != 1u) return 1u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     const u32 slot = frame.at(4u);
     fetch(game, slot, source);

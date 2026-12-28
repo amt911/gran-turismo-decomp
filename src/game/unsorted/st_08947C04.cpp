@@ -65,7 +65,7 @@ GT_FUNCTION(0x08949128u, func_08949128, Float, (Game &game, Ptr<Car> a0, float f
 // Returns the float of the table at [a0+0xC]+0x270 entry n * +0x58 times the scale 0x08949D40(a0), where n is the byte
 // at [a0+8]+0x5F8 (clamped to 1 when 0x0895BBB4(table) is nonzero); a value that is not positive becomes 0.
 GT_FUNCTION(0x0894A0DCu, func_0894A0DC, Float, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
     const Ptr<Object_0893EB08> table = address_of(self->record->f270);
     const float scale = func_08949D40(game, self);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0894BEFCu, func_0894BEFC, Word, (Game &game, Ptr<u8> self)) {
 // calls the virtual destructor (slot 0) of each element from the last to the first until a0+4 equals the element just
 // destroyed, then frees the block with 0x08B61FC0(last - 8) and clears a0+4.
 GT_FUNCTION(0x0894CE2Cu, func_0894CE2C, Void, (Game &game, Ptr<Object_0894CE2C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_0894CE2C_array> array = self->f4;
     self->f8 = 0u;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0894CF1Cu, func_0894CF1C, Void, (Game &game, Ptr<World> self)) {
 // Classifies the state byte at +0x270 of the object 0x0894CF58 returns: 0..11 through the table at 0x08C8B3E8
 // (0, 1, 3, 2, 4, 4, 4, 4, 2, 3, 2, 3), 2 for any other state.
 GT_FUNCTION(0x0894D934u, func_0894D934, Word, (Game &game, Ptr<World> a0, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     const Ptr<Object_0894D934_object> object = func_0894CF58(game, a0, a1);
     const u32 state = object->f270;

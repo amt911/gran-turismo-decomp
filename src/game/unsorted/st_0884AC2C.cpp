@@ -95,7 +95,7 @@ static u32 build_object_016(Game &game, u32 slot, u32 a2, u32 a3, u32 a4, u32 a5
     const u32 second = a3;
     const u32 third = a4;
     const u32 fourth = a5;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 block = func_08A5BC20(game, 0x28u, 4u);
     func_0884C664(game, block, 4u, first, second, third, fourth);
     put(game, frame.at(0u), block);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 a2
 // The 8 bytes at +0x80 of a looked-up record: with a2 > 0 copies them from the string the value object in *a3 gives,
 // else builds a value from them and stores it in *a0.
 GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884EFAC_3> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(0xCu);
     func_0884D660(game, holder, a1);
     const u32 object = word(game, holder);

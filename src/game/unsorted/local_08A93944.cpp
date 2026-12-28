@@ -15,7 +15,7 @@ namespace {
 // Shared by 08A93944, 08A979A0, 08A9855C, 08A9BA28, 08AAF6B4, 08AB3E48 (they differ only in `first`):
 // item = *(a1); item == 0 -> 0. x = first(a0, a1); g(item, x) == 0 -> 0. Else h(a0, *(a1)) and 1.
 u32 chain_check(Game &game, u32 self, u32 pointer, u32 first) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 item = word(game, pointer);
     if (item == 0u) {
         low_word_before(game, 0u); return 0u;

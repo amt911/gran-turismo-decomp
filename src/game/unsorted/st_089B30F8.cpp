@@ -14,7 +14,7 @@ using namespace structured;
 // Transforms the box at `box` (x, y, width, height) by `transform`: both corners go through 0x08B4AD64 and `result` gets the
 // new origin and extent.
 GT_FUNCTION(0x089B30F8u, func_089B30F8, Void, (Game &game, Ptr<Vector4> result, u32 transform, Ptr<Vector4> box)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 near_corner = frame.at(0u);
     const u32 far_corner = frame.at(8u);
     const float top = box->y;

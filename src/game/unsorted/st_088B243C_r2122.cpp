@@ -26,7 +26,7 @@ using namespace structured;
 // Redraws the text object a0: retires every plain ASCII character record, links each character with every later equal one,
 // then draws the plain ASCII records again. Returns 0, or the left-over low half of the text length when the text is empty.
 GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     const Ptr<Object_088B3D38> text = address_of(object->f310);

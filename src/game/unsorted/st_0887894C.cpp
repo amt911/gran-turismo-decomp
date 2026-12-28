@@ -18,7 +18,7 @@ using namespace structured;
 // Object method (a0 = object): builds a pair of shared pointers and a temporary, converts the pair into the frame,
 // frees the pair's first word when non-null, then runs 0x0896275C(object) and clears +0x30 and +0x2C.
 GT_FUNCTION(0x0887B060u, func_0887B060, Void, (Game &game, Ptr<Object_0887B060> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 pair = frame.at(4u);
     func_08B9AB4C(game, pair);
     func_08B9A958(game, address_of(self->f10), pair);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x0887B060u, func_0887B060, Void, (Game &game, Ptr<Object_0887B060> 
 // pointers through 0x08963418 and assigns them to self->+0/+4 and +8/+0xC (retain new block, release old), then
 // releases the temporary and finishes with 0x0887B40C(self, 0, 0).
 GT_FUNCTION(0x0887B980u, func_0887B980, Void, (Game &game, Ptr<Object_0887B060> self, u32 source, u32 second)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     self->f2C = source;
     self->f30 = second;
     put(game, frame.at(0u), source);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x0887B980u, func_0887B980, Void, (Game &game, Ptr<Object_0887B060> 
 // Object method (a0 = self, a1 = value): runs 0x0887BB3C(self->+4) and tail-calls 0x0887B768(self->+4, value).
 GT_FUNCTION(0x0887BC90u, func_0887BC90, Word, (Game &game, Ptr<Object_08869D28_1> self, Ptr<Object_08838DA8_1> value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0887BB3C(game, self->f4);
     }
     return func_0887B768(game, self->f4, value);

@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C503D4u, func_08C503D4, Void, (Game &game, Ptr<u32> a0, u32 a1, 
 
 // func_08B2E7DC with other constants:
 GT_FUNCTION(0x08C503DCu, func_08C503DC, Word, (Game &game, Ptr<Object_08C503DC> info, Ptr<Object_08C503DC_1> params, u32 a2)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 priority = func_08B2E2C0(game, a2);
     u32 stack = 5120u;
     const u32 requested = params->f4;
@@ -392,7 +392,7 @@ GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, Ptr<Object_08C51058> 
 
 // Inserts or finds the string `key` in the ordered tree rooted at `tree`; returns the node in v0 and a byte flag in v1.
 GT_FUNCTION(0x08C515B4u, func_08C515B4, DoubleWord, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08C51360_3> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
 
@@ -482,7 +482,7 @@ GT_FUNCTION(0x08C515B4u, func_08C515B4, DoubleWord, (Game &game, Ptr<Object_08C5
 }
 
 GT_FUNCTION(0x08C5201Cu, func_08C5201C, Word, (Game &game, Ptr<Object_089613A8>, Ptr<Object_08C5201C_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08C5201C_1> first = object->f0;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     const u32 member = object->f14;
@@ -610,7 +610,7 @@ GT_FUNCTION(0x08C523DCu, func_08C523DC, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C523ECu, func_08C523EC, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDAC48u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1FD74(game, pointer_cast<Object_08B1F928>(self));
     }
     func_08B64654(game, self);
@@ -624,20 +624,20 @@ GT_FUNCTION(0x08C52420u, func_08C52420, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C52430u, func_08C52430, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDAC38u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1FD74(game, pointer_cast<Object_08B1F928>(self));
     }
     func_08B64654(game, self);
 }
 
 GT_FUNCTION(0x08C52464u, func_08C52464, Void, (Game &game, Ptr<u32> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1FD44(game, pointer_cast<Object_08B1FD44>(self));
     *self = 0x08CDAC48u;
 }
 
 GT_FUNCTION(0x08C52494u, func_08C52494, Void, (Game &game, Ptr<u32> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1FD44(game, pointer_cast<Object_08B1FD44>(self));
     *self = 0x08CDAC38u;
 }
@@ -669,7 +669,7 @@ GT_FUNCTION(0x08C52670u, func_08C52670, Void, (Game &game, Ptr<Object_08B4F548_1
     float answer_2 = 0.0f;
     float answer = 0.0f;
     float kept_f1 = 0.0f;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float next_f0 = record->f4;
     {
         const float result = func_08C5250C(game, next_f0);
@@ -720,7 +720,7 @@ GT_FUNCTION(0x08C52718u, func_08C52718, Void, (Game &game, Ptr<Object_08B4F548_1
     float answer_2 = 0.0f;
     float answer = 0.0f;
     float kept_f1 = 0.0f;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float next_f0 = record->f8;
     const float next_f0_2 = -next_f0;
     {
@@ -766,7 +766,7 @@ GT_FUNCTION(0x08C52718u, func_08C52718, Void, (Game &game, Ptr<Object_08B4F548_1
 // with s == 0 the second argument gets 0 and *out_c = atan2(m[8], m[10]) (func_08B4A430); otherwise *out_b = atan2(-m[9], m[5]) and *out_c = atan2(-m[2], m[0]). v0 = the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the sine being 0 (the `bc1tl` takes its delay-slot store of 0.0 and jumps to the single atan2 of the +0x20 / +0x28 pair).
 GT_FUNCTION(0x08C527C0u, func_08C527C0, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_c, Ptr<float> out_a)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float a = func_08C5250C(game, matrix->f4);
     *out_a = a;
     const float s = func_08B499B8(game, a);
@@ -786,7 +786,7 @@ GT_FUNCTION(0x08C527C0u, func_08C527C0, Void, (Game &game, Ptr<Object_08B4F8C4_1
 // atan2(-m[4], m[5]) (func_08B4A430); otherwise *out_b = atan2(m[6], m[10]) and *out_c = atan2(m[1], m[0]). v0 = the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the sine being 0 (the `bc1tl` takes its delay-slot store of 0.0 and jumps to the single atan2 of the +0x10 / +0x14 pair).
 GT_FUNCTION(0x08C52868u, func_08C52868, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_a, Ptr<float> out_c)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float a = func_08C5250C(game, -matrix->f8);
     *out_a = a;
     const float s = func_08B499B8(game, a);
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08C52868u, func_08C52868, Void, (Game &game, Ptr<Object_08B4F8C4_1
 // 0x08C52910 (a0 = quaternion x, y, z, w; a1, a2, a3 = outputs): *a2 = 0x08C5250C(-2 (xz - yw)); when 0x08B499B8(*a2) is zero *a1 = 0 and
 // *a3 = 0x08B4A430(-(xy - zw), 0.5 - z^2 - x^2); else *a1 = 0x08B4A430(xw + yz, 0.5 - x^2 - y^2) and *a3 = 0x08B4A430(xy + zw, 0.5 - y^2 - z^2).
 GT_FUNCTION(0x08C52910u, func_08C52910, Void, (Game &game, Ptr<Vector4> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
@@ -850,7 +850,7 @@ GT_FUNCTION(0x08C52910u, func_08C52910, Void, (Game &game, Ptr<Vector4> source, 
 // 0x08B499B8(out1) zero, out2 = 0 and out3 = 0x08B4A430(f[+0x18], f[+0x14]); else out2 = 0x08B4A430(-f[+0x10], f[+0]) and
 // out3 = 0x08B4A430(-f[+0x24], f[+0x28]).
 GT_FUNCTION(0x08C52EE4u, func_08C52EE4, Void, (Game &game, Ptr<Object_08B50938> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float angle = func_08C5250C(game, source->f20);
     *out1 = angle;
     const float probe = func_08B499B8(game, angle);
@@ -871,7 +871,7 @@ GT_FUNCTION(0x08C52EE4u, func_08C52EE4, Void, (Game &game, Ptr<Object_08B50938> 
 // and the right-hand side move together); a zero pivot gives v0 = 0, a solved system v0 = 1. ----
 GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, u32 answer, Ptr<Object_08B50978_2> rhs)) {
     /* The body below keeps the asm's s0-s7 names for its locals, so the register guards get their own names. */
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 m = frame.at(8u);   // the four matrix floats (s4 never moves off this)
     const u32 v = frame.at(0u);   // the two right-hand-side floats
     put(game, frame.at(0x24u), answer);
@@ -979,7 +979,7 @@ GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, 
 // 0x08C5380C (a0 = the object, a1 / a2 / a3 = three float outputs): input at +0x14; at a non-zero angle the outputs
 // are 0x08B4A430(-+0x08, +0x20) and 0x08B4A430(-+0x0C, +0x10); at zero, 0x08B4A430(+0x04, +0x00). Nothing writes v0.
 GT_FUNCTION(0x08C5380Cu, func_08C5380C, Void, (Game &game, Ptr<Object_08B509A4> self, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> third_out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float clamped = func_08C5250C(game, self->f14);
     *first_out = clamped;
     const float angle = func_08B499B8(game, clamped);
@@ -999,7 +999,7 @@ GT_FUNCTION(0x08C5380Cu, func_08C5380C, Void, (Game &game, Ptr<Object_08B509A4> 
 // input at -+0x0C; at a non-zero angle the outputs are 0x08B4A430(+0x18, +0x00) and 0x08B4A430(+0x14, +0x10); at
 // zero, 0x08B4A430(-+0x1C, +0x20). Nothing writes v0.
 GT_FUNCTION(0x08C538B4u, func_08C538B4, Void, (Game &game, Ptr<Object_08B509AC> self, Ptr<float> third_out, Ptr<float> second_out, Ptr<float> first_out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float clamped = func_08C5250C(game, -self->fC);
     *first_out = clamped;
     const float angle = func_08B499B8(game, clamped);
@@ -1019,7 +1019,7 @@ GT_FUNCTION(0x08C538B4u, func_08C538B4, Void, (Game &game, Ptr<Object_08B509AC> 
 // -+0x1C; at a non-zero angle the outputs are 0x08B4A430(+0x04, +0x10) and 0x08B4A430(+0x18, +0x20); at zero,
 // 0x08B4A430(-+0x08, +0x00). Nothing writes v0.
 GT_FUNCTION(0x08C5395Cu, func_08C5395C, Void, (Game &game, Ptr<Object_08B509B4> self, Ptr<float> first_out, Ptr<float> third_out, Ptr<float> second_out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float clamped = func_08C5250C(game, -self->f1C);
     *first_out = clamped;
     const float angle = func_08B499B8(game, clamped);
@@ -1038,7 +1038,7 @@ GT_FUNCTION(0x08C5395Cu, func_08C5395C, Void, (Game &game, Ptr<Object_08B509B4> 
 // 0x08C53A04 (a0 = the parameter block, a1/a2/a3 = float outputs): a2 takes the clamped value, a3 the second angle
 // on the non-zero path, and a1 the final angle on both paths. f0 = the last 0x08B4A430 result.
 GT_FUNCTION(0x08C53A04u, func_08C53A04, Void, (Game &game, Ptr<Object_08B509BC> params, Ptr<float> out_final, Ptr<float> out_first, Ptr<float> out_zeroed)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float clamped = func_08C5250C(game, params->f18);
     *out_first = clamped;  // stored in the second call's delay slot, i.e. before it runs
     const float completed = func_08B499B8(game, clamped);
@@ -1057,7 +1057,7 @@ GT_FUNCTION(0x08C53A04u, func_08C53A04, Void, (Game &game, Ptr<Object_08B509BC> 
 // 0x08C53AAC (a0 = the parameter block, a1/a2/a3 = float outputs): a1 takes the clamped value, a2 the second angle on
 // the non-zero path, and a3 the final angle on both paths.
 GT_FUNCTION(0x08C53AACu, func_08C53AAC, Void, (Game &game, Ptr<Object_08B509D4> params, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_final)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float clamped = func_08C5250C(game, params->f18);
     *out_first = clamped;
     const float completed = func_08B499B8(game, clamped);
@@ -1076,7 +1076,7 @@ GT_FUNCTION(0x08C53AACu, func_08C53AAC, Void, (Game &game, Ptr<Object_08B509D4> 
 // 0x08C53B54 (a0 = the parameter block, a1/a2/a3 = float outputs): a3 takes the clamped value (negated before the
 // first call), a2 the second angle on the non-zero path, and a1 the final angle on both paths.
 GT_FUNCTION(0x08C53B54u, func_08C53B54, Void, (Game &game, Ptr<Object_08B509DC> params, Ptr<float> out_final, Ptr<float> out_second, Ptr<float> out_first)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float clamped = func_08C5250C(game, -params->f10);
     *out_first = clamped;
     const float completed = func_08B499B8(game, clamped);
@@ -1095,7 +1095,7 @@ GT_FUNCTION(0x08C53B54u, func_08C53B54, Void, (Game &game, Ptr<Object_08B509DC> 
 // 0x08C53BFC (a0 = the parameter block, a1/a2/a3 = float outputs): a1 takes the clamped value (negated before the
 // first call), a3 the second angle on the non-zero path, and a2 the final angle on both paths.
 GT_FUNCTION(0x08C53BFCu, func_08C53BFC, Void, (Game &game, Ptr<Object_08B509E4> params, Ptr<float> out_first, Ptr<float> out_final, Ptr<float> out_second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float clamped = func_08C5250C(game, -params->f24);
     *out_first = clamped;
     const float completed = func_08B499B8(game, clamped);
@@ -1139,7 +1139,7 @@ GT_FUNCTION(0x08C53CF4u, func_08C53CF4, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C53D04u, func_08C53D04, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDAE00u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
     }
     func_08B64654(game, self);
@@ -1153,7 +1153,7 @@ GT_FUNCTION(0x08C53D38u, func_08C53D38, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C53D48u, func_08C53D48, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDADC8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
     }
     func_08B64654(game, self);
@@ -1167,7 +1167,7 @@ GT_FUNCTION(0x08C53D7Cu, func_08C53D7C, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C53D8Cu, func_08C53D8C, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDAD88u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
     }
     func_08B64654(game, self);
@@ -1181,7 +1181,7 @@ GT_FUNCTION(0x08C53DC0u, func_08C53DC0, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C53DD0u, func_08C53DD0, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDAD50u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B5EA98(game, pointer_cast<Object_08B5E9F8>(self));
     }
     func_08B64654(game, self);
@@ -1195,7 +1195,7 @@ GT_FUNCTION(0x08C53E04u, func_08C53E04, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C53E14u, func_08C53E14, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDAD18u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
     }
     func_08B64654(game, self);
@@ -1209,7 +1209,7 @@ GT_FUNCTION(0x08C53E48u, func_08C53E48, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C53E58u, func_08C53E58, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDACE0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
     }
     func_08B64654(game, self);
@@ -1223,7 +1223,7 @@ GT_FUNCTION(0x08C53E8Cu, func_08C53E8C, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C53E9Cu, func_08C53E9C, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CDACA8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B5EEA0(game, pointer_cast<Object_08B5E950>(self));
     }
     func_08B64654(game, self);
@@ -1237,7 +1237,7 @@ GT_FUNCTION(0x08C53F84u, func_08C53F84, Word, (Game &game, Ptr<Object_08C53F84> 
 // with a call on it (0x08B5D34C); then tail-calls 0x08B64654 with a0 = the object.
 GT_FUNCTION(0x08C53F94u, func_08C53F94, Void, (Game &game, Ptr<Object_08C53F94> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDC298u;
         {
             func_08C78130(game, pointer_cast<Object_08C76AFC>(self));

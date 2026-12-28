@@ -17,7 +17,7 @@ u32 lookup_forward_tail(Game &game, u32 a0, u32 a1, u32 a2, u32 lookup, u32 gett
     u32 object;
     u32 high;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = call_address(game, lookup, {a0, a1, a2}).v0;
         if (object == 0u) {
             low_word_before(game, 0u); return 0u;
@@ -35,7 +35,7 @@ u32 lookup_forward_tail(Game &game, u32 a0, u32 a1, u32 a2, u32 lookup, u32 gett
 // object at `object`, zeroed (+8, +4, then +0 in the call's delay slot) the first time. v0 = the object, always.
 u32 lazy_global(Game &game, u32 guard, u32 object) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     kept_v1 = static_cast<u32>(s8_at(game, guard));
     if (kept_v1 == 0u) {
         const u32 ready = static_cast<u32>(func_08B6441C(game, guard));

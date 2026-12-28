@@ -15,7 +15,7 @@ using namespace structured;
 // Object holder (argument 0): replaces it with a new Adhoc integer holding bit 9 of the word at +0x138 of the object that
 // 0x089A354C fetches.
 GT_FUNCTION(0x089A3FECu, MRootWindow_isClosed, Word, (Game &game, u32 self, Ptr<Object_0880B184_2> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 value = frame.at(0u);
     const u32 source = frame.at(4u);
     func_089A354C(game, source, a1);

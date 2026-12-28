@@ -42,7 +42,7 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> a0, Pt
     constexpr u32 kSettings = 0x08CDE508u;
     constexpr u32 kLaneFractions = 0x08CDE613u;
 
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08949C24> block = a0 + a2 * 3u * 0x268u + 0x4A8u;
 
     for (u32 index = 0u; index != 3u; ++index) {

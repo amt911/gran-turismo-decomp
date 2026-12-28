@@ -155,7 +155,7 @@ void release_record(Game &game, u32 record, u32 size_slot) {
 
 // Updates the trail of `object` from the matrix applied to the points of `other`.
 GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> object, Ptr<Object_088B8F38_1> other)) {
-    Frame frame(game, 0x260u);
+    GT_FRAME(0x260u);
 
     // Reset the trail state; the count at +0x188 and the low flag of `other` gate the body.
     object->f18C = 0u;

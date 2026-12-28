@@ -57,7 +57,7 @@ using namespace st_089A43E8;
 
 // Returns the word at `offset` of the object in a0, read while holding the lock at 0x08CF4994.
 static u32 locked_field_065(Game &game, u32 object, u32 offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
     const u32 value = word(game, object + offset);
     gt_libc_page_heap_heap_unlock(game, 0x08CF4994u);
@@ -67,7 +67,7 @@ static u32 locked_field_065(Game &game, u32 object, u32 offset) {
 // When a2 > 0: asks the item held at *a3 (virtual +0xC) for a string, looks it up with the object 0x089A354C gives,
 // wraps the answer in a new bool object and stores that in the holder a0.
 GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owner, Ptr<Object_0880B184_2> a1, u32 count, Ptr<Object_089A43E8_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 text = frame.at(0x4u);
     const u32 source = frame.at(0x8u);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owne
 // When a2 > 0: takes a string from the first argument object (*a3, virtual +0xC), looks it up in the unit made from a1,
 // and stores in the holder a0 an object built from the result (0x08A44D9C) or, when there is none, from 0x08CF6ED8.
 GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source, u32 count, Ptr<Object_089A44F0_3> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
 // record if missing) and assigns *a2 to the holder at +0x14 of the record.
 GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<Object_08808608> key, Ptr<Object_089A54A0_2> output)) {
     Ptr<Object_08B5F174> result = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 wanted = output->f0;
     if (wanted == 0u) {
         return wanted;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
 GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> a0)) {
     const Ptr<Object_08BF7980> tree = address_of(a0->f16C);
     const u32 header = a0 + 0x170u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08BF7980(game, tree, tree->f8);
     tree->f10 = header;
     tree->f14 = 0u;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> 
 // Constructor of the object in a0: base init, vtables, flags at +0x138, an empty list at +0x13C and two empty trees
 // at +0x154 and +0x16C.
 GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_089A2528(game, pointer_cast<Object_089A2528>(object));
     object->f0 = 0x08CBAD20u;
     object->f38 = 0x08CBAF78u;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x089A70D4u, func_089A70D4, Word, (Game &game, u32 object)) {
 // done, mirrors it to +0x38 and, unless it reached 3, calls 0x089A8978(a1, the object 0x089A717C gave).
 GT_FUNCTION(0x089A7414u, func_089A7414, Void, (Game &game, Ptr<Object_089A6C20> owner, Ptr<Object_08809BB0_1> context)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08808D54> object = func_089A717C(game, owner);
         if (object == 0u) return;
         gt_libc_page_heap_heap_lock(game, 0x08CF4994u);

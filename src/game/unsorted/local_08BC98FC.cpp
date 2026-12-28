@@ -19,7 +19,7 @@ namespace {
 // The last reference of the object (count at +0x2C) lets go of the pair at +0x34/+0x38; `vtable` is the table of the owner's class.
 void owner_release(Game &game, u32 self, u32 vtable) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 object = word(game, self + 0x10u);
         put(game, self, vtable);
         func_08B34888(game, object);

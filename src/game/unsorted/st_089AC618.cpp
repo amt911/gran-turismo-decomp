@@ -26,7 +26,7 @@ using namespace structured;
 // then a closing column at x), updating the record on the stack before each call.
 GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
             (Game &game, Ptr<Object_08809BB0_1> emitter, Ptr<Object_089ACCA0_1> columns, Ptr<Object_089ACCA0_1> rows, Ptr<Object_089ACCA0_3> vertices, u32 descriptor, float x, float y)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 record = frame.at(0u);
     put(game, frame.at(0x18u), rows);
     const s32 column_count = signed_of(columns->f4 - columns->f0) >> 2;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
 // Builds and installs self's fields +0xB8, +0xBC and +0xC0 from guest factories, then calls 0x089AF5E8(self, 1) and
 // 0x08BFA998(self + 0x12C, 10); the temporaries are destroyed in turn. v0 is the last destroy's.
 GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 a = frame.at(0x14u);
     const u32 t = frame.at(0xCu);
     const u32 r = frame.at(0x10u);

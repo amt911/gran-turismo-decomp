@@ -17,7 +17,7 @@ using namespace structured;
 // Whether the object (a0) allows the action kind (a1, 1-6) given the flags of its record at +8: 0 or 1, 6 for a kind of 0 or
 // less and -1 for a kind of 7 or more. The answer is returned in both v0 and v1.
 GT_FUNCTION(0x089445D8u, func_089445D8, Word, (Game &game, Ptr<Car> self, u32 kind)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(kind) <= 0) return 6u;
     if (signed_of(kind) >= 7) return 0xFFFFFFFFu;
     const Ptr<CarState> record = self->state;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x089445D8u, func_089445D8, Word, (Game &game, Ptr<Car> self, u32 ki
 // Returns the value (f12), replaced by an entry of the table at 0x08CF2AB0 when the object (a0) has a record kind other than
 // 2, flag +0xE clear and action 2 allowed: the entry is picked by the level from 0x089444F8, in steps of 5.
 GT_FUNCTION(0x089448D4u, func_089448D4, Float, (Game &game, Ptr<Car> self, float otherwise)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<CarState> record = self->state;
     if (record->f3 == 2 || record->fE != 0u) return otherwise;
     if (signed_of(func_089445D8(game, self, 2u)) <= 0) return otherwise;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089401ACu, func_089401AC, Float, (Game &, float value, float level
 GT_FUNCTION(0x08940218u, func_08940218, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> request, u32 a2)) {
     const u32 value = a2 & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<CarState> record = self->state;
         const s32 kind = record->f3;
         const u32 setting = static_cast<u32>(request->f1);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x0894161Cu, func_0894161C, Void,
 // Adds an amount (f12) to the object's (a0) current value, capped at the float at 0x08CF2EC4, and stores the sum. Returns the
 // part of the amount that fitted.
 GT_FUNCTION(0x08947C74u, func_08947C74, Void, (Game &game, Ptr<Car> self, float amount)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float current = func_08947B98(game, self);
     func_08947B50(game, self, amount);
     float sum = current + amount;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08947C74u, func_08947C74, Void, (Game &game, Ptr<Car> self, float 
 // halfword at +0x150 replaced by a2 for the duration.
 GT_FUNCTION(0x089498F4u, func_089498F4, Word, (Game &game, Ptr<Object_0893C2C0> object, u32 source, u32 replacement, Ptr<s16> third, Ptr<s16> fourth)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 previous = u16(object->f150);
     object->f150 = replacement;
     func_089494D4(game, object, source, frame.at(0u), 0u);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089498F4u, func_089498F4, Word, (Game &game, Ptr<Object_0893C2C0> 
 // the object is at rest: then nine accumulators are cleared, else the pair at +0x6CC advances by the frame time.
 GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
     const float step_time = func_0895549C(game, object);
     if (flag != 0u) {
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 
 // For each of two entries whose float at self+0xE4 is not zero, calls 0x0894C07C(self, a1 or a2 as a signed halfword, index)
 // and stores the result in the float pair at a3 (zero otherwise). Returns 1 plus the sum of the results.
 GT_FUNCTION(0x0894C178u, func_0894C178, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 a1, u32 a2, Ptr<float> output)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put16(game, frame.at(0u), a1);
     put16(game, frame.at(2u), a2);
     *output = 0.0f;

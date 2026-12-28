@@ -15,7 +15,7 @@ GT_FUNCTION(0x08AD3B00u, func_08AD3B00, Void, (Game &game)) {
     const u32 count = word(game, 0x08D404D0u) - 1u;
     put(game, 0x08D404D0u, count);
     if (count == 0u) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 pointer = word(game, 0x08D404CCu);
         gt_libc_free(game, pointer);
         put(game, 0x08D404CCu, 0u);

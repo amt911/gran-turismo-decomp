@@ -16,7 +16,7 @@ namespace {
 // a1 (the source's +8 word) and a2 (self+0x24) as live arguments, and its v1 on the non-null path is self+0x30.
 u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A782D8(game, self, src);
     put(game, self, 0x08CB6DA8u);
     const u32 counter = 0x08CFF05Cu;

@@ -26,7 +26,7 @@ float psp_div(float a, float b) {
 GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> record, Ptr<s16> list, float f0)) {
     float kept_f21 = 0.0f;
     float kept_f20 = 0.0f;
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
     const float scale = psp_div(1.0f, f0);
     const float step = hot::psp_mul(scale, self->f4C);
     const s32 limit = signed_of(((static_cast<u32>(signed_of((self->f4 - self->f0)) >> 4)) * 0xB6DB6DB7u) - 6u);

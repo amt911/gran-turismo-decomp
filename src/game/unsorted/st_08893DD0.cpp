@@ -18,7 +18,7 @@ using namespace structured;
 // Copies the 0x24 bytes at src to the block word(object) points at (unaligned if either is), then returns src plus
 // 0x08894020(word(dst+0x18), word(dst+0x1C), src+0x20, dst+0x20). object holds the destination block pointer.
 GT_FUNCTION(0x08894264u, func_08894264, Void, (Game &game, Ptr<Object_08890448_1> object, Ptr<Object_08894264_1> src)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088940EC_result> dst = object->f0;
     if (((src | dst) & 3u) != 0u) {
         for (u32 offset = 0u; offset < 0x20u; offset += 16u) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08894264u, func_08894264, Void, (Game &game, Ptr<Object_08890448_1
 // Initialises the object's stream state: +0xC = 0x20, +0x8 = 0, +0x14 = byte-swapped word 0x14 from 0x08894B60(*object), resets
 // the sub-objects at +0x1C and +0x3C via 0x0892B440, and clears +0x40 of the +0x1C one, +0x18 and +0x24.
 GT_FUNCTION(0x08894E24u, func_08894E24, Void, (Game &game, Ptr<Object_08894B70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->fC = 0x20u;
     object->f8 = 0u;
     const Ptr<Object_08894E24_first> first = func_08894B60(game, object->f0);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08894E24u, func_08894E24, Void, (Game &game, Ptr<Object_08894B70> 
 // Reads the next 32-byte record of the object's stream into dst; returns 1 on success, 0 when the stream is ended (+0x18)
 // or exhausted (then 0x08894E10 runs on the object). object is the stream, dst the destination buffer.
 GT_FUNCTION(0x088950E0u, func_088950E0, Word, (Game &game, Ptr<Object_08894B70> object, Ptr<u8> dst)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 copied = 0u;
     if (object->f18 == 0u) {
         const Ptr<Object_08894B60> owner = object->f0;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088950E0u, func_088950E0, Word, (Game &game, Ptr<Object_08894B70> 
 // Returns 1 when the object has a 0x6C field, its virtual +0x24 returns non-zero, and the 32 bytes of 0x0892BB10(field)
 // pass 0x0892B538 and 0x0892B4B0 on object+0x100 with both signed halfwords +8 and +0xA of the buffer <= 0; else 0.
 GT_FUNCTION(0x08896228u, func_08896228, Word, (Game &game, Ptr<Object_08895E74> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 result = 0u;
     if (self->f6C != 0u) {
         const u32 answer = call_virtual(game, self, 0x24u, {self}).v0;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x088963F0u, func_088963F0, Void, (Game &game, Ptr<Object_0889605C> 
     const Ptr<Object_08894B70> sub = address_of(object->fB4);
     if (object->fEC != 0u) {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             object->fF0 = 0u;
         }
         func_08894E10(game, sub);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088963F0u, func_088963F0, Void, (Game &game, Ptr<Object_0889605C> 
     }
     u32 arg1 = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->fF0 = 0u;
         func_08894EC4(game, sub);
         arg1 = object->fF4;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x088963F0u, func_088963F0, Void, (Game &game, Ptr<Object_0889605C> 
 // Delivers the object's pending events through notify(user, kind, object, a, b, &value): kind 0 for the +0xB0 value (then
 // cleared) unless suspended (+0xA9 set, counts +0xAC), kind 1 when state +0xEC is 1 and +0xF1 is set (then cleared).
 GT_FUNCTION(0x08896454u, func_08896454, Void, (Game &game, Ptr<Object_08895E74> self, u32 a, u32 b, u32 notify, u32 user)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (self->fA9 != 0u) {
         self->fAC += 1u;
     } else {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08896454u, func_08896454, Void, (Game &game, Ptr<Object_08895E74> 
 // Constructor of the object: base constructor 0x08898EE8, vtable 0x08CC1F60, the a1/a2 words at +0x58/+0x5C, two embedded
 // members at +0x70 and +0xB4 built by 0x08895D88, flags cleared; returns 1.
 GT_FUNCTION(0x08896970u, func_08896970, Word, (Game &game, Ptr<Object_08895E74> self, u32 first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08898EE8(game, pointer_cast<Object_08898E64>(self));
     self->f0 = 0x08CC1F60u;
     self->f68 = 0xFFFFFFFFu;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08896970u, func_08896970, Word, (Game &game, Ptr<Object_08895E74> 
 // flag & 0xFF), and when that returns an object calls 0x08897470(object+0x20, key) and returns the object.
 GT_FUNCTION(0x08896CD8u, func_08896CD8, Word, (Game &game, Ptr<u32> self, Ptr<Object_0885C1D0_3> key, u32 a, u32 b, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 kind = CarDriverParameter_type(game, key);
     if (kind == 0xFFFFFFFFu) {
         return 0u;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x0889868Cu, func_0889868C, Word, (Game &game, Ptr<Object_08865F04_2
     Ptr<Object_088984E4> object = 0u;
     u32 function = 0u;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         first = func_0894D934(game, word(game, self + 0x34u), second);
         object = word(game, self + 0x40u);
         function = object->f0->f34;

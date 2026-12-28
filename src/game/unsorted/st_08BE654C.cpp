@@ -89,7 +89,7 @@ GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> 
 // self+0x2C..+0x34 into a frame buffer, the storage from its begin (size: the range rounded down to words) goes to 0x08A5BC54
 // when begin is not null, and 0x08974124(self) ends the function.
 GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CCBA90u;
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, address_of(self->f38));
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> 
 GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<Object_089F78A4> self, u32 index)) {
     const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
     const u32 vtable = 0x08CCFC90u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 temporary = frame.at(0u);
     func_089D76A8(game, temporary);
     put(game, temporary, vtable);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<Object_089F78A4> 
 // second function, this[0x24] (or its vtable entry when bit 0 of this[0x28] is set), which runs on that object and a frame
 // filled by 0x08BE9098 from a2. Returns the second function's v0.
 GT_FUNCTION(0x08BEBECCu, func_08BEBECC, Word, (Game &game, Ptr<Object_08BEBECC> self, Ptr<Object_08BEBECC_1> ref, Ptr<Object_08974C20_3> extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flags = self->f18;
     const u32 object = ref->f0;
     const u32 field = self->f14;

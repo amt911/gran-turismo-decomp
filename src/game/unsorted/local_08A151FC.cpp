@@ -32,7 +32,7 @@ void copy_bytes(Runtime &rt, u32 source, u32 destination, u32 count) {
 
 // Two unaligned copies of a 128-byte table and an 8-word pointer table, then a constructor and a tail call.
 GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08C15DA4> obj = func_08A5BC20(game, 0x1B0u, 4u);
     func_08A2A154(game, pointer_cast<Object_08A2A154>(obj));

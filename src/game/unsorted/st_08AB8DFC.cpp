@@ -13,7 +13,7 @@ using namespace structured;
 // Calls 0x08ABA314, then walks the list at 0x08CFFA18 and calls virtual slot +0x14 of each node's object.
 GT_FUNCTION(0x08AB9588u, func_08AB9588, Word, (Game &game)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08ABA314(game);
     result = 0x08D00000u;
     for (Ptr<Object_08AB9588_node> node = word(game, 0x08CFFA18u); node != 0u; node = node->f4) {

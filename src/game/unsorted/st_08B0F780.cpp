@@ -44,7 +44,7 @@ using namespace st_08B0F780;
 // Builds a temporary 0x100-byte object, finds through it the entry for `key`, fills three of its fields and runs it.
 // Answers minus the entry's +0xA8 when that is set, else its +0xB8, or -1 without an entry. Arguments: key, +0x98, +0x9C, +0x7C.
 GT_FUNCTION(0x08B0F780u, func_08B0F780, Word, (Game &game, u32 key, u32 field_98, u32 field_9C, u32 field_7C)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     const u32 scope = frame.at(0u);
     func_08B0E0CC(game, scope);
     const Ptr<Object_08AC0248_1> entry = func_08B0EA48(game, scope, key);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B0F780u, func_08B0F780, Word, (Game &game, u32 key, u32 field_98
 // copies it to `destination` (a0), which it answers.
 GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4)) {
     const u32 flags = a4 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 zeroed = frame.at(0u);
     const u32 result = frame.at(0x10u);
     put(game, zeroed, 0u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 
 // Calls the virtual method +0x34 of every object in the list at 0x08D47460, keeps the last non-zero answer at
 // 0x08D47498 and clears the byte at 0x08D47495.
 GT_FUNCTION(0x08B106F0u, func_08B106F0, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08B106F0_next> node = word(game, 0x08D47460u); node != 0u;) {
         const u32 object = node->f0;
         const Ptr<Object_08B106F0_next> next = node->f8;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B106F0u, func_08B106F0, Word, (Game &game)) {
 // Opens what a request record (a1) asks for: the object at record+0x54 answers a handle (virtual +8), whose stream
 // (+0x28) is created by 0x08B15490 from its source (+0x2C, else record+0xB8). Failures set the status record+0xA8.
 GT_FUNCTION(0x08B1094Cu, func_08B1094C, Word, (Game &game, u32, Ptr<Object_08B1094C_1> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 owner = record->f54;
     Ptr<Object_08B1094C_handle> handle = 0u;
     if (owner != 0u) handle = call_virtual(game, owner, 8u, {owner, record}).v0;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B1094Cu, func_08B1094C, Word, (Game &game, u32, Ptr<Object_08B10
 // Under the lock at 0x08D47468, asks every object of the list at 0x08D47460 for a 64-bit value (virtual +0x24). With
 // `selector` (a0) zero answers the greatest one; else the first non-zero one whose virtual +0x1C accepts the selector.
 GT_FUNCTION(0x08B11148u, func_08B11148, DoubleWord, (Game &game, u32 selector)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08B34888(game, 0x08D47468u);
     u32 best_low = 0u;
     u32 best_high = 0u;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B11148u, func_08B11148, DoubleWord, (Game &game, u32 selector)) 
 // Binary search of a name table (a1) for the string a2 of length a3, table bytes folded through 0x08C92BC0. Answers the
 // entry, or on a miss 0, or (bit 0 of the table header) the entry before the insertion point.
 GT_FUNCTION(0x08B130D4u, func_08B130D4, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1257C> table, Ptr<u8> text, u32 length)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 fold = 0x08C92BC0u;
     const u32 header_high = u8_at(game, fold + table->f1);
     const u32 header = u8_at(game, fold + table->f0) | header_high << 8;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B147E0u, func_08B147E0, Word, (Game &game, Ptr<Object_08B0CE24> 
     u32 result = 0u;
     const u32 offset = index * 64u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 found = func_08B14724(game, self); result = found;
         slot->f0 = found;
         if (signed_of(found) > 0 && signed_of((result = func_08B11F8C(game, self, address_of(self->f12C), offset))) >= 0) return result;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08B147E0u, func_08B147E0, Word, (Game &game, Ptr<Object_08B0CE24> 
 // Serves a request (a1) on `self` (a0): looks up the record of the request's file (virtual +0xA0), copies it into the
 // file object, and queues a new cell for it at request+0x10. Answers 0x08B147E0's result, or -1 if the file is busy.
 GT_FUNCTION(0x08B14864u, func_08B14864, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<Object_08B1065C_1> request)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<Object_08B1065C_object> file = request->f8;
     if (file->f7C != 0u) {
         return 0xFFFFFFFFu;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08B14864u, func_08B14864, Word, (Game &game, Ptr<Object_08B0CE24> 
 // error code goes to stream+4 when negative), or -1 with code 2 when stream+0xC is set.
 GT_FUNCTION(0x08B15408u, func_08B15408, DoubleWord, (Game &game, u32, Ptr<Object_08B15408_1> stream, u32 origin, u32, u32 offset_low, u32 offset_high)) {
     u64 both = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
     if (stream->fC != 0u) {

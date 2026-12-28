@@ -51,7 +51,7 @@ u32 release_holder(Game &game, u32 self, u32 vtable) {
 } // namespace
 
 GT_FUNCTION(0x08BD2378u, func_08BD2378, Word, (Game &game, Ptr<Object_08BCF828> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return release_holder(game, a0, 0x08CC53E0u);
 }
 

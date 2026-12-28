@@ -30,7 +30,7 @@ void copy_vector(Game &game, u32 destination, u32 source) {
 // fills result: hit point (+0), side push (+0x18), distance (+0x24), fraction of the sweep (+0x28) and the hit flag (+0x2C).
 GT_FUNCTION(0x088D351Cu, func_088D351C, Void, (Game &game, Ptr<Object_088D351C> result, Ptr<Object_088C9544_1> holder, Ptr<Object_088D351C_2> from, Ptr<Object_088D351C_3> to)) {
     const Ptr<Vector3> side = address_of(result->fC);
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const u32 relative = frame.at(0u);    // 2D: edge start - from
     const u32 sweep = frame.at(8u);       // 2D: to - from
     const u32 edge = frame.at(0x10u);     // 2D: edge end - edge start

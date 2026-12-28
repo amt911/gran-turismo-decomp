@@ -43,7 +43,7 @@ void release_string(Game &game, u32 data, u32 scratch) {
 
 GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> self, Ptr<Object_08A192D4_1> out)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 name = frame.at(0x0Cu);
     const u32 name_vector = frame.at(0x34u);
     Ptr<Object_08808D54> klass = self->f14.f0[0u];

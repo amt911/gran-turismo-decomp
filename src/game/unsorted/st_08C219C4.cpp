@@ -28,7 +28,7 @@ GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> 
     const Ptr<Object_08C29CA4> self = a0;
     const u32 destination = a1;
     const Ptr<Object_08C29CA4_2> holder = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = self->f18;
     const u32 base = holder->f0;
     const u32 pointer = self->f14;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> 
     const Ptr<Object_08B8A03C> self = a0;
     const Ptr<Object_08B859C4_1> position = a1;
     const Ptr<Object_08808608> value = a2;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08B859C4_1> end = self->f4;
     const u32 capacity = self->f8;
     if (end != capacity && end == position) {
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> 
 // Finds the node for the key held by holder (a1) in the tree (a0), inserting one with 0x08C339E8 when the key is new;
 // returns the node in v0 and in v1 the frame word whose low byte says whether it was inserted.
 GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C339E8> tree, Ptr<Object_08C339E8_3> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool below = true;

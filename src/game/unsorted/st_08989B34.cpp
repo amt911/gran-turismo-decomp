@@ -65,7 +65,7 @@ using namespace st_08989B34;
 // (output, holder): assigns the output a new object (0x08A98C1C, kind 2), then stores the record's floats +0x1EC and +0x1F0
 // as elements 0 and 1 of it through its virtual +0x88.
 GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_0898B0E0> output, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 work = frame.at(0xCu);
     const u32 made = frame.at(8u);
     func_089896CC(game, work, a1);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
 // Script accessor (destination, -, mode, holder) of the flag byte at +0x1E9 of the current record: mode 0 reads it as an
 // integer object, mode 1 sets it (0x089892EC) from the holder's virtual +0x3C.
 GT_FUNCTION(0x0898B218u, func_0898B218, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_0898B218_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 work = frame.at(4u);
         func_089896CC(game, work, a1);

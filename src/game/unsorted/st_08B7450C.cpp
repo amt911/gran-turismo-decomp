@@ -50,7 +50,7 @@ using namespace st_08B7450C;
 // Work loop of the item `a0` over the entry `a1`: scan it, run the step at item+0xC, then the callback the scan left at
 // +0x9B0 of the buffer, for as long as that asks to go on (8). Returns 2, 5 or 7.
 GT_FUNCTION(0x08B753BCu, func_08B753BC, Word, (Game &game, Ptr<Object_08B753BC> item, Ptr<Object_08B63574_1> entry)) {
-    Frame frame(game, 0xA00u);
+    GT_FRAME(0xA00u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x9D0u}, {17u, 0x9D4u}, {18u, 0x9D8u}, {19u, 0x9DCu}, {20u, 0x9E0u}, {21u, 0x9E4u}, {22u, 0x9E8u}, {23u, 0x9ECu}, {31u, 0x9F0u}});
     const u32 buffer = frame.at(0u);
     const u32 step = item->fC;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B753BCu, func_08B753BC, Word, (Game &game, Ptr<Object_08B753BC> 
 // `a0` its context.
 GT_FUNCTION(0x08B76150u, func_08B76150, Word, (Game &game, Ptr<Object_08B76150> context, u32 compare, Ptr<Object_08B76150_2> base, u32 parent, s32 count)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 child = parent * 2u + 1u;
     result = parent * 2u;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B76150u, func_08B76150, Word, (Game &game, Ptr<Object_08B76150> 
 GT_FUNCTION(0x08B767D0u, func_08B767D0, Void, (Game &game, Ptr<Object_08B5F174> object, Ptr<Object_08B5F174> record, Ptr<Object_08B5F174> field_4, Ptr<Object_08B5F174> field_8)) {
     u32 handle = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object == 0u) return;
         if (object->f0 == 0u) {
             return;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B767D0u, func_08B767D0, Void, (Game &game, Ptr<Object_08B5F174> 
 // Compares the values decoded from the two strings `a1` and `a2` (`a0` is passed to the decoder): 1 when the second is
 // smaller, -1 when the first is smaller, 0 when equal.
 GT_FUNCTION(0x08B773C0u, func_08B773C0, Word, (Game &game, u32 context, u32 left, u32 right)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto decode = [&](Ptr<Object_08B773C0_string_decode> string, u32 out) {
         const u32 header = string + 4u - string->f4;
         const u32 type = func_08B75F68(game, header) & 0xFFu;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B773C0u, func_08B773C0, Word, (Game &game, u32 context, u32 left
 // Allocates (with the reentrancy block `a0`) a header of 0xC bytes followed by `a1` zeroed records of 92 bytes; the header
 // holds 0, the count and the data pointer. Returns the block, or 0.
 GT_FUNCTION(0x08B783B8u, func_08B783B8, Word, (Game &game, Ptr<u32> reent, u32 count)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 size = count * 92u;
     const Ptr<Object_08B783B8_result> block = gt_libc_malloc_r(game, reent, size + 0xCu);
     if (block != 0u) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08B783B8u, func_08B783B8, Word, (Game &game, Ptr<u32> reent, u32 c
 // Calls `a1` on the live entries of the record lists of the block `a0` (unless it is the global one) and then of the global
 // block at 0x08CE0E60. Returns the callbacks' results or-ed together.
 GT_FUNCTION(0x08B794F4u, func_08B794F4, Word, (Game &game, u32 block, u32 callback)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 result = 0u;
     if (word(game, 0x08CE0E60u) != block) walk_records_134(game.rt, game.ctx, block + 0x25Cu, callback, result);
     walk_records_134(game.rt, game.ctx, word(game, 0x08CE0E60u) + 0x25Cu, callback, result);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08B794F4u, func_08B794F4, Word, (Game &game, u32 block, u32 callba
 // out from the bytes left over, or `a2` when it reports no error.
 GT_FUNCTION(0x08B79618u, func_08B79618, Word, (Game &game, u32 data, u32 item_size, u32 item_count, Ptr<Object_08B6197C_1> stream)) {
     const u32 total = item_count * item_size;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 vector = frame.at(0u);
     const u32 request = frame.at(8u);
     const u32 remaining = frame.at(0x10u);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B79618u, func_08B79618, Word, (Game &game, u32 data, u32 item_si
 // Writes or reads through 0x08B82344 on the file object `a0` (buffer `a1`, size `a2`). A result >= 0 moves the position at
 // +0x50; a negative one clears bit 12 of the flags at +0xC. Returns the result.
 GT_FUNCTION(0x08B7B6F0u, func_08B7B6F0, Word, (Game &game, Ptr<Object_08B7B6F0> file, u32 buffer, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B82344> reent = func_08B796C4(game);
     const u32 descriptor = static_cast<u32>(file->fE);
     const u32 result = func_08B82344(game, reent, descriptor, buffer, size);

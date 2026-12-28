@@ -36,7 +36,7 @@ u32 release_leaving(Game &game, u32 block, u32 left) {
 // the state at +4: 0x4A builds a counted block (0x089624EC, 0x08B62344) and swaps the pair at +0x64, 0x5C calls the
 // pointer at +0x54, 0 runs 0x08AC04B4 and the vtable +0xC; the copy is released last. v0 depends on the path taken.
 GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 shared = frame.at(8u);
     func_08BE13DC(game, shared, self);
     call_virtual(game, self, 0xCu, {self, 0u});

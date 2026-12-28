@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, Ptr<Object_08A61584> 
     constexpr u32 drain_entry = 0x08A63DE4u;
     constexpr u32 finish = 0x08A63EF4u;
     const Ptr<Object_08C22ED8> stack = address_of(self->f24);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto deeper = [&] { return limit < static_cast<u32>(signed_of(stack->f4 - stack->f0) >> 2); };
     // Drops the top slot and tells whether the stack is still deeper than the limit.
     const auto drop_top = [&] {

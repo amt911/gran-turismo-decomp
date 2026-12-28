@@ -14,7 +14,7 @@ namespace {
 void transform_point(Game &game, u32 matrix_source, u32 target, u32 point, u32 a3, u32 a4, bool homogeneous_one) {
     const u32 plain = a3 & 0xFFu;
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 matrix = func_08B56FAC(game, hot::kGuCommandBlock, matrix_source, flag != 0u ? 1u : 0u);
     for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, matrix + 16u * column);
     vfpu::load_scalar(game.rt, game.ctx, 0x00u, point);

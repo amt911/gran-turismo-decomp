@@ -70,7 +70,7 @@ u32 release_counted(Game &game, u32 counted) {
 // the tail call func_08B64654(self).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> self)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC2420u;
     const Ptr<Object_0889ED00_listener> listener = self->f30.f4;
     if (listener != 0u) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0889ED00u, func_0889ED00, Void, (Game &game, Ptr<Object_0889DB2C> 
 // v0 is what the last release leaves: 0x08D74FD0 (loop) / 0x08CCD990 (single) for the empty string, else the last call's.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, Ptr<Object_08BED9A0> self, Ptr<Object_08970758_1> target)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 n = self->f8;
     if (signed_of(n) > 0) {
         const Ptr<Object_08BE5A78> vec = self->fC;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08BED9A0u, func_08BED9A0, Void, (Game &game, Ptr<Object_08BED9A0> 
 // the erase is func_08BE5CB8(v, begin + 64 n, end), the append func_08BE8700(v, end, n - count, t), the descriptor vtable 0x08CCFCE0, the element pointer v[0] + 64 i, and for n <= 0 the single call is func_089F8B2C(descriptor, target, v[0]) after v is made one element long (func_08BE8700(v, end, 1 - count, t) when it had fewer than 2, else func_08BE5CB8(v, begin + 0x40, end)).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, Ptr<Object_08C0D538> self, Ptr<Object_08970758_1> target)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 n = self->f8;
     if (signed_of(n) > 0) {
         const Ptr<Object_08BE5A78> vec = self->fC;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08C0D538u, func_08C0D538, Void, (Game &game, Ptr<Object_08C0D538> 
 // the descriptor vtable 0x08CCFFC0 with element v[0] + 96 i, and for n <= 0 the single call is func_08A05D3C(descriptor, target, v[0]).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08C11D08u, func_08C11D08, Void, (Game &game, Ptr<Object_08C11D08> self, Ptr<Object_08970758_1> target)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const auto fill_default = [&](Ptr<Object_089D76A8> temp) {
         func_089D76A8(game, temp);
         temp->f0[0u].f40 = 1.0f;

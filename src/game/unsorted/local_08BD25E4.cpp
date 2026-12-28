@@ -58,7 +58,7 @@ void lock_drop_use(Game &game, u32 owner) {
 // 0x20, object). Each lock section drops one use: when the count reaches 0 the owner's weak state (+0x34 / +0x38) is
 // released (virtual slots 8 and 0), func_08B34C1C if byte +0x30 is set. Returns result.
 GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, u32 second, u32 third, Ptr<Object_08BD25E4_4> owner_at)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08BCF958> pair = address_of(result->f4);
     const Ptr<Object_08BCF958_2> object = static_cast<u32>(func_08B62344(game, 0xA4u));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(object));

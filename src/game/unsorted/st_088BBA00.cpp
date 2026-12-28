@@ -81,7 +81,7 @@ GT_FUNCTION(0x088CF4ACu, func_088CF4AC, Float, (Game &game, Ptr<Object_088CEA34>
 // src + 0x088D06A4(word[src + 0x1C4], word[src + 0x1BC], flag, src + 0x1C0).
 GT_FUNCTION(0x088D06ACu, func_088D06AC, Void, (Game &game, Ptr<Object_0888C228_1> dst, u32 src, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 offset = 0u; offset < 0x1C0u; offset += 0x10u) {
         u32 words[4];
         for (u32 i = 0u; i < 4u; ++i) words[i] = unaligned_word(game, src + offset + i * 4u);

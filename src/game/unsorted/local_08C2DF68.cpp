@@ -25,7 +25,7 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 // 0x08C2DF68 (a1, a2 = pointers to objects): v0 = 1 when the name of the first sorts before the name of the second.
 GT_FUNCTION(0x08C2DF68u, func_08C2DF68, Word, (Game &game, Ptr<u32>, Ptr<Object_08C2DF68_1> a1, Ptr<Object_08C2DF68_2> second_holder)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 object = a1->f0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 target = Ptr<Object_08C2DF68_object>(object)->f0->fC;

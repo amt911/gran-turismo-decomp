@@ -37,7 +37,7 @@ GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> 
     constexpr u32 kGuard = 0x08D75160u;
     constexpr u32 kRecord = 0x08D75168u;
     constexpr u32 kEmptyName = 0x08CF6ED8u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     VisibleRegisters visible(game);
     visible.set(2u, self);
     visible.set(1u, 0x08CF0000u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> 
 
 // Lazily builds the 0x1CB0-byte data block of the holder's owner (kept at owner+0x4C8) unless the owner's byte +0x4CC is set.
 GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_088A61A4> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088A61A4_base> owner = holder->f0;
     if (owner->f4CC != 0u) return;
     VisibleRegisters visible(game);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_
 // Behind a virtual guard (slot 0x10C) and a non-null object at self+0x24: builds a scratch word vector holding self+0x1C followed by the
 // elements of the container at self+0x28, hands it to slot 0xCC of that object, then frees it. Always returns 1.
 GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     VisibleRegisters visible(game);
     visible.set(5u, self);
     if (call_virtual(game, self, 0x10Cu, {self}).v0 == 0u || self->f24.f0[0u] == 0u) return 1u;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
 // Initialises the session object `self` from a parameter block: its three strings, two words and a 16-byte constant, then runs it
 // until it is no longer busy. `slot` receives 0 or the word at self+0x84; `flag` demands the value 0x7530 or mode 1. Returns 0, a status or 14.
 GT_FUNCTION(0x08A1CECCu, func_08A1CECC, Word, (Game &game, Ptr<Object_08A1CB1C> self, u32 first, Ptr<Object_08A1CECC_2> block, Ptr<Object_08A1CECC_3> third, u32 slot, u32 flag)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08A1CDBC> inner = address_of(self->f8);
     // The callees see the saved registers as the original sets them.
     VisibleRegisters visible(game);

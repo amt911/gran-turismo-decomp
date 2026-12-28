@@ -38,7 +38,7 @@ struct PropertyHandles {
 // for the handle (a1 as the caller had it) and hands the string's characters to its virtual +0x1BC (null message `null_string_message`).
 u32 string_property(Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder, const PropertyHandles &handles, u32 field, u32 null_string_message) {
     u32 answer = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         const u32 handle_slot = frame.at(4u);
         const u32 result_slot = frame.at(8u);
@@ -82,7 +82,7 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     constexpr u32 kEmptyStreamText = 0x08D74FD0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 field_address = self + field;
     const u32 new_data = word(game, text);
     const u32 old_data = word(game, field_address);
@@ -130,7 +130,7 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     constexpr u32 kEmptyStreamText = 0x08D74FD0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 field_address = self + field;
     const u32 new_data = word(game, text);
     const u32 old_data = word(game, field_address);

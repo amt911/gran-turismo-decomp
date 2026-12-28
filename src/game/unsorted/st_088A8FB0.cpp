@@ -46,7 +46,7 @@ GT_FUNCTION(0x088AB5D0u, func_088AB5D0, Void, (Game &game, Ptr<Object_088AB5D0> 
     const Ptr<Object_088AB5D0> self = a0;
     const u32 first = a1;
     const Ptr<Object_088AB42C> second = a2;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     u32 flags = self->f10;
     u32 count = self->f14;
     const Ptr<Object_08898918_1> object = self->f1C;

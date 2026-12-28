@@ -34,7 +34,7 @@ float add_single_first(float a, float b) {
 GT_FUNCTION(0x089D9A84u, func_089D9A84, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     Ptr<Object_089DA370_1> result = 0u;
     Ptr<Object_089DA370_1> answer_2 = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     self->f94 = 0.0f;
     const float start = func_089D83F4(game, self);
     self->f98 = start;

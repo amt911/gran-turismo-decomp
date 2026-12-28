@@ -44,7 +44,7 @@ using namespace st_08B032A8;
 // n < 0 or lowers the exit when n >= 0, and an entry at or above the exit rejects. Stores entry/exit when non-null; returns
 // 1 when accepted, 0 when rejected.
 GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, Ptr<Object_08B032A8> object, Ptr<Vector4> point, Ptr<Object_08B032A8_2> direction, Ptr<float> entry_out, Ptr<float> exit_out)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 begin = object + 0xE0u;
     float entry = 0.0f;
     float exit = 1.0f;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B032A8u, func_08B032A8, Word, (Game &game, Ptr<Object_08B032A8> 
 // row at self+0x18 (weight, count) it copies `count` floats from self+0 (stride 0x70) to other->0x60 + 84*weight + 0x34.
 // v0 ends as 4*rows without rows, 84*weight of the last row when its count is not positive, else 0.
 GT_FUNCTION(0x08B058A0u, func_08B058A0, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> other, float scale)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<s16> cursor = word(game, self + 0x24u);
     const Ptr<s16> cursor_end = address_of(cursor[self->f34]);
     Ptr<Object_08AFEC54_1> record = self->fC;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B058A0u, func_08B058A0, Void, (Game &game, Ptr<Object_089AFA10_2
 // the blocks' packed words and calls, f12 / f13 to 0x08B05F9C. Returns 3.
 GT_FUNCTION(0x08B063FCu, func_08B063FC, Word,
             (Game &game, Ptr<Object_08B057F0_1> object, Ptr<Object_08AFEC54_1> extra, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> other, u32 middle, float scale, float cap)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
 
     const u64 difference = func_08BAC270(game, source + 0x18u, other + 0x20u);
     const u32 difference_low = static_cast<u32>(difference);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B063FCu, func_08B063FC, Word,
 // the copy, two 0x08BBBEC4 heights summed at +0x64 and the packed word from t1/t0. Returns 3 then, else 1.
 GT_FUNCTION(0x08B066B8u, func_08B066B8, Word,
             (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFEC54_1> array, Ptr<Object_08B014BC_1> src, Ptr<Object_08AFD524> other, u32 field0, u32 field1, float first, float second)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 x = word(game, src);
     const u32 y = word(game, src + 4u);
     const u32 z = word(game, src + 8u);

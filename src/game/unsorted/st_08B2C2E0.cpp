@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B2DE00u, func_08B2DE00, Word, (Game &game)) {
 
 // Calls 0x08B2E05C(a0) and stores its 64-bit result at 0x08D68D68 / 0x08D68D6C; returns the low word.
 GT_FUNCTION(0x08B2DE6Cu, func_08B2DE6C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 result = func_08B2E05C(game);
     put(game, 0x08D68D68u, static_cast<u32>(result));
     put(game, 0x08D68D6Cu, static_cast<u32>(result >> 32));
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B2E2C0u, func_08B2E2C0, Word, (Game &, u32 a0)) {
 
 // Calls 0x08B346BC(0x08D690C4) and returns 0x1046A.
 GT_FUNCTION(0x08B2E964u, func_08B2E964, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B346BC(game, 0x08D690C4u);
     return 0x1046Au;
 }

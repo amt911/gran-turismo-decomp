@@ -45,7 +45,7 @@ using namespace st_08AEC8C0_r352;
 // a0 = object, a1 = case 0..7, a2/a3 = values: updates the 0x6C-byte entry selected by the word at object + 0x1C in the
 // table whose pointer is at 0x08D41AD0 + 0x4B0, setting flag bits at entry + 4 (the jump table is at 0x08C92554).
 GT_FUNCTION(0x08AEF484u, func_08AEF484, Void, (Game &game, Ptr<Object_08AEF1D0> object, u32 which, Ptr<Object_08AEDBF8_1> first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (which >= 8u) {
         return;
     }

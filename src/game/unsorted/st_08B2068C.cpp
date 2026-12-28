@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B2068Cu, func_08B2068C, Word, (Game &game, Ptr<Object_08B2068C> 
 // Reads two consecutive values of the table at a0: returns v0 = 0x08B214D8(a0, 2*a1), v1 = 0x08B214D8(a0, 2*a1 + 1).
 GT_FUNCTION(0x08B2152Cu, func_08B2152C, DoubleWord, (Game &game, u32 self, u32 a1)) {
     const u32 index2 = a1 * 2u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 low = func_08B214D8(game, self, index2);
     const u32 high = func_08B214D8(game, self, index2 + 1u);
     return pair(low, high);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B2152Cu, func_08B2152C, DoubleWord, (Game &game, u32 self, u32 a
 // Raises the byte at object+4 to offset + count (signed) when lower, then for i in [0, count) calls 0x08B21410(source, base+i)
 // and 0x08B21758(object, offset+i, result). v1 = offset + count, v0 = the comparison when count <= 0.
 GT_FUNCTION(0x08B217ACu, func_08B217AC, Void, (Game &game, Ptr<Object_08B217AC> object, u32 source, s32 count, u32 base, u32 offset)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 end = static_cast<u32>(count) + offset;
     const u32 lower = static_cast<s32>(object->f4) < static_cast<s32>(end) ? 1u : 0u;
     if (lower != 0u) object->f4 = end;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B217ACu, func_08B217AC, Void, (Game &game, Ptr<Object_08B217AC> 
 // Initializes the object at a0: vtable 0x08CD9538, member +4, +0x2C/+0x30 cleared, 0x08C4FB18(this+0x34, this) and
 // 0x08C4FB30(this+0x40), the shared block 0x08D68B7C at +0x5C/+0x60 and zeros at +0x64..+0x6C; v0 = 0x08D68B7C.
 GT_FUNCTION(0x08B21BF8u, func_08B21BF8, Word, (Game &game, Ptr<Object_0892B9DC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD9538u;
     func_08B28DCC(game, address_of(self->f4));
     self->f4.f28.f0 = 0u;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B21BF8u, func_08B21BF8, Word, (Game &game, Ptr<Object_0892B9DC> 
 // Installs both vtables, releases the part at +0x2C, then tail-calls 0x08B28DC4 on +0x4.
 GT_FUNCTION(0x08B22AF0u, func_08B22AF0, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD9588u;
         self->f4.f28.f0 = 0x08CD95A0u;
         func_08B1FD74(game, self + 0x2Cu);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B22AF0u, func_08B22AF0, Word, (Game &game, Ptr<Object_08B21AAC> 
 // tail-jumps to 0x08B64654 with this as a0.
 GT_FUNCTION(0x08B22B34u, func_08B22B34, Void, (Game &game, Ptr<Object_08B21AAC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD9588u;
         self->f4.f28.f0 = 0x08CD95A0u;
         func_08B1FD74(game, self + 0x2Cu);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08B22E20u, func_08B22E20, Void, (Game &game, Ptr<Object_08B22E20> 
 // Stores vtable 0x08CD95E0, calls 0x08B1FA64(0x08D68C8C, this+0x2C) and tail-calls 0x08B28DC4 on this+4.
 GT_FUNCTION(0x08B23D28u, func_08B23D28, Word, (Game &game, Ptr<Object_08B23BA8> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD95E0u;
         func_08B1FA64(game, 0x08D68C8Cu, self + 0x2Cu);
     }

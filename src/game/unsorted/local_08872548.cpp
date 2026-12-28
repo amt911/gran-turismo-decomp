@@ -36,7 +36,7 @@ static void copy_vector_r46(Game &game, u32 to, u32 from) {
 // Copies the float at source+4 and the vectors at source+0x14, +0x20, +0x2C into `object` (+0x6C, +0x48, +0x54, +0x60), calls
 // virtual slot 0x18 of `source` and stores its float result at object+0x70.
 GT_FUNCTION(0x08872548u, func_08872548, Word, (Game &game, Ptr<Object_08872548> object, Ptr<Object_08872548_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     copy_vector_r46(game, object + 0x48u, source + 0x14u);
     copy_vector_r46(game, object + 0x54u, source + 0x20u);
     copy_vector_r46(game, object + 0x60u, source + 0x2Cu);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08872548u, func_08872548, Word, (Game &game, Ptr<Object_08872548> 
 
 // Resets the object: its parts at +8, +0x30 and +0x460, the state fields around +0x2598 and the 0x400 bytes at +0x5C.
 GT_FUNCTION(0x08AC6704u, func_08AC6704, Word, (Game &game, Ptr<Object_08AC6704> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B28DCC(game, address_of(object->f8));
     func_08B28D34(game, address_of(object->f8.f28));
     func_08AC646C(game, address_of(object->f460));
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08BDB970u, func_08BDB970, Void, (Game &game, Ptr<Object_08BDB52C_1
         func_08BDB8A0(game, first, last);
         return;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08BDB970_cursor> cursor = address_of(first->f80);
     u32 leftover = call_address(game, 0x08BDB8A0u, {first, cursor}).a1;
     while (last != cursor) {

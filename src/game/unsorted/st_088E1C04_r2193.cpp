@@ -15,7 +15,7 @@ using namespace structured;
 // Draws particle a1 of system a0 as a rotated quad: colour from 0x088F3084, corners from the rotation 0x08B580F0 gives
 // for the record's angle, texture coordinates chosen by the top bits of the record's byte +2.
 GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Vector4> particle)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<Object_088F2D38_row> record = address_of(system->f4->f0[bits(particle->w)]);
     const u32 colour = func_088F3084(game, system, pointer_cast<Object_088F3084_1>(particle));
     const float angle = record->f14;

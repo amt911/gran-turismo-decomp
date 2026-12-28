@@ -60,7 +60,7 @@ using namespace st_0881F5CC_r319;
 // virtual slot 0x3C on both objects and passes the two values, with a skill id fetched through a temporary holder,
 // to guest::set_ai_skill.
 GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_0884D6A0_3> pair)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     const u32 slot = frame.at(0u);
     func_0884D660(game, slot, a1);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32,
 // object returned by 0x088A6608 (write) or 0x088A65E8 (read) through a virtual slot-0x3C value or an integer object.
 GT_FUNCTION(0x08851A6Cu, func_08851A6C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08851A6C_3> holder)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

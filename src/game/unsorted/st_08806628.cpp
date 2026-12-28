@@ -17,7 +17,7 @@ using namespace structured;
 // For a positive count, adds it to the record (+8, capped at 10000) that the object held at *holder leads to for `key`,
 // and stores a new integer object with the total in *out. Arguments: out holder, key, count, holder pointer.
 GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game, u32 out, u32 key, u32 count, Ptr<Object_08806628_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0880B720u, func_0880B720, Word, (Game &game)) {
 GT_FUNCTION(0x0880BBF4u, func_0880BBF4, Void, (Game &game, Ptr<Object_0880BBF4> object, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
         func_088693C4(game, address_of(object->f30), flag);
     }

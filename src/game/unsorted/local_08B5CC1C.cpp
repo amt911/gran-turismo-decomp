@@ -14,7 +14,7 @@ namespace {
 // Releases the arrays and function table of a resource object, freeing each holder through func_08B60804.
 // Returns the object's function table when it survives, or 0 when it was already null.
 u32 release_buffers(Game &game, u32 object) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const auto release_holder_at = [&](u32 holder) {
         if (func_08B60804(game, holder + 4u, 0xFFFFFFFFu) == 1u) call_virtual(game, holder, 4u, {holder});
     };

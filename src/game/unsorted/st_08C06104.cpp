@@ -46,7 +46,7 @@ using namespace st_08C06104;
 // self+0x1C/+0x20 on its answer + (adjust >> 1) with (receiver, adjust), builds a string from the result at sp+4,
 // assigns it to `out` and releases the temporary at sp+4. a0 = self, a1 = out, a2 = holder.
 GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, Ptr<Object_08C06104> self, u32 output, Ptr<Object_08C06104_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = holder->f0;
     const u32 adjust = self->f18;
     const u32 function = self->f14;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C064C8u, func_08C064C8, Word, (Game &game, Ptr<Object_08C064C8> 
     u32 target;
     u32 receiver;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 adjust = self->f18;
         const u32 function = self->f14;
         const u32 first_receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C064C8u, func_08C064C8, Word, (Game &game, Ptr<Object_08C064C8> 
 // Allocates a 0x14-byte object (0x08B62344) and initialises it (0x08C1A5EC) from the word at a0+0xC and the float at
 // a0+0x18; returns the new object.
 GT_FUNCTION(0x08C1A760u, func_08C1A760, Word, (Game &game, Ptr<Object_08C1A39C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 owner = self->fC;
     const Ptr<Object_08C1A5EC> object = static_cast<u32>(func_08B62344(game, 0x14u));
     const float value = self->f18;

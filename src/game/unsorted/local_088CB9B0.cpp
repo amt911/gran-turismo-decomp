@@ -69,7 +69,7 @@ GT_FUNCTION(0x088CB9B0u, func_088CB9B0, Void, (Game &game, Ptr<Object_088CB9B0> 
 // otherwise t = w when 0.0f < w, else 0.0f. Then n = halfword obj[0x3C] (zero: out = {0, -1.0f}) and s = func_0890345C(obj) (f12 = t); for i = 0, 1, ...: s = s - i (i even) or s + i (i odd), k = (s < 0 ? s + n : s) mod n, func_08905000(sp + 0xC, obj, arr, obj[0x60] + 40 * k, obj[0x60] + 40 * (k + 1) (0 added instead when k + 1 == n)) fills sp[0xC] and sp[0x10]; when 0.0f <= sp[0x10] the answer is out = {sp[0xC], sp[0x10]} and the loop ends; after n rounds (n re-read from obj[0x3C] every round) out = {0, -1.0f}.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (t <= 0.0f || float_at(rt, obj + 0x14u) < t) {`; `for (u32 offset = 0u; offset != 0xCu; offset += 4u) put(rt, frame.at(0x14u) + offset, word(r...`; `if (w < 0.0f) {`; `t = (0.0f < w) ? float_at(rt, frame.at(0xCu)) : float_at(rt, frame.at(0u));`; `if (n != 0u) {`; `start = (round & 1u) == 0u ? start - round : start + round;`; `const u32 wrapped = signed_of(start) < 0 ? start + n : start;`; `const u32 next = base + ((n == k + 1u) ? 0u : 40u * (k + 1u));`; `if (0.0f <= found) {`; `if (!(signed_of(round) < signed_of(n))) break;`
 GT_FUNCTION(0x08905300u, func_08905300, Void, (Game &game, Ptr<Object_088FAC80> out, Ptr<Object_08903350> obj, Ptr<Object_08902C00_2> arr, float t)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (t <= 0.0f || obj->f14 < t) {
         put(game, frame.at(0x54u), 0xFFFFFFFFu);
         put(game, frame.at(0x50u), 0u);

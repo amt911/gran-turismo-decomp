@@ -131,7 +131,7 @@ GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void,
 
 // Float math wrapper around exp (f12 = x): reports overflow/underflow through matherr and errno and returns the result.
 GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float result = func_08B6AB30(game, x);
     const u32 version = word(game, 0x08C96698u);
     if (version == 0xFFFFFFFFu) {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
 // log2 of the float x = f12: the exponent is split out of the bit pattern (a denormal is scaled by 0x08CB63FC and the
 // exponent offset by -25) and 0x08B6AF7C gives the mantissa part; zero, negative and inf/NaN take the special paths.
 GT_FUNCTION(0x08B6B238u, func_08B6B238, Float, (Game &game, float x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 bits = bits_of(x);
     if ((bits & 0x7FFFFFFFu) == 0u) {
         return float_at(game, 0x08CB63F8u) / 0.0f;

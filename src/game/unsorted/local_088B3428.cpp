@@ -97,7 +97,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // a temporary at sp (0x08A76AA0), moves its word into the destination when it is not null (answering 1) and releases
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);
@@ -127,7 +127,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> self, u32 x, u32 y)) {
     u32 result = 0u;
     constexpr u32 kPool = 0x08D75F5Cu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     self->f0 = 0x08CC30D0u;
     self->f4 = 0u;
     pool_construct_once(game);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
 // 0x140F, 0x141C) and params[0] / params[1], using func_08949A08 / func_08947A30 (the time term), two func_0894268C records (kinds 0 and 2), func_08946C58 /
 // func_089467AC (per-record curves) and func_08B49D7C (a power-like function). v0 untouched; f0 = the score * 0.8 (ReturnKind::Float).
 GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self, Ptr<Object_08948D04_1> params)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     float f20 = params->f0;
     func_08949A08(game, self);
     float f0 = func_08947A30(game, address_of(self->f270));
@@ -369,7 +369,7 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
 // (func_08B855E0). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
 GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> a1)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 holder = frame.at(8);
     u32 cursor = a1->f0;
     s32 c;

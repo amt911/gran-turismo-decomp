@@ -50,7 +50,7 @@ GT_FUNCTION(0x08995894u, func_08995894, Word, (Game &game)) {
 // Calls 0x08BF0A98(); if the word at result+0x14 is null, tail-calls 0x08A027C8(object).
 GT_FUNCTION(0x089959D4u, func_089959D4, Word, (Game &game, Ptr<Object_08994FD4> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089959D4_answer> answer = func_08BF0A98(game);
         if (answer->f14 != 0u) return answer;
     }
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089961A8u, func_089961A8, Word, (Game &game)) {
 // When flag (a1) is set: calls 0x089966DC(object, flag, &x, &y) to fill two floats, copies them (y into the second slot)
 // and calls 0x0896A9C4(word(object+0x130), &x, &y, 0, 0).
 GT_FUNCTION(0x089969BCu, func_089969BC, Void, (Game &game, Ptr<Object_089699D8> object, Ptr<Object_08808D54> flag)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 x = frame.at(0u);
     const u32 y = frame.at(4u);
     if (flag == 0u) return;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089969BCu, func_089969BC, Void, (Game &game, Ptr<Object_089699D8> 
 // Calls 0x08BF19D4(); if the word at result+0x14 is null, tail-calls 0x08A027C8(object).
 GT_FUNCTION(0x089978C8u, func_089978C8, Word, (Game &game, Ptr<Object_089699D8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089978C8_answer> answer = func_08BF19D4(game);
         if (answer->f14 != 0u) return answer;
     }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089978C8u, func_089978C8, Word, (Game &game, Ptr<Object_089699D8> 
 // and +0x180, tears down the two 0xC-byte vector records at +0x164 and +0x158, releases the weak member at +0x154 and
 // continues in 0x08994D78(object).
 GT_FUNCTION(0x0899796Cu, func_0899796C, Word, (Game &game, Ptr<Object_089699D8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CCBE20u;
     self->f38 = 0x08CCC078u;
     gt_core_holder_destroy(game, self + 0x184u);

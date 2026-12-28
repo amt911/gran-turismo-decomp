@@ -47,7 +47,7 @@ void set_named_position(Game &game, u32 self, u32 name, float value, u32 flag_of
 // Applies one text line to a settings object, by the line's four-character key: PLCK, DIRE, DIRY or POSX / POSY / POSZ.
 // Returns 1 for a known key, 0 otherwise.
 GT_FUNCTION(0x08870A38u, func_08870A38, Word, (Game &game, Ptr<Object_0886AAA4_1> self, u32, u32 text)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 key = func_08AC2690(game, text);
     if (key == 0x504C434Bu) {
         // PLCK

@@ -22,7 +22,7 @@ using namespace structured;
 // Dictionary (self+0x10 -> tree): insert or update `key` (a1) with the Ref at `value` (a2), or erase the node when *value is
 // null; a tree whose node count reaches 0 after an update or erase is destroyed and the dictionary's tree cleared.
 GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> self, Ptr<Object_08808608> key, Ptr<Object_08A7546C_2> value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 empty_ref = frame.at(0x00u);
     const u32 empty_ref2 = frame.at(0x04u);
     const u32 symbol = frame.at(0x08u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 pri
     u32 result = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
         result = 1u;
         if (selector == 1u) {
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 pri
 // Sets the holder `out` (a1) to a bool object: self's 64-bit value (+0x1C:+0x18) is below the one returned by *ptr's (a3)
 // virtual +0x40, signed on the high word. Built in a frame temporary that is dropped afterwards.
 GT_FUNCTION(0x08A83AC0u, func_08A83AC0, Word, (Game &game, Ptr<Object_08A83AC0> self, u32 out, u32, Ptr<Object_08A83AC0_3> ptr)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = ptr->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A84990u, func_08A84990, Word, (Game &game, Ptr<Object_08A84508> 
 // Adds 1.0 to the float at self+0x14, has 0x08A87EEC build an object from the OLD value in a frame slot, assigns it to the
 // holder `out` (a1) unless that is the slot, then destroys the slot.
 GT_FUNCTION(0x08A888F0u, func_08A888F0, Word, (Game &game, Ptr<Object_08A888F0> self, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float previous = self->f14;
     self->f14 = previous + 1.0f;
     adhoc_new_float_object(game, frame.at(0u), previous);

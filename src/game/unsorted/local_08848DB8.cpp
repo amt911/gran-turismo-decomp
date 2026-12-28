@@ -41,7 +41,7 @@ GT_FUNCTION(0x08857EE4u, func_08857EE4, Void, (Game &game, u32 out, Ptr<Object_0
 
 // Clears bits 18-19 of +0x60, releases +0x74 (func_08A5B930) and resets the smart pointers +0x64..+0x70.
 GT_FUNCTION(0x08A105B8u, func_08A105B8, Word, (Game &game, Ptr<Object_08A105B8> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 flags = self->f60;
     const u32 object = self->f74;
     self->f60 = flags & ~0x000C0000u;

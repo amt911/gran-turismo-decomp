@@ -18,7 +18,7 @@ namespace {
 // its virtual +0xC (sp+8 for the first, sp+4 for the second), 0x081C4C70(holder, sp+8, sp+4) combines them and both temporaries are released
 // (reference-counted headers, 0x0835C804 / 0x0838142C), then the holder is (0x08A5B9EC). The two files differ only in the two error strings.
 u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_error, u32 object_error) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (selector != 2u) return 2u;
     const u32 holder_slot = frame.at(0xCu);
     const u32 first_text = frame.at(0x8u);

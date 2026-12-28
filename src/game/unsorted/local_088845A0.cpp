@@ -19,7 +19,7 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
     Ptr<Object_088845A0_table> table = 0u;
     u32 destroy = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         for (u32 index = 0u; index != 3u; ++index) {
             const Ptr<Object_088845A0_slot> slot = address_of(self->f40[index]);
             const Ptr<Object_088845A0_owned> owned = slot->f0;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
 // and B, scales B by the ratio of its lengths against +0x3E0, adds the moved result to self + 8 and calls func_088AB798(self, self + 4, 1)
 // when the direction has positive length.
 GT_FUNCTION(0x088AD340u, func_088AD340, Void, (Game &game, Ptr<Object_088AB42C> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 vector_a = frame.at(0x18u);
     const u32 vector_b = frame.at(0x28u);
     const Ptr<Object_088AB868_2> position = address_of(self->f3E0);

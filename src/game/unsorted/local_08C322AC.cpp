@@ -14,7 +14,7 @@ namespace {
 // the frame, then either release the helper's temporary with 0x08C3141C / 0x08C3144C or destroy the found node's value
 // through vtable slot 0xF4 and release the temporary. v0 = 0x08A5B9EC's answer.
 u32 map_erase(Game &game, u32 tree, u32 holder, u32 find, u32 release) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 position = frame.at(8u);
     const u32 temporary = frame.at(4u);
     call_address(game, find, {tree, position});

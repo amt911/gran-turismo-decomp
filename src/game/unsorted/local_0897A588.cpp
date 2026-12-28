@@ -46,7 +46,7 @@ void release_string(Game &game, u32 address, u32 pad) {
 // v0: the mode that does nothing answers 2, any other mode answers the last callee's v0 (the `addiu v0, zero, 1` at the top is
 // overwritten by the pair constructor), so the return contract here is Void, as the commented registration line says.
 void unload_gpb(Game &game, u32 a1, u32 mode, u32 objects, u32 pair_ctor, u32 empty_pair_message, u32 null_object_message, u32 name) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 pair_value;
     if (mode == 1u) {
         pair_value = frame.at(0x1Cu);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x089C9238u, MManager_unloadGpb, Void, (Game &game, u32, u32 a1, u32
 // (0x08A5BAD8(a1, word(sp + 4)) unless a1 IS sp + 4) and destroyed, and the result becomes 0. At the end the iterator at sp + 0xC
 // is destroyed (the delay slot of the jump to the epilogue sets s0 = sp + 4, unused afterwards) and v0 is the result.
 GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<Object_08808608> container, Ptr<Object_089C9CE4_1> out)) {
-    Frame frame(game, 0x1090u);
+    GT_FRAME(0x1090u);
     const u32 iterator = frame.at(0xCu);
     const u32 record = frame.at(0x20u);
     u32 result = 0u;   // s1
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<Object_08808608> 
 // hint holder is destroyed and the temporary too, and the key holder at sp + 8 is released at the end.
 // v0 is the last callee's on every path (call_keep keeps it), which is why the registration below asks for Word.
 GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, Ptr<Object_08808D54> self, u32 value_argument, Ptr<Object_089BA6E8_2> second_argument, Ptr<Object_08A7ED20_3> node_pointer)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_089613A8> node = node_pointer->f0;
     if (node == node_pointer) {  // the empty map's node is the pointer itself
         func_08A7D1F8(game, self, second_argument);

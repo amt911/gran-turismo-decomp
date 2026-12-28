@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x089BF71Cu, func_089BF71C, Void, (Game &game, Ptr<Object_089BF71C> self, u32 value)) {
     const u32 mutex = self + 0x2B0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
         const u32 member = self->f264;
         if (member == 0u) gt_core_null_object_check(game);

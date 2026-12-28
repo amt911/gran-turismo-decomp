@@ -14,7 +14,7 @@ namespace {
 // Calls the two dispatches of the invoker: first through the table at +0x14/+0x18, then through the one at
 // +0x24/+0x28, passing value_argument to second_call, and tail-calls the second result with the pointer and value.
 u32 tagged_int(Game &game, u32 invoker, u32 pointer, u32 value_argument, u32 second_call) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 tag = word(game, invoker + 0x18u);
     const u32 index = word(game, pointer);
     const u32 base = word(game, invoker + 0x14u);

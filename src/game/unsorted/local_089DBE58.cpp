@@ -32,7 +32,7 @@ GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<Object_0880E024_1
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kDestroyFirst = 0x08C06684u;
     constexpr u32 kDestroyOther = 0x08BF0BF0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     self->f0 = 0x08CBC738u;
     self->f38 = 0x08CBC970u;
     gt_core_holder_destroy(game, self + 0x13Cu);

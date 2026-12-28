@@ -13,7 +13,7 @@ namespace {
 // Puts the request (value, block) in the object's inactive slot, then releases the request's block.
 // Returns what the original leaves in v0: it depends on the last step taken.
 u32 release_request(Game &game, u32 object, u32 request) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 slot = object + 0x14u + (1u - u8_at(game, object + 0x25u)) * 8u;
     const u32 block = word(game, request + 4u);
     const u32 value = word(game, request);

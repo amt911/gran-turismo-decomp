@@ -46,7 +46,7 @@ using namespace st_08825C00;
 // Calls 0x08A0F560(target, source); when source is not null, copies its float +0x84 and bytes +0x80, +0x81 into the target
 // and clears the target's word +0x78.
 GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<Object_088350E4> target, Ptr<Object_08835168_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A0F560(game, pointer_cast<Object_089FF574>(target), source);
     if (source == 0u) return;
     const float value = float_at(game, source + 0x84u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<Object_088350E4> 
 GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
     u32 result = 0u;
     constexpr u32 kFlag = 0x08CE2C20u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = u8_at(game, kFlag);
     if (state != 0u) return state;
     func_08930864(game);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
     const u32 name2 = table->f8;
     const u32 name3 = table->fC;
     const u32 name4 = table->f10;
-    Frame frame(game, 0x1D0u);
+    GT_FRAME(0x1D0u);
     put(game, frame.at(0x14u), name0);
     put(game, frame.at(0x18u), name1);
     put(game, frame.at(0x1Cu), name2);

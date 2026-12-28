@@ -96,7 +96,7 @@ GT_FUNCTION(0x0895FF70u, func_0895FF70, Word, (Game &game, Ptr<Object_0895FF70> 
 // is non-zero allocates a buffer through 0x089624EC and 0x08BE476C into out[0]/out[1]; when its name (word +4) is
 // non-zero builds a text and its control block (0x08CC2FA8) and stores the result of 0x08BE449C into out[8]/out[0xC].
 GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> out, u32 owner, Ptr<Object_08962AC0_2> request)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x38u}});
     const u32 slot0 = frame.at(0x0u);

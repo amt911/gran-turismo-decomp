@@ -45,7 +45,7 @@ using namespace st_08A98B10;
 
 // Constructor of `object`: base constructor, vtable 0x08CB7108, three words at +0x14 and the byte at +0x20 cleared.
 GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<Object_08A987EC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = 0x08CB7108u;
     object->f14.f0[0u] = 0u;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<Object_08A987EC> 
 // Builds `object` from (text, name, value): when the last four characters of *name compare equal to the string made from
 // 0x08CB2698, the default holder is replaced by one made from `text` and `name`; then 0x08A9C1C0 constructs it. Returns object.
 GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<Object_08808608> name, u32 a3)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 holder = frame.at(0x14u);
     const u32 extra = frame.at(0x8u);
     put(game, frame.at(0x20u), a3);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Objec
 
 // Runs 0x08A9D0D4 on `object` with (text, name) and the value text + 0x40; returns object.
 GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<Object_08808608> a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A9D0D4(game, object, text, a2, text + 0x40u);
     return object;
 }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Objec
 // Returns the pointer as stored.
 GT_FUNCTION(0x08A9DCB0u, func_08A9DCB0, Word, (Game &game, u32 a0)) {
     const u32 forget = a0 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (forget != 0u) {
         put(game, 0x08CFF6ECu, 0u);
     } else if (word(game, 0x08CFF6ECu) == 0u) {
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A9DCB0u, func_08A9DCB0, Word, (Game &game, u32 a0)) {
 
 // Constructor of `object`: base constructor, vtable 0x08CD48E0, `value` at +0x20 and +0x24 cleared.
 GT_FUNCTION(0x08A9E0F4u, func_08A9E0F4, Word, (Game &game, Ptr<Object_08A9E0F4> object, Ptr<u32> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A9E820(game, pointer_cast<Object_08A9E820>(object));
     object->f0 = 0x08CD48E0u;
     object->f20 = value;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A9E20Cu, func_08A9E20C, Void, (Game &game, Ptr<Object_08A9E20C> 
 
 // Takes the next word of the stream (cursor at stream+0x24) and hands it to 0x08B85EB8 with `object`; returns object.
 GT_FUNCTION(0x08A9E268u, func_08A9E268, Word, (Game &game, Ptr<Object_08A9E0F4> object, Ptr<Object_08A9E268_1> stream)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A9E268_cursor> cursor = stream->f24;
     stream->f24 = cursor + 4u;
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), cursor->f0, frame.at(0u));
@@ -145,14 +145,14 @@ GT_FUNCTION(0x08A9E268u, func_08A9E268, Word, (Game &game, Ptr<Object_08A9E0F4> 
 
 // Forwards to 0x08BEED1C on the member at object+0x20; returns object.
 GT_FUNCTION(0x08A9E300u, func_08A9E300, Word, (Game &game, Ptr<Object_08A9E300> object, Ptr<u8> a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08BEED1C(game, object->f20, a1, a2);
     return object;
 }
 
 // Forwards to 0x08B89054 on the member at object+0x20; returns object.
 GT_FUNCTION(0x08A9E3FCu, func_08A9E3FC, Word, (Game &game, Ptr<Object_08A9E3FC> object, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B89054(game, object->f20, a1);
     return object;
 }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A9E3FCu, func_08A9E3FC, Word, (Game &game, Ptr<Object_08A9E3FC> 
 // Looks up a value with three keys through 0x08AA0690 and, if found, converts it into (object, destination) with
 // 0x08B7C830. Returns 1 when that happened, else 0.
 GT_FUNCTION(0x08AA0800u, func_08AA0800, Word, (Game &game, Ptr<u8> object, u32 destination, u32 first_key, u32 second_key, u32 third_key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0u);
     func_08A6D2D4(game, holder, 0x08CFF348u);
     u32 converted = 0u;

@@ -143,7 +143,7 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
 GT_FUNCTION(0x08BE7134u, func_08BE7134, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
     const Ptr<Object_08BE5A78> container = address_of(self->fA8);
     const u32 vtable = 0x08CCE6E0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 temporary = frame.at(0u);
     func_089D76A8(game, temporary);
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->fA8.f0);

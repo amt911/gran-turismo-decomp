@@ -19,7 +19,7 @@ using namespace structured;
 // at record+0x14 (bit 0x10 added when record+0xC is 0) and record+0x15. A null object does nothing.
 GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> object, Ptr<Object_088B1550_1> record)) {
     u32 result = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first = frame.at(0u);
     const u32 second = frame.at(0xCu);
     if (object == 0u) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088B18D8u, func_088B18D8, Void, (Game &game, u32 object, u32 other
     if (other == 0u) return;
     u32 record;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         record = call_virtual(game, other, 0x24u, {other}).v0;
     }
     if (record == 0u) return;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088B18D8u, func_088B18D8, Void, (Game &game, u32 object, u32 other
 // 1 when one of the first (at most two) points of other (virtual 0x10) passes a distance test against the segment that object's
 // shape sweeps for that point, else 0.
 GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, Ptr<Object_088B1C94> object, u32 other)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (object == 0u || call_virtual(game, object, 8u, {object}).v0 == 0u || other == 0u) {
         return 0u;
     }
@@ -158,7 +158,7 @@ GT_FUNCTION(0x088B1C94u, func_088B1C94, Word, (Game &game, Ptr<Object_088B1C94> 
 // When the byte at object+0x328 is set: builds the 48-bit random state from the seed at +0x2FC (srand48 layout, times the 64-bit
 // factor at +0x300 when it is not 0) into +0x308, then resets +0x310 and runs 0x08BB0C98 over the range at +0x2E4..+0x2EC.
 GT_FUNCTION(0x088B2238u, func_088B2238, Word, (Game &game, Ptr<Object_088B16E0> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 armed = u8_at(game, object + 0x328u);
     if (armed == 0u) {
         return 0u;

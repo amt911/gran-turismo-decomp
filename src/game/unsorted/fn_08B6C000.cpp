@@ -603,7 +603,7 @@ GT_FUNCTION(0x08B6D564u, func_08B6D564, Float, (Game &game, float x, float tail)
 GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, Ptr<Object_08B6BAFC> out, u32 bit_value, u32 count_value, u32 table_index, Ptr<s32> values)) {
     const s32 bit = signed_of(bit_value);
     const s32 count = signed_of(count_value);
-    Frame frame(game, 0x190u);
+    GT_FRAME(0x190u);
     // s0-s7, fp, ra and f20. The arrays below run over these and the argument slots when the table index is out of range,
     // and the original then carries on with what they hold.
     const SavedAndReloaded saved(game, frame, {{16u, 0x150u}, {17u, 0x154u}, {18u, 0x158u}, {19u, 0x15Cu}, {20u, 0x160u}, {21u, 0x164u},
@@ -927,7 +927,7 @@ GT_FUNCTION(0x08B6EE4Cu, func_08B6EE4C, Word, (Game &, u32 low_a, u32 a1, u32 lo
 // low 11 bits folded into a sticky bit (0x800) so the double rounds like the float would.
 GT_FUNCTION(0x08B6EF68u, func_08B6EF68, Float, (Game &game, u32 low, u32 high)) {
     u64 both_4 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 biased_low = low - 1u;
     const u32 biased_high = high + 0x1FFFFFu + (biased_low < low ? 1u : 0u);
     const bool large = 0x3FFFFFu < biased_high || (biased_high == 0x3FFFFFu && !(biased_low < 0xFFFFFFFFu));

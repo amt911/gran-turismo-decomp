@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A11180u, func_08A11180, Word, (Game &game, Ptr<Object_08808D54> 
 // Event handler: when a2 is 2, builds three holders from a3, stores the first field into the target's +0x1C and swaps
 // the target's weak handle at +0x20.
 GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 a1, u32 kind, Ptr<Object_08A11A98_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (kind != 2u) {
         return 2u;
     }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 a1, u32 kind
 // Script-binding setup of the object in a0: asks its virtual +0x108 for a name, replaces the weak handle at +0x38 and
 // installs two (name, getter, setter) bindings.
 GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, name_slot, 0x08CA9930u, frame.at(1u));
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> 
 // Loads something for `this` (a0) from the request in a1: builds or looks up a buffer and hands it to virtual +0x1C.
 // Returns 1 when accepted (or when the work is only started), 0 otherwise.
 GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> self, Ptr<Object_08808608> request)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const u32 owned_flag = frame.at(0u);
     const u32 size_slot = frame.at(4u);
     u32 buffer;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> 
 // Orders two records (a0, a1): by the word at +4, then by the ratios (+8 * +0xC) / +0x10, cross-multiplied. Returns 0
 // when a0 comes first, 1 otherwise. 0x08A128FC first works on a stack copy of a1.
 GT_FUNCTION(0x08A129ECu, func_08A129EC, Word, (Game &game, Ptr<Object_08A128E0> record, Ptr<Object_08A128E0> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 copy = frame.at(0u);
     const u32 field_0 = other->f0;
     const u32 field_4 = other->f4;
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08A129ECu, func_08A129EC, Word, (Game &game, Ptr<Object_08A128E0> 
 GT_FUNCTION(0x08A12E88u, func_08A12E88, Void, (Game &game, Ptr<Object_08A12AE0> object)) {
     u32 ring_area;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 rate = word(game, object + 0x1B8u);
         put(game, object + 0x54u, 0x110u);
         const u32 first_size = (rate * 20u + 0x3Fu) & ~0x3Fu;
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> 
     const u32 flag = a1 & 0xFFu;
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34888(game, guard);
         self->f1F4 = flag;
         if (flag == 0u) self->f1F5 = 0u;
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> 
 // Returns the byte at +0x1F7 of the object in a0, read between 0x08B34888 and 0x08B34B24 on its member at +0x10.
 GT_FUNCTION(0x08A13A30u, func_08A13A30, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34888(game, guard);
     const u32 value = u8_at(game, self + 0x1F7u);
     func_08B34B24(game, guard);
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08A13A30u, func_08A13A30, Word, (Game &game, Ptr<Object_08A12AE0> 
 GT_FUNCTION(0x08A13A7Cu, func_08A13A7C, Word, (Game &game, Ptr<Object_08A12AE0> self, float amount)) {
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B34888(game, guard);
         const u32 enabled = u8_at(game, self + 0x1F6u);
         if (enabled != 0u) func_08ACD174(game, address_of(self->f240), amount);

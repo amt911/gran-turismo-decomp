@@ -39,7 +39,7 @@ using namespace st_089E02C4;
 // Composes a value from the field objects of `source` (a0 context, a1 output holder, a2 lookup key, a3 field count,
 // t0 array of objects) and stores it in the holder; with fewer than nine fields it stores the integer 13.
 GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out, u32 key, u32 fields, Ptr<Object_08A1D910_4> source)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     put(game, frame.at(0x8Cu), out);
     put(game, frame.at(0x88u), context);
     if (signed_of(fields) < 9) {

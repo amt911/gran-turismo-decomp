@@ -35,7 +35,7 @@ GT_FUNCTION(0x08AE6920u, func_08AE6920, Void, (Game &game, Ptr<s16> table, u32 i
 // Releases the node 0x08AE655C(a0, 0) (nothing when null): announces it to 0x08AE85E8(a0, 0x08CDFDB8), runs
 // 0x08AE6E4C on +0x28, clears its +0xC and moves it into the circular list whose sentinel is 0x08D4098C.
 GT_FUNCTION(0x08AE6B34u, func_08AE6B34, Void, (Game &game, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AE6B34_head> node = func_08AE655C(game, object, 0u);
     if (node == 0u) return;
     func_08AE85E8(game, object, 0x08CDFDB8u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AE9E94u, func_08AE9E94, Void, (Game &game, u32 index, u32 a1, u3
 // No arguments; state lives at 0x08D41AD0.
 GT_FUNCTION(0x08AEC1A4u, func_08AEC1A4, Void, (Game &game)) {
     constexpr u32 kState = 0x08D41AD0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (word(game, kState + 0x494u) == 0u) {
           // the high half of the state address
         return;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AEC1A4u, func_08AEC1A4, Void, (Game &game)) {
 // (self, event, scope): event 0 lets the node at scope+0x48 produce a handle into self+0x1C and clears bits of self[4]
 // (mask 0xED); events 1..6 act on that handle, when it is not negative, through the jump table at 0x08C92574.
 GT_FUNCTION(0x08AEF714u, func_08AEF714, Void, (Game &game, Ptr<Object_08AEF1D0> self, u32 event, Ptr<Object_08AEDBF8_1> scope)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (event == 0u) {
         const Ptr<Object_08AEF484_holder> node = scope->f48;
         const u32 kind = node->f0;

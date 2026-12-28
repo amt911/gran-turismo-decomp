@@ -34,7 +34,7 @@ namespace {
 // `count == 1`: `first(frame +0, a1)` fills a scratch slot with a handle; the object at *a3 (0x08A5BB7C reports a null one, as it
 // does for the handle) answers its virtual `slot`, and `receive(handle, answer)` takes it; the scratch is released (0x08A5B9EC).
 u32 answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 first, u32 handle_class, u32 object_class, u32 slot, u32 receive) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     low_word_before(game, 1u);
     if (count != 1u) return 1u;
     call_address(game, first, {frame.at(0u), key});
@@ -50,7 +50,7 @@ u32 answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 first, u32 
 // `count == 1`: `first(frame +4, a1)` fills a second scratch with a handle; 0x08A71E70(frame +0, a3) builds a string, which is
 // copied into the handle's member at +0x14 (0x08A5BAD8) unless it is that member itself, and both scratches are released.
 u32 string_into_handle(Game &game, u32 key, u32 count, u32 list, u32 first, u32 klass) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     low_word_before(game, 1u);
     if (count != 1u) return 1u;
     call_address(game, first, {frame.at(4u), key});
@@ -69,7 +69,7 @@ u32 register_module(Game &game, u32 phase, u32 argument_value, u32 object, u32 k
     u32 result = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = 1u;
         if (phase == 1u) {
             result = 0xFFFFu;
@@ -99,7 +99,7 @@ u32 register_module_once(Game &game, u32 phase, u32 argument_value, u32 object, 
     u32 result = 0u;
     bool jump_on = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = 1u;
         if (phase == 1u) {
             result = 0xFFFFu;
@@ -118,7 +118,7 @@ u32 register_module_once(Game &game, u32 phase, u32 argument_value, u32 object, 
 // `count == 1`: `first(frame +0, a1)` fills a scratch slot with a handle; the object at *a3 (0x08A5BB7C reports a null one, as it
 // does for the handle) answers its virtual `slot` as a float, `receive(handle)` takes it in f12; the scratch is released (0x08A5B9EC).
 u32 float_answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 handle_class, u32 receive) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count != 1u) return 1u;
     func_0897DB50(game, frame.at(0u), key);
     const u32 handle = word(game, frame.at(0u));
@@ -139,7 +139,7 @@ u32 float_answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 handl
 // (0x08B61FC0); then 0x08B5C280(self) and a tail call of 0x08B64654(self).
 void destroy_members_then_free(Game &game, u32 self, u32 vtable) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 owns = u8_at(game, self + 0x43u);
         put(game, self, vtable);
         if (owns != 0u) {
@@ -156,7 +156,7 @@ void destroy_members_then_free(Game &game, u32 self, u32 vtable) {
 // `result = make(frame +0x10, a1, &{a2, a3}, a3)` builds sixteen words in a scratch which are copied to a0 (v0 = a0): three groups of
 // four, then the last three words (the load order of the last group is +8, +0, +4).
 void copy_built_block(Game &game, u32 out, u32 context, u32 low, u32 high, u32 make) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0u), low);
     put(game, frame.at(4u), high);
     call_address(game, make, {frame.at(0x10u), context, frame.at(0u), high});
@@ -186,7 +186,7 @@ void copy_built_block(Game &game, u32 out, u32 context, u32 low, u32 high, u32 m
 // products first*third (negated), first*fourth, third*second and fourth*second are stored at a0 + the four offsets, in that order.
 void half_angle_products(Game &game, u32 out, float f0, float second_angle, u32 at_a, u32 at_b, u32 at_c, u32 at_d) {
     const float half = std::bit_cast<float>(0x3F000000u);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float next_f0 = f0 * half;
     const u32 next_a1 = frame.at(4u);
     const u32 next_a0 = frame.at(0u);
@@ -311,7 +311,7 @@ GT_FUNCTION(0x08A9AB10u, Array_erase, Word, (Game &game, u32, u32 key, u32 count
 }
 
 GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 buffer = self->f10.f8;
     self->f0 = 0x08CD55E8u;
     drop_buffer_reference(game, buffer, frame.at(0u));
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> 
 }
 
 GT_FUNCTION(0x08AAE904u, func_08AAE904, Word, (Game &game, Ptr<Object_08AAE250> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 buffer = self->f10.f8;
     self->f0 = 0x08CD55E8u;
     drop_buffer_reference(game, buffer, frame.at(0u));

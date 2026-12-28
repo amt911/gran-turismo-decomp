@@ -48,7 +48,7 @@ using namespace st_08A04354;
 // The script accessor shared by two properties: mode 0 reads the property (through `getter`) into `result`, mode 1 builds a
 // value from `value` and stores it (through `setter`). `source` holds the object the property belongs to.
 static u32 access_property_082(Game &game, u32 result, u32 source, u32 mode, u32 value, u32 getter, u32 setter) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     if (mode == 0u) {
         const u32 holder = frame.at(4u);
         func_08A05104(game, holder, source);
@@ -79,7 +79,7 @@ static u32 access_property_082(Game &game, u32 result, u32 source, u32 mode, u32
 // Script function: blends the colours of arguments[0] and arguments[1] by the weight that arguments[2] gives (virtual +0x54)
 // and assigns the new colour to `result`. Needs at least 3 arguments (`count`).
 GT_FUNCTION(0x08A04354u, MColorObject_interpolate, Void, (Game &game, u32 result, s32 count, Ptr<Object_08A04354_2> arguments)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (count < 3) return;
     const u32 first_holder = frame.at(4u);
     const u32 second_holder = frame.at(8u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A04354u, MColorObject_interpolate, Void, (Game &game, u32 result
 // Script accessor: mode 0 assigns to `result` an integer object with the field +0x30 of the object behind `source`; mode 1
 // turns the value that (*value_holder) answers (virtual +0x3C) into an object and copies it to that field's block at +0x20.
 GT_FUNCTION(0x08A04704u, func_08A04704, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08A04704_3> value_holder)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 holder = frame.at(0xCu);
     func_08A03E58(game, holder, source);
     if (mode == 0u) {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A056D8u, func_08A056D8, Word, (Game &game, u32 result, u32 sourc
 // Registers a component class on `self`: names it, replaces the weak reference at +0x38 and declares its script members.
 GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 set_name = self->f0->f108;
     func_08B85EB8(game, name, 0x08CA8EB0u, frame.at(1u));
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
 // with 0x08BE78E8 from a temporary of -1 and 1.0 parameters.
 GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<Object_08A04C14> self)) {
     const Ptr<Object_08BE6244> block = address_of(self->fA8);
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 temporary = frame.at(0x10u);
     constexpr u32 temporary_table = 0x08CCFF88u;
     func_089D8E2C(game, pointer_cast<Object_089D83B8>(self));
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<Object_08A04C14> 
 GT_FUNCTION(0x08A06ED8u, func_08A06ED8, Word, (Game &game, Ptr<Object_08A06ED8> self)) {
     Ptr<Object_08A06ED8_result> result = 0u;
     const Ptr<Object_089F9B34> list = address_of(self->f10C);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A06ED8_result> flags = self->f1A0 | 4u;
     self->f1A0 = flags;
     const s32 count = signed_of((result = func_089FA8A0(game, pointer_cast<Object_089FA8A0>(list))));
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08A06ED8u, func_08A06ED8, Word, (Game &game, Ptr<Object_08A06ED8> 
 GT_FUNCTION(0x08A074C0u, func_08A074C0, Word, (Game &game, Ptr<Object_08A06ED8> self, s32 index, float level)) {
     {
         const Ptr<Object_089F9B34> list = address_of(self->f10C);
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const s32 count = signed_of(func_089FA8A0(game, pointer_cast<Object_089FA8A0>(list)));
         if (index >= 0) {
             if (index >= count) index = count - 1;
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08A074C0u, func_08A074C0, Word, (Game &game, Ptr<Object_08A06ED8> 
 // Script call (-, source, count, arguments): calls virtual +0x1B8 of the object behind `source` with the integer of
 // arguments[1] (-1 if count < 2) and the float of arguments[0].
 GT_FUNCTION(0x08A082A8u, MColorFace_setAlpha, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A082A8_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 holder = frame.at(0u);
     func_08A08228(game, holder, source);
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08A082A8u, MColorFace_setAlpha, Void, (Game &game, u32, u32 source
 // Script accessor (result, source, mode, value) of the 2-bit field at bits 6-7 of +0x1A0: mode 0 reads it as an integer
 // object, mode 1 writes it from (*value).
 GT_FUNCTION(0x08A085B0u, func_08A085B0, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08A085B0_3> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 holder = frame.at(4u);
         func_08A08228(game, holder, source);
@@ -327,7 +327,7 @@ GT_FUNCTION(0x08A085B0u, func_08A085B0, Word, (Game &game, u32 result, u32 sourc
 GT_FUNCTION(0x08A086B0u, func_08A086B0, Word, (Game &game, Ptr<Object_08A06ED8> self, Ptr<Object_08A086B0_1> value, s32 index)) {
     {
         const Ptr<Object_089F9B34> list = address_of(self->f10C);
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const s32 count = signed_of(func_089FA8A0(game, pointer_cast<Object_089FA8A0>(list)));
         if (index >= 0) {
             if (index >= count) index = count - 1;

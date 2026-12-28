@@ -19,7 +19,7 @@ using namespace structured;
 // the text (release string 0x08D74FD0 skipped), creates a handle (0x08A76A94), retains it, releases the old +0x38 and stores
 // it, registers a handler (0x08B878E8) and two 8-byte pairs from 0x08C8F1B8 / 0x08C8F1B0 via 0x08C28510.
 GT_FUNCTION(0x08A80D88u, func_08A80D88, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB1574u, frame.at(1u));

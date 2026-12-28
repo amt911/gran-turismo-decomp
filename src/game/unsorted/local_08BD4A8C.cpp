@@ -46,7 +46,7 @@ static u32 assign_block_881(Game &game, u32 slot, u32 block, u32 value) {
 // +0x80 / +0x84 once the worker at +8 is idle, 0x107 hands that pair to the owner at +0x38. A scoped reference built
 // in the frame is released at the end.
 GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 reference = frame.at(8u);
     func_08BD3C3C(game, reference, object);
     call_virtual(game, object, 0xCu, {object, 0u});

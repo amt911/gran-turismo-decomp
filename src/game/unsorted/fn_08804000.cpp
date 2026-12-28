@@ -29,7 +29,7 @@ using namespace structured;
 // The main thread: splits the argument block (`size` bytes of strings at `block`) into argv, sets up the C library's per-thread data
 // and the constructors, runs main and exits with its result. Returns 1 only when the per-thread data cannot be registered.
 GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, u32 block)) {
-    Frame frame(game, 0x3F0u);
+    GT_FRAME(0x3F0u);
     const u32 argv = frame.at(0u);
     const u32 reent = frame.at(0x50u);
     const u32 exit_hook = 0u;  // weak symbol, absent in this file
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, u32 block))
 
 // Runs the callback stored at 08C96BC8, passing it its own address; returns 0.
 GT_FUNCTION(0x088044E4u, func_088044E4, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (0x08C96BC8u != 0u) {
         const u32 callback = word(game, 0x08C96BC8u);
         call_address(game, callback, {callback});
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08804514u, func_08804514, Word, (Game &game)) { return low_word_le
 
 GT_FUNCTION(0x08804578u, func_08804578, Word, (Game &game, u32 construct, u32 priority)) {
     // Static constructor/destructor pair for two globals (a0: 1 construct, 0 destroy; a1: 0xFFFF priority).
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         func_08B84C34(game, 0x08CE143Cu, 0x08C97718u, 0x08CDC508u);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08804578u, func_08804578, Word, (Game &game, u32 construct, u32 pr
 
 GT_FUNCTION(0x08804628u, func_08804628, Word, (Game &game, u32 first, u32 second)) {
     // Runs the exit sequence: final routines, then every registered callback.
-    Frame frame(game, 0x30);
+    GT_FRAME(0x30);
     put(game, frame.at(0x10), first);
     func_08B1C8D4(game);
     func_088056F8(game, frame.at(0x10), second);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08804C0Cu, func_08804C0C, Void, (Game &game, u32 initialize, u32 p
             return;
         }
         {
-            Frame frame(game, 0x30u);
+            GT_FRAME(0x30u);
             func_08B1D5B0(game, 0x08CE1878u, 0x08C97964u);
             func_08B1DDEC(game, 0x08CE1860u, 0x08D68A94u, 0x08C97970u, 0x08CE1878u);
             func_08B1D5B0(game, 0x08CE1850u, 0x08C87C88u);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08804C0Cu, func_08804C0C, Void, (Game &game, u32 initialize, u32 p
         return;
     }
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         func_08B1DE1C(game);
         func_08B1DE1C(game);
         func_08B1DE1C(game);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08804E4Cu, func_08804E4C, Void, (Game &game, u32 initialize, u32 p
     if (initialize == 1u) {
         if (priority != 0xFFFFu) return;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             func_08B1D5B0(game, 0x08CE1F08u, 0x08C979FCu);
             func_08B1DDEC(game, 0x08CE1EECu, 0x08D68A94u, 0x08C97A08u, 0x08CE1F08u);
             func_08B3356C(game, 0x08CE1EE0u);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08804E4Cu, func_08804E4C, Void, (Game &game, u32 initialize, u32 p
     if (initialize != 0u) return;
     if (priority != 0xFFFFu) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B14D68(game, 0x08CE1888u);
         func_08B14C2C(game, 0x08CE1938u);
         func_08B11D7C(game, 0x08CE19E8u);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08804FE8u, func_08804FE8, Word, (Game &game, u32 initialize, u32 p
 
 // Static constructor/destructor of six globals.
 GT_FUNCTION(0x08805090u, func_08805090, Word, (Game &game, u32 construct, u32 priority)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         func_08AC92C4(game, 0x08CE26B0u);
@@ -271,7 +271,7 @@ GT_FUNCTION(0x08805090u, func_08805090, Word, (Game &game, u32 construct, u32 pr
 
 GT_FUNCTION(0x08805184u, func_08805184, Word, (Game &game, u32 construct, u32 priority)) {
     // Static constructor/destructor pair for two globals (a0: 1 construct, 0 destroy; a1: 0xFFFF priority).
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         func_08B84E84(game, 0x08CE26D0u, 0x08C97AA4u, 0x08C97ABCu);
@@ -293,7 +293,7 @@ GT_FUNCTION(0x0880522Cu, func_0880522C, Word, (Game &game)) {
 // Walks a linked list of entries, copying a 0x40-byte table row into each; when an entry's count
 // is >= 0x16 and its bytes 0x13/0x14 match 0x58, refreshes those two bytes from the language string.
 GT_FUNCTION(0x08805238u, func_08805238, Void, (Game &game)) {
-    const Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08805238_code> code = func_08B49634(game, word(game, 0x08D69524u));
     const u32 length = gt_libc_strlen(game, code);
     if (static_cast<s32>(length) < 2) return;
@@ -322,7 +322,7 @@ GT_FUNCTION(0x088053D4u, func_088053D4, Word, (Game &game, u32 initialize, u32 p
 
 // Unless busy, converts the argument to a string and passes it to the global object.
 GT_FUNCTION(0x08805444u, func_08805444, Void, (Game &game, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 busy = func_08B1A844(game);
     if (busy != 0u) return;
     const u32 manager = word(game, 0x08CE28A0u);
@@ -355,7 +355,7 @@ GT_FUNCTION(0x08805510u, func_08805510, Word, (Game &game, u32 phase, u32 priori
 // 0x088056A4: eight initialisers in order, then the tail call 0x088057B0. None of them reads the argument registers
 // and the original leaves a0 alone between the calls.
 GT_FUNCTION(0x088056A4u, func_088056A4, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AC2C50(game);
     func_08805BC0(game);
     func_088057A0(game);
@@ -372,7 +372,7 @@ GT_FUNCTION(0x088056A4u, func_088056A4, Void, (Game &game)) {
 // go to func_08B49414 as a0 / a1 (tail call).
 GT_FUNCTION(0x08805774u, func_08805774, Void, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AB7754(game);
     }
       // lui v0, 0x9 (the base the two words are loaded from; the tail call answers v0)
@@ -391,7 +391,7 @@ GT_FUNCTION(0x088057A8u, func_088057A8, Void, (Game &game)) {
 
 GT_FUNCTION(0x088057B0u, func_088057B0, Void, (Game &game)) {
     {
-      Frame frame(game, 0x10u);
+      GT_FRAME(0x10u);
       {
           func_08B2B330(game);
       }
@@ -402,7 +402,7 @@ GT_FUNCTION(0x088057B0u, func_088057B0, Void, (Game &game)) {
 // 0x088057CC: three no-argument calls in order (0x08B1E278, 0x08B1DF7C, 0x08B2E250), then 0x08B2B2E4 as a
 // tail call (no arguments). Their results are discarded; v0 is the tail target's.
 GT_FUNCTION(0x088057CCu, func_088057CC, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1E278(game);
     func_08B1DF7C(game);
     func_08B2E250(game);
@@ -413,7 +413,7 @@ GT_FUNCTION(0x088057CCu, func_088057CC, Void, (Game &game)) {
 // 0x08805AF8: v0 = 0x08B19FA4(); then 0x08B19F60(v0); tail call 0x08805C0C.
 GT_FUNCTION(0x08805AF8u, func_08805AF8, Void, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 first = func_08B19FA4(game);
         func_08B19F60(game, first);
     }
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08805B88u, func_08805B88, Void, (Game &)) {
 GT_FUNCTION(0x08805B90u, func_08805B90, Void, (Game &game)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (;;) { {
                                                const u32 result = func_08B1A844(game);
                                                answer = result;
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08805B90u, func_08805B90, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08805BC0u, func_08805BC0, Void, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     constexpr u32 kHolder = 0x08CE28A0u;
     const u32 slot = frame.at(0x0u);
     func_08A5BCFC(game);
@@ -455,7 +455,7 @@ GT_FUNCTION(0x08805C0Cu, func_08805C0C, Void, (Game &game)) {
     constexpr u32 kSteps[] = {0x08B1F12Cu, 0x08AD0878u, 0x08B0EC2Cu, 0x08AD0830u, 0x08B340D0u,
                               0x08B336F0u, 0x08B2DD88u, 0x08B33294u, 0x08AD0828u, 0x08AD08D0u};
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         for (const u32 step : kSteps) call_address(game, step, {});
     }
     func_08AD096C(game);
@@ -467,7 +467,7 @@ GT_FUNCTION(0x08805CECu, func_08805CEC, Void, (Game &)) {
 // func_08805D60(this): func_08AA3040(func_08805CF4(this), this), func_088089D4(this), then func_088072F8(this) (tail call).
 GT_FUNCTION(0x08805D60u, func_08805D60, Void, (Game &game, Ptr<Object_08805D60> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 list = func_08805CF4(game);
         (void)func_08AA3040(game, list, self);
         (void)func_088089D4(game, self);
@@ -481,7 +481,7 @@ GT_FUNCTION(0x08805EF4u, func_08805EF4, Void, (Game &game, u32 a0)) {
 
 // Fills a temporary 66 KiB block and turns it into a string assigned to the destination.
 GT_FUNCTION(0x08805EFCu, adhoc_init_0032F8_CreateGameRecordObject, Void, (Game &game, u32 destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08805D9C> block = static_cast<u32>(func_08B62344(game, 0x10488u));
     gt_libc_memset(game, address_of(block->f0), 0u, 0x10488u);
     func_08805D9C(game, block);
@@ -498,7 +498,7 @@ GT_FUNCTION(0x08805EFCu, adhoc_init_0032F8_CreateGameRecordObject, Void, (Game &
 // (out, source, count, args): asks args[0] (virtual +0x50) for a kind below 0x5A, builds an object for it through the
 // virtual +0x9C / +0x84 methods and stores it in the holder `out`. Nothing happens when count <= 0.
 GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_0880602C_3> args)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (signed_of(count) <= 0) return;
     const u32 provider = args->f0;
     if (provider == 0u) gt_core_null_object_check(game);
@@ -549,7 +549,7 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
 GT_FUNCTION(0x088062D0u, func_088062D0, Void, (Game &game, Ptr<Object_088062D0> self)) {
     Ptr<Object_08808D54> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = self->f0;
         if (object == 0u) gt_core_null_object_check(game);
         func_08B87108(game, object, 0x08C97E24u, 0x08806FA0u);
@@ -566,7 +566,7 @@ GT_FUNCTION(0x088062D0u, func_088062D0, Void, (Game &game, Ptr<Object_088062D0> 
 // words) into the copy of the key's table, then replaces the string in *output with the index of the inserted entry.
 // Does nothing when kind is below 7.
 GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u32 output, u32 key, u32 kind, u32 holder)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x20u), output);
     if (static_cast<s32>(kind) < 7) return;
 
@@ -661,7 +661,7 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
 // +0x14 from 0x08A6972C) and the object's virtual +0x84 turns the result and the index into a string that replaces the
 // destination (0x08A5BAD8 unless it already is the destination); the four temporaries are released with 0x08A5B9EC.
 GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 destination, u32 key, u32 a2, Ptr<Object_08806FA0_3> a3)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (static_cast<s32>(a2) <= 0) return;
     const auto checked = [&](u32 object, u32 message) {
         if (object == 0u) gt_core_null_object_check(game);
@@ -704,7 +704,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
 // calls its virtual 0x9C with a new wrapped block, then virtual 0x84 of that result with the index; the value goes to `target`.
 GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 target, u32 key, u32 count, Ptr<Object_0880714C_3> args)) {
     if (static_cast<s32>(count) <= 0) return;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult id = call_virtual(game, object, 0x50u, {object});

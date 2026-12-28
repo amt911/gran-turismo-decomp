@@ -47,7 +47,7 @@ using namespace st_08A89EB0;
 
 // Builds a 0x18-byte object from `source` and hands a pointer to the block (not the constructor's result) to 0x08A76AB4.
 GT_FUNCTION(0x08A89EB0u, func_08A89EB0, Word, (Game &game, Ptr<Object_08808608> self, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A89B20> block = func_08A5BC20(game, 0x18u, 4u);
     func_08A89D64(game, block, source);
     put(game, frame.at(0u), block);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A89EB0u, func_08A89EB0, Word, (Game &game, Ptr<Object_08808608> 
 // Sets up the object: queries its name (virtual +0x108), takes a new weak reference at +0x38, registers its handlers and then
 // runs 0x08C2A9E8 on each 12-byte entry of a constant table until the entry whose name is the terminator.
 GT_FUNCTION(0x08A8BD64u, func_08A8BD64, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     const u32 name_slot = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 query = table->f108;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A8BD64u, func_08A8BD64, Word, (Game &game, Ptr<Object_08808D54> 
 // Takes the next stamp of the object's list (+0x50). If the second node in the chain at +0x30 is older than it, that node's
 // +0x14 gets the current stamp. Marks the list at +0x20 and returns the stamp taken.
 GT_FUNCTION(0x08A8C424u, func_08A8C424, Word, (Game &game, Ptr<Object_08A192D4_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C2B064> list = self->f50;
     const u32 stamp = list->f4.f10.f8;
     list->f4.f10.f8 = stamp + 1u;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A8C424u, func_08A8C424, Word, (Game &game, Ptr<Object_08A192D4_1
 // When the source slot holds an object: copies its text (+0x10) into self+0x74 and, if the text changed, builds a string from
 // it and applies it (0x08A8C628). Then copies the object's +0x14 into self+0x78.
 GT_FUNCTION(0x08A8DCB8u, func_08A8DCB8, Void, (Game &game, Ptr<Object_08A8C628> self, Ptr<Object_08A8DCB8_1> source_slot)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08A8DCB8_object> present = source_slot->f0;
     if (present == 0u) {
         return;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A8DCB8u, func_08A8DCB8, Void, (Game &game, Ptr<Object_08A8C628> 
 // Puts `entry` at `index` of the pointer table held by self+0x30, first disposing of the entry that was there (the new one's
 // virtual +8 gets the old one's kind, then the old one's virtual +0xC).
 GT_FUNCTION(0x08A90644u, func_08A90644, Void, (Game &game, Ptr<Object_08A90644> self, u32 index, Ptr<Object_08A6167C> entry)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08A90644_owner> owner = self->f30;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A90644_old> old = pointer_cast<Object_08A90644_old>(owner->f1C[index].f0);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A90644u, func_08A90644, Void, (Game &game, Ptr<Object_08A90644> 
 // Writes a description of `object` through a text stream (with its member at +0x14, or a fixed text when there is none) into
 // the string `result`, and returns `result`.
 GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> result, Ptr<Object_08A91F88_1> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 stream = frame.at(8u);
     const u32 part = frame.at(4u);
     func_08AAB5DC(game, stream);
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> 
 
 // Builds a 0x28-byte object from `source` and hands a pointer to the block (not the constructor's result) to 0x08A71E10.
 GT_FUNCTION(0x08A940BCu, func_08A940BC, Word, (Game &game, u32 self, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A93698> block = func_08A5BC20(game, 0x28u, 4u);
     // The allocator leaves 0 in the third argument register.
     func_08A93D24(game, block, source);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A940BCu, func_08A940BC, Word, (Game &game, u32 self, u32 source)
 
 // Wraps `value` in a temporary holder, passes it with `third` to 0x08AA8168 on `self`, releases it and returns `self`.
 GT_FUNCTION(0x08A94FECu, func_08A94FEC, Word, (Game &game, Ptr<Object_08808608> self, u32 value, Ptr<Object_08A94FEC_2> third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(4u);
     put(game, frame.at(0u), value);
     func_08A76AAC(game, holder, frame.at(0u));
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08A94FECu, func_08A94FEC, Word, (Game &game, Ptr<Object_08808608> 
 // Stores in `destination` a new boolean object: whether self and the other object have the same size (virtual +0xD8) and the
 // same bytes (virtual +0xDC).
 GT_FUNCTION(0x08A95378u, func_08A95378, Word, (Game &game, u32 self, u32 destination, u32 a2, Ptr<Object_08A95378_3> other_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 own_size = call_virtual(game, self, 0xD8u, {self, destination, a2}).v0;
     u32 other = other_slot->f0;
     if (other == 0u) gt_core_null_object_check(game);

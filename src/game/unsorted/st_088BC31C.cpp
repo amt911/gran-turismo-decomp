@@ -40,7 +40,7 @@ using namespace st_088BC31C;
 // blend (halved when the inner +0x578 or table +0x13E2 byte is set), tilts it with 0x08B498AC, and with a positive +0x1AC
 // blends in 0x088BB4B8(direction, scaling, term_argument, f12 = sqrt).
 GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, Ptr<Object_088BB664> object, Ptr<Object_088BB664_1> record, Ptr<Object_088BC9A8> holder, Ptr<Object_088BB4B8_1> scaling, u32 term_argument)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088BC31C_scale_object> inner = holder->f4;
     float weight = record->f2C;
     const bool halve = inner != 0u && inner->f578 != 0;

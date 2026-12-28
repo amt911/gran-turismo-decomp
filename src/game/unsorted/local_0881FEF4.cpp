@@ -106,7 +106,7 @@ bool probe_first_item(Game &game, u32 out, u32 vector, u32 empty_rep) {
 // +0x34. For every element an identifier pair (0x08930170) and a float (virtual +0x54) go to 0x0881FB28 against the record
 // at +0x48. The frame's smart pointers are released at the end.
 GT_FUNCTION(0x0881FEF4u, func_0881FEF4, Void, (Game &game, u32, u32 mode, Ptr<Object_0881FEF4_2> output)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     if (static_cast<s32>(mode) < 5) return;
     const Ptr<Object_0881FEF4_object> object = output->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x0881FEF4u, func_0881FEF4, Void, (Game &game, u32, u32 mode, Ptr<Ob
 // at sp+0x2D0 (the 74-quad block is pre-filled with 1.0) and, in the end, the object's virtual +0x10C
 // draws them (a1 from 0x08C8CC14, 0x4A, the vertices, 0, the matrices).
 GT_FUNCTION(0x08A076B4u, func_08A076B4, Void, (Game &game, Ptr<Object_08A076B4> self, Ptr<Object_08809BB0_1> x, Ptr<Object_08A076B4_2> block_a, u32 block_b, float length)) {
-    Frame frame(game, 0x7E0u);
+    GT_FRAME(0x7E0u);
     // 0x0896A35C(self, 0, 0, sp, sp + 4): two floats of the path position. Nothing writes those slots
     // before they are read again at 0x08A07758, so one read serves both uses.
     func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, frame.at(0u), frame.at(4u));
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08A076B4u, func_08A076B4, Void, (Game &game, Ptr<Object_08A076B4> 
 // temporaries are released (func_08A5B9EC); v0 is that last release's. A null scope in either walk is reported through
 // func_08A5BB7C (0x08CB1D54 on the walk, 0x08CB1D60 on the temporary) and read through anyway, as the original does.
 GT_FUNCTION(0x08A8D574u, func_08A8D574, Word, (Game &game, Ptr<Object_08A192D4_1> owner, Ptr<Object_08A8D574_1> vector, u32 mode)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 temporary = frame.at(0x3Cu);
     const u32 key = frame.at(0x44u);
     const u32 result = frame.at(0x40u);
@@ -486,7 +486,7 @@ GT_FUNCTION(0x08A8D574u, func_08A8D574, Word, (Game &game, Ptr<Object_08A192D4_1
 
 GT_FUNCTION(0x08C366E8u, func_08C366E8, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> last, u32 depth_limit)) {
     constexpr u32 kDivideByThree = 0xAAAAAAABu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 temporary = frame.at(0u);
     s32 count = static_cast<s32>(static_cast<u32>(signed_of(last - first) >> 2) * kDivideByThree);
     put(game, frame.at(0x20u), depth_limit);

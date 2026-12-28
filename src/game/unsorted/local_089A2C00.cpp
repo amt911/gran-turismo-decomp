@@ -32,7 +32,7 @@ GT_FUNCTION(0x089A2C00u, func_089A2C00, Word, (Game &game, u32 phase, u32 key)) 
         {0x08C8C598u, 0x08CF4898u, 0x08CA4CA0u, 0x18u}, {0x08C8C590u, 0x08CF4888u, 0x08CA4CB4u, 0x10u},
         {0x08C8C588u, 0x08CF4878u, 0x08CA4CCCu, 0x08u}, {0x08C8C580u, 0x08CF4868u, 0x08CA4CE0u, 0x00u},
     };
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (phase != 1u) {
         // 0x089A2F7C `ori v0, zero, 0xFFFF` is the delay slot of `bnez a0`, so it runs on both paths (phase 0 and the others).
         if (phase != 0u) return 0xFFFFu;

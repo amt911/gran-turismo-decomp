@@ -25,7 +25,7 @@ u32 value_truth(Game &game, u32 value_holder, u32 message) {
 // holder's object (null: func_08A5BB7C(message)); mode 0: the result becomes whether the byte o + field is set;
 // mode 1: the byte o + base + set_field = value's truth and o + base + flag_field = 1; other modes do nothing (v0 1).
 u32 flagged_byte_property(Game &game, u32 result, u32 a1, u32 mode, u32 value_holder, u32 maker, u32 message, u32 field, u32 value_message, u32 base, u32 flag_field, u32 set_field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 holder = frame.at(4u);
         call_address(game, maker, {holder, a1});

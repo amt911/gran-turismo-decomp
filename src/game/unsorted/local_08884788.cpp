@@ -21,7 +21,7 @@ u32 read_field(Game &game, u32 slot, u32 chunk, u32 index) {
 } // namespace
 
 GT_FUNCTION(0x08884788u, func_08884788, Word, (Game &game, Ptr<Object_0886AAA4_1> self, u32, u32 chunk)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 tag = func_08AC2690(game, chunk);
     if (tag == 0x4C505242u) {
         func_08AC2730(game, frame.at(0u), chunk, 0u);

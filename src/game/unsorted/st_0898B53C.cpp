@@ -56,7 +56,7 @@ using namespace st_0898B53C;
 // Script accessor of a float attribute at `offset` of the object 0x089896CC finds. a0 = result holder, a2 = mode (0 reads the
 // attribute into a0, 1 sets it from the script value *a3, others do nothing), a3 = pointer to the value.
 static u32 float_attribute_060(Game &game, u32 destination, u32 context, u32 mode, u32 source_cell, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 object_holder = frame.at(4u);
         func_089896CC(game, object_holder, context);
@@ -86,7 +86,7 @@ static u32 float_attribute_060(Game &game, u32 destination, u32 context, u32 mod
 // Script accessor of a string attribute of the object 0x089896CC finds. a0 = result holder, a2 = mode (0 reads +0x120 into a0,
 // 1 sets +0x120 and the flag +0x1B4 from the script value *a3), a3 = pointer to the value.
 GT_FUNCTION(0x0898B53Cu, func_0898B53C, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898B53C_3> source_cell)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode == 0u) {
         const u32 object_holder = frame.at(0xCu);
         func_089896CC(game, object_holder, context);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0898B53Cu, func_0898B53C, Word, (Game &game, u32 destination, u32 
 // Script accessor of an optional integer (flag at +0x128, value at +0x12C) of the object 0x089896CC finds. a0 = result holder,
 // a2 = mode (0 reads it, -1 when unset; 1 sets it from the script value *a3, a negative one unsets it), a3 = pointer to the value.
 GT_FUNCTION(0x0898BDB4u, func_0898BDB4, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898BDB4_3> source_cell)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 0u) {
         if (mode != 1u) return 1u;
     }
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0898C948u, func_0898C948, Word, (Game &game, u32 destination, u32 
 // Script accessor of a float computed by 0x089833AC from the object's part at +0xF0. a0 = result holder, a2 = mode (0 get;
 // 1 only calls virtual +0x54 of the value *a3 and stores nothing), a3 = pointer to the value.
 GT_FUNCTION(0x0898CC60u, func_0898CC60, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898CC60_3> source_cell)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 object_holder = frame.at(4u);
         func_089896CC(game, object_holder, context);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x0898CC60u, func_0898CC60, Word, (Game &game, u32 destination, u32 
 // Destructor of the object in a0: releases its strings at +0x1F4 and +0x120, the holder at +0x1E0 and the vectors at +0x1D4
 // and +0x1BC, then destroys the part at +0xF0 and the base.
 GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 title = object->f1F4.f0[0u];
     object->f0 = 0x08CBC030u;
     object->f38.f0 = 0x08CBC26Cu;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> 
 // Draws the log in a0, a ring of 128 lines from +0x220 to +0x224. If the content height (+0x4AC) reaches the room (+0x4A8) every
 // line is drawn; otherwise the newest lines are counted back by their heights (+0x428) and drawn from a computed position.
 GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> log)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 cursor = frame.at(0u);
     func_0898D9C0(game, pointer_cast<Object_0898D9C0>(log));
     const s32 room = signed_of(log->f4A8);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> 
 // Copy assignment of the log in a0 from the one in a1: the base, the part at +0x130, the ring of 128 strings (+0x228) with their
 // heights (+0x428) and the layout fields from +0x4A8 to +0x4C0. A null source copies only what 0x08995138 does.
 GT_FUNCTION(0x0898DF5Cu, func_0898DF5C, Void, (Game &game, Ptr<Object_0898D854> log, Ptr<Object_0896E9F4_1> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08995138(game, pointer_cast<Object_08994FD4>(log), other);
     if (other == 0u) return;
     func_0898449C(game, log + 0x130u, other + 0x130u);

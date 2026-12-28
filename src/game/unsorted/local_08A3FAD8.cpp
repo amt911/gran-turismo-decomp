@@ -14,7 +14,7 @@ namespace {
 // non-null (0x08A5BB7C), the words at +0x14 of the second and +0x1C of the first go to 0x08B2171C, the destination takes the
 // second temporary's word, and both temporaries are released. v0 = the last release's answer.
 u32 pair_apply(Game &game, u32 destination, u32 a1, u32 first_build) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first_slot = frame.at(0u);
     const u32 second_slot = frame.at(4u);
     call_address(game, first_build, {first_slot, a1});

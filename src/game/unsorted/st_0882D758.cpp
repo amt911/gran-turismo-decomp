@@ -18,7 +18,7 @@ using namespace structured;
 // releases the previous holder and is replaced by the static one at 0x08D751E8, set up once.
 GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> self, u32 a1)) {
     const u32 kind = a1 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0881AFA0_1> holder = static_cast<u32>(func_08B62344(game, 8u));
     func_088A79AC(game, holder, kind);
     const Ptr<Object_0881AFA0_1> current = self->f14;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> 
 // For the record a1 of the table behind a0 (unless its id is -1): offers its two entries to 0x08860FF8, and when fewer than
 // two were there, offers the two spare ones and stores those accepted.
 GT_FUNCTION(0x0885CA48u, func_0885CA48, Void, (Game &game, Ptr<Object_0885CA48> self, u32 record_index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0885CA48_table> table = self->f0;
     const Ptr<Object_0885D4CC> record = table->f0 + record_index * 392u;
     const u32 id = record->f1C;

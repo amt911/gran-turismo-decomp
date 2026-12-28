@@ -36,7 +36,7 @@ u32 vcall(Game &game, u32 object, u32 offset, u32 argument) {
 
 GT_FUNCTION(0x088C22C8u, func_088C22C8, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     const Ptr<Object_088BC9A8> inner = address_of(self->f4);
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     func_088BCA5C(game, self);
     const Ptr<Object_088BB57C> state = self->f24;
     const u32 mode = state->fA5;

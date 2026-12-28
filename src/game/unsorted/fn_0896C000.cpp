@@ -20,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x0896C068u, func_0896C068, Void, (Game &game)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_08BE9C08(game);
     }
     func_0896BF44(game, object);
@@ -28,7 +28,7 @@ GT_FUNCTION(0x0896C068u, func_0896C068, Void, (Game &game)) {
 
 // As 0896457C for the object at self + 0x24, with 0x08A76AAC(slot, 0x08CF6ED8) first (slot = sp + 0).
 GT_FUNCTION(0x0896D65Cu, func_0896D65C, Void, (Game &game, u32 a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 self = a0 + 0x24u;
     const u32 slot = frame.at(0u);
     func_08A76AAC(game, slot, 0x08CF6ED8u);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x0896D65Cu, func_0896D65C, Void, (Game &game, u32 a0)) {
 // x, this) when set, then func_089BA68C(this, x).
 GT_FUNCTION(0x0896D6A4u, func_0896D6A4, Void, (Game &game, Ptr<Object_08969B48> self, u32 x)) {
     constexpr u32 kLookupTable = 0x08CF6ED8u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)func_0897D9C0(game, frame.at(0u), kLookupTable);
     if (self + 0xA0u != frame.at(0u)) (void)gt_core_holder_reset(game, self + 0xA0u, word(game, frame.at(0u)));
     (void)gt_core_holder_destroy(game, frame.at(0u));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0896D98Cu, func_0896D98C, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Holders from members (holder_from_member): func_0896DBC4 (+0x90 of func_08969244's object).
 GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)func_08969244(game, frame.at(0u), a1);
     const Ptr<Object_0896DBC4_object> object = word(game, frame.at(0u));
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0
 // missing; func_08A5BAD8 for the value object at +0x24); the floats +0xD4..+0xDC; func_0896890C(self); finally the 0x32 bytes at
 // the +0x80 blocks when both exist.
 GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_0896E9F4_1> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_089BD1E0(game, pointer_cast<Object_0896BA38>(self), other);
     if (other == 0u) return;
     const auto insert = [](u32 destination, u32 source, unsigned position, unsigned size) {
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> 
 // When `self` has flag 4 at +0x60 and bit 27 at +0xE0, builds an object from a fixed name, hands it `item` and `value` through slot 0xCC
 // and returns what slot 0x3C of the child it gives back answers. Returns 1 otherwise; bit 27 is cleared when no object could be built.
 GT_FUNCTION(0x0896F7C4u, func_0896F7C4, Word, (Game &game, Ptr<Object_0896F7C4> self, u32 item, u32 value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if ((self->f60 & 4u) == 0u || (self->fE0 & 0x08000000u) == 0u) return 1u;
     const u32 item_slot = frame.at(0x8u);
     const u32 item_holder = frame.at(0xCu);

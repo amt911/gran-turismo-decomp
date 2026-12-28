@@ -62,7 +62,7 @@ using namespace st_08A2E840;
 // destructor and frees the 0x14 bytes.
 GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<Object_08A2DE64> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->f0 = 0x08CBE590u;
         const u32 owner = word(game, 0x08CF6648u);
         if (owner != 0u) {
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<Object_08A2DE64> 
 // Script call (result holder, -, argument count, argument objects): builds a request from up to five integers and starts it
 // on the global service. The result is a boolean: the start's answer when the mode is not 0, else whether the job succeeded.
 GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 result, u32, s32 count, u32 arguments)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (count <= 0) return;
     const u32 request = frame.at(0xCu);
     put(game, frame.at(0x10u), 4u);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
 
 // Passes the singleton at 0x08D77154 (built on the first call) to 0x08A76AB4 together with the output argument.
 GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<Object_08808608> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (word(game, 0x08D77154u) == 0u) {
         const Ptr<Object_08A2DE64> created = func_08A5BC20(game, 0x14u, 4u);
         func_08A2DED0(game, created);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<Object_08808608> 
 // Stores into the holder `self` the object made from the text that 0x08B31B3C looks up (formatted from 0x08C8E67C when it
 // finds none), then releases the formatted string.
 GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 self)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 buffer = frame.at(0x14u);
     if (func_08B31B3C(game, 0x08D69170u, buffer, 0x80u) != 0u) {
         const u32 text = frame.at(0xCu);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
 // runs the base destructor and frees the 0x1C bytes.
 GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<Object_08A31880> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD14C0u;
         const u32 member = self->f18;
         if (member != 0u) {
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<Object_08A31880> 
 // Initialises the object: passes a formatted text to its virtual +0x108, takes a weak reference to the handle of
 // 0x08A76A94 into +0x38 and registers its handlers.
 GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 method = table->f108;

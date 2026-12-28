@@ -68,7 +68,7 @@ using namespace st_08A17710;
 // `target`, and hands it to 0x08B5C078 with the value of 0x08A17698.
 GT_FUNCTION(0x08A17710u, func_08A17710, Void, (Game &game, Ptr<Object_08808608> name, Ptr<Object_08A1256C> target)) {
     const u32 lock = 0x08CF6250u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A18874u, func_08A18874, Void, (Game &game, Ptr<Object_08A18764> 
     u32 low;
     u32 high;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u64 current = func_08B2E05C(game);
         low = static_cast<u32>(current);
         high = static_cast<u32>(current >> 32);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A18874u, func_08A18874, Void, (Game &game, Ptr<Object_08A18764> 
 // Builds a description of `object` in a text stream (name from 0x08A5D454, then the member at +0x14 or a fallback) and
 // copies the text into the string `result`, which is returned.
 GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> result, Ptr<Object_08A1917C_1> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(8u);
     const u32 member_text = frame.at(4u);
     func_08AAB5DC(game, text);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> 
 
 // Formats a path into the buffer at 0x08CF634C the first time and caches its address at 0x08CF63CC; returns it.
 GT_FUNCTION(0x08A19698u, func_08A19698, Word, (Game &game)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Ptr<Object_08A19698_cache> cache = 0x08CF63CCu;
     const u32 cached = cache->f0;
     if (cached != 0u) return cached;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A19698u, func_08A19698, Word, (Game &game)) {
 // Returns the word at +0x64, read while holding the lock at +0x68.
 GT_FUNCTION(0x08A1AA6Cu, func_08A1AA6C, Word, (Game &game, Ptr<Object_08A1A8C0> object)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f68);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 value = object->f64;
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A1AA6Cu, func_08A1AA6C, Word, (Game &game, Ptr<Object_08A1A8C0> 
 // 0x08A76A94, then registers nine callbacks.
 GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
 // Constructs the object with vtable 0x08CD0B38: a new member from 0x08B62344(1) at +0x14 and the once-only static
 // descriptor at +0x18.
 GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<Object_08A1C49C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = 0x08CD0B38u;
     const u32 member = static_cast<u32>(func_08B62344(game, 1u));
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<Object_08A1C49C> 
 // 0x08A76A94, then registers twelve callbacks.
 GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;

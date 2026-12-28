@@ -62,7 +62,7 @@ GT_FUNCTION(0x0886FCA4u, func_0886FCA4, Word, (Game &game, Ptr<Object_0886F85C> 
     const u32 holder = self->f10;
     if (holder != 0u) {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             (void)release_holder(game, holder, self->fC);
         }
         self->fC = 0u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0887172Cu, func_0887172C, Word, (Game &game, Ptr<Object_08871338> 
     const Ptr<u32> holder = self->f10;
     if (holder != 0u) {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             (void)release_holder(game, holder, self->fC);
         }
         self->fC = 0u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0887AD7Cu, func_0887AD7C, Word, (Game &game, Ptr<Object_08869D28_1
     const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             (void)release_holder(game, holder, self->f4);
         }
         self->f4 = 0u;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x0887C644u, func_0887C644, Word, (Game &game, Ptr<Object_0887C4B4> 
     const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             (void)release_holder(game, holder, self->f4);
         }
         self->f4 = 0u;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0890AFC0u, func_0890AFC0, Void, (Game &game, Ptr<Object_0890AFC0> 
     const Ptr<u32> holder = self->f4;
     if (holder == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)(release_holder(game, holder, self->f0));
     }
     self->f0 = 0u;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0890AFC0u, func_0890AFC0, Void, (Game &game, Ptr<Object_0890AFC0> 
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a set holder (the routes see only a null one: the virtual call vtable[0](holder, this[0x360 / 4]) and the two clears are checked against the asm only).
 GT_FUNCTION(0x08AD0700u, func_08AD0700, Void, (Game &game, Ptr<Object_08AD0700> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1A3F4(game, self + 0x368u);
         const u32 holder = self->f248.f20.fF8.f4;
         if (holder != 0u) {
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08BDAF18u, func_08BDAF18, Void, (Game &game, u32, Ptr<Object_08BDA
     const u32 holder = self->f4;
     if (holder != 0u) {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             (void)(release_holder(game, holder, self->f0));
         }
         self->f4 = 0u;

@@ -22,7 +22,7 @@ enum class Order {
 // v0 and the callee in a1 at the jalr), the comparison combines it with a0+0x18/+0x1C, and its low
 // word turns into the bool built at sp.
 u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 message, u32 compare, Order order) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, a3);
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);

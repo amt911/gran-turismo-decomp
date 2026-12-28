@@ -29,7 +29,7 @@ using namespace st_08C66DAC;
 // word at frame+4, whose low byte is the byte.
 GT_FUNCTION(0x08C676F0u, func_08C676F0, DoubleWord, (Game &game, Ptr<Object_08C59E90> value_slot, Ptr<Object_08C676F0_1> source, Ptr<Object_08B659B4> format, u32 a3, u32 value)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(a3));
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 old = format->fC;
     const u32 first = source->f0;
     const u32 extra = source->f4;

@@ -31,7 +31,7 @@ GT_FUNCTION(0x0888D2E8u, func_0888D2E8, Void, (Game &game, Ptr<Object_0888B1F8> 
     const u32 low = a4 & 0xFFu;
     const u32 high = a5 & 0xFFu;
     if (signed_of(count) <= 0) return;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 slot = frame.at(0u);
     for (u32 index = 0u; index != count; ++index) {
         const u32 key = keys[index];
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0888D2E8u, func_0888D2E8, Void, (Game &game, Ptr<Object_0888B1F8> 
 // flag-zero path also queues a 0x18-tagged record (second at +8, first at +0xC) through 0x088936A4.
 GT_FUNCTION(0x0888D82Cu, func_0888D82C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (flag == 0u) {
         const Ptr<Object_0888D82C_object> object = func_088DA788(game, self->f4, first);
         object->f198 |= 1u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0888E77Cu, func_0888E77C, Void, (Game &game, Ptr<Object_0888B1F8> 
 // Calls 0x0888FF7C(a0, a1); when non-zero, 0x0888FE78(a0, a1) runs and the answer is 1 when signed a2 is below
 // its result, else 0; when 0x0888FF7C answers 0 the answer is 0.
 GT_FUNCTION(0x08890004u, func_08890004, Word, (Game &game, u32 object, u32 second, u32 limit)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_0888FF7C(game, object, second) == 0u) {
         return 0u;
     }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08890004u, func_08890004, Word, (Game &game, u32 object, u32 secon
 // Calls 0x0888FC28(first, second); when non-zero, stores first at object+0 and second at object+4, calls
 // 0x08890068(object) and answers 1; otherwise answers 0.
 GT_FUNCTION(0x08890288u, func_08890288, Word, (Game &game, Ptr<Object_0888F53C> object, Ptr<Object_0888F53C_1> first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_0888FC28(game, first) == 0u) {
         return 0u;
     }
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08890288u, func_08890288, Word, (Game &game, Ptr<Object_0888F53C> 
 // Calls 0x0888F548(object) for a record; when its byte-swapped +4 is non-zero, the answer is byte-swapped +0xDC
 // alone, else that plus word(object); returns that base plus index * 32.
 GT_FUNCTION(0x0889095Cu, func_0889095C, Word, (Game &game, Ptr<u32> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0889095C_record> record = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
     const u32 table = __builtin_bswap32(record->fDC);
     const u32 base = __builtin_bswap32(record->f4) != 0u ? table : table + *object;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0889095Cu, func_0889095C, Word, (Game &game, Ptr<u32> object, u32 
 // Calls 0x0888F550(object) for a record; when its byte-swapped +4 is non-zero, the answer is byte-swapped +0xDC
 // alone, else that plus word(object); returns that base plus index * 32.
 GT_FUNCTION(0x088909BCu, func_088909BC, Word, (Game &game, Ptr<u32> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088909BC_record> record = func_0888F550(game, pointer_cast<Object_0888F550>(object));
     const Ptr<Object_088909BC_result> table = __builtin_bswap32(record->fDC);
     const Ptr<Object_088909BC_result> base = __builtin_bswap32(record->f4) != 0u ? table : Ptr<Object_088909BC_result>(table + *object);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088909BCu, func_088909BC, Word, (Game &game, Ptr<u32> object, u32 
 // Calls 0x0888F548(object) for a record; when its byte-swapped +4 is non-zero, the answer is byte-swapped +0xEC
 // alone, else that plus word(object); returns that base plus index * 32.
 GT_FUNCTION(0x08890AC0u, func_08890AC0, Word, (Game &game, Ptr<u32> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08890AC0_record> record = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
     const u32 table = __builtin_bswap32(record->fEC);
     const u32 base = __builtin_bswap32(record->f4) != 0u ? table : table + *object;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08890AC0u, func_08890AC0, Word, (Game &game, Ptr<u32> object, u32 
 // Calls 0x0888F548(object) for a record; when its byte-swapped +4 is non-zero, the answer is byte-swapped +0xF4
 // alone, else that plus word(object); returns that base plus index * 16.
 GT_FUNCTION(0x08890B44u, func_08890B44, Word, (Game &game, Ptr<u32> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08890B44_record> record = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
     const u32 table = __builtin_bswap32(record->fF4);
     const u32 base = __builtin_bswap32(record->f4) != 0u ? table : table + *object;

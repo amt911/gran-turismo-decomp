@@ -37,7 +37,7 @@ void release_string(Game &game, u32 holder, u32 scratch) {
 
 // Formats a message from the object's two strings and a counter, reloads the resource at self+0x150 and passes it on.
 GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, Ptr<Object_08968668> self)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 buffer = frame.at(0x10u);
     const u32 first_text = frame.at(0x0Cu);
     const u32 second_text = frame.at(8u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, Ptr<Object_08968668> 
 
 // Destructor: sets the two vtables, destroys the members and three strings, then the base.
 GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, Ptr<Object_08968668> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     self->f0 = 0x08CBAD20u;
     self->f38 = 0x08CBAF78u;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, Ptr<Object_08968668> 
 
 // Looks a name up and, if it is registered, hands the found object to `self`; v0 = whether one was handed over.
 GT_FUNCTION(0x08AA03E8u, func_08AA03E8, Word, (Game &game, u32 self, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(8u);
 
     func_08B85EB8(game, text, key, frame.at(1u));

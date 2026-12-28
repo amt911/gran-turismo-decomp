@@ -17,7 +17,7 @@ using namespace structured;
 // When argc > 0: creates an object from args[0], places it with the scaled floats that 0x08969B98 reads from the 0x08809DBC object, then stores
 // it and args[1]'s virtual +0x3C result (0 when argc < 2) at that object's +0x118 pointer. Arguments: a2 = argc, a3 = args.
 GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 a1, s32 argc, Ptr<Object_08809E90_3> args)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (argc <= 0) return;
     func_08809DBC(game, frame.at(4u), a1);
     const Ptr<Object_08809E90_object> object = word(game, frame.at(4u));

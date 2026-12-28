@@ -81,7 +81,7 @@ void acquire_slot(Runtime &rt, u32 slot) {
 // object+0x14 list (16 bytes each), +4 = 8-byte records (word = the entry's +0xC, byte +4 = the entry's +8, the
 // entry's +9 cleared). Both temporaries are released through their vtable 0x08CDA8F8 and v0 = the result.
 GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> self, Ptr<u8> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
 
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x10u), self->f0);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
 // by anything else pushes {previous, token} and reads on. A ']' token ends the parse, end of text errors through the
 // result's slot 4. Success releases the owner at text state +0x10, stores the result at +0x10 and returns 0 (v0 = v1 = 0).
 GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> text)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
 
     u32 previous = func_08B38938(game, text);
     if (previous == 0xFFFFFFFFu) {
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> 
 // first name alone; the loop compares the table's adjacent names and, when all five pairs match, appends the first
 // name alone too. Every append is 0x08C75AF8(out, text, length) after 0x08B35F60(text). v0 = out on every path.
 GT_FUNCTION(0x08B5C4B0u, func_08B5C4B0, Word, (Game &game, Ptr<Object_08B5C4B0> out, Ptr<Object_08B5C4B0_1> record)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
 
     const Ptr<Object_08B5C4B0_descriptor> descriptor = record->f0;
     const Ptr<Object_08B5C4B0_entry> names = descriptor->f10;

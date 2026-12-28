@@ -34,7 +34,7 @@ static u32 register_constant_080(Game &game, u32 function, u32 object, u32 name,
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and one entry under it.
 GT_FUNCTION(0x089FC944u, func_089FC944, Word, (Game &game, u32 initialize, u32 priority)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08A92114(game, 0x08CF5B74u, 0x08CA8720u, 0x6Cu, 0x089FC8D0u, 0x089FD2B4u, 0x089FC8F4u);
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089FC944u, func_089FC944, Word, (Game &game, u32 initialize, u32 p
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and two entries under it.
 GT_FUNCTION(0x089FE61Cu, func_089FE61C, Word, (Game &game, u32 initialize, u32 priority)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08A92114(game, 0x08CF5BF4u, 0x08CA88BCu, 0x140u, 0x089FE428u, 0x089FEAD8u, 0x089FE44Cu);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x089FE61Cu, func_089FE61C, Word, (Game &game, u32 initialize, u32 p
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and three entries under it.
 GT_FUNCTION(0x089FF260u, func_089FF260, Word, (Game &game, u32 initialize, u32 priority)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08A92114(game, 0x08CF5C5Cu, 0x08CA89B0u, 0x9Cu, 0x089FF13Cu, 0x08A001C8u, 0x089FF160u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089FF260u, func_089FF260, Word, (Game &game, u32 initialize, u32 p
 // source[0], selector 2 from source[0] and source[1] (virtual slot 0xC into temporaries, 0x08A4D2D4, 0x08A97A6C,
 // assigned to out), then releases the temporaries; v0 = last release answer (2 for other selectors).
 GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 out, u32 which, Ptr<Object_08A1F5D4_2> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto fetch = [&](u32 pointer, u32 slot) {
         if (pointer == 0u) {
             gt_core_null_object_check(game);

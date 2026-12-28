@@ -14,7 +14,7 @@ namespace {
 // second temporary at sp+8 comes from func_08824774, func_08A52AB8(sp, second, value, -1, 0, 0) builds the result,
 // which is assigned to a0 when a0 is not sp; both temporaries are released. v0 = the last release's answer.
 u32 build_value_from_temporaries(Game &game, u32 out, u32 a1, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_088248E4(game, frame.at(4u), a1);
     u32 first = word(game, frame.at(4u));
     if (first == 0u) gt_core_null_object_check(game);

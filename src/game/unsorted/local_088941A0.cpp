@@ -32,7 +32,7 @@ void copy_3c(Runtime &rt, u32 destination, u32 source) {
 // word; swl / swr when either side is misaligned, the same bytes either way), then v0 = destination + 0x08894020's
 // answer with (a0, a1) the last block's third and fourth words and (a2) the end of the destination.
 GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, Ptr<Object_088941A0> a0, u32 destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088941A0_from> source = a0->f0;
     const u32 end = source + 0x20u;
     u32 from = source;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, Ptr<Object_088941A0> 
 // bytes reach sp+0x80 through sp plus out+4 = sp+0xA0. Out then takes sp+0xA0 (or 0 when sp+0x90 / +0x94 are both
 // zero) and, when non-zero, goes to 0x088FDFE0; v0 = what out holds.
 GT_FUNCTION(0x088FE08Cu, func_088FE08C, Void, (Game &game, Ptr<Object_088FE08C> out, u32 source, u32 a2, u32 a3)) {
-    Frame frame(game, 0x160u);
+    GT_FRAME(0x160u);
     const u32 sp = frame.at(0u);
     func_08B0CE58(game, sp + 0x80u);
     func_088FDF98(game, pointer_cast<Object_088FDF98>(out));
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088FE08Cu, func_088FE08C, Void, (Game &game, Ptr<Object_088FE08C> 
 // its 0x3C bytes copied to sp; when the first word is zero the object takes +0xC = 1, +8 = sp+0x10 and +4 = sp+0x20
 // and v0 = 1, else v0 = 0.
 GT_FUNCTION(0x08AD5460u, func_08AD5460, Word, (Game &game, Ptr<Object_08AD5358> self, Ptr<u8> source)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 temporary = frame.at(0x40u);
     func_08AD5394(game, self);
     func_08B10204(game, temporary, source, 1u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08AD5460u, func_08AD5460, Word, (Game &game, Ptr<Object_08AD5358> 
 // for a1 and 0x08B0EA48 takes the block; its 0x3C-byte payload (+0xA8) goes into a0 (the register the original copies
 // into), then the block and the temporary are released; v0 = a0.
 GT_FUNCTION(0x08B0EC60u, func_08B0EC60, Void, (Game &game, u32 self, u32 target)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     func_08B0CE58(game, self);
     func_08B0E0CC(game, frame.at(0u));
     const Ptr<Object_08AC0248_1> block = func_08B0EA48(game, frame.at(0u), target);

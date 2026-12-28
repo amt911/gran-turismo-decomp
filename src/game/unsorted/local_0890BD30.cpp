@@ -82,7 +82,7 @@ u32 make_record_14(Game &game, u32 pair) {
 
 // 0x0890BD30: see the file comment.
 GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1> self)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     // 0x0890BD3C: this[0] = an 8-byte holder whose record func_08AF2ECC builds.
     const Ptr<Object_08AF1068_1> holder = allocate(game, 8u);
     func_08AF2ECC(game, holder, 0u, 0u);

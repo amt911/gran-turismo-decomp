@@ -24,7 +24,7 @@ void release_string(Game &game, u32 slot, u32 frame_base) {
 // key = `lookup`(a1, &key); with no object *a2 yet, *a2 gets the string `make`(&local, key) (kAssign unless a2 is the
 // local); with one, its virtual slot 0xF4(object, &string) gets `make`(&string, key). Two functions, two pairs.
 u32 string_from_key(Game &game, u32 a1, u32 out, u32 lookup, u32 make) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_address(game, lookup, {a1, frame.at(8u)});
     const u32 object = word(game, out);
     if (object == 0u) {
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, Ptr<Object_08C313FC>,
 // unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets func_08A6D2D4(&string, &key). The key
 // is released.
 GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> a1, Ptr<Object_08C33268_2> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 key = frame.at(0xCu);
     put(game, key, 0x08D74FDCu);
     func_08C32AAC(game, a1, key);

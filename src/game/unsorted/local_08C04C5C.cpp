@@ -18,7 +18,7 @@ namespace {
 // and v1 = 0x08B867AC (the `lui`/`addiu` pair at 0x08CD0-0x08CDC). The store of the object to sp+0 is the delay slot of the
 // `jal 0x08A5D414`, so it runs after the 0x08A69D68 call, not before it.
 void make_holder_08C04C5C(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 temporary = frame.at(8u);  // s0 = sp + 8
     const u32 slot = frame.at(4u);       // s4 = sp + 4
     put(game, frame.at(0x10u), self);  // spilled to sp + 0x10 before the loads, reloaded below

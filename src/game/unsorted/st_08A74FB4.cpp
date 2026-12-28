@@ -55,7 +55,7 @@ using namespace st_08A74FB4;
 // Builds a text from the name of `source` between two fixed pieces (0x08CB0CF8, 0x08CB0D0C) and copies it into `object`.
 // Returns `object`.
 GT_FUNCTION(0x08A74FB4u, func_08A74FB4, Word, (Game &game, Ptr<Object_08A74E6C> object, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     func_08AAB5DC(game, text);
     const u32 stream = func_08AABA8C(game, text, 0x08CB0CF8u);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A74FB4u, func_08A74FB4, Word, (Game &game, Ptr<Object_08A74E6C> 
 // Streams the names of all elements but the last of a vector of pointers (begin at +0, end at +4), with the separator at
 // 0x08CB0DD0 between them, and applies that text to the last element. Does nothing with fewer than two elements.
 GT_FUNCTION(0x08A75DB8u, func_08A75DB8, Void, (Game &game, Ptr<Object_089E8408_current> vector)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const s32 count = signed_of(end - vector->f0[0u]) >> 2;
     if (count < 2) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A75DB8u, func_08A75DB8, Void, (Game &game, Ptr<Object_089E8408_c
 
 // Builds in `out` a holder of the object at +0x20 of what a lookup of `key` (through two temporaries) finds. Returns `out`.
 GT_FUNCTION(0x08A777CCu, func_08A777CC, Word, (Game &game, u32 out, u32 key)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 key_slot = frame.at(0u);
     const u32 found = frame.at(4u);
     const u32 key_holder = frame.at(8u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A777CCu, func_08A777CC, Word, (Game &game, u32 out, u32 key)) {
 // none, makes it from the object in `source` and stores it in the cache, creating the map and the entry as needed.
 GT_FUNCTION(0x08A79DD4u, func_08A79DD4, Word, (Game &game, Ptr<Object_08A79DD4> self, Ptr<Object_08A75410_1> result, Ptr<Object_08808608> key, Ptr<Object_08808608> source)) {
     u32 returned = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_089BA6E8_2> map = self->f10;
     if (map == 0u) {
         const u32 temporary = frame.at(8u);
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A79DD4u, func_08A79DD4, Word, (Game &game, Ptr<Object_08A79DD4> 
 // Builds a description text of `object` (its name, then "none" or what virtual +0xC of its member at +0x14 returns) and
 // copies it into `result`. Returns `result`.
 GT_FUNCTION(0x08A7B770u, func_08A7B770, Word, (Game &game, Ptr<Object_08A7B42C> result, Ptr<Object_08A7B770_1> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(8u);
     const u32 member_text = frame.at(4u);
     func_08AAB5DC(game, text);
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08A7B770u, func_08A7B770, Word, (Game &game, Ptr<Object_08A7B42C> 
 // Resolves a target (0x08A7C3A4) and sends it a pair through 0x08C2045C: mode 1 takes the first part from virtual +0x5C
 // of the object in `source` and an empty second part; mode 2 takes the second part from `source` + 4.
 GT_FUNCTION(0x08A7C6D4u, Module_defineStatic, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A7C6D4_3> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 target_holder = frame.at(0x10u);
     func_08A7C3A4(game, target_holder, a1);
     if (mode == 1u) {
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08A7C6D4u, Module_defineStatic, Word, (Game &game, u32, u32 a1, u3
 // Resolves a target (0x08A7C3A4) and applies a value to it: mode 1 hands `source` itself to 0x08A7CCB8; mode 2 hands the
 // name (virtual +0x5C) of the object in `source` and the value at `source` + 4 to 0x08A7CB20.
 GT_FUNCTION(0x08A7CD30u, Module_defineClass, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A7CD30_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 target_holder = frame.at(0xCu);
     func_08A7C3A4(game, target_holder, a1);
     if (mode == 1u) {

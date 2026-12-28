@@ -26,7 +26,7 @@ using namespace st_088676F0;
 // +0x1C0 member's virtual at +0.
 GT_FUNCTION(0x08869148u, func_08869148, Void, (Game &game, Ptr<Object_08869148> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 first = self->f1BC;
         call_virtual(game, first, 0x30u, {first, 0u});
         const Ptr<Object_08869148_last> second = self->f1C0;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08869148u, func_08869148, Void, (Game &game, Ptr<Object_08869148> 
 // (self): 0x08869CCC(self, 0), 0x08869CE8(self, 0), then the block at word(self + 4) + 0x4238 is initialised
 // (0x0886BFC0, 0x0886BF44) and stepped four times (0x0886B600).
 GT_FUNCTION(0x08869D70u, func_08869D70, Void, (Game &game, Ptr<Object_08869C6C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08869CCC(game, pointer_cast<Object_08869CCC>(self), 0u);
     func_08869CE8(game, pointer_cast<Object_08869CCC>(self), 0u);
     func_0886BFC0(game, self->f4 + 0x4238u);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08869D70u, func_08869D70, Void, (Game &game, Ptr<Object_08869C6C> 
 // (helper, word(self + 4)), then +4 and +8 are cleared. v0 = the vtable when no helper is present.
 GT_FUNCTION(0x0886A2ECu, func_0886A2EC, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CBF680u;
     const Ptr<u32> helper = self->f8;
     if (helper == 0u) return 0x08CBF680u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0886A2ECu, func_0886A2EC, Word, (Game &game, Ptr<Object_08869C6C> 
 // (helper, word(self + 4)), then +4 and +8 are cleared. v0 = the vtable when no helper is present.
 GT_FUNCTION(0x0886A348u, func_0886A348, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CBF680u;
     const Ptr<u32> helper = self->f8;
     if (helper == 0u) return 0x08CBF680u;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0886B1ACu, func_0886B1AC, Void, (Game &game, Ptr<Object_0886AF24> 
 GT_FUNCTION(0x0886B5A4u, func_0886B5A4, Void, (Game &game, Ptr<Object_0886B5A4> self)) {
     constexpr u32 kRecord = 0x08CE2E30u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kRecord);
         const u32 index = word(game, 0x08CE2E88u);
         func_08B1FBEC(game, 0x08CE2E58u + index * 12u, self);

@@ -16,7 +16,7 @@ namespace {
 // (begin, end, sp, end, capacity); the word at sp+4 the call leaves behind is released by 0x08B35254 when it is set.
 // v0 is that call's result, or the word at sp+4 when it stayed.
 void drain_container(Game &game, u32 self, u32 target) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 second = word(game, self + 4u);
     const u32 first = word(game, self);
     const u32 third = word(game, self + 8u);

@@ -27,7 +27,7 @@ using namespace structured;
 // (with the object as argument), crc32s that word and builds an integer object into a temporary, which replaces
 // `self` (a0) unless `self` is the temporary. v0 is left as it was when count <= 0.
 GT_FUNCTION(0x088407D0u, MSpecDB_getCodeHash, Void, (Game &game, u32 self, u32 count, Ptr<Object_088407D0_2> slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         const u32 object = slot->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088407D0u, MSpecDB_getCodeHash, Void, (Game &game, u32 self, u32 c
 // supplies the value through virtual +0x3C, with count >= 2 the second holder supplies the third argument.
 // 0x0888EBF4(entry, value, third) is then assigned into `self` (a0) when it answers non-null.
 GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 self, u32 key, u32 count, Ptr<Object_088424D8_3> holders)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     func_088418B4(game, holder, key);
     const Ptr<Object_0881B068> entry_holder = word(game, holder);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 
 // member's vtable entry 0, calls 0x08A780B0(self) and tail-calls 0x08A5BC54(self, 0x1C, 4) to free the object.
 GT_FUNCTION(0x08843B60u, func_08843B60, Void, (Game &game, Ptr<Object_08843B00> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBD898u;
         const u32 member = self->f14.f4;
         if (member != 0u) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08843B60u, func_08843B60, Void, (Game &game, Ptr<Object_08843B00> 
 // the object's virtual +0x108(object, text), releases the text, replaces the weak reference at +0x38 with a fresh handle
 // from 0x08A76A94 and registers the event handlers 0x08B8850C, 0x08B87108 and four 0x08B878E8 bindings.
 GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 virtual_call = object->f0->f108;
     func_08B85EB8(game, text, 0x08C9CA90u, frame.at(1u));
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
 // (two value objects, then one per bit set in the bit set of the key) and assigns it to `target`; otherwise each entry of
 // `value`'s list table (+0x14) through virtual +0x3C sets a bit of the key's bit set.
 GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, u32 flag, Ptr<Object_0881E0AC_3> value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (flag == 0u) {
         const u32 holder = frame.at(8u);
         func_088458D0(game, holder, key);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, 
 
 // When `count` (a2) > 0: converts the text of a0 and of a3 through 0x08847008/0x08846E50 and hands both results to 0x088D4824.
 GT_FUNCTION(0x08847088u, MRaceParameter_deepCopy, Void, (Game &game, u32, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first = frame.at(4u);
     if (static_cast<s32>(a2) > 0) {
         func_08847008(game, first, a1);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08847088u, MRaceParameter_deepCopy, Void, (Game &game, u32, u32 a1
 // *other (a3) for its virtual +0x3C (masked to 16 bits), stores that halfword and sets the time through 0x088D5AC8; otherwise
 // builds the value at the halfword of frame+0xA into `output` (a0).
 GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884AE4C_3> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temporary = frame.at(4u);
     func_08847008(game, temporary, a1);
     const u32 object = word(game, temporary);
@@ -241,7 +241,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
 // Initialises the object `self` (a0) after 0x08A76ACC(self): vtable 0x08CBD348, `arg2` (a2) at +0x18, `arg3` (a3) at
 // +0x1C, the halfword `arg4` (t0) at +0x20 and a zero halfword at +0x22. v0 is the vtable.
 GT_FUNCTION(0x0884C590u, func_0884C590, Void, (Game &game, Ptr<Object_0884C52C> self, u32, u32 arg2, u32 arg3, u32 arg4)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CBD348u;
     self->f18 = arg2;
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0884C590u, func_0884C590, Void, (Game &game, Ptr<Object_0884C52C> 
 // Initialises the object `self` (a0) after 0x08A76ACC(self): vtable 0x08CBD348, the halfword `arg5` (t1) at +0x22, `arg2`
 // (a2) at +0x18, `arg3` (a3) at +0x1C and the halfword `arg4` (t0) at +0x20. v0 is the vtable.
 GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<Object_0884C52C> self, u32, u32 arg2, u32 arg3, u32 arg4, u32 arg5)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = arg5;
     self->f0 = 0x08CBD348u;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<Object_0884C52C> 
 // Builds the element at `out` (a0) from `arg2` (a2), `arg3` (a3) and `arg4` (t0): allocates 0x28 bytes (0x08A5BC20(0x28, 4)),
 // constructs it with 0x0884C590(object, 4, arg2, arg3, arg4) and assigns it through 0x08A76AB4(out, &object). v0 is that call's.
 GT_FUNCTION(0x0884CC18u, func_0884CC18, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_0884CC18_1>, u32 arg2, u32 arg3, u32 arg4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0884C52C> object = func_08A5BC20(game, 0x28u, 4u);
     func_0884C590(game, object, 4u, arg2, arg3, arg4);
     const u32 temporary = frame.at(0u);

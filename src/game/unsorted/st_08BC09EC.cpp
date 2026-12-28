@@ -47,7 +47,7 @@ using namespace st_08BC09EC;
 // at most 0x1FFFFFFF; 0x08B5ADDC(0x08CA0DDC) throws past that), 0x08B35DA0 allocates, 0x08BC099C copies the prefix and the
 // suffix around the retained value, 0x08BC08E4 destroys and guest::free frees the old range, begin/end/capacity update.
 GT_FUNCTION(0x08BC09ECu, func_08BC09EC, Void, (Game &game, Ptr<Object_08BC09EC> vector, Ptr<Object_08BC08E4_1> position, Ptr<Object_08BC09EC_2> value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08BC08E4_1> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {

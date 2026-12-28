@@ -105,7 +105,7 @@ u32 insert_with_hint(Game &game, u32 tree, u32 hint, u32 key, u32 insert_unique,
 // (or a null probe) resets +0x58 from the wanted holder and stores the entry with 0x08A7E6E0.
 // v0 is the last call's (the key holder's destruction), never a constant.
 void scene_lookup(Game &game, u32 self, u32 argument_value) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (word(game, word(game, argument_value) - 0xCu) == 0u) {
         const u32 temporary = frame.at(0x10u);
         func_08A696E4(game, temporary);
@@ -189,7 +189,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
 // 0x089DA90C(shape, sp+0x20). Any other mode does nothing but the shape's destruction. v0 is the
 // last call's (the shape holder's destruction at sp+0x14), not a constant.
 u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 shape_slot = frame.at(0x14u);
     func_089DB3B4(game, shape_slot, a1);  // a1 is the caller's, never set here
       // the asm's v0 = 1 before the mode test
@@ -238,7 +238,7 @@ u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer
 }
 
 u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 peer, u32 a5) {
-    Frame frame(game, 0x5A0u);
+    GT_FRAME(0x5A0u);
     const u32 mode = a5 & 0xFFu;
     if (u8_at(game, self + 0x8Cu) == 0u) return 0u;   // 0x08B47A7C: no message yet, nothing to destroy
     if (signed_of(peer) < 0) return 0u;
@@ -485,7 +485,7 @@ u32 token_dispatch(Game &game, u32 self) {
 }
 
 u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     u32 total = 0u;
     if (size == 0u) return 0u;
     for (;;) {
@@ -581,17 +581,17 @@ GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, Ptr<Object_08B46270> 
 }
 
 GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     return insert_with_hint(game, a0, a1, a2, 0x08BAF940u, 0x08BAF828u);
 }
 
 GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     return insert_with_hint(game, a0, a1, a2, 0x08C334A0u, 0x08C333A0u);
 }
 
 GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     return insert_with_hint(game, a0, a1, a2, 0x08C4EB54u, 0x08C4EA54u);
 }
 
@@ -603,7 +603,7 @@ GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> 
 // factors the rows below the pivot, and the back substitution divides by the diagonal. v0 = 1 when it solved, 0 at
 // a zero pivot.
 GT_FUNCTION(0x08C52F8Cu, func_08C52F8C, Word, (Game &game, u32 matrix, Ptr<float> out, Ptr<float> rhs)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 columns = frame.at(0x10u);
     const u32 solution = frame.at(0u);
     put(game, frame.at(0x50u), out);

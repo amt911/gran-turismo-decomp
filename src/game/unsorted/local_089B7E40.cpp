@@ -84,7 +84,7 @@ u32 register_script_object(Game &game, u32 self, u32 frame_bytes, u32 text, cons
 // buffer, or 0 when nothing could be read (or the size is below 2).
 void read_line(Game &game, u32 buffer, u32 size, u32 reader) {
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 result = buffer;
     if (static_cast<s32>(size) < 2) {
         result = 0u;
@@ -137,7 +137,7 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (static_cast<s32>(count) < 2) return;
     const u32 first_slot = frame.at(4u);
     const u32 second_slot = frame.at(8u);
@@ -186,7 +186,7 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (static_cast<s32>(count) <= 0) return;
     const u32 result_slot = frame.at(0xCu);
     const u32 object_slot = frame.at(0x10u);

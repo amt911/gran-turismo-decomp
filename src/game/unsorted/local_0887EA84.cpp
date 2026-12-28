@@ -29,7 +29,7 @@ enum class Field { UnsignedHalf, SignedHalf, SignedByte, Word };
 // (or remainder) goes to `callee` as an out-parameter at the frame's sp, which is then copied to `out` (a1) unless `out` is
 // the frame itself, and `release` runs on the frame. A zero divisor leaves HI/LO unspecified on the PSP; drafted as 0.
 u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guard, u32 slot, Field field, bool is_signed, bool remainder, u32 callee) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
 
     u32 object = word(game, pointer);
@@ -73,7 +73,7 @@ u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guar
 // 0x0887EA84: builds the sub-object at +0x70 of a0 from a fresh object, then the function-local static at 0x08D75DF0.
 GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> self, Ptr<u8> a1, u32 a2)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
         self->f0 = 0x08CC10C8u;
         const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(func_08B62344(game, 0x14u));
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> 
 // 0x088844E0: builds the sub-object at +0xC of a0, then the function-local static at 0x08D75E40; tail call with 0.
 GT_FUNCTION(0x088844E0u, func_088844E0, Word, (Game &game, Ptr<Object_08881A4C> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
         self->f0 = 0x08CC1460u;
         const Ptr<Object_088737EC> obj = static_cast<u32>(func_08B62344(game, 0x1980u));

@@ -14,7 +14,7 @@ using namespace structured;
 // When `mode` (a2) is 1, builds the object in a stack slot (filled by 0x08A810F4 with the address in a0) and passes it with
 // `second` (a3) to 0x08A81F80, then destroys it. v0 is left as the last call returns it (1 when mode != 1).
 GT_FUNCTION(0x08A82014u, adhoc_init_27E3E4_erase, Word, (Game &game, u32, u32 a1, u32 mode, u32 second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 1u) {
         func_08A810F4(game, frame.at(0u), a1);
         const Ptr<Object_08A80F84> value = word(game, frame.at(0u));

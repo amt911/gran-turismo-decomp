@@ -13,7 +13,7 @@ namespace {
 // Applies the constant-mode setup selected by the global mode word at 0x08C96698 to `input`, returning the base result or the
 // value from func_08B71EC8.
 float apply_constant_mode(Game &game, float input) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const float base = func_08B6B238(game, input);
     const u32 mode = word(game, 0x08C96698u);
     if (mode == 0xFFFFFFFFu) return base;

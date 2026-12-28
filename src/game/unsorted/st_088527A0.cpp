@@ -16,7 +16,7 @@ using namespace structured;
 // Byte accessor for the field at object + 0x131: a0 = text holder, a2 = direction (> 0 writes), a3 = object holder.
 // Writes the byte from the virtual accessor (+0x3C) when writing, else reads it into a new integer object.
 GT_FUNCTION(0x088527A0u, func_088527A0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_088527A0_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088527A0u, func_088527A0, Word, (Game &game, u32 text, Ptr<Object_
 // Byte accessor for the field at object + 0x132: a0 = text holder, a2 = direction (> 0 writes), a3 = object holder.
 // Writes the byte from the virtual accessor (+0x3C) when writing, else reads it into a new integer object.
 GT_FUNCTION(0x088528A4u, func_088528A4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_088528A4_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x088528A4u, func_088528A4, Word, (Game &game, u32 text, Ptr<Object_
 // Byte accessor for the field at object + 0x126: a0 = text holder, a2 = direction (> 0 writes), a3 = object holder.
 // Writes the byte from the virtual accessor (+0x3C) when writing, else reads it into a new integer object.
 GT_FUNCTION(0x088529A8u, func_088529A8, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_088529A8_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

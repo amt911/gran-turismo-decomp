@@ -16,7 +16,7 @@ using namespace structured;
 
 // Object method (a0 = object): like func_08879720 with the shared float parse and the node's other setter (0x08870448).
 GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(0x10u);
     func_08AB85F0(game, text, a1);
     func_088755E4(game, self, frame.at(4u), text, 3u);
@@ -44,7 +44,7 @@ GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> 
 // and +0x14 again, and clears +0x366.
 GT_FUNCTION(0x0887C3ACu, func_0887C3AC, Word, (Game &game, Ptr<Object_0887C3AC> object)) {
     u32 returned = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (object->f364 > 0) {
         u32 entry = object + 0xCu;
         for (s32 done = 0; done < object->f364; ++done) {

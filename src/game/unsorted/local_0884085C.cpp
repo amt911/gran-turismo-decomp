@@ -46,7 +46,7 @@ u32 checked_object(Game &game, u32 holder) {
 // kinds); a new value object made from the lookup goes to target.
 GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target, u32 count, Ptr<Object_0884085C_2> args)) {
     if (static_cast<s32>(count) < 2) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(8u);
     u32 object = checked_object(game, args);
     call_virtual(game, object, 0xCu, {text, object});
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target
 // otherwise the property is read into a new value object that goes to target.
 GT_FUNCTION(0x08849B8Cu, func_08849B8C, Void, (Game &game, u32 target, u32 source, u32 count, u32 holder)) {
     const bool set = static_cast<s32>(count) > 0;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 slot = frame.at(set ? 0xCu : 8u);
     func_08847008(game, slot, source);
     const u32 value = word(game, slot);

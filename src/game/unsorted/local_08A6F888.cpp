@@ -14,7 +14,7 @@ namespace {
 
 // Writes to `out` a copy of the string of `source` with the 26 letters starting at `first_letter` shifted by `delta`.
 void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 string_slot = frame.at(4u);
     const u32 holder = func_08A6BF80(game, source);
     func_08B85EB8(game, string_slot, word(game, holder), frame.at(1u));

@@ -17,7 +17,7 @@ using namespace structured;
 // Looks up the 64-bit id at self (a0) of the given kind (a1); returns 1 when it is not (-1,-1), the lookup finds it,
 // kind is 20 and the copy's words +0xB8/+0xBC are both -1, else 0.
 GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
     const Ptr<Object_089364AC> manager = func_089363FC(game);
     func_08936584(game, manager, kind, self->f0, self->f4, frame.at(0u));
@@ -40,7 +40,7 @@ GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, Ptr<Object_089343A8> 
 // answers 0 when the key is all-ones, the lookup fails, a pair differs, +0xF0 is not -1, the words +0xF4..+0x104 are
 // not all equal to +0xF0, or byte +0x15E is set; else 1.
 GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, Ptr<Object_089344D8> record)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
 
     const Ptr<Object_089364AC> reader = func_089363FC(game);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, Ptr<Object_089344D8> 
 
 // Fills a 12-byte transform from 0x0893C780(self, 0): the record's +0x10, +0x18 + 0.5 and -(+0x14) (record = word(self + 8)).
 GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, Ptr<Car> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     const Ptr<CarState> record = a0->state;
     const Ptr<Vector3> buffer = func_0893C780(game, a0, 0u);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, Ptr<Car> a0)) {
 // Scales the float at +0x4A8 of the 0x268-byte slots of the object (a0): slots 0-2 for mode (a1) 0, 3-5 for mode 1, else all
 // six; zero floats are left alone. Byte +0x13E2 then says whether the floats at +0x4B0 and +0xBE8 differ.
 GT_FUNCTION(0x08942548u, func_08942548, Void, (Game &game, Ptr<CarRecord> object, u32 mode)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     s32 first = 0;
     s32 end = 3;
     if (mode == 1u) {

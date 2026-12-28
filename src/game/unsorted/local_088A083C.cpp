@@ -15,7 +15,7 @@ namespace {
 // Copies the three-word vector at `offset` of the two sub-objects of `self` (+8 and +0xC) to the stack, passes each to func_08B4A5E8
 // with the factor at +0x10 or +0x14 of `self`, combines them with func_08B4AA34 and hands the result to func_08BADADC with a slot holding `out`.
 u32 vector_pair_op(Game &game, u32 self, u32 out, u32 offset) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 first_copy = frame.at(0x0Cu);
     const u32 second_copy = frame.at(0u);
     const u32 combined = frame.at(0x18u);

@@ -38,7 +38,7 @@ using namespace st_08AB8DFC_r241;
 // max(|max|, |min|) and *out_ratio = 0x08B49D7C(best / (floats * 8)), leaving the call result in v0.
 GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, Ptr<u32> blocks, s32 count, u32 floats, u32 a3, Ptr<float> out_abs, Ptr<float> out_ratio)) {
     const u32 stride = a3 * 32u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     float min_value = 0.0f;
     float max_value = 0.0f;
     float best_total = 0.0f;

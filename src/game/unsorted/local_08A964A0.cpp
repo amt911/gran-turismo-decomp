@@ -46,7 +46,7 @@ u32 field_at(Runtime &rt, u32 address, Field kind) {
 }
 
 u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 holder = word(game, a3);
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, vtable_offset, {holder});

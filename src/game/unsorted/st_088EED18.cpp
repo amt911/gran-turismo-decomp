@@ -111,7 +111,7 @@ GT_FUNCTION(0x088F8A20u, func_088F8A20, Void, (Game &game, Ptr<Object_08865F04_2
 // (at least 0, wrapped by the count from 0x08907AA0 when past it). Above block[+0x18] it drops by that many steps; then
 // below table[+4] (or if it was below it and not above the bound) it grows one step. Result in f0, table in v0.
 GT_FUNCTION(0x08918FB0u, func_08918FB0, Float, (Game &game, Ptr<Object_08918B40> self, u32 limit, float input)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
     u32 index = static_cast<s32>(limit) > 0 ? limit : 0u;
     const u32 count = func_08907AA0(game, self->f1F8);

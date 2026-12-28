@@ -18,7 +18,7 @@ namespace {
 
 // The shared shape (asm: 0x08974...-0x08974828 pattern, identical in all 30). Arguments are read once at entry.
 u32 guarded_pair(Game &game, u32 a0, u32 a1, u32 pre) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = word(game, a1);
     if (object == 0u) {
         return 0u;

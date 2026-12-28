@@ -78,7 +78,7 @@ u32 field_at(Runtime &rt, u32 address, Field kind) {
 }
 
 u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 holder = word(game, a3);
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, vtable_offset, {holder});
@@ -103,7 +103,7 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32
 // 0x08ACBDF0 / 0x08ACBEB0 (a1 = the request text, a2 = 0): take a global lock (0x08D69170), build a stack request with its mode,
 // chain it through 0x08ACBC78, release. Returns 0 when the lock or the chain refuses, else 0x08ACBC78's answer.
 u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 descriptor = frame.at(0xCu);
     const u32 held = func_08B31990(game);
     if (held == 0u) {
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08ACBEB0u, func_08ACBEB0, Word, (Game &game, Ptr<Object_08ACB910> 
 }
 
 GT_FUNCTION(0x08BEBBF8u, func_08BEBBF8, Word, (Game &game, Ptr<Object_08BEBBF8> invoker, Ptr<Object_08BEBBF8_1> a1, Ptr<Object_08974C20_3> value_argument)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     func_08BE9098(game, frame.at(0u), value_argument);

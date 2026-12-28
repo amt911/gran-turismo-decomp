@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AF4060u, func_08AF4060, Word, (Game &game, Ptr<Object_08AF4060> 
 // Calls the virtual +0x14 of a1's object (+4, else +8) with (a0, object); with neither, zeroes the three words at a0.
 // Returns a0.
 GT_FUNCTION(0x08AF4130u, func_08AF4130, Word, (Game &game, Ptr<Object_08AF4130> result, Ptr<Object_08AF4130_1> owner)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 object = owner->f4;
     if (object == 0u) object = owner->f8;
     if (object == 0u) {

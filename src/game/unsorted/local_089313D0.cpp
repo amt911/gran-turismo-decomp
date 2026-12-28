@@ -38,7 +38,7 @@ void destroy_reader_r2258(Game &game, u32 reader) {
 
 // Looks the record up (id 0x29), copies its five floats and six fields through out, and answers 1 on success, 0 otherwise.
 GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_089313D0_1> out)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const GuestResult opened = call_address(game, 0x08930074u, {0x29u, id});
     u32 result = 0u;
     if (opened.v0 != 0xFFFFFFFFu || opened.v1 != 0xFFFFFFFFu) {
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_08
 
 // Reads one value from the stream (a1) through its virtual +8 into a frame slot with a temporary reader, then drops the reader.
 GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, Ptr<Object_08970938_1> stream)) {
-    const Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     const u32 reader = frame.at(8u);
     const Ptr<Object_08970938_table> table = stream->f0;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, Ptr<Object_08970
 // Reads a word from the stream (a1) through its virtual +8 and passes it to 0x08965DF8(object, 2, value); marks flag 0x20 of
 // object+0xE4, and the first time sets bits 4-7 of object+0xE0. Returns the flags word.
 GT_FUNCTION(0x08970B80u, func_08970B80, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970B80_1> stream)) {
-    const Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x2Cu}});
     if ((object->fE4 & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);

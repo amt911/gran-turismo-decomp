@@ -15,7 +15,7 @@ using namespace structured;
 // Builds a temporary from `source` (virtual +8 writes it through a stack record holding an empty string), releases the string,
 // hands the temporary to 0x089F7C44 for `object` and then to 0x089F9B74. Arguments: object, source.
 GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, Ptr<Object_089F7C44> object, Ptr<Object_089F9234_1> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved callers(game.rt, game.ctx, frame, {{18u, 0x38u}, {16u, 0x30u}, {19u, 0x3Cu}, {31u, 0x40u}, {17u, 0x34u}});
     const u32 temporary = frame.at(4u);
     const u32 record = frame.at(0x14u);

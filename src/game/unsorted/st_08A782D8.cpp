@@ -25,7 +25,7 @@ using namespace structured;
 // Copy-constructs the map `self` from `source`: base init, vtable and +0xC, then (when source has a header node) a new
 // 0x240-byte header node with a copy of the tree under source's root and its leftmost / rightmost links and +0x14.
 GT_FUNCTION(0x08A782D8u, func_08A782D8, Void, (Game &game, Ptr<Object_0881C378> self, Ptr<Object_08A5D7F0_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A5B860(game, self);
     self->f10 = 0u;
     const Ptr<Object_089BA6E8_2> field_c = source->fC;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A782D8u, func_08A782D8, Void, (Game &game, Ptr<Object_0881C378> 
 // Subtracts the 64-bit value the object *ptr's vtable +0x40 returns from self[0x1C]:self[0x18], writes the difference into
 // the holder `out` through 0x08A83160 (and the frame temporary), then drops the temporary.
 GT_FUNCTION(0x08A83474u, func_08A83474, Word, (Game &game, Ptr<Object_08A83474> self, u32 out, u32, Ptr<Object_08A83474_3> ptr)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = ptr->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A83474u, func_08A83474, Word, (Game &game, Ptr<Object_08A83474> 
 // ORs the 64-bit value of *ptr's vtable +0x50 with self[0x1C]:self[0x18], passes the two words to 0x08A83160 over the
 // frame temporary, then resets the holder `out` and drops the temporary.
 GT_FUNCTION(0x08A83F28u, func_08A83F28, Word, (Game &game, Ptr<Object_08A83F28> self, u32 out, u32, Ptr<Object_08A83F28_3> ptr)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = ptr->f0;
     const u32 low_mask = self->f18;
     const u32 high_mask = self->f1C;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A8C174u, func_08A8C174, Void, (Game &game, Ptr<Object_08A192D4_1
     const Ptr<Object_08A8D308_2> current = address_of(self->f20);
     Ptr<Object_08808608> end = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A8C174_last> last = member->f4 - 4u;
         if (current != last) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(current), last->f0);
         end = member->f4;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A8C174u, func_08A8C174, Void, (Game &game, Ptr<Object_08A192D4_1
 GT_FUNCTION(0x08A94564u, func_08A94564, Void, (Game &game, Ptr<Object_08A94498> record, Ptr<u8> source, u32 size, u32 extra)) {
     Ptr<Object_0880D054_2> buffer = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(record));
         record->f0 = 0x08CBE0E0u;
         record->f14 = 0u;

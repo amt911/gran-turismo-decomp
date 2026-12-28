@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B208C8u, func_08B208C8, Word, (Game &game, Ptr<Object_08B208C8> 
 // Looks up a name (a1) in the table at a0 (entries at +0, count at +4; each entry is value, name). Returns 1 on a match
 // and stores the entry's value through a2 when a2 is set; otherwise 0.
 GT_FUNCTION(0x08B209C4u, func_08B209C4, Void, (Game &game, Ptr<Object_08B209C4> table, Ptr<u8> name, Ptr<u32> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 count = table->f4;
     if (count != 0u) {
         Ptr<Object_08B209C4_entry> entry = table->f0;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B21B80u, func_08B21B80, Word, (Game &game)) {
 // a0 is an object, a1 is passed to 0x08B21410. False unless bit 0 of the half at +2 of (a0+0x60)+0xF4 is set; then
 // compares the low bytes 0x08B21410 gives for that block and for (a0+0x5C)+0xF4: true when first & (first ^ second).
 GT_FUNCTION(0x08B2213Cu, func_08B2213C, Word, (Game &game, Ptr<Object_08865F04_1> object, u32 key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B2213C_block> block = object->f60->fF4;
     bool result = false;
     if ((block->f2 & 1u) != 0u) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B22E14u, func_08B22E14, Word, (Game &game)) {
 // Sets the vtable of a0 to 0x08CD95E0, calls 0x08B1FA64(0x08D68C8C, a0+0x2C), then continues in 0x08B28DC4 with a0+4.
 GT_FUNCTION(0x08B23D68u, func_08B23D68, Word, (Game &game, Ptr<Object_08B23BA8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD95E0u;
         func_08B1FA64(game, 0x08D68C8Cu, object + 0x2Cu);
     }

@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B17E84u, func_08B17E84, Word, (Game &game, Ptr<Object_08B17E84> 
 // Returns the year in the low half, then the month and the day of the month as the two high bytes.
 GT_FUNCTION(0x08B1B420u, func_08B1B420, Word, (Game &game, u32 a0)) {
     const s32 day = signed_of(a0 + 0xFFE5BBAEu);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 cycle = day / 146097;
     const s32 day_of_cycle = day % 146097;
     s32 century = day_of_cycle / 36524;

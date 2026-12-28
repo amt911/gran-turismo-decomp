@@ -23,7 +23,7 @@ struct InsertAux {
 
 u32 insert_aux(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     // One element from `from` to `to`, in the order the asm copies it (2 bytes: low then high; 8 bytes: the high word first).
     auto move_one = [&](u32 from, u32 to) {
         if (k.bytes == 2u) {
@@ -106,7 +106,7 @@ u32 insert_aux(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k)
 }
 
 void insert_aux_void(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     // One element from `from` to `to`, in the order the asm copies it (2 bytes: low then high; 8 bytes: the high word first).
     auto move_one = [&](u32 from, u32 to) {
         if (k.bytes == 2u) {

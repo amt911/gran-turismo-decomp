@@ -27,7 +27,7 @@ void to_symbol(Game &game, u32 object, u32 out) { call_virtual(game, object, kTo
 
 // Module.clearStatic(): clears the static members of the calling script's module.
 GT_FUNCTION(0x08A7D3CCu, Module_clearStatic, Void, (Game &game, u32, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     func_08A7C3A4(game, holder, source);
     const Ptr<Object_089675A0> module = word(game, holder);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A7D3CCu, Module_clearStatic, Void, (Game &game, u32, u32 source)
 
 // Module.removeStatic(name), with exactly one argument.
 GT_FUNCTION(0x08A7E2B0u, Module_removeStatic, Void, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A7E2B0_3> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     func_08A7C3A4(game, holder, source);
     if (argc == 1u) {
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A7E2B0u, Module_removeStatic, Void, (Game &game, u32, u32 source
 
 // Module.defineModule(module) / defineModule(name, module).
 GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A7CEC8_3> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(0xCu);
     func_08A7C3A4(game, holder, source);
     if (argc == 1u) {
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source
 
 // Module.defineAttribute(name[, value = nil]).
 GT_FUNCTION(0x08A7CFE8u, Module_defineAttribute, Void, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A7CFE8_3> argv)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(0x10u);
     func_08A7C3A4(game, holder, source);
     if (argc == 1u) {

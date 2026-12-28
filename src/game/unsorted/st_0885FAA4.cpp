@@ -58,7 +58,7 @@ using namespace st_0885FAA4;
 // Applies record `index` of `self` if 0x08866510 flags it; `selection` -1 also uses the record's word +0x24.
 // Returns 1 when it was applied, else 0.
 GT_FUNCTION(0x0885FAA4u, func_0885FAA4, Word, (Game &game, Ptr<Object_0885DDD8> self, u32 index, u32 selection)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 header = frame.at(0u);
     const u32 entries = frame.at(0x40u);
     const Ptr<Object_0885F938_entry> record = address_of(self->f4120[index]);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x0885FAA4u, func_0885FAA4, Word, (Game &game, Ptr<Object_0885DDD8> 
 // Looks up car `index` of the owner at *self, deep-copies it into `source` when given, then rebuilds record `index`
 // with its word +0x24 cleared.
 GT_FUNCTION(0x0885FF1Cu, func_0885FF1C, Void, (Game &game, Ptr<Object_0885FF1C> self, u32 index, Ptr<Object_0881AFA0_1> source)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const Ptr<Object_0885FF1C_found> found = func_088DCD28(game, self->f0->f5AC, index);
     if (found == 0u) return;
     if (source != 0u) CarParameter_deep_copy(game, source, address_of(found->f8));
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0885FF1Cu, func_0885FF1C, Void, (Game &game, Ptr<Object_0885FF1C> 
 
 // Loads record `index` of the table at *table_pointer and passes its entry `slot` to 0x08898570.
 GT_FUNCTION(0x08860B3Cu, func_08860B3C, Word, (Game &game, u32 index, u32 slot, Ptr<Object_08860B3C_2> table_pointer)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 header = frame.at(0u);
     const u32 entries = frame.at(0x40u);
     const Ptr<Object_08860B3C_table> table = table_pointer->f0;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08860B3Cu, func_08860B3C, Word, (Game &game, u32 index, u32 slot, 
 // Stores `value` in an entry of record `index`: entry `slot`, or a new one when `slot` is not below the entry count.
 // Unless the record's byte +0x18 is set, its car also goes through 0x0885D868.
 GT_FUNCTION(0x08860FF8u, func_08860FF8, Void, (Game &game, Ptr<Object_08860FF8> self, u32 index, s32 slot, Ptr<Object_0885C1D0_3> value)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 header = frame.at(0u);
     const u32 request = frame.at(8u);
     const u32 entries = frame.at(0x40u);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08860FF8u, func_08860FF8, Void, (Game &game, Ptr<Object_08860FF8> 
 // Sets the owner's two names, opens a state (with `options` if given), records the manager's count and byte, and opens
 // a session; on success installs the callbacks. Returns the session.
 GT_FUNCTION(0x088619A8u, func_088619A8, Word, (Game &game, Ptr<Object_088619A8> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, Ptr<Object_08844478_1> options)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 state = frame.at(0u);
     func_08894098(game, address_of(self->f0->f3F88), first_name);
     func_08893C40(game, address_of(self->f0->f3F90), second_name);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x088619A8u, func_088619A8, Word, (Game &game, Ptr<Object_088619A8> 
 
 // Sets the owner's two names, then asks 0x088DFB68 for a state; when non-zero installs the callbacks. Returns it.
 GT_FUNCTION(0x08861B20u, func_08861B20, Word, (Game &game, Ptr<Object_0885E430> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, u32 options)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08894098(game, address_of(self->f0->f3F88), first_name);
     func_08893C40(game, address_of(self->f0->f3F90), second_name);
     const Ptr<Object_088618E8> owner = self->f0;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08861B20u, func_08861B20, Word, (Game &game, Ptr<Object_0885E430> 
 // Builds the request for car `slot` of the owner at *self and submits it; the car's word +0x4C becomes 2, or 3 when the
 // submission fails.
 GT_FUNCTION(0x08862150u, func_08862150, Word, (Game &game, Ptr<Object_0885E430> self, u32 slot)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 request = frame.at(0u);
     const Ptr<Object_088618E8> owner = self->f0;
     const Ptr<Object_08862150_holder> holder = owner->f3F50;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08862150u, func_08862150, Word, (Game &game, Ptr<Object_0885E430> 
 // Waits, up to 900 times, until no car of the owner at *self is pending. Returns 1 then, and 0 on a car in state 3,
 // on a timeout, when 0x08B1A844 answers non-zero, or when online with the settings' byte +0x5BC clear.
 GT_FUNCTION(0x088622CCu, func_088622CC, Word, (Game &game, Ptr<Object_0885E430> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (u32 retries = 900u; retries != 0u; --retries) {
         if (func_08B1A844(game) != 0u) break;
         const u32 online = RaceParameter_online_on(game, self->f0->f5AC + 4u);

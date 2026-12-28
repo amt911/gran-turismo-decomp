@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08C6D2A8_3> stream = a3;
     const Ptr<u32> state = a4;
     const Ptr<Object_08C6D2A8_5> destination = a5;
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     // The original keeps its locals in the frame; they are mirrored there at the moment it stores them.
     const auto spill = [&](u32 offset, u32 value) { put(game, frame.at(offset), value); };
     const u32 text = frame.at(4u);  // a local std::string holding the sizes of the digit groups

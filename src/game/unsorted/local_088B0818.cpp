@@ -37,7 +37,7 @@ void release_string(Game &game, u32 chars, u32 allocator) {
 } // namespace
 
 GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> self, u32 key, Ptr<Object_088B0818_2> pair_value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08ACD404_1> lock = self + 0x20u;
     func_08B34888(game, lock);
     if (pair_value->f0 != 0u) {

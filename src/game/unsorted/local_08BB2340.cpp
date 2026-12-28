@@ -27,7 +27,7 @@ u32 pool_head(Game &game, u32 pool, u32 block_size, u32 size_slot) {
 // Releases every object pointer in [first, last) (reference count at +0x10); a dead one gives its +0xC block back to the 4-byte
 // pool, runs 0x08BB1FF0 and goes back to the 0x14-byte pool.
 GT_FUNCTION(0x08BB2340u, func_08BB2340, Void, (Game &game, Ptr<u32> first, u32 last)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (Ptr<u32> cursor = first; cursor != last; ++cursor) {
         const Ptr<Object_08BB2340_next_free> object = *cursor;
         if (object == 0u) continue;

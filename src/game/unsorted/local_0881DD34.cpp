@@ -37,7 +37,7 @@ u32 push_back(Game &game, u32 vector, u32 element) {
 // Adds up to 30 entries from the object at +0x354 into the owner's list; flag selects text or plain records.
 GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<Object_08808608> owner, u32 object, u32 flag)) {
     const u32 masked_flag = flag & 0xFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 text = frame.at(4u);
     const u32 plain = frame.at(0u);
     const u32 object_slot = frame.at(0x10u);

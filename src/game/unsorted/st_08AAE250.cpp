@@ -46,7 +46,7 @@ using namespace st_08AAE250;
 // a0 = the object: releases the weak reference at +0xC through 0x08A5B930 and clears the field.
 GT_FUNCTION(0x08AAE250u, func_08AAE250, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     Ptr<Object_08AAE5F0> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AAE5F0> weak = self->fC;
     result = weak;
     if (weak != 0u) result = gt_core_object_release_weak(game, weak);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AAE250u, func_08AAE250, Word, (Game &game, Ptr<Object_08AAE250> 
 // Initialiser for the object at `self`: formats the text 0x08CB3BD8, passes it to the object's virtual +0x108 method,
 // replaces the handle at +0x38 with the one from 0x08A70C44 (releasing the old), and registers four callbacks.
 GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 method = table->f108;  // read before the formatting call
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
             (Game &game, Ptr<u32> array, s32 rows, s32 columns, u32 a3, Ptr<float> peak_output, Ptr<float> row_output, Ptr<float> total_output)) {
     const u32 stride = a3 * 4u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float minimum = 0.0f;
     float maximum = 0.0f;
     float max_row = 0.0f;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
 // 0x08C3C138(object+0xC, object) runs and value goes to object+0x18.
 GT_FUNCTION(0x08ABA0BCu, func_08ABA0BC, Void, (Game &game, Ptr<Object_08AB9E30> object, u32 value)) {
     constexpr u32 kHead = 0x08D77180u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CD5FB8u;
     const Ptr<Object_08AB9F60_node> node = address_of(object->f4);
     const u32 old_head = word(game, kHead);
@@ -134,14 +134,14 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
     if (value != 0xFFFFu) return 0xFFFFu;
     if (selector == 1u) {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             func_08C3C230(game, 0x08CFFA70u, 0x08CB432Cu, 4u);
             func_08C3C1B4(game, 0x08CFFA54u);
         }
         return func_08B28DCC(game, 0x08CFFA2Cu);
     }
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B28DC4(game, 0x08CFFA2Cu);
         func_08C3C274(game, 0x08CFFA54u);
     }
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
 // Initialises the global command buffer at 0x08CFFB2C with 0x08B7C830(0x08CFFB2C, self = a0, 0x10) and records its
 // address at 0x08CFFB24.
 GT_FUNCTION(0x08ABDCBCu, func_08ABDCBC, Void, (Game &game, Ptr<u8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B7C830(game, 0x08CFFB2Cu, self, 0x10u);
     put(game, 0x08CFFB24u, 0x08CFFB2Cu);
 }

@@ -15,7 +15,7 @@ namespace {
 // 0x50-byte records from +0x10 with their +0x40 / +0x44 / +0x48 zeroed, 0x08B1C2BC(block+0x100), +0x110..+0x11C zero,
 // *out = block; the guarded global at 0x08D75E70 / 0x08D75E80 (vtable 0x08CC1B18) goes to out+4.
 u32 make_block_120(Game &game, u32 out) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = static_cast<u32>(func_08B62344(game, 0x120u));
     put(game, block, 0x08CC1A10u);
     put(game, block + 4u, 0u);

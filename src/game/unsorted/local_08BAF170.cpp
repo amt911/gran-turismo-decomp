@@ -14,7 +14,7 @@ namespace {
 // Holds self's shared block (self+0x2C) while it runs the member function kept in self (+0x28 adjustment, +0x30 pointer or
 // vtable offset, +0x34 flags: bit 0 = virtual). value is visible at self+0x18 during the call; returns what the call leaves at self+0x1C.
 u32 retain_call_release(Game &game, u32 self, u32 value) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 owner = word(game, self + 0x2Cu);
     retain_block(game, owner);
     const u32 flags = word(game, self + 0x34u);

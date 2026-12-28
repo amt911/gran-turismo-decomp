@@ -182,7 +182,7 @@ using namespace st_08BB515C;
 // Takes a 0x14 byte record from the pool of its class (finding or creating that pool in the holder's map), stores `value` at
 // +0xC with a use count of 1 at +0x10, and writes it to *out. Arguments: out, value. Returns out.
 GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, Ptr<Object_08BB515C> out, u32 value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08BB3B64> holder = func_08BB1F48(game);
     put(game, frame.at(0x0u), 0x14u);
     Ptr<Object_08BB3B64> pool = holder->f30;

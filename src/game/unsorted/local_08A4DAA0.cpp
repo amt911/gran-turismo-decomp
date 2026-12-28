@@ -16,7 +16,7 @@ using namespace structured;
 // Unless bit 0x200 of self->flags (+0x58) is set, clears self +0x28, prints `first` with a stacked copy of the six words
 // (0x08A4D79C) and restores self +0x3C. Returns self +0x28 after the print, or 0 when skipped.
 GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8> self, u32 first, u32 w0, u32 w1, u32 w2, u32 w3, u32 w4, u32 w5)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved_registers(game, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
     const u32 block = frame.at(0x28u);
     const u32 words[6] = {w0, w1, w2, w3, w4, w5};
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8>
 // Lists entries in a stack buffer (0x08ADE2B4) and hands them to 0x08AE0F64 with the level, clamped to [-0x80, 0x80]
 // and converted, and the float scale.
 GT_FUNCTION(0x08AE16ECu, func_08AE16EC, Void, (Game &game, u32 level, float scale)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x20u, 1u);
     VisibleRegisters visible(game);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AEDA20u, func_08AEDA20, Word, (Game &game, u32 index, u32 compla
     const u32 extra0 = later_argument(game, 6u);
     const u32 extra1 = later_argument(game, 7u);
     constexpr u32 kBlock = 0x08D41AD0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     if (signed_of(index) >= 0 && signed_of(index) <= signed_of(word(game, kBlock + 0x47Cu) - 1u)) {
         const Ptr<Object_08AEDA20_result> record = word(game, kBlock + 0x478u) + index * 0x60B0u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08AEDA20u, func_08AEDA20, Word, (Game &game, u32 index, u32 compla
 // Allocates unit * (width rounded up to 64) * height bytes, unit 4 for kind 3 else 2, and describes the block in the object.
 // Returns 1 when the block was allocated, else 0.
 GT_FUNCTION(0x08B52870u, func_08B52870, Word, (Game &game, Ptr<Object_08B5284C> object, u32 width, u32 height, u32 kind)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     VisibleRegisters visible(game);
     visible.set(0u, object);

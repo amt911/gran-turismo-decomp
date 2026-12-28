@@ -22,7 +22,7 @@ static float mul_ordered_r2007(float a, float b) { return std::isnan(a) ? float_
 // second - origin) through 088996D8, middle = cross(third, first); translation = origin, w = 1.
 // Differs from the original only in the bits of a NaN, as the old C does (same arithmetic).
 GT_FUNCTION(0x0889B0B0u, func_0889B0B0, Void, (Game &game, Ptr<Object_0889B0B0> self, Ptr<Vector3> origin, Ptr<Vector3> first_point, Ptr<Vector3> second_point)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     save_floats(game, frame, 0x20u, 1u);
     const float one = 1.0f;

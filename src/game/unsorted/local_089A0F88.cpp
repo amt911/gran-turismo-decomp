@@ -15,7 +15,7 @@ namespace {
 // Mode 1 (setter): value = func_08B8C5D4(third) (a float), o is looked up with holder sp, setter(o, value) runs and the holder is destroyed. Any other mode: v0 = 1 and nothing else. f20 is saved and holds the value in mode 1.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): only the setter was compared (func_089A0F88 on the garage route, func_089A1084 on the buy route, one case each): the getter (mode 0, 0x089A0FB0-0x089A1010 and 0x089A10AC-0x089A110C), the other modes (v0 = 1, 0x089A1018 and 0x089A1114) and the null-object assertion of the setter (0x089A1048 and 0x089A1144) are read from the asm only.
 u32 float_property(Game &game, u32 out, u32 arg, u32 mode, u32 third, u32 getter, u32 setter) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         const u32 holder = frame.at(4u);
         func_089A0D48(game, holder, arg);

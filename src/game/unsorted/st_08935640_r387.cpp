@@ -45,7 +45,7 @@ GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> a0, Ptr<
     const Ptr<float> angle_a = a3;
     const Ptr<float> angle_b = a4;
     const Ptr<float> angle_c = a5;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), *angle_a);
     func_08B498AC(game, frame.at(8u), frame.at(12u), *angle_b);
     func_08B498AC(game, frame.at(16u), frame.at(20u), *angle_c);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> a0, Ptr<
 // Blend over the slot at (word(self + 8) + index * 4): 0x08955300(self, index, f12) gives an offset whose float is added
 // to the slot's +0x10; the result adds the slot's +0x34 times f12.
 GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, Ptr<Car> a0, u32 a1, u32 a2, float scale)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
     const Ptr<Car> self = a0;
     const u32 index = a2;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
             (Game &game, Ptr<Car> owner, Ptr<Object_0893C2C0> record, u32 arg2, u32 arg3, u32 arg4, Ptr<Object_08940218_1> arg5, Ptr<u32> arg6, u32 a7)) {
     u32 answer_2 = 0u;
     const u32 flag = a7 & 0xFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<u8> owner_c = pointer_cast<u8>(owner->record);
     const Ptr<CarState> block = owner->state;
     const Ptr<World> object = owner->world;

@@ -19,7 +19,7 @@ using namespace structured;
 
 // Constructor: sets the vtable at self to 0x08CD76F8, runs 0x08AFAC58(self), then sets the vtable to 0x08CBF428.
 GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD76F8u;
     func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
     self->f0 = 0x08CBF428u;
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> 
 
 // Same constructor body as 0x08AFB02C for the object self.
 GT_FUNCTION(0x08AFB2A8u, func_08AFB2A8, Word, (Game &game, Ptr<u32> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     *self = 0x08CD76F8u;
     func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
     *self = 0x08CBF428u;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08AFB2A8u, func_08AFB2A8, Word, (Game &game, Ptr<u32> self)) {
 // For each bit pair (outer index done, inner index counter) clears a bit of the byte buffer and asks 0x08AFC230;
 // when that returns zero the bit is set again. count is the number of pairs, table is passed through.
 GT_FUNCTION(0x08AFC360u, func_08AFC360, Void, (Game &game, u32 buffer, u32 count, Ptr<Vector3> table)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0u), buffer);
     if (static_cast<s32>(count) <= 0) return;
     u32 bit = 0u;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AFCF50u, func_08AFCF50, Word, (Game &game, Ptr<Object_08AFCE94> 
 // back, stores the signed halfword object+0x88 into the record's +4 and appends the record index to the ring at object+0x88.
 // v0 ends as the asm's last step left it (count, followed word, halfword or object+0xA0).
 GT_FUNCTION(0x08B020ECu, func_08B020EC, Void, (Game &game, Ptr<Object_08AFD994_1> object)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08C47DFC_1> records = object + 0x98u;
     const Ptr<Object_08C46CB0_1> ring = object + 0x88u;
     const s32 index = records->f0;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B020ECu, func_08B020EC, Void, (Game &game, Ptr<Object_08AFD994_1
 // (object, first, origin, second, out1, out2): builds the point at frame+8 from 0x08BAC270(object, origin) and 0x08BAC428, takes the
 // dot products of first and second (0x08BBBEC4) and writes to out1/out2 the closest parameter pair on the segment.
 GT_FUNCTION(0x08B03448u, func_08B03448, Void, (Game &game, u32 object, Ptr<Object_08B03448_1> first, u32 origin, Ptr<Object_08B03448_3> second, Ptr<float> out1, Ptr<float> out2)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 point = frame.at(8u);
     const u64 pair = func_08BAC270(game, object, origin);
     put(game, frame.at(0x20u), static_cast<u32>(pair));

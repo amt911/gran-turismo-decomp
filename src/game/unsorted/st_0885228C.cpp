@@ -17,7 +17,7 @@ using namespace structured;
 // Writes the byte at object + 0x143 from the virtual accessor when writing, else reads it into a new integer object.
 GT_FUNCTION(0x0885228Cu, func_0885228C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_0885228C_3> holder)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

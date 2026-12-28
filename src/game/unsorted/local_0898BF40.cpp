@@ -16,7 +16,7 @@ namespace {
 // at sp gets 1.0f in its float `field` when that answer is zero (0.0f otherwise); a2 <= 0 selects "get": the found
 // object's `field` becomes the flag (field <= 0.0f) assigned to a0. (finder, message, second message, field).
 u32 flag_or_factor(Game &game, u32 output, u32 a1, s32 mode, u32 source, u32 finder, u32 message, u32 second_message, u32 field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode <= 0) {
         call_address(game, finder, {frame.at(4u), a1});
         const u32 found = word(game, frame.at(4u));

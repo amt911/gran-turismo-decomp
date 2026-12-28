@@ -26,7 +26,7 @@ using namespace structured;
 // then the member at self+0x1C/+0x20 on the answer; stores the second answer in frame+4, builds a string at frame+8 from
 // it, assigns it to output (a1) when different, destroys the string and releases the block at frame+4.
 GT_FUNCTION(0x08BFF7B8u, func_08BFF7B8, Void, (Game &game, Ptr<Object_08BFF7B8> self, u32 output, Ptr<Object_08BFF7B8_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = holder->f0;
     const u32 adjust = self->f18;
     const u32 function = self->f14;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08BFF7B8u, func_08BFF7B8, Void, (Game &game, Ptr<Object_08BFF7B8> 
 // its result in frame+4; builds a string at frame+8 from it, assigns it to output (a1) when different, destroys the
 // string and releases the block at frame+4.
 GT_FUNCTION(0x08C08F7Cu, func_08C08F7C, Void, (Game &game, Ptr<Object_08C08F7C> self, u32 output, Ptr<Object_08C08F7C_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = holder->f0;
     const u32 adjust = self->f18;
     const u32 function = self->f14;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C08F7Cu, func_08C08F7C, Void, (Game &game, Ptr<Object_08C08F7C> 
 // Calls the member bound at binding+0x14/+0x18 on object (through its vtable when the offset's low bit is set, the
 // pointer itself otherwise), then the member bound at binding+0x1C/+0x20 on the answer.
 GT_FUNCTION(0x08C0BCDCu, func_08C0BCDC, Word, (Game &game, Ptr<Object_08C0BCDC> binding, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 offset = binding->f18;
     const u32 pointer = binding->f14;
     const Ptr<Object_08C0BCDC_self> self = object + static_cast<u32>(signed_of(offset) >> 1);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 second = a2->f4;
     const u32 third = a4->f0;
     const u32 fourth = a4->f4;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08A69B3C(game, frame.at(8u), a1);
     const Ptr<Object_08BEB08C> node = func_08A5BC20(game, 0x24u, 4u);
     func_08A98220(game, address_of(node->f0), frame.at(8u));
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructor: calls 0x08C1A47C(self, a1, 1), stores the float argument (f12) at self+0x18 and puts the vtable 0x08CD1DD0 at self+0.
 GT_FUNCTION(0x08C1A4B8u, func_08C1A4B8, Void, (Game &game, Ptr<Object_08C1A39C> self, u32 a1, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08C1A47C(game, pointer_cast<Object_08C1A1E4>(self), a1, 1u);
     self->f18 = value;
     self->f0 = 0x08CD1DD0u;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C1A4B8u, func_08C1A4B8, Void, (Game &game, Ptr<Object_08C1A39C> 
 // Constructor: calls 0x08C1A4FC(self, a1, 1), stores the low byte of a2 at self+0x18 and puts the vtable 0x08CD1DE8 at self+0.
 GT_FUNCTION(0x08C1A538u, func_08C1A538, Void, (Game &game, Ptr<Object_08C1A348> self, u32 a1, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08C1A4FC(game, pointer_cast<Object_08C19C20>(self), a1, 1u);
     self->f18 = flag;
     self->f0 = 0x08CD1DE8u;

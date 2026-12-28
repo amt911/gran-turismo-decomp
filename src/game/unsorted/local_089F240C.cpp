@@ -20,7 +20,7 @@ namespace {
 // Builds a string from a pair of words of self, OR-ing the low and high words with the pair returned by the object's
 // virtual method at +0x50, and releases the temporary holder through the constructor and cleanup calls.
 u32 or_pair_into_string(Game &game, u32 klass, u32 build, u32 self, u32 destination, u32 list) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, list);
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);
@@ -36,7 +36,7 @@ u32 or_pair_into_string(Game &game, u32 klass, u32 build, u32 self, u32 destinat
 // Inserts the entry for map into the tree held at holder: releases the holder's zero or the found tree, otherwise asks
 // func_08A76AA0 for a node in the frame, releases a non-zero node, and destroys the temporary.
 GT_FUNCTION(0x089F240Cu, func_089F240C, Void, (Game &game, u32 map, Ptr<Object_089F240C_1> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 tree = holder->f0;
     if (tree == 0u) {
         gt_core_holder_reset(game, map, 0u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A5ED84u, func_08A5ED84, Word, (Game &game, Ptr<Object_08A5ED84> 
 // node. The root is closed again (0x08B34B24). Returns the stop value in v0 and the last v1 of the second call in v1.
 GT_FUNCTION(0x08B11080u, func_08B11080, DoubleWord, (Game &game, u32 query)) {
     constexpr Ptr<Object_08ACD404_1> root = 0x08D47468u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34888(game, root);
     u32 found = 0u;
     u32 last_high = 0u;

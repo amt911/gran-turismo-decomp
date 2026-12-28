@@ -41,7 +41,7 @@ struct NamedHandler {
 
 // Makes a 0x38-byte entry named `title`, registers it on `object`, then adds every handler to the object's first word.
 void register_handler_set(Game &game, u32 object, u32 title, std::initializer_list<NamedHandler> handlers) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A69B3C(game, frame.at(0x0u), title);
     const u32 made = func_08A5BC20(game, 0x38u, 0x4u);
     func_08A7E914(game, made, frame.at(0x0u));
@@ -59,7 +59,7 @@ void register_handler_set(Game &game, u32 object, u32 title, std::initializer_li
 
 // Builds a container on the frame, registers six named handlers in it and releases it.
 GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08A9DD14(game, frame.at(0x24u));
     struct Registration {
         u32 slot;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
 
 // Submits six commands for `object` once, storing each answer and stopping at the first negative one; +0x588 marks success.
 GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 done = object->f588;
     if (done != 0u) return done;
     func_08B3E73C(game, frame.at(0x0u));
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> 
 
 // Names `object` through its virtual +0x108, replaces the reference at +0x38 and makes twenty registrations with table values.
 GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, frame.at(0x4u), 0x08CA72D4u, frame.at(0x1u));
     call_pointer(game, method, {object, frame.at(0x4u)});

@@ -14,7 +14,7 @@ using namespace structured;
 // argument 0, at entry (argument 1 << 5); the word is byte-swapped too.
 GT_FUNCTION(0x0888FEB4u, func_0888FEB4, Word, (Game &game, u32 a0, u32 index)) {
     const Ptr<Object_0888FEB4_base> base = [&] {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         return func_0888F550(game, a0);
     }();
     const Ptr<Object_0888FEB4_table> table = __builtin_bswap32(base->fDC);

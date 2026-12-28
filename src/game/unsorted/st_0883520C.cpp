@@ -42,7 +42,7 @@ GT_FUNCTION(0x08836838u, func_08836838, Word, (Game &game)) {
 GT_FUNCTION(0x088374A8u, func_088374A8, Word, (Game &game, u32 selector)) {
     u32 result = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first = selector - 1u;
     const u32 second = selector - 8u;
     if (first < 7u) {
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08837DA4u, func_08837DA4, Word, (Game &game)) {
 // holder's slot 0x9C is called again (string from 0x088374A8 / 0x08B85EB8 / 0x08A6D2D4) and its answer's slot 0x3C
 // supplies the bytes stored into the 2-byte entries of the sub-element's +4 and +0x10 ranges. v0 is the container's end.
 GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argument_word, u32 parameter)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     put(game, frame.at(0x50u), argument_word);
     const Ptr<Object_08837DB0_result> result = call_virtual(game, self, 0x10u, {self, parameter}).v0;
     const Ptr<Object_08837DB0_container> container = result->f4;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
 // a0 = value, a1 = pointer to a holder word. value = 0x08837498(a0, 0); the object *a1 (checked via 0x08A5BB7C with
 // 0x08C9BA2C) converts an empty string (0x08A85B1C) through slot 0x9C into sp + 4, then 0x08837DB0(value, sp + 4, 0).
 GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, Ptr<Object_08837438> self, Ptr<Object_088382DC_1> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 value = func_08837498(game, self, 0u);
     const Ptr<Object_088382DC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, Ptr<Object_08837438> 
 // {halfword from 0x08CDC610/0x08CDC614, wanted} appended when missing (inline or 0x08B8D028/0x08B8D1C8 when full).
 // 0x08A85B1C(sp + 4, appended) is assigned to target (0x08A5BAD8) and destroyed, then both strings are released.
 GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32 key, u32 mode, Ptr<Object_08838990_3> holder)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (signed_of(mode) < 5) return;
     const u32 object0 = holder->f0;
     if (object0 == 0u) gt_core_null_object_check(game);

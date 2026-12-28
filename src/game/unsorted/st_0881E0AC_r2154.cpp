@@ -47,7 +47,7 @@ using namespace st_0881E0AC_r2154;
 // Gives `out` (a0) a new list with, for each car name in the argument list (a3), an item for every entry of that car whose
 // byte at +2 has a non-zero low nibble, or one empty item when it has none. a1 refers to the car collection.
 GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 out, u32 reference, u32, Ptr<Object_0881E0AC_3> arguments)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 empty_item = frame.at(0u);
     const u32 item = frame.at(4u);
     const u32 names_holder = frame.at(0xCu);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
 // (result, key, count, arguments): takes up to two leading string arguments, then a value, an object and up to two more
 // values, has 0x0885CBCC build from them and the owner found by key, and stores the answer as an object in *result.
 GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 result, u32 key, s32 count, Ptr<Object_08825C00_3> arguments)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     put(game, frame.at(0x38u), result);
     if (count <= 0) return;
 

@@ -69,7 +69,7 @@ using namespace st_088BEB4C;
 // scale is added to 0x088BB5C4(self->0x24, f(inner+0xE4), f(inner+0xF0)) with inner = self->0x14, otherwise
 // 0x088BB5EC(self->0x24, frame.at(0)) is clamped to [-1, 1], multiplied by inner->0x28C and added to scale (min 0.1).
 GT_FUNCTION(0x088BEB4Cu, func_088BEB4C, Float, (Game &game, Ptr<Object_088BBA00_1> self, float scale)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const Ptr<Object_088BB4B8_1> inner = self->f14;
     const u32 flag = func_088BE9C4(game, self, frame.at(0u));
@@ -90,7 +90,7 @@ GT_FUNCTION(0x088BEB4Cu, func_088BEB4C, Float, (Game &game, Ptr<Object_088BBA00_
 
 // 0.01 times byte 0 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
 GT_FUNCTION(0x088C4A40u, func_088C4A40, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<u8> base = func_088C49F0(game);
     const Ptr<Object_088BB664_1> record = self->f18;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088C4A40u, func_088C4A40, Float, (Game &game, Ptr<Object_088BBA00_
 
 // 0.01 times byte 1 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
 GT_FUNCTION(0x088C4A90u, func_088C4A90, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088C4A90_base> base = func_088C49F0(game);
     const Ptr<Object_088BB664_1> record = self->f18;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x088C4A90u, func_088C4A90, Float, (Game &game, Ptr<Object_088BBA00_
 
 // 0.01 times byte 2 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
 GT_FUNCTION(0x088C4AE0u, func_088C4AE0, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088C4AE0_base> base = func_088C49F0(game);
     const Ptr<Object_088BB664_1> record = self->f18;

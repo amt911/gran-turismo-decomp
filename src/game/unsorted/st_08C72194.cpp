@@ -23,7 +23,7 @@ using namespace st_08C72194;
 
 // Copies the 8 words a1's vtable +0x10 method writes to a stack buffer into the output a0 (8 words). v0 = a0.
 GT_FUNCTION(0x08C72C84u, func_08C72C84, Word, (Game &game, Ptr<u32> out, u32 object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     call_virtual(game, object, 0x10u, {frame.at(0u), object});
     for (u32 i = 0; i < 8u; ++i) out[i] = word(game, frame.at(4u * i));
     return out;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C73790u, func_08C73790, Void, (Game &game, Ptr<u8> target, u32 k
 
 // Finds the byte a1 in the buffer (word at holder) from offset a2 on; returns the index or -1.
 GT_FUNCTION(0x08C73A28u, func_08C73A28, Word, (Game &game, Ptr<Object_08C73A28> holder, u32 character, u32 offset)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 buffer = holder->f0;
     const u32 length = word(game, buffer - 0xCu);
     if (offset < length) {

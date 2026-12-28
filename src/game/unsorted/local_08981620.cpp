@@ -15,7 +15,7 @@ namespace {
 // on both paths, so the release of the text sees the text's word in $a1 even when no assignment is made. The other family
 // members keep update_float_field until they are checked the same way.
 u32 update_float_field_a1(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 lookup, u32 read_offset, u32 write_offset, u32 second_write_offset, u32 missing_object_message, u32 missing_source_message) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     // The s-registers hold what the original keeps in them at each call (a callee spills them to its frame).
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u);

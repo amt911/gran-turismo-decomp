@@ -47,7 +47,7 @@ void release(Game &game, u32 control) {
 // ---- 0x08874C04 ----
 GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> self, Ptr<Object_0886AF24> loader, Ptr<u8> path)) {
     constexpr u32 kEmptyText = 0x08D75298u;
-    Frame frame(game, 0x240u);
+    GT_FRAME(0x240u);
     const u32 holder = frame.at(0u);
     const u32 prefix = frame.at(8u);
     const u32 suffix = frame.at(0x28u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
 
 // ---- 0x088D81C4 ----
 GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> self)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const u32 pair_frame = frame.at(0u);
     const u32 path = frame.at(8u);
     const u32 stat = frame.at(0x48u);

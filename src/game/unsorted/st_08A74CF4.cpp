@@ -19,7 +19,7 @@ using namespace structured;
 // Looks up the object 0x08A62AB8 returns (asserted non-null), builds the smart-pointer output at `out` from
 // 0x08A64008(&temp, object, self + 0x14, a, b, c), then releases the temporaries. Arguments: self, out, a, b, c.
 GT_FUNCTION(0x08A74CF4u, func_08A74CF4, Void, (Game &game, Ptr<Object_08A74974> self, u32 out, u32 a, u32 b, u32 c)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                         {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     func_08A62AB8(game, frame.at(4u));
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A74CF4u, func_08A74CF4, Void, (Game &game, Ptr<Object_08A74974> 
 // Queries the object's virtual +0x78 method: nonzero returns the global at 0x08CDF7CC, otherwise the virtual +0x90
 // decides between the globals at 0x08CDF804 (zero) and 0x08CDF7C8 (nonzero). Argument: object.
 GT_FUNCTION(0x08A76D00u, func_08A76D00, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 first = call_virtual(game, object, 0x78u, {object}).v0;
     if (first != 0u) {
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A76D00u, func_08A76D00, Word, (Game &game, u32 object)) {
 // Looks up the object 0x08A774B0(self, &slot, key) finds and, when non-null, calls its virtual +0xCC(a, c, d); then
 // releases the slot. Arguments: self, a, key, c, d.
 GT_FUNCTION(0x08A77C54u, func_08A77C54, Void, (Game &game, u32 self, u32 a, u32 key, u32 c, u32 d)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                         {20u, 0x20u}, {31u, 0x24u}});
     func_08A76AA0(game, frame.at(0u));
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A77C54u, func_08A77C54, Void, (Game &game, u32 self, u32 a, u32 
 // 0x08A5BB5C(self). Argument: self.
 GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         const Ptr<Object_089BA6E8_2> object = self->f10;
         self->f0 = 0x08CD3C58u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> 
 // `out` unless out is the temp slot, and destroys the temp. Arguments: out, owner_slot.
 GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_08A78B20_1> a1)) {
     const Ptr<Object_08A78B20_owner> owner = a1->f0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (owner == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, frame.at(0u), owner->f4);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_0
 // As 0x08A78B20, with the word at +8 of the owner held at *owner_slot passed to 0x08A85B1C. Arguments: out, owner_slot.
 GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> a1)) {
     const Ptr<Object_08A78B84_owner> owner = a1->f0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (owner == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, frame.at(0u), owner->f8);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_0
 // destination is the temp slot, then destroys the temp. Arguments: destination, object_slot.
 GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination, Ptr<Object_08A78D20_1> a1)) {
     const u32 object = a1->f0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (object == 0u) gt_core_null_object_check(game);
     func_08A77444(game, frame.at(0u), object);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination,
 // tail-calls 0x08A5D424(self + 0x1C, arg3). Arguments: self, arg1, arg2, arg3.
 GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, Ptr<Object_08A7ADD0> self, u32 arg1, Ptr<Object_08808608> arg2, u32 arg3)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), arg1);
         self->f0 = 0x08CD2758u;

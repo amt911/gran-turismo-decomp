@@ -47,7 +47,7 @@ GT_FUNCTION(0x088A9504u, func_088A9504, Word, (Game &game, Ptr<Object_08899D84> 
 // (each cleared first), clears the byte at +0x2DC, and tail-calls 0x08B3457C with a0 + 0x20.
 GT_FUNCTION(0x088AAF00u, func_088AAF00, Void, (Game &game, Ptr<Object_0889C2C0_2> object)) {
     const u32 inner = object + 0x20u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, inner);
     const u32 first = object->f50;
     object->f4C = 0u;

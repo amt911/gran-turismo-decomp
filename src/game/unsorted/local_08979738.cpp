@@ -20,7 +20,7 @@ namespace {
 // through 0x08A85B1C into the string at frame+4; the string is assigned to a0 unless a0 is that string; both released.
 u32 string_of_getter(Game &game, u32 target, u32 a1, u32 producer, u32 getter, u32 message) {
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object_slot = frame.at(0u);
     const u32 string_slot = frame.at(4u);
     call_address(game, producer, {object_slot, a1});
@@ -38,7 +38,7 @@ u32 string_of_getter(Game &game, u32 target, u32 a1, u32 producer, u32 getter, u
 // through 0x08A6D2D4(string, word), then the usual assignment and release.
 u32 string_of_object_getter(Game &game, u32 target, u32 a1, u32 producer, u32 getter, u32 message) {
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 string_slot = frame.at(0u);
     const u32 object_slot = frame.at(4u);
     call_address(game, producer, {object_slot, a1});
@@ -55,7 +55,7 @@ u32 string_of_object_getter(Game &game, u32 target, u32 a1, u32 producer, u32 ge
 // slot) and formatted by 0x08A76AAC(string at frame+8, &value), then the usual assignment and release.
 u32 string_of_field(Game &game, u32 target, u32 a1, u32 producer, u32 field, u32 message) {
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object_slot = frame.at(0u);
     const u32 value_slot = frame.at(4u);
     const u32 string_slot = frame.at(8u);

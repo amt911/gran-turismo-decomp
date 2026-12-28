@@ -17,7 +17,7 @@ namespace {
 // result handle, moves that into `out` and releases the temporaries.
 u32 apply_member_string(Game &game, u32 out, u32 source, u32 mode, u32 holder, void (*fill_handle)(Game &, u32, u32),
                         void (*apply)(Game &, u32, u32, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
     const u32 object_slot = frame.at(0xCu);
     const u32 string_slot = frame.at(4u);

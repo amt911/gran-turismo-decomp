@@ -18,7 +18,7 @@ namespace {
 // "empty" string), then func_08B21858 copies what the second holds (+0x14) from the first's name (+0x18), the
 // output is released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
 u32 frame_pair_assign(Game &game, u32 out, u32 a1, u32 first_maker, u32 first_text) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first_cell = frame.at(0u);
     const u32 second_cell = frame.at(4u);
     call_address(game, first_maker, {first_cell, a1});
@@ -43,7 +43,7 @@ u32 swap_bytes(u32 value) {
 // object holds a big-endian 64-bit value at `offset` (two wsbw byte swaps); func_08A83160(sp, a1, low, high)
 // builds the value object that func_08A5BAD8 assigns to a0 unless it is the frame address; func_08A5B9EC ends it.
 u32 print_int64(Game &game, u32 out, u32 width, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088418B4(game, frame.at(4u), width);
     const u32 holder = word(game, frame.at(4u));
     if (holder == 0u) gt_core_null_object_check(game);

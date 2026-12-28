@@ -32,7 +32,7 @@ GT_FUNCTION(0x08BBA564u, func_08BBA564, Void, (Game &game, Ptr<Object_08BBA564> 
 // Destructor for the object at a0: sets vtable 0x08CC3F38, releases the owner at +0xC via its first vtable slot, clears the
 // pair at +8, and sets vtable 0x08CBF518.
 GT_FUNCTION(0x08BBB0DCu, func_08BBB0DC, Word, (Game &game, Ptr<Object_088F957C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     object->f0 = 0x08CC3F38u;
     const Ptr<Object_08BBA65C> owner = object->fC;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08BBB0DCu, func_08BBB0DC, Word, (Game &game, Ptr<Object_088F957C> 
 
 // Computes out = v / sqrt(0x08BBBEC4(v)) by calling 0x08BBBECC(out, v, &scale) with scale = 1/sqrt.
 GT_FUNCTION(0x08BBBEF8u, func_08BBBEF8, Void, (Game &game, Ptr<Vector3> out, Ptr<Vector3> v)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const float root = func_08BBBEC4(game, pointer_cast<Object_08BAE2B0>(v), pointer_cast<Object_08BAE2B0>(v));
     const float scale = 1.0f / std::sqrt(root);

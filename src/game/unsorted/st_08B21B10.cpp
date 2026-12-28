@@ -21,7 +21,7 @@ GT_FUNCTION(0x08B21B10u, func_08B21B10, Word, (Game &game, u32 mode, u32 arg)) {
     if (mode == 1u) {
         if (arg != 0xFFFFu) return 0xFFFFu;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             func_08B21CA4(game);
         }
         return func_08B21928(game, 0x08D68B74u);
@@ -31,14 +31,14 @@ GT_FUNCTION(0x08B21B10u, func_08B21B10, Word, (Game &game, u32 mode, u32 arg)) {
     }
     if (arg != 0xFFFFu) return 0xFFFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
     }
     return func_08B219D0(game, 0x08D68B74u);
 }
 
 // (self): stores self+4 at self+0xF0, calls 0x08B21C64 with self, then stores the result at self+0xF4.
 GT_FUNCTION(0x08B21C74u, func_08B21C74, Void, (Game &game, Ptr<Object_08B21C74> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->fF0 = self + 4u;
     const u32 answer = func_08B21C64(game, pointer_cast<Object_08B21C64>(self));
     self->fF4 = answer;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B21C74u, func_08B21C74, Void, (Game &game, Ptr<Object_08B21C74> 
 // (): zero-fills the 0x08D68B7C record via 0x08B215B8(rec, 0, 0, 0, 0) and tail-calls 0x08B21C74(rec).
 GT_FUNCTION(0x08B21CA4u, func_08B21CA4, Void, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B215B8(game, 0x08D68B7Cu, 0u, 0u, 0u, 0u);
     }
     func_08B21C74(game, 0x08D68B7Cu);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B22414u, func_08B22414, Void, (Game &game, Ptr<Object_0892B9DC> 
     const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
     self->f0 = 0x08CD9538u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (child != 0u) func_08B2235C(game, child, self);
         func_08C4FB20(game, self + 0x40u);
         func_08B28DC4(game, self + 4u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B2246Cu, func_08B2246C, Word, (Game &game, Ptr<Object_0892B9DC> 
     const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
     self->f0 = 0x08CD9538u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (child != 0u) func_08B2235C(game, child, self);
         func_08C4FB20(game, self + 0x40u);
     }
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> 
     const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
     self->f0 = 0x08CD9538u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (child != 0u) func_08B2235C(game, child, self);
         func_08C4FB20(game, self + 0x40u);
     }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> 
 // until one answers non-zero (1), otherwise 0; unlocks the heap and returns that answer.
 GT_FUNCTION(0x08B23E50u, func_08B23E50, Word, (Game &game, u32 value)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08D68C98u);
         const u64 both = func_08B2E05C(game);
         const u32 answer_v0 = static_cast<u32>(both);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B23E50u, func_08B23E50, Word, (Game &game, u32 value)) {
 GT_FUNCTION(0x08B241E8u, func_08B241E8, Void, (Game &game, Ptr<Object_08B240C0> self)) {
     self->f0 = 0x08CD9600u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28DC4(game, self + 0x1Cu);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B246F4u, func_08B246F4, Word, (Game &game, Ptr<Object_08B242AC> 
     const u32 lock = self + 0x1Cu;
     u32 remaining;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         if (amount != 0u) func_08B24A60(game, self, amount);
         const u32 total = self->f18;

@@ -32,7 +32,7 @@ void walk_commands(Game &game, u32 list, Step step) {
 GT_FUNCTION(0x088F24E8u, func_088F24E8, Void, (Game &game, Ptr<Object_088F1C40> self, Ptr<Object_088F24E8_1> settings)) {
     const Ptr<Object_088F24E8_renderer> renderer = address_of(self->f8);
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const u32 lock = renderer->f0 + 4u;
         gt_libc_page_heap_heap_lock(game, lock);
         Ptr<Object_088F1AC4> owner = renderer->f0;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088F2824u, func_088F2824, Void, (Game &game, Ptr<Object_088F27F0> 
     const Ptr<Object_088F2824_renderer> renderer = address_of(self->f8);
     if (source == 0u) return;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (call_virtual(game, source, 0x68u, {source}).v0 == 0u) return;
         if (call_virtual(game, source, 0x6Cu, {source}).v0 == 0u) return;
         func_088F469C(game, renderer->f0, settings->fC);

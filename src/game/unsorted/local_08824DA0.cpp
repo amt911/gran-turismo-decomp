@@ -26,7 +26,7 @@ namespace {
 
 // Destroys every holder (one word each) in the range [first, last).
 void destroy_holders(Game &game, u32 first, u32 last) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 holder = first; holder != last; holder += 4u) gt_core_holder_destroy(game, holder);
 }
 
@@ -35,7 +35,7 @@ void destroy_holders(Game &game, u32 first, u32 last) {
 // When `apply` is positive, sets the replay mode of the race operator taken from the context to the value (virtual +0x30)
 // of the object held at `holder`.
 GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u32 context, u32 apply, Ptr<Object_08824DA0_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(apply) <= 0) return;
     const u32 slot = frame.at(0u);
     func_088248E4(game, slot, context);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u3
 // Passes three sums of floats of the object at self+0xC, each converted by 0x08B70F28, to 0x08B96B54 on the output under
 // the keys 0x08C9F858, 0x08C9F868 and 0x08C9F878.
 GT_FUNCTION(0x08871614u, func_08871614, Void, (Game &game, Ptr<Object_08871338> self, Ptr<Object_08871614_1> output)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088713A4_bound_holder> source = self->fC;
     const float x = source->f4.f18 + source->f4.f0;
     const float y = source->f28.f18 + source->f28.f0;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08871614u, func_08871614, Void, (Game &game, Ptr<Object_08871338> 
 
 // Clears the pointer pair at +0x14 of the object held by `self` and releases the control block that was at +0x18.
 GT_FUNCTION(0x089069ACu, func_089069AC, Word, (Game &game, Ptr<Object_089069AC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_089069AC_result> inner = self->f0;
     const Ptr<Object_089069AC_block> block = inner->f18;
     inner->f14 = 0u;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089069ACu, func_089069AC, Word, (Game &game, Ptr<Object_089069AC> 
 
 // Destructor of the object without freeing it: releases its two members and leaves the base vtable.
 GT_FUNCTION(0x08BBBD1Cu, func_08BBBD1C, Word, (Game &game, Ptr<Object_08BBB988> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 list_begin = word(game, self + 0x10u);
     const u32 list_end = self->f10.f4;
     self->f0 = 0x08CC40C0u;

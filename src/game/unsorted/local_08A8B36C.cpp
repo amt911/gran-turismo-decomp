@@ -21,7 +21,7 @@ GuestResult call_table_a1(Game &game, u32 object, u32 slot) {
 } // namespace
 
 GT_FUNCTION(0x08A8B36Cu, func_08A8B36C, Word, (Game &game, Ptr<Object_08A8B36C> self, u32 destination, u32, Ptr<Object_08A8B36C_3> a3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A8B36C_object> object = a3->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;

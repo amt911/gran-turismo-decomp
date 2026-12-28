@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> 
     const u32 flag = a1 & 0xFFu;
     const u32 record = object + 8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, record);
         if (object->f25AC == 0.0f) object->f25B1 = flag;
     }
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AC6E78u, func_08AC6E78, Void, (Game &game, Ptr<Object_08AC6A10> 
     const Ptr<u8> done = a2;
     const Ptr<float> seconds = a3;
     const Ptr<Object_08AC6E78_4> x = a4;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (stream == 0u) {
         frame.close();
         func_08AB9ED0(game, pointer_cast<Object_08AB9E30>(a0), stream, done, pointer_cast<u32>(seconds), address_of(x->f0));
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AC6E78u, func_08AC6E78, Void, (Game &game, Ptr<Object_08AC6A10> 
 
 // Initialises the object: sets up its sub-objects and counters and clears the 0x400-byte buffer at +0x34.
 GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B28D34(game, address_of(self->f8));
     func_08B0CC04(game, address_of(self->f438));
     self->f438.f20.fF8.f4 = std::bit_cast<u32>(1.0f);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> 
 
 // Under the object's lock, asks 0x08C7AB58(object + 0x2C value, argument); a negative answer sets byte +0x28 and returns 0, else returns 1.
 GT_FUNCTION(0x08AC7428u, func_08AC7428, Word, (Game &game, Ptr<Object_08AC6FE0> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
     const s32 answer = static_cast<s32>(call_address(game, 0x08C7AB58u, {self->f2C, value}).v0);
     u32 result = 1u;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AC7428u, func_08AC7428, Word, (Game &game, Ptr<Object_08AC6FE0> 
 // pointer at +0x56C to 0x08AC69C0 and clears +0x5A4.
 GT_FUNCTION(0x08AC77B0u, func_08AC77B0, Void, (Game &game, Ptr<Object_08AC766C> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34888(game, lock);
     if (float_at(game, self + 0x560u) == 0.0f) put8(game, self + 0x566u, 0u);
     const u32 pending = self->f438.f20.fF8.f1C;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08AC77B0u, func_08AC77B0, Void, (Game &game, Ptr<Object_08AC766C> 
 // Under the lock at +8, sets byte +0x566 and builds the callback record {0x08AC8484, this} into 0x08AC79B0, storing the answer at +0x56C.
 GT_FUNCTION(0x08AC7F94u, func_08AC7F94, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34888(game, lock);
     put8(game, self + 0x566u, 1u);
     put(game, frame.at(0u), 0x08AC8484u);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08AC960Cu, func_08AC960C, Void, (Game &game, Ptr<Object_08AC9294> 
 GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>, u32 a1, u32 a2)) {
     const u32 first = a1;
     const u32 second = a2;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (first == 0u || second == 0u) {
         return 0x80001000u;
     }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>,
 // Stores the tag 0x43554F56 at self, clears +4, initialises self + 8 with 0x08ACA300 and tail-calls 0x08ACA3B8(self + 0x22C).
 GT_FUNCTION(0x08ACA460u, func_08ACA460, Word, (Game &game, Ptr<Object_08ACA460> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x43554F56u;
         self->f4 = 0u;
         func_08ACA300(game, address_of(self->f8));
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08ACA460u, func_08ACA460, Word, (Game &game, Ptr<Object_08ACA460> 
 // Moves up to remaining bytes from source through 0x08C7A830 (handle, at most 0x4000 per call) and stores the total
 // at *moved_slot; a negative result goes through 0x08ACA144. Returns 0x80001000 for bad arguments.
 GT_FUNCTION(0x08ACA880u, func_08ACA880, Word, (Game &game, u32, u32 handle, u32 source, u32 remaining, Ptr<Object_08ACA880_4> moved_slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(handle) < 0 || source == 0u || remaining == 0u || moved_slot == 0u) {
         return 0x80001000u;
     }

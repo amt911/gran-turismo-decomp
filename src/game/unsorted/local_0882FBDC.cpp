@@ -16,7 +16,7 @@ using namespace structured;
 // Script native (out, context, argc, args): formats the 64-bit value of args[0] through the context's object
 // (0x0885E41C) into a new string object in out.
 GT_FUNCTION(0x0882FBDCu, MOrganizer_getPersonalStatus, Void, (Game &game, u32 out, u32 context, u32 argc, Ptr<Object_0882FBDC_3> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(argc) <= 0) return;
     const u32 holder = frame.at(4u);
     func_088297A8(game, holder, context);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0882FBDCu, MOrganizer_getPersonalStatus, Void, (Game &game, u32 ou
 // Bound member invoker: calls the first member (+0x14 function, +0x18 tagged this offset) on *index, converts second_value
 // (0x08B8C590), then jumps to the second member (+0x24, +0x28) with the first one's result as object and the converted value.
 GT_FUNCTION(0x08BFDA8Cu, func_08BFDA8C, Word, (Game &game, Ptr<Object_08BFDA8C> invoker, Ptr<Object_08BFDA8C_1> index_address, u32 second_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 tag = invoker->f18;
     const u32 index = index_address->f0;
     const u32 base = invoker->f14;

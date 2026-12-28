@@ -27,7 +27,7 @@ inline float first_nan_add(float a, float b) { return std::isnan(a) ? a + a : a 
 // Camera-style follower: looks `key` up in *(holder) and updates the `result` block (state byte, heading pair, direction, counters)
 // from the found object and from the watcher at holder + 4. With no object it hands `result` to 0x088F0FBC.
 GT_FUNCTION(0x088F1588u, func_088F1588, Void, (Game &game, Ptr<Object_088F1588> result, Ptr<Object_088F024C_1> holder, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088A444C_1> object = func_088DCD90(game, holder->f0, key);
     if (object == 0u) {
         func_088F0FBC(game, address_of(result->f0));

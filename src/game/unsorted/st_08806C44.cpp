@@ -21,7 +21,7 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> 
     const Ptr<u8> guard = 0x08CE2910u;
     const Ptr<Object_08809650_cursor> table = 0x08CE2918u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 flag = *guard;
         if (flag == 0u) {
             const u32 acquired = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard)));
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> 
 // With level > 0 builds the holder 0x0880B8F8 at sp+4, checks it (0x08C9848C) and calls 0x0880C0AC on its +0xE8 member with ref,
 // releases the holder and sets the flag to 1 (else 0); then 0x08A85B1C(out, flag), copies sp to out if out != sp (0x08A5BAD8) and releases sp.
 GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<Object_0880C0AC_1> ref)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 flag = 0u;
     if (level > 0) {
         const u32 holder = frame.at(4u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out
 // 0x0880BA98 on the holder object's +0xE8 with the slot 0xDC result, releases the holder and flags 1 (else 0); then 0x08A85B1C(out, flag),
 // copies sp to out if out != sp and releases sp.
 GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<Object_0880C1DC_3> ref)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 flag = 0u;
     if (level > 0) {
         const u32 holder = frame.at(4u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game,
 // float, releases the strings and the holder and sets the flag 1 (else 0); then 0x08A85B1C(out, flag), copies sp+4 to out if out != sp+4
 // and releases sp+4.
 GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880C9B8_3> args)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 p0 = frame.at(0u);
     const u32 p1 = frame.at(1u);
     const u32 p4 = frame.at(4u);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
 // strings and that float, releases the strings and the holder and sets the flag 1 (else 0); then 0x08A85B1C(out, flag), copies sp+4
 // to out if out != sp+4 and releases sp+4.
 GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880CB68_3> objects)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 p0 = frame.at(0u);
     const u32 p1 = frame.at(1u);
     const u32 p4 = frame.at(4u);

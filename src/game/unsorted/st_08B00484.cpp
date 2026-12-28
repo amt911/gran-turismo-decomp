@@ -40,7 +40,7 @@ using namespace st_08B00484;
 // (owner, key, object, extra): follows the chain of 8-byte nodes (at owner +0x44) that starts at object +0xEC and calls
 // 0x08B03CE4(owner, key, object, node, extra) for every node whose half +2 equals key.
 GT_FUNCTION(0x08B03E1Cu, func_08B03E1C, Void, (Game &game, Ptr<Object_08B03CE4> owner, u32 key, Ptr<Object_08B03CE4_2> object, u32 extra)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 head = object->fEC;
     if (head < 0) return;
     Ptr<Object_08B03CE4_3> node = owner->f44.f0 + static_cast<u32>(head) * 8u;

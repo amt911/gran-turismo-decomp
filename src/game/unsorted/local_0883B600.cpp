@@ -24,7 +24,7 @@ void release_string(Game &game, u32 release, u32 free_storage, u32 empty, u32 da
 // virtual +0xC runs into a temporary at sp+4, which 0x08B855E0 turns into the value at sp+8; a head at 0x08D74FD0 means
 // two shared temporaries need their reference counts dropped. v0 = the last call's.
 GT_FUNCTION(0x0883B600u, MSpecDB_initialize, Void, (Game &game, u32, u32 count, Ptr<Object_0883B600_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(8u), 0x08D74FD0u + 0xCu);
     u32 argument_value = 0u;
     if (static_cast<s32>(count) > 0) {

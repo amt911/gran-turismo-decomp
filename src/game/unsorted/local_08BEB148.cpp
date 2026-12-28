@@ -18,7 +18,7 @@ namespace {
 // Calls two member functions in a chain. `self` holds two member pointers (function at +0x14 and +0x1C, packed this-offset
 // and virtual flag at +0x18 and +0x20): the first runs on `base`, the second on the first one's result, which it also receives.
 u32 call_member_chain(Game &game, u32 self, u32 base) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_packed = word(game, self + 0x18u);
     const u32 first_function = word(game, self + 0x14u);
     const u32 first_object = base + static_cast<u32>(static_cast<s32>(first_packed) >> 1);

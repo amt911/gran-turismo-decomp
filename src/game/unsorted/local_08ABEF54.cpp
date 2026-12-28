@@ -17,7 +17,7 @@ namespace {
 // at +0x114 (their count in its word -4) is released through its first virtual from the last element down and its storage
 // freed (0x08B61FC0), the +0x118 block too, and both words cleared. The vtable word 0x08CD63D8 is stored last (v0 = it).
 u32 destroy_entry_array(Game &game, u32 self) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, self, 0x08CD6390u);
     func_08ABF6C0(game, self + 0x144u);
     func_08B28DC4(game, self + 0x11Cu);

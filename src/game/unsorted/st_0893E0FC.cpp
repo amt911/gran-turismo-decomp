@@ -41,7 +41,7 @@ using namespace st_0893E0FC;
 // One step of the body motion of a car (argument 0; constants at car+8, state at car+0xC): the wheels' load changes, the pitch and roll
 // rates from springs and dampers, the body angles and orientation, then the heave velocity and, with per-wheel loads, the wheels' +0x54.
 GT_FUNCTION(0x0893E0FCu, func_0893E0FC, Void, (Game &game, Ptr<Car> car)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     constexpr Ptr<Object_0893E0FC_settings> settings = 0x08CDE508u;
     const u32 force = frame.at(0x00u);      // three floats
     const u32 load = frame.at(0x0Cu);       // one float per wheel

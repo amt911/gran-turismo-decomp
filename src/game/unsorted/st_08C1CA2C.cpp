@@ -43,7 +43,7 @@ using namespace st_08C1CA2C;
 // common part, or the difference of the lengths when that is equal.
 GT_FUNCTION(0x08C1CDCCu, func_08C1CDCC, Word, (Game &game, Ptr<Object_08A4F76C> string, Ptr<Object_08838DA8_1> other)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08838DA8_1> data = string->f0;
     const u32 length = word(game, data - 0xCu);
     put(game, frame.at(0u), length);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C1CDCCu, func_08C1CDCC, Word, (Game &game, Ptr<Object_08A4F76C> 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
 GT_FUNCTION(0x08C1DD08u, func_08C1DD08, Word, (Game &game, Ptr<Object_08C1D198> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD1F18u;
         gt_core_holder_destroy(game, object + 8u);
         object->f0 = 0x08CD1F30u;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C1DD08u, func_08C1DD08, Word, (Game &game, Ptr<Object_08C1D198> 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
 GT_FUNCTION(0x08C1EB1Cu, func_08C1EB1C, Word, (Game &game, Ptr<Object_08C1E594> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD22B8u;
         gt_core_holder_destroy(game, object + 8u);
         object->f0 = 0x08CD1F30u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C1ED14u, func_08C1ED14, Word, (Game &game, Ptr<Object_089BA6E8_2
 // Sets up the stack in argument 1 for the object in argument 0, then releases and pops entries while it holds more than
 // object[+8] + stack[+0x48] of them. Gives 0.
 GT_FUNCTION(0x08C1FB10u, func_08C1FB10, Word, (Game &game, Ptr<Object_08A618AC> object, Ptr<Object_08A615B4> stack)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A615B4(game, stack, 0u);
     func_08A615BC(game, stack, object->fC.f0);
     const u32 kept = object->f8.f0;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C1FB10u, func_08C1FB10, Word, (Game &game, Ptr<Object_08A618AC> 
 // Builds two temporary holders from argument 1 and object + 8 (argument 0), hands them to the virtual slots 0xC0 / 0xC4
 // of the first one's object, stores the second through 0x08A61584 and destroys both.
 GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> object, Ptr<Object_08A61584> context)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source = frame.at(0u);
     const u32 result = frame.at(4u);
     const Ptr<Object_08808608> found = func_08A6159C(game, context, 2u);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
 // 0x08A61584 and destroys them.
 GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> a0, Ptr<Object_08A61584> context)) {
     const Ptr<Object_08808608> key = address_of(a0->f8);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 lookup = frame.at(0u);
     const u32 result = frame.at(4u);
     const u32 holder = frame.at(8u);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08C217F4u, func_08C217F4, Word, (Game &game, Ptr<Object_08A6168C> 
     u32 result = 0u;
     u32 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 owner = Ptr<Object_08C217F4_given>(func_08A6158C(game, context))->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         if ((result = call_virtual(game, owner, 0x30u, {owner}).v0) == 0u) return result;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08C217F4u, func_08C217F4, Word, (Game &game, Ptr<Object_08A6168C> 
 // Fills a temporary holder (refreshed from the table of argument 1 when the owner's state +0x34 is 7 or more) and hands a
 // copy of it, with object + 8 (argument 0), to 0x08C203C8.
 GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> object, Ptr<Object_08A61584> context)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 copy = frame.at(0u);
     const u32 holder = frame.at(4u);
     func_08A76AA0(game, holder);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
 GT_FUNCTION(0x08C28558u, func_08C28558, Word, (Game &game, Ptr<Object_08C2822C> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD4168u;
         gt_core_holder_destroy(game, object + 8u);
         object->f0 = 0x08CD1F30u;

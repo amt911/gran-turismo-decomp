@@ -14,7 +14,7 @@ namespace {
 // Under the lock at base + 0xEC (base = the word at `self`): when the flag byte of `index` equals `expected`, writes `value`
 // to that byte, both in the array the owner's method +0x50 returns (when it returns one) and in the base's flags at +0x4B4.
 void toggle_flag(Game &game, u32 self, u32 index, u32 expected, u32 value) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 base = word(game, self);
     if (u8_at(game, index + base + 0x4B4u) != expected) return;
     gt_libc_page_heap_heap_lock(game, base + 0xECu);

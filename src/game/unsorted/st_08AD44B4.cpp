@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AD44B4u, func_08AD44B4, Word, (Game &game, Ptr<Object_08AD44B4> 
 // Appends the entry (first, second, third, fourth) to the ring of entry `index` in the table at 0x08D405D0; with the table
 // off only 0x08AD98F0 runs, and a full ring reports through 0x08AD83B8 when the flag at 0x08CDFB3C is set.
 GT_FUNCTION(0x08AD9A04u, func_08AD9A04, Void, (Game &game, u32 index, u32 first, u32 second, u32 third, u32 fourth)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     constexpr u32 kTable = 0x08D405D0u;
     const Ptr<Object_08AD9A04_ring> ring = word(game, kTable + 0x18u) + index * 16u;
     const u32 enabled = word(game, kTable + 0xCu);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AD9A04u, func_08AD9A04, Void, (Game &game, u32 index, u32 first,
 // When the global object 0x08D40930 is live, 0x08AD85C8 is called on its fields +0x24 and +0x3C and the 0x48 bytes of the
 // object are cleared with guest::memset.
 GT_FUNCTION(0x08AE2EB4u, func_08AE2EB4, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AE2EB4_object> object = 0x08D40930u;
     if (object->f0 != 0u) {
         func_08AD85C8(game, object->f24);

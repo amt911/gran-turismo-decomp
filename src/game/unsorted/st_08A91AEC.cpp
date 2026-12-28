@@ -18,7 +18,7 @@ using namespace structured;
 // Takes the object at self+0x1C (when null, checks the default 0x08CB208C via 0x08A5BB7C),
 // then tail-jumps to its slot 0xD8 with a0 = the object.
 GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, Ptr<Object_08A93698> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0881B068> object = self->f1C.f0[0u];
     if (object == 0u) gt_core_null_object_check(game);
     const u32 target = word(game, object->f0[0u].f0 + 0xD8u);
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, Ptr<Object_08A93698> 
 // Stores `value` (a1) into the word table at 0x08D40674 + 4*`index` (a0) when index < 0x20, otherwise asserts when the
 // flag word at 0x08CDFB3C is odd. Returns the table slot address in v0.
 GT_FUNCTION(0x08ADEA5Cu, func_08ADEA5C, Void, (Game &game, u32 index, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADEA5C_slot> slot = 0x08D40674u + index * 4u;
     if (index >= 0x20u) {
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {

@@ -24,7 +24,7 @@ using namespace structured;
 // element (0x08AAE224), adds and releases it the same way. Returns dest.
 GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Object_08AAE224_1> source)) {
     constexpr u32 kEmpty = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first_slot = frame.at(0x10u);
     const u32 tail_slot = frame.at(0x8u);
     const u32 element_slot = frame.at(0xCu);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
 // 0x08D74FD0 singleton, drops the count at inner-4 (0x08B60804) and, if that returned <= 0, frees it (0x08B8542C(inner-0xC, sp)).
 // Then calls 0x08B1E9F0(self+0x14) and 0x08A780B0(self); returns what 0x08A780B0 returns.
 GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<Object_08AB3D8C> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 inner = self->f24;
     const u32 sub = inner - 0xCu;
     self->f0 = 0x08CD4A58u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<Object_08AB3D8C> 
 // object: if object and *object are set, calls the virtual slot +0x18 of *object with it and returns that call's result;
 // returns 0 when either is null.
 GT_FUNCTION(0x08ABBAE0u, func_08ABBAE0, Word, (Game &game, Ptr<Object_08ABBAE0> object, u32 a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u) {
         return 0u;
     }

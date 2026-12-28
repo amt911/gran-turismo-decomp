@@ -43,7 +43,7 @@ using namespace st_0880CD18;
 // Script native (out, -, argc, args): turns the first argument into a text, asks `lookup` whether the object's member at +0xE8
 // knows it, and stores that answer (0 or 1, also 0 without arguments) in `out` as an integer object.
 static u32 text_query_native_002(Game &game, u32 out, u32 a1, s32 count, u32 args, u32 lookup) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 flag = 0u;
     if (count > 0) {
         const u32 object_holder = frame.at(0xCu);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0880CF40u, MSceneFace_loadCommandFile, Word, (Game &game, u32 out,
 GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> self, u32 index)) {
     u32 last_widget;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (signed_of(index) >= 10) {
             return;
         }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,
 // otherwise it stores it in `out` as a float object.
 GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880F470_3> args)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
         const u32 object_holder = frame.at(8u);
         func_0880F0C0(game, object_holder, a1);

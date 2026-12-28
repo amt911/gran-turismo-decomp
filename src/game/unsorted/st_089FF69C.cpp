@@ -47,7 +47,7 @@ using namespace st_089FF69C;
 // Converts the script values at a3 (two or three of them, a2 says how many) into holders, calls virtual `slot` of the target that
 // `make_target` builds from a1, then destroys the holders. `class_name` goes to the null check of the target.
 static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 make_target, u32 convert, u32 slot, u32 class_name) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count == 2u) {
         const u32 target = frame.at(8u);
         const u32 first = frame.at(4u);
@@ -90,7 +90,7 @@ static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 ma
 // With three or more values at a3: reads an integer and two floats from their objects and passes them, with `flag`, to
 // 0x08A01C8C on the target that 0x08A01338 builds from a1.
 static void apply_three_values_081(Game &game, u32 script, s32 count, u32 values, u32 flag) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count < 3) return;
     u32 object = word(game, values);
     if (object == 0u) gt_core_null_object_check(game);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x089FF69Cu, MCompositeActor_replaceChild, Word, (Game &game, u32, u
 
 // Script binding: sets one or two values (a3, count a2) on the object of script a1 through virtual slot 0x1CC.
 GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u32 script, u32 count, Ptr<Object_089FF904_3> values)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count == 1u) {
         const u32 target = frame.at(4u);
         const u32 value = frame.at(0u);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089FFA1Cu, MCompositeActor_insertChild, Word, (Game &game, u32, u3
 
 // Script binding: when a2 > 0, passes the value at a3 to 0x08A003F8 on the object of script a1.
 GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 script, s32 count, Ptr<Object_0880B184_2> values)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 target = frame.at(0u);
     const u32 value = frame.at(4u);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A01FFCu, MComposite_arrangeColAuto, Void, (Game &game, u32, u32 
 
 // Stores into the string at a0 the text that 0x08A76AAC makes from the value of the object of script a1.
 GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 target = frame.at(8u);
     const u32 text = frame.at(4u);
     const u32 value = frame.at(0u);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 a1)) 
 // string is skipped if it is empty or the word at a0 + 0x108 is set; an empty new string releases the old block instead.
 GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<Object_08808608> source, u32, u32, u32, u32, u32, u32)) {
     const Ptr<Object_08808608> string = address_of(self->f104);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08838DA8_1> incoming = source->f0[0u];
     const Ptr<Object_08838DA8_1> current = string->f0[0u];
     const u32 incoming_length = word(game, incoming - 0xCu);

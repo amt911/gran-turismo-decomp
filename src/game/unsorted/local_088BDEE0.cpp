@@ -32,7 +32,7 @@ float psp_sub(float a, float b) {
 GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_1> self, u32 index)) {
     constexpr u32 kLimitState = 0x08CE3090u;
     constexpr u32 kLowerLimit = 0x08CE30ACu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 holder = frame.at(0u);
     const Ptr<Object_088BC9A8> link = address_of(self->f4);
     const Ptr<Object_088BB57C> car = self->f24;

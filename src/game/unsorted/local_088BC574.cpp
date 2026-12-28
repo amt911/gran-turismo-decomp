@@ -19,7 +19,7 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 GT_FUNCTION(0x088BC574u, func_088BC574, Void, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088BC574_1> from, Ptr<Object_088BC574_2> out, float scale)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088BB57C> state = self->f24;
     const u32 mode = state->f10;
     if (mode != 6u) return;

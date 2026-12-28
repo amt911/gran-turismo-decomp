@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> 
     const u32 object = a3->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x40u, {object});
     const u32 added_low = both.v0;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A84394u, func_08A84394, Word, (Game &game)) {
 // Formats the 64-bit value at source+0x18 through a string stream on the stack, assigns the text to `result` (a0), releases
 // the stream buffer and returns `result`.
 GT_FUNCTION(0x08A843A0u, func_08A843A0, Word, (Game &game, Ptr<Object_08A82AA0> result, Ptr<Object_08A843A0_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 stream = frame.at(4u);
     func_08AAB5DC(game, stream);
     func_08AAB940(game, stream, 0u, source->f18, source->f1C);

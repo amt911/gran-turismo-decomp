@@ -32,7 +32,7 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, u32 name, float value)) {
     float kept_f20 = 0.0f;
     constexpr u32 kEmptyRep = 0x08D74FD0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     // The original keeps `value` in $f20 across its calls and saves the caller's $f20 in the frame.
     const float saved_f20 = kept_f20;
     put(game, frame.at(0x40u), std::bit_cast<u32>(saved_f20));

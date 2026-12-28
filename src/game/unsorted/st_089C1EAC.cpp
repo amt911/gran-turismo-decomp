@@ -57,7 +57,7 @@ GT_FUNCTION(0x089C1EACu, func_089C1EAC, Void, (Game &game, Ptr<float> value_addr
 
 // As 0x089C3CF0 with the offsets swapped: adds factor * (self[0xC], self[0x10]) to (self[0], self[4]); f0 = factor * y.
 GT_FUNCTION(0x089C3D4Cu, func_089C3D4C, Void, (Game &game, Ptr<Object_089C3CF0> self, float f0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const float scale = func_08B49F68(game, mul_ordered_r290(f0, float_of(0x3C8EFA35u)));
     const float x = self->fC;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089C3D4Cu, func_089C3D4C, Void, (Game &game, Ptr<Object_089C3CF0> 
 // is the inline one at this+0x4D0), destroys this+0x208, then tail-calls 0x08978B04(this).
 GT_FUNCTION(0x089C69FCu, func_089C69FC, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CCD338u;
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != self + 0x4D0u) {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089C69FCu, func_089C69FC, Word, (Game &game, Ptr<Object_089771F4> 
 // virtual +0x10 of the global object 0x08D691B4 and the returned formatter, and hands the text (or the empty string
 // 0x08C8CC2C) to 0x08B85EB8(object, text, buf). Returns `object`.
 GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> object)) {
-    Frame frame(game, 0x210u);
+    GT_FRAME(0x210u);
     u32 from = frame.at(0x110u);
     const u32 source_end = frame.at(0x1F8u);
     func_08B32FDC(game, from, 0x08D691B4u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> 
 // (slot, name, record): resizes the slot's vector of 32-byte elements to one, copies the record into its first element
 // and inserts (name, slot) into the registry's tree.
 GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<Object_08808608> name, Ptr<Object_089FAFD4_2> record)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 offset = slot * 12u;
     const Ptr<Object_089E8408_current> elements = Ptr<Object_08C0E874>(func_089F9BFC(game))->f0 + offset;
     put(game, frame.at(0x30u), 0xFFFFFFFFu);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<Object_
 // released (0x08AF75A0) and, if the holder's byte +0x24 was set, freed and that byte cleared. v0 is 0 when nothing is
 // left to free, else the result of the last call.
 GT_FUNCTION(0x08A1256Cu, func_08A1256C, Void, (Game &game, Ptr<Object_08A1256C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0890153C> object = call_virtual(game, self, 0x20u, {self}).v0;
     if (object == 0u) return;
     self->f20 = 0u;

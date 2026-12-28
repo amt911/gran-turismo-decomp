@@ -25,7 +25,7 @@ namespace {
 void set_up_screen_state(Game &game) {
     bool tail = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AFBF3C(game);
         const float next_f0 = 1.0f;
         const float next_f2 = 1.0f;
@@ -63,7 +63,7 @@ void set_up_screen_state(Game &game) {
 // 0x08C42530: the first of the elements [a0, a1) (4-byte pointers to a pointer to a string) whose string 0x08B35FD8(**element, a2) finds equal to the key a2, or a1 when none
 // (the search is unrolled by four with a remainder of up to three). v0 = that position.
 u32 find_element_by_string(Game &game, u32 position, u32 last, u32 key) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto matches = [&](u32 element) {
         return gt_libc_strcmp(game, word(game, word(game, element)), key) == 0u;
     };
@@ -94,7 +94,7 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
     u32 answer = 0u;
     const u32 byte_a = a4 & 0xFFu;
     const u32 byte_b = a5 & 0xFFu;
-    Frame frame(game, 0x9E0u);
+    GT_FRAME(0x9E0u);
     put(game, frame.at(0x9A0u), first);
     put(game, frame.at(0x9A4u), second);
     put(game, frame.at(0x9A8u), byte_a);
@@ -141,7 +141,7 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
 // with (a1, a2 + offset, a3, t0), the offset being the flags >> 8 (read through a2 when flag 1 is set; an a1 of -3 skips such an entry): the first answer of 4 or more is returned (|1 for
 // flag 1); no answer gives 1.
 u32 query_flagged_entries(Game &game, u32 table, u32 mode, u32 base, u32 other, u32 extra) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0u), extra);
     if (base == extra && word(game, table + 4u) == word(game, other + 4u)) {
         return 6u;
@@ -189,7 +189,7 @@ u32 query_flagged_entries(Game &game, u32 table, u32 mode, u32 base, u32 other, 
 // (a2 + a3, or the list size when a3 is negative) a temporary string pair is made (0x08A76AA0, 0x08A76ABC from a1 and from the entry's handle word), 0x08A7858C(sp, 0x08CF6FC0, 2, sp + 4) gives a
 // checked object whose virtual +0x30 decides: non-zero returns that index, zero goes on; the temporary strings are released (0x08A5B9EC). v0 = the index or -1.
 u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     s32 end = span + first;
     if (span < 0) end = static_cast<s32>(word(game, list + 0x18u) - word(game, list + 0x14u)) >> 2;
     if (!(first < end)) {
@@ -228,7 +228,7 @@ u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
 // unless it is already that slot) to its predecessor, for a2 < a1 each of a1 - 1 down to a2 to its successor, and the string kept from element a1 (made by 0x08A76ABC) is assigned into slot a2 (and
 // released, 0x08A5B9EC). v0 = 0 without a downward range, else the last call's.
 void shift_string_elements(Game &game, u32 self, s32 first, s32 last) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 kept = frame.at(0u);
     const auto move_kept_into_last = [&](u32 base) {
         const u32 slot = base + (static_cast<u32>(last) << 2);
@@ -278,7 +278,7 @@ void shift_string_elements(Game &game, u32 self, s32 first, s32 last) {
 // a0 + *(*a0 - 0xC)) it returns a0 at once; otherwise the stream buffer (+0x78 of that base) is asked through its virtual +0x14(sp + 0xA0, buffer, sp, 0x10) and a result whose first two words are both -1
 // sets the fail flag 4 (0x08C54CFC). v0 = a0.
 u32 check_stream_block(Game &game, u32 self, u32 block, u32 width) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     u32 words[8];
     for (u32 i = 0; i < 8u; ++i) words[i] = word(game, block + i * 4u);
     for (u32 i = 0; i < 8u; ++i) put(game, frame.at(0x20u + i * 4u), words[i]);

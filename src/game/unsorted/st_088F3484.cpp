@@ -45,7 +45,7 @@ using namespace st_088F3484;
 // Destructor body shared by 088F4094 and 088F40CC: restores the vtable, frees the buffer at +4 and runs the base destructor.
 static u32 destroy_buffer_owner_328(Game &game, u32 object) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 buffer = word(game, object + 4u);
         put(game, object, 0x08CC3C58u);
         gt_libc_free(game, buffer);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
     constexpr Ptr<u32> instance = 0x08D76130u;
     Ptr<Object_08BB8EAC> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = static_cast<u32>(func_08B62344(game, 0x828u));
         object->f404 = 0u;
         object->f80C = 0u;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
 // Looks up a target with 0x088F5C8C and, if found, passes it to 0x088F6DFC with stack copies of the point `position`
 // (w = 1), the vector `direction` and the 4-word value `colour`, plus the two floats.
 GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> a0, Ptr<u32> position, Ptr<u32> direction, Ptr<u32> colour, float first, float second)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_088F5BB8_2> target = func_088F5C8C(game, a0);
     if (target == 0u) return;
     const u32 position_copy = frame.at(0xCu);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> 
 // Updates a camera object from the viewport `view`: loads its matrices, stores transposed copies and the eye position,
 // then derives the clip planes, the screen scale factors and the field of view.
 GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> camera, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088F6FC8_viewport> viewport = func_08AF2834(game, a1);
     func_08B56A00(game, 1u);
     func_08B567F4(game, camera);
@@ -283,7 +283,7 @@ GT_FUNCTION(0x088F95A8u, func_088F95A8, Void, (Game &game, Ptr<Object_088F95A8> 
     Ptr<Object_08BBB630> destination = 0u;
     Ptr<Object_08885F78_1> data = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         destination = owner->f8;
         data = source->f4;
         if ((answer = call_virtual(game, provider, 0x28u, {provider}).v0) == 0u) return;
@@ -297,7 +297,7 @@ GT_FUNCTION(0x088F95A8u, func_088F95A8, Void, (Game &game, Ptr<Object_088F95A8> 
 GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> self, Ptr<Object_088F9888_1> value)) {
     constexpr Ptr<s8> guard = 0x08D76140u;
     constexpr Ptr<u32> instance = 0x08D7614Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC3F08u;
     self->f4 = 0u;
     const Ptr<Object_08BBB630> part = static_cast<u32>(func_08B62344(game, 0x18u));

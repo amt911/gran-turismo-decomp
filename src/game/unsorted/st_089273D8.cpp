@@ -20,7 +20,7 @@ GT_FUNCTION(0x089273D8u, func_089273D8, Word, (Game &game, Ptr<Object_0891FC34_3
 // Calls virtual +0xC with 0x20 on the member 0x089273D8 picks for the owner (argument 0). When it answers nonzero, the
 // owner's counter at +0x2050 advances, wrapping to 0 at 2, and the result is 1; else 0.
 GT_FUNCTION(0x08927E4Cu, func_08927E4C, Word, (Game &game, Ptr<Object_0891FC34_3> owner)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 member = func_089273D8(game, owner);
     if (call_virtual(game, member, 0xCu, {member, 0x20u}).v0 == 0u) {
         return 0u;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08927E4Cu, func_08927E4C, Word, (Game &game, Ptr<Object_0891FC34_3
 
 // Calls 0x088DF13C on argument 1 with the word at +0x1FB0 of argument 0; true when the result has a nonzero word at +0x54.
 GT_FUNCTION(0x08927EACu, func_08927EAC, Word, (Game &game, Ptr<Object_0891FC34_3> object, Ptr<Object_08865F04_2> target)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 key = object->f1FB0;
     const Ptr<Object_08927EAC_found> found = func_088DF13C(game, target, key);
     return found->f54 != 0u ? 1u : 0u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08927EACu, func_08927EAC, Word, (Game &game, Ptr<Object_0891FC34_3
 
 // Reciprocal of the integer at +0x94 of the block 0x089277B4 returns for argument 0.
 GT_FUNCTION(0x08928124u, func_08928124, Float, (Game &game, Ptr<Object_0891FC34_3> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08928124_block> block = func_089277B4(game, a0);
     return 1.0f / static_cast<float>(block->f94);
 }
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08928124u, func_08928124, Float, (Game &game, Ptr<Object_0891FC34_
 GT_FUNCTION(0x089289D0u, func_089289D0, Word, (Game &game, Ptr<Object_0891FC34_3> object, Ptr<Object_08865F04_2> record)) {
     u32 result = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if ((result = RaceParameter_online_on(game, record + 4u)) == 0u) return result;
         if ((result = func_089273B4(game, object)) == 0u) return result;
         if ((result = func_089277BC(game, object)) == 0u) return result;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089289D0u, func_089289D0, Word, (Game &game, Ptr<Object_0891FC34_3
 
 // The angle in degrees at +0x80 of the block 0x08927120 returns for argument 0, in radians.
 GT_FUNCTION(0x08928D44u, func_08928D44, Float, (Game &game, Ptr<Object_0891FC34_3> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08928D44_block> block = func_08927120(game, a0);
     return block->f80 * float_of(0x3C8EFA35u);
 }
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089298A8u, func_089298A8, Void, (Game &game, Ptr<Object_089298A8> 
 
 // Resets the object (argument 0): 0x0892B440 on it, then clears +0x20..+0x28, the pair at +0x2C and +0x34..+0x38.
 GT_FUNCTION(0x08929980u, func_08929980, Void, (Game &game, Ptr<Object_0892991C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0892B440(game, pointer_cast<Object_0892B440>(object));
     object->f20 = 0u;
     object->f24 = 0u;

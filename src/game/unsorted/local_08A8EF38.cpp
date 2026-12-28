@@ -95,7 +95,7 @@ u32 push_and_emit(Game &game, u32 stack, u32 self, u32 empty_offset, u32 copy_of
 // Looks up the last element of the {begin, end} list in the entries of the object, from the newest one, and emits an event
 // for it. Returns the emitted value, the word at +0x14 of the answer, or 0. The third argument is a byte flag.
 GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1> self, Ptr<Object_08A75ED8> list, u32 flag_word)) {
-    Frame frame(game, 0x190u);
+    GT_FRAME(0x190u);
     const u32 stack = frame.at(0u);
     const u32 flag = flag_word & 0xFFu;
     const u32 key = frame.at(0x1Cu);

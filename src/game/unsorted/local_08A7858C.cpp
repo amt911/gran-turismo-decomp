@@ -44,7 +44,7 @@ void move_temporary(Game &game, u32 target, u32 temporary) {
 // The method is looked up in the operand's table chain. Without both operands, kinds 4 / 0xD give a boolean (== / !=).
 // Returns 1 when something was done, else 0.
 GT_FUNCTION(0x08A7858Cu, func_08A7858C, Word, (Game &game, u32 out, Ptr<Object_08808608> holder, u32 mode, Ptr<Object_08A7858C_3> arg)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 kind = word(game, holder->f0[0u] + 8u);
     if (mode == 1u) {
         const u32 object = arg->f0;

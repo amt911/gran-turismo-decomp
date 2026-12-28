@@ -67,7 +67,7 @@ using namespace st_08C21C38;
 GT_FUNCTION(0x08C21C38u, func_08C21C38, Word, (Game &game, u32, Ptr<Object_08A61584> object)) {
     u32 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08A6158C(game, object);
     }
     return func_08A61E3C(game, object, value);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C21C38u, func_08C21C38, Word, (Game &game, u32, Ptr<Object_08A61
 // Builds a temporary string through 0x08A7C3A4 from what 0x08A6158C says about the object (second argument), passes it to
 // 0x08A62C54 for the object and destroys it.
 GT_FUNCTION(0x08C23038u, func_08C23038, Word, (Game &game, u32, Ptr<Object_08A61584> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 value = func_08A6158C(game, object);
     func_08A7C3A4(game, frame.at(0u), value);
     func_08A62C54(game, object, word(game, frame.at(0u)));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08C23038u, func_08C23038, Word, (Game &game, u32, Ptr<Object_08A61
 // std::string::find_first_not_of(this, set, position, count): the first index from position on whose character is not among
 // the count bytes at set, or -1.
 GT_FUNCTION(0x08C24530u, func_08C24530, Word, (Game &game, Ptr<Object_08C24530> self, Ptr<u8> set, u32 index, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 characters = self->f0;
     if (index < word(game, characters - 0xCu)) {
         do {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C24530u, func_08C24530, Word, (Game &game, Ptr<Object_08C24530> 
 
 // Stores at out (first argument) what 0x08C19348 answers for (a1, a2 as a signed byte, a3).
 GT_FUNCTION(0x08C24838u, func_08C24838, Void, (Game &game, Ptr<Object_08C24838> out, u32 a1, u32 a2, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));
     out->f0 = func_08C19348(game, a1, byte);
 }
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08C24838u, func_08C24838, Void, (Game &game, Ptr<Object_08C24838> 
 // Makes two temporary strings from the two words at t0, runs the getter of self (a0) on the object at *a2 and then the
 // method at self+0x1C on its answer with both strings.
 GT_FUNCTION(0x08C26328u, func_08C26328, Word, (Game &game, u32 self, u32, Ptr<u32> source, u32, Ptr<Object_08C26328_4> names)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A76ABC(game, frame.at(4u), pointer_cast<Object_08808608>(names));
     func_08A76ABC(game, frame.at(0u), address_of(names->f4));
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C26328u, func_08C26328, Word, (Game &game, u32 self, u32, Ptr<u3
 // Converts the two words at t0 (the second into a temporary string), runs the getter of self (a0) on the object at *a2 and
 // then the method at self+0x1C on its answer with both.
 GT_FUNCTION(0x08C26414u, func_08C26414, Word, (Game &game, u32 self, u32, Ptr<u32> source, u32, Ptr<Object_08C26414_4> names)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 converted = func_08AA2920(game, names);
     func_08A76ABC(game, frame.at(0u), address_of(names->f4));
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08C26414u, func_08C26414, Word, (Game &game, u32 self, u32, Ptr<u3
 // Runs the getter of self (a0) on the object at *a2, has the method at self+0x1C return a temporary string for it and the
 // converted t0, and assigns the string made from that by 0x08BF7C60 to text (a1).
 GT_FUNCTION(0x08C26B8Cu, func_08C26B8C, Word, (Game &game, u32 self, u32 text, Ptr<u32> source, u32, u32 a4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 converted = func_08AA2920(game, a4);
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08C26B8Cu, func_08C26B8C, Word, (Game &game, u32 self, u32 text, P
 
 // Calls 0x08BFEBAC(owner, owner + 4, node + 0x10) for every node in [first, last); 0x08B5F16C gives the next node.
 GT_FUNCTION(0x08C27DC8u, func_08C27DC8, Void, (Game &game, Ptr<Object_089BA6E8_2> owner, u32 node, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (last == node) return;
     do {
         func_08BFEBAC(game, owner, owner + 4u, node + 0x10u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08C27DC8u, func_08C27DC8, Void, (Game &game, Ptr<Object_089BA6E8_2
 // Destructor of the object (a0): releases its members at +0xC and +8, then the base part at +4, and ends in 0x08B64654.
 GT_FUNCTION(0x08C281ACu, func_08C281AC, Void, (Game &game, Ptr<Object_08C27D08> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD4108u;
         func_08C00860(game, self + 0xCu, word(game, self + 0x14u));
         gt_core_holder_destroy(game, self + 8u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C281ACu, func_08C281AC, Void, (Game &game, Ptr<Object_08C27D08> 
 // Runs the getter of self (a0) on the object at *a2, then the method at self+0x1C on its answer with a temporary string made
 // from t0, and assigns the string 0x08B8C564 makes of the result to destination (a1).
 GT_FUNCTION(0x08C282B0u, func_08C282B0, Word, (Game &game, Ptr<Object_08C28218> self, u32 destination, Ptr<u32> source, u32, u32 a4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A80BAC(game, frame.at(4u), a4);
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08C282B0u, func_08C282B0, Word, (Game &game, Ptr<Object_08C28218> 
 
 // Has 0x08A76AA0 fill a temporary string, lets 0x08A640EC work on it for the object at self+8 and copies it to self+4.
 GT_FUNCTION(0x08C283A8u, func_08C283A8, Word, (Game &game, Ptr<Object_08C2822C> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A76AA0(game, frame.at(0u));
     const Ptr<Object_08A61584> object = self->f4.f0[1u];
     if (object == 0u) gt_core_null_object_check(game);

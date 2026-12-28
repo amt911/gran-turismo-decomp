@@ -42,7 +42,7 @@ using namespace st_08B0FD48;
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
 GT_FUNCTION(0x08B0FD48u, func_08B0FD48, Word, (Game &game, u32 dst, u32 value1, Ptr<Object_08AC04B4_4> value2, Ptr<Object_08B0FD48_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = pair->f4;
     const u32 low = pair->f0;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B0FD48u, func_08B0FD48, Word, (Game &game, u32 dst, u32 value1, 
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
 GT_FUNCTION(0x08B0FF00u, func_08B0FF00, Word, (Game &game, u32 dst, u32 value1, u32 value2, Ptr<Object_08B0FF00_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = pair->f4;
     const u32 low = pair->f0;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B0FF00u, func_08B0FF00, Word, (Game &game, u32 dst, u32 value1, 
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
 GT_FUNCTION(0x08B0FFA4u, func_08B0FFA4, Word, (Game &game, u32 dst, u32 value1, Ptr<Object_08AC04B4_4> value2, Ptr<Object_08B0FFA4_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = pair->f4;
     const u32 low = pair->f0;

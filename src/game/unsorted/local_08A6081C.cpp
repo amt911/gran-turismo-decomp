@@ -20,7 +20,7 @@ namespace {
 // into a temporary holder and hands it over to `holder`.
 u32 boxed_binary(Game &game, u32 holder, u32 field, u32 argument, u32 slot, u32 (*combine)(u32 field, u32 value),
                  void (*report)(Game &game, u32 out, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 box = word(game, argument);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, box, slot, {box}).v0;

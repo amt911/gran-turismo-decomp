@@ -32,7 +32,7 @@ using namespace structured;
 GT_FUNCTION(0x0895C140u, func_0895C140, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarRecord> q = self->record;
     const Ptr<CarState> r = self->state;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_0893EB08> block = address_of(q->f270);
     if (block->f0 == 7u) (void)func_08948324(game, self);
     const u32 slot = frame.at(0u);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x0895C140u, func_0895C140, Void, (Game &game, Ptr<Car> self)) {
 // and integrate each axle; spins that cross over are merged by inertia. Finally the clutch torque filter +0x5AC / +0x5B0
 // follows the drive torque (+0x5A8).
 GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, Ptr<Car> car)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
     const Ptr<CarState> settings = car->state;
     const Ptr<CarRecord> state = car->record;
@@ -607,7 +607,7 @@ GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, Ptr<Car> car)) {
 // Two passes over the pairs of 0x9C-float records of `self` (slots 0/1, then 2/3): by the mode byte of the pass it moves their +0x9C apart
 // or together, then limits, sets from the table or blends their +0x34.
 GT_FUNCTION(0x0895D7CCu, func_0895D7CC, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const float half = 0.5f;
     const Ptr<Object_0893EB08> base = address_of(self->record->f270);
     const Ptr<CarState> state = self->state;
@@ -771,7 +771,7 @@ GT_FUNCTION(0x0895DD80u, func_0895DD80, Word, (Game &game, Ptr<Car> self, u32 a1
     const u32 sport = a1 & 0xFFu;
     const Ptr<Object_0893EB08> box = address_of(self->record->f270);
     if (rpm < 0.0f) return 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (func_0893EB40(game, box) != 0u) return 1u;
     if (func_0895BBA4(game, box) != 0u) return 1u;
     const u32 count = box->f10;
@@ -791,7 +791,7 @@ GT_FUNCTION(0x0895DD80u, func_0895DD80, Word, (Game &game, Ptr<Car> self, u32 a1
 // A menu-cursor step for the object `self` (record at +8, list at +0xC): by the record's state byte either hands over to
 // func_0895DEC8 or returns the next item index (-1 for none), arming or counting down the repeat timer at record +0x512.
 GT_FUNCTION(0x0895E3F4u, func_0895E3F4, Word, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<CarState> record = self->state;
     const u32 wait = u16_at(game, record + 0x50Cu) != 3u ? 1u : 0xCu;
     if (record->fE != 0u) {
@@ -858,7 +858,7 @@ GT_FUNCTION(0x0895EA44u, func_0895EA44, Word, (Game &game, Ptr<Object_0895E63C> 
 
 // ---- 0x0895EA50: v0 = 0x0895EA38(this) != 0 || 0x0895EA44(this) != 0 (the second call only when the first is 0). ----
 GT_FUNCTION(0x0895EA50u, func_0895EA50, Word, (Game &game, Ptr<Object_0895E63C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 1u;
     if (func_0895EA38(game, self) == 0u && func_0895EA44(game, self) == 0u) result = 0u;
     return result;
@@ -907,7 +907,7 @@ GT_FUNCTION(0x0895EA94u, func_0895EA94, Word, (Game &game, Ptr<u8> out, u32 mode
 // surface 4) when sliding (+0xED), down by |slip| x +0x13C + +0x40 x +0x140 otherwise (while positive) —
 // kept in [0, 1]; wheels without load (+0x54 == 0) are skipped.
 GT_FUNCTION(0x0895EC4Cu, func_0895EC4C, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float dt = func_0895549C(game, self);
     const u32 surface = self->state->f69D;
     const Ptr<Object_0893D188_surfaces> course = self->world + 228u;
@@ -954,7 +954,7 @@ GT_FUNCTION(0x0895F0F0u, func_0895F0F0, Float, (Game &game, Ptr<Object_0895F0F0>
 
 // 0x0895F0F8 (a0 = object): f0 = 0x089468C0(a0 + 0x24) * the float at +0x10; v0 stays the call's answer.
 GT_FUNCTION(0x0895F0F8u, func_0895F0F8, Float, (Game &game, Ptr<Object_0895F0F8> self, float f0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float result = func_089468C0(game, address_of(self->f24), f0);
     return hot::psp_mul(result, self->f10);
 }
@@ -988,7 +988,7 @@ GT_FUNCTION(0x0895F174u, func_0895F174, Void, (Game &game, Ptr<Object_0895F174> 
 // ((4 - index) * 20 + state) / 80. The float out is state / 60 (1/3 in the copy paths). v0 is never set: the result is
 // in f0.
 GT_FUNCTION(0x0895F194u, func_0895F194, Float, (Game &game, Ptr<Object_08955774> object, u32 index, Ptr<float> out, Ptr<float> out_float)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08955774_q> data = object->f8;
     const u32 state = data->f67A;
     const auto record = [&](u32 slot) { return data + 0x610u + slot * 12u; };
@@ -1060,7 +1060,7 @@ GT_FUNCTION(0x0895F41Cu, func_0895F41C, Void, (Game &game, Ptr<Car> self)) {
     car->f678 = 4u;
     car->f67A = 20u;
     car->f679 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)func_0895F174(game, pointer_cast<Object_0895F174>(self), frame.at(0u));
     for (u32 i = 0u; i < 5u; ++i) {
         const Ptr<float> slot = car + 1552u + (u32(car->f678) - i) * 12u + 8u;
@@ -1079,7 +1079,7 @@ GT_FUNCTION(0x0895F41Cu, func_0895F41C, Void, (Game &game, Ptr<Car> self)) {
 // 1.1 - 0.6*(1-impact)^2 clamped to 1, scaled by the reach (half the sums of both +8 fields), then 1.2 - 1.2*x^2 clamped
 // to 1, and added to float(word(body+8)+0x67C). Ends the first time it applies; v0 = 1 while looping, else the body word.
 GT_FUNCTION(0x0895F4ECu, func_0895F4EC, Void, (Game &game, Ptr<Object_08955774> body, Ptr<Object_08955774> track)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Ptr<Object_0895F4EC_body_parts> body_parts = body->fC;
     const Ptr<Object_0895F4EC_body_parts> track_parts = track->fC;
     const float reach = hot::psp_mul(body_parts->f8 + track_parts->f8, 0.5f);
@@ -1138,7 +1138,7 @@ GT_FUNCTION(0x0895F4ECu, func_0895F4EC, Void, (Game &game, Ptr<Object_08955774> 
 // Zeroes the weight (float at +0x67C of its block) of every present entry of `group`. When func_0894D040 allows it, calls func_0895F4EC
 // for the near pairs of present entries (at most 200.0f apart), then clamps every present entry's weight down to 1.0f.
 GT_FUNCTION(0x0895F7C0u, func_0895F7C0, Word, (Game &game, Ptr<World> group)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = signed_of(group->f8);
     if (count > 0) {
         u32 index = 0u;
@@ -1191,7 +1191,7 @@ GT_FUNCTION(0x0895F7C0u, func_0895F7C0, Word, (Game &game, Ptr<World> group)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null this (the second call is skipped; a0 = this still goes to the tail call from the delay slot; the routes always pass a set this).
 GT_FUNCTION(0x0895FE28u, func_0895FE28, Void, (Game &game, Ptr<World> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0894419C(game);
         if (self != 0u) func_0895FE5C(game, self);
     }
@@ -1210,7 +1210,7 @@ GT_FUNCTION(0x0895FE28u, func_0895FE28, Void, (Game &game, Ptr<World> self)) {
 // and reshaped by the wheel's slip against the tyre curve (0.001 instead of 0).
 GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> aids, u32 a2)) {
     const u32 active = a2 & 0xFFu;
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
     const Ptr<World> course = car->world;
     const Ptr<CarState> constants = car->state;

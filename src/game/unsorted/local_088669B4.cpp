@@ -163,7 +163,7 @@ GT_FUNCTION(0x08AF86BCu, func_08AF86BC, DoubleWord, (Game &game, Ptr<Object_08AF
 
 // Forwards to func_08C4D4EC(a0, f0) on a 0x10-byte frame and returns its word result.
 GT_FUNCTION(0x08B19E4Cu, func_08B19E4C, Word, (Game &game, Ptr<Object_08B19E4C> object, float value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08C4D4EC(game, object, value);
 }
 
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08B64344u, func_08B64344, DoubleWord, (Game &game)) {
 
 // Calls 0x08C7AB08 on a 0x10-byte frame and returns its low and high result words.
 GT_FUNCTION(0x08B77A90u, func_08B77A90, DoubleWord, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const GuestResult result = call_address(game, 0x08C7AB08u, {});
     return pair(result.v0, result.v1);
 }

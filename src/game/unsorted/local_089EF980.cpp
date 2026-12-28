@@ -27,7 +27,7 @@ void release_shared_string(Game &game, u32 object, u32 scratch) {
 // +0x238, each with a byte of this frame as the deallocator's scratch), then the base destructor 0x089E2430(self).
 // v0 = that last call's answer.
 GT_FUNCTION(0x089EF980u, func_089EF980, Word, (Game &game, Ptr<Object_089EDA30> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     self->f0 = 0x08CBF080u;
     self->f38 = 0x08CBF2BCu;

@@ -21,7 +21,7 @@ namespace {
 // then (r->*second)(r, flag & 0xFF) (tail call).
 u32 ptmf_chain(Game &game, u32 self, u32 a1, u32 a2, u32 first, u32 second) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 tagged = word(game, self + first + 4u);
     const u32 function = word(game, self + first);
     const u32 object = a1 + static_cast<u32>(static_cast<s32>(tagged) >> 1);
@@ -46,7 +46,7 @@ u32 ptmf_chain(Game &game, u32 self, u32 a1, u32 a2, u32 first, u32 second) {
 // func_08B18DFC(instance()), then func_08B64494(&guard) (tail call).
 void guarded_init(Game &game, u32 guard, u32 instance, u32 factory, u32 table) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     kept_v1 = static_cast<u32>(s8_at(game, guard));
     if (kept_v1 != 0u) return;
     if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;

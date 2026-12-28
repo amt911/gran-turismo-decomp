@@ -22,7 +22,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 // 0x0896DB38: the same wrapper, reading through func_08968770.
 GT_FUNCTION(0x0896DB38u, func_0896DB38, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);

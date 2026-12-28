@@ -33,7 +33,7 @@ u32 assign_integer(Game &game, u32 output, u32 holder, u32 number) {
 
 // With mode > 0 passes the number of the value object in *value_slot to 0x088A5D30, else stores what 0x088A5D24 answers in *output.
 GT_FUNCTION(0x08850574u, func_08850574, Word, (Game &game, u32 output, u32 source, u32 mode, Ptr<Object_08850574_3> value_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(mode) > 0) {
         const Ptr<Object_088A5D30> converted = resolve_value(game, frame.at(8u), source);
         const u32 subject = value_slot->f0;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08850574u, func_08850574, Word, (Game &game, u32 output, u32 sourc
 // With mode > 0 combines two numbers of the value object in *value_slot (virtual +0xDC and +0xD8) with the looked-up data through
 // 0x088A7628 and stores the result in *output as an integer; otherwise does nothing.
 GT_FUNCTION(0x08850750u, adhoc_init_04B808_setSettingData, Void, (Game &game, u32 output, u32 source, u32 mode, Ptr<Object_08850750_3> value_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(mode) <= 0) return;
     const Ptr<Object_088A7628> converted = resolve_value(game, frame.at(4u), source);
     const u32 subject = value_slot->f0;

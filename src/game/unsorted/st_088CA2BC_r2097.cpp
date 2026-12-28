@@ -17,7 +17,7 @@ using namespace structured;
 // (self, destination): size = 0x088D4808(self); when size is above 0x60 the destination is zeroed over size bytes; then the 0x60
 // bytes at *(self) are copied there, 16 at a time, at any alignment. v0 = destination + size.
 GT_FUNCTION(0x088D5028u, func_088D5028, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<u8> destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 size = func_088D4808(game);
     if (signed_of(size - 0x60u) > 0) gt_libc_memset(game, destination, 0u, size);
     const Ptr<Object_088D5AA8_result> source = self->f0;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x088D61C4u, func_088D61C4, Word, (Game &game, Ptr<Object_08861CB0_1
 // Scans the indices below the count 0x088D9F80(self) returns (asked again before each check) for the first one
 // 0x088DB2C8(self, index) accepts; returns that index, or -1 when the count runs out first.
 GT_FUNCTION(0x088DB2E4u, func_088DB2E4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (s32 index = 0;; ++index) {
         const s32 count = signed_of(func_088D9F80(game, self));
         if (index >= count) break;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x088DB2E4u, func_088DB2E4, Word, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x088DC1F0u, func_088DC1F0, Word, (Game &game, Ptr<Object_08865F04_2> object)) {
     const Ptr<Object_08ACD7F4_1> pending = address_of(object->fC8);
     u32 result = 1u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->f5E8.f28.f2C.f4 == 0u) {
         object->f5BC = 1u;
         object->f5B0 = 0u;

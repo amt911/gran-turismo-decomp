@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C41BE4u, func_08C41BE4, Void, (Game &game, Ptr<Object_08AF7460_1
     const Ptr<Object_08AF7460_1> object = a0;
     const Ptr<Object_08C4130C_1> array = a1;
     const u32 count = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08C4130C(game, object, a1);
     if (array->f0 == 0u) return;
     for (u32 i = 0u; i != count; ++i) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C41BE4u, func_08C41BE4, Void, (Game &game, Ptr<Object_08AF7460_1
 
 // Returns the static object at 0x08D7728C, building it (and registering it with 0x08B64494) the first time its guard allows.
 GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<s8> guard = 0x08D74FC0u;
     const Ptr<Object_08C44884_result> object = 0x08D7728Cu;
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
 GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2> a0, Ptr<Object_08C46DDC_1> a1)) {
     const Ptr<Object_089AFA10_2> array = a0;
     const Ptr<Object_08C46DDC_1> at = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(at->f2);
     Ptr<Object_08C46F94_1> end = array->f4;
     if (next != end) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C49140u, func_08C49140, Void, (Game &game, Ptr<Object_08C49038> 
     const Ptr<Object_08C49038> first = a0;
     const Ptr<Object_08C46E38_1> last = a1;
     const Ptr<Object_08C49140_2> comparator = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const bool small = (signed_of(last - first) >> 1) < 0x11;
     const u32 second_word = comparator->f4;
     const u32 first_word = comparator->f0;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C4B174u, func_08C4B174, Void, (Game &game, Ptr<Object_089E8408_c
     const Ptr<Object_089E8408_current> array = a0;
     const Ptr<Object_08C4B164> dest = a1;
     const Ptr<Object_08C4B014> source = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 pairs = signed_of(array->f0[1u] - source) >> 2;
     Ptr<Object_08C4B164> out = dest;
     Ptr<Object_08C4B014> in = source;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08C4B174u, func_08C4B174, Void, (Game &game, Ptr<Object_089E8408_c
 // Destroys the tree from `node` on: for each node along +8, the subtree at +0xC is destroyed, the strings at +0x14 and +0x10
 // are released and the node goes to 0x08B64654.
 GT_FUNCTION(0x08C4E874u, func_08C4E874, Void, (Game &game, Ptr<Object_08C4E874> allocator, Ptr<Object_08C4E874_1> node)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     while (node != 0u) {
         func_08C4E874(game, allocator, node->fC);
         const Ptr<Object_08C4E874_1> next = node->f8;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08C4E874u, func_08C4E874, Void, (Game &game, Ptr<Object_08C4E874> 
 // Destructor of the object (vtable 0x08CD93D8): 0x08C4F124 clears its contents (+8, +0xC), the block at +8 is freed, the
 // vtable becomes the base's (0x08CD9428) and the object goes to 0x08B64654.
 GT_FUNCTION(0x08C4F1B4u, func_08C4F1B4, Void, (Game &game, Ptr<Object_08C4F1B4> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 block = word(game, object + 8u);
     const u32 field_0c = object->f8.f4;
     object->f0 = 0x08CD93D8u;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
     const Ptr<Object_08C5086C> vector = a0;
     const Ptr<Object_08C5086C_1> position = a1;
     const Ptr<Object_08C5086C_2> source = a2;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08C50744_1> end = vector->f4;
     if (end == vector->f8) {
         const u32 elements = static_cast<u32>(signed_of(end - vector->f0) >> 4);
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
 // Destructor, the same as 0x08C4F1B4: clears the contents, frees the block at +8, sets the base vtable and hands the object
 // to 0x08B64654.
 GT_FUNCTION(0x08C50E40u, func_08C50E40, Void, (Game &game, Ptr<Object_08C50E40> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 block = object->f8.f0;
     const Ptr<Object_08C4F48C_1> field_0c = pointer_cast<Object_08C4F48C_1>(object->f8.f4);
     object->f0 = 0x08CD93D8u;

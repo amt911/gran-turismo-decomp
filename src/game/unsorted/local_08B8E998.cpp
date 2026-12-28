@@ -17,7 +17,7 @@ namespace {
 // The stack bytes at +0 and +1 are empty tag objects handed to the element helpers.
 template <typename Move, typename Destroy>
 u32 vector_reserve(Game &game, u32 self, u32 count, u32 length_message, Move move_elements, Destroy destroy_elements) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 vector = self;
     if (0x1FFFFFFFu < count) {
         func_08B5ADDC(game, length_message);

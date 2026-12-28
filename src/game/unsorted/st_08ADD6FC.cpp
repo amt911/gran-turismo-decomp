@@ -33,7 +33,7 @@ using namespace st_08ADD6FC;
 // Binary search by name in a table {+0 string base, +4 fallback index, +8 count, +0xC name offsets, +0x10 result}. A match stores its
 // index at a2 and returns +0x10; a miss returns 0 and stores the fallback index (when >= 0) at a3 if *a3 is still negative.
 GT_FUNCTION(0x08ADD6FCu, func_08ADD6FC, Word, (Game &game, Ptr<Object_08ADD6FC> object, Ptr<u8> name, Ptr<u32> index_out, Ptr<u32> fallback_out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 base = object->f0;
     if (base == 0u) {
         return 0u;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08ADD6FCu, func_08ADD6FC, Word, (Game &game, Ptr<Object_08ADD6FC> 
 // Sets the word +0x2B4 of the object at 0x08D40674 to a0; on a change, when bit 2 of 0x08CDFB3C is set, logs it through
 // 0x08AD8464 with one of two strings.
 GT_FUNCTION(0x08ADEB40u, func_08ADEB40, Void, (Game &game, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     constexpr Ptr<Object_08ADEB40_object> object = 0x08D40674u;
     if (object->f2B4 == value) {
         return;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08ADEB40u, func_08ADEB40, Void, (Game &game, u32 value)) {
 // 0x08ADBF4C(a0, a1, &count, a3); on success with count > 0 returns 0x08ADEBA0(1, a0, a1, a2, a3, 0). Otherwise reports the
 // failure (when bit 0 of 0x08CDFB3C is set) and returns -2.
 GT_FUNCTION(0x08ADF39Cu, func_08ADF39C, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08ADBF4C(game, self, first, frame.at(0u)) != 0u) {
         const u32 count = word(game, frame.at(0u));
         if (signed_of(count) > 0) {
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08ADF39Cu, func_08ADF39C, Word, (Game &game, u32 self, u32 first, 
 // entry's table (+0x90, +0x1C) give two parameters for 0x08ADA644.
 GT_FUNCTION(0x08AE0830u, func_08AE0830, Word, (Game &game, u32 index, u32 first, s32 count, u32 third, u32, u32, u32, u32)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08ADDF88> entry = func_08ADDCD4(game, index, 0x08C91198u);
     if (entry == 0u) return entry;
     const s32 held = entry->f22;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AE0830u, func_08AE0830, Word, (Game &game, u32 index, u32 first,
 GT_FUNCTION(0x08AE0EB0u, func_08AE0EB0, Word, (Game &game, Ptr<Object_08ADDF88> entry, s32 level, u32 mark, float duration)) {
     if (level < -0x1000) level = -0x1000;
     else if (level > 0x1000) level = 0x1000;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08AEB808(game);
     if (0.0f < duration) {
         const u32 current = entry->f2A;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08AE0EB0u, func_08AE0EB0, Word, (Game &game, Ptr<Object_08ADDF88> 
 
 // Calls 0x08AE0EB0(entry, a2, 0; f12) for each of the a1 entry pointers at a0.
 GT_FUNCTION(0x08AE0F64u, func_08AE0F64, Void, (Game &game, Ptr<u32> entries, s32 count, u32 level, float duration)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (s32 i = 0; i < count; ++i) {
         func_08AE0EB0(game, entries[i], level, 0u, duration);
     }

@@ -10,7 +10,7 @@ using namespace structured;
 // Float arctangent (fdlibm atanf shape) of x: range-reduces |x| and evaluates the odd polynomial, returning f0.
 // NaN inputs/constants can differ only in NaN bits/sign from host add/mul operand order, as the old form did.
 GT_FUNCTION(0x08B65F0Cu, func_08B65F0C, Float, (Game &game, float x)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 hx = bits_of(x);
     const u32 ix = hx & 0x7FFFFFFFu;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B65F0Cu, func_08B65F0C, Float, (Game &game, float x)) {
 // Float tangent kernel (fdlibm __kernel_tan shape) of x with y = f1 and iy = a0, over the odd polynomial; returns f0.
 // NaN inputs/constants can differ only in NaN bits/sign from host add/mul operand order, as the old form did.
 GT_FUNCTION(0x08B6DFD0u, func_08B6DFD0, Float, (Game &game, u32 iy, float x, float y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const SavedAndReloaded saved(game, frame, {{31u, 0x0u}});
     const u32 hx = bits_of(x);
     const u32 ix = hx & 0x7FFFFFFFu;

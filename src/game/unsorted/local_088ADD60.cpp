@@ -57,7 +57,7 @@ inline float fpu_mul_right(float left, float right) {
 // byte, +0x43D / other's +0x43C or +0x43D the "reported" bytes from the stored index. Answers 1 when a hit was kept,
 // 0 otherwise (including when the receiver already holds a closer one).
 GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> receiver, Ptr<Object_088AB42C> other)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const auto f = [&](u32 offset) { return float_at(game, frame.at(offset)); };
     const auto fs = [&](u32 offset, float value) { put_float(game, frame.at(offset), value); };
     if (4.0f < std::fabs(fpu_sub(receiver->f4.fC, other->f4.fC))) {

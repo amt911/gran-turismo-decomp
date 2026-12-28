@@ -25,7 +25,7 @@ using namespace structured;
 // When the object's +0xC0 source is nonzero, compares the string at the pointer argument with four literals and updates
 // the pair at +0xF0/+0xF4 (toggling byte +0xFB) when it changed.
 GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089AF334_1> string_pointer)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08808D54> source = object->fC0;
     if (source == 0u) return;
     func_089DFAAC(game, source, frame.at(0x18u), frame.at(0x1Cu));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1
 GT_FUNCTION(0x089D7300u, func_089D7300, Word, (Game &game, u32 mode, u32 value)) {
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08B2095C(game, 0x08CF5268u, 0x08C8CFE8u, 0x29u);
     func_08B2095C(game, 0x08CF5260u, 0x08C8CFD8u, 2u);
     func_0897D534(game, 0x08CF51CCu, 0x08CA70D4u, 0x089D7D98u, 0x089D7D54u);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x089D7300u, func_089D7300, Word, (Game &game, u32 mode, u32 value))
 GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value)) {
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     func_08A92114(game, 0x08CF6044u, 0x08CA948Cu, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
     func_0897D534(game, 0x08CF6034u, 0x08CA948Cu, 0x08A0E0D4u, 0x08A0E090u);
     struct Entry {
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value))
 // Walks the list (two virtual dispatch modes) and forwards each item's values to the list's virtual methods; releases
 // temporaries with the holder destroy call.
 GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> list, Ptr<Object_08A77D80_1> item_pointer)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const auto require = [&](u32 pointer, u32 message) {
         if (pointer == 0u) gt_core_null_object_check(game);
     };

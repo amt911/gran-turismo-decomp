@@ -27,7 +27,7 @@ using namespace structured;
 // the buffer to 0x088219F8(this, buffer). The text is 16-bit: 0x80 units fill 0x100 bytes, and without a NUL the callee
 // reads on into the saved registers above the buffer.
 GT_FUNCTION(0x08821A98u, func_08821A98, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<s8> text)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x100u}, {31u, 0x104u}});
     const u32 buffer = frame.at(0x0u);
     const s32 first = *text;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08821A98u, func_08821A98, Void, (Game &game, Ptr<Object_088219F8> 
 // a temporary (0x08931B74), fills it with a virtual call on *holder, 0x08931E54 decides whether 0x0883F508 converts it
 // into the slot, the holder is released, 0x08B60804 / 0x08B8542C run on the object taken from sp+8, and 0x08931C38 closes.
 GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, s32 count, Ptr<Object_0883F654_2> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
     const u32 buffer = frame.at(0x10u);
     func_08931B74(game, buffer);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, 
 // then submits its fields to 0x08865A04 when flag +0x17 is set, or clamps the racers_max count over +0x7C to the structure's
 // first word and submits it to 0x08865B98. Returns 0.
 GT_FUNCTION(0x0885BFE0u, func_0885BFE0, Word, (Game &game, Ptr<Object_0885BFE0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0885BFE0_object> object = self->f0;
     const u32 flag_14 = object->f14;
     const u32 flag_15 = object->f15;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0885BFE0u, func_0885BFE0, Word, (Game &game, Ptr<Object_0885BFE0> 
 // record to finish, submits a new one built from (source, third) and waits for it to finish. t0 is the extra finish
 // argument. Returns 1 on success, 0 on failure or timeout.
 GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> owner, u32 index, Ptr<Object_0885CCDC_2> source, u32 third, u32 a4)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0u), a4);  // sw t0, 0(sp): the last call reads it back
     const u32 lock = owner + 8u;
     const u32 slot_offset = index * 4u;

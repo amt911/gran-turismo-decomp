@@ -18,7 +18,7 @@ namespace {
 // Builds a value at frame +4 with `build`, reports a null one through the null check, unwraps it with `unwrap`,
 // destroys the temporary, makes a long object from `produce` at frame +0, assigns it to `target` and destroys it.
 u32 value_from_pair(Game &game, u32 target, u32 build, u32 unwrap, u32 produce) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     call_address(game, build, {temporary});
     u32 value = word(game, temporary);

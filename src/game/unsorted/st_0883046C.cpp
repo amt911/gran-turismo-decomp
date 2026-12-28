@@ -73,7 +73,7 @@ using namespace st_0883046C;
 
 // A boolean from two virtual getters of the object (slots 0xDC and 0xD8), combined with the context by `combine`.
 static void combine_getters_010(Game &game, u32 destination, u32 source, s32 count, u32 pointer, u32 combine) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
     const u32 first_object = checked_object_010(game.rt, game.ctx, pointer);
@@ -88,7 +88,7 @@ static void combine_getters_010(Game &game, u32 destination, u32 source, s32 cou
 // When count (a2) > 0, calls 0x088DA9E0 with the context's converted value and the virtual +0x3C of the object at a3;
 // a result that is not negative is stored in the destination (a0) as an integer object.
 GT_FUNCTION(0x0883046Cu, MOrganizer_getGhostSlotID, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const Ptr<Object_0885EDEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
     const Ptr<Object_08865F04_2> converted = func_0885EDEC(game, context);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0883046Cu, MOrganizer_getGhostSlotID, Void, (Game &game, u32 desti
 // virtual +0x50), passes it to 0x0885FD54 and stores the boolean answer in the destination (a0).
 GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
     GuestResult both{};
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const Ptr<Object_0885E9B8> context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
     const u32 probe = checked_object_010(game.rt, game.ctx, pointer);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
 // When count (a2) > 0, gets a string from the object at a3 (virtual +0xC), passes it with the context to 0x088DAF90 and
 // stores the integer answer in the destination (a0).
 GT_FUNCTION(0x088312C0u, MOrganizer_getGadgetIDFromName, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 object = checked_object_010(game.rt, game.ctx, pointer);
     call_virtual(game, object, 0xCu, {frame.at(0xCu), object});
@@ -147,7 +147,7 @@ GT_FUNCTION(0x088312C0u, MOrganizer_getGadgetIDFromName, Void, (Game &game, u32 
 // Makes a temporary at sp+4, fills it from the chain 0x08B0979C / 0x08B0980C / 0x08B08AC0, converts it to an object with
 // 0x08848DB8 and assigns that to the destination (a0).
 GT_FUNCTION(0x08833454u, MOrganizer_extractRaceParameterFromGameWorld, Void, (Game &game, u32 destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088D65DC(game, frame.at(4u));
     const Ptr<Object_08B0980C> root = func_08B0979C(game);
     const Ptr<Object_08B089DC> node = func_08B0980C(game, root);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x088339F8u, MOrganizer_beginExternalReplayBuffer, Void, (Game &game
 // With count (a2) > 0 it is a setter: the virtual +0x3C of the object at a3 picks 0x0885EF18 (non-zero) or 0x0885EF0C.
 // Otherwise a getter: stores in the destination (a0) an integer object with what 0x0885EEEC reads.
 GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0885EEEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
     if (count <= 0) {
         const u32 value = func_0885EEEC(game, context);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32
 // When count (a2) > 0, hands the string made from the first argument of the list (a3) to 0x088350E4 of the current
 // record; when there is a second one of the class 0x088292D0 gives, it is assigned to the record's +0x7C.
 GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_088355B4_3> list)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     func_088354AC(game, frame.at(0u), a1);
     func_08969244(game, frame.at(4u), address_of(list->f0));
@@ -221,7 +221,7 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 coun
 // Sets up the object (a0): passes a temporary string to its virtual +0x108, replaces the weak reference at +0x38 and
 // registers its handlers and two attribute pairs of member-function descriptors.
 GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08C9B5DCu, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});

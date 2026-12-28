@@ -15,7 +15,7 @@ namespace {
 // Script binding of a bool property. Mode 0 reads the flag byte of the object at `field` into `out` as a script integer;
 // mode 1 sets the property at `record` of the object from the truth of the value in `holder`; other modes give 1.
 u32 bool_property(Game &game, u32 out, u32 source, u32 mode, u32 holder, void (*fill_handle)(Game &, u32, u32), u32 field, u32 record) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 handle_slot = frame.at(4u);
         const u32 result_slot = frame.at(8u);

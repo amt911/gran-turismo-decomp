@@ -24,7 +24,7 @@ GT_FUNCTION(0x08A0F7F4u, func_08A0F7F4, Word, (Game &game)) {
 // Calls 0x08C149AC on object; unless the result has a non-zero word at +0x14, tail-calls 0x089BCC58 with object.
 GT_FUNCTION(0x08A10154u, func_08A10154, Word, (Game &game, Ptr<Object_0896BA38> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A10154_found> found = func_08C149AC(game);
         if (found->f14 != 0u) return found;
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A124F0u, func_08A124F0, Word, (Game &game)) {
 
 // Calls 0x08B6F518 with the 64-bit unsigned product record.field_0C * 1000000 (low, high), record.field_10 and 0.
 GT_FUNCTION(0x08A12944u, func_08A12944, Word, (Game &game, Ptr<Object_08A12944> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 field_0C = record->fC;
     const u64 product = static_cast<u64>(field_0C) * 1000000u;
     const u32 field_10 = record->f10;

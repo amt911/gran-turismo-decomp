@@ -20,7 +20,7 @@ static u32 construct_and_init_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3
     const u32 fourth = a4;
     const u32 fifth = a5;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         put(game, object, 0x08CD7738u);
         put(game, object + 0x28u, 0x08CD777Cu);
         put_float(game, object + 0x24u, 1.0f);
@@ -41,7 +41,7 @@ static u32 set_transform_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32
     const float factor_x = f4, factor_y = f5;
     const float product_x = psp_mul(scale_x, factor_x), product_y = psp_mul(scale_y, factor_y);
     {
-        Frame frame(game, 0x50u);
+        GT_FRAME(0x50u);
         const bool identity = x == 0.0f && y == 0.0f && scale_x == 1.0f && scale_y == 1.0f && factor_x == 1.0f && factor_y == 1.0f;
         const u32 flag = identity ? 0u : 1u;
         put8(game, object, flag);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AFB51Cu, func_08AFB51C, Word, (Game &game, Ptr<Object_08AFA874> 
     const u32 fifth = a5;
     const u32 sixth = a6;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08AFB4E8(game, pointer_cast<Object_08AFA5C0>(object));
         object->f0 = 0x08CD78A0u;
         object->f2C.f20.f88 = 0u;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08AFCFECu, func_08AFCFEC, Word, (Game &game, Ptr<Object_08AFCFEC> 
         return 0u;
     }
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 width = holder->f4;
         const u32 height = holder->f8;
         first_object->f4 = width;

@@ -13,7 +13,7 @@ namespace {
 // as the first callee left it (the original never reloads a1) and v0 = the first call's result.
 u32 initialise_three_arguments(Game &game, u32 self, u32 first, u32 second, u32 third) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, 0x08CC67A8u);
         func_0893168C(game, self);
     }

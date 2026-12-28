@@ -22,7 +22,7 @@ using namespace structured;
 // Looks the key a2 up in the map of the container a1 (under its lock) and copies the entry's {value, counted pointer} into the
 // pair a0, adding a use; a missing or dead entry gives {0, 0}. Returns a0.
 GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> pair, Ptr<Object_088B0638_1> container, u32 key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08ACD404_1> lock = container + 0x20u;
     const u32 key_slot = frame.at(0x4u);
     func_08B34888(game, lock);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> 
 // For an active object (a0: +8 set, byte +0x328 set), runs element number 0x088B16A4(a1) of the table at +0x2CC with the count a2
 // and the scale f12; returns that result times 3.6 as an integer, or 0 when there is nothing to run.
 GT_FUNCTION(0x088B17A8u, func_088B17A8, Word, (Game &game, Ptr<Object_088B16E0> object, u32 source, u32 count, float scale)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     if (object->f8 == 0u || u8_at(game, object + 0x328u) == 0u) {
         return 0u;
     }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088B17A8u, func_088B17A8, Word, (Game &game, Ptr<Object_088B16E0> 
 // Loads two settings of the object a0 from the source a1: the bytes at +0x329 and +0x32A, the 64-bit word at +0x308 and the
 // block at +0x310.
 GT_FUNCTION(0x088B1A24u, func_088B1A24, Word, (Game &game, Ptr<Object_088B16E0> object, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 reader = frame.at(0x0u);
     const u32 value = frame.at(0x8u);
     put(game, reader, source);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088B1A24u, func_088B1A24, Word, (Game &game, Ptr<Object_088B16E0> 
 // Saves the settings of the object a0 into the buffer a1: clears it, then writes the byte +0x329, the 64-bit word +0x308, the
 // block +0x310 and the byte +0x32A.
 GT_FUNCTION(0x088B1C04u, func_088B1C04, Word, (Game &game, Ptr<Object_088B16E0> object, Ptr<u8> buffer)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 size = func_088B1888(game, object->f2DC.f4);
     gt_libc_memset(game, buffer, 0u, size);
     const u32 writer = frame.at(0x0u);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x088B1C04u, func_088B1C04, Word, (Game &game, Ptr<Object_088B16E0> 
 // (filled through three iterators over the 0x400-byte records at +0x2DC) and the flag bytes +0x328..+0x32A.
 GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> object, Ptr<Object_088984E4> parent, Ptr<Object_088B1F60_2> source)) {
     u32 result = 0u;
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
 
     const Ptr<Object_088B1C94> entry = source->f0;
     object->f8 = entry;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> 
 // When the object a0 is pending (byte +0x328): starts a timing with 0x08BB0C98, redraws the text with the scale its element's
 // virtual +0x14 answers, and times again. Returns the last 0x08BB0C98 result, or 0.
 GT_FUNCTION(0x088B260Cu, func_088B260C, Word, (Game &game, Ptr<Object_088B16E0> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (u8_at(game, object + 0x328u) == 0u) {
         return 0u;
     }
@@ -227,7 +227,7 @@ GT_FUNCTION(0x088B260Cu, func_088B260C, Word, (Game &game, Ptr<Object_088B16E0> 
 // Destructor of the object a0: frees its four buffers, destroys the array of 0x400-byte elements at +0x2DC from the last to the
 // first (element count in the word before it), destroys the base at +4 and leaves the base vtable.
 GT_FUNCTION(0x088B32FCu, func_088B32FC, Word, (Game &game, Ptr<Object_088B16E0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08BB0C98_1> buffer = object->f310.f8.f0;
     object->f0 = 0x08CC30A0u;
     object->f4 = 0x08CC30B8u;

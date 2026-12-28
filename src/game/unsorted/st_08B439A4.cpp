@@ -56,7 +56,7 @@ using namespace st_08B439A4;
 // Finds the id with the largest key in the list of the object's +0x8DC block; when virtual +0x90 returns that id, goes on to 0x08B437C0.
 GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, Ptr<Object_08B08450> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         u32 best_id = 0u;
         u32 answer = 0u;
         Ptr<Object_08B439A4_node> node = func_08B3F3C8(game, address_of(object->f8DC));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, Ptr<Object_08B08450> 
 
 // Builds a request on the stack from a1-a3 and hands it, with a local address, to the virtual +0xB0 of the object a0.
 GT_FUNCTION(0x08B48258u, func_08B48258, Void, (Game &game, Ptr<Object_08B48258> object, u32 first, Ptr<u8> second, u32 third)) {
-    Frame frame(game, 0x570u);
+    GT_FRAME(0x570u);
     const u32 address = frame.at(0u);
     const u32 request = frame.at(0x18u);
     func_08B47AB8(game, request);

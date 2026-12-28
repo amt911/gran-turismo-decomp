@@ -94,7 +94,7 @@ using namespace st_089A76A4;
 // Sets up `object`: runs its virtual +0x108 on a temporary string, stores a new weak handle at +0x38 and registers
 // its handlers and constant pairs.
 GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 string = frame.at(4u);
 
     const u32 method = object->f0->f108;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
 // If 0x089A717C(object, value) and 0x089A6EA4(object) accept, notifies the handle from 0x089A6FCC and sends `value`
 // to the member at +0x28, then sets state 0.
 GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (func_089A717C(game, object) == 0u) return;
     if (func_089A6EA4(game, object) == 0u) return;
     const u32 holder = frame.at(0x10u);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<Object_089A6C20> 
 // If 0x089A717C(object, value) accepts and 0x089A6EA4(object) is not 2, notifies the handle from 0x089A7024 and sends
 // `value` to the member at +0x30, then sets state 2.
 GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (func_089A717C(game, object) == 0u) return;
     if (func_089A6EA4(game, object) == 2u) return;
     const u32 holder = frame.at(0x10u);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<Object_089A6C20> 
 GT_FUNCTION(0x089A90B4u, func_089A90B4, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089A90B4_1> source, u32 count, u32 values)) {
     Ptr<Object_08B4AC54> entries = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         entries = static_cast<u32>(func_08B6461C(game, count * 8u));
         if (signed_of(count) > 0) {
             for (u32 index = 0u; index != count; ++index) {

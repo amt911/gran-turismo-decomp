@@ -15,7 +15,7 @@ namespace {
 // Calls the member function held in `self` (+0x28 object, +0x30 / +0x34 pointer to member) while keeping the control block at
 // +0x2C alive, then, unless a flag forbids it, notifies and drops the object at +8. Gives what v0 holds at the end.
 u32 call_member_and_release(Game &game, u32 self, u32 other) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 counted = word(game, self + 0x2Cu);
     if (counted != 0u) count_up(game, counted + 4u);
     const u32 member = word(game, self + 0x34u);

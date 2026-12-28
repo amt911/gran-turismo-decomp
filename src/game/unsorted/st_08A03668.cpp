@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A03B58u, func_08A03B58, Word, (Game &game)) {
 // Constructor of `self` (a0) taking fields from `other` (a1): calls 0x08A76ACC(self), sets the vtable word at self[0],
 // builds the sub-object at self + 0x20 with 0x0896418C and copies other[0x10] into self[0x30]; returns that word.
 GT_FUNCTION(0x08A03BB8u, func_08A03BB8, Void, (Game &game, Ptr<Object_08A03ABC> self, Ptr<Object_08A03BB8_1> other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CBBE10u;
     const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A03BB8u, func_08A03BB8, Void, (Game &game, Ptr<Object_08A03ABC> 
 // Same as 08A03BB8: constructs `self` (a0) from `other` (a1), setting the vtable, the sub-object at self + 0x20 and
 // self[0x30] = other[0x10]; returns that word.
 GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, Ptr<Object_08A03ABC> self, Ptr<Object_08A03CFC_1> other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CBBE10u;
     const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A04E78u, func_08A04E78, Word, (Game &game)) {
 // leaving v0 as 0x08C10DE0 returned it.
 GT_FUNCTION(0x08A05BF4u, func_08A05BF4, Word, (Game &game, Ptr<Object_089D76A8> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A05BF4_answer> answer = func_08C10DE0(game);
         if (answer->f14 != 0u) return answer;
     }

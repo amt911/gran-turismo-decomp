@@ -49,7 +49,7 @@ using namespace st_08A1FA54;
 // 0x08A76F20 accepts its type, else as a sign-extended 32-bit one (virtual +0x3C).
 GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &game, u32 result, s32 argc, Ptr<Object_08A1FA54_2> argv)) {
     GuestResult both{};
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     if (argc <= 0) return;
     const u32 first = argv->f0;
     if (first == 0u) gt_core_null_object_check(game);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &ga
 // Script native (result, argc, argv): stores into `result` the float of argv[0] (virtual +0x54), passed through 0x08B48F54
 // and rounded to an integer value.
 GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A25C7C_2> list)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const Ptr<Object_08A25C7C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 desti
 // Script native (result, argc, argv): formats the float of argv[0] (virtual +0x54), converted by the unit object 0x08D6950C
 // when set, in tenths with that unit's suffix, and stores the string into `result`.
 GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A265F8_2> handle_slot)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     if (count <= 0) return;
     const u32 object = handle_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
 GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, Ptr<Object_08A34DBC> self)) {
     Ptr<Object_08A3A480> member = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         member = self->f14.f8;
         if (member == 0u) gt_core_null_object_check(game);
     }
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, Ptr<Object_08A34DBC> 
 // (-, name, count, holder): looks `name` up into a temporary; with a positive count passes the value found and the text of the
 // object in *holder (virtual +0xC) to 0x08A35160, else passes the value found with the string 0x08CAD024.
 GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 count, Ptr<Object_08A3676C_3> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08A354EC(game, frame.at(0xCu), name);
     if (count > 0) {
         const u32 object = holder->f0;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
 // (flag): a non-zero low byte clears the global 0x08CF6750; zero creates the 0x9DC-byte object held there if missing. Returns the global.
 GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 a0)) {
     const u32 flag = a0 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (flag != 0u) {
         put(game, 0x08CF6750u, 0u);
     } else if (word(game, 0x08CF6750u) == 0u) {

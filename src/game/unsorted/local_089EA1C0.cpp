@@ -55,7 +55,7 @@ void hold_cell(Game &game, u32 holder_slot, u32 temp_slot, u32 scratch_slot, u32
 // Rebuilds the visible window cell by cell from the selected cell's geometry, moving and releasing
 // delegates. Arguments: the window object (self) and the owner that supplies the frame time scale.
 GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_08809BB0_1> owner)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
 
     // ---- 0x1DC: a flagged window is rebuilt cell by cell, then an empty one is reset.
     if (self->f1DC != 0u) {

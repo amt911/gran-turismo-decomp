@@ -41,7 +41,7 @@ using namespace st_08A2B890;
 
 // Stores in the holder a new integer object made from the global at 0x08D69174. a0 = the holder.
 GT_FUNCTION(0x08A2B890u, MSystemUtility_getAdHocScanState, Word, (Game &game, u32 holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     adhoc_new_integer_object(game, temporary, word(game, 0x08D69174u));
     if (holder != temporary) gt_core_holder_reset(game, holder, word(game, temporary));
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A2B890u, MSystemUtility_getAdHocScanState, Word, (Game &game, u3
 // Builds a 0x38-byte block and hands it to 0x08A76AB4 for the object at a0, then registers what that holds with 0x08B86FB0.
 // Returns a0.
 GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = frame.at(0u);
     func_08A69B3C(game, name, 0x08CAC248u);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<Object_08808608> 
 // Destructor of the object at a0: releases its member (+0x14, owner at +0x18), runs 0x08A780B0 and frees the 0x1C bytes.
 GT_FUNCTION(0x08A2D5A0u, func_08A2D5A0, Void, (Game &game, Ptr<Object_08A2D540> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBE6A0u;
         const u32 owner = self->f14.f4;
         if (owner != 0u) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A2D5A0u, func_08A2D5A0, Void, (Game &game, Ptr<Object_08A2D540> 
 // Set-up of the object at a0: passes a formatted text to its virtual +0x108, keeps a weak reference to what 0x08A76A94
 // returns at +0x38 and registers its script members and methods.
 GT_FUNCTION(0x08A2D610u, func_08A2D610, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CAC2A8u, frame.at(1u));
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A2E264u, MPDINetwork_setTimeoutSecond, Void, (Game &game, u32, u
     u32 first = 0u;
     u32 second = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 object = arguments->f0;
         receiver = word(game, 0x08CF6648u);
         first = value_of_361(game.rt, game.ctx, object);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A2E264u, MPDINetwork_setTimeoutSecond, Void, (Game &game, u32, u
 GT_FUNCTION(0x08A2E328u, MPDINetwork_setDefaultCommunicatorType, Word, (Game &game, u32, u32, u32 count, Ptr<u32> arguments)) {
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (count == 1u) {
             value = value_of_361(game.rt, game.ctx, *arguments);
         }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A2E328u, MPDINetwork_setDefaultCommunicatorType, Word, (Game &ga
 GT_FUNCTION(0x08A2E39Cu, MPDINetwork_finalizeCommunicator, Word, (Game &game, u32, u32, u32 count, Ptr<u32> arguments)) {
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (count == 1u) {
             value = value_of_361(game.rt, game.ctx, *arguments);
         }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A2E410u, MPDINetwork_setNetworkSystem, Void, (Game &game, u32, u
     if (count <= 0) return;
     u32 second = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 first = value_of_361(game.rt, game.ctx, arguments->f0);
         func_08B092E4(game, first);
         if (count != 2) return;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A2E410u, MPDINetwork_setNetworkSystem, Void, (Game &game, u32, u
 // With a2 > 0, converts the argument list at a3 into a temporary holder and passes its object's field +0x14 to 0x08B08D30.
 GT_FUNCTION(0x08A2E660u, MPDINetwork_setGameInfo, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
     if (count <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     func_08A449B8(game, temporary, arguments);
     const Ptr<Object_08B08D30> receiver = func_08B0980C(game, word(game, 0x08CF6648u));
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08A2E660u, MPDINetwork_setGameInfo, Void, (Game &game, u32, u32, s
 // With a2 > 0, converts the argument list at a3 into a temporary holder and passes its object's field +0x14 to 0x08B089BC.
 GT_FUNCTION(0x08A2E6D4u, MPDINetwork_setGameInfoApplicationWork, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
     if (count <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     func_08A449B8(game, temporary, arguments);
     const Ptr<Object_08B089BC> receiver = func_08B0980C(game, word(game, 0x08CF6648u));

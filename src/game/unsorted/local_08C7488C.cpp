@@ -15,7 +15,7 @@ namespace {
 // Builds the representation of a string from the characters in [first, last) and returns its data pointer.
 // An empty range gives the shared empty representation; a null first with a different last is reported as an error.
 u32 string_from_range(Game &game, u32 first, u32 last) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first == last) return 0x08D77498u + 0xCu;
     if (first == 0u && last != 0u) {
         func_08B5AADC(game, 0x08CB5874u);

@@ -18,7 +18,7 @@ namespace {
 // The gated pair. The word at a1 is s0. first(a0, a1) answers; then 0x08A76F20(s0, answer) must be nonzero, and then
 // 0x08A5BAD8(a0, word(a1)) runs and v0 = 1. Any other path gives v0 = 0.
 u32 gated_pair(Game &game, u32 self, u32 slot, u32 first) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 s0 = word(game, slot);
     if (s0 == 0u) {
         low_word_before(game, 0u); return 0u;

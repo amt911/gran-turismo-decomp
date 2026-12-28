@@ -15,7 +15,7 @@ void copy_vector(Runtime &rt, u32 destination, u32 source) {
 } // namespace
 
 GT_FUNCTION(0x08B4AEC4u, func_08B4AEC4, Void, (Game &game, u32 out, u32 first, u32 second, float t)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     copy_vector(game, frame.at(0xCu), first);
     func_08B4A5E8(game, frame.at(0xCu), 1.0f - t);
     copy_vector(game, frame.at(0u), second);

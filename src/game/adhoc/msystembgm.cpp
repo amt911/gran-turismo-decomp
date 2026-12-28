@@ -11,7 +11,7 @@ using namespace structured;
 
 // MSystemBGM.getContextSize() -> integer. `out` is the holder that receives the result.
 GT_FUNCTION(0x08A20514u, MSystemBGM_getContextSize, Void, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 size = func_08AC329C(game);
     gt::game::natives::return_integer(game, out, frame.at(0u), size);
 }

@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B907C4u, func_08B907C4, Void, (Game &game, Ptr<Object_08B907C4> 
 // Constructor of a large object at `self`: sets its tables and default values, builds its members and registers the
 // scheduler sources in the list at +0x4584. Takes the object pointer and returns nothing.
 GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08AD023C(game, pointer_cast<Object_08ACFF80>(self));
     self->f0 = 0x08CBF5E8u;
     self->f64 = 0x08CBF654u;
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08B90E48u, func_08B90E48, Void, (Game &game, u32 a0)) {
 // Destructor of a large object, entered through the adjustor thunk of its base at +0x64: stores each member's base vtable,
 // drops the shared holders, gives the owned buffers back to their allocators and runs the member and base destructors.
 GT_FUNCTION(0x08B90E50u, func_08B90E50, Void, (Game &game, Ptr<Object_0885DD70> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     // A {data, owner} pair: the owner's first virtual gives the data back.
     const auto free_owned = [&](u32 slot) {
         const Ptr<Object_08B90E50_owner> owner = pointer_cast<Object_08B90E50_owner>(Ptr<Object_08889BB4>(slot)->f4);
@@ -401,7 +401,7 @@ GT_FUNCTION(0x08B91AE8u, func_08B91AE8, Void, (Game &game, u32 a0)) {
 // Deleting-style destructor reached through a secondary base (this = a0 - 0x64): releases the reference-counted
 // members, hands the owned buffers back and destroys the sub-objects in reverse order of construction.
 GT_FUNCTION(0x08B91AF0u, func_08B91AF0, Void, (Game &game, Ptr<Object_0885DD70> self)) {
-    Frame frame(game, 0x30);
+    GT_FRAME(0x30);
 
     // Drops a shared control block: strong count at +4, weak count at +8, virtual hooks at +8 and +0xC.
     const auto release = [&](Ptr<Object_08B90E50_holder_4578> block) {
@@ -602,7 +602,7 @@ GT_FUNCTION(0x08B92BC0u, func_08B92BC0, Void, (Game &game, Ptr<Object_08B92974> 
 // (begin, end, end of storage). Shifts the tail in place when there is room; otherwise reallocates,
 // copies the parts across, frees the old block and updates the vector. Returns the new storage end.
 GT_FUNCTION(0x08B931BCu, func_08B931BC, Void, (Game &game, Ptr<Object_08B931BC> vector, Ptr<Object_08B92974> position, u32 count, Ptr<Object_08B92B90_2> value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 count_slot = frame.at(0x20u);
     put(game, count_slot, count);
     if (count == 0u) return;
@@ -680,7 +680,7 @@ GT_FUNCTION(0x08B931BCu, func_08B931BC, Void, (Game &game, Ptr<Object_08B931BC> 
 }
 
 GT_FUNCTION(0x08B934E0u, func_08B934E0, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         if (u8_at(game, 0x08D750F0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D750F0u)) != 0u) {
             put(game, 0x08D752A8u + 8u, 0x08CBF670u);
@@ -786,14 +786,14 @@ GT_FUNCTION(0x08B93A2Cu, func_08B93A2C, Word, (Game &game, Ptr<Object_08B93A2C> 
 GT_FUNCTION(0x08B93A3Cu, func_08B93A3C, Void, (Game &game, Ptr<Object_08B93A2C> self)) {
     self->f0 = 0x08CBF758u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1FD74(game, pointer_cast<Object_08B1F928>(self));
     }
     func_08B64654(game, self);
 }
 
 GT_FUNCTION(0x08B93A70u, func_08B93A70, Void, (Game &game, Ptr<Object_08B93A2C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1FD44(game, pointer_cast<Object_08B1FD44>(self));
     self->f0 = 0x08CBF758u;
 }
@@ -849,7 +849,7 @@ GT_FUNCTION(0x08B93AE8u, func_08B93AE8, Word, (Game &game, Ptr<Object_089BA6E8_2
 // s. Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null string (end = -1).
 GT_FUNCTION(0x08B93CD8u, func_08B93CD8, Void, (Game &game, Ptr<Object_08B93CD8> out, Ptr<u8> s, u32 n)) {
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 end = 0xFFFFFFFFu;
     if (s != 0u) end = s + gt_libc_strlen(game, s);
     answer = func_08B93C20(game, s, end);
@@ -860,7 +860,7 @@ GT_FUNCTION(0x08B93CD8u, func_08B93CD8, Void, (Game &game, Ptr<Object_08B93CD8> 
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null node (returns at once, v0 untouched).
 GT_FUNCTION(0x08B93D3Cu, func_08B93D3C, Void, (Game &game, u32 tree, Ptr<Object_08B93D3C_1> node)) {
     if (node == 0u) return;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     do {
         (void)func_08B93D3C(game, tree, node->fC);
         const Ptr<Object_08B93D3C_1> next = node->f8;

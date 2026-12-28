@@ -36,7 +36,7 @@ using namespace st_089343A8;
 // +0x34 of the entry 0x08955300(this) gives. An entry with mode byte 0 gets scale 0 and the flat value.
 GT_FUNCTION(0x0893B160u, func_0893B160, Void, (Game &game, Ptr<Car> self, s32 key, Ptr<float> out_scale, Ptr<float> out_value)) {
     constexpr Ptr<Object_0893B160_curve> curve = 0x08CF2990u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<CarRecord> inputs = self->record;
     const Ptr<Object_0893B160_entry> entry = func_08955300(game, self, static_cast<u32>(key));
     if (entry->f10C == 0u) {

@@ -33,7 +33,7 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<Object_08808608> 
     const u32 flag_a = a3 & 0xFFu;
     const u32 flag_b = a4 & 0xFFu;
     u32 cached = a5 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     func_089E4C14(game, out, 0x08CF6ED8u);
     if (cached != 0u) {
         if (func_089A41A8(game, owner, out, text) != 0u || func_089A4284(game, owner, out, text) != 0u) {

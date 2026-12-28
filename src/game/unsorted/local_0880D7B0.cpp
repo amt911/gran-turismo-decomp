@@ -35,7 +35,7 @@ namespace {
 
 // Family 1 (a0 = the output string, a1 = pointer to the input; `type_of` = the function asked for the type first).
 u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(0u);
     u32 done = 1u;  // s3
     const u32 text = word(game, input);
@@ -63,7 +63,7 @@ u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
 // Family 2 (a0 = this): see the file header.
 u32 release_member_then_tail(Game &game, u32 self, u32 vtable, u32 offset, u32 tail_target) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, vtable);
         const u32 member = word(game, self + offset + 4u);
         if (member != 0u) {
@@ -79,7 +79,7 @@ u32 release_member_then_tail(Game &game, u32 self, u32 vtable, u32 offset, u32 t
 // Family 2 (a0 = this): see the file header.
 void release_member_then_tail_void(Game &game, u32 self, u32 vtable, u32 offset, u32 tail_target) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, vtable);
         const u32 member = word(game, self + offset + 4u);
         if (member != 0u) {

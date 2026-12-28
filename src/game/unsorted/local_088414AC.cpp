@@ -39,7 +39,7 @@ void release_wide_string(Game &game, u32 data, u32 empty_cell, u32 flag_slot, u3
 // appended (0x08B85798 / 0x08B85F30 through the spare at frame+4) and the copy at frame+0x14 gets `out` (or is
 // released). v0 is the last call's answer.
 GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 out, s32 count, Ptr<Object_088414AC_2> holder)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (count <= 0) return;
     u32 object = holder->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);

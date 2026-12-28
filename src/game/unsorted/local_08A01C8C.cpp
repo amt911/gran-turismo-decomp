@@ -41,7 +41,7 @@ inline float mul_left(float left, float right) {
 // Lays out a grid of nodes behind object->+0xF4: mode selects which axis is the outer one, count sets the division and the
 // two scales give the step lengths; places the corners and each unmarked node with func_0896A9C4 / func_0896A35C.
 GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, Ptr<Object_08A01014> object, u32 mode, u32 count, float scale_first, float scale_second)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const bool mode_set = (mode & 0xFFu) != 0u;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);

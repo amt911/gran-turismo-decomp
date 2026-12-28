@@ -13,7 +13,7 @@ using namespace structured;
 
 // Allocates 12 bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC54C8, +4 = a0, +8 = the word at a1. Returns the block (0 if none).
 GT_FUNCTION(0x08BD2EB4u, func_08BD2EB4, Word, (Game &game, Ptr<Object_08BD2DF4> owner, Ptr<Object_08BD2EB4_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BD2F48> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
         const u32 value = source->f0;
@@ -27,7 +27,7 @@ GT_FUNCTION(0x08BD2EB4u, func_08BD2EB4, Word, (Game &game, Ptr<Object_08BD2DF4> 
 // Allocates 12 bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC5500, +4 = a0, halfword +8 = the halfword at a1.
 // Returns the block (0 if none).
 GT_FUNCTION(0x08BD32A8u, func_08BD32A8, Word, (Game &game, Ptr<Object_08BD2DF4> owner, Ptr<u16> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BD2F04> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
         const u32 value = *source;

@@ -15,7 +15,7 @@ using namespace structured;
 // object is a1; a0 and a3 are the caller's arguments.
 GT_FUNCTION(0x0890F838u, func_0890F838, Word, (Game &game, Ptr<Object_0890F664> a0, Ptr<Object_0890F664_1> object, u32, u32 a3)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0890F664(game, a0, object, a3);
         func_08AB8774(game);
     }

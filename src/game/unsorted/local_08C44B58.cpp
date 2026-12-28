@@ -23,7 +23,7 @@ static void build_static(Game &game, u32 object, u32 vtable, u32 link, u32 guard
 }
 // Builds on first use the function-local statics that end at 0x08D772D8 and returns that address.
 static u32 init_statics(Game &game) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (needs_construction(game, 0x08D74F98u)) {
         if (needs_construction(game, 0x08D74FA8u)) {
             if (needs_construction(game, 0x08D74FC8u)) {

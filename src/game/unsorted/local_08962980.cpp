@@ -18,7 +18,7 @@ using namespace structured;
 // Destructor body: drops the member at self+0x40, the list at self+8, then the shared block at self+4 (the last destroy
 // is a tail call).
 GT_FUNCTION(0x08962980u, func_08962980, Word, (Game &game, Ptr<Object_08962980> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B28BE0(game);
     const u32 left = func_08BE4084(game, address_of(self->f8));
     const Ptr<Object_08962980_block> block = self->f4;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08962980u, func_08962980, Word, (Game &game, Ptr<Object_08962980> 
 // When the word at object+0x34 is set, calls func_08B05B1C on the object `count` times (count = word at object+0x40),
 // then ends in func_08B058A0(object, other, scale).
 GT_FUNCTION(0x08B05D24u, func_08B05D24, Void, (Game &game, Ptr<Object_089AFA10_2> object, Ptr<Object_08AFD994_1> other, float scale)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (object->f34 == 0u) return;
     if (signed_of(object->f40) > 0) {
         s32 done = 0;

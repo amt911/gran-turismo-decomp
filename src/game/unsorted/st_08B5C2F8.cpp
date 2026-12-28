@@ -20,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> a0, Ptr<Object_08B5D1E0_1> a1)) {
     const Ptr<Object_08B5C450> self = a0;
     const Ptr<Object_08B5D1E0_1> other = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     func_08B6085C(game, pointer_cast<Object_08B60804>(other->f0), 1u);
     const Ptr<Object_08B5CC1C> old = self->f0;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> 
 GT_FUNCTION(0x08B5D2BCu, func_08B5D2BC, Void, (Game &game, Ptr<Object_08B5D2BC> a0)) {
     const Ptr<Object_08B5CC1C> pointer = a0->f0;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (func_08B60804(game, pointer_cast<Object_08B60804>(pointer), 0xFFFFFFFFu) != 1u || pointer == 0u) return;
         func_08B5CC1C(game, pointer);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> 
     const Ptr<Object_08B5D3DC> self = a0;
     const Ptr<Object_08B5D6B0_1> value = a1;
     const Ptr<Object_08B5D72C_2> list = a2;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     u32 element = list->f0;
     if (element == 0u) return;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> 
 GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> a0, Ptr<Object_08B5DF40_1> a1)) {
     const Ptr<Object_08B5C14C> self = a0;
     const Ptr<Object_08B5DF40_1> pointer = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     func_08B5DE48(game);
     put(game, 0x08D6E134u, call_address(game, 0x08C7A888u, {}).v0);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> 
 // Clears self's first word, calls 0x08B5DE48(self), keeps 0x08C7A888's answer at 0x08D6E134, retains *(0x08D6E120)
 // with 0x08B6085C and stores *(0x08D6E120) to self, then calls 0x08C7A8A8 with the kept answer.
 GT_FUNCTION(0x08B5E0ECu, func_08B5E0EC, Void, (Game &game, Ptr<Object_08B5C450> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;
     func_08B5DE48(game);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B5E0ECu, func_08B5E0EC, Void, (Game &game, Ptr<Object_08B5C450> 
 // Clears self's first word, calls 0x08B5DE48(self), keeps 0x08C7A888's answer at 0x08D6E134, retains *(0x08D6E120)
 // with 0x08B6085C and stores *(0x08D6E120) to self, then calls 0x08C7A8A8 with the kept answer.
 GT_FUNCTION(0x08B5E1DCu, func_08B5E1DC, Void, (Game &game, Ptr<Object_08B5E1DC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;
     func_08B5DE48(game);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B5E1DCu, func_08B5E1DC, Void, (Game &game, Ptr<Object_08B5E1DC> 
 // list head 0x08D77498 with 0x08B60804(link - 4, -1) and, on an answer <= 0, 0x08C74884(node, sp); then 0x08B640F4 and
 // 0x08B64654 on self.
 GT_FUNCTION(0x08B5E950u, func_08B5E950, Void, (Game &game, Ptr<Object_08B5E950> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = self->f4;
     const u32 node = link - 0xCu;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08B5E950u, func_08B5E950, Void, (Game &game, Ptr<Object_08B5E950> 
 // list head 0x08D77498 with 0x08B60804(link - 4, -1) and, on an answer <= 0, 0x08C74884(node, sp); then 0x08B640F4 and
 // 0x08B64654 on self.
 GT_FUNCTION(0x08B5ED58u, func_08B5ED58, Void, (Game &game, Ptr<Object_08B5E9F8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = self->f4;
     const u32 node = link - 0xCu;

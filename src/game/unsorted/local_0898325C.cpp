@@ -20,7 +20,7 @@ namespace {
 // released through 0x08B60804 / 0x08B8542C unless it is the shared empty block), then destroys the sub-objects at 0xF0
 // and `this`. The two bodies are byte-identical.
 u32 destroy_with_members(Game &game, u32 self) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 empty = 0x08D74FD0u;
     put(game, self, 0x08CCCAB8u);
     put(game, self + 0x38u, 0x08CCCCF4u);

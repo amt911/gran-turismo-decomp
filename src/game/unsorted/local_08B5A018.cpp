@@ -17,7 +17,7 @@ s32 max_of(s32 a, s32 b) {
 
 // ---- 0x08B5A018 ----
 GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<Object_08B59B38> self, u32 budget)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 index;
     if (static_cast<s32>(u16_at(game, self + 0x208u)) < static_cast<s32>(budget)) {
         index = self->f0[32u].f3[1u];

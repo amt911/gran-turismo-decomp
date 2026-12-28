@@ -50,7 +50,7 @@ using namespace st_08A3C930;
 // Builds a value object from a1 (holder) and reports it for a script (a2 = argc, a3 = argv): optional float from argv[2]
 // (argc 3), byte from argv[1] (argc 2 or 3), and the text from argv[0] stored with 0x08A3A520; releases both.
 GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref, u32 argc, Ptr<Object_08A3C930_3> argv)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 cast_out = frame.at(0xCu);
     const u32 text_out = frame.at(0x4u);
     const u32 text_copy = frame.at(0x8u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A3F258u, MGamePort_SetLogitechAssignMode, Void, (Game &game, u32
         const Ptr<Object_08A3F258_2> holder = a2;
         u32 result;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             const u32 object = holder->f0;
             if (object == 0u) gt_core_null_object_check(game);
             result = call_virtual(game, object, 0x3Cu, {object}).v0;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 a1, Ptr
         const Ptr<Object_08A4A2EC_2> holder = a2;
         u32 result;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             const u32 object = holder->f0;
             if (object == 0u) gt_core_null_object_check(game);
             result = call_virtual(game, object, 0x3Cu, {object}).v0;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 a1, Ptr
 // Builds a list with one object per string that 0x08B36284 lists (0x08B36278 gives their number) and stores it in the
 // holder `output`.
 GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 output_slot = frame.at(0x10u);
     put(game, output_slot, a0);
     const u32 scratch = frame.at(0u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 a0)) {
 // Builds one record per item of the list that the source object (*holder_slot) provides: a header text, a label chosen by
 // the item's kind, and its two numbers; each record is pushed into a vector, then stored in `destination`. (count <= 0: nothing.)
 GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A4BCF0_2> holder_slot)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (count <= 0) return;
     const u32 destination_slot = frame.at(0x58u);
     const u32 total_slot = frame.at(0x54u);

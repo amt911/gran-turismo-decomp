@@ -34,7 +34,7 @@ u32 source_at(Game &game, u32 source, u32 offset, u32 index) {
 
 GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> container, Ptr<Object_088877DC_1> table_owner, Ptr<Object_088877DC_2> source)) {
     u32 answer = 0u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     u32 count = 0u;      // s6
     bool sized = false;  // the source named a non-empty record table
     if (source != 0u) {

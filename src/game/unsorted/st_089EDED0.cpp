@@ -25,7 +25,7 @@ GT_FUNCTION(0x089EDED0u, func_089EDED0, Void, (Game &game)) {
 // Calls 0x08C0B2D8 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
 GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, Ptr<Object_089EDA30> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089EF1F4_answer> answer = func_08C0B2D8(game);
         if (answer->f14 != 0u) return answer;
     }
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089F1AE0u, func_089F1AE0, Word, (Game &game)) {
 // 0x08A5BAD8 and the temporary destroyed with 0x08A5B9EC, then calls 0x089E1F4C(self, other).
 // When other is non-null, copies its eight strings at 0x22C..0x248 (0x08B855E0) and the floats at 0x26C/0x270.
 GT_FUNCTION(0x089F37ACu, func_089F37AC, Void, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_0896E9F4_1> other)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     for (u32 i = 0u; i != 8u; ++i) {
         const u32 temporary = frame.at(0x1Cu - 4u * i);
         const Ptr<Object_089F3108_slot> slot = address_of(self->f24C[i]);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089F4500u, func_089F4500, Word, (Game &game)) {
 // Calls 0x08C0B478 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
 GT_FUNCTION(0x089F4640u, func_089F4640, Word, (Game &game, Ptr<Object_089E1C90> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089F4640_answer> answer = func_08C0B478(game);
         if (answer->f14 != 0u) return answer;
     }

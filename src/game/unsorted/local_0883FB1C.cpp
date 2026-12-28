@@ -53,7 +53,7 @@ void release_string(Game &game, u32 data, u32 holder, u32 sink, u32 free_functio
 GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game, u32 out, s32 mode, Ptr<Object_0883FB1C_2> a2)) {
     constexpr u32 kEmptyString = 0x08D74FD0u;
     const Ptr<Object_0883FB1C_2> pair_value = a2;  // s5
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (mode < 2) return;
     put(game, frame.at(0x20u), out);
     Ptr<Object_0883FB1C_object> object = pair_value->f0;  // s0

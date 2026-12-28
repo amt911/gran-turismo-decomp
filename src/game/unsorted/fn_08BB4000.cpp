@@ -17,7 +17,7 @@ using namespace structured;
 // record whose float at +8 is the sort key); the global 0x08D75F5C is the allocator's state, created on first use.
 // a1 non-zero (or a2 == a0 + 4) sorts before unconditionally.
 GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> self, u32 flag, Ptr<Object_08B5F174> node, Ptr<Object_08BB404C_3> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> end = address_of(self->f4);
     u32 insert_left;
     if (flag != 0u) {
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> 
             node = next;
         }
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08BB404C(game, tree, 0u, parent, key);
 }
 
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> 
 // max(need, growth) units from func_08B2B4D8(0x10, bytes) (0 when that fails) is recorded in the vector (func_08BB13D4 when
 // full), growth *= 1.5, and the block is put into the address-ordered ring, merged with the neighbours that touch it.
 GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     constexpr Ptr<Object_08BB13D4> state = 0x08D75F5Cu;
     constexpr Ptr<u8> guard = 0x08D75F50u;
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {

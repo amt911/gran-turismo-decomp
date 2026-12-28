@@ -32,7 +32,7 @@ using namespace st_08C33F44;
 // Asks the object in *source (argument 2) for a temporary string (virtual +0xC), hands it to 0x08C33F1C with the
 // target (argument 1) and drops the string's reference.
 GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA9BEC> target, Ptr<Object_08C33F44_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>,
 // Gets a holder from the object in *source (argument 2, virtual +0xF0), passes a copy of it to 0x08C34248 with the
 // target (argument 1) and destroys both holders.
 GT_FUNCTION(0x08C34520u, func_08C34520, Word, (Game &game, Ptr<Object_08C32FCC>, Ptr<Object_08AA8F38> target, Ptr<Object_08C34520_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 copy = frame.at(0u);
     const u32 holder = frame.at(4u);
     const u32 object = source->f0;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08C34520u, func_08C34520, Word, (Game &game, Ptr<Object_08C32FCC>,
 
 // Destroys the holder at +4 of every 12-byte element in [first, end).
 GT_FUNCTION(0x08C35198u, func_08C35198, Void, (Game &game, Ptr<Object_08C35198> first, Ptr<Object_08C35198_1> end, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 element = first; element != end; element += 0xCu) {
         gt_core_holder_destroy(game, element + 4u);
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C35198u, func_08C35198, Void, (Game &game, Ptr<Object_08C35198> 
 // Builds a 0x24-byte object (vtable 0x08CD5A40) holding the two word pairs at arguments 2 and 3, and stores a
 // shared pointer to it into self (argument 0). Argument 1 goes to the constructor of the temporary.
 GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, Ptr<Object_08C38B2C_2> first_pair, Ptr<Object_08C38B2C_3> second_pair)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(8u);
     const u32 pointer = frame.at(4u);
     const u32 raw = frame.at(0u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Constructor: runs 0x08B0DF38 on the object and 0x08B0C304 on its member at +0xF8, then fills in their fields.
 GT_FUNCTION(0x08C3C6D4u, func_08C3C6D4, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08C3C65C> member = address_of(self->fF8);
     func_08B0DF38(game, pointer_cast<Object_08B0DF38>(self));
     func_08B0C304(game, pointer_cast<Object_08B0C23C>(member));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08C3C6D4u, func_08C3C6D4, Word, (Game &game, Ptr<Object_08AC0248_1
 
 // Constructor of (object, argument 1, size): the base 0x08B24954 with 0x2000, then the vtable 0x08CD6790.
 GT_FUNCTION(0x08C3CCE0u, func_08C3CCE0, Void, (Game &game, Ptr<u32> object, u32 source, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B24954(game, pointer_cast<Object_08B24954>(object), source, 0x2000u, size);
     *object = 0x08CD6790u;
 }

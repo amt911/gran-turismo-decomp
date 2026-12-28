@@ -22,7 +22,7 @@ using namespace structured;
 // Sets up the screen of `self` from the two words at `words`: restarts the object at self+0x98, builds a record on the
 // stack for 0x0888A0F4 (and 0x08917060), then tells the listener at self+0x94 through its virtuals +0x30 and +0x14.
 GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Object_08866B40_1> words)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Ptr<Object_08AF1274_1> name = address_of(self->f4524);
     const Ptr<Object_08867D0C_1> slot = address_of(self->f45D4);
     const u32 record = frame.at(0x14u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, Ptr<Object_0885DD70> 
 // (object, key): when the key's tag is 0x52455346 and 0x08B7B8C4 gives zero for its cell, copies the record named by the
 // key and passes it to 0x0886DF08 with `object`, then frees it if its header is not 0x08D75298 and its count went to zero.
 GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> object, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08AC26D4(game, frame.at(0x10u), 0u);
     const u32 tag = func_08AC2690(game, key);
     if (tag == 0x52455346u) {

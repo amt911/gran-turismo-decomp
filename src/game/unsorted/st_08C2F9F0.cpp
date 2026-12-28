@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, Ptr<Object_08C2F9F0> 
 // empty text.
 GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     const u32 length = end - begin;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_0880D054_2> text = 0x08D74FDCu;
     if (begin != end) {
         const Ptr<Object_08C308D4_block> block = func_08B8543C(game, length, 0u);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 en
 // Calls 0x08B88F44(destination, source) for each word in [first, end), skipping the call while destination is null; returns
 // the destination after the last word.
 GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08808608> end, u32 destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 source = first; source != end; source += 4u) {
         if (destination != 0u) func_08B88F44(game, destination, source);
         destination += 4u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<Object_08808608> 
 
 // Calls 0x08B855E0(element, extra) for each 4-byte element in [begin, end).
 GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, Ptr<Object_08808608> begin, Ptr<Object_08808608> end, Ptr<Object_08808608> extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 element = begin; element != end; element += 4u) func_08B855E0(game, element, extra);
 }
 
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, Ptr<Object_08808608> 
 GT_FUNCTION(0x08C31920u, func_08C31920, Word, (Game &game, Ptr<Object_08C313C4>, Ptr<Object_08AA9100> object, Ptr<Object_08AA28DC> source)) {
     u64 pair = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         pair = func_08C31444(game, source);
     }
     // The second argument register is whatever 0x08C31444 left in it.
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C31920u, func_08C31920, Word, (Game &game, Ptr<Object_08C313C4>,
 // Passes `holder` to 0x08C32AD4(target, ...). When the held object's virtual slot 0xEC answers the word at 0x08CDF7C4, an
 // empty string is passed instead, the object's slot 0xF4 then gets that string, and the string is destroyed.
 GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, Ptr<Object_08C32FCC>, Ptr<Object_08AA8F38> target, Ptr<Object_08AA9B68_1> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 object = holder->f0;
     if (object == 0u) {
         return func_08C32AD4(game, target, holder);

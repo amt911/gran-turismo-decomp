@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B4889Cu, func_08B4889C, Word, (Game &game, Ptr<Object_08B487AC>,
 GT_FUNCTION(0x08B488BCu, func_08B488BC, Word, (Game &game, Ptr<Object_08B487AC> self, u32 a1, u32 value)) {
     Ptr<Object_08B48848> entry = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->f0 == 0u) return 0u;
         entry = func_08B48814(game, self, a1);
     }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B4891Cu, func_08B4891C, Void, (Game &game, Ptr<Object_08B4891C> 
 
 // (list, delta): relocates a record list (pointer at +0, count at +4, 8-byte records at +8) by delta, then each record.
 GT_FUNCTION(0x08B48944u, func_08B48944, Void, (Game &game, Ptr<Object_08B48944> list, u32 delta)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 pointer = list->f0;
     if (pointer != 0u) list->f0 = delta + pointer;
     const Ptr<Object_08B4891C> records = list->f8;

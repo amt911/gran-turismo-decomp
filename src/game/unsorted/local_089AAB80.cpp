@@ -26,7 +26,7 @@ static float mul_r2064(float a, float b) { return std::isnan(a) ? quiet_r2064(a)
 // filled by 0x08969B98 when that is non-zero), moved halfway to the previous record; passes the new pair through 0x089A8A78 under
 // the lock at 0x08CF4A2C.
 GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> object, Ptr<Object_08968668> aux)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 result = func_089AA48C(game, object);
     if (aux != 0u) result = func_089A3130(game, aux);
     put(game, frame.at(0x10u), 0u);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> 
 // Moves the 0x20-byte elements from source up to self+4 down to destination (copying each with func_089641C4 and its +0x10 word),
 // tells func_08B892A0 the final cursor and the old end, then shrinks the count at self+4 by the moved distance rounded down to 0x20.
 GT_FUNCTION(0x08B895E0u, func_08B895E0, Void, (Game &game, Ptr<Object_08B893E8> self, Ptr<Object_08B892A0> destination, Ptr<Object_08B892A0_1> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(self->f4 - source) >> 5;
     Ptr<Object_08B892A0> out = destination;
     if (count > 0) {

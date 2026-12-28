@@ -24,7 +24,7 @@ using namespace structured;
 GT_FUNCTION(0x089B9908u, func_089B9908, Word, (Game &game, Ptr<Object_089B92E8> self)) {
     self->f0 = 0x08CCA7C8u;
     self->f38 = 0x08CCA978u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089B8884(game, address_of(self->f64));
     frame.close();
     return func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
@@ -35,7 +35,7 @@ GT_FUNCTION(0x089B9908u, func_089B9908, Word, (Game &game, Ptr<Object_089B92E8> 
 GT_FUNCTION(0x089E2430u, func_089E2430, Word, (Game &game, Ptr<Object_08966878> self)) {
     self->f0 = 0x08CBC4E0u;
     self->f38 = 0x08CBC71Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (const u32 member : {544u, 540u, 536u, 532u, 528u, 524u}) gt_core_holder_destroy(game, self + member);
     const u32 data428 = self->f1AC;
     if (data428 - 12u != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, data428 - 4u, 0xFFFFFFFFu)) <= 0)
@@ -53,7 +53,7 @@ GT_FUNCTION(0x089E2430u, func_089E2430, Word, (Game &game, Ptr<Object_08966878> 
 GT_FUNCTION(0x08B11D20u, func_08B11D20, Void, (Game &game, Ptr<Object_08B0CE24> self)) {
     self->f0 = 0x08CD7D60u;
     put(game, self + 0xA0u, 0x08CD7E40u);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B2B910(game, self + 0x280u);
     func_08B28DC4(game, self + 0x1E0u);
     func_08B28DC4(game, self + 0x1B8u);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B11D20u, func_08B11D20, Void, (Game &game, Ptr<Object_08B0CE24> 
 GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     self->f0 = 0x08CD91C8u;
     self->fA0.f0 = 0x08CD7C98u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1FD74(game, address_of(self->fA0));
     frame.close();
     func_08B11918(game, pointer_cast<Object_08B11830>(self));
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> 
 GT_FUNCTION(0x08B22AACu, func_08B22AAC, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
     self->f0 = 0x08CD9588u;
     self->f4.f28.f0 = 0x08CD95A0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1FD74(game, self + 0x2Cu);
     frame.close();
     return func_08B28DC4(game, self + 0x4u);

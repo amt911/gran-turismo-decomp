@@ -21,7 +21,7 @@ using namespace structured;
 
 // Destructor: sets the vtable, destroys the member at +0x68, then the base.
 GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD0698u;
     func_08B28DC4(game, self + 0x68u);
     frame.close();
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> 
 
 // Destructor: sets the vtable, destroys the holders at +0x1C and +0x18, then the base.
 GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<Object_08A8A1B0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD3438u;
     gt_core_holder_destroy(game, self + 0x1Cu);
     gt_core_holder_destroy(game, address_of(self->f18));
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<Object_08A8A1B0> 
 
 // Destructor: sets the vtable, destroys the member at +4, then releases through func_08C4C3E0 with the part at +0x2C.
 GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, Ptr<Object_088A10B4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD79E0u;
     func_08B28DCC(game, address_of(self->f4));
     frame.close();
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, Ptr<Object_088A10B4> 
 
 // Destructor: sets the vtable, destroys the members, then the base.
 GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, Ptr<Object_08B240C0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD9600u;
     func_08B28BE0(game);
     func_08B28BE0(game);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, Ptr<Object_08B240C0> 
 
 // Copies the 0x60-byte elements [first, last) to `destination`, with vtable 0x08CCFF88 and the two sub-blocks copied through func_0896418C.
 GT_FUNCTION(0x08C10EE8u, func_08C10EE8, Void, (Game &game, Ptr<Object_08C10EE8> first, Ptr<Object_089F7908> last, Ptr<Object_08C10EE8_2> destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (u32 element = first; element != last; element += 0x60u, ++destination) {
         if (destination == 0u) continue;
         u32 fields[7];

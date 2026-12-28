@@ -38,7 +38,7 @@ using namespace st_08B012D8;
 // Walks the chain of 84-byte nodes that starts at the index in list +4 (the pool is at owner +0x60): a node with byte +0x51 clear
 // is handed to 0x08B014BC after 0x08C46CB0 moves the iterator on. The index left in the cursor goes back to list +4.
 GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> list, Ptr<Object_08AFD994_1> owner)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const s32 head = list->f4;
     if (head < 0) {
         return;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> 
 // Inserts a copy of a 0xF0-byte record into the container (appended when its slot half is -1, else written at that slot),
 // makes it the newest index, counts it and, if record bit 0x80 of +0xE2 is clear, lists its index. Returns the element.
 GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08B02938_1> record)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Ptr<Object_08C48120_1> slot_address = container + 0xCu;
     const s32 slot = slot_address->f0;
     u32 element;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1
 // Under the lock at object+4: the integer at +0x108 plus the float each node of the list at +0xFC reports (virtual +0x14 of
 // its item), divided by the count at +0x104; 1.0 when the count is 0.
 GT_FUNCTION(0x08B0E4B8u, func_08B0E4B8, Float, (Game &game, Ptr<Object_08B0E4B8> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34888(game, address_of(object->f4));
     const float raw = object->f108;
       // f0 holds the unconverted integer when the first item is asked: an empty method hands it back
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B0E4B8u, func_08B0E4B8, Float, (Game &game, Ptr<Object_08B0E4B8>
 // Copies 0x1A8 bytes from source into the piece that 0x08B2F948 finds (key = first word of source), under the lock at
 // object+0x8FC. v0 = 0 when no piece was found, and then nothing is locked.
 GT_FUNCTION(0x08B2F950u, func_08B2F950, Void, (Game &game, Ptr<Object_08B2F44C> object, Ptr<Object_08B2F950_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B2F950_piece> piece = func_08B2F948(game, object, source->f0);
     if (piece == 0u) return;
     const u32 lock = object + 0x8FCu;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08B2F950u, func_08B2F950, Void, (Game &game, Ptr<Object_08B2F44C> 
 // 0x08D691A4, then tail-calls 0x08B20BE0. Selector 0 with value 0xFFFF: calls 0x08B20BF8 and 0x08B218E8, then tail-calls
 // the virtual +0 of the block at 0x08D69198. Selectors 0 and 1 with another value return 0xFFFF, other selectors 1.
 GT_FUNCTION(0x08B32DA0u, func_08B32DA0, Void, (Game &game, u32 selector, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (selector > 1u) {
         return;
     }

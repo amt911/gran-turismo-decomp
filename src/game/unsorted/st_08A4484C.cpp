@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<Object_08A44424> 
     u32 key = 0u;
     Ptr<u8> data = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 owner = owner_slot->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, owner, 0xD8u, {owner}).v0;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<Object_08A44424> 
 // (output holder, argument count, arguments): parses the first argument's string into a 0x3C-byte record and stores a
 // table of six of its values (five from the record and a zero).
 GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s32 count, Ptr<Object_08A4ABE4_2> arguments)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     if (count <= 0) return;
     const u32 source = arguments->f0;
     if (source == 0u) gt_core_null_object_check(game);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s3
 // (output holder, argument count, arguments): reads the descriptor of the path given by the first argument and stores a
 // table of its fields (four integers, a string and a zero).
 GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 count, Ptr<Object_08A4AFB4_2> arguments)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     if (count <= 0) return;
     const u32 source = arguments->f0;
     if (source == 0u) gt_core_null_object_check(game);

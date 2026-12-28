@@ -20,7 +20,7 @@ namespace {
 // 0x08B8542C(&temporary - 0xC). The 16 functions differ only in the two getters they call.
 void walk_list(Game &game, u32 self, u32 first_call, u32 list_call) {
     constexpr u32 kEmptyTemporary = 0x08D74FD0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 text = frame.at(0x4u);
     const u32 flag = frame.at(0x2u);
     const u32 name = frame.at(0x10u);

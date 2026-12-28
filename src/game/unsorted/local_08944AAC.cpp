@@ -49,7 +49,7 @@ static float negate_float_r3218(float value) {
 // Writes five performance ratings of an object (argument 0) to the floats at arguments 1 to 5, four of them clamped to [0, 1].
 // The ratings come from simulating both sides (index 0 and 1) through their curves. Returns the last output pointer.
 GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object, Ptr<float> out_first, u32 out_second, u32 out_third, u32 out_fourth, u32 out_fifth)) {
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     put(game, frame.at(0xBCu), out_second);
     put(game, frame.at(0xC0u), out_third);
     put(game, frame.at(0xC4u), out_fourth);

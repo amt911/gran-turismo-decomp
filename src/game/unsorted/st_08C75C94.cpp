@@ -14,7 +14,7 @@ using namespace structured;
 // File buffer open(buffer = a0, name = a1, mode = a2): returns the buffer, or 0 when already open, when the open fails or
 // when the seek to the end asked by mode bit 1 fails (the file is then closed again).
 GT_FUNCTION(0x08C7835Cu, func_08C7835C, Word, (Game &game, Ptr<Object_08C53F94> buffer, u32 name, u32 mode)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {31u, 0x50u}});
     const Ptr<Object_08B61528> file = address_of(buffer->f24);
     if (func_08B61534(game, pointer_cast<u32>(file)) != 0u) {

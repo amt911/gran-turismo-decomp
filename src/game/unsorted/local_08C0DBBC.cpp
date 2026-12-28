@@ -14,7 +14,7 @@ namespace {
 // only when the two addresses differ), finishes the range through `finish` and shrinks the container's size by the
 // copied byte count with the low five bits cleared. v0 = a1.
 void copy_elements_and_shrink(Game &game, u32 self, u32 destination, u32 source, u32 element_copy, u32 finish) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(word(game, self + 4u) - source) >> 5;
     u32 out = destination;
     if (count > 0) {

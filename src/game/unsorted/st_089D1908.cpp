@@ -63,7 +63,7 @@ using namespace st_089D1908;
 // Per-frame update of a scrolling list (self, event target): lays out the rows, eases the scroll offset, moves the visible
 // row window and sends events for the rows that entered or left it and for a moved cursor.
 GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> target)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
 
     const u32 mark_cursor = func_08969330(game, pointer_cast<Object_08969330>(self));
     const u32 pending = self->fF0.fB4;

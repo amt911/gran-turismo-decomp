@@ -45,7 +45,7 @@ using namespace st_08BA8C48;
 // Locked lookup of the string `key` in the circular list at +0x98 of *holder: result = {flag byte, object, control
 // block} with a new reference; a missing key gets a node inserted and flagged. Returns `result`.
 GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> result, Ptr<Object_08BBCFA0> holder, Ptr<Object_088B0AA0> key)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_08BBD3B4> owner = holder->f0;
     if (owner == 0u) {
         result->f0 = 1u;

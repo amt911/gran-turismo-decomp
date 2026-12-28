@@ -22,7 +22,7 @@ namespace {
 template <typename Apply>
 void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply) {
     if (count <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A3A9D0(game, frame.at(0u), source);
     const u32 target = word(game, frame.at(0u));
     if (target == 0u) gt_core_null_object_check(game);
@@ -37,7 +37,7 @@ void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply
 // Gives `value` to the record of entry `index` (unless the entry's byte +0x18 is set). When the record's word +0x28 changes,
 // rebuilds the entry's outputs in a local workspace and tells the owner the new value.
 GT_FUNCTION(0x08860740u, func_08860740, Void, (Game &game, Ptr<Object_0885DD70> self, u32 index, u32 value)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const Ptr<Object_08860740_entry> entry = address_of(self->f4120[index]);
     if (entry->f18 != 0u) return;
     const Ptr<Object_0885D478> record = self->f3F50->f0 + static_cast<u32>(entry->f1E) * 0x188u;

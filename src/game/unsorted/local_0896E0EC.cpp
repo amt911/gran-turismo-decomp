@@ -18,7 +18,7 @@ using WriteVector_t4065 = void (*)(Game &game, u32 object, u32 values);
 // Common body of a script property of four floats. Mode 0 puts the object's floats into `out` as a new array of Float objects,
 // mode 1 sets them from the array at `source`; returns what the last release answers.
 u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 source, ReadVector_t4065 read, WriteVector_t4065 write) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {31u, 0x44u}});
     VisibleRegisters visible(game);
     const u32 object_ref = frame.at(0x10u);

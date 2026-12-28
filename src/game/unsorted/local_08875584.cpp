@@ -31,7 +31,7 @@ namespace {
 
 u32 parse_unless_empty(Game &game, u32 context, u32 text, u32 empty_result) {
     const s32 first = s8_at(game, text);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (first == 0) return empty_result;
     return func_0887552C(game, context, text);
 }
@@ -111,7 +111,7 @@ GT_FUNCTION(0x089272F4u, func_089272F4, Void, (Game &game, Ptr<Object_08927278>)
 
 // func_089364AC(func_089363FC(), object, 34).
 GT_FUNCTION(0x08931014u, func_08931014, DoubleWord, (Game &game, Ptr<Object_08838DA8_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_089364AC> found = func_089363FC(game);
     frame.close();
     return func_089364AC(game, found, object, 34u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08931014u, func_08931014, DoubleWord, (Game &game, Ptr<Object_0883
 
 // Makes `object` the pending one, first shutting down the previous one if its flag byte is set.
 GT_FUNCTION(0x08A2DDE4u, func_08A2DDE4, Void, (Game &game, u32 object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 pending = word(game, 0x08CF6648u);
     if (pending != 0u && u8_at(game, 0x08CF664Cu) != 0u) {
         func_08B097AC(game, pending);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A2DDE4u, func_08A2DDE4, Void, (Game &game, u32 object)) {
 
 // func_08AA3F44(func_08A5CB28(), object).
 GT_FUNCTION(0x08A5CC14u, func_08A5CC14, Void, (Game &game, Ptr<Object_08A5CC14> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AA3F44> target = func_08A5CB28(game);
     frame.close();
     func_08AA3F44(game, target, object);

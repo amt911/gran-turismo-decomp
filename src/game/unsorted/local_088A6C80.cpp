@@ -24,7 +24,7 @@ void store_any(Runtime &rt, u32 address, u32 value) {
 
 // Reads a serialised object (two blocks and an 8-byte tail) and returns the source advanced past it.
 GT_FUNCTION(0x088A6C80u, func_088A6C80, Word, (Game &game, Ptr<Object_088A5450> out, Ptr<Object_088A6C80_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 to = out + 0x4u;
     u32 from = source;
     const u32 middle = source + 0x30u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x088A6C80u, func_088A6C80, Word, (Game &game, Ptr<Object_088A5450> 
 
 // Reads a serialised object whose 0x180-byte block is stored three times, and returns the source advanced past it.
 GT_FUNCTION(0x088A71A4u, func_088A71A4, Word, (Game &game, Ptr<Object_088A5450> self, u32 source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088A70CC(game, self);
     u32 to = self + 0x4u;
     u32 from = source;

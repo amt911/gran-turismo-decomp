@@ -17,7 +17,7 @@ using namespace structured;
 // Sets up an object: word +0 cleared, the member at +4 built by 0x0892A414, then tail call to 0x0892A3E4 with the member at +0x10.
 static void init_two_members_334(Game &game, u32 object) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, object, 0u);
         func_0892A414(game, object + 4u);
     }
@@ -37,7 +37,7 @@ GT_FUNCTION(0x0892A5B4u, func_0892A5B4, Void, (Game &game, Ptr<Object_0892A424> 
 // a0 = range {begin, end} of byte pairs (key, id), a1 = lookup source, a2 = destination: for every pair, what 0x08B21410
 // finds for the id is stored under the key with 0x0892AB78.
 GT_FUNCTION(0x0892AD90u, func_0892AD90, Void, (Game &game, Ptr<Object_0892AD90> range, u32 source, Ptr<Object_0892A7F0_3> destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_0892AD90_cursor> cursor = range->f0;
     u32 end = range->f4;
     while (cursor != end) {
@@ -53,7 +53,7 @@ GT_FUNCTION(0x0892AD90u, func_0892AD90, Void, (Game &game, Ptr<Object_0892AD90> 
 // a0 = range {begin, end} of 2-byte entries, a1 = lookup source: returns the answer for id 0x35, with bit 3 for id 0x38,
 // bit 1 if an entry of type 6 finds id 0x36 and bit 2 if an entry of type 0xB finds id 0x39.
 GT_FUNCTION(0x0892B0A0u, func_0892B0A0, Word, (Game &game, Ptr<Object_0892B0A0> range, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 flags = func_08B21410(game, source, 0x35u);
     const u32 extra = func_08B21410(game, source, 0x38u);
     Ptr<Object_0892B0A0_cursor> cursor = range->f0;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0892B7E8u, func_0892B7E8, Void, (Game &game, Ptr<Object_0892B758> 
     u32 kind;
     u32 count;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 previous = object->f0;
         const u32 held = input->f24;
         const u32 pressed = held & ~previous;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0892B7E8u, func_0892B7E8, Void, (Game &game, Ptr<Object_0892B758> 
 // count bytes (+0xC, +0x10) with 0x08B6461C, and fills the two byte blocks with 0xFF.
 GT_FUNCTION(0x0892BF7Cu, func_0892BF7C, Void, (Game &game, Ptr<Object_088A3710_1> object, u32 a1)) {
     const s32 count = static_cast<s8>(a1);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = static_cast<u32>(count);
     u32 block = static_cast<u32>(func_08B6461C(game, static_cast<u32>(count) * 576u));
     s32 stored = object->f0;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0892BF7Cu, func_0892BF7C, Void, (Game &game, Ptr<Object_088A3710_1
 // a0 = table, a1 = key: counts the entries whose value (from their 64-bit id) equals the key, stopping at the first
 // larger one (unsigned).
 GT_FUNCTION(0x0892F8A4u, func_0892F8A4, Word, (Game &game, Ptr<Object_0892C4B8_1> table, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 matches = 0u;
     const s32 total = signed_of(func_0892F868(game, table));
     if (total > 0) {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0892F8A4u, func_0892F8A4, Word, (Game &game, Ptr<Object_0892C4B8_1
 
 // a0, a1 = the low and high words of a 64-bit id: asks 0x08936578 of the object from 0x089363FC about it. Leaves 0x28 in v1.
 GT_FUNCTION(0x08930244u, func_08930244, DoubleWord, (Game &game, u32 id_low, u32 id_high)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 database = func_089363FC(game);
     const u32 answer = func_08936578(game, database, 0u, id_low, id_high);
     return pair(answer, 0x28u);

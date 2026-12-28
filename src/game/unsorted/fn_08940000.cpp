@@ -29,7 +29,7 @@ GT_FUNCTION(0x0894020Cu, func_0894020C, Void, (Game &game, Ptr<Car> a0, float f0
 }
 
 GT_FUNCTION(0x08940BA8u, func_08940BA8, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 index = 0u; index != 4u; ++index) func_08940A98(game, self, index);
 }
 
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08940BA8u, func_08940BA8, Void, (Game &game, Ptr<Car> self)) {
 // word 0x5FC+4i cleared), the scales at self+0x528 / 0x52C take -/+ the float at other+0x78, and the object's own fields from
 // 0x500 to 0x760 are zeroed with 1.0 at the unit scales. v0 ends at word(self+0x14) + 0xB0 (the last loop's pointer).
 GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<CarState> main = self->state;      // s0
     const Ptr<CarRecord> other = self->record;   // s3
     for (u32 lane = 0; lane < 4u; ++lane) {
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089418ACu, func_089418AC, Void, (Game &game)) {
 GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> output, Ptr<Object_08941978_1> record, u32 percentage_arg, u32 mode_arg, u32 config, float scale_in)) {
     const u32 percentage = percentage_arg & 0xFFu;
     const s32 mode = signed_of(mode_arg);
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const float factor = psp_mul(static_cast<float>(static_cast<s32>(percentage)), 0.01f);
     const s32 first_angle = record->f12;
     if ((mode == 1 || mode == 3) && first_angle > 0) {

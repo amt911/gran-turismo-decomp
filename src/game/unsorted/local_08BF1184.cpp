@@ -23,7 +23,7 @@ u32 member_function(Runtime &rt, u32 &object, u32 function, u32 adjustment) {
 // member function (self->+0x1C, self->+0x20) on p with v.
 GT_FUNCTION(0x08BF1184u, func_08BF1184, Word, (Game &game, Ptr<Object_08BF1184> self, u32, Ptr<Object_08BF1184_2> objects, u32, Ptr<Object_08BF1184_4> a4)) {
     const u32 object = a4->f0;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0xFCu, {object}).v0;
     u32 first = objects->f0;

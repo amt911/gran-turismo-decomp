@@ -50,7 +50,7 @@ using namespace st_089C8680;
 // Sets the string of entry `key` (a1) to `value` (a2) in the map of the object's (a0) block at +0x2C, inserting an entry
 // with an empty string first when the key is missing.
 GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> self, u32 a1, Ptr<Object_08808608> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0x10u), a1);
     const Ptr<Object_089C8680_block> block = self->f2C;
     const Ptr<Object_089BA6E8_2> map = address_of(block->f18);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> 
 // Builds into `out` (a0) from the strings *first (a1) and *second (a2): a copy of first is replaced by second when first
 // is shorter or does not end with second. Returns out.
 GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<Object_08808608> first, Ptr<Object_089C8818_2> second)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 result = frame.at(0xCu);
     const s32 first_length = s32_at(game, first->f0[0u] - 0xCu);
     const s32 second_length = s32_at(game, second->f0 - 0xCu);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<Object_0
 // Only for mode (a2) 2: gets the handle of a1, asks the two objects in the pair at a3 for their strings (virtual +0xC)
 // and passes handle and strings to 0x089C8C70.
 GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089C8EE0_3> pair)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 2u) {
         return 2u;
     }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 a1, u32 m
 // Constructor of the object at a0: base class, vtable 0x08CBB888, its empty lists, two new 0x38-byte members named by the
 // strings at 0x08CA63AC / 0x08CA63BC, default settings, then runs every registered initialiser.
 GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<Object_089C72A0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first_name = frame.at(0x8u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
 
@@ -198,7 +198,7 @@ GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<Object_089C72A0> 
 // For a positive mode (a2): makes an object from the handle of `key` (a1) and the object in holder (a3), `count` times
 // (1, or what the virtual +0x30 of holder[1] says for mode 2), and stores it in the smart pointer `destination` (a0).
 GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destination, u32 key, s32 mode, Ptr<Object_089CA118_3> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 made = frame.at(0x8u);
     func_089B395C(game, made, 0x08CF6ED8u);
     const u32 handle_holder = frame.at(0xCu);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destinatio
 // Copies into `destination` (a1) the characters of the string built from `source` (a0) that fill columns `start` (a3) to
 // `end` (t0), if they are at most `limit` (a2) bytes. A character's byte length comes from the table at 0x08C9316C.
 GT_FUNCTION(0x089CC0E0u, func_089CC0E0, Void, (Game &game, Ptr<Object_089CBF70> source, Ptr<u8> destination, s32 limit, s32 start, u32 end)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     constexpr u32 character_lengths = 0x08C9316Cu;
     *destination = 0u;
     func_089CC040(game, frame.at(0x4u), source);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089CC0E0u, func_089CC0E0, Void, (Game &game, Ptr<Object_089CBF70> 
 // Under the heap lock, takes the smart pointer at object+0x154 (a0) and empties it, detaches `listener` (a1) from it,
 // attaches the one in `next` (a2) and `listener` to that, then stores `next` in the object.
 GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> listener, Ptr<Object_08808608> next)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     constexpr u32 empty_holder = 0x08CF6ED8u;
     constexpr u32 mutex = 0x08CF5134u;
     const u32 previous = frame.at(0x4u);

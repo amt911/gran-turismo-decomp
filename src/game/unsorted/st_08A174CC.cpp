@@ -51,7 +51,7 @@ using namespace st_08A174CC;
 GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 value)) {
     constexpr u32 kSlot = 0x08CF6244u;
     constexpr u32 kTable = 0x08D74FD0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (command == 1u) {
         if (value != 0xFFFFu) {
             return;

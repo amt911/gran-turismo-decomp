@@ -82,7 +82,7 @@ void copy_colour(Game &game, u32 colour, u32 parsed) {
 // four integers (0..255, scaled by 1/255), four floats, a named colour (token 0x102) or a palette index (token 0x101),
 // chosen by the name. The lexer is closed afterwards, except when token 0x7D ended a list of values.
 GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> self, Ptr<Object_08970758_1> lexer)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     constexpr u32 kEmptyText = 0x08D74FD0u + 0xCu;
     const u32 token = frame.at(0x40u);
     const u32 values = frame.at(0x44u);

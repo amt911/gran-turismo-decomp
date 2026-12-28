@@ -54,7 +54,7 @@ using namespace st_08C426A0;
 // Runs one opcode of a script: `cursor` points to the script position, `context` holds the owner and the constant pool,
 // `object` and `latch` are used by a few opcodes and `mode` by the built-in selectors. Returns 0 for opcode 0, else 1.
 GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1> object, Ptr<Object_08C426A0_1> latch, u32 extra, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C426A0_4> cursor, u32 mode)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08C426A0_at_> at = cursor->f0;
     const Ptr<float> pool = context->fC;
     const u32 opcode = at->f0;

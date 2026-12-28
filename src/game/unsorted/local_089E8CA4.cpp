@@ -19,7 +19,7 @@ namespace {
 // the exit the frame's `lw`s restore; v0 is the registrar's answer.
 u32 allocate_construct_register(Game &game, u32 self, u32 size, u32 ctor, u32 registrar) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 object = func_08A5BC20(game, size, 4u);
         call_address(game, ctor, {object});
         put(game, frame.at(0u), object);

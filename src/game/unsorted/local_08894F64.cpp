@@ -14,7 +14,7 @@ using namespace structured;
 // While object+0x18 is clear and 0x21 bytes or more are free (object+4 - object+0xC), appends the 32 unaligned bytes at source to the
 // buffer (object+0) and advances the count and the write pointer; flushes through 08894EC4 when under 0x20 bytes remain. 1 if copied.
 GT_FUNCTION(0x08894F64u, func_08894F64, Word, (Game &game, Ptr<Object_08894B70> object, u32 source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->f18 != 0u) return 0u;
     u32 copied = 0u;
     const u32 record = object->fC;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08894F64u, func_08894F64, Word, (Game &game, Ptr<Object_08894B70> 
 // Asks the object in holder[0] for a count (virtual 0x7C), passes it to 08C31A00(sink, count), then for each index fills a temporary
 // on the stack (virtual 0x84), hands it to 08C34248(sink, temporary) and destroys it. v0 is the last call's.
 GT_FUNCTION(0x08C34270u, func_08C34270, Word, (Game &game, Ptr<Object_08C32AFC>, Ptr<Object_08AA8F38> sink, Ptr<Object_08C34270_2> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C34270_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;

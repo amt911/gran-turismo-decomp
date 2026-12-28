@@ -14,7 +14,7 @@ namespace {
 // is odd) and then releases the counted object (counts at +4 and +8, each release at one calls its virtual +8 or +0xC).
 // v0 = the word at +0x1C after the call.
 u32 release_counted_and_dispatch(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 counted = word(game, self + 0x2Cu);
     if (counted != 0u) put(game, counted + 4u, word(game, counted + 4u) + 1u);
     const u32 size = word(game, self + 0x34u);

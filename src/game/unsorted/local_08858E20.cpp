@@ -19,7 +19,7 @@ namespace {
 
 // Registers the entries from begin to end in a table on self, building the holder, registrar and temporary objects.
 inline void register_table_a(Game &game, u32 self, u32 text, u32 begin, u32 end, u32 assertion) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(0u);
     const u32 block_slot = frame.at(4u);
     const u32 temporary = frame.at(8u);

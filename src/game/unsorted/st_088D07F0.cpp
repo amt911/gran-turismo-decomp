@@ -17,7 +17,7 @@ using namespace structured;
 // Splits the float argument against the period 0x088FB028(source) returns: a count (index, +1 above the period, -1 below zero) goes
 // to +0x10..+0x1C of the object (a0) and the wrapped value to the floats at +0 and +4. a1 = index, a2 = source, f12 = value.
 GT_FUNCTION(0x088D07F0u, func_088D07F0, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 index, u32 source, float value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 count = index;
     float wrapped = value;
     if (func_088FB028(game, source) < value) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088D0AB4u, func_088D0AB4, Word, (Game &game, Ptr<Object_0888C228_1
 
 // Returns 0x088D201C(a1) plus the float argument, in sixtieths, converted to thousandths (truncated).
 GT_FUNCTION(0x088D0C80u, func_088D0C80, Word, (Game &game, Ptr<Object_0888C228_1>, u32 a1, float ticks)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 base = func_088D201C(game, a1);
     const float thousandths = ticks / 60.0f * 1000.0f;
     return base + static_cast<u32>(gt::trunc_word(thousandths));
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088D0C80u, func_088D0C80, Word, (Game &game, Ptr<Object_0888C228_1
 // When the record (a0) is enabled (+0x34) and has entries (+0x2C): samples the last one of the object a2 (0x088FAE64, 0x088FB17C),
 // converts it with 0x088D0C80, runs 0x088D0934 with a3 if the byte at a1 is set, and stores the result at +0x140.
 GT_FUNCTION(0x088D1034u, func_088D1034, Void, (Game &game, Ptr<Object_0888C228_1> record, Ptr<u8> pointer, Ptr<Object_08898918_1> source, u32 extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (record->f34 == 0u) {
         return;
     }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x088D1034u, func_088D1034, Void, (Game &game, Ptr<Object_0888C228_1
 // Per-object state machine on holder->+0x54 (a0 = holder, a1 = passed on to 0x088D0F38, a2 = context, a3 = object used by the
 // angle helpers): counts the scene's active indices, turns three values of the list into angles and moves to the next state.
 GT_FUNCTION(0x088D13E0u, func_088D13E0, Void, (Game &game, Ptr<Object_0888C228_1> holder, u32 param, Ptr<Object_08865F04_2> context, Ptr<Object_08898918_1> object)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
 
     const Ptr<Object_088D13E0_scene> scene = func_088DCD28(game, context, param);
     const s32 count = signed_of(call_virtual(game, scene, 0x8Cu, {scene}).v0);

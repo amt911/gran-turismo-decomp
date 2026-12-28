@@ -26,7 +26,7 @@ void put_signed_byte(Runtime &rt, u32 address, s32 value) {
 // text, one byte per glyph, until the accumulated width passes 10.7; the four bytes -0x1E/-0x80/-0xA6/0 go where the run
 // overflowed and the run is handed to 0x08A4DB50(self's state, the transformed point, f12 = the width).
 GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Vector3> point, Ptr<s8> text, float arg12, float arg13, float arg14)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     constexpr float kZero = 0.0f;
     const auto trunc_w_s = [&](float value) { return static_cast<s32>(truncated_word(value)); };  // trunc.w.s
     if (arg13 <= kZero) return;  // c.le.s f13, f23 (unordered counts); bc1t: v0 stays the caller's

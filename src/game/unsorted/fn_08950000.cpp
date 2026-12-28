@@ -42,7 +42,7 @@ GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> 
 
 // 0x08951280 (a0 = dst, a1 = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = a1.
 GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> a0, Ptr<Object_089511BC_2> a1)) {
-    Frame frame(game, 0x230u);
+    GT_FRAME(0x230u);
     const u32 first = frame.at(0x110u);
     const u32 second = frame.at(0x20u);
     func_08958324(game, frame.at(0));
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> 
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
 GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, Ptr<Object_0893C2C0> s4, Ptr<Object_089511BC_2> s5, Ptr<Object_08948D04_1> s3, u32 a3)) {
-    Frame frame(game, 0x240);
+    GT_FRAME(0x240);
     const u32 s0 = a3 != 0u ? a3 : frame.at(0u);
     const u32 s2 = frame.at(0x20u);
     const u32 s1 = frame.at(0x110u);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, Ptr<Object_08951904> 
 
 // 0x08951914 (a0 = object): the halfword at +0 gets 1 through 0x089518F4, then a tail call of 0x08951904 sets the one at +2.
 GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<u16> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089518F4(game, a0, 1u);
     frame.close();
     func_08951904(game, pointer_cast<Object_08951904>(a0), 1u);
@@ -300,7 +300,7 @@ GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, Ptr<Object_08951944> 
 // Six factors (100 / (byte * 120), each capped at 1.0) go to the six-float table at 0x08CDE10C, then a set of
 // percentage/degree conversions from the same block, two tables filled through 0x08951944 and four tacho/pedal helpers.
 GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     constexpr u32 kConfig = 0x08CDE230u;
     constexpr u32 kFactors = 0x08CDE10Cu;
     const float seconds = float_of(0x42700000u);    // 120.0

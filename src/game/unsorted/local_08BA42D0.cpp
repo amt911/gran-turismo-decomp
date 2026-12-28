@@ -35,7 +35,7 @@ void release_record(Game &game, u32 record) {
 } // namespace
 
 GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> pair_value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088AFB34> first_block = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B1214(game, first_block);
     put(game, frame.at(8u), first_block);

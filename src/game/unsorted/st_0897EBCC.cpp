@@ -21,7 +21,7 @@ using namespace structured;
 // holder to 0x08A6D2D4 and releases both holders; mode 1 takes the slot pointer's virtual +0x0C into a frame string,
 // 0x0897E6A4 fills it and it is released. Any other mode leaves v0 = 1.
 GT_FUNCTION(0x0897FFA4u, func_0897FFA4, Word, (Game &game, u32 object, u32 a1, u32 mode, Ptr<Object_0897FFA4_3> pointer)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode == 0u) {
         const u32 slot = frame.at(0xCu);
         func_0897E844(game, slot, a1);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x0897FFA4u, func_0897FFA4, Word, (Game &game, u32 object, u32 a1, u
 // 0x08A87EEC into a frame holder and releases both holders; mode 1 takes the slot pointer's virtual +0x54 float into the
 // handle's +0x200 and releases the handle. Any other mode leaves v0 = 1.
 GT_FUNCTION(0x0898037Cu, func_0898037C, Word, (Game &game, u32 object, u32 a1, u32 mode, Ptr<Object_0898037C_3> pointer)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 slot = frame.at(4u);
         func_0897E844(game, slot, a1);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0898037Cu, func_0898037C, Word, (Game &game, u32 object, u32 a1, u
 // holder and releases both; mode 1 takes the slot pointer's virtual +0x0C into a frame string, 0x08B855E0 copies it to
 // self + 0x120, the mode byte goes at self + 0x1B4 and the string and holder are released. Any other mode leaves v0 = 1.
 GT_FUNCTION(0x0898071Cu, func_0898071C, Word, (Game &game, u32 object, u32 a1, u32 mode, Ptr<Object_0898071C_3> slot)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode == 0u) {
         const u32 value_slot = frame.at(0xCu);
         func_0897E844(game, value_slot, a1);

@@ -35,7 +35,7 @@ using namespace st_088F381C_r155;
 // Finds the wall segment of object a0 that the move from point a2 to point a3 crosses (x/z plane). For a hit, block a1
 // gets the segment's unit normal, -(normal . start) at +0xC, 0.5, 0.5, 0 and t0 is returned; otherwise -1.
 GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> self, Ptr<Object_088FA60C_1> out, Ptr<Object_088FA60C_2> origin, u32 target, u32 answer)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
 
     const u64 motion = func_08BAC270(game, target, origin);
     const Ptr<float> motion_low = static_cast<u32>(motion);

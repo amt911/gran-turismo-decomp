@@ -28,7 +28,7 @@ using namespace structured;
 // otherwise a Dictionary (0x08A813F4) receives one entry per node of the tree at object+0x3C, each keyed by the
 // node's member object and stored through the wrapper's +0xF0 and the dictionary's +0xA0. Returns result (a0).
 GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> result, Ptr<Object_08A54B50_1> object, Ptr<Object_08A54B50_2> description)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     if (object->f58 != 0u) {
         Ptr<u8> data = description->f1C;
         if (data == 0u) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
 // Initialiser (object): formats its title text through 0x08B85EB8 and the virtual +0x108, releases the text, takes a new handle
 // from 0x08A5261C, swaps it into +0x38, then registers two callbacks with 0x08BFD550 and 0x08B8A004.
 GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
     func_08B85EB8(game, text, 0x08CAF8D8u, frame.at(0x1u));
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> 
 // Initialiser (object): formats the title text and passes it to virtual +0x108, releases the text, takes a new handle from
 // 0x08A5261C and swaps it into +0x38, registers two callbacks and registers the two 8-byte pairs copied from 0x08C8EA64 and 0x08C8EA5C.
 GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
     func_08B85EB8(game, text, 0x08CAFB60u, frame.at(0x1u));
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> 
 // passes the handle, the call's two result words to 0x08A5D8D4 and releases the scratch slot. Otherwise v0 = 1.
 GT_FUNCTION(0x08A5DD38u, func_08A5DD38, Word, (Game &game, u32, u32 a1, u32 kind, Ptr<Object_08A5DD38_3> cell)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 scratch = frame.at(0u);
         if (kind == 1u) {
             func_08A5DCF8(game, scratch, a1);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A5DD38u, func_08A5DD38, Word, (Game &game, u32, u32 a1, u32 kind
 // Object initialiser for self: formats 0x08CB01F0 into a text on the frame, passes it to self's virtual +0x108,
 // releases the text's header, replaces the handle at self+0x38 with 0x08A76A94's result and registers the callbacks.
 GT_FUNCTION(0x08A61310u, func_08A61310, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted
     func_08B85EB8(game, text, 0x08CB01F0u, frame.at(1u));
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08A61310u, func_08A61310, Word, (Game &game, Ptr<Object_08808D54> 
 // Object initialiser for self: formats 0x08CB033C into a text on the frame, passes it to self's virtual +0x108,
 // releases the text's header, replaces the handle at self+0x38 and registers the callbacks on self.
 GT_FUNCTION(0x08A62010u, func_08A62010, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted
     func_08B85EB8(game, text, 0x08CB033Cu, frame.at(1u));

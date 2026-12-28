@@ -47,7 +47,7 @@ using namespace st_0881F5CC;
 // Asks up to two of the objects in the fourth argument's list (third argument: how many) for a value through virtual
 // +0x30, then runs 0x0881F5CC on the table named by the second argument, with the first argument as result and both values.
 GT_FUNCTION(0x0881F9E4u, MCarCollection_listup, Word, (Game &game, u32 result, u32 source, s32 count, Ptr<Object_0881F9E4_3> objects)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 first_value = 0u;
     if (count > 0) {
         const u32 object = objects->f0;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0881F9E4u, MCarCollection_listup, Word, (Game &game, u32 result, u
 // With at least three arguments (second argument) reads the three objects of the list (third argument) through virtuals
 // +0x3C, +0x50 (64-bit) and +0x54 (float), and hands the four words to 0x0881FB28 with the first answer as index.
 GT_FUNCTION(0x0881FCC0u, func_0881FCC0, Void, (Game &game, u32, s32 argument_count, Ptr<Object_0881FCC0_2> list)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argument_count < 3) return;
     u32 object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x0881FCC0u, func_0881FCC0, Void, (Game &game, u32, s32 argument_cou
 // Registers a script class's natives: builds the class object for name 0x08C99304, adds every (name, function) pair of
 // the table 0x08C87E34 to it, and hands it to the object that the argument (this) points at.
 GT_FUNCTION(0x0881FDECu, func_0881FDEC, Void, (Game &game, Ptr<Object_088175B8> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 name = frame.at(0u);
     const u32 object_slot = frame.at(4u);
     const u32 holder = frame.at(8u);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x0881FDECu, func_0881FDEC, Void, (Game &game, Ptr<Object_088175B8> 
 // Script call (result, argument count, arguments: float key, start, count): finds the key's row and assigns to the result
 // an array of `count` objects made from consecutive entries of the global table, starting at the row's base plus start.
 GT_FUNCTION(0x08820404u, func_08820404, Void, (Game &game, u32 result, s32 argument_count, Ptr<Object_08820404_2> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (argument_count < 3) return;
     u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08820404u, func_08820404, Void, (Game &game, u32 result, s32 argum
 // Like 0x08820404 (result, argument count, arguments: float key, start, count), but each element is made by 0x0884CC18
 // from a table entry and a number computed from that entry's two words.
 GT_FUNCTION(0x088205BCu, func_088205BC, Void, (Game &game, u32 result, s32 argument_count, Ptr<Object_088205BC_2> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (argument_count < 3) return;
     u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x088205BCu, func_088205BC, Void, (Game &game, u32 result, s32 argum
 // String "less than" of two objects: each is converted to a string (0x08A6C410, then virtual +0xC) and compared by
 // bytes, then by length. Returns 1 when the first sorts before the second.
 GT_FUNCTION(0x08821ADCu, func_08821ADC, Word, (Game &game, Ptr<Object_08808608> first_object, Ptr<Object_08808608> second_object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first_holder = frame.at(0xCu);
     const u32 second_holder = frame.at(4u);
     const u32 first_string = frame.at(0x10u);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08821ADCu, func_08821ADC, Word, (Game &game, Ptr<Object_08808608> 
 // Builds two script objects (names 0x08C99708 and 0x08C99730), attaches the second to the first, gives the first to the
 // object that the argument (this) points at, and keeps it in the global 0x08CE2B1C.
 GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 name = frame.at(0u);
     const u32 child_slot = frame.at(4u);
     const u32 list_name = frame.at(8u);

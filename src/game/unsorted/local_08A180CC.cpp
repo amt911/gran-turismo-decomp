@@ -17,7 +17,7 @@ using namespace structured;
 // +0xC = width - w1, +0x10 = h0, +0x14 = height - h1 (floats); func_08A17C80(self, a1, &x, &y), and self->+4 =
 // (width - x) / self->+0->+0xC when that count is positive, else 0.
 GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A17EBC(game, pointer_cast<Object_08A17EBC>(self), second, frame.at(8u), frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
     func_08A18088(game, self, second, frame.at(0u), frame.at(4u));
     const auto fit = [&](Ptr<u32> first_slot, Ptr<u32> second_slot, float limit, u32 &first, u32 &other) {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> 
 // the limit reached tail-calls 0x08BDAA80; each round picks a median pivot by key, splits with 0x08BDA6D8, recurses on
 // the upper part and continues on the lower.
 GT_FUNCTION(0x08BDABCCu, func_08BDABCC, Void, (Game &game, Ptr<Object_08BDABCC> first, Ptr<Object_08BDA4F0> last, u32 limit)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (signed_of(last - first) < 0x88) return;
     if (limit == 0u) {
         frame.close();

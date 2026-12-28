@@ -49,7 +49,7 @@ s32 trunc_w_s(float value) {
 // start into the next band and is what the s7 direction is scaled by, as in the asm.
 GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> self, float start, float end)) {
     constexpr float kStep = 5.0f;  // `lui $at, 0x40A0`
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
 
     float f20 = end - start;
     if (func_088D2C30(game, self->f4, 6u) == 0u) {

@@ -38,7 +38,7 @@ u32 dispatch_by_kind(Game &game, u32 kind, u32 p, u32 q, u32 final_callee) {
 // After func_08916A3C(self), every (key, value) of every group of the list (virtuals +0x8 count, +0xC item; a group's
 // +0xC key / +0x10 value) updates its cached node; the dirty flag +0x18 collects the nodes' +0x15.
 GT_FUNCTION(0x08916EFCu, func_08916EFC, Word, (Game &game, Ptr<Object_08916A3C> self, u32 source, Ptr<Object_08867D0C_1> flag, Ptr<Object_08867DE8_2> list)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(4u), source);
     put(game, frame.at(8u), flag);
     const Ptr<Object_08916AC0> prepared = func_08916A3C(game, self);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08916EFCu, func_08916EFC, Word, (Game &game, Ptr<Object_08916A3C> 
 GT_FUNCTION(0x08927550u, func_08927550, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> item, u32 argument)) {
     const u32 blocked = self->f1FCF;
     if (blocked != 0u) return blocked;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f1FB8 = item;
     func_08927148(game, self, item);
     const Ptr<Object_0891FC34_3> object = self->f1FA4;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08927550u, func_08927550, Word, (Game &game, Ptr<Object_0891FC34_3
 GT_FUNCTION(0x089699D8u, func_089699D8, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_08809BB0_1> item)) {
     u32 mode = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if ((self->fE0 & 0x10000u) == 0u) return 0u;
         if (item->f120 == 0u) return 0u;
         if (func_089AD60C(game, item) == 0u) return 0u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089699D8u, func_089699D8, Word, (Game &game, Ptr<Object_089699D8> 
 GT_FUNCTION(0x08B0C5C0u, func_08B0C5C0, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> first, u32 second, u32 low, u32 high)) {
     u32 object = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(first));
     }
     if (object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
@@ -125,13 +125,13 @@ GT_FUNCTION(0x08B0C5C0u, func_08B0C5C0, DoubleWord, (Game &game, Ptr<Object_08AC
 
 // Dispatches on kind to one source, then hands the result with p and q to 08C7A830; -9 when the result is negative.
 GT_FUNCTION(0x08B7780Cu, func_08B7780C, Word, (Game &game, u32 kind, u32 p, u32 q)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return dispatch_by_kind(game, kind, p, q, 0x08C7A830u);
 }
 
 // As 08B7780C, with 08C7A818 as the final callee.
 GT_FUNCTION(0x08B778B0u, func_08B778B0, Word, (Game &game, u32 kind, u32 p, u32 q)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return dispatch_by_kind(game, kind, p, q, 0x08C7A818u);
 }
 

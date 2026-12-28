@@ -20,7 +20,7 @@ using namespace structured;
 // For the entry `index` of `object`: when 0x088DAA8C(object) is below 0x088D9F80(object, index), says whether the entry's
 // words at +0x58 / +0x5C (8 bytes per entry) are not both zero; otherwise 1.
 GT_FUNCTION(0x088D6D58u, func_088D6D58, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 limit = signed_of(func_088D9F80(game, object));
     const s32 count = signed_of(func_088DAA8C(game, object));
     if (count >= limit) {
@@ -32,7 +32,7 @@ GT_FUNCTION(0x088D6D58u, func_088D6D58, Word, (Game &game, Ptr<Object_08865F04_2
 // Acts on the 760-byte record `index` of the object (0 when the index is out of range) and returns the record's flag byte +0x2B4.
 // A flagged record whose word +4 is 1 first stores the pair from 0x088D9C24 at +0x2D0 and clears the flag.
 GT_FUNCTION(0x088D6ECCu, func_088D6ECC, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(index) < 0 || signed_of(index) >= signed_of(func_088D9F80(game, object))) {
         return;
     }
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088D74DCu, func_088D74DC, Word, (Game &game, Ptr<Object_08865F04_2
     Ptr<Object_088DE24C_2> listener = 0u;
     u32 detail = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088DE24C_2> present = object->f5E8.f28.f2C.f4;
         if (present == 0u) {
             return 0u;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088D74DCu, func_088D74DC, Word, (Game &game, Ptr<Object_08865F04_2
 // 0x088D6A50 with the same three arguments.
 GT_FUNCTION(0x088D7560u, func_088D7560, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 second, Ptr<Object_08860AD8_2> third)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088E7E94> record = func_088D9B9C(game, object, second);
         if (record->f1C != 0u) return;
         const bool wanted = func_088E85C4(game, record) - 3u < 2u;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x088D7560u, func_088D7560, Void, (Game &game, Ptr<Object_08865F04_2
 // Four checks on the same object with the same flag (low byte of a1): 1 only when all of them agree.
 GT_FUNCTION(0x088D9B1Cu, func_088D9B1C, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088D8918(game, object, flag);
     func_088D9178(game, object, flag);
     func_088D9588(game, object, flag);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088D9B1Cu, func_088D9B1C, Void, (Game &game, Ptr<Object_08865F04_2
 // limit, 2 is always 1, any other 0.
 GT_FUNCTION(0x088D9D50u, func_088D9D50, Word, (Game &game, u32 a0)) {
     const u32 handler = a0 + 4u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 type = RaceParameter_complete_type(game, handler);
     if (type == 1u) {
         return RaceParameter_race_limit_minute(game, handler) == 0u ? 1u : 0u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088DA964u, func_088DA964, Word, (Game &game, Ptr<Object_08865F04_2
     u32 result = 0u;
     Ptr<Object_088F8924> found = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if ((result = func_088D9F80(game, object)) == 0u) return result;
         func_088E89E4(game, address_of(object->fC0->f0[index]));
         found = (result = func_088F8D58(game, word(game, object + 0x14Cu), index));
@@ -136,7 +136,7 @@ GT_FUNCTION(0x088DA964u, func_088DA964, Word, (Game &game, Ptr<Object_08865F04_2
 // Waits, in sleeps of 10000, until the 64-bit clock of 0x088D9C70 passes its value on entry plus `index` * 1000 (returns 0),
 // or until the counter at +2 of the record at object + 0x130 reaches its limit at +0x10 (returns 1).
 GT_FUNCTION(0x088DB810u, func_088DB810, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 start = func_088D9C70(game, object);
     const u64 deadline = start + static_cast<u64>(static_cast<s64>(signed_of(index * 1000u)));
     Ptr<Object_088DC180> record = word(game, object + 0x130u);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x088DB810u, func_088DB810, Word, (Game &game, Ptr<Object_08865F04_2
 // Services the object at +0x640. When it has something pending: either marks the record at +0x130 and raises +0x5BF / +0x5C4,
 // or hands the two words 0x088E48B0 wrote to the hook at +0x134 (virtual +0x3C); then 0x088E4910 closes it.
 GT_FUNCTION(0x088DBE80u, func_088DBE80, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088DE24C_2> source = object->f5E8.f28.f2C.f4;
     object->fB0 = 0u;
     if (func_088E48DC(game, source) == 0u) return;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x088DCBD4u, func_088DCBD4, Void, (Game &game, u32 first, u32 second
     }
     u32 handled = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         handled = func_088DC90C(game, owner, first);
     }
     if (handled == 0u) {
@@ -207,7 +207,7 @@ GT_FUNCTION(0x088DCEF4u, func_088DCEF4, Word, (Game &game, Ptr<Object_088DCEF4> 
     u32 target = 0u;
     Ptr<Object_08898918_1> found = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         record = object->fC0 + index * 760u;
         const u32 key = object->f14;
         target = object->f618;

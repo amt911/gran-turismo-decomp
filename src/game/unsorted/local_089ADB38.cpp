@@ -33,7 +33,7 @@ void return_value_066(Game &game, u32 slot, u32 result, u32 holder) {
 // Script property accessor for the flag byte at +0x200: mode 0 returns it in `slot` as an integer object, mode > 0
 // sets it from the first item's virtual +0x3C.
 GT_FUNCTION(0x089ADB38u, func_089ADB38, Void, (Game &game, u32 slot, u32 source, u32 mode, Ptr<Object_089ADB38_3> items)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 result = frame.at(0u);
     const u32 holder = frame.at(4u);
     if (mode == 0u) {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089ADB38u, func_089ADB38, Void, (Game &game, u32 slot, u32 source,
 // Script property accessor through 0x089775D8 / 0x08977610: mode 0 returns the value in `slot` as a float object,
 // mode > 0 sets it from the first item's virtual +0x54.
 GT_FUNCTION(0x089ADD40u, func_089ADD40, Void, (Game &game, u32 slot, u32 source, u32 mode, Ptr<Object_089ADD40_3> items)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 result = frame.at(0u);
     const u32 holder = frame.at(4u);
     if (mode == 0u) {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089ADD40u, func_089ADD40, Void, (Game &game, u32 slot, u32 source,
 // Script property accessor for the float at +0x170: mode 0 returns it in `slot` as a float object, mode > 0 sets it
 // from the first item's virtual +0x54.
 GT_FUNCTION(0x089ADE38u, func_089ADE38, Void, (Game &game, u32 slot, u32 source, u32 mode, Ptr<Object_089ADE38_3> items)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 result = frame.at(0u);
     const u32 holder = frame.at(4u);
     if (mode == 0u) {

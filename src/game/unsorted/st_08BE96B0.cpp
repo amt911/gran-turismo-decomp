@@ -20,7 +20,7 @@ GT_FUNCTION(0x08BEDE74u, func_08BEDE74, Void, (Game &game, Ptr<Object_089FD5AC> 
     const Ptr<Object_089FD5AC> list = a0;
     const u32 key = a1;
     const Ptr<Object_089613A8> extra = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BEDE24_1> next = list->f0;
     if (next == list) {
         return;

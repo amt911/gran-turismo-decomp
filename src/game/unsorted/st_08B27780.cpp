@@ -16,7 +16,7 @@ using namespace structured;
 // Clamps the three settings of the objects at self+0x40, +0x48 and +0x50 and stores them at +0x44 (at least 0x101), +0x4C (at least 1)
 // and +0x54 (highest used entry of the byte table + 1, at least 4). Returns 1 when that last value had to be raised to 4.
 GT_FUNCTION(0x08B27780u, func_08B27780, Void, (Game &game, Ptr<Object_08B272A0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
 
     s32 first = signed_of(func_08B26EB8(game, self->f40, 0x11Eu, 0xFu) + 1u);
     if (first < 0x101) first = 0x101;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B27780u, func_08B27780, Void, (Game &game, Ptr<Object_08B272A0> 
 // Returns 0 at the first failed check, else what 0x08B27AE8(self) returns.
 GT_FUNCTION(0x08B27C28u, func_08B27C28, Word, (Game &game, Ptr<Object_08B272A0> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08B27874(game, self, self->f64 + 6u);
 
     if ((result = func_08B278A0(game, self, self->f58, 1u)) == 0u) return result;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B27C28u, func_08B27C28, Word, (Game &game, Ptr<Object_08B272A0> 
 
 // Constructor: runs the base constructor 0x08B27250, sets the vtable 0x08CD9678 and clears the word at +0xA4.
 GT_FUNCTION(0x08B27F74u, func_08B27F74, Word, (Game &game, Ptr<Object_08B272A0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B27250(game, pointer_cast<Object_08B27198>(self));
     self->f0 = 0x08CD9678u;
     self->fA4 = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B27F74u, func_08B27F74, Word, (Game &game, Ptr<Object_08B272A0> 
 
 // Size bound for a block of at most 0x8000 bytes (second argument): built from that length and what 0x08B28068(a0, a1) returns.
 GT_FUNCTION(0x08B285C8u, func_08B285C8, Word, (Game &game, Ptr<Object_08B272A0> object, u32 length)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 limited = length > 0x8000u ? 0x8000u : length;
     const u32 value = func_08B28068(game, object, length);
     return (((value * 4u + 2u) / 3u + 1u + limited * 2u) * 2u) + limited;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B285C8u, func_08B285C8, Word, (Game &game, Ptr<Object_08B272A0> 
 
 // Keeps the four arguments after self (+0x68, +0x6C, +0x88, +0x8C) and passes them all on to 0x08B28768.
 GT_FUNCTION(0x08B28AA4u, func_08B28AA4, Word, (Game &game, Ptr<Object_08B272A0> self, Ptr<u8> first, u32 second, Ptr<u8> third, u32 fourth)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f8C = fourth;
     self->f68 = first;
     self->f6C = second;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B28AA4u, func_08B28AA4, Word, (Game &game, Ptr<Object_08B272A0> 
 // Runs 0x08B34880 and 0x08B28C04 on the object, then tail-calls 0x08B34B1C on it.
 GT_FUNCTION(0x08B28CD4u, func_08B28CD4, Void, (Game &game, Ptr<Object_08ACD404_1> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34880(game, object);
         func_08B28C04(game, object);
     }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B28CD4u, func_08B28CD4, Void, (Game &game, Ptr<Object_08ACD404_1
 // XORs the `length` bytes at `start` (a1, a2) in place with the 0x40-byte keystream of the cipher, from position key_offset (t0),
 // key half t1. Returns the stack address of the next keystream byte, or 0 for an empty range.
 GT_FUNCTION(0x08B296C8u, func_08B296C8, Word, (Game &game, Ptr<Object_08B2933C> self, Ptr<u8> start, u32 length, u32, u32 key_offset, u32 key_high)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 end = start + length;
     func_08B2933C(game, self, key_high << 26, (key_high << 26) | (key_offset >> 6), key_high >> 6);
     func_08B2936C(game, address_of(self->f0), frame.at(0u));
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08B296C8u, func_08B296C8, Word, (Game &game, Ptr<Object_08B2933C> 
 // XORs `length` bytes of `in` into `out` with the cipher keystream, from position t0, key half t1. Returns the stack address of the
 // next keystream byte, or 0 with no bytes.
 GT_FUNCTION(0x08B29CBCu, func_08B29CBC, Word, (Game &game, Ptr<Object_08B2933C> state, Ptr<u8> out, Ptr<u8> in, u32 length, u32 key_offset, u32 key_high)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 end = in + length;
     u32 index = key_offset & 0x3Fu;
     func_08B2933C(game, state, out, (key_high << 26) | (key_offset >> 6), key_high >> 6);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B2A370u, func_08B2A370, Void, (Game &game, u32 base, u32 high, P
 GT_FUNCTION(0x08B2A3ECu, func_08B2A3EC, Void, (Game &game, Ptr<u8> first, u32 second, Ptr<Object_08B1EDE8> third, u32 context, u32 extra)) {
     Ptr<Object_08C4FD6C_4> pair = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         pair = frame.at(0u);
         if (extra != 0u) {
             put(game, frame.at(0u), context);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08B2A3ECu, func_08B2A3EC, Void, (Game &game, Ptr<u8> first, u32 se
 // Appends: when limit (a1) has room for length (a3) + 8, copies `source` (a2) to self+8 and runs 0x08B2A438(self, length, extra, 0)
 // with two constants. Returns 1, or 0 when there is no room.
 GT_FUNCTION(0x08B2A594u, func_08B2A594, Word, (Game &game, Ptr<Object_08B2A438> self, u32 limit, Ptr<u8> source, u32 length, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (limit < length + 8u) {
         return 0u;
     }

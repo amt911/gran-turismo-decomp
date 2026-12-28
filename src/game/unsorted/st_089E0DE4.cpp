@@ -43,7 +43,7 @@ using namespace st_089E0DE4;
 
 // Lets `source` (virtual +8) fill a parser record on the stack whose output is a float, and stores that float at self+0x1E4.
 static void read_float_into_1E4_075(Game &game, u32 self, u32 source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = word(game, source);
     put(game, frame.at(0xCu), 0x08D74FDCu);  // the empty string
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089E0DE4u, func_089E0DE4, Void, (Game &game, Ptr<Object_089BE884> 
         return;
     }
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, object, 0x108u, {object, self + 0x130u, flag});
     }
     func_089E0768(game, self, object, flag, 0u, 1u, 0.0f, 0.0f);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089E0DE4u, func_089E0DE4, Void, (Game &game, Ptr<Object_089BE884> 
 // (self, out_x, out_y): writes the two halfwords at +0x12 / +0x14 of what 0x089E0570 returns for self as floats into the
 // non-null outputs; with nothing returned, 0x0896A35C fills them.
 GT_FUNCTION(0x089E0F48u, func_089E0F48, Word, (Game &game, Ptr<Object_089E0570_1> self, Ptr<float> out_x, Ptr<float> out_y)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_089E0570(game, frame.at(0u), self);
     const Ptr<Object_089E0F48_reference> reference = word(game, frame.at(0u));
     if (reference == 0u) {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089E0F48u, func_089E0F48, Word, (Game &game, Ptr<Object_089E0570_1
 // (self, a, b): under the lock 0x08CF55FC, builds an object from (a, b) with 0x089C4DE0, keeps it in the holder at
 // self+0x20C and sets the flag at self+0x224.
 GT_FUNCTION(0x089E1C08u, func_089E1C08, Void, (Game &game, Ptr<Object_089E1C08> self, u32 first, u32 second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, 0x08CF55FCu);
     func_089C4DE0(game, frame.at(0u), first, second);
     const u32 destination = self + 0x20Cu;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089E1C08u, func_089E1C08, Void, (Game &game, Ptr<Object_089E1C08> 
 // Property accessor (object, argument, mode, value): mode 0 stores into the holder `object` what 0x089DFA30 gives for the
 // instance of `argument`; mode 1 converts *value to a string (virtual +0xC) and hands it to 0x089E2F88. Others return 1.
 GT_FUNCTION(0x089E30BCu, func_089E30BC, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_089E30BC_3> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 0u && mode != 1u) {
         return 1u;
     }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089E30BCu, func_089E30BC, Word, (Game &game, u32 object, u32 sourc
 // Property accessor (object, argument, mode, value): mode 0 stores into the holder `object` what 0x089DFA38 gives for the
 // instance of `argument`; mode 1 converts *value to a string (virtual +0xC) and hands it to 0x089E3478. Others return 1.
 GT_FUNCTION(0x089E35ACu, func_089E35AC, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_089E35AC_3> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 0u && mode != 1u) {
         return 1u;
     }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x089E4854u, func_089E4854, Void, (Game &game, Ptr<Object_089E4558> 
 // Float computed for `self` from the limits of 0x089E4E3C / 0x089E55A8, the count of 0x089E4EC8 (negative: 0) and its
 // fields; unless bit 2 of +0x150 is set, the result is adjusted against those limits.
 GT_FUNCTION(0x089E55E4u, func_089E55E4, Float, (Game &game, Ptr<Object_089699D8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self))) < 0) {
         return 0.0f;
     }

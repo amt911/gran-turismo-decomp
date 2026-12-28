@@ -19,7 +19,7 @@ using namespace structured;
 // 0x08A3A9D0, stores that byte in it through 0x08A3A4A0 and destroys it. Returns 1.
 GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_08A3ACDC_3> holder)) {
     if (mode != 1u) return 1u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A3DE10u, func_08A3DE10, Word, (Game &game)) {
 // 0x08A92114 and calls 0x08B85EB8(0x08CF6848, 0x08C8E804, frame+1); mode 0 releases the object at 0x08CF6848-0xC
 // (unless it is the empty string) when 0x08B60804(word-4, -1) is not positive.
 GT_FUNCTION(0x08A3ED98u, func_08A3ED98, Void, (Game &game, u32 mode, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 1u) {
         if (mode != 0u || value != 0xFFFFu) return;
         const u32 word_value = word(game, 0x08CF6848u);

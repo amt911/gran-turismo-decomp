@@ -32,7 +32,7 @@ u32 ins(u32 base, u32 value, unsigned position, unsigned size) {
 // 0x0896BCAC: constructor — vtable, a 128.0f pair at +0x78, a name/descriptor call, a wide flag word at +0xE0 and the float
 // block at +0xA4..+0xDC; v0 is the +0xE0 word.
 GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<Object_0896BABC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089BB804(game, pointer_cast<Object_0896BA38>(self));
     self->f0 = 0x08CB92F8u;
     self->f38 = 0x08CB9530u;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<Object_0896BABC> 
 GT_FUNCTION(0x08983CE8u, func_08983CE8, Word, (Game &game, Ptr<Object_08983CE8> self, u32 arg1, u32 arg2, float in12, float in13, float in14, float in15)) {
     u32 result = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float high_x = in13 + in15;
     const float high_y = in12 + in14;
     const Ptr<Object_08A4CDD8> state = word(game, 0x08CF68E8u);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08983CE8u, func_08983CE8, Word, (Game &game, Ptr<Object_08983CE8> 
 // 0x0899DBA8: constructor — vtable, a flag word at +0x13C, float setup, four sub-objects and a two-float stack pair; v0 is
 // the +0x110 word it stores last.
 GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
     const u32 flags = ins(self->f13C | 3u, 0u, 2u, 5u);
     self->f0 = 0x08CCB5F8u;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> 
 // 0x089B6584: constructor — vtable, four zeroed sub-objects, a byte flag block at +0x138 and a two-float stack pair;
 // v0 is the +0x110 word it stores last.
 GT_FUNCTION(0x089B6584u, func_089B6584, Word, (Game &game, Ptr<Object_0896F9DC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B2068C> flags = self + 0x138u;
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
     self->f0 = 0x08CCAC10u;

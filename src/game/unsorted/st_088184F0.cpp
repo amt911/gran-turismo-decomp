@@ -30,7 +30,7 @@ using namespace structured;
 // at +0x14 through its vtable[0] and both are cleared; then 0x08A780B0 runs and 0x08A5BC54(object, 0x1C, 4) finishes.
 static void destroy_with_member_302(Game &game, u32 object, u32 vtable) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, object, vtable);
         const u32 member = word(game, object + 0x18u);
         if (member != 0u) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x088184F0u, func_088184F0, Void, (Game &game, Ptr<Object_08817A5C> 
 // Builds a string into the holder a0: for a mode a1 below 3, the one made from 0x08CF6ED8; otherwise 0x08B1B2F4 of what the
 // virtual +0x3C of the three objects held at a2 answers. The temporary holder is released.
 GT_FUNCTION(0x08818680u, MCalendar_dateToDay, Word, (Game &game, u32 destination, s32 mode, Ptr<u32> holders)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode < 3) {
         const u32 temporary = frame.at(0u);
         func_08A76AAC(game, temporary, 0x08CF6ED8u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0881A7ACu, func_0881A7AC, Word, (Game &game, Ptr<Object_0881A774> 
     const u32 bytes = count * 34u;
     Ptr<Object_0880D054_2> entries = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f14 = 0xFFFFFFFFu;
         object->f0[0u].f0 = count;
         object->f10 = 0xFFFFFFFFu;
@@ -94,14 +94,14 @@ GT_FUNCTION(0x0881A7ACu, func_0881A7AC, Word, (Game &game, Ptr<Object_0881A774> 
 
 // Address of the 34-byte entry of the table at a0+0x30 whose index 0x089301C4(a2, a3) gives.
 GT_FUNCTION(0x0881A880u, func_0881A880, Word, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, u32 a3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 index = func_089301C4(game, a2, a3);
     return object->f30 + index * 34u;
 }
 
 // Bit t1 of the high nibble of byte 2 + t0 of the entry that 0x0881A840 finds with the same arguments.
 GT_FUNCTION(0x0881A9CCu, CarCollection_get_flg, Word, (Game &game, Ptr<s32> a0, u32 a1, u32 a2, u32 a3, u32 offset, u32 bit)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 entry = func_0881A840(game, a0, a1, a2, a3);
     const u32 flags = u8_at(game, entry + offset + 2u) >> 4;
     return flags >> (bit & 31u) & 1u;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0881A9CCu, CarCollection_get_flg, Word, (Game &game, Ptr<s32> a0, 
 // Counts the cars of the 30 slots (8 bytes each, from a0+0x354) up to the first whose 64-bit car code is all ones.
 GT_FUNCTION(0x0881AF30u, CarCollection_get_car_count_favorite, Word, (Game &game, u32 a0)) {
     const u32 slots = a0 + 0x354u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 count = 0u;
     for (; count < 30u; ++count) {
         if (CarParameter_car_code(game, slots + count * 8u) == ~u64{0}) break;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0881AF30u, CarCollection_get_car_count_favorite, Word, (Game &game
 
 // Asks 0x0881B820 about the pair (a0, a1) in both orders and stores the answers at a2 and a3.
 GT_FUNCTION(0x0881B950u, func_0881B950, Void, (Game &game, Ptr<Object_0881A880> first, Ptr<Object_0881A880> second, Ptr<Object_0881B950_2> first_result, Ptr<Object_0881B950_3> second_result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     first_result->f0 = func_0881B820(game, first, second, 1u);
     second_result->f0 = func_0881B820(game, second, first, 1u);
 }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0881C378u, func_0881C378, Void, (Game &game, Ptr<Object_0881C378> 
 // With a count a2 above 0, formats into the holder a0 the favourite of the object at *a3, picked by the number that the text
 // of 0x0881BD98 stands for.
 GT_FUNCTION(0x0881E8E4u, MCarCollection_getFavoriteByIndex, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<Object_0881E8E4_3> object_pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 text_holder = frame.at(4u);
     func_0881BD98(game, text_holder, a1);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x0881E8E4u, MCarCollection_getFavoriteByIndex, Void, (Game &game, u
 // drops their weak references and tears 0x08CE2AE0 down. Anything else does nothing.
 GT_FUNCTION(0x088209A0u, func_088209A0, Word, (Game &game, u32 mode, u32 priority)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (mode == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
             func_08B28DCC(game, 0x08CE2AE0u);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x088209A0u, func_088209A0, Word, (Game &game, u32 mode, u32 priorit
 // Looks up the two objects for (a0, a1) and, when both exist, has 0x0899C764 build a value from them and a string made from
 // a0, hands it to the first and releases the temporaries.
 GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, u32 owner, u32 key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08809BB0_1> target = func_08820B14(game);
     const u32 source = func_08820AC0(game);  // the asm sets no argument here
     if (target == 0u || source == 0u) return;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, u32 owner, u32 key)) 
 // Resizes the 2-byte range a0 (begin, end at +0 / +4) around the position 0x088212D0(a1) gives, below the middle through
 // 0x08B8A828 and otherwise through 0x08B8AB38, then moves the range's length in bytes from a1 to its start.
 GT_FUNCTION(0x088219F8u, func_088219F8, Void, (Game &game, Ptr<Object_088219F8> range, Ptr<Object_088219F8_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 position = func_088212D0(game, address_of(source->f0));
     const Ptr<Object_088219F8_begin> begin = range->f0;
     const Ptr<u8> end = range->f4;

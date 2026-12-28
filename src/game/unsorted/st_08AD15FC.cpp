@@ -28,7 +28,7 @@ using namespace st_08AD15FC;
 // Copies the vector at a2 (x, y, z, 0) to the stack, calls 0x08B4A774(result, a0, vector) and stores the result's x, y, z
 // at a1 (+0, +4, +8). f2, f0, f1 end as the result's x, y, z (the registers the asm reloads last).
 GT_FUNCTION(0x08AD15FCu, func_08AD15FC, Void, (Game &game, Ptr<Object_08AD1518> a0, Ptr<Vector3> out, Ptr<Vector3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {31u, 0x24u}});
     const float x = source->x;
     const float y = source->y;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AD15FCu, func_08AD15FC, Void, (Game &game, Ptr<Object_08AD1518> 
 // a0 = object: clears its word +0x1C0, calls 0x08AD1528(object), then tail-calls 0x08AD1660(object).
 GT_FUNCTION(0x08AD1700u, func_08AD1700, Void, (Game &game, Ptr<Object_08AD1528> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         object->f1C0 = 0u;  // the call's delay slot
         func_08AD1528(game, object);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AD1700u, func_08AD1700, Void, (Game &game, Ptr<Object_08AD1528> 
 // a0 = this, a1 = a value: calls 0x08AD2060(this, value), then tail-calls 0x08C3DDB8(this + 0x2A4, value).
 GT_FUNCTION(0x08AD22D4u, func_08AD22D4, Void, (Game &game, Ptr<Object_08AD1518> self, Ptr<Object_08AD1BE4> value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         func_08AD2060(game, self, value);
     }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AD22D4u, func_08AD22D4, Void, (Game &game, Ptr<Object_08AD1518> 
 GT_FUNCTION(0x08AD384Cu, func_08AD384C, Void, (Game &game, Ptr<Object_08AC9240> self)) {
     Ptr<u32> member = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         func_08AD3638(game, self);
         member = address_of(self->f30.f0->f0[0u]);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AD3FE4u, func_08AD3FE4, Word, (Game &game, Ptr<Object_08AD3FE4> 
 // a0 = object: calls 0x08AD5358(object), then, when its flag byte at +0xC is set, frees the pointer at +0x4 and clears the
 // flag and the two words beside it.
 GT_FUNCTION(0x08AD5394u, func_08AD5394, Void, (Game &game, Ptr<Object_08AD5358> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08AD5358(game, self);
     const u32 owned = self->fC;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08AD5AC4u, func_08AD5AC4, Word, (Game &game, Ptr<Object_08AD5834> 
     const u32 handle = record->f0;
     if (signed_of(handle) < 0) return self + index * 16u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         record->f4 = func_08ADF258(game, handle, 0u, 1u);
     }

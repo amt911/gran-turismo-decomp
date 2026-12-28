@@ -51,7 +51,7 @@ void holder_vector_insert(Game &game, u32 vector, u32 position, u32 count, u32 v
     constexpr u32 kNoBytes = 0xFFFFFFF8u;
     constexpr s32 kHolderShift = 3;
     constexpr u32 kHolderSize = 8u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (count == 0u) return;  // v0 is left as it came in
     const u32 end = word(game, vector + 4u);
     if (static_cast<u32>((static_cast<s32>(word(game, vector + 8u) - end) >> kHolderShift)) < count) {

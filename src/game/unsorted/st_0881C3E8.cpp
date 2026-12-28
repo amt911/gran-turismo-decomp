@@ -40,7 +40,7 @@ static u32 construct_record_owner_004(Game &game, u32 object) {
     constexpr u32 vtable = 0x08CBE450u;
     constexpr u32 guard = 0x08D75128u;
     constexpr u32 entry = 0x08D75130u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A76ACC(game, object);
     put(game, object, vtable);
     const u32 record = static_cast<u32>(func_08B62344(game, 0x448u));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0881CBE8u, func_0881CBE8, Void, (Game &game, Ptr<Object_0881CAEC> 
 // For a positive count (argument 2): looks up a 64-bit id with argument 3 and returns in *argument 0 a boolean object,
 // false when the id is -1, else what 0x0881B758 answers for it.
 GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const u32 temporary = frame.at(8u);
     func_0881BD98(game, temporary, a1);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
 // For a positive count (argument 2): looks up a 64-bit id with argument 3 and returns in *argument 0 a boolean object,
 // false when the id is -1, else what 0x0881B9B4 answers for it.
 GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const u32 temporary = frame.at(8u);
     func_0881BD98(game, temporary, a1);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
 // For a positive count (argument 2): selects the 64-bit id looked up with argument 3, keeping it at +0x10 and its extra word
 // at +0xC of the owner, and returns in *argument 0 a boolean object: true only when 0x0881A8C0 accepts the id.
 GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const u32 temporary = frame.at(0xCu);
     func_0881BD98(game, temporary, a1);

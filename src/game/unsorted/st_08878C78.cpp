@@ -43,7 +43,7 @@ using namespace st_08878C78;
 // Script command on self (a0) with the argument list a1: the first argument is converted to a float, clamped to [0, 10]
 // and passed with self's first word to 0x0886B0EC.
 GT_FUNCTION(0x08878C78u, func_08878C78, Void, (Game &game, Ptr<Object_08878C78> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     func_08AB85F0(game, reader, arguments);
     const Ptr<u8> entry = func_08AB856C(game, reader);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08878C78u, func_08878C78, Void, (Game &game, Ptr<Object_08878C78> 
 // Script command on self (a0) with the argument list a1: with arguments present, builds a new 0x78-byte object from the
 // first two and hands it to the object in self's first word.
 GT_FUNCTION(0x08878EECu, func_08878EEC, Void, (Game &game, Ptr<Object_08878EEC> self, u32 arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 reader = frame.at(4u);
     func_08AB85F0(game, reader, arguments);
     const Ptr<Object_08838DA8_1> first = func_08AB856C(game, reader);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08878EECu, func_08878EEC, Void, (Game &game, Ptr<Object_08878EEC> 
 // Script command on self (a0) with the argument list a1: looks an object up by the second argument, converts it and, when
 // that succeeds, gives it the first argument through 0x0886F844.
 GT_FUNCTION(0x08878FF8u, func_08878FF8, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     func_08AB85F0(game, reader, arguments);
     func_08AB856C(game, reader);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08878FF8u, func_08878FF8, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command on self (a0) with the argument list a1: the first argument is an index, the second names an object; the
 // index is passed to 0x088852DC on that object's part 2.
 GT_FUNCTION(0x08879410u, func_08879410, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     func_08AB85F0(game, reader, arguments);
     const Ptr<s8> entry = func_08AB856C(game, reader);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08879410u, func_08879410, Void, (Game &game, Ptr<Object_088756F0> 
 
 // For a non-empty C string a1: 0x0886C798 builds a string from it for self (a0), 0x08876850 uses it and it is dropped.
 GT_FUNCTION(0x08879D98u, func_08879D98, Void, (Game &game, Ptr<Object_08875974> self, Ptr<s8> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (*source == 0) {
         return;
     }
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08879D98u, func_08879D98, Void, (Game &game, Ptr<Object_08875974> 
 // Script command on self (a0) with the argument list a1: finds an object by the second argument and calls 0x0887F7E8 on it
 // with a string made from the first.
 GT_FUNCTION(0x0887A400u, func_0887A400, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(8u);
     func_08AB85F0(game, reader, arguments);
     const u32 first = func_08AB856C(game, reader);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0887A400u, func_0887A400, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command on self (a0) with the argument list a1: makes a string from the first argument and passes it to
 // 0x0886B180 on the object in self's first word.
 GT_FUNCTION(0x0887A518u, func_0887A518, Void, (Game &game, Ptr<Object_0887A518> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(8u);
     func_08AB85F0(game, reader, arguments);
     const u32 key = func_08AB856C(game, reader);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0887A518u, func_0887A518, Void, (Game &game, Ptr<Object_0887A518> 
 // Script command on self (a0) with the argument list a1: finds an object by the second argument (null if it is empty) and
 // calls 0x0887EE68 on it with a string made from the first.
 GT_FUNCTION(0x0887A600u, func_0887A600, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(8u);
     func_08AB85F0(game, reader, arguments);
     const u32 first = func_08AB856C(game, reader);
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0887A600u, func_0887A600, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command on self (a0) with the argument list a1: finds the object named by 0x08CA0084 / 0x08CA0074 and calls
 // 0x0886DF08 on it with a string made from the first argument.
 GT_FUNCTION(0x0887A70Cu, func_0887A70C, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(8u);
     func_08AB85F0(game, reader, arguments);
     const u32 key = func_08AB856C(game, reader);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x0887A70Cu, func_0887A70C, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command on self (a0) with the argument list a1: finds the object named by 0x08CA0070 / 0x08CA0074 and calls
 // 0x0886EB48 on it with a string made from the first argument.
 GT_FUNCTION(0x0887A950u, func_0887A950, Void, (Game &game, Ptr<Object_088756F0> self, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 reader = frame.at(8u);
     func_08AB85F0(game, reader, arguments);
     const u32 key = func_08AB856C(game, reader);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x0887A950u, func_0887A950, Void, (Game &game, Ptr<Object_088756F0> 
 // +4, and the static object at 0x08D75400, set up on first use, to +8.
 GT_FUNCTION(0x0887C6ACu, func_0887C6AC, Word, (Game &game, Ptr<Object_0887C4B4> self, Ptr<Object_08854CAC> value)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CBFE88u;
     const Ptr<Object_0887C2BC> table = static_cast<u32>(func_08B62344(game, 0x368u));
     table->f0 = value;
@@ -255,7 +255,7 @@ GT_FUNCTION(0x0887C6ACu, func_0887C6AC, Word, (Game &game, Ptr<Object_0887C4B4> 
 // Returns 1 when 0x08B19E4C accepts each of the a1 floats at a2 for the entry of the same index that 0x08B196B8 looks up in
 // table a3 (through the object at a0 + 4); 0 at the first missing entry or rejected value.
 GT_FUNCTION(0x0887CCA8u, func_0887CCA8, Void, (Game &game, Ptr<Object_0887CCA8> self, s32 count, Ptr<float> values, Ptr<s8> table)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const u32 outer = frame.at(0xCu);
     const u32 holder = frame.at(0x18u);

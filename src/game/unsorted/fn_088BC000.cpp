@@ -22,7 +22,7 @@ GT_FUNCTION(0x088BC0BCu, func_088BC0BC, Word, (Game &game, Ptr<Object_088BBA00_1
 // Samples the curve of `self` for (mode, lane) from t in steps of 0.5 (at most 10 more samples) until the point has moved away from the first one,
 // writes the first point to `output` (if not null) and returns func_08B4A430 of the direction.
 GT_FUNCTION(0x088BC0C4u, func_088BC0C4, Float, (Game &game, Ptr<Object_088BBED4> self, u32 mode, u32 lane, Ptr<Vector3> output, float start)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const SavedAndReloaded saved(game, frame, {{31u, 0x70u}, {19u, 0x6Cu}, {18u, 0x68u}, {17u, 0x64u}, {16u, 0x60u}});
     const SavedFloats floats(game, frame, 0x80u, 6u);
     put(game, frame.at(0xCu), lane);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088BC0C4u, func_088BC0C4, Float, (Game &game, Ptr<Object_088BBED4>
 // with 5.6666; modes +0x0F/+0x6D tail-call 0x088BB704/0x088BB780 with that float and object=self+0x18; otherwise the +0x08
 // countdown and +0x0E kind add a bonus, and a nonzero +0x52 byte accepted by 0x088B1A18 adds byte * 0.33333f.
 GT_FUNCTION(0x088BC31Cu, func_088BC31C, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BC9A8> relative = address_of(self->f4);
     const Ptr<Object_088BB664_1> object = self->f18;
     const Ptr<Object_088BB57C> record = self->f24;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> 
     float answer_4 = 0.0f;
     float answer_3 = 0.0f;
     const Ptr<Object_088BC31C_scale_object> object = a0->f4;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float x = object->f6F4, y = object->f6F8;
     const float z = object->f6F0;
     const float a = object->f6CC, b = object->f6D0;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x088BCB80u, func_088BCB80, Float, (Game &game, Ptr<Object_088BC9A8>
 // v0 leaves this function as the original's: 1 on the flag path taken from the unset flag, 0 on the flag path taken from the set
 // one, and *(a0 + 8) on the position path.
 GT_FUNCTION(0x088BCC9Cu, func_088BCC9C, Void, (Game &game, Ptr<Object_088BBA00_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BB57C> state = object->f24;
     const u32 inside = state->f8;  // loaded in the jal's delay slot, so before the call
     const u32 count = func_088DA1C8(game, object->f4.f8, object->f4.fC) + 1u;
@@ -252,7 +252,7 @@ GT_FUNCTION(0x088BCC9Cu, func_088BCC9C, Void, (Game &game, Ptr<Object_088BBA00_1
 }
 
 GT_FUNCTION(0x088BCE94u, func_088BCE94, Float, (Game &game, Ptr<Object_088BBA00_1> follower, float speed)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088BB57C> info = follower->f24;
     const u32 iterator = frame.at(0u);
     func_088C50B8(game, iterator, follower->f1C, info->f10);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x088BCE94u, func_088BCE94, Float, (Game &game, Ptr<Object_088BBA00_
 // the five ids of the table 0x08C89DE0, keeps the one whose point is nearest to (f13, f14), then settles the answer from
 // the 9 / 8 / -1 fallbacks and a final distance check.
 GT_FUNCTION(0x088BDC24u, func_088BDC24, Word, (Game &game, Ptr<Object_088BBED4> self, u32 a1, float f0, float px, float py, float limit)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     put(game, frame.at(4u), 1u);
     put(game, frame.at(0xCu), a1);
     put_float(game, frame.at(0x10u), f0);
@@ -373,7 +373,7 @@ GT_FUNCTION(0x088BE834u, func_088BE834, Float, (Game &game, Ptr<Object_088BBA00_
 }
 
 GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_088BC9A8> pair_value = address_of(self->f4);  // s3: +0 the vehicle, +4 the world, +8 / +0xC the world table and index
     const Ptr<Object_088BB57C> state = self->f24;
     const Ptr<Object_088BB664_1> record = self->f18;
@@ -560,7 +560,7 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
 }
 
 GT_FUNCTION(0x088BF3BCu, func_088BF3BC, Void, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector3> key, Ptr<Object_088BC574_2> position)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     auto byte_at = [&](Ptr<u8> address) { return u32(*address); };
     float sum = 0.0f;
     Ptr<Object_088BB4B8_1> params = self->f14;
@@ -672,7 +672,7 @@ GT_FUNCTION(0x088BF94Cu, func_088BF94C, Void, (Game &game, u32 a0, Ptr<Object_08
 GT_FUNCTION(0x088BFA4Cu, func_088BFA4C, Void, (Game &game, Ptr<Object_088BBA00_1> self, u32 flag)) {
     const u32 flag_byte = flag & 0xFFu;
     const Ptr<Object_088BC9A8> object = address_of(self->f4);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088BB57C> unit = self->f24;
     s32 count = s16(unit->fC);
     if (count > 0) {
@@ -809,7 +809,7 @@ GT_FUNCTION(0x088BFA4Cu, func_088BFA4C, Void, (Game &game, Ptr<Object_088BBA00_1
 // the object whose byte +8 / +9 gate the band and the reaction. The first 0x088BF1FC call fills sp + 0xC (the source
 // point handed to both calls); the second fills sp + 4 (its x) and sp + 8 (its y).
 GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088BC574_2> position)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 point = frame.at(0xCu);   // three floats, filled by the first 0x088BF1FC call
     const u32 target = frame.at(4u);    // two floats, filled by the second
     const Ptr<Object_088BB57C> inner = self->f24;

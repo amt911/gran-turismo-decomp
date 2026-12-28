@@ -39,7 +39,7 @@ u32 move_holder_010(Game &game, u32 destination, u32 holder) {
 // Builds an array of integer objects from the signed halfwords at table+0x560 (their number at table+6), the table
 // coming from the context of `source`, and assigns the array to `destination`.
 GT_FUNCTION(0x088330DCu, MOrganizer_getCarBestOrderList, Word, (Game &game, u32 destination, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 context = script_context_010(game, frame.at(4u), source);
     const Ptr<Object_088936D4> member = func_0885EE58(game, context);
     const Ptr<Object_088330DC_table> table = func_08893768(game, member);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088330DCu, MOrganizer_getCarBestOrderList, Word, (Game &game, u32 
 
 // Stores in `destination` an integer object with what 0x088D698C reads for the context of `source`.
 GT_FUNCTION(0x08833FCCu, MOrganizer_getDriverDebugFlag, Word, (Game &game, u32 destination, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0881B068> context = script_context_010(game, frame.at(4u), source);
     func_0885EDF8(game, context);
     const u32 value = func_088D698C(game);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08833FCCu, MOrganizer_getDriverDebugFlag, Word, (Game &game, u32 d
 // Gives the bytes read, 0 for nothing to read, -1 for a failure.
 GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream, u32 lower, u32 span, Ptr<u8> flag)) {
     constexpr u32 failure = 0xFFFFFFFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (flag != 0u) *flag = 0u;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);

@@ -218,7 +218,7 @@ void mix_channel_into_row(Game &game, u32 slot, u32 row) {
 // The sound mixer thread: while the gate at 0x08D72E50 is zero it mixes 8 channels into one of two 16-row buffers and
 // queues it. `output` is the output object (its queue at +4). Returns 0.
 GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     // The loop state lives in the frame and is read back from there, as the original does after its calls.
     const u32 output_slot = frame.at(0u);
     const u32 pass_slot = frame.at(4u);

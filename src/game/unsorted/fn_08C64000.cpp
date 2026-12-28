@@ -20,7 +20,7 @@ using namespace structured;
 // character cache of the context's locale into a stack block, appends that to the string `target` and releases the text.
 // Returns the builder's pair.
 GT_FUNCTION(0x08C64D48u, func_08C64D48, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64D48_1> first, Ptr<Object_08C64D48_2> second, u32 flag, Ptr<Object_08C61C54_3> context, u32 scratch, u32 target)) {
-    Frame frame(game, 0x190u);
+    GT_FRAME(0x190u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x160u}, {17u, 0x164u}, {18u, 0x168u}, {19u, 0x16Cu}, {20u, 0x170u}, {21u, 0x174u}, {22u, 0x178u}, {23u, 0x17Cu},
                        {30u, 0x180u}, {31u, 0x184u}});
     VariableFrame stack(game, 0u);  // the alloca below the frame; its at() stays put when sp is lowered
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C65F04u, func_08C65F04, DoubleWord, (Game &game, Ptr<Object_08C5
                                                       u32 unused, u32 value_low, u32 value_high)) {
     const u32 international_byte = international & 0xFFu;
     const u32 fill_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill)));
-    Frame frame(game, 0x190u);
+    GT_FRAME(0x190u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x160u}, {17u, 0x164u}, {18u, 0x168u}, {19u, 0x16Cu}, {20u, 0x170u},
                                   {21u, 0x174u}, {22u, 0x178u}, {23u, 0x17Cu}, {30u, 0x180u}, {31u, 0x184u}});
     const u32 base = frame.at(0u);

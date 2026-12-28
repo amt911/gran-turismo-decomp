@@ -27,7 +27,7 @@ void release(Game &game, u32 chars, u32 allocator) {
 
 GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> self, u32 holder, u32, Ptr<Object_08A6D698_3> argument_value)) {
     constexpr u32 kRangeText = 0x08CB0740u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B8D750> text = address_of(self->f14);
     Ptr<Object_08A6D698_object> object = argument_value->f0;
     if (object == 0u) gt_core_null_object_check(game);

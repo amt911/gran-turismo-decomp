@@ -23,7 +23,7 @@ using namespace st_08811684;
 // Builds a call description on the frame (type 2 at +4, a1 as the first word, a2/a3/t0 as bytes at +5..+7, t1 at +8)
 // and passes it to 0x08818168 with a0 unchanged.
 GT_FUNCTION(0x08818264u, func_08818264, Void, (Game &game, Ptr<Object_08818264> self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(0u), a1);
     put8(game, frame.at(4u), 2u);
     put8(game, frame.at(5u), a2);

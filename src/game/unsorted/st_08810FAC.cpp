@@ -19,7 +19,7 @@ using namespace structured;
 // digit slots for the capped magnitude of a2, then tail-calls 0x089DB5CC(object, owner's block).
 GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<Object_0880E024_1> object, u32 raw_value, u32 other, s32 highest, s32 lowest)) {
     const s32 value = static_cast<s32>(raw_value);
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (object == 0u) return;
     const s32 digits = highest - lowest - 1;
     if (digits <= 0) {

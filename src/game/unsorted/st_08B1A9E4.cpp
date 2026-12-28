@@ -23,7 +23,7 @@ GT_FUNCTION(0x08B1A9E4u, func_08B1A9E4, Void, (Game &game)) {
     constexpr u32 kWalkedFlag = 0x08D68A2Fu;
     constexpr u32 kShutdownList = 0x08D773DCu;
     constexpr u32 kFinalizer = 0x08D68A28u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kShutdownLock);
     put8(game, kShutdownFlag, 1u);
     const u32 walked = u8_at(game, kWalkedFlag);

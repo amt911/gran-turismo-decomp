@@ -17,7 +17,7 @@ namespace {
 // before the 0x08A69D68 call, `sw s1, 0(sp)` in the delay slot of the 0x08A5D414 call (after 0x08A69D68), a0 of
 // 0x08A7C5C8 reloaded from sp+0x10, and a1 left as 0x08A7C5C8 left it at the 0x08A5B9EC release.
 void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 temporary = frame.at(8u);  // s0 = sp + 8
     const u32 slot = frame.at(4u);       // s4 = sp + 4
     put(game, frame.at(0x10u), self);  // sw a0, 0x10(sp)

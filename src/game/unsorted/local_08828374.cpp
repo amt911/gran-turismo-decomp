@@ -36,7 +36,7 @@ u32 move_holder(Game &game, u32 destination, u32 temporary) {
 // Handler of attribute personal_id: with a positive count (a2) sets it on the operation of context a1 from the object in the
 // slot at a3; otherwise reads the 64-bit id into the holder a0.
 GT_FUNCTION(0x08828374u, MRaceOperator_personal_id, Word, (Game &game, u32 output, u32 context, u32 count, u32 slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0885BBC8> operation = operation_target(game, frame.at(8u), context);
     if (static_cast<s32>(count) <= 0) {
         const u64 id = RaceOperator_personal_id(game, pointer_cast<Object_0885BBD8>(operation));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08828374u, MRaceOperator_personal_id, Word, (Game &game, u32 outpu
 // Handler of attribute game_condition of the operation of context a1: a2 == 0 reads it as text into the holder a0, otherwise
 // it is set by parsing the value a3.
 GT_FUNCTION(0x088285ACu, MRaceOperator_game_condition, Word, (Game &game, u32 output, u32 context, u32 is_set, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (is_set == 0u) {
         const Ptr<Object_0885BEA4> operation = operation_target(game, frame.at(0xCu), context);
         const Ptr<Object_08846374_1> condition = RaceOperator_game_condition(game, operation);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088285ACu, MRaceOperator_game_condition, Word, (Game &game, u32 ou
 // Handler of attribute gadget_condition of the operation of context a1: a2 == 0 reads it as text into the holder a0, otherwise
 // it is set by parsing the value a3.
 GT_FUNCTION(0x088286B8u, MRaceOperator_gadget_condition, Word, (Game &game, u32 output, u32 context, u32 is_set, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (is_set == 0u) {
         const Ptr<Object_0885BEC8> operation = operation_target(game, frame.at(0xCu), context);
         const u32 condition = RaceOperator_gadget_condition(game, operation);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088286B8u, MRaceOperator_gadget_condition, Word, (Game &game, u32 
 // Handler of attribute race_build_parameter of the operation of context a1: a positive a2 sets it from the value in the slot
 // at a3 (an empty slot clears it), otherwise it is read as text into the holder a0.
 GT_FUNCTION(0x088287C4u, MRaceOperator_race_build_parameter, Word, (Game &game, u32 output, u32 context, u32 count, Ptr<Object_088287C4_3> slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0885BEE0> operation = operation_target(game, frame.at(8u), context);
     if (static_cast<s32>(count) <= 0) {
         const Ptr<Object_08844478_1> parameter = RaceOperator_race_build_parameter(game, operation);

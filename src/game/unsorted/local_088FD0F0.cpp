@@ -32,7 +32,7 @@ u32 release_counted(Game &game, u32 control) {
 // self+0x10/+0x14 (releasing the old holder), resolves the member at 0x08C8A4E0 on the new object, and either calls it
 // directly or queues a 0x14-byte node on the owner; finally unlocks the owner and releases the holder twice.
 GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088D8B20_1> first, u32 second)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08BCCDE4> block = static_cast<u32>(func_08B62344(game, 0x548u));
     func_088FCA30(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
     block->f0 = 0x08CC51A8u;

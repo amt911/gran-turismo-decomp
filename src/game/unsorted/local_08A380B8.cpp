@@ -38,7 +38,7 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
 
 // Puts the vtable in the object, calls func_08A37DD0(1) and ends in func_08A780B0(object).
 GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<Object_08A37D58> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CD16E0u;
     func_08A37DD0(game, 1u);
     frame.close();
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<Object_08A37D58> 
 // Looks up entry `index`; when found, clamps the level by the floats at 0x08CB60B8 / BC, scales it by the one at 0x08CB60C0,
 // truncates it and calls func_08AE0EB0 with the given duration.
 GT_FUNCTION(0x08AE1044u, func_08AE1044, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float level, float duration)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, static_cast<s32>(index), 0x08C912F0u);
     if (found == 0u) return 0u;
     const float low = float_at(game, 0x08CB60B8u);

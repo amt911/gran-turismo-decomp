@@ -22,7 +22,7 @@ namespace {
 // the singleton 0x08D74FD0 comes back as v0, otherwise 0x08B60804(data - 4, -1) decides and, when that is not
 // positive, 0x08B8542C(block, sp) frees it.
 void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 token = word(game, self + 0x18u);
     const u32 base = word(game, holder);
     const u32 adjustment = word(game, self + 0x14u);

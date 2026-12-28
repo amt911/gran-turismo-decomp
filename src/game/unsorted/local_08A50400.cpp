@@ -29,7 +29,7 @@ void copy_blocks(Runtime &rt, u32 source, u32 target) {
 
 // Opens two resources named by templates on the stack, then builds the two objects that use them.
 GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> self)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 error = frame.at(0x00u);
     const u32 first_request = frame.at(0x04u);
     const u32 second_request = frame.at(0x30u);

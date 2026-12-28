@@ -157,7 +157,7 @@ GT_FUNCTION(0x0889779Cu, CarDriverParameter_get_controller_port, Word, (Game &ga
 // bytes, then hands the data to func_08896D94.
 GT_FUNCTION(0x0889793Cu, CarDriverParameter_set_default, Word, (Game &game, Ptr<Object_0889793C> self)) {
     const Ptr<Object_0889793C_block> block = self->f0;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     (void)gt_libc_memset(game, address_of(block->f0[0u]), 0u, 140u);
     (void)func_0894BEFC(game, address_of(block->f8C));
     const View<CarDriverParameterData> data(game.rt.memory(), block);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x0889793Cu, CarDriverParameter_set_default, Word, (Game &game, Ptr<
 
 // isHuman() -> boolean.
 GT_FUNCTION(0x0884D81Cu, MCarDriverParameter_isHuman, Void, (Game &game, u32 result, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 core = core_of_self(game, self, frame.at(0x4u));
     const u32 human = CarDriverParameter_is_human(game, core);
     return_bool(game, result, frame.at(0x0u), human);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0884D81Cu, MCarDriverParameter_isHuman, Void, (Game &game, u32 res
 // setAILevel(level), with at least one argument.
 GT_FUNCTION(0x0884D77Cu, MCarDriverParameter_setAILevel, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
     if (static_cast<s32>(argc) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 core = core_of_self(game, self, frame.at(0x0u));
     const u32 level = checked_int_argument(game, argv, 0u);
     CarDriverParameter_set_ai_level(game, core, level);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x0884D77Cu, MCarDriverParameter_setAILevel, Void, (Game &game, u32,
 // setPlayer(number), with at least one argument.
 GT_FUNCTION(0x0884D950u, MCarDriverParameter_setPlayer, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
     if (static_cast<s32>(argc) <= 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 core = core_of_self(game, self, frame.at(0x0u));
     const u32 number = checked_int_argument(game, argv, 0u);
     CarDriverParameter_set_player(game, core, number);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x0884D950u, MCarDriverParameter_setPlayer, Void, (Game &game, u32, 
 
 // setDefault().
 GT_FUNCTION(0x0884D9F0u, MCarDriverParameter_setDefault, Void, (Game &game, u32, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0889793C> core = core_of_self(game, self, frame.at(0x0u));
     CarDriverParameter_set_default(game, core);
 }

@@ -49,7 +49,7 @@ u32 register_block_016(Game &game, u32 output, u32 handle, u32 list_address, u32
 // If the byte at +0x300 of the looked-up data is set, registers a copy of the six words there and gives its handle to *a0.
 // Returns the new count, or 0 when nothing is registered.
 GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088A5D0C> converted = resolve_016(game, frame.at(4u), source);
     const Ptr<Object_0885046C_data> data = func_088A5D0C(game, converted);
     if (u8_at(game, data + 0x300u) == 0u) return 0u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
 GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> value)) {
     u32 visible;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 flags = self->fE0;
         if ((flags & 0x1000u) != 0u) {
             const Ptr<Object_0896D850_owner> owner = func_08965CE0(game, self);

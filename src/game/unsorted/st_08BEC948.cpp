@@ -51,7 +51,7 @@ using namespace st_08BEC948;
 // float pair the second returns into a stack holder, calls 0x08BE90D8(sp, sp+4), resets out from sp unless out == sp and
 // destroys the stack holder.
 GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> self, u32 out, Ptr<Object_08BEC948_2> pointer, u32, u32 a4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 prepared = func_08AA2A30(game, a4);
     const u32 member = self->f18;
     const u32 object = pointer->f0;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> 
 // the text). Returns the last node whose key is not above it, or the header if that node's key differs downwards or none is.
 GT_FUNCTION(0x08C00EB8u, func_08C00EB8, Word, (Game &game, Ptr<Object_08C00EB8> tree, Ptr<Object_08C00EB8_1> key)) {
     const Ptr<Object_08C00EB8_result> header = address_of(tree->f4);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C00EB8_result> node = tree->f4.f4;
     Ptr<Object_08C00EB8_result> best = header;
     if (node != 0u) {

@@ -23,7 +23,7 @@ using namespace structured;
 
 // Constructor: builds the printf sink base of `object` (a1, a2 go to it), then sets vtable 0x08CD1EF8, member a1 at +0x20 and byte a2 at +0x24.
 GT_FUNCTION(0x08A4DEC8u, func_08A4DEC8, Void, (Game &game, Ptr<Object_08A4DE78> object, Ptr<Object_08A4CDD8> member, u32 flag)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
     object->f0 = 0x08CD1EF8u;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A4DEC8u, func_08A4DEC8, Void, (Game &game, Ptr<Object_08A4DE78> 
 GT_FUNCTION(0x08A4F5C0u, func_08A4F5C0, DoubleWord, (Game &game, u32 character)) {
     const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s16>(character)));
     const u32 code = character & 0xFFFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 key = frame.at(6u);
     const u32 key_tail = u16_at(game, 0x08CDF648u);
     const u32 count = word(game, 0x08CDF56Cu);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A4DB50u, func_08A4DB50, Void, (Game &game, Ptr<Object_08A4CDD8> 
 
 // Constructor: builds the printf sink base of `object` (a1, a2 go to it), then sets vtable 0x08CD1EF8, member a1 at +0x20 and byte a2 at +0x24.
 GT_FUNCTION(0x08A4DE78u, func_08A4DE78, Word, (Game &game, Ptr<Object_08A4DE78> object, Ptr<Object_08A4CDD8> member, u32 flag)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
     object->f0 = 0x08CD1EF8u;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A4DE78u, func_08A4DE78, Word, (Game &game, Ptr<Object_08A4DE78> 
 // Builds the index of the record a0: allocates its two arrays (+8, +0xC), clears the entries, then adds every index of every
 // [from, to) row of the table at 0x08CDF570 (a1, a2 go to the builder). Returns 1, or 0 when an allocation or the builder fails.
 GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> record, u32 first_option, u32 second_option)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 cells = record->f12 * record->f10;
     const u32 block = static_cast<u32>(gt_libc_memalign(game, 0x10u, cells));
     record->f8 = block;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> 
 // Destroys the holder a0: after 0x08A4F6EC, drops the reference of its string (data pointer at +0, header of 0xC bytes before
 // it) and frees it when no reference is left. The static empty string at 0x08D75298 is left alone.
 GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A4F6EC(game, pointer_cast<Object_08A4F6EC>(holder));
     const Ptr<u8> data = holder->f0;
     const u32 header = data - 0xCu;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> 
 // returns the whole elements of a3 bytes read. The status at t1 is 0x80460007 without a stream, else 0.
 GT_FUNCTION(0x08A50038u, func_08A50038, Word,
             (Game &game, u32, Ptr<Object_08A50038_1> stream, Ptr<Object_0880D054_2> destination, u32 element_size, u32 element_count, Ptr<u32> status)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     *status = 0x80460007u;
     if (stream == 0u) return 0u;
     u32 amount = element_size * element_count;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A50038u, func_08A50038, Word,
 // Passes {a2, a3 * t0} for the handle a1 to 0x08B0C650 and returns its result in elements of a3 bytes. The status at t1 is
 // 0x80460007 without a handle, else 0.
 GT_FUNCTION(0x08A501E4u, func_08A501E4, Word, (Game &game, u32, u32 handle, u32 buffer, u32 element_size, u32 element_count, Ptr<u32> status)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     *status = 0x80460007u;
     if (handle == 0u) return 0u;
     put(game, frame.at(0u), buffer);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A501E4u, func_08A501E4, Word, (Game &game, u32, u32 handle, u32 
 // Refreshes the state a0 from sub-object a1 and key a2: reports the pair from 0x08A50634 when it differs from the cached one
 // (+0x84, +0x88), and announces the value of 0x08A50328 when it differs from the one at +0x8C.
 GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> state, Ptr<Object_08A50288> sub, Ptr<Object_08A4F750_1> key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A50634(game, sub, pointer_cast<Object_08A50634_1>(key), frame.at(0u), frame.at(4u));
     const u32 first = word(game, frame.at(0u));
     const bool first_changed = state->f84 != first;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
     const float right = f2, bottom = f3;
     const float u_left = f4, v_top = f5;
     const float u_right = f6, v_bottom = f7;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 positions = frame.at(0u);
     const u32 coordinates = frame.at(0x20u);
     const Ptr<Object_08A50CF4_renderer> renderer = word(game, 0x08CF68E8u);
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
 // Resets the object a0: clears its fields up to +0x2F (the halfword at +0x1C becomes 0x400), runs 0x08B28D34 on the member at
 // +0x30 and clears the bytes +0x5C and +0x5D.
 GT_FUNCTION(0x08A50EC0u, func_08A50EC0, Void, (Game &game, Ptr<Object_08A50EC0> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;

@@ -40,7 +40,7 @@ GT_FUNCTION(0x088EFA1Cu, func_088EFA1C, Word, (Game &game, Ptr<Object_088DB5CC_1
     constexpr u32 kDefaultBlock = 0x08CDD650u;
     constexpr u32 kRecordFunctor = 0x088F12E0u;
     constexpr u32 kPairFunctor = 0x088F0F08u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     self->fC8 = 8u;
     self->fC9 = 0u;
     self->fCA = 0u;

@@ -17,7 +17,7 @@ namespace {
 // 0x3C) plus the other's (+8) against the size (virtual 0xD8) of the one at sp+8 built by 0x08A76ABC, and hands the slice (virtual
 // 0xDC at the start) to the builder 0x08A71E70 makes; the result (0 when the start is past the end) goes into the destination.
 GT_FUNCTION(0x08A7210Cu, adhoc_init_26E364_write, Word, (Game &game, u32 destination, u32 name, u32 mode, Ptr<Object_08A7210C_3> pair_value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode != 3u) {
         return 3u;
     }

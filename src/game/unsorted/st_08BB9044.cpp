@@ -42,7 +42,7 @@ using namespace st_08BB9044;
 // The body of 08BFC1A0 and 08C157C4: two chained member calls from self, a string built from the second one's temporary,
 // assigned to the output; both temporaries are released.
 static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 holder) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = word(game, self + 0x18u);
     const u32 object = word(game, holder);
     const u32 function = word(game, self + 0x14u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, Ptr<Object_08C053E8> 
     u32 second_receiver;
     u32 second_target;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         first_result = func_08AA2A30(game, arg);
         value = func_08AA2898(game, arg + 4u);
         const u32 adjust = binding->f18;

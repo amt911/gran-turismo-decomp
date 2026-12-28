@@ -19,7 +19,7 @@ namespace {
 // Shared by the vtable constructors: build the base, set the vtable, then call the member at +0x14.
 u32 ctor_member_tail(Game &game, u32 self, u32 first, u32 vtable, void (*base)(Game &, u32, u32),
                      u32 (*tail)(Game &, u32, u32), u32 second) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     base(game, self, first);
     put(game, self, vtable);
     frame.close();
@@ -29,7 +29,7 @@ u32 ctor_member_tail(Game &game, u32 self, u32 first, u32 vtable, void (*base)(G
 // Same, for the base that takes only the object.
 u32 ctor_member_tail(Game &game, u32 self, u32 vtable, void (*base)(Game &, u32),
                      u32 (*tail)(Game &, u32, u32), u32 second) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     base(game, self);
     put(game, self, vtable);
     frame.close();
@@ -58,7 +58,7 @@ u32 vla_fill(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, u32, u32, u32)) 
 
 // Calls the holder's object virtual slot and stores the two result words at +0x18 / +0x1C of `self`.
 u32 store_pair_from_virtual(Game &game, u32 self, u32 holder, u32 message, u32 slot) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual(game, object, slot, {object});

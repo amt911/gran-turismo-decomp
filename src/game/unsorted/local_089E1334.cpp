@@ -13,7 +13,7 @@ namespace {
 // Reads a holder's object, calls its virtual method at slot 0x54, writes the returned float into two
 // frames and applies two modes to the object.
 void write_float_pair(Game &game, u32 source, u32 count, u32 holder, u32 first_mode, u32 second_mode) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
     func_089E1104(game, frame.at(0u), source);
     const u32 object = word(game, holder);

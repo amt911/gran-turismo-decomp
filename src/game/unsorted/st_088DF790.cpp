@@ -19,7 +19,7 @@ using namespace structured;
 // Calls 0x088D390C(owner->+0x61C, &first, &second, 6) with floats f12 = the f12 argument and f13 = 0, then
 // 0x088E7894(self, a1, &first, &second) with float f12 = the f13 argument.
 GT_FUNCTION(0x088E798Cu, func_088E798C, Void, (Game &game, Ptr<Object_088E7790> self, u32 value, float f0, float weight)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08865F04_2> owner = self->f0;
     func_088D390C(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), frame.at(0u), frame.at(0xCu), 6u, f0, 0.0f);
     func_088E7894(game, self, value, frame.at(0u), frame.at(0xCu), weight);
@@ -29,7 +29,7 @@ GT_FUNCTION(0x088E798Cu, func_088E798C, Void, (Game &game, Ptr<Object_088E7790> 
 // (`owner` zero: clears +0x2C4 / +0xC, calls the old owner's virtual +0xD0, resets through 0x088E7EBC and 0x088E8A44),
 // then resets the state block and the record at +0x2E4; returns 1 (0 when attach finds it busy).
 GT_FUNCTION(0x088E8A84u, func_088E8A84, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088A3710> owner)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 attached;
     if (owner != 0u) {
         if (self->f11 != 0u) {

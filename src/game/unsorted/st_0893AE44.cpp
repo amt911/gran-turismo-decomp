@@ -34,7 +34,7 @@ GT_FUNCTION(0x0893AEF8u, func_0893AEF8, Void, (Game &game, Ptr<Car> a0)) {
 
 // this: if 0x0893ECA4(this) is nonzero, returns trunc(word(this+8)->+0x77C * 8 + 0.5), else 0.
 GT_FUNCTION(0x08940154u, func_08940154, Word, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 ok = func_0893ECA4(game, self);
     u32 result = 0u;
     if (ok != 0u) {
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08940154u, func_08940154, Word, (Game &game, Ptr<Car> self)) {
 // (object, source): copies the byte at source+8 into word(object+8)+8, then decides a state byte at +9 from 0x0894D050(word(object))
 // and the signed byte at source+0xA, and a mode byte at +6 from the signed byte at source+5.
 GT_FUNCTION(0x08940290u, func_08940290, Void, (Game &game, Ptr<Car> a0, Ptr<Object_08940218_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<CarState> owner = a0->state;
     owner->f8 = source->f8;
     const s32 index = source->fA;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08940290u, func_08940290, Void, (Game &game, Ptr<Car> a0, Ptr<Obje
 // (self, record): maps the signed byte at record+4 to a mode, calls 0x089525D4(self, mode), then stores the byte at record+0xD
 // into word(self+8)+0xB and returns it.
 GT_FUNCTION(0x0894052Cu, func_0894052C, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 kind = record->f4;
     u32 mode = 1u;
     if (kind == 2) {

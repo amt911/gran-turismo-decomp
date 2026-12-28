@@ -33,7 +33,7 @@ u32 assign_bool_582(Game &game, u32 target, u32 slot, u32 value) {
 
 // Writes the path's name (mode 0) or passes it to the owner object (mode 1); source is forwarded to the name lookup.
 GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_08A09274_3> args)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const auto release = [&](u32 data) {
         if (data - 0xCu != 0x08D74FD0u) {
             if (s32(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, data - 0xCu);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, 
 // Takes the settings record reached from the object, refreshes it when its byte +4 is set, and stores the value of
 // 0x08B327AC(0x08D69170, 0) as a boolean object in the holder `object`.
 GT_FUNCTION(0x08A2B5DCu, MSystemUtility_disconnectAdHoc, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B0980C> owner = func_08B0979C(game);
     const Ptr<Object_08B2F44C> record = func_08B09A04(game, owner);
     if (record->f4 != 0u) func_08B3027C(game, record);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A2B5DCu, MSystemUtility_disconnectAdHoc, Word, (Game &game, u32 
 // Stores a boolean object in the holder target. With mode (a2) 1 the value is looked up by the key that the object in the
 // holder holder gives (virtual +0x3C), otherwise by key 0.
 GT_FUNCTION(0x08A2F1C8u, MPDINetwork_isInitializedCommunicator, Word, (Game &game, u32 target, u32, u32 mode, Ptr<Object_08A2F1C8_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 key = 0u;
     u32 slot = frame.at(0u);
     if (mode == 1u) {
@@ -93,14 +93,14 @@ GT_FUNCTION(0x08A2F1C8u, MPDINetwork_isInitializedCommunicator, Word, (Game &gam
 
 // Stores byte +6 of the singleton's settings record as a boolean object in the holder a0.
 GT_FUNCTION(0x08A30918u, MPDINetwork_isAdHocMatchingEntryOpen, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A30918_record> record = func_08B09A04(game, word(game, 0x08CF6648u));
     return assign_bool_582(game, target, frame.at(0u), record->f6);
 }
 
 // Stores the value of 0x08B31AB4(0x08D69170) as a boolean object in the holder a0.
 GT_FUNCTION(0x08A30D5Cu, MNetworkInterface_isUp, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 value = func_08B31AB4(game, 0x08D69170u);
     return assign_bool_582(game, target, frame.at(0u), value);
 }

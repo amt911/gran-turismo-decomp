@@ -14,7 +14,7 @@ enum class PairOrder { UnsignedLess, UnsignedGreater, SignedLess, SignedGreater 
 
 // `inverted`: the asm's bool is 0 when the comparison holds and 1 otherwise (a1 = 0 on the `less` branch).
 u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 assert_text, u32 slot, PairOrder order, bool inverted = false) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 low = word(game, pair_value + 0x18u);
     const u32 high = word(game, pair_value + 0x1Cu);
     const u32 object = word(game, holder_ref);

@@ -23,7 +23,7 @@ namespace {
 // (+0x18) to its neighbour's against the 2D point of `probe`; a hit adds a correction to body + 0x1C, the last case also marking
 // the record. Returns 0.
 GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4> probe, Ptr<Object_088AB42C> body)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     u32 entry = probe + 0x10u;
     const s32 shift = probe->fC;
     if (shift < 0) entry += static_cast<u32>(shift) << 4;

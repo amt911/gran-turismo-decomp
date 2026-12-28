@@ -24,7 +24,7 @@ u32 insert_bits(u32 target, u32 source, unsigned pos, unsigned size) {
 // set to 2), the vtable 0x08CCC078 at +0x38, the floats 0.1 and 10.0 at +0x124/+0x128, two zeroed 12-byte records at +0x158,
 // the word pair from 0x08C8C260 at +0x170/+0x174, 1.0 at +0x178, then 0x08A76AA0(+0x180) and 0x089D8A54(+0x184).
 GT_FUNCTION(0x08998560u, func_08998560, Void, (Game &game, Ptr<Object_089699D8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089946BC(game, pointer_cast<Object_08994660>(self));
     self->f0 = 0x08CCBE20u;
     // ins a0, zero, 0, 3 then ins a0, v1(=2), 3, 2

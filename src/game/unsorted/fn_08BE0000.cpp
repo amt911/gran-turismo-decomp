@@ -138,7 +138,7 @@ GT_FUNCTION(0x08BE1528u, func_08BE1528, Void, (Game &game, Ptr<Object_08BE1528> 
 
 // Destroys the members of the object: releases its shared and weak blocks, frees its text, then resets its vtable.
 GT_FUNCTION(0x08BE1AD4u, func_08BE1AD4, Word, (Game &game, Ptr<Object_08BE0828_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CC68D0u;
     const u32 first = object->f68;
     if (first != 0u) release_block(game, first);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08BE1AD4u, func_08BE1AD4, Word, (Game &game, Ptr<Object_08BE0828_2
 // Destructor of `self`: releases its shared blocks, its text (at +0x50, unless it is the empty one) and its weak block (+0x24),
 // then calls 0x08B64654 on it.
 GT_FUNCTION(0x08BE1DA4u, func_08BE1DA4, Void, (Game &game, Ptr<Object_08BE0828_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC68D0u;
     release_block(game, self->f68);
     const u32 text = self->f50.f0;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08BE3BC0u, func_08BE3BC0, Word, (Game &game, Ptr<Object_08BE3BC0> 
 // with the amount at +0x18, moves the amount from the node's +0x18 to its +0x14, and links the record in as the node's new first entry
 // (the node's list head at +0, and the record's owner at +0x10). v0 is the record, or 0 when the allocation failed.
 GT_FUNCTION(0x08BE3BD0u, func_08BE3BD0, Word, (Game &game, Ptr<Object_08BE3BD0>, Ptr<Object_08BE3BD0_1> node, u32 amount)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BE3BD0_1> record = static_cast<u32>(func_08B62344(game, 0x1Cu));
     if (record != 0u) {
         record->f18 = amount;

@@ -16,7 +16,7 @@ using namespace structured;
 // (object, value): when 0x08B3F910(object, value) is non-zero returns 0x08B3F964(object, value, 4); else returns 1 when
 // 0x08B36170(object+4, value+4, 4) is zero, else 0.
 GT_FUNCTION(0x08B3F980u, func_08B3F980, Word, (Game &game, Ptr<Object_08B3F7CC> object, Ptr<Object_08838DA8_1> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_08B3F910(game, object) != 0u) {
         return func_08B3F964(game, object, pointer_cast<Object_08B3F964_1>(value));
     }
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B40B7Cu, func_08B40B7C, Void, (Game &game, Ptr<Object_08B40B7C> 
 // object at self+0xB0 (plus the record's +0x18 pair) into self+0x920; a zero flag byte at record+0x20 stores -1 at
 // self+0xBC instead. The flag byte is copied to self+0xB9 and returned (0x28 when the mode differs).
 GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> self, u32 a1, u32 a2, Ptr<Object_08B40C48_3> record, u32 mode, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 0x28u) return;
     if (record->f20 == 0u) {
         self->fBC = 0xFFFFFFFFu;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> 
 // the stamp and calls 0x08B426A8(self, virtual +0x94 of self, record, 1) and 0x08B47ACC(record).
 GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
     const u32 mode = a1 & 0xFFu;
-    Frame frame(game, 0x550u);
+    GT_FRAME(0x550u);
     const Ptr<Object_08B46270> source = self->fB0;
     const GuestResult both = call_virtual(game, source, 0x1Cu, {source});
     const u32 stamp_low = both.v0;

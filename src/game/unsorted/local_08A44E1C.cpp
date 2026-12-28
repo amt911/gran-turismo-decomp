@@ -15,7 +15,7 @@ namespace {
 // Makes a bool object in `output`: whether the record equals the record in *other_slot (sizes by method 0xD8, bytes by 0xDC),
 // or, with when_different, whether they differ. The methods get as second argument what the call before left in a1.
 u32 compare_records_091(Game &game, u32 record, u32 output, u32 other_slot, bool when_different) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const GuestResult size = call_virtual(game, record, 0xD8u, {record, output});
     u32 leftover = size.a1;
     u32 other = word(game, other_slot);

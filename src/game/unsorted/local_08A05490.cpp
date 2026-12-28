@@ -14,7 +14,7 @@ using namespace structured;
 namespace {
 
 u32 assign_records(Game &game, u32 self, u32 source, u32 member) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 offset = 0u;
     for (s32 index = 0; index < static_cast<s32>(call_virtual(game, self, 0x1C8u, {self}).v0); ++index) {
         const u32 slot = word(game, self + 0xA8u) + offset + member;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A05640u, func_08A05640, Word, (Game &game, Ptr<Object_08A05490> 
 // 1 when entry `first` sorts before entry `second`. Same owner: signed words at +0x28, then unsigned words at +0. Different
 // owners: the owners' bounds, top then left; on a tie the entries' own bounds, then the words at +0. NaN falls through.
 GT_FUNCTION(0x08A15BA8u, func_08A15BA8, Word, (Game &game, Ptr<Object_08A15534>, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 owner_first = func_08965CE0(game, first->f0);
     const u32 owner_second = func_08965CE0(game, second->f0);
     if (owner_first == owner_second) {

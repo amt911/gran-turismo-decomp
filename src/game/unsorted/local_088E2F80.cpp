@@ -94,7 +94,7 @@ void destroy_array(Game &game, u32 self) {
 }
 
 void destroy_object(Game &game, u32 self) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_088D9B1C(game, self, 1u);
     func_088D7214(game, self, 1u);
     {
@@ -287,7 +287,7 @@ GT_FUNCTION(0x088E379Cu, func_088E379C, Void, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_08A76330_1> source)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     constexpr u32 kEmptyText = 0x08CF6FDCu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 quoted = frame.at(4u);      // copy of a quoted token
     const u32 identifier = frame.at(8u);  // copy of an identifier token
     const u32 current = frame.at(0xCu);   // the token being built

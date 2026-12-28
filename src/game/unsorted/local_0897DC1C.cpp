@@ -13,7 +13,7 @@ namespace {
 // Combines the two member values of a holder when mode is 2 and calls finish with them.
 // source goes to func_0897DB50, mode is the selector, holder points at the two member pointers.
 u32 combine_member_floats(Game &game, u32 source, u32 mode, u32 holder, u32 finish) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(0u);
     if (mode != 2u) return 2u;
     func_0897DB50(game, slot, source);

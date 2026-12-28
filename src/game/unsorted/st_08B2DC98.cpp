@@ -19,7 +19,7 @@ using namespace structured;
 // Calls 0x08C7A888 then 0x08C7A8A8 (a0 = first result); stores the mask a1 at 0x08D68D5C and bumps 0x08D68D60 when bits
 // 16..19 are set. Calls the callback (+8) of every list entry at 0x08D773F8 with (a0 = mask, a1 = object+0xC). Returns 0.
 GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 answer = call_address(game, 0x08C7A888u, {a0, mask}).v0;
     const u32 result = answer;
     put(game, 0x08D68D5Cu, mask);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
 // Packs the six halfwords of the record at a0 into an 8-byte stack buffer (a halfword, five bytes, a zero byte) and
 // calls 0x08B1B668(buffer, ...), whose result it returns.
 GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2DE94> record)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     const u32 last = record->fA;
     const u32 first = record->f0;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2
 // would-block/error/flag, else fills the buffer and dispatches complete messages through vtable +0xB0.
 GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 header = frame.at(8u);
     const u32 size_word = frame.at(4u);
     const Ptr<Object_0880D054_2> buffer = self + 0x8Du;

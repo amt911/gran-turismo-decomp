@@ -30,7 +30,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> a0)) {
     constexpr float kSixty = 60.0f;
     constexpr float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
     constexpr float kTick = std::bit_cast<float>(0x38DBC304u);
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Ptr<Car> self = a0;  // s3
     const Ptr<CarState> obj = self->state;  // s0
     const Ptr<CarRecord> owner0 = self->record;

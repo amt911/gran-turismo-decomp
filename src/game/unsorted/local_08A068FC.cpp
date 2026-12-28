@@ -18,7 +18,7 @@ namespace {
 // 0x0896418C sub-copies), else through 0x08C11600. The frame's record is destroyed by 0x089D6684.
 u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
     float kept_f0 = 0.0f;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (static_cast<s32>(index) >= 0) {
         const u32 method = word(game, word(game, owner) + 0x1C8u);
         const u32 count = call_pointer(game, method, {owner, index}).v0;

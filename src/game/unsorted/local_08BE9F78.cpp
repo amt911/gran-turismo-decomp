@@ -28,7 +28,7 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 a1, u32 a2, u32 a3, u32 ba
     const u32 adjust = word(game, a2 + 4u);
     const u32 data = word(game, a3);
     const u32 data_adjust = word(game, a3 + 4u);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(8u);
     const u32 wrapped = frame.at(4u);
     const u32 slot = frame.at(0u);
@@ -59,7 +59,7 @@ void make_native_method_void(Game &game, u32 owner, u32 a1, u32 a2, u32 a3, u32 
     const u32 adjust = word(game, a2 + 4u);
     const u32 data = word(game, a3);
     const u32 data_adjust = word(game, a3 + 4u);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(8u);
     const u32 wrapped = frame.at(4u);
     const u32 slot = frame.at(0u);

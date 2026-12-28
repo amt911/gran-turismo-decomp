@@ -15,7 +15,7 @@ using namespace structured;
 // Calls 0x08AF6D14(self); if it returns non-zero, tail-calls 0x08AF7504(self) after closing the frame, otherwise
 // returns that result (v0 from the first call).
 GT_FUNCTION(0x08AF75A0u, func_08AF75A0, Void, (Game &game, Ptr<Object_0890153C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 holds = func_08AF6D14(game, pointer_cast<Object_08AF6D14>(self));
     if (holds != 0u) {
         frame.close();
@@ -26,7 +26,7 @@ GT_FUNCTION(0x08AF75A0u, func_08AF75A0, Void, (Game &game, Ptr<Object_0890153C> 
 // When +0x34 of the object is set, gets a [begin, end) range of 8-byte entries from 0x08AF9DF0(object, a3, a2, a3) and
 // calls 0x08AFA208(object, a1, low byte of a2, entry +4, t0) on each.
 GT_FUNCTION(0x08AFA2BCu, func_08AFA2BC, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 target, u32 selector, u32 key, Ptr<Object_08AF7FF8_1> extra)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (object->f34 == 0u) {
         return;
     }

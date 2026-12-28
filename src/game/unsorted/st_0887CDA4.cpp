@@ -57,7 +57,7 @@ using namespace st_0887CDA4;
 // Constructor of the object at `object`: runs the initialiser of each member, then writes the default values
 // (1000.0, 1.0, 0.9, 200.0, 100.0, 0.7, 0.3, 0.2, 400.0 and zeros) and the flag byte at +0x3F8. Returns 1.
 GT_FUNCTION(0x0887CDA4u, func_0887CDA4, Word, (Game &game, Ptr<Object_0887C894> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08BA0210(game);
     func_08BA0140(game);
     func_08BA1C34(game);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0887CDA4u, func_0887CDA4, Word, (Game &game, Ptr<Object_0887C894> 
 // stores the displayed text(s), two values from owner+0x60 and the kind byte. Returns that bit.
 GT_FUNCTION(0x0887DF4Cu, func_0887DF4C, Void, (Game &game, Ptr<Object_0887D38C> owner, Ptr<u8> text)) {
     const Ptr<Object_08BA42D0> slot = address_of(owner->f58);
-    Frame frame(game, 0x230u);
+    GT_FRAME(0x230u);
     if ((u16_at(game, slot->f0 + 0x26u) & 1u) == 0u) {
         const u32 prefix = frame.at(0x0u);
         const u32 suffix = frame.at(0x20u);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x0887DF4Cu, func_0887DF4C, Void, (Game &game, Ptr<Object_0887D38C> 
 // base destructors.
 GT_FUNCTION(0x0887E360u, func_0887E360, Void, (Game &game, Ptr<Object_0887E240> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CC1058u;
         const Ptr<Object_0887E360_allocator> allocator = pointer_cast<Object_0887E360_allocator>(object->f70.f4);
         if (allocator != 0u) {
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> 
     constexpr Ptr<s8> guard = 0x08D75DE8u;
     constexpr Ptr<Object_08BA458C> table = 0x08D75DF0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(object), a1, a2);
         object->f0 = 0x08CC10C8u;
         const Ptr<Object_0886AAA4_1> member = static_cast<u32>(func_08B62344(game, 0x14u));
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0887F4FCu, func_0887F4FC, Void, (Game &game, Ptr<Object_08875418_1
     constexpr Ptr<s8> guard = 0x08D75DF8u;
     constexpr Ptr<Object_08BA46C4> holder = 0x08D75E00u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(object), a1, a2);
         object->f0 = 0x08CC1130u;
         object->f70 = 0x08CC116Cu;
@@ -278,7 +278,7 @@ GT_FUNCTION(0x0887F4FCu, func_0887F4FC, Void, (Game &game, Ptr<Object_08875418_1
 // Hands (name, number) to the list at +0x50 of the object's block (+0x74), registering the list first if 0x0886A9A0(object, 5)
 // says it is not. Returns 1 on success, otherwise calls 0x0886AA0C(object, 5) and returns 0.
 GT_FUNCTION(0x0887F7E8u, func_0887F7E8, Void, (Game &game, Ptr<Object_0887F704> object, u32 name, u32 number)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(object), 5u) == 0u) {
         func_0886AAA4(game, pointer_cast<Object_0886A9C0>(object), object->f74.f0 + 0x50u);
     }
@@ -291,7 +291,7 @@ GT_FUNCTION(0x0887F7E8u, func_0887F7E8, Void, (Game &game, Ptr<Object_0887F704> 
 // second call on the +0x64 member.
 GT_FUNCTION(0x0887F9E0u, func_0887F9E0, Word, (Game &game, Ptr<Object_0887F704> object, float step)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0887C5A4(game, address_of(object->f64));
         func_0886F82C(game);
         func_08885B50(game, object->f74.f0 + 0x4u, step);
@@ -304,7 +304,7 @@ GT_FUNCTION(0x0887F9E0u, func_0887F9E0, Word, (Game &game, Ptr<Object_0887F704> 
 // runs the base destructor.
 GT_FUNCTION(0x0887FBE0u, func_0887FBE0, Word, (Game &game, Ptr<Object_0887F704> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CC11C8u;
         object->f70 = 0x08CC1204u;
         for (const u32 entry : {5u, 2u, 4u, 6u, 3u}) func_0886AA0C(game, pointer_cast<Object_0886AA0C>(object), entry);
@@ -324,7 +324,7 @@ GT_FUNCTION(0x0887FBE0u, func_0887FBE0, Word, (Game &game, Ptr<Object_0887F704> 
 GT_FUNCTION(0x0887FC90u, func_0887FC90, Void, (Game &game, Ptr<Object_0887F704> owner, u32 node)) {
     constexpr u32 tag_itmf = 0x49544D46u;
     constexpr u32 tag_resf = 0x52455346u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 payload = frame.at(0x18u);
     const u32 name = frame.at(0x1Cu);
     func_08AC26D4(game, payload, 0u);

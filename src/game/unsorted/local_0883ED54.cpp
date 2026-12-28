@@ -44,7 +44,7 @@ void release_string(Game &game, u32 slot, u32 flag) {
 
 GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 result_slot, s32 argc, Ptr<Object_0883ED54_2> argv)) {
     constexpr u32 kNullText = 0x08C9BD48u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (argc < 2) return;
 
     const u32 picks_ref = frame.at(0x08u);

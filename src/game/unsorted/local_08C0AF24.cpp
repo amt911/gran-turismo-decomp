@@ -14,7 +14,7 @@ namespace {
 // slot (base + index/2 is the object), an even one the function itself. The result is built at sp+4 (int through
 // 0x08A85B1C or float through 0x08A87EEC) and both temporaries are released.
 u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder, u32 first, u32 builder, bool float_result) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 index = word(game, holder + 4u);
     const u32 offset = word(game, holder);
     call_address(game, first, {frame.at(0), a1, a2, a3});

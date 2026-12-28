@@ -32,13 +32,13 @@ GT_FUNCTION(0x0885F444u, func_0885F444, Word, (Game &game, Ptr<Object_0885F444> 
 
 // Calls 0x0885FAA4(*self, a1, -1); returns its result.
 GT_FUNCTION(0x0885FC2Cu, func_0885FC2C, Word, (Game &game, Ptr<Object_0885FC2C> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_0885FAA4(game, self->f0, a1, 0xFFFFFFFFu);
 }
 
 // Calls 0x08860C80(*self, index, value, -1); returns its result.
 GT_FUNCTION(0x08860FD8u, func_08860FD8, Word, (Game &game, Ptr<Object_08860FD8> self, u32 a1, Ptr<Object_0881AFA0_1> a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08860C80(game, self->f0, a1, a2, 0xFFFFFFFFu);
 }
 
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08860FD8u, func_08860FD8, Word, (Game &game, Ptr<Object_08860FD8> 
 // are set, then tail-calls 0x088D7D04(table, index). Returns a2 untouched when index is negative.
 GT_FUNCTION(0x08861C2Cu, func_08861C2C, Void, (Game &game, Ptr<Object_0885E430> self, u32 index, Ptr<Object_0881AFA0_1> source)) {
     if (signed_of(index) < 0) return;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08861C2C_found> found = func_088DCD28(game, self->f0->f5AC, index);
     if (found != 0u && source != 0u) CarParameter_deep_copy(game, source, address_of(found->f8));
     const Ptr<Object_08865F04_2> table = self->f0->f5AC;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08866504u, func_08866504, Word, (Game &game)) {
 GT_FUNCTION(0x088669F8u, func_088669F8, Word, (Game &game, u32 mode, u32 which)) {
     constexpr u32 kSlot = 0x08CE2E0Cu;
     constexpr u32 kBlock = 0x08CE2DF4u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (mode == 1u) {
         const float one = 1.0f;
         if (which == 0xFFFFu) {

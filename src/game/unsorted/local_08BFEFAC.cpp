@@ -20,7 +20,7 @@ namespace {
 // caller's slot (a stack word) by 0x08A5D414(&slot, &temp), 0x08A7C5C8(self, &slot) takes it and 0x08A5B9EC(&slot) releases
 // it. Before 0x08A69D68 the asm leaves a1 = a2[0], a2 = 0x08B80000, v1 = 0x08B867AC and v0 = a2[1].
 void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 temp = frame.at(0x8u);
     const u32 slot = frame.at(0x4u);
     put(game, frame.at(0x10u), self);  // the asm spills a0 here and reloads it for the last call

@@ -20,7 +20,7 @@ using namespace structured;
 // Otherwise copy the two 12-byte vectors value and source to the stack and hand them to 0x08908A14(destination, object, vectors).
 GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> destination, Ptr<u8> value, Ptr<Object_088FAB04_3> source)) {
     u32 result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (object->f8C != 0u) {
         const Ptr<Object_0890171C_grid> field_90 = object->f90;
         if (field_90 != 0u) {
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, Ptr<Object_08900DE8> 
 // Prepares a query over the inner object at self+0x20 (0x088FB8F8) and, when it succeeds, walks the tree with 0x089041C8.
 // Arguments: self, the walk's argument, and two values for the preparation. Returns the walk's result, else 0.
 GT_FUNCTION(0x08904970u, func_08904970, Word, (Game &game, Ptr<Object_08903350> self, Ptr<Object_088D2D10_1> query, Ptr<u8> third, Ptr<u8> fourth)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<float> inner = address_of(self->f20);
     const u32 near_point = frame.at(0u);
     const u32 far_point = frame.at(0xCu);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08904970u, func_08904970, Word, (Game &game, Ptr<Object_08903350> 
 GT_FUNCTION(0x08905A18u, func_08905A18, Void, (Game &game, Ptr<Object_08905A18> object)) {
     Ptr<Object_0890153C> component = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         for (u32 offset = 4u; offset <= 0x18u; offset += 4u) func_08BD2D48(game, word(game, object + offset));
         func_08BD2C50(game, object->f50);
         func_08BD2C50(game, object->f54);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08905A18u, func_08905A18, Void, (Game &game, Ptr<Object_08905A18> 
 // With a component (word +0x84 of the block at +0x48) the work goes to 0x08AF7CB8. Otherwise 0x08AF7C8C runs for up to four slots
 // of the block at +0xA8 (count = word +0xC / word +0x10).
 GT_FUNCTION(0x08905AE4u, func_08905AE4, Void, (Game &game, Ptr<Object_08905AE4> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08905AE4_holder> holder = object->f48;
     const u32 component = holder->f84;
     if (component != 0u) {
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08905AE4u, func_08905AE4, Void, (Game &game, Ptr<Object_08905AE4> 
 GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, Ptr<Object_08905BE0> self)) {
     u32 distance = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08905BE0> old_address = self->f0;
         self->f0 = self;
         distance = self - old_address;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, Ptr<Object_08905BE0> 
 // Runs 0x08905E90(child, flag, value) on each of the five children at +4..+0x14.
 GT_FUNCTION(0x08905EB4u, func_08905EB4, Void, (Game &game, Ptr<Object_08905EB4> self, u32 flag, float value)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         for (u32 offset = 4u; offset <= 0x10u; offset += 4u) func_08905E90(game, word(game, self + offset), flag, value);
     }
     // The original jumps here with its frame closed.
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08905EB4u, func_08905EB4, Void, (Game &game, Ptr<Object_08905EB4> 
 // Applies 100.0 and then minus `value` to the object's children, each step bracketed by 0x08905FD8 / 0x08905F54.
 GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08905FD8(game, self, 1u);
         func_08905EB4(game, self, 1u, 100.0f);
         func_08905F54(game, self, 1u);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089061D8u, func_089061D8, Void, (Game &game, Ptr<Object_089061D8> 
 // Index, relative to the start 0x08907D64 gives, of the last 48-byte entry (table at +0x30, float key at +0x10) whose key is not
 // above f12, by binary search over the count from 0x08907D5C; -1 if f12 is below the first entry or the count is not positive.
 GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, Ptr<Object_08907D5C> self, u32 context, float key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 start = func_08907D64(game);
     const Ptr<Object_08907D6C_table> table = self->f30;
     if (key < table[start].f10) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, Ptr<Object_08907D5C> 
 // +0x24 array), then leaves in +0x18 the largest entry float at +8 (at least 0).
 GT_FUNCTION(0x0890815Cu, func_0890815C, Void, (Game &game, Ptr<Object_0890815C> object)) {
     constexpr u32 kTag = 0x34504552u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (object->f0 != kTag) {
         return;
     }

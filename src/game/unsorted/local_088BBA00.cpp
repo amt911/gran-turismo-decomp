@@ -17,7 +17,7 @@ namespace {
 // Calls the virtual function at `slot` of the first object in `list`, adds its result to the field byte and stores the sum
 // as a new integer object in `destination`. Returns what destroying the temporary holder returns.
 u32 add_to_member(Game &game, u32 destination, u32 list, u32 slot, u32 field_address, bool is_signed) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = word(game, list);
     const u32 field = is_signed ? static_cast<u32>(s8_at(game, field_address)) : u8_at(game, field_address);
     if (object == 0u) gt_core_null_object_check(game);
@@ -35,7 +35,7 @@ u32 add_to_member(Game &game, u32 destination, u32 list, u32 slot, u32 field_add
 GT_FUNCTION(0x088BBA00u, func_088BBA00, Word, (Game &game, u32 argument, Ptr<Object_088BBA00_1> owner)) {
     const Ptr<Object_088BB57C> block = owner->f24;
     const Ptr<Object_088BBED4> object = owner->f1C;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 first = -1;
     if (5.0f < block->f58) {
         first = signed_of(call_virtual(game, object, 0x28u, {object, argument}).v0);

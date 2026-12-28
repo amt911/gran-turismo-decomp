@@ -20,7 +20,7 @@ namespace {
 u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
     u32 result = 0u;
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, 0x08CDB7C0u);
     const u32 member = func_08B5C230(game);
@@ -37,7 +37,7 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
 // and a converted frame string (0x08A85B1C(frame + 4, full_argument)) or 0x08A85B1C(frame, plain_argument) is applied to a1 with
 // 0x08A61584, and the string is released.
 u32 flag_convert(Game &game, u32 descriptor, u32 target, bool full_when_set, u32 full_argument, u32 plain_argument) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = func_08A6158C(game, target);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);

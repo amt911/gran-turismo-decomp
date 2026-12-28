@@ -51,7 +51,7 @@ using namespace st_089ADF70;
 // Reads two floats from the object prepared from argument 1, boxes each into a new float object stored in the two words
 // at +0x14 of a new two-entry holder, and stores that holder in the destination (argument 0).
 GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 second_box = frame.at(0u);
     const u32 first_box = frame.at(4u);
     const u32 prepared = frame.at(8u);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
 // Only when argument 2 is 1: asks the object behind *argument 3 for a string (virtual +0xC), hands it to virtual +0x188
 // of the object prepared from argument 1, and releases both.
 GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089AEB0C_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 1u) {
         return 1u;
     }
@@ -107,7 +107,7 @@ GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 
 // When argument 2 is positive: gets the string of the object behind *argument 3, turns it into an integer through
 // 0x089C677C on the object 0x089C9C34 returns, and stores that integer object in the holder of argument 0.
 GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 destination, u32, u32 a2, Ptr<Object_089AEBE4_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(a2) <= 0) return;
     const u32 text = frame.at(4u);
     const u32 owner_holder = frame.at(8u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 d
 // Under the lock at 0x08CF4A04: retains the object (argument 1), marks it (+0x138 bit 9), finds or inserts the node of
 // this owner's (argument 0) key in a tree, gives the node a new callback block, and notifies around the object's virtual +0x164.
 GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089AFC78_1> object)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 key_slot = frame.at(0u);
     const u32 entry = frame.at(4u);
     const u32 record = frame.at(0xCu);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1
 // With argument 2 (count) of 2 or more: collects values of the source (argument 3) into a temporary vector (its own items
 // if virtual +0x78 says so, else the count - 1 words from +4) and passes it to 0x089B1CC8 on the object of argument 1.
 GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 destination, u32 count, Ptr<Object_089B1D10_3> source)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (signed_of(count) < 2) {
         return 1u;
     }
@@ -255,7 +255,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
 // Static initialiser shape: only for (argument 0, argument 1) == (1, 0xFFFF) it registers three static objects, the last
 // with a copy of the two words at 0x08C8C914.
 GT_FUNCTION(0x089B35BCu, func_089B35BC, Word, (Game &game, u32 initialise, u32 priority)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (initialise != 1u) {
         return 1u;
     }
@@ -273,7 +273,7 @@ GT_FUNCTION(0x089B35BCu, func_089B35BC, Word, (Game &game, u32 initialise, u32 p
 // When argument 2 is positive: gets an object from 0x089B3840 and passes it to 0x089B34B0 with whether virtual +0x3C of
 // the object behind *argument 3 answered non-zero.
 GT_FUNCTION(0x089B3880u, MProject_exportRootWindow, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_089B3880_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(a2) <= 0) return;
     const u32 owner_holder = frame.at(0u);
     func_089B3840(game, owner_holder, a1);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089B3880u, MProject_exportRootWindow, Void, (Game &game, u32, u32 
 // Walks the nodes from object (argument 0) +0xF4 and returns the last one whose name equals the string at *argument 1
 // (compare the common length, then the lengths); 0 when none does.
 GT_FUNCTION(0x089B3A9Cu, func_089B3A9C, Word, (Game &game, Ptr<Object_089B3A9C> object, Ptr<Object_089B3A9C_1> wanted)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 wanted_length = frame.at(8u);
     const u32 name_length = frame.at(0xCu);
@@ -316,7 +316,7 @@ GT_FUNCTION(0x089B3A9Cu, func_089B3A9C, Word, (Game &game, Ptr<Object_089B3A9C> 
 // When argument 2 is positive: looks up (0x089B3A9C) the node named by the string of the object behind *argument 3 in the
 // object from 0x089B3840, boxes it with 0x089A32B4 and stores the box in the holder of argument 0.
 GT_FUNCTION(0x089B3DC0u, MProject_findPage, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_089B3DC0_3> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(a2) <= 0) return;
     const u32 node_slot = frame.at(4u);
     const u32 box = frame.at(8u);

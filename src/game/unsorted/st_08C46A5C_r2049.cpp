@@ -17,7 +17,7 @@ GT_FUNCTION(0x08C46A5Cu, func_08C46A5C, Void, (Game &game, Ptr<float> a0, Ptr<fl
     const Ptr<float> out = a0;
     const Ptr<float> matrix = a1;
     const Ptr<Vector4> vector = a2;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (out == vector) {
         const float c0 = vector->x, c1 = vector->y;
         const float c2 = vector->z, c3 = vector->w;

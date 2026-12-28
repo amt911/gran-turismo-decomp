@@ -47,7 +47,7 @@ using namespace st_08808F2C;
 // and returns destination.
 GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808F2C_2> array, u32 a3, u32 callback)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     put(game, frame.at(0x50u), destination);
     put(game, frame.at(0x54u), flag);
     if (count < 4) {
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
 // Builds into `self` (a holder) the selection of a child list through the 0x08808640 callback and flag 1; the result goes
 // through a local holder: moved into self unless self is that local, which is destroyed afterwards.
 GT_FUNCTION(0x088094DCu, adhoc_init_0049D4_loadCarArray, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08808F2C_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 local = frame.at(0u);
     func_08808F2C(game, local, a1, a2, 1u, 0x08808640u);
     if (self != local) gt_core_holder_reset(game, self, word(game, local));
@@ -190,7 +190,7 @@ GT_FUNCTION(0x088094DCu, adhoc_init_0049D4_loadCarArray, Word, (Game &game, u32 
 // Builds into `self` (a holder) the selection of a child list through the 0x088085B8 callback and flag 0; the result goes
 // through a local holder: moved into self unless self is that local, which is destroyed afterwards.
 GT_FUNCTION(0x08809528u, adhoc_init_0049D4_loadCourseMap, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08808F2C_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 local = frame.at(0u);
     func_08808F2C(game, local, a1, a2, 0u, 0x088085B8u);
     if (self != local) gt_core_holder_reset(game, self, word(game, local));
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08809528u, adhoc_init_0049D4_loadCourseMap, Word, (Game &game, u32
 // Allocates a 0xF0-byte block (4-aligned) on `self`, runs 0x0880A574 on it and hands it in a local holder to
 // 0x08969190(self, &holder); returns that call's result.
 GT_FUNCTION(0x0880A7C4u, func_0880A7C4, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0880A538> block = func_08A5BC20(game, 0xF0u, 4u);
     func_0880A574(game, block);
     put(game, frame.at(0u), block);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x0880A7C4u, func_0880A7C4, Word, (Game &game, u32 self)) {
 // Resets `out` with the empty string and tail-calls 0x0880AC18(out, source).
 GT_FUNCTION(0x0880AD24u, func_0880AD24, Void, (Game &game, u32 out, u32 source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08969190(game, out, 0x08CF6ED8u);
     }
     func_0880AC18(game, out, source);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0880AD24u, func_0880AD24, Void, (Game &game, u32 out, u32 source))
 // first virtual with the pointer at +0xE8, clears both words and tail-calls 0x0896BC0C(self).
 GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<Object_0880AE58> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBA3A0u;
         self->f38 = 0x08CBA5D8u;
         const Ptr<u32> helper = self->fE8.f4;
@@ -238,7 +238,7 @@ GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<Object_0880AE58> 
 // 0x08A5BC54(self, 0xF0, 4).
 GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<Object_0880AE58> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBA3A0u;
         self->f38 = 0x08CBA5D8u;
         const Ptr<u32> helper = self->fE8.f4;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<Object_0880AE58> 
 GT_FUNCTION(0x0880B678u, func_0880B678, Word, (Game &game, u32 mode, u32 flag)) {
     u32 tail = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (mode == 1u) {
             if (flag != 0xFFFFu) return 0xFFFFu;
             func_08B88BA0(game, 0x08CE2998u, 0x08C98420u, 0u);

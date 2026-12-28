@@ -49,7 +49,7 @@ u32 crc_chain(Runtime &rt, u32 source, u32 state, u32 table) {
 // the scale in f12; the temporaries are released and v0 is the last call's (or the mode word on the early
 // exit: 2 below 4, else 5). a0 is ignored.
 GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner, u32 mode, Ptr<Object_08A368A4_3> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     constexpr u32 kEmpty = 0x08D74FD0u;
     put(game, sp + 0x10u, kEmpty + 0xCu);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
 // ^ state << 8, tables at 0x08CB616C / 0x08CB6170 / 0x08CB6174 / 0x08CB6178). When the four words at the
 // record match, the index's bit is set in the second table at +0x26C. v0 = whether the bit is set there.
 GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, Ptr<Object_08B0CE24> state, u32 index)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
 
     gt_libc_page_heap_heap_lock(game, state + 0x1E0u);  // lock
     u32 result = 0u;

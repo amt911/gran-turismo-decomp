@@ -47,7 +47,7 @@ using namespace st_08982EA8;
 
 // Constructor of the object in a0: base class, vtables, the member at +0xF0, the one-node list at +0x1E4 and the default fields.
 GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<Object_0897E2E0> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
     self->f0 = 0x08CCCAB8u;
     const Ptr<Object_0897D5D0> member = self + 0xF0u;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<Object_0897E2E0> 
 
 // Stores the 64-bit result of 0x08B2E05C(a0) at a0+0xD8.
 GT_FUNCTION(0x089833D0u, func_089833D0, Void, (Game &game, Ptr<Object_089833D0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 value = func_08B2E05C(game);
     self->fD8 = static_cast<u32>(value);
     self->fDC = static_cast<u32>(value >> 32);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089833D0u, func_089833D0, Void, (Game &game, Ptr<Object_089833D0> 
 // a2 lists five source objects: the first one's virtual +0x3C goes to a0+0xE0, the floats of the others' virtual +0x54 to the
 // array of four at the pointer in a0+0xE4.
 GT_FUNCTION(0x08983A18u, func_08983A18, Void, (Game &game, Ptr<Object_08983A18> self, u32, Ptr<Object_08983A18_2> sources)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = sources->f0;
     if (first == 0u) gt_core_null_object_check(game);
     self->fE0 = call_virtual(game, first, 0x3Cu, {first}).v0;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08983A18u, func_08983A18, Void, (Game &game, Ptr<Object_08983A18> 
 
 // Copies the settings of the source record in a0 (floats, flag bytes, a mode) into the global target at 0x08CF68E8.
 GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A4CDD8> target = word(game, 0x08CF68E8u);
     func_08A4D57C(game, target, source->f30.f0[0u]);
     const float field_C0 = source->fC0;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> 
 
 // Clears a0+0x19C, hands a1 to 0x089CC2C4 on the object at a0+0x1E0 and sets the byte a0+0x1B4; returns 1.
 GT_FUNCTION(0x0898952Cu, func_0898952C, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08808608> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     member->fAC = 0u;
     const Ptr<Object_089CBF70> owner = self->f1E0.f0[0u];
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0898952Cu, func_0898952C, Void, (Game &game, Ptr<Object_08969B48> 
 
 // When a2 > 0: passes the result of virtual +0x3C of the object at *a3 to 0x089894E4 on the object 0x089896CC finds.
 GT_FUNCTION(0x0898991Cu, MTextFace_reserveCapacity, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0898991C_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_089896CC(game, frame.at(0u), a1);
     const Ptr<Object_089894E4> holder = word(game, frame.at(0u));
@@ -177,7 +177,7 @@ GT_FUNCTION(0x0898991Cu, MTextFace_reserveCapacity, Void, (Game &game, u32, u32 
 
 // Like 0x0898952C, but a1 is first turned into a temporary string (0x08B85EB8), which is released afterwards; returns 1.
 GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> self, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     const u32 temporary = frame.at(4u);
     member->fAC = 0u;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
 GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08808608> name)) {
     u32 found = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_089CBF70> owner = self->f1E0.f0[0u];
         if (owner == 0u) gt_core_null_object_check(game);
         func_089CBFDC(game, owner, name);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> 
 
 // Script accessor of the float at +0x1B0: with a2 > 0 sets it (and +0x134) from the object at *a3, else returns it boxed in a0.
 GT_FUNCTION(0x0898C538u, func_0898C538, Word, (Game &game, u32 result, u32 a1, s32 count, Ptr<Object_0898C538_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) {
         const u32 finder = frame.at(4u);
         func_089896CC(game, finder, a1);
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0898C538u, func_0898C538, Word, (Game &game, u32 result, u32 a1, s
 // Redraws the global object at 0x08CF68E8 with entry a1 of a0+0x228, then sets the byte a0+0x428+a1 to one more than the
 // line count computed from the object's floats; returns how much the byte changed.
 GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<Object_0898D854> self, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0898DB58_global> global = 0x08CF68E8u;
     const Ptr<Object_08A4CDD8> object = global->f0;
     const Ptr<s8> count_address = address_of(self->f428[index]);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<Object_0898D854> 
 // Script accessor of the float at +0x1A0 as a flag: with a2 > 0 sets it to 1.0 when virtual +0x3C of *a3 answers 0 (else 0.0),
 // else returns in a0 a boxed integer saying whether it is <= 0.
 GT_FUNCTION(0x0898EF54u, func_0898EF54, Word, (Game &game, u32 result, u32 a1, s32 count, Ptr<Object_0898EF54_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) {
         const u32 finder = frame.at(4u);
         func_0898E170(game, finder, a1);
@@ -303,7 +303,7 @@ GT_FUNCTION(0x0898EF54u, func_0898EF54, Word, (Game &game, u32 result, u32 a1, s
 
 // Script accessor of the float at +0x1F0: a2 == 0 returns it boxed in a0, a2 == 1 sets it from the object at *a3.
 GT_FUNCTION(0x0898F360u, func_0898F360, Word, (Game &game, u32 result, u32 a1, u32 count, Ptr<Object_0898F360_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count == 0u) {
         const u32 finder = frame.at(4u);
         func_0898E170(game, finder, a1);

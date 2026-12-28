@@ -14,7 +14,7 @@ using namespace structured;
 // product of both, then combines them into a0.
 GT_FUNCTION(0x08B4BCC0u, func_08B4BCC0, Void, (Game &game, Ptr<Vector4> rotation, Ptr<Vector3> step, float f0)) {
     const float half = psp_mul(f0, 0.5f);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), half);
 
     const float x = rotation->x;

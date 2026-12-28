@@ -24,7 +24,7 @@ GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Objec
     constexpr u32 kIteratorText = 0x08CB0E90u;
     constexpr u32 kDictionaryText = 0x08CB0F20u;
     constexpr u32 kPairText = 0x08CB0E38u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 container = frame.at(0xCu);
     if (call_pointer(game, object->f0->f78, {object}).v0 != 0u) {
         const u32 size = call_pointer(game, object->f0->f7C, {object}).v0;

@@ -23,7 +23,7 @@ using namespace structured;
 // Computes the view's scale and offset terms from a record and stores them in the global transform.
 GT_FUNCTION(0x088171E4u, func_088171E4, Void, (Game &game, u32 source)) {
     u32 answer = 0u;
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     func_08B10170(game, frame.at(0xC0u), source, frame.at(0x48u), 0x38u, 1u);
     u32 from = frame.at(0xC0u);
     u32 to = frame.at(8u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x088175B8u, func_088175B8, Word, (Game &game, Ptr<Object_088175B8> 
         0x0885ADC4u, 0x0885B01Cu, 0x0885B274u, 0x0885B148u, 0x0885A590u, 0x0885A464u, 0x0885A338u, 0x08859D5Cu, 0x08859E88u, 0x0885A20Cu,
         0x08859FB4u, 0x0885A0E0u, 0x08859C30u, 0x088598ACu, 0x088599D8u, 0x08859B04u, 0x08859780u, 0x08859654u, 0x08859528u, 0x08859078u,
         0x08858F4Cu, 0x08858E20u};
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (s8_at(game, kGuard) == 0) {
         if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
             Ptr<u32> slot = kTable;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08817918u, func_08817918, Word, (Game &game)) {
 
 GT_FUNCTION(0x08817960u, func_08817960, Word, (Game &game, Ptr<u32> a0)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         const Ptr<u32> self = a0;
         *self = (result = func_08817924(game));
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0
 GT_FUNCTION(0x08817A1Cu, func_08817A1C, Word, (Game &game)) {
     u32 result = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
     put(game, 0x08CE2A94u, answer);
     return result;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08817E3Cu, func_08817E3C, Word, (Game &game, u32 a0, u32 a1)) {
 
 // func_0881C240 with other constants:
 GT_FUNCTION(0x08817E44u, func_08817E44, Word, (Game &game, Ptr<Object_08817A5C> self, Ptr<Object_08817DC8> x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08817B10> value = func_08817DC8(game, x);
     const u32 size = func_08817B08(game);
     (void)func_08A950D0(game, frame.at(0u), 0u, size, 16u);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08817F20u, func_08817F20, Word, (Game &game, Ptr<Object_08808608> 
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
     }
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 made = frame.at(0u);
     func_08A76AA0(game, made);
     u32 holds = 0u;

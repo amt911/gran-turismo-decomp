@@ -61,7 +61,7 @@ GT_FUNCTION(0x089000C4u, func_089000C4, Word, (Game &game, Ptr<Object_089000BC> 
 
 GT_FUNCTION(0x089000CCu, func_089000CC, Word, (Game &game, Ptr<Object_089000CC> a0)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         const Ptr<Object_089000CC> self = a0;
         self->f4B8 = (result = func_08963D70(game));
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08900148u, func_08900148, Void, (Game &game, Ptr<Object_089000BC> 
 // +0x428 x the clamped +0x1C, and +0x3F8..+0x404.
 GT_FUNCTION(0x08900158u, func_08900158, Void, (Game &game, Ptr<Object_089000CC> self, u32 x, Ptr<Object_08900158_2> control)) {
     if (control == 0u) return;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const float u = control->f4, v = control->f8;
     const auto weight = [&](u32 at, float a, float b) {
         return func_0890010C(game, float_at(game, self + at), float_at(game, self + at + 4u), a, b);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089002E8u, func_089002E8, Word, (Game &game, Ptr<Object_089000CC> 
     u32 result = 0u;
     u32 answer = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)func_089000BC(game, address_of(self->fC), x);
         answer = func_08AF293C(game, x) & 0x60000u; result = answer;
     }
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08900350u, func_08900350, Void, (Game &game, Ptr<Object_089000BC> 
 // func_08900414(this, out, x) -> whether out got a value: a copy of this's +0xC (func_08BD2B48) — refined by
 // func_08B19814(x) when x is given (0 when that yields nothing) — stored with func_08B18C3C.
 GT_FUNCTION(0x08900414u, func_08900414, Word, (Game &game, Ptr<Object_089000CC> self, u32 out, Ptr<s8> x, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (x == 0u) {
         (void)func_08BD2B48(game, frame.at(0u), self + 12u, x, a3, a4, a5, a6, a7);
         (void)func_08B18C3C(game, frame.at(0u), out);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     const float thousand = 1000.0f;
     const float two_hundred = 200.0f;
     const float tenth = float_of(0x3DCCCCCDu);
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
 
     object->f0 = 0x08CC5408u;
     object->f4 = 0x08CC5438u;
@@ -301,7 +301,7 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     const float half = 0.5f;
     const float hundred = 100.0f;
     const float thousand = 1000.0f;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
 
     object->f0 = 0x08CC5408u;
     object->f4 = 0x08CC5438u;
@@ -461,7 +461,7 @@ GT_FUNCTION(0x08900F7Cu, func_08900F7C, Void, (Game &game, Ptr<Object_08900F7C> 
 // (1.4e38 first), and the better one blends the frames' words +0x24 across the wrap at a0 + 0x14 by frame + 0
 // (subtracting the wrap when it exceeds it). f0 = the best blend (0.0 when no pair qualifies).
 GT_FUNCTION(0x0890265Cu, func_0890265C, Float, (Game &game, Ptr<Object_08900DE8> self, Ptr<Vector3> key, Ptr<Object_0890265C_2> cursor)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const s32 requested = signed_of(cursor->f4);
     u32 index = static_cast<u32>(requested);
     if (requested <= 0) {
@@ -528,7 +528,7 @@ GT_FUNCTION(0x0890265Cu, func_0890265C, Float, (Game &game, Ptr<Object_08900DE8>
 // the next point's into a direction, normalized, scaled by |source->+0|, offset by source->+0 and lifted by 3;
 // out is written and returned, and func_08902554(object, sp + 0x90, out) may replace out->+4 with sp + 0x94.
 GT_FUNCTION(0x08902884u, func_08902884, Void, (Game &game, Ptr<Vector3> out, Ptr<Object_08900DE8> object, Ptr<Object_08902884_2> source)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
 
     const float ratio_base = func_0890103C(game, object, source->f4);
     const u32 slot = func_08900F94(game, object, ratio_base);
@@ -630,7 +630,7 @@ GT_FUNCTION(0x08902884u, func_08902884, Void, (Game &game, Ptr<Vector3> out, Ptr
 // writes a float at frame + 0x10, ending when it is at least zero (out + 4 = it, out = frame + 0xC); exhaustion writes
 // out + 4 = -1.0 and out = 0.
 GT_FUNCTION(0x08902F00u, func_08902F00, Void, (Game &game, Ptr<Object_088FAC80> out, Ptr<Object_08900DE8> self, Ptr<Object_088FAC80_2> other, float position)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     float used = position;
     if (position <= 0.0f || self->f14 < position) {
         gt_libc_memmove(game, frame.at(0x14u), pointer_cast<u8>(other), 0xCu);
@@ -705,7 +705,7 @@ GT_FUNCTION(0x089033B0u, func_089033B0, Word, (Game &game, Ptr<Object_089033B0> 
 // func_089033D8(this, x) -> the first i < func_08903350(this, 0) with x < func_0890337C(this, i, 0), else
 // the count.
 GT_FUNCTION(0x089033D8u, func_089033D8, Word, (Game &game, Ptr<Object_08903350> self, float x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto count = static_cast<s32>(func_08903350(game, self, 0u));
     s32 i = 0;
     for (; i < count; ++i)
@@ -771,7 +771,7 @@ GT_FUNCTION(0x08903568u, func_08903568, Float, (Game &game, Ptr<Object_08903350>
 // (func_08903568 distances, as func_089036AC): -d(b,a) / d(c,b) or d(b,a) / d(c,b) for a consistent turn, else
 // 0.
 GT_FUNCTION(0x089035B4u, func_089035B4, Float, (Game &game, Ptr<Object_08903350> self, float a, float b, float c)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float first = func_08903568(game, self, 0u, c, b);
     const float second = func_08903568(game, self, 0u, b, a);
     const float third = func_08903568(game, self, 0u, c, a);
@@ -784,7 +784,7 @@ GT_FUNCTION(0x089035B4u, func_089035B4, Float, (Game &game, Ptr<Object_08903350>
 // func_089036AC(this, a, b, c) -> the orientation of the triangle (a, b, c) along the course (func_08903568
 // distances): 1 or -1 when the three signs show a consistent turn, else 0.
 GT_FUNCTION(0x089036ACu, func_089036AC, Word, (Game &game, Ptr<Object_08903350> self, float a, float b, float c)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float first = func_08903568(game, self, 0u, c, b);
     const float second = func_08903568(game, self, 0u, b, a);
     const float third = func_08903568(game, self, 0u, c, a);
@@ -805,7 +805,7 @@ GT_FUNCTION(0x0890379Cu, func_0890379C, Void,
     const u32 start = run & 0x00FFFFFFu;
     const u32 end = start + (run >> 24);
     if (!(static_cast<s32>(start) < static_cast<s32>(end))) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto outcode = [&](Ptr<Object_0890379C_next> point) {
         const float x = point->f0, z = point->f8;
         u32 code = x < min_x ? 1u : 0u;

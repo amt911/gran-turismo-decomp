@@ -16,7 +16,7 @@ namespace {
 // +0x14/+0x18 and +0x1C/+0x20, the argument object's word as the base; the first call gets the pair's tag in a1 —
 // and the second target is the tail call with (its argument, the prepared value).
 u32 tagged_pair_tail(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 a4, u32 prepare) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 prepared = call_address(game, prepare, {a4, a1, a2, a3}).v0;
     const u32 base = word(game, a2);  // the original reads the argument object only after the prepare call
     const u32 first_tag = word(game, self + 0x18u);

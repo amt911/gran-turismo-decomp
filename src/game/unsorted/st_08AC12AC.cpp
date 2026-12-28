@@ -20,7 +20,7 @@ using namespace structured;
 // Calls 0x08AC1060(a0, a1, a2, request, flag byte) with a 16-byte request: the two words at source (a3), then two zeroes.
 GT_FUNCTION(0x08AC12ACu, func_08AC12AC, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, u32 a2, Ptr<Object_08AC12AC_3> source, u32 a4)) {
     const u32 flags = a4 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 low = source->f0;
     const u32 high = source->f4;
     put(game, frame.at(4u), high);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08AC12ACu, func_08AC12AC, Word, (Game &game, Ptr<Object_08AC0248_1
 // Calls 0x08AC0F08(a0, a1, a2, zeroes, value, flag byte): value is a copy of the two words at a3, the other stack blocks are zero.
 GT_FUNCTION(0x08AC12E4u, func_08AC12E4, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2, Ptr<Object_08AC12E4_3> source, u32 a4)) {
     const u32 flags = a4 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 low = source->f0;
     const u32 high = source->f4;
     put(game, frame.at(8u), low);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08AC12E4u, func_08AC12E4, Word, (Game &game, Ptr<Object_08AC0248_1
 // Makes a 0x44-byte object from a1 and a control block for it (counts 1, vtable 0x08CD65D8), stores both as the pair at a0
 // and returns a0.
 GT_FUNCTION(0x08AC2168u, func_08AC2168, Word, (Game &game, Ptr<Object_08AC2168> out, Ptr<Object_08AC1E18_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0887D38C> object = static_cast<u32>(func_08B62344(game, 0x44u));
     func_08AC1EAC(game, object, source);
     out->f0 = object;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AC2168u, func_08AC2168, Word, (Game &game, Ptr<Object_08AC2168> 
 // or with virtual +0x58 of the object at 0x08CFFCA0.
 GT_FUNCTION(0x08AC2BD8u, func_08AC2BD8, Void, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08AC2BD8_record> record = word(game, 0x08CFFCA8u);
         if (record != 0u) {
             const u32 callback = record->f0;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AC2FB8u, func_08AC2FB8, Void, (Game &game, Ptr<Object_08AC2FB8> 
 // Clears the record (a1), brings the source (a0) to position a2 and reads into the record with 0x08C7A858. Returns 1 and
 // advances the position at source+8 when something was read, else 0.
 GT_FUNCTION(0x08AC35F0u, func_08AC35F0, Word, (Game &game, Ptr<Object_08AC2D10> source, Ptr<Object_08AC35F0_1> record, s32 wanted)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     record->f0 = 0u;
     record->f8 = 0u;
     record->fC = 0u;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08AC35F0u, func_08AC35F0, Word, (Game &game, Ptr<Object_08AC2D10> 
 // otherwise returns -1.
 GT_FUNCTION(0x08AC38ACu, func_08AC38AC, Word, (Game &game, Ptr<Object_08AC2D10> object)) {
     const u32 mutex = object + 0x18Cu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0xFFFFFFFFu;
     gt_libc_page_heap_heap_lock(game, mutex);
     if (object->f1B4 != 0u) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08AC38ACu, func_08AC38AC, Word, (Game &game, Ptr<Object_08AC2D10> 
 // For an id string (a1) shorter than 0x80: builds a name from it at object+0xCAC and returns 1 when 0x08AC3DDC accepts it.
 GT_FUNCTION(0x08AC3FD4u, func_08AC3FD4, Word, (Game &game, Ptr<Object_08AC3FD4> object, u32 id)) {
     const u32 name = object + 0xCACu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 accepted = 0u;
     if (gt_libc_strlen(game, id) < 0x80u) {
         func_08AC3030(game, address_of(object->fC94));
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08AC3FD4u, func_08AC3FD4, Word, (Game &game, Ptr<Object_08AC3FD4> 
 GT_FUNCTION(0x08AC4398u, func_08AC4398, Void, (Game &game)) {
     u32 singleton;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 existing = word(game, 0x08CFFCB0u);
         if (existing != 0u) return;
         singleton = static_cast<u32>(func_08B62344(game, 8u));
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08AC4398u, func_08AC4398, Void, (Game &game)) {
 // Gets a buffer of count * 0x9A00 bytes (count from 0x08C1A1B8), hands it to 0x08B2B760 and finishes with 0x08C7ACD0.
 GT_FUNCTION(0x08AC45F4u, func_08AC45F4, Word, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 count = func_08C1A1B8(game, 0x08CFFD10u);
         const u32 size = count * 0x9A00u;
         const u32 buffer = func_08B2B4D8(game, 0x80u, size);

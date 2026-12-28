@@ -54,7 +54,7 @@ using namespace st_08AFEAB8;
 // self->[0xD8]+0x24, runs 0x08BAE278 on them, feeds the pair through 0x08C45F6C and 0x08BAC284 into a 3-word result via
 // 0x08BAE2FC, stores it at self+0x20..+0x28, and finishes with 0x08AFEA94(self, a2).
 GT_FUNCTION(0x08AFEAB8u, func_08AFEAB8, Void, (Game &game, Ptr<Object_08AFD67C> self, u32 input, Ptr<Object_08AFEA94_1> state)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Ptr<Object_08AFD67C_vector> position = address_of(self->fD8->f24);
     put(game, frame.at(0x10u), position->f0);
     put(game, frame.at(0x14u), position->f4);

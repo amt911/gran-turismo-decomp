@@ -20,7 +20,7 @@ GT_FUNCTION(0x08B5FE68u, func_08B5FE68, Word, (Game &game, Ptr<Object_08B5FE68> 
     constexpr u32 kEof = 0xFFFFFFFFu;
     constexpr u32 kNoLimit = 0x7FFFFFFFu;
     const s32 limit = signed_of(count_argument);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (delimiter == kEof) {
         const u32 answer = func_08B649D4(game, stream, count_argument);
         return answer;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B617A8u, func_08B617A8, Word, (Game &game, Ptr<Object_08B61674> 
     const u32 third = a2;
     u32 found;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         found = func_08B61664(game, pointer_cast<Object_08B61664>(first));
     }
     return func_08B61484(game, found, second, third);

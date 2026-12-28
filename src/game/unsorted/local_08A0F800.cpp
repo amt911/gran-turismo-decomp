@@ -20,7 +20,7 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 // 0x08A0F800 (a0 = self, a1 = holder): 0x08B20920(frame, 0x08C8E004); v0 = 0x08B20A54(frame, *holder, 0);
 // self+0x60 gets v0's low four bits inserted at bit 24.
 GT_FUNCTION(0x08A0F800u, func_08A0F800, Word, (Game &game, Ptr<Object_08A0F800> self, Ptr<Object_08A0F800_1> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B20920(game, frame.at(0u), 0x08C8E004u);
     const u32 value = func_08B20A54(game, frame.at(0u), holder->f0, 0u);
     self->f60 = insert_bits(self->f60, value, 24u, 4u);

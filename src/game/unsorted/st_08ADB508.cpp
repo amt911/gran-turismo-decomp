@@ -62,7 +62,7 @@ GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, Ptr<u32> table, u32 c
 // a non-negative one marks. Marking sets bit 0x10 (when flag is set) and bit 2 of the two bytes at +0x8A under
 // 0x08AEB808 / 0x08AEB82C.
 GT_FUNCTION(0x08ADF670u, func_08ADF670, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag, float value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (0.0f < value) {
         return func_08AE0EB0(game, self, 0u, 1u, value);
     }

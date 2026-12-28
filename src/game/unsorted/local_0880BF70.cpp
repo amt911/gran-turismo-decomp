@@ -32,7 +32,7 @@ u64 forward_on_record_copy(Game &game, u32 object, u32 record, u32 third, u32 mo
     const u32 fifth = later_argument(game, 4u);
     const u32 sixth = later_argument(game, 5u);
     const u32 signed_mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(mode)));
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = word(game, object);
     const u32 tag = u8_at(game, record + 4u);
     const u32 value = word(game, record);
@@ -52,7 +52,7 @@ u64 forward_on_record_copy(Game &game, u32 object, u32 record, u32 third, u32 mo
 // Binds `self` to `source`: sets up the members at +0x28 and +0x30, records the source at +0x204 and resets +0x200.
 GT_FUNCTION(0x0880BF70u, func_0880BF70, Void, (Game &game, Ptr<Object_0880B5E8> self, u32 source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         // A callee stores the caller's saved registers, so s0 and s1 hold what the original keeps there.
         VisibleRegisters visible(game);
         visible.set(0u, self);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0880BF70u, func_0880BF70, Void, (Game &game, Ptr<Object_0880B5E8> 
 // *object_pointer (reporting a null one), calls its virtual +0x3C and passes the answer to 0x08B77D5C. Otherwise gives 1.
 GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mode, Ptr<Object_08AA0CAC_2> object_pointer)) {
     VisibleRegisters visible(game);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (mode == 0u) {
         func_08B77D5C(game, 0u);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mod
 // Formats the seven variadic argument registers after `format` with vsprintf into a 0x400-byte stack buffer and hands the
 // buffer to the function pointer stored at 0x08CDFB30.
 GT_FUNCTION(0x08AD8464u, func_08AD8464, Word, (Game &game, u32 format)) {
-    Frame frame(game, 0x430u);
+    GT_FRAME(0x430u);
     const u32 values = frame.at(0x414u);
     for (u32 n = 1u; n < 8u; ++n) put(game, values + 4u * (n - 1u), later_argument(game, n));
     gt_libc_vsprintf(game, frame.at(0u), format, values);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AD8464u, func_08AD8464, Word, (Game &game, u32 format)) {
 GT_FUNCTION(0x08B41F70u, func_08B41F70, Void, (Game &game, Ptr<Object_08B08450> self, u32 raw_value)) {
     const u32 value = raw_value & 0xFFFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         VisibleRegisters visible(game);
         visible.set(1u, value);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B41F70u, func_08B41F70, Void, (Game &game, Ptr<Object_08B08450> 
 // Stores the arguments a2 to t3 where the callee 0x08BC4D2C reads its stack arguments, calls it, and keeps its answer
 // at +0 of self, value at +4 and a zero byte at +8.
 GT_FUNCTION(0x08BC4DDCu, func_08BC4DDC, Void, (Game &game, Ptr<Object_08BC4DDC> self, u32 value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     const Ptr<Object_08BC415C_result> answer = func_08BC4D2C(game);
     self->f0 = answer;

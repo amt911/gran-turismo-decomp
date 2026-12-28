@@ -19,7 +19,7 @@ void copy_tail(Runtime &rt, u32 dst, u32 rec) {
 } // namespace
 
 GT_FUNCTION(0x08AB7988u, func_08AB7988, Void, (Game &game, Ptr<Object_08AB7988> self, Ptr<Object_08AB7988_1> src)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (static_cast<s32>(src->f1480) <= 0) return;
     u32 i = 0u;
     do {

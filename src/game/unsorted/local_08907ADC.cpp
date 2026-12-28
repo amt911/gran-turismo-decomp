@@ -19,7 +19,7 @@ s32 trunc_w_s(float value) {
 
 // Wraps x into one period of the object's length (asks 08907A60 for the period when x is past the end).
 GT_FUNCTION(0x08907ADCu, func_08907ADC, Float, (Game &game, Ptr<Object_08907A60> self, float x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     float wrapped = x;
     if (!(x < 0.0f) && !(x < self->f18)) {
         const float period = func_08907A60(game, self);

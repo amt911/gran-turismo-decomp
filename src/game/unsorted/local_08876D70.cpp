@@ -35,7 +35,7 @@ void release_string(Game &game, u32 string, u32 frame_slot) {
 // A vector of words at self + `offset` (begin / end pointers) resized to a1 elements: 0x08B85798 trims the tail when it is longer,
 // 0x08B85F30 appends the difference, filling with a temporary built at frame +0 (0x08A76AA0, released after).
 u32 resize_word_vector(Game &game, u32 self, u32 count, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 vector = self + offset;
     func_08A76AA0(game, frame.at(0u));
     const u32 begin = word(game, self + offset);
@@ -67,7 +67,7 @@ u32 release_counted(Game &game, u32 counted) {
 } // namespace
 
 GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> self, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
     const Ptr<s8> name = func_08AB856C(game, text);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> 
 }
 
 GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
     const Ptr<u8> name = func_08AB856C(game, text);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> 
 }
 
 GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
     const Ptr<u8> name = func_08AB856C(game, text);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088FC630u, func_088FC630, Void, (Game &game, Ptr<Object_088FBC1C> 
     u32 target = 0u;
     Ptr<Object_088FC630_counted> counted = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         counted = self->f14;
         self->f10 = 0u;
         self->f14 = 0u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088FC630u, func_088FC630, Void, (Game &game, Ptr<Object_088FBC1C> 
 }
 
 GT_FUNCTION(0x08B64DB0u, func_08B64DB0, Word, (Game &game, Ptr<Object_08B64DB0> facet, Ptr<u8> first, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
             const u32 character = sext(*Ptr<u8>{at}, 8);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B64DB0u, func_08B64DB0, Word, (Game &game, Ptr<Object_08B64DB0> 
 }
 
 GT_FUNCTION(0x08B64E74u, func_08B64E74, Word, (Game &game, Ptr<Object_08B64E74> facet, Ptr<u8> first, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
             const u32 character = sext(*Ptr<u8>{at}, 8);

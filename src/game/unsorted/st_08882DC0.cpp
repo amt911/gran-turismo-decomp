@@ -19,7 +19,7 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     if (self->fB84 == 0u) {
         return 0u;
     }
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     const u32 viewport = frame.at(0u);
     const u32 saved_matrix = frame.at(0x10u);
     const u32 matrix = frame.at(0x50u);

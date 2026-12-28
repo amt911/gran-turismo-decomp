@@ -44,7 +44,7 @@ using namespace st_08980F94;
 // Script accessor of the float at `offset` of a record. Mode 0 wraps the field in a new float object for `result`; mode 1 writes it from
 // the number object held at `source_holder`.
 static u32 float_attribute_058(Game &game, u32 result, u32 a1, u32 mode, u32 source_holder, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 record_holder = frame.at(4u);
         func_0897E844(game, record_holder, a1);
@@ -73,7 +73,7 @@ static u32 float_attribute_058(Game &game, u32 result, u32 a1, u32 mode, u32 sou
 
 // Has `stream` deserialize one word through its virtual +8 and stores it at `offset` of `object`.
 static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 value = frame.at(4u);
     const u32 descriptor = frame.at(8u);
     const u32 table = word(game, stream);
@@ -93,7 +93,7 @@ static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
 // Script accessor of a record's optional integer (flag byte +0x128, value +0x12C). Mode (a2) 0 returns it to the holder a0 (-1 when unset);
 // mode 1 sets it from the object held at a3, a negative number clearing it.
 GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08980F94_3> source_holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 record_holder = frame.at(8u);
     if (mode == 0u) {
         func_0897E844(game, record_holder, a1);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08981B28u, func_08981B28, Word, (Game &game, u32 result, u32 a1, u
 // Script accessor computed from a record's +0xF0: a2 = 0 returns 0x089833AC of it as a float object in the holder a0; a2 = 1 only calls
 // virtual +0x54 of the object held at a3.
 GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981E40_3> source_holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 record_holder = frame.at(4u);
         func_0897E844(game, record_holder, a1);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 a1, u
 
 // Has the stream a1 deserialize one byte through its virtual +8, stores it at a0 + 0x34 and + 0x35 and sets the byte at +0xC4.
 GT_FUNCTION(0x08984AFCu, func_08984AFC, Word, (Game &game, Ptr<Object_08984AFC> object, Ptr<Object_08984AFC_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 value = frame.at(1u);
     const u32 descriptor = frame.at(4u);
     const Ptr<Object_08984AFC_table> table = stream->f0;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08985C60u, func_08985C60, Word, (Game &game, u32 object, u32 strea
 // Compares the string held at a1 with the object's string (built from a0 + 0x30); when equal calls the object's virtual +8 with a2 and
 // returns 1, else 0.
 GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1> object, Ptr<Object_089860D4_1> wanted_holder, u32 extra)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08B88F44(game, frame.at(4u), address_of(object->f30));
     const Ptr<Object_08838DA8_1> wanted = wanted_holder->f0;
     const Ptr<Object_08838DA8_1> current = word(game, frame.at(4u));
@@ -242,7 +242,7 @@ GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1
 // When the string at a0 + 4 equals the one at 0x08CA3960, reads from the parser a1: two tokens, and for kind 0x101 the number's float goes
 // to the address held at a0 + 0xC.
 GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> object, Ptr<Object_08970758_1> parser)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(8u), address_of(object->f4));
     func_08B85EB8(game, frame.at(4u), 0x08CA3960u, frame.at(3u));
     Ptr<Object_08838DA8_1> name = word(game, frame.at(8u));

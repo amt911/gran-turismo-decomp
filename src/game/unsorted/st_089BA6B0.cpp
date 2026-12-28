@@ -48,7 +48,7 @@ GT_FUNCTION(0x089BAF28u, func_089BAF28, Word, (Game &game, Ptr<Object_08808D54> 
 // with the list empty it inserts or replaces the model's entry; otherwise it compares the head's text against the literal
 // and, when equal, calls the model's virtual +0x100 and appends a new node to the list.
 GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> self, u32 context, Ptr<Object_089BA6E8_2> map, Ptr<Object_089BC7E4_3> list)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     func_08A7F3D0(game, self, context, map, pointer_cast<Object_08A76E94_3>(list));
     const Ptr<Object_089BC7E4_first> first = list->f0;
     if (first == list) {

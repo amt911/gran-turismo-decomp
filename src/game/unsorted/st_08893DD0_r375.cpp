@@ -28,7 +28,7 @@ using namespace structured;
 // Looks up the five keys (5, 6, 4, 1, 2) in the table at *(this + 0x18) with 0x089445D8, stores each present value
 // (0x089444F8) in a stack array of -1s, and passes it to 0x088A6628(this + 8, array).
 GT_FUNCTION(0x088A40B0u, func_088A40B0, Void, (Game &game, Ptr<Object_088A40B0> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 values = frame.at(0u);
     for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(game, values + offset, 0xFFFFFFFFu);
     const u32 keys[5] = {5u, 6u, 4u, 1u, 2u};
@@ -51,7 +51,7 @@ using namespace st_08893DD0_r375;
 // Copies the record at *holder (a 32-byte header holding the row count at +4 and the rows at +8) to out, and returns the
 // address after the copied rows. holder is the holder object, out the destination buffer.
 GT_FUNCTION(0x08893DD0u, func_08893DD0, Word, (Game &game, Ptr<Object_08893DD0> holder, Ptr<Object_08893DD0_1> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08893DD0_result> rows = address_of(out->f4);
     out->f0 = holder->f0->f4;
     const Ptr<Object_08893DD0_container> container = holder->f0;  // read again: the store above may have changed it
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08893DD0u, func_08893DD0, Word, (Game &game, Ptr<Object_08893DD0> 
 // Calls 0x08896D94(object+8), copies the 0xB8 bytes at a1 into the block word(object) points at (in chunks, each read whole
 // before it is written) and returns a1 + 0xC0.
 GT_FUNCTION(0x088972BCu, func_088972BC, Word, (Game &game, Ptr<Object_08866510_4> object, u32 source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08896D94(game, address_of(object->f8));
     const Ptr<Object_088972BC_block> block = object->f0;
     u32 offset = 0u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x088972BCu, func_088972BC, Word, (Game &game, Ptr<Object_08866510_4
 // the block at +0xC (0x0895832C), the bytes +0x2C..+0x2F, the word at +0x30, the halfwords +0x4B8..+0x4BE and the word +0x4D0.
 GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> left, Ptr<Object_088A76F8_1> right)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 left_id = left->f4;
     const u32 right_id = right->f4;
     put(game, frame.at(0u), right_id);

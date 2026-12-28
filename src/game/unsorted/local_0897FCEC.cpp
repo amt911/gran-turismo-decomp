@@ -30,7 +30,7 @@ void release_string_data(Game &game, u32 data) {
 // Has the visitor (table slot +8) fill a string through a property descriptor built on the stack, then hands the string to `apply`.
 template <typename Apply>
 void read_string_then(Game &game, u32 self, u32 visitor, Apply apply) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(4u);
     const u32 descriptor = frame.at(8u);
     const u32 table = word(game, visitor);

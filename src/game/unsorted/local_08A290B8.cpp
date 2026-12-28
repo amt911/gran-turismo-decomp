@@ -17,7 +17,7 @@ namespace {
 // Reads the string of the member that `holder` points to and, if it is accepted, parses it as a 64-bit number into `out`.
 // Nothing happens when `count` is not positive; `parse` is the signed or unsigned parser.
 void parse_string_member(Game &game, u32 out, u32 count, u32 holder, u64 (*parse)(Game &, u32, u32, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text_slot = frame.at(8u);
     const u32 result_slot = frame.at(4u);
     if (static_cast<s32>(count) <= 0) return;

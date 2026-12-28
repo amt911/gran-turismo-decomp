@@ -23,7 +23,7 @@ GuestResult call_virtual_checked(Game &game, u32 object, u32 message, u32 offset
 // +0xF0 into it when the first object's flag is set), find the record with the same (s2, s3) pair and the first one with a smaller
 // word +8, shift the records up and insert the new one; then build the result (the index or -1) at sp and move it to a0.
 GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u32 result_out, u32 key, s32 count, Ptr<Object_088068B0_3> objects)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (count < 8) return;
     const u32 kNullMessage = 0x08C97DA8u;
     const u32 flag = call_virtual_checked(game, objects->f0, kNullMessage, 0x30u).v0;

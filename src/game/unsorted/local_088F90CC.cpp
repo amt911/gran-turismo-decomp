@@ -13,7 +13,7 @@ using namespace structured;
 namespace {
 
 u32 for_each_node(Game &game, u32 head, u32 high, u32 slot) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     low_word_before(game, high);
     u32 node = word(game, head);
     u32 result = high;
@@ -30,7 +30,7 @@ u32 for_each_node(Game &game, u32 head, u32 high, u32 slot) {
 // func_088F90CC(self): for each of 4 slots whose bit in the mask word at self + 0x2C is clear, the two objects at
 // self + 8 x slot + 4 and + 8 (when set) get their virtual slot 0x40.
 GT_FUNCTION(0x088F90CCu, func_088F90CC, Word, (Game &game, Ptr<Object_088F90CC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<u32> result = 0u;
     for (u32 slot = 0u; slot < 4u; ++slot) {
         const Ptr<u32> mask_address = address_of(self->f2C[slot >> 5]);

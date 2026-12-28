@@ -32,7 +32,7 @@ u32 store16(Runtime &rt, u32 address, u32 value) {
 // 0x088BF978. The other one reports 4, or drives the object at state+8 (byte +3 / +0xE / +0x69E) with slots 0x18 and 0x24
 // and then 0x088BF94C.
 GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088BB57C> state = self->f24;  // s2
     const u32 mode = state->f10;
     if (mode != 3u) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
 // The sorted list goes through 0x088D4D48(owner+4, permutations); v0 is that call's (a1 == 0 leaves v0 untouched).
 GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, Ptr<Object_08865F04_2> owner, u32 mode)) {
     if (mode == 0u) return;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 descending = (mode == 2u || mode == 4u) ? 0u : 1u;
     put(game, frame.at(0x14u), descending);
     const u32 count = func_088D9F80(game, owner);

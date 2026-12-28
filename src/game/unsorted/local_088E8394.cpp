@@ -67,7 +67,7 @@ u32 replace_member_object(Game &game, u32 self, u32 label, u32 creator) {
 // into sp + 0xC), looks the owner's list (+0x14) up for self (0x08A76AAC), copies it into a0 when it is not the slot at sp + 8
 // (0x08A5BAD8), and runs the handler a1 over the component (0x0899C97C, 0x089A9324) before releasing the three slots.
 void run_component_handler(Game &game, u32 self, u32 handler, u32 offset) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 owner_slot = frame.at(0xCu);
     const u32 component = word(game, self + offset);
     if (component == 0u) return;
@@ -110,7 +110,7 @@ u32 apply_stream_value_twice(Game &game, u32 self, u32 stream, u32 first, u32 se
 // returns 1, unless the word is 1, where it returns 1 only when the object's byte +4 equals the link's byte +0x3F. Otherwise 0.
 GT_FUNCTION(0x088E8394u, func_088E8394, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E8394_1> out)) {
     Ptr<Object_088E8394_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 result = 0u;
     const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
     const u32 kind = self->f4;

@@ -46,7 +46,7 @@ using namespace st_089F84C4;
 // (list, object, mode, point): mode 0 resolves the object's handle, builds a holder from it and stores that in the list;
 // mode 1 applies the point to the resolved object. Other modes do nothing and return 1.
 GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const auto resolve = [&](Ptr<Object_089F7E5C> handle) {
         func_089F7E5C(game, handle, object);
         const u32 target = handle->f0;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object,
 // (object): constructor. Sets the vtables, makes one block for the three pointers at +0xA8..+0xB0, initialises it from
 // temporaries and returns it.
 GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> object)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 source = frame.at(4u);
     const u32 first = frame.at(0x24u);
     const u32 second = frame.at(0x34u);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> 
 // (object, key): sets the object's vtable, then walks the registry's tree until the node whose key (+0x14) is `key`,
 // which is handled by 0x08B855E0 with the object. Returns the object.
 GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<Object_08808608> object, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0[0u] = 0x08D74FDCu;
     Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(func_089F9E54(game))->f4.f8.f0;
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(func_089F9E54(game))->f4);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<Object_08808608> 
 // (vector, value): stores the value at +0xC. A value >= 0 selects a source vector to copy and, if one 32-byte entry
 // results, applies the value to it and resets it to -1 (returns -1, else 1). A negative value resizes to one white entry.
 GT_FUNCTION(0x089FB25Cu, func_089FB25C, Void, (Game &game, Ptr<Object_089FB25C> vector, u32 value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     vector->fC = value;
     if (signed_of(value) >= 0) {
         const u32 found = func_089F9CA8(game, value);

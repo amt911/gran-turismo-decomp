@@ -15,7 +15,7 @@ namespace {
 // Scales the three floats at `offset` in the object at self+4 by self+0xC and those in the object at self+8 by self+0x10,
 // combines both (func_08B4AA34) and hands the result, with a slot holding `target`, to func_08BADADC.
 u32 float_vector_chain(Game &game, u32 self, u32 target, u32 offset) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 second = frame.at(0u);
     const u32 first = frame.at(0xCu);
     const u32 combined = frame.at(0x18u);

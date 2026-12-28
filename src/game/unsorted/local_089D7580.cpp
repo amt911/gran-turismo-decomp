@@ -19,7 +19,7 @@ using namespace structured;
 
 // Builds the value of the text at 0x08C8CFE8 with the word at `holder` and hands it to 0x089D72D0 for `self`.
 GT_FUNCTION(0x089D7580u, func_089D7580, Word, (Game &game, Ptr<Object_089D72D0> self, Ptr<Object_089D7580_1> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
     func_08B20920(game, slot, 0x08C8CFE8u);
     const u32 value = func_08B20A54(game, slot, holder->f0, 0u);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089E4EC8u, func_089E4EC8, Word, (Game &game, Ptr<Object_089E4EC8> 
 // isInstanceOf(object, class): whether the object's class (its virtual at +0x24) is `cls` or derives from it, following the
 // chain of parents at +0x38, each with a non-zero +4. Name evidence: it is called before every cast.
 GT_FUNCTION(0x08A76F20u, gt_game_isInstanceOf, Word, (Game &game, u32 object, u32 cls)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A76F20_current> current = call_virtual(game, object, 0x24u, {object}).v0;
     if (current == 0u) return 0u;
     if (current == cls) return 1u;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A76F20u, gt_game_isInstanceOf, Word, (Game &game, u32 object, u3
 
 // While the busy flag is set: runs the pump callback and waits.
 GT_FUNCTION(0x08B2EFF8u, func_08B2EFF8, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 busy = u8_at(game, 0x08D6915Cu);
     if (busy == 0u) return 0u;
     u32 pump = word(game, 0x08CE0C7Cu);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B2EFF8u, func_08B2EFF8, Word, (Game &game)) {
 // Printf-style report: the first argument is unused, the other seven are the values. Hands their stack copy to 0x08B3DF80,
 // then to the hook at 0x08D694F0 (if installed) with the message at 0x08CB563C.
 GT_FUNCTION(0x08B3A5E8u, func_08B3A5E8, Void, (Game &game, u32, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0x24u), first);
     put(game, frame.at(0x28u), second);
     put(game, frame.at(0x2Cu), third);

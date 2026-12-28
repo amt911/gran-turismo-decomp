@@ -90,7 +90,7 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     constexpr u32 kPathFormat4 = 0x08CA124Cu;
     constexpr u32 kPathFormat5 = 0x08CA1254u;
     const u32 lock = self + 0x10u;
-    Frame frame(game, 0x300u);
+    GT_FRAME(0x300u);
     gt_libc_page_heap_heap_lock(game, lock);
     if (self->fB == 0u || self->fA != 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);

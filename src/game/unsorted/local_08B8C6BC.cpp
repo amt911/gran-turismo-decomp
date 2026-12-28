@@ -26,7 +26,7 @@ namespace {
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 u32 bound_node_u32(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 third, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), a0);
     const u32 f0 = word(game, first), f1 = word(game, first + 4u);
     const u32 s0 = word(game, second), t0 = word(game, third), s1 = word(game, second + 4u);
@@ -56,7 +56,7 @@ u32 bound_node_u32(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 third,
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 void bound_node_void(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 third, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), a0);
     const u32 f0 = word(game, first), f1 = word(game, first + 4u);
     const u32 s0 = word(game, second), t0 = word(game, third), s1 = word(game, second + 4u);

@@ -70,7 +70,7 @@ using namespace st_08B9FEE4;
 
 // Constructor of the object in a0: allocates and builds a 0x14-byte item, hands it to 0x08B9D5B4 and marks the byte at +8. Returns the object.
 GT_FUNCTION(0x08B9FEE4u, func_08B9FEE4, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9FEE4_item> item = static_cast<u32>(func_08B62344(game, 0x14u));
     func_08B9FE44(game);
     item->f10 = 0u;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B9FEE4u, func_08B9FEE4, Word, (Game &game, Ptr<Object_08B9BD70> 
 
 // Constructor of the object in a0: allocates and builds an 8-byte item, hands it to 0x08B9E774 and marks the byte at +8. Returns the object.
 GT_FUNCTION(0x08BA029Cu, func_08BA029C, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BA029C_item> item = static_cast<u32>(func_08B62344(game, 8u));
     func_08BA0210(game);
     item->f4 = 0u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08BA029Cu, func_08BA029C, Word, (Game &game, Ptr<Object_08B9BD70> 
 // Constructor of the object in a0: allocates an 8-byte node, initialises it twice over, hands it to 0x08B9E548 and marks the byte at +8.
 // Returns the object.
 GT_FUNCTION(0x08BA0304u, func_08BA0304, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BA0304_node> node = static_cast<u32>(func_08B62344(game, 8u));
     func_08BA0210(game);
     func_08BA0140(game);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08BA0304u, func_08BA0304, Word, (Game &game, Ptr<Object_08B9BD70> 
 
 // Constructor of the object in a0: allocates and builds a 0x400-byte item, hands it to 0x08B9BD70 and marks the byte at +8. Returns the object.
 GT_FUNCTION(0x08BA3824u, func_08BA3824, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0887C894> item = static_cast<u32>(func_08B62344(game, 0x400u));
     func_0887CDA4(game, item);
     item->f3FC = 0u;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08BA4F74u, func_08BA4F74, Word, (Game &game)) {
     constexpr Ptr<s8> guard = 0x08D74FF0u;
     constexpr Ptr<Object_08BA4F74_result> object = 0x08D7524Cu;
     constexpr u32 name = 0x08D75258u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         object->f8 = 0x08CBF5C0u;
         object->f4 = name;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08BA616Cu, func_08BA616C, Void, (Game &game, Ptr<Object_08BA616C> 
     Ptr<Object_088853F0_1> item = 0u;
     Ptr<Object_08AF7FF8_1> handle = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         item = object->f8;
         if (item == 0u) return;
         func_08AF98F0(game, item, object->f10);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08BA616Cu, func_08BA616C, Void, (Game &game, Ptr<Object_08BA616C> 
 
 // Transforms (x, y, z, 1) of record number a0+0x1C (0x30 bytes each) through 0x08B4A774 and writes the three results to a1.
 GT_FUNCTION(0x08BA62F0u, func_08BA62F0, Void, (Game &game, Ptr<Object_08BA60BC> object, Ptr<Vector3> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088853F0_1> table = object->f10;
     const u32 offset = object->f1C * 0x30u;
     const Ptr<Object_08BA62F0_record> record = table->f30 + offset;
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08BA62F0u, func_08BA62F0, Void, (Game &game, Ptr<Object_08BA60BC> 
 
 // Allocates a 0x20-byte block for the object held at *a0, copying its words at +0x40 / +0x44 and the word at *a1. Returns the block or 0.
 GT_FUNCTION(0x08BA6BA4u, func_08BA6BA4, Word, (Game &game, Ptr<Object_08BA6BA4> holder, Ptr<Object_08BA6BA4_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BA60BC> block = func_08AF1060(game, 0x20u);
     if (block == 0u) return block;
     const Ptr<Object_088737EC> object = holder->f0;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08BA6BA4u, func_08BA6BA4, Word, (Game &game, Ptr<Object_08BA6BA4> 
 // Builds a 0x2C-byte inner object and a 0x68-byte outer one from it and the shared pointer at a0, registers them
 // (0x08B97820, 0x088B0C18) and drops the three temporary shared pointers.
 GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
 
     const Ptr<Object_08BA616C> inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
 
 // Assigns the {value, shared block} pair at a2 to every 8-byte slot of [a0, a1), keeping the use counts.
 GT_FUNCTION(0x08BA9388u, func_08BA9388, Void, (Game &game, Ptr<Object_08BA9388> first, u32 end, Ptr<Object_08BA9388_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (Ptr<Object_08BA9388> slot = first; slot != end; ++slot) {
         const u32 value = source->f0;
         const u32 previous = slot->f4;

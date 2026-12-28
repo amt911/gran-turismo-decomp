@@ -22,7 +22,7 @@ using namespace structured;
 // Builds at `output` a copy of each 12-byte {begin, end, capacity} buffer in [first, last): a 16-byte aligned block of the
 // size rounded down to 32, filled by 0x08C0D7F8. Gives back the output end.
 static u32 copy_buffers_154(Game &game, u32 source, u32 last, u32 output) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     while (source != last) {
         const u32 bytes = (word(game, source + 4u) - word(game, source)) & ~0x1Fu;
         put(game, output + 4u, 0u);
@@ -46,7 +46,7 @@ static u32 copy_buffers_154(Game &game, u32 source, u32 last, u32 output) {
 // Makes a 0x2C-byte object with the given vtable from a text and three pairs of words, and hands it to `self` through a
 // temporary shared pointer.
 static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair, u32 second_pair, u32 third_pair, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 slot = frame.at(4u);
     const u32 name = frame.at(8u);
     put(game, frame.at(0x10u), self);
@@ -75,7 +75,7 @@ static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair
 
 // Copy-constructs the 0x20-byte records of [first, last) (a0, a1) into the storage at a2; gives back the destination end.
 GT_FUNCTION(0x08C0D968u, func_08C0D968, Void, (Game &game, Ptr<Object_08BE6028> source, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0D968_2> destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (source != last) {
         if (destination != 0u) {
             func_0896418C(game, destination, source);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C0D968u, func_08C0D968, Void, (Game &game, Ptr<Object_08BE6028> 
 
 // Assigns the record at a2 to every 0x20-byte record of [first, last) (a0, a1).
 GT_FUNCTION(0x08C0DB4Cu, func_08C0DB4C, Void, (Game &game, Ptr<Object_08BE6028> first, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0DB4C_2> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (Ptr<Object_08BE6028> record = first; record != last; ++record) {
         if (value != record) {
             func_089641C4(game, record, value);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C0F31Cu, func_08C0F31C, Void, (Game &game, u32 self, u32 text, u
 // Calls the member pointer of self at +0x14 on *a2, then the one at +0x1C on its result, and stores the holder made from
 // that answer into a1.
 GT_FUNCTION(0x08C0F718u, func_08C0F718, Word, (Game &game, Ptr<Object_08C0F718> self, u32 target, Ptr<Object_08C0F718_2> base_pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 adjustment = self->f18;
     const u32 base = base_pointer->f0;
     const u32 member = self->f14;

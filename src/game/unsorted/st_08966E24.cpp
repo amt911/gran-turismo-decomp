@@ -23,7 +23,7 @@ using namespace structured;
 // else the object pointer or the last flag word.
 GT_FUNCTION(0x08966E24u, func_08966E24, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<float> first, Ptr<float> second)) {
     Ptr<Object_0896B0E4_result> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
     if ((result = func_08966174(game, pointer_cast<Object_08965BE0>(self))) == 0u) return result;
     if (first != 0u) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08966E24u, func_08966E24, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Returns 1 when func_08966174(this) is non-zero and the word at word(this+0x80)+0x30 has bit 0x400 set; else 0.
 GT_FUNCTION(0x0896716Cu, func_0896716C, Word, (Game &game, Ptr<Object_08965BE0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     if (func_08966174(game, self) != 0u) {
         const Ptr<Object_08966CF0_block> object = self->f80;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0896716Cu, func_0896716C, Word, (Game &game, Ptr<Object_08965BE0> 
 
 // Returns 1 when func_08966174(this) is non-zero and the word at word(this+0x80)+0x30 has bit 0x800 set; else 0.
 GT_FUNCTION(0x089671B4u, func_089671B4, Word, (Game &game, Ptr<Object_08965BE0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     if (func_08966174(game, self) != 0u) {
         const Ptr<Object_08966CF0_block> object = self->f80;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089687D8u, func_089687D8, Void, (Game &game, Ptr<Object_08808D54> 
     for (;;) {
         Ptr<Object_08808D54> next = 0u;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
             func_08965DDC(game, self, flag);
             if ((self->fE0 & 0x1000u) == 0u) return;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08968850u, func_08968850, Void, (Game &game, Ptr<Object_08808D54> 
     for (;;) {
         Ptr<Object_08808D54> next = 0u;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
             func_08966050(game, self, flag);
             if ((self->fE0 & 0x1000u) == 0u) return;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08968850u, func_08968850, Void, (Game &game, Ptr<Object_08808D54> 
 // (block, slot1, slot2), destroying them in reverse.
 // Any other count does nothing and returns 2.
 GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object_0880B184_2> a1, u32 count, Ptr<Object_08969500_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}});
     if (count == 1u) {
         func_08969244(game, frame.at(0x4u), a1);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
 // Returns when the word at 0x08BE9C08()->+0x14 is non-zero; otherwise tail-calls 0x089BCC58(this).
 GT_FUNCTION(0x0896BA38u, func_0896BA38, Word, (Game &game, Ptr<Object_0896BA38> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
         const Ptr<Object_0896BA38_object> object = func_08BE9C08(game);
         if (object->f14 != 0u) return object;

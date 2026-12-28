@@ -19,7 +19,7 @@ using PairFinisher = void (*)(Game &game, u32 text, u32 out, u32 state);
 // `begin` and `end` point to two-word positions; returns the position the extraction reached.
 static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u32 state, u32 out, PairFinisher finisher) {
     constexpr u32 kEmptyString = 0x08D77498u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 end_low = word(game, end);
     const u32 begin_high = word(game, begin + 4u);
     const u32 begin_low = word(game, begin);

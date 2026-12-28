@@ -53,7 +53,7 @@ using namespace st_08A2AEDC;
 // Script method (result holder, argument count, arguments): with two arguments, builds a record from the first one's string,
 // sets it with the second one's float (virtual +0x54) and gives the float 0x08C1A13C reads back.
 GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count < 2) return;
 
     const u32 text = frame.at(8u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 co
 // Script method (result holder, argument count, arguments): with two arguments, builds a record from the first one's string,
 // sets a flag on it from the second one (virtual +0x3C) and gives the integer 0x08C19BEC reads back.
 GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count < 2) return;
 
     const u32 text = frame.at(8u);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 cou
 // Script method (result holder, argument count, arguments): feeds the strings of two arguments to a scratch object; if it
 // then yields text, that text is made into an object (0x08A6D2D4) and given as the result.
 GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count < 2) return;
 
     const u32 first_text = frame.at(0xCu);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
 // Script method (result holder, argument count, arguments): converts the strings of two arguments to values and, if the first
 // value is not zero, gives what 0x08A44D9C builds from the two.
 GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (count < 2) return;
 
     const u32 first_text = frame.at(8u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
 // Script method (result holder, argument count, arguments): builds a record from the first argument's string and a float (the
 // second argument's virtual +0x54, or 0) and gives the float 0x08C1A13C reads from it.
 GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (count <= 0) return;
 
     const u32 text = frame.at(8u);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
 // Script method (result holder, argument count, arguments): builds a record from the first argument's string and a flag (the
 // second argument's virtual +0x3C, off when the count is 1) and gives the integer 0x08C19BEC reads from it.
 GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count <= 0) return;
 
     const u32 text = frame.at(8u);
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 
 // Script method (result holder, argument count, arguments): passes the first argument's string through a scratch object; if it
 // yields text, that text is made into an object (0x08A6D2D4) and given as the result.
 GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s32 count, u32 arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
 
     const u32 input = frame.at(0xCu);
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
 // Script method (result holder, -, argument count, arguments): with two or more, calls 0x08B31000 on a service with one value
 // from the first argument (virtual +0x3C) and two from the object built at arguments + 4, and gives its answer as a bool.
 GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Game &game, u32 result, u32, s32 count, Ptr<Object_08A30468_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 2) return;
 
     const u32 target = frame.at(4u);

@@ -42,7 +42,7 @@ using namespace st_08B087C0;
 GT_FUNCTION(0x08B087C0u, func_08B087C0, Void, (Game &game, Ptr<Object_08B08544> self, u32 first, Ptr<Object_088EB964> second)) {
     Ptr<Object_08B087C0_examined> examined = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, self, 0xD4u, {self, first, second});
         for (u32 index = 0u; index < 16u; ++index) {
             examined = address_of(self->f2C[index]);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B09178u, func_08B09178, Word, (Game &game, Ptr<Object_08B09178> 
 // When the word at 0x08D47348 is set: builds a buffer from (a0, a1) on the stack and passes a request describing it to
 // 0x08B09538.
 GT_FUNCTION(0x08B09FA0u, func_08B09FA0, Word, (Game &game, Ptr<Object_08B09B5C> first, u32 second)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 buffer = frame.at(0x20u);
     if (word(game, 0x08D47348u) == 0u) return 0x08D40000u;
     func_08B09F98(game, buffer);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B09FA0u, func_08B09FA0, Word, (Game &game, Ptr<Object_08B09B5C> 
 // answers whether virtual +0x9C is non-null, kind 5 returns virtual +0x9C if virtual +0x18 says 5, anything else 0.
 GT_FUNCTION(0x08B0A83Cu, func_08B0A83C, Word, (Game &game, Ptr<Object_08B0A83C> self, u32 kind)) {
     const u32 mutex = 0x08D473E8u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, mutex);
     if (kind == 0u) kind = word(game, 0x08CE0A24u);
     const u32 object = self->f0->f110;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B0A83Cu, func_08B0A83C, Word, (Game &game, Ptr<Object_08B0A83C> 
 GT_FUNCTION(0x08B0A910u, func_08B0A910, Word, (Game &game, Ptr<Object_08B0A910> ring, u32 item)) {
     const u32 mutex = ring + 0x48u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
         if (item != 0u) {
             const u32 head = ring->f0;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B0A910u, func_08B0A910, Word, (Game &game, Ptr<Object_08B0A910> 
 // Binary searches the byte-swapped table at self+0x20 (count at +0xC, 16-byte entries) for the key a1; on a hit frees the
 // entry's block (+4) and stores a2 at +4 and a3 at +8, byte-swapped. Returns 1 when found, else 0.
 GT_FUNCTION(0x08B0B448u, func_08B0B448, Word, (Game &game, Ptr<Object_08B0B448> self, u32 key, u32 first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = __builtin_bswap32(self->fC);
     const Ptr<Object_08B0B448_entry> entry = gt_libc_bsearch(game, key, self + 0x20u, count, 0x10u, 0x08B0B870u);
     if (entry == 0u) {
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B0B448u, func_08B0B448, Word, (Game &game, Ptr<Object_08B0B448> 
 // For each entry of the byte-swapped table at a0+0x20 (count at +0xC) with no size at +0xC: moves the word at +4 to +0xC and
 // puts at +4 a new block from 0x08B2B4D8(16, size at +8 rounded up to 16).
 GT_FUNCTION(0x08B0B508u, func_08B0B508, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08B0B1D8> entry = address_of(self->f20);
     u32 stored_count = self->f0[3u];
     for (s32 index = 0; index < signed_of(__builtin_bswap32(stored_count)); ++index, ++entry) {
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08B0B508u, func_08B0B508, Void, (Game &game, Ptr<Object_08B0B1F8> 
 // The reverse of 0x08B0B508: for each entry with a non-zero word at +0xC, frees the block at +4, moves the word at +0xC back
 // to +4 and clears +0xC.
 GT_FUNCTION(0x08B0B59Cu, func_08B0B59C, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08B0B1D8> entry = address_of(self->f20);
     u32 stored_count = self->f0[3u];
     for (s32 index = 0; index < signed_of(__builtin_bswap32(stored_count)); ++index, ++entry) {

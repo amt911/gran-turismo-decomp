@@ -28,7 +28,7 @@ namespace {
 
 // Converts a signed index to a soft double and, when negative, scales it by the double whose high word is given.
 u64 convert_scaled(Game &game, s32 index, u32 multiplier_high) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 value = func_08B71CE0(game, static_cast<u32>(index));
     if (index < 0) {
         return func_08B71328(game, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, multiplier_high);
@@ -40,14 +40,14 @@ u64 convert_scaled(Game &game, s32 index, u32 multiplier_high) {
 
 // func_088A6C78() * 30 + 0x320.
 GT_FUNCTION(0x0881AA18u, func_0881AA18, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = func_088A6C78(game);
     return (value << 5) - (value << 1) + 0x320u;
 }
 
 // Looks up the object through func_08927120(source, x, y), then tail-calls its virtual +0x38 with the object and both floats.
 GT_FUNCTION(0x08927B84u, func_08927B84, Word, (Game &game, Ptr<Object_0891FC34_3> source, float x, float y)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08927B84_object> object = func_08927120(game, source);
     const u32 target = object->f0->f38;
     frame.close();
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08927B84u, func_08927B84, Word, (Game &game, Ptr<Object_0891FC34_3
 
 // Transforms (x, y, 1) by the 3x3 matrix at m (rows m, m+0xC, m+0x18) and stores the first two lanes at m+0x18 / m+0x1C.
 GT_FUNCTION(0x089C3DA8u, func_089C3DA8, Void, (Game &game, u32 matrix, float x, float y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put_float(game, frame.at(0u), x);
     put_float(game, frame.at(4u), y);
     vfpu::load_scalar(game.rt, game.ctx, 0x04u, matrix);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089C3DA8u, func_089C3DA8, Void, (Game &game, u32 matrix, float x, 
 // function at +0x20 with the arguments unchanged.
 GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, Ptr<Object_08A9E224> self, u32 first, u32 second, u32 third, u32 fourth,
                                                u32 fifth, u32 sixth, u32 seventh)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A9E224_table> table = self->f0;
     const u32 variadic = frame.at(0x18u);
     put(game, variadic, second);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, Ptr<Object_08A9E224> 
 
 // Tail-calls the virtual +0x58 of the object held at *holder, passing the object and the method address; v0 starts as the table.
 GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, Ptr<Object_08AA2854> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AA2854_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08AA2854_table> table = object->f0;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, Ptr<Object_08AA
 
 // Tail-calls the virtual +0x50 of the object held at *holder with the object; v1 starts as the table.
 GT_FUNCTION(0x08AA28DCu, func_08AA28DC, DoubleWord, (Game &game, Ptr<Object_08AA28DC> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AA28DC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08AA28DC_table> table = object->f0;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08AA28DCu, func_08AA28DC, DoubleWord, (Game &game, Ptr<Object_08AA
 
 // Tail-calls the virtual +0x40 of the object held at *holder with the object; v1 starts as the table.
 GT_FUNCTION(0x08AA29ECu, func_08AA29EC, DoubleWord, (Game &game, Ptr<Object_08AA29EC> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AA29EC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08AA29EC_table> table = object->f0;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AB1504u, func_08AB1504, DoubleWord, (Game &game, Ptr<Object_08AB
 
 // Constructor: sets up self with 0x08C3C654(self, base), then stores second at +0xC and third at +0x10.
 GT_FUNCTION(0x08ABFD8Cu, func_08ABFD8C, Void, (Game &game, Ptr<Object_0886B5A4> self, u32 base, u32 second, u32 third)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08C3C654(game, self, base);
     self->fC[1u] = third;
     self->fC[0u] = second;

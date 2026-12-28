@@ -43,7 +43,7 @@ static bool open_sentry_211(Game &game, u32 sentry, u32 stream, u32 &ios, u32 &s
 GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, Ptr<Object_0892063C> self)) {
     constexpr u32 kGuard = 0x08CF2888u;
     constexpr u32 kAngle = 0x08CF289Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, kGuard) == 0u && (func_08B6441C(game, kGuard) & 0xFFFFFFFFu) != 0u) {
         put(game, kAngle, 0x3F860A92u);
         func_08B64494(game, kGuard);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08C70314u, func_08C70314, Word, (Game &game, u32 sentry, u32 strea
     u32 ios = 0u;
     u32 state = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (open_sentry_211(game, sentry, stream, ios, state)) return 1u;
     }
     return func_08C54CFC(game, ios, state);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C703ACu, func_08C703AC, Word, (Game &game, u32 sentry, u32 strea
     u32 ios = 0u;
     u32 state = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (open_sentry_211(game, sentry, stream, ios, state)) return 1u;
     }
     return func_08C54CFC(game, ios, state);

@@ -29,7 +29,7 @@ u32 sext(u32 value, unsigned bits) {
 // adjustment marks a virtual one): the first is called on a2 (+ the adjustment), the second on its result (+ its adjustment)
 // with a0 as the argument. Answers a0.
 u32 call_bound_pair(Game &game, u32 self, u32 bound, u32 base) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_adjust = word(game, bound + 0x18u);
     const u32 first_this = base + static_cast<u32>(static_cast<s32>(first_adjust) >> 1);
     const u32 first_function = word(game, bound + 0x14u);
@@ -48,7 +48,7 @@ u32 call_bound_pair(Game &game, u32 self, u32 bound, u32 base) {
 // word before its data) for the lowest node whose key is not below the string a1 points at (compared by 0x08B36170 over the
 // shorter length, then by length); the header when none.
 u32 lower_bound_string(Game &game, u32 tree, u32 key_ref) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 node = word(game, tree + 8u);
     u32 result = tree + 4u;
     if (node != 0u) {
@@ -76,7 +76,7 @@ u32 lower_bound_string(Game &game, u32 tree, u32 key_ref) {
 // handle is reported by 0x08A5BB7C with 0x08C9A2F8); the scratch is released (0x08A5B9EC); the virtual `slot` of the object at *a3
 // (null reported with 0x08C9A2B4) answers an argument, and `target` is called with (value, argument).
 void lookup_then_call(Game &game, u32 a1, s32 count, u32 list, u32 slot, u32 target) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 next_a0 = frame.at(0u);
     if (count <= 0) return;
     {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u
 // result goes through store_clamped_field.
 GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, Ptr<Object_0899D174> self, float f0)) {
     float answer = 0.0f;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
     const float next_f0 = (base + f0) / divisor;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, Ptr<Object_0899D174> 
 // As 0899D174 with the argument subtracted: f12 = (+0x120 - f12) / (+0x134), through 0x08B664A0 and store_clamped_field.
 GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, Ptr<Object_0899D214> self, float f0)) {
     float answer = 0.0f;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
     const float next_f0 = (base - f0) / divisor;

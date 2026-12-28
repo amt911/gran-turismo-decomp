@@ -18,7 +18,7 @@ namespace {
 // a temporary at sp (0x08A76AA0), moves its word into the destination when it is not null (answering 1) and releases
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);

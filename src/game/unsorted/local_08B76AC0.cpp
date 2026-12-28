@@ -30,7 +30,7 @@ void expose_registers(Game &game, std::initializer_list<std::pair<unsigned, u32>
 // two freshly allocated tables (0x08B35DA0) with the comparator chosen from the flags (0x08B773C0 / 0x08B760A8 /
 // 0x08B76080), then the search is a binary search over the entries (start at +8, size at +0xC). Returns the entry found, or 0.
 GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> object, u32 key)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<u32> sentinel = 0x08D72CF0u;
     const auto lookup = [&](u32 flags) -> u32 {
         Ptr<Object_08B7634C_1> found = 0u;

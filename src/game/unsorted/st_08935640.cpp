@@ -40,7 +40,7 @@ using namespace st_08935640;
 // under the owner's lock (0x08B344E0) with 0x0893A61C; a zero answer copies the text and commits with 0x0893A4AC.
 // Returns the table's writer handle at +0xC, or 0 when the index is past the count.
 GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> owner, u32 index, Ptr<Object_0880D054_2> text)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08938AA4_1> table = owner->f4;
     const u32 count = table->f8;
     if (index >= count) {
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> 
 // Sets up the state (self+8) from the parameter table (self+0xC) at a scale (f12) capped by the table's float +0x1360:
 // scaled vectors, a clamped rate and its angle, the four records of 0x08955300 and two more scaled floats.
 GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float requested)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<CarRecord> table = self->record;
     float scale = table->f1360;
     const Ptr<CarState> state = self->state;

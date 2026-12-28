@@ -16,7 +16,7 @@ using namespace structured;
 // When the object at self+0x78 exists: gets two floats from it, builds the transform, applies self+0x90/0x94 with those
 // two floats (factor self+0xA0) and finishes with 0x089C1AD4.
 GT_FUNCTION(0x089C1AE0u, func_089C1AE0, Void, (Game &game, Ptr<Object_089C172C> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first = frame.at(0u);
     const u32 second = frame.at(4u);
     const u32 object = self->f78;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x089C1AE0u, func_089C1AE0, Void, (Game &game, Ptr<Object_089C172C> 
 // Builds three temporaries (two strings, the second from `text`) and stores the pair returned by 0x08C35350 for self+0x24 in
 // the structure on the stack.
 GT_FUNCTION(0x08AAE678u, func_08AAE678, Void, (Game &game, u32 self, Ptr<Object_08808608> context, Ptr<Object_08808608> text)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first = frame.at(0x8u);
     const u32 second = frame.at(0xCu);
     func_08A6972C(game, first, context);

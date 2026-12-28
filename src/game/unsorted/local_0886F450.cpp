@@ -45,7 +45,7 @@ void release_shared_string(Game &game, u32 text, u32 frame_base) {
 // func_08B958A8 fills a slot with each rep, then the copy-on-write release runs (rep compared with the empty rep
 // 0x08D75298, func_08B60804 steps the count, func_08B93554 frees).
 GT_FUNCTION(0x0886F450u, func_0886F450, Void, (Game &game, Ptr<Object_0886F450> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(8u), 0x08D75298u + 0xCu);
     func_08B958A8(game, frame.at(8u), address_of(self->f70->f130));
     release_shared_string(game, word(game, frame.at(8u)), frame.at(1u));
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0886F450u, func_0886F450, Void, (Game &game, Ptr<Object_0886F450> 
 // storage 0x08D75F00, vtable 0x08CC23F0).
 GT_FUNCTION(0x0889D984u, func_0889D984, Word, (Game &game, Ptr<Object_0889D984> out, u32 count)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0889D984_object> object = static_cast<u32>(func_08B62344(game, 0x34u));
     func_08B28DCC(game, address_of(object->f0));
     object->f0.f28.f4 = count;

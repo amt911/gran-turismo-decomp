@@ -25,7 +25,7 @@ using namespace st_08915970;
 // Runs 0x089164E8(object, object + 0x60, float at object + 0x18), then copies object + 0x18 into object + 0xA0; returns
 // that float in f0.
 GT_FUNCTION(0x089167B4u, func_089167B4, Void, (Game &game, Ptr<Object_089164E8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_089164E8(game, self, address_of(self->f60), self->f18);
     const float value = self->f18;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0891768Cu, func_0891768C, Float, (Game &game, Ptr<Object_0886CBE8_
 // Fills the three floats at a0 from the holder's object (word at a1 + 4) through its virtual at vtable + 0x58, which
 // writes them to the stack buffer passed as a1 (a2 forwarded); zeroes them when there is no object. Returns a0.
 GT_FUNCTION(0x089176ECu, func_089176EC, Word, (Game &game, Ptr<Object_0886CBE8_1> destination, Ptr<Object_089176EC_1> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 object = holder->f4;
     if (object != 0u) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089176ECu, func_089176EC, Word, (Game &game, Ptr<Object_0886CBE8_1
 
 // Calls 0x08928194(a0, word at a1 + a2 * 4 + 8); returns a0.
 GT_FUNCTION(0x08917F78u, func_08917F78, Void, (Game &game, Ptr<Object_08917F78> self, Ptr<Object_08917F78_1> table, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08928194(game, self, table->f8[index]);
 }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08917F78u, func_08917F78, Void, (Game &game, Ptr<Object_08917F78> 
 // +0xC. Tail-calls 0x08B64654(object).
 GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->f0 = 0x08CC58E0u;
         const Ptr<Object_0891FC34_3> sub = object->f8[0u];
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
 // Same teardown as 0x089185DC without the tail call: vtable 0x08CC58E0, the sub-object at +8 (if set) reset and dropped,
 // then vtable 0x08CC5A98, slot +0x1C = 0x08CC5A80, +0xC = 0; v0 = 0x08CC5A98, v1 = 0x08CC5A80.
 GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->f0 = 0x08CC58E0u;
     const Ptr<Object_0891FC34_3> sub = object->f8[0u];
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2
 // Calls the object's virtual at vtable + 0x44, sets the byte at +0x3FC to 1 and clears the words at +0x404 and +0x40C;
 // returns 1.
 GT_FUNCTION(0x08918B48u, func_08918B48, Word, (Game &game, Ptr<Object_08918B40> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     call_virtual(game, self, 0x44u, {self});
     self->f3FC = 1u;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08918B48u, func_08918B48, Word, (Game &game, Ptr<Object_08918B40> 
 // tail-calls it, with 0.0f too, on the part at +0x3A0.
 GT_FUNCTION(0x08918BB8u, func_08918BB8, Void, (Game &game, Ptr<Object_08918B40> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         func_08926384(game, object + 0x20Cu, 0.0f);
         func_08926384(game, object + 0x268u, 0.0f);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08918BB8u, func_08918BB8, Void, (Game &game, Ptr<Object_08918B40> 
 
 // Calls 0x08918C84(object, word at +0x1FC, float at +0x40C), then adds 1.0f to the float at +0x40C; returns it in f0.
 GT_FUNCTION(0x08918F70u, func_08918F70, Float, (Game &game, Ptr<Object_08918F70> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08918C84(game, self, self->f1FC, self->f40C);
     const float step = self->f40C + 1.0f;

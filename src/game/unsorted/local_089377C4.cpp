@@ -19,7 +19,7 @@ using namespace structured;
 // Builds the display text of self into self+0xC and sums every appended part into self+4.
 // self is the object, name the optional name string (default when null).
 GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> self, u32 name)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 text = self + 0xCu;
     auto add = [&](u32 part) {
         const u32 previous = self->f4;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> 
 // releases the old reference and updates the cached kind at self+0x6C.
 GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089ABDCC_1> holder)) {
     constexpr u32 kHeldLock = 0x08CF4ACCu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 previous = frame.at(4u);
     const u32 slot = self + 0x68u;
     func_089A6A7C(game, previous);

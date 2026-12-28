@@ -178,7 +178,7 @@ GT_FUNCTION(0x089F63BCu, func_089F63BC, Word, (Game &game, u32 a0, u32 a1)) {
 
 GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, Ptr<Object_08B94A58_2> a2)) {
     const HintInsert & callees = {0x08B948FCu, 0x08B947FCu};
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     return insert_with_hint(game, a0, a1, a2, callees);
 }
 

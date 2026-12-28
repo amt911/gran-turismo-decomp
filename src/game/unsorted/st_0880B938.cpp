@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x0880B938u, func_0880B938, Word, (Game &game, Ptr<Object_0880B5E8> self)) {
     const Ptr<Object_0880B938_source> source = word(game, 0x08CFFAACu);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const float shortest = float_of(0x3C888889u);
         const float longest = float_of(0x3D4CCCCEu);
         float interval = static_cast<float>(source->fF0) * float_of(0x358637BDu);

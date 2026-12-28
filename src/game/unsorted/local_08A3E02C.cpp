@@ -23,7 +23,7 @@ u32 swap_bytes(u32 value) {
 
 GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u32 self_ref)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 int_cell = frame.at(0x4u);     // the Int64 object Ref
     const u32 text = frame.at(0x8u);         // the std::string
     const u32 text_cell = frame.at(0xCu);    // the String object Ref

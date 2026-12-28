@@ -32,7 +32,7 @@ GT_FUNCTION(0x0888A95Cu, func_0888A95C, Word, (Game &game, Ptr<Object_0888A95C> 
 // byte to 0x08891EF8 when the word at +0x1C is 1.
 GT_FUNCTION(0x0888B5CCu, func_0888B5CC, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 a1, u32 value)) {
     const u32 byte = a1 & 0xFFu;
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (self->f1C == 1u) func_08891EF8(game, self->f14, byte);
     put(game, frame.at(0u), 0xBu);
     put8(game, frame.at(8u), byte);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0888B5CCu, func_0888B5CC, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // Calls 0x088D7744(word(self+4), 1), then posts a record {0x15, first at +8, second at +0xC} through 0x088936A4(word(self+0x18)).
 GT_FUNCTION(0x0888BA60u, func_0888BA60, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     func_088D7744(game, self->f4, 1u);
     put(game, frame.at(8u), first);
     put(game, frame.at(0xCu), second);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x0888BA60u, func_0888BA60, Word, (Game &game, Ptr<Object_0888B1F8> 
 // bumps the counter pair at owner->0x34 + 0x1560 + 0x1B0*index and posts the record via 0x088936A4(owner->0x18).
 GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> owner, u32 index, u32 a2, u32 descriptor, Ptr<Object_0888BF70_4> named)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(0u), 3u);
     put8(game, frame.at(0xCu), flag);
     put(game, frame.at(8u), index);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> 
 // posts it via 0x088936A4(self->0x18), then calls the virtual +0x10 with 0 on the object 0x088DA588(self->4, key) when non-null.
 GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 a2, u32 descriptor, Ptr<Object_0888CFCC_4> text_holder)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(0u), 2u);
     put(game, frame.at(8u), key);
     put8(game, frame.at(0xCu), flag);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, Ptr<Object_0888B1F8> 
 // self, a, b, c, d: with a live session (self->4->0x630) whose message 0x0889414C(self->0xC) is kind 9 and not past the session count, calls
 // 0x0888D088(self, a, b, race->0x74, 1); otherwise posts a {0xE, b, c, d} record through 0x088936A4(self->0x18).
 GT_FUNCTION(0x0888D20Cu, func_0888D20C, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third, u32 fourth)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const Ptr<Object_088E7790> session = pointer_cast<Object_088E7790>(self->f4->f5E8.f28.f20);
     if (session != 0u) {
         const Ptr<Object_0888D20C_message> message = func_0889414C(game, self->fC);

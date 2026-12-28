@@ -33,7 +33,7 @@ inline float psp_sub(float a, float b) {
 // With bit 18 of self+0x60 set, copies or scales self+0xB0 into self+0xD0 and reports changes to func_0896A9C4.
 GT_FUNCTION(0x089C2554u, func_089C2554, Word, (Game &game, Ptr<Object_089C172C> self, Ptr<Object_08809BB0_1> argument)) {
     const float kSixtieth = std::bit_cast<float>(0x3C888889u);
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_089C1A1C_1> forward = address_of(self->f80);
     const Ptr<Object_089C1A1C_1> backward = address_of(self->f90);
     const Ptr<Vector4> state = address_of(self->fB0);

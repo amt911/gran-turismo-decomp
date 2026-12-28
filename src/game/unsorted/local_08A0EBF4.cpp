@@ -22,7 +22,7 @@ float component(Game &game, u32 object) {
 // that many object pointers: builds a temporary, asserts each pointer non-null and reads its float through vtable slot 0x54,
 // then hands the temporary and the components to func_08A0E918 and destroys the temporary.
 GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 source, u32 count, Ptr<Object_08A0EBF4_3> pointers)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count == 3u) {
         const u32 temporary = frame.at(0x04u);
         func_08A0EBB4(game, temporary, source);

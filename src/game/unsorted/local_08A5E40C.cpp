@@ -15,7 +15,7 @@ namespace {
 // its v1 go on), the middle call combines the object's +0x18/+0x1C with it, `last` builds the result at sp from the
 // middle call's v0/v1, the result is assigned to a1 when a1 is not sp and destroyed.
 u32 build_from_two_virtuals(Game &game, u32 self, u32 out, u32 source, u32 assert_string, u32 virtual_offset, u32 middle, u32 last, bool vtable_in_v1 = true) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 object = word(game, source);
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, word(game, word(game, object) + virtual_offset), {object});

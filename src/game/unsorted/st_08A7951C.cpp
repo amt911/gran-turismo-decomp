@@ -47,7 +47,7 @@ using namespace st_08A7951C;
 // `table`'s object virtual +0xCC(owner, count, begin) after a 0x08B856B0 pass; frees the array. Mode 0 (or a count of 0)
 // only calls +0xCC(owner, 0, 0); any other mode returns 1.
 GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_08A7951C_1> table, u32 mode, Ptr<Object_08A7951C_3> holder)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 array = frame.at(4u);
     const u32 spare = frame.at(8u);
     if (mode == 0u) {

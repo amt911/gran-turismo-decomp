@@ -58,7 +58,7 @@ using namespace st_08A37928;
 // 0x08A780B0 and tail-calls 0x08A5BC54(self, 0x1C, 4).
 GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<Object_08A378C8> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD17F0u;
         const Ptr<Object_08C1B394> member = self->f18;
         if (member != 0u) {
@@ -85,14 +85,14 @@ GT_FUNCTION(0x08A37998u, func_08A37998, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
 GT_FUNCTION(0x08A37E90u, func_08A37E90, Void, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), func_08A37DD0(game, 0u));
     func_08A76AB4(game, self, frame.at(0u));
 }
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
 GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), func_08A37DD0(game, 0u));
     return func_08A76AB4(game, self, frame.at(0u));
 }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<Object_08808608> 
 // Destructor: sets the vtable 0x08CD16E0, calls 0x08A37DD0(1) and tail-calls the base destructor 0x08A780B0.
 GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<Object_08A37D58> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD16E0u;
         func_08A37DD0(game, 1u);
     }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<Object_08A37D58> 
 // Deleting destructor: as 0x08A380F0, then tail-calls 0x08A5BC54(self, 0x9DC, 4).
 GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<Object_08A37D58> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD16E0u;
         func_08A37DD0(game, 1u);
         func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<Object_08A37D58> 
 
 // Stores two floats at +0x14 / +0x18, runs 0x08A38D28(self, 0) and keeps the float of 0x08A38BE0(self) at +0x2C.
 GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> self, float f0, float second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f14 = f0;
     self->f18 = second;
     func_08A38D28(game, self, 0.0f);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> 
 // (out string, -, count, source pointer): for a positive count hands the source's virtual +0x54 float to 0x08A38D28 on
 // the looked-up object; otherwise formats that object's float at +0x20 into `out`.
 GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_08A395B4_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
         const u32 holder = frame.at(8u);
         func_08A391F0(game, holder, a1);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08A3A4A0u, func_08A3A4A0, Void, (Game &game, Ptr<Object_08A3A4A0> 
 // (0x08ABC9D0, when above zero) or without it (0x08ABC990); the result goes to +0x18 and is returned.
 GT_FUNCTION(0x08A3A5BCu, func_08A3A5BC, Void, (Game &game, Ptr<Object_08A3A480> self, u32 first, u32 second, u32 raw_flag, float scale)) {
     const u32 flag = raw_flag & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08ABC92C> source = self->f14;
     if (source == 0u) return;
     func_08A3A4CC(game, self, self->f28);

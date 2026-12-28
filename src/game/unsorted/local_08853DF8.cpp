@@ -34,7 +34,7 @@ u32 hand_over_018(Game &game, u32 output, u32 holder) {
 // key's selected block; otherwise gives `output` an integer object holding that byte.
 GT_FUNCTION(0x08853DF8u, func_08853DF8, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853DF8_3> object_pointer)) {
     const s32 count = signed_of(count_arg);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
         const u32 entry = looked_up_018(game, frame.at(8u), key);
         const Ptr<Object_08853DF8_block> block = CarParameter_selected_block_address(game, entry);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08853DF8u, func_08853DF8, Word, (Game &game, u32 output, u32 key, 
 // key's selected block; otherwise gives `output` an integer object holding that byte.
 GT_FUNCTION(0x08853EFCu, func_08853EFC, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853EFC_3> object_pointer)) {
     const s32 count = signed_of(count_arg);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
         const u32 entry = looked_up_018(game, frame.at(8u), key);
         const Ptr<Object_08853EFC_block> block = CarParameter_selected_block_address(game, entry);

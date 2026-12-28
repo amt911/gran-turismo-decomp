@@ -25,14 +25,14 @@ GT_FUNCTION(0x088A63F4u, CarParameter_set_quicktune_chassis_performance, Void, (
 
 // Calls 0x08A7A3D4(self, source); when source is set, copies its float at +0x14 to self's +0x14.
 GT_FUNCTION(0x08A879A8u, func_08A879A8, Void, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08A879A8_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A7A3D4(game, pointer_cast<Object_08A7A3D4>(self), pointer_cast<Object_0896E9F4_1>(source));
     if (source != 0u) self->f14 = source->f14;
 }
 
 // Fills a local through virtual +8, takes a float from virtual +0x20 and passes both to 0x08AF4918.
 GT_FUNCTION(0x08AF4C6Cu, func_08AF4C6C, Void, (Game &game, u32 self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     call_virtual(game, self, 8u, {frame.at(0u), self});
     const float value = call_virtual(game, self, 0x20u, {self}).f0;
     func_08AF4918(game, frame.at(0u), value);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B513B0u, func_08B513B0, Float, (Game &game, float a, float b, fl
 
 // Calls 0x08C7AC18 `count` times (signed; none when not positive) and returns the word at 0x08D6CE20.
 GT_FUNCTION(0x08B599E0u, func_08B599E0, Word, (Game &game, u32 count)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (s32 index = 0; index < static_cast<s32>(count); ++index) call_address(game, 0x08C7AC18u, {count});
     return word(game, 0x08D6CE20u);
 }

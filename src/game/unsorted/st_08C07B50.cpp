@@ -31,7 +31,7 @@ using namespace structured;
 // shared holder from the second result, moves it into *output, then releases the first holder (possibly through
 // 0x08B8542C). Arguments: self, output holder, holder.
 GT_FUNCTION(0x08C07B50u, func_08C07B50, Void, (Game &game, Ptr<Object_08C07B50> self, u32 output, Ptr<Object_08C07B50_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = holder->f0;
     const u32 adjust = self->f14;
     const u32 member = self->f18;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C07B50u, func_08C07B50, Void, (Game &game, Ptr<Object_08C07B50> 
 // and destroys the temporary. Arguments: self, destination holder, base pointer.
 GT_FUNCTION(0x08C08C6Cu, func_08C08C6C, Word, (Game &game, Ptr<Object_08C08C6C> self, u32 destination, Ptr<Object_08C08C6C_2> a2)) {
     const u32 base = a2->f0;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 member = self->f18;
     const u32 adjust = self->f14;
     const Ptr<Object_08C08C6C_target> target = base + static_cast<u32>(signed_of(member) >> 1);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08C08C6Cu, func_08C08C6C, Word, (Game &game, Ptr<Object_08C08C6C> 
 // the end by 0x40 and destroys the freed record through its first virtual. Arguments: container, source buffer.
 // Returns the source buffer.
 GT_FUNCTION(0x08C0CA90u, func_08C0CA90, Word, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_08C0CA90_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(container->f4);
     const s32 count = signed_of(end - (source + 0x40u)) >> 6;
     if (source + 0x40u != end && count > 0) {
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08C0CA90u, func_08C0CA90, Word, (Game &game, Ptr<Object_08BE5A78> 
 // virtual lookups through self's slot pairs (+0x14/0x18 and +0x1C/0x20), the second on the first's result with
 // a1 = the first call's result and a2 = sp. Arguments: self, a1, pointer, a3, argument (t0).
 GT_FUNCTION(0x08C10B60u, func_08C10B60, Word, (Game &game, Ptr<Object_08C10B60> self, u32 a1_in, Ptr<Object_08C10B60_2> pointer, u32 a3_in, Ptr<Object_08C10B60_4> argument_t0)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 made = func_08AA2A30(game, argument_t0);
     func_08A03ED8(game, frame.at(0u), address_of(argument_t0->f4));
     const u32 base = pointer->f0;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C10B60u, func_08C10B60, Word, (Game &game, Ptr<Object_08C10B60> 
 // The list at a0 keeps its end pointer at +4. When that end is not a1 + 4, 0x08B79BAC(a1, a1 + 4, end - (a1 + 4))
 // moves the rest; then the end pointer drops by 4. Returns a1.
 GT_FUNCTION(0x08C12584u, func_08C12584, Void, (Game &game, Ptr<Object_08C12584> list, Ptr<Object_08C12584_1> first)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(first->f4);
     const u32 end = list->f4;
     if (next != end) gt_libc_memmove(game, address_of(first->f0), next, end - next);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08C12584u, func_08C12584, Void, (Game &game, Ptr<Object_08C12584> 
 // Arguments: self, destination holder, base pointer.
 GT_FUNCTION(0x08C13080u, func_08C13080, Word, (Game &game, Ptr<Object_08C13080> self, u32 destination, Ptr<Object_08C13080_2> a2)) {
     const u32 base = a2->f0;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 member = self->f18;
     const u32 adjust = self->f14;
     const Ptr<Object_08C13080_target> target = base + static_cast<u32>(signed_of(member) >> 1);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08C13080u, func_08C13080, Word, (Game &game, Ptr<Object_08C13080> 
 // 0x08A1A9A0 at +0x18, base 0x08A2A4B0, then tail-calls 0x08A5BC54(this, 0x1B0, 4).
 GT_FUNCTION(0x08C15DB8u, func_08C15DB8, Void, (Game &game, Ptr<Object_08C15DA4> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD04B0u;
         self->f14 = 0u;
         func_08B28BE0(game);

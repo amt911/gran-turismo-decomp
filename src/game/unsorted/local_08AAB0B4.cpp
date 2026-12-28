@@ -32,7 +32,7 @@ void release_string(Game &game, u32 slot) {
 // Handles versions below 13 (map entries), 13 (drops one number), and 14+ (string vector).
 // self is the record object; out is passed to func_08AA9B68 before func_08AA97D4(self).
 GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> self, u32 out)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x24u), out);
     const auto stream = [&] {
         const Ptr<Object_08A71B00> object = self->f4;

@@ -17,7 +17,7 @@ namespace {
 // 1: copies the text held by `source` (at +0x20, with the word at +0x10 of it) into that member. Other modes do nothing and return 1.
 template <typename Lookup>
 u32 row_update(Game &game, Lookup lookup, u32 offset, u32 holder, u32 key, u32 mode, u32 source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         const u32 found = frame.at(4u);
         lookup(game, found, key);

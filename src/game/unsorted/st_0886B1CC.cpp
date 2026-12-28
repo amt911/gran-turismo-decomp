@@ -52,7 +52,7 @@ static void destroy_node_309(Game &game, u32 node, u32 own_vtable) {
     const u32 link = node + 0xCu;
     const u32 base_vtable = 0x08CBF428u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, node, own_vtable);
         const u32 next = word(game, link + 4u);
         if (next != 0u) {
@@ -68,7 +68,7 @@ static void destroy_node_309(Game &game, u32 node, u32 own_vtable) {
 // (object, -, source): when the source's tag is 0x45534947, reads three values out of it through streams and hands them to
 // 0x0886B1AC(object, second, first, third). Returns 1 when the tag matched, else 0.
 GT_FUNCTION(0x0886B1CCu, func_0886B1CC, Word, (Game &game, Ptr<Object_0886AF24> object, u32, u32 source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08AC2690(game, source) != 0x45534947u) {
         return 0u;
     }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x0886B600u, func_0886B600, Void, (Game &game)) {
     const u32 lock = 0x08CE2E30u;
     const Ptr<Object_0886B600_queues> queues = 0x08CE2E58u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         const s32 next = signed_of(queues->f30 + 1u) % 4;
         const Ptr<Object_0886B600_queue> queue = address_of(queues->f0[next]);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0886B600u, func_0886B600, Void, (Game &game)) {
 GT_FUNCTION(0x0886BC7Cu, func_0886BC7C, Word, (Game &game, Ptr<Object_0886B1A0> object)) {
     s32 count;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         count = signed_of(func_0886B2E0(game, pointer_cast<Object_0886B2E0>(object)));
         if (count > 0) {
             for (s32 index = 0; index != count; ++index) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x0886BC7Cu, func_0886BC7C, Word, (Game &game, Ptr<Object_0886B1A0> 
 // (list owner, name): walks the list at owner[1][1] (node: object, -, next) and removes with 0x0886AB7C every object, or, when a
 // name is given, only those whose name (virtual +0xC) 0x08B7B8C4 reports equal (answer 0). Returns 0.
 GT_FUNCTION(0x0886BF44u, func_0886BF44, Void, (Game &game, Ptr<Object_0886AF24> owner, Ptr<u8> name)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_0886BF44_next> node = pointer_cast<Object_0886BF44_next>(owner->f4->f4);
     while (node != 0u) {
         const Ptr<Object_0886AB7C> object = node->f0;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0886BF44u, func_0886BF44, Void, (Game &game, Ptr<Object_0886AF24> 
 // (object, a1, node): unless 0x0886B1CC handles the node, applies it by tag: 'LITD' / 'LITS' / 'LITV' / 'LITA' read a selector and
 // three floats and pass them on for the data after 0x0886AFA8's answer; 'ANIM' runs on the object's part 5.
 GT_FUNCTION(0x0886E0E0u, func_0886E0E0, Void, (Game &game, Ptr<Object_0886DE00> object, u32 context, u32 node)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (func_0886B1CC(game, object->f1C, context, node) != 0u) return;
     const u32 target = func_0886AFA8(game, pointer_cast<Object_0886AFA8>(object->f1C)) + 4u;
     put(game, frame.at(0x4Cu), 0u);
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0886E9FCu, func_0886E9FC, Word, (Game &game, Ptr<Object_0886E980> 
     u32 bound;
     u32 vtable;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_0886A8B8(game, pointer_cast<Object_0886A8B8>(owner), flag, object);
         if (flag != 0u) return result;
         const Ptr<Object_08872150> old_child = owner->f70->f78;

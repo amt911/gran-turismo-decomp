@@ -25,7 +25,7 @@ void spill_glyph(Game &game, u32 scratch, u64 glyph, u32 record, bool aligned) {
 // Lays out the text at `text` with the markup of '%' and '#' (B, C, [C...], [, doubled marker), emitting each glyph into the
 // layout of `self` (+0x20). Returns the number of bytes consumed, or -1 when a glyph cannot be emitted.
 GT_FUNCTION(0x08A4E198u, func_08A4E198, Word, (Game &game, Ptr<Object_08A4DFB4> self, u32 text)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 cursor = frame.at(0x20u);
     const u32 length = frame.at(4u);
     const u32 scratch = frame.at(0x30u);

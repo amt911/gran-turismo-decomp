@@ -22,7 +22,7 @@ namespace {
 // The initializer's v0 and `second` become a three-word block at `out`. `initializer` is the typed function that gives the first word.
 // The integers after `second` are stored in the frame, as the original's variadic prologue does.
 void variadic_block_init(Game &game, u32 out, u32 second, u64 (*initializer)(Game &)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     const u32 value = static_cast<u32>(initializer(game));
     put(game, out, value);
@@ -36,7 +36,7 @@ void variadic_block_init(Game &game, u32 out, u32 second, u64 (*initializer)(Gam
 // old one, then passes the current one and `value` to 0x0880B5E8.
 GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<Object_0880B9D0> self, u32 value)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         // 0x0880BF70 leads to a callee that keeps its callers' s-registers: they hold here what the original keeps in them.
         VisibleRegisters visible(game);
         visible.set(2u, self);

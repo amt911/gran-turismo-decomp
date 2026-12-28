@@ -15,7 +15,7 @@ using namespace structured;
 // (13 words, then the last 3 words) to `out` and returns `out`.
 GT_FUNCTION(0x08B0FAECu, func_08B0FAEC, Word, (Game &game, Ptr<Object_08B0FAEC> out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08B0FAEC_4> source, u32 a5)) {
     const u32 mode = a5 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), source->f0);
     put(game, frame.at(4u), source->f4);

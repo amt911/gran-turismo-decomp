@@ -18,7 +18,7 @@ namespace {
 
 // Runs the shared side-effect sequence on an object and a value, selecting one of two paths.
 void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temporary = frame.at(4u);
     func_08AB85F0(game, temporary, value);
     func_08AB856C(game, temporary);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08878AC0u, func_08878AC0, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Calls a member through a possibly adjusted this pointer, then releases the block at +0x2C.
 GT_FUNCTION(0x08BAF064u, func_08BAF064, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BAF064_block> block = self->f2C;
     if (block != 0u) retain_block(game, block);
     const u32 adjustment = self->f34;

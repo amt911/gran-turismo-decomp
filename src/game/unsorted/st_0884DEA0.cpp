@@ -16,7 +16,7 @@ using namespace structured;
 // Looks up an object through a temporary holder; a positive count stores the value of source's object (virtual +0x3C) at
 // +0x88 of it, otherwise the value stored there is copied as a new integer object into the holder `out`.
 GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0884DEA0_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 found = frame.at(4u);
     func_0884D660(game, found, a1);
     const u32 holder = word(game, found);

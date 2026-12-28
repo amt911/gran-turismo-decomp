@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x08B222B0u, func_08B222B0, Void, (Game &game, Ptr<Object_0892B9DC> self, Ptr<Object_08B22204_1> first, Ptr<Object_0892B9DC_1> second)) {
     u32 child;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD9538u;
         func_08B28DCC(game, address_of(self->f4));
         self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B222B0u, func_08B222B0, Void, (Game &game, Ptr<Object_0892B9DC> 
 
 // (self): calls 0x08B219B0(self), then sets the vtable 0x08CD95C0 and clears the words at +4 and +8.
 GT_FUNCTION(0x08B22C04u, func_08B22C04, Void, (Game &game, Ptr<Object_08B22C04> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B219B0(game, address_of(self->f0));
     self->f0 = 0x08CD95C0u;
     self->f8 = 0u;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B2B188u, func_08B2B188, Word, (Game &game, Ptr<Object_088A5450> 
     u32 result = 0u;
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = (result = func_08B2B118(game, self));
     }
     if (object == 0u) return result;

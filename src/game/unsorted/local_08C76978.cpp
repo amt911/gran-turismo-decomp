@@ -18,7 +18,7 @@ u32 substring_t1(Game &game, u32 destination, u32 a1, u32 position, u32 count, u
     const u32 length = word(game, data - 12u);
     kept_s0 = destination;
     const bool past = length < position;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (past) {
         result = static_cast<u32>(func_08B5AEDC(game, message));
         kept_s0 = saved_s0;

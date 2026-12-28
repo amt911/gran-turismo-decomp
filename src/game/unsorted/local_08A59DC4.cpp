@@ -33,7 +33,7 @@ static void fill_floats(Game &game, u32 out, u32 count, u32 source) {
 // The slot is holder's float slot at +0x1C, or +0xC of the object at holder+0x18. When *out is non-null, the float result of
 // its virtual +0x54 is stored in the slot. Returns what that call leaves, or 0.
 GT_FUNCTION(0x08A59DC4u, func_08A59DC4, Word, (Game &game, Ptr<Object_08A59D4C>, Ptr<Object_08A59DC4_1> holder, Ptr<Object_08A59DC4_2> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<float> slot = holder->f1C;
     if (slot == 0u) {
         const Ptr<Object_08A59DC4_source> source = holder->f18;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A59DC4u, func_08A59DC4, Word, (Game &game, Ptr<Object_08A59D4C>,
 
 // Asks 0x08AD39E4(self, key) for a table; when the index is inside its count (+0x10), returns 0x08AD393C(self, entry), else 0.
 GT_FUNCTION(0x08AD3A8Cu, func_08AD3A8C, Word, (Game &game, Ptr<Object_08AD393C> self, u32 key, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AD3A8C_table> table = func_08AD39E4(game, self, key);
     if (table == 0u || static_cast<s32>(index) < 0 || index >= table->f10) return 0u;
     const u32 entry = table->f14[index];
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AD3A8Cu, func_08AD3A8C, Word, (Game &game, Ptr<Object_08AD393C> 
 
 // For index 0 and 1 runs the object's virtual +0x28 with the index, then marks byte +8 of that 0x10-byte record with 0xFF.
 GT_FUNCTION(0x08AD8294u, func_08AD8294, Word, (Game &game, Ptr<Object_08AD7CC0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 left = 0u;
     for (u32 index = 0u; index != 2u; ++index) {
         left = call_virtual(game, object, 0x28u, {object, index}).v0;
@@ -75,14 +75,14 @@ GT_FUNCTION(0x08AD8294u, func_08AD8294, Word, (Game &game, Ptr<Object_08AD7CC0> 
 
 // Returns the address given by 0x08B21894 advanced by the halfword stored at it.
 GT_FUNCTION(0x08B218A4u, func_08B218A4, Word, (Game &game, Ptr<Object_08B218A4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u16> base = func_08B21894(game, pointer_cast<Object_08B21894>(self));
     return base + *base;
 }
 
 // Calls 0x08B5DE48 and returns the address 0x08D726D8.
 GT_FUNCTION(0x08B5DF1Cu, func_08B5DF1C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B5DE48(game);
     return 0x08D726D8u;
 }

@@ -61,7 +61,7 @@ GT_FUNCTION(0x08903B30u, func_08903B30, Word, (Game &game, Ptr<Object_08903350> 
     struct Vec {
         float x, y, z;
     };
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const auto at = [&](Ptr<Vector3> address) {
         return Vec{address->x, address->y, address->z};
     };
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08903B30u, func_08903B30, Word, (Game &game, Ptr<Object_08903350> 
 // a0 = result (float[3]), a1 = point, a2/a3/t0/t1 = four vertices (12-byte xyz triples): point-in-quad test with two
 // barycentric parameters at out[0]/out[1] and the point's height difference at out[2]. Returns 1 when inside, 0 otherwise.
 GT_FUNCTION(0x08905594u, func_08905594, Word, (Game &game, Ptr<Vector3> out, Ptr<Object_08905000_2> point, Ptr<Object_08905594_2> first, Ptr<Object_08905594_2> second, Ptr<Vector3> third, Ptr<Vector3> fourth)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float ax = first->f0, ay = first->f4, az = first->f8;
     const float bx = second->f0, by = second->f4, bz = second->f8;
     const float cx = third->x, cy = third->y, cz = third->z;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08905594u, func_08905594, Word, (Game &game, Ptr<Vector3> out, Ptr
 // and tail-calls it with the word at +0x14.
 GT_FUNCTION(0x08905F54u, func_08905F54, Void, (Game &game, Ptr<Object_08905EB4> object, u32 arg)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08905F30(game, object->f4, arg);
         func_08905F30(game, object->f8, arg);
         func_08905F30(game, object->fC, arg);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08905F54u, func_08905F54, Void, (Game &game, Ptr<Object_08905EB4> 
 // a0 = object, a1 = index, a2 = passed as a1 and a2: v0 = word(object+0x30) + (0x08907D64(object, a2, a2) + a1) * 48,
 // v1 = the sum * 16.
 GT_FUNCTION(0x0890804Cu, func_0890804C, Word, (Game &game, Ptr<Object_0890804C> object, u32 offset, u32 third)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 base = func_08907D64(game);
     const u32 index = base + offset;
     return object->f30 + (index << 6) - (index << 4);

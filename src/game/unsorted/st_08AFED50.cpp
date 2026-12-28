@@ -68,7 +68,7 @@ using namespace st_08AFED50;
 // writes the position to out_position (a2) and a normalised orientation built from four quaternion stages into
 // out_quaternion (a1).
 GT_FUNCTION(0x08AFED50u, func_08AFED50, Void, (Game &game, Ptr<Object_08AFD67C> self, Ptr<Object_08AFD67C> out_quaternion, Ptr<float> out_position, float angle)) {
-    Frame frame(game, 0x260u);
+    GT_FRAME(0x260u);
     const Ptr<Object_08B00484_1> member = self->fD8;
     put(game, frame.at(0x210u), out_quaternion);
     const float probe = member->f60;

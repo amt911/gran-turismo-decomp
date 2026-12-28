@@ -16,7 +16,7 @@ using namespace structured;
 // component pair; the last call is a tail call after the frame is closed.
 GT_FUNCTION(0x089C1F00u, func_089C1F00, Void, (Game &game, Ptr<Vector4> left, Ptr<Vector4> right, float amount)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (left->x == right->x &&
             left->y == right->y &&
             left->z == right->z &&
@@ -33,7 +33,7 @@ GT_FUNCTION(0x089C1F00u, func_089C1F00, Void, (Game &game, Ptr<Vector4> left, Pt
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x1C; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
 GT_FUNCTION(0x089D8474u, func_089D8474, Word, (Game &game, Ptr<Object_089D8474> self, u32 index, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_089D8474_vtable> vtable = self->f0;
     const u32 reversed = self->f8C;
     const u32 entry_at = vtable->f1D4;

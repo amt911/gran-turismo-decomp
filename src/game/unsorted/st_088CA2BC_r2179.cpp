@@ -79,7 +79,7 @@ using namespace st_088CA2BC_r2179;
 // t2 = other float output. v0 = chosen pair index or -1.
 GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
             (Game &game, Ptr<Object_08B036F8> object, u32 target_object, u32 source_a, Ptr<Object_08B036F8_3> source_b, u32 distance_out, u32 vector_out, u32 other_out)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     put(game, frame.at(0xA4u), target_object);
     put(game, frame.at(0xA8u), distance_out);
     put(game, frame.at(0xACu), vector_out);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B036F8u, func_08B036F8, Word,
 // Copies structure a1 into a0: scalar fields, the part at +0x10 via 0x08B09298, the word +0x40, 0xA0 bytes from +0x44,
 // 0xC0 bytes from +0xE4 and the word +0x1A8; returns that last word.
 GT_FUNCTION(0x08B08B60u, func_08B08B60, Void, (Game &game, Ptr<Object_08B08B60> destination, Ptr<Object_0885E194_2> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 byte_8 = source->f8;
     const u32 word_0 = source->f0;
     const u32 word_4 = source->f4;

@@ -29,7 +29,7 @@ u32 call_virtual_v0(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // only counts up from 0, and the index is copied into a3 in the `bgez` delay slot on both arms); a null item slot skips the slot
 // work; `count` 0 makes the flag scan read the first byte and stop.
 GT_FUNCTION(0x08B437C0u, func_08B437C0, Void, (Game &game, Ptr<Object_08B08450> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B3EBF4> registration = address_of(object->f8DC);
     const u32 handle = call_virtual_v0(game, object, 0x90u, {object});
     const Ptr<Object_08B437C0_table> table = func_08B3EE8C(game, registration, handle);

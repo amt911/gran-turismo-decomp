@@ -25,7 +25,7 @@ void release_string(Game &game, u32 data) {
 
 template <typename Apply>
 void keyword_property(Game &game, u32 self, u32 parser, u32 keyword, u32 token, Apply apply) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(8u), self + 4u);
     func_08B85EB8(game, frame.at(4u), keyword, frame.at(3u));
     const u32 mine = word(game, frame.at(8u));

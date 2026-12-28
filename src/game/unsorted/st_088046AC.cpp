@@ -74,7 +74,7 @@ GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 p
     if (initialize == 1u) {
         const Binding &last = bindings[kCount - 1u];
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             for (u32 index = 0u; index < kCount; ++index) {
                 const Binding &binding = bindings[index];
                 const Ptr<Object_08B1D4DC> value = binding.object + 0x18u;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 p
         func_08B1DDEC(game, last.object, kOwner, last.label, last.object + 0x18u);
     } else {
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
               // the destructors write no v0
             for (u32 index = 0u; index + 1u < kCount; ++index) func_08B1DE1C(game);
         }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 p
 GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
     constexpr u32 kItemHolder = 0x08CE28A0u;
     constexpr u32 kEmptyString = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 temporary = frame.at(0x8u);
     func_08A9DD14(game, temporary);
     gt_core_holder_reset(game, kItemHolder, word(game, temporary));
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
 // (out, text, count, holder): adds the amount of the holder's object (virtual +0x3C) to the counter of the record for
 // `text`, capped at 100, updates its level and stores the counter as an integer object in `out`. Nothing if count <= 0.
 GT_FUNCTION(0x08806408u, adhoc_init_0021D8_addPoint, Void, (Game &game, u32 out, u32 text, s32 count, Ptr<Object_08806408_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08806408u, adhoc_init_0021D8_addPoint, Void, (Game &game, u32 out,
 // (out, text, count, pair): with count >= 2, offers the values of the two objects in `pair` (virtual +0x3C) as new minima
 // of the record for `text`; `out` receives what changed: 3 the first minimum, 1 only the second, 0 nothing.
 GT_FUNCTION(0x08806730u, adhoc_init_0032F8_setResult, Void, (Game &game, u32 out, u32 text, s32 count, Ptr<Object_08806730_3> pair)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 2) return;
     const u32 first = pair->f0;
     if (first == 0u) gt_core_null_object_check(game);

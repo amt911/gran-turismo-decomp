@@ -23,7 +23,7 @@ namespace {
 
 u32 guarded_init(Game &game, u32 self, u32 argument, u32 vtable, u32 size, void (*construct)(Game &, u32, u32), u32 guard, u32 slot,
                  u32 guard_value) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, self);
     put(game, self, vtable);
     const u32 allocated = static_cast<u32>(func_08B62344(game, size));
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B86674u, func_08B86674, Word, (Game &game, Ptr<u32> self, u32 si
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill_char)));
     u32 length;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         length = word(game, *self - 0xCu);
         if (size > 0x3FFFFFFCu) func_08B5ADDC(game, 0x08C97C18u);
     }
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B86674u, func_08B86674, Word, (Game &game, Ptr<u32> self, u32 si
 GT_FUNCTION(0x08B945C4u, func_08B945C4, Void, (Game &game, Ptr<Object_089F09EC_1> self, Ptr<u8> begin, u32 count)) {
     Ptr<Object_0880D054_2> data = self->f0;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         u32 length = word(game, data - 0xCu);
         if (count > 0x3FFFFFFCu) length = static_cast<u32>(func_08B5ADDC(game, 0x08C9F6DCu) >> 32);
         const bool outside = begin < data || data + length < begin;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B945C4u, func_08B945C4, Void, (Game &game, Ptr<Object_089F09EC_1
 // Replaces count bytes at position in the buffer *self with the bytes at source, after reporting out-of-range cases through
 // 0x08B5AEDC / 0x08B5ADDC. A source outside the buffer or a shared buffer goes to 0x08B94540; else it grows and moves the bytes.
 GT_FUNCTION(0x08BAFD74u, func_08BAFD74, Void, (Game &game, Ptr<Object_088B0AA0> self, u32 position, Ptr<u8> source, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> data = self->f0;
     u32 length = word(game, data - 0xCu);
     if (length < position) length = static_cast<u32>(func_08B5AEDC(game, 0x08CA09E0u) >> 32);

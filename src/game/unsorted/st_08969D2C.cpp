@@ -49,7 +49,7 @@ using namespace st_08969D2C;
 // Sets up to four values of self from optional float pointers (x, y, width, height), converted according to the mode
 // 0x08965BD4(self) reports: 1 as fractions of the parent's size, 2 relative to the parent's position, 3 as they are.
 GT_FUNCTION(0x08969D2Cu, func_08969D2C, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 mode = func_08965BD4(game, self);
     if (mode == 2u) {
         put(game, frame.at(8u), 0u);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08969D2Cu, func_08969D2C, Void, (Game &game, Ptr<Object_08808D54> 
 // 3 position less the parent's, 1 scaled by the parent's size (found recursively).
 GT_FUNCTION(0x0896A35Cu, func_0896A35C, Word, (Game &game, Ptr<Object_08965BE0> node, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 mode = func_08965BD4(game, pointer_cast<Object_08808D54>(node));
     if (mode == 2u) {
         result = 3u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x0896A35Cu, func_0896A35C, Word, (Game &game, Ptr<Object_08965BE0> 
 // When 0x08966174(object) answers non-zero, takes object's width and height and hands them to 0x08966E24.
 GT_FUNCTION(0x0896A4E0u, func_0896A4E0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if ((result = func_08966174(game, pointer_cast<Object_08965BE0>(object))) == 0u) return result;
     func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, frame.at(0u), frame.at(4u));
     return func_08966E24(game, object, frame.at(0u), frame.at(4u));
@@ -147,7 +147,7 @@ GT_FUNCTION(0x0896A4E0u, func_0896A4E0, Word, (Game &game, Ptr<Object_08808D54> 
 // otherwise through 0x0896A35C.
 GT_FUNCTION(0x0896A860u, func_0896A860, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<float> width, Ptr<float> height)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (func_08966174(game, object) != 0u) {
             if (width != 0u) {
                 const Ptr<Object_08966CF0_block> size = object->f80;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x0896A860u, func_0896A860, Void, (Game &game, Ptr<Object_08965BE0> 
 // Sets up to four values of object from optional float pointers (x, y, width, height), converted according to its mode
 // (0x08965BD4): 1 divided by the parent's size, 2 as they are, 3 position plus the parent's.
 GT_FUNCTION(0x0896A9C4u, func_0896A9C4, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 mode = func_08965BD4(game, object);
     if (mode == 2u) {
         if (x != 0u) func_08965BE8(game, pointer_cast<Object_08965BE8>(object), *x);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0896A9C4u, func_0896A9C4, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Stores at out the pair self+0xBC, self+0xC0 divided by self's width and height (0 where the size is not above 0); returns out.
 GT_FUNCTION(0x0896B164u, func_0896B164, Word, (Game &game, Ptr<Object_0896B164> out, Ptr<Object_0896B164_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, frame.at(0u), frame.at(4u));
     const float width = float_at(game, frame.at(0u));
     const float height = float_at(game, frame.at(4u));
@@ -230,7 +230,7 @@ GT_FUNCTION(0x0896B164u, func_0896B164, Word, (Game &game, Ptr<Object_0896B164> 
 
 // When self has a block at +0xD0, stores there the two pairs of source divided by self's width and height.
 GT_FUNCTION(0x0896B324u, func_0896B324, Void, (Game &game, Ptr<Object_0896B324> self, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (self->fD0 == 0u) {
         return;
     }
@@ -240,7 +240,7 @@ GT_FUNCTION(0x0896B324u, func_0896B324, Void, (Game &game, Ptr<Object_0896B324> 
 
 // As 0x0896B324, with the results at +0x10..+0x1C of the block at self+0xD0.
 GT_FUNCTION(0x0896B4D4u, func_0896B4D4, Void, (Game &game, Ptr<Object_0896B4D4> self, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (self->fD0 == 0u) {
         return;
     }
@@ -250,7 +250,7 @@ GT_FUNCTION(0x0896B4D4u, func_0896B4D4, Void, (Game &game, Ptr<Object_0896B4D4> 
 
 // Passes self's y through 0x08965D34 (with f12, f13) and sets the adjusted y back; returns what 0x08965D34 answered.
 GT_FUNCTION(0x0896B5C0u, func_0896B5C0, Word, (Game &game, u32 self, float first, float second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_0896A35C(game, self, 0u, frame.at(4u), 0u, 0u);
     put(game, frame.at(0u), word(game, frame.at(4u)));
     const u32 answer = func_08965D34(game, frame.at(0u), first, second);
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0896B5C0u, func_0896B5C0, Word, (Game &game, u32 self, float first
 
 // Passes self's x through 0x08965D34 (with f12, f13) and sets the adjusted x back; returns what 0x08965D34 answered.
 GT_FUNCTION(0x0896B660u, func_0896B660, Word, (Game &game, u32 self, float first, float second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_0896A35C(game, self, frame.at(4u), 0u, 0u, 0u);
     put(game, frame.at(0u), word(game, frame.at(4u)));
     const u32 answer = func_08965D34(game, frame.at(0u), first, second);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0896B660u, func_0896B660, Word, (Game &game, u32 self, float first
 
 // Returns self+0xC0 divided by self's height, or 0 when the height is not above 0.
 GT_FUNCTION(0x0896B700u, func_0896B700, Float, (Game &game, Ptr<Object_0896B700> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, frame.at(0u));
     const float height = float_at(game, frame.at(0u));
     float ratio = 0.0f;

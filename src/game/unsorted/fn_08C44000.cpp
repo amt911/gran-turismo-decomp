@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C445B0u, func_08C445B0, Void, (Game &game, u32 a0, Ptr<Object_08
 
 // Function-local static: built on first use.
 GT_FUNCTION(0x08C445B8u, func_08C445B8, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (u8_at(game, 0x08D74FC0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC0u)) != 0u) {
         put(game, 0x08D7728Cu + 0x8u, 0x08CD7988u);
         put(game, 0x08D7728Cu + 0x4u, 0x08D77298u);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C445B8u, func_08C445B8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C4462Cu, func_08C4462C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
             put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C446A8u, func_08C446A8, Void, (Game &game, u32 a0)) {
 // Thunk from the second base: resets both vtables, runs the base clean-up and frees the object.
 GT_FUNCTION(0x08C446B0u, func_08C446B0, Void, (Game &game, Ptr<Object_08AFA88C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD78F8u;
         self->fD4 = 0x08CBF428u;
         func_08AFB12C(game, pointer_cast<Object_08AFA5C0>(self));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08C44700u, func_08C44700, Void, (Game &game, Ptr<Object_0886FA90> 
 
 // func_08C4462C with other constants:
 GT_FUNCTION(0x08C44710u, func_08C44710, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
             put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08C44784u, func_08C44784, Word, (Game &game)) {
 
 // Builds two type-information style static objects once, the first one's base before it.
 GT_FUNCTION(0x08C4478Cu, func_08C4478C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (u8_at(game, 0x08D74FA8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
         if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
             put(game, 0x08D7729Cu + 0x8u, 0x08CD7988u);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C448F8u, func_08C448F8, Word, (Game &game)) {
 
 // func_08C45B60 with other constants:
 GT_FUNCTION(0x08C44900u, func_08C44900, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, 0x08D74FB8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FB8u)) != 0u) {
         if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
             put(game, 0x08D7729Cu + 0x8u, 0x08CD7988u);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08C44E58u, func_08C44E58, Word, (Game &game)) {
 
 // One-time construction of a tree of guarded static objects and their links.
 GT_FUNCTION(0x08C44E60u, func_08C44E60, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, 0x08D74F88u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F88u)) != 0u) {
         if (u8_at(game, 0x08D74F98u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
             if (u8_at(game, 0x08D74FA8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08C44E60u, func_08C44E60, Word, (Game &game)) {
 // func_08B64494, and the block at D_08D7729C / D_08D772AC / D_08D772D8 / D_08D77300 gets its vtable word (+8), its
 // next word (+4) and a zero. v0 = D_08D77300 on the way out.
 GT_FUNCTION(0x08C45068u, func_08C45068, Word, (Game &game)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74F78u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F78u)) != 0u) {
         if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74F98u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
             if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74FA8u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
@@ -311,7 +311,7 @@ GT_FUNCTION(0x08C45068u, func_08C45068, Word, (Game &game)) {
 // fill the .data records at 0x08D7728C..0x08D77324 with their vtable, back pointer and zero, in the original's nesting.
 // Every path returns 0x08D77314.
 GT_FUNCTION(0x08C45270u, func_08C45270, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (s8_at(game, 0x08D74F58u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F58u)) != 0u) {
         if (s8_at(game, 0x08D74F98u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
             if (s8_at(game, 0x08D74FA8u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
@@ -359,7 +359,7 @@ GT_FUNCTION(0x08C45270u, func_08C45270, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C454D0u, func_08C454D0, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, 0x08D74F78u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F78u)) != 0u) {
         if (u8_at(game, 0x08D74F98u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
             if (u8_at(game, 0x08D74FA8u) == 0u) {
@@ -453,7 +453,7 @@ GT_FUNCTION(0x08C456D8u, func_08C456D8, Word, (Game &game)) {
 
 // One-time construction of a tree of guarded static objects and their links.
 GT_FUNCTION(0x08C456E0u, func_08C456E0, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, 0x08D74F88u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F88u)) != 0u) {
         if (u8_at(game, 0x08D74F98u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
             if (u8_at(game, 0x08D74FA8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
@@ -499,7 +499,7 @@ GT_FUNCTION(0x08C458E8u, func_08C458E8, Word, (Game &game)) {
 
 // func_08C45270 with other constants:
 GT_FUNCTION(0x08C458F0u, func_08C458F0, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (s8_at(game, 0x08D74F58u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F58u)) != 0u) {
         if (s8_at(game, 0x08D74F98u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
             if (s8_at(game, 0x08D74FA8u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
@@ -559,7 +559,7 @@ GT_FUNCTION(0x08C45B58u, func_08C45B58, Word, (Game &game)) {
 
 // One-time initialisation of the guarded static objects.
 GT_FUNCTION(0x08C45B60u, func_08C45B60, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, 0x08D74FB8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FB8u)) != 0u) {
         if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
             put(game, 0x08D7729Cu + 0x8u, 0x08CD7988u);
@@ -808,13 +808,13 @@ GT_FUNCTION(0x08C4605Cu, func_08C4605C, Word, (Game &game, Ptr<Vector3> a0)) {
 }
 
 GT_FUNCTION(0x08C460A8u, func_08C460A8, Word, (Game &game, Ptr<Vector3> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08C4605C(game, a0);
 }
 
 // func_08C460C4(a0) -> sqrt of func_08BBBEC4(a0, a0) (f0).
 GT_FUNCTION(0x08C460C4u, func_08C460C4, Float, (Game &game, Ptr<Object_08C460C4> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float answer = func_08BBBEC4(game, address_of(a0->f0), address_of(a0->f0));
     return std::sqrt(answer);
 }
@@ -1109,7 +1109,7 @@ GT_FUNCTION(0x08C46744u, func_08C46744, Void, (Game &game, Ptr<Vector4> out, Ptr
 // that call's.
 // Branches: none, the function is straight-line.
 GT_FUNCTION(0x08C4677Cu, func_08C4677C, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector4> other)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float length = func_08C46364(game, other, other);
     const float root = std::sqrt(length);
     put_float(game, frame.at(0u), 1.0f / root);
@@ -1126,7 +1126,7 @@ GT_FUNCTION(0x08C467D4u, func_08C467D4, Word, (Game &, Ptr<Vector4> first)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this == other, the whole temporary-and-copy path (the `bne` falls through into the call with a0 = sp
 // from its delay slot; the loop copies four words per round for two rounds, then the ninth word). The routes only call it with two different matrices.
 GT_FUNCTION(0x08C467DCu, func_08C467DC, Void, (Game &game, Ptr<Object_08C467DC> self, Ptr<float> other)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (self != other) {
         func_08C464BC(game, address_of(self->f0), other);
         return;
@@ -1297,7 +1297,7 @@ GT_FUNCTION(0x08C47104u, func_08C47104, Word, (Game &game, Ptr<Object_08C470F4> 
 // (or 1) and copies through 08C470B4 / 08C470A4. v0 is the value's first word in place, the new capacity in the
 // grow path.
 GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> self, Ptr<Object_08C47728_1> position, Ptr<Object_08C47728_2> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08C47728_end> end = self->f4;
     if (end == self->f8) {
         const Ptr<Object_08C470A4> begin = self->f0;

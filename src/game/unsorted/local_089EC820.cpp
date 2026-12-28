@@ -41,7 +41,7 @@ static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, 
 // Indented printf of the log `self` with `format` and the variadic arguments after it: at a line start it first writes +0x20 tabs;
 // +0x24 remembers whether the format ended in a newline. Returns the end of the format string.
 GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, u32 format)) {
-    Frame frame(game, 0x250u);
+    GT_FRAME(0x250u);
     const Saved saved(game, frame, {{19u, 0x21Cu}, {17u, 0x214u}, {31u, 0x224u}, {20u, 0x220u}, {18u, 0x218u}, {16u, 0x210u}});
     const u32 line_start = self->f24;
     const u32 variadic = frame.at(0x238u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> 
 // When the virtual +0x160 of the +0x14 object holds: self's virtual +0x88 with the result of the virtual +0x4C of the object held by `holder`,
 // and `x`. Else, when the +0x14 object's virtual +0x164 holds: self's virtual +0xA0(holder, x).
 GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56CD8_1> holder, u32 x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x10u}, {16u, 0x0u}});
     u32 target = 0u;
     Ptr<Object_08A56CD8_1> first = holder;

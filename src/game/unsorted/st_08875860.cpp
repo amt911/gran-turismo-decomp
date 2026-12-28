@@ -45,7 +45,7 @@ GT_FUNCTION(0x08875878u, func_08875878, Word, (Game &game, Ptr<Object_08875878> 
     u32 result = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         target = (result = func_0886B010(game, self->f0, 0u));
     }
     if (target == 0u) return result;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 a0, u32 a1)) {
 // Builds a text and its number through 0x08B77BFC; when the count at frame+0xC is positive passes it to owner->[0] through
 // 0x0886D3AC, then releases the text.
 GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
     const Ptr<Object_08838DA8_1> first = func_08AB856C(game, text);

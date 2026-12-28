@@ -44,7 +44,7 @@ using namespace st_08C34FE8;
 GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> a0, Ptr<Object_08C34FE8_1> a1)) {
     const Ptr<Object_08C345A8> self = a0;
     const Ptr<Object_08C34FE8_1> key = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> end = address_of(self->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> candidate = end;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
 // Insertion-sort step: shifts the 0xC-byte records before the slot a0 up by one while the record a1 sorts before them (by the
 // signed key at holder +0x14, then by strcmp of the word at +0), then stores the record a1 at the hole; returns its byte +8.
 GT_FUNCTION(0x08C35920u, func_08C35920, Void, (Game &game, Ptr<Object_08C356C8_1> slot, Ptr<Object_08C35920_1> value, Ptr<Object_08C356C8_1>)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 previous = slot - 0xCu;
     Ptr<u8> value_word = 0u;
     bool value_word_read = false;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C35920u, func_08C35920, Void, (Game &game, Ptr<Object_08C356C8_1
 GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> a0, Ptr<Object_08C356C8_1> a1)) {
     const Ptr<Object_08C35A60> begin = a0;
     const Ptr<Object_08C356C8_1> end = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     // The caller's s0-s3 and ra, where the prologue stores them: the test sees them in the live stack.
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     // Exact division by 12: a shift, then the inverse of 3.
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> 
 // Sift-up in the binary heap of 0xC-byte records at base a0: while the hole a1 is above the top a2, moves a smaller parent
 // (by the key at holder +0x14, ties by strcmp of the word at +0) down, then stores the record a3 at the hole.
 GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> base, s32 hole, s32 top, Ptr<Object_08C35F34_3> value, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<u8> value_word = 0u;
     bool value_word_read = false;
     while (top < hole) {
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> 
 // Partial sort of the 12-byte records (word, counted string, byte): arguments are first, middle, last. Makes a heap of
 // [first, middle), sifts in every later record that orders before the top, then sorts the heap (0x08C36358).
 GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> middle, Ptr<Object_08C356C8_1> last)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}});
     // Exact division by 12: a shift, then the inverse of 3.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 2) * 0xAAAAAAABu);

@@ -66,7 +66,7 @@ static u32 getter_then_setter_r518(Game &game, u32 a0, u32 a1, u32 a2) {
     u32 object;
     u32 setter;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const s32 delta = s32_at(game, self + 0x18u);
         const u32 base = word(game, slot);
         const u32 getter = word(game, self + 0x14u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> 
     u32 result = 0u;
     const Ptr<Object_08A61998> self = a0;
     const Ptr<Object_08A61584> handle = a1;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = Ptr<Object_08C21548_given>(func_08A6158C(game, handle))->f0;
     if (object == 0u) gt_core_null_object_check(game);
     if ((result = call_virtual(game, object, 0x30u, {object}).v0) != 0u) return result;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C25A3Cu, func_08C25A3C, Word, (Game &game, Ptr<Object_08C25A3C> 
     u32 setter;
     u32 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08AA2920(game, a4);
         const s32 delta = self->f18;
         const u32 base = slot->f0;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08C25A3Cu, func_08C25A3C, Word, (Game &game, Ptr<Object_08C25A3C> 
 GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> a0, u32 a1)) {
     const Ptr<Object_08C28648> self = a0;
     const u32 key = a1;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08C28648_1> end = address_of(self->f4);
     Ptr<Object_08C28648_1> best = end;
     for (Ptr<Object_08C28648_1> node = self->f4.f4; node != 0u;) {
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08C2CBC4u, func_08C2CBC4, Word, (Game &game, Ptr<Object_08C2CBC4> 
     u32 object;
     u32 setter;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const s32 delta = self->f18;
         const u32 base = slot->f0;
         const u32 getter = self->f14;

@@ -16,7 +16,7 @@ namespace {
 // positive count the held object's virtual +0x3C is forwarded to `set` (as 0/1 for the `as_bool` sites), otherwise `get`
 // formats the value into the temporary at sp and that is assigned to the output (then released as well).
 u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 holder, u32 make, u32 make_message, u32 convert, u32 held_message, u32 set, u32 get, bool as_bool) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 made = frame.at(4u);
     call_address(game, make, {made, a1});
     const u32 object = word(game, made);

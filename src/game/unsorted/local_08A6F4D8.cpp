@@ -45,7 +45,7 @@ inline void release_cell(Game &game, u32 data) {
 // Splits the text of `source` at every occurrence of the string in `separator_slot` and appends each piece, and the rest
 // after the last separator, to the vector of strings of `self`.
 GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08A6BFFC> source, Ptr<Object_08A6F4D8_2> separator_slot)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08A98A70(game, self);
     const Ptr<s8> separator = separator_slot->f0;
     const Ptr<s8> text = func_08A6BFFC(game, source);

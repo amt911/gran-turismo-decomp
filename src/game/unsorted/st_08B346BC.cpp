@@ -45,7 +45,7 @@ using namespace st_08B346BC;
 // With interrupts masked, detaches the object's pending list (+8 head, +0xC tail) and appends it to the list at +0x14 when +0x20 is set.
 // Otherwise every detached node is passed on (its word +4) to 0x08C7A990 after unmasking.
 GT_FUNCTION(0x08B346BCu, func_08B346BC, Void, (Game &game, Ptr<Object_08B346BC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 mask = call_address(game, 0x08C7A888u, {object}).v0;
     const u32 state = object->f20;
     Ptr<Object_08B346BC_head> head = object->f8;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B346BCu, func_08B346BC, Void, (Game &game, Ptr<Object_08B346BC> 
 // With the flag (argument 1) set, a negative +0x24 takes the earlier depth and +0x1C the id from 0x08B2E0B0.
 GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1> lock, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B34748_answer> thread = func_08B2E6DC(game);
     bool queued;
     do {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1
 // Waits on the object while the calling thread holds its lock: saves the lock state in a stack node linked at +8/+0xC,
 // releases the lock, sleeps if 0x08B349C4 says so, takes the lock again and restores the state.
 GT_FUNCTION(0x08B34B2Cu, func_08B34B2C, Void, (Game &game, Ptr<Object_08ACD404_1> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 thread = func_08B2E6DC(game);
     const u32 mask = call_address(game, 0x08C7A888u, {}).v0;
     const Ptr<Object_08B34748_answer> depth = object->f20;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B34B2Cu, func_08B34B2C, Void, (Game &game, Ptr<Object_08ACD404_1
 // Opens with 0x08C7A930 on the object's four words; if the handle lies across the region described at 0x08D694C0/C4, it is
 // opened again (recursively) and the first one is closed with 0x08C7A938. Returns the handle.
 GT_FUNCTION(0x08B35598u, func_08B35598, Word, (Game &game, Ptr<Object_08B35598> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 size_argument = object->f8;
     const u32 last_argument = object->fC;
     const u32 second_argument = object->f4;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08B35598u, func_08B35598, Word, (Game &game, Ptr<Object_08B35598> 
 // Searches the 8-byte entries of argument 0 with 0x08B3772C for the reader (argument 1) and writes the match to the reader's
 // output (+0xC) as two offsets from its base (+0), or -1/-1. Returns whether there was a match.
 GT_FUNCTION(0x08B37954u, func_08B37954, Word, (Game &game, Ptr<Object_08B3772C> table, Ptr<Object_08B3772C_2> reader)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = table->fC;
     const Ptr<Object_08B3772C_1> entries = table->f4;
     const u32 position = reader->f10;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08B37954u, func_08B37954, Word, (Game &game, Ptr<Object_08B3772C> 
 // Size of a list of 0x1C-byte nodes (argument 0 + 4; kind at +8, child list at +0x14): each node adds its child's size
 // plus 0 (kind 2), 2 (kinds 3 and 4) or 1 (kind 1); any other kind ends the list.
 GT_FUNCTION(0x08B37B44u, func_08B37B44, Word, (Game &game, Ptr<Object_08B37B44> cursor)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 total = 0u;
     while (true) {
         const Ptr<Object_08B37B44_node> node = cursor->f4;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08B37B44u, func_08B37B44, Word, (Game &game, Ptr<Object_08B37B44> 
 // Pushes a new 16-byte node onto bucket `argument 1` of the table at argument 0 + 4: it holds the handle's (argument 3)
 // object, with a use added, the value (argument 2) and the old head.
 GT_FUNCTION(0x08B380C4u, func_08B380C4, Void, (Game &game, Ptr<Object_08B37B34> map, u32 bucket, u32 value, Ptr<Object_08B380C4_3> handle)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C5060C> node = static_cast<u32>(func_08B62344(game, 0x10u));
     const Ptr<Object_08B37C24_table> buckets = map->f4;
     const Ptr<Object_08B380C4_object> object = handle->f4;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08B380C4u, func_08B380C4, Void, (Game &game, Ptr<Object_08B37B34> 
 // Builds the result handle (argument 0) with 0x08B3A1C4; while the token kind at argument 2 is 1, parses the rest
 // recursively and joins both values into a new node of kind 2. Returns the result handle.
 GT_FUNCTION(0x08B396D4u, func_08B396D4, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> context, Ptr<Object_08B396D4_2> token)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08B3A1C4(game, result, context, token);
     if (result->f4 != 0u && token->f0 == 1u) {
         const u32 next_token = func_08B39148(game, context);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08B396D4u, func_08B396D4, Void, (Game &game, Ptr<Object_08B395AC_2
 // Builds the value of the result handle (argument 0) for the node (argument 2) in the context (argument 1): after
 // 0x08B39B80, an empty result gets a new node of kind 5 (none for kind 14), a filled one is combined with a recursive parse.
 GT_FUNCTION(0x08B3A1C4u, func_08B3A1C4, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> context, Ptr<Object_08B396D4_2> node)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08B39B80(game, result, context, node);
     if (result->f4 != 0u) {
         const u32 inner = frame.at(0u);
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08B3A1C4u, func_08B3A1C4, Void, (Game &game, Ptr<Object_08B395AC_2
 // Passes the entries of the record (argument 1; size at +2, data at +4) to 0x08B215B8 for the destination (argument 0),
 // with a count derived from the size: size - 8 below 16, (size - 16) / 7 below 72, else 0.
 GT_FUNCTION(0x08B3A480u, func_08B3A480, Void, (Game &game, u32 destination, Ptr<Object_08B3A480_1> record)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 size = record->f2;
     const u32 in_range = size - 0x10u < 0x38u ? 1u : 0u;
     u32 count = size - 8u;

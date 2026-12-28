@@ -21,7 +21,7 @@ void bound_member_with_query(Game &game, u32 source, u32 count, u32 argument, u3
     const u32 pointer = word(game, holder);
     const u32 adjustment = word(game, holder + 4u);
     if (static_cast<s32>(count) <= 0) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 outer = frame.at(4u);
     u32 member = pointer;
     if (first_build) func_089BEE4C(game, outer, source);

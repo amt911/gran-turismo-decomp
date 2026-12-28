@@ -19,7 +19,7 @@ using namespace structured;
 
 // If 0x089557AC(object) succeeds, returns the signed half at word(object + 8) + 0x74C; 0 otherwise.
 GT_FUNCTION(0x089557FCu, func_089557FC, Word, (Game &game, Ptr<Object_089557FC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_089557FC_inner> inner = object->f8;  // loaded in the call's delay slot, before 0x089557AC
     const u32 found = func_089557AC(game, pointer_cast<Object_089557AC>(object));
     u32 value = 0u;
@@ -29,7 +29,7 @@ GT_FUNCTION(0x089557FCu, func_089557FC, Word, (Game &game, Ptr<Object_089557FC> 
 
 // For i = 0..3 calls 0x08955300(object, i) and stores the float argument at result + 0x84.
 GT_FUNCTION(0x08956758u, func_08956758, Void, (Game &game, Ptr<Car> object, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_08956758_result> result = func_08955300(game, object, i);
         result->f84 = value;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08956758u, func_08956758, Void, (Game &game, Ptr<Car> object, floa
 // Calls 0x08959180(a0, a1, a2, a3, t0) for a record; when the record's +0xA4 flag is set, stores (record[0x38] - record[0]) / 3
 // (signed) at a2, the flag at a3, record[0xA8] at t0 and returns 1; otherwise returns 0.
 GT_FUNCTION(0x089592BCu, func_089592BC, Word, (Game &game, Ptr<World> a0, u32 a1, Ptr<u32> outQuotient, Ptr<Object_089592BC_3> outFlag, Ptr<Object_089592BC_4> outExtra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_089593B8> record = func_08959180(game, a0, a1);
     const u32 flag = record->fA4;
     u32 found = 0u;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089592BCu, func_089592BC, Word, (Game &game, Ptr<World> a0, u32 a1
 // If 0x0895B59C(object) succeeds and the flag word at 0x08CF35DC is set, stores the float at word(object + 8) + 0x780
 // at *out and returns 1; otherwise 0.
 GT_FUNCTION(0x0895B5B0u, func_0895B5B0, Word, (Game &game, Ptr<Car> object, Ptr<float> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 called_ok = func_0895B59C(game, object);
     u32 result = 0u;
     if (called_ok != 0u && word(game, 0x08CF35DCu) != 0u) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0895B5B0u, func_0895B5B0, Word, (Game &game, Ptr<Car> object, Ptr<
 // If 0x0895B59C(object) succeeds and the flag word at 0x08CF35CC is set, stores the float at word(object + 8) + 0x77C
 // at *out and returns 1; otherwise 0.
 GT_FUNCTION(0x0895B60Cu, func_0895B60C, Word, (Game &game, Ptr<Car> object, Ptr<float> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 called_ok = func_0895B59C(game, object);
     u32 result = 0u;
     if (called_ok != 0u && word(game, 0x08CF35CCu) != 0u) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0895B60Cu, func_0895B60C, Word, (Game &game, Ptr<Car> object, Ptr<
 // at +0xE, not at full grip (+0x564 == 1.0f) and has a slip record at +0x778: stores the record's +0xC and +0x10
 // floats at a and b, the world's +0x24 and +0x28 words at c and d, and returns 1; otherwise 0.
 GT_FUNCTION(0x0895B668u, func_0895B668, Word, (Game &game, Ptr<Car> object, Ptr<float> outA, Ptr<float> outB, Ptr<u32> outC, Ptr<u32> outD)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 ready = func_0895B59C(game, object);
     u32 result = 0u;
     if (ready != 0u && word(game, 0x08CF35A0u) != 0u) {
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0895B668u, func_0895B668, Word, (Game &game, Ptr<Car> object, Ptr<
 // Evaluates the curve at a0 (kind at +0: 1 quadratic, 2 a curve through 0x08B49D7C, 3 an eighth power, else the identity)
 // at |x| for float argument x, mirrored for a negative x; stores the slope at *a1 when a1 is non-zero; returns f0.
 GT_FUNCTION(0x08960BE8u, func_08960BE8, Float, (Game &game, Ptr<Vector4> curve, Ptr<float> slope_out, float x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float magnitude = x < 0.0f ? -x : x;
     float value;
     switch (bits(curve->x)) {
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08960BE8u, func_08960BE8, Float, (Game &game, Ptr<Vector4> curve, 
 // For every node before the sentinel a0, calls the virtual +0x10 of the object at node + 8 with the object, then calls
 // 0x08BBC0A0(sentinel) and makes the sentinel an empty list.
 GT_FUNCTION(0x08961310u, func_08961310, Void, (Game &game, Ptr<Object_08961310> sentinel)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08961310> node = sentinel->f0;
     while (node != sentinel) {
         const u32 object = node->f8;

@@ -48,7 +48,7 @@ GT_FUNCTION(0x088D63E8u, func_088D63E8, Void, (Game &game, Ptr<Object_088D63E8> 
     constexpr u32 kGuard = 0x08D75FD8u;
     constexpr u32 kStatic = 0x08D75FE0u;
     constexpr u32 kStaticVtable = 0x08CC36F8u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     const Ptr<Object_088D63E8_record> record = static_cast<u32>(func_08B62344(game, 0x118u));
     func_088EF524(game, address_of(record->f82));

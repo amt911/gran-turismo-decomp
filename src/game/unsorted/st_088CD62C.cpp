@@ -42,7 +42,7 @@ using namespace st_088CD62C;
 // Refreshes an object (argument 0) whose +0x2C is not negative: handles the pending flag at +0x635, latches three values
 // into +0xB50..+0xB58 under the lock and runs 0x088CB9B0 for the indices 0..0x23.
 GT_FUNCTION(0x088CD62Cu, func_088CD62C, Void, (Game &game, Ptr<Object_088CB9B0> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 state = object->f2C;
     if (state < 0) return;
     const u32 pending = object->f635;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088CD62Cu, func_088CD62C, Void, (Game &game, Ptr<Object_088CB9B0> 
 // Updates the current entry (+0x70 / +0x74) of a record (argument 0) from a source (argument 1) and its race data
 // (argument 2), then copies the words at +0xC0 into +0x80 for indices 0..limit (argument 4).
 GT_FUNCTION(0x088D10E4u, func_088D10E4, Void, (Game &game, Ptr<Object_0888C228_1> record, Ptr<u8> source, Ptr<Object_08865F04_2> race, u32 key, s32 limit)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 position = func_088D201C(game, pointer_cast<Object_088D201C>(source));
     if (RaceParameter_race_type(game, race + 4u) == 1u && signed_of(record->f14) <= 0) {
         record->f70 = position;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088D10E4u, func_088D10E4, Void, (Game &game, Ptr<Object_0888C228_1
 // For the object 0x088DA588 finds (owner argument 0, argument 1), applies the 24-byte table entry of kind argument 2:
 // runs its virtual slots for modes 0 and 2, raises the owner's byte flag when the entry asks, and clears object+0x10.
 GT_FUNCTION(0x088D2E78u, func_088D2E78, Void, (Game &game, Ptr<Object_088D2A74> self, u32 a1, u32 kind)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088D2E78_object> object = func_088DA588(game, self->f0, a1);
     const Ptr<Object_08861CB0_1> race = address_of(self->f0->f4[0u]);
     const Ptr<Object_088D2E78_entry> entry = 0x08CDD244u + kind * 24u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x088D2E78u, func_088D2E78, Void, (Game &game, Ptr<Object_088D2A74> 
 // Constructor-like setup of argument 0 (owner pointer argument 1, flag argument 2, argument 3): sets the byte at +0x20 and,
 // when it is set, moves the float at +4 on by 3 and calls 0x088D2D10 with a stack record. Returns the object.
 GT_FUNCTION(0x088D3424u, func_088D3424, Void, (Game &game, Ptr<Object_088D2FC8> self, Ptr<Object_088D2A74> owner, u32 flag, u32 value)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     func_088D2F9C(game, pointer_cast<Object_088D2F9C>(self));
     const Ptr<Object_08865F04_2> head = owner->f0;
     const Ptr<Object_088CEF14_4> manager = word(game, head + 0x14u);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x088D3424u, func_088D3424, Void, (Game &game, Ptr<Object_088D2FC8> 
 // Sets up argument 0 from the record in argument 1: when 0x088DA4B0 finds its item, stores the item's float at +0x18, its
 // value at +0x1C and the byte 1 at +0x20. Returns the object.
 GT_FUNCTION(0x088D3D10u, func_088D3D10, Void, (Game &game, Ptr<Object_088D2F9C> object, Ptr<Object_088D2A74> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088D2F9C(game, object);
     const Ptr<Object_088FD9AC> item = func_088DA4B0(game, record->f0);
     if (item != 0u) {
@@ -181,7 +181,7 @@ GT_FUNCTION(0x088D3D10u, func_088D3D10, Void, (Game &game, Ptr<Object_088D2F9C> 
 // stores; otherwise, when the value changes, it also updates the halfword at +0x1A (course max entry, or 8 for -1).
 GT_FUNCTION(0x088D5ED0u, func_088D5ED0, Void, (Game &game, Ptr<Object_08861CB0_1> object, Ptr<Object_08838DA8_1>, u32 low, u32 high, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (flag != 0u) {
         const Ptr<Object_088D5AA8_result> block = object->f0;
         block->f2C = __builtin_bswap32(low);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x088D5ED0u, func_088D5ED0, Void, (Game &game, Ptr<Object_08861CB0_1
 // When the object of argument 0 (from 0x088D9B9C) is idle (+0x1C is 0) and in state 5, moves it to state 3 under the lock
 // at +0xC8. Returns 1 when it did, else 0.
 GT_FUNCTION(0x088D75E0u, func_088D75E0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088E7E94> object = func_088D9B9C(game, self, a1);
     if (object->f1C == 0u && func_088E85C4(game, object) == 5u) {
         gt_libc_page_heap_heap_lock(game, self + 0xC8u);
@@ -226,7 +226,7 @@ GT_FUNCTION(0x088D75E0u, func_088D75E0, Word, (Game &game, Ptr<Object_08865F04_2
 // Sets the deadline of argument 0 to now plus the time in argument 1 (negative: the course's time_to_start), and restarts
 // it. Returns 0 when blocked or not ready, 1 otherwise.
 GT_FUNCTION(0x088D7794u, func_088D7794, Word, (Game &game, Ptr<Object_08865F04_2> self, s32 delay)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (delay < 0) delay = signed_of(RaceParameter_time_to_start(game, self + 4u));
     if (func_088DAA84(game, self) != 0u) {
         return 0u;
@@ -269,7 +269,7 @@ GT_FUNCTION(0x088DAEB0u, func_088DAEB0, Void, (Game &game, Ptr<Object_08865F04_2
     Ptr<Object_08891080_2> target = 0u;
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self + 0x148u, device);
         if (device == 0u) return;
         call_virtual(game, device, 0x1Cu, {device, 0x088E97B0u, self});

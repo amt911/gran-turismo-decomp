@@ -138,7 +138,7 @@ GT_FUNCTION(0x088EF554u, func_088EF554, Void, (Game &game, Ptr<Object_088EF554> 
 
 // Size of a block: the two sizes from 0x088F0FF8 and 0x088F0ED8 plus 0x18, rounded down to 16.
 GT_FUNCTION(0x088EF8C4u, func_088EF8C4, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first = func_088F0FF8(game);
     const u32 second = func_088F0ED8(game);
     return (first + second + 0x18u) & ~0xFu;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x088EF8C4u, func_088EF8C4, Word, (Game &game)) {
 // Destructor of `object`: releases its members and continues in 0x08B64654.
 GT_FUNCTION(0x088EF93Cu, func_088EF93C, Void, (Game &game, Ptr<Object_088DB5CC_1> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_members_327(game.rt, game.ctx, object);
     }
     func_08B64654(game, object);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x088EF93Cu, func_088EF93C, Void, (Game &game, Ptr<Object_088DB5CC_1
 // Removes entry `index` of the list at object+0xDC: 0x08BB8A64 erases it, the freed last slot gets -1, the flag byte
 // of the index is cleared and 0x088EFC00 is told. An index outside the list does nothing.
 GT_FUNCTION(0x088EFC74u, func_088EFC74, Void, (Game &game, Ptr<Object_088DB5CC_1> object, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 index_slot = frame.at(0u);
     put(game, index_slot, index);
     if (signed_of(index) < 0) return;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x088EFC74u, func_088EFC74, Void, (Game &game, Ptr<Object_088DB5CC_1
 
 // Destructor of `object` without the base step: releases its members.
 GT_FUNCTION(0x088F0AD8u, func_088F0AD8, Word, (Game &game, Ptr<Object_088DB5CC_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     release_members_327(game.rt, game.ctx, object);
     return 0x08CC3AA8u;
 }
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088F0AD8u, func_088F0AD8, Word, (Game &game, Ptr<Object_088DB5CC_1
 GT_FUNCTION(0x088F1110u, func_088F1110, Float, (Game &game, u32, Ptr<Object_088F1110_1> source, u32 key, u32 extra)) {
     u32 child = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 holder = source->f8;
         child = call_virtual(game, holder, 0x20u, {holder, key}).v0;
     }
@@ -198,7 +198,7 @@ GT_FUNCTION(0x088F1110u, func_088F1110, Float, (Game &game, u32, Ptr<Object_088F
 // Constructor of `object`: vtables, two 0x408-byte slots from +0x30, the marker at +0x840, the part at +0x844 and the
 // cleared state at +0x9B8. Returns -1.
 GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CC3B30u;
     func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = 0u;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> 
 // Destructor of `object`: frees the buffer at +4, runs 0x08AF20E8 and continues in 0x08B64654.
 GT_FUNCTION(0x088F2BA8u, func_088F2BA8, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088F2BA8_buffer> buffer = object->f4;
         object->f0 = 0x08CC3C58u;
         gt_libc_free(game, buffer);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x088F2BA8u, func_088F2BA8, Void, (Game &game, Ptr<Object_088F2BA8> 
 // arguments of 0x08B2B4D8 suggest) at +4, two floats; continues in 0x088F2BE8.
 GT_FUNCTION(0x088F2C60u, func_088F2C60, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CC3C58u;
         object->f196 = 1u;
         object->f198 = 0x12345678u;
@@ -253,7 +253,7 @@ GT_FUNCTION(0x088F2C60u, func_088F2C60, Void, (Game &game, Ptr<Object_088F2BA8> 
 // the first two and t0 for the rest, submits the block and ends in 0x08B55588(4, count).
 GT_FUNCTION(0x088F2F90u, func_088F2F90, Void, (Game &game, Ptr<Object_088F2BA8>, u32 vector, Ptr<Object_088F2F90_2> pair, u32 early_colour, u32 late_colour, s32 count)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_088F2F90_block> block = func_08B550E0(game, static_cast<u32>(count) * 24u);
         if (count > 0) {
             Ptr<Object_088F2F90_block> vertex = block;

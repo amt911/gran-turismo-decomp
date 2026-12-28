@@ -55,7 +55,7 @@ using namespace st_08970508;
 
 // When bit 2 of object+0x60 is set: formats `value` as text and hands it to the object's virtual +0xCC.
 static u32 show_value_text_055(Game &game, u32 object, u32 value, u32 format) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 enabled = word(game, object + 0x60u) & 4u;
     if (enabled == 0u) return enabled;
     const u32 name = frame.at(0xCu);
@@ -88,7 +88,7 @@ static u32 show_value_text_055(Game &game, u32 object, u32 value, u32 format) {
 // Puts a 0x30-byte record into the vector at self+0xA8 (end at +4, capacity at +8): below the count virtual +0x1C8
 // reports, 0x08BED6FC works at slot `index`; otherwise a new record is appended.
 static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 records = self + 0xA8u;
     if (index >= 0 && index < signed_of(call_virtual(game, self, 0x1C8u, {self}).v0)) {
         const u32 element = word(game, records) + static_cast<u32>(index) * 0x30u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08970630u, func_08970630, Word, (Game &game, Ptr<Object_08970508> 
 
 // Loads a word from the stream (a1) and calls 0x089664D4(self, word).
 GT_FUNCTION(0x08971294u, func_08971294, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08971294_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08971294_table> table = stream->f0;
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, 0x08CCD978u, frame.at(0x4u));
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08971294u, func_08971294, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Loads a byte from the stream (a1) and calls 0x089666F8(self, 3), or (self, 0) when the byte is zero.
 GT_FUNCTION(0x08971F10u, func_08971F10, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08971F10_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08971F10_table> table = stream->f0;
     const u32 reader = frame.at(0x4u);
     make_reader_055(game, reader, 0x08CCD9C0u, frame.at(0x1u));
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08971F10u, func_08971F10, Word, (Game &game, Ptr<Object_08965BE0> 
 
 // Loads a string from the stream (a1) and calls 0x08966E24(self, string, 0).
 GT_FUNCTION(0x08972E2Cu, func_08972E2C, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(0x4u);
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, 0x08CCD9F0u, text);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08972E2Cu, func_08972E2C, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Loads a string from the stream (a1) and calls 0x08966E24(self, 0, string).
 GT_FUNCTION(0x08972EF0u, func_08972EF0, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(0x4u);
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, 0x08CCD9F0u, text);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08975D44u, func_08975D44, Word, (Game &game, Ptr<Object_089742E8> 
 // Builds in a0 an object from the two floats at a1: 0x08A98C1C makes a container of 2, each float is boxed and stored
 // in it, and 0x08A76ABC converts it into the result. Returns a0.
 GT_FUNCTION(0x089762F4u, func_089762F4, Void, (Game &game, u32 result, Ptr<Object_089762F4_1> pair)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 container = frame.at(0x8u);
     const u32 first_box = frame.at(0x4u);
     const u32 second_box = frame.at(0x0u);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x089762F4u, func_089762F4, Void, (Game &game, u32 result, Ptr<Objec
 // With `count` (a2) > 0: takes up to two numbers from the virtual +0x54 of objects[1] and objects[2] (a3; defaults
 // 1.0 and 0.0) and passes them with a looked-up handle to 0x089772C0.
 GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_089780E0_3> objects)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
     const u32 target_holder = frame.at(0x0u);
     const u32 name_holder = frame.at(0x4u);

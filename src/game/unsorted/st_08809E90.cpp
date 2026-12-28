@@ -18,7 +18,7 @@ using namespace structured;
 // Initialises the object from option: clears four words at +0xC, stores 0x08969244(option) at +0xC, then builds three member
 // objects (0x08A7BFD0 with the literals 0x08C98400 / 08 / 10) into +0x10, +0x14 and +0x18 and marks +8 ready (1).
 GT_FUNCTION(0x0880B184u, func_0880B184, Void, (Game &game, Ptr<Object_0880B184> self, u32, Ptr<Object_0880B184_2> option)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     for (u32 i = 0u; i < 4u; ++i) self->fC[i] = 0u;
     const u32 name_holder = frame.at(0xCu);
     const u32 text = frame.at(0x10u);

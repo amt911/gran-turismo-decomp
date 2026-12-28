@@ -23,7 +23,7 @@ GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> 
     constexpr u32 kOnce = 0x08D75F50u;
     constexpr u32 kSentinel = 0x08D75F68u;
     constexpr u32 kUnitBytes = 8u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Saved saved(game.rt, game.ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u},
                                   {31u, 0x2Cu}, {16u, 0x10u}});
     out->f0 = 0x08CC30D0u;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x088B52DCu, func_088B52DC, Float, (Game &game, Ptr<Object_088B4398>
 // (translation negated, rotation transposed, the 1.0 at +0x4C), +0x80/+0x84 copy source +0x20/+0x24, +0x188 is zeroed, and
 // 0x088B6758(self, frame + 8) is called with the negated source +0x64/+0x68/+0x6C.
 GT_FUNCTION(0x088B73D0u, func_088B73D0, Void, (Game &game, Ptr<Object_088B6758> self, Ptr<Object_088B73D0_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
 
     func_08B498AC(game, frame.at(0u), frame.at(0x4u), source->f10);

@@ -15,7 +15,7 @@ using namespace structured;
 // +0x224 (0x0898D9E8), accumulating the value of each entry whose span is in range, up to the limit f12.
 // v0: the entry count if there are none, the last span byte when past the limit, else self + the end index.
 GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> self, float limit)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float current = self->f4B8;
     if (0.0f < current) {
         const float target = static_cast<float>(signed_of(self->f4BC));

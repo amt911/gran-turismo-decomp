@@ -22,7 +22,7 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
     u64 both_5 = 0u;
     const u32 x_low = a0, x_high = a1;
     const u32 y_low = a2, y_high = a3;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(8u), y_low);
     put(game, frame.at(0xCu), y_high);
     if (signed_of(0x3E3FFFFFu) >= signed_of(x_high & 0x7FFFFFFFu)) {

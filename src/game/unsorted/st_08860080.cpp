@@ -23,7 +23,7 @@ using namespace st_08860080;
 // Clears the halfword count at self+0x7A, then asks word(self+0x48) virtual slot 0x30 about each non-null word at
 // 0x08C89A10 and appends the non-negative answers as halfwords at self+0x7C. With self+0x48 null only the count is cleared.
 GT_FUNCTION(0x08884EF8u, func_08884EF8, Void, (Game &game, Ptr<Object_088737EC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     Ptr<Object_08884B98_object> owner = bits(self->f48.f0);
     put16(game, self + 0x7Au, 0u);

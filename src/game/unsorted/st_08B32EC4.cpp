@@ -18,7 +18,7 @@ using namespace structured;
 // Constructor of `self` (a0): runs 0x08B219B0 on it, sets the vtable 0x08CDA840, then tail-calls 0x08B34DA8(self + 4).
 GT_FUNCTION(0x08B32EC4u, func_08B32EC4, Void, (Game &game, Ptr<Object_08B32EC4> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B219B0(game, address_of(self->f0));
         self->f0 = 0x08CDA840u;
     }
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B33328u, func_08B33328, Void, (Game &game, u32 kind, u32 value))
     if (kind == 1u) {
         if (value == 0xFFFFu) {
             {
-                Frame frame(game, 0x10u);
+                GT_FRAME(0x10u);
                 func_08C19CEC(game, 0x08D691F0u, 0x08CB54C0u, 0u);
             }
             func_08B331B0(game, 0x08D691D8u);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B33328u, func_08B33328, Void, (Game &game, u32 kind, u32 value))
     } else if (kind == 0u) {
         if (value == 0xFFFFu) {
             {
-                Frame frame(game, 0x10u);
+                GT_FRAME(0x10u);
                 func_08B34DA0(game);
             }
             func_08C19DB8(game, 0x08D691F0u);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B33328u, func_08B33328, Void, (Game &game, u32 kind, u32 value))
 // Removes the entry `object` (a0) from the table at 0x08D6921C: finds its index with 0x08B33898, drops the count at
 // 0x08D6925C and shifts the later entries down. Returns 1 when the index was not negative, else 0.
 GT_FUNCTION(0x08B33950u, func_08B33950, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34D40(game, 0x08D69214u);
     const u32 found = func_08B33898(game, object);
     const s32 index = signed_of(found);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B33950u, func_08B33950, Word, (Game &game, u32 object)) {
 // Reallocate (block a0, size a1): gets a new block from 0x08B35DA0(size, size); when both are non-null copies `size` bytes
 // from the old one. A non-null old block is then freed, even if the allocation failed. Returns the new block.
 GT_FUNCTION(0x08B35E3Cu, gt_libc_realloc, Word, (Game &game, Ptr<u8> old_block, u32 size)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0880D054_2> block = static_cast<u32>(gt_libc_malloc(game, size));
     if (block != 0u && old_block != 0u) gt_libc_memcpy(game, block, old_block, size);
     if (old_block != 0u) gt_libc_free(game, old_block);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B35E3Cu, gt_libc_realloc, Word, (Game &game, Ptr<u8> old_block, 
 // object + 4*index, calling 0x08B2CE7C(word +0x2C, ...) on each node's first word and on the node; then zeroes the
 // words and flags +0..+0x2B. Returns object + 0x10.
 GT_FUNCTION(0x08B3EBFCu, func_08B3EBFC, Word, (Game &game, Ptr<Object_08B3EBF4> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = object->f24;
     u32 index = 0u;
     while (index < count && object->f20.f0[index] == 0u) ++index;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B3EBFCu, func_08B3EBFC, Word, (Game &game, Ptr<Object_08B3EBF4> 
 // (self, key): finds the first set flag byte in self+0x20.. within count +0x24, then walks the chain at self[index] calling
 // 0x08B3F9E0(record + 0x12, key) on each node's record until one answers non-zero; returns that record, or 0.
 GT_FUNCTION(0x08B3F144u, func_08B3F144, Word, (Game &game, Ptr<Object_08B3EBF4> self, Ptr<Object_08838DA8_1> key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = self->f24;
     u32 index = 0u;
     while (index < count && self->f20.f0[index] == 0u) ++index;

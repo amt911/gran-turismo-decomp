@@ -43,7 +43,7 @@ GT_FUNCTION(0x088A6184u, func_088A6184, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08AB2BCCu, func_08AB2BCC, Word, (Game &game, Ptr<Object_08A70D40> a0)) {
     u32 answer = 0u;
     {
-      Frame frame(game, 0x10u);
+      GT_FRAME(0x10u);
       {
           const u32 result = func_08AB2B50(game, a0);
           answer = result;

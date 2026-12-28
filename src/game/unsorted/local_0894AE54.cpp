@@ -47,7 +47,7 @@ float fmul(float a, float b) {
 
 GT_FUNCTION(0x0894AE54u, func_0894AE54, Void, (Game &game, Ptr<Car> self, u32 a1)) {
     const bool reset = (a1 & 0xFFu) != 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> shared = self->record;
     const float step_time = func_0895549C(game, self);

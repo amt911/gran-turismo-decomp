@@ -17,7 +17,7 @@ namespace {
 // `argument_holder` for its integer value (virtual +0x3C), converts it, and stores a new integer object of the outcome in `target`.
 template <typename Convert>
 void convert_field_value(Game &game, u32 target, u32 source, u32 count, u32 argument_holder, Convert convert) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     if (static_cast<s32>(count) <= 0) return;
     func_088248E4(game, slot, source);

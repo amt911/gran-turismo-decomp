@@ -26,7 +26,7 @@ void release(Game &game, u32 chars, u32 allocator_slot) {
 GT_FUNCTION(0x08987F4Cu, func_08987F4C, Void, (Game &game, Ptr<Object_08987F4C> self, Ptr<Object_08970758_1> lookup)) {
     constexpr u32 kText = 0x08CA3960u;
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(0x8u), address_of(self->f4));
     func_08B85EB8(game, frame.at(0x4u), kText, frame.at(0x3u));
 

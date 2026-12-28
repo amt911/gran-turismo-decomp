@@ -33,7 +33,7 @@ u32 load_field(Runtime &rt, u32 address, Field kind) {
 
 u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field, Field kind) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

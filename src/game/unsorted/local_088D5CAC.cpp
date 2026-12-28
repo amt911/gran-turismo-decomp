@@ -20,7 +20,7 @@ namespace {
 // Shape B: s0 = this. If first_call is set it runs first with this. Then, when the member at +4 is non-null, its slot 0 runs
 // with (member, *this) and *this and +4 are cleared. v0 is the first call's result (or untouched without it).
 void release_member_void(Game &game, u32 self, bool has_first_call, u32 first_call) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (has_first_call) {
         call_address(game, first_call, {self});
     }
@@ -39,7 +39,7 @@ enum class Field { Word, Half, UnsignedByte, Float };
 
 u32 copy_field_at_14(Game &game, u32 dst, u32 src, Field kind) {
     float kept_f0 = 0.0f;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (dst != src) {
         func_08A781D4(game, dst, src);
         switch (kind) {

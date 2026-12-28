@@ -16,7 +16,7 @@ using namespace structured;
 // Copies a string (a0: length at +0, bytes at +0xC) into a fresh block from 0x08C74398 (a1 = passed on as its third argument,
 // a2 = extra length): writes the length, the zero word at block+8 and the terminator. Returns the byte area (block + 0xC).
 GT_FUNCTION(0x08C74458u, func_08C74458, Word, (Game &game, Ptr<Object_08C74458> string, u32 allocator, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08C74458_block> block = func_08C74398(game, string->f0 + extra, string->f4);
     u32 length = string->f0;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C74458u, func_08C74458, Word, (Game &game, Ptr<Object_08C74458> 
 // new block, then unless the data is the shared empty 0x08D77498, 0x08B60804 drops a reference and, if that was the last,
 // 0x08C74884 disposes it. Stores the new block at *a0.
 GT_FUNCTION(0x08C75840u, func_08C75840, Void, (Game &game, Ptr<Object_08C75840> string, u32 requested)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     const Ptr<Object_0880D054_2> data = string->f0;
     if (word(game, data - 8u) == requested) {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C75840u, func_08C75840, Void, (Game &game, Ptr<Object_08C75840> 
 // plus one exceeds the capacity or it is shared; writes the byte, clears the flag, sets the length and the terminator.
 GT_FUNCTION(0x08C758FCu, func_08C758FC, Word, (Game &game, Ptr<Object_08C758FC> string, u32 a1)) {
     const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     Ptr<u8> data = string->f0;
     u32 length = word(game, data - 0xCu);

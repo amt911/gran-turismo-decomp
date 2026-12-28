@@ -25,7 +25,7 @@ using namespace st_089341A0;
 // object at 0x08CF2968 and fills it from that record. Answers 1 then, else 0.
 GT_FUNCTION(0x08934F78u, func_08934F78, Void, (Game &game, u32 id_low, u32 id_high)) {
     constexpr u32 kObject = 0x08CF2968u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089364AC> holder = func_089363FC(game);
     if (func_089368DC(game, holder, 0u, id_low, id_high) == 0u) {
         return;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08934F78u, func_08934F78, Void, (Game &game, u32 id_low, u32 id_hi
 // Whether one of the entries of object a0, read one by one into a2 from the object's first one on, has a1 + 1 in its
 // +4 word. a1 must be below the count 0x0893273C gives.
 GT_FUNCTION(0x08935D44u, func_08935D44, Void, (Game &game, Ptr<Object_08932730> object, u32 position, Ptr<Object_08935D44_2> entry)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(func_0893273C(game, pointer_cast<Object_0893273C>(object)));
     if (signed_of(position) >= count) {
         return;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08935D44u, func_08935D44, Void, (Game &game, Ptr<Object_08932730> 
 // Has 0x08B10170 build a 0x3C-byte block from a1-a3, stores a2 and a3 at +4 and +8 of widget a0 and hands a copy of the
 // block to 0x08937DCC. Answers a3 when that succeeds, else -1.
 GT_FUNCTION(0x08937F60u, func_08937F60, Word, (Game &game, Ptr<Object_08937F60> widget, u32 a1, u32 field_4, u32 field_8)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const u32 built = frame.at(0x40u);
     const u32 copy = frame.at(0u);
     func_08B10170(game, built, a1, field_4, field_8, 1u);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089382B0u, func_089382B0, Word, (Game &game, Ptr<Object_089382B0> 
 
 // Counts the entries of table a0 equal to a1, from the one 0x089386DC finds on; -1 when it finds none.
 GT_FUNCTION(0x08938770u, func_08938770, Word, (Game &game, Ptr<Object_089382B0> self, u32 wanted)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 index = func_089386DC(game, self, wanted);
     if (index == 0xFFFFFFFFu) {
         return 0xFFFFFFFFu;

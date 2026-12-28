@@ -22,7 +22,7 @@ namespace {
 u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 count, u32 message, u32 (*copy)(Game &, u32, u32), bool carry_on) {
     const u32 data = word(game, source);
     u32 length = word(game, data - 12u);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (length < position) {
         const u64 thrown = func_08B5AEDC(game, message);
         if (!carry_on) return static_cast<u32>(thrown);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B9479Cu, func_08B9479C, Void, (Game &game, u32 destination, u32 
 // Sorts 8-byte records [begin, middle) and [middle, end): sifts the left part into a heap, inserts each smaller
 // right record (keys compared as strings), then sorts the heap of [begin, middle). `flag` is a byte kept in the frame.
 GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> begin, Ptr<Object_08BDA4F0> middle, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA4F0> flag)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 span = middle - begin;
     const s32 count = signed_of(span) >> 3;
     put8(game, frame.at(0x10u), flag);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> 
 // Runs the invoker's first method on the object picked by *index_slot, converts `value` to a float,
 // and ends in the second method with the adjusted result and that float.
 GT_FUNCTION(0x08C00610u, func_08C00610, Word, (Game &game, Ptr<Object_08C00610> invoker, Ptr<Object_08C00610_1> index_slot, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 tag = invoker->f18;
     const u32 index = index_slot->f0;
     const u32 base = invoker->f14;

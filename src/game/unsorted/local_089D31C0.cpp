@@ -33,7 +33,7 @@ static void add_with_pairs(Game &game, void (*add)(Game &, u32, u32, u32, u32), 
 // Sets up the object: runs its virtual at +0x108, replaces the weak reference at +0x38, then registers its named
 // entries (value pairs, handler pairs and single handlers) one by one.
 GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x1D0u);
+    GT_FRAME(0x1D0u);
     const u32 text = frame.at(4u);
     const u32 setup = object->f0->f108;
     func_08B85EB8(game, text, 0x08CA69B8u, frame.at(1u));

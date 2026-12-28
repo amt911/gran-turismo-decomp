@@ -40,7 +40,7 @@ inline std::array<float, 4> record_floats(Game &game, u32 row) {
 // as rows at +0x300: func_089DB078(w, 0; s % 10), index 2 (s / 10 % 6), index 4 (s / 60 % 10) and index 6 (s / 600 % 10, record
 // 0x08CE29F0 when 0); finally self[0x178][0xE0] |= 0x4000.
 GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> self, u32 n)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (!(n < self->f290)) {
         const Ptr<Object_08811E30_overlay> overlay = self->f178;
         const u32 flags = overlay->fE0 & ~0x4000u;

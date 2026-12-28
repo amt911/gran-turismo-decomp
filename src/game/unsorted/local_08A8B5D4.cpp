@@ -16,7 +16,7 @@ namespace {
 // a0-entry +0x18 / +0x1C, that answer and the v1 the virtual call left go to a comparison helper (0x08B712B0 / 0x08B71394 /
 // 0x08B6683C / 0x08B71B30), whose answer and v1 build the predicate with 0x08A8B098. 0x08A8B098 reads a0/a2/a3 only.
 u32 predicate_from_member_call(Game &game, u32 a0, u32 destination, u32 a3, u32 compare) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first = word(game, a0 + 0x18u);
     const u32 second = word(game, a0 + 0x1Cu);
     const u32 callable = word(game, a3);
@@ -36,7 +36,7 @@ u32 predicate_from_member_call(Game &game, u32 a0, u32 destination, u32 a3, u32 
 // the frame, then either release the helper's temporary with 0x08C3141C / 0x08C3144C or destroy the found node's value
 // through vtable slot 0xF4 and release the temporary. v0 = 0x08A5B9EC's answer.
 u32 map_erase(Game &game, u32 tree, u32 holder, u32 find, u32 release) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 position = frame.at(8u);
     const u32 temporary = frame.at(4u);
     call_address(game, find, {tree, position});
@@ -68,7 +68,7 @@ u32 shape_key(Runtime &rt, u32 at, KeyKind kind) {
 }
 
 u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 key_at = frame.at(0u);
     const u32 temporary = frame.at(4u);
     call_address(game, find, {tree, key_at});

@@ -18,7 +18,7 @@ using namespace structured;
 // tail-calls the base destructor 0x08B64654(self).
 GT_FUNCTION(0x08BB017Cu, func_08BB017C, Void, (Game &game, Ptr<Object_088AFB34> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC2F78u;
         release_block(game, self->f28);
         release_block(game, self->f20);
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08BB017Cu, func_08BB017C, Void, (Game &game, Ptr<Object_088AFB34> 
 // 0x08B60804(holder - 4, -1) and 0x08B93554(holder - 0xC, sp)), releases the shared pointers at +0x54, +0x4C, +0x3C and
 // +0x2C, releases the second count of the one at +0x24, sets vtable 0x08CC3000 and calls 0x08B64654(self) for the result.
 GT_FUNCTION(0x08BB0860u, func_08BB0860, Void, (Game &game, Ptr<Object_088B0418> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = self->f58;
     const u32 object = holder - 0xCu;
     self->f0 = 0x08CC2FC0u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08BB0860u, func_08BB0860, Void, (Game &game, Ptr<Object_088B0418> 
 // Inserts the item *value at at in the array self {begin +0, end +4, capacity +8}: when full or at is not the end calls
 // 0x08BB35FC(self, at, value), else appends in place. Returns the address of the item at the original index.
 GT_FUNCTION(0x08BB3AE4u, func_08BB3AE4, Word, (Game &game, Ptr<Object_08BB35FC> self, Ptr<Object_08BB35FC_1> at, Ptr<Object_08BB35FC_2> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08BB3AE4_result> begin = self->f0;
     const Ptr<Object_08BB3AE4_end> end = self->f4;
     const u32 capacity = self->f8;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08BB3AE4u, func_08BB3AE4, Word, (Game &game, Ptr<Object_08BB35FC> 
 
 // Allocates an 8-byte object (0x08B62344) with vtable 0x08CC3CC8 and a copy of the float at +4 of self; returns it.
 GT_FUNCTION(0x08BB9AA8u, func_08BB9AA8, Word, (Game &game, Ptr<Object_08BB9AA8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BB9AA8> object = static_cast<u32>(func_08B62344(game, 8u));
     object->f0 = 0x08CC3CC8u;
     bits(object->f4) = bits_of(self->f4);

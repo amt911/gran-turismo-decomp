@@ -31,7 +31,7 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 // written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = 0x08C7AA68(0)'s result.
 // Error paths close the handle, set the state (2, 3, 4, 6 or 7) and keep going (or answer 0 for the first two).
 GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D824_1> a1)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     constexpr u32 kState = 0x08D68CF8u;
     const u32 argument_word = a1->f0;
     // 0x08C7A980(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).

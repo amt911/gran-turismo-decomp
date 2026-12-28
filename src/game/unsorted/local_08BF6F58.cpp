@@ -19,7 +19,7 @@ namespace {
 // exists (v1 = 0, v0 = that node), a negative one inserts (v1 = 1, v0 = the new node). v1 is the word at sp + 0xC whose
 // low byte is the flag, exactly as the original stores a byte and reloads the word.
 u64 rb_find_insert(Game &game, u32 tree, u32 key, u32 insert) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 node = word(game, tree + 8u);
     u32 predecessor = tree + 4u;
     bool went_right = false;

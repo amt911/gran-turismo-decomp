@@ -34,7 +34,7 @@ GT_FUNCTION(0x08978000u, func_08978000, Void, (Game &game, Ptr<Object_08808608> 
 // 0x08978040: the 0x08CF6ED8 selection, then the assign tail.
 GT_FUNCTION(0x08978040u, func_08978040, Word, (Game &game, Ptr<Object_08808608> self, u32 handle)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);
     }
     return func_08977F54(game, self, handle);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08978040u, func_08978040, Word, (Game &game, Ptr<Object_08808608> 
 GT_FUNCTION(0x0897851Cu, func_0897851C, Void, (Game &game, Ptr<Object_089771F4> self)) {
     const Ptr<Object_08BEDDC4> first = address_of(self->f184);
     const Ptr<Object_08BEDDC4> second = address_of(self->f18C);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08BEDDC4(game, first);
     self->f184.f0 = pointer_cast<Object_08BEDDC4_next>(first);
     first->f4 = first;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089785BCu, func_089785BC, Void, (Game &game, Ptr<Object_089771F4> 
 // func_089786D0(_, a, n, holder): the target func_08978000 makes for a gets the held object's value
 // (virtual +0x3C, or -1 for n <= 0) through func_089785BC.
 GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, u32 a, u32 n, Ptr<Object_089786D0_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 value = 0xFFFFFFFFu;
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_089786D0_held> held = holder->f0;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, 
 // (begin word / bit at +0x74 / +0x78, end at +0x7C / +0x80) is set and the vector is not empty, the node's object (+8;
 // func_08A5BB7C(0x08CA2F7C) when 0) gets its virtual slot 0x108. func_08BEDD64(&list) frees the list.
 GT_FUNCTION(0x0897876Cu, func_0897876C, Void, (Game &game, Ptr<Object_089771F4> self, u32 key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 list = frame.at(0u);
     put(game, list, list);
     put(game, list + 4u, list);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089788A8u, func_089788A8, Word, (Game &game, Ptr<Object_089788A8> 
 // func_089788CC(this, x): queues the value func_08973DA0 makes of x on +0x184 (a 12-byte node,
 // func_08973DB0 / func_08B5C078).
 GT_FUNCTION(0x089788CCu, func_089788CC, Void, (Game &game, Ptr<Object_089788CC> self, Ptr<Object_08973DD0> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), a1);
     (void)func_08973DA0(game, frame.at(4u), frame.at(0u));
     const u32 node = func_08A5BC20(game, 12u, 4u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x089788CCu, func_089788CC, Void, (Game &game, Ptr<Object_089788CC> 
 // 0x08A5BC54(this, 0x210, 4).
 GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<Object_08977674> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBB740u;
         u32 member = self + 0x1ACu;
         member -= 4u;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08979154u, func_08979154, Void, (Game &game, u32 a0, Ptr<Object_08
 }
 
 GT_FUNCTION(0x089797C0u, func_089797C0, Word, (Game &game, u32 a0, Ptr<Object_089797C0_1> end)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 cursor = a0 + 0x190u;
     u32 count = 0u;
     for (;;) {
@@ -226,7 +226,7 @@ GT_FUNCTION(0x089797C0u, func_089797C0, Word, (Game &game, u32 a0, Ptr<Object_08
 }
 
 GT_FUNCTION(0x089798C0u, func_089798C0, Void, (Game &game, u32 a0, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 destination = a0 + a1 * 4u + 0x19Cu;
     const u32 slot = frame.at(0x0u);
     func_08A76AAC(game, slot, 0x08CF6ED8u);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089798C0u, func_089798C0, Void, (Game &game, u32 a0, u32 a1)) {
 }
 
 GT_FUNCTION(0x08979A20u, MUpdateContext_clearTickCallback, Word, (Game &game, u32, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08978000(game, frame.at(0u), a1);
     const Ptr<Object_089771F4> object = word(game, frame.at(0u));
     if (object == 0u) gt_core_null_object_check(game);
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> 
         u32 name;
         u32 handler;
     };
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
 
     const u32 name_text = frame.at(4u);
     const u32 lookup_method = self->f0->f108;
@@ -317,7 +317,7 @@ GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Fills the string at `out` from the arguments: type 2 looks a value up by name, above 2 reads a course entry.
 GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u32, s32 type, Ptr<Object_0897A244_3> arguments)) {
-    const Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const auto release = [&](Ptr<Object_0897A244_string_at_release> string_at, u32 scratch) {
         const u32 data = string_at->f0;
         const u32 rep = data - 12u;
@@ -389,7 +389,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
 // with the buffer, then unless the buffer's value equals 0x08D74FD0 calls 0x08B60804 (a1 = -1) and, when its result is
 // <= 0, 0x08B8542C on the slot; 0x08A5B9EC on the buffer ends it. Does nothing when count <= 0.
 GT_FUNCTION(0x0897A9C4u, MUpdateContext_loadGpbFromMC, Void, (Game &game, u32, u32, u32 count, Ptr<Object_0897A9C4_3> slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         func_089C9C34(game, frame.at(8u));
         const Ptr<Object_0897A9C4_object> object = word(game, frame.at(8u));
@@ -414,7 +414,7 @@ GT_FUNCTION(0x0897A9C4u, MUpdateContext_loadGpbFromMC, Void, (Game &game, u32, u
 // goes to 0x08A44D9C(sp+4, entry, the count word, 1) into a local that is released. The sp+0x10 header is released last
 // (0x08B60804 / 0x08B8542C). A non-positive count returns with v0 untouched.
 GT_FUNCTION(0x0897AEE4u, MUpdateContext_loadFile, Void, (Game &game, u32 self, u32, u32 count, Ptr<Object_0897AEE4_3> member_pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
     put(game, frame.at(0xCu), 0u);
     const Ptr<Object_0897AEE4_member> member = member_pointer->f0;
@@ -442,7 +442,7 @@ GT_FUNCTION(0x0897AEE4u, MUpdateContext_loadFile, Void, (Game &game, u32 self, u
 
 GT_FUNCTION(0x0897B5C0u, func_0897B5C0, Word, (Game &game, Ptr<Object_089771F4> self, Ptr<Object_0897B5C0_1> out)) {
     constexpr u32 kAcceptSlot = 0x110u;
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_089FD5AC> sentinel = address_of(self->f18);
     const u32 lock = self + 0x20u;
 
@@ -478,7 +478,7 @@ GT_FUNCTION(0x0897B5C0u, func_0897B5C0, Word, (Game &game, Ptr<Object_089771F4> 
 
 GT_FUNCTION(0x0897BB18u, func_0897BB18, Word, (Game &game, Ptr<Object_089771F4> self, u32 a1)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, self + 0x20u);
         func_08BEE778(game, address_of(self->f18), a1);
     }
@@ -487,7 +487,7 @@ GT_FUNCTION(0x0897BB18u, func_0897BB18, Word, (Game &game, Ptr<Object_089771F4> 
 
 // ---- 0x0897BC08 ----
 GT_FUNCTION(0x0897BC08u, func_0897BC08, Void, (Game &game, Ptr<Object_089771F4> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0897B800_bits> stack = self + 0x74u;
     const Ptr<Object_0897B800_bits> begin_word = stack;       // +0
     const Ptr<Object_0897BC08_begin_bit> begin_bit = address_of(stack->f4);   // +4

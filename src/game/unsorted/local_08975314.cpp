@@ -38,7 +38,7 @@ u32 compare_strings(Game &game, u32 text, u32 literal, u32 text_slot, u32 litera
 // When the name of `self` (+4) is one of the literals `first` or `second`, reads a braced block from `stream`,
 // offering each item to the object at self+0xC and passing over those it does not take.
 void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 copy_a = frame.at(0x14u);
     const u32 copy_b = frame.at(0x10u);
     const u32 cell = frame.at(0x20u);

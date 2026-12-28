@@ -14,7 +14,7 @@ using namespace structured;
 // __pbase_type_info::__do_catch-like: a0 = this type, a1 = the thrown type, a2 = the thrown object pointer (in/out). Dereferences the
 // pointer when the thrown type answers slot 8, asks this type through slot 0x10, and on success stores the adjusted pointer; returns 1 or 0.
 GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_type, Ptr<Object_08B639D8_2> object_slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 local = frame.at(0u);
     const u32 value = object_slot->f0;
     put(game, local, value);
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_
 GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
     constexpr Ptr<Object_08B64260_flag> flag = 0x08D721C4u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (flag->f0 == 0) {
             const u32 caller = call_address(game, 0x08C7A888u, {}).v0;
             const s32 entered = static_cast<s8>(flag->f1 + 1u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B66684u, func_08B66684, Float, (Game &, float value)) {
 // a0:a1 = a 64-bit request. Returns the 64-bit value of 0x08B67E04, replaced by the answer of a request record run through 0x08B6E524
 // when the mode at 0x08C96698 is set and the time left is positive; failures and the record's error go to the errno of 0x08B77D40.
 GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 second)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u64 initial = func_08B67E04(game, first, second);
     u32 low = static_cast<u32>(initial);
     u32 high = static_cast<u32>(initial >> 32);

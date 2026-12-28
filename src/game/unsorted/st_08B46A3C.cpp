@@ -38,7 +38,7 @@ using namespace st_08B46A3C;
 // Destructor of the object at a0: sets its vtable, tears down its members and tail-calls 0x08B64654 on it.
 GT_FUNCTION(0x08B46A3Cu, func_08B46A3C, Void, (Game &game, Ptr<Object_08B46270> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CDAAB8u;
         func_08B46880(game, object);
         // An empty countdown over the array at +0x489C leaves -1 behind.
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B46A3Cu, func_08B46A3C, Void, (Game &game, Ptr<Object_08B46270> 
 // Receives a message on the socket of a1 and offers it to the handler of the object a0; unless the handler takes it, queues it
 // and matches the sender against the eight names at +0x489C.
 GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> source)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 port = frame.at(0u);
     const u32 address = frame.at(2u);
     func_08B3FA98(game, address);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> 
 // Returns 1 on success, 0 otherwise.
 GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> object, u32 a1, Ptr<Object_08B3F7CC> output)) {
     const u32 id = a1 & 0xFFFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, object + 0x8Cu) == 0u) {
         return 0u;
     }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> 
 // (the handle), or -1.
 GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> object, u32 a1)) {
     const u32 port = a1 & 0xFFFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, object + 0x8Cu) == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> 
 // the low byte of t1. Returns what that virtual returned.
 GT_FUNCTION(0x08B47D10u, func_08B47D10, Word, (Game &game, u32 self, u32 value, Ptr<u8> second, u32 third, u32 extra, u32 a5)) {
     const u32 flag = a5 & 0xFFu;
-    Frame frame(game, 0x550u);
+    GT_FRAME(0x550u);
     const u32 request = frame.at(0u);
     func_08B47AB8(game, request);
     const GuestResult both = call_virtual(game, self, 0x3Cu, {self});
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B47D10u, func_08B47D10, Word, (Game &game, u32 self, u32 value, 
 // Relocates the "RT03" block at a0 to the base a1: stores the change of base at +4 and, if it moved, relocates each of its
 // 0x10 byte entries.
 GT_FUNCTION(0x08B489D0u, func_08B489D0, Void, (Game &game, Ptr<Object_08B489D0> block, Ptr<Object_08B489D0> base)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (block->f0 != 0x33305452u) {
         return;
     }
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08B489D0u, func_08B489D0, Void, (Game &game, Ptr<Object_08B489D0> 
 // Loads the object a0 from the source a1 into the buffer a2 of a3 bytes (allocated if a2 is null). Returns 1 if it is
 // loaded, 0 if the buffer is too small or the read fails.
 GT_FUNCTION(0x08B48A74u, func_08B48A74, Void, (Game &game, Ptr<Object_08B487AC> self, u32 source, Ptr<Object_08B489D0> buffer, s32 capacity)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     if (self->f0 != 0u) {
         return;
     }
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08B5236Cu, func_08B5236C, Void,
             (Game &game, Ptr<Object_08B52308> object, u32 second, u32 format, u32 buffer, u32 third, u32 fourth, u32, u32 a7)) {
     const u32 bits = a7 * 8u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 item_bits = func_08B52320(game, format);
         const u32 count = item_bits == 0u ? 0xFFFFFFFFu : bits / item_bits;
         func_08B52308(game, object, buffer, second, format, count);

@@ -16,7 +16,7 @@ using namespace structured;
 // used when it is null), whose virtual 0x58 is called, and 0x08A5B9EC releases the frame; otherwise 0x08A76E00 is called on
 // the object. Answers v0 and v1 of that last result.
 GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const GuestResult answered = call_virtual(game, self, 0x28u, {self});
     if (answered.v0 == 0u) return func_08A76E00(game);
     high_word_before(game, answered.v1);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A5
 // Static constructor / destructor entry of the array of 0x130-byte objects in [0x08D63C88, 0x08D68888): mode (argument 0) 1
 // constructs them and 0 destroys them in reverse, only for priority (argument 1) 0xFFFF. Other modes leave 0xFFFF in v0.
 GT_FUNCTION(0x08B187E4u, func_08B187E4, Word, (Game &game, u32 mode, u32 priority)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0xFFFFu;
     if (mode == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;

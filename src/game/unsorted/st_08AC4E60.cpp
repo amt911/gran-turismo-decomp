@@ -16,7 +16,7 @@ using namespace structured;
 // Sets up the timer state of self (a0): locks self+8, clears +0x25A0 and +0x25AC, and stores at +0x25A8 the period
 // 1/limit when limit (f12) is above 1/64, else 64.0; then unlocks self+8.
 GT_FUNCTION(0x08AC4E60u, func_08AC4E60, Void, (Game &game, Ptr<Object_08AC4E60> self, float limit)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, self + 8u);
     const float scale = (float_of(0x3C800000u) < limit) ? 1.0f / limit : 64.0f;
     self->f25A0 = 0u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AC4FF4u, func_08AC4FF4, Word, (Game &game, Ptr<u32>, Ptr<Object_
 // When a1 is non-zero: calls 0x08AC5014(a1), heap_lock(0x08CFFCCC), 0x08AC653C(a1), 0x08B2B800(0x08CFFCF4, a1),
 // then unlocks 0x08CFFCCC; a zero a1 returns at once.
 GT_FUNCTION(0x08AC6590u, func_08AC6590, Void, (Game &game, Ptr<u32>, Ptr<Object_08AC4ED4> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (value == 0u) return;
     func_08AC5014(game, value);
     gt_libc_page_heap_heap_lock(game, 0x08CFFCCCu);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AC6D2Cu, func_08AC6D2C, Word, (Game &game)) {
 // Sets up the timer state of self (a0): locks self+8, clears +0x558 and +0x560, and stores at +0x55C the period
 // 1/limit when limit (f12) is above 1/64, else 64.0; then unlocks self+8.
 GT_FUNCTION(0x08AC75F8u, func_08AC75F8, Void, (Game &game, Ptr<Object_08AC69F4> self, float limit)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34888(game, address_of(self->f8));
     const float scale = (float_of(0x3C800000u) < limit) ? 1.0f / limit : 64.0f;
     put(game, self + 0x558u, 0u);

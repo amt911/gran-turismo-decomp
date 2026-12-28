@@ -28,7 +28,7 @@ void tune(Game &game, u32 field, float first, float second, float third) {
 // 0x08911FAC (a0 = state object, a1 = owner/context, a2 = source object with a vtable).
 // v0 is 0x08B3457C's answer on both exits.
 GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1> self, Ptr<Object_08911D88> context, u32 source)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     gt_libc_page_heap_heap_lock(game, self);
     if (u8_at(game, self + 0x28u) != 0u) {
         // 0x08912894: already initialized.

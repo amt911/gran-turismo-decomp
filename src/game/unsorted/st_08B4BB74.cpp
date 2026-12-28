@@ -16,7 +16,7 @@ using namespace structured;
 // out (a0, 12 bytes): writes the unit quaternion (0, 0, 0, 1) if the length of the 3-float vector a1 is below 1e-6,
 // else 0x08B4A5E8 scales the vector into the frame by 1 / length and 0x08B4BB00 writes out from it.
 GT_FUNCTION(0x08B4BB74u, func_08B4BB74, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector3> vector)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float length = std::sqrt(func_08B4A720(game, vector));
     if (length < float_of(0x358637BEu)) {
         out->w = 1.0f;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B4BB74u, func_08B4BB74, Void, (Game &game, Ptr<Vector4> out, Ptr
 // self (a0), a1, a2: stores the vtable 0x08CDAC58 at self+0, func_08B51508(self) at self+0x14, allocates a 0x28-byte
 // block (0x08B62344) kept at self+0xC20 and filled by 0x08B52238(block, a1, a2, first); zeros self+4/+8/+0xC.
 GT_FUNCTION(0x08B515FCu, func_08B515FC, Void, (Game &game, Ptr<Object_08B51508> self, Ptr<u16> second, u32 third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CDAC58u;
     const u32 first = func_08B51508(game, self, second);
     self->f14 = first;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B51898u, func_08B51898, Word, (Game &game, u32 phase, u32 priori
 
 // Calls 0x08B51EE8 on a0: a nonzero result returns a0 + 4; a zero one sets byte +0x24 to 1 and returns 0.
 GT_FUNCTION(0x08B51F38u, func_08B51F38, Word, (Game &game, Ptr<Object_08B51EE8> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_08B51EE8(game, object);
     if (result == 0u) {
         object->f24 = 1u;

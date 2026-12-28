@@ -74,7 +74,7 @@ GT_FUNCTION(0x08BA52B8u, func_08BA52B8, Void, (Game &game, Ptr<u32> a0, Ptr<Obje
 GT_FUNCTION(0x08BA542Cu, func_08BA542C, Void, (Game &game, Ptr<u32>, Ptr<Object_088829A0> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088829A0(game, object);
     }
     func_08B64654(game, object);

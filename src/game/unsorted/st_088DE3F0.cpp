@@ -21,7 +21,7 @@ using namespace structured;
 // Runs the 0x2F8-byte entry at word(object + 0xC0) + index for object's index, driving the object's handlers and
 // callbacks; returns 1 when the entry's body ran (the +4 word was 1), 0 otherwise.
 GT_FUNCTION(0x088DE3F0u, func_088DE3F0, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 ran = 0u;
     if (func_088DE24C(game, object, 0u, 0u) != 0u) {
         const Ptr<Object_088E7E94> entry = address_of(object->fC0->f0[index]);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088DE3F0u, func_088DE3F0, Word, (Game &game, Ptr<Object_08865F04_2
 // When 0x088D9E58(self) answers zero, runs 0x088DC48C(self) if byte +0x20 is set; otherwise runs 0x088DE740(self) if
 // byte +0x21 is set. Then calls 0x088D9E58(self) again and returns its answer.
 GT_FUNCTION(0x088DE874u, func_088DE874, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first = func_088D9E58(game, self);
     if (first == 0u) {
         if (u8_at(game, self + 0x20u) != 0u) func_088DC48C(game, self);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088DE874u, func_088DE874, Word, (Game &game, Ptr<Object_08865F04_2
 // When 0x088D9E58(self) is non-zero, returns byte +0x5B8 of self, clearing byte +0x25 when it is zero; returns 0 when
 // the gate says no.
 GT_FUNCTION(0x088DF394u, func_088DF394, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 gate = func_088D9E58(game, self);
     if (gate == 0u) return gate;
     const u32 value = self->f5B8;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088DF394u, func_088DF394, Word, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x088DFB68u, func_088DFB68, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_0885BE70_1> arg1, u32 key, u32, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
     const Ptr<Object_08861CB0_1> inner = address_of(self->f4[0u]);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088D4824(game, inner, arg1);
     func_088DF790(game, self);
     func_088D5028(game, inner, word(game, self + 0x130u) + 0x5Cu);

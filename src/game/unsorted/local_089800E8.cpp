@@ -14,7 +14,7 @@ namespace {
 // Moves a counted reference to or from the slot at `offset` of the object that func_0897E844 gets from `source`.
 // Mode 0 copies the slot into `target`, mode 1 copies `holder` into the slot (both return the destroy result); other modes return 1.
 u32 move_slot_reference(Game &game, u32 target, u32 source, u32 mode, u32 holder, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 temporary = frame.at(4u);
         func_0897E844(game, temporary, source);

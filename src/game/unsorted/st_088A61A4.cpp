@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 course, u32 extra, u32 first_wanted, u32 second_wanted)) {
     u32 ended = 0u;
     {
-        Frame frame(game, 0x40u);
+        GT_FRAME(0x40u);
         put(game, frame.at(0u), self);
         const u32 condition = SpecDB_get_course_condition(game, course, extra);
         const Ptr<Object_0892C9F0> records = word(game, word(game, frame.at(0u))) + 0x38u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
 // output, then stores at +0x2C what 0x088AC0C4 gives for the float at +0x48. Arguments: object, output.
 GT_FUNCTION(0x088AC10Cu, func_088AC10C, Void, (Game &game, Ptr<Object_088AC10C> object, Ptr<Object_088ABCA8_1> out)) {
     const float two_pi = float_of(0x40C90FDBu);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     bits(out->f0[0u]) = object->f1C;
     out->f4 = object->f20;
     out->f8 = object->f24;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088AC10Cu, func_088AC10C, Void, (Game &game, Ptr<Object_088AC10C> 
 
 // Runs 0x08B4AC0C with the two floats (f12, f13) on the vector at object+8 and on the eight 0x44-byte entries from +0x74.
 GT_FUNCTION(0x088AC66Cu, func_088AC66C, Void, (Game &game, Ptr<Object_088AB42C> object, float x, float y)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put_float(game, frame.at(0u), x);
     put_float(game, frame.at(4u), y);
     func_08B4AC0C(game, address_of(object->f4.f4), address_of(object->f4.f4), frame.at(0u));

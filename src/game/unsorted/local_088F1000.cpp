@@ -17,7 +17,7 @@ using namespace structured;
 // Asks object->vtable[0x1C]() for a handle, has the handle's virtual slot 8 fill a 0x44-tagged descriptor (self, extra, scale)
 // in the frame, then returns func_08B4A430(-descriptor[0x34], descriptor[0x38]).
 GT_FUNCTION(0x088F1000u, func_088F1000, Float, (Game &game, u32 self, u32 object, u32 extra, float scale)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 handle = call_virtual(game, object, 0x1Cu, {object}).v0;
     put(game, frame.at(0x8u), extra);
     put(game, frame.at(0xCu), self);
@@ -32,7 +32,7 @@ GT_FUNCTION(0x088F1000u, func_088F1000, Float, (Game &game, u32 self, u32 object
 
 // Empties the shared pointer at the address held in self+0x28 and releases its block; the final destroy is a tail call.
 GT_FUNCTION(0x088FC6FCu, func_088FC6FC, Word, (Game &game, Ptr<Object_088FBC04> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088FC6FC_result> holder = pointer_cast<Object_088FC6FC_result>(self->f10.f18);
     const Ptr<Object_088FC6FC_block> block = holder->f4;
     holder->f0 = 0u;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0899AC9Cu, func_0899AC9C, Void, (Game &game, Ptr<Object_0899AC9C> 
 // Builds a float object in the frame, parses first..third into it, and if that succeeds and an object exists, stores its float
 // at `out`; the slot is released either way.
 GT_FUNCTION(0x08AA08B8u, func_08AA08B8, Void, (Game &game, Ptr<float> out, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     adhoc_new_float_object(game, frame.at(0u), 0.0f);
     const bool found = func_08AA0690(game, frame.at(0u), first, second, third) != 0u;
     const Ptr<Object_08A87824> object = word(game, frame.at(0u));

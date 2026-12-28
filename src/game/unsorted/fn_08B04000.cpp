@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B04908u, func_08B04908, Word, (Game &game, Ptr<Object_08B04908> 
     u32 next[5] = {0u, 0u, 0u, 0u, 0u};
     bool with_t0 = true;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (static_cast<s32>(a2) < 0) {
             const u32 r = func_08B01804(game, holder->f0, a1, a2); result = r;
             if (r == 0u) return result;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B04908u, func_08B04908, Word, (Game &game, Ptr<Object_08B04908> 
 // +0x3C are four copies of (the word already at sp+0x10, this+0x44, the entry, 0) - the original reads that slot before
 // writing it, and the copies are dead but written, so they are kept. v0 = the word at +0x44, or the halfword at +6.
 GT_FUNCTION(0x08B04C78u, func_08B04C78, Void, (Game &game, Ptr<Object_08B03CE4> self, Ptr<Object_08B04C78_1> index_record, u32 arg2)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 index = index_record->fEC;
     if (index < 0) return;
     const Ptr<Object_08B04A40_links> base = address_of(self->f44);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B04D5Cu, func_08B04D5C, Void, (Game &game, Ptr<Object_08B04D5C> 
     const Ptr<Object_08B03CE4> inner = a0->f0;
     u32 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08B03B98(game, pointer_cast<Object_08B03B98>(a0), a1);
     }
     func_08B04C78(game, inner, value, third);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B04D5Cu, func_08B04D5C, Void, (Game &game, Ptr<Object_08B04D5C> 
 
 // 0x08B053E8 (a0 = a container): 0x08B05370 on each of the lhu(+0x7E) elements of 0x200 bytes starting at +0x80 (v0 = 0).
 GT_FUNCTION(0x08B053E8u, func_08B053E8, Void, (Game &game, Ptr<Object_088A82F8_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = self->f7E;
     if (count == 0u) {
         return;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B05788u, func_08B05788, Word, (Game &game, Ptr<Object_089AFA10_2
 // (erase calls 0x08C4B284 / 0x08C4B43C / 0x08C4B174 / 0x08C49930), a smaller one grown with the frame's fill block (0x08C4C0A0 /
 // 0x08C4BD80 / 0x08C4BB10 / 0x08C4B8C0). The element counts come from the byte differences. v0 = the last call's result.
 GT_FUNCTION(0x08B05DC4u, func_08B05DC4, Void, (Game &game, Ptr<Object_08B05DC4> self, u32 a1, u32 a2)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<Object_08C4B43C> second = address_of(self->fC);
     const Ptr<Object_089E8408_current> third = address_of(self->f18);
     const Ptr<Object_089AFA10_2> fourth = address_of(self->f24);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08B05DC4u, func_08B05DC4, Void, (Game &game, Ptr<Object_08B05DC4> 
 // 0x08B05F9C (a0 = object, a1 = other, f12/f13/f14): result = (first + second) - clamp(f14, -f13,
 // f13) * f12, where first / second are the two 0x08BBBEC4 samples.
 GT_FUNCTION(0x08B05F9Cu, func_08B05F9C, Float, (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFD524> object, float f23, float f21, float f22)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float first = func_08BBBEC4(game, address_of(self->f0), address_of(object->f38));
     const float second = func_08BBBEC4(game, address_of(self->fC), address_of(object->f50));
     const float sum = first + second;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08B05F9Cu, func_08B05F9C, Float, (Game &game, Ptr<Object_08B057F0_
 // sums the two heights, stores 1/total into both records, scales self+0x64 by it and calls 0x08B057F0 on the entry of `array` that
 // bits 12..21 of word(self+0x6C) select.
 GT_FUNCTION(0x08B062BCu, func_08B062BC, Void, (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFD524> source, Ptr<Object_08AFEC54_1> array)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u64 converted = func_08C45E40(game, self, source->fD8->f60);
     const u32 converted_low = static_cast<u32>(converted);
     const Ptr<float> converted_high = static_cast<u32>(converted >> 32);
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08B062BCu, func_08B062BC, Void, (Game &game, Ptr<Object_08B057F0_1
 // func_08B07F6C(a, b, c): func_08B07ACC(a, b, c), then func_08B059D0(a, b, c).
 GT_FUNCTION(0x08B07F6Cu, func_08B07F6C, Void, (Game &game, Ptr<Object_089AFA10_2> a, Ptr<Object_08AFD994_1> b, Ptr<Object_08B059D0_2> c, float f0)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B07ACC(game, a, b, address_of(c->f0), f0);
     }
     func_08B059D0(game, a, b, c);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08B07F6Cu, func_08B07F6C, Void, (Game &game, Ptr<Object_089AFA10_2
 // A debug dump of `count` records of 0x70 bytes: the pairwise sums for matching ids, then one value per record.
 GT_FUNCTION(0x08B07FB4u, func_08B07FB4, Word, (Game &game, u32 records, u32 count_arg, u32, u32, u32, u32, u32, u32)) {
     const s32 count = static_cast<s32>(count_arg);
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0u), records);
     func_08B376B4(game, 0x08CB4B14u);
     Ptr<Object_08B07FB4_carried> last_carried = 0;

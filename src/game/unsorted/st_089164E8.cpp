@@ -26,7 +26,7 @@ GT_FUNCTION(0x089164E8u, func_089164E8, Void, (Game &game, Ptr<Object_089164E8> 
     const u32 minus_half = 0xBF000000u;
     const u32 fifth = 0x3E4CCCCDu;
     const u32 six_fifths = 0x3F99999Au;
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_089164E8_1> first_quad = out;
     const Ptr<Object_089164E8_second_quad> second_quad = address_of(out->f10);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089164E8u, func_089164E8, Void, (Game &game, Ptr<Object_089164E8> 
 // Projects the position through camera (self + 8 + index*4) and the clip/view/projection matrices and writes the screen point to out:
 // returns 1 and the half-space coordinates when depth >= 0, else 0 and (0, 0).
 GT_FUNCTION(0x08918498u, func_08918498, Word, (Game &game, Ptr<Object_08918498> self, u32 index, Ptr<Vector3> position, Ptr<Object_08918498_3> out)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 clip = frame.at(0u);
     const u32 view = frame.at(0x10u);
     const u32 projection = frame.at(0x20u);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08918498u, func_08918498, Word, (Game &game, Ptr<Object_08918498> 
 // Zeroes the four output words (a0), then for each of the a3 list entries (a2) that is not null calls 0x08907A44(entry, byte 0x08CF212C)
 // with f12 = the fill value and stores f0 into the entry's slot; returns the output.
 GT_FUNCTION(0x08918CDCu, func_08918CDC, Void, (Game &game, Ptr<float> out, Ptr<Object_08918B40>, Ptr<u32> list, u32 count, float fill)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     *out = 0.0f;
     out[1u] = 0.0f;
     out[2u] = 0.0f;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08918CDCu, func_08918CDC, Void, (Game &game, Ptr<float> out, Ptr<O
 // With the owner's field +0x61C, 0x088D390C(owner->0x61C, frame, frame + 0xC, 6) fills the frame from the record's float +0xC (f13 = 0);
 // its six floats become the block's +0x40 and +0x50 triples, then 0x088D2BC8(owner->0x61C, record->+0xC) is stored at record +0xC.
 GT_FUNCTION(0x0891A8F0u, func_0891A8F0, Void, (Game &game, Ptr<Object_0891A698> record, Ptr<Object_0886CBE8_1> block, Ptr<Object_08865F04_2> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_088D390C(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), frame.at(0u), frame.at(0xCu), 6u, record->fC, 0.0f);
     block->f40.x = float_at(game, frame.at(0u));
     block->f40.y = float_at(game, frame.at(4u));
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0891A8F0u, func_0891A8F0, Void, (Game &game, Ptr<Object_0891A698> 
 // then tail-calls 0x08925FF8(a0).
 GT_FUNCTION(0x0891FDE8u, func_0891FDE8, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->f0 = 0x08CC5DC8u;
         for (u32 i = 0u; i < 13u; ++i) {
             const u32 object = self->f250[i].f0;
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0891FDE8u, func_0891FDE8, Word, (Game &game, Ptr<Object_0891FC34_3
 // stores a2 at +8, then 0x08926488(member, name, 1) on each with its name string, the last one as a tail call.
 GT_FUNCTION(0x08922CF8u, func_08922CF8, Void, (Game &game, Ptr<Object_08920BA8> self, Ptr<Object_0891FC34> a1, Ptr<Object_0891FC34_3> extra)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
         self->f0 = 0x08CC5EC0u;
         for (u32 i = 0u; i < 5u; ++i) func_08926398(game, address_of(self->f1C[i]));

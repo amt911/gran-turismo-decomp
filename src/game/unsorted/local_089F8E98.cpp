@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x089F8E98u, func_089F8E98, Word, (Game &game, Ptr<Object_089F8E98> self, u32 index, Ptr<Object_089F7BD4_1> value)) {
     Ptr<Object_089F8E98_base> next_record = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 offset = index * 64u;
         func_089FB570(game, self->fA8 + offset + 0x30u, value);
         const Ptr<Object_089F8E98_base> table = self->fA8;

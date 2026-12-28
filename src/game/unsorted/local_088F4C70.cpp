@@ -55,7 +55,7 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
     const Ptr<Car> scene = a1;    // s0
     const Ptr<Object_088A4218> extra = a2;    // a2: the selector handed to func_088A4264 / 429C / 42A8
     const Ptr<Object_088AA698> list = a3;     // a3: handed to func_088AA6D8
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const auto loadf = [&](u32 offset) { return float_at(game, at(offset)); };
     const auto storef = [&](u32 offset, float value) { put_float(game, at(offset), value); };

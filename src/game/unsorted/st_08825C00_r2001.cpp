@@ -44,7 +44,7 @@ using namespace st_08825C00_r2001;
 // source's array into values+0xC..+0x18 (0 for a missing fourth); otherwise creates four float holders and assigns
 // them to the array's children and to result.
 GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 count, Ptr<Object_0881E0AC_3> source, Ptr<Object_088362AC_4> values)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(0x10u);
     if (count > 0) {
         func_08A98674(game, holder, source);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
 
 // With a positive count, puts in `target` a new list of the car labels whose maker matches the one given by the object in `*slot`.
 GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, u32 target, s32 argument_count, Ptr<Object_0883FD7C_2> slot)) {
-    Frame frame(game, 0x250u);
+    GT_FRAME(0x250u);
     if (argument_count <= 0) return;
     put(game, frame.at(0x210u), target);
     const u32 scratch = frame.at(0u);

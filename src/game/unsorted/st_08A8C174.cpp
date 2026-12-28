@@ -26,7 +26,7 @@ using namespace structured;
 GT_FUNCTION(0x08A8C5D0u, func_08A8C5D0, Void, (Game &game, Ptr<Object_08A8C5D0> self, u32 first, Ptr<Object_08A6167C> second)) {
     const Ptr<Object_08A90644> object = self->f30;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object == 0u) gt_core_null_object_check(game);
     }
     func_08A90644(game, object, first, second);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A8C5D0u, func_08A8C5D0, Void, (Game &game, Ptr<Object_08A8C5D0> 
 // self = a0. Builds a temporary holder at frame+0 with 0x08A76AB4(temp, 0x08CF6ED8); when self is not that holder,
 // 0x08A5BAD8(self, word(temp)) resets it; then destroys the temporary (0x08A5B9EC).
 GT_FUNCTION(0x08A8C6E4u, func_08A8C6E4, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     func_08A76AB4(game, holder, 0x08CF6ED8u);
     if (self != holder) {
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A8C6E4u, func_08A8C6E4, Word, (Game &game, u32 self)) {
 // tag 5/1 (0x48 bytes, 0x08AAEBF0) or another tag (0x24 bytes, 0x08AAEB30), inserts it and stores the new holder
 // with 0x08AAE678(container, key, &slot); then copies the slot into result (0x08AAE214) and releases it.
 GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<Object_08808608> result, Ptr<Object_08A192D4_1> self, Ptr<Object_08A8D308_2> container_ref, Ptr<Object_08808608> key, u32 tag)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08AAE5F0> object = container_ref->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A8D308_found> found = func_08C2B010(game, address_of(object->f24), pointer_cast<Object_08C2B010_1>(key));
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<Object_08808608> 
 // a 0x3C-byte block (0x08A5BC20 with 4), initialises it (0x08AB50FC), copies its holder into self+0x30 via a stack
 // slot, and releases the slot. Then weak-releases the owner at self+0x14 (0x08A5B930) and clears it.
 GT_FUNCTION(0x08A90888u, func_08A90888, Void, (Game &game, Ptr<Object_08A907CC> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     const u32 block_slot = frame.at(0u);
     const Ptr<Object_08808608> field = address_of(self->f30);

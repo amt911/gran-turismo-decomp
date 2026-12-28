@@ -32,7 +32,7 @@ void copy_record(Game &game, u32 destination, u32 source) {
 
 // Builds the per-id race state, event records and list descriptors for a course; arguments are the owner, course, id list and count.
 GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08861CB0_1> course, Ptr<u16> ids, u32 count_argument)) {
-    Frame frame(game, 0x2E0u);
+    GT_FRAME(0x2E0u);
     const s32 count = static_cast<s32>(count_argument);
     const Ptr<Object_088D1858_2> scene = pointer_cast<Object_088D1858_2>(self->f4->f5E8.f28.f8);
     put(game, frame.at(0x290u), scene);

@@ -62,7 +62,7 @@ using namespace st_0881D994;
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACA0 that holds a car id.
 // Returns the object.
 GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0881ACA0> base)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 item = frame.at(0u);
     func_08A98A70(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<Object_08808608> 
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACB0 that holds a car id.
 // Returns the object.
 GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0881ACB0> base)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 item = frame.at(0u);
     func_08A98A70(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<Object_08808608> 
 // When the count (a2) is positive, gives `out` (a0) a new list with the index of every entry, of the car named by *a3, whose
 // byte at +2 has a non-zero low nibble. a1 refers to the car collection.
 GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u32 out, u32 reference, s32 requested, Ptr<Object_0881DF14_3> name_pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (requested <= 0) return;
     const u32 item = frame.at(0u);
     const u32 list_holder = frame.at(8u);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
 // object whose two members are the two integers it answered.
 GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
             (Game &game, u32 out, u32 first_reference, s32 requested, u32 second_reference)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (requested <= 0) return;
     const u32 member_value = frame.at(0u);
     const u32 first_value = frame.at(4u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
 // removeFavorite method: when the argument count (a2) is positive, removes the car named by the arguments (a3) from the
 // favorites of the collection (a1) and gives `out` (a0) the answer as a bool; false when the arguments name no car.
 GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
     func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));
@@ -181,7 +181,7 @@ GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 o
 // pushFavorite method: when the argument count (a2) is positive, adds the car named by the arguments (a3) to the favorites
 // of the collection (a1) and gives `out` (a0) the answer as a bool; false when the arguments name no car.
 GT_FUNCTION(0x0881EAD0u, MCarCollection_pushFavorite, Void, (Game &game, u32 out, u32 reference, u32 count, u32 arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
     func_0881BF5C(game, address_of(engine->f0), count, arguments, frame.at(0x10u), frame.at(0xCu));

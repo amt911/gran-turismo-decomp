@@ -18,7 +18,7 @@ namespace {
 
 // Stores `vtable` at `object` and calls virtual +4 of the child at object + 8 when present; then tail-calls func_08B5C280 on object.
 u32 set_vtable_then_child(Game &game, u32 object, u32 vtable) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, object, vtable);
     const u32 child = word(game, object + 8u);
     if (child != 0u) call_virtual(game, child, 4u, {child});
@@ -31,7 +31,7 @@ u32 set_vtable_then_child(Game &game, u32 object, u32 vtable) {
 // Builds the text in the frame, scales by the result of func_08B71EC8, notifies the child at +0xC found for self when the frame
 // count is positive, and drops the string reference; `parent` is passed on to func_08AB85F0.
 GT_FUNCTION(0x08877290u, func_08877290, Void, (Game &game, Ptr<Object_088756F0> self, u32 parent)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, parent);
     const Ptr<u8> value = func_08AB856C(game, text);

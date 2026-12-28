@@ -60,7 +60,7 @@ using namespace st_08B931BC_r2235;
 // Makes a 0x2C-byte bound-call object (vtable 0x08CCE4F8) holding the three pairs of words `first`, `second` and `third`, wraps
 // it in a counted pointer and hands that to 0x08A7C5C8 for `out`.
 GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08BF3EA4_2> first, Ptr<Object_08BF3EA4_3> second, Ptr<Object_08BF3EA4_4> third)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), out);
     const u32 record = frame.at(8u);
     const u32 first_low = first->f0;

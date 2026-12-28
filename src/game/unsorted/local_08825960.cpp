@@ -44,7 +44,7 @@ void move_holder(Game &game, u32 destination, u32 temporary) {
 
 // With at least 3 arguments, calls 0x0885CCDC with their values and stores its answer in the result holder as a new bool object.
 GT_FUNCTION(0x08825960u, MRaceOperator_loadGhostReplay, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_08825960_3> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) < 3) return;
     const Ptr<Object_0885CCDC> operator_object = take_context_field(game, frame.at(8u), context);
     const u32 first = holder_value(game, arguments);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08825960u, MRaceOperator_loadGhostReplay, Void, (Game &game, u32 r
 
 // With at least 2 arguments, passes their values to 0x0885C978 and stores a new integer object 0 in the result holder.
 GT_FUNCTION(0x0882650Cu, MRaceOperator_setAccountCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_0882650C_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     const Ptr<Object_0885C2C0> operator_object = take_context_field(game, frame.at(8u), context);
     const u32 first = holder_value(game, arguments);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0882650Cu, MRaceOperator_setAccountCarParameter, Void, (Game &game
 // With at least 2 arguments: finds the target slot of the first and, if there is one, passes it with the second's value to
 // 0x0885C978. The result holder gets a bool object: whether a slot was found.
 GT_FUNCTION(0x08826A4Cu, MRaceOperator_setTargetCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_08826A4C_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     const Ptr<Object_0885C2C0> operator_object = take_context_field(game, frame.at(8u), context);
     const u32 target = holder_value(game, arguments);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08826A4Cu, MRaceOperator_setTargetCarParameter, Void, (Game &game,
 
 // With at least 3 arguments, passes their values to 0x0885C1D0 and stores a new integer object 0 in the result holder.
 GT_FUNCTION(0x08826E68u, MRaceOperator_setAccountDriverParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) < 3) return;
     const u32 operator_object = take_context_field(game, frame.at(8u), context);
     const u32 first = holder_value(game, arguments);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08826E68u, MRaceOperator_setAccountDriverParameter, Void, (Game &g
 // With at least 2 arguments: stores in the result holder the account driver parameter they select, or what 0x08A76AA0 makes
 // when there is none.
 GT_FUNCTION(0x08826FB8u, MRaceOperator_getAccountDriverParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     const u32 operator_object = take_context_field(game, frame.at(8u), context);
     const u32 first = holder_value(game, arguments);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08826FB8u, MRaceOperator_getAccountDriverParameter, Void, (Game &g
 
 // With at least 2 arguments, stores in the result holder a new bool object: whether their values name a valid driver.
 GT_FUNCTION(0x08827658u, MRaceOperator_checkValidDriver, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     const Ptr<Object_0885C1FC> operator_object = take_context_field(game, frame.at(4u), context);
     const u32 first = holder_value(game, arguments);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08827658u, MRaceOperator_checkValidDriver, Void, (Game &game, u32 
 // With at least 2 arguments: looks up the first with 0x0885C2C0 and, unless that gives -1, passes the index with the second's
 // value to 0x0885C978. The result holder gets a bool object: whether it was found.
 GT_FUNCTION(0x08827758u, MRaceOperator_setSlotCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_08827758_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     const Ptr<Object_0885C2C0> operator_object = take_context_field(game, frame.at(8u), context);
     const u32 key = holder_value(game, arguments);

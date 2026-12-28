@@ -24,7 +24,7 @@ void release_text(Game &game, u32 text) {
 // `parse` converts the text and stores it where self+0xC points.
 template <typename Parse>
 void parse_member(Game &game, u32 self, u32 source, Parse parse) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(8u), self + 4u);
     func_08B85EB8(game, frame.at(4u), 0x08CA3960u, frame.at(3u));
     u32 name = word(game, frame.at(8u));

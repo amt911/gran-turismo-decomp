@@ -60,7 +60,7 @@ using namespace st_088BD288;
 // lookups, 0x089468C0 scaling, 0x088DF13C, 0x088BB4B8 blend, 0x08B49CC8 wrap and the geometry term. `extra` goes to 0x088BB4B8.
 GT_FUNCTION(0x088BD288u, func_088BD288, Float,
             (Game &game, Ptr<Object_088BD288> holder, Ptr<Object_088BC9A8> params, Ptr<Object_088BB664_1> geometry, Ptr<Object_088BB4B8_1> density_record, u32 extra, float a, float b)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (a <= b) {
         return 0.0f;
     }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x088BD288u, func_088BD288, Float,
 // Returns 0 when word(a0 + 0xC0) < word(a0 + 0x64) (signed); else the integer at a0 + 0xB8 converted to float times the result of
 // 0x088CF8B0(a0), truncated toward zero.
 GT_FUNCTION(0x088CF978u, func_088CF978, Word, (Game &game, Ptr<Object_088CEA34> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(self->fC0) < signed_of(self->f64)) {
         return 0u;
     }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x088CF978u, func_088CF978, Word, (Game &game, Ptr<Object_088CEA34> 
 // (holder, source): copies 0x60 bytes, then (after re-reading *holder) 0x20 bytes and two bytes from source to *holder,
 // then (after re-reading *holder) 0x90 bytes and four bytes; v0 = source + 0x088D47EC().
 GT_FUNCTION(0x088D5588u, func_088D5588, Void, (Game &game, Ptr<Object_088D5588> holder, Ptr<Object_088D5588_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     copy_blocks_r479(game, holder->f0, source, 0x60u);
     Ptr<Object_088D5588_destination> destination = holder->f0;
     copy_blocks_r479(game, destination + 0x60u, source + 0x60u, 0x20u);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x088D5588u, func_088D5588, Void, (Game &game, Ptr<Object_088D5588> 
 // (object, a1, a2, a3): 0x089624FC(object + 0x6A4, a1, a2, a3); when it answers non-zero: 0x088D5ED0(object + 4, 0, a2, a3),
 // stores a2 at +0x6C0 and a3 at +0x6C4, 0x088FE2B4(word(object + 0x14)), 0x08B28C74(object + 0x6CC); v0 = 1 then, else 0.
 GT_FUNCTION(0x088D80D4u, func_088D80D4, Void, (Game &game, Ptr<Object_088D80D4> object, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 answer = func_089624FC(game, address_of(object->f6A4));
     if (answer != 0u) {
         func_088D5ED0(game, address_of(object->f4), 0u, second, third, 0u);

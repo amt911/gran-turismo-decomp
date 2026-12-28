@@ -52,7 +52,7 @@ using namespace st_08AF3870;
 // Fills the result (a0): 0x08AF56D8(sp, source + 0x40, offsets + 0xC, source[+0xC]) gives four floats copied to
 // +0..+0xC; the three floats at offsets go to +0x10..+0x18 and the byte at +0x1C is cleared.
 GT_FUNCTION(0x08AF5CE4u, func_08AF5CE4, Void, (Game &game, Ptr<Object_08AF5CE4> result, Ptr<Object_08AF5CE4_1> source, Ptr<Object_08AF5CE4_2> offsets)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08AF56D8(game, frame.at(0u), address_of(source->f40), address_of(offsets->fC), source->fC);
     const float w = float_at(game, frame.at(0u));
     const float x = float_at(game, frame.at(4u));

@@ -49,7 +49,7 @@ using namespace st_08A4DD6C_zr456;
 GT_FUNCTION(0x08A4DD6Cu, func_08A4DD6C, Void, (Game &game, Ptr<Object_08A4DD6C> self)) {
     Ptr<Object_0890153C> record = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 end = self + self->fC;
         record = self + self->f8;
         self->fC = end;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A4DD6Cu, func_08A4DD6C, Void, (Game &game, Ptr<Object_08A4DD6C> 
 // Subtracts 1.0 from the float at self+0x14 and gives the old value to 0x08A87EEC, which fills a stack slot; releases arg1
 // with what the slot holds if arg1 is not the slot itself (0x08A5BAD8), then destroys the slot (0x08A5B9EC).
 GT_FUNCTION(0x08A88948u, func_08A88948, Word, (Game &game, Ptr<Object_08A88948> self, u32 arg1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float value = self->f14;
     self->f14 = value - 1.0f;
     adhoc_new_float_object(game, frame.at(0u), value);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A88948u, func_08A88948, Word, (Game &game, Ptr<Object_08A88948> 
 // when the flag byte at +8 of the +0x70 object is set, syncs the entry of `key` in the tree at +0x20. Then looks `key` up
 // in the tree at +0x50: when absent, inserts a change record; when present, acts on its kind (jump table 0x08C8F73C).
 GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1> self, Ptr<Object_08808608> key, u32 code)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (code == 7u) {
         func_08C2BE98(game, self->f50, key);
         return;

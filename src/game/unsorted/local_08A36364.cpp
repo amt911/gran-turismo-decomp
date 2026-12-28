@@ -26,7 +26,7 @@ void drop_string_reference(Game &game, u32 data) {
 // Applies a text member through the holder object, builds a string from source into a frame slot, applies it to the built object, then releases both.
 void apply_string_member(Game &game, u32 text_member, u32 build, u32 text_object, u32 apply, bool use_field,
                          u32 target, u32 count, u32 holder) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
     const u32 text_slot = frame.at(8u);
     if (static_cast<s32>(count) <= 0) return;

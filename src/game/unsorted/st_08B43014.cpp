@@ -16,7 +16,7 @@ using namespace structured;
 // from 0x08B3F3C8(object + 0x8DC) (+0 entry, +8 next) for the first entry with byte +4 zero and stamp +0x30 away from the 64-bit
 // time a2:a3. That one is started (0x08B40A40) if its time +0x40 is zero, or sends a 0x58-byte block once 0xBB9 have passed.
 GT_FUNCTION(0x08B44948u, func_08B44948, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1, u32 low, u32 high)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (call_virtual(game, object, 0xA4u, {object, a1}).v0 == 0u) return;
     if (call_virtual(game, object, 0xA0u, {object}).v0 == 0u) {
         func_08B4485C(game, object, 0u);

@@ -21,7 +21,7 @@ using namespace structured;
 // the index through the table 0x08C89E7C; stores it at `out` (a2). v0 = 1 when stored, else 0; v1 = P, or the table address
 // once the table was reached.
 GT_FUNCTION(0x088C54ACu, func_088C54AC, Word, (Game &game, Ptr<Object_088C541C> a0, u32 key, Ptr<float> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     const Ptr<Object_088C54AC_entry> entry = func_088C541C(game, a0, 4u);
     if (entry == 0u) {
@@ -59,7 +59,7 @@ GT_FUNCTION(0x088C54ACu, func_088C54AC, Word, (Game &game, Ptr<Object_088C541C> 
 // f0 = the float at +0x14 of entry (a1 + 3) of the table 0x088C541C(a0, 4) (64-byte entries from table + 0x40) when the
 // entry is in range, else 0.0.
 GT_FUNCTION(0x088C55FCu, func_088C55FC, Float, (Game &game, Ptr<Object_088C541C> a0, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_088C55FC_table> table = func_088C541C(game, a0, 4u);
     if (table != 0u) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088C55FCu, func_088C55FC, Float, (Game &game, Ptr<Object_088C541C>
 // Constructor of the object at a0: vtable 0x08CC3348, then a 0x18-byte block from 0x08B62344(0x18) with vtable 0x08CC3420,
 // four zero words and a zero byte at +0x14, stored at word(a0 + 4); v0 = the block.
 GT_FUNCTION(0x088C6454u, func_088C6454, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     self->f0 = 0x08CC3348u;
     const Ptr<Object_088C541C> block = static_cast<u32>(func_08B62344(game, 0x18u));
@@ -99,7 +99,7 @@ GT_FUNCTION(0x088C6454u, func_088C6454, Word, (Game &game, Ptr<Object_0889867C_1
 // returned. The colour alternates per column; the first vertex of every fourth level is 0x00FFFFFF. v0 = the last
 // graphics-library call's result.
 GT_FUNCTION(0x088C7D50u, func_088C7D50, Void, (Game &game, Ptr<Object_088C7948> state, u32 passed, float ratio)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u},
                        {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
@@ -159,7 +159,7 @@ GT_FUNCTION(0x088C7D50u, func_088C7D50, Void, (Game &game, Ptr<Object_088C7948> 
 // frame + 0x4C is the up direction; otherwise the up direction is (0, 1, 0). The direction is normalised, scaled by 0.04
 // and added to the vector; v0 = the last call's result.
 GT_FUNCTION(0x088C896Cu, func_088C896C, Void, (Game &game, Ptr<Object_088C896C> object, Ptr<Vector3> vector)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{19u, 0x7Cu}, {18u, 0x78u}, {16u, 0x70u}, {52u, 0x90u}, {31u, 0x80u}, {17u, 0x74u}});
     const u32 direction = frame.at(0x24u);

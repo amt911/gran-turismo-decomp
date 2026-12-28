@@ -80,7 +80,7 @@ using namespace st_08C6E08C;
 // num_get reader of an unsigned 64-bit integer: a1 and a2 are the {reader, character} cursors (begin, end), a3 the ios_base,
 // t0 the iostate word, t1 the parsed value. Returns the first cursor where it stopped (v0 reader, v1 character).
 GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6E08C_1> a1, Ptr<Object_08C6E08C_2> a2, Ptr<Object_08C6E08C_3> host, u32 a4, u32 a5)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Saved callers(game.rt, game.ctx, frame,
                         {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {19u, 0x6Cu}, {20u, 0x70u}, {21u, 0x74u}, {22u, 0x78u},
                          {23u, 0x7Cu}, {30u, 0x80u}, {31u, 0x84u}});

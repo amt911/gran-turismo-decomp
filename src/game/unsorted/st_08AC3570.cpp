@@ -21,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x08AC37C8u, func_08AC37C8, Void, (Game &game, Ptr<Object_08AC2D10> owner)) {
     const u32 lock = owner + 0x18Cu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         if (owner->f1B4 != 0u) {
             func_08AC2CDC(game, pointer_cast<Object_08AC2CDC>(owner));
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08AC37C8u, func_08AC37C8, Void, (Game &game, Ptr<Object_08AC2D10> 
 // being negative selects 0x08AC36E0(self, self+0x1B6), whose result is returned; otherwise 1. 0 when +0x1B4 is clear.
 GT_FUNCTION(0x08AC381Cu, func_08AC381C, Void, (Game &game, Ptr<Object_08AC2D10> self)) {
     const u32 lock = self + 0x18Cu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     if (self->f1B4 != 0u) {
         if (self->f1B5 != 0u) {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AC381Cu, func_08AC381C, Void, (Game &game, Ptr<Object_08AC2D10> 
 // this+0xB68), when it ends with 0x08CB46FC and fits with the text at this+0xC12; returns 1 when it did, 0 otherwise.
 GT_FUNCTION(0x08AC3A98u, func_08AC3A98, Word, (Game &game, Ptr<Object_08AC30B4> self, u32 output, s32 limit)) {
     const u32 lock = self + 0xB68u;
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     if (signed_of(self->fC98) < 0) {
         if (func_08AC391C(game, self) == 0u) {
             return 0u;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AC5014u, func_08AC5014, Void, (Game &game, Ptr<Object_08AC4ED4> 
     const u32 lock = self + 8u;
     u32 pending = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         if (self->f25AC == 0.0f) self->f25B2 = 0u;
         pending = self->f25B8;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AC5014u, func_08AC5014, Void, (Game &game, Ptr<Object_08AC4ED4> 
 // 0x08AC64FC(+0x460) and 0x08B28BE0(+0x30), then tail-calls 0x08B28DC4(+8).
 GT_FUNCTION(0x08AC653Cu, func_08AC653C, Void, (Game &game, Ptr<Object_08AC4ED4> owner)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AC4ED4(game, owner, 0.0f);
         func_08AC5014(game, owner);
         owner->f0 = 0u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08AC653Cu, func_08AC653C, Void, (Game &game, Ptr<Object_08AC4ED4> 
 // and counters, sets the floats at +0x259C and +0x25A4 to 1.0f, builds the table at +0x5C (0x400 entries) and
 // clears the pointer pair at +0 and +4.
 GT_FUNCTION(0x08AC6658u, func_08AC6658, Void, (Game &game, Ptr<Object_08AC4E60> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B28DCC(game, address_of(self->f8));
     func_08B28D34(game, address_of(self->f8.f28));
     func_08AC646C(game, address_of(self->f460));
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08AC6658u, func_08AC6658, Void, (Game &game, Ptr<Object_08AC4E60> 
 // +0x25B8; unlocks.
 GT_FUNCTION(0x08AC67B0u, func_08AC67B0, Void, (Game &game, Ptr<Object_08AC4E60> self)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f8);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
     self->f25B2 = 1u;
     put(game, frame.at(4u), 0x2000u);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08AC67B0u, func_08AC67B0, Void, (Game &game, Ptr<Object_08AC4E60> 
 // Releases the handle at +0x2C of `object` when it is valid (>= 0): locks, marks the field -1, calls 0x08C7AB38 on the
 // handle and unlocks. Returns 1 either way.
 GT_FUNCTION(0x08AC7140u, func_08AC7140, Void, (Game &game, Ptr<Object_08AC6FE0> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(object->f2C) >= 0) {
         gt_libc_page_heap_heap_lock(game, object);
         const u32 handle = object->f2C;

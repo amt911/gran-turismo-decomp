@@ -19,7 +19,7 @@ using namespace structured;
 
 // Allocates 0x24 bytes, constructs with (0, arg, 0x10), stores the block on the stack and calls func_08A76AB4(out, slot).
 GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<Object_08808608> out, u32 arg)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A94498> block = func_08A5BC20(game, 0x24u, 4u);
     func_08A94564(game, block, 0u, arg, 0x10u);
     put(game, frame.at(0u), block);
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<Object_08808608> 
 // Constructor: base func_08AD7CC0, vtable 0x08CD6EA0, member at +0x48 (func_08C3E0BC), two empty id pairs (+0x54..+0x60)
 // linked from +0x4 / +0x14, 32 cleared slots (bytes +0x64.., words +0x84.. = -1), scale +0x104 = 1; returns self+0x80.
 GT_FUNCTION(0x08AD5B80u, func_08AD5B80, Word, (Game &game, Ptr<Object_08AD5834> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AD7CC0(game, pointer_cast<Object_08AD7CC0>(self));
     self->f0[0u].f0 = 0x08CD6EA0u;
     func_08C3E0BC(game, address_of(self->f48), self);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BF9F3Cu, func_08BF9F3C, Word, (Game &game, Ptr<Object_08BF93C8_4
 // When value is -1, calls 0x08B7807C(word at object+0x20) and returns 0 if its result is 0, else value; otherwise
 // tail-calls 0x08B7A340(value, word at object+0x20) with v0 = -1.
 GT_FUNCTION(0x08C6F660u, func_08C6F660, Word, (Game &game, Ptr<Object_08C6F458> object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (value != 0xFFFFFFFFu) {
         frame.close();
         low_word_before(game, 0xFFFFFFFFu);

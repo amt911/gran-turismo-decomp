@@ -14,7 +14,7 @@ using namespace structured;
 // a0 = self (s = self[0x24]): fills the frame word at sp+0 with 088C50B8(&frame, self[0x1C], s[0x10]), then calls
 // 088C50C4(&frame, 088C5324(&frame, frame.word == s[0x11] ? 0 : s[0x11])).
 GT_FUNCTION(0x088BBDB8u, func_088BBDB8, Word, (Game &game, Ptr<Object_088BBC40> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BBC70_inner> s = self->f24;
     const u32 frame_word = frame.at(0u);
     func_088C50B8(game, frame_word, self->f1C, s->f10);

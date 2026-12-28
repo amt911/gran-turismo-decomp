@@ -17,7 +17,7 @@ namespace {
 // the delay slot of the filler call) and the count in s2, and one word more than 0x0882EE14 loads — `lw a1, 0x8($sp)`
 // is the delay slot of `beq $s6, $s3`, so that word is a1 for the last 0x08A5B9EC whichever way the branch goes.
 u32 build_float_strings4(Game &game, u32 output, u32 incoming_a1) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 values = frame.at(0xCu);   // s5
     const u32 array = frame.at(8u);      // s3
     const u32 temporary = frame.at(4u);  // s1

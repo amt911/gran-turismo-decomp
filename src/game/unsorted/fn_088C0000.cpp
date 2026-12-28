@@ -20,7 +20,7 @@ using namespace structured;
 // One step of the direction light toward `target` {x, y, ..., passed word at +0x18}. `self` holds the scene (+0), parameters (+4),
 // car (+8), input object (+0x1C), gate (+0x18) and state record (+0x24, countdown bytes +0x6D..+0x6F, phase bytes +0xF/+0x10).
 GT_FUNCTION(0x088C0738u, func_088C0738, Void, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C0738_1> target)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<Object_088BB57C> state = self->f24;
     const float small_bearing = float_of(0x3EB2B8C2u);  // 0.34906584
     const float half_bearing = float_of(0x3F490FDBu);   // 0.7853982
@@ -221,7 +221,7 @@ GT_FUNCTION(0x088C0738u, func_088C0738, Void, (Game &game, Ptr<Object_088BBA00_1
 // that sets +0xC / +0x10 from the same value's sign. A non-zero counter at state +0x6C is decremented and returned;
 // else 0x088C0DCC(self, 0, state[0x97] & 1, state[0x97] & 2) with the angle in f13 decides, and v0 = -0x4C.
 GT_FUNCTION(0x088C10B0u, func_088C10B0, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C10B0_1> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088BB57C> state = self->f24;
     const float input = out->f0;
     const float other = out->f4;
@@ -292,7 +292,7 @@ GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1
     const u32 mode = a2 & 0xFFu;
     const float entry_factor = f0_given;  // $f23
     const float blend = f1;         // $f22
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
 
     const Ptr<Object_088BC9A8> s5 = address_of(self->f4);
     const Ptr<Object_088BB57C> s2 = self->f24;
@@ -814,7 +814,7 @@ GT_FUNCTION(0x088C2A94u, func_088C2A94, Void, (Game &game, Ptr<u32>, Ptr<Object_
 // which run the object's virtuals (slots 0x14 / 0x48 / 0x4C) and the 088BF978 callback; everything ends
 // by clearing flag bits 4 and 6, storing the state back and returning the new flags.
 GT_FUNCTION(0x088C2A9Cu, func_088C2A9C, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088BB57C> state = self->f24;
     const Ptr<Object_088BC000_result> holder = pointer_cast<Object_088BC000_result>(self->f4.f4);
     const u32 entry_state = state->fA5;
@@ -993,7 +993,7 @@ GT_FUNCTION(0x088C2E18u, func_088C2E18, Void, (Game &game, Ptr<Object_088BBA00_1
 // delay slot only restores ra).
 GT_FUNCTION(0x088C3088u, func_088C3088, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBA00_1> other)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088BC000_result> pointer = pointer_cast<Object_088BC000_result>(other->f4.f4);
         if (static_cast<s8>(u8(pointer->f3)) == 4) {
             return pointer;
@@ -1018,7 +1018,7 @@ GT_FUNCTION(0x088C3088u, func_088C3088, Word, (Game &game, Ptr<u32>, Ptr<Object_
 // Zero when any pointer is missing.
 GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object_088C3118_1> obj, Ptr<float> out)) {
     Ptr<Object_08865F04_2> answer = 0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<Object_088BC9A8> params = address_of(obj->f4);
     const Ptr<Object_088C3118_path> path = obj->f24;
     const u32 list = obj->f1C;
@@ -1166,7 +1166,7 @@ GT_FUNCTION(0x088C36E4u, func_088C36E4, Void, (Game &game, Ptr<Object_088BBB98> 
     u32 key = self->f10;
     u32 ahead = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const auto steps = static_cast<s32>(func_088B16D4(game, race));
         for (s32 i = 0; i < steps; ++i) {
             const Ptr<Object_088C36E4_found> found = func_088B29FC(game, race, key);
@@ -1222,7 +1222,7 @@ GT_FUNCTION(0x088C3808u, func_088C3808, Float, (Game &game, Ptr<Object_088BBB98>
 // this->ptr24's float at +0x98, stores it there and other's id byte (+0x10) at +0xA0.
 GT_FUNCTION(0x088C3858u, func_088C3858, Void, (Game &game, Ptr<Object_088BBB98> a0, Ptr<Object_088BBB98> other)) {
     const Ptr<Object_088C38AC_2> best = a0->f24;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float distance = func_088C3808(game, a0, other);
     if (distance < best->f98) {
         best->f98 = distance;

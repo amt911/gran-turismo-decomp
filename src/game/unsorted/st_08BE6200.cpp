@@ -31,7 +31,7 @@ using namespace st_08BE6200;
 // first and copies the word at +0x10 when the source differs from the destination.
 GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<Object_0898D854> a0, Ptr<Object_08BE6200_1> source)) {
     const Ptr<Object_08BE5CA4_member> slot = address_of(a0->f140);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (source != slot) {
         func_089641C4(game, slot, source);
         const u32 value = source->f10;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<Object_0898D854> 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
 GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<Object_089D5B74> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 member = object->f24;
         object->f0 = 0x08CC9628u;
         if (member != 0u) gt_core_object_release_weak(game, member);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<Object_089D5B74> 
 // Deleting destructor: vtable 0x08CCBA90, destroys the members at +0x3C and +0x38, the vector at +0x2C (elements via
 // 0x08B856B0, storage freed when non-null), runs 0x08974124 and frees the object (0x48 bytes, 4).
 GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<Object_0899BB20> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CCBA90u;
     gt_core_holder_destroy(game, object + 0x3Cu);
     gt_core_holder_destroy(game, address_of(object->f38));
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<Object_0899BB20> 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
 GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<Object_089D549C> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 member = object->f24;
         object->f0 = 0x08CC9628u;
         if (member != 0u) gt_core_object_release_weak(game, member);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<Object_089D549C> 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
 GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<Object_089D503C> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 member = object->f24;
         object->f0 = 0x08CC9628u;
         if (member != 0u) gt_core_object_release_weak(game, member);
@@ -88,21 +88,21 @@ GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<Object_089D503C> 
 
 // Stores the float argument f12 in a stack slot and calls 0x08966E24(a0, 0, &slot).
 GT_FUNCTION(0x08BE8E4Cu, func_08BE8E4C, Word, (Game &game, Ptr<Object_08808D54> a0, float f0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put_float(game, frame.at(0u), f0);
     return func_08966E24(game, a0, 0u, frame.at(0u));
 }
 
 // Calls 0x0896A860(a0, 0, &slot) and returns the float it left in the slot.
 GT_FUNCTION(0x08BE93A4u, func_08BE93A4, Float, (Game &game, Ptr<Object_08965BE0> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0896A860(game, a0, 0u, frame.at(0u));
     return float_at(game, frame.at(0u));
 }
 
 // Calls 0x0896A860(a0, &slot, 0) and returns the float it left in the slot.
 GT_FUNCTION(0x08BE93C8u, func_08BE93C8, Float, (Game &game, Ptr<Object_08965BE0> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0896A860(game, a0, frame.at(0u), 0u);
     return float_at(game, frame.at(0u));
 }

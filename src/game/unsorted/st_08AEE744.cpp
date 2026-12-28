@@ -22,7 +22,7 @@ using namespace structured;
 // Opens the file `path`, retrying until it works or *stop turns non-zero. handle_out gets the handle (or the negative error, -1 to start),
 // size_out gets the file size (0 to start).
 GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<u32> handle_out, Ptr<u32> size_out, Ptr<Object_08AEE6E0> stop)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08AEE744_state> state = 0x08D41AD0u;
     *handle_out = 0xFFFFFFFFu;
     *size_out = 0u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1
 // Updates `target` from `record`: when byte +0x14 of the record is set it builds a key in the stack frame and applies it in two steps,
 // otherwise 0x08AF23C0 does the whole job.
 GT_FUNCTION(0x08AF23FCu, func_08AF23FC, Word, (Game &game, Ptr<Object_08AF23FC> record, Ptr<Object_08AF1068_1> target)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08AF29B8(game, target, record->f15 ^ 1u);
     if (record->f14 == 0u) {
         return func_08AF23C0(game, pointer_cast<Object_08AF23C0>(record), target);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AF23FCu, func_08AF23FC, Word, (Game &game, Ptr<Object_08AF23FC> 
 GT_FUNCTION(0x08AF4478u, func_08AF4478, Void, (Game &game, Ptr<Object_08872548_1> self, Ptr<Object_0886CBE8_1> source, float scale)) {
     float x, y, z;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B507B8(game, source);
         func_08AF43B4(game, pointer_cast<Object_08AF43B4>(self), address_of(source->f30));
         func_08AF43EC(game, pointer_cast<Object_08AF43EC>(self), address_of(source->f10));
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AF4478u, func_08AF4478, Void, (Game &game, Ptr<Object_08872548_1
 // out[index] and recurses into the children at +8 (before) and +6 (after). `keys` has 24 bytes per node.
 GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> tree, u32 index, Ptr<u8> work, Ptr<Object_08AF5A4C_3> out, Ptr<Object_08AF5830_1> keys)) {
     u32 result = 0u;
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<Object_08AF5A4C_node> node = tree->f9C + index * 128u;
     const s32 first_child = node->f8;
     const Ptr<Object_08AF5830_1> key = index * 24u + keys;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> 
 // Walks node `index` of the object's tree (0x80-byte nodes at +0x9C) with the matrix `matrix`: applies the node, recurses into the
 // children at +8 and +6, and when +0xA names an output slot copies the matrix to that 0x48-byte entry of the array at +0x50.
 GT_FUNCTION(0x08AF5BF0u, func_08AF5BF0, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 index, Ptr<u8> matrix)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<Object_08AF5BF0_node> node = object->f9C + index * 128u;
     const s32 first_child = node->f8;
     if (first_child >= 0) {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08AF5BF0u, func_08AF5BF0, Void, (Game &game, Ptr<Object_088853F0_1
 // Walks node `index` of the object's tree (0x80-byte nodes at +0x9C) with a quaternion `rotation` (4 floats) and a `position` (3 floats):
 // combines them with the node's 0x20-byte local entry, publishes the result to output[index] and recurses into the children at +8 and +6.
 GT_FUNCTION(0x08AF5D60u, func_08AF5D60, Void, (Game &game, Ptr<Object_08AF5D60> object, u32 index, Ptr<Vector4> rotation, Ptr<float> position, Ptr<Object_08AF5D60_4> output, Ptr<Object_08AF5D60_4> locals)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     // Copies `count` words, reading them all before the first store.
     const auto copy = [&game](Ptr<u32> to, Ptr<u32> from, u32 count) {
         u32 words[4];

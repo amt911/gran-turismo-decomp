@@ -28,7 +28,7 @@ void copy_value(Game &game, u32 from, u32 to) {
 // Sets up `object`: runs its virtual +0x108 with a temporary string, stores a new weakly held handle at +0x38, then registers two
 // handlers and seven named members, each given by an 8-byte value.
 GT_FUNCTION(0x08A957C4u, func_08A957C4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB21BCu, frame.at(1u));

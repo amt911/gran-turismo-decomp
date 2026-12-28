@@ -44,7 +44,7 @@ constexpr u32 kPageFreeCount = 0x1Au;  // u16
 // free(ptr): returns the block to its page under the heap mutex; releases the page when all its slots are free.
 GT_FUNCTION(0x08B35254u, gt_libc_free, Void, (Game &game, u32 ptr)) {
     if (ptr == 0u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, kLockObject);
     const u32 table_out = frame.at(0u);
     put(game, table_out, 0u);

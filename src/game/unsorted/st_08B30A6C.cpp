@@ -20,7 +20,7 @@ using namespace structured;
 // builds a message block on the stack, treats the id 11 short message and passes the block to the callback at self+0x14.
 // Commands 12 and 13 instead clear the matching entry of the table at self+0x95B8 and skip the callback.
 GT_FUNCTION(0x08B30A6Cu, func_08B30A6C, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
-    Frame frame(game, 0x200u);
+    GT_FRAME(0x200u);
     const u32 lock = self + 0x8FCu;
     const u32 message = frame.at(0x20u);
     const u32 request = frame.at(0x38u);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B30A6Cu, func_08B30A6C, Word, (Game &game, Ptr<Object_08B2F44C> 
 // Clears the hash table (a0: bucket array at +4, count at +8): every chained node gets the tag 0x08CDA8F8, drops its
 // owner (+4, virtual +4 at zero) and is freed; then the bucket array is freed and +4/+8/+0xC are zeroed.
 GT_FUNCTION(0x08B379E0u, func_08B379E0, Void, (Game &game, Ptr<Object_08B376F4> table)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 count = signed_of(table->f8);
     Ptr<Object_08B379E0_buckets> buckets = table->f4;
     if (count > 0) {
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B379E0u, func_08B379E0, Void, (Game &game, Ptr<Object_08B376F4> 
 // Empties the entry array (a0: array at +4, count at +0x10): every chained node gets the tag 0x08CDA8F8, drops its
 // owner (+4, virtual +4 at zero) and is freed; then the array is freed and +0x10/+4 are zeroed.
 GT_FUNCTION(0x08B3846Cu, func_08B3846C, Void, (Game &game, Ptr<Object_08B37B34> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 count = signed_of(self->f10);
     Ptr<Object_08B37C24_table> entries = self->f4;
     if (count > 0) {

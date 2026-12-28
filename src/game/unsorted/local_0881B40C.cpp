@@ -69,7 +69,7 @@ u32 checked_object(Game &game, u32 handle) {
 
 GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, Ptr<Object_0881A774> self, Ptr<Object_0881B40C_1> source)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0881A774(game, self);
     func_0881A7AC(game, self, source->f0);
     copy_blocks(game, self, source, 0x30u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, Ptr<Object_0881A774> 
 }
 
 GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> self)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
 
     func_08A69B3C(game, frame.at(0x38u), 0x08C99750u);
     const Ptr<Object_08A530B8> root = func_08A5BC20(game, 0x5Cu, 4u);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
 GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> handle)) {
     constexpr u32 kGuardFlag = 0x08CF3900u;
     constexpr u32 kTypeTable = 0x08CF3908u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08808D54> object = checked_object(game, handle);
     func_08B86FB0(game, object, 0x08CA2358u, 0x0896428Cu);
     object = checked_object(game, handle);

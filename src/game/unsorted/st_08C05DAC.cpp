@@ -46,7 +46,7 @@ using namespace st_08C05DAC;
 // Calls the member at self+0x14/+0x18 on holder[0] + (adjust >> 1), then the member at self+0x1C/+0x20 on its answer, which
 // writes a temporary string; builds a holder from it, assigns that to `output` and releases both. a0 = self, a1 = output, a2 = holder.
 GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> self, u32 output, Ptr<Object_08C05DAC_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = self->f18;
     const u32 object = holder->f0;
     const u32 function = self->f14;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> 
 // Inserts a copy of the 0xC-byte value at position in the vector {begin, end, capacity end}, doubling the storage when full.
 // a0 = vector, a1 = position, a2 = value.
 GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1> vector, Ptr<Object_08C1FC40> position, Ptr<Object_08C1FC90_2> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C1FC40> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
 // Builds a 0x24-byte object for `owner` (second argument), copies into it the two words of `range` (third) and of `pair`
 // (fourth), wraps it in a holder and hands that holder to the first argument.
 GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28418_2> range, Ptr<Object_08C28418_3> pair)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 range_second = range->f4;
     const u32 range_first = range->f0;
     const u32 pair_first = pair->f0;

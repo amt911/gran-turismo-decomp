@@ -42,7 +42,7 @@ using namespace st_08AB7260;
 // Compares the string at self + 0x14 with the one 0x08AB7004 gives for self, and formats a message into `output`:
 // 0x08CB428C with both strings when they differ, 0x08CB42A0 with one when they are equal.
 GT_FUNCTION(0x08AB7260u, func_08AB7260, Void, (Game &game, Ptr<Object_08AB6F7C_1> self, Ptr<Object_08A62908_1> output)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08AB7004(game, frame.at(0xCu), pointer_cast<Object_08AB7004_1>(self));
     const Ptr<Object_08838DA8_1> current = self->fC.f8;
     const Ptr<Object_08838DA8_1> other = word(game, frame.at(0xCu));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AB7260u, func_08AB7260, Void, (Game &game, Ptr<Object_08AB6F7C_1
 // record+0x1C with the word at record+0x20 and object.
 GT_FUNCTION(0x08AB91D8u, func_08AB91D8, Void, (Game &game, Ptr<Object_08AB91D8> record, Ptr<Object_08AB91D8_1> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object != 0u) {
             const u32 busy = object->fA8;
             if (busy == 0u) {
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AB91D8u, func_08AB91D8, Void, (Game &game, Ptr<Object_08AB91D8> 
 // (clearing +0x48 when empty), runs its virtual +0x38 hook, 0x08ABA914(node) and the node's +0x14 callback with its
 // +0x18 link; returns 0 once the flag is clear.
 GT_FUNCTION(0x08ABAC94u, func_08ABAC94, Word, (Game &game, Ptr<Object_08ABAC94> container)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ACD404_1> base = address_of(container->f14);
     while (u8_at(game, container + 0x4Cu) != 0u) {
         func_08B28C44(game, base);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08ABAC94u, func_08ABAC94, Word, (Game &game, Ptr<Object_08ABAC94> 
 // from the list and processes the scratch object; then drains the deferred callbacks stored at sp+0 and returns
 // 0x08C3C518(scratch).
 GT_FUNCTION(0x08ABD44Cu, func_08ABD44C, Word, (Game &game, Ptr<Object_08ABD44C> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 matrix = frame.at(0x24u);
     for (u32 i = 0u; i < 0x20u; i += 4u) put(game, matrix + i, 0u);
     const u32 scratch = frame.at(8u);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08ABD44Cu, func_08ABD44C, Word, (Game &game, Ptr<Object_08ABD44C> 
 // Otherwise the cursor becomes (old + 1) mod count (0 while the old one is negative) when +0xCA8 is clear, or the
 // result of 0x08AC30B4(self, 0) (refreshing +0xC9C on change) when it is set. Returns 1.
 GT_FUNCTION(0x08AC391Cu, func_08AC391C, Word, (Game &game, Ptr<Object_08AC30B4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 count = signed_of(func_08AC38AC(game, address_of(self->f9DC)));
     if (count <= 0) {
         self->fC98 = 0xFFFFFFFFu;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08AC7A98u, func_08AC7A98, Word, (Game &game, Ptr<Object_08AC7A98> 
     const Ptr<u8> samples = address_of(self->f20680);
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
     const Ptr<Object_08B242AC> state = address_of(self->f578);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 remaining_slot = frame.at(0x4u);
     const u32 channels = ring->f30;
     u32 out = 0u;

@@ -13,7 +13,7 @@ namespace {
 
 // Reads a float property through an object handle and stores it into a new float object; mode 1 sets it from a holder instead.
 u32 virtual_float_property(Game &game, u32 out, u32 mode, u32 holder, u32 fill_handle) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 handle_slot = frame.at(4u);
         const u32 result_slot = frame.at(8u);

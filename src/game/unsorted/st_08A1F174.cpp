@@ -61,7 +61,7 @@ using namespace st_08A1F174;
 // (out, a1, level, ref): with level > 0, stores the float that virtual +0x54 of the object at *ref returns into +0x1C of
 // the object of 0x08A20CC8's holder and destroys it; otherwise copies that object's +0x1C float into `out` as a float object.
 GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<u32> reference)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (level > 0) {
         const u32 holder = frame.at(8u);
         func_08A20CC8(game, holder, a1);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 a1, s32 
 // (out, a1, argc, args): with argc > 0, reads a string (virtual +0xC) from args[0], looks the string up in the object of
 // 0x08A20CC8(a1), stores the boolean answer as an object in `out` and releases the string.
 GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key, s32 argc, Ptr<u32> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc <= 0) return;
     const u32 text_holder = frame.at(0xCu);
     const u32 lookup_holder = frame.at(4u);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key
 // (out, a1, count, source): builds a temporary holder at 0x08A21818; with count > 0 stores virtual +0x54 of the object at
 // *source into its object's +0x1C, otherwise makes a float object from +0x1C and assigns it to `out`; destroys both.
 GT_FUNCTION(0x08A21928u, func_08A21928, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<u32> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     const u32 holder = frame.at(4u);
     func_08A21818(game, holder, a1);

@@ -49,7 +49,7 @@ using namespace st_08AF3870_r2147;
 // then four passes aim the view at the points' centre and solve a shift and a scale per axis. Writes view at self+0x60,
 // projection at self+0x20.
 GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, s32 count, u32 points, u32 transform)) {
-    Frame frame(game, 0x240u);
+    GT_FRAME(0x240u);
     const u32 stack = frame.at(0x0u);
     const u32 centre = frame.at(0x58u);
     const u32 eye = frame.at(0x64u);

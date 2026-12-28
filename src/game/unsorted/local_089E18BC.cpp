@@ -14,7 +14,7 @@ namespace {
 // Shared by func_089E18BC (bit 3) and func_089E19BC (bit 2): reads or writes one flag bit of the object reached through ref.
 template <unsigned Bit>
 void flag_accessor(Game &game, u32 out, u32 source, u32 mode, u32 ref) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         func_089E1104(game, frame.at(4u), source);
         const u32 object = word(game, frame.at(4u));

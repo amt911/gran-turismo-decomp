@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B1E9F0u, func_08B1E9F0, Void, (Game &game, Ptr<Object_08B1E97C> 
     u32 target = 0u;
     Ptr<Object_08B1E9F0_object> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 buffer = self->f8;
         if (buffer != 0u) func_08B61FC0(game, buffer);
         object = self->f0;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B1ED54u, func_08B1ED54, Word, (Game &game)) {
 // `expect_second`, else 0.
 GT_FUNCTION(0x08B1F4F4u, func_08B1F4F4, Word, (Game &game, Ptr<Object_08B1F1C4> self, u32 expect_first, u32 expect_second)) {
     const Ptr<Object_08B2C2C8> member = address_of(self->f8);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34D40(game, member);
     u32 same = 1u;
     if (self->f0 != expect_first) {
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B1F4F4u, func_08B1F4F4, Word, (Game &game, Ptr<Object_08B1F1C4> 
 GT_FUNCTION(0x08B1F6D8u, func_08B1F6D8, Void, (Game &game, Ptr<Object_08B19FF4> self, u32 first, u32 second)) {
     const Ptr<Object_08B2C2C8> member = address_of(self->f8);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B34D40(game, member);
         self->f0 = first;
         self->f4 = second;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B1FC10u, func_08B1FC10, Void, (Game &game, Ptr<Object_08B1FC10> 
 // Unless the byte at self+0xC is set, asks 0x08B20824(self, index+1) when index+1 is below the limit at self+8; returns
 // the negated answer as a byte (1 when the call is not made or the flag is set).
 GT_FUNCTION(0x08B20878u, func_08B20878, Word, (Game &game, Ptr<Object_08B20878> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0u;
     if (self->fC == 0u) {
         const u32 next = self->f0 + 1u;

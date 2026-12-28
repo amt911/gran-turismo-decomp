@@ -16,7 +16,7 @@ namespace {
 // Looks up the key at `key` in the search tree `tree` and inserts it with `insert` when it is not there.
 // Gives the node (low word) and, in the high word, a stack word whose low byte says whether it was inserted.
 static u64 tree_find_or_insert(Game &game, u32 tree, u32 key, u32 (*insert)(Game &, u32, u32, u32, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 parent = tree + 4u;
     u32 found = 0u;
     bool compare = false;

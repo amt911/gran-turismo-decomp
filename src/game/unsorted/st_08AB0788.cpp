@@ -37,7 +37,7 @@ using namespace st_08AB0788;
 // unsigned halfword at holder+0x14 and the signed virtual +0x48 of the object at *other (null fails through
 // 0x08A5BB7C with 0x08CB3A78). Returns the holder's last v0 (the release count).
 GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> holder, u32 target, u32, Ptr<Object_08AB0788_3> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(0u);
     const float number = static_cast<float>(holder->f14);
     const Ptr<Object_08AB0788_object> object = other->f0;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> 
 // Initialiser for the object at `object`: formats 0x08CB3DA8 into a text, passes it to the object's virtual +0x108,
 // releases the text, stores a fresh handle at +0x38 and registers the six callbacks.
 GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB3DA8u, frame.at(1u));
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, Ptr<Object_08808D54> 
 // object: if object and *object are set, calls the virtual slot +0x1C of *object with it and returns its answer;
 // returns 0 when null. The frame stays open during the call and closes before the return.
 GT_FUNCTION(0x08ABBB20u, func_08ABBB20, Word, (Game &game, Ptr<Object_08ABBB20> object, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u) {
         return 0u;
     }

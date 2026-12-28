@@ -22,7 +22,7 @@ using namespace structured;
 // at a0, takes a 0x14-byte block with vtable 0x08CD65C0 and a2 as its data, links it at a0 + 4 and calls 0x08B8E380 on
 // a0 + 4. Answers a0.
 GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> self, Ptr<Object_08AC1E18_1> a1, Ptr<Object_0887D38C> data, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (size < 0x44u) {
         self->f0 = 0u;
         self->f4 = 0u;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> 
 // object word(a0) with a1 = word(a0 + 4), and clears word(a0 + 4). Either way clears the byte at a0 + 8.
 GT_FUNCTION(0x08AC2EECu, func_08AC2EEC, Word, (Game &game, Ptr<Object_08AC2EEC> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 pointer = self->f4;
     result = pointer;
     if (pointer != 0u) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AC2EECu, func_08AC2EEC, Word, (Game &game, Ptr<Object_08AC2EEC> 
 // Pumps up to `count` entries of the stream *self through 0x08C7A858, advancing the cursor at self+8 each time.
 // A negative stream or a non-positive answer gives 0; exhausting the count (or a non-positive count) gives 1.
 GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, Ptr<Object_08AC2D10> self, u32 count)) {
-    Frame frame(game, 0x170u);
+    GT_FRAME(0x170u);
     const u32 stream = self->f0;
     if (signed_of(stream) < 0) {
         return 0u;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, Ptr<Object_08AC2D10> 
 // script objects and tail-calls the frame builder. A wrong priority answers 0xFFFF, any other mode answers 1.
 GT_FUNCTION(0x08AC46B8u, func_08AC46B8, Word, (Game &game, u32 mode, u32 priority)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (mode == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
             func_08C3C230(game, 0x08CFFD10u, 0x08CB470Cu, 1u);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AC46B8u, func_08AC46B8, Word, (Game &game, u32 mode, u32 priorit
 // Runs 0x08AC7140 on self (a0, with the other arguments as they came), then tail-calls 0x08B28DC4(self).
 GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, Ptr<Object_08AC6FE0> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AC7140(game, self);
     }
     func_08B28DC4(game, self);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, Ptr<Object_08AC6FE0> 
 GT_FUNCTION(0x08AC800Cu, func_08AC800C, Word,
             (Game &game, Ptr<Object_08AC6A10> owner, Ptr<u8> name, u32 a2, float first_value, float stored_value, float second_value)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (name == 0u) {
         return 0u;
     }

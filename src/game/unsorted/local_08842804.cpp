@@ -23,7 +23,7 @@ u32 byte_swap_word(u32 value) {
 // zero-extended) is byte-reversed as a word (`wsbw`), then shifted right 16 (arithmetic, in the call's delay slot), as the asm does.
 GT_FUNCTION(0x08842804u, MReplayInfo_getResultOrder, Word, (Game &game, u32 text, u32 a1, u32 count, Ptr<Object_08842804_3> holder)) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 handle = frame.at(0u) + 4u;
     func_088418B4(game, handle, a1);
     const Ptr<Object_0881B068> owner = word(game, handle);

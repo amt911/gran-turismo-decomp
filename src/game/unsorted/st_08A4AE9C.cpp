@@ -49,7 +49,7 @@ using namespace st_08A4AE9C;
 // When a1 > 0: takes the string of the object held by a2 (virtual +0xC), parses it into a 60-byte record (0x08B0EC60)
 // and assigns to the holder a0 an integer object telling whether the record's first word is zero.
 GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enabled, u32 holder)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     if (enabled <= 0) return;
     const Ptr<Object_08A4AE9C_source> source = checked_object_587(game.rt, game.ctx, holder);
     call_pointer(game, source->f0->fC, {frame.at(8u), source});
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
 // When the count a1 > 0: hashes (crc32) the value of the object held by a2, according to its class, and assigns the
 // result as an integer object to the holder a0.
 GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u32 holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
     u32 object = checked_object_587(game.rt, game.ctx, holder);
     const u32 first_class = func_08A85448(game);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
 
 // Sets up the object a0: after 0x08B2EEB8, a new 0x2C-byte member is built and kept at +0x78, then a 0x1000-byte block at +0x98.
 GT_FUNCTION(0x08A4CD1Cu, func_08A4CD1C, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B2EEB8(game, 0x08CF68F0u);
     const Ptr<Object_08A50400> member = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_08A50A7C(game, member);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A4CFCCu, func_08A4CFCC, Void, (Game &game, Ptr<Object_08A4CDD8> 
 // Tears down the object a0: releases what +0x98 and +0x78 hold, clears +0x78 and finishes in 0x08A50AB0.
 GT_FUNCTION(0x08A4D308u, func_08A4D308, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 buffer = object->f98;
         if (buffer != 0u) func_08B61FC0(game, buffer);
         func_08A5058C(game, object->f78);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A4D37Cu, func_08A4D37C, Void, (Game &game)) {
     constexpr Ptr<Object_08A4D37C_singleton> singleton = 0x08CF68E8u;
     u32 instance;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         instance = singleton->f0;
         if (instance == 0u) return;
         func_08A4DD4C(game, instance);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
     constexpr Ptr<Object_08A4D508_singleton> singleton = 0x08CF68E8u;
     u32 instance;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A4CD1C> existing = singleton->f0;
         if (existing != 0u) return;
         const Ptr<Object_08A4CD1C> object = static_cast<u32>(func_08B62344(game, 0xA8u));

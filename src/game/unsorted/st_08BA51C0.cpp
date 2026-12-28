@@ -48,7 +48,7 @@ using namespace st_08BA51C0;
 
 // Assigns the pair at a2 to every pair in [a0, a1).
 static void fill_pairs_140(Game &game, u32 first, u32 last, u32 source) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 slot = first; slot != last; slot += 8u) {
         assign_pair_140(game.rt, game.ctx, slot, source);
     }
@@ -69,7 +69,7 @@ static u32 copy_construct_pairs_140(Game &game, u32 a0, u32 end, u32 destination
 // Takes [a1, a2) out of the buffer object a0 (end pointer at +4): moves the tail down over it, hands the leftover tail to
 // 0x08B9A584 and drops the end pointer by the range size rounded down to words. Returns a1.
 GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, Ptr<Object_08BA51C0> buffer, Ptr<u8> begin, Ptr<u8> end)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 removed = (end - begin) & ~3u;
     const u32 tail_size = buffer->f4 - end;
     gt_libc_memmove(game, begin, end, tail_size);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, Ptr<Object_08BA51C0> 
 // a0 = object, a1 = out (three floats). Builds a position (x, y, z, 1) from the member at +8 (through 0x088854DC) or from the
 // block of the member at +0x10, runs 0x08B4A774 on it and copies x, y, z to a1.
 GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> self, Ptr<Object_08BA61DC_1> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 one = bits_of(1.0f);
     const Ptr<Object_088737EC> object = self->f8.f0;
     const s32 count = s16_at(game, object + 0x7Au);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> 
 GT_FUNCTION(0x08BA6544u, func_08BA6544, Word, (Game &game, Ptr<Object_08BA60BC> self, u32 extra)) {
     u32 result = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if ((result = func_08884D6C(game, self->f8, self->f1C)) == 0u) return result;
         func_08B569A0(game);
         func_08B566BC(game, self->f8);

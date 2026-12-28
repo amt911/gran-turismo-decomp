@@ -17,7 +17,7 @@ namespace {
 // `a1_reloaded`: the read shape's `lw a1, 8($sp)` sits in the delay slot of `beq text, appended`, so the asm runs it on both
 // paths and the release of `appended` sees a1 = word(appended) even when the store is skipped (set for 0x088572F8 only).
 u32 text_pair(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 read_fn, u32 write_fn, bool a1_reloaded = false) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (a2 != 0u) {
         const u32 handle = frame.at(0u);
         func_088547C4(game, handle, a1);

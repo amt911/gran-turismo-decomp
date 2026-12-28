@@ -43,7 +43,7 @@ static u32 release_block_result(Game &game, u32 block, u32 current) {
 // Releases the shared block at +0x54 of `self` (clearing +0x50 / +0x54), then the block held by the entry of the table at
 // +0x58 that the byte at +0x25 of the table picks. Returns the table offset, 1, or the destroy result.
 GT_FUNCTION(0x0887D3BCu, func_0887D3BC, Word, (Game &game, Ptr<Object_0887D38C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0887D3BC_block> block = self->f54;
     self->f50 = 0u;
     self->f54 = 0u;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0887D3BCu, func_0887D3BC, Word, (Game &game, Ptr<Object_0887D38C> 
 
 // Runs 0x0887D3BC on `self`, then releases the shared blocks at +0x5C and +0x54.
 GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, Ptr<Object_0887D38C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0887D3BC(game, self);
     release_block(game, self->f58.f4);
     const Ptr<Object_0887D3BC_block> second = self->f54;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, Ptr<Object_0887D38C> 
 // Destructor of `self`: the owned objects at +4 / +8 (virtual +0x2C), 0x08880874, then the shared blocks at +0x34, +0x18
 // and +0x10. Returns what v0 holds at the early return, or the destroy result of the last block.
 GT_FUNCTION(0x088809E8u, func_088809E8, Word, (Game &game, Ptr<Object_08880874> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 offset = 4u; offset <= 8u; offset += 4u) {
         const u32 owned = word(game, self + offset);
         if (owned == 0u) continue;

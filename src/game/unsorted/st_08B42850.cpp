@@ -19,7 +19,7 @@ using namespace structured;
 // Fills the next record of a stack builder with `bounds` (+8/+0xC), the object's 64-bit value (virtual +0x8C) and their difference, then applies it
 // through 0x08B42618. Arguments: object, a1 and (t2, t3) for the count query, a3 = bounds; t0 must be 0x10.
 GT_FUNCTION(0x08B42850u, func_08B42850, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1, u32, Ptr<Object_08B42850_3> bounds, u32 a4, u32, u32 a6, u32 a7)) {
-    Frame frame(game, 0x550u);
+    GT_FRAME(0x550u);
     if (a4 != 0x10u) {
         return;
     }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B42850u, func_08B42850, Void, (Game &game, Ptr<Object_08B08450> 
 
 // Sends message 0x4E28 to the object with an 8-byte record: the inverted answer of virtual +0xA0 and the halfword a1.
 GT_FUNCTION(0x08B42D10u, func_08B42D10, Void, (Game &game, Ptr<Object_08B08450> object, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(8u), 0u);
     put(game, frame.at(0u), 0u);
     put16(game, frame.at(8u), value);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B4341Cu, func_08B4341C, Void, (Game &game, Ptr<Object_08B08450> 
     u32 entry = 0u;
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (a4 != 0xCu) {
             return;
         }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B4341Cu, func_08B4341C, Void, (Game &game, Ptr<Object_08B08450> 
 
 // Sends message 0x4E2A to the object with a record: the inverted answer of virtual +0xA0 and the two halfword ids a1, a2.
 GT_FUNCTION(0x08B43554u, func_08B43554, Void, (Game &game, Ptr<Object_08B08450> object, u32 first, u32 second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B43554u, func_08B43554, Void, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B43A38u, func_08B43A38, Void, (Game &game, Ptr<Object_08B08450> object)) {
     u32 flag = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B3EBF4> block = address_of(object->f8DC);
         const u32 current = func_08B3EBF4(game, block);
         const Ptr<Object_088EAB7C_vtable> table = object->f0;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B43A38u, func_08B43A38, Void, (Game &game, Ptr<Object_08B08450> 
 // and 0x08B43370, answer 1) or reports it through 0x08B429D0.
 GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1)) {
     const s32 index = static_cast<s16>(a1);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<s16> slot = address_of(object->f948[index]);
     if (index >= 0x20) {
         return 0u;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> 
 // Adds a request (a3, size t0 = 0x58) to the manager: takes a pool record, fills it, drops it when its id is already listed, else sets its
 // state (+0x28) from the clock and the listed entry, registers it and notifies the manager.
 GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> manager, u32, u32, Ptr<Object_08B44C10_3> request, u32 a4)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (a4 != 0x58u) {
         return;
     }
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> 
 // (0x08B44C10) when there is no entry.
 GT_FUNCTION(0x08B44E64u, func_08B44E64, Void,
             (Game &game, Ptr<Object_08B08450> manager, u32 id, u32 extra, Ptr<Object_08B44C10_3> request, u32 a4, u32, u32 stack_low, u32 stack_high)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (a4 != 0x58u) {
         return;
     }
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08B44E64u, func_08B44E64, Void,
 // in 0x08B3FF98.
 GT_FUNCTION(0x08B451A0u, func_08B451A0, Void, (Game &game, Ptr<Object_08B08450> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B08840(game, pointer_cast<Object_08B08420>(self));
         self->f0 = 0x08CDA9A0u;
         self->fC0 = 0xFFFFFFFFu;
@@ -334,7 +334,7 @@ GT_FUNCTION(0x08B451A0u, func_08B451A0, Void, (Game &game, Ptr<Object_08B08450> 
 
 // Offers `value` to the eight 0x16-byte entries at +0x489C through 0x08B3F964; 1 as soon as one takes it, else 0.
 GT_FUNCTION(0x08B463D4u, func_08B463D4, Word, (Game &game, Ptr<Object_08B46270> object, Ptr<Object_08B3F7CC> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08B3F7CC> entry = object + 0x489Cu;
     for (u32 i = 0u; i < 8u; ++i, ++entry) {
         if (func_08B3F964(game, entry, pointer_cast<Object_08B3F964_1>(value)) != 0u) {
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08B463D4u, func_08B463D4, Word, (Game &game, Ptr<Object_08B46270> 
 
 // Returns byte +0x32 of the listed item (+0x30) whose key is a1, or 0; the list is read between virtuals +0x14 and +0x18 (lock, unlock).
 GT_FUNCTION(0x08B464E0u, func_08B464E0, Word, (Game &game, Ptr<Object_08B46270> self, u32 key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     call_virtual(game, self, 0x14u, {self});
     u32 result = 0u;
     for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(self->f2C.f4); node != 0u; node = node->f8) {

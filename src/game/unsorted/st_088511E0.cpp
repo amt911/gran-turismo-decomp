@@ -17,7 +17,7 @@ using namespace structured;
 // Builds an array (a0) from a temporary smart pointer to a fresh object (a1 is the caller's argument to 0x088547C4); fills five
 // floats in the frame with 0x088A5CC0 and each float becomes a string object (0x08A87EEC) stored in array->data[i].
 GT_FUNCTION(0x088511E0u, adhoc_init_04B808_computeQuickTunePerformance, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 temporary = frame.at(4u);
     func_088547C4(game, temporary, a1);
     const Ptr<Object_0881B068> object = word(game, temporary);

@@ -22,7 +22,7 @@ float to_float(Game &game, u32 argv, u32 index) {
 } // namespace
 
 GT_FUNCTION(0x08AA3AF8u, Math_lerp, Word, (Game &game, u32 out, u32, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(0u);
     const float first = to_float(game, argv, 0u);
     const float second = to_float(game, argv, 1u);

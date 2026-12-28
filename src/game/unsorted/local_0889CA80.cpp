@@ -46,7 +46,7 @@ void release(Game &game, u32 value) {
 GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> out, Ptr<Object_0889CA80_1> host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 a4, Ptr<Object_0889C2C0_5> user)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 flag = a4 & 0xFFu;
     const u32 buffer = frame.at(0x24u);
     const Ptr<Object_088737EC> object = static_cast<u32>(func_08B62344(game, 0xBA0u));

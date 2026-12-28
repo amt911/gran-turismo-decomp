@@ -65,7 +65,7 @@ u32 map_node_r2277(Game &game, u32 map, u32 end_slot, u32 key, u32 hash_slot, u3
 // each in the map at +0x68 (the end marker is self+0x6C).
 GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> self, u32 mode)) {
     constexpr u32 kRecordTable = 0x08CDF80Cu;
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
 
     if ((mode & 0xFFu) == 0u) {
         if (word(game, kRecordTable + 4u) != 0u) {

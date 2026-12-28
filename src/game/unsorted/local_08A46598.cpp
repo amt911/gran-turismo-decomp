@@ -18,7 +18,7 @@ namespace {
 // func_08A46598 passes the tag "HModule" at 0x08CAE370 there, not the list message 0x08CAE3C4, which only opens the
 // string. (The sibling builds at 0x08A4646C and 0x08A467F0 pass the same 0x08CAE370 and keep build_list for now.)
 u32 build_list_08A46598(Game &game, u32 holder, u32 message, u32 table, u32 table_end) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08A69B3C(game, frame.at(0u), message);
     const u32 object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, frame.at(0u));

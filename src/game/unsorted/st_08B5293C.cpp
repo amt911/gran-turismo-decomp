@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<Object_08B552EC> 
 // state+0x60 and their draw commands. Returns the address of the commands.
 GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Ptr<Vector3> to)) {
     const Ptr<Object_08B552EC> state = 0x08D6CE00u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 dirty = state->f6C;
     if (dirty != 0u) func_08B59118(game, state, dirty);
     const Ptr<Object_08B552EC_end> end = state->f60;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B56790u, func_08B56790, Void, (Game &game, u32 value, u32 a1, u3
 // Returns the 0x40-byte item a1 of the object a0 (item 15 is the one at +0x8C0). When the item's bit is pending in the
 // mask at +0xD1C, clears it and refreshes the item first.
 GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, Ptr<Object_08B55BC0> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 item = object + index * 0x40u + 0x900u;
     const u32 bit = 1u << ((index + 0x10u) & 31u);
     if (index == 0xFu) {
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
     const u32 index = a0 - 0x65u;
     const Ptr<Object_08B577F8> state = 0x08D6CE00u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (command >= 5u) {
             return;
         }
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
 GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<Object_08B58E84> a0)) {
     Ptr<Object_08B58E84> object = a0;
     const Ptr<Object_08B58E84_state> state = 0x08D6CE00u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u) object = state->f2D4;
     call_address(game, 0x08C7AAD8u, {a0});
     call_address(game, 0x08C7AC48u, {0u});
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<Object_08B58E84> 
 // Looks up the slot of value a1 in the table a0; unless it is 0xFF, prepares that record and returns its word at
 // table + slot * 16 + 8. Returns 0 for slot 0xFF.
 GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<Object_08B59B38> table, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 slot = func_08B5A018(game, table, a1);
     u32 result = 0u;
     if (slot != 0xFFu) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<Object_08B59B38> 
 GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
     u32 result = 0u;
     const Ptr<Object_08B5A4FC_state> state = 0x08D6CE00u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     call_address(game, 0x08C7AA38u, {state});
     call_address(game, 0x08C7AC28u, {state->f30});
     result = func_08B84B5C(game, state->f24, 0u, 0u);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
 // at state+0x60 and their draw commands. Returns the address of the commands.
 GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> from, Ptr<Object_08B5A878_1> to)) {
     const Ptr<Object_08B552EC> state = 0x08D6CE00u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 dirty = state->f6C;
     if (dirty != 0u) func_08B59118(game, state, dirty);
     const Ptr<Object_08B552EC_end> end = state->f60;

@@ -30,7 +30,7 @@ using namespace st_08B8BC08;
 GT_FUNCTION(0x08B93D94u, func_08B93D94, Word, (Game &game, Ptr<Object_08B93D94> a0, Ptr<Object_08B93D94_1> a1)) {
     const Ptr<Object_08B93D94> container = a0;
     const Ptr<Object_08B93D94_1> key_reference = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B93D94_result> header = address_of(container->f4);
     Ptr<Object_08B93D94_result> found = header;
     Ptr<Object_08B93D94_result> node = container->f4.f4;

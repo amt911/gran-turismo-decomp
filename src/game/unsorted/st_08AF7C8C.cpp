@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AFC88Cu, func_08AFC88C, Void, (Game &game, Ptr<Object_08AFC88C> 
 // two fields of the packed words; f12 / f13 go to 0x08B061D8. Each of the three blocks is blended by 0x08B06978. Returns 3.
 GT_FUNCTION(0x08B06C10u, func_08B06C10, Word,
             (Game &game, Ptr<Object_08B06C10> object, Ptr<Object_08AFEC54_1> table, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> left, Ptr<Object_08AFD524> right, u32 middle, u32 top, float scale, float cap)) {
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
     put(game, frame.at(0xA4u), table);
     put(game, frame.at(0xA8u), middle);
     put(game, frame.at(0xACu), top);

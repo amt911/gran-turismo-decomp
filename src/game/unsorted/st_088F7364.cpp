@@ -122,7 +122,7 @@ GT_FUNCTION(0x088F7364u, func_088F7364, Void, (Game &game, Ptr<Object_088F5BB8_2
 // a0 = vector of 28-byte elements, a1 = record {count, list}: resizes the vector to `count` elements (erasing the tail or
 // appending copies of a temporary built from the record), then hands element i the i-th word of the list.
 GT_FUNCTION(0x0892A454u, func_0892A454, Word, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_0892A454_1> record)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 prototype = frame.at(4u);
     const u32 wanted = record->f0;  // read before the call (its delay slot)
     func_0892A424(game, prototype);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0892A454u, func_0892A454, Word, (Game &game, Ptr<Object_0892A454> 
 // text, stores a fresh handle at +0x38 (retaining it, releasing the old one), then registers two callbacks (0x08B87108).
 // Returns what the last 0x08B87108 call returns.
 GT_FUNCTION(0x08AB4EE8u, func_08AB4EE8, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = self->f0->f108;  // read before the first call
     func_08B85EB8(game, text, 0x08CB3E70u, frame.at(1u));

@@ -23,7 +23,7 @@ using namespace structured;
 // Mode -1 does nothing. Modes 0 / 1 give input / 10000, mode 2 gives |input / 50| (at least 0.2), others 0.
 // The clamp keeps the level in [0, 1] (below 0.2 it becomes 0); in mode 0 the owner's first word through 0x0894D050 halves it.
 GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Car> owner, u32 mode, u32 stored_byte, float input)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<CarState> state = owner->state;
     if (mode == 0xFFFFFFFFu) return;
     float level = 0.0f;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0895B454u, func_0895B454, Void, (Game &game)) {
 // Builds a list from the text at 0x08CAE358 and the 12 name / integer entries at 0x08CDEF40, then hands it to the
 // object held by `holder`. Returns what the last holder destroy leaves.
 GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, Ptr<Object_08A4646C> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08A69B3C(game, frame.at(0u), 0x08CAE358u);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, frame.at(0u));

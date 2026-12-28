@@ -14,7 +14,7 @@ namespace {
 // `swapped` selects the order in which the two components are returned.
 u64 reduce_quadrant(Game &game, u32 low, u32 high, bool swapped) {
     const u32 magnitude = high & 0x7FFFFFFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (magnitude <= 0x3FE921FBu) {
         if (swapped) return func_08B6D284(game, low, high, 0u, 0u, 0u);
         return func_08B6C158(game, low, high, 0u, 0u);

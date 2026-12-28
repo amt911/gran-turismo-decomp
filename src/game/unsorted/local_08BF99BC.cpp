@@ -17,7 +17,7 @@ namespace {
 // Inserts a value into the tree keyed by the value at `value`, choosing an insertion point from `position`.
 // `find` and `insert` are the tree's lookup and insertion functions; returns the resulting node.
 inline u32 hint_insert(Game &game, u32 find, u32 insert, u32 self, u32 position, u32 value) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const auto do_find = [&]() -> u32 {
         return call_address(game, find, {self, value}).v0;
     };

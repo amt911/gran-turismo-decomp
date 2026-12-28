@@ -14,7 +14,7 @@ namespace {
 // Invokes a member-pointer style pair on an object: the first method (invoker+0x14, adjustment/virtual tag at +0x18) is applied to
 // *index_slot, the second (+0x24, tag +0x28) to its result, with the float that func_08B8C5D4 makes from `value` in f12.
 u32 tagged_float(Game &game, u32 invoker, u32 index_slot, u32 value) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 tag = word(game, invoker + 0x18u);
     const u32 index = word(game, index_slot);
     const u32 base = word(game, invoker + 0x14u);

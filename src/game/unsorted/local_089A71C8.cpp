@@ -32,7 +32,7 @@ void log_field(Game &game, u32 writer, u32 field, u32 name, u32 text) {
 
 // Gets the writer of `object` and, under the heap lock, logs its fields +0x20..+0x34, releasing the members at +0x20.
 GT_FUNCTION(0x089A71C8u, func_089A71C8, Void, (Game &game, Ptr<Object_089A6C20> object, Ptr<Object_08809BB0_1> context)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_089A71C8_writer> writer = func_089A717C(game, object);
     if (writer == 0u) return;
     const Ptr<Object_089A71C8_table> table = writer->f0;

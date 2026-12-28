@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AFAF44u, func_08AFAF44, Word, (Game &game, Ptr<Object_08AFA874> 
 // Constructor for self: runs 0x08AFB360(self), sets the vtable to 0x08CD77F0 and tail-calls 0x08B52B48(self + 0x2C).
 GT_FUNCTION(0x08AFB4E8u, func_08AFB4E8, Void, (Game &game, Ptr<Object_08AFA5C0> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AFB360(game, pointer_cast<Object_08AFB068>(self));
         self->f0[0u].f0 = 0x08CD77F0u;
     }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08AFB4E8u, func_08AFB4E8, Void, (Game &game, Ptr<Object_08AFA5C0> 
 // Walks the linked list starting at the halfword index in self + 0xEC (table at list + 0x44, 8 bytes per link),
 // calling 0x08B016F4(list, link) for each link, then sets self + 0xEC to -1.
 GT_FUNCTION(0x08AFD994u, func_08AFD994, Void, (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_08AFD994_1> list)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const s32 index = self->fEC;
     if (index < 0) return;
     const Ptr<Object_089AFA10_2> table_slot = list + 0x44u;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AFDA58u, func_08AFDA58, Word,
 // Builds two stack keys and writes the 16-byte key of each record of the block at word(self+0xD8) + index*0x200 + 0x80
 // into destination. a0 = self, a1 = destination, a2 = index, a3 = second, t0 = argument. Returns the record count.
 GT_FUNCTION(0x08B0066Cu, func_08B0066C, Word, (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_08B0066C_1> destination, u32 index, Ptr<Object_08AFD524> second, u32 argument_value)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u64 key = func_08C45F08(game, second, argument_value);
     put(game, frame.at(0x60u), static_cast<u32>(key));
     put(game, frame.at(0x64u), static_cast<u32>(key >> 32));
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08B0066Cu, func_08B0066C, Word, (Game &game, Ptr<Object_08AFD524> 
 // Runs 0x08B01070(target, self), sets the target's half +6 to self's half +0x50, records the target's index in the
 // table at self + 0x58 into self's +0x50 (and +0x52 when +0x50 was -1) and bumps the counter at +0x54. Returns the count.
 GT_FUNCTION(0x08B016F4u, func_08B016F4, Void, (Game &game, Ptr<Object_08AFD994_1> self, Ptr<Object_08B01070> target)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B01070(game, target, self);
     const Ptr<Object_08C46CB0_1> slot = self + 0x50u;
     target->f6 = static_cast<u32>(slot->f0);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08B016F4u, func_08B016F4, Void, (Game &game, Ptr<Object_08AFD994_1
 // Sets bit 0x80 of the entry's halfword at +0xE2 (entries of 0xF0 bytes from word(self)); when the bit was clear it
 // resolves the entry through 0x08C46E38 and updates self+0x2C with 0x08C46DDC if it changed. Returns the halfword.
 GT_FUNCTION(0x08B01778u, func_08B01778, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), index);
     const Ptr<Object_08AFD524> entry = self->f0.f0 + index * 0xF0u;
     u32 result = entry->fE2 & 0x80u;

@@ -23,7 +23,7 @@ namespace {
 // Constructs the object at self: runs func_08965984, installs the vtable 0x08CCA250 and stores the float pair at +0x24 / +0x28.
 u32 construct_float_pair(Game &game, u32 self, u32 arg, u32 value, float x, float y) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08965984(game, self, arg, value);
     }
     constexpr u32 table = 0x08CCA250u;
@@ -36,7 +36,7 @@ u32 construct_float_pair(Game &game, u32 self, u32 arg, u32 value, float x, floa
 // Builds a temporary object on the stack with `build`, assigns it to self and destroys the temporary. Returns self.
 template <typename Build>
 u32 assign_built(Game &game, u32 self, Build build) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     build(frame.at(0u));
     func_08A76ABC(game, self, frame.at(0u));
     gt_core_holder_destroy(game, frame.at(0u));
@@ -50,7 +50,7 @@ GT_FUNCTION(0x089A8920u, func_089A8920, Void, (Game &game, Ptr<Object_089A8920> 
     const float scaled = psp_mul(seconds, 60.0f);
     u64 amount = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         amount = func_08B6F37C(game, scaled);
     }
     const u32 low = self->f108;

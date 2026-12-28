@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
     constexpr u32 kBlock = 0x08D41AD0u;
     constexpr u32 kTable = 0x08D42040u;
     constexpr u32 kMix = 0x08D46040u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0u), output);
     put(game, frame.at(4u), frames_in);
     put(game, frame.at(8u), a2);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
 
 // (holder, vector): calls 0x08AF2724(*holder) for a vector and returns their dot product in f0 (0.0f when the result is null).
 GT_FUNCTION(0x08AF2758u, func_08AF2758, Float, (Game &game, Ptr<Object_08909B30_1> holder, Ptr<Vector3> vector)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Vector3> other = func_08AF2724(game, holder->f0);
     float dot = 0.0f;
     if (other != 0u) {

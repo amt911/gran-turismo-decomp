@@ -24,7 +24,7 @@ using namespace st_08AEF9CC;
 // (index, column of the table): asks 0x08AEF8E4 for a row/column pair; on success returns the signed halfword of the
 // table at 0x08D41AD0 (rows of 32, entries of 4 columns) as a float scaled by the float at 0x08CB615C, else 0.0.
 GT_FUNCTION(0x08AEF9CCu, func_08AEF9CC, Float, (Game &game, u32 index, u32 table)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 found = func_08AEF8E4(game, index, frame.at(0u), frame.at(4u));
     const u32 row = word(game, frame.at(0u));
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AEF9CCu, func_08AEF9CC, Float, (Game &game, u32 index, u32 table
 // (this): stores the vtable 0x08CD7000 at +0, allocates and zeroes a 0x330-byte state block at 0x08B62344 (stored at +4),
 // then stores the lazily initialised singleton 0x08D77278 (guard 0x08D77270, first use sets 0x08CD7018) at +8.
 GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
     self->f0 = 0x08CD7000u;
     const Ptr<Object_08AF12D0_result> block = static_cast<u32>(func_08B62344(game, 0x330u));

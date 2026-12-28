@@ -28,7 +28,7 @@ namespace {
 // allocated with func_08A5BC20, the head copied into it, the element move-constructed, the tail copied after it, the old
 // range destroyed (destroy_range on it) and its block freed (func_08A5BC54); begin/finish/end are updated.
 void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move_element, u32 copy_range, u32 destroy_range, u32 message) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 finish = word(game, self + 4u);
     if (finish == word(game, self + 8u)) {
         const u32 begin = word(game, self);
@@ -82,7 +82,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
 // becomes 1 and the function returns v0 = 1. func_08B5A9FC reports a missing table.
 u32 locale_digit_step(Game &game, u32 out, u32 text, u32 a2) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 data = word(game, text);
     put8(game, out, 0u);
     const u32 record = text + word(game, data - 0xCu);

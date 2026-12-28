@@ -35,7 +35,7 @@ using namespace st_08B01804;
 // +2 equals `key`, starting from the signed halfword slot at +0xEC of the 240-byte table entry `index` (negative: none).
 // Answers the node, or 0; also fills the caller's walk state at the frame's sp.
 GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1> owner, u32 index, u32 key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 slot = s16_at(game, owner->f0.f0 + index * 240u + 0xECu);
     if (slot < 0) {
         return 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1
 // record+0xE2 is set, walks the 240-byte-node chain starting at the item *(holder)+0x7C indexed by record+0xEA, calling
 // 0x08B03E1C(*holder, a1, node, a2) for nodes other than the record and stepping by 0x08C46D74's signed halfword index.
 GT_FUNCTION(0x08B04B40u, func_08B04B40, Word, (Game &game, Ptr<Object_08B04B40> holder, u32 first_arg, u32 second_arg)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08B047D0_1> record = func_08B03B98(game, pointer_cast<Object_08B03B98>(holder), first_arg);
     func_08B04A40(game, holder->f0, record, second_arg);

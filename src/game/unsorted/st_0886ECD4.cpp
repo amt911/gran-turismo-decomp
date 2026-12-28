@@ -22,7 +22,7 @@ using namespace structured;
 // (self, arg, command): unless 0x0886B1CC accepts self+0x1C, asks 0x0886A9A0 for objects 2 and 5 and dispatches on the command's tag
 // (DCOP, DCOT, POSX, POSY, POSZ, CAMS, CMOF, ANIM) to the matching scene setter or handler.
 GT_FUNCTION(0x0886ECD4u, func_0886ECD4, Void, (Game &game, Ptr<Object_0886E980> self, Ptr<Object_0886ECD4_1> arg, u32 command)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     if (func_0886B1CC(game, self->f1C, arg, command) != 0u) return;
     const Ptr<Object_088725E4> mode2 = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 2u);
     const u32 mode5 = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 5u);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08880BACu, func_08880BAC, Void, (Game &game, Ptr<Object_08880874> 
     u32 last;
     u32 table;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 first = self->f4;
         if (first != 0u) {
             call_virtual(game, first, 0x2Cu, {first});
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08880BACu, func_08880BAC, Void, (Game &game, Ptr<Object_08880874> 
 // (dest, src): copies the four floats at src+0x10..+0x1C to dest+0..+0xC, calls 0x08B4A7EC(dest, a stack block holding the floats at
 // src+0x30..+0x38 and a zero word) and stores the negated result at dest+0xC.
 GT_FUNCTION(0x088822CCu, func_088822CC, Void, (Game &game, Ptr<Vector4> dest, Ptr<Object_088822CC_1> src)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     dest->x = src->f10;
     dest->y = src->f14;
     put(game, frame.at(0xCu), 0u);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x088822CCu, func_088822CC, Void, (Game &game, Ptr<Vector4> dest, Pt
 // Detaches the object (a0): when its flag at +0x40 is set, closes and clears its handle at +0x44, clears the entry at
 // table + (byte +0x25) * 8 + 0x10 and releases the reference-counted child at its +8, then clears +0x40. +0x18C is always cleared.
 GT_FUNCTION(0x088858B0u, func_088858B0, Void, (Game &game, Ptr<Object_088737EC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (self->f38.f8[0u] != 0u) {
         const Ptr<Object_08AF7FF8_1> handle = bits(self->f38.fC);
         if (handle != 0u) {

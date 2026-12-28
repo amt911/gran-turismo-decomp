@@ -39,7 +39,7 @@ using namespace st_08920064;
 GT_FUNCTION(0x08920064u, func_08920064, Word, (Game &game, Ptr<Object_0891FC34_3>, Ptr<Object_08865F04_2> object, u32 index)) {
     bool forward = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (signed_of(index) >= 0) forward = func_088DC90C(game, object, index) == 1u;
     }
     if (forward) {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08920064u, func_08920064, Word, (Game &game, Ptr<Object_0891FC34_3
 // Arguments: a0 = the owner, a1 = a kind. Without an object at owner+0x244 returns 0. Kinds 0x1A-0x1D, 0x1F and 0x20 ask that
 // object (virtual +0xC0) and return whether the answer is nonzero; every other kind returns 1.
 GT_FUNCTION(0x089200F4u, func_089200F4, Word, (Game &game, Ptr<Object_0891FC34_3> owner, u32 kind)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08920064_result> object = owner->f244;
     if (object == 0u) {
         return 0u;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089219DCu, func_089219DC, Word, (Game &game)) {
 // Fills the record a0 for the owner a1 and the kind a2, and returns the record. +0..+0x14 are six floats, +0x18 a scale,
 // +0x1C a flags word; they come from the owner's object at +0x244 (virtual +0xC8) or from defaults.
 GT_FUNCTION(0x08921AF0u, func_08921AF0, Void, (Game &game, Ptr<Object_08921AF0> record, Ptr<Object_0891FC34_3> owner, u32 kind)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 default_flags = word(game, 0x08C8A87Cu);
     for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, record + offset, 0u);
     record->f18 = 50.0f;
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, Ptr<Object_08925BCC> 
 
 // Calls 0x08B2213C(element, a1, index) for the current element (0x268 bytes each, array at a0+4, index at a0+0xC).
 GT_FUNCTION(0x08925CA0u, func_08925CA0, Word, (Game &game, Ptr<Object_08925A90> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08865F04_1> base = self->f4;
     const u32 index = self->fC;
     return func_08B2213C(game, base + index * 0x268u, a1);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08925CA0u, func_08925CA0, Word, (Game &game, Ptr<Object_08925A90> 
 // Returns the low byte of 0x08B21410(part+0xF4, a1, part, index), where part is at +0x60 of the current element (0x268 bytes
 // each, array at a0+4, index at a0+0xC).
 GT_FUNCTION(0x08925CD4u, func_08925CD4, Word, (Game &game, Ptr<Object_08925A90> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08865F04_1> base = self->f4;
     const u32 index = self->fC;
     const Ptr<Object_08925CD4_part> part = pointer_cast<Object_08925CD4_part>(base[index].f60);

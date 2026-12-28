@@ -14,7 +14,7 @@ using namespace structured;
 // For each index below the big-endian count at table+0xE8 (table = 0x0888F548(self)), copies three big-endian fields of the
 // record 0x08890C5C(self, index) into the entry 0x08890AC0(self, index) at +4, +0xC and +0x10.
 GT_FUNCTION(0x08890CC8u, func_08890CC8, Void, (Game &game, Ptr<u32> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08890CC8_table> table = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
     for (u32 index = 0u;; ++index) {
         const u32 count = __builtin_bswap32(table->fE8);

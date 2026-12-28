@@ -77,7 +77,7 @@ GT_FUNCTION(0x088F7964u, func_088F7964, Void, (Game &game, Ptr<Vector3> rgb, Ptr
 
 // Quaternion (x, y, z, w) to three Euler angles.
 GT_FUNCTION(0x08C52548u, func_08C52548, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<float> first, Ptr<float> second, Ptr<float> third)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float w = quaternion->w;
     const float y = quaternion->y;
     const float x = quaternion->x;

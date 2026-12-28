@@ -22,7 +22,7 @@ u32 call_value(Game &game, u32 object) {
 } // namespace
 
 GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game &game, u32 a0, u32, u32, Ptr<Object_08850958_3> argv)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     put(game, frame.at(0x60u), a0);
     Ptr<Object_08850958_object> object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);

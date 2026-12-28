@@ -118,7 +118,7 @@ s32 compare_keys(Game &game, u32 first, u32 second) {
 
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `result = compare_keys(rt, ctx, word(rt, rightmost + 0x10u), key) < 0 ? insert(0u, rightmost) : search();`; `if (compare_keys(rt, ctx, key, word(rt, hint + 0x10u)) < 0) {`; `if (compare_keys(rt, ctx, word(rt, previous + 0x10u), key) >= 0) result = search();`; `} else if (compare_keys(rt, ctx, word(rt, hint + 0x10u), key) >= 0) {`; `} else if (word(rt, tree + 0x10u) == hint) {`; `} else {`; `if (compare_keys(rt, ctx, key, word(rt, next + 0x10u)) >= 0) result = search();`; `else if (word(rt, hint + 0xCu) != 0u) result = insert(next, next);`; `else result = insert(0u, hint);`
 u32 hinted_insert(Game &game, u32 tree, u32 hint, u32 value, u32 find_position, u32 insert_node) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const auto search = [&]() { return call_address(game, find_position, {tree, value}).v0; };
     const auto insert = [&](u32 left, u32 parent) { return call_address(game, insert_node, {tree, left, parent, value}).v0; };
     u32 result;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
 // v0 = the last value the asm leaves (the release_counted note).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (first == 0u || second == 0u) return;`; `if (signed_of(count) <= 0) return;`; `if (word(rt, pair) != 0u) {`; `if (ready) ready = call_set(rt, ctx, slot_of(rt, item, 0x10u), {item}) != 0u;`; `if (ready) {`; `if (answer != 0u) {`; `if (pair_block != 0u) {`; `if (kept != 0u) release_counted(rt, ctx, kept);`; `if (block != 0u) release_counted(rt, ctx, block);`
 GT_FUNCTION(0x08888988u, func_08888988, Void, (Game &game, Ptr<Object_08888988> self, u32 fp, Ptr<Object_08888988_2> first, Ptr<Object_08888988_3> second)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (first == 0u || second == 0u) return;
     const u32 count = call_pointer(game, self->f0->f24, {self}).v0;
     if (signed_of(count) <= 0) return;
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08888988u, func_08888988, Void, (Game &game, Ptr<Object_08888988> 
 // afterwards this[0x14], this[0xC] and this[0x10] = s7 = the last element's object (0 when count <= 0). v0 = the last element's address in the loop case, otherwise the register the asm leaves (see release_counted).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (value != 0u) release_counted(rt, ctx, value);`; `if (signed_of(count) > 0) {`; `if (old_control != 0u) release_counted(rt, ctx, old_control);`; `if (index == count) break;`; `offset += 8u;`
 GT_FUNCTION(0x089170E0u, func_089170E0, Void, (Game &game, Ptr<Object_08916A3C> self, u32 count)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     self->f19 = 1u;
       // the stored byte's register: func_08BDC338 with a count of 0 hands it back as its v0
     self->f0 = 0u;
@@ -313,7 +313,7 @@ GT_FUNCTION(0x089170E0u, func_089170E0, Void, (Game &game, Ptr<Object_08916A3C> 
 // gives func_089B8C6C(this[0xC], sp[4], s2) and the holder is destroyed, the next round starting at func_089BAC14; when it is 0x103 the holder is destroyed and func_089EC958(object, 0x7D) ends it. v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(word(rt, self + 8u)) < 0) {`; `if (pending != 0u) (void)call_set(rt, ctx, 0x089B8C6Cu, {word(rt, self + 0xCu), pending, s2});`
 GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, Ptr<Object_089B90B4> self, Ptr<Object_08970758_1> object)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 holder = frame.at(4u);
     const u32 record = frame.at(8u);
     func_089B8BA0(game, pointer_cast<Object_089B8804>(self->fC));  // the delay slot loads a0 = this[0xC]
@@ -358,7 +358,7 @@ GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, Ptr<Object_089B90B4> 
 // The delay slots: v1 = this[0x198] before the max in every path; s2 and the lock calls follow the compare.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (result != 0u) {`; `if (!known) known = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (known && byte_u(rt, packet + 0x3Cu) == 0u) put(rt, self + 0x1A8u, word(rt, self + 0x198u));`; `const u32 step = std::max(distance, signed_of(0u - static_cast<u32>(distance))) < 10 ? ...`; `if (call_set(rt, ctx, 0x089CD228u, {self, key}) != 0u) {`; `if (word(rt, word(rt, text) - 0xCu) == 0u) {`; `if (source != 0u) (void)call_set(rt, ctx, 0x08B855E0u, {text, source + 0x128u});`; `if (word(rt, word(rt, text) - 0xCu) != 0u) {`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6A5Cu});`; `if (!again) again = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (again && byte_u(rt, packet + 0x3Cu) != 0u) result = 1u;`
 GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 item, Ptr<Object_089D2C68_2> packet)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 result = func_0896ED94(game, pointer_cast<Object_0896ED94>(self), item, packet);
     if (result != 0u) {
         return result;
@@ -410,7 +410,7 @@ GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1
 // func_089F4140(this): a destructor. this[0] = D_08CC8288 (0x08CC8288), this[0x38] = D_08CC84C4 (0x08CC84C4); func_08A5B9EC on the members this + 0x268, 0x264, 0x260, 0x25C, 0x258, 0x254, 0x250, 0x24C (in that order); the string cells this[0x248], [0x244], [0x240], [0x23C], [0x238], [0x234], [0x230], [0x22C] are released (release_cell, the flag
 // operand sp + 7, 6, 5, 4, 3, 2, 1, 0 in that order); func_089E2430(this) and func_08A5BC54(this, 0x280, 4) free the object (its v0 is the result).
 GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC8288u;
     self->f38 = 0x08CC84C4u;
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) (void)gt_core_holder_destroy(game, self + offset);
@@ -424,7 +424,7 @@ GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> 
 // func_08ABBE30(s2, sp + 8) follows and the string sp[4] is released (flag sp); on the early-out paths v0 = 0 (func_08ABC2B8 / func_08ABC608 answered 0), after release_cell's skip path v0 = D_08D74FD0 (0x08D74FD0) as the asm leaves it, otherwise the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) < 3) return;`; `if (handle == 0u) return;`; `if (call_set(rt, ctx, 0x08ABC608u, {handle, records}) == 0u) return;`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAAA48u});`
 GT_FUNCTION(0x08A233B0u, func_08A233B0, Void, (Game &game, u32, u32, u32 count, Ptr<Object_08A233B0_3> list)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     if (signed_of(count) < 3) return;
     const u32 records = frame.at(8u);
     for (u32 record = 0u; record != 2u; ++record) {
@@ -500,7 +500,7 @@ GT_FUNCTION(0x08A26940u, MUnit_GetCourseLengthString, Void, (Game &game, u32 out
 // func_08A436A0(s2, sp + 8, sp + 4); sp + 4 is released (flag sp + 1), sp + 8 (flag sp) and sp + 0xC destroyed. v0 = the last callee's (func_08A5B9EC).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) < 2) return;`; `if (second == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`; `if (known != 0u) {`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADBFCu});`; `if (first == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`; `} else {`; `if (next == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`
 GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32 count, Ptr<Object_08A43724_3> list)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) < 2) return;
     const Ptr<Object_08A43724_next> second = list->f4;
     if (second == 0u) (void)gt_core_null_object_check(game);
@@ -544,7 +544,7 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
 // substring func_08B8D96C(sp + 0x14, sp + 0x10, p, n) is copied (func_08A6D2D4(sp + 4, sp + 0x14)), assigned to *out and destroyed and sp + 0x14 is released (flag sp + 1). The string sp + 0x10 is released (flag sp) on both paths. v0 = D_08D74FD0's high half (0x08D70000, the `lui v0` the asm leaves) when the releases find the shared empty cell, otherwise the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0xCu))});`; `if (word(rt, word(rt, frame.at(0x10u)) - 0xCu) < first) (void)call_set(rt, ctx, 0x08B5AEDCu, {0x08CB07A8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});`
 GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr<Object_08A6E974_1> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 object = source->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 text = frame.at(0x10u);
@@ -579,7 +579,7 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr
 // With n <= 0 the vector is fitted to one element (func_08BEF1A8(V, begin + 4, end) when it holds at least two, else func_08BEF324(V, end, 1 - size, sp + 4) with sp[4] = 0) and func_08988BB8(sp + 0xC, stream) writes its first element in the same record shape; the cell is released (flag sp). v0 = the last callee's; when a release finds the shared empty cell it is D_08D74FD0 (loop case, 0x08D74FD0) or D_08CCD990 (single case, 0x08CCD990), the constants the asm holds in v0.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) > 0) {`; `if (count < size) {`; `put(rt, frame.at(4u), 0u);`; `if (size >= 2u) (void)call_set(rt, ctx, 0x08BEF1A8u, {vector, begin + 4u, end});`; `else (void)call_set(rt, ctx, 0x08BEF324u, {vector, end, 1u - size, frame.at(4u)});`
 GT_FUNCTION(0x08BEFA18u, func_08BEFA18, Void, (Game &game, Ptr<Object_08BEFA18> self, Ptr<Object_08970758_1> stream)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 count = self->f8;
     const u32 record = frame.at(0xCu);
     const Ptr<Object_088219F8> vector = self->fC;
@@ -631,7 +631,7 @@ GT_FUNCTION(0x08BEFA18u, func_08BEFA18, Void, (Game &game, Ptr<Object_08BEFA18> 
 // (0x08CCD990) and its cell is released (flag sp + 1). n <= 0: the vector is fitted to one element and func_089A16CC(sp + 4, stream) writes the first (release flag sp). v0 = the last callee's, D_08D74FD0 (0x08D74FD0) after a skipped release in the loop and D_08CCD990 after one in the single case.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `const u32 holder = signed_of(count) > 0 ? frame.at(0x3Cu) : frame.at(0x14u);`; `if (signed_of(count) > 0) {`; `if (count < size) (void)call_set(rt, ctx, 0x08BE5DC0u, {vector, begin + (count << 3) + (count << 5), end});`; `if (size >= 2u) (void)call_set(rt, ctx, 0x08BE5DC0u, {vector, begin + 0x28u, end});`; `else (void)call_set(rt, ctx, 0x08BE6DB8u, {vector, end, 1u - size, holder});`
 GT_FUNCTION(0x08BF56E4u, func_08BF56E4, Void, (Game &game, Ptr<Object_08BF56E4> self, Ptr<Object_08970758_1> stream)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const u32 count = self->f8;
     const u32 record = frame.at(4u);
     const Ptr<Object_08BE5A78> vector = self->fC;
@@ -698,7 +698,7 @@ GT_FUNCTION(0x08C0195Cu, func_08C0195C, Word, (Game &game, Ptr<Object_0896BF44> 
 // has the vtable D_08CCFCB0 (0x08CCFCB0), sp[0x28] = the empty cell + 0xC, sp[0x2C] = -1, sp[0x30] = the element's address (index * 16 + begin), is written through the stream's slot 8 per element (n > 0) or, for one element, by func_089FB5B4(sp + 0x24, stream), its vtable then set to D_08CCD990 (0x08CCD990) and the cell released (flag sp + 1 in the loop, sp for the single case).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) > 0) {`; `if (count < size) (void)call_set(rt, ctx, 0x08C122C8u, {vector, begin + (count << 4), end});`; `const u32 holder = frame.at(4u);`; `if (size >= 2u) (void)call_set(rt, ctx, 0x08C122C8u, {vector, begin + 0x10u, end});`; `else (void)call_set(rt, ctx, 0x08C12BDCu, {vector, end, 1u - size, holder});`
 GT_FUNCTION(0x08C13A68u, func_08C13A68, Void, (Game &game, Ptr<Object_08C13A68> self, Ptr<Object_08970758_1> stream)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 count = self->f8;
     const u32 record = frame.at(0x24u);
     Ptr<Object_089E8408_current> vector = self->fC;
@@ -760,7 +760,7 @@ GT_FUNCTION(0x08C33C44u, func_08C33C44, Word, (Game &game, Ptr<Object_0896BF44> 
 // returns the hint): the rightmost hint appends below itself; else with n = next node: key not below n searches, a hint with a right child inserts before n (left = parent = n), otherwise below the hint. The word compare and the string compare keep the asm's operand order at every site. v0 = the node.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (node_word < key_word) append = true;`; `else if (key_word < node_word) append = false;`; `else append = compare_keys(rt, ctx, word(rt, rightmost + 0x10u), word(rt, value)) < 0;`; `result = append ? insert(0u, word(rt, tree + 0x10u)) : search();`; `if (key_word < hint_word) {`; `} else if (hint_word < key_word) {`; `} else if (compare_keys(rt, ctx, key, word(rt, hint + 0x10u)) < 0) {`; `} else {`; `if (equal) {`; `} else if (below) {`; `if (previous_word < probe) search_it = false;`; `else if (probe < previous_word) search_it = true;`; `else search_it = compare_keys(rt, ctx, word(rt, previous + 0x10u), key) >= 0;`; `if (search_it) result = search();`; `} else if (word(rt, tree + 0x10u) == hint) {`; `if (probe < next_word) search_it = false;`; `else if (next_word < probe) search_it = true;`; `else search_it = compare_keys(rt, ctx, key, word(rt, next + 0x10u)) >= 0;`; `else if (word(rt, hint + 0xCu) != 0u) result = insert(next, next);`; `else result = insert(0u, hint);`
 GT_FUNCTION(0x08C34C58u, func_08C34C58, Word, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08C34990_3> value)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const auto search = [&]() { return static_cast<u32>(func_08C34ABC(game, tree, value)); };
     const auto insert = [&](Ptr<Object_08B5F174> left, Ptr<Object_08B5F174> parent) { return func_08C34990(game, tree, left, parent, value); };
     u32 result;

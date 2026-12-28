@@ -64,7 +64,7 @@ u32 copy_record(Game &game, u32 cur, u32 d, u32 sp) {
 }
 
 u32 relocate_records(Game &game, u32 first, u32 end, u32 out) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     if (first == end) {
         return out;
@@ -80,7 +80,7 @@ u32 relocate_records(Game &game, u32 first, u32 end, u32 out) {
 }
 
 void relocate_records_void(Game &game, u32 first, u32 end, u32 out) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     if (first == end) {
         return;
@@ -97,7 +97,7 @@ void relocate_records_void(Game &game, u32 first, u32 end, u32 out) {
 // retained, the old one released, and freed through its vtable when the last reference goes) from src to dst, then call
 // `finish(dst, container end, sp)` and move the container's end back by the bytes not used.
 u32 copy_counted(Game &game, u32 container, u32 dst_begin, u32 src_begin, u32 finish) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     const s32 count = static_cast<s32>(word(game, container + 4u) - src_begin) >> 3;
     put(game, sp + 0x10u, src_begin);
@@ -131,7 +131,7 @@ u32 copy_counted(Game &game, u32 container, u32 dst_begin, u32 src_begin, u32 fi
 // retained, the old one released, and freed through its vtable when the last reference goes) from src to dst, then call
 // `finish(dst, container end, sp)` and move the container's end back by the bytes not used.
 void copy_counted_void(Game &game, u32 container, u32 dst_begin, u32 src_begin, u32 finish) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     const s32 count = static_cast<s32>(word(game, container + 4u) - src_begin) >> 3;
     put(game, sp + 0x10u, src_begin);

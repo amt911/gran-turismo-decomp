@@ -40,7 +40,7 @@ using namespace st_0881F3D4;
 // The shared body of 0x0881F3D4 / 0x0881F4D0: with a positive count, stores what argument 0 returns from its virtual slot
 // 0x3C in the record's field; otherwise builds an integer object from that field into result.
 static u32 member_accessor_r500(Game &game, u32 result, u32 self, s32 count, u32 arguments, u32 field) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(count > 0 ? 8u : 4u);
     func_0881BD98(game, holder, self);
     const u32 owner = word(game, holder);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0881F4D0u, func_0881F4D0, Word, (Game &game, u32 result, u32 self,
 // (result, key, count, arguments): with at least 3 arguments, passes their values and the owner found by key to
 // 0x0885C250 and stores its answer in *result as a new bool object.
 GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game &game, u32 result, u32 key, s32 count, Ptr<Object_0882736C_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 3) return;
 
     const u32 record_holder = frame.at(8u);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game 
 // (result, key, count, arguments): with at least 3 arguments, looks the first one up with 0x0885C2C0; unless that gives
 // -1, calls 0x0885C1D0 with it and the other two. *result becomes a bool object: the lookup succeeded.
 GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game, u32 result, u32 key, s32 count, Ptr<Object_08827B98_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 3) return;
 
     const u32 record_holder = frame.at(8u);

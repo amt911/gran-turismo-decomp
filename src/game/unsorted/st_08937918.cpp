@@ -52,7 +52,7 @@ GT_FUNCTION(0x08938018u, func_08938018, Word, (Game &game, Ptr<Object_08937DE8> 
 // Loads the resource `key` of this (a1) into `destination` (a2) under the lock at this+0x3C, using the cache at this+0x28: a cached
 // entry gives the cache's +4 word; otherwise the element is copied or unpacked, recorded in the cache, and its table's +0xC given.
 GT_FUNCTION(0x08938CB4u, func_08938CB4, Word, (Game &game, Ptr<Object_089382B0> self, u32 key, Ptr<Object_0880D054_2> destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lock = self + 0x3Cu;
     const Ptr<Object_08939F4C> cache = address_of(self->f28);
     u32 size = 0u;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08938CB4u, func_08938CB4, Word, (Game &game, Ptr<Object_089382B0> 
 
 // Counts the consecutive entries of this that answer `wanted` (a1), starting at the one 0x089399B8 finds; -1 when it finds none.
 GT_FUNCTION(0x08939A50u, func_08939A50, Word, (Game &game, Ptr<Object_08938E50> self, u32 wanted)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 index = func_089399B8(game, self, wanted);
     if (index == 0xFFFFFFFFu) {
         return 0xFFFFFFFFu;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08939A50u, func_08939A50, Word, (Game &game, Ptr<Object_08938E50> 
 
 // When this has no block at +4, takes one from 0x08939178 and, if it starts with the 'GTST' tag, sets it up. Gives 1 when set up.
 GT_FUNCTION(0x08939D50u, func_08939D50, Void, (Game &game, Ptr<Object_08938E50> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (self->f4 == 0u) {
         const Ptr<Object_08938F18_member> block = func_08939178(game, self, a1);
         self->f4 = block;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08939D50u, func_08939D50, Void, (Game &game, Ptr<Object_08938E50> 
 // Loads entry `index` (a1) of this into `destination` (a2): kind 1 (low nibble of header+0xC) goes through 0x08939828 and the cache
 // at this+0xA0, the others are copied. Gives the size loaded, or 0 when the index is out of range.
 GT_FUNCTION(0x08939DB8u, func_08939DB8, Word, (Game &game, Ptr<Object_089382B0> self, u32 index, Ptr<Object_0880D054_2> destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08938AA4_1> header = self->f4;
     if (!(index < header->f10[0u].f4)) {
         return 0u;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0893A2ACu, func_0893A2AC, Void, (Game &game, Ptr<Object_08939F4C> 
     s32 count = 0;
     u32 index = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08939F4C(game, self);
         count = signed_of(self->f8);
         if (count > 0) {
@@ -194,7 +194,7 @@ GT_FUNCTION(0x0893C4F0u, func_0893C4F0, Float, (Game &game, Ptr<float> a0)) {
 // Sets bit i of `mask` (a1), i = 0..3, when the +0xC8 value of part i (0x08955300(this, i)) is below the +0x364 value of
 // entry i/2 (0x74 bytes each) of the table at this+0xC. Gives the mask.
 GT_FUNCTION(0x0893C870u, func_0893C870, Word, (Game &game, Ptr<Car> self, u32 mask)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<CarRecord> table = self->record;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0893C870_part> part = func_08955300(game, self, index);

@@ -23,7 +23,7 @@ using namespace structured;
 // Allocates 8 bytes (0x08B62344), stores the vtable 0x08CC4FE0 at +0 and a copy of the byte at self+4 at +4;
 // returns the new object.
 GT_FUNCTION(0x08BC34DCu, func_08BC34DC, Word, (Game &game, Ptr<Object_08BBDCF4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBDCF4> object = static_cast<u32>(func_08B62344(game, 8u));
     object->f0 = 0x08CC4FE0u;
     object->f4 = self->f4;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08BC34DCu, func_08BC34DC, Word, (Game &game, Ptr<Object_08BBDCF4> 
 // Allocates an 8-byte block (0x08B62344), zeroes the block and the object's words and byte +8, calls
 // 0x08BC4F64(self, block, 0), sets the byte at +8 to 1 and returns self.
 GT_FUNCTION(0x08BC4FB8u, func_08BC4FB8, Word, (Game &game, Ptr<Object_08B9BD70> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BC4FB8_block> block = static_cast<u32>(func_08B62344(game, 8u));
     block->f0 = 0u;
     block->f4 = 0u;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08BC4FB8u, func_08BC4FB8, Word, (Game &game, Ptr<Object_08B9BD70> 
 // zeroed, a 0x18-byte counted block (vtable 0x08CC5258) wraps it, 0x08B8E380 links it, the entry's handle and block are replaced
 // and *out = {object, block}. Missing or failed allocation: *out = {0, 0}. 0x08BBCFA0(pair) closes every path; returns out.
 GT_FUNCTION(0x08BC7948u, func_08BC7948, Void, (Game &game, Ptr<Object_08BC7948> out, Ptr<Object_08BBCFA0> pair, Ptr<Object_08BC7948_2> name_pointer, u32, u32 alignment)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (pair->f0 == 0u) {
         out->f0 = 0u;
         out->f4 = 0u;

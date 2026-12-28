@@ -42,7 +42,7 @@ namespace {
 u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 count = 0u;
     answer = word(game, node);
     if (answer == 0u) {
@@ -94,7 +94,7 @@ u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
 // at +0, a1 at +0xC, the answer at +8) and v0 = the record, else the record is dropped and v0 = 0.
 u32 make_request_record(Game &game, u32 owner, u32 request, u32 a2, float first, float second) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x430u);
+    GT_FRAME(0x430u);
     if (request == 0u) {
         return 0u;
     }
@@ -139,7 +139,7 @@ u32 make_request_record(Game &game, u32 owner, u32 request, u32 a2, float first,
 // sp + 0x30) is appended: built in place (copy of the eight words, 0x089FA280 for the sub-objects) or through 0x08C0D100(vector, end, sp) when full; the temporaries
 // are destroyed (0x089F9B74 twice, 0x089D6684). v0 = the last call's.
 u32 insert_default_record(Game &game, u32 self, s32 index) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 vector = self + 0xA8u;
     if (index >= 0) {
         const s32 count = static_cast<s32>(call_pointer(game, word(game, word(game, self) + 0x1C8u), {self}).v0);
@@ -259,7 +259,7 @@ void range_through_polygon_nearest(Game &game, u32 object, s32 index, u32 point)
 // context +0x1C) for any with one (a negative answer gives -1), the buffer (+0x10, flag 0x80) and the pushed-back buffer (+0x30, unless it is the inline one at +0x40)
 // and the second buffer (+0x44) are freed (0x08B354A4 on 0x08B796C4's record) and the flags (+0xC) cleared. v0 = 0, the flush's result or -1.
 u32 close_stream(Game &game, u32 stream) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (stream == 0u) {
         return 0u;
     }
@@ -318,7 +318,7 @@ u32 wsbw(u32 value) {
 // with f12, with a set flag a second mixing round (0x08B2A3EC) and finally over the first word with f13. v0 = the last call's.
 void mix_block(Game &game, u32 block, u32 data, u32 key, u32 a3, float first, float second) {
     const u32 round_flag = a3 & 0xFFu;
-    Frame frame(game, 0xA00u);
+    GT_FRAME(0xA00u);
     const u32 words = block + 8u;
     const u32 workspace = frame.at(8u);
     const u32 seed = gt_game_crc32(game, 0u, words, data);
@@ -347,7 +347,7 @@ void mix_block(Game &game, u32 block, u32 data, u32 key, u32 a3, float first, fl
 // (word +0x14 of *(a0 + 0x10)), (byte of that table - 0x40) * 64, scaled by the signed bytes +0x52 / +0x53 into another 0x08AD986C factor; every non-negative slot id is
 // passed to 0x08AEF874(id, 5, s, 0). v0 = the count when it is not positive, else 0.
 void apply_event_to_slots(Game &game, u32 object, u32 event) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (event + 2u)))));
     const u32 table = word(game, object + 0x10u);
     const auto scale = [](u32 value, u32 factor) { return static_cast<u32>(static_cast<s32>(value * factor) >> 12); };
@@ -400,7 +400,7 @@ void apply_event_to_slots(Game &game, u32 object, u32 event) {
 void construct_with_strings(Game &game, u32 self) {
     bool tail = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08994FD4(game, self);
         const u32 flags = (word(game, self + 0x14Cu) | 1u) & ~0x7Eu;
         put(game, self, 0x08CC9D60u);
@@ -462,7 +462,7 @@ void release_holder(Game &game, u32 holder) {
 // object is given a1 with a2's virtual +0x20(i) and +0x24(i) answers (when the first is non-zero, through the object's virtual +0xC), and the holder is released. v0 follows the asm.
 void notify_container_entries(Game &game, u32 container, u32 argument_value, u32 source) {
     u32 answer = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (source == 0u) return;
     const s32 count = static_cast<s32>(call_pointer(game, word(game, word(game, container) + 0x24u), {container}).v0);
     if (count <= 0) return;
@@ -492,7 +492,7 @@ u32 send_pending_packets(Game &game, u32 self) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x420u);
+    GT_FRAME(0x420u);
     const u32 block = self + 0x4C0u;
     kept_v1 = word(game, self + 0x4C8u);
     if (kept_v1 != 2u) return 2u;
@@ -554,7 +554,7 @@ u32 store_scaled_values(Game &game, u32 self, u32 flag) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     constexpr u32 kTable = 0x08D40674u;
     const auto scale = [](u32 value, u32 factor, unsigned shift) { return static_cast<u32>(static_cast<s32>(value * factor) >> shift); };
     const u32 marks = self + 0x3Cu;
@@ -614,7 +614,7 @@ u32 store_scaled_values(Game &game, u32 self, u32 flag) {
 // the axis vector at sp, takes its product with the vector (0x08BAE264, pair -> 0x08C4ACC0 -> record -> 0x08BAE2B0 builds the result vector, 0x08BBBEF8 combines it with a1) and finally
 // builds the result a2 from 0x08BAE264(a0, a1). v0 = the last call's.
 void build_basis_vector(Game &game, u32 first, u32 second, u32 result) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const float y = float_at(game, first + 4u);
     u32 axis;
     u32 pair_value;
@@ -662,7 +662,7 @@ void build_basis_vector(Game &game, u32 first, u32 second, u32 result) {
 // sp + 0x10, sp + 0xC) answers an entry index and a pair of words; a pair of -1 / -1 makes the text of nothing (0x08A97A6C with 0), otherwise the checked object a3[entry] (null reports
 // 0x08C98EFC) has its virtual +0x3C asked and 0x0881A9CC(owner, a2, pair, the word at sp + 0xC, answer) gives the text; either text is moved into a0 (0x08A5BAD8) unless it is its own slot and released.
 u32 format_indexed_entry(Game &game, u32 destination, u32 a1, u32 index, u32 array) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (static_cast<s32>(index) < 2) return static_cast<s32>(index) < 2 ? 1u : 0u;
     const u32 handle_slot = frame.at(8u);
     func_0881BD98(game, handle_slot, a1);

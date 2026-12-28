@@ -25,7 +25,7 @@ void release_path_string(Game &game, u32 data) {
 // Has the visitor fill a string through a property descriptor, builds a path from it, gives the path to `apply` and releases both.
 template <typename Apply>
 void path_property(Game &game, u32 visitor, Apply apply) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 path = frame.at(4u);
     const u32 text = frame.at(8u);
     const u32 descriptor = frame.at(12u);

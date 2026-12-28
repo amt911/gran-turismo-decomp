@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AAC938u, func_08AAC938, Word, (Game &, u32 slots, u32 index)) {
 // Evicts `key` from the 2048-entry cache at `table` (16 bytes: key, check = key+0x14, owner, holder) when the entry still
 // matches key, check and *owner: clears it, resets the owner field and assigns a fresh holder.
 GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, Ptr<Object_08AAD700_1> key, Ptr<Object_08AAD700_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (key == 0u) return;
     const u32 owner = a2->f0;
     const u32 offset = ((static_cast<u32>(signed_of(key) >> 3) ^ (owner >> 4)) & 0x7FFu) * 16u;

@@ -24,7 +24,7 @@ using namespace structured;
 // list for the name at 0x08CB4948, else a single object made from the name. Returns 0 when nothing is found or made.
 GT_FUNCTION(0x08AC9CC8u, func_08AC9CC8, Word, (Game &game, Ptr<Object_08AC9294> self, Ptr<u8> name, u32 a2)) {
     const u32 create = a2 & 0xFFu;
-    Frame frame(game, 0x1040u);
+    GT_FRAME(0x1040u);
     constexpr u32 kListName = 0x08CB4948u;
     constexpr u32 kFormat = 0x08CB4950u;
 
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08ACA144u, func_08ACA144, Word, (Game &, u32 a0)) {
 
 // (unused, object): when object is non-null and passes 0x08ACA4BC, calls 0x08B2EEB8 on 0x08D003E8 and returns 0; else 0x80001000.
 GT_FUNCTION(0x08ACA4F4u, func_08ACA4F4, Word, (Game &game, u32, Ptr<u32> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u || func_08ACA4BC(game, object) == 0u) {
         return 0x80001000u;
     }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08ACA4F4u, func_08ACA4F4, Word, (Game &game, u32, Ptr<u32> object)
 
 // (unused, object): when object is non-null and passes 0x08ACA4BC, calls 0x08B2EE2C on 0x08D003E8 and returns 0; else 0x80001000.
 GT_FUNCTION(0x08ACA53Cu, func_08ACA53C, Word, (Game &game, u32, Ptr<u32> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u || func_08ACA4BC(game, object) == 0u) {
         return 0x80001000u;
     }

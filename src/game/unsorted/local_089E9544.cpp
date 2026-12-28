@@ -16,7 +16,7 @@ namespace {
 // `finish`, which fills sp; the result is assigned to a0 when a0 is not sp and both temporaries are destroyed.
 // v0 = the last destroy's.
 u32 build_through_count(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 make, u32 assert_source, u32 assert_temp, u32 build, u32 finish, u32 initial_value) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     call_address(game, make, {frame.at(4u), a1});
     u32 value = initial_value;
     if (static_cast<s32>(count) > 0) {

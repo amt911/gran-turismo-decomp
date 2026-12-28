@@ -28,7 +28,7 @@ GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> 
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kHolderText = 0x08C99200u;
     constexpr u32 kValueText = 0x08C98EFCu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const bool first_only = (a2 & 0xFFu) != 0u;
     const u32 key_slot = frame.at(0x18u);
     const u32 text_slot = frame.at(0xCu);

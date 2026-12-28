@@ -145,7 +145,7 @@ u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // non-zero restores another frame block over self + 0x10 and sets byte +0x24E; byte +0xC0 = 1 when that flag changed.
 // Last func_08B4A774(self + 0x1E4, self + 0x10, frame {0, 0, 0, 1.0}) and func_0891FF58(self).
 GT_FUNCTION(0x08921F70u, func_08921F70, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> key, u32, u32 mode)) {
-    Frame frame(game, 0x17D0u);
+    GT_FRAME(0x17D0u);
     self->f240 = key;
     self->f24C[0u] = 0u;
     self->f24C[1u] = 0u;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08921F70u, func_08921F70, Word, (Game &game, Ptr<Object_0891FC34_3
 // copied to +0x50 / +0x56), and +0x64..+0x83 default to the bytes at self +0x274...
 GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, Ptr<Object_0893C2C0> self, u32, u32 mode)) {
     if (~mode == 0u) mode = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 2u;
     if (self->f11C == 0u) self->f11C = u8_at(game, 0x08CDE69Cu);
     if (self->f112 == 0u) self->f112 = u8_at(game, 0x08CDE69Du);
@@ -354,7 +354,7 @@ GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, Ptr<Object_0893C2C0> 
 // +0x40 strings) finds the entry whose text becomes the value (func_08B85EB8 + func_08A6D2D4) or, without one, out takes
 // *(args + 8). The frame strings are released at the end (empty rep 0x08D74FD0, release func_08B8542C).
 GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u32, u32 count, Ptr<Object_089AE690_3> args)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     constexpr u32 kEmpty = 0x08D74FD0u;
     constexpr u32 kRelease = 0x08B8542Cu;
     // A value object from the C string `text` through the frame string at `string` and the value at `value`, assigned to out.
@@ -431,7 +431,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
 // (func_08BB1CDC), the new word stored, the suffix copied, the old range destroyed (func_08BB1B8C) and its block returned to
 // the ring; begin / end / capacity are replaced.
 GT_FUNCTION(0x08BB3B64u, func_08BB3B64, Void, (Game &game, Ptr<Object_08BB3B64> vector, Ptr<Object_08BB1CDC_1> position, Ptr<Object_08BB3B64_2> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     constexpr Ptr<Object_08BB13D4> state = 0x08D75F5Cu;
     constexpr Ptr<u8> guard = 0x08D75F50u;
     Ptr<Object_08BB1CDC_1> end = vector->f4;

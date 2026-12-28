@@ -25,7 +25,7 @@ namespace {
 
 // Destroys every 4-byte slot from `first` up to (not including) `last` with the function at `destroy`.
 void destroy_range(Game &game, u32 first, u32 last, u32 destroy) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 slot = first; slot != last; slot += 4u) call_address(game, destroy, {slot});
 }
 
@@ -41,7 +41,7 @@ u32 tail_virtual_578(Game &game, u32 self, u32 slot, u32 argument) {
 // Under the lock of `self`: looks up the object for key 0x08C9F650 in the table at self+0x1B0 and, if found, passes `value`
 // to func_0886E008.
 GT_FUNCTION(0x0886978Cu, func_0886978C, Void, (Game &game, Ptr<Object_0886978C> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
     const Ptr<Object_0886E008> object = func_0886A020(game, address_of(self->f1B0), 0x08C9F650u, 0u);
     if (object != 0u) func_0886E008(game, object, value);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x0886978Cu, func_0886978C, Void, (Game &game, Ptr<Object_0886978C> 
 
 // Stores into the float array at base + 0x20, element index, what virtual slot 0x54 of the object in `holder` returns.
 GT_FUNCTION(0x08A03C80u, func_08A03C80, Word, (Game &game, Ptr<Object_08A03ABC> base, u32 index, Ptr<Object_08A03C80_2> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 offset = index * 4u;
     const Ptr<float> element = base + 0x20u + offset;
     const u32 object = holder->f0;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A0F1B4u, func_08A0F1B4, Word, (Game &game, Ptr<Object_089D83F4> 
     const u32 address = 0x08C8E090u + kind * 4u;
     if (kind == 0u) return address;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 group = (kind - 1u) / 5u;
         if (group == 0u) func_08A0F0BC(game, self);
         else if (group == 1u) func_08A0F15C(game, self);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A0F344u, func_08A0F344, Word, (Game &game, Ptr<Object_08A0F344> 
     const u32 address = 0x08C8E0D0u + mode * 4u;
     if (mode == 0u) return address;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 group = (mode - 1u) / 5u;
         if (group == 0u) func_08A0F0BC(game, self);
         else if (group == 1u) func_08A0F15C(game, self);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B4956Cu, func_08B4956C, Word, (Game &game)) {
 
 // Every 4-byte slot from `first` to `last` goes to func_08A6A23C(slot, argument).
 GT_FUNCTION(0x08C24F48u, func_08C24F48, Void, (Game &game, Ptr<Object_08808608> first, u32 last, Ptr<Object_08A6A23C_1> argument)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 slot = first; slot != last; slot += 4u) func_08A6A23C(game, slot, argument);
 }
 
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08C35154u, func_08C35154, Void, (Game &game, u32 first, u32 last, 
 
 // Every 0x10-byte slot from `first` to `last` whose first word is not null has that word released by func_08B61FC0.
 GT_FUNCTION(0x08C50744u, func_08C50744, Void, (Game &game, Ptr<Object_08C50744> first, Ptr<Object_08C50744_1> last)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08C50744> slot = first; slot != last; ++slot) {
         const u32 object = slot->f0;
         if (object != 0u) func_08B61FC0(game, object);

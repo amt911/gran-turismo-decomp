@@ -14,7 +14,7 @@ using namespace structured;
 
 // Releases the object held at self + 0x4C0: 0x0892FBE0 on it, then its second virtual function if it is still there, and clears the field.
 GT_FUNCTION(0x088A5748u, func_088A5748, Void, (Game &game, Ptr<Object_088A5450> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0892C4B8_1> object = self->f4C0;
     if (object == 0u) return;
     func_0892FBE0(game, object);

@@ -46,7 +46,7 @@ using namespace st_08A189C0;
 // Compares the string at self+4 with two literals: the first ends it at once; the second builds a value on the stream `other`
 // and flags the object of self->+0xC; any other name looks up a new object for self->+0xC and offers it the stream's items.
 GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> self, Ptr<Object_08970758_1> other)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Ptr<Object_08808608> source = address_of(self->f4);
     const u32 empty_text = 0x08D74FD0u + 0xCu;
 
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A19A90u, func_08A19A90, Word, (Game &game)) {
 // Runs 0x0897D66C on the object when word +0x14 of what 0x08C18ECC returns is zero.
 GT_FUNCTION(0x08A19EE4u, func_08A19EE4, Word, (Game &game, Ptr<Object_08A19688> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A19EE4_state> state = func_08C18ECC(game);
         if (state->f14 != 0u) return state;
     }
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A1AA18u, func_08A1AA18, Word, (Game &game)) {
 GT_FUNCTION(0x08A1AA24u, func_08A1AA24, Void, (Game &game, Ptr<Object_08A1AA24> self, u32 value)) {
     const u32 lock = self + 0x68u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         put(game, self + 0x64u, value);
     }
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A1BE64u, func_08A1BE64, Word, (Game &game)) {
 // Classifies the state of 0x08B2D2B4: 0 gives 2, other than 1 gives -1; for 1 the state of 0x08B2D2C0 decides:
 // 1 gives 0, 5 or 0 gives 1, anything else -2.
 GT_FUNCTION(0x08A1C11Cu, func_08A1C11C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = func_08B2D2B4(game);
     s32 result;
     if (state == 0u) {

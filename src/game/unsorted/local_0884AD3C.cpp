@@ -20,7 +20,7 @@ namespace {
 // callee that writes them is seen; the cached values are only right when nothing can write them in between.
 u32 set_three_halves(Game &game, u32 output, u32 a1, s32 mode, u32 other, unsigned slot, bool reread_after_call = false) {
     u32 halves[3]{};
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 temporary = frame.at(4u);  // s3
     func_08847008(game, temporary, a1);
     const u32 object = word(game, temporary);  // s0

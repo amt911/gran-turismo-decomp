@@ -62,7 +62,7 @@ using namespace st_089FD1BC;
 
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers two handlers.
 GT_FUNCTION(0x089FD1BCu, func_089FD1BC, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_with_name_355(game.rt, game.ctx, self, 0x08CA878Cu, frame.at(4u), frame.at(1u), frame.at(0u));
     const Ptr<Object_08808D54> made = func_089BA3DC(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089FD1BCu, func_089FD1BC, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers three handlers.
 GT_FUNCTION(0x089FDE5Cu, func_089FDE5C, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_with_name_355(game.rt, game.ctx, self, 0x08CA8818u, frame.at(4u), frame.at(1u), frame.at(0u));
     const Ptr<Object_08808D54> made = func_08A76A94(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089FDE5Cu, func_089FDE5C, Word, (Game &game, Ptr<Object_08808D54> 
 // Mode dispatcher (a2 = mode, a3 = value): mode 0 runs 0x089B8BA0 on the object's member +0x78, mode 1 passes a holder made from the value
 // to the object's virtual +0x1D4. The object comes from 0x089FF65C; other modes do nothing.
 GT_FUNCTION(0x089FFB74u, MCompositeActor_clearChild, Word, (Game &game, u32, u32 second_argument, u32 mode, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object_holder = frame.at(0u);
     if (mode == 0u) {
         func_089FF65C(game, object_holder, second_argument);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089FFB74u, MCompositeActor_clearChild, Word, (Game &game, u32, u32
 // Calls virtual +0x22C (with the two float arguments) on every object of the list at self+0xF4, then 0x0896ABF4 on self with the same floats.
 GT_FUNCTION(0x08A004F8u, func_08A004F8, Word, (Game &game, Ptr<Object_0899AD34> self, float x, float y)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         for (Ptr<Object_08808D54> child = self->fF4; child != 0u; child = func_08968A38(game, child)) {
             call_virtual(game, child, 0x22Cu, {child}, {x, y});
         }
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A004F8u, func_08A004F8, Word, (Game &game, Ptr<Object_0899AD34> 
 // Bounding box of the children of `object` (list at +0xF4) that have flag 0x1000 in +0xE0; its width and height are given to the object
 // with 0x0896A9C4.
 GT_FUNCTION(0x08A00E2Cu, func_08A00E2C, Void, (Game &game, Ptr<Object_08A00E2C> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 height_slot = frame.at(0u);
     const u32 width_slot = frame.at(4u);
     float left = 0.0f, top = 0.0f, width = 0.0f, height = 0.0f;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A00E2Cu, func_08A00E2C, Void, (Game &game, Ptr<Object_08A00E2C> 
 // then sets the word +0x114 to 1.
 GT_FUNCTION(0x08A02110u, func_08A02110, Word, (Game &game, Ptr<Object_08A02110> self, u32 a1)) {
     const u32 force = a1 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 lock = 0x08CF5D34u;
     gt_libc_page_heap_heap_lock(game, lock);
     if (force != 0u || self->f104.f0[1u] == 0u) {
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A02110u, func_08A02110, Word, (Game &game, Ptr<Object_08A02110> 
 // Has `object` (a1) fill a stack-built formatter through its virtual +8, turns that into a string with 0x089ECF44 and stores it in the
 // string at self+0x104 (a0).
 GT_FUNCTION(0x08A03354u, func_08A03354, Void, (Game &game, Ptr<Object_08A03354> self, Ptr<Object_08A03354_1> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text_slot = frame.at(4u);
     const u32 format_slot = frame.at(8u);
     const u32 sink = frame.at(0xCu);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A03354u, func_08A03354, Void, (Game &game, Ptr<Object_08A03354> 
 
 // Reads two floats of `object` (a1) and passes them, as the last half of a {0, 0, first, second} record, to its virtual +0x10C.
 GT_FUNCTION(0x08A073E0u, func_08A073E0, Void, (Game &game, Ptr<Object_089E1F4C>, Ptr<Object_08809BB0_1> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float first = func_089A8B68(game, object);
     const float second = func_089A8B80(game, object);
     const Ptr<Object_08988F44_answer> vtable = object->f0;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08A073E0u, func_08A073E0, Void, (Game &game, Ptr<Object_089E1F4C>,
 
 // Builds into `result` (a0) from the name that 0x08B20968 gives for bits 6-7 of record+0x1A0 (a1 = record); returns `result`.
 GT_FUNCTION(0x08A08384u, func_08A08384, Void, (Game &game, u32 result, Ptr<Object_08A08384_1> record)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 names = frame.at(4u);
     func_08B20920(game, names, 0x08C8DDACu);
     const u32 name = func_08B20968(game, names, bit_field(record->f1A0, 6u, 2u));
@@ -243,14 +243,14 @@ GT_FUNCTION(0x08A08384u, func_08A08384, Void, (Game &game, u32 result, Ptr<Objec
 
 // Returns the first of the three values that 0x08A0AD9C gives for the object.
 GT_FUNCTION(0x08A0ADE8u, func_08A0ADE8, Float, (Game &game, u32 object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
     return float_at(game, frame.at(0u));
 }
 
 // Returns the second of the three values that 0x08A0AD9C gives for the object.
 GT_FUNCTION(0x08A0AE10u, func_08A0AE10, Float, (Game &game, u32 object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A0AD9C(game, object, frame.at(0u), frame.at(4u), frame.at(8u));
     return float_at(game, frame.at(4u));
 }

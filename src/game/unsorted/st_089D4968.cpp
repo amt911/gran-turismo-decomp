@@ -19,7 +19,7 @@ using namespace structured;
 // Registration step for the object at a0: builds the temporary at sp+4 (08B85EB8), calls the vtable method at +0x108 on it, takes
 // the value back (releasing the temporary), registers it at +0x38 (08A5BA08/08A5B930) and sets the object's three callbacks.
 GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08CA6DB0u, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
@@ -42,7 +42,7 @@ GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
 GT_FUNCTION(0x089D86E8u, func_089D86E8, Word, (Game &game, Ptr<Object_089D86E8> self, Ptr<Object_089D86E8_1> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B20920(game, frame.at(0u), 0x08C8D174u);
     const u32 parsed = func_08B20A54(game, frame.at(0u), holder->f0, 0u);
     self->f7C = parsed;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x089D86E8u, func_089D86E8, Word, (Game &game, Ptr<Object_089D86E8> 
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x18; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
 GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, Ptr<Object_089DA210> self, u32 index, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_089DA210_vtable> vtable = self->f0;
     const u32 reversed = self->f8C;
     const u32 entry_at = vtable->f1D4;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, Ptr<Object_089DA210> 
 // number into a0; 1: parse object a3's slot-0xC string into +0xE8). Returns 0x08A5B9EC's result.
 GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_089DC10C_3> holder)) {
     constexpr u32 kEmptyString = 0x08D74FD0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_089DB3B4(game, frame.at(0xCu), a1);
     if (mode == 0u) {
         func_08B20920(game, frame.at(0x1Cu), 0x08CDEAB8u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u
 // Mode a2 0 passes the object 0x089DB3B4 builds in the frame to 0x089DDCC4 with the output slot sp, copies the slot into a0
 // (08A5BAD8) when a0 is not the slot and releases it; mode 1 passes the object and a3 to 0x089DEBD4. Releases the object.
 GT_FUNCTION(0x089DF050u, func_089DF050, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089DCE68_1> arg)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object_slot = frame.at(4u);
     func_089DB3B4(game, object_slot, a1);
     if (mode == 0u) {

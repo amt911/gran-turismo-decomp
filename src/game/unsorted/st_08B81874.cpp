@@ -34,7 +34,7 @@ static u32 forward_answer_429(Game &game, u32 self, u32 holder, u32 value, u32 m
     u32 finish;
     u32 answer;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 table = word(game, self);
         const u32 object = word(game, holder);
         finish = word(game, table + 0x88u);
@@ -47,7 +47,7 @@ static u32 forward_answer_429(Game &game, u32 self, u32 holder, u32 value, u32 m
 // Applies the table step picked by the low two bits of `exponent` to `value`, then combines it with the chain of squared nodes at
 // context + 0x48 (nodes made on demand) for each set bit of exponent >> 2. Returns the value.
 GT_FUNCTION(0x08B81874u, func_08B81874, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> value, u32 exponent)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 low_bits = exponent & 3u;
     if (low_bits != 0u) {
         value = func_08B81378(game, context, pointer_cast<Object_08B81378_1>(value), word(game, 0x08C97708u + low_bits * 4u - 4u), 0u);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B81874u, func_08B81874, Word, (Game &game, Ptr<Object_08B35E30> 
 // Unpacks the two objects with 0x08B81D9C, scales their exponent difference (+0x10 words and the unpacked ones) to bit 20, shifts
 // the smaller one's high word by it and hands both pairs to 0x08B71720. Returns its 64-bit result.
 GT_FUNCTION(0x08B820E0u, func_08B820E0, DoubleWord, (Game &game, Ptr<Object_08B81630_1> first, Ptr<Object_08B81630_1> second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u64 first_pair = func_08B81D9C(game, first, frame.at(0u));
     const u64 second_pair = func_08B81D9C(game, second, frame.at(4u));
     const u32 first_low = static_cast<u32>(first_pair);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B83CE8u, func_08B83CE8, Word, (Game &game, u32 grain)) {
     u32 result = 0u;
     constexpr Ptr<u32> started = 0x08D740F8u;
     constexpr u32 core = 0x08D74100u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (*started != 0u) {
         return 0x80420101u;
     }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B83CE8u, func_08B83CE8, Word, (Game &game, u32 grain)) {
 // When the sound library is started and voice < 32, calls 0x08C7B080 with the voice's bit and the second argument.
 GT_FUNCTION(0x08B83E60u, func_08B83E60, Void, (Game &game, u32 voice, u32 setting)) {
     const u32 started = word(game, 0x08D740F8u);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (started == 0u) {
         return;
     }
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B83E60u, func_08B83E60, Void, (Game &game, u32 voice, u32 settin
 // When the sound library is started, passes the value to 0x08C7B070 for the Sas core.
 GT_FUNCTION(0x08B842ACu, func_08B842AC, Word, (Game &game, u32 value)) {
     const u32 started = word(game, 0x08D740F8u);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (started != 0u) return call_address(game, 0x08C7B070u, {0x08D74100u, value}).v0;
     return 0x80420100u;
 }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B84698u, func_08B84698, Void, (Game &game)) {
 // Builds a holder with 0x08A9B748 from the data at 0x08CF6ED8 and stores what it holds in the holder at object + 0x14.
 GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<Object_08B8522C> a0)) {
     const Ptr<Object_08808608> member = address_of(a0->f14);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 local = frame.at(0u);
     func_08A9B748(game, local, 0x08CF6ED8u);
     if (member != local) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), word(game, local));
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08B85948u, func_08B85948, Word, (Game &game, Ptr<Object_08A6BF88> 
 
 // Makes a string from the bytes in [begin, end) and returns its characters; an empty range gives the shared empty string.
 GT_FUNCTION(0x08B85E00u, func_08B85E00, Word, (Game &game, Ptr<u8> begin, u32 end)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_0880D054_2> chars = 0x08D74FD0u + 0xCu;
     if (begin != end) {
         const u32 length = end - begin;

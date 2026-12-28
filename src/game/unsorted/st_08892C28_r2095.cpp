@@ -15,7 +15,7 @@ using namespace structured;
 // 0x08ABE178 and copies the indexed rows (+0x18 / +0x28 words, relative to the first) and the text blocks through 0x08ABE090.
 GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> self, u32 rows, u32 columns)) {
     constexpr u32 kFill = 0x481907FFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu},
                        {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});

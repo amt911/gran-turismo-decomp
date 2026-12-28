@@ -17,7 +17,7 @@ using namespace structured;
 // with 0x08B344E0, stores -0.05 at entry + 0x4FC and unlocks the object with 0x08B3457C. The count is read again after
 // each unlock; returns the count test's v0.
 GT_FUNCTION(0x08ACD1F8u, func_08ACD1F8, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 count = signed_of(self->f32C);
     if (count <= 0) {
         return;

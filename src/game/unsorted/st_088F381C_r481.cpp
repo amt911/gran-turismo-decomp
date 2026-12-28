@@ -70,7 +70,7 @@ GT_FUNCTION(0x088F6C78u, func_088F6C78, Word,
 // Asks 0x08905594 which of two quad edges (from `second` / `third`) is hit and writes (distance along it, wrapped
 // position or -1) to `output`, or (0, -1) on a miss. a0 = output, a1 = object, a2 = input, a3 / t0 = point rows.
 GT_FUNCTION(0x08902C00u, func_08902C00, Void, (Game &game, Ptr<Object_08902C00> output, Ptr<Object_08900DE8> object, Ptr<Object_08902C00_2> first, Ptr<Object_08902C00_3> second, Ptr<Object_08902C00_3> third)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 record = frame.at(0x48u);
 
     const u32 first_hit = func_08905594(game, record, address_of(first->f0), address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);

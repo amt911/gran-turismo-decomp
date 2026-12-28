@@ -65,7 +65,7 @@ u32 align_up(u32 value, u32 mask) { return (value + mask) & ~mask; }
 // address or 0.
 GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 size)) {
     auto &memory = game.rt.memory();
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     (void)gt_libc_page_heap_heap_lock(game, kLockObject);
     const u32 page_base_out = frame.at(0x0u);
     const u32 table_out = frame.at(0x4u);  // also the descriptor block's address, first

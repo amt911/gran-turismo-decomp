@@ -15,7 +15,7 @@ template <bool MinusY, bool MinusW>
 u32 euler_quaternion(Game &game, u32 out, float angle_x, float angle_y, float angle_z) {
     const float half = float_of(0x3F000000u);
     const float half_x = psp_mul(angle_x, half);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), half_x);
     func_08B498AC(game, frame.at(8u), frame.at(0xCu), psp_mul(angle_y, half));
     const u32 left = func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), psp_mul(angle_z, half));

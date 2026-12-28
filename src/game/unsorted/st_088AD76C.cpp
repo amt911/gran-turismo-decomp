@@ -18,7 +18,7 @@ using namespace structured;
 // values at +0x41C..+0x428, stores the largest corner distance at +0x3C4, then continues in 0x088AB45C. Argument: the object.
 GT_FUNCTION(0x088AD76Cu, func_088AD76C, Void, (Game &game, Ptr<Object_088AB45C> object)) {
     {
-        Frame frame(game, 0x40u);
+        GT_FRAME(0x40u);
         const float a = object->f41C;
         const float b = object->f428;
         const float c = object->f420;

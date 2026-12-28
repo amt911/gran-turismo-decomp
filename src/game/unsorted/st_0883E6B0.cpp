@@ -51,7 +51,7 @@ using namespace st_0883E6B0;
 
 // Fills the holder `target` with a new list of long objects, one for each of the 0x08931098() entries that has a name.
 GT_FUNCTION(0x0883E6B0u, MSpecDB_getCourseCodeList, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 holder = frame.at(0u);
     const u32 list = frame.at(4u);
     const u32 name = frame.at(8u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0883E6B0u, MSpecDB_getCourseCodeList, Word, (Game &game, u32 targe
 
 // With a positive count, builds an object from `source` (its key and the two objects at +4 / +8) and assigns it to the holder `target`.
 GT_FUNCTION(0x0883EC3Cu, MSpecDB_getRaceSpec, Void, (Game &game, u32 target, s32 count, Ptr<Object_0883EC3C_2> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 holder = frame.at(0u);
     const u64 key = func_0883B848(game, pointer_cast<Object_0883B848>(source));
@@ -91,7 +91,7 @@ GT_FUNCTION(0x0883EC3Cu, MSpecDB_getRaceSpec, Void, (Game &game, u32 target, s32
 
 // With a positive count, looks up the name given by the object in `*slot`; if found, puts its long value in the holder `target`.
 GT_FUNCTION(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 target, s32 count, Ptr<Object_0883F10C_2> slot)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
     const u32 scratch = frame.at(0u);
     const u32 holder = frame.at(4u);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 targ
 
 // With a positive count, looks up the name given by the object in `*slot`; if found, puts its integer value in the holder `target`.
 GT_FUNCTION(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u32 target, s32 count, Ptr<Object_0883F1FC_2> slot)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
     const u32 scratch = frame.at(0u);
     const u32 holder = frame.at(4u);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u3
 
 // With two or more arguments in `slots`, looks up the name from the first and puts in `target` the integer found for the second.
 GT_FUNCTION(0x0883F2E8u, MSpecDB_getPrizeInRaceSet, Void, (Game &game, u32 target, s32 count, Ptr<Object_0883F2E8_2> slots)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count < 2) return;
     const u32 scratch = frame.at(0u);
     const u32 holder = frame.at(4u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x0883F2E8u, MSpecDB_getPrizeInRaceSet, Void, (Game &game, u32 targe
 
 // From level 3 on, finds the long id for `source` (its key and the two objects at +4 / +8) and, unless -1, boxes it into `target`.
 GT_FUNCTION(0x0883F40Cu, MSpecDB_getRaceCodeFromCar, Void, (Game &game, u32 target, s32 level, Ptr<Object_0883F40C_2> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (level < 3) return;
     const u32 holder = frame.at(0u);
     const u64 key = func_0883B848(game, pointer_cast<Object_0883B848>(source));
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0883F40Cu, MSpecDB_getRaceCodeFromCar, Void, (Game &game, u32 targ
 
 // Puts in the holder `target` a new list with one string object for each maker record.
 GT_FUNCTION(0x0883FF50u, MSpecDB_getMakerLabelList, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const u32 allocator = frame.at(1u);
     const u32 name = frame.at(4u);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x0883FF50u, MSpecDB_getMakerLabelList, Word, (Game &game, u32 targe
 
 // Puts in the holder `target` a new list with one (name, number) pair for each maker record.
 GT_FUNCTION(0x088400B4u, MSpecDB_getMakerLabelListPair, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const u32 allocator = frame.at(1u);
     const u32 number = frame.at(4u);

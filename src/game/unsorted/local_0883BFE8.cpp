@@ -38,7 +38,7 @@ static u32 move_holder(Game &game, u32 out, u32 temporary) {
 // For count > 0: asks the object in `slot` (virtual +0x4C) for a text built over a default in a 0x100-byte buffer, and gives
 // `out` a 64-bit integer object made from what 0x08930170 reads in it. Arguments: out holder, count, object slot.
 GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, u32 count, Ptr<Object_0883BFE8_2> slot)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     if (static_cast<s32>(count) <= 0) return 0x08C90000u;
     const u32 holder = frame.at(0u);
     const u32 buffer = frame.at(4u);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, 
 // 0x0897BB18 and 0x0897851C, then clear the bitmap range [object->+0x74:bit at +0x78, object->+0x7C:bit at +0x80),
 // rewriting each word per bit; return 1 << the final bit index.
 GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put8(game, self + 0x88u, 1u);
     const Ptr<Object_08809BB0_1> first = func_08977260(game, pointer_cast<Object_08977260>(self));
     func_089B17B8(game, first);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> 
 // 0x089EFA48 (a0 = object): stores the two vtables, destroys the members at +0x244 and +0x240, releases the strings at
 // +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
 GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<Object_089EDA30> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CBF080u;
     self->f38 = 0x08CBF2BCu;
     gt_core_holder_destroy(game, self + 0x244u);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<Object_089EDA30> 
 // 0x08B10A7C (a0 = a tree owner, a1 = the keyed object): walks the list at a0+0x58 while the key at a1+0xF0/+0xF4 sorts
 // after a node's signed range, then resets a1+4, sets its +0xA4 word to 2, inserts it, reads it back and tail-calls 0x08B28C74(a0+0x64).
 GT_FUNCTION(0x08B10A7Cu, func_08B10A7C, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> keyed)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B10A7C_list> list = self + 0x58u;
     const u32 key_low = word(game, keyed + 0xF0u);
     const u32 key_high = word(game, keyed + 0xF4u);

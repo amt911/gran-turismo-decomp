@@ -61,7 +61,7 @@ static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u3
     const u32 out = a0;
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (argc <= 0) return;
     const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
     const u32 holder = frame.at(0x10u);
@@ -95,7 +95,7 @@ static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u3
 GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSession, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc < 2) return;
     const u32 holder = frame.at(4u);
     const Ptr<Object_0885E4D0> target = context_value_009(game.rt, game.ctx, holder, context);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSessio
 GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc < 2) return;
     const u32 holder = frame.at(4u);
     const Ptr<Object_0885E4D0> target = context_value_009(game.rt, game.ctx, holder, context);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (G
 GT_FUNCTION(0x0882BD10u, MOrganizer_setSceneQualityInRaceNoCrowd, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argc <= 0) return;
     const u32 holder = frame.at(0u);
     const Ptr<Object_0882BD10_owner> owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, holder, context));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32
     const u32 out = a0;
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc <= 0) return;
     const u32 holder = frame.at(4u);
     const Ptr<Object_0885E65C> owner = context_value_009(game.rt, game.ctx, holder, context);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 a0, u32 a1
     const u32 out = a0;
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc <= 0) return;
     const u32 holder = frame.at(8u);
     const Ptr<Object_08860FD8> owner = context_value_009(game.rt, game.ctx, holder, context);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, 
     const u32 out = a0;
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argc > 0) {
         const u32 holder = frame.at(8u);
         const u32 owner = context_value_009(game.rt, game.ctx, holder, context);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, 
 GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game, u32 a0, u32 a1)) {
     const u32 out = a0;
     const u32 context = a1;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 holder = frame.at(4u);
     const Ptr<Object_0885E710> owner = context_value_009(game.rt, game.ctx, holder, context);
     gt_core_holder_destroy(game, holder);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u
     const u32 out = a0;
     const u32 context = a1;
     const u32 args = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc <= 0) return;
     const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
     const u32 holder = frame.at(4u);

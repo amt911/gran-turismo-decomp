@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B702B4u, func_08B702B4, DoubleWord, (Game &, u32 a0, u32 a1, u32
 
 // func_08B708C4: u64 remainder, dividend = a1:a0, divisor = a3:a2; v0 = low word, v1 = high word.
 GT_FUNCTION(0x08B708C4u, func_08B708C4, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 dividend = (static_cast<u64>(a1) << 32) | a0;
     const u64 divisor = (static_cast<u64>(a3) << 32) | a2;
     const u64 remainder = dividend % divisor;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B708C4u, func_08B708C4, DoubleWord, (Game &game, u32 a0, u32 a1,
 // func_08B70F28(f12): func_08B71F2C(&x, &out) fills out[0..4] from the float x (kept on the stack); func_08B71E98(out[0], out[1], out[2], a3,
 // out[3] << 30, out[3] >> 2) follows. v0 / v1 = its 64-bit result (callers read v1).
 GT_FUNCTION(0x08B70F28u, func_08B70F28, DoubleWord, (Game &game, float f0)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(0u), std::bit_cast<u32>(f0));
     (void)func_08B71F2C(game, frame.at(0u), frame.at(4u));
     const u32 t0 = word(game, frame.at(0x10u));
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B70F28u, func_08B70F28, DoubleWord, (Game &game, float f0)) {
 // libgcc's soft-float double multiply. The two doubles (low and high words) are unpacked by func_08B72314 into {class, sign,
 // exponent, fraction} records; special classes are packed back at once, else the 64 x 64-bit product is normalised, rounded and packed.
 GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 a = frame.at(0x10u);
     const u32 b = frame.at(0x28u);
     const u32 result = frame.at(0x40u);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
 // record; y of class 2 turns x into class 4. Otherwise the signs are xored, the exponents subtracted and the 64-bit
 // mantissas divided by 0x3C shift-and-subtract steps, with the round-to-even fix on the low byte (0x80) at the end.
 GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 x = frame.at(0x10u);
     const u32 y = frame.at(0x28u);
     put(game, frame.at(0u), a0);
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 a0, u32 a1,
 }
 
 GT_FUNCTION(0x08B71980u, func_08B71980, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 first = frame.at(0x10u);
     const u32 second = frame.at(0x28u);
     put(game, frame.at(0u), a0);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08B71980u, func_08B71980, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 GT_FUNCTION(0x08B71A08u, func_08B71A08, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 first = frame.at(0x10u);
     const u32 second = frame.at(0x28u);
     put(game, frame.at(0u), a0);
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08B71A08u, func_08B71A08, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 GT_FUNCTION(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 first = frame.at(0x10u);
     const u32 second = frame.at(0x28u);
     put(game, frame.at(0u), a0);
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 first = frame.at(0x10u);
     const u32 second = frame.at(0x28u);
     put(game, frame.at(0u), a0);
@@ -316,7 +316,7 @@ GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<Object_08808608> 
 // a3 = out[7] << 2 | out[6] >> 30 | t0 and t0 = whether the low 30 bits of out[6] are non-zero. v0 / v1 / f0 = its own: the float comes
 // back in $f0 (func_08B72564 ends every path with `mtc1 $a2, $f0`), so callers (func_08B71EC8(func_08B77BF4(text)) in hot_batch_94) read f0, not v0.
 GT_FUNCTION(0x08B71EC8u, func_08B71EC8, Float, (Game &game, u32 a0_given, u32 a1_given)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(0u), a0_given);
     put(game, frame.at(4u), a1_given);
     (void)func_08B72314(game, frame.at(0u), frame.at(8u));
@@ -396,7 +396,7 @@ GT_FUNCTION(0x08B726FCu, func_08B726FC, Word, (Game &game, Ptr<Object_08B63574_1
 // the 0 / 0x10 groups, a tail call for 0x20 / 0x40 / 0x30, and a 0x08B77B04 tick before the 0x60 /
 // 0x70 default (which tail-calls 0x08B726FC).
 GT_FUNCTION(0x08B72704u, func_08B72704, Word, (Game &game, u32 a0, Ptr<Object_08B63574_1> argument_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 code = a0 & 0xFFu;
     if (code == 0xFFu) { return 0u;  }
     const u32 group = code & 0x70u;
@@ -452,7 +452,7 @@ GT_FUNCTION(0x08B72A24u, func_08B72A24, Word, (Game &game, Ptr<Object_08B72A24> 
 // 0x08B72A2C: 0x08B7721C(a0 - 1, &out) fills the word at sp + 8; the function returns 0 when that call returned 0
 // and the filled word otherwise (the asm's `movz v1, zero, v0`).
 GT_FUNCTION(0x08B72A2Cu, func_08B72A2C, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 found = func_08B7721C(game, a0 - 1u, frame.at(0x0u));
     const u32 out = word(game, frame.at(0x8u));
     return found == 0u ? 0u : out;
@@ -470,7 +470,7 @@ GT_FUNCTION(0x08B72A58u, func_08B72A58, Void, (Game &game)) {
 // Command parser: clears the 0x9C8-byte `out`, takes record (index - 1) of `self`, reads the varints after its text, runs the
 // L / R / P command loop and applies the result. Returns 0, or 3 / 5 on the early outs.
 GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1> self, Ptr<Object_08B73410_3> out)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     gt_libc_memset(game, pointer_cast<u8>(out), 0u, 0x9C8u);
     const u32 index = self->f4D0;
     self->f4E4 = 0u;

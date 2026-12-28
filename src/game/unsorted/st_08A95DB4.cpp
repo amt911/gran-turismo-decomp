@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A983C4u, func_08A983C4, Word, (Game &game)) {
 // Mode-1 guard (mode = a2): fetches a holder into the frame with 0x08A98674, then with its object (value) and `second` (a3)
 // runs 0x08A9ABA0, checks a null object, and destroys the holder; other modes do nothing and return 1 in v0.
 GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC_3> a1, u32 mode, Ptr<Object_08A9ABA0_1> second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 1u) {
         func_08A98674(game, frame.at(0u), a1);
         const Ptr<Object_08A9ABA0> value = word(game, frame.at(0u));
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC
 // Sets element `i` of the vector at this+0x14 to *value (growing it with 0x08A9AF28 when out of range); a different slot
 // is reset through guest::holder_reset.
 GT_FUNCTION(0x08A9AFD4u, func_08A9AFD4, Word, (Game &game, Ptr<Object_08A987EC> self, u32 index, Ptr<Object_08A9AFD4_2> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<u32> base = self->f14.f0[0u];
     const s32 count = signed_of(self->f14.f0[1u] - base) >> 2;
     if (!(index < static_cast<u32>(count))) {
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A9B8D0u, func_08A9B8D0, Word, (Game &game)) {
 // +0x24, 0x08A76AB4 on the four +0x34..+0x40 nodes, table 0x08D74FDC+0xC at +0x44/+0x48, 0x08B28DCC on +0x4C, 0x08A98A70 on
 // +0x74/+0x78, byte 0 at +0x7C.
 GT_FUNCTION(0x08A9DBE0u, func_08A9DBE0, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = 0x08CD48C0u;
     const Ptr<Object_08C301B0> head = address_of(self->fC);

@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> 
     u32 result = 0u;
     const bool flagged = (a3 & 0xFFu) != 0u;
     const bool word_at_four = a4 != 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDC170u;
     self->f4 = word_at_four ? 1u : 0u;
     if (pointer == 0u) {
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B6A844u, func_08B6A844, Float, (Game &game, float y, float x)) {
     constexpr u32 kNegativeZero = 0x08CB6378u;
     constexpr u32 kHalfPiAlt = 0x08CB637Cu;
     constexpr u32 kPiLow = 0x08CB6380u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 y_bits = bits_of(y);
     const u32 x_bits = bits_of(x);
     const u32 ay = y_bits & ~0x80000000u;

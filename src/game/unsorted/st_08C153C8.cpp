@@ -41,7 +41,7 @@ using namespace st_08C153C8;
 
 // Two bound member calls in a row (getter at +0x14/+0x18, then a method at +0x1C/+0x20 on what it returned).
 static u32 bound_pair_201(Game &game, u32 binding, u32 base) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 adjustment = word(game, binding + 0x18u);
     const u32 offset = word(game, binding + 0x14u);
     const u32 object = base + static_cast<u32>(signed_of(adjustment) >> 1);
@@ -57,7 +57,7 @@ static u32 bound_pair_201(Game &game, u32 binding, u32 base) {
 // Erases the nodes [first, last) of a tree keyed by shared strings (a0 = tree, a1 = first, a2 = last); the whole
 // range is dropped at once with `clear_function`.
 static void erase_range_201(Game &game, u32 tree, u32 first, u32 last, u32 clear_function) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 header = tree + 4u;
     const u32 leftmost = word(game, tree + 0xCu);
     if (leftmost == first && last == header) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C153C8u, func_08C153C8, Word, (Game &game, Ptr<Object_08C153C8> 
 
 // Bound getter of a1 applied to a2, then the bound method of a1 on that result, writing into a0; returns a0.
 GT_FUNCTION(0x08C159E4u, func_08C159E4, Word, (Game &game, u32 output, Ptr<Object_08C159E4_1> binding, u32 base)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 adjustment = binding->f18;
     const u32 object = base + static_cast<u32>(signed_of(adjustment) >> 1);
     const u32 offset = binding->f14;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08C159E4u, func_08C159E4, Word, (Game &game, u32 output, Ptr<Objec
 
 // Builds a 0x24-byte object from the name source a1/a2/a3 and the pairs at a2 and t0, and hands it to a0 through a holder.
 GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, Ptr<Object_08C15B68_2> range, u32 extra, Ptr<Object_08C15B68_4> pair)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 name = frame.at(8u);
     const u32 holder = frame.at(4u);
     const u32 first = range->f0;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08C15FE4u, func_08C15FE4, Word, (Game &game, Ptr<Object_08C15FE4> 
 // Makes a string of a0 copies of the character a1 (a0 = 0 gives the shared empty one); returns its characters.
 GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 a1)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<u8> characters = 0x08D74FD0u + 0xCu;
     if (length != 0u) {
         const Ptr<Object_08C19348_rep> rep = func_08B8543C(game, length, 0u);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 a1)) 
 
 // Inserts the shared value at a2 before position a1 in the vector a0 (begin, end, capacity) of 4-byte holders.
 GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> vector, u32 position, Ptr<Object_08808608> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 end = vector->f4;
     const u32 capacity = vector->f8;
     if (end != capacity) {
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08C1D980u, func_08C1D980, Word, (Game &game, Ptr<Object_08C153C8> 
 // Takes one step of a0: stores at +4 what the source object at +8 gives for index +0x10 (when the byte at +0xC is set,
 // as the second element of a new pair whose first is the index); increments and returns the index.
 GT_FUNCTION(0x08C1E634u, func_08C1E634, Word, (Game &game, Ptr<Object_08C1E594> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08808608> result = address_of(self->f4);
     if (u8_at(game, self + 0xCu) != 0u) {
         const u32 pair = frame.at(0xCu);

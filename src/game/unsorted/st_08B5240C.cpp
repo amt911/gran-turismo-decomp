@@ -47,7 +47,7 @@ using namespace st_08B5240C;
 // Writes into the display list at *self the address `value` (when not zero; also kept at self+0x44), then one command pair
 // per buffer of self (1 to 8) pointing at consecutive parts of `cursor`, each sized from the format kind at self+0x24.
 GT_FUNCTION(0x08B5240Cu, func_08B5240C, Void, (Game &game, Ptr<Object_08AF6D2C_1> self, u32 cursor, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 list = self->f0;
     if (list == 0u) return;
     put(game, self + 0x44u, value);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B52730u, func_08B52730, Void, (Game &game, Ptr<Object_08B52730> 
 // to 64 (times 4 for format 3, 2 otherwise), then two filter/wrap style settings (5 and 6).
 GT_FUNCTION(0x08B52A64u, func_08B52A64, Void, (Game &game, Ptr<Object_08B52A64> texture, Ptr<Object_08AFA3F0> list)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B54808(game, pointer_cast<Object_08AF6D2C_1>(list));
         const u32 format = texture->f4;
         const u32 width = (texture->f8 + 0x3Fu) & ~0x3Fu;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B52A64u, func_08B52A64, Void, (Game &game, Ptr<Object_08B52A64> 
 // 24 bits an offset into the block at *self, where a command pair is written from the entry's value (list, scale, factor,
 // index_base and stride are the sources the kinds use).
 GT_FUNCTION(0x08B53258u, func_08B53258, Void, (Game &game, Ptr<Object_08B53258> self, Ptr<Object_08B531B4> list, Ptr<Object_08B52730> scale, u32 factor, Ptr<Object_08AF6D2C_1> index_base, u32 stride)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (self->fC == 0u) return;
     bool referenced = false;
     for (u32 index = 0u; index < u32(self->fC); ++index) {
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B53258u, func_08B53258, Void, (Game &game, Ptr<Object_08B53258> 
 // Initialises `self` from `source`: replaces *self by what 0x08B53210 makes of it, copies the source into self+4, patches
 // the entries with no sources (0x08B53258) and clears self+0x10.
 GT_FUNCTION(0x08B53528u, func_08B53528, Void, (Game &game, Ptr<Object_08B53258> self, u32 source, u32 a2, u32 a3, u32 a4)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = func_08B53210(game, self->f0, source, a2, a3, a4);
     self->f0 = block;
     func_08C53CDC(game, source, address_of(self->f4));
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B53528u, func_08B53528, Void, (Game &game, Ptr<Object_08B53258> 
 // merges used blocks that touch each other, keeping them sorted by address in a table on the stack. Returns the number
 // released.
 GT_FUNCTION(0x08B54A64u, func_08B54A64, Void, (Game &game, Ptr<Object_08B54810> pool, u32 limit)) {
-    Frame frame(game, 0x820u);
+    GT_FRAME(0x820u);
     u32 released = 0u;
     for (s32 index = 0; index < signed_of(pool->f10.f0); ++index) {
         const Ptr<Object_08B54A64_entry> entry = pool + 0x10u + static_cast<u32>(index) * 0x1Cu;
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08B55378u, func_08B55378, Void, (Game &game, u32 a0, u32 a1, u32 a
     const u32 third = (a4 & 0xFFFFu) | (a5 << 16);
     const u32 fourth = (a6 & 0xFFFFu) | (a7 << 16);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B59118(game, 0x08D6CE00u, 0xBFDu);
     }
     func_08B552EC(game, 0x08D6CE00u, first, second, third, fourth);

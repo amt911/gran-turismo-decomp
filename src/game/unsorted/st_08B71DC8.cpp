@@ -50,7 +50,7 @@ using namespace st_08B71DC8;
 // Converts the double (low, high) to a 32-bit integer, saturating. 0x08B72314 unpacks it into class, sign, exponent and
 // a 64-bit mantissa; classes below 3 and negative exponents give 0.
 GT_FUNCTION(0x08B71DC8u, func_08B71DC8, Word, (Game &game, u32 low, u32 high)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(0u), low);
     put(game, frame.at(4u), high);
     func_08B72314(game, frame.at(0u), frame.at(8u));
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B71F2Cu, func_08B71F2C, Void, (Game &game, Ptr<Object_08B71F2C> 
 // Compares the keys that 0x08B75DA0 reads from two entries (`left` + 8, `right` + 8) under the sequence selected by
 // bits 3-10 of self+0x10: 1 when the right key is below the left one, -1 when above, 0 when equal.
 GT_FUNCTION(0x08B760A8u, func_08B760A8, Word, (Game &game, Ptr<Object_08B760A8> self, Ptr<Object_08B760A8_1> left, Ptr<Object_08B760A8_2> right)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 column = func_08B75EDC(game, bit_field(self->f10, 3u, 8u), self);
     func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(left->f8), frame.at(0u));
     func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(right->f8), frame.at(4u));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08B760A8u, func_08B760A8, Word, (Game &game, Ptr<Object_08B760A8> 
 GT_FUNCTION(0x08B76910u, func_08B76910, Void, (Game &game, u32 object)) {
     u32 block;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         block = static_cast<u32>(gt_libc_malloc(game, 0x18u));
     }
     func_08B76904(game, object, block);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B76910u, func_08B76910, Void, (Game &game, u32 object)) {
 // Converts the codes `code` and `mode` through their selectors and passes them with the sign-extended 64-bit `value`
 // to 0x08C7A880; a negative converted code answers -9.
 GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, u32 mode)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     // What a1 holds during all the calls.
     const u32 second = code == 1u ? value : 2u;
     if (const u32 converter = selector_converter_427(code); converter != 0u) {
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, 
 // Appends `value` to the thread record's block list with interrupts suspended; a full block (0x20 entries) gets a new
 // one in front. Returns 0, or -1 when the new block cannot be allocated.
 GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 interrupts = call_address(game, 0x08C7A888u, {value}).v0;
     const Ptr<Object_08B77B1C_record> record = func_08B79E68(game);
     Ptr<Object_08B77B1C_block> block = record->f148;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
 // Makes a record for `object`: 0x08B785BC(object, name, &flags) gives its index and 0x08B784B0 the record, which gets
 // the index (bit 8 when flag 8 is set), `id` and four method pointers. Returns the record or 0.
 GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 id, Ptr<Object_08B77F84_2> name)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 index = func_08B785BC(game, object, name, frame.at(0u));
     if (index == 0u) {
         return 0u;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 
 // Opens an entry of `object`: flags from 0x08B785BC, an entry from 0x08B784B0, a handle from 0x08B7A2C8 (mode 0x1B6);
 // flag 0x100 also runs 0x08B789A4. Returns the entry, or 0 when any step fails.
 GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, Ptr<Object_08B7865C> object, u32 path, Ptr<Object_08B77F84_2> name)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 flags = func_08B785BC(game, address_of(object->f0), name, frame.at(0u));
     if (flags == 0u) {
         return 0u;

@@ -24,7 +24,7 @@ using namespace structured;
 GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result, u32 a2, u32 a3)) {
     const u32 want_named = a2 & 0xFFu;
     const bool exclude_named = (a3 & 0xFFu) != 0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 filler = frame.at(0u);
     const u32 array = frame.at(4u);
     const u32 entry = frame.at(8u);

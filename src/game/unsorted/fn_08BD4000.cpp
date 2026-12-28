@@ -26,7 +26,7 @@ using namespace structured;
 // The delay slots: s3 (= the answer of func_08AF296C) before func_08BD3210's result is dropped, s0 = this[4] before the call of func_089099A0 (k), s7 = s0[0] on both paths of the k == 1 test, s1 = func_08909A28's answer before func_08909A38.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, self + 0x20u) == 1u) {`; `if (kind != 0u) {`; `if (kind == 1u) {`; `} else {`; `for (u32 i = 0u; i < 5u; ++i) put(rt, frame.at(0x34u + 4u * i), word(rt, frame.at(0x50u + 4u * i)));`; `if (kind == 0u) return;`; `if (call_set(rt, ctx, 0x089099A0u, {sub}) == 1u) {`
 GT_FUNCTION(0x08BD4270u, func_08BD4270, Void, (Game &game, Ptr<Object_08BD343C> self, Ptr<Object_08AF1068_1> arg)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<Object_089099A0> sub = address_of(self->fC);
     func_08909B00(game, sub, arg);
     const u32 chosen = func_08BD2DC4(game, arg, static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, self + 0x24u)))));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08BD4270u, func_08BD4270, Void, (Game &game, Ptr<Object_08BD343C> 
 // gives the float for 0x08AF2978(context, record); other -> 0x08909A28/0x08909A38 and 0x08BD32F8 build a 20-byte result at sp+0x40
 // (arguments context, record, ..., at sp+0x10) that is copied to sp+0x24.
 GT_FUNCTION(0x08BD44C4u, func_08BD44C4, Word, (Game &game, Ptr<Object_08BD343C> record, Ptr<Object_08909B30_1> context)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_089099A0> lock = address_of(record->fC);
     func_08909B30(game, lock, context);
     const u32 kind = record->f20;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08BD44C4u, func_08BD44C4, Word, (Game &game, Ptr<Object_08BD343C> 
 // func_08AF10C4(block, func_08BD2EB4(self, &index) or self); then func_08AF1124(block) and
 // func_08AF1068(block, target, !func_08AF29C4(target)).
 GT_FUNCTION(0x08BD4724u, func_08BD4724, Void, (Game &game, Ptr<Object_08BD2DF4> self, Ptr<Object_08AF1068_1> target)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 code = func_08BD2DC4(game, target, static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, self + 0x14u)))));
     if (self->f10 != 1u) {
         const u32 index = self->fC;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08BD4724u, func_08BD4724, Void, (Game &game, Ptr<Object_08BD2DF4> 
 // one record. v0 = the last call's answer (the table span when the loop is empty).
 GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, Ptr<Object_08BD2DF4> self, Ptr<Object_08909B30_1> argument_value)) {
     u32 result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 kind = self->f10;
     if (kind == 3u) {
         return func_08AF2978(game, argument_value, self, self->f18);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, Ptr<Object_08BD2DF4> 
 
 // Releases the holder at self+0x10, then stores the base vtable 0x08CBF488 at self and returns it.
 GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, Ptr<Object_08BD3608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BD5108_holder> holder = self->f10;
     self->f0 = 0x08CC5570u;
     func_08B34888(game, address_of(holder->f0));

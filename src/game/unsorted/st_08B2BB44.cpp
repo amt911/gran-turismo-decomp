@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B2BB44u, func_08B2BB44, Void, (Game &game, Ptr<Object_08B2B918> 
 
 // Calls 0x08C7A930(0x08CB5490, (a1 & 0xFF) ^ 1, a0, 0) and returns the result clamped to at least 0 (v1 = 0).
 GT_FUNCTION(0x08B2F17Cu, func_08B2F17C, Word, (Game &game, u32 value, u32 flag)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = call_address(game, 0x08C7A930u, {0x08CB5490u, (flag & 0xFFu) ^ 1u, value, 0u}).v0;
     return signed_of(result) < 0 ? 0u : result;
 }
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B2F17Cu, func_08B2F17C, Word, (Game &game, u32 value, u32 flag))
 // +8 and +0xC are zero), fills its header from the 6-byte record at a1 and the index+1, runs 0x08C7AF00 into a stack
 // buffer and, when non-negative, copies 0x80 bytes to the slot's data through 0x08B7C830. v0 = unlock result.
 GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2F5D0_1> record)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const u32 lock = self + 0x8FCu;
     gt_libc_page_heap_heap_lock(game, lock);
     for (u32 index = 0u; index < 15u; ++index) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> 
 // inits self+0x964C (0x08B2F1B4) and calls 0x08B35238(0), then tail-calls 0x08B28DC4(self+0x8FC).
 GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDA720u;
         put(game, 0x08D69160u, 0u);
         const u32 lock = func_08B35214(game);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> 
 // unlock, 0x08B28DC4(self+0x8FC)), then tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDA720u;
         put(game, 0x08D69160u, 0u);
         const u32 lock = func_08B35214(game);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, Ptr<Object_08B2F1EC> 
 // succeeds and 0x08C7AE70(pool+0x1000) is non-negative, sets the byte and returns 1; on that last failure stores
 // 0x08B2F17C's result at 0x08D69164. Any failure returns 0.
 GT_FUNCTION(0x08B30000u, func_08B30000, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 pool)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (object->f4 != 0u) {
         return 1u;
     }

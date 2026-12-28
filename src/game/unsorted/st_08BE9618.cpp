@@ -13,7 +13,7 @@ using namespace structured;
 // Scales the float the first callee (0x0896A35C) writes at the scratch slot: f12 is kept at frame+0x10 and the callee gets
 // (self, 0, 0, scratch, 0); then frame+0x10 = scratch * -0.5 + f12 goes to 0x0896A9C4 as (self, &frame+0x10, 0, 0, 0).
 GT_FUNCTION(0x08BE9618u, func_08BE9618, Void, (Game &game, u32 self, float input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 scratch = frame.at(0u);
     const u32 value = frame.at(0x10u);
     put_float(game, value, input);

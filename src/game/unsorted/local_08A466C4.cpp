@@ -17,7 +17,7 @@ namespace {
 // func_0885A6BC, func_0885AEF0, func_08A466C4: build a 0x38-byte entry for a type name, link it, then walk a 3-entry
 // table of (object, callback) pairs and release the list head.
 u32 walk_table_entries(Game &game, u32 owner, u32 type_name, u32 table_begin, u32 table_end, u32 error_text) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
     func_08A69B3C(game, sp, type_name);
     const u32 entry = func_08A5BC20(game, 0x38u, 4u);

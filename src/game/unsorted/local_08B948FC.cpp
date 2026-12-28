@@ -18,7 +18,7 @@ namespace {
 // negative one inserts through `link(this, 0, anchor, a1)` and answers v1 = 1. The anchor is the last node visited (or
 // this+4 when the tree is empty), and it only asks 0x08B5F174 for a node when it is not the end word at this+0xC.
 u64 tree_lookup(Game &game, u32 self, u32 holder, u32 link) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 node = word(game, self + 8u);
     u32 anchor = self + 4u;
     bool negative = false;

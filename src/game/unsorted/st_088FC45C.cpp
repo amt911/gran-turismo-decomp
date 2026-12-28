@@ -45,7 +45,7 @@ GT_FUNCTION(0x088FDA54u, func_088FDA54, Word, (Game &game, Ptr<Object_088FDA54> 
 // (self): after 0x088FE308, 0x08963418 makes two {value, block} pairs from {0x03200000, 0x05A00000}; they are assigned to
 // the holders at +0x10 and +0x18 of the object at self+0, and the byte self+0xB is set. Returns 1.
 GT_FUNCTION(0x088FED3Cu, func_088FED3C, Word, (Game &game, Ptr<Object_088CEF14_4> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_088FE308(game, self);
     const Ptr<Object_08898918_1> object = self->f0;
     const u32 request = frame.at(0u);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088FED3Cu, func_088FED3C, Word, (Game &game, Ptr<Object_088CEF14_4
 // callback(entry, argument) for every entry of the node whose two points are not beyond the same side of the area.
 GT_FUNCTION(0x089012D4u, func_089012D4, Void,
             (Game &game, Ptr<Object_08900DE8> tree, Ptr<Object_088FACE8_1> reference, u32 callback, Ptr<Object_088AB42C> callback_argument, float left, float top, float right, float bottom)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (callback == 0u) return;
     const s32 sign = signed_of(reference->f4);
     if (sign < 0) return;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089012D4u, func_089012D4, Void,
 // (object): when the object has moved (word +4 holds its old address), shifts its fifteen pointers at +0x48..+0xB8 by the
 // distance and relocates the elements of the three lists (counts at +0x44, +0x8C, +0xB4).
 GT_FUNCTION(0x0890153Cu, func_0890153C, Void, (Game &game, Ptr<Object_0890153C> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0890153C> old_address = object->f4;
     const u32 delta = object - old_address;
     if (delta == 0u) return;

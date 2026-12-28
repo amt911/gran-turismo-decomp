@@ -66,7 +66,7 @@ using namespace st_08BC3CE8_r549;
 // Allocates a 0x14-byte holder (vtable 0x08CC4D00) copying the three words and byte at source (a2), swaps it into *slot (a1),
 // and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
 GT_FUNCTION(0x08BC3CE8u, func_08BC3CE8, Word, (Game &game, u32, Ptr<Object_08BC3CE8_1> slot, Ptr<Object_08BC3CE8_2> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBE560> object = static_cast<u32>(func_08B62344(game, 0x14u));
     object->f0 = 0x08CC4D00u;
     const u32 first = source->f0;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08BC3CE8u, func_08BC3CE8, Word, (Game &game, u32, Ptr<Object_08BC3
 // Allocates a 0x14-byte holder (vtable 0x08CC4458) copying the four words at source (a2), swaps it into *slot (a1),
 // and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
 GT_FUNCTION(0x08BC3F18u, func_08BC3F18, Word, (Game &game, u32, Ptr<Object_08BC3F18_1> slot, Ptr<Object_08BC3F18_2> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBE628> object = static_cast<u32>(func_08B62344(game, 0x14u));
     object->f0 = 0x08CC4458u;
     const u32 first = source->f0;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
     const Ptr<Object_08BBCFA0> pair = a1;
     const u32 key = a2;
     const u32 pool_argument = a4;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (pair->f0 == 0u) {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
 // Constructs `count` (a1) records of 0x1C bytes at `records` (a0) as copies of the record at `source` (a2): the word at +0,
 // then the two vectors of 2-byte elements at +4 (copied with 0x08BDD8D8) and +0x10 (0x08BDD910). A null record is skipped.
 GT_FUNCTION(0x08BDE2F0u, func_08BDE2F0, Void, (Game &game, Ptr<Object_08BDE18C_2> records, u32 count, Ptr<u32> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), count);
     if (count == 0u) return;
     Ptr<Object_08BDE18C_2> record = records;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08BDE2F0u, func_08BDE2F0, Void, (Game &game, Ptr<Object_08BDE18C_2
 GT_FUNCTION(0x08BE81A0u, func_08BE81A0, Word, (Game &game, Ptr<Object_08A04C14> self, u32 index)) {
     const Ptr<Object_08BE6244> container = address_of(self->fA8);
     const u32 vtable = 0x08CCFF88u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 temporary = frame.at(0u);
     func_089D76A8(game, temporary);
     const Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(container->f0);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08BE81A0u, func_08BE81A0, Word, (Game &game, Ptr<Object_08A04C14> 
 
 // Calls 0x08969B98 with the second argument (a1) as its first argument and self (a0), self+4 and two zeros after it, then returns self.
 GT_FUNCTION(0x08BE9218u, func_08BE9218, Word, (Game &game, Ptr<Object_08BE9218> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08969B98(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
     return self;
 }

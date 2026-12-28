@@ -50,7 +50,7 @@ using namespace st_08970C6C;
 // Has `reader` fill a temporary string through its virtual +8, hands the string to 0x08965DF8 with `kind`, and marks the
 // object (bit 5 of +0xE4); the nibble at bits 4-7 of +0xE0 is set to 0xF while that mark is still clear.
 static u32 load_text_341(Game &game, u32 object, u32 reader, u32 kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 empty_text = 0x08D74FD0u + 0xCu;
     if ((word(game, object + 0xE4u) & 0x20u) == 0u) {
         put(game, object + 0xE0u, with_bit_field(word(game, object + 0xE0u), 0xFu, 4u, 4u));
@@ -72,7 +72,7 @@ static u32 load_text_341(Game &game, u32 object, u32 reader, u32 kind) {
 
 // Has `reader` write a boolean through its virtual +8 and stores it in bit `position` of the word at object + 0xE0.
 static u32 load_flag_341(Game &game, u32 object, u32 reader, unsigned position) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 flag = frame.at(1u);
     const u32 vtable = word(game, reader);
     put(game, frame.at(8u), 0x08D74FD0u + 0xCu);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089729F4u, func_089729F4, Word, (Game &game, Ptr<Object_089729F4> 
 
 // Has the reader (second argument) fill a temporary string through its virtual +8 and drops it again.
 GT_FUNCTION(0x08972B68u, func_08972B68, Void, (Game &game, u32, Ptr<Object_08972B68_1> reader)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 vtable = reader->f0;
     put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08972B68u, func_08972B68, Void, (Game &game, u32, Ptr<Object_08972
 // Has the reader (second argument) fill a four-word value through its virtual +8 and gives it to 0x08969064 of the owner
 // (first argument).
 GT_FUNCTION(0x089735A0u, func_089735A0, Word, (Game &game, Ptr<Object_08969064> owner, u32 reader)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 value = frame.at(4u);
     put(game, frame.at(0x18u), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089739ECu, func_089739EC, Word, (Game &game, Ptr<Object_089729F4> 
 // Set-up of the object (first argument): builds a name for its virtual +0x108, replaces the weakly held object at +0x38
 // with the one from 0x08A76A94, and registers three entries on itself.
 GT_FUNCTION(0x08974180u, func_08974180, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 method = self->f0->f108;
     func_08B85EB8(game, name, 0x08CA2BF0u, frame.at(1u));
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0897756Cu, func_0897756C, Word, (Game &game, Ptr<Object_089771F4> 
 // With 4 or more arguments (third argument; the four holders are at the fourth), reads a float from each and passes them
 // to 0x089772E0 of the target that 0x08978000 looks up.
 GT_FUNCTION(0x08978248u, MUpdateContext_setProjectionArea, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_08978248_3> values)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08978000(game, frame.at(0u), source);
     const Ptr<Object_089772E0> target = word(game, frame.at(0u));
     if (count >= 4) {
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08978248u, MUpdateContext_setProjectionArea, Word, (Game &game, u3
 // Calls virtual +0x138 of the target that 0x08978000 looks up, with the integer from the first value (virtual +0x3C) and
 // three floats from the next ones (1.0 where `count`, the third argument, has none).
 GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_0897837C_3> values)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 number = 0u;
     if (count > 0) {
         const u32 object = values->f0;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 
 GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> self)) {
     u32 result = 0u;
     const Ptr<Object_08978950_bits> bits = self + 0x74u;  // begin, +4 its bit, +8 finish, +0xC its bit, +0x10 end of storage
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 free_bits = (bits->f10 - bits->f0) * 8u - bits->f4;
     if (free_bits < 0x20u) {
         const Ptr<Object_08978950_destination> fresh = func_08A5BC20(game, 4u, 4u);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
 // Script accessor for the halfword at +0x174 of the target that 0x08978000 looks up from the second argument: mode (third)
 // 0 puts it as a new integer object into the holder (first), mode 1 sets it from the value at the fourth.
 GT_FUNCTION(0x08978F6Cu, func_08978F6C, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08978F6C_3> values)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(4u);
     if (mode == 0u) {
         func_08978000(game, holder, source);

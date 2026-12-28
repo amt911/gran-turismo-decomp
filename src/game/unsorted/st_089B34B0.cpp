@@ -49,7 +49,7 @@ using namespace st_089B34B0;
 
 // Calls 0x08BFD1D0(node, flag byte) on every node of the list at object + 0xF4 (next link at node + 0x54).
 GT_FUNCTION(0x089B34B0u, func_089B34B0, Void, (Game &game, Ptr<Object_089B34B0> object, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flag = a1 & 0xFFu;
     for (Ptr<Object_08BFD1D0> node = object->fF4; node != 0u; node = node->f54) {
         func_08BFD1D0(game, node, flag);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089B34B0u, func_089B34B0, Void, (Game &game, Ptr<Object_089B34B0> 
 // Initialiser of the object: its virtual +0x108 receives a name string, a new child replaces the one at +0x38 and four
 // callbacks are registered on the object.
 GT_FUNCTION(0x089B3BB0u, func_089B3BB0, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, name, 0x08CA567Cu, frame.at(1u));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089B3BB0u, func_089B3BB0, Word, (Game &game, Ptr<Object_08808D54> 
 // Constructor of the object: base constructor, the two vtables, an empty string at +0x118, the members at +0x11C and
 // +0x120, then flag 8 of the word at +0x60.
 GT_FUNCTION(0x089B4098u, func_089B4098, Void, (Game &game, Ptr<Object_089B3448> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A02B98(game, pointer_cast<Object_08970758>(object));
     object->f0 = 0x08CBB320u;
     object->f38 = 0x08CBB578u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x089B4098u, func_089B4098, Void, (Game &game, Ptr<Object_089B3448> 
 // (owner, record): the record's virtual +8 reads through a four-word reader on the stack into a holder, which goes to the
 // owner; the holder's object and a second one built by 0x089C9C34 are then set up, and both holders destroyed.
 GT_FUNCTION(0x089B439Cu, func_089B439C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 record)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 second_holder = frame.at(4u);
     const u32 holder = frame.at(8u);
     const u32 reader = frame.at(0xCu);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089B439Cu, func_089B439C, Word, (Game &game, Ptr<Object_08808D54> 
 // (output string, object, container): joins the object's name plus a separator with the string at +0x130 of the
 // container's entry into `output`, which is returned.
 GT_FUNCTION(0x089B4614u, func_089B4614, Void, (Game &game, u32 output, Ptr<Object_089B3448> object, Ptr<Object_08968668> container)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 suffix = frame.at(4u);
     const u32 converted = frame.at(8u);
     const u32 prefix = frame.at(0xCu);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089B4614u, func_089B4614, Void, (Game &game, u32 output, Ptr<Objec
 // (object, argument): when object + 0x124 is set, pairs the result of 0x089AAC8C(argument) with that of
 // 0x089B5E10(object) through 0x089A301C. Returns the latter, or 0.
 GT_FUNCTION(0x089B601Cu, func_089B601C, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08809BB0_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08808D54> result = 0u;
     if (object->f124 != 0u) {
         const Ptr<Object_08968668> first = func_089AAC8C(game, source);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089B601Cu, func_089B601C, Void, (Game &game, Ptr<Object_0896F9DC> 
 // Constructor of the object: base constructor, vtables, three empty members at +0x12C..+0x134, the state block at
 // +0x138..+0x174, a 128 by 24 setup through 0x0896A9C4, then the flags at +0x110 and +0xE0.
 GT_FUNCTION(0x089B6698u, func_089B6698, Void, (Game &game, Ptr<Object_0896F9DC> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_089A2528(game, pointer_cast<Object_089A2528>(object));
     object->f0 = 0x08CCAC10u;
     object->f38 = 0x08CCAE6Cu;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x089B6698u, func_089B6698, Void, (Game &game, Ptr<Object_0896F9DC> 
 // request, runs 0x089B7A08 and then 0x089B6E88 on it.
 GT_FUNCTION(0x089B7C80u, func_089B7C80, Void, (Game &game, Ptr<Object_0896F9DC> object, u32 request, u32 key)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 value = func_089B5BD8(game, object, key);
         if (signed_of(value) >= 0) func_08B207A4(game, object + 0x138u, value);
         if (request == 0u) return;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x089B88A4u, func_089B88A4, Word, (Game &game, u32 phase, u32 priori
 // Initialiser of the object: its virtual +0x108 receives a name string, a new child replaces the one at +0x38 and five
 // callbacks are registered on the object.
 GT_FUNCTION(0x089B99E4u, func_089B99E4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, name, 0x08CA5B6Cu, frame.at(1u));
@@ -240,7 +240,7 @@ GT_FUNCTION(0x089B99E4u, func_089B99E4, Word, (Game &game, Ptr<Object_08808D54> 
 // Applies 0x089BA708 to a pair of nodes and recurses over their children in step: the child lists start at +0x44 (next at
 // +0x18), each with a head node at +0xC (next at +0x54).
 GT_FUNCTION(0x089BA9E4u, func_089BA9E4, Void, (Game &game, Ptr<Object_089BA708> node, Ptr<Object_089BA9E4_1> other)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_089BA708(game, node, other);
     Ptr<Object_089BA9E4_list> list = node->f44;
     Ptr<Object_089BA9E4_other_list> other_list = other->f44;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x089BA9E4u, func_089BA9E4, Void, (Game &game, Ptr<Object_089BA708> 
 // (value, slot, extra): when *slot holds an object, wraps `value` in a holder with 0x08A76AAC and passes it with `extra`
 // to the object's virtual +0x20.
 GT_FUNCTION(0x089BAB88u, func_089BAB88, Word, (Game &game, u32 value, Ptr<Object_089BAB88_1> slot, u32 extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (slot->f0 == 0u) {
         return 0u;
     }

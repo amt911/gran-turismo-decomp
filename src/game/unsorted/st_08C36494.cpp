@@ -23,7 +23,7 @@ using namespace structured;
 // Builds the 0x24-byte object with the given vtable from two word pairs (arguments 2 and 3), wraps it in a holder and hands
 // that to 0x08A7C5C8 for the owner (argument 0). Argument 1 goes to the temporary's constructor 0x08A69B3C.
 static void make_paired_205(Game &game, u32 owner, u32 a1, u32 pair, u32 other, u32 vtable) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 pointer_slot = frame.at(0u);
     const u32 holder = frame.at(4u);
     const u32 temporary = frame.at(8u);
@@ -49,7 +49,7 @@ static void make_paired_205(Game &game, u32 owner, u32 a1, u32 pair, u32 other, 
 // Builds a 0x2C-byte object (vtable 0x08CD5690) from a text and three word pairs, wraps it in a holder and hands that to
 // 0x08A7C5C8 for the owner. Arguments: owner, text, then pointers to the three pairs.
 GT_FUNCTION(0x08C36CE8u, func_08C36CE8, Void, (Game &game, u32 owner, u32 text, Ptr<Object_08C36CE8_2> pair, Ptr<Object_08C36CE8_3> second_pair, Ptr<Object_08C36CE8_4> third_pair)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 pointer_slot = frame.at(0u);
     const u32 holder = frame.at(4u);
     const u32 temporary = frame.at(8u);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C36CE8u, func_08C36CE8, Void, (Game &game, u32 owner, u32 text, 
 // this-adjustment * 2 | virtual), argument 2 is the first one's object. The second runs on the first's result with
 // argument 0 as its output, which is also returned.
 GT_FUNCTION(0x08C37540u, func_08C37540, Word, (Game &game, u32 output, Ptr<Object_08C37540_1> binding, u32 base)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 first_adjust = binding->f18;
     const Ptr<Object_08C37540_first_self> first_self = base + static_cast<u32>(first_adjust >> 1);
     const u32 first_field = binding->f14;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08C37540u, func_08C37540, Word, (Game &game, u32 output, Ptr<Objec
 // selects the reversed (high byte first) order.
 GT_FUNCTION(0x08C37B5Cu, func_08C37B5C, Word, (Game &game, Ptr<Object_08AB5518> object, s32 value)) {
     const u32 reversed = object->f1C;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     for (u32 i = 0u; i < 4u; ++i) {
         const u32 byte_index = reversed != 0u ? 3u - i : i;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C37B5Cu, func_08C37B5C, Word, (Game &game, Ptr<Object_08AB5518> 
 // Like 0x08C37540 with a temporary as the output: 0x08A76ABC builds it from argument 4, two bound member calls of the
 // binding (argument 0) run on the object *argument 2 and fill it, then it is destroyed.
 GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> binding, u32, Ptr<Object_08C37F8C_2> base_pointer, u32, Ptr<Object_08808608> a4)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     func_08A76ABC(game, temporary, a4);
     const u32 first_adjust = binding->f18;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08C3B134u, func_08C3B134, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Destroys the holders (4 bytes each) in [first, last).
 GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<Object_08808608> first, u32 last, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 cursor = first; cursor != last; cursor += 4u) {
         gt_core_holder_destroy(game, cursor);
     }
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<Object_08808608> 
 // Inserts a copy of *value (argument 2) at position (argument 1) in the vector of holders (argument 0: begin, end,
 // capacity end), shifting in place when there is room and reallocating to twice the size otherwise.
 GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> vector, Ptr<Object_08B859C4_1> position, Ptr<Object_08808608> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B859C4_1> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> 
 // Destructor of the object at argument 0: destroys and frees the vector at +0x14, then the base part (vtable 0x08CD5E30,
 // holder at +0xC, 0x08A5BB5C).
 GT_FUNCTION(0x08C3BF2Cu, func_08C3BF2C, Word, (Game &game, Ptr<Object_08AB70A4> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> vector = object + 0x14u;
     object->f0 = 0x08CD5E80u;
     func_08C351DC(game, vector->f0, vector->f4, frame.at(0u));
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08C3BF2Cu, func_08C3BF2C, Word, (Game &game, Ptr<Object_08AB70A4> 
 // Sift-down of a heap of (word, float key) pairs: base, hole index, length, pointer to the pair to place. The larger child
 // moves up into the hole until the bottom, then 0x08C3E628 pushes the pair up from there.
 GT_FUNCTION(0x08C3E6F0u, func_08C3E6F0, Void, (Game &game, Ptr<Object_08C3E628> base, u32 top, s32 length, Ptr<Object_08C3E6F0_3> pair)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 value = frame.at(0u);
     const float key = pair->f4;
     const u32 payload = pair->f0;

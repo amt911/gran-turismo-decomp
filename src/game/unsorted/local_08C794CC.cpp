@@ -25,7 +25,7 @@ static u32 set_open_state_213(Game &game, u32 object, bool opened) {
 // Opening stream constructor from a 4-word table record (object = a0, record = a1, name = a2, mode = a3): buffer at +8,
 // opened with mode | 8; a failed open sets state bit 2.
 GT_FUNCTION(0x08C794CCu, func_08C794CC, Word, (Game &game, Ptr<Object_08C794CC> object, Ptr<Object_08C794CC_1> record, u32 name, u32 mode)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 second = record->f4;
     const u32 first = record->f0;
     const u32 fourth = record->fC;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C794CCu, func_08C794CC, Word, (Game &game, Ptr<Object_08C794CC> 
 // Opening stream constructor from a 4-word table record (object = a0, record = a1, name = a2, mode = a3): buffer at +4,
 // opened with mode | 0x10; a failed open sets state bit 2.
 GT_FUNCTION(0x08C79B94u, func_08C79B94, Word, (Game &game, Ptr<Object_08C79B94> object, Ptr<Object_08C79B94_1> record, u32 name, u32 mode)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = record->f0;
     const u32 second = record->f4;
     const u32 fourth = record->fC;

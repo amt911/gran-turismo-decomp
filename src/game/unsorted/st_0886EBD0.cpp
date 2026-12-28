@@ -57,7 +57,7 @@ using namespace st_0886EBD0;
 // Resets the object: when 0x0886A9A0(object, 5) answers non-zero, releases through 0x0886F884 / 0x0886AA0C; then clears the
 // three parts of the member at +0x70 and two of its flag bytes.
 GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(object), 5u) != 0u) {
         func_0886F884(game);
         func_0886AA0C(game, pointer_cast<Object_0886AA0C>(object), 5u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> 
 
 // When the flag byte at object +0x140 is set, rebuilds the matrices of the member at +0xC from the data at +0x150 and +0x190.
 GT_FUNCTION(0x0886F0E0u, func_0886F0E0, Void, (Game &game, Ptr<Object_0886F0E0> object)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     const Ptr<Object_08872834_1> member = address_of(object->fC);
     const u32 first = frame.at(0x40u);
     const u32 second = frame.at(0xC0u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> 
     const Ptr<u32> shared = 0x08D752F8u;
     u32 attached;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(object), a1, a2);
         object->f0 = 0x08CBF7D8u;
         const Ptr<Object_08872150> member = static_cast<u32>(func_08B62344(game, 0x1D0u));
@@ -132,7 +132,7 @@ GT_FUNCTION(0x088721DCu, func_088721DC, Void, (Game &game, Ptr<Object_08872150> 
     u32 last;
     u32 table;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (keep != 0u) return;
         const Ptr<Object_088721DC_pair_slot> pair_slot = address_of(object->f5C);
         Ptr<Object_08872548> pair = pair_slot->f0;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x088721DCu, func_088721DC, Void, (Game &game, Ptr<Object_08872150> 
 GT_FUNCTION(0x088723F4u, func_088723F4, Void, (Game &game, Ptr<Object_088723F4> object, Ptr<Object_0886AF24> owner)) {
     const Ptr<Object_0886CBE8_1> field = address_of(object->f130);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B4E648(game, field);
         const u32 enabled = bit_field(object->f100, 1u, 1u);
         if (enabled == 0u) return;
@@ -186,7 +186,7 @@ GT_FUNCTION(0x088723F4u, func_088723F4, Void, (Game &game, Ptr<Object_088723F4> 
 // (object, source): takes two matrices from `source` (virtual slots 0xC and 8), stores them at +0x80 and +0xC0 and sets the
 // byte at +0x74.
 GT_FUNCTION(0x08872834u, func_08872834, Void, (Game &game, Ptr<Object_08872834> object, Ptr<Object_08872834_1> source)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     call_virtual(game, source, 0xCu, {frame.at(0x40u), source});
     func_08B4E734(game, object + 0x80u, frame.at(0x40u));
     call_virtual(game, source, 8u, {frame.at(0u), source});
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08872834u, func_08872834, Void, (Game &game, Ptr<Object_08872834> 
 // (object, out, source): reads three vectors and two scalars from `source`; while the object's time (+0x24 plus +0x3C) is
 // below 1, blends them from the values saved at +0x48..+0x70. Writes the result into `out`, its distance at +0x38.
 GT_FUNCTION(0x08872AC8u, func_08872AC8, Void, (Game &game, Ptr<Object_08872054> object, Ptr<Object_08872548_1> out, Ptr<Object_08872AC8_2> source)) {
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     if (source == 0u) return;
     const u32 eye = frame.at(0x78u);
     const u32 target = frame.at(0x84u);
@@ -271,7 +271,7 @@ GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> 
     const Ptr<s8> guard = 0x08D75398u;
     const Ptr<u32> shared = 0x08D753ACu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(object));
         func_08AF464C(game, member);
         object->f0.x = float_of(0x08CBFA00u);
@@ -327,7 +327,7 @@ GT_FUNCTION(0x088737ECu, func_088737EC, Word, (Game &game, Ptr<Object_088737EC> 
     u32 last;
     u32 table;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (mode != 1u) return 1u;
         const Ptr<Object_088737EC_result> old = holder->f0;
         result = old;

@@ -28,7 +28,7 @@ void release_refcounted(Game &game, u32 object) {
 } // namespace
 
 GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC4310u;
     Ptr<Object_08BCCDE4_owner> inner = self->f4;
     func_08B34888(game, address_of(inner->f0));

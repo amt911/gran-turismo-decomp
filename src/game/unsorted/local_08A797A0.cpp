@@ -33,7 +33,7 @@ u32 move_holder_r512(Game &game, u32 out, u32 temporary) {
 // Text substring into the holder `out`. Mode 0 copies the whole text of the object in `source`; mode 1 drops as many
 // characters as virtual +0x3C of the object in `skip_source` says (empty text if that is all of them). Else returns 1.
 GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Object_08A797A0_1> source, u32 mode, Ptr<Object_08A797A0_3> skip_source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         u32 object = source->f0;
         require_object_r512(game, object);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Obj
 // Into the holder `out`: 0x08B712B0 applied to the 64-bit value at self+0x18 and the one virtual +0x58 of the object in
 // `operand` returns, wrapped by 0x08A8B098.
 GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, Ptr<Object_08A8B2C8> self, u32 out, u32, Ptr<Object_08A8B2C8_3> operand)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A8B2C8_object> object = operand->f0;
     const u32 own_low = self->f18;
     const u32 own_high = self->f1C;

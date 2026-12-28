@@ -39,7 +39,7 @@ using namespace st_08870218;
 // self+0x10 (virtual +0, with the one at self+0xC), and continues in the base destructor 0x08B64654.
 GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0886CBE8_1> owner = self->fC;
         self->f0 = 0x08CBF948u;
         const Ptr<Object_08870218_child> child = owner->f80;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> 
 // in the base destructor 0x08B64654.
 GT_FUNCTION(0x08871338u, func_08871338, Void, (Game &game, Ptr<Object_08871338> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBF9A0u;
         const Ptr<u32> next = self->f10;
         if (next != 0u) {
@@ -82,7 +82,7 @@ GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> 
     Ptr<Object_088713A4_table> table = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (flag != 0u) return;
         Ptr<Object_088713A4_bound_holder> holder = self->fC;
         const Ptr<Object_088713A4_attached> old_child = holder->f0;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> 
 // Initialises the node in the slot at a0: gives it a new 0x70-byte object of three parts, and sets up once the shared static
 // object at 0x08D7537C that the node points to.
 GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = 0x08CBF9A0u;
     const Ptr<Object_088713A4_bound_holder> block = static_cast<u32>(func_08B62344(game, 0x70u));
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
 // member at self+0xC and continues in the base destructor 0x08B64654.
 GT_FUNCTION(0x08872150u, func_08872150, Void, (Game &game, Ptr<Object_08872150> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->fC.f0 = 0x08CBFA2Cu;
         self->f0.x = float_of(0x08CBFA00u);
         const Ptr<u32> owned = self->f5C.f4;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08872150u, func_08872150, Void, (Game &game, Ptr<Object_08872150> 
 // three angles (a2), and hands the position and both results to the member at self+0xC.
 GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_088726B8_1> position, Ptr<Vector3> angles, float f0)) {
     const float depth = -f0;
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const u32 point = frame.at(0u);
     const u32 up = frame.at(0x10u);
     const u32 matrix = frame.at(0x20u);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_
 
 // When the byte at self+0x74 is set, hands the matrices made from self+0x80 and self+0xC0 to the target (a1) and clears it.
 GT_FUNCTION(0x088728C0u, func_088728C0, Void, (Game &game, Ptr<Object_08872054> self, Ptr<Object_08872548_1> output)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 pending = self->f74;
     if (pending == 0u) return;
     const u32 first = frame.at(0x40u);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x088728C0u, func_088728C0, Void, (Game &game, Ptr<Object_08872054> 
 // it is not empty; otherwise 0x08B958A8 builds a temporary string from that member, which is released at once.
 GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> self, u32 a1, Ptr<u8> source)) {
     const u32 enabled = a1 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 empty_string = 0x08D75298u;
     const Ptr<Object_08872548> object = self->f5C.f0;
     object->f100 = with_bit_field(object->f100, enabled, 1u, 1u);
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> 
 GT_FUNCTION(0x08873FA4u, func_08873FA4, Void, (Game &game, Ptr<Object_08873FA4> self)) {
     Ptr<Object_08873FA4_block> block = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_block(game, self->f18);
         block = self->f10;
         if (block == 0u || !count_down(game, block + 4u)) return;

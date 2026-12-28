@@ -68,7 +68,7 @@ using namespace st_08B04000;
 // Updates the object's chain of 240-byte elements, then for each index in [+0x2C, +0x30) tries to merge the element
 // with the later ones. v0 is the final cursor, or 0 when 0x08B023C4 or 0x08B02FD4 gives nothing.
 GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 first_index = s16_at(game, self + 0x1Cu);
     const Ptr<Object_08B025D4_links> holder = word(game, self + 0x24u);
     Ptr<Object_08B00DF0> element = 0u;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
 // to the listener (t0) through its virtual +8, with the word a1 and the 240-byte element number a2.
 GT_FUNCTION(0x08B047D0u, func_08B047D0, Word, (Game &game, Ptr<Object_08B03CE4> object, Ptr<Object_08B047D0_1> value, u32 slot, Ptr<Object_08B047D0_3> record, u32 listener)) {
     Ptr<Object_08B046C0_result> result = 0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 first = record->f4;
     if (first < 0) {
         return static_cast<u32>(first);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08B047D0u, func_08B047D0, Word, (Game &game, Ptr<Object_08B03CE4> 
 // The sum of four 0x08BBBEC4 results (the vectors of a0 against those of a1 and a2) minus f14, clamped to
 // [-f13, f13], times f12.
 GT_FUNCTION(0x08B061D8u, func_08B061D8, Float, (Game &game, Ptr<Object_08B057F0_1> record, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> partner, float scale, float bound, float offset)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float first = func_08BBBEC4(game, address_of(record->f0), address_of(other->f38));
     const float second = func_08BBBEC4(game, address_of(record->fC), address_of(other->f50));
     const float third = func_08BBBEC4(game, address_of(record->f18[0u]), address_of(partner->f38));
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08B061D8u, func_08B061D8, Float, (Game &game, Ptr<Object_08B057F0_
 // Calls the object's virtual +0xD4, clears its 16 pairs of words from +0x2C, then tail-calls its virtual +0xD8.
 GT_FUNCTION(0x08B08450u, func_08B08450, Void, (Game &game, Ptr<Object_08B08450> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, object, 0xD4u, {object});
         for (u32 i = 0u; i < 16u; ++i) {
             object->f20.fC[i].f0 = 0u;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08B08450u, func_08B08450, Void, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, Ptr<Object_08B088AC> a0)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = a0->f0;
         if (object == 0u) return;
         func_08B09290(game);

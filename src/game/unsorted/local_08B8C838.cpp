@@ -21,7 +21,7 @@ namespace {
 // 0x08A5B9EC(&slot) releases it. The original's 0x08B867AC / zero test picks values that are both plain copies of a2's
 // words (its third branch stores 0 where a2[1] is 0), so the stores below are the plain ones.
 void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable, u32 upper = 0x00380000u) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), self);  // sw a0, 0x10(sp): reloaded into a0 for the last guest call
     const u32 temporary = frame.at(8u);  // s0 = sp + 8
     const u32 slot = frame.at(4u);       // s4 = sp + 4

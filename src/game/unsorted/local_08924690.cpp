@@ -21,7 +21,7 @@ void set_unit_axes_r18(Game &game, u32 matrix) {
 // Builds the destination matrix (argument 1) from the camera-like state (argument 0): when the byte at +0x35 is set, resets it,
 // advances the angle at +0x10 and fixes the other parameters, else runs 0x08921584; then applies two transforms of the state.
 GT_FUNCTION(0x08924690u, func_08924690, Void, (Game &game, Ptr<Object_08920468> state, Ptr<Object_08924690_1> out)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 matrix = frame.at(0u);
     const u32 animated = state->f35;
     if (animated == 0u) {

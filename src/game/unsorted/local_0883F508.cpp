@@ -67,7 +67,7 @@ GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<Object_08808608> 
 // The products are plain host multiplies, as before: the bits of a NaN result may differ from the console's.
 GT_FUNCTION(0x08B4C6BCu, func_08B4C6BC, Word, (Game &game, Ptr<Vector4> out, float first, float second, float third)) {
     const float half = 0.5f;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), first * half);
     func_08B498AC(game, frame.at(8u), frame.at(0xCu), second * half);
     const u32 left = func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), third * half);

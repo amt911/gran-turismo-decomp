@@ -21,7 +21,7 @@ static u32 clear_record_463(Game &game, u32 record) {
 // When category (a0) is 1 and id (a1) is 0xFFFF, fills the table of 0x48-byte records from 0x08CF213C on with their default
 // values. The two records at 0x08CF27B4 are only set; each of the others is cleared first and then set field by field.
 GT_FUNCTION(0x0891CA34u, func_0891CA34, Word, (Game &game, u32 category, u32 id)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     u32 left = 0u;
     if (category != 1u) {
         return 1u;

@@ -47,7 +47,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // copied. Then func_0894CFD8(self, key) = u is reset: words +0, +4, +0x14..+0x1C = 0, floats +8 = 1.0, words +0xC, +0x10 = 0
 // and four 0x24-byte entries from +0x20 (zeros, 1.0 at +4 and +0x10, bytes +0x20 / +0x21 = 0).
 GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, u32 key, u32 source)) {
-    const Frame original_frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0894D6D0_head> head = func_0894CFB8(game, self, key);
     const u32 target = func_0894CF98(game, self, key);
     const u32 kept_2 = head->f2;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, u32 
 // word, first, second). Mode 2: slot 0xC of *pair and of pair->+4 fill two strings, same func_089C9024. The strings are
 // released (empty rep 0x08D74FD0, free func_08B8542C), last the value object is destroyed.
 GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, u32 mode, Ptr<Object_089AECEC_3> pair)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const auto checked = [&](u32 object) {
         if (object == 0u) gt_core_null_object_check(game);
     };
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
 // string is quote (0x08CB04CC) + func_08B89054(working) + quote (func_08BEED1C, 1 character each). Strings released (free
 // func_08B8542C); returns result.
 GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Object_08A6A40C_1> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     constexpr u32 kEmpty = 0x08D74FD0u;
     constexpr u32 kFree = 0x08B8542Cu;
     const u32 working = frame.at(4u);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
 // formatted by func_08B3767C (template 0x08CB14A4, 0x20-byte buffer; func_08B35F60 length, func_08BEED1C append) and
 // assigned. Strings released (empty rep 0x08D74FD0, free func_08B8542C), the object destroyed; returns self.
 GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08808D54> table, Ptr<Object_08808608> key)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     constexpr u32 kEmpty = 0x08D74FD0u;
     constexpr u32 kFree = 0x08B8542Cu;
     func_08A6972C(game, self, key);
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<Object_08808608> 
 // copies of the value made (func_08C30D44), the rest copied (func_08C30A6C), the old range destroyed (func_08C2FBF8) and
 // freed (func_08A5BC54), the vector updated; v0 = block + bytes.
 GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> vector, Ptr<Object_08808608> position, u32 count, Ptr<Object_08808608> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count == 0u) return;
     if (static_cast<u32>(signed_of(vector->f8 - vector->f4) >> 2) >= count) {
         const u32 copy = frame.at(8u);

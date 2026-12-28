@@ -49,7 +49,7 @@ using namespace st_0894FE10_zr902;
 // Stores the clamped gain in the data object, passes the ratio to 0x0895B8C4 and returns 0 when there is nothing to compute, else 1.
 GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
             (Game &game, Ptr<Car> self, Ptr<float> out_ratio, Ptr<u8> out_flag, u32 out_span, Ptr<float> out_angle, float input)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
 
     const Ptr<CarRecord> car = self->record;
     const Ptr<CarState> data = self->state;

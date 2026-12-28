@@ -17,7 +17,7 @@ using namespace structured;
 
 // Runs the constructor helper 0x08B0CE24 on the object a0 and clears its word at +0x3C; v0 keeps what the helper returned.
 GT_FUNCTION(0x08B11A98u, func_08B11A98, Void, (Game &game, Ptr<Object_08B0CE24> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B0CE24(game, self);
     put(game, self + 0x3Cu, 0u);
 }
@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B11A98u, func_08B11A98, Void, (Game &game, Ptr<Object_08B0CE24> 
 // Calls 0x08B33B30 on the object at self+0x1B4 with (a1, a1, 0, 0), then tail-calls 0x08B33E50 on it with the original a2, a3.
 GT_FUNCTION(0x08B11F30u, func_08B11F30, Void, (Game &game, Ptr<Object_08B0CE24> self, u32 first, u32 second, u32 third)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B33B30(game, self->f1B4, first, first, 0u, 0u);
     }
     func_08B33E50(game, self->f1B4, second, third);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B12268u, func_08B12268, Word, (Game &game, Ptr<Object_08B12268> 
 // Builds a 0x40-byte record on the stack from the two tables at 0x08CB4B88 and 0x08CB4BA0, installs it on the object a0
 // with 0x08B23928 (0x08CB4BC0) and 0x08B23A70 (the record's first word). Returns a0.
 GT_FUNCTION(0x08B1262Cu, func_08B1262C, Word, (Game &game, Ptr<Object_08B1262C> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(4u), 0x40u);
     put(game, frame.at(0u), frame.at(0xCu));
     put(game, frame.at(8u), 0u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B1262Cu, func_08B1262C, Word, (Game &game, Ptr<Object_08B1262C> 
 // 0x08D477F0, releases it through 0x08B2B800 (table 0x08D477D4), hands the object to 0x08B33A24 and, when that answers a
 // value, passes it to 0x08B1830C, stores the answer at owner+4 and returns -1; else returns 0.
 GT_FUNCTION(0x08B12CA8u, func_08B12CA8, Word, (Game &game, Ptr<Object_08B0CE24> a0, Ptr<Object_08B104F8_1> owner)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B104F8(game, a0, owner);
     const Ptr<Object_08B12CA8_handle> handle = owner->f10;
     s32 result = -1;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B12CA8u, func_08B12CA8, Word, (Game &game, Ptr<Object_08B0CE24> 
 // +0xAC of self (a0) and gives 0x08B33C0C(aux, 1, 0) or -1. Then 0x08B17AA8 runs, and a non-negative code goes to
 // 0x08B1065C(self, out) and out+0x10, else 0x08B1830C(code) lands at out+4. Returns the code.
 GT_FUNCTION(0x08B15090u, func_08B15090, Word, (Game &game, u32 self, Ptr<Object_08B1065C_1> out)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<Object_08B1065C_object> link = out->f8;
     const u32 link_owner = link->f50;
     const u32 kind = link->f7C;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B15090u, func_08B15090, Word, (Game &game, u32 self, Ptr<Object_
 // Fills the 0x3C-byte block at sp+0x40 with 0x08B1837C(0x08B17A98(holder->+0x50)), copies it to sp and into the output
 // a0, and finishes the handle at holder (a2) with 0x08B17AA8. a1 is passed on to 0x08B0CE58; returns the output.
 GT_FUNCTION(0x08B15268u, func_08B15268, Word, (Game &game, Ptr<Object_08B15268> out, u32 first, Ptr<Object_08B15268_2> holder)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 handle = holder->f50;
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(out));
     const Ptr<u8> value = func_08B17A98(game, handle);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B15268u, func_08B15268, Word, (Game &game, Ptr<Object_08B15268> 
 
 // Runs the base constructor 0x08B0C304 on self (a0) and sets its +0x18 vtable word to 0x08B15FC0 and +0x1C to 0.
 GT_FUNCTION(0x08B15988u, func_08B15988, Word, (Game &game, Ptr<Object_08B15934> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B0C304(game, pointer_cast<Object_08B0C23C>(self));
     self->f18 = 0x08B15FC0u;
     self->f1C = 0u;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08B15988u, func_08B15988, Word, (Game &game, Ptr<Object_08B15934> 
 // Runs 0x08B0DF38 on self (a0), constructs the member at self+0xF8 with 0x08B15988, then tail-calls 0x08B15A6C(self).
 GT_FUNCTION(0x08B15A98u, func_08B15A98, Word, (Game &game, Ptr<Object_08B159BC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B0DF38(game, pointer_cast<Object_08B0DF38>(self));
         func_08B15988(game, address_of(self->fF8));
     }
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08B15A98u, func_08B15A98, Word, (Game &game, Ptr<Object_08B159BC> 
 // Runs 0x08B0E008 on self (a0), writes the vtable 0x08CD9088 at self+0, then tail-calls 0x08B15C30(self+0xF8).
 GT_FUNCTION(0x08B15C84u, func_08B15C84, Void, (Game &game, Ptr<Object_08B159BC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B0E008(game, pointer_cast<Object_08B0DC34>(self));
         self->f0 = 0x08CD9088u;
     }

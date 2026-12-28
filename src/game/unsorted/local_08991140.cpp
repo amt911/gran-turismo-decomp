@@ -27,7 +27,7 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 } // namespace
 
 GT_FUNCTION(0x08991140u, func_08991140, Word, (Game &game, Ptr<Object_0898D854> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 ref = frame.at(0x4u);
     self->f0 = 0x08CCC840u;
     self->f38.f0 = 0x08CCCA9Cu;

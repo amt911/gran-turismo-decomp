@@ -24,7 +24,7 @@ using namespace st_08ADD8D8;
 // Returns entry number a0 (0x100 bytes each, table at 0x08D40674) when it is in use and free to take, else 0. With a1 != 0 a
 // failure is reported through 0x08AD83B8.
 GT_FUNCTION(0x08ADDCD4u, func_08ADDCD4, Word, (Game &game, s32 index, u32 report)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     constexpr Ptr<Object_08ADDCD4_table> table = 0x08D40674u;
     if (index >= 0 && signed_of(table->f28 - 1u) >= index) {
         const Ptr<Object_08ADDF88> entry = table->f24 + static_cast<u32>(index) * 0x100u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08ADDCD4u, func_08ADDCD4, Word, (Game &game, s32 index, u32 report
 // when either differs, the object is refreshed with 0x08ADDF88(object, 1). v0: 0x1000 with no object, else the last field read or the refresh result.
 GT_FUNCTION(0x08AE006Cu, func_08AE006C, Word, (Game &game, u32 owner, s32 x, s32 y)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, owner, 0x08C9114Cu);
     if (object == 0u) return 0x1000u;
     const u32 clamped_x = static_cast<u32>(x < -0x1000 ? -0x1000 : (x < 0x1000 ? x : 0x1000));
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AE006Cu, func_08AE006C, Word, (Game &game, u32 owner, s32 x, s32
 // from its ring when alone (links at +0/+4), its +0xC is cleared and it is linked into the ring headed by 0x08D40944.
 // v0 is the word at node +4 after the linking (0 when there is no node).
 GT_FUNCTION(0x08AE2FE8u, func_08AE2FE8, Void, (Game &game, u32 self, u32, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AE2FE8_after> node = func_08AE2C98(game, self, 0u);
     if (node == 0u) return;
     func_08AE3BE8(game, self, 0x08CDFC6Cu);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AE2FE8u, func_08AE2FE8, Void, (Game &game, u32 self, u32, u32, u
 // 0x08CB6124 is subtracted from +0x4C and bit 0x100 is set on entry +0xC; then the byte at +0x70 of the counter cell is
 // used to pick word(+0x74 + counter*4) into +0x48 or decrement the counter. Returns 1 or 0 in v0.
 GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 counter = self->f6C;
     if (signed_of(counter) < 0) {
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> 
 // (signed) makes +0x48 = word(+0x40) + code and answers 0; any other code, and every negative one, is logged when bit 0
 // of 0x08CDFB3C is set (0x08AD83B8(word(0x08CDFB40), 0x08C9145C, 0x484, 0x08C91538)) and answers 1.
 GT_FUNCTION(0x08AE417Cu, func_08AE417C, Word, (Game &game, Ptr<Object_08AE3678> object, u32 code, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (code == 0xFFFFFFFFu) {
         object->f55 = 1u;
         return 1u;

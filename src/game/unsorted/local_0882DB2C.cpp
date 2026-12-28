@@ -16,7 +16,7 @@ namespace {
 // Shared helper: when count is positive, builds an object from source, reads a member and stores the converted result.
 void convert_object_and_member(Game &game, u32 target, u32 source, u32 count, u32 holder,
                                u32 build, u32 query, u32 method, u32 convert, u32 store) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 outer = frame.at(4u);
     const u32 result = frame.at(0u);
     if (static_cast<s32>(count) <= 0) return;

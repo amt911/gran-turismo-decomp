@@ -25,7 +25,7 @@ using namespace structured;
 // 0 (gate closed or loop done), the object self+0x130 (its +0x40/+0x44 nonzero), or the count
 // from func_088DAA8C when self+0x660 slot span is below it.
 GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (func_088DAA84(game, self) == 0u) {
         return;
     }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x088E0CB8u, func_088E0CB8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     constexpr u32 kLateFinishes = 0x08CE9C34u;
     const Ptr<Object_08861CB0_1> body = address_of(self->f4[0u]);  // s2: the object every func_088D4C.. / func_088D6.. call gets
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     if (func_088DA0BC(game, self) != 0u) return;  // v0 = its answer
     if (self->f5C1 != 0u) {
@@ -339,7 +339,7 @@ GT_FUNCTION(0x088E0CB8u, func_088E0CB8, Void, (Game &game, Ptr<Object_08865F04_2
 // (race): per-frame pass over the race's cars (0x2F8 bytes each) that fills the 0x38-byte record of the first car that qualifies.
 // race is the race object; a1 is carried only between calls whose declared parameters do not read it.
 GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2> race)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_088E4AA8(game, race->f5E8.f28.f2C.f4) == 0u) return;
     const s32 completed = signed_of(word(game, race + 0x660u) - word(game, race + 0x65Cu)) >> 4;
     if (completed < signed_of(func_088DAA8C(game, race))) return;
@@ -413,7 +413,7 @@ GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2
 // second func_088E85E8(r) is 0; 8 when the signed r->+0x1FC is below -1.
 GT_FUNCTION(0x088E1ADCu, func_088E1ADC, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1)) {
     const Ptr<Object_088E7E94> record = address_of(a0->fC0->f0[a1]);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088A3710> linked = record->fC;
     u32 flags = linked != 0u && record->f10 != 0u ? 0u : 1u;
     if (linked == 0u || record->f4 != 1u || func_088E85E8(game, record) == 0u) flags |= 2u;
@@ -430,7 +430,7 @@ GT_FUNCTION(0x088E1B90u, func_088E1B90, Word, (Game &game, Ptr<Object_08865F04_2
     if (static_cast<s32>(entry->f1FC) < -1) {
         result = entry->f14 != 0u && entry->f15 != 0u ? 1u : 0u;
     } else {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_088E1ADC(game, self, i) == 0u ? 1u : 0u;
     }
     return result;
@@ -439,7 +439,7 @@ GT_FUNCTION(0x088E1B90u, func_088E1B90, Word, (Game &game, Ptr<Object_08865F04_2
 // One frame of a race under the lock race+0xF0: stores the clock, handles the session start, then (unless it only watches) runs the
 // physics substeps and the cars, the frame and replay limits, and the race state. `step` (may be null): seconds at +0, substeps at +0xC.
 GT_FUNCTION(0x088E1C04u, func_088E1C04, Void, (Game &game, Ptr<Object_08865F04_2> race, Ptr<Object_088D9DD0_1> step)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     // The frame keeps what the original reads back: car record offset +0, context +4, stepped +8, substeps +0xC, lock +0x10.
     if (word(game, race + 0x154u) != 0u) func_088F4BE0(game, word(game, race + 0x154u));
     const u64 clock = func_088D9C70(game, race);

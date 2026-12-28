@@ -12,7 +12,7 @@ using namespace structured;
 namespace {
 
 u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, bool fallback_takes_source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);

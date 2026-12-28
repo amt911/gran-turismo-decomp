@@ -50,7 +50,7 @@ u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // length, 0), func_08B79BAC copies the characters). The copy-on-write strings are made unique with func_08B88FF8 where
 // their count word is not negative; the temporary is released (func_08B60804 / func_08B8542C unless the empty rep 0x08D74FD0).
 GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> target, Ptr<Object_08A5CC14> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto is_space = [](u32 c) { return c == 0xCu || c == 0x20u || c == 0xAu || c == 0xDu || c == 9u || c == 0xBu; };
     const u32 temp = frame.at(4u);
     const Ptr<Object_08AA3F44_begin> begin = holder->f0;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
 // table has at least 2 entries its second entry's slot 0xC fills one more string that is appended. Every string is
 // released (func_08B60804 / func_08B8542C unless the empty rep 0x08D74FD0), the value objects destroyed. Returns `target`.
 GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Object_08A6BFFC> key, Ptr<Object_08AB398C_2> holder)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     constexpr u32 kRelease = 0x08B8542Cu;
     constexpr u32 kNullFirst = 0x08CB3C64u;

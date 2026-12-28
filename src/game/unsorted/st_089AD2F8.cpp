@@ -48,7 +48,7 @@ using namespace st_089AD2F8;
 // Pushes a clip box (x, y, w, h floats) on the object's stack (top index +0x5C, boxes +0x58), intersected with the
 // previous one, and applies it through virtual +0x144 when it is not empty.
 GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Vector4> box)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_089A8EA8(game, object) == 0u) return;
     u32 top_index = bits(object->f18.f44) + 1u;
     bits(object->f18.f44) = top_index;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, Ptr<Object_08809BB0_1
 // a0 = output, a2 = selector, a3 = pointer to the source object: selector > 0 stores the source's virtual slot 0x3C at
 // +0x248 of the object 0x089BEE4C looks up; otherwise builds the output from that object's +0x248.
 GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 a1, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (selector > 0) {
         func_089BEE4C(game, frame.at(8u), a1);
         const Ptr<Object_089C0450_object> object = word(game, frame.at(8u));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 a1, s32 
 // +0x25C = 0; then rounds the two floats at 0x08CDE760/0x08CDE764 to whole numbers and stores them at +0xC/+8 of the object
 // pointed to by 0x08CF68E8. v0 ends as 0x08CF0000.
 GT_FUNCTION(0x089C4590u, func_089C4590, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089771F4> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->f0 = 0x08CCD190u;
     self->f178.f8.f0[0u] = 0xFFFFFFFFu;

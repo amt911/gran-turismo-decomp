@@ -25,7 +25,7 @@ void release_text(Game &game, u32 text) {
 
 // Calls the virtual at +0xA0 of *object_slot with a temporary holder built from the text `name` and with `extra`, then releases both.
 GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, Ptr<Object_08A6BCB0> object_slot, u32 name, u32 extra)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);
     const Ptr<Object_08A6BCB0_object> object = object_slot->f0;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, Ptr<Object_08A6BCB0> 
 
 // Same shape through the virtual at +0x9C, which fills `out` from *object_slot and the holder of the text `name`; returns `out`.
 GT_FUNCTION(0x08A6BD88u, func_08A6BD88, Word, (Game &game, u32 out, Ptr<Object_08A6BD88_1> object_slot, u32 name)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);
     const Ptr<Object_08A6BD88_object> object = object_slot->f0;

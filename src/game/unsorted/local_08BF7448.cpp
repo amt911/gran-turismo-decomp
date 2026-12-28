@@ -31,7 +31,7 @@ u32 insert_pair(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 second_target)
     u32 kept_s4 = 0u;
     u32 kept_s3 = 0u;
     u32 kept_s6 = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     kept_s5 = a2;
     kept_s4 = self + 4u;
     kept_s3 = a3;

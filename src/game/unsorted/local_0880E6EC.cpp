@@ -26,7 +26,7 @@ void set_up_cell(Game &game, u32 window, u32 owner, u32 index, const std::array<
 // Positions the five cells of the window at owner+0x24 (nothing when null), preparing it first unless func_089DDC94 gives 0xA.
 // x, a and b are fractions that set the cell sizes.
 GT_FUNCTION(0x0880E6ECu, func_0880E6EC, Void, (Game &game, Ptr<Object_0880E6EC> owner, float x, float a, float b)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0880E024_1> window = owner->f24;
     if (window == 0u) return;
     if (func_089DDC94(game, window) != 0xAu) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0880E6ECu, func_0880E6EC, Void, (Game &game, Ptr<Object_0880E6EC> 
 // Positions the five cells of the window at owner+0x38 (nothing when null), preparing it first unless func_089DDC94 gives 0xA.
 // x / d and y / d set the cell sizes.
 GT_FUNCTION(0x0880EB34u, func_0880EB34, Void, (Game &game, Ptr<Object_0880E6EC> owner, float x, float y, float d)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0880E024_1> window = owner->f38;
     if (window == 0u) return;
     const float ratio_y = y / d;

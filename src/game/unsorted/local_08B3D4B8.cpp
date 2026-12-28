@@ -105,7 +105,7 @@ KeyOrder compare_key(Runtime &rt, u32 key, u32 node_key, s32 key_length, s32 nod
 // {next +0, kind +8, first +0xC, second +0x10, text {pointer +0x14, length +0x18}}; the map's nodes carry the kind byte
 // at +0x10, the key text at +0x14 / length at +0x18 and the value object at +0x1C.
 GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> self)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<Object_08C5086C> entries = address_of(self->f14);  // the entry vector's begin pointer
     put(game, 0x08D694E4u, self->f10);
     const s32 bits = static_cast<s32>(self->f10);

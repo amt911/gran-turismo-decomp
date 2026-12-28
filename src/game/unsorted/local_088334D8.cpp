@@ -28,7 +28,7 @@ u32 build_and_unwrap(Game &game, u32 build, u32 temporary, u32 a1, u32 message) 
 // 0x088334D8(target): the same start, then func_0885EDF8 of the value and func_088DA880 of that give the word of the
 // value object at frame +0 (func_08A85B1C) that the target receives.
 GT_FUNCTION(0x088334D8u, MOrganizer_getSectorCount, Word, (Game &game, u32 target, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     const Ptr<Object_0881B068> value = build_and_unwrap(game, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
     gt_core_holder_destroy(game, temporary);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x088334D8u, MOrganizer_getSectorCount, Word, (Game &game, u32 targe
 // 0x08833E1C(target): func_0885EDF8 of the value, the temporary destroyed, then func_088D9EF8 of that word gives
 // the value object at frame +0 (func_08A97A6C) that the target receives.
 GT_FUNCTION(0x08833E1Cu, MOrganizer_is_host, Word, (Game &game, u32 target, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     const Ptr<Object_0881B068> value = build_and_unwrap(game, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
     const Ptr<Object_088D9EF8> object = func_0885EDF8(game, value);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08833E1Cu, MOrganizer_is_host, Word, (Game &game, u32 target, u32 
 // 0x088345D4(target): the same start, then func_0885EDF8 of the value, the temporary destroyed, and the float
 // func_088DA460 answers becomes the value object at frame +0 (f12 into func_08A87EEC) that the target receives.
 GT_FUNCTION(0x088345D4u, MOrganizer_getCourseLength, Word, (Game &game, u32 target, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     const Ptr<Object_0881B068> value = build_and_unwrap(game, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
     gt_core_holder_destroy(game, temporary);

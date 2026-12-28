@@ -58,7 +58,7 @@ using namespace st_08830998;
 GT_FUNCTION(0x08830998u, MOrganizer_getRaceDisplayTarget, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_08830998_3> a3)) {
     const u32 count = a2;
     const Ptr<Object_08830998_3> source = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 made_holder = frame.at(0u);
     const u32 handle_holder = frame.at(4u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08830998u, MOrganizer_getRaceDisplayTarget, Void, (Game &game, u32
 // Copies the buffer that the chain of getters after a1 describes into a new object stored in the holder a0; with no
 // buffer the holder gets the object 0x08A76AAC builds from 0x08CF6ED8.
 GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 empty_holder = frame.at(0u);
     const u32 handle_holder = frame.at(4u);
     const u32 result_holder = frame.at(8u);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
 GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_088313DC_3> a3)) {
     const u32 count = a2;
     const Ptr<Object_088313DC_3> source = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 made_holder = frame.at(0u);
     const u32 handle_holder = frame.at(4u);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 de
 GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_08833EB8_3> a3)) {
     const u32 mode = a2;
     const Ptr<Object_08833EB8_3> source = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(mode) > 0) {
         const u32 handle_holder = frame.at(8u);
         func_088297A8(game, handle_holder, a1);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 des
 GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_088344F4_3> a3)) {
     const u32 count = a2;
     const Ptr<Object_088344F4_3> source = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 made_holder = frame.at(0u);
     const u32 handle_holder = frame.at(4u);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, 
 
 // Runs 0x08A105B8 on the object a0, then clears its word at +0x78 if bit 0x200 of the flags at +0x60 is set.
 GT_FUNCTION(0x08835300u, func_08835300, Word, (Game &game, Ptr<Object_088350E4> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A105B8(game, pointer_cast<Object_08A105B8>(object));
     const u32 flag = object->f60 & 0x200u;
     if (flag != 0u) object->f78 = 0u;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08835300u, func_08835300, Word, (Game &game, Ptr<Object_088350E4> 
 // Stores in the holder a0 a new list object with one long object appended for every 64-bit id that 0x08930F8C reports
 // for the target of a1; ids with all bits set are skipped.
 GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x220u);
+    GT_FRAME(0x220u);
     const u32 item_holder = frame.at(0u);
     const u32 handle_holder = frame.at(4u);
     const u32 list_holder = frame.at(8u);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
 
 // Asks 0x0883B6D4 for a pair of words about a0 / a1 and passes the first one to 0x0892C880.
 GT_FUNCTION(0x0883B820u, func_0883B820, Word, (Game &game, u32 a0, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0883B6D4(game, a0, a1, frame.at(0u), frame.at(4u));
     return func_0892C880(game, word(game, frame.at(0u)));
 }
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0883C758u, MSpecDB_canShowCatalogPs, Void, (Game &game, u32 a0, u3
     const u32 destination = a0;
     const u32 count = a1;
     const u32 owner = a2;
-    Frame frame(game, 0x1A0u);
+    GT_FRAME(0x1A0u);
     if (signed_of(count) <= 0) return;
     const u32 made_holder = frame.at(0u);
     const u32 query = frame.at(8u);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 a0, u32
     const u32 destination = a0;
     const u32 count = a1;
     const u32 owner = a2;
-    Frame frame(game, 0x1B0u);
+    GT_FRAME(0x1B0u);
     if (signed_of(count) <= 0) return;
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
@@ -294,7 +294,7 @@ GT_FUNCTION(0x0883D73Cu, MSpecDB_getCarVariationFlag, Void, (Game &game, u32 a0,
     const u32 destination = a0;
     const u32 count = a1;
     const Ptr<Object_0883D73C_2> owner = a2;
-    Frame frame(game, 0x1A0u);
+    GT_FRAME(0x1A0u);
     if (signed_of(count) < 2) return;
     const u32 made_holder = frame.at(0u);
     const u32 query = frame.at(8u);
@@ -317,7 +317,7 @@ GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 a0, u32 a1,
     const u32 destination = a0;
     const u32 count = a1;
     const Ptr<Object_0883E9A8_2> source = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(count) <= 0) return;
     const u32 checked = source->f0;
     if (checked == 0u) gt_core_null_object_check(game);

@@ -17,7 +17,7 @@ using namespace structured;
 // tree comparing *key_ref with each node key and returns the lower bound of the key, or the head if the key orders before it.
 GT_FUNCTION(0x08C316C8u, func_08C316C8, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<Object_08C316C8_1> key_ref)) {
     const Ptr<Object_08B5F174> head = address_of(map->f4);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B5F174> found = head;
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.f4.f0);
     if (node != 0u) {
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08C316C8u, func_08C316C8, Word, (Game &game, Ptr<Object_0896BF44> 
 // Insertion parent in the tree at `tree` (head at +4, root at +8) for `key` (text at +0, number at +4). Nodes order by the
 // number at +0x14, then by the text at +0x10; returns the last node from which the walk went to +8, or the head.
 GT_FUNCTION(0x08C3483Cu, func_08C3483C, Word, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08C3483C_1> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     if (node != 0u) {

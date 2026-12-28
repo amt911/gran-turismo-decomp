@@ -30,7 +30,7 @@ using namespace structured;
 // With an object at self+0x134: builds three strings (empty, one made from `value`, one from the integer self+0x138)
 // and passes them to the object's virtual +0xCC.
 GT_FUNCTION(0x089B6E88u, func_089B6E88, Void, (Game &game, Ptr<Object_0896F9DC> self, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_089B6E88_object> present = self->f12C.f8;
     if (present == 0u) return;
     const u32 integer = frame.at(0u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089B8EE4u, func_089B8EE4, Void, (Game &game, Ptr<Object_089B8EE4> 
 // Resizes one of the object's two vectors of float pairs (+0xEC / +0xF8, picked by +0x140) to the count of the holder's object
 // (virtual +0x7C) and fills it from the elements (virtual +0x84, numbers through +0x54). A zero count frees the vector.
 GT_FUNCTION(0x089DEBD4u, func_089DEBD4, Void, (Game &game, Ptr<Object_089DCE68> self, Ptr<Object_089DCE68_1> holder)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 holder_slot = frame.at(0x30u);
     put(game, holder_slot, holder);
     const u32 toggled = self->f140 ^ 0x80u;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089DEBD4u, func_089DEBD4, Void, (Game &game, Ptr<Object_089DCE68> 
 // An index below the object's count (virtual +0x1C8) inserts a copy of the 96-byte record at that index of the vector at +0xA8;
 // otherwise a default record (built on the frame by 0x089D76A8) is appended to the vector and then destroyed.
 GT_FUNCTION(0x08A06780u, func_08A06780, Word, (Game &game, Ptr<Object_08A04C14> owner, s32 index)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_08BE6244> vector = address_of(owner->fA8);
     if (index >= 0) {
         const s32 count = signed_of(call_virtual(game, owner, 0x1C8u, {owner, static_cast<u32>(index)}).v0);

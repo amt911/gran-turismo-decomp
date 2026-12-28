@@ -23,7 +23,7 @@ u32 sext(u32 value, unsigned bits) {
 // are folded into it two at a time, the digit at an even offset into the high nibble of a byte and the next one into its low
 // nibble. v0 = 0 once the whole key is folded, 0x80001000 for a missing argument, 0x80001004 for a wrong length or prefix.
 GT_FUNCTION(0x08ACA754u, func_08ACA754, Word, (Game &game, u32, Ptr<Object_08ACA754_1> key, Ptr<u8> destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (key == 0u || destination == 0u) {
         return 0x80001000u;
     }

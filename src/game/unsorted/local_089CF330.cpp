@@ -26,7 +26,7 @@ u32 node_of(Game &game, u32 slot) {
 
 GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key, Ptr<Object_08809BB0_1> value, Ptr<Object_08808608> holder)) {
     constexpr u32 kMutex = 0x08CF5134u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     const u32 temporary = frame.at(4u);
 

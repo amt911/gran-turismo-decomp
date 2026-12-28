@@ -28,7 +28,7 @@ u32 unsigned_remainder(u32 dividend, u32 divisor) {
 // 0x08A76AAC(cell, 0x08CF6ED8) builds an empty description. 0x08A5BAD8 assigns it to a0 unless it is its own frame
 // cell and 0x08A5B9EC releases it. v0 = the last call's, as the asm leaves it.
 u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 cell = count > 0 ? frame.at(4u) : frame.at(0u);
     if (count > 0) {
         const u32 object = word(game, holder_ref);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0881888Cu, MCalendar_dayToGameDay, Word, (Game &game, u32 out, s32
 }
 
 GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);
     const Ptr<u8> first_key = func_08AB856C(game, slot);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> 
 // 0x088798D0 (a0 = a factory): the same temporary, 0x088756F0(factory, 0, key) and, when it answers, the found object's
 // virtual at +0x1C; then the same release. v0 is 0x08D75298 on the untouched path.
 GT_FUNCTION(0x088798D0u, func_088798D0, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);
     const Ptr<u8> key = func_08AB856C(game, slot);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088798D0u, func_088798D0, Void, (Game &game, Ptr<Object_088756F0> 
 }
 
 GT_FUNCTION(0x08AB1E50u, func_08AB1E50, Word, (Game &game, Ptr<Object_08AB1E50> self, u32 out, u32, Ptr<Object_08AB1E50_3> a3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 holder = a3->f0;
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0x44u, {holder});

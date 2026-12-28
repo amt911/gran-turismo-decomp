@@ -26,7 +26,7 @@ using namespace st_08B32460;
 // 0x08C7AEF0(&flag) and ends the stream when the status and the flag are both non-zero, then tears down
 // self+0x18 with 0x08B323E4 and calls 0x08C7AE40.
 GT_FUNCTION(0x08B32460u, func_08B32460, Void, (Game &game, Ptr<Object_08B31950> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f4 = 0u;
     const u32 handle = word(game, 0x08CE0C84u);
     if (static_cast<s32>(handle) >= 0) call_address(game, 0x08C7AEE8u, {handle});
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B32460u, func_08B32460, Void, (Game &game, Ptr<Object_08B31950> 
 // Constructor for the object at self: installs the vtable 0x08CDA730, clears self+4 and self+8, allocates
 // 0x2C00 bytes with 0x08B318E4 into self+0x18, and clears the nine bytes at self+0xC..self+0x14.
 GT_FUNCTION(0x08B328E8u, func_08B328E8, Word, (Game &game, Ptr<Object_08B31950> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDA730u;
     self->f4 = 0u;
     self->f8 = 0u;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B328E8u, func_08B328E8, Word, (Game &game, Ptr<Object_08B31950> 
 // Constructs the object at self by calling 0x08B22C74(self, second, 0x08C93B34), then installs the vtable
 // 0x08CDA820 at self+0 (v0 = that vtable).
 GT_FUNCTION(0x08B32AD0u, func_08B32AD0, Word, (Game &game, Ptr<Object_08B32A98> self, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B22C74(game, pointer_cast<Object_08B22C04>(self), second, 0x08C93B34u);
     self->f0 = 0x08CDA820u;
     return 0x08CDA820u;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B32AD0u, func_08B32AD0, Word, (Game &game, Ptr<Object_08B32A98> 
 
 // Calls 0x08B34DA8(self), then clears self+0x14, self+8, the byte at self+0xC and self+0x10.
 GT_FUNCTION(0x08B331E4u, func_08B331E4, Void, (Game &game, Ptr<Object_08B331E4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34DA8(game, address_of(self->f0));
     self->f14 = 0u;
     self->f8 = 0u;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B331E4u, func_08B331E4, Void, (Game &game, Ptr<Object_08B331E4> 
 // 0x02415822, &slot, 4, 0, 0), releases the counter through 0x08C7A9C0 and clears it.
 GT_FUNCTION(0x08B340D0u, func_08B340D0, Void, (Game &game)) {
     constexpr u32 kCounter = 0x08D69274u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(word(game, kCounter));
     if (count <= 0) return;
     put(game, frame.at(0u), static_cast<u32>(count));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B340D0u, func_08B340D0, Void, (Game &game)) {
 // 0x08C50CCC, stores 0x08CDA8F8 at self+0xC, releases the shared object at self+0x10 (virtual slot 4 when
 // its count reaches zero), then installs the base vtable 0x08CD9428 at self+0 (v0 = that vtable).
 GT_FUNCTION(0x08B38D70u, func_08B38D70, Word, (Game &game, Ptr<Object_08B38C00> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDA928u;
     func_08C50CCC(game, address_of(self->f1C));
     func_08C50CCC(game, address_of(self->f14));

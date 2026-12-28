@@ -17,7 +17,7 @@ using namespace structured;
 // (self, arg): when the object at self + 8 exists, tail-calls its virtual +0x108(owner, arg, strlen(arg)).
 // Without one it returns with the registers unchanged.
 GT_FUNCTION(0x08A7677Cu, func_08A7677C, Void, (Game &game, Ptr<Object_08A62908_1> self, u32 arg)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A7677C_owner> owner = self->f8;
     if (owner == 0u) return;
     const Ptr<Object_08A7677C_table> table = owner->f0;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A85278u, func_08A85278, Word, (Game &game, Ptr<Object_08A84CD0> 
     const Ptr<Object_08A84CD0_1> object = self->f14;
     self->f0 = 0x08CBEA58u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object != 0u) call_virtual(game, object, 4u, {object});
     }
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));

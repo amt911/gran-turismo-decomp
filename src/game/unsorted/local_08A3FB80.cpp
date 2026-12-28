@@ -18,7 +18,7 @@ namespace {
 // "empty" string), then func_08B21858 copies what the second holds (+0x14) from the first's name (+0x18), the
 // output is released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
 u32 frame_pair_assign(Game &game, u32 out, u32 a1, u32 first_maker, u32 first_text) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first_cell = frame.at(0u);
     const u32 second_cell = frame.at(4u);
     call_address(game, first_maker, {first_cell, a1});
@@ -37,7 +37,7 @@ u32 frame_pair_assign(Game &game, u32 out, u32 a1, u32 first_maker, u32 first_te
 enum class PairOrder { UnsignedLess, UnsignedGreater, SignedLess, SignedGreater };
 
 u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 assert_text, u32 slot, PairOrder order) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 low = word(game, pair_value + 0x18u);
     const u32 high = word(game, pair_value + 0x1Cu);
     const u32 object = word(game, holder_ref);

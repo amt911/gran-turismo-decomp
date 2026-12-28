@@ -37,7 +37,7 @@ using namespace st_08B14E34_r2091;
 // Builds a 0x3C-byte record in the frame with 0x08B18534(name, entries, capacity, flag) (arguments 2 to 5) and copies it to target. Returns target.
 GT_FUNCTION(0x08B14E34u, func_08B14E34, Word, (Game &game, u32 target, u32, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 a5)) {
     const u32 flag = a5 & 0xFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08B18534(game, frame.at(0u), name, entries, capacity, flag);
     copy_words_r2091(game, target, frame.at(0u), 15u);
     return target;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B14E34u, func_08B14E34, Word, (Game &game, u32 target, u32, Ptr<
 GT_FUNCTION(0x08B16824u, func_08B16824, Word, (Game &game, u32 self, Ptr<Object_08B16824_1> record)) {
     u32 handle;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         handle = call_virtual(game, self, 0xA0u, {self}).v0;
         const u32 second = func_08B17A98(game, handle);
         const u32 kind = record->f7C;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B16824u, func_08B16824, Word, (Game &game, u32 self, Ptr<Object_
 // argument 4 set also parses the value of each entry that is not type 3. Error at +0 and count at +0x10 of argument 0.
 GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> self, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 a4)) {
     const u32 parse_values = a4 & 0xFFu;
-    Frame frame(game, 0x330u);
+    GT_FRAME(0x330u);
     const u32 result = frame.at(0u);      // copy of the parse result
     const u32 builder = frame.at(0x40u);  // {buffer, capacity, length}, the 0x100-byte buffer follows
     const u32 record = frame.at(0x150u);  // type at +0, value at +8, name at +0x58
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
 // Finds the object's entry in the list at 0x08D688FC (next at +4, text at +8): the result of 0x08B18FA8(self) when it is not
 // zero, otherwise the entry whose text matches self (equal, or a prefix followed by ':') by 0x08B35F60 / 0x08B35FD8, or 0.
 GT_FUNCTION(0x08B19030u, func_08B19030, Word, (Game &game, Ptr<u8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B18FA8_result> found = func_08B18FA8(game, self);
     if (found != 0u) {
         return found;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08B19030u, func_08B19030, Word, (Game &game, Ptr<u8> self)) {
 // 7 runs 0x08B2FA04, 0x08B3120C, 0x08B31328 then tail-calls 0x08B30A6C; 9 tail-calls 0x08B2F70C(self, 8); the rest
 // tail-call 0x08B30A6C.
 GT_FUNCTION(0x08B3141Cu, func_08B3141C, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (selector >= 0xBu) {
         frame.close();
         return func_08B30A6C(game, self, selector, first, second, third);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08B3141Cu, func_08B3141C, Word, (Game &game, Ptr<Object_08B2F44C> 
 // 0x14 bytes into the output at a1: word +4 to +0, words +8..+0xF to +4, and the six bytes at +0x10 to +0xC. Returns
 // -1 when the record is not of type 2, 0 for an empty or failed list, else the number of entries copied.
 GT_FUNCTION(0x08B31FACu, func_08B31FAC, Word, (Game &game, Ptr<Object_08B31FAC> record, Ptr<Object_08B31FAC_1> out, u32 count)) {
-    Frame frame(game, 0x1F0u);
+    GT_FRAME(0x1F0u);
     u32 written = 0xFFFFFFFFu;
     if (record->f4 == 2u) {
         put(game, frame.at(0u), 0u);

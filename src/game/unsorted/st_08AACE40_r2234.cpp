@@ -15,7 +15,7 @@ using namespace structured;
 // Constructor (self = this, value = a1): writes vtable 0x08CD5FB8, links the node at self+4 in front of the list head at
 // 0x08D77180, calls 0x08C3C138(self+0xC, self, 0x08D70000) and stores value at +0x18; returns what 0x08C3C138 returns.
 GT_FUNCTION(0x08AB9F60u, func_08AB9F60, Void, (Game &game, Ptr<Object_08AB9E30> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD5FB8u;
     const Ptr<Object_08AB9F60_node> node = address_of(self->f4);
     const u32 previous = word(game, 0x08D77180u);

@@ -24,7 +24,7 @@ GT_FUNCTION(0x088A1444u, func_088A1444, Word, (Game &game, u32 first, u32 second
     u32 base = 0u;
     u32 result = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const SavedAndReloaded saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         const SavedFloats floats(game, frame, 0x10u, 1u);
         VisibleRegisters visible(game);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088A1444u, func_088A1444, Word, (Game &game, u32 first, u32 second
 // Picks the record the s16 table (self+0x10) names for `index` (at least 0), gives it `value` (flag chooses the setter) and
 // then its element of the table at self+0x4C. Returns the record.
 GT_FUNCTION(0x088A1A3Cu, func_088A1A3C, Word, (Game &game, Ptr<Object_088A1A3C> self, u32 index, Ptr<Object_0881AFA0_1> value, u32 flag)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const SavedAndReloaded saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const Ptr<s16> indices = self->f10;
     const Ptr<Object_088A1A3C_records> records = self->f8;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088A1A3Cu, func_088A1A3C, Word, (Game &game, Ptr<Object_088A1A3C> 
 // halfword+2 gets 0x4000. (In the original v0 is then that value, else 0.)
 GT_FUNCTION(0x08B059D0u, func_08B059D0, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> record, Ptr<Object_08B059D0_2> halfword)) {
     const u32 incoming = low_word_left(game);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}, {31u, 0x3Cu}});
     VisibleRegisters visible(game);
     visible.set(2u, 1u);

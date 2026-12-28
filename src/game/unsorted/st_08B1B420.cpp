@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B1BC20u, func_08B1BC20, Void, (Game &game, Ptr<Object_08B1BC20> 
 // When that fails, goes on to 0x08B1C158(owner, argument 1); otherwise returns what was found.
 GT_FUNCTION(0x08B1C1A4u, func_08B1C1A4, Word, (Game &game, Ptr<u32> owner, Ptr<Object_08B1BE38> key)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 found = func_08B1BE40(game, key);
         if (func_08B1C140(game, owner, found) != 0u) {
             return found;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B1C1A4u, func_08B1C1A4, Word, (Game &game, Ptr<u32> owner, Ptr<O
 // Inserts the node (argument 0) into the ordered list of its owner (+8, head at +0xC), ordered by 0x08B7B8C4 of the keys at +4.
 // Links: +0x10 previous, +0x14 next.
 GT_FUNCTION(0x08B1DE24u, func_08B1DE24, Void, (Game &game, Ptr<Object_08B1DE24> node)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B1DE24_list> list = node->f8;
     Ptr<Object_08B1DE24> next = list->fC;
     Ptr<Object_08B1DE24> previous = 0u;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B1E14Cu, func_08B1E14C, Word, (Game &game, Ptr<Object_08B1E14C> 
     u32 result = 0u;
     u32 item;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         item = func_08B1E048(game, object->fC);
         if (item == 0u) {
             if (u8_at(game, 0x08D68AE0u) != 0u) {
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B1E14Cu, func_08B1E14C, Word, (Game &game, Ptr<Object_08B1E14C> 
 GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 priority)) {
     const Ptr<Object_08C4E874> object = 0x08D68AE8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (construct == 1u) {
             if (priority != 0xFFFFu) {
                 return 0xFFFFu;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 pr
 // Restarts the object (argument 0): notifies the old target, rebuilds it with 0x08B38568 (argument 1 passed on) under a
 // guard, and gives it a table of 8-byte entries of -1, one per count at +4. Returns whether a target was built.
 GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> object, Ptr<u8> setting)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B376F4> old_target = object->f0;
     if (old_target != 0u) call_virtual(game, old_target, 4u, {old_target, setting});
     const Ptr<Object_08B1EB50_old_table> old_table = object->f8;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08B1EB50u, func_08B1EB50, Word, (Game &game, Ptr<Object_08B1EB50> 
 
 // Calls 0x08B1FCD4(object, argument 1) with the object's mutex (+0xC) held and returns its result.
 GT_FUNCTION(0x08B1F7B4u, func_08B1F7B4, Word, (Game &game, u32 object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 lock = object + 0xCu;
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 result = func_08B1FCD4(game, object, value);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08B1F7B4u, func_08B1F7B4, Word, (Game &game, u32 object, u32 value
 // Builds the object (argument 0) from a record (argument 1) whose kind is the halfword at +2: kinds 1..7 and the 8 groups
 // of 7 from 0x10 pick a slot; a scratch entry is filled and passed to 0x08B215B8. Returns the object.
 GT_FUNCTION(0x08B20A78u, func_08B20A78, Void, (Game &game, u32 object, Ptr<Object_0892A7F0_2> record)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 kind = record->f2;
     const u32 index = kind - 1u;
     const u32 grouped = kind - 0x10u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 pr
     u32 result = 0u;
     const Ptr<Object_08B20D10> first = 0x08D68B50u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (construct != 1u) {
             result = 0xFFFFu;
             if (construct == 0u && priority == 0xFFFFu) {
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 pr
 
 // Constructor of the object in argument 0: its vtable, the members at +4, +0x34 and +0x40, and an empty holder at +0x5C.
 GT_FUNCTION(0x08B21B8Cu, func_08B21B8C, Void, (Game &game, Ptr<Object_0892B9DC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CD9538u;
     func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = 0u;
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08B21B8Cu, func_08B21B8C, Void, (Game &game, Ptr<Object_0892B9DC> 
 // Under the container's mutex (+4): when the stamp (argument 3 signed high part, argument 2 unsigned low part) is past the
 // one kept at +0x44 / +0x40 and there is an entry at +0x38, asks 0x08B23FA0(argument 1, entry). Returns 1 if it agreed.
 GT_FUNCTION(0x08B23DA8u, func_08B23DA8, Word, (Game &game, Ptr<Object_08B23DA8> container, u32 handler, u32 low, s32 high)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lock = container + 4u;
     gt_libc_page_heap_heap_lock(game, lock);
     u32 accepted = 0u;

@@ -23,7 +23,7 @@ using namespace st_08B6D6B4;
 // (a, b, c, d): stores the four words in the frame, converts (a, b) into sp + 0x10 and (c, d) into sp + 0x28 with
 // 0x08B72314, flips sp + 0x2C, combines the two with 0x08B70F70 into sp + 0x40 and hands the result to 0x08B72030.
 GT_FUNCTION(0x08B712B0u, func_08B712B0, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     put(game, frame.at(0u), a0);
     put(game, frame.at(4u), a1);
     put(game, frame.at(8u), a2);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B712B0u, func_08B712B0, DoubleWord, (Game &game, u32 a0, u32 a1,
 
 // Builds a 0x20-byte record at sp (a0, a1, a2, t0, t1 in the words at +0, +4, +8, +0x10, +0x14) and passes it to 0x08B72030.
 GT_FUNCTION(0x08B71E98u, func_08B71E98, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32, u32 a4, u32 a5)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(0u), a0);
     put(game, frame.at(4u), a1);
     put(game, frame.at(8u), a2);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B71E98u, func_08B71E98, DoubleWord, (Game &game, u32 a0, u32 a1,
 // the buffer and its 0x4E8 record; returns 0 when that fails or the record kind is 2; else walks the 8-byte entries from
 // sp + 0x4EC to sp + 0xE84 into out (bytes at +0x4E0, words at +0x10) and copies the record's fields into out; returns out.
 GT_FUNCTION(0x08B73CB8u, func_08B73CB8, Word, (Game &game, u32 record, Ptr<Object_08B73CB8_1> out)) {
-    Frame frame(game, 0xEC0u);
+    GT_FRAME(0xEC0u);
     gt_libc_memset(game, frame.at(0u), 0u, 0x4E8u);
     put(game, frame.at(0x4D0u), record + 1u);
     const u32 failed = func_08B7394C(game, frame.at(0u), frame.at(0x4E8u));

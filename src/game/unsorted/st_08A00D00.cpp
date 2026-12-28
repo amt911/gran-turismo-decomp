@@ -20,7 +20,7 @@ using namespace structured;
 // (a0, argc, args): when argc > 0 and args[0] is an instance of 0x08A80ED0, builds two member records from args, sets
 // their holders (a1 = record 0x08A6BA34) and releases both held objects; the records are destroyed in order.
 GT_FUNCTION(0x08A1F174u, MAX_LAPTIME1000_DeleteTextureSet, Void, (Game &game, u32, s32 argc, Ptr<Object_08A1F174_2> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 record = frame.at(0u);
     const u32 first_holder = frame.at(4u);
     const u32 second_holder = frame.at(8u);

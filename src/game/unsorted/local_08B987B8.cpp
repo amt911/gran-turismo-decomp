@@ -14,7 +14,7 @@ namespace {
 // Writes the table of the object and releases its four shared members (control blocks at +0x28, +0x20, +0x14, +0x0C). Gives what
 // the original leaves in v0: the table, 1 after a count change, or what the last `destroy` returned.
 u32 destroy_reference_members(Game &game, u32 object, u32 vtable) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, object, vtable);
     u32 result = vtable;
     const u32 offsets[4] = {0x28u, 0x20u, 0x14u, 0x0Cu};

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08B973E0u, func_08B973E0, Word, (Game &game, Ptr<Object_08B973D0> 
 // them, then tail-calls the base destructor 0x08B64654(self).
 GT_FUNCTION(0x08B989A8u, func_08B989A8, Void, (Game &game, Ptr<Object_08B97610> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC2F78u;
         release_block(game, self->f28);
         release_block(game, self->f20);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B989A8u, func_08B989A8, Void, (Game &game, Ptr<Object_08B97610> 
 // Builds a 0x68-byte object from two shared handles stored at self+0 and self+4: allocates an inner 0x2C-byte object,
 // two small holders, a copied pair of handles and a callback holder; destroys the temporaries at the end.
 GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B975B8> inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
     inner->f0 = 0x08CBFBC8u;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
 // them, then tail-calls the base destructor 0x08B64654(self).
 GT_FUNCTION(0x08B99618u, func_08B99618, Void, (Game &game, Ptr<Object_088759BC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC2F78u;
         release_block(game, self->f28);
         release_block(game, self->f20);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B99618u, func_08B99618, Void, (Game &game, Ptr<Object_088759BC> 
 // Allocates a 0x14-byte object (0x08B62344) with vtable 0x08CC0DF8, copies words +8, +4, +0xC and the byte at +0x10 of
 // `source` into it and returns it.
 GT_FUNCTION(0x08B9EB34u, func_08B9EB34, Word, (Game &game, Ptr<Object_08B9C6A8> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9C6A8> object = static_cast<u32>(func_08B62344(game, 0x14u));
     object->f0 = 0x08CC0DF8u;
     const u32 word8 = source->f8;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B9EB34u, func_08B9EB34, Word, (Game &game, Ptr<Object_08B9C6A8> 
 // Allocates a 0x14-byte object (0x08B62344) with vtable 0x08CC0C28, copies words +0x10, +4, +8 and +0xC of `source`
 // into it and returns it.
 GT_FUNCTION(0x08B9EC60u, func_08B9EC60, Word, (Game &game, Ptr<Object_08B9C518> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9C518> object = static_cast<u32>(func_08B62344(game, 0x14u));
     object->f0 = 0x08CC0C28u;
     const u32 word10 = source->f10;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08B9EFE8u, func_08B9EFE8, Word, (Game &game, u32, Ptr<Object_08B9E
     Ptr<Object_08B9C6A8> result = 0u;
     Ptr<Object_08B9C6A8> old = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B9C6A8> object = static_cast<u32>(func_08B62344(game, 0x14u)); result = object;
         object->f0 = 0x08CC0DF8u;
         const u32 first = source->f0;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B9F138u, func_08B9F138, Word, (Game &game, u32, Ptr<Object_08B9F
     Ptr<Object_08B9C518> result = 0u;
     Ptr<Object_08B9C518> old = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B9C518> object = static_cast<u32>(func_08B62344(game, 0x14u)); result = object;
         object->f0 = 0x08CC0C28u;
         const u32 first = source->f0;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B9F138u, func_08B9F138, Word, (Game &game, u32, Ptr<Object_08B9F
 // Sets the vtable of `self` to 0x08CC1488, calls 0x08B9A574(self+0x50, self+0x54, stack buffer), frees the word at +0x50
 // if nonzero (0x08B35254) and finally sets vtable 0x08CC1238, also returned in v0.
 GT_FUNCTION(0x08BA56ECu, func_08BA56EC, Word, (Game &game, Ptr<Object_08BA5388> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<u8> first = pointer_cast<u8>(self->f50.f0);
     const u32 second = self->f50.f4;
     self->f0 = 0x08CC1488u;

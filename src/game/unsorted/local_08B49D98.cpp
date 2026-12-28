@@ -25,7 +25,7 @@ namespace {
 // v0 = the node, v1 = the word at sp + 0xC whose low byte is the flag (the upper bytes are stale stack, not compared).
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (compared != 0u) order = compared;`; `if (insert_now) s2 = call_set(rt, ctx, insert, {tree, 0u, s4, key});`; `const u32 flag = insert_now ? 1u : 0u;`.
 u64 rb_find_insert_pair(Game &game, u32 tree, u32 key, u32 insert) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 s2 = word(game, tree + 8u);
     u32 s4 = tree + 4u;
     bool predecessor_check = false;

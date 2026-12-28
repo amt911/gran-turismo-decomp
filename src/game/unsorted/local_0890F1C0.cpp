@@ -50,7 +50,7 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
     const Ptr<Object_0890F1C0> out = a0;    // s5
     const u32 owner = a1;  // s6
     const u32 key = a2;    // s1
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     func_08B0EC60(game, frame.at(0x60u), owner);
     u32 from = frame.at(0x60u);
     u32 to = frame.at(0x18u);

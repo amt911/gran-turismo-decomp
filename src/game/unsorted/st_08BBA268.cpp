@@ -72,7 +72,7 @@ using namespace st_08BBA268;
 // Constructs `object`: allocates an 8-byte item, initialises it, attaches it through 0x08BB992C and sets the flag at
 // +8. Returns the object.
 GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBA268_item> item = static_cast<u32>(func_08B62344(game, 8u));
     func_08BBA1DC(game);
     item->f4 = 0u;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, Ptr<Object_08B9BD70> 
 // Destructor of a node with vtable 0x08CC3F38: destroys the next node of its link, then continues in 0x08B64654(self).
 GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         unlink_next_434(game.rt, game.ctx, self, 0x08CC3F38u);
     }
     func_08B64654(game, self);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> 
 // Destructor of a node with vtable 0x08CC3F08: destroys the next node of its link, then continues in 0x08B64654(self).
 GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, Ptr<Object_088F95A8> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         unlink_next_434(game.rt, game.ctx, self, 0x08CC3F08u);
     }
     func_08B64654(game, self);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, Ptr<Object_088F95A8> 
 
 // Deleting destructor of the object `self`: releases its two members, then passes it to 0x08B64654.
 GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, Ptr<Object_08BBB988> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     destroy_members_434(game.rt, game.ctx, self, frame.at(0u));
     func_08B64654(game, self);
 }
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, Ptr<Object_08BBB988> 
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
 // is released (empty rep 0x08D77498) and the object goes to 0x08B64654.
 GT_FUNCTION(0x08BBD8CCu, func_08BBD8CC, Void, (Game &game, u32, Ptr<Object_08BBD8CC_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 references = object->f4 - 1u;
     object->f4 = references;
     if (references != 0xFFFFFFFFu) {
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08BBD8CCu, func_08BBD8CC, Void, (Game &game, u32, Ptr<Object_08BBD
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
 // is released (empty rep 0x08D75298) and the object goes to 0x08B64654.
 GT_FUNCTION(0x08BBEB68u, func_08BBEB68, Void, (Game &game, u32, Ptr<Object_08BBEB68_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 references = object->f4 - 1u;
     object->f4 = references;
     if (references != 0xFFFFFFFFu) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08BBEB68u, func_08BBEB68, Void, (Game &game, u32, Ptr<Object_08BBE
 // Copies the 16-byte records [begin, end) to `out` (0x08B9432C, then the words +0xC, +4, +8); a null destination is
 // skipped but still counted. Returns the end of the destination.
 GT_FUNCTION(0x08BBEC68u, func_08BBEC68, Word, (Game &game, Ptr<Object_088B0AA0> begin, u32 end, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 source = begin; source != end; source += 0x10u, out += 0x10u) {
         if (out == 0u) continue;
         func_08B9432C(game, out, source);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08BBEC68u, func_08BBEC68, Word, (Game &game, Ptr<Object_088B0AA0> 
 // Destroys the 20-byte elements [first, last): the list at +4/+8 is emptied, its buffer freed, and the string at +0
 // released.
 GT_FUNCTION(0x08BBF734u, func_08BBF734, Void, (Game &game, Ptr<Object_08BBF734> first, u32 last)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (Ptr<Object_08BBF734> element = first; element != last; ++element) {
         func_08BBEBE4(game, element->f4, element->f8);
         const u32 buffer = element->f4;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08BBF734u, func_08BBF734, Void, (Game &game, Ptr<Object_08BBF734> 
 // Fills `count` 20-byte elements from `source`: 0x08B9432C on the element, a fresh copy of the source's 16-byte
 // records at +4 (begin), +8 (end), +0xC (capacity end), and the word at +0x10.
 GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 count, Ptr<Object_08BBF8CC_2> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (u32 index = 0u; index != count; ++index, element += 0x14u) {
         if (element == 0u) continue;
         func_08B9432C(game, element, address_of(source->f0));

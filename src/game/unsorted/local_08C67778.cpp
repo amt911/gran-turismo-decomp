@@ -16,7 +16,7 @@ namespace {
 u64 call_through_pair(Game &game, u32 self, u32 pair_value, u32 third, u32 a3, u32 a4, u32 target) {
     u32 kept_s0 = 0u;
     const u32 fourth = static_cast<u32>(static_cast<s32>(static_cast<s8>((a3) & 0xFFu)));
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(8u);
     put8(game, frame.at(0xCu), u8_at(game, pair_value + 4u));
     put(game, local, word(game, pair_value));

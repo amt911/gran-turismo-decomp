@@ -23,7 +23,7 @@ static u32 alloc_entry_list(Game &game, VariableFrame &list) {
 
 // Lists entries through 0x08ADE2B4 (mode 1) into a stack array and passes it to 0x08ADF794 with the value and the float.
 GT_FUNCTION(0x08ADFB98u, func_08ADFB98, Void, (Game &game, u32 value, float amount)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x20u, 1u);
     func_08AEB808(game);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08ADFB98u, func_08ADFB98, Void, (Game &game, u32 value, float amou
 // Sets the level of every entry matching the key: the level is clamped to +-0x80, converted by 0x08ADFC5C and applied over the duration.
 GT_FUNCTION(0x08AE10E8u, func_08AE10E8, Void, (Game &game, u32 key, u32 requested_level, float duration)) {
     s32 level = signed_of(requested_level);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {31u, 0x20u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x30u, 1u);
     func_08AEB808(game);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08AE10E8u, func_08AE10E8, Void, (Game &game, u32 key, u32 requeste
 GT_FUNCTION(0x08AE22E8u, func_08AE22E8, Void, (Game &game, u32 category, u32 first_level, u32 second_level)) {
     s32 first = signed_of(first_level);
     s32 second = signed_of(second_level);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {18u, 0x18u}, {31u, 0x20u}, {17u, 0x14u}, {16u, 0x10u}});
     if (category >= 0x20u) {
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90FE4u, 0xCF5u, 0x08C9140Cu, category);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AE22E8u, func_08AE22E8, Void, (Game &game, u32 category, u32 fir
 GT_FUNCTION(0x08C3E4E8u, func_08C3E4E8, Void, (Game &game, Ptr<Object_08AD6A00> first, Ptr<Object_08AD6A00_1> middle, Ptr<Object_08AD6A00> last)) {
     const u32 spare = later_argument(game, 3);
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Saved saved(game, frame, {{16u, 0u}});
         const s32 bytes = signed_of(middle - first);
         const u32 count = static_cast<u32>(bytes >> 3);

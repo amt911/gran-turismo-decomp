@@ -14,7 +14,7 @@ namespace {
 
 // Clears the 0x20 entries of 0xA4 bytes at `table` and the word after them (+0x1480). Gives what the last memset gave.
 u32 clear_entries(Game &game, u32 table) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 entry = table;
     u32 left = 0u;
     for (u32 i = 0u; i != 0x20u; ++i) {
@@ -28,7 +28,7 @@ u32 clear_entries(Game &game, u32 table) {
 // Looks up the record of the 64-bit code at object+0x10 in table 0x22 of the database: its first word, or its byte at
 // +0x14 when `byte_result`; -1 when not found.
 u32 query_pair(Game &game, u32 object, bool byte_result) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first = func_089363FC(game);
     const u32 low = word(game, object + 0x10u);
     const u32 high = word(game, object + 0x14u);

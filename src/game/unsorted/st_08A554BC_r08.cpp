@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A554BCu, func_08A554BC, Word, (Game &game, Ptr<Object_08A55420> 
     u32 position = 0u;
     u32 rest = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         data = holder->f1C;
         if (data == 0u) {
             const Ptr<Object_08A554BC_node> node = holder->f18;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A554BCu, func_08A554BC, Word, (Game &game, Ptr<Object_08A55420> 
 // (object, a1, a2) and stores the returned pair at the destination; otherwise v0 stays as the lookup left it.
 GT_FUNCTION(0x08A59434u, func_08A59434, Void, (Game &game, Ptr<Object_08A593B8>, Ptr<Object_08A59434_1> record, Ptr<Object_08A59434_2> source)) {
     Ptr<Object_08A59434_destination> destination = record->f1C;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (destination == 0u) {
         const Ptr<Object_08A59434_node> node = record->f18;
         if (node == 0u) gt_core_null_object_check(game);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A59434u, func_08A59434, Void, (Game &game, Ptr<Object_08A593B8>,
 // a0 = self, a1 = output holder, a3 = holder. Takes the word at self+0x14 modulo the virtual +0x4C value of the object *a3,
 // wraps it with 0x08A5FA8C into a frame holder, moves it to a1 and releases it.
 GT_FUNCTION(0x08A5FF2Cu, func_08A5FF2C, Word, (Game &game, Ptr<Object_08A5FF2C> self, u32 output, u32, Ptr<Object_08A5FF2C_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A5FF2C_first> first = holder->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5FF2C_first_table> first_table = first->f0;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A5FF2Cu, func_08A5FF2C, Word, (Game &game, Ptr<Object_08A5FF2C> 
 // Takes the 64-bit value of virtual +0x58 of the object in holder a1, makes an object from it (0x08A8B098) and stores it
 // in the holder a0.
 GT_FUNCTION(0x08A79214u, Object_toDouble, Word, (Game &game, u32 out, Ptr<Object_08A79214_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A79214_object> object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A79214_table> table = object->f0;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A79214u, Object_toDouble, Word, (Game &game, u32 out, Ptr<Object
 GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> self)) {
     const Ptr<Object_08AF4E9C> base = self + 0xFCu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08ACF010_table> table = 0x08D00440u;
         const u32 previous = table->fC;
         const u32 second = table->f8;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AD4FE8u, func_08AD4FE8, Word, (Game &game, u32 a0, u32 a1)) {
     if (a1 != 0xFFFFu) {
         return 0xFFFFu;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B2095C(game, 0x08D40580u, 0x08C90808u, 2u);
     const Ptr<Object_08AD4FE8_result> block = 0x08D4056Cu;
     block->f10 = 0u;

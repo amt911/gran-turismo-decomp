@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x088D5FDCu, func_088D5FDC, Void, (Game &game, Ptr<Object_088D5FDC> a0, u32 first, u32 second)) {
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088D5FDC_record> record = a0->f0;
         const u32 high = __builtin_bswap32(record->f28);
         const u32 low = __builtin_bswap32(record->f2C);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x088D5FDCu, func_088D5FDC, Void, (Game &game, Ptr<Object_088D5FDC> 
 GT_FUNCTION(0x088D6048u, func_088D6048, Void, (Game &game, Ptr<Object_088D5FDC> a0, u32 first, u32 second)) {
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088D5FDC_record> record = a0->f0;
         const u32 high = __builtin_bswap32(record->f28);
         const u32 low = __builtin_bswap32(record->f2C);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088D6048u, func_088D6048, Void, (Game &game, Ptr<Object_088D5FDC> 
 // (holder): 0x0892FFE0(bswap(word(*holder + 0x2C)), bswap(word(*holder + 0x28)), 0x08CE9BE8, 0x40) runs; v0 = 0x08CE9BE8 unless
 // it answers 0, then 0.
 GT_FUNCTION(0x088D60B4u, func_088D60B4, Word, (Game &game, Ptr<Object_08861CB0_1> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088D5AA8_result> record = a0->f0;
     const u32 high = __builtin_bswap32(record->f28);
     const u32 low = __builtin_bswap32(record->f2C);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088D60B4u, func_088D60B4, Word, (Game &game, Ptr<Object_08861CB0_1
 // (object, key): 0x088D4D88(object) gives a table; with no table v0 = key. Otherwise the key is searched among the first four
 // big-endian halfwords of the table: v0 = index of the first match, 0xFFFFFFFF if none, v1 = table + 2 * index (or table + 8).
 GT_FUNCTION(0x088D6294u, func_088D6294, Word, (Game &game, Ptr<Object_08861CB0_1> object, u32 key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u16> table = func_088D4D88(game, object);
     if (table == 0u) {
         return key;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x088D69D0u, func_088D69D0, Void, (Game &game, Ptr<Object_08865F04_2
     u32 slot;
     u32 mapped;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         slot = object->f5E8.f28.f2C.f4;
         if (slot != 0u) {
             active = true;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088D6AD0u, func_088D6AD0, Void, (Game &game, Ptr<Object_088D6AD0> 
     u32 slot;
     u32 counter;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         slot = object->f640;
         if (slot == 0u) {
             return;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088D7658u, func_088D7658, Word, (Game &game, Ptr<Object_08865F04_2
     u32 slot;
     u32 offset;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         slot = object->f5E8.f28.f2C.f4;
         if (slot == 0u) {
             return 0u;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x088D7658u, func_088D7658, Word, (Game &game, Ptr<Object_08865F04_2
 // word +0x2C8 is not 1, answers 0. Else selector = word(record + 0x1FC): >= 0 calls 0x088DE8D4(object, selector) then
 // 0x088DE8D4(object, index); -1 or -3 calls 0x088DE8D4(object, index); anything else answers 0. v0 = the last call's answer.
 GT_FUNCTION(0x088D7D04u, func_088D7D04, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(func_088D9F80(game, object))) {
         const u32 scaled = ((index << 7) - (index << 5) - index) << 3;
         const Ptr<Object_088D7D04_record> record = object->fC0 + scaled;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x088D7D04u, func_088D7D04, Void, (Game &game, Ptr<Object_08865F04_2
 // (object, a1, t2, a3, t0): 0x088D876C(object, a1), 0x088D8074(object, t2, a2, a3), then tail call 0x088D80C0(object, t0).
 GT_FUNCTION(0x088D88A8u, func_088D88A8, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 first, u32 second, u32 third, u32 fourth, u32, u32 sixth)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_088D876C(game, object, first);
         func_088D8074(game, object, sixth, second, third);
     }
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088D9BBCu, func_088D9BBC, Void, (Game &game, Ptr<Object_08865F04_2
     const u32 stop = a2 & 0xFFu;
     bool tail = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088DE24C_2> old = object->f5E8.f28.f2C.f4;
         object->f5B4 = 0u;
         if (clear != 0u) object->f5E8.f28.f2C.f4 = 0u;

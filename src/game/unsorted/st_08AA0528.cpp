@@ -30,7 +30,7 @@ using namespace st_08AA0528;
 // Formats `argument` into the text at frame+8, parses it with a temporary stream, runs the lookup pipeline and stores
 // the resulting value at `out`. Returns 1 when a value was stored, 0 otherwise.
 GT_FUNCTION(0x08AA0528u, func_08AA0528, Void, (Game &game, Ptr<Object_08AA0528> out, u32 text_arg)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B85EB8(game, frame.at(0x8u), text_arg, frame.at(0x1u));
     const u32 handle = func_08A69530(game, frame.at(0x8u));
     const u32 text = word(game, frame.at(0x8u));
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AA0528u, func_08AA0528, Void, (Game &game, Ptr<Object_08AA0528> 
 // Fills a scratch record, parses first..third into it, and if that succeeds with a value, converts it and stores the result at
 // `out`. Returns 1 when stored, 0 otherwise; the scratch is released either way.
 GT_FUNCTION(0x08AA0984u, func_08AA0984, Void, (Game &game, Ptr<Object_08AA0984> out, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A85C88(game, frame.at(0u));
     const u32 answer = func_08AA0690(game, frame.at(0u), first, second, third);
     if (answer != 0u) {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AA0984u, func_08AA0984, Void, (Game &game, Ptr<Object_08AA0984> 
 // self is not the holder, and releases the holder.
 GT_FUNCTION(0x08AA0D0Cu, adhoc_init_29CDAC_nilp, Word, (Game &game, u32 self, u32, Ptr<Object_08AA0D0C_2> a2)) {
     const u32 flag = a2->f0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08808608> holder = flag == 0u ? frame.at(4u) : frame.at(0u);
     const u32 value = flag == 0u ? 1u : 0u;
     adhoc_new_integer_object(game, holder, value);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AA0D0Cu, adhoc_init_29CDAC_nilp, Word, (Game &game, u32 self, u3
 
 // Calls the object's virtual slot 0x110 with (object, &byte, 1) and stores at first whether the byte came back non-zero.
 GT_FUNCTION(0x08AA191Cu, func_08AA191C, Void, (Game &game, u32 object, Ptr<u8> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_virtual(game, object, 0x110u, {object, frame.at(0u), 1u});
     *out = s8_at(game, frame.at(0u)) != 0 ? 1u : 0u;
 }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AA191Cu, func_08AA191C, Void, (Game &game, u32 object, Ptr<u8> o
 // Stores the 16-bit `value` big-endian in a frame buffer and passes it to the object's virtual slot 0x10C with length 2.
 GT_FUNCTION(0x08AA19DCu, func_08AA19DC, Void, (Game &game, u32 self, u32 a1)) {
     const s32 value = static_cast<s16>(a1);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 i = 0u; i < 2u; ++i) put8(game, frame.at(i), static_cast<u32>(value >> (8 - 8 * static_cast<s32>(i))));
     call_virtual(game, self, 0x10Cu, {self, frame.at(0u), 2u});
 }
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AA19DCu, func_08AA19DC, Void, (Game &game, u32 self, u32 a1)) {
 // Reads 4 bytes through the stream's virtual slot 0x110 into a frame buffer, assembles them big-endian into a word and
 // stores that word at `out`; v0 is the word.
 GT_FUNCTION(0x08AA1C2Cu, func_08AA1C2C, Void, (Game &game, u32 a0, Ptr<Object_08AA1C2C_1> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_virtual(game, a0, 0x110u, {a0, frame.at(0u), 4u});
     out->f0 = 0u;
     u32 value = 0u;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08AA1C2Cu, func_08AA1C2C, Void, (Game &game, u32 a0, Ptr<Object_08
 
 // Reads a big-endian float word with 0x08AA1C2C into a frame slot and stores it as a float at first.
 GT_FUNCTION(0x08AA1E74u, func_08AA1E74, Void, (Game &game, u32 a0, Ptr<u32> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08AA1C2C(game, a0, frame.at(0u));
     const float value = float_at(game, frame.at(0u));
     *out = bits_of(value);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08AA1E74u, func_08AA1E74, Void, (Game &game, u32 a0, Ptr<u32> out)
 
 // Calls the object at *a0's virtual slot 0x44 (reporting 0x08CB2B50 when it is null).
 GT_FUNCTION(0x08AA29A8u, func_08AA29A8, Word, (Game &game, Ptr<Object_08AA29A8> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = a0->f0;
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x44u, {object}).v0;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08AA29A8u, func_08AA29A8, Word, (Game &game, Ptr<Object_08AA29A8> 
 // Initialises the object's string member at self+4 from a local one and releases the local's representation unless it is
 // the empty one.
 GT_FUNCTION(0x08AA4330u, func_08AA4330, Void, (Game &game, Ptr<Object_08AA4330> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 empty_rep = 0x08D74FD0u;
     self->f4.f0[0u] = empty_rep + 0xCu;
     self->f0 = 0u;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08AA4330u, func_08AA4330, Void, (Game &game, Ptr<Object_08AA4330> 
 // Builds a descriptor at `out`: creates a 0x38-byte record, installs it, and registers six callback pairs on the object
 // at *out. Returns `out`.
 GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<Object_08808608> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A69B3C(game, frame.at(0u), 0x08CB2CDCu);
     const Ptr<Object_08A7D4E4> record = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, record, frame.at(0u));

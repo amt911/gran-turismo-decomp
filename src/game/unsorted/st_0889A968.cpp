@@ -17,7 +17,7 @@ using namespace structured;
 // +0x74 gets source+44, 0889A5BC(x) runs, and by the flags the texture words (+0xB74 / +0xB84) and colour words (+0xB68, b at +0xB70) are set.
 GT_FUNCTION(0x0889A968u, func_0889A968, Void,
             (Game &game, Ptr<Object_08899E34> self, Ptr<Object_08881E10_1> source, Ptr<Object_08899D84> x, u32 b, u32 use_texture, u32 set_texture, u32 set_colour)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_08899E34(game, self) == 0u) return;
     func_08899AB0(game, self->f0, source->f20);
     put(game, self->f0 + 0x74u, source->f2C);

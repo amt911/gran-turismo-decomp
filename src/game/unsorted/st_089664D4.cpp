@@ -24,7 +24,7 @@ GT_FUNCTION(0x089664D4u, func_089664D4, Word, (Game &game, Ptr<Object_08808D54> 
         return func_089662F8(game, object, 1u);
     }
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08966480(game, object, 1u);
     }
     const float level = preset == 1u ? 0.5f : preset == 2u ? 0.0f : 1.0f;

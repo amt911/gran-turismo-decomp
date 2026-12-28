@@ -32,7 +32,7 @@ u32 checked(Game &game, u32 pointer, u32 message) {
 // be built again from source and assigned to the value at sp + 0x18 (func_08A7DE18), then every temporary and
 // the vector are released and v0 is the last call's result (the vector's word count when its begin pointer is null).
 GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> result, Ptr<Object_08808608> source)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
 
     const u32 temporary = frame.at(0x14u);
     const u32 other = frame.at(0x18u);

@@ -44,7 +44,7 @@ GT_FUNCTION(0x088F1098u, func_088F1098, Void, (Game &game, Ptr<Object_088F1098> 
 
 // Clears the object's word +0 and calls 0x08BB8D60 on its part at +4, with its part at +0x14 and a local {0x08BB8D54, 0}.
 GT_FUNCTION(0x088F1288u, func_088F1288, Void, (Game &game, Ptr<Object_088F1288> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     object->f0 = 0u;
     put(game, frame.at(0u), 0x08BB8D54u);
     put(game, frame.at(4u), 0u);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x088F1288u, func_088F1288, Void, (Game &game, Ptr<Object_088F1288> 
 // Per-frame update with the given factor: the float at +0x9BC times the factor raises the peak at +0x9C0 when larger, and
 // the rise plus the pending amount at +0x9B8, if positive, goes to 0x088F5DF0 for the part at +0x844.
 GT_FUNCTION(0x088F1AE8u, func_088F1AE8, Void, (Game &game, Ptr<Object_088F1AC4> self, float factor)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     float rise = 0.0f;
     const float level = self->f9BC * factor;
     const float peak = self->f9C0;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088F1C98u, func_088F1C98, Void, (Game &game, Ptr<Object_088F1C98> 
 // Destructor: runs 0x088F1C98, hands the word at +8 to the handler at +0xC (first virtual) and clears both, then leaves
 // the base vtable at +0.
 GT_FUNCTION(0x088F2078u, func_088F2078, Word, (Game &game, Ptr<Object_088F1C40> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC3B48u;
     func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
     const u32 handler = self->fC;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x088F5C54u, func_088F5C54, Void, (Game &game, Ptr<Object_088F5AFC>,
 // Releases the object's array at +0xC (elements of 0x10C bytes, count in the word before it) through 0x08B61FC0 when the
 // byte at +0x14 is set, then clears that byte and the words at +4 to +0x10.
 GT_FUNCTION(0x088F60DCu, func_088F60DC, Void, (Game &game, Ptr<Object_088F60DC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 array = self->fC;
     if (array != 0u) {
         const u32 owned = self->f14;

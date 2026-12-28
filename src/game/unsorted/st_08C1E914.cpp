@@ -54,7 +54,7 @@ using namespace st_08C1E914;
 
 // Calls the object's pointer to member at +0x14 on base (argument 1), then the one at +0x1C on what the first returns.
 GT_FUNCTION(0x08C1E914u, func_08C1E914, Word, (Game &game, Ptr<Object_08C1E914> object, u32 base)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 encoded = object->f18;
     const u32 function = object->f14;
     u32 adjusted = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C1E914u, func_08C1E914, Word, (Game &game, Ptr<Object_08C1E914> 
 
 // Builds holders from the cell of the second argument through its object's virtuals (+0xC0, +0x60, +0xC4) and the data at this + 8.
 GT_FUNCTION(0x08C20540u, func_08C20540, Word, (Game &game, Ptr<Object_08A626F8> self, Ptr<Object_08A61584> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08C20540_cell> cell = func_08A6158C(game, source);
     func_08A76AA0(game, frame.at(0u));
     u32 object = cell->f0;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C20540u, func_08C20540, Word, (Game &game, Ptr<Object_08A626F8> 
 
 // Appends to a string, once per element counted at this + 8, the text of the object in the second argument's cell, then stores it there.
 GT_FUNCTION(0x08C22B54u, func_08C22B54, Void, (Game &game, Ptr<Object_08A61750> self, Ptr<Object_08A61584> target)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const s32 count = signed_of(self->f8.f0);
     put(game, frame.at(0x10u), 0x08D74FD0u + 0xCu);
     if (count > 0) {
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C22B54u, func_08C22B54, Void, (Game &game, Ptr<Object_08A61750> 
 
 // Looks up an object from the key and this + 8, has its virtual +0x1C fill a holder for a default name, and stores that under the key.
 GT_FUNCTION(0x08C23080u, func_08C23080, Word, (Game &game, Ptr<Object_08A616DC> self, Ptr<Object_08A61584> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A5D438(game, frame.at(4u));
     func_08A76AB4(game, frame.at(8u), 0x08CF6ED8u);
     const Ptr<Object_08808D54> converted = func_08A61624(game, key);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08C23080u, func_08C23080, Word, (Game &game, Ptr<Object_08A616DC> 
 
 // Inserts a copy of value at position in the vector {begin, end, capacity end} of 4-byte holders, doubling the storage when full.
 GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> vector, Ptr<Object_08808608> position, Ptr<Object_08808608> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08808608> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> 
 
 // Runs the two chained pointers to member (+0x14, +0x1C) from *source into a temporary holder, converts it and stores it in out.
 GT_FUNCTION(0x08C267E8u, func_08C267E8, Word, (Game &game, Ptr<Object_08C267E8> self, u32 out, Ptr<Object_08C267E8_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 encoded = self->f18;
     const u32 base = source->f0;
     const u32 function = self->f14;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08C267E8u, func_08C267E8, Word, (Game &game, Ptr<Object_08C267E8> 
 
 // Like 08C267E8, with a third holder built from argument 4 that the second member takes; the result is converted and stored in out.
 GT_FUNCTION(0x08C268C0u, func_08C268C0, Word, (Game &game, Ptr<Object_08C268C0> self, u32 out, Ptr<Object_08C268C0_2> source, u32, Ptr<Object_08808608> input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A76ABC(game, frame.at(8u), input);
     const u32 encoded = self->f18;
     const u32 base = source->f0;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08C268C0u, func_08C268C0, Word, (Game &game, Ptr<Object_08C268C0> 
 
 // Runs the two chained pointers to member from *source, the second taking a holder built from argument 4; converts and stores in out.
 GT_FUNCTION(0x08C269C8u, func_08C269C8, Word, (Game &game, Ptr<Object_08C269C8> self, u32 out, Ptr<Object_08C269C8_2> source, u32, Ptr<Object_08808608> input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A76ABC(game, frame.at(4u), input);
     const u32 encoded = self->f18;
     const u32 base = source->f0;
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08C269C8u, func_08C269C8, Word, (Game &game, Ptr<Object_08C269C8> 
 
 // Tree assignment: empties this (header at +4, root +8, leftmost +0xC, rightmost +0x10, count +0x14) and copies other into it. Returns this.
 GT_FUNCTION(0x08C280A0u, func_08C280A0, Void, (Game &game, Ptr<Object_08C00860> self, Ptr<Object_08C280A0_1> other)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (self != other) {
         func_08C00860(game, self, pointer_cast<Object_08B5F174>(self->f4.f4.f0));
         const Ptr<Object_08B5F174> header = address_of(self->f4);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08C280A0u, func_08C280A0, Void, (Game &game, Ptr<Object_08C00860> 
 
 // Erases the nodes [first, last) of the tree (header +4, root +8, leftmost +0xC, count +0x14); the whole range clears it at once.
 GT_FUNCTION(0x08C286C4u, func_08C286C4, Void, (Game &game, Ptr<Object_08C28648> self, Ptr<Object_08B5F174> first, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C28648_1> header = address_of(self->f4);
     const Ptr<Object_08C28648_1> leftmost = self->f4.f8;
     if (leftmost == first && last == header) {

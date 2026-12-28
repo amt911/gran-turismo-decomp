@@ -21,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x08A350C4u, func_08A350C4, Void, (Game &game, Ptr<Object_08A34DBC> self, u32 second)) {
     u32 member;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A35088(game, self);
         member = self->f14.f8;
         if (member == 0u) gt_core_null_object_check(game);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> 
     const u32 fourth = a4 & 0xFFu;
     u32 member;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<Object_08A3A480> target = self->f18;
         if (target == 0u) gt_core_null_object_check(game);
         func_08A3A73C(game, target, first, 0u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> 
 // +0x1C, +0x18 and +0x14, then tail-calls 0x08A780B0(self).
 GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CCE588u;
         func_08A35114(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<Object_08A34DBC> 
 // +0x18 and +0x14 released, then tail-call 0x08A780B0(self).
 GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CCE588u;
         func_08A35114(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<Object_08A34DBC> 
 // (holder, owner, left, right): looks up the entry for word(left)/word(right) in owner + 0x14 with 0x08B488BC and
 // hands it (or word(right) when there is none) to 0x08B85EB8(holder, value, scratch); returns `holder`.
 GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Object_08A3713C_1> owner, Ptr<Object_08A3713C_2> left, Ptr<Object_08A3713C_3> right)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 entry = func_08B488BC(game, address_of(owner->f14), left->f0, right->f0);
     if (entry != 0u) {
         func_08B85EB8(game, holder, entry, frame.at(0x1u));
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Objec
 // Constructor of `self`: 0x08A76ACC initialises the object, vtable 0x08CCB088 is set, 1.0f goes at +0x18 and -1.0f at
 // +0x40, the remaining fields are cleared and the 32 words from +0x50 are zeroed. v0 ends at the last word written.
 GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<Object_08A38A70> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CCB088u;
     self->f18 = 1.0f;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<Object_08A38A70> 
 // (out, key): 0x08A39AF0 fills the holder at `out` from `key`; the object's +0x124 mutex is locked (heap_lock), the
 // three words at +0x18, +0x1C and +0x20 are cleared, the mutex is unlocked (heap_unlock) and the holder is destroyed.
 GT_FUNCTION(0x08A39B70u, MPipe_clear, Word, (Game &game, u32, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A39AF0(game, frame.at(0u), key);
     const Ptr<Object_08A39B70_object> object = word(game, frame.at(0u));
     if (object == 0u) gt_core_null_object_check(game);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A39B70u, MPipe_clear, Word, (Game &game, u32, u32 key)) {
 // byte(+0x24)) and stores its result at +0x18, then clears the byte at +0x2C. Returns the member's word when it exists
 // and the member at +0x18 already does, or the word at +0x18 left by the call; with no member at +0x14 v0 is left alone.
 GT_FUNCTION(0x08A3A348u, func_08A3A348, Void, (Game &game, Ptr<Object_08A3A348> self, Ptr<u8> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 member = self->f14;
     if (member == 0u) return;
     const u32 existing = self->f18;

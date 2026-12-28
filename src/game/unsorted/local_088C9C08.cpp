@@ -42,7 +42,7 @@ u32 pack_alpha(float value) {
 // The four-byte colour field of a vertex is (alpha << 24) | 0xFFFFFF for an alpha under 0x100, else 0xFFFFFFFF; the
 // second pair ORs (alpha << 24) or 0x00FF0000 into the colour already built.
 GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> self, u32 argument_value)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     func_08AF26F0(game, argument_value);
     func_08B56A00(game, 0u);
     const s32 rows = signed_of(self->f28);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
 // func_08C4B35C copies, func_08C498B4 destruction, func_08B35254 free). v0 = block + bytes on the full path, the last
 // call's answer otherwise, and the caller's own v0 when count is 0.
 GT_FUNCTION(0x08C4C0A0u, func_08C4C0A0, Void, (Game &game, Ptr<Object_08B05DC4> vector, Ptr<Object_08C4B078> position, u32 count, u32 value)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     put(game, frame.at(0x80u), count);
     if (count == 0u) return;
     constexpr u32 kElement = 0x70u;              // 112 bytes

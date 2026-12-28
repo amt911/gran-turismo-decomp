@@ -29,7 +29,7 @@ u32 hand_over_817(Game &game, u32 target, u32 temporary) {
 // If func_088CB430(self, 0) holds and param, self+0xC and self+0x8 are non-zero: for four indexes, param's virtual slot
 // 0x18 gives a record and the record's slot 0x5C tests it; the first four that pass go to func_088CB360 and func_088CCE44.
 GT_FUNCTION(0x088CD208u, func_088CD208, Void, (Game &game, Ptr<Object_088CB414> self, Ptr<Object_088CB668_1> param)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_088CB430(game, self, 0u) == 0u || param == 0u) return;
     if (self->fC == 0u || self->f8 == 0u) return;
     u32 count = 0u;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088CD208u, func_088CD208, Void, (Game &game, Ptr<Object_088CB414> 
 // func_08B67720 gets holder+0x14 and the result of other's virtual slot 0x3C, both as floats; its answer, truncated,
 // becomes a new integer object that goes to target.
 GT_FUNCTION(0x08A86078u, func_08A86078, Word, (Game &game, Ptr<Object_08A86078> holder, u32 target, u32, Ptr<Object_08A86078_3> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float first = static_cast<float>(holder->f14);
     const u32 object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A86078u, func_08A86078, Word, (Game &game, Ptr<Object_08A86078> 
 
 // Makes a bool object telling whether other's virtual slot 0x54 (a float) is <= the float at self+0x14, and hands it to target.
 GT_FUNCTION(0x08A885A8u, func_08A885A8, Word, (Game &game, Ptr<Object_08A885A8> self, u32 target, u32, Ptr<Object_08A885A8_3> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = other->f0;
     const float limit = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A885A8u, func_08A885A8, Word, (Game &game, Ptr<Object_08A885A8> 
 // Stores five coefficients of a filter at self, from a gain, an angle (sine and cosine from func_08B498AC) and a width
 // scaled by ln2 / 2 and passed through func_08B67C70. v0 is what that last call leaves.
 GT_FUNCTION(0x08AD77F0u, func_08AD77F0, Word, (Game &game, Ptr<Object_08AD77F0> self, float gain, float angle, float width)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
     const float half_ln2 = float_of(0x3EB17218u);
     const float scaled_width = psp_mul(width, half_ln2);

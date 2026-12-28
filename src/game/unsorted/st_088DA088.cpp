@@ -28,7 +28,7 @@ GT_FUNCTION(0x088DA088u, func_088DA088, Void, (Game &game, Ptr<Object_088DA088> 
 // func_088DA288(self): compares the 64-bit pair at self+0xA8/+0xAC with 0x088D9C70(self); a non-zero pair that is smaller
 // answers 1, anything else (or a zero pair) answers 0.
 GT_FUNCTION(0x088DA288u, func_088DA288, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 low = self->fA8;
     const u32 high = self->fAC;
     if ((low | high) == 0u) {
@@ -41,7 +41,7 @@ GT_FUNCTION(0x088DA288u, func_088DA288, Word, (Game &game, Ptr<Object_08865F04_2
 
 // func_088DA3EC(self): when self->+0x640 is set, answers 0x088E672C(inner, 0); otherwise 1.
 GT_FUNCTION(0x088DA3ECu, func_088DA3EC, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088DE24C_2> inner = self->f5E8.f28.f2C.f4;
     if (inner == 0u) {
         return 1u;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088DB974u, func_088DB974, Void, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x088DC32Cu, func_088DC32C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1, u32 a2)) {
     const u32 flag = a1 & 0xFFu;
     const bool force = (a2 & 0xFFu) != 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (flag == 0u) {
         return 1u;
     }

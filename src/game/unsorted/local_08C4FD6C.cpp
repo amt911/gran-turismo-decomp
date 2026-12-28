@@ -24,7 +24,7 @@ static u32 scaled_count(float scale, u32 count) {
 // Walks the ring (object, count, source, visitor, bounds {limit, span}): positions at or past `limit` are moved up
 // by `span` for both the index and the value passed to visitor(object, position, target).
 GT_FUNCTION(0x08C4FD6Cu, func_08C4FD6C, Void, (Game &game, Ptr<u8> object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor, Ptr<Object_08C4FD6C_4> bounds)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                    {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     const u32 span = bounds->f4;

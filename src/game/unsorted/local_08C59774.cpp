@@ -17,7 +17,7 @@ u32 pair_virtual(Game &game, u32 self, u32 a1_given, u32 a2, u32 slot) {
     const u32 a1 = word(game, a1_given + 4u);
     const u32 a0 = word(game, a1_given);
     const u32 b1 = word(game, a2 + 4u);
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0x14u), a1);
     put(game, frame.at(0x10u), a0);
     put(game, frame.at(0xCu), b1);

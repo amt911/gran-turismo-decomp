@@ -47,7 +47,7 @@ void assign_holder(Game &game, u32 slot, u32 value) {
 GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, Ptr<Object_0885F3C0> self)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 temporary = frame.at(0x10u);
     for (u32 i = 0u; i < 7u; ++i) put(game, temporary + i * 4u, 0u);
     if (self + 0x44A0u != temporary) {

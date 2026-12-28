@@ -21,7 +21,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 } // namespace
 
 GT_FUNCTION(0x08A3B0D8u, func_08A3B0D8, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A3A310> object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);

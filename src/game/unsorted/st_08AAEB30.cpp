@@ -23,7 +23,7 @@ using namespace structured;
 
 // Shared body of 0x08AAEB30 and 0x08AAEBF0.
 static void construct_handle_object_603(Game &game, u32 object, u32 handle, u32 member_source, u32 field_14, u32 other_source, u32 field_1C) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A5B828(game, object);
     put(game, object, 0x08CD55E8u);
     const u32 target = word(game, handle);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AAEBF0u, func_08AAEBF0, Void, (Game &game, Ptr<Object_08AAE288> 
 // Reads a code from the object a0; after a 0xD it reads the next one, hands it to 0x08A70D40 unless it is 0xA, and counts
 // it as 0xA. Each 0xA increments the counter at +0x24. Returns the code.
 GT_FUNCTION(0x08AB2B50u, func_08AB2B50, Word, (Game &game, Ptr<Object_08A70D40> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 code = func_08A7107C(game, object);
     if (code == 0xDu) {
         const u32 next = func_08A7107C(game, object);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AB2B50u, func_08AB2B50, Word, (Game &game, Ptr<Object_08A70D40> 
 // Runs 0x08A70EC8 on a0 with the data at 0x08CF6ED8, then continues in 0x08AB2CD4(a0, a1).
 GT_FUNCTION(0x08AB2D80u, func_08AB2D80, Void, (Game &game, u32 object, Ptr<Object_08AB2CD4_1> source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A70EC8(game, object, 0x08CF6ED8u);
     }
     func_08AB2CD4(game, object, source);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AB2D80u, func_08AB2D80, Void, (Game &game, u32 object, Ptr<Objec
 // the index is not below +0x24); the index is incremented.
 GT_FUNCTION(0x08AB3690u, func_08AB3690, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
     GuestResult both{};
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 index = object->f2C;
     const u32 entry = object->f28[index];
     u32 low = 0u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AB3690u, func_08AB3690, DoubleWord, (Game &game, Ptr<Object_08AB
 // then increments the index and returns it. f0 is cleared first.
 GT_FUNCTION(0x08AB370Cu, func_08AB370C, Float, (Game &game, Ptr<Object_08AB34FC> object)) {
     float result = 0.0f;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 index = object->f2C;
     const u32 entry = object->f28[index];
     if (entry != 0u && signed_of(index) < signed_of(object->f24)) {
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AB370Cu, func_08AB370C, Float, (Game &game, Ptr<Object_08AB34FC>
 // the index is not below +0x24); the index is incremented.
 GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
     GuestResult both{};
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 index = object->f2C;
     const Ptr<Object_08AB3774_entry> entry = object->f28[index];
     u32 low = 0u;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB
 // Runs 0x08A76AB4 on a0 with the data at 0x08CF6ED8, then continues in 0x08AB3EB4(a0, a1).
 GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<Object_08808608> object, u32 source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76AB4(game, object, 0x08CF6ED8u);
     }
     func_08AB3EB4(game, object, source);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<Object_08808608> 
 // Makes the string at a0 (empty at first) from part a2 of a1: the 8-byte [first, end) entries at +0x1C (count +0x18) cut
 // the string at +0x24. Returns a0.
 GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<Object_08808608> result, Ptr<Object_08AB4090_1> source, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AB4090_empty_header> empty_header = 0x08D74FD0u;
     result->f0[0u] = empty_header + 0xCu;
     if (signed_of(index) < source->f18) {
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<Object_08808608> 
 // Destructor of the object a0 (vtable 0x08CD4A58): releases the string at +0x24, then 0x08B1E9F0 on +0x14 and the base
 // 0x08A780B0.
 GT_FUNCTION(0x08AB4724u, func_08AB4724, Word, (Game &game, Ptr<Object_08AB3D8C> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 data = object->f24;
     const u32 header = data - 0xCu;
     const u32 empty_header = 0x08D74FD0u;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, Ptr<u32> sources, Ptr
 GT_FUNCTION(0x08AB8C44u, func_08AB8C44, Void,
             (Game &game, Ptr<float> levels, Ptr<u32> columns, s32 column_count, s32 sample_count, u32 a4, Ptr<float> peak_out, Ptr<float> rms_out)) {
     const u32 stride = a4 * 4u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     float lowest = 0.0f;
     float highest = 0.0f;
     float level_sum = 0.0f;

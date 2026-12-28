@@ -207,7 +207,7 @@ void pool_release(Runtime &rt, u32 block) {
 // +0x24 a four-float block at self + 0xCD0, and +0xA / +0x12 (stepping two bytes per wheel) four wheel bases that fill
 // self + 0x1060 / 0x1074 and 0xDA8. v0 = self's flag word +0x16E0 with bits 0x1C set.
 GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> self, u32 resource)) {
-    Frame frame(game, 0x160u);
+    GT_FRAME(0x160u);
     if (resource == 0u) return;
     const u32 object = func_0886F8D4(game);
     if (object == 0u) return;
@@ -400,7 +400,7 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
 // element stored, the tail [position, end) copied behind it, the old range released (func_08BB24B0) and the old buffer given
 // back to the pool (set up on first use). v0 = the new end of storage, or the leftover the original's last step leaves.
 GT_FUNCTION(0x08BB43C8u, func_08BB43C8, Void, (Game &game, Ptr<Object_08BB43C8> vector, Ptr<Object_08BB24B0_1> position, Ptr<Object_08BB43C8_2> value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 key_slot = frame.at(4u);
     const u32 bytes_slot = frame.at(0x10u);
     const Ptr<Object_08BB24B0_1> end = vector->f4;
@@ -490,7 +490,7 @@ GT_FUNCTION(0x08BB43C8u, func_08BB43C8, Void, (Game &game, Ptr<Object_08BB43C8> 
 // heap. The count is (middle - first) / 0x2C through the compiler's inverse 0xBA2E8BA3 (low half only, as the asm's
 // `mult`/`mflo`). v0 = the last call's result, as the original leaves it.
 GT_FUNCTION(0x08C17E04u, func_08C17E04, Void, (Game &game, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> middle, Ptr<Object_08A15800_1> last, Ptr<Object_08A15534> compare)) {
-    Frame frame(game, 0x250u);
+    GT_FRAME(0x250u);
     // Between the calls the comparator copies live at sp + 0x194 (the heap's), sp + 0xB0 (per heap step), sp + 0x148
     // (per element of [middle, last)) and sp + 0x64 (its working copy); the elements' values at sp + 0x38 and sp + 0xC.
     // The byte addresses sp + 0..sp + 9 are the allocator tags the original hands to each copy and destroy call.
@@ -535,7 +535,7 @@ GT_FUNCTION(0x08C17E04u, func_08C17E04, Void, (Game &game, Ptr<Object_08A15800_1
 // and the predecessor's/successor's leftover otherwise; no caller reads it (0x08B3D8E4 is the one that calls this), so the
 // registration compares v0 only.
 GT_FUNCTION(0x08C518D4u, func_08C518D4, Word, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08C51360_3> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const auto insert_at = [&](Ptr<Object_08B5F174> x, Ptr<Object_08B5F174> y) { return func_08C51360(game, tree, x, y, value); };
     const auto insert_unique = [&] {
         const u32 node = static_cast<u32>(func_08C515B4(game, tree, value));

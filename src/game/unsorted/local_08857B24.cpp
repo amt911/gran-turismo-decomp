@@ -36,7 +36,7 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 GT_FUNCTION(0x08857B24u, func_08857B24, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> argument_value, u32 a2)) {
     u32 result = 0u;
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0[0u].f0 = 0x08CBD238u;
     const Ptr<Object_0881AFA0_1> node = static_cast<u32>(func_08B62344(game, 8u));

@@ -40,7 +40,7 @@ void release_string(Game &game, u32 slot, u32 scratch) {
 GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<Object_08808608> self)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 text_a = frame.at(0x3Cu);
     const u32 text_b = frame.at(0x40u);
 

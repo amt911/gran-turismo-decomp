@@ -21,7 +21,7 @@ using namespace structured;
 // Moves the object's list (+0x138) by `step` and, with a cursor (+0x124, byte +0x158), searches the next position (restoring the old head
 // if none) and scrolls (+0x168..+0x174) to keep the node in the window [+0x160, +0x164]. Returns whether it moved, or the plain list step.
 GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 step)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B2068C> list = object + 0x138u;
     if (object->f124 == 0u || u8_at(game, object + 0x158u) == 0u) {
         return func_08B2068C(game, list, step);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> 
 // Hands the object to 0x08A0E050 unless the word at +0x14 of what 0x08BFE51C returns is set.
 GT_FUNCTION(0x089B72F4u, func_089B72F4, Word, (Game &game, Ptr<Object_0896F9DC> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089B72F4_state> state = func_08BFE51C(game);
         if (state->f14 != 0u) return state;
     }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089B72F4u, func_089B72F4, Word, (Game &game, Ptr<Object_0896F9DC> 
 // With the word at +0x124 set, runs 0x089B7574 or, when the byte at +0x158 is set, 0x089B80AC and returns 2; else goes to 0x0896F9DC.
 GT_FUNCTION(0x089B82A0u, func_089B82A0, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 a1, u32 a2)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object->f124 != 0u) {
             const u32 handler = u8_at(game, object + 0x158u) != 0u ? 0x089B80ACu : 0x089B7574u;
             call_address(game, handler, {object, a1, 0u});
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089B9B3Cu, func_089B9B3C, Word, (Game &game)) {
 // Hands the object to 0x089BCC58 unless the word at +0x14 of what 0x08BFE5F4 returns is set.
 GT_FUNCTION(0x089B9C7Cu, func_089B9C7C, Word, (Game &game, Ptr<Object_089B92E8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089B9C7C_state> state = func_08BFE5F4(game);
         if (state->f14 != 0u) return state;
     }

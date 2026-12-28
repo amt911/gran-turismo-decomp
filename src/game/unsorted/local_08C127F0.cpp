@@ -18,7 +18,7 @@ namespace {
 // vtable, +0x14 = a2[0], +0x18 = a2[1], +0x1C/+0x20 = a3[0]/a3[1], +0x24/+0x28 = t0[0]/t0[1]; 0x08A69D68(&temp, a2[0]) finishes
 // the temporary; the object goes to a stack slot (0x08A5D414), 0x08A7C5C8(self, &slot) takes it, 0x08A5B9EC(&slot) releases it.
 u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 temp = frame.at(0x8u);
     const u32 slot = frame.at(0x4u);
     const u32 first = word(game, pair_value);
@@ -48,7 +48,7 @@ u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
 // vtable, +0x14 = a2[0], +0x18 = a2[1], +0x1C/+0x20 = a3[0]/a3[1], +0x24/+0x28 = t0[0]/t0[1]; 0x08A69D68(&temp, a2[0]) finishes
 // the temporary; the object goes to a stack slot (0x08A5D414), 0x08A7C5C8(self, &slot) takes it, 0x08A5B9EC(&slot) releases it.
 void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 temp = frame.at(0x8u);
     const u32 slot = frame.at(0x4u);
     const u32 first = word(game, pair_value);

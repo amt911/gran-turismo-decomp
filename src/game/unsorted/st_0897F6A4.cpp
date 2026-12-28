@@ -31,7 +31,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
     u32 returned = 0u;
     constexpr u32 kLock = 0x08CF4100u;
     constexpr u32 kEmptyRep = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_089613A8> list = self + 0x1E4u;
 
     gt_libc_page_heap_heap_lock(game, kLock);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
 // When mode (a2) is 1: if the object referenced by a3 is an instance of the class from 0x089B92A4, its list of children
 // is sorted into two containers of a new object; that object (or a default one) is then given to 0x089C7F40.
 GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089C80DC_3> value_ref)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
     const u32 target_holder = frame.at(4u);
     const u32 result_holder = frame.at(8u);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
 
 // Reads a float from the stream a1 (tag 0x08CCD9F0) and stores it at self+0x138 and +0x13C.
 GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), frame.at(4u));
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> 
 // Advances the position self+0xA0 toward the wanted position (a1): getter 0x089A8DFC or float(self+0x90) + 0x089A8E8C when byte
 // self+0x8D is clear; returns 1 when the position was clamped to float(self+0x9C), else 0, and stores it through 0x089D9B88.
 GT_FUNCTION(0x089D9B90u, func_089D9B90, Word, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_08809BB0_1> arg)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     float wanted;
     if (self->f8D != 0u) {
         wanted = func_089A8DFC(game, arg);

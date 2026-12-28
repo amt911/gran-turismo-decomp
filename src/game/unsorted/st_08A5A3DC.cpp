@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A5D4F4u, func_08A5D4F4, Word, (Game &game, Ptr<Object_08838DA8_1
 // Destructor of the object (argument 0): sets its vtable, drops the weak reference at +0x10, clears +0xC and runs 0x08A5BB5C.
 GT_FUNCTION(0x08A5D684u, func_08A5D684, Word, (Game &game, Ptr<Object_08A5D544> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 block = object->fC.f0[1u];
         object->f0 = 0x08CD2578u;
         if (block != 0u) gt_core_object_release_weak(game, block);

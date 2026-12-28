@@ -30,7 +30,7 @@ struct Accessor {
 
 // Reads or writes one property through the accessor's handle and holder.
 u32 property_accessor(Game &game, u32 out, u32 source, u32 mode, u32 holder, const Accessor &accessor) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 handle_slot = frame.at(4u);
         const u32 result_slot = frame.at(8u);

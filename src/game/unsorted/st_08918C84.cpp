@@ -57,7 +57,7 @@ GT_FUNCTION(0x08918C84u, func_08918C84, Word, (Game &game, u32, Ptr<Object_08907
 // 0x08925FF8 and tail-calls 0x08B64654 on the object.
 GT_FUNCTION(0x0891A3C8u, func_0891A3C8, Void, (Game &game, Ptr<Object_08918B40> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0891A698> owned = self->f204;
         self->f0 = 0x08CC5AE8u;
         if (owned != 0u) {
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0891A7D8u, func_0891A7D8, Void, (Game &game, Ptr<Object_0891A6BC> 
     u32 child;
     float current;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0891A7CC(game, self->f1F8, 3.0f, 25.0f);
         child = self->f1F8;
         current = func_0891A698(game, child);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0891A7D8u, func_0891A7D8, Void, (Game &game, Ptr<Object_0891A6BC> 
 // Writes to the 3-float output (argument 0) the origin moved by a matrix built from what 0x088D390C gives for the matrix of the
 // holder (argument 1) and the floats at argument 2: a position and three angles, then an offset along the first axis.
 GT_FUNCTION(0x0891B64Cu, func_0891B64C, Void, (Game &game, Ptr<Object_0891B64C> output, Ptr<Object_0891A698> holder, Ptr<Object_0891B64C_2> source)) {
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
     const u32 position = frame.at(0u);
     const u32 angles = frame.at(0xCu);
     const u32 origin = frame.at(0x18u);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0891B64Cu, func_0891B64C, Void, (Game &game, Ptr<Object_0891B64C> 
 // 0x089281E4(+0x1E0, 0) if the record 0x088DA5F4(argument 1, argument 3) has 0 at +0x10, or, without a record, if the count at
 // +0x1F4 times the float at argument 2 reaches 5.
 GT_FUNCTION(0x0891C920u, func_0891C920, Word, (Game &game, Ptr<Object_0891C614> self, Ptr<Object_08865F04_2> key, Ptr<float> scale, u32 index)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0891C920_copy> copy = address_of(self->f10);
     const Ptr<Object_0891FC34_3> list = self->f1FC;
     const u32 end = list + 0x1E0u;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0891C920u, func_0891C920, Word, (Game &game, Ptr<Object_0891C614> 
 // Destructor: releases and clears the thirteen objects at +0x250 through their second virtual, then tail-calls 0x08925FF8.
 GT_FUNCTION(0x0891FD68u, func_0891FD68, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->f0 = 0x08CC5DC8u;
         for (u32 index = 0u; index < 13u; ++index) {
             const Ptr<Object_0891FD68_slot> slot = address_of(self->f250[index]);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x0891FF58u, func_0891FF58, Word, (Game &game, Ptr<Object_0891FC34_3
 // Returns a steering value for the object (argument 0) from the pad that 0x089260EC gives for +8: -pi/2 times its axis while
 // button 0x19 is on, the float at +0xC while the latch byte at +0x10 is set, and 0 while the flag byte 0x08CF28A0 is set.
 GT_FUNCTION(0x089202E4u, func_089202E4, Float, (Game &game, Ptr<Object_089202E4> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     float steering = 0.0f;
     const Ptr<Object_089202E4_pad> pad = func_089260EC(game, self->f8);
     const Ptr<Object_089202E4_table> table = pad->f0;
@@ -226,7 +226,7 @@ GT_FUNCTION(0x0892052Cu, func_0892052C, Float, (Game &game, Ptr<Object_0892020C>
     constexpr Ptr<float> limit = 0x08CF2898u;
     float first_axis, negative_limit, turn = 0.0f, second_axis;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
             *limit = float_of(0x3F860A92u);
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0892052Cu, func_0892052C, Float, (Game &game, Ptr<Object_0892020C>
 // the byte at +0xBC and clears +0x1C0. Returns 1.
 GT_FUNCTION(0x08926008u, func_08926008, Void, (Game &game, Ptr<Object_08926008> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->fB0 = 0u;
         self->fB1 = 0u;
         self->fB4 = 0u;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08926008u, func_08926008, Void, (Game &game, Ptr<Object_08926008> 
 // Returns 1 when the index (argument 2) is not negative, 0x088DC90C(argument 1, index) is 1 and the object from 0x088DCD90
 // exists and its virtual +0x7C answers nonzero; otherwise 0.
 GT_FUNCTION(0x089261BCu, func_089261BC, Word, (Game &game, u32, Ptr<Object_08865F04_2> owner, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(index) >= 0 && func_088DC90C(game, owner, index) == 1u) {
         const u32 object = func_088DCD90(game, owner, index);
         if (object != 0u && call_virtual(game, object, 0x7Cu, {object}).v0 != 0u) {

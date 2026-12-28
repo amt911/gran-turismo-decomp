@@ -14,7 +14,7 @@ using namespace structured;
 // Stores the byte value at *out, calls 0x08AC287C(owner, out); when that returns 0, calls 0x08AC2894(owner) and stores its
 // byte at *out. Returns 1 when the second call ran, else 0.
 GT_FUNCTION(0x08AC2910u, func_08AC2910, Void, (Game &game, u32 owner, Ptr<u8> out, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     *out = value;
     if (func_08AC287C(game, owner) == 0u) {
         const u32 answer = func_08AC2894(game, owner);
@@ -25,7 +25,7 @@ GT_FUNCTION(0x08AC2910u, func_08AC2910, Void, (Game &game, u32 owner, Ptr<u8> ou
 // Stores the halfword value at *out, calls 0x08AC287C(owner, out); when that returns 1, calls 0x08AC28B8(owner, 0) and
 // stores the halfword at *out. Returns 1 when the second call ran, else 0.
 GT_FUNCTION(0x08AC29DCu, func_08AC29DC, Word, (Game &game, u32 owner, Ptr<u16> out, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     *out = value;
     if (func_08AC287C(game, owner) == 1u) {
         const u32 answer = func_08AC28B8(game, owner);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08AC29DCu, func_08AC29DC, Word, (Game &game, u32 owner, Ptr<u16> o
 // Stores the float f12 at *out, calls 0x08AC287C(owner, out); when that returns 3, calls 0x08AC28E8(owner, 0) and stores
 // its float result at *out. Returns 1 when the second call ran, else 0.
 GT_FUNCTION(0x08AC2A34u, func_08AC2A34, Word, (Game &game, u32 owner, Ptr<float> out, float value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     *out = value;
     if (func_08AC287C(game, owner) == 3u) {
         *out = func_08AC28E8(game, owner);

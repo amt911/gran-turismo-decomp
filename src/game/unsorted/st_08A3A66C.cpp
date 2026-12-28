@@ -47,7 +47,7 @@ using namespace st_08A3A66C;
 // When the object at self+0x14 exists: updates self, then starts it with the value at +0x20, ramped over the time at +0x28
 // when that is above 0. The result is kept at +0x18.
 GT_FUNCTION(0x08A3A66Cu, func_08A3A66C, Void, (Game &game, Ptr<Object_08A3A480> self, u32 unit)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (self->f14 == 0u) {
         return;
     }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A3A66Cu, func_08A3A66C, Void, (Game &game, Ptr<Object_08A3A480> 
 
 // Asks the member at self+0x18 (0x08ABC8B4) for a byte and returns it; 0 when there is no member.
 GT_FUNCTION(0x08A3A788u, func_08A3A788, Word, (Game &game, Ptr<Object_08A3A788> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ABC8B4> member = self->f18;
     u32 answer = 0u;
     if (member != 0u) {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A3A788u, func_08A3A788, Word, (Game &game, Ptr<Object_08A3A788> 
 // With a positive count (a2): the object of holder a1 (through 0x08A3A9D0) gets at +0x28 the float that the virtual +0x54
 // of the object in holder a3 returns.
 GT_FUNCTION(0x08A3AB70u, func_08A3AB70, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3AB70_3> value_holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_08A3A9D0(game, frame.at(0u), source);
     const Ptr<Object_08A3AB70_record> record = word(game, frame.at(0u));
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A3AB70u, func_08A3AB70, Void, (Game &game, u32, u32 source, s32 
 // Calls 0x08A3A480 on the object of holder a1 with a scale: 3.0, or with a positive a2 the float that the virtual +0x54 of
 // the object in holder a3 returns.
 GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3AD70_3> value_holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float scale = 3.0f;
     if (count > 0) {
         const Ptr<Object_08A3AD70_object> object = value_holder->f0;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
 // Destructor: sets the class vtable, runs 0x08A3A6FC, destroys the holders at +0x34 and +0x30 and goes on to 0x08A780B0.
 GT_FUNCTION(0x08A3AEA4u, func_08A3AEA4, Word, (Game &game, Ptr<Object_08A3A480> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBB9A0u;
         func_08A3A6FC(game, self);
         gt_core_holder_destroy(game, self + 0x34u);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A3AEA4u, func_08A3AEA4, Word, (Game &game, Ptr<Object_08A3A480> 
 // With a positive count (a2): passes to 0x08A3A7C8, on the object of holder a1, the float that the virtual +0x54 of the
 // object in holder a3 returns.
 GT_FUNCTION(0x08A3B4B4u, MMusic_setCurrentVolume, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3B4B4_3> value_holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_08A3A9D0(game, frame.at(0u), source);
     const Ptr<Object_08A3A7C8> record = word(game, frame.at(0u));
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A3B4B4u, MMusic_setCurrentVolume, Void, (Game &game, u32, u32 so
 
 // Makes a new 0x40-byte object (0x08A3CB7C constructs it), wraps it in a holder and stores that in holder a0.
 GT_FUNCTION(0x08A3D0A4u, func_08A3D0A4, Word, (Game &game, u32 destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 created = frame.at(4u);
     const Ptr<Object_08A3CB7C> object = func_08A5BC20(game, 0x40u, 4u);
     func_08A3CB7C(game, object);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A3D0A4u, func_08A3D0A4, Word, (Game &game, u32 destination)) {
 // With a positive count (a1): takes the text that the virtual +0xC of the object in holder a2 returns, hands it to
 // 0x08B49814 with the object at 0x08D69524 and releases it.
 GT_FUNCTION(0x08A3D588u, MLocale_setLanguage, Void, (Game &game, u32, s32 count, Ptr<Object_08A3D588_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A3D588u, MLocale_setLanguage, Void, (Game &game, u32, s32 count,
 // With a positive count (a2): calls 0x08B0B154 on the member +0x14 of the object of holder a1 with the results of the
 // virtuals +0xDC (argument 0) and +0xD8 of the object in holder a3.
 GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3D940_3> value_holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     func_08A3D8B0(game, frame.at(0u), source);
     const Ptr<Object_08A3D940_record> record = word(game, frame.at(0u));
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, 
 GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<Object_08A3DB0C> self, u32 source)) {
     u32 member;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
         self->f0 = 0x08CD13B0u;
         const Ptr<Object_08A3D710> block = static_cast<u32>(func_08B62344(game, 0x1Cu));
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<Object_08A3DB0C> 
 // Stores in holder a0 a new integer object made from what 0x08B21410 answers for a1+0x14 and the virtual +0x3C of the
 // object in holder a2. Returns a0.
 GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<Object_08A3EA98> result, Ptr<Object_08A3F3CC_1> source, Ptr<Object_08A3F3CC_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<Object_08A3EA98> 
 
 // Destructor: sets the class vtable, releases the text at +0x108, runs 0x08A780B0 and frees the 0x10C bytes of the object.
 GT_FUNCTION(0x08A40080u, func_08A40080, Void, (Game &game, Ptr<Object_08A40080> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = self->f108;
     self->f0 = 0x08CD12A0u;
     release_text_365(game.rt, game.ctx, text, frame.at(0u));

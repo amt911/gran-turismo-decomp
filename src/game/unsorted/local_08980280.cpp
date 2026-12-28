@@ -16,7 +16,7 @@ namespace {
 // a new integer holder; mode 1 reads the flag from a virtual method on the record at holder. Returns the
 // result of the final holder destroy call, or 1 for any other mode.
 u32 flag_setter(Game &game, u32 object, u32 source, u32 mode, u32 holder, u32 lookup, u32 flag) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 out = frame.at(4u);
         call_address(game, lookup, {out, source});

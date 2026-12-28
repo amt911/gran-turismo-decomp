@@ -17,7 +17,7 @@ namespace {
 // func_08BEB9E4.
 u32 dispatch_pair_exact(Game &game, u32 result_holder, u32 pairs, u32 base, u32 last_call) {
     // The original's 0x10 frame; s0 = pairs and s1 = result_holder are live across all three calls.
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_offset = word(game, pairs + 0x18u);
     const u32 first_object = base + static_cast<u32>(signed_of(first_offset) >> 1);
     const u32 first_function = word(game, pairs + 0x14u);

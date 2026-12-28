@@ -15,7 +15,7 @@ using namespace structured;
 // func_0881C240(this, x) -> this: func_0881BBF4(x) -> v; func_08A950D0(&local, 0, car_collection::func_0881AA44(v), 16); func_0881B0D8(v, the
 // local object's +0x14); func_08A76ABC(this, &local); the local released.
 GT_FUNCTION(0x0881C240u, func_0881C240, Word, (Game &game, u32 self, Ptr<Object_0881BBF4> x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0881AA44> value = func_0881BBF4(game, x);
     const u32 size = func_0881AA44(game, value);
     (void)func_08A950D0(game, frame.at(0u), 0u, size, 16u);
@@ -26,7 +26,7 @@ GT_FUNCTION(0x0881C240u, func_0881C240, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 GT_FUNCTION(0x0881CCE4u, func_0881CCE4, Void, (Game &game, Ptr<Object_08808608> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0881CAEC> object = func_08A5BC20(game, 0x1Cu, 0x4u);
     func_0881CBE8(game, object);
     put(game, frame.at(0u), object);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x0881CCE4u, func_0881CCE4, Void, (Game &game, Ptr<Object_08808608> 
 }
 
 GT_FUNCTION(0x0881CD34u, func_0881CD34, Word, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0881CAEC> block = func_08A5BC20(game, 0x1Cu, 4u);
     func_0881CBE8(game, block);
     put(game, frame.at(0u), block);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0881CD34u, func_0881CD34, Word, (Game &game, Ptr<Object_08808608> 
 }
 
 GT_FUNCTION(0x0881CD84u, func_0881CD84, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 made = frame.at(0u);
     func_0881CCE4(game, made);
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0881CD84u, func_0881CD84, Word, (Game &game, u32 out)) {
 // word) unless it is the frame itself) and the frame is released; otherwise the two array entries at 4 * index (null: 0x08A5BB7C(0x08C98EFC)) answer their virtual +0x3C (first) and +0x30
 // (second) and 0x0881AA10(handle, count, first output, second output, frame + 8 word, +0x3C answer, +0x30 answer) runs. v0 = the last callee's.
 GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destination, u32 a1, s32 count, Ptr<u32> array)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count < 3) return count < 3 ? 1u : 0u;
     const u32 holder = frame.at(0x4u);
     func_0881BD98(game, holder, a1);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
 // func_0881DCA8(this) — like car_collection::MCarCollection_getMyAllCarCount (0x0881D7F0): a holder made by func_0881BD98 (func_08A5BB7C(message) when null), v = func_0881B068(object),
 // released; a local from func_0881DB64(&local, v) assigned to this and released.
 GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u32 self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)func_0881BD98(game, frame.at(4u), a1);
     const Ptr<Object_0881B068> object = word(game, frame.at(4u));
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u
 // for sp+4 with a3 as the second argument. 0x0881B820 combines the two results, 0x08A85B1C fills sp+0 from it, and sp+0 is
 // released (0x08A5BAD8 for a0 when it differs from sp+0 first). v0 is that of the last call.
 GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u32 a1, u32 count, u32 arg3)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
 
     const u32 out = frame.at(0x0u);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u
 
 // holder-core getter rows (0x0881ECEC / 0x0881ED80 are MCarCollection::getFavoriteSize / getCarCountFavorite in config/symbol_addrs.txt)
 GT_FUNCTION(0x0881ECECu, MCarCollection_getFavoriteSize, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(4u);
     const u32 result = frame.at(0u);
     (void)func_0881BD98(game, holder, a1);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x0881ECECu, MCarCollection_getFavoriteSize, Word, (Game &game, u32 
 }
 
 GT_FUNCTION(0x0881ED80u, MCarCollection_getCarCountFavorite, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = frame.at(4u);
     const u32 result = frame.at(0u);
     (void)func_0881BD98(game, holder, a1);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0881ED80u, MCarCollection_getCarCountFavorite, Word, (Game &game, 
 // `lw s0, 0x0(sp)` (tools.sp_loads) is the frame slot the first callee filled, not a register reload: it is the
 // `word(rt, handle)` below.
 GT_FUNCTION(0x0881EF0Cu, MCarCollection_serializeForTransferring, Word, (Game &game, u32 output, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 handle = frame.at(0u);
     const u32 record = frame.at(4u);
     func_0881BD98(game, handle, a1);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0881EF0Cu, MCarCollection_serializeForTransferring, Word, (Game &g
 // 0x0881F048 (a0 = the destination): a temporary at sp + 4 (0x0881BD98), the object it holds converted by
 // 0x0881B068, 0x0881C89C(sp, converted, 0) assigning into *a0 (when it is not sp), then the temporaries destroyed.
 GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     func_0881BD98(game, temporary, a1);
     const Ptr<Object_0881B068> object = word(game, temporary);
@@ -199,7 +199,7 @@ GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &gam
 // Accessor of a two-word attribute of the object held by `source`. With a positive count, asks `holder`'s object (virtual 0x50) for the
 // value and stores it at +0x18/+0x1C; otherwise builds a long from those two words and leaves it in `out`.
 GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_0881F0D8_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(8u);
         func_0881BD98(game, handle, source);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, 
 // on as the previous callee left it.
 GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 a1, u32 a2, Ptr<Object_0881F1DC_3> holder)) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(0u) + 8u;
         func_0881BD98(game, handle, a1);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 a1, u32
 // path 0x08A5BAD8 (0881F3A8) runs in between and the final call sees its a1 instead.
 GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 a1, u32 a2, Ptr<Object_0881F2D8_3> holder)) {
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(0u) + 8u;
         func_0881BD98(game, handle, a1);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 a1, u32
 // func_0881BD98(temp, key) fills (func_08A5BB7C(0x08C98F48) when 0; destroyed after): func_08A85B1C(temp,
 // func_0881F5CC(r, 0, x, y)) builds a value object that goes to target.
 GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 target, u32 key, u32 count, Ptr<Object_0881F8A8_3> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto slot = [&](Ptr<Object_0881F8A8_3> address) {
         const u32 object = address->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -328,7 +328,7 @@ GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 t
 GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 a0)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     answer = a0;
     const u32 next_a0 = a0 << (4);
     put(game, 0x08CE2AD0u, answer);
@@ -366,7 +366,7 @@ GT_FUNCTION(0x0881FB5Cu, func_0881FB5C, Word, (Game &game, Ptr<Object_0881FB5C> 
 GT_FUNCTION(0x0881FC80u, func_0881FC80, Void, (Game &game)) {
     const u32 object = word(game, 0x08CE2ACCu);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object != 0u) (void)func_08B61FC0(game, object);
     }
     put(game, 0x08CE2AD0u, 0u);

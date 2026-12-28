@@ -26,7 +26,7 @@ namespace {
 // 0x08D74FD0, and freed through 0x08B8542C only when 0x08B60804 does not take it), and finally runs 0x089E2430.
 // v0 = 0x089E2430's result.
 u32 destroy_object_with_members(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CC8288u);
     put(game, self + 0x38u, 0x08CC84C4u);
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) gt_core_holder_destroy(game, self + offset);
@@ -54,7 +54,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // slip, a per-wheel weight and a drive slip, and the trackers at +0x6A4, +0x6B4 and +0x6C4 of the target are moved.
 // v0 = the last call's result (the asm never writes it).
 GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<CarState> target = self->state;
     const Ptr<CarRecord> table = self->record;
     const float step = own_call_float(game, 0x0895549Cu, {self});
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089F3F30u, func_089F3F30, Word, (Game &game, Ptr<Object_089E1C90> 
 // the band to 1), the band is clamped to [0, 1], and the answer is floor(band * (count - 1)) plus a half-step carried
 // through the global at 0x08CE0A18 and clamped to [0, 1]. Answers in $f0; v0 is never written.
 GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, Ptr<Object_08AF8CAC> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     s32 count = static_cast<s32>(self->f12);
     const s32 limit = static_cast<s32>(word(game, 0x08CE0A04u));
     if (limit >= 0) {
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, Ptr<Object_08AF8CAC>
 // to the symmetric limit of the neighbour the low twelve bits name), stores it at +0x60 and hands the remaining span
 // to 08B057F0 for the element and, unless the top index is 0x3FF, its +0x18 sub-object. v0 is never written.
 GT_FUNCTION(0x08B05B1Cu, func_08B05B1C, Void, (Game &game, Ptr<Object_089AFA10_2> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B00E90_base> base = pointer_cast<Object_08B00E90_base>(self->f0);
     const u32 count = self->f3C;
     const u32 end = base + ((count << 7) - (count << 4));  // 0x70 bytes each

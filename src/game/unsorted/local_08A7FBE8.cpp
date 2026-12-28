@@ -26,7 +26,7 @@ void release_string(Game &game, u32 slot, u32 scratch) {
 
 // Builds a string from the one func_08A7C3A4 answers and assigns it to `destination`.
 GT_FUNCTION(0x08A7FBE8u, Module_getModulePath, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     const u32 built = frame.at(8u);
     const u32 copy = frame.at(0x0Cu);

@@ -34,7 +34,7 @@ void release_block_08A9DDCC(Game &game, u32 slot, u32 sink) {
 // +0x40, +0x3C, +0x38 and +0x34, the blocks at +0x2C (0x08C2F9F0) and +0x24 (0x08C2F9A4), the list at +0xC
 // (0x08C301B0 with the word at +0x14), and finally this itself goes to 0x08A5BB5C and to 0x08A5BC54(0x80, 4).
 GT_FUNCTION(0x08A9DDCCu, func_08A9DDCC, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CD48C0u;
     func_08A9DCB0(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);

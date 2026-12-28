@@ -14,7 +14,7 @@ namespace {
 // The two-step property accessor (0x08828BA4 / 0x08828C8C): a2 > 0 writes a boolean from the source's virtual slot
 // 0x3C through set_fn, else reads through get_fn into the output built by 0x08A97A6C.
 void property_pair(Game &game, u32 out, u32 a1, u32 a2, u32 source, u32 get_fn, u32 set_fn) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     func_088248E4(game, sp + 4u, a1);
     const u32 object = word(game, sp + 4u);

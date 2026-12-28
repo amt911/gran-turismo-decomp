@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B4BAF8u, func_08B4BAF8, Void, (Game &game, Ptr<Vector4> a0, Ptr<
 
 // Copies to `out` the four words that 0x08B4D05C builds from `source` in a local.
 GT_FUNCTION(0x08B4D080u, func_08B4D080, Void, (Game &game, Ptr<Object_08B4D080> out, Ptr<Vector4> a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 local = frame.at(0u);
     func_08B4D05C(game, local, a1);
     const u32 field_8 = word(game, local + 8u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B4E72Cu, func_08B4E72C, Void, (Game &game, u32 object)) {
 
 // Returns the length of `vector` (0x08B4A744); unless it is 0, negates the vector and passes it to 0x08B4A6A0 with 1 / length.
 GT_FUNCTION(0x08B4F71Cu, func_08B4F71C, Void, (Game &game, Ptr<Vector4> vector)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float length = func_08B4A744(game, vector);
     if (!(length == 0.0f)) {
         const float scale = 1.0f / length;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B4F71Cu, func_08B4F71C, Void, (Game &game, Ptr<Vector4> vector))
 // Writes to `out` the quaternion that turns the vector `from` into `to`: identity when they are all but equal, else an axis
 // and an angle given to 0x08B4BB00.
 GT_FUNCTION(0x08B4FE74u, func_08B4FE74, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector3> from, Ptr<Vector3> to)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const float cosine_plus_one = func_08B4A9A0(game, from, to) + 1.0f;
     if (float_of(0x3FFFFCB9u) < cosine_plus_one) {
         out->w = 1.0f;

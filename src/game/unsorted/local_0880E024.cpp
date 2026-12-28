@@ -20,7 +20,7 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 GT_FUNCTION(0x0880E024u, func_0880E024, Float, (Game &game, Ptr<Object_0880E024> holder, Ptr<Object_0880E024_1> target, u32 index, u32 number, float first, float second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Vector4> table = holder->f0;
     const s32 count = trunc_w_s(table->z);
     const Ptr<Vector4> record = table + ((number - static_cast<u32>(count - 1)) << 4);

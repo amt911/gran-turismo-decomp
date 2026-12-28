@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 u32 copy_id_string(Game &game, u32 id_low, u32 id_high, u32 target) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (id_low == 0xFFFFFFFFu && id_high == 0xFFFFFFFFu) return 0xFFFFFFFFu;
     const u32 holder = func_089363FC(game);
     const u32 found = static_cast<u32>(func_08936584(game, holder, 0u, id_low, id_high, frame.at(0u)));
@@ -30,7 +30,7 @@ u32 copy_id_string(Game &game, u32 id_low, u32 id_high, u32 target) {
 // Looks up the record of the owner's 64-bit id (+0x20/+0x24) and stores what 0x089324EC makes of its bytes 6/3 and 10/7
 // at owner+0x127 and +0x128. Answers 0 when the lookup of the id fails, 1 otherwise.
 GT_FUNCTION(0x08933A64u, func_08933A64, Word, (Game &game, Ptr<Object_0892C9F0> owner)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 id_low = owner->f0[0u].f8[6u];
     const u32 id_high = owner->f0[0u].f8[7u];
     const Ptr<Object_089364AC> holder = func_089363FC(game);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08933A64u, func_08933A64, Word, (Game &game, Ptr<Object_0892C9F0> 
 // Unless the owner's 64-bit id (+0xF0/+0xF4) is all ones, looks it up and copies byte 5 of its record to owner+0x15D.
 // Answers 0 when the lookup of the id fails, 1 otherwise.
 GT_FUNCTION(0x089341A0u, func_089341A0, Word, (Game &game, Ptr<Object_0892C9F0> owner)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 id_low = word(game, owner + 0xF0u);
     const u32 id_high = word(game, owner + 0xF4u);
     if (id_low == 0xFFFFFFFFu && id_high == 0xFFFFFFFFu) return 1u;

@@ -15,7 +15,7 @@ namespace {
 
 u32 checked_holder(Game &game, u32 holder, u32 message) {
     if (holder == 0u) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)gt_core_null_object_check(game);
     }
     return holder;
@@ -27,14 +27,14 @@ u32 checked_holder(Game &game, u32 holder, u32 message) {
 GT_FUNCTION(0x08AA2A74u, func_08AA2A74, Word, (Game &game, Ptr<Object_08AA2A74> a0)) {
     const Ptr<Object_08AA2A74_holder> holder = checked_holder(game, a0->f0, 0x08CB2B50u);
     const u32 method = holder->f0->f38;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_pointer(game, method, {holder}).v0;
 }
 
 GT_FUNCTION(0x08AA2AB8u, func_08AA2AB8, Word, (Game &game, Ptr<Object_08AA2AB8> a0)) {
     const Ptr<Object_08AA2AB8_holder> holder = checked_holder(game, a0->f0, 0x08CB2B50u);
     const u32 method = holder->f0->f34;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_pointer(game, method, {holder}).v0;
 }
 

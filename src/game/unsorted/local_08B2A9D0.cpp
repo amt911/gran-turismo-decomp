@@ -26,7 +26,7 @@ bool decrement_reaches_zero(Runtime &rt, u32 address) {
 // length check, 0x08B62344(bytes), 0x08C503D4(block, count, &0, &byte), then the words copied while dest <= end - 4.
 // v0 = 1: the loop's final `sltu`, whose `beql` delay does not run once the branch is not taken.
 u32 copy_vector(Game &game, u32 out, u32 source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     put(game, out, word(game, source));
     put(game, out + 4u, 0u);
     put(game, out + 8u, 0u);
@@ -62,7 +62,7 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
 
 // (the end of the copy comes from the begin that the vector holds after the fill, read before the end is stored; written without copy_vector)
 GT_FUNCTION(0x08B2A9D0u, func_08B2A9D0, Word, (Game &game, Ptr<Object_08B2A9D0> out, Ptr<Object_08B2A9D0_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     out->f0 = source->f0;
     const Ptr<u32> begin = source->f4;
     const u32 end = source->f8;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B2AEC4u, func_08B2AEC4, Word, (Game &game, Ptr<Object_08B2AEC4> 
 // 0x08BE0DD8 (a0 = self): vtable 0x08CC6888; the holder at +0x2C released when its ll/sc counters at +4 / +8 hit 1
 // (its slots 8 / 0xC), the other object at +0x24 likewise (slot 0xC); vtable 0x08CC3000 stored at +0 and returned.
 GT_FUNCTION(0x08BE0DD8u, func_08BE0DD8, Word, (Game &game, Ptr<Object_08BAEC24> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC6888u;
     const Ptr<Object_08873ADC_node> holder = self->f2C;
     if (holder != 0u) {

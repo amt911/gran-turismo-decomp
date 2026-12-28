@@ -115,7 +115,7 @@ void add_reference(Runtime &rt, u32 block) {
 } // namespace
 
 GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, Ptr<Object_08AC7E5C> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 source = self + 0x34u;
     const u32 buffer = self + 0x640u;
     const Ptr<Object_08ACD404_1> mutex = address_of(self->f8);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, Ptr<Object_08AC7E5C> 
 }
 
 GT_FUNCTION(0x08B3EE94u, func_08B3EE94, Void, (Game &game, Ptr<Object_08B3EBF4> table, Ptr<u16> item)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 pool = table->f2C;
     const u32 key = *item;
     const Ptr<Object_08B3EE94_node> node = new_node(game, pool, item);
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08B3EE94u, func_08B3EE94, Void, (Game &game, Ptr<Object_08B3EBF4> 
 GT_FUNCTION(0x08BE476Cu, func_08BE476C, Void, (Game &game, Ptr<Object_08BE476C> out, Ptr<Object_08BE476C_1> pair_value, u32 size, u32 alignment)) {
     constexpr u32 kBlockVtable = 0x08CC2F90u;
     constexpr u32 kObjectHolderVtable = 0x08CC6928u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08BE476C_owner> owner = pair_value->f0;
     if (owner == 0u) {
         put(game, frame.at(8u), 0u);

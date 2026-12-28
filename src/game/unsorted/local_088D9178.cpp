@@ -57,7 +57,7 @@ void assign_block(Game &game, u32 slot, u32 value) {
 // The path where the list head is the stack temporary itself (object + 0x65C == stack + 0x10) skips the collection.
 GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 argument1)) {
     const u32 flag = argument1 & 0xFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     u32 deadline_lo = word(game, object + 0x708u);
     u32 deadline_hi = word(game, object + 0x70Cu);
     bool wait = false;

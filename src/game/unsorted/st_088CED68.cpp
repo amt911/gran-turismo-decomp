@@ -25,7 +25,7 @@ GT_FUNCTION(0x088CED68u, func_088CED68, Word, (Game &game, Ptr<Object_088CEA34> 
 // Looks up the record of the object at a0 (pointer at +0, index at +0x10) with 0x088DA788; returns 1 when the
 // record's words +0x14 and +0x18 are equal and its float at +0xC minus the one at +0 does not exceed 20.0f.
 GT_FUNCTION(0x088CF108u, func_088CF108, Word, (Game &game, Ptr<Object_088CEA34> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0888C228_1> record = func_088DA788(game, self->f0, self->f10);
     if (record->f14 != record->f18) {
         return 0u;

@@ -80,7 +80,7 @@ void store_output_shared(Game &game, u32 self, u32 previous_a1) {
 // callback or reports a shared object), 0xF5 advances a prepared frame through the graphics library, 0x144 retries a
 // callback, anything else returns. Every exit releases the local copy's control block.
 GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const auto slot = [&](u32 offset) { return frame.at(offset); };
     const u32 member = self + 0x44u;
 

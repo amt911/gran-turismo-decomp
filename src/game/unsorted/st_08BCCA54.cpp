@@ -67,7 +67,7 @@ using namespace st_08BCCA54;
 // Destructor shared by two bound-callback objects: sets `vtable`, calls the member function at +0xC (virtual when bit 0 of
 // +0x10 is set) on the target at +8 adjusted by +0x10 >> 1, then leaves the base vtable.
 static u32 destroy_bound_145(Game &game, u32 object, u32 vtable) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flags = word(game, object + 0x10u);
     put(game, object, vtable);
     const s32 adjust = signed_of(flags) >> 1;
@@ -87,7 +87,7 @@ static u32 destroy_bound_145(Game &game, u32 object, u32 vtable) {
 // the list at +0x540 from 0x08BBD828.
 GT_FUNCTION(0x08BCF61Cu, func_08BCF61C, Word, (Game &game, Ptr<Object_08BBD828> self)) {
     u32 returned = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 pending = self->f538;
     if (pending != 0u) {
         const Ptr<Object_089000BC> part = address_of(self->f78);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08BCF86Cu, func_08BCF86C, Word, (Game &game, Ptr<Object_08BBBFC4> 
 
 // Fires the callback of the object at a0 while holding a reference, and returns the word it left at +0x1C.
 GT_FUNCTION(0x08BD3DE4u, func_08BD3DE4, Word, (Game &game, Ptr<Object_08BD3DE4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = self->f2C;
     retain_block(game, block);
     const u32 selector = self->f34;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08BD3DE4u, func_08BD3DE4, Word, (Game &game, Ptr<Object_08BD3DE4> 
 // accepts it, passes its two handles to 0x08BD3088.
 GT_FUNCTION(0x08BD4654u, func_08BD4654, Word, (Game &game, Ptr<Object_08BD343C> self, u32 a1, Ptr<Object_08BD4654_2> out)) {
     u32 result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_089099A0> list = address_of(self->fC);
     const u32 enabled = u16_at(game, self + 0x26u) & 1u;
     if (enabled == 0u) return enabled;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08BD4654u, func_08BD4654, Word, (Game &game, Ptr<Object_08BD343C> 
 
 // Runs 0x08BD5B24(a0, a1, a2), then 0x08908F00 on each of the a2 64-byte entries of the table at *a1 (if any) with a0.
 GT_FUNCTION(0x08BD5C88u, func_08BD5C88, Void, (Game &game, u32 value, Ptr<Object_08BD5B24_1> table, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08BD5B24(game, value, table);
     const Ptr<Object_08908F00> entries = table->f0;
     if (entries == 0u) return;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08BD5C88u, func_08BD5C88, Void, (Game &game, u32 value, Ptr<Object
 // Looks up the node for key a1 in the object at *a0; either queues the callback {a2[0], a2[1]} on receiver a3 in the node
 // (when its byte +0x14 is set) or calls it at once. Returns 1 if it did either, else 0.
 GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, Ptr<Object_08BBCFA0> slot, u32 key, Ptr<Object_08BD5F20_2> callback, Ptr<Object_088AFBA4> receiver)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BBD3B4> head = slot->f0;
     const u32 function_field = callback->f0;
     const u32 selector = callback->f4;

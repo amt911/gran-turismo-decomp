@@ -33,7 +33,7 @@ u32 emit_literal(Game &game, u32 compressor, u32 input, u32 first) {
 // One LZ77 step of `compressor` on `input` with `available` bytes: emits a literal or a length/distance pair.
 // Returns the number of input bytes covered, or -1 when the output refused a push.
 GT_FUNCTION(0x08B2811Cu, func_08B2811C, Word, (Game &game, Ptr<Object_08B272A0> compressor, Ptr<u8> input, u32 available)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = *input;
     if (signed_of(available) < 3) return emit_literal(game, compressor, input, first);
     const Ptr<Object_08B27F4C_1> heads = compressor->f14;

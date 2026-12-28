@@ -20,7 +20,7 @@ namespace {
 // assigned; otherwise `insert` fills a frame value object (the holder's pointer), which is assigned when it is
 // non-null. v0 = 1 except when nothing was inserted.
 u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 insert) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, holder_ref);
     u32 result = 1u;
     if (object == 0u) {
@@ -49,7 +49,7 @@ u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 i
 // destination) rounded down to the record size, and v0 = the original destination. A zero or negative count
 // skips the copy but runs the tail.
 void move_record_range(Game &game, u32 self, u32 destination, u32 source, u32 builder, u32 shift, u32 record_bytes, u32 round_mask) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(word(game, self + 4u) - source) >> shift;
     u32 at = destination;
     u32 from = source;

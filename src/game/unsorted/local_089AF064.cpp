@@ -30,7 +30,7 @@ struct InsertLayout {
 void insert_element(Game &game, u32 self, u32 position, u32 value, const InsertLayout &layout) {
     const u32 size = layout.size;
     const unsigned shift = size == 4u ? 2u : 1u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto load_element = [&](u32 address) { return size == 4u ? word(game, address) : static_cast<u32>(s16_at(game, address)); };
     const auto store_element = [&](u32 address, u32 element) {
         if (size == 4u) put(game, address, element);
@@ -80,7 +80,7 @@ void insert_element(Game &game, u32 self, u32 position, u32 value, const InsertL
 // buffer is released with 0x08B35254 and the vector becomes (buffer, the new end, buffer + bytes); v0 = buffer + bytes.
 void vector_insert(Game &game, u32 vector, u32 position, u32 value_pointer, u32 element, u32 copy_helper, u32 finish_helper) {
     const unsigned shift = element == 4u ? 2u : 1u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto read_value = [&](u32 address) { return element == 4u ? word(game, address) : (u16_at(game, address) | 0u); };
     const auto write_value = [&](u32 address, u32 value) {
         if (element == 4u) put(game, address, value);
@@ -136,7 +136,7 @@ void vector_insert(Game &game, u32 vector, u32 position, u32 value_pointer, u32 
 // (and 0x08BF99BC when the entry needs it), its vtable words are set, and 0x08A76ABC, 0x08A5BB7C (when slot 4 is zero), `final_call`,
 // 0x08A5B9EC, 0x089FD82C and 0x08A5B9EC run with the registers the asm passes.
 u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_call) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (a2_given != 1u) {
         return 1u;
     }

@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A29724u, func_08A29724, Word, (Game &game)) {
 // 0x08A76AB4(self, frame+4) and frees the string; then for each of nine (name, handler) pairs checks self[0] and
 // calls 0x08B86FB0(self[0], name, handler). Returns self in v0.
 GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A69B3C(game, frame.at(0u), 0x08CABA2Cu);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, block, frame.at(0u));
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A2A5ECu, func_08A2A5EC, Word, (Game &game)) {
 // 0x08B1A844 returns non-zero, tail-calls 0x08ACBBF4(object). Returns when 0x08ACBA58 is non-zero.
 GT_FUNCTION(0x08A2AA84u, func_08A2AA84, Word, (Game &game, Ptr<Object_08A2AA84> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (;;) {
         if ((result = func_08ACBA58(game, object)) != 0u) return result;
         func_08B2E2B8(game, 0x3E8u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A2D1ACu, func_08A2D1AC, Word, (Game &game)) {
 // 0x08CAC2A8), reads its object (0x08A2D1B8), merges (0x08B0A034), stores a bool object into frame+4
 // (0x08A97A6C), resets `self` to it if different, then destroys both; returns the last destroy's v0.
 GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u32 value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 handle = frame.at(0u);
     const u32 record = frame.at(4u);
     const u32 resolved = func_08B0979C(game);

@@ -12,7 +12,7 @@ namespace {
 
 // Calls func_08B15CB8 to fill a 0x60-byte stack block, copies its result to `out`, and returns `out`.
 u32 fill_and_copy(Game &game, u32 out, u32 source, u32 first_word, u32 second_word) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0), first_word);
     put(game, frame.at(4), second_word);
     func_08B15CB8(game, frame.at(0x10u), source, frame.at(0));

@@ -63,7 +63,7 @@ using namespace st_08A1E4B4;
 // the buffer, when set, is the head's length. Returns 0 when 0x08AF6CE8 refuses, else 1.
 GT_FUNCTION(0x08A1EC18u, func_08A1EC18, Void,
             (Game &game, Ptr<Object_08A1EC18> buffer, u32 length, Ptr<Object_08A1EC18_2> head_out, Ptr<Object_08A1EC18_3> head_size_out, Ptr<Object_08A1EC18_4> tail_out, Ptr<Object_08A1EC18_5> tail_size_out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     head_out->f0 = 0u;
     head_size_out->f0 = 0u;
     tail_out->f0 = 0u;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A1EC18u, func_08A1EC18, Void,
 GT_FUNCTION(0x08A1ED00u, MAX_LAPTIME1000_UseLogoFont, Void, (Game &game, u32, u32 count, Ptr<Object_08A1ED00_2> slot)) {
     u32 next = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (signed_of(count) <= 0) return;
         const u32 object = slot->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<Object_08A20858> 
     u32 count = 0u;
     u32 next = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         count = self->f18;
         object = self->f14;
         self->f18 = 0u;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<Object_08A20858> 
 // starts anew through virtual +0x2C, keeps its handle at +0x18 and returns whether there is one.
 GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> self, u32 which, u32 a2, float first, float second)) {
     const u32 flags = a2 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 handle = self->f18;
     const u32 player = self->f14;
     if (handle != 0u) {
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> 
 
 // Constructor of `self`: base 0x08A76ACC, its vtable, 1.0f at +0x1C and nothing held at +0x14 / +0x18.
 GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
     self->f0 = 0x08CD0808u;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> 
 // (out, source): 0x08A76AB4 prepares `out` with the class at 0x08CF6ED8, then 0x08A2176C fills it from `source`.
 GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
     }
     func_08A2176C(game, out, source);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<Object_08808608> 
 // Static initialiser (mode 1, priority 0xFFFF): builds the table at 0x08CF64A8 with 0x08A92114 and runs 0x08B2095C on two more.
 GT_FUNCTION(0x08A21EE4u, func_08A21EE4, Void, (Game &game, u32 mode, u32 priority)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (mode != 1u) {
             return;
         }
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A21EE4u, func_08A21EE4, Void, (Game &game, u32 mode, u32 priorit
 // Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.
 GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, Ptr<Object_0881C378> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
     }
     return func_08A780B0(game, self);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, Ptr<Object_0881C378> 
 // Destructor of `self` (same code as 0x08A23E9C): releases its helper, then tail calls 0x08A780B0.
 GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<Object_08A23F00> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
     }
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<Object_08A23F00> 
 // Deleting destructor of `self`: releases its helper, runs 0x08A780B0 and frees the 0x1C bytes through 0x08A5BC54.
 GT_FUNCTION(0x08A23F64u, func_08A23F64, Void, (Game &game, Ptr<Object_08A23F00> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
         func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     }

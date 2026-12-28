@@ -224,7 +224,7 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
     const Ptr<CarState> settings = object->state;
     const Ptr<CarRecord> lanes = object->record;
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     float lead = 0.0f;                  // f20
     u32 has_lead = 0u;                  // s5
     if (func_08958904(game, object) != 0u) {

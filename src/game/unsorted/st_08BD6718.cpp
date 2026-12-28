@@ -72,7 +72,7 @@ using namespace st_08BD6718;
 // a0 = the object. Sets its vtable to 0x08CC55E0, releases the shared pointer at object+0x14, then tail-calls 0x08BAEF88(object).
 GT_FUNCTION(0x08BD6718u, func_08BD6718, Word, (Game &game, Ptr<Object_08BD6718> owner)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 vtable = 0x08CC55E0u;
         owner->f0 = vtable;
         release_block(game, owner->f14);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BD6718u, func_08BD6718, Word, (Game &game, Ptr<Object_08BD6718> 
 // a0 = the object. Sets its vtable to 0x08CC5628, releases the shared pointer at +0x2C and the object at +0x24 (its count at +8,
 // then virtual +0xC), then sets the vtable to 0x08CC3000, which is the result.
 GT_FUNCTION(0x08BD7388u, func_08BD7388, Word, (Game &game, Ptr<Object_08BAEC24> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08873ADC_node> child = object->f2C;
     object->f0 = 0x08CC5628u;
     release_block(game, child);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08BD7388u, func_08BD7388, Word, (Game &game, Ptr<Object_08BAEC24> 
 // 0x08BBEA18(self[+0x10] + 0x98, self).
 GT_FUNCTION(0x08BD96E0u, func_08BD96E0, Void, (Game &game, Ptr<Object_08BD6718> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08909D98> item = self->fC;
         func_08909D98(game, item);
         func_08BBD3B4(game, self->f10, item);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08BD96E0u, func_08BD96E0, Void, (Game &game, Ptr<Object_08BD6718> 
 // Copies the 0x1C-byte records of [from, end) to the array at dest: the word at +0, and two vectors of 2-byte elements (+4 / +0x10)
 // copied into new blocks, with their block ends at +8 and +0x14. Returns the dest cursor after the last record.
 GT_FUNCTION(0x08BDE70Cu, func_08BDE70C, Void, (Game &game, Ptr<Object_08BDE70C> from, u32 end, Ptr<Object_08BDE70C_2> destination)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     for (Ptr<Object_08BDE70C> source = from; source != end; ++source, ++destination) {
         if (destination != 0u) {
             destination->f0 = source->f0;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08BDE70Cu, func_08BDE70C, Void, (Game &game, Ptr<Object_08BDE70C> 
 // dest = a0, count = a1, source = a2: copies the 0x10-byte record at source into `count` consecutive records from dest
 // (a zero dest skips its record). v0 is 0xB6DB0000 when a count is given and no record is copied, else the last copy's result.
 GT_FUNCTION(0x08BDF14Cu, func_08BDF14C, Void, (Game &game, Ptr<Object_0892A58C> destination, u32 count, Ptr<Object_0892A68C> source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count != 0u) {}  // the upper half of the divide constant the original left in v0
     for (u32 i = 0u; i < count; ++i) {
         if (destination != 0u) copy_record_437(game.rt, game.ctx, destination, source, frame.at(0u));
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08BDF14Cu, func_08BDF14C, Void, (Game &game, Ptr<Object_0892A58C> 
 // first = a0, last = a1, dest = a2: copies each 0x10-byte record of [first, last) to the dest records, in order (a zero dest
 // skips its record). Returns the dest cursor after the last record.
 GT_FUNCTION(0x08BDF244u, func_08BDF244, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (Ptr<Object_08BDD878_1> source = first; source != last; ++source) {
         if (destination != 0u) copy_record_437(game.rt, game.ctx, destination, source, frame.at(0u));
         ++destination;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08BDF244u, func_08BDF244, Void, (Game &game, Ptr<Object_08BDD878_1
 
 // dest = a0, count = a1, source = a2: the same fill as 08BDF14C: `count` records from dest all take the record at source.
 GT_FUNCTION(0x08BDF33Cu, func_08BDF33C, Void, (Game &game, Ptr<Object_08BDD878_1> destination, u32 count, u32 source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count != 0u) {}  // the upper half of the divide constant the original left in v0
     for (u32 i = 0u; i < count; ++i) {
         if (destination != 0u) copy_record_437(game.rt, game.ctx, destination, source, frame.at(0u));
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08BDF33Cu, func_08BDF33C, Void, (Game &game, Ptr<Object_08BDD878_1
 // a2 = base (base = self+0x28, flags = self+0x34; bit 0 of flags picks the entry from this's vtable), then releases the holder.
 // Returns the word at self+0x1C, read after the call.
 GT_FUNCTION(0x08BE1430u, func_08BE1430, Word, (Game &game, Ptr<Object_08BE1430> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 holder = self->f2C;
     retain_block(game, holder);
     const u32 flags = self->f34;
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08BE3B38u, func_08BE3B38, Word, (Game &game, Ptr<Object_08BE3B38> 
     const u32 low_bits = a1 - 1u;
     const u32 align_mask = ~low_bits;
     const u32 lock = self + 0xCu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 best = 0u;
     Ptr<Object_08BE3B38_node> node = self->f4;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08BE3B38u, func_08BE3B38, Word, (Game &game, Ptr<Object_08BE3B38> 
 // +0x10 before), then puts what is left back at the head. v0 is the value loaded last: the head slot when node is already there.
 GT_FUNCTION(0x08BE3DA8u, func_08BE3DA8, Void, (Game &game, Ptr<Object_08BE3BD0> list, Ptr<Object_08BE3BD0_1> node)) {
     const Ptr<Object_08BE3BD0_head> head_slot = address_of(list->f4);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     unlink_437(game, node);
     Ptr<Object_08BE3BD0_1> after_block = node->fC;
     node->f0 = 0u;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08BE3DA8u, func_08BE3DA8, Void, (Game &game, Ptr<Object_08BE3BD0> 
 // block's +0x14 word, or 0 when there is no block. (value and mode are passed on unchanged; their roles are not visible here.)
 GT_FUNCTION(0x08BE40ACu, func_08BE40AC, Word, (Game &game, Ptr<Object_08BE3BD0> self, u32 value, u32 mode)) {
     const u32 lock = self + 0xCu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08BE3BD0_1> block = func_08BE3C80(game, self, value, mode);
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08BE4120u, func_08BE4120, Void, (Game &game, Ptr<Object_08BE3BD0> 
     if (target == 0u) return;
     const u32 lock = self + 0xCu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         Ptr<Object_08BE3BD0_1> node = self->f8.f0;
         if (node != 0u) {

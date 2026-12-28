@@ -41,7 +41,7 @@ using namespace st_08A6CB30;
 // Builds a value into the holder `out` from virtual +0x3C of an object. Mode 0 uses the object in `source`; mode 1 first
 // runs 0x08A6C228 on what 0x08A6C410 returns and the value of the object in `operand`. Other modes do nothing.
 GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Ptr<Object_08808608> source, u32 mode, Ptr<Object_08A6CB30_3> operand)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const Ptr<Object_0897783C_object> object = source->f0[0u];
         require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
 
 // Into the holder `out`: the word at self+0x14 plus virtual +0x3C of the object in `operand`.
 GT_FUNCTION(0x08A85D78u, func_08A85D78, Void, (Game &game, Ptr<Object_08A85D78> self, u32 out, u32, Ptr<Object_08A85D78_3> operand)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = operand->f0;
     const u32 own = self->f14;
     require_object_r512(game.rt, game.ctx, object, 0x08CB181Cu);

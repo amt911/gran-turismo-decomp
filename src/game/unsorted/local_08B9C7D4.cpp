@@ -25,7 +25,7 @@ void clear_static_once(Game &game, u32 guard, u32 object, u32 first_field, u32 s
 // Gate on the pointer in *holder: its first object is the method at +8 of that pointer, or the static 0x08D75878 when it is null.
 // The static `object` is then initialised once; gives *holder + add when the first object is that static, else 0.
 u32 gate_result(Game &game, u32 holder, u32 guard, u32 object, u32 add) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (holder == 0u) return 0u;
     const u32 pointer = word(game, holder);
     u32 first = 0x08D75878u;

@@ -43,7 +43,7 @@ struct StackBlocks {
 // the limit at limits+0x4D0. Opcodes fill the 8-byte {value, type} entries at the start of the block; 10 / 11 push and pop
 // the whole block.
 GT_FUNCTION(0x08B73410u, func_08B73410, Void, (Game &game, Ptr<Object_08B73410> position, u32 end, Ptr<Object_08B63574_1> limits, Ptr<Object_08B73410_3> state)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 locals = frame.at(0u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu},
                                                {20u, 0x30u}, {21u, 0x34u}, {30u, 0x38u}, {31u, 0x3Cu}});

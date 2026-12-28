@@ -13,7 +13,7 @@ namespace {
 // bytes each — is handed to `release` as (destination, element) when the destination is not null, both pointers advancing
 // together. v0 ends as the advanced destination (a2 itself when the range is empty).
 u32 copy_elements(Game &game, u32 begin, u32 end, u32 destination, u32 stride, u32 release) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (begin != end) {
         u32 source = begin;
         do {

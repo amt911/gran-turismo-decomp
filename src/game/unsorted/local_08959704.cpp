@@ -59,7 +59,7 @@ inline float ordered_mul_right(float left, float right) {
 // (steps + 25) / 50: velocities at +8 / +0xC step along +0x14 / +0x18 scaled by the chunk rate, position at +0x10 advances by
 // rate * (+0x1C); until the chunk index passes `segment` the block rotates by its heading via two 0x08B498AC evaluations.
 GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object, Ptr<Object_08959704_1> state, Ptr<Object_08959704_2> source, u32 count_word)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const s32 count = static_cast<s32>(count_word);
     const float total_span = ordered_mul(static_cast<float>(count), std::bit_cast<float>(0x39AEC33Fu));
     for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {

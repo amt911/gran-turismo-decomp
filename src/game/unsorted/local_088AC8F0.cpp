@@ -23,7 +23,7 @@ float left_first_sub(float a, float b) { return std::isnan(a) ? quiet(a) : a - b
 // Updates the box of `self`: scales the direction at +0x3C by the time passed since +4, moves the point at +8 along it
 // and stores the two corners (+0x4C, +0x54), widened by the margin at +0x3C4, and their size (+0x5C).
 GT_FUNCTION(0x088AC8F0u, func_088AC8F0, Void, (Game &game, Ptr<Object_088AB42C> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     save_floats(game, frame, 0x20u, 1u);
     const Ptr<Object_088AC5AC_member> direction = address_of(self->f2C);

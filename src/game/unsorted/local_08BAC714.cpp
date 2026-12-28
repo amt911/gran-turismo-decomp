@@ -23,7 +23,7 @@ void copy_element(Game &game, u32 destination, u32 source) {
 // vector::insert(position, count, value) over 32-byte elements of a vector {begin +0, end +4, capacity end +8}.
 // With room the value is copied to the frame and the tail shifted; without room a larger block replaces the old one.
 GT_FUNCTION(0x08BAC714u, func_08BAC714, Void, (Game &game, Ptr<Object_08BAC46C> vector, Ptr<Object_08BAC354_1> position, u32 count, Ptr<Object_08BAC5AC_2> value)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x30u), count);
     if (count == 0u) return;
     const Ptr<Object_08BAC354_1> end = vector->f4;

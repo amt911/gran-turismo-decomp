@@ -12,7 +12,7 @@ namespace {
 // 0x08AFBB50 and 0x08AFBC0C (a0 = this, a1..a3, t0..t2 passed on): vtable 0x08CD78F8, 0x08CD7954 at +0xD4, zeros at
 // +0xD8 / +0xDC; 0x08AFB4E8(this), 0x08AFB4B4(sp) and 0x08AFB0F8(sp) run, then 0x08AFA88C(this, a1, a2, a3, t0, t1, t2).
 u32 draft_08AFB_group(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     func_08AFB4E8(game, self);
     put(game, self, 0x08CD78F8u);
     put(game, self + 0xD4u, 0x08CD7954u);

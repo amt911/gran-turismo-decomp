@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A34198u, func_08A34198, Word, (Game &game)) {
 GT_FUNCTION(0x08A3420Cu, func_08A3420C, Void, (Game &game, Ptr<Object_08A341A4> object)) {
     Ptr<Object_08B1BA0C> member = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         member = object->f14;
         if (member == 0u) {
             func_08A341A4(game, object);

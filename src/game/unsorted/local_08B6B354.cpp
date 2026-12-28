@@ -82,7 +82,7 @@ inline float mul_first(float a, float b) {
 // Returns x raised to the power y (float base and exponent), with the original's special cases for zero, infinities,
 // NaNs, negative bases and the logarithm/exponentiation kernels.
 GT_FUNCTION(0x08B6B354u, func_08B6B354, Float, (Game &game, float x, float y)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 x_bits = bits_of(x);
     const u32 y_bits = bits_of(y);
     const u32 ax = x_bits & kMagnitude;

@@ -16,7 +16,7 @@ namespace {
 // *holder_slot gives a second object, on which the second pair (+0x1C function, +0x20 adjustment) is tail-called with the three arguments.
 // An adjustment is twice the offset of `this`, plus 1 when the function is a slot of the virtual table.
 u32 forward_member_call(Game &game, u32 self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjustment = word(game, self + 0x18u);
     const u32 holder = word(game, holder_slot);
     const u32 function = word(game, self + 0x14u);

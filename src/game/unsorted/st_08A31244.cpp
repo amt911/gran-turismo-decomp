@@ -45,7 +45,7 @@ using namespace st_08A31244;
 // Constructs the object: base constructor, vtable 0x08CD1B20, the member at +0x18 built and +0x14, +0x1C, +0x20 cleared.
 static u32 construct_583(Game &game, u32 object) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, object);
     constexpr u32 vtable = 0x08CD1B20u;
     put(game, object, vtable);
@@ -59,7 +59,7 @@ static u32 construct_583(Game &game, u32 object) {
 // Assigns to the string holder `out` a text made of the 6 bytes 0x08B31C14 reads and/or the object the holder at a2 answers
 // (only when flag a1 > 0). Without the bytes: an object made from 0, or the fixed text at 0x08C8E67C.
 GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32 out, s32 flag, Ptr<Object_08A31244_2> source_slot)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     u32 object = 0u;
     if (flag > 0) {
         const u32 source = source_slot->f0;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
 // Constructor of the object in a0: base constructor, vtable 0x08CB8AC8, the member at +0x14, the one at +0x18 built from it.
 GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     constexpr u32 vtable = 0x08CB8AC8u;
     object->f0 = vtable;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> 
 // Pops the stack whose end pointer is at object+0x40C: if 0x08A3233C answers a text, the top element's object gets it at +0x44.
 // Then clears the object's state (+0, +4, +8) and destroys the removed holder.
 GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A32F9C_end_slot> end_slot = address_of(object->f40C);
     const u32 answer = func_08A3233C(game, object);
     if (answer != 0u) {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> 
 // Builds `out` (a0) with 0x08A76AB4 and hands it with the source (a1) to 0x08A33558.
 GT_FUNCTION(0x08A33604u, func_08A33604, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
     }
     func_08A33558(game, out, source);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A33604u, func_08A33604, Void, (Game &game, Ptr<Object_08808608> 
 // When the count a2 is positive: converts the 64-bit value the object at *a3 answers (virtual +0x40) with 0x08B1B740, builds an
 // object from the value a1 and stores the two words at its +0x14 and +0x18.
 GT_FUNCTION(0x08A33644u, MTime_setBySecond, Void, (Game &game, u32, u32 value, s32 count, Ptr<Object_08A33644_3> source_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const u32 source = source_slot->f0;
     if (source == 0u) gt_core_null_object_check(game);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A33644u, MTime_setBySecond, Void, (Game &game, u32, u32 value, s
 
 // After 0x08B2E924, passes a temporary holder to the object's virtual +0xCC (with two zeroes) and destroys it.
 GT_FUNCTION(0x08A340DCu, func_08A340DC, Word, (Game &game, Ptr<Object_08A340DC> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B2E924(game);
     const u32 holder = frame.at(0x0u);
     func_08A76AA0(game, holder);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08A342CCu, func_08A342CC, Void, (Game &game, Ptr<Object_08A34280> 
 // Destructor of the object in a0: passes the member at +0x14 (if set) to 0x08B2E28C, destroys +0x18, then the base destructor.
 GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<Object_08A34AB8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 member = object->f14;
         constexpr u32 vtable = 0x08CD1B20u;
         object->f0 = vtable;
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<Object_08A34AB8> 
 // Deleting destructor of the object in a0: as 0x08A34B04, then hands the 0x24-byte object to 0x08A5BC54 (kind 4).
 GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<Object_08A34AB8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 member = object->f14;
         constexpr u32 vtable = 0x08CD1B20u;
         object->f0 = vtable;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<Object_08A34AB8> 
 // Replaces the object held at a0+0x20: releases the old one and, for an owner a1 that 0x08ABC430 accepts, creates a new one
 // set up with the three floats f12, f13, f14.
 GT_FUNCTION(0x08A34DBCu, func_08A34DBC, Void, (Game &game, Ptr<Object_08A34DBC> self, u32 owner, float first, float second, float third)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08ABBEF8> old = word(game, self + 0x20u);
     if (old != 0u) {
         func_08ABBEF8(game, old, 0u);
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08A34DBCu, func_08A34DBC, Void, (Game &game, Ptr<Object_08A34DBC> 
 
 // Runs the member at a0+0x18 through 0x08A3A788, running the null-object check first when it is null.
 GT_FUNCTION(0x08A34F08u, func_08A34F08, Word, (Game &game, Ptr<Object_08A34F08> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A3A788> member = object->f18;
     if (member == 0u) gt_core_null_object_check(game);
     return func_08A3A788(game, member);

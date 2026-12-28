@@ -43,7 +43,7 @@ using namespace st_0886F2DC;
 // it, calls virtual slot 0 with (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the
 // vtable 0x08CBF428. Leaves 0x08CBF428 in v0.
 GT_FUNCTION(0x0887104Cu, func_0887104C, Word, (Game &game, Ptr<Object_08870210> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     self->f0 = 0x08CBF948u;
     const Ptr<Object_08870218_child> child = self->fC->f80;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0887104Cu, func_0887104C, Word, (Game &game, Ptr<Object_08870210> 
 // Walks the 0x14-byte records from 0x08C891F0 while their first word (a name) is non-null, calling 0x08B7B8C4(name, a1)
 // for each; returns the first record whose call gives 0, or 0 when the walk ends.
 GT_FUNCTION(0x08875330u, func_08875330, Word, (Game &game, u32, Ptr<u8> key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
     Ptr<Object_08875330_result> record = 0x08C891F0u;
     Ptr<u8> name = record->f0;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088757ECu, func_088757EC, Void, (Game &game, Ptr<Object_088756F0> 
     Ptr<Object_0886AB7C> found = 0u;
     bool release = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         found = func_088756F0(game, self, 0u, name);
         if (found == 0u) return;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x088757ECu, func_088757EC, Void, (Game &game, Ptr<Object_088756F0> 
 // Initialises the stream `self` (a0) with the word (a1) at +0, clears +4 and +8, constructs the members at +0x10,
 // +0x3E0 and +0x814, then tail-calls 0x088763E8(self+0x82C).
 GT_FUNCTION(0x0887661Cu, func_0887661C, Word, (Game &game, Ptr<Object_0887661C> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     self->f0 = value;
     self->f4 = 0u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0887661Cu, func_0887661C, Word, (Game &game, Ptr<Object_0887661C> 
 // 0x08B71EC8; when the temporary's count at +0xC is positive, finds 0x08CA0074 in the `factory` (a0) with 0x088757B0
 // and applies the float to its +0xC through 0x08AF4458. Then releases the temporary.
 GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     func_08AB85F0(game, frame.at(4u), a1);
     const Ptr<u8> key = func_08AB856C(game, frame.at(4u));

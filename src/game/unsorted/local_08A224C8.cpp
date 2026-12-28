@@ -35,7 +35,7 @@ namespace {
 // to a0 with func_08A5BAD8(a0, r) unless a0 is the frame slot itself (the `beq` lands on the release, a0 = &r from its delay slot), and r is released; v0 is
 // the release's. The routes only compare count > 0.
 u32 holder_apply(Game &game, u32 out, u32 a1, u32 count, u32 items, u32 apply, u32 apply_empty) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     (void)func_08A22050(game, frame.at(4u), a1);
     const u32 object = word(game, frame.at(4u));
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -65,7 +65,7 @@ u32 holder_apply(Game &game, u32 out, u32 a1, u32 count, u32 items, u32 apply, u
 // call, skipping the construction; its delay slot only sets a2 = 0; the objects are constants above the load base, so it cannot happen).
 void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 constructor, u32 size, u32 vtable, u32 registrar) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (s8_at(game, guard) != 0) {
             return;
         }
@@ -94,7 +94,7 @@ void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 con
 // value, left by the `ll`), then the same store, v0 = the call's.
 void counted_assign(Game &game, u32 source, u32 dest, u32 value) {
     if (dest == 0u) return;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, dest, value);
     const u32 incoming = word(game, source);
     if (incoming != 0u) {
@@ -119,7 +119,7 @@ void counted_assign(Game &game, u32 source, u32 dest, u32 value) {
 // (the header when no node qualifies or the tree is empty).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none the gate missed (every branch outcome was taken: the empty tree, both directions, ties on the length).
 u32 tree_lower_bound(Game &game, u32 tree, u32 key_slot) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 node = word(game, tree + 8u);
     u32 best = tree + 4u;
     if (node != 0u) {
@@ -151,7 +151,7 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_slot) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty range (the `beq` lands on the epilogue with v0 = function, v1 = adjust, the latter loaded in its delay slot) and the virtual form (bit 0 of
 // the adjust: the call goes through *(*object + function)). The routes only take plain pointers on non-empty ranges.
 u64 for_each_ptmf(Game &game, u32 first, u32 last, u32 pointer, u32 stride) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 function = word(game, pointer);
     const u32 adjust = word(game, pointer + 4u);
     if (first != last) {
@@ -174,7 +174,7 @@ u64 for_each_ptmf(Game &game, u32 first, u32 last, u32 pointer, u32 stride) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty range (the `beq` lands on the epilogue with v0 = function, v1 = adjust, the latter loaded in its delay slot) and the virtual form (bit 0 of
 // the adjust: the call goes through *(*object + function)). The routes only take plain pointers on non-empty ranges.
 void for_each_ptmf_void(Game &game, u32 first, u32 last, u32 pointer, u32 stride) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 function = word(game, pointer);
     const u32 adjust = word(game, pointer + 4u);
     if (first != last) {
@@ -194,7 +194,7 @@ void for_each_ptmf_void(Game &game, u32 first, u32 last, u32 pointer, u32 stride
 // count - 1 (vec[0] is read again before each call but the first). v0 = 0 when vec[0] is null, vec[0] when count is 0, else the last call's result.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): count = 0 with a non-null vec[0] (the `bnez` falls through; its delay slot only sets s0, v0 stays vec[0]); a null vec[0] and the loop both occur.
 void construct_range(Game &game, u32 self, u32 vec, u32 count, u32 prepare, u32 element) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)call_address(game, prepare, {self, vec, count});
     u32 begin = word(game, vec);
     if (begin == 0u) {

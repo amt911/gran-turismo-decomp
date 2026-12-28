@@ -35,7 +35,7 @@ static void release_text_514(Game &game, u32 data) {
 // when the tagged text 0x08C9F7B0 is missing, builds a record from the object's field at +0x1C, binds it and releases it
 // through 0x08B60804 / 0x08B93554. The slot at frame+0x10 is destroyed on every path.
 GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> object, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu},
          {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
     const u32 slot4 = frame.at(0x4u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> 
 // entry with both answers to 0x08896040; then virtual +0x1C on that object, sets byte self+0xA0 and calls 0x088910B8.
 // Returns 1 (0 when word(self) is clear).
 GT_FUNCTION(0x08891F04u, func_08891F04, Void, (Game &game, Ptr<Object_088910E4> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
          {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
     VisibleRegisters visible(game);

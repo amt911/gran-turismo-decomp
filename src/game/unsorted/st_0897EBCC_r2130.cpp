@@ -29,7 +29,7 @@ using namespace st_0897EBCC_r2130;
 // and stores each line's string in the slot array at reader+0x228, advancing the counters at +0x224/+0x220;
 // returns the number of lines stored (0 when the stream is missing or the read fails).
 GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> reader)) {
-    Frame frame(game, 0x150u);
+    GT_FRAME(0x150u);
     const u32 buffer = frame.at(0x1Cu);
     const u32 slot_index = frame.at(0x18u);
     const u32 string_holder = frame.at(0x10u);

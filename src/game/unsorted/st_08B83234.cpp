@@ -232,7 +232,7 @@ using namespace st_08B83234;
 // Asks the object held at *a2 (virtual +0x4C) for a value and passes it to the virtual +0x84 of a1, with a0 and a1.
 // Returns a0.
 GT_FUNCTION(0x08B858C8u, func_08B858C8, Word, (Game &game, Ptr<Object_08A6BF88> result, Ptr<Object_08B858C8_1> target, Ptr<Object_08B858C8_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B858C8_table> table = target->f0;
     const u32 source = holder->f0;
     const u32 handler = table->f84;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08B858C8u, func_08B858C8, Word, (Game &game, Ptr<Object_08A6BF88> 
 
 // Assigns the pointer at a2 to every holder in [a0, a1) except a2 itself. Returns a1 when the range is not empty.
 GT_FUNCTION(0x08B85B5Cu, func_08B85B5C, Void, (Game &game, u32 first, u32 end, Ptr<Object_08B85B5C_2> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (first == end) return;
     u32 cursor = first;
     do {
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08B85B5Cu, func_08B85B5C, Void, (Game &game, u32 first, u32 end, P
 // Destructor of the object at a0: sets its vtable, releases the counted string at +0x14 unless it is the shared empty one,
 // runs the base destructor and frees the 0x18 bytes.
 GT_FUNCTION(0x08B86254u, func_08B86254, Void, (Game &game, Ptr<Object_08A89B20> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = object->f14;
     const u32 header = text - 0xCu;
     object->f0 = 0x08CB7218u;
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08B891ECu, func_08B891EC, Void, (Game &game, Ptr<Object_08B891EC> 
 // Creates a 0x18-byte record (base built from a1, vtable 0x08CD45C8, a3 at +0x14), wraps it in a holder and hands the holder
 // to 0x08A7C5C8 for the object a0.
 GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32, u32 value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A9718C> record = func_08A5BC20(game, 0x18u, 4u);
     func_08A80214(game, address_of(record->f0), name);
     record->f0 = 0x08CD45C8u;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> 
 // the low byte of a2 is set and reversed when it is not. Returns 0, or 0xAAAAAAAB for an empty vector.
 GT_FUNCTION(0x08B8A8A8u, func_08B8A8A8, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08B8A8A8_1> list, u32 a2)) {
     const u32 forward = a2 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 bytes = signed_of(list->f4 - list->f0);
     const u32 count = static_cast<u32>(bytes >> 3) * 0xAAAAAAABu;  // exact division of the size by 24
     if (count == 0u) {

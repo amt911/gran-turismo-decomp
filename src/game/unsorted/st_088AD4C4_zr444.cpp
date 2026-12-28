@@ -20,7 +20,7 @@ using namespace structured;
 // Computes a pair of floats for out from the object (+0x3E0, +0x3E4, current 40-byte entry at +0x284, +0x42C, +0x430), a
 // 4-float vector and a further record. Arguments: object, out, vector, record.
 GT_FUNCTION(0x088AD4C4u, func_088AD4C4, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AD4C4_1> out, Ptr<Vector4> vector, u32 record)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 copy = frame.at(0u);
     const u32 pair = frame.at(8u);
     const u32 turned = frame.at(0x10u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x088AD4C4u, func_088AD4C4, Void, (Game &game, Ptr<Object_088AB42C> 
 // 2, or for another mode possibly the mode byte.
 // Mode 2 may query a virtual function and measure an angle (088DF13C, 088BC0C4, 0893C60C) against the thresholds.
 GT_FUNCTION(0x088C0DCCu, func_088C0DCC, Word, (Game &game, Ptr<Object_088BBA00_1> self, u32 flag_a, u32 flag_b, u32 flag_c, float angle, float angle2)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_088BB57C> info = self->f24;
     const u32 mode = info->fF;
     const float small = float_of(0x3E8E38E4u);

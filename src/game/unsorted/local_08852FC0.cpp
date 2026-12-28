@@ -34,7 +34,7 @@ void release_string(Game &game, u32 field) {
 // With a positive `count`, stores what the method at +0x3C of the object in `holder` returns as the halfword at +0x10A
 // of the selected block; otherwise makes `text` an integer object of that halfword. `source` locates the block.
 GT_FUNCTION(0x08852FC0u, func_08852FC0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852FC0_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, source);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08852FC0u, func_08852FC0, Word, (Game &game, u32 text, Ptr<Object_
 
 // Destructor: stores the vtable at +0 of `self`, releases the strings at +0x14, +0x10, +0xC and destroys the base.
 GT_FUNCTION(0x089CC59Cu, func_089CC59C, Word, (Game &game, Ptr<Object_089CBF70> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CCF240u;
     release_string(game, self->fC.f8);
     release_string(game, self->fC.f0[1u]);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089CC59Cu, func_089CC59C, Word, (Game &game, Ptr<Object_089CBF70> 
 // Calls the member function pointer at `member` on the object func_08A23C8C answers from `source` (it fills a
 // string) and assigns the string to `destination`.
 GT_FUNCTION(0x08C19A58u, func_08C19A58, Word, (Game &game, u32 destination, u32 source, u32, u32, Ptr<Object_08C19A58_4> member)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 holder = frame.at(4u);
     const u32 built = frame.at(8u);
     const u32 copy = frame.at(0x0Cu);

@@ -23,7 +23,7 @@ using namespace structured;
 // Reads the word at self + offset under the lock at self + 0x60 and gives it back.
 static u32 read_locked_word_107(Game &game, u32 self, u32 offset) {
     const u32 lock = self + 0x60u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34888(game, lock);
     const u32 value = word(game, self + offset);
     func_08B34B24(game, lock);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AC899Cu, func_08AC899C, Void, (Game &game, u32 id, u32 value)) {
     if (id == 1u) {
         if (value != 0xFFFFu) return;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             func_08B28DCC(game, 0x08CFFF6Cu);
             func_08B2EE10(game, 0x08CFFF58u, 2u, 0x300u);
             func_08B2EE10(game, 0x08CFFF44u, 2u, 0x301u);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AC899Cu, func_08AC899C, Void, (Game &game, u32 id, u32 value)) {
 // the destination a0 as item base (t1) + i, with flags built from the three words found and the top byte t0.
 GT_FUNCTION(0x08AC963Cu, func_08AC963C, Void, (Game &game, Ptr<Object_08AC9240> destination, u32 source, Ptr<u32> list, u32 count, u32 a4, u32 base)) {
     const u32 top = a4 << 24;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     for (u32 i = 0u; i != count; ++i) {
         const Ptr<u8> entry = list[i];
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AC963Cu, func_08AC963C, Void, (Game &game, Ptr<Object_08AC9240> 
 // Finds the record of the 64-bit key at a1 (sign extended), or creates and loads it, and links it to the owner a0.
 // Gives record + 0x28, or 0 when loading fails.
 GT_FUNCTION(0x08AC9B54u, func_08AC9B54, Word, (Game &game, Ptr<Object_08AC9294> self, Ptr<Object_08AC9B54_1> key)) {
-    Frame frame(game, 0x830u);
+    GT_FRAME(0x830u);
     const Ptr<Object_08ADB33C> low = key->f0;
     const Ptr<Object_08AC99A4_result> existing = func_08AC99A4(game, low, static_cast<u32>(signed_of(low) >> 31));
     if (existing != 0u) {
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AC9B54u, func_08AC9B54, Word, (Game &game, Ptr<Object_08AC9294> 
 // Looks up the key a1 in the object a0 and reads its items into the list a2 (+0 buffer, +4 capacity, +8 output).
 // Gives a negative error: 0x80001000 for bad arguments, 0x80001003 when the list is too small.
 GT_FUNCTION(0x08ACAEB0u, func_08ACAEB0, Word, (Game &game, u32 self, Ptr<Object_08ACA674_1> key, Ptr<Object_08A1B3B8_1> list)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (key == 0u || func_08ACA4BC(game, address_of(key->f0)) == 0u || list == 0u || list->f4 == 0u) {
         return 0x80001000u;
     }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08ACB30Cu, func_08ACB30C, Word, (Game &game, Ptr<Object_08ACB30C> 
 GT_FUNCTION(0x08ACBC10u, func_08ACBC10, Word, (Game &game, Ptr<Object_08ACB788> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->fA8);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34888(game, lock);
         while (self->fA4 != 0u) func_08B34B2C(game, lock);
         call_virtual(game, self, 0x20u, {self});
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08ACBC10u, func_08ACBC10, Word, (Game &game, Ptr<Object_08ACB788> 
 // When the mode at 0x08D69170 allows it and the 0x44-byte request of a0 builds, adds the 8 bytes at a1 and the value a2
 // to it and submits it; gives 0 otherwise.
 GT_FUNCTION(0x08ACBD20u, func_08ACBD20, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> data, u32 extra)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 copy = frame.at(0x0u);
     const u32 request = frame.at(0xCu);
     if (func_08B31990(game) == 0u && func_08B327AC(game, 0x08D69170u, 2u) == 0u) {
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08ACC704u, func_08ACC704, Void, (Game &game, Ptr<Object_08ACB30C> 
     const Ptr<Object_08ACD404_1> lock = address_of(self->f60);
     const Ptr<Object_08ACC704_block> block = self + 0x98u;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         func_08B34888(game, lock);
         func_08ACC640(game, self);
         self->f60.f2C.f8.f0 = 0xFFFFFFFFu;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08ACC8F0u, func_08ACC8F0, Word, (Game &game, Ptr<Object_08ACB30C> 
 // else the last one; ages the use counters at +0x10 on the way and calls 0x08B24A60 with the first used index.
 GT_FUNCTION(0x08ACCFF8u, func_08ACCFF8, Word, (Game &game, Ptr<Object_08ACCB50> self, u32 row_index, u32 limit, u32 flag)) {
     const u32 row = self + 236u * row_index;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, row + 0x41Du) == 0u) {
         return 0u;
     }

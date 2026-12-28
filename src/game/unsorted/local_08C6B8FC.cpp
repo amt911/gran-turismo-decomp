@@ -106,7 +106,7 @@ u64 extract_unsigned_number(Game &game, u32 first, u32 last, u32 io, u32 error, 
     StreamIterator begin{word(game, first), word(game, first + 4u)};
     StreamIterator end{word(game, last), word(game, last + 4u)};
 
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const u32 grouping = frame.at(4u);
     const u32 base_slot = frame.at(0x2Cu);
 

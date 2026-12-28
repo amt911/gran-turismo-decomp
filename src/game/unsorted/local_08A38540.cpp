@@ -16,7 +16,7 @@ namespace {
 
 // The guarded sceSas effect calls: setter(core, first, second), unless the state is 0 or the lock query (state 1) answers 1.
 void sas_effect_setter(Game &game, u32 setter, u32 first, u32 second) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = word(game, 0x08D740F8u);
     if (state == 0u) return;
     if (state == 1u && call_address(game, 0x08C7B0D8u, {0x08D74100u, 1u}).v0 == 1u) return;
@@ -38,7 +38,7 @@ u32 member_number(Game &game, u32 slot, u32 source) {
 // MRandom getMTInt: with fewer than 2 arguments a raw draw of the generator, else a draw between the two numbers of argv.
 // The result is stored as a new script object in result_slot.
 GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u32 holder, u32 argc, u32 argv)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (signed_of(argc) < 2) {
         func_08A38038(game, frame.at(0), holder);  // the cast of self
         const u32 self = word(game, frame.at(0));

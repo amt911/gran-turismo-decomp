@@ -40,7 +40,7 @@ constexpr InsertCallees kInsertSecond = {0x08BDBFE0u, 0x08BDC228u, 0x08BDC030u, 
 
 // vector = {begin +0, end +4, capacity +8}, element = {value +0, control block +4}; count == 0 does nothing.
 void insert_shared_values(Game &game, u32 vector, u32 position, u32 count, u32 value, const InsertCallees &callees) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;  // v0 untouched
     const u32 end = word(game, vector + 4u);

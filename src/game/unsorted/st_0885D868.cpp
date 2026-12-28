@@ -21,7 +21,7 @@ using namespace structured;
 
 // Fills row a1 of the table a0 from a2 (0x08897470 on the 48-byte cell at +0x58), marks its byte at +0x40 and sets its word at +0x44 to -1.
 GT_FUNCTION(0x0885D868u, func_0885D868, Void, (Game &game, Ptr<Object_0885D868> table, u32 row, Ptr<Object_0885C1D0_3> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08897470(game, address_of(table->f58[row]), source);
     table->f40[row] = 1u;
     table->f44[row] = 0xFFFFFFFFu;
@@ -29,7 +29,7 @@ GT_FUNCTION(0x0885D868u, func_0885D868, Void, (Game &game, Ptr<Object_0885D868> 
 
 // Copies (0x08897470) the cell of row a2 of the table a0 into row a1 and gives row a1 the word at +0x118 of column a2, unless that word is -1.
 GT_FUNCTION(0x0885D8CCu, func_0885D8CC, Void, (Game &game, Ptr<Object_0885D4CC> table, u32 row, u32 column)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 key = table->f118[column];
     if (key != 0xFFFFFFFFu) {
         func_08897470(game, address_of(table->f58[row]), address_of(table->fB8[column]));
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0885D9E4u, func_0885D9E4, Word, (Game &game, Ptr<Object_0885D9E4> 
 // Resets the record a0: copies a1 into the parameters at +0x50 and those into +0x120, clears both slots, then loads slot 0 from a2.
 GT_FUNCTION(0x0885DB58u, func_0885DB58, Void, (Game &game, Ptr<Object_0885D480> record, Ptr<Object_0881AFA0_1> original, Ptr<Object_0885C1D0_3> source)) {
     const Ptr<Object_0881AFA0_1> parameters = address_of(record->f50);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     CarParameter_deep_copy(game, parameters, original);
     CarParameter_set_target(game, parameters, 0u);
     CarParameter_deep_copy(game, address_of(record->f120), parameters);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0885DB58u, func_0885DB58, Void, (Game &game, Ptr<Object_0885D480> 
 
 // Passes what 0x088CBFD4 returns for a0 to 0x088CB430 together with a1.
 GT_FUNCTION(0x0885E22Cu, func_0885E22C, Word, (Game &game, u32 object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088CB414> found = func_088CBFD4(game);
     return func_088CB430(game, found, value);
 }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0885E570u, func_0885E570, Word, (Game &game, Ptr<Object_0885E4D0> 
 
 // Calls 0x0885E170 on the object a0 points to, the other arguments unchanged.
 GT_FUNCTION(0x0885EF5Cu, func_0885EF5C, Word, (Game &game, Ptr<Object_0885EF5C> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_0885E170(game, a0->f0);
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0885F6ECu, func_0885F6EC, Void, (Game &game, Ptr<Object_0885F66C> 
     const u32 enabled = a2 & 0xFFu;
     const u32 refresh = a3 & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0885F6EC_data> data = self->f0;
         const Ptr<Object_08865F04_2> handle = data->f5AC;
         if (enabled == 0u) return;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x0885F6ECu, func_0885F6EC, Void, (Game &game, Ptr<Object_0885F66C> 
 GT_FUNCTION(0x0885F844u, func_0885F844, Void, (Game &game, Ptr<Object_0885E41C> self, Ptr<Object_0885F844_1> value)) {
     Ptr<Object_08865F04_2> handle = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_0885DDD8> data = self->f0;
         handle = data->f5AC;
         if (func_088D9FAC(game, handle) == 0u) return;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0885F844u, func_0885F844, Void, (Game &game, Ptr<Object_0885E41C> 
 
 // When a0+4 is set: stores the byte a1 at a0+0x24 and at +0xB of each of the (up to 4) objects 0x088F8EE8 lists for a0+0xC.
 GT_FUNCTION(0x08865F7Cu, func_08865F7C, Void, (Game &game, Ptr<Object_08865E54> self, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08895E74_2> owner = self->f4;
     if (owner == 0u) return;
     self->f24 = value & 0xFFu;

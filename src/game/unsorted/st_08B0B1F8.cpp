@@ -13,7 +13,7 @@ using namespace structured;
 // If table (arg 0) starts with the byte-swapped magic 0x33627067, takes the byte-swapped size at table+4 from arg 1, stores the rest there
 // swapped and, when it is not zero, calls 0x08B0B1D8 on each 16-byte entry from table+0x20, as many as the swapped count at table+0xC.
 GT_FUNCTION(0x08B0B1F8u, func_08B0B1F8, Word, (Game &game, Ptr<Object_08B0B1F8> table, Ptr<Object_08B0B1F8> available)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     constexpr u32 magic = 0x33627067u;
     if (__builtin_bswap32(table->f0[0u]) != magic) {
         return magic;

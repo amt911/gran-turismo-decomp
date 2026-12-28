@@ -49,7 +49,7 @@ using namespace st_08970B80;
 // stores virtual +0x54 of *holder's object into block+offset (and notifies 0x08ABBE30 when it changed), else makes a float
 // object from that slot and assigns it to `out`.
 GT_FUNCTION(0x08A22CF0u, func_08A22CF0, Void, (Game &game, u32 out, u32, s32 count, Ptr<Object_08A22CF0_3> holder, u32 source, u32 offset)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
     put(game, frame.at(0xCu), 0u);

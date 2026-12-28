@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
     constexpr u32 kFormatClose = 0x08CB42C0u;
     constexpr u32 kChainName = 0x08CB4250u;
     constexpr u32 kFormatChain = 0x08CB42C4u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
 
     if (u8_at(game, node + 0x10u) != 0u) {
         const u32 name = frame.at(0x14u);

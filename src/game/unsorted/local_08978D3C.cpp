@@ -34,7 +34,7 @@ FlagBit last_flag(Runtime &rt, u32 manager) {
 
 GT_FUNCTION(0x08978D3Cu, func_08978D3C, Void, (Game &game, Ptr<Object_08978D3C> manager, u32 cls)) {
     constexpr u32 kRunSlot = 0x108u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 mutex = manager + 0x20u;
     const u32 list = frame.at(0u);
     put(game, list, list);

@@ -16,7 +16,7 @@ namespace {
 // frees the object as the tail call.
 void destroy_then_free(Game &game, u32 self, u32 vtable) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, vtable);
         const u32 held = word(game, self + 0x18u);
         if (held != 0u) {

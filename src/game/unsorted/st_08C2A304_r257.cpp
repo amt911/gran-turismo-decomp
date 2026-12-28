@@ -25,7 +25,7 @@ using namespace structured;
 // fills at sp+4, then a second pointer-to-member on its result, stores the result through 0x08B8C564 and resets out.
 // Arguments: a0 = object, a1 = output shared pointer, a2 = pointer to the receiver, t0 = argument for 0x08A87380.
 GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> self, u32 out, Ptr<Object_08C2A304_2> receiver_ptr, u32, u32 extra)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 scratch = frame.at(4u);
     func_08A87380(game, scratch, extra);
     const u32 member1 = self->f18;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> 
 // Vector insert: puts a copy of the 0xC-byte element at `value` {word, holder at +4, byte at +8} before `position` in the
 // vector {begin, end, capacity end}, growing the buffer when it is full.
 GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> vector, Ptr<Object_08C356C8_1> position, Ptr<Object_08C356C8_2> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08C35198_1> end = vector->f4;
     if (end == vector->f8) {
         // Exact division by 12: a quarter of the bytes times the inverse of 3.

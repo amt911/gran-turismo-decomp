@@ -27,7 +27,7 @@ using namespace structured;
 // Common body of 0x08969500 and 0x08969880: mode 2 builds three holders from the two words at argument 3, mode 3 four
 // holders from three words, and hands their contents to the virtual at `slot` of the first object.
 static u32 forward_holders_053(Game &game, u32 a1, u32 mode, u32 source, u32 slot) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 2u) {
         const u32 target_holder = frame.at(8u);
         const u32 first_holder = frame.at(4u);
@@ -64,7 +64,7 @@ static u32 forward_holders_053(Game &game, u32 a1, u32 mode, u32 source, u32 slo
 // Argument 1 non-zero takes the gear straight from 0x0895DD80 instead of the shift-point logic.
 GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 automatic)) {
     const u32 keep = 0xFFFFFFFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<CarState> car = self->state;
     const Ptr<CarRecord> state = self->record;
     const Ptr<Object_0893EB08> tuned = address_of(state->f270);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, Ptr<Object_088D8B20_1
     Ptr<Object_088D8B20_previous> last_block = 0u;
     u32 destroy = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->f0 != 0u) {
             func_08B34888(game, address_of(self->f0->f6C));
             const Ptr<Object_08863348_first_data> object = self->f0;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, Ptr<Object_088D8B20_1
 // When argument 1 is positive, stores at +0x18 of the manager the answer of virtual +0x3C of the object at *argument 2;
 // puts the value +0x18 had on entry, as an integer object, into the holder at argument 0.
 GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count, Ptr<Object_0896444C_2> reference)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0896444C_manager> manager = word(game, 0x08CFFAACu);
     const u32 previous = manager->f18;
     if (count > 0) {
@@ -258,7 +258,7 @@ GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count
 // Accessor of the flag byte at 0x08CF38F0: operation 0 puts it (0 / 1) into the holder at argument 0, operation 1 sets it
 // from virtual +0x3C of the object at *argument 2; other operations only answer 1.
 GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 operation, Ptr<Object_089644E4_2> reference)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (operation == 0u) {
         const u32 result = frame.at(0u);
         adhoc_new_integer_object(game, result, u8_at(game, 0x08CF38F0u) != 0u ? 1u : 0u);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 opera
 // block (+0x80) and sets bit 2 of the flags at +0xE4 for each one that changes.
 GT_FUNCTION(0x089668D8u, func_089668D8, Word, (Game &game, Ptr<Object_08808D54> self, s32 first, s32 second, s32 third, s32 fourth)) {
     u32 returned = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if ((returned = func_08966174(game, pointer_cast<Object_08965BE0>(self))) == 0u) return returned;
     const s32 values[4] = {first > 0 ? first : 0, second > 0 ? second : 0, third > 0 ? third : 0,
                            fourth > 0 ? fourth : 0};

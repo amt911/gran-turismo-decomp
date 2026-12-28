@@ -49,7 +49,7 @@ using namespace st_088738FC;
 // Script command (a0 = the object, a1 = the script arguments): converts the first two arguments to floats and passes the first
 // and 60 times the second (and 0) to 0x0886B130 on the object's target.
 GT_FUNCTION(0x08876C7Cu, func_08876C7C, Void, (Game &game, Ptr<Object_08876C7C> object, u32 a1)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 values = frame.at(4u);
     func_08AB85F0(game, values, a1);
     const u64 first = func_08B77BF4(game, func_08AB856C(game, values));
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08876C7Cu, func_08876C7C, Void, (Game &game, Ptr<Object_08876C7C> 
 // Script command (a0 = the object, a1 = the script arguments): reads one float and, if the named item of the object is found,
 // stores it at +0x44 of the item.
 GT_FUNCTION(0x08876E04u, func_08876E04, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 values = frame.at(8u);
     const u32 number = frame.at(4u);
     func_08AB85F0(game, values, a1);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08876E04u, func_08876E04, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command (a0 = the object, a1 = the script arguments): reads three floats and, if the named item of the object is
 // found, passes their negation to 0x088723B8 on it.
 GT_FUNCTION(0x08876F98u, func_08876F98, Void, (Game &game, Ptr<Object_088756F0> object, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 values = frame.at(0x10u);
     const u32 vector = frame.at(4u);
     func_08AB85F0(game, values, a1);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08876F98u, func_08876F98, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command (a0 = the object, a1 = the script arguments): reads a vector and a switch, normalises the vector and passes
 // it to 0x0887CA78 (switch zero) or 0x0887C930 on the object found from the target.
 GT_FUNCTION(0x08877FB0u, func_08877FB0, Void, (Game &game, Ptr<Object_08877FB0> self, u32 a1)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 values = frame.at(0x10u);
     const u32 vector = frame.at(0x20u);
     func_08AB85F0(game, values, a1);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08877FB0u, func_08877FB0, Void, (Game &game, Ptr<Object_08877FB0> 
 // Script command (a0 = the object, a1 = the script arguments): turns the first argument into an index (0x08A517A4) and passes it
 // to 0x0886F8AC on part 5 of the named item of the object.
 GT_FUNCTION(0x088780E8u, func_088780E8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 values = frame.at(4u);
     func_08AB85F0(game, values, a1);
     func_08AB856C(game, values);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x088780E8u, func_088780E8, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command (a0 = the object, a1 = the script arguments): reads a float and passes it to 0x08881D04 on part 2 of every
 // child of the object's target for which 0x0886A950 says it has one.
 GT_FUNCTION(0x088783D4u, func_088783D4, Void, (Game &game, Ptr<Object_088783D4> object, u32 a1)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 values = frame.at(4u);
     func_08AB85F0(game, values, a1);
     const u64 number = func_08B77BF4(game, func_08AB856C(game, values));
@@ -177,7 +177,7 @@ GT_FUNCTION(0x088783D4u, func_088783D4, Void, (Game &game, Ptr<Object_088783D4> 
 // Script command (a0 = the object, a1 = the script arguments): reads a float and a second value and passes the float to
 // 0x08881D04 on part 2 of the named item of the object.
 GT_FUNCTION(0x088784F0u, func_088784F0, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 values = frame.at(4u);
     func_08AB85F0(game, values, a1);
     const u64 number = func_08B77BF4(game, func_08AB856C(game, values));
@@ -196,7 +196,7 @@ GT_FUNCTION(0x088784F0u, func_088784F0, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command (a0 = the object, a1 = the script arguments): reads an item, four floats and a last value, and passes the four
 // floats (or null when the item was not found) to 0x088824F8 on part 2 of the named item of the object.
 GT_FUNCTION(0x088785C8u, func_088785C8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 values = frame.at(4u);
     const u32 numbers = frame.at(0x14u);
     func_08AB85F0(game, values, a1);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x088785C8u, func_088785C8, Void, (Game &game, Ptr<Object_088756F0> 
 // Script command (a0 = the object, a1 = the script arguments): reads a float, clamped to zero when negative or missing, and
 // passes it to 0x0886F89C on part 5 of every child of the object's target.
 GT_FUNCTION(0x08878B68u, func_08878B68, Void, (Game &game, Ptr<Object_08878B68> self, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 values = frame.at(4u);
     func_08AB85F0(game, values, a1);
     const u64 number = func_08B77BF4(game, func_08AB856C(game, values));

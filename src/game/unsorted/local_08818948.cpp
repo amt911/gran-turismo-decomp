@@ -40,7 +40,7 @@ void own_release_block(Game &game, u32 value, u32 release_argument) {
 // and 0x08A85B1C(sp + 4, end +/- start) describes it; otherwise 0x08A76AAC(sp, 0x08CF6ED8) builds an empty description.
 // 0x08A5BAD8 assigns it to a0 unless it is its own frame cell and 0x08A5B9EC releases it.
 u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 cell = frame.at(0u);
     if (count > 0) {
         cell = frame.at(4u);
@@ -59,7 +59,7 @@ u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
 enum class Field { SignedHalf, SignedByte };
 
 u32 divide_through(Game &game, u32 self, u32 out, u32 holder_ref, u32 vtable_offset, u32 guard_text, Field kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 holder = word(game, holder_ref);
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, vtable_offset, {holder});
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08818948u, MCalendar_gameDayToDay, Word, (Game &game, u32 out, s32
 // 0x08A4D2F0(0x08CF68E8, sp[1]) runs, and the block at sp[1] (reported through 0x08A5BB7C(0x08CAA480) when the holder is
 // null) is freed through 0x08B60804(-1) and 0x08B8542C unless it is the shared empty 0x08D74FD0 or 0x08B60804 answers > 0.
 GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32, Ptr<u8> which, Ptr<Object_08A1F520_2> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (which == 0u) {
         func_08A4D2F0(game, word(game, 0x08CF68E8u), which);
         return;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
 // with sp + 1 as the release argument, the second with sp), and the two members at +0x34 and +0x10 plus the object go
 // through 0x08AB9194 / 0x08AB9194 / 0x08AB9118.
 GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A237A8(game, self);
     own_release_block(game, self->f68.f0, frame.at(1u));
     own_release_block(game, self->f64.f0, frame.at(0u));
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, Ptr<Object_08A737EC> 
 // 0x08CF6FDC; 0x08B85EB8(sp + 4, argument, sp + 1) builds a record, 0x08A6D2D4(sp + 8, sp + 4) copies it,
 // 0x08A76ABC(a0, sp + 8) assigns it, 0x08A5B9EC(sp + 8) releases it and the block at sp + 4 is released. v0 = a0.
 GT_FUNCTION(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, u32 argument_value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argument_value == 0u) argument_value = word(game, word(game, 0x08CF6FDCu) + 4u);
     func_08B85EB8(game, frame.at(4u), argument_value, frame.at(1u));
     func_08A6D2D4(game, frame.at(8u), frame.at(4u));

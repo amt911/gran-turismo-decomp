@@ -25,7 +25,7 @@ using namespace st_08931BB8;
 // runs 0x0893168C(self) and finishes in 0x08931B58(self).
 GT_FUNCTION(0x08931BB8u, func_08931BB8, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC67A8u;
         const Ptr<Object_08931BB8_block> block = func_08937AF4(game, 0xA0u);
         self->f4 = block;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08931BB8u, func_08931BB8, Void, (Game &game, Ptr<Object_08838DA8> 
 // Checks the triple (a1, a2, a3) against the object `self` through 0x089363FC and 0x089368DC; when the check passes
 // stores a2 at self+0x10 and a3 at self+0x14 and returns 1, otherwise returns 0.
 GT_FUNCTION(0x08931CA0u, func_08931CA0, Word, (Game &game, Ptr<Object_08838DA8> self, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_089364AC> handle = func_089363FC(game);
     const u32 ok = func_089368DC(game, handle, first, second, third);
     u32 answer = 0u;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08931CA0u, func_08931CA0, Word, (Game &game, Ptr<Object_08838DA8> 
 // Runs 0x08931B20 on the arguments, then looks the triple (a2, a3) up in a stack slot; a non-zero lookup result is
 // stored at self+0x18 and the function returns 1, otherwise 0.
 GT_FUNCTION(0x08931FF0u, func_08931FF0, Word, (Game &game, Ptr<Object_08838DA8> self, u32 a1, u32 value2, u32 value3)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08931B20(game, self);
     const Ptr<Object_08936748> handle = func_089363FC(game);
     const Ptr<Object_08936748_result> found = func_08936748(game, handle, a1, value2, value3, frame.at(0u));
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08931FF0u, func_08931FF0, Word, (Game &game, Ptr<Object_08838DA8> 
 // Looks up entry `index` in the table at self+0x18 (when index < 0x0893205C(self) signed) and returns the pair of
 // words at entry+0x10 and entry+0x14, or (-1, -1) when the index is out of range.
 GT_FUNCTION(0x089320A4u, func_089320A4, DoubleWord, (Game &game, Ptr<Object_08838DA8> self, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = func_0893205C(game, self);
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089320A4u, func_089320A4, DoubleWord, (Game &game, Ptr<Object_0883
 // Looks up entry `index` in the table at self+0x18 (when index < 0x0893205C(self) signed) and returns the pair of
 // words at entry+0x8 and entry+0xC, or (-1, -1) when the index is out of range.
 GT_FUNCTION(0x08932100u, func_08932100, DoubleWord, (Game &game, Ptr<Object_08838DA8> self, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = func_0893205C(game, self);
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x089324F8u, func_089324F8, Word, (Game &, Ptr<Object_0892C9F0>, s32
 // Fills a stack record from the object's +0x40/+0x44 pair through 0x089363FC and 0x08936584 and returns 1 when the
 // byte at record+0x23 is 7, else 0.
 GT_FUNCTION(0x08932644u, func_08932644, Word, (Game &game, Ptr<Object_08932644> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_089364AC> manager = func_089363FC(game);
     const u32 second = self->f40;
     const u32 third = self->f44;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08932644u, func_08932644, Word, (Game &game, Ptr<Object_08932644> 
 // Fills a stack record from the object's +0x30/+0x34 pair through 0x089363FC and 0x08936584, then passes the record's
 // word at +8 and the word at +0x1EC of 0x089363FC() to 0x08937D90.
 GT_FUNCTION(0x08932B28u, func_08932B28, Word, (Game &game, Ptr<Object_08932B28> self)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Ptr<Object_089364AC> manager = func_089363FC(game);
     const u32 second = self->f30;
     const u32 third = self->f34;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08932B28u, func_08932B28, Word, (Game &game, Ptr<Object_08932B28> 
 GT_FUNCTION(0x08932C5Cu, func_08932C5C, Word, (Game &game, Ptr<Object_0892C9F0> self)) {
     u32 result = 0u;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<Object_089364AC> handle = func_089363FC(game);
         const u32 ok = func_08936584(game, handle, 0u, self->f0[0u].f0, word(game, self + 4u), frame.at(0u));
         if (ok != 0u) {

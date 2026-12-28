@@ -17,7 +17,7 @@ namespace {
 // Calls the virtual method at `slot` on the object of every node of the list whose first node is at `head`; `link` is the offset of the
 // next pointer in a node. Returns what the last method left, or `empty_result` for an empty list.
 u32 for_each_by_link(Game &game, u32 head, u32 empty_result, u32 link, u32 slot) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = empty_result;
     for (u32 node = word(game, head); node != 0u; node = word(game, node + link)) {
         const u32 object = word(game, node);

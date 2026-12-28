@@ -38,7 +38,7 @@ static u32 move_to_holder_707(Game &game, u32 target, u32 temporary) {
 // Puts into the holder `target` a new integer object with the byte-reversed word at +0xE0 of the record of the
 // object that 0x088418B4 reads from `source`.
 GT_FUNCTION(0x08842018u, func_08842018, Word, (Game &game, u32 target, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088418B4(game, frame.at(4u), source);
     const u32 object = unwrap_707(game, frame.at(4u));
     const Ptr<Object_08842018_record> record = func_0888EB9C(game, object);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08842018u, func_08842018, Word, (Game &game, u32 target, u32 sourc
 // if the child at self+0x14 exists and its virtual +0x28 is non-zero, tail-calls the child's virtual +0x64(child, source);
 // else resets the slot with word(source) unless source is that slot.
 GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, Ptr<Object_08A74418> self, u32, Ptr<Object_08A74758_2> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08808608> slot = address_of(self->f14);
     const u32 value = source->f0;
     if (value == 0u) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, Ptr<Object_08A74418> 
 // Can any of `count` points (x y z each, at any alignment) be inside the view? 0 when all of them are outside
 // one same plane of the view volume, by the matrix 0x08B56C34 gives.
 GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 matrix = func_08B56C34(game, 0x08D6D0E0u);
     for (u32 column = 0u; column < 4u; ++column)
         vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + column * 0x10u);

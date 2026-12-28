@@ -25,7 +25,7 @@ using namespace structured;
 // Looks up the key of *arg for `self`, checks the held object with guest::isInstanceOf, then swaps the holder to the
 // object's own pointer; returns 1 when done, 0 when the holder was empty or the type did not match.
 GT_FUNCTION(0x0880ABACu, func_0880ABAC, Word, (Game &game, u32 self, Ptr<Object_0880ABAC_1> arg)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 handle = arg->f0;
     if (handle == 0u) {
         return 0u;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088213BCu, func_088213BC, Void, (Game &game, Ptr<Object_088175B8> 
     static constexpr u32 kFunction[5] = {0x088214CCu, 0x08821514u, 0x088216C0u, 0x08821C4Cu, 0x0882160Cu};
     Ptr<Object_08808D54> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         for (unsigned i = 0u; i < 5u; ++i) {
             object = self->f0;
             if (object == 0u) gt_core_null_object_check(game);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x088213BCu, func_088213BC, Void, (Game &game, Ptr<Object_088175B8> 
 // (+0x1C) other than -1: 0x0885EC80(holder->4, id, 0x0885D54C(record)) and for k = 0, 1 when 0x0885D56C(record, k) is nonzero,
 // 0x0885ED58(holder->4, id, k, answer). Returns the count when it is <= 0, else the last loop test (0).
 GT_FUNCTION(0x0885D110u, func_0885D110, Word, (Game &game, Ptr<Object_0885D110> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_0885D110_list> list = holder->f0;
     const s32 count = list->f4;
     if (count <= 0) {
@@ -94,7 +94,7 @@ GT_FUNCTION(0x0885D110u, func_0885D110, Word, (Game &game, Ptr<Object_0885D110> 
 // null source instead tail-calls guest::memset(self+4, 0, 0x11).
 GT_FUNCTION(0x0885D480u, func_0885D480, Void, (Game &game, Ptr<Object_0885D480> self, Ptr<u8> source)) {
     if (source != 0u) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B7C830(game, address_of(self->f4), source, 0x10u);
         self->f13 = 0u;
         return;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0885D480u, func_0885D480, Void, (Game &game, Ptr<Object_0885D480> 
 // then ends with 0x08871568(member(+0x70), 0.0, 0.0, 0.0).
 GT_FUNCTION(0x0886E088u, func_0886E088, Void, (Game &game, Ptr<Object_0886E088> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 5u) != 0u) {
             func_0886F884(game);
             func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);

@@ -54,7 +54,7 @@ using namespace st_0880BA98;
 // Under the lock of `self`: passes `value` to 0x0886978C for the member at +0x30.
 GT_FUNCTION(0x0880BA98u, func_0880BA98, Void, (Game &game, Ptr<Object_0880BA98> self, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self);
         func_0886978C(game, address_of(self->f30), value);
     }
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0880BA98u, func_0880BA98, Void, (Game &game, Ptr<Object_0880BA98> 
 // Under the lock of `self`: calls 0x08869BB4 on the member at +0x30 with the words at the two slots and the float scale.
 GT_FUNCTION(0x0880BAD8u, func_0880BAD8, Void, (Game &game, Ptr<Object_0880BAD8> self, Ptr<Object_0880BAD8_1> first_slot, Ptr<Object_0880BAD8_2> second_slot, float scale)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
         func_08869BB4(game, address_of(self->f30), first_slot->f0, second_slot->f0, scale);
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0880BAD8u, func_0880BAD8, Void, (Game &game, Ptr<Object_0880BAD8> 
 // Under the lock of `self`: calls 0x08869B28 on the member at +0x30 with the words at the two slots and the float angle.
 GT_FUNCTION(0x0880BB94u, func_0880BB94, Void, (Game &game, Ptr<Object_0880BB94> self, Ptr<Object_0880BB94_1> first_slot, Ptr<Object_0880BB94_2> second_slot, float angle)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
         func_08869B28(game, address_of(self->f30), first_slot->f0, second_slot->f0, angle);
     }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0880BB94u, func_0880BB94, Void, (Game &game, Ptr<Object_0880BB94> 
 // Binds `self` to `source`: sets up the members at +0x28 and +0x30, records the source at +0x204 and resets +0x200.
 GT_FUNCTION(0x0880BFC8u, func_0880BFC8, Word, (Game &game, Ptr<Object_0880BFC8> self, u32 source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B28DCC(game, address_of(self->f0));
         const Ptr<Object_0880BEB0_1> value = func_089BD4DC(game, source);
         func_0880BEC4(game, self + 0x28u, value);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0880BFC8u, func_0880BFC8, Word, (Game &game, Ptr<Object_0880BFC8> 
 // Looks up `text` (a leading '/' skipped) from the object at self+4, copies the found data to `out`, at most `limit`
 // bytes when `limit` is not negative, and returns the number of bytes copied.
 GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<s8> text, Ptr<Object_0880D054_2> out, u32 limit)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 skip = *text == '/' ? 1u : 0u;
     const Ptr<Object_0880BEB0_1> base = self->f4;
     func_08B85EB8(game, frame.at(4u), text + skip, frame.at(1u));
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> 
 // When `count` is positive: gets a temporary owner handle from 0x0880F0C0, asks the object at *slot (virtual +0x3C) for a
 // value, stores it at +0x290 of the owner's member at +0xE8 and destroys the handle.
 GT_FUNCTION(0x0880F1F4u, func_0880F1F4, Void, (Game &game, u32, u32 first, s32 count, Ptr<Object_0880F1F4_3> slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
     func_0880F0C0(game, frame.at(0u), first);
     const Ptr<Object_0880F1F4_owner> owner = word(game, frame.at(0u));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0880F1F4u, func_0880F1F4, Void, (Game &game, u32, u32 first, s32 c
 // Destructor step of a node: restores its two vtables, destroys the object held at +0xE8/+0xEC and goes on in 0x0896BC0C.
 GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<Object_0880F55C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CB97A8u;
         self->f38 = 0x08CB99E0u;
         const u32 holder = self->fEC;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<Object_0880F55C> 
 // Constructor of the node at `self`: sets its vtables, creates and initialises its 0x2E0-byte state (+0xE8) and points
 // +0xEC at the static holder of that state.
 GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<Object_0880F55C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
     self->f0 = 0x08CB97A8u;
     self->f38 = 0x08CB99E0u;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08818210u, func_08818210, Void, (Game &game, Ptr<Object_08818210> 
 // When `count` is at least 4: looks up a node for `key`, gets the values of the four objects listed at `parts` (the third
 // is optional) and passes them all with the node's record to 0x08818264.
 GT_FUNCTION(0x0881829Cu, MCalendar_putRunLicenseEvent, Void, (Game &game, u32, u32 key, s32 count, Ptr<Object_0881829C_3> parts)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 4) return;
     func_08817FCC(game, frame.at(0u), key);
     const u32 node = word(game, frame.at(0u));

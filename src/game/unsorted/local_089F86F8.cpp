@@ -32,7 +32,7 @@ void put_packed_colour(Game &game, u32 address, u32 red, u32 green, u32 blue, u3
 // Constructor of the object: writes the vtable 0x08CC7C38 and the slot +0x38 = 0x08CC7E24, runs 0x08BE5B74 on the array at
 // +0xA8, frees it with 0x08A5BC54 when it has storage, then runs the base constructor 0x089D8D30 and gives its result.
 GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<Object_089F78A4> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CC7C38u;
     object->f38 = 0x08CC7E24u;
     const Ptr<Object_08BE834C> end = pointer_cast<Object_08BE834C>(object->fA8.f4);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A4D6F4u, func_08A4D6F4, Void, (Game &game, Ptr<Object_08A4D6F4> 
 
 // Reads 4 bytes through the stream's virtual slot 0x110 and stores them in *out as a big-endian word (zero first).
 GT_FUNCTION(0x08AA1B84u, func_08AA1B84, Void, (Game &game, u32 stream, Ptr<Object_08AA1B84_1> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_virtual(game, stream, 0x110u, {stream, frame.at(0u), 4u});
     out->f0 = 0u;
     u32 value = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AA1B84u, func_08AA1B84, Void, (Game &game, u32 stream, Ptr<Objec
 // Walks the chain from object+0x1C; every node whose (s32)word(+8) >> shift equals the key goes to 0x08AE740C.
 // Gives what the last step left: that call's result, or the end-of-chain test.
 GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, Ptr<Object_08AE753C> object, u32 key, u32 shift)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AE740C> link = object->f1C;
     Ptr<Object_08AE740C> result = signed_of(link->f8) < 0 ? 1u : 0u;
     Ptr<Object_08AE740C> node = result == 0u ? link : nullptr;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, Ptr<Object_08AE753C> 
 // 1 closes only the second. Clears the state.
 GT_FUNCTION(0x08B2D45Cu, func_08B2D45C, Void, (Game &game)) {
     constexpr Ptr<Object_08B2D45C_state_address> state_address = 0x08D68CFCu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = state_address->f0;
     if (state == 1u || state == 2u || state == 3u) {
         if (state == 3u) call_address(game, 0x08C7B160u, {});

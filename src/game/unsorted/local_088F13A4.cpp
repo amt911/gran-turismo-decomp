@@ -22,7 +22,7 @@ using namespace structured;
 // Checks entry count-1 of the owner's table for the object and updates bit 1 of the object's flag byte at +0x4F.
 // Arguments: object, owner (table at +0x10), value, count. Returns the object's word +0, or 0 for a count of 0.
 GT_FUNCTION(0x088F13A4u, func_088F13A4, Word, (Game &game, Ptr<Object_088F1098> self, Ptr<Object_088F024C_1> owner, u32 value, u32 count)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_088F1288(game, pointer_cast<Object_088F1288>(self));
     if (count == 0u) return 0u;
     const u32 index = count - 1u;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088F13A4u, func_088F13A4, Word, (Game &game, Ptr<Object_088F1098> 
 
 // MMusic::getGroups(out, music): builds a list with one string holder for each group of the music object and copies its holder to `out`.
 GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 source_music)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 allocator = frame.at(1u);
     const u32 text = frame.at(4u);
     const u32 element_holder = frame.at(8u);

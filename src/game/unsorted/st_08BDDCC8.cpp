@@ -16,7 +16,7 @@ using namespace structured;
 // Destroys the 0x1C-byte records in [first, end): 0x08BDD7C8 on the words at +0x10/+0x14 and free of the +0x10 pointer,
 // then 0x08BDD7B8 on the words at +0/+4 and free of the +0 pointer. Leaves the last free's result in v0.
 GT_FUNCTION(0x08BDDCC8u, func_08BDDCC8, Void, (Game &game, Ptr<Object_08BDDCC8> first, Ptr<Object_08BDDCC8> end)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (first == end) return;
     u32 current = first;
     Ptr<Object_08BDDCC8_slot> slot = address_of(first->f4);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08BDDCC8u, func_08BDDCC8, Void, (Game &game, Ptr<Object_08BDDCC8> 
 // Stores vtable 0x08CC68C0 into the object, calls the method at the table entry indexed by flags>>1 (direct at +0xC when
 // flags bit 0 is clear, else the entry's pointer offset by +0xC), then stores vtable 0x08CC52E0; leaves 0x08CC52E0 in v0.
 GT_FUNCTION(0x08BE06B0u, func_08BE06B0, Word, (Game &game, Ptr<Object_08BE06B0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flags = self->f10;
     self->f0 = 0x08CC68C0u;
     const u32 index = static_cast<u32>(signed_of(flags) >> 1);

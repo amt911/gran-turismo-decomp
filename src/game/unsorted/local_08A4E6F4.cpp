@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> 
     constexpr float texel_scale = 0.6363636f;
     const u32 scroll_flag = scroll & 0xFFu;
     const u32 draw_flag = draw & 0xFFu;
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
 
     float shift_x = 0.0f;
     float shift_y = 0.0f;

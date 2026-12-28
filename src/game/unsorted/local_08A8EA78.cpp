@@ -19,7 +19,7 @@ namespace {
 // head at this+0x74 is released unless it is the empty sentinel, and the members are destroyed in order. The last call is the result.
 // 08A8EA78 and 08A8EC08 are the same code at two addresses.
 u32 teardown_chain(Game &game, u32 self) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 rec_a = frame.at(0x8u);
     const u32 rec_b = frame.at(0x4u);
 

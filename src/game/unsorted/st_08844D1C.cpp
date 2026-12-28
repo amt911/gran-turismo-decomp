@@ -58,7 +58,7 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u3
     const u32 output = a0;
     const u32 self_handle = a1;
     const u32 holder = a3;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
     const u32 vector = frame.at(0x14u);
     const u32 result = frame.at(0x18u);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u3
 GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
     const Ptr<Object_08808608> output = a0;
     const u32 source = a1;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08844BB8> object = func_08A5BC20(game, 0x1Cu, 4u);
     func_088455D4(game, object, source);
     put(game, frame.at(0u), object);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0884A4BCu, func_0884A4BC, Void, (Game &game, u32 a0, u32 a1, s32 c
     const u32 output = a0;
     const u32 self_handle = a1;
     const u32 holder = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count > 0) {
         const u32 self = self_object_015(game.rt, game.ctx, frame.at(8u), self_handle, 0x08847008u, 0x08846E50u, 0x08C9CBBCu);
         const u32 value = held_value_015(game.rt, game.ctx, holder, 0x08C9CB80u);

@@ -19,7 +19,7 @@ u32 wait_pair_value(Game &game, u32 arg0, u32 a1, u32 prepare, u32 name, u32 loo
     u32 kept_s3 = 0u;
     u32 kept_s2 = 0u;
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     kept_s3 = arg0;
     kept_s2 = frame.at(0x14u);
     call_address(game, prepare, {frame.at(8u), a1});
@@ -49,7 +49,7 @@ u32 wait_pair_value(Game &game, u32 arg0, u32 a1, u32 prepare, u32 name, u32 loo
 u32 scaled_pair_value(Game &game, u32 arg0, u32 a1, u32 lookup) {
     u32 kept_s4 = 0u;
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     kept_s4 = arg0;
     func_088547C4(game, frame.at(8u), a1);
     const u32 local = word(game, frame.at(8u));

@@ -29,7 +29,7 @@ u32 call_member_scaled_then_tail(Game &game, u32 self, u32 base, float scale) {
     u32 second_this = 0u;
     u32 result = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 adjust = word(game, self + 0x18u);
         const u32 adjusted = base + static_cast<u32>(static_cast<s32>(adjust) >> 1);
         const u32 function = word(game, self + 0x14u);
@@ -55,7 +55,7 @@ u32 call_member_scaled_then_tail(Game &game, u32 self, u32 base, float scale) {
 // equal) and answers the address of its member at `field`; 0 when none matches.
 u32 find_record_member(Game &game, u32 table, u32 key, u32 field) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(word(game, table + 0x1480u));
     result = 0u;
     // (the original also tests the index < 0, which cannot happen: it counts up from 0 and stops at `count`.)
@@ -72,7 +72,7 @@ u32 find_record_member(Game &game, u32 table, u32 key, u32 field) {
 // `a2 > 0`: 0x088435A8(frame +0, a1) fills a scratch handle, 0x08843404(handle) finds a record, and the virtual `slot` of the object
 // at *a3 (a null one is reported by 0x08A5BB7C, as the handle is) is stored in it at `offset` (a word, or a byte); scratch released.
 void store_answer_in_record(Game &game, u32 a1, u32 count, u32 list, u32 slot, u32 offset, bool as_byte) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) <= 0) return;
     func_088435A8(game, frame.at(0u), a1);
     const u32 handle = word(game, frame.at(0u));
@@ -97,7 +97,7 @@ u32 build_chain(Game &game, u32 object, u32 first_arg, u32 second_arg, u32 a3) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     const u32 flag = a3 != 0u ? 1u : 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, object + 4u, flag);
     put(game, object, 0x08CDB7F0u);
     put(game, object + 8u, 0u);

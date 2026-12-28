@@ -27,7 +27,7 @@ void release_counted_map(Game &game, u32 text, u32 slot) {
 // (key, empty value: 0x08B9432C twice, 0x08B94A58) and the value text (length 0x08B35F60) is assigned to the node's string at +0x14
 // (0x08B945C4). The frame strings are released. v0 = the last call's result.
 GT_FUNCTION(0x0886C44Cu, func_0886C44C, Void, (Game &game, Ptr<Object_0886C44C> self, u32 key_source, Ptr<u8> value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_0886C44C_owner> owner = self->f4;
     const u32 key = frame.at(0xCu);
     func_08B93CD8(game, key, key_source, frame.at(4u));

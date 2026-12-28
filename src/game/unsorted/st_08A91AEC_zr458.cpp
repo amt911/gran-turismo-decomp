@@ -25,7 +25,7 @@ using namespace st_08A91AEC_zr458;
 // temporary (null fails through 0x08A5BB7C) is inserted recursively and released; then the value is pushed at the finish
 // pointer (0x08C3548C reallocates when it is at the end) and its temporary is released.
 GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, Ptr<Object_08AAE4E4_1> list)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     const u32 first_slot = frame.at(0xCu);
     const u32 second_slot = frame.at(0x8u);

@@ -14,7 +14,7 @@ namespace {
 
 // Destroys an object: releases its handler, then each owned member in turn, tail-calling the final destroy or cleanup.
 void destroy_object(Game &game, u32 self, u32 first_vtable, u32 release, bool clear_argument, bool member_tail) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, self, first_vtable);
     const u32 handler = word(game, self + 0x8u);
     if (handler != 0u) {

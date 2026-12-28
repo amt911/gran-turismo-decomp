@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A142B8u, func_08A142B8, Void, (Game &game, Ptr<Object_08A142B8> 
 // When count > 0, asks the holder's object (null reported through 0x08A5BB7C with class 0x08CA9A08) for virtual slot 0x3C and
 // keeps the flag 1 if it is non-zero; builds a value with 0x08A14610, passes it and the flag to 0x08A14374, then destroys it.
 GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, u32, u32 value_arg, u32 count, Ptr<Object_08A14650_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 flag = 1u;
     if (signed_of(count) > 0) {
         const u32 object = holder->f0;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A15D54u, func_08A15D54, Word, (Game &game, Ptr<Object_08A15534> 
     if (mode != 0 && (mode < 0 || mode >= 3)) {
         return 0u;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (mode == 0) return func_08A15800(game, self, arg1, arg2, 0u);
     else return func_08A15BA8(game, self, arg1, arg2);
 }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A175A8u, func_08A175A8, Void, (Game &game)) {
 GT_FUNCTION(0x08A17A28u, func_08A17A28, Void, (Game &game, u32 key)) {
     constexpr u32 lock = 0x08CF6250u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         if (word(game, 0x08CF6248u) == key) {
             const u32 object = word(game, 0x08CF6240u);

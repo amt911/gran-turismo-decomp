@@ -49,7 +49,7 @@ using namespace st_08B8A338;
 GT_FUNCTION(0x08B8A338u, func_08B8A338, Void, (Game &game, Ptr<u32>, Ptr<Object_0881A774> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0881A774(game, object);
         const Ptr<Object_0881AFA0_1> slots = address_of(object->f354[0u]);
         const u32 slots_end = object + 0x444u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B8A338u, func_08B8A338, Void, (Game &game, Ptr<u32>, Ptr<Object_
 // Writes `size` (t0) bytes from `source` (a3) at `offset` (a1) into the buffer of a0, after 0x08B8634C(a0, offset, a2, size) has
 // made room. Returns a0.
 GT_FUNCTION(0x08B8A43Cu, func_08B8A43C, Void, (Game &game, Ptr<Object_08808608> object, u32 offset, u32 range, Ptr<u8> source, u32 size)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B8634C(game, pointer_cast<Object_08B8634C>(object), offset, range, size);
     if (size != 0u) {
         const Ptr<Object_0880D054_2> destination = object->f0[0u] + offset;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B8A43Cu, func_08B8A43C, Void, (Game &game, Ptr<Object_08808608> 
 // For each 24-byte record in [a0, a1): 0x08B8A644(begin of its buffer +8, end +0xC, a frame slot), then the buffer (when there is
 // one) is freed with 0x08A5BC54(buffer, capacity end +0x10 - buffer rounded down to even, 4).
 GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> record, u32 end)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (; record != end; ++record) {
         func_08B8A644(game, record->f8, record->fC);
         const u32 buffer = record->f8;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> 
 // Makes a 0x18-byte object (vtable 0x08CBEB68, +0x14 = a3), wraps it in a smart pointer on the frame, hands that to
 // 0x08A7C5C8(a0, pointer) and destroys the pointer.
 GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32 value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 name = frame.at(8u);
     const u32 holder = frame.at(4u);
     func_08A69B3C(game, name, a1);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> 
 // 0x3C bytes with 0x08A5BC54.
 GT_FUNCTION(0x08B8E0D8u, func_08B8E0D8, Void, (Game &game, Ptr<Object_08A58DEC> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 child = object->f38;
         object->f0 = 0x08CBEDF8u;
         if (child != 0u) call_virtual(game, child, 4u, {child});
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B8E0D8u, func_08B8E0D8, Void, (Game &game, Ptr<Object_08A58DEC> 
 // Erases from a vector (a0, end at +4) of 8-byte elements: moves [a2, end) down to a1, calls 0x08B90DA0 on what is left over and
 // pulls the end back. Returns a1.
 GT_FUNCTION(0x08B90DB0u, func_08B90DB0, Void, (Game &game, Ptr<Object_088676F0_2> vector, Ptr<Object_08B90DA0> first, Ptr<Object_08B90DB0_2> last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(vector->f4 - last) >> 3;
     Ptr<Object_08B90DA0> destination = first;
     Ptr<Object_08B90DB0_2> source = last;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08B92AA4u, func_08B92AA4, Word, (Game &game, Ptr<Object_08B92AA4> 
 // Insertion sort of the (float key, signed tag) records in [a0, a1): a record below the first one shifts the whole run up and
 // goes to the front, any other is inserted by 0x08B92A3C.
 GT_FUNCTION(0x08B92C28u, func_08B92C28, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (first == end) return;
     for (u32 next = first + 8u; next != end; next += 8u) {
         const float key = float_at(game, next);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08B92C28u, func_08B92C28, Void, (Game &game, Ptr<Object_08B92C28> 
 // later one is inserted with 0x08B92A3C.
 GT_FUNCTION(0x08B92D1Cu, func_08B92D1C, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if ((signed_of(end - first) >> 3) >= 17) {
             const Ptr<Object_08B92A3C> middle = address_of(first->f80);
             func_08B92C28(game, first, middle);
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08B92D1Cu, func_08B92D1C, Void, (Game &game, Ptr<Object_08B92C28> 
 // Heap sort of the (float key, tag) records in [a0, a1): the top goes to the end and 0x08B92850 sifts the record it displaced
 // into the smaller heap.
 GT_FUNCTION(0x08B92DB0u, func_08B92DB0, Void, (Game &game, Ptr<Object_08B929A0> first, u32 last)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     s32 bytes = signed_of(last - first);
     if ((bytes >> 3) < 2) {
         return;
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08B92DB0u, func_08B92DB0, Void, (Game &game, Ptr<Object_08B929A0> 
 // 0x08B92AA4, recurse on the right part and loop on the left; out of depth, tail call 0x08B92E58 (heap sort).
 GT_FUNCTION(0x08B92F48u, func_08B92F48, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> last, u32 depth_limit)) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         s32 count = signed_of(last - first) >> 3;
         if (count < 17) {
             return;

@@ -16,7 +16,7 @@ using namespace structured;
 // Builds a record at sp+8 from the object of the holder that 0x0881BD98 leaves at sp+4 (fetched via 0x0881B068), sets the
 // record's colour when its pair at +0x10/+0x14 is not -1:-1, builds the holder out at sp and swaps it into *out.
 GT_FUNCTION(0x0881D450u, MCarCollection_getRidingCar, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     const u32 holder = frame.at(4u);
     const u32 record = frame.at(8u);

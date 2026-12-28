@@ -42,7 +42,7 @@ using namespace st_08A1E4B4_r2162;
 // Script builtin (first, result holder, key, argument count, argument objects): below 4 arguments the result is the integer 0xD;
 // otherwise 0x08A1CECC gets the catalog of `key` and the converted arguments (the sixth is a list of names), and result is a pair.
 GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u32 key, s32 count, Ptr<Object_08A1E4B4_4> objects)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     put(game, frame.at(0x5Cu), first);
     const u32 holder = frame.at(0x18u);
     func_08A98C1C(game, holder, 2u);

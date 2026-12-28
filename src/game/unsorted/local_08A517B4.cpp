@@ -40,7 +40,7 @@ float unit_value(Game &game, float value) {
 // three index bytes, out[3] = 1.0. The block at 0x08C8E910 + 24 * index holds three byte-pairs into the table (a '-' negates),
 // a scale, and two angles; the components come out of a clamp/inverse/atan2 chain (0x08B66FBC) with a +/-pi wrap.
 GT_FUNCTION(0x08A517B4u, func_08A517B4, Void, (Game &game, Ptr<float> out, Ptr<float> table, u32 index)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A517B4_field> field = 0x08C8E910u + index * 24u;
 
     // The first angle, clamped and converted to a unit value, then through 0x08B662C4 (kept for the last component).

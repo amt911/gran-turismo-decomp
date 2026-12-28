@@ -13,7 +13,7 @@ using namespace structured;
 // Scales object's rectangle by (f12, f13) and writes it back, then scales and rounds the four integers 0x08966B20 reports
 // and hands them to 0x089668D8.
 GT_FUNCTION(0x0896ABF4u, func_0896ABF4, Word, (Game &game, Ptr<Object_08808D54> object, float scale_x, float scale_y)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_0896A178(game, object, 0u);
     func_0896A35C(game, pointer_cast<Object_08965BE0>(object), frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
     const float x = psp_mul(float_at(game, frame.at(0u)), scale_x);

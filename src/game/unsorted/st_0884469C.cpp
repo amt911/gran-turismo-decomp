@@ -80,7 +80,7 @@ GT_FUNCTION(0x0884CF6Cu, func_0884CF6C, Word, (Game &game)) {
 // the record's 64-bit number into destination; else values[0] (text or number) sets that number and values[1], if given,
 // the halfword at +0x20.
 GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination, u32 key, s32 count, Ptr<Object_0884CF78_3> values)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) {
         const u32 holder = frame.at(4u);
         func_0884C868(game, holder, key);

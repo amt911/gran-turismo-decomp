@@ -68,7 +68,7 @@ using namespace st_08BBD79C;
 // Assigns a weak pointer {value, block} at `target`: the value is given, the block is the one `source` points to.
 // v0 is 1 after any count change, or what the destroy function of the old block returns.
 static void assign_weak_r515(Game &game, u32 source, u32 target, u32 value) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (target == 0u) return;
     put(game, target, value);
     const u32 block = word(game, source);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08BF2650u, func_08BF2650, Word, (Game &game, Ptr<Object_08BF2650> 
     u32 function = 0u;
     float value = 0.0f;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 flags = object->f18;
         const u32 base = holder->f0;
         const u32 entry = object->f14;

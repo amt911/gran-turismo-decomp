@@ -18,7 +18,7 @@ using namespace structured;
 // packed bit fields. Returns 1 if source+0x28 is zero; otherwise also builds the records at out+0x70 and out+0xE0, returns 3.
 GT_FUNCTION(0x08B07630u, func_08B07630, Word,
             (Game &game, Ptr<Object_08B060E8> out, Ptr<Object_08AFEC54_1> arg1, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> field_a, u32 field_b, u32 field_c, u32 field_d, float weight_a, float weight_b)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     // The original reads these back from its frame after the calls, so a callee that writes there is seen.
     const auto slot = [&](u32 offset) { return word(game, frame.at(offset)); };
     const u32 x = word(game, source);

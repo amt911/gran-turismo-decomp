@@ -20,7 +20,7 @@ namespace {
 // word, released when non-zero, the temporary is destroyed (func_08A5B9EC), and the answer is 1 when a node came
 // back, else 0.
 u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 inserted = 1u;
     const u32 tree = word(game, holder);
     if (tree == 0u) {
@@ -50,7 +50,7 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
 // word, released when non-zero, the temporary is destroyed (func_08A5B9EC), and the answer is 1 when a node came
 // back, else 0.
 void map_insert_void(Game &game, u32 map, u32 holder, u32 key_function) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 inserted = 1u;
     const u32 tree = word(game, holder);
     if (tree == 0u) {
@@ -80,7 +80,7 @@ enum class PairTest {
 };
 
 u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 assert_text, u32 slot, PairTest test, bool sign_high) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 low = word(game, pair_value + 0x18u);
     const u32 high = word(game, pair_value + 0x1Cu);
     const u32 holder = word(game, holder_ref);

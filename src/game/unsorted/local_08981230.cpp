@@ -34,7 +34,7 @@ void call_float_row_lookup(Game &game, u32 lookup, u32 out, u32 source) {
 }
 
 u32 float_row_update(Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source, const FloatRowTable &t) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         const u32 out = frame.at(4u);
         call_float_row_lookup(game, t.lookup, out, lookup_arg);

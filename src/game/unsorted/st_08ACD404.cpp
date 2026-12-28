@@ -37,7 +37,7 @@ GT_FUNCTION(0x08ACD404u, func_08ACD404, Void, (Game &game, Ptr<Object_08ACCB50>,
     self->fE4 = 0u;
     if (reference == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         self->fE8 = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08ACD404u, func_08ACD404, Void, (Game &game, Ptr<Object_08ACCB50>,
 GT_FUNCTION(0x08ACE5CCu, func_08ACE5CC, Word, (Game &game, u32, Ptr<Object_08ACE5CC_1> self)) {
     u32 result = 0u;
     const u32 lock = self + 0x80u;
-    Frame frame(game, 0x2030u);
+    GT_FRAME(0x2030u);
     for (;;) {
         gt_libc_page_heap_heap_lock(game, lock);
         const u32 active = self->f28.fC5;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08ACE6E0u, func_08ACE6E0, Void, (Game &game, Ptr<Object_08ACCB50> 
     self->f300 = 0u;
     if (held == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         self->f305 = 0u;
         self->f306 = 1u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08ACE6E0u, func_08ACE6E0, Void, (Game &game, Ptr<Object_08ACCB50> 
 // Constructor of the object (a0): runs the base constructor, installs the vtable 0x08CD6B38, clears two 5-word groups
 // at +0x8C/+0xA4, initialises the +0xB8, +0xFC areas and the two +0x528/+0x5F8 blocks, and sets +0xC/+0xF0/+0xF4/+0xF8.
 GT_FUNCTION(0x08ACFA08u, func_08ACFA08, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08ABCEB4(game, pointer_cast<Object_08ABCEB4>(self));
     self->f0 = 0x08CD6B38u;
     for (u32 group = 0u; group < 2u; ++group) {
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AD343Cu, func_08AD343C, Word, (Game &game, Ptr<Object_08AD343C> 
     const s32 count = signed_of(table->f4);
     u32 found = 0u;
     if (count > 0) {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         Ptr<Object_08AB93B4> entry = table->f0;
         for (s32 index = 0; index < count; ++index, ++entry) {
             if (gt_libc_strcmp(game, address_of(entry->f10), key) == 0u) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AD343Cu, func_08AD343C, Word, (Game &game, Ptr<Object_08AD343C> 
 // next word of the array at self + 0x84 with a fresh 0x08ADB508(key, 0) object. Returns 1 while more remain, else 0.
 GT_FUNCTION(0x08AD5CE8u, func_08AD5CE8, Word, (Game &game, Ptr<Object_08AD5834> self, Ptr<Object_08AD5CE8_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08AD5834(game, self);
     result = func_08AD8334(game, pointer_cast<Object_08AD7CC0>(self), a1, a2, a3);
     s32 total = signed_of(self->f28);

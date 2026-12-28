@@ -17,7 +17,7 @@ using namespace structured;
 // returns the last call's result.
 GT_FUNCTION(0x0888AB4Cu, func_0888AB4C, Word, (Game &game, Ptr<Object_0888A9B8> object, u32 value)) {
     const u32 fourth = later_argument(game, 3u);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const SavedAndReloaded saved(game, frame, {{16u, 0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu},
                                                {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     const u32 masked = value & 0xFFu;

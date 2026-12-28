@@ -23,7 +23,7 @@ static float add_from(float first, float second) { return std::isnan(first) ? fl
 // Advances one particle of an emitter by `step`: ages it, updates decay and growth, rescales the spawn ring (20-byte entries),
 // then moves the particle according to the flags at +0x100 (one-shot 0x800, surface snap 0x400, bounce 0x200, else free flight).
 GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> object, Ptr<Object_088F7D54_1> emitter, float step)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_088F7D54_state> state = address_of(object->f34);  // +0x34 flags source, +0x38 decay, +0x6C growth, +0x70 log2 rate
     object->f30 += step;
 

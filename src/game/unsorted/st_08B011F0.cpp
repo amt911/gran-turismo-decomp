@@ -41,7 +41,7 @@ using namespace st_08B011F0;
 // First node of the container a1's 84-byte table (index halfword at a0 + 4) whose byte +0x50 equals a2 and bytes +0x4C,
 // +0x4D, +0x4E, +0x4F equal a3, t0, t1, t2 (a3 and t1 signed); walks the signed next halfword at node + 0x52. 0 when none.
 GT_FUNCTION(0x08B011F0u, func_08B011F0, Word, (Game &game, Ptr<Object_08B011F0> holder, Ptr<Object_08AFD994_1> container, u32 key0, u32 key1, u32 key2, u32 key3, u32 key4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089AFA10_2> table = address_of(container->f60);
     s32 index = s16(holder->f4);
     Ptr<Object_08B011F0_result> node = 0u;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B011F0u, func_08B011F0, Word, (Game &game, Ptr<Object_08B011F0> 
 // a0 = object, a1 = value: stores the value in a local, asks 0x08C47338 for a replacement of the word pair at a0 + 0x38
 // (word +0x38, word +0x3C, &local) and, when the answer differs from word +0x3C, calls 0x08C471AC(a0 + 0x38, answer).
 GT_FUNCTION(0x08B015D4u, func_08B015D4, Word, (Game &game, Ptr<Object_08B015D4> self, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 local = frame.at(0u);
     const Ptr<Object_08C471AC> member = address_of(self->f38);
     put(game, local, value);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B015D4u, func_08B015D4, Word, (Game &game, Ptr<Object_08B015D4> 
 // vector (growing through 0x08C47924 when end == capacity); otherwise 0x08C46CB0 picks the destination for the table
 // at +0x74 and the template is copied there. v0 = the element's address.
 GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 field_a, u32 field_b, u32 field_c, u32 field_d, u32 field_e)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     const Ptr<Object_089AFA10_2> vector = address_of(self->f60);
     const Ptr<Object_08C46CB0_1> table_member = self + 0x6Cu;
     const u32 element = frame.at(0x50u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, Ptr<Object_08AFD994_1
 // element over 84, signed shift by 2, times 0x3CF3CF3D) back in the record at +4. v0 = the element.
 GT_FUNCTION(0x08B02018u, func_08B02018, Word,
             (Game &game, Ptr<Object_08AFD994_1> self, Ptr<Object_08B02018_1> record, u32 field_a, u32 field_b, u32 field_c, u32 field_d, u32 field_e)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B02018_result> element = func_08B01B2C(game, self, field_a, field_b, field_c, field_d, field_e);
     if (element != 0u) {
         element->f52 = record->f4;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B02018u, func_08B02018, Word,
 // of t0's table with (t0, object[0] + 240 * a1, a2, record + 0x18, record + 0xC, record) and f12/f13/f14 = the floats
 // at record + 0x34 / +0x24 / +0x2C; then follows the signed halfword at record + 0x52, a negative one returning 12 * it.
 GT_FUNCTION(0x08B03CE4u, func_08B03CE4, Word, (Game &game, Ptr<Object_08B03CE4> object, u32 table_index, Ptr<Object_08B03CE4_2> argument_2, Ptr<Object_08B03CE4_3> record, u32 source)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     s32 index = record->f4;
     if (index < 0) {
         return static_cast<u32>(index);

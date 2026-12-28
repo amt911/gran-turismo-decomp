@@ -15,7 +15,7 @@ namespace {
 u32 float_name_assign_u32(Game &game, u32 self, u32 a2, u32 message, u32 slot, u32 converter, u32 maker) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     const u32 object = word(game, a2);
     if (object == 0u) gt_core_null_object_check(game);

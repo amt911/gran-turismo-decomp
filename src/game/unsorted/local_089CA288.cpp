@@ -30,7 +30,7 @@ void release_counted(Game &game, u32 text, u32 slot) {
 // 0x089C9CE4(string, object) accept it: then both the object's and the member +0x3C's handles get 0x08A7CE50, the object's virtual slots 0x12C and
 // 0x130 run and 0x08A7DE18(member, 0x08A7BCC0(handle)) ends. v0 = 1 when accepted, else 0.
 GT_FUNCTION(0x089CA288u, func_089CA288, Void, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089CA288_1> holder, u32 a2, Ptr<Object_089C8818_2> a3)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(0xCu);
     const u32 handle_slot = frame.at(0x10u);
     func_089C8818(game, text, a2, a3);

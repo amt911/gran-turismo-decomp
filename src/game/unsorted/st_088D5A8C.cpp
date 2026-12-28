@@ -42,7 +42,7 @@ GT_FUNCTION(0x088D6FB8u, func_088D6FB8, Void, (Game &game, Ptr<Object_088D6FB8> 
 // Shuts down the service self (a0); wait (a1, low byte) enables the timed retry loops. Waits for the workers to drain,
 // runs the three-phase shutdown and clears the state; returns 1 when it ran, 0 when a phase refused.
 GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 wait = a1 & 0xFFu;
     func_088DC7C0(game, self, 0u);
     const Ptr<Object_088DE24C_2> busy = self->f5E8.f28.f2C.f4;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2
 // One-time start of self (a0) with handle a1 and mode a2. Returns 0 when 0x088D9E58(self) is 0 or a1 fails 0x088D4C9C,
 // 1 when already started or after starting; returns the previous v0 (0) when the 0x088D6FD4 check refuses.
 GT_FUNCTION(0x088D78ECu, func_088D78EC, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08861CB0_1> handle, u32 mode)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_088D9E58(game, self) == 0u) {
         return 0u;
     }

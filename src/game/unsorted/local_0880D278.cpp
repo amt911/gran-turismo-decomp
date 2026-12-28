@@ -29,7 +29,7 @@ void release_string(Game &game, u32 data, u32 empty, u32 slot) {
 // frame+0x18, 2, a block of two lists frame+0x1C) after the two argument words are appended to the block, and when the list at
 // frame+0x18 is non-empty its first object's slot 0x3C answers; every list is closed. v0 = that answer, else 0.
 u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     u32 result = 0u;
     if ((word(game, self + 0x60u) & 4u) == 0u) {
         return 0u;
@@ -79,7 +79,7 @@ u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text
 // (0 for count <= 0), passed to 0x08A85B1C, which fills frame+4; that block goes to a0 and is closed.
 GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880D278_3> pointer)) {
     u32 answer = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     constexpr u32 kEmpty = 0x08D74FD0u;
     const u32 scope = frame.at(0x10);
     const u32 text = frame.at(0x14);

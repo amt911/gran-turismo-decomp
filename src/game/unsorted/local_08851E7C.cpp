@@ -16,7 +16,7 @@ namespace {
 // delay slot of `beq $s1, $sp`: it runs before the branch, so a1 = the temporary text also when the assignment is
 // skipped. Kept apart from attribute_accessor so the other family members do not change.
 u32 attribute_accessor_byte(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
         const u32 handle = frame.at(8u);
         func_088547C4(game, handle, a1);

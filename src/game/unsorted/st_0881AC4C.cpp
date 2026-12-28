@@ -70,13 +70,13 @@ using namespace st_0881AC4C;
 
 // Calls 0x0881AB64 with the object and the address of its field +0x34.
 GT_FUNCTION(0x0881AC4Cu, func_0881AC4C, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, Ptr<Object_0881A880> a3, u32 a4)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0881AB64(game, object, address_of(object->f34), a2, a3, a4);
 }
 
 // The 8-byte entry at collection + 0x354 of the favourite index of the collection, or null when that index is negative.
 GT_FUNCTION(0x0881AEC8u, CarCollection_get_favorite, Word, (Game &game, Ptr<Object_0881A880> collection, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 index = signed_of(CarCollection_get_index_favorite(game, collection, a1, a2, a3, a4));
     return index < 0 ? 0u : collection + static_cast<u32>(index) * 8u + 0x354u;
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> 
     u32 owner;
     u32 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         owner = func_0881B068(game, a0);
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0881C890u, func_0881C890, Word, (Game &game)) {
 // Script native (result, -, argc, argv): with arguments, stores in *result a new bool object holding what
 // MCarCollection::updateParamForFavorite answers for the entry made from argv.
 GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &game, u32 result, u32 a1, s32 argc, Ptr<Object_0881BF5C_2> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc <= 0) return;
 
     const u32 owner_holder = frame.at(8u);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08820A48u, func_08820A48, Word, (Game &game)) {
 // With at least two arguments (count, values): builds an object from each of the first two, hands them to 0x08820A54 and
 // 0x08820B68, then registers the callback 0x08820DF8.
 GT_FUNCTION(0x08820C0Cu, adhoc_init_01CC98_setEventCallback, Word, (Game &game, u32, s32 count, Ptr<Object_08820C0C_2> values)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count < 2) {
         return 1u;
     }

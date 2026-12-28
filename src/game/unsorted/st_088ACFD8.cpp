@@ -14,7 +14,7 @@ using namespace structured;
 // Slice through the plane set by the +0x42C / +0x430 scales of a0 and of the third matrix (t0); a2 and a3 are the two other
 // matrices. Writes the resulting point (two floats) to a1 and returns the interpolation ratio.
 GT_FUNCTION(0x088ACFD8u, func_088ACFD8, Void, (Game &game, Ptr<Object_088AB42C> self, Ptr<Object_088ACFD8_1> out, Ptr<Vector4> matrix_a, Ptr<Vector4> matrix_b, Ptr<Object_088AB42C> other)) {
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
     const Ptr<Object_088AB868_2> band = self + 0x3F0u;
     const Ptr<Object_088AB868_2> entries_a = self + 0x294u;
     const Ptr<Object_088AB868_2> entries_b = other + 0x284u;

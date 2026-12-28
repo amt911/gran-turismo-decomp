@@ -17,7 +17,7 @@ using namespace structured;
 // (self, source, other): builds a 16-byte handle on the stack from the value in `other` (+0x1C, or through the handle at
 // +0x18) and the count at source+0x38, hands it to self through 0x08A76ABC, releases it and returns self.
 GT_FUNCTION(0x08A55420u, func_08A55420, Word, (Game &game, Ptr<Object_08A55420> self, Ptr<Object_08A55420_1> source, Ptr<Object_08A55420_2> other)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 count = source->f38;
     Ptr<u8> value = 0u;
     if (count != 0u) {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A5670Cu, func_08A5670C, Word, (Game &game, Ptr<Object_08A54104_1
 // (object, slot): when the handler at object+0x14 answers non-zero at vtable+0x164, fills a stack record from the object in
 // `slot` (vtable+0x5C), passes it to 0x08A566A8 and releases it; returns 1 if 0x08A566A8 answered non-zero, else 0.
 GT_FUNCTION(0x08A56DDCu, func_08A56DDC, Word, (Game &game, Ptr<Object_08A54104_1> object, Ptr<Object_08A56DDC_1> slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A56358_result> handler = object->f14.f0[0u];
     if (handler == 0u) gt_core_null_object_check(game);
     const u32 probe = call_virtual(game, handler, 0x164u, {handler}).v0;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A57264u, func_08A57264, DoubleWord, (Game &game, Ptr<Object_08A5
     u32 result = 0u;
     u32 result_high = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
         if (found != 0u) {
             func_08A56884(game, frame.at(0u), self);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A574A8u, func_08A574A8, DoubleWord, (Game &game, Ptr<Object_08A5
     u32 result = 0u;
     u32 result_high = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
         if (found != 0u) {
             func_08A56884(game, frame.at(0u), self);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A574A8u, func_08A574A8, DoubleWord, (Game &game, Ptr<Object_08A5
 // (self): if self's virtual at +0x28 answers non-zero, wraps self and returns the wrapped object's virtual at +0x54 as a
 // float; otherwise returns 0x08A76DF8(self)'s float.
 GT_FUNCTION(0x08A57548u, func_08A57548, Float, (Game &game, Ptr<Object_08A54104_1> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float result = 0.0f;
     const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
     if (found == 0u) {
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A57548u, func_08A57548, Float, (Game &game, Ptr<Object_08A54104_
 // (self, first, second, third): runs 0x08A76ACC(self), sets self's vtable to 0x08CB7730, stores first and second through
 // 0x08A52A98 at self+0x14 and 0x08A56010 at self+0x18, and third at self+0x1C.
 GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08808608> first, u32 second, u32 third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CB7730u;
     func_08A52A98(game, address_of(self->f14), first);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1
 // (self, -, mode, extra): returns 2; when mode is 2, fetches a handle with 0x08A57854, calls the object at word(extra)'s
 // virtual +0x3C, passes handle, that result and extra+4 to 0x08A5670C and releases the handle.
 GT_FUNCTION(0x08A57894u, adhoc_init_254118_setElement, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A57894_3> extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 2u) {
         func_08A57854(game, frame.at(0u), a1);
         const Ptr<Object_08A54104_1> handle = word(game, frame.at(0u));
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A57894u, adhoc_init_254118_setElement, Word, (Game &game, u32, u
 // (self, -, mode, argument_slot): returns 1; when mode is 1, fetches a holder with 0x08A57854, calls the object at
 // word(argument_slot)'s virtual +0x5C into a stack record, copies it to self through 0x08A56630 and drops the temporaries.
 GT_FUNCTION(0x08A57BD4u, adhoc_init_254118_getMember, Word, (Game &game, u32 self, u32 a1, u32 mode, Ptr<Object_08A57BD4_3> argument_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
     func_08A57854(game, frame.at(4u), a1);
     const Ptr<Object_08A56630_1> holder = word(game, frame.at(4u));

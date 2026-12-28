@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AE4814u, func_08AE4814, Void,
 // (a0 < 0x20, a1 < 3, a2, a3 >= a2): checks the bounds, adds the row's words +0xC/+0x10 to a2 and a3 and stores the sums at the
 // ((a1*32 + a0)*16 + 0x08D40A38) record's +0x8C..+0x98, answering that base; reports through 0x08AD83B8 on failure.
 GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_index, u32 low, u32 high)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     bool failed = index >= 0x20u || row_index >= 3u;
     if (!failed && signed_of(high) < signed_of(low)) failed = true;
     if (!failed) {

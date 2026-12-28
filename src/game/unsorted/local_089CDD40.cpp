@@ -26,7 +26,7 @@ namespace {
 using HolderFromSource = void (*)(Game &, u32, u32);
 using AssignTemplate = void (*)(Game &, u32, u32, u32);
 void set_item_template(Game &game, u32 source, u32 count, u32 arguments, u32 name, HolderFromSource make_self, AssignTemplate assign) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     if (count != 2u) return;
     VisibleRegisters visible(game);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> p
     const u32 value_b = later_argument(game, 5u);
     const u32 extra_a = later_argument(game, 6u);
     const u32 extra_b = later_argument(game, 7u);
-    Frame frame(game, 0x830u);
+    GT_FRAME(0x830u);
     put(game, frame.at(0x820u), value_a);
     put(game, frame.at(0x824u), value_b);
     put(game, frame.at(0x828u), extra_a);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> p
 // Lists the entries of `object` in a stack buffer (0x08ADE3A8) and hands them to 0x08AE0F64 with the amount, clamped to
 // [-0x80, 0x80] and converted, and the float scale.
 GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, Ptr<s8> object, u32 amount, float scale)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {31u, 0x20u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x30u, 1u);
     VisibleRegisters visible(game);

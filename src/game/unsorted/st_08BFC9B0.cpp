@@ -51,7 +51,7 @@ using namespace st_08BFC9B0;
 GT_FUNCTION(0x08BFC9B0u, func_08BFC9B0, Word, (Game &game, u32 self, u32 base, u32 value)) {
     Method_r517 consumer;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Method_r517 getter = bind_method_r517(game, self + 0x14u, base);
         const u32 result = call_pointer(game, getter.target, {getter.object, base, getter.code}).v0;
         consumer = bind_method_r517(game, self + 0x24u, result);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08BFC9B0u, func_08BFC9B0, Word, (Game &game, u32 self, u32 base, u
 // Chains the methods at self+0x14 (on *base_slot) and self+0x1C; 0x08B8C564 builds a local from the result,
 // which is stored to out (unless out is the local itself) and then destroyed.
 GT_FUNCTION(0x08C00298u, func_08C00298, Word, (Game &game, u32 self, u32 out, Ptr<Object_08C00298_2> base_slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 base = base_slot->f0;
     const Method_r517 first = bind_method_r517(game, self + 0x14u, base);
     const u32 middle = call_pointer(game, first.target, {first.object, first.code, base, first.adjust}).v0;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C05924u, func_08C05924, Word, (Game &game, u32 self, Ptr<Object_
     Method_r517 setter;
     float converted = 0.0f;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 base = base_slot->f0;
         const Method_r517 getter = bind_method_r517(game, self + 0x14u, base);
         const u32 result = call_pointer(game, getter.target, {getter.object, base, getter.code, getter.adjust}).v0;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C0A1B8u, func_08C0A1B8, Word, (Game &game, u32 self, Ptr<Object_
     Method_r517 setter;
     float converted = 0.0f;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 base = base_slot->f0;
         const Method_r517 getter = bind_method_r517(game, self + 0x14u, base);
         const u32 result = call_pointer(game, getter.target, {getter.object, base, getter.code, getter.adjust}).v0;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08C104F0u, func_08C104F0, Word, (Game &game, u32 self, u32 base)) 
     u32 result = 0u;
     Method_r517 consumer;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Method_r517 getter = bind_method_r517(game, self + 0x14u, base);
         low_word_before(game, getter.slot);
         result = call_address(game, getter.target, {getter.object, base, getter.code, getter.target}).v0;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C104F0u, func_08C104F0, Word, (Game &game, u32 self, u32 base)) 
 // Chains the methods at self+0x14 (on *base_slot) and self+0x1C; 0x08BE9040 builds a local from the result,
 // which is stored to out (unless out is the local itself) and then destroyed.
 GT_FUNCTION(0x08C13EC0u, func_08C13EC0, Word, (Game &game, u32 self, u32 out, Ptr<Object_08C13EC0_2> base_slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 base = base_slot->f0;
     const Method_r517 first = bind_method_r517(game, self + 0x14u, base);
     const u32 middle = call_pointer(game, first.target, {first.object, first.code, base, first.adjust}).v0;

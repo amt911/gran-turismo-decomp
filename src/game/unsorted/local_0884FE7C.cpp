@@ -42,7 +42,7 @@ static void copy_record(Game &game, u32 to, u32 from) {
 // Registers a copy of the record at `record_offset` in the data looked up from `source`, gives its handle to *output
 // and returns the new registration count.
 static u32 register_record(Game &game, u32 output, u32 source, u32 record_offset, u32 list_address) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 converted = resolve_object(game, frame.at(4u), source);
     const u32 data = func_088A5D0C(game, converted);
     const u32 block = func_08B2B5E0(game, 0x38u);

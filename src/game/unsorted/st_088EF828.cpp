@@ -53,7 +53,7 @@ GT_FUNCTION(0x088EF828u, func_088EF828, Word, (Game &game, u32 dst)) {
 
 // Forwards (a1, a2, a3, t0 & 0xFF) to 0x088DA6A8.
 GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>, Ptr<Object_08865F04_2> a1, u32 a2, u32 a3, u32 a4)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088DA6A8(game, a1, a2, a3, a4 & 0xFFu);
 }
 
@@ -61,7 +61,7 @@ GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>,
 // first virtual slot (passing +8) and clears +8/+0xC, then installs 0x08CBF518 and tail-calls 0x08B64654(object).
 GT_FUNCTION(0x088F1CC0u, func_088F1CC0, Void, (Game &game, Ptr<Object_088F1C40> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->f0 = 0x08CC3B48u;
         func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088F1CC0u, func_088F1CC0, Void, (Game &game, Ptr<Object_088F1C40> 
 // a0 = object: installs the vtable 0x08CC3B48, calls 0x088F1C98(object), destroys the held member at +0xC through its
 // first virtual slot (passing +8) and clears +8/+0xC, then installs 0x08CBF518 (also the result).
 GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     self->f0 = 0x08CC3B48u;
     func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> 
 // (a0, a1, a2, a3, t0): calls 0x088F4AB8(a0, a1, a2, a3, t0), then tail-calls 0x088F4C70(a0, a1, a2, t0).
 GT_FUNCTION(0x088F553Cu, func_088F553C, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> first, Ptr<Object_088A4218> second, u32 third, Ptr<Object_088AA698> fourth)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         func_088F4AB8(game, self, first);
     }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
     const Ptr<u8> guard = 0x08D76128u;
     const Ptr<u32> holder = 0x08D76130u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         const Ptr<Object_08BB8EAC> p = static_cast<u32>(func_08B62344(game, 0x828u));
         p->f404 = 0u;

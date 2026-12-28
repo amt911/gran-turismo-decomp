@@ -28,7 +28,7 @@ inline float multiply_psp(float a, float b) {
 
 // Three coefficients computed in double precision from a ratio of two squares and three scale constants.
 GT_FUNCTION(0x088F6878u, func_088F6878, Void, (Game &game, Ptr<Vector3> out, float numerator, float denominator, float scale)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     float first_constant = std::bit_cast<float>(0x46D8299Au);
     float third_constant = std::bit_cast<float>(0x46B54C33u);
     float second_constant = std::bit_cast<float>(0x46F45B66u);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088F6878u, func_088F6878, Void, (Game &game, Ptr<Vector3> out, flo
 // argument's +0xDC(0) and +0xD8 values; with two arguments, stores the first's +0x3C at target + 0x20 and calls
 // 0x08A948A8(target, second's +0x3C). Missing objects report 0x08CB211C / 0x08CB2180.
 GT_FUNCTION(0x08A94DE0u, func_08A94DE0, Word, (Game &game, u32, u32 source, u32 count, Ptr<Object_08A94DE0_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     auto ask = [&](u32 object, u32 offset, bool with_zero) -> u32 {
         if (object == 0u) gt_core_null_object_check(game);
         return with_zero ? call_virtual(game, object, offset, {object, 0u}).v0

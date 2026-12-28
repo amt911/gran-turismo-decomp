@@ -39,7 +39,7 @@ using namespace st_088FB274;
 GT_FUNCTION(0x088FBDC0u, func_088FBDC0, Void, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088FBDC0_1> a, u32 b)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = call_virtual(game, self, 0x34u, {self, a, b}).v0;
     }
     if (object == 0u) return;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088FD9ACu, func_088FD9AC, Word, (Game &game, Ptr<Object_088FD9AC> 
 // Calls 0x088FDB9C(self, n - 1) when 0x088FDA84(self, n - 1) is non-zero (n = 0x088FDA60()), else returns 0.0f.
 GT_FUNCTION(0x088FDC18u, func_088FDC18, Float, (Game &game, Ptr<Object_088FD9AC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 last = func_088FDA60(game, self) - 1u;
         if (func_088FDA84(game, self, last) != 0u) {
             frame.close();
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089005A4u, func_089005A4, Word, (Game &game)) {
 // the static default 0x08D75878, initialised under the guard 0x08D75290), applies the reply, then calls 0x089000CC(self)
 // and destroys the message.
 GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> self, Ptr<Object_089005B0_1> target, Ptr<s8> payload, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 name = frame.at(0xCu);
     const u32 message = frame.at(0x18u);
     func_08BBD250(game, name, address_of(self->fC));

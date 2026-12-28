@@ -23,7 +23,7 @@ using namespace structured;
 // Resets a0's +0x10 to its +8 and, with a key a1, walks the list at a0 + 0x14 (sentinel a0 + 0x18, payload at node + 0x10):
 // the first payload whose first word 0x08B35FD8 compares equal to the key is stored at +0x10. Answers 1.
 GT_FUNCTION(0x08A506B8u, func_08A506B8, Void, (Game &game, Ptr<Object_08A50288> self, Ptr<u8> key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f10 = self->f8;
     if (key != 0u && self->f28 != 0u) {
         const u32 sentinel = self + 0x18u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A506B8u, func_08A506B8, Void, (Game &game, Ptr<Object_08A50288> 
 // Shuts down the global object at word(0x08CF68E8): releases its +0x6C, closes ids 0x8002 and 2, then tail-calls 0x08B58874(0x6D).
 GT_FUNCTION(0x08A50CB0u, func_08A50CB0, Void, (Game &game)) {
     const Ptr<Object_08A50CB0_global> global = word(game, 0x08CF68E8u);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 resource = global->f6C;
     if (resource != 0u) func_08B56940(game);
     func_08B54FB8(game, 0x8002u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     constexpr u32 kLock = 0x08CF6D34u;
     constexpr u32 kName = 0x08CAF38Cu;
     constexpr u32 kWorkerEntry = 0x08A5176Cu;
-    Frame frame(game, 0x1F0u);
+    GT_FRAME(0x1F0u);
     const u32 status = frame.at(0u);
     const u32 descriptor = frame.at(0x14u);
 
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08A5159Cu, func_08A5159C, Word, (Game &game, Ptr<Object_08A5159C> 
 
 // Rounds offset (a1) up to the alignment the object (a0) reports through its virtual +0x124.
 GT_FUNCTION(0x08A527E8u, func_08A527E8, Word, (Game &game, u32 self, u32 offset)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 align = call_virtual(game, self, 0x124u, {self}).v0;
     const u32 mask = align - 1u;
     return (offset + mask) & ~mask;
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08A527E8u, func_08A527E8, Word, (Game &game, u32 self, u32 offset)
 // Compares the 4 bytes at a0 + 0x38 with the text a2 through 0x08C1D1AC(a0 + 0x38, a2): answers 1 when the 4 bytes at
 // a0 + 0x3C differ from its result.
 GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<Object_08A530B8> self, u32, u32 other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_08C1D1AC(game, address_of(self->f38), other);
     return (self + 0x3Cu) ^ result ? 1u : 0u;
 }
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<Object_08A530B8> 
 // 0x08C1DCAC(object, 0x08CAF5B4, ...). v0 is the last call's.
 GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> object)) {
     constexpr u32 kEmptyString = 0x08D74FD0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 virtual_call = object->f0->f108;
     func_08B85EB8(game, text, 0x08CAF5A0u, frame.at(1u));
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> 
 // builds the entry on the frame, 0x08A56974 takes it and 0x08A5B9EC destroys it. After the walk v0 is the sentinel
 // the last 0x08B5F16C answered (the end pointer); an empty list returns with v0 untouched.
 GT_FUNCTION(0x08A54718u, func_08A54718, Void, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54718_1> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> end = self + 0x3Cu;
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f38.f4.f8);
     if (node == end) return;

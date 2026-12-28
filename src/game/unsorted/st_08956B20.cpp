@@ -60,7 +60,7 @@ using namespace st_08956B20;
 // the record from 0x089551B0, then copies seven words of that record and runs 0x08956540 and 0x089503E0.
 GT_FUNCTION(0x08956B20u, func_08956B20, Void, (Game &game, Ptr<Car> self)) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<CarState> state = self->state;
         const Ptr<CarRecord> table = self->record;
         const Ptr<float> record = func_089551B0(game, self);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x089582ACu, func_089582AC, Void, (Game &game, Ptr<Car> self, float 
 // Converts the bytes of the settings block at 0x08CDE1D8 into the floats at 0x08CF34D0 and builds a curve from its points with
 // 0x08946734. No arguments; returns the float block.
 GT_FUNCTION(0x0895871Cu, func_0895871C, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u8> source = 0x08CDE1D8u;
     const Ptr<float> output = 0x08CF34D0u;
     const float ninth = float_of(0x3E8E38E4u), small = float_of(0x3AE4C388u);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x089588BCu, func_089588BC, Void, (Game &game, Ptr<Car> self)) {
 // a0 = owner, a1 = argument: when the owner has a handle at +0x1C, prepares a 0x40-byte scratch block and passes it to the handle's
 // virtual +8 together with the argument.
 GT_FUNCTION(0x08958DF8u, func_08958DF8, Void, (Game &game, Ptr<World> owner, u32 passed)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Ptr<Object_089593B8> first = func_08959180(game, owner, passed);
     const Ptr<Car> unit = func_0894CFF8(game, owner, passed);
     const Ptr<Object_088A11F8> handle = owner->f1C;

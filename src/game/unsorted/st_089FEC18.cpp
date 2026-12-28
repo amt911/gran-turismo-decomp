@@ -22,7 +22,7 @@ using namespace structured;
 // Calls 0x08A0E050(object) unless the word at +0x14 of what 0x08C0EEA8 returns is set (then returns that pointer).
 GT_FUNCTION(0x089FEC18u, func_089FEC18, Word, (Game &game, u32 object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089FEC18_state> state = func_08C0EEA8(game);
         if (state->f14 != 0u) return state;
     }
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089FF388u, func_089FF388, Word, (Game &game)) {
 // Teardown of an object: sets its two vtables (+0 and +0x38), runs 0x089B8884 on the member at +0x78, then 0x08A101F8.
 GT_FUNCTION(0x089FFDA0u, func_089FFDA0, Word, (Game &game, Ptr<Object_089FF16C> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CC73A8u;
         object->f38 = 0x08CC7588u;
         func_089B8884(game, address_of(object->f78));
@@ -58,7 +58,7 @@ GT_FUNCTION(0x089FFDA0u, func_089FFDA0, Word, (Game &game, Ptr<Object_089FF16C> 
 // Calls 0x08A10154(object) unless the word at +0x14 of what 0x08C0F084 returns is set (then returns that pointer).
 GT_FUNCTION(0x089FFF6Cu, func_089FFF6C, Word, (Game &game, u32 object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089FFF6C_state> state = func_08C0F084(game);
         if (state->f14 != 0u) return state;
     }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A00850u, func_08A00850, Word, (Game &game)) {
 // Script call on virtual slot +0x23C of the object 0x08A01338 returns; a2 = mode, a3 = the argument values.
 // Mode 2 calls it with (object, 0, args[0], args[1]), mode 3 with (object, args[0] by 0x089AB370, args[1], args[2]).
 GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A01A24_3> args)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 2u) {
         func_08A01338(game, frame.at(8u), a1);
         func_08969244(game, frame.at(4u), address_of(args->f0));
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 a1
 // Calls 0x0896BA38(object) unless the word at +0x14 of what 0x08C0FAF0 returns is set (then returns that pointer).
 GT_FUNCTION(0x08A027C8u, func_08A027C8, Word, (Game &game, u32 object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A027C8_state> state = func_08C0FAF0(game);
         if (state->f14 != 0u) return state;
     }

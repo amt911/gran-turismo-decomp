@@ -16,7 +16,7 @@ using namespace structured;
 // Asks the object in `range` (virtual slot 0x50) twice, combines the owner's 64-bit value (+0x18) with the second answer
 // (func_08B702B4), builds a temporary holder from it, assigns it to `destination` and destroys the temporary.
 GT_FUNCTION(0x08A5E338u, func_08A5E338, Word, (Game &game, Ptr<Object_08A5E338> owner, u32 destination, u32, Ptr<Object_08A5E338_3> range)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 first = range->f0;
     if (first == 0u) gt_core_null_object_check(game);
     call_virtual(game, first, 0x50u, {first});
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A5E338u, func_08A5E338, Word, (Game &game, Ptr<Object_08A5E338> 
 // Appends a 0xC-byte record of the owner's fields to the vector `list` (end +4, capacity +8), then walks the owner's pointer
 // array from the back: each element's virtual slot +0x14 fills a record, appended when it answers non-zero.
 GT_FUNCTION(0x08A61C58u, func_08A61C58, Word, (Game &game, Ptr<Object_08A61C58> owner, Ptr<Object_08A61C58_1> list)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first_record = frame.at(0u);
     const u32 record = frame.at(0xCu);
     const u32 field34 = owner->f34;

@@ -36,7 +36,7 @@ using namespace st_08B24DF8;
 // `root_bits` bits in the first level; symbols from `split` on take op and value from the pairs at `extra`. Returns the entries used, or -1.
 GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
             (Game &game, Ptr<Object_08B24DF8> table, u32 limit, Ptr<u8> symbols, s32 count, s32 root_bits, u32 extra, s32 split)) {
-    Frame frame(game, 0x170u);
+    GT_FRAME(0x170u);
     Saved saved(game.rt, game.ctx, frame, {{16, 0x140}, {17, 0x144}, {18, 0x148}, {19, 0x14C},
                                  {20, 0x150}, {21, 0x154}, {22, 0x158}, {23, 0x15C}, {30, 0x160}});
     put(game, frame.at(0x128u), extra);

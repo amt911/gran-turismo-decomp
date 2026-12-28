@@ -29,7 +29,7 @@ void release_text(Game &game, u32 data) {
 // Runs `base` on the tree, then inserts into it, keyed by name, every node of the list that `first` gives.
 // A node has its name at +0 and the next node at +0xC.
 void walk_names(Game &game, u32 tree, void (*base)(Game &, u32), u32 (*first)(Game &, u32)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     base(game, tree);
     u32 node = first(game, 0u);
     while (node != 0u) {

@@ -78,7 +78,7 @@ void copy_record(Runtime &rt, u32 to, u32 from) {
 // values (slots 0xB4 / 0xB8 / 0xBC) into the target (func_0887CA78 .. func_0887C914, six of them by 0x08C8918C).
 // Then the target gets the distance (+4 + +0x1C, three lanes), and the angles +0x28 + +0x40 and +0x4C + +0x64.
 GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> self, u32 clock)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const Ptr<Object_08871A7C_rig_slot> rig_slot = address_of(self->fC);
     const u32 owner = func_0886AFA8(game, self->f8);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> 
 // matrix gets offset / pitch / yaw / roll through the filters at +0x148 / +0x1A0 / +0x174 (mode self+8 == 1), or
 // pitch / yaw through the filters at +0x40 / +0x98.
 GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> self, Ptr<Object_0886CBE8_1> matrix)) {
-    Frame frame(game, 0x150u);
+    GT_FRAME(0x150u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const auto copy = [&](u32 to, u32 from) {
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
@@ -269,7 +269,7 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
 // and set 0xA when 0x17 and 0x18 are on, 0xC when 8 and 0x1A-0x1C are on; kinds 9 (8 + 1) and 23-29 ((kind - 16) / 7 ==
 // 1) set 6 / 5 from flags 0x10 / 0x15 of func_08B3A480's record. Returns result.
 GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, Ptr<Object_08B20D10> result, Ptr<Object_08B20DB0_1> source)) {
-    Frame frame(game, 0x6C0u);
+    GT_FRAME(0x6C0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     u32 reader = source->f4;
     if (reader == 0u) {

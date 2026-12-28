@@ -35,7 +35,7 @@ s32 trunc_w_s(float value) {
 // a temporary at sp (0x08A76AA0), moves its word into the destination when it is not null (answering 1) and releases
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);
@@ -64,7 +64,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 // a temporary at sp (0x08A76AA0), moves its word into the destination when it is not null (answering 1) and releases
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 void assign_from_holder_void(Game &game, u32 destination, u32 source, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);
@@ -85,7 +85,7 @@ void assign_from_holder_void(Game &game, u32 destination, u32 source, u32 access
 }
 
 u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, bool fallback_takes_source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<Object_08808608> 
 // `mov.s f1, f0` in the bc1fl delay slot runs only when the branch is taken, so it is the "x >= bound" answer;
 // the compare's answer is not re-read where the branch was taken.
 GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float input)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, a0, 0x08C91180u);
     if (object == 0u) return object;
     const float upper = float_at(game, 0x08CB60B0u);

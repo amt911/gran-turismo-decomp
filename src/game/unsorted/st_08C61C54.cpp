@@ -93,7 +93,7 @@ using namespace st_08C61C54;
 // swaps the digits into the string at t1. Returns the iterator where it stopped (buffer, cached character).
 GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
             (Game &game, Ptr<Object_08C592D4>, Ptr<Object_08C61C54_1> first_address, Ptr<Object_08C61C54_2> last_address, Ptr<Object_08C61C54_3> stream, u32 error_state, u32 units)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{16u, 0x70u}, {17u, 0x74u}, {18u, 0x78u}, {19u, 0x7Cu}, {20u, 0x80u}, {21u, 0x84u}, {22u, 0x88u},
                        {23u, 0x8Cu}, {30u, 0x90u}, {31u, 0x94u}});

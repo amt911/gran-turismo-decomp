@@ -42,7 +42,7 @@ void fill_handles(Game &game, u32 dest, u32 n, u32 source) {
 // (a null dest is skipped, as placement new is), dest advancing with p. Returns the dest after the last.
 u32 copy_range_u32(Game &game, u32 at, u32 last, u32 dest, u32 stride, u32 construct) {
     if (at != last) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         do {
             const u32 source = at;
             at += stride;

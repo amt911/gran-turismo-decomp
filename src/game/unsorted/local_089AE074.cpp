@@ -17,7 +17,7 @@ namespace {
 // (0x08BF8B64), a vector at +0x12C, two strings (0x08A5B9EC at +0xB8, +0x68), six owned pointers (0x08A5B930, null ones skipped),
 // three vectors at +0x30, +0x24, +0x18 and 0x08A780B0(this).
 u32 destroy_with_vectors(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CBB598u);
     gt_libc_free(game, word(game, self + 0xB0u));
     gt_libc_free(game, word(game, self + 0x58u));

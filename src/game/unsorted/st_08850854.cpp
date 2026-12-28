@@ -42,7 +42,7 @@ using namespace st_08850854;
 static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder, u32 field, bool halfword) {
     u32 returned = 0u;
     const bool writing = signed_of(a2) > 0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (writing) {
         const u32 converted = converted_value_017(game.rt, game.ctx, frame.at(8u), source);
         const u32 block = CarParameter_selected_block_address(game, converted);
@@ -69,7 +69,7 @@ static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 a2, u32 n
 // When the third argument is positive, feeds the block made from a1 and two values of the object held at a3 (virtual
 // +0xDC and +0xD8) to 0x088A6ABC, and stores the integer result in the holder at a0.
 GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 output, u32 source, s32 count, Ptr<Object_08850854_3> object_holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
     const Ptr<Object_088A6ABC> converted = converted_value_017(game.rt, game.ctx, frame.at(4u), source);
     const u32 first_object = object_holder->f0;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 
 
 // Combines the blocks made from a1 and a3 with 0x088A78B4 and stores the integer result in the holder at a0.
 GT_FUNCTION(0x08851670u, adhoc_init_04B808_equalSettings, Word, (Game &game, u32 output, u32 first_source, u32, u32 second_source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088A78B4> first = converted_value_017(game.rt, game.ctx, frame.at(8u), first_source);
     const Ptr<Object_088A78B4_1> second = converted_value_017(game.rt, game.ctx, frame.at(4u), second_source);
     const u32 combined = func_088A78B4(game, first, second);

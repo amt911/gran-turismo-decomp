@@ -23,7 +23,7 @@ u32 current_object(Game &game, u32 list) {
 } // namespace
 
 GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Object_08A61018_1> list)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089613A8> sentinel = address_of(list->f18);
     const u32 slot = list + 0x14u;
     func_08A76AA0(game, result);

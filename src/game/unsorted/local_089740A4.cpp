@@ -18,7 +18,7 @@ enum class Reported { Word, Float };
 // `offset`); a null object goes through 0x08A5BB7C(error_text). The value is moved into the caller's holder unless
 // the holder is the temporary itself (0x08A5BAD8) and both temporaries are released (0x08A5B9EC), the value first.
 u32 report_value(Game &game, u32 holder, u32 a1, u32 constructor, u32 error_text, Reported reported, u32 offset, bool object_below) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object_slot = frame.at(object_below ? 0u : 4u);
     const u32 value_slot = frame.at(object_below ? 4u : 0u);
     call_address(game, constructor, {object_slot, a1});

@@ -13,7 +13,7 @@ using namespace structured;
 // Sends `value` to the callback (+0x20) of the 64-byte record `index` of the table at self+0xA8, also to the previous record (state 1)
 // when this one is in state 0, and to the next one (state 0) when this one is in state 1.
 GT_FUNCTION(0x089F8D94u, func_089F8D94, Word, (Game &game, Ptr<Object_089F8D94> self, u32 index, Ptr<Object_089F7BD4_1> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 offset = index * 64u;
     func_089FB570(game, self->fA8 + offset + 0x20u, value);
     const Ptr<Object_089F8D94_base> table = self->fA8;

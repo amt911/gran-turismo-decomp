@@ -30,7 +30,7 @@ void release_string(Game &game, u32 text_slot, u32 scratch) {
 // writes the position into each node's second word.
 // v0 = 0 on every exit: the count it loads when that is already 0, the `sltu` that ends the loop otherwise.
 GT_FUNCTION(0x08AAA2C0u, func_08AAA2C0, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<Object_0896BF44> map = address_of(self->f8);
     func_08AA97D4(game, self);
     {

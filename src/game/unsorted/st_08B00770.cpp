@@ -208,7 +208,7 @@ GT_FUNCTION(0x08B014BCu, func_08B014BC, Void, (Game &game, Ptr<Object_08AFD994_1
 // Appends `value` to the vector at self+0xA8 (end +4, limit +8), growing it through 0x08C475C8 when full, then calls the value's
 // virtual function at +8 with self.
 GT_FUNCTION(0x08B01680u, func_08B01680, Word, (Game &game, Ptr<Object_08B01680> self, Ptr<Object_08B01680_1> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_089AFA10_2> vector = address_of(self->fA8);
     const u32 slot = frame.at(0u);
     Ptr<Object_08C46F94_1> end = vector->f4;
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08B03B98u, func_08B03B98, Word, (Game &game, Ptr<Object_08B03B98> 
 // Takes the object 0x08B03BB4 returns for self: if its flags (+0xE2) have bit 14, clears bit 14 of its 6-byte entry (+0xEA)
 // in self's table (+0x7C); always clears bit 2 of the flags. v0 = the new flags.
 GT_FUNCTION(0x08B03C78u, func_08B03C78, Void, (Game &game, Ptr<Object_088A386C_1> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B03C78_object> object = func_08B03BB4(game, pointer_cast<Object_08B03BB4>(self), a1);
     if ((object->fE2 & 0x4000u) != 0u) {
         const Ptr<Object_08AFD994_1> owner = self->f0;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08B03C78u, func_08B03C78, Void, (Game &game, Ptr<Object_088A386C_1
 // Calls 0x08B556C0 on the two 16-byte entries named by each byte pair at self+0x1C0; the number of pairs is bits 25-29 of
 // self+0x1FC, read again after every call.
 GT_FUNCTION(0x08B05370u, func_08B05370, Void, (Game &game, Ptr<Object_08B05370> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08B05370_pair> pair = address_of(self->f1C0);
     for (s32 done = 0; done < signed_of(bit_field(self->f1FC, 25u, 5u)); ++done, ++pair) {
         const u32 first = pair->f0;
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08B05370u, func_08B05370, Void, (Game &game, Ptr<Object_08B05370> 
 // the index in self+0x1C.
 GT_FUNCTION(0x08B05500u, func_08B05500, Word, (Game &game, Ptr<Object_08B05500> self)) {
     Ptr<Object_08AFD524> result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const s32 first_index = self->f1C;
     const Ptr<Object_08B05500_table> table = self->f24;
     Ptr<Object_08AFD524> element = 0u;
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08B05500u, func_08B05500, Word, (Game &game, Ptr<Object_08B05500> 
 
 // Calls every handler that is set in the 16-entry table of 8 bytes at object+0x20 (function at +0xC, its argument at +0x10).
 GT_FUNCTION(0x08B084F0u, func_08B084F0, Void, (Game &game, Ptr<Object_08B08450> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 entry = object + 0x20u;
     for (u32 i = 0u; i != 16u; ++i, entry += 8u) {
         const u32 handler = word(game, entry + 0xCu);

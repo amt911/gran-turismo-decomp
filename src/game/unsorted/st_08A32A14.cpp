@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A33430u, func_08A33430, Word, (Game &game, Ptr<Object_08A33430> 
 
 // Builds a new 0x24-byte object, wraps it in a temporary smart pointer and assigns that to the holder in argument 0.
 GT_FUNCTION(0x08A34788u, func_08A34788, Word, (Game &game, u32 holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
     const Ptr<Object_08A34280> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A342CC(game, object);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A34788u, func_08A34788, Word, (Game &game, u32 holder)) {
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.
 GT_FUNCTION(0x08A34BACu, func_08A34BAC, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A34BACu, func_08A34BAC, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A34FB8u, func_08A34FB8, Void, (Game &game, Ptr<Object_08A34FB8> owner, Ptr<u8> name, float amount)) {
     Ptr<Object_08A3A3E4> object = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (gt_libc_strcmp(game, name, 0x08CACEF4u) == 0u) return;
         object = owner->f1C;
         if (object == 0u) gt_core_null_object_check(game);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A34FB8u, func_08A34FB8, Void, (Game &game, Ptr<Object_08A34FB8> 
 GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> a0)) {
     Ptr<Object_08A3A480> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = a0->f18;
         if (object == 0u) gt_core_null_object_check(game);
     }
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> 
 
 // Constructor of the object in argument 0: base part, table 0x08CCE588, two members at +0x14 / +0x18, one at +0x1C, then 0 and 1.0.
 GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<Object_08808608> first_member = address_of(object->f14);
     object->f0 = 0x08CCE588u;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> 
 
 // Only when argument 2 is 1: asks the object at *argument 3 (virtual +0x30) for a byte and hands it to a new object made from argument 1.
 GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source, u32 a2, Ptr<Object_08A356E0_3> a3)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (a2 != 1u) return 1u;
     const u32 provider = a3->f0;
     if (provider == 0u) gt_core_null_object_check(game);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> 
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.
 GT_FUNCTION(0x08A37258u, func_08A37258, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;

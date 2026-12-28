@@ -30,7 +30,7 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 // function-local singleton, then copies the source's first 0x24 bytes into the node at *a0 (read again after the calls), four words
 // at a time; v0 is the last word copied.
 GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> self, Ptr<Object_0889436C_1> a1in)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0889436C_copy> node = static_cast<u32>(func_08B62344(game, 0x24u));
     node->f1C = 0u;
     self->f0 = node;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> 
 // and the singleton at *out, then tail-calls func_088A5450 with (*out, *a1).
 GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> out, Ptr<Object_088A78D4_1> a1in, u32 a2)) {
     const u32 next_a2 = a2 & (0xFFu);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 obj;
     if (next_a2 != 0u) {
         obj = func_08B2B3EC(game, 0x4D8u);

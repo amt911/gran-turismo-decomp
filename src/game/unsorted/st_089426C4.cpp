@@ -40,7 +40,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     constexpr Ptr<u8> axle_shares = 0x08CDE050u;
     constexpr Ptr<u8> slip_override = 0x08CDE04Cu;
 
-    Frame frame(game, 0x1C0u);
+    GT_FRAME(0x1C0u);
     put(game, frame.at(0x160u), engine_data);
     put(game, frame.at(0x164u), torque_mode);
 

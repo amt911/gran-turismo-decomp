@@ -32,7 +32,7 @@ u32 find_keyed_entry(Game &game, u32 base, u32 a1, u32 a2, u32 a3, u32 search) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     const u32 end = base + (a1 << 3);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), a2);
     u32 result = 0u;
     if (base != 0u) {
@@ -58,47 +58,47 @@ u32 find_keyed_entry(Game &game, u32 base, u32 a1, u32 a2, u32 a3, u32 search) {
 } // namespace
 
 GT_FUNCTION(0x08B85A28u, func_08B85A28, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x08A76ABCu, 4u);
 }
 
 GT_FUNCTION(0x08C02760u, func_08C02760, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x08A1A718u, 4u);
 }
 
 GT_FUNCTION(0x08C0282Cu, func_08C0282C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x08A1A718u, 4u);
 }
 
 GT_FUNCTION(0x08C067F4u, func_08C067F4, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x0896418Cu, 0x10u);
 }
 
 GT_FUNCTION(0x08C068C0u, func_08C068C0, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x0896418Cu, 0x10u);
 }
 
 GT_FUNCTION(0x08C123F0u, func_08C123F0, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x089FA280u, 0x10u);
 }
 
 GT_FUNCTION(0x08C1251Cu, func_08C1251C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x089FA280u, 0x10u);
 }
 
 GT_FUNCTION(0x08C25104u, func_08C25104, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x08A6972Cu, 4u);
 }
 
 GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08808608> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x08B88F44u, 4u);
 }
 

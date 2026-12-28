@@ -22,7 +22,7 @@ void release_rep(Game &game, u32 data, u32 empty_rep, u32 allocator) {
 } // namespace
 
 GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destination, Ptr<s8> text)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     *destination = 0.0f;
     destination[1u] = 0.0f;
     destination[2u] = 0.0f;

@@ -37,7 +37,7 @@ using namespace st_08902120;
 // Walks the binary space tree of `tree` (one byte per node: split axis in the top two bits, position in the low six) along the
 // segment `ray` (origin, direction) clipped to `box`, handing each leaf cell to 0x0890171C; returns 1 as soon as one answers non-zero.
 GT_FUNCTION(0x08902120u, func_08902120, Word, (Game &game, Ptr<Object_08900DE8> tree, Ptr<Object_088D2D10_1> query, Ptr<float> box, Ptr<Object_08902120_3> ray)) {
-    Frame frame(game, 0x600u);
+    GT_FRAME(0x600u);
     const u32 span = frame.at(0u);          // t at entry, t at exit
     const u32 near_point = frame.at(8u);
     const u32 far_point = frame.at(0x14u);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08902120u, func_08902120, Word, (Game &game, Ptr<Object_08900DE8> 
 // For a position (a float triple) not below the object's height at +0x24, clamps its height to +0x30 and calls 0x08908A14,
 // or 0x08901DB8 when the object has both lists (+0x8C, +0x90). Arguments: object, query, position.
 GT_FUNCTION(0x08902554u, func_08902554, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> query, Ptr<Vector3> position)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     float height = position->y;
     const float floor = object->f24;
     if (height < floor) {
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08902554u, func_08902554, Word, (Game &game, Ptr<Object_08900DE8> 
 // (+0x8C, +0x90), else by building {from, to - from} and calling 0x08908A14. Arguments: object, query, from, to.
 GT_FUNCTION(0x089030ECu, func_089030EC, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> query, Ptr<Object_088FA58C_2> from, Ptr<Object_088FA58C_3> to)) {
     u32 result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 delta = frame.at(0u);
     const u32 segment = frame.at(0x18u);
 
@@ -223,7 +223,7 @@ GT_FUNCTION(0x089030ECu, func_089030EC, Word, (Game &game, Ptr<Object_08900DE8> 
 // Writes into `out` a point beside the track at the place given by `input` (float 0: signed lateral offset, float 1: distance
 // along the track), 3.0 above it unless 0x08904A04 finds a height. Returns `out`. Arguments: out, track, input.
 GT_FUNCTION(0x08904A8Cu, func_08904A8C, Void, (Game &game, Ptr<Object_088D2D2C> out, Ptr<Object_08903350> track, Ptr<Object_08904A8C_2> input)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
 
     const float position = func_08903504(game, track, input->f4);
     const u32 index = func_0890345C(game, track, position);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08904A8Cu, func_08904A8C, Void, (Game &game, Ptr<Object_088D2D2C> 
 // Releases what the resource at self+0x48 holds (0x08AF98F0 / 0x08AF771C); then, if the block at self+0xA8 is tagged
 // "D...DXT1", retags it 'd' and swaps the two words of each of its width * height / 16 pairs from +0x80.
 GT_FUNCTION(0x08905D18u, func_08905D18, Void, (Game &game, Ptr<Object_0890153C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08905D18_holder> holder = address_of(self->f48);
     func_08905BE0(game, holder->f0);
     Ptr<Object_08905BE0> resource = holder->f0;

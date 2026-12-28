@@ -22,7 +22,7 @@ void register_object(Game &game, u32 object, u32 a1, u32 a2, u32 vtable, u32 reg
     put(game, object + 4u, 0u);
     u32 found;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 result = call_address(game, registry, {object, a1, a2}).v0;
         found = result;
     }

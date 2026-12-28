@@ -43,7 +43,7 @@ using namespace st_0899A540;
 // Constructor of the class with vtable 0x08CBCAB0: (self, -, object kept at +0x20, params, source of the member at +0x28).
 static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, u32 source) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_089B9EA4(game, self, a1);
         put(game, self, 0x08CBCAB0u);
         put(game, self + 0x20u, object);
@@ -57,7 +57,7 @@ static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, 
 // Reads a number from the temporary that 0x0899DD60 builds (or from the virtual +0x54 of *objects when count > 0) and
 // hands it to `setter`.
 static u32 apply_number_063(Game &game, u32 a1, s32 count, u32 objects, u32 setter) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_0899DD60(game, frame.at(0u), a1);
     u32 holder = word(game, frame.at(0u));
     if (holder == 0u) gt_core_null_object_check(game);
@@ -78,7 +78,7 @@ static u32 apply_number_063(Game &game, u32 a1, s32 count, u32 objects, u32 sett
 // Property accessor (out, -, mode, objects): mode 0 boxes the float `getter` returns into *out, mode 1 passes the float
 // of the virtual +0x54 of *objects to `setter`.
 static u32 float_property_063(Game &game, u32 out, u32 a1, u32 mode, u32 objects, u32 getter, u32 setter) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         func_0899DD60(game, frame.at(4u), a1);
         const u32 holder = word(game, frame.at(4u));
@@ -106,7 +106,7 @@ static u32 float_property_063(Game &game, u32 out, u32 a1, u32 mode, u32 objects
 // Registration step of the object `self`: runs its virtual +0x108 on a temporary string, stores a new weakly held object
 // at +0x38 and registers three tables.
 GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08CA4598u, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
@@ -124,7 +124,7 @@ GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
 GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, Ptr<Object_0899B7F8> self, Ptr<Object_0899B7F8_1> item)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0899B7F8_table> table = item->f0;
     put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, Ptr<Object_0899B7F8> 
 // (self, source): if the virtual +0x114 returns an object, builds a temporary from `source`, applies it to that object
 // with the member at self+0x24, and destroys the temporary.
 GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 target = call_virtual(game, self, 0x114u, {self, source}).v0;
     if (target != 0u) {
         func_08A69654(game, frame.at(0u), source);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)
 
 // Registration step of the object `self`, like 0x0899A540: new weakly held object at +0x38 and two tables.
 GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08CA482Cu, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 coun
     if (count < 3) {
         return 1u;
     }
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_0899C4B4(game, frame.at(0xCu), a1);
     func_089AB370(game, frame.at(0x10u), pointer_cast<Object_089AB2C4_1>(values));
     u32 unit = word(game, frame.at(0xCu));
@@ -240,7 +240,7 @@ GT_FUNCTION(0x0899DE64u, MScaleBar_incValue, Word, (Game &game, u32, u32 a1, s32
 // Property accessor (out, -, mode, objects): mode 0 boxes the integer of 0x0899D044 into *out, mode 1 passes the truth of
 // the virtual +0x3C of *objects to 0x0899D050.
 GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899E6A8_3> objects)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
         func_0899DD60(game, frame.at(4u), a1);
         const Ptr<Object_0899D044> holder = word(game, frame.at(4u));

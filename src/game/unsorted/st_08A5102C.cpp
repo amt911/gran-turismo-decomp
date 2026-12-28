@@ -21,7 +21,7 @@ using namespace structured;
 // 0x400 limit at +0x1C, then calls the member at +0x30; v0 = that call's result.
 GT_FUNCTION(0x08A5102Cu, func_08A5102C, Word, (Game &game, Ptr<Object_08A5102C> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A5102C_flags> flags = address_of(self->f14);
     self->f0 = 0u;
     self->f4 = 0u;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<Object_08A527D8> 
 // checks the pointer is not null, calls its virtual 0x124, creates a 0x18-byte object with
 // func_08A56018(object, name, 0, p, q), fills `result` with func_08A57B54 and releases the pointers.
 GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<Object_08808608> result, u32 x, Ptr<u8> name, u32 count, u32 p, u32 q)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), x);
     func_08A52AA8(game, frame.at(0x14u), frame.at(0x10u));
     if (signed_of(count) >= 0) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<Object_08808608> 
 // and 0x84(1) to func_08A565C0, then releases the iterator.
 GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
     Ptr<Object_08B5F174> result = 0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (holder->f0 == 0u) {
         Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f38.f4.f8);
         const Ptr<Object_08B5F174> end = self + 0x3Cu;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> 
 // Destructor: sets the vtable 0x08CB75B8, frees the member at +0x38 (func_08C1D728(member,
 // *(member+8))), sets the vtable 0x08CB7440 and tail-calls func_08A7D4E4(self).
 GT_FUNCTION(0x08A55058u, func_08A55058, Word, (Game &game, Ptr<Object_08A52660> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CB75B8u;
     func_08C1D728(game, self + 0x38u, self->f40);
     self->f0 = 0x08CB7440u;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A55058u, func_08A55058, Word, (Game &game, Ptr<Object_08A52660> 
 
 // func_08A52AB0(a0, 0x08CF6ED8), then tail-calls func_08A5524C with the same two arguments.
 GT_FUNCTION(0x08A55338u, func_08A55338, Word, (Game &game, u32 self, u32 argument_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A52AB0(game, self, 0x08CF6ED8u);
     frame.close();
     return func_08A5524C(game, self, argument_value);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A55338u, func_08A55338, Word, (Game &game, u32 self, u32 argumen
 
 // func_08A52AB0(a0, 0x08CF6ED8), then tail-calls func_08A55984 with the same two arguments.
 GT_FUNCTION(0x08A55A70u, func_08A55A70, Word, (Game &game, u32 self, u32 argument_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A52AB0(game, self, 0x08CF6ED8u);
     frame.close();
     return func_08A55984(game, self, argument_value);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08A55A70u, func_08A55A70, Word, (Game &game, u32 self, u32 argumen
 // Stores the halfword returned by the virtual slot 0x38 of the object *(a2) (when not null)
 // at *(a1+0x1C), or at *(*(a1+0x18)+0xC) when that word is null.
 GT_FUNCTION(0x08A55B48u, func_08A55B48, Void, (Game &game, Ptr<Object_08A55AD0>, Ptr<Object_08A55B48_1> owner, Ptr<Object_08A55B48_2> handle)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<u16> dest = owner->f1C;
     if (dest == 0u) {
         const Ptr<Object_08A55B48_block> block = owner->f18;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A55B48u, func_08A55B48, Void, (Game &game, Ptr<Object_08A55AD0>,
 // without data it allocates `size` bytes with allocate(16, size) or func_08B35840, clears them
 // with func_08B36018 and a missing name becomes 0x08B35254.
 GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = 0x08CD2100u;
     self->f14 = name;
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> 
 // do not allocate, else the result of func_08B36018, or 0x08B35254 when the name was null.
 GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = 0x08CD2100u;
     self->f14 = name;
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> 
 // Tail-calls the virtual slot 0x12C of the object at *(a0+0x14) with (object, a0, a1); v0 holds
 // the vtable when the callee starts.
 GT_FUNCTION(0x08A5623Cu, func_08A5623C, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A56358_result> object = self->f14.f0[0u];
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5623C_table> table = object->f0;

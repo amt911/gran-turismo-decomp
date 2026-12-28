@@ -28,7 +28,7 @@ s32 trunc_w_s(float value) {
 // f20 / f21 (the scale copies) are restored.
 u32 scale_rectangle(Game &game, u32 self, float f0, float f1, u32 query, u32 apply) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const float scale_x = f0;
         const float scale_y = f1;
         {
@@ -58,7 +58,7 @@ u32 scale_rectangle(Game &game, u32 self, float f0, float f1, u32 query, u32 app
 // f20 / f21 (the scale copies) are restored.
 void scale_rectangle_void(Game &game, u32 self, float f0, float f1, u32 query, u32 apply) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const float scale_x = f0;
         const float scale_y = f1;
         {
@@ -87,7 +87,7 @@ void scale_rectangle_void(Game &game, u32 self, float f0, float f1, u32 query, u
 // 0x08C9A2F8), releases the slot, fills the slot at sp + 4 from a3 (0x08A449B8) and calls 0x0885E164 with the value, the field +0x14
 // of that object and its field +0x18 (null message 0x08C9A304, checked twice as the original loads it twice).
 void apply_object_field(Game &game, u32 a1, u32 count, u32 source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 slot = frame.at(0u);
     const u32 second_slot = frame.at(4u);
     if (static_cast<s32>(count) <= 0) return;

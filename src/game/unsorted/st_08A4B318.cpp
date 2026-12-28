@@ -52,7 +52,7 @@ using namespace st_08A4B318;
 
 // The body of 0x08A4B318 and 0x08A4B4A8, which differ only in the function that builds the 0x3C-byte record.
 static void integer_from_record_092(Game &game, u32 out, s32 count, u32 array, u32 build_record) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     if (count < 2) return;
 
     const u32 source = checked_object_092(game.rt, game.ctx, word(game, array));
@@ -77,7 +77,7 @@ static void integer_from_record_092(Game &game, u32 out, s32 count, u32 array, u
 
 // The body of 0x08A4B830 and 0x08A4B940, which differ only in the function that turns the string into an integer.
 static void integer_from_text_092(Game &game, u32 out, s32 count, u32 array, u32 convert) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count <= 0) return;
 
     u32 flag = 0u;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A4B940u, pdistd_RemoveDirectory, Void, (Game &game, u32 out, s32
 // Packs the data of args[0] into a new buffer (0x08B28AA4) and stores the object made from it in the holder `out`; if packing
 // fails, `out` gets args[0] itself. (out, count, args)
 GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A4BA50_2> args)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     if (count <= 0) return;
 
     const u32 holder = frame.at(0u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
 // Unpacks the data of args[0] when it starts with the tag 0xFFF7EEC5 (then the negated size) and stores the object made from
 // it in the holder `out`; otherwise `out` gets args[0] itself. (out, count, args)
 GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, Ptr<Object_08A4BBC0_2> args)) {
-    Frame frame(game, 0x1850u);
+    GT_FRAME(0x1850u);
     if (count <= 0) return;
 
     u32 object = checked_object_092(game.rt, game.ctx, args->f0);

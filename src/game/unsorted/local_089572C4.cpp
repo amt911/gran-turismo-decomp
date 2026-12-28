@@ -29,7 +29,7 @@ static float ordered_add(float a, float b) { return std::isnan(a) ? a + a : a + 
 GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
     float scale;
     {
-        Frame frame(game, 0x40u);
+        GT_FRAME(0x40u);
         const Ptr<CarState> state = object->state;
         const Ptr<World> base = object->world;
         const Ptr<CarRecord> table = object->record;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08961784u, func_08961784, Word, (Game &game, Ptr<Object_08961784> 
     if (self->f48 == 0u) return 0u;
     const u32 lock = self + 0x18u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         self->f40 = self->fC;
         const u32 next = self->f10;

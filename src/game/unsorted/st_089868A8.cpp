@@ -55,7 +55,7 @@ using namespace st_089868A8;
 // 0x101 number, 0x102 "..." string, otherwise the single character read.
 GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, Ptr<Object_08970758_1> stream, Ptr<Object_089868A8_1> text)) {
     constexpr u32 end_of_input = 0xFFFFFFFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto read = [&] { return func_089865DC(game, stream); };
     const auto read_raw = [&] { return func_089EC9C8(game, stream); };
     const auto unread = [&](u32 character) { func_089EC958(game, stream, character); };

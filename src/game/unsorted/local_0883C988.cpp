@@ -54,7 +54,7 @@ u32 release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base)
 // &string) of it builds a value object that goes to target.
 void record_name(Game &game, u32 target, u32 count, u32 args, u32 getter) {
     if (signed_of(count) <= 0) return;
-    Frame frame(game, 0x230u);
+    GT_FRAME(0x230u);
     const u32 record = frame.at(0x90u);
     const u32 buffer = frame.at(0xCu);
     func_0893600C(game, record);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x0883CCC8u, MSpecDB_getCarCatalogTqRpm, Void, (Game &game, u32 targ
 // when full). When the tokenizer counted at least 2 tokens, func_0887CCA8(func_0886AFA8(self->+0) + 4, count, floats,
 // name) takes them. The vector is destroyed (func_08B9A574) and freed (func_08B35254), and the string released.
 GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> self, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 tokens = frame.at(0x14u);
     const u32 floats = frame.at(8u);
     const u32 scratch = frame.at(4u);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> 
 GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_0897F1D8_1> holder)) {
     constexpr u32 kLockWord = 0x08CF4100u;
     constexpr u32 kEmpty = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 old = frame.at(8u);
     gt_libc_page_heap_heap_lock(game, kLockWord);
     func_08B88F44(game, old, self->f1E0.f0[1u] + 8u);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, Ptr<Object_0897E2E0> 
 // (func_08C008DC(key, text, -1, length) != -1). That node's value object gets func_089F0AFC, and the node is unlinked
 // (func_08B5F444), its value and key released, freed (func_08A5BC54(node, 0x18, 4)) and the count self+0x5C lowered.
 GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<u32> key, Ptr<u32> value)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<Object_089C9024_tree> tree = self + 0x48u;
     const u32 header = self + 0x4Cu;
     const u32 text = frame.at(8u);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, Ptr<Object_0881B068> 
 GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 second, u32 a2, Ptr<Object_089EF570_3> args)) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(a2) > 0) {
         const Ptr<Object_089EF570_object> object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -265,7 +265,7 @@ GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 secon
 GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 second, u32 a2, Ptr<Object_089EF70C_3> args)) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(a2) > 0) {
         const Ptr<Object_089EF70C_object> object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -305,7 +305,7 @@ GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 secon
 // rep is released and replaces it; otherwise the tail moves in place (one byte inline, else func_08B79BAC). The rep's
 // count becomes 0, its length the new one, and a terminator is written.
 GT_FUNCTION(0x08B8634Cu, func_08B8634C, Word, (Game &game, Ptr<Object_08B8634C> self, u32 position, u32 removed, u32 inserted)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<u8> data = self->f0;
     const u32 length = word(game, data - 0xCu);
     const u32 capacity = word(game, data - 8u);

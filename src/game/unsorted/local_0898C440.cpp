@@ -16,7 +16,7 @@ namespace {
 // +0x54 supplies the float, which is written at +0xF0+write_offset and at +0xF0+second_write_offset of the looked-up
 // object (and the flag byte at +0xF0+0xC4 set). v0 is the release call's result.
 u32 update_float_field(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 lookup, u32 read_offset, u32 write_offset, u32 second_write_offset, u32 missing_object_message, u32 missing_source_message, bool reload_text_into_a1 = false) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u);
         call_address(game, lookup, {handle, a1});

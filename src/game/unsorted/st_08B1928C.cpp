@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08B1928Cu, func_08B1928C, Word, (Game &game, Ptr<Object_08B1928C> scope, Ptr<u8> name, u32 a2)) {
     u32 recurse = a2 & 0xFFu;
     for (;;) {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         Ptr<Object_08B1928C_result> entry = scope->fC;
         if (entry == 0u) {
             return 0u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B1928Cu, func_08B1928C, Word, (Game &game, Ptr<Object_08B1928C> 
 // out = record (a0): when *a1 is set and a2 is non-null, calls 0x08B194E0(out, *a1, *(a1+4), a2, a3); otherwise clears the record at out.
 // Returns out.
 GT_FUNCTION(0x08B19538u, func_08B19538, Void, (Game &game, Ptr<Object_08B194E0> out, Ptr<Object_08B19538_1> source, u32 other, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = source->f0;
     if (value != 0u && other != 0u) {
         func_08B194E0(game, out, value, source->f4, other, extra);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B19538u, func_08B19538, Void, (Game &game, Ptr<Object_08B194E0> 
 // Calls 0x08B34888(self), clears byte self+0x2C, then tail-calls 0x08B34B24(self).
 GT_FUNCTION(0x08B1A088u, func_08B1A088, Void, (Game &game, Ptr<Object_08B1A088> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B34888(game, address_of(self->f0));
         put8(game, self + 0x2Cu, 0u);
     }
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B1A088u, func_08B1A088, Void, (Game &game, Ptr<Object_08B1A088> 
 GT_FUNCTION(0x08B1A2ACu, func_08B1A2AC, Void, (Game &game, Ptr<Object_08B1A0B4> self)) {
     Ptr<Object_08B1A088> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = static_cast<u32>(func_08B62344(game, 0x30u));
         func_08B28D34(game, address_of(object->f0));
         put8(game, object + 0x2Cu, 1u);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B1A5E8u, func_08B1A5E8, Void, (Game &game, u32 phase, u32 priori
 // otherwise returns 0xFFFF for mode 1/0 and 1 for any other mode.
 GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 a0, u32 a1)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 mode = a0;
         const u32 argument_value = a1;
         if (mode == 1u) {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 a0, u32 a1)) {
 // Copies up to count (a2) 16-bit items from the stream state seeded with source (a1) into dst (a0) via
 // 0x08B1AE1C(&state, 1); a zero item is stored and ends the copy. Returns 0 when a zero item ended it, dst otherwise.
 GT_FUNCTION(0x08B1AEACu, func_08B1AEAC, Void, (Game &game, Ptr<u16> dst, Ptr<s8> source, s32 remaining)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), source);
     Ptr<u16> at = dst;
     while (remaining > 0) {
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08B1B60Cu, func_08B1B60C, Word, (Game &game, Ptr<Object_08B1B60C> 
 
 // Calls 0x08B1BE58(a1), then 0x08B1BAA4(self, result); returns the first result when the second is nonzero, else -1.
 GT_FUNCTION(0x08B1BE60u, func_08B1BE60, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE58> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_result = func_08B1BE58(game, a1);
     const u32 second_result = func_08B1BAA4(game, self, first_result);
     return second_result != 0u ? first_result : 0xFFFFFFFFu;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B1BE60u, func_08B1BE60, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 // When a1 is set, stores 0x08B1BE60(self, a1) into self+8.
 GT_FUNCTION(0x08B1BF1Cu, func_08B1BF1C, Void, (Game &game, Ptr<Object_08B1BF1C> self, Ptr<Object_08B1BE58> other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (other != 0u) {
         const u32 result = func_08B1BE60(game, address_of(self->f0), other);
         self->f8 = result;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08B1BF1Cu, func_08B1BF1C, Void, (Game &game, Ptr<Object_08B1BF1C> 
 // Calls 0x08B28DC4(self + 0x98), then tail-calls 0x08B28DC4(self).
 GT_FUNCTION(0x08B1BFACu, func_08B1BFAC, Void, (Game &game, u32 self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B28DC4(game, self + 0x98u);
     }
     func_08B28DC4(game, self);

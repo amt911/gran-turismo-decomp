@@ -27,7 +27,7 @@ u32 load_field(Runtime &rt, u32 address, FieldKind kind) {
 // `slot` with (object). The two are compared (xor ==/!= 0, `>=` in the field's own signedness, or multiplied), the
 // result is built into a stack value object by `emit` and assigned to the caller's holder (a1).
 u32 compare_field(Game &game, u32 self, u32 out, u32 a3, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = word(game, a3);
     const u32 field = load_field(game, self + 0x14u, kind);
     if (object == 0u) gt_core_null_object_check(game);

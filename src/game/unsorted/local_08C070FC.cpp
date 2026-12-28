@@ -18,7 +18,7 @@ template <u32 Element, void (*UninitCopy)(Game &, u32, u32, u32), void (*Destroy
           void (*DestroyTail)(Game &, u32, u32), bool AssignByCall>
 void vector_assign(Game &game, u32 self, u32 other) {
     constexpr u32 kShift = Element == 8u ? 3u : 4u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (other == self) return;
     u32 source = word(game, other);
     u32 source_end = word(game, other + 4u);

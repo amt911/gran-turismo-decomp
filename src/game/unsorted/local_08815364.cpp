@@ -58,7 +58,7 @@ void walk_action(Game &game, u32 node) {
 // Per-frame update of a HUD panel group: `self` is the group, `argument` the frame's argument, `hud` the HUD description.
 // Fills and animates the listed components, then runs the group's scroll mode (+0xE); bit 14 of the +0xAC holder shows it.
 GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> self, u32 argument, Ptr<Object_08815364_2> hud)) {
-    Frame frame(game, 0x230u);
+    GT_FRAME(0x230u);
     put(game, frame.at(0x1DCu), argument);
     const Ptr<Object_08808D54> holder = self->fAC;
     if (holder == 0u) return;

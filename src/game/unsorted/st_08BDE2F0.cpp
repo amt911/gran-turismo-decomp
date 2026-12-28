@@ -32,7 +32,7 @@ using namespace st_08BDE2F0;
 
 // Stores the float argument f12 at frame+0 and calls 0x0896A9C4(a0, 0, 0, frame+0, 0); returns what the call leaves.
 GT_FUNCTION(0x08BE96B0u, func_08BE96B0, Void, (Game &game, u32 object, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put_float(game, frame.at(0u), value);
     func_0896A9C4(game, object, 0u, 0u, frame.at(0u), 0u);
 }
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08BE96B0u, func_08BE96B0, Void, (Game &game, u32 object, float val
 // Calls two functions picked from the pairs at self +0x14/+0x18 and +0x1C/+0x20 (an odd member holds a table offset; the
 // second call gets the first answer), then builds a holder from the result, assigns it to `output` and releases it.
 GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> self, u32 output, Ptr<Object_08BEB7BC_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 member = self->f18;
     const u32 object = holder->f0;
     const u32 adjust = self->f14;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> 
 // Drops the record at `buffer` from the vector at `container` (0x30-byte records, end at +4): the later records move
 // down by one (the 0x2C bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns buffer.
 GT_FUNCTION(0x08BECA44u, func_08BECA44, Word, (Game &game, Ptr<Object_08BE5A78> container, u32 buffer)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(container->f4);
     if (buffer + 0x30u != end) {
         const s32 units = signed_of(end - (buffer + 0x30u)) >> 4;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08BECA44u, func_08BECA44, Word, (Game &game, Ptr<Object_08BE5A78> 
 // Removes the record at `destination` from the vector at `self` (0x28-byte records, end at +4): the later records move
 // down by one (the 0x24 bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns destination.
 GT_FUNCTION(0x08BF4814u, func_08BF4814, Word, (Game &game, Ptr<Object_08BE5A78> self, u32 destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(self->f4);
     if (destination + 0x28u != end) {
         const s32 units = signed_of(end - (destination + 0x28u)) >> 3;

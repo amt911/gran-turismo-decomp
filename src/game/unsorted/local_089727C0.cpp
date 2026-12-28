@@ -21,7 +21,7 @@ using namespace structured;
 // Reads one byte from the stream (a1) through its vtable slot +8 and hands it with bit 0 flipped to 0x0896A7B0 for the
 // object (a0), after releasing the temporary std::string the reader left in the frame.
 GT_FUNCTION(0x089727C0u, func_089727C0, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089727C0_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 empty_rep = 0x08D74FD0u;
     VisibleRegisters visible(game);
     visible.set(0u, empty_rep);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089727C0u, func_089727C0, Void, (Game &game, Ptr<Object_08808D54> 
 // After 0x08A02218(object, parameter), creates the children at +0x120 / +0x124 / +0x128 that are still missing; with flag 4 at
 // +0x60 binds three named slots (+0x12C..+0x134). Ends in the object's virtual +0x250(object, parameter).
 GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 parameter)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {21u, 0x44u}, {31u, 0x48u}});
     VisibleRegisters visible(game);
     visible.set(2u, object);

@@ -21,7 +21,7 @@ using namespace structured;
 // (self, object): lets the object's virtual +0xC fill a 0x20-byte buffer and run 0x08B507B8 on it, calls its virtual +0x10 for a float,
 // copies eight floats from frame +0x40 to frame +0, runs 0x08B4A6A0 and 0x08B4A8D4, and stores frame +0x10..+0x18 into self. v0 = self.
 GT_FUNCTION(0x08AF4CECu, func_08AF4CEC, Word, (Game &game, Ptr<Vector3> self, Ptr<Object_08AF4CEC_1> object)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 buffer = frame.at(0x20u);
     call_virtual(game, object, 0xCu, {buffer});
     func_08B507B8(game, buffer);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08AF4CECu, func_08AF4CEC, Word, (Game &game, Ptr<Vector3> self, Pt
 // object+0x8E and the entry by the one at object+0x8A; then tail-calls 0x08B52560(object, 8, flag) when flag is non-negative.
 GT_FUNCTION(0x08AF6D2Cu, func_08AF6D2C, Void, (Game &game, Ptr<Object_0890153C> owner, Ptr<Object_08AF6D2C_1> object, u32 flag)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 row_offset = static_cast<u32>(object->f8E) * 32u;
         const Ptr<Object_08AF6D2C_rows> rows = pointer_cast<Object_08AF6D2C_rows>(owner->f1C.f0);
         const s32 index = s16_at(game, object + 0x8Au);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08AF6D2Cu, func_08AF6D2C, Void, (Game &game, Ptr<Object_0890153C> 
 // (self, index): walks the count at self+0x14 entries of the table at self+0x18 (stride 0x98) against the halfwords of the list at
 // self+0x30 starting after index*count, rewrites each mismatching +0x8A halfword and calls 0x08AF6D2C(self, entry, -1).
 GT_FUNCTION(0x08AF6DCCu, func_08AF6DCC, Void, (Game &game, Ptr<Object_0890153C> self, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<s16> list = self->f30;
     if (list == 0u) return;
     if (signed_of(index) >= signed_of(u16(*list))) {
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AF6DCCu, func_08AF6DCC, Void, (Game &game, Ptr<Object_0890153C> 
 // (self): when word(self + 0x2C) is set, calls 0x08C3FFD4 on its record at u16_at(self + 0x26)*12 and stores the result at frame
 // +0x18..+0x24; then calls 0x08C3FF20(base, base + u16_at(self + 0x16)*32, {0x08AF7320, 0}) and stores 0x54585333 at self.
 GT_FUNCTION(0x08AF7504u, func_08AF7504, Void, (Game &game, Ptr<Object_0890153C> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08AF7148_1> object = self->f2C.f0;
     if (object != 0u) {
         const u32 index = self->f26;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AF7504u, func_08AF7504, Void, (Game &game, Ptr<Object_0890153C> 
 // Selector 0 with entry byte +0x13 set calls 0x08AFCC0C; a non-zero selector stores value in the frame and calls 0x08C44434.
 GT_FUNCTION(0x08AFA208u, func_08AFA208, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 value, u32 a2, u32 index, Ptr<Object_08AF7FF8_1> extra)) {
     const u32 selector = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (index >= object->f10) {
         return;
     }

@@ -14,7 +14,7 @@ using namespace structured;
 // Appends the float at *a2 to the vector at a0 (begin +0, end +4, capacity +8) when the element at a1 is the end
 // and there is room, otherwise 0x08C13880 grows it. Returns the element at index (a1 - begin) / 4 of the begin.
 GT_FUNCTION(0x08C139E8u, func_08C139E8, Void, (Game &game, Ptr<Object_08C13880> self, Ptr<Object_08BEF140> position, Ptr<float> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08A09824_end> end = self->f4;
     const u32 capacity = self->f8;
     if (end == capacity || end != position) {
