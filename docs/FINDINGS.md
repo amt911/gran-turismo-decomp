@@ -4822,3 +4822,10 @@ gives the word before the array. In the plain form `self->f13C[i]` was C++'s own
 route with a saved game found it; the race and the garage do not get there.
 Fix: an array inside a struct is a `Row` (`include/gt/memory.hpp`), whose index goes around like the address. For the same reason a pointer near the end
 of the memory is good even if its struct would end after it: what is there can be smaller than the struct says.
+
+## Dumps in /tmp are memory of the job that writes them
+
+Three runs of the game stopped advancing at the same picture, in both forms, with one thread at 65 % of a CPU: it looked like a hang of the game.
+`/tmp` is a tmpfs, so 5.4 GB of old dumps of `tools/both_forms.sh` counted in the memory of `gt-heavy.slice`, which was at `MemoryHigh` and slowed down
+everything in it (`memory.pressure`: 50 % of the time). With the dumps deleted the same runs went on.
+Fix: the script writes to `build-plain/`, on the disk. When a run stops advancing, read the slice's `memory.pressure` before its stack.

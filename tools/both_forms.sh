@@ -11,12 +11,13 @@ clock=1262304000; other=$clock
 routes=("$@"); [ ${#routes[@]} -eq 0 ] && routes=(race garage save_garage)
 for b in build build-plain; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
 grep -q '^GT_PLAIN_MEMORY:BOOL=ON' build-plain/CMakeCache.txt || { echo "build-plain is not the plain form"; exit 2; }
-out=$(mktemp -d "${TMPDIR:-/tmp}/both-forms.XXXXXX"); echo "logs and dumps: $out"
+# On the disk: a dump in /tmp is memory, and counts in the limit of the slice (3 GB of old dumps slowed the runs down until they stopped).
+out=$(mktemp -d "$PWD/build-plain/both-forms.XXXXXX"); echo "logs and dumps: $out"
 
 play() { # NAME BUILD CLOCK ROUTE
     local d=$out/$1.$4
     mkdir -p "$d/save"
-    case $4 in save_*) cp -r game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
+    case $4 in save_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=$3 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 \
         GT_RAM_DUMP=$d/ram:3000,6000,9000,12000,15000,18000,20000 LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=config/pad_routes/$4.pad \
         systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout 700 "$2/gt_native" --max-seconds 650 --decomp on > "$d/log" 2>&1
