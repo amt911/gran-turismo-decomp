@@ -108,6 +108,12 @@ find_package(Threads REQUIRED)
 # Decompiled functions (src/) register themselves with GT_DECOMP; compiled straight into gt_native so the
 # static registrars are never dropped by the linker.
 file(GLOB_RECURSE GT_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
+# A word where a float is wanted, or the other way round, is never meant in the decompiled code: the bits have to be kept (`float_of`, `bits_of`),
+# and C++ converts the number without a word (docs/FINDINGS.md).
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    set(GT_NUMBER_FLAGS -Werror=implicit-int-float-conversion -Werror=float-conversion)
+    set_source_files_properties(${GT_DECOMP_SOURCES} PROPERTIES COMPILE_OPTIONS "${GT_NUMBER_FLAGS}")
+endif()
 
 # Everything both executables share. An OBJECT library, so the GT_DECOMP registrars in src/ are
 # linked in whole (a static archive would let the linker drop them).
@@ -528,11 +534,15 @@ foreach(byte 0xA5 0x5A)
     add_test(NAME frame_pattern_${byte} COMMAND frame_pattern_tests ${byte})
     set_tests_properties(frame_pattern_${byte} PROPERTIES ENVIRONMENT "GT_FRAME_PATTERN=${byte}")
 endforeach()
+set(GT_NUMBER_MISTAKES)
+if(GT_NUMBER_FLAGS)
+    set(GT_NUMBER_MISTAKES "6\\;implicit conversion from" "7\\;implicit conversion turns")
+endif()
 foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "2;the field crooked is outside its struct or not aligned"
-        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted")
+        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" ${GT_NUMBER_MISTAKES})
     list(GET mistake 0 number)
     list(GET mistake 1 message)
-    add_test(NAME typed_memory_wrong_${number} COMMAND ${CMAKE_CXX_COMPILER} -std=c++20 -fsyntax-only -UGT_PLAIN_MEMORY -DWRONG=${number}
+    add_test(NAME typed_memory_wrong_${number} COMMAND ${CMAKE_CXX_COMPILER} -std=c++20 -fsyntax-only -UGT_PLAIN_MEMORY ${GT_NUMBER_FLAGS} -DWRONG=${number}
         -I${CMAKE_SOURCE_DIR}/include -I${GT_FRAMEWORK_DIR}/include ${CMAKE_SOURCE_DIR}/host/tests/typed_memory_wrong.cpp)
     if(number)
         set_tests_properties(typed_memory_wrong_${number} PROPERTIES PASS_REGULAR_EXPRESSION "${message}")

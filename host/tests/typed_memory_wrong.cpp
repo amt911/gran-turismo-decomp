@@ -30,6 +30,11 @@ float use(Ptr<Wheel> wheel) {
 #elif WRONG == 5
     auto load = wheel->load;
     return load;
+#elif WRONG == 6
+    return Ptr<Engine>(wheel.address)->torque;
+#elif WRONG == 7
+    const gt::u32 word = wheel->load;
+    return static_cast<float>(word);
 #else
     return wheel->load;
 #endif

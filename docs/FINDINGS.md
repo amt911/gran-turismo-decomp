@@ -4848,6 +4848,17 @@ they do the same. They cannot pass as "the same instructions": they go through r
 
 Found: 2026-12-28 · include/gt/locals.hpp, tools/same_code.py
 
+## A word where a float is wanted is converted without a word
+
+`float_at(game, frame.at(8u))` became `local_8`, and `local_8` was a `u32` because the function that fills it takes a `Ptr<u32>`. C++ turns the number
+into a float instead of keeping its bits. The game's own comparison would have needed that very path; random inputs saw it in half a second
+(`08C32210`), and it was in 53 places of 35 functions, nearly all of them coordinates.
+Fix: `tools.native_locals` writes `float_of(...)` and `bits_of(...)` there, and the decompiled sources are compiled with
+`-Werror=implicit-int-float-conversion -Werror=float-conversion` (clang), which finds exactly those places and nothing else in the whole game.
+Rule: a mistake that a tool can make in a thousand files needs a check that reads all of them, not one that runs some.
+
+Found: 2026-12-28 · tools/native_locals.py, CMakeLists.txt
+
 ## A comparison that says "different" for the wrong reason has not been proved
 
 `tools/both_forms.sh --sabotage` gave the plain form another start time and said "different" twice, so it looked proved. The plain form was crashing in
