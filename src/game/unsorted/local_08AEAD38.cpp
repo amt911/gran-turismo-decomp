@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     }
         return teardown_block(game);
     }
-    if ((platform::create_lw_mutex(game, kBlock + 0x10u, text_08C91F40, 0u, 0, 0u) < 0)) {
+    if (platform::create_lw_mutex(game, kBlock + 0x10u, text_08C91F40, 0u, 0, 0u) < 0) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
         func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x21Cu, text_08C91F70);
     }
