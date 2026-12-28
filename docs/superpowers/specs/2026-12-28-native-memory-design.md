@@ -1,6 +1,6 @@
 # Native memory: the game's objects leave the emulated PSP
 
-Status: **proposed on 2026-12-28, waiting for the user's approval.** Nothing of it is written. Second half of stage 3 of
+Status: **approved by the user on 2026-12-28**, with a yes to the two questions below. Second half of stage 3 of
 [no emulation](2026-10-19-no-emulation-design.md) (4b in the status reports); the first half is [typed memory](2026-12-27-typed-memory-design.md).
 
 ## Intent and why
