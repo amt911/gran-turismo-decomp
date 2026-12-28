@@ -290,7 +290,7 @@ def _type(offset: int, limit: int, uses: Sequence[Use], kinds: Mapping[int, str]
         length = known.bytes_of(kind)
         if not length:
             why = "no such type"
-        elif offset % 4 and length >= 4 or offset + length > limit:
+        elif offset % (4 if length % 4 == 0 else 2 if length % 2 == 0 else 1) or offset + length > limit:
             why = "it shares its bytes"
         elif kind in _WIDTH and len(kinds) > 1 and all(k == kind for k in kinds.values()) and sorted({*kinds, *inside}) == list(range(offset, offset + length * len(kinds), length)):
             return f"{kind}[{len(kinds)}]", ""

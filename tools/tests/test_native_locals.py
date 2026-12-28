@@ -16,11 +16,17 @@ GT_STRUCT(Object_Big, 0x10) {
     GT_MEMBER(Object_Pair, f4, 0x4);
     GT_MEMBER(u8, fC, 0xc);
 };
+
+GT_STRUCT(Object_Half, 0x2) {
+    GT_STRUCT_BEGIN(Object_Half, 0x2)
+    GT_MEMBER(u8, f0, 0x0);
+};
 """
 CALLS = """
 GT_DECLARE(0x08900000u, takes_pair, Word, (Game &game, Ptr<Object_Pair> pair, u32 more), (game, pair, more))
 GT_DECLARE(0x08900004u, takes_word, Word, (Game &game, Ptr<u32> out), (game, out))
 GT_DECLARE(0x08900008u, takes_any, Word, (Game &game, u32 out), (game, out))
+GT_DECLARE(0x08900010u, takes_half, Void, (Game &game, Ptr<Object_Half> half), (game, half))
 GT_DECLARE(0x0890000Cu, takes_big, Void, (Game &game, Ptr<Object_Big> big), (game, big))
 """
 KNOWN: Known = read_known([TYPES], [CALLS])
@@ -198,3 +204,8 @@ def test_one_place_that_two_blocks_use_as_two_types_has_one_name_only():
     lines = ["put(game, frame.at(8u), 1u);", "{", "const u32 found = frame.at(4u);", "takes_word(game, found);", "takes_pair(game, frame.at(8u), 1u);", "}", "return word(game, frame.at(8u));"]
     text = "\n".join(body(*lines))
     assert text.count("GT_LOCAL(") == text.count("local_8, 8u);") + 1 and text.count("local_8, 8u);") == 1
+
+
+def test_a_struct_where_it_would_not_be_aligned_stays():
+    assert body("takes_half(game, frame.at(1u));", "return 0u;") == ["GT_FRAME(0x20u);", "takes_half(game, frame.at(1u));", "return 0u;"]
+    assert body("takes_half(game, frame.at(2u));", "return 0u;")[1] == "GT_LOCAL(Object_Half, local_2, 2u);"
