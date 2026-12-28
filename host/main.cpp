@@ -7,6 +7,7 @@
 #include "pad_record.hpp"
 #include "diff_harness.hpp"
 #include "frontend.hpp"
+#include "game_window.hpp"
 #include "import_lists.hpp"
 #include "lcs_profile.hpp"
 #include "probes.hpp"
@@ -25,6 +26,7 @@
 #include <iostream>
 #include <limits>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -131,7 +133,14 @@ int main(int argc, char **argv) {
     setenv("PSPRECOMP_GE_VERTEX_CACHE", "0", 0);
     try {
         auto elf = psprecomp::Elf32Image::from_file(options.elf);
+#ifdef GT_PLAIN_MEMORY
+        // The comparison runs copies of the process (fork), and the copies would share this memory.
+        if (options.decomp == gt::DecompMode::Diff) throw std::runtime_error("this build is for playing: --decomp diff needs one without GT_PLAIN_MEMORY");
+        const gt::GameWindow window;
+        psprecomp::Runtime runtime(window.ram(), window.video());
+#else
         psprecomp::Runtime runtime;
+#endif
         gt::use_memory(runtime.memory());
         runtime.set_game_root(options.game_root);
 

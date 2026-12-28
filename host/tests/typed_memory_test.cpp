@@ -1,7 +1,9 @@
-// Unit tests of pointers and structs over the game's memory (include/gt/memory.hpp). Built twice: in the checked form and, with
-// GT_PLAIN_MEMORY, in the plain one. Both must give the same answers.
+// Unit tests of pointers and structs over the game's memory (include/gt/memory.hpp) and of the access without a type. Built three times:
+// in the checked form, with GT_PLAIN_MEMORY in the plain one, and with GT_POINTER_BASE too. All must give the same answers.
+#include "gt/game/structured.hpp"
 #include "gt/memory.hpp"
 
+#include "game_window.hpp"
 #include "psprecomp/runtime.hpp"
 
 #include <bit>
@@ -113,12 +115,27 @@ bool stops(F what) {
 } // namespace
 
 int main() {
+#ifdef GT_PLAIN_MEMORY
+    {
+        psprecomp::Runtime elsewhere;
+        check(!thrown([&] { gt::use_memory(elsewhere.memory()); }).empty(), "a memory that is not in the window is refused");
+    }
+    const gt::GameWindow window;
+    psprecomp::Runtime rt(window.ram(), window.video());
+#else
     psprecomp::Runtime rt;
+#endif
     auto &memory = rt.memory();
     gt::use_memory(memory);
     constexpr u32 base = 0x08900000u;
     const Ptr<Body> body = base;
 
+#ifdef GT_PLAIN_MEMORY
+    check(reinterpret_cast<std::uintptr_t>(&*body) == reinterpret_cast<std::uintptr_t>(window.base()) + base, "an object is at its address in the window");
+#ifndef GT_POINTER_BASE
+    check(reinterpret_cast<std::uintptr_t>(&*body) == base, "which is the address itself");
+#endif
+#endif
     static_assert(sizeof(Ptr<Body>) == 4u, "a pointer is four bytes, as on the console");
     static_assert(!std::is_convertible_v<Ptr<Body>, Ptr<Node>>, "a pointer to one struct is not a pointer to another");
 
@@ -237,6 +254,26 @@ int main() {
 #ifndef GT_PLAIN_MEMORY
     check(thrown([&] { (void)static_cast<gt::u8>(null->flag); }) == thrown([&] { (void)memory.load8(0u); }), "the same error as the access by address");
 #endif
+    // The access without a type.
+    namespace st = gt::game::structured;
+    st::put(rt, base + 0x400u, 0x80FF7F01u);
+    check(memory.load32(base + 0x400u) == 0x80FF7F01u && st::word(rt, base + 0x400u) == 0x80FF7F01u, "a word");
+    check(st::u8_at(rt, base + 0x402u) == 0xFFu && st::s8_at(rt, base + 0x402u) == -1 && st::s8_at(rt, base + 0x401u) == 0x7F, "a byte");
+    check(st::u16_at(rt, base + 0x402u) == 0x80FFu && st::s16_at(rt, base + 0x402u) == -0x7F01, "a half");
+    st::put8(rt, base + 0x400u, 0x1FFu);
+    st::put16(rt, base + 0x402u, 0x12345u);
+    check(memory.load32(base + 0x400u) == 0x23457FFFu, "only the bytes that are named are written");
+    st::put_float(rt, base + 0x404u, 1.5f);
+    check(memory.load32(base + 0x404u) == 0x3FC00000u && st::float_at(rt, base + 0x404u) == 1.5f, "a float");
+    st::put(rt, base + 0x404u, 0x7FA00001u);
+    st::put_float(rt, base + 0x408u, st::float_at(rt, base + 0x404u));
+    check(memory.load32(base + 0x408u) == 0x7FA00001u, "a float that is no number keeps its bits");
+    check(st::word(rt, (base + 0x404u) | 0x40000000u) == 0x7FA00001u && st::word(rt, 0x04000104u) == 77u, "without cache, and in the video memory");
+    st::put_unaligned(rt, base + 0x40Du, 0x11223344u);
+    check(st::unaligned_word(rt, base + 0x40Du) == 0x11223344u && memory.load8(base + 0x40Eu) == 0x33u, "a word at an odd address");
+    check(stops([&] { seen = st::word(rt, 0x10u); }) && stops([&] { st::put(rt, 0x10u, 1u); }) && stops([&] { seen = st::word(rt, 0x0A000000u); }),
+          "an access without memory stops the game");
+
     // An index is a number of 32 bits, like the address it is added to: 0xFFFFFFFF is the element before the first one.
     volatile u32 before = 0xFFFFFFFFu;
     memory.store32(base + 0x20u, 55u);

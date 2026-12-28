@@ -37,13 +37,13 @@ using hot::float_at;
 using hot::put;
 using hot::put_float;
 using hot::word;
-inline u32 u8_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline s32 s8_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-inline u32 u16_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline s32 s16_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
+inline u32 u8_at(Runtime &rt, u32 address) { return gt::detail::by_address(rt).load8(address); }
+inline s32 s8_at(Runtime &rt, u32 address) { return static_cast<s8>(gt::detail::by_address(rt).load8(address)); }
+inline u32 u16_at(Runtime &rt, u32 address) { return gt::detail::by_address(rt).load16(address); }
+inline s32 s16_at(Runtime &rt, u32 address) { return static_cast<s16>(gt::detail::by_address(rt).load16(address)); }
 inline s32 s32_at(Runtime &rt, u32 address) { return static_cast<s32>(word(rt, address)); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
+inline void put8(Runtime &rt, u32 address, u32 value) { gt::detail::by_address(rt).store8(address, static_cast<u8>(value)); }
+inline void put16(Runtime &rt, u32 address, u32 value) { gt::detail::by_address(rt).store16(address, static_cast<u16>(value)); }
 // A word at any address (`lwl` / `lwr`, `swl` / `swr`).
 inline u32 unaligned_word(Runtime &rt, u32 address) {
     return u8_at(rt, address) | u8_at(rt, address + 1u) << 8 | u8_at(rt, address + 2u) << 16 | u8_at(rt, address + 3u) << 24;

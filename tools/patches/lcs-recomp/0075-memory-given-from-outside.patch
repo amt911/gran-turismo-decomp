@@ -1,0 +1,223 @@
+diff --git a/include/psprecomp/guest_memory.hpp b/include/psprecomp/guest_memory.hpp
+--- a/include/psprecomp/guest_memory.hpp
++++ b/include/psprecomp/guest_memory.hpp
+@@ -29,6 +29,8 @@
+     static constexpr std::uint32_t kPhysicalBase = 0x08000000u;
+ 
+     explicit GuestMemory(std::uint32_t size_bytes = 32u * 1024u * 1024u);
++    // Over memory that somebody else gives and keeps alive: main RAM and the 2 MiB of EDRAM.
++    GuestMemory(std::span<std::uint8_t> ram, std::span<std::uint8_t> vram);
+ 
+     // The AOT fast paths below index cached region pointers, so an instance may
+     // not be relocated after construction.  Runtime owns exactly one by value
+@@ -286,11 +288,12 @@
+     void zero(std::uint32_t address, std::size_t length);
+ 
+     [[nodiscard]] std::string read_c_string(std::uint32_t address, std::size_t max_length = 256u) const;
+-    [[nodiscard]] const std::vector<std::uint8_t> &bytes() const noexcept;
+-    [[nodiscard]] const std::vector<std::uint8_t> &vram_bytes() const noexcept;
++    [[nodiscard]] std::span<const std::uint8_t> bytes() const noexcept;
++    [[nodiscard]] std::span<const std::uint8_t> vram_bytes() const noexcept;
+ 
+ private:
+     enum class Region { Vram, Ram };
++    void bind();  // the inline fast paths to the main RAM
+     struct ResolvedAddress {
+         Region region;
+         std::size_t offset;
+@@ -299,8 +302,7 @@
+     [[nodiscard]] ResolvedAddress resolve(std::uint32_t address, std::size_t length) const;
+     [[nodiscard]] bool is_vram_window(std::uint32_t canonical_address) const noexcept;
+     [[nodiscard]] std::size_t vram_offset(std::uint32_t canonical_address) const noexcept;
+-    [[nodiscard]] const std::vector<std::uint8_t> &region_bytes(Region region) const noexcept;
+-    [[nodiscard]] std::vector<std::uint8_t> &region_bytes(Region region) noexcept;
++    [[nodiscard]] std::span<std::uint8_t> region_bytes(Region region) const noexcept;
+ 
+     // Canonicalize and rebase in one step.  An address below kPhysicalBase --
+     // EDRAM included -- wraps to a value far above any RAM size, so a single
+@@ -345,8 +347,10 @@
+     void aot_store16_slow(std::uint32_t address, std::uint16_t value);
+     void aot_store32_slow(std::uint32_t address, std::uint32_t value);
+ 
+-    std::vector<std::uint8_t> vram_;
+-    std::vector<std::uint8_t> bytes_;
++    std::vector<std::uint8_t> own_vram_;  // empty when the memory was given
++    std::vector<std::uint8_t> own_bytes_;
++    std::span<std::uint8_t> vram_;
++    std::span<std::uint8_t> bytes_;
+     // Cached view of bytes_ for the inline fast paths.  Neither region is ever
+     // resized after construction, so these stay valid for the object's life.
+     //
+diff --git a/include/psprecomp/runtime.hpp b/include/psprecomp/runtime.hpp
+--- a/include/psprecomp/runtime.hpp
++++ b/include/psprecomp/runtime.hpp
+@@ -7,6 +7,7 @@
+ #include <cstdint>
+ #include <filesystem>
+ #include <functional>
++#include <span>
+ #include <string>
+ #include <string_view>
+ #include <type_traits>
+@@ -79,6 +80,8 @@
+     using NativeFastPath = void (*)(Runtime &, AllegrexContext &);
+ 
+     explicit Runtime(std::uint32_t ram_size = 32u * 1024u * 1024u);
++    // Over memory that somebody else gives (GuestMemory).
++    Runtime(std::span<std::uint8_t> ram, std::span<std::uint8_t> vram);
+ 
+     GuestMemory &memory() noexcept { return memory_; }
+     const GuestMemory &memory() const noexcept { return memory_; }
+@@ -270,6 +273,7 @@
+     void report_hle_histogram(std::size_t limit = 25u) const;
+ 
+ private:
++    void configure();  // from the environment
+     struct FunctionEntry {
+         RecompiledFunction function{};
+         std::string name;
+diff --git a/src/guest_memory.cpp b/src/guest_memory.cpp
+--- a/src/guest_memory.cpp
++++ b/src/guest_memory.cpp
+@@ -70,16 +70,27 @@
+ }
+ 
+ GuestMemory::GuestMemory(std::uint32_t size_bytes)
+-    : vram_(kVramSize, 0u), bytes_(size_bytes, 0u), write_watch_enabled_(std::getenv("PSPRECOMP_WATCH_WRITE") != nullptr) {
++    : own_vram_(kVramSize, 0u), own_bytes_(size_bytes, 0u), vram_(own_vram_), bytes_(own_bytes_) {
++    bind();
++}
++
++GuestMemory::GuestMemory(std::span<std::uint8_t> ram, std::span<std::uint8_t> vram) : vram_(vram), bytes_(ram) {
++    if (vram.size() != kVramSize) throw Error("PSP EDRAM size must be 2 MiB");
++    bind();
++}
++
++void GuestMemory::bind() {
++    write_watch_enabled_ = std::getenv("PSPRECOMP_WATCH_WRITE") != nullptr;
++    const std::size_t size_bytes = bytes_.size();
+     if (size_bytes != 32u * 1024u * 1024u && size_bytes != 64u * 1024u * 1024u) {
+         throw Error("PSP RAM size must be 32 MiB or 64 MiB");
+     }
+     // Bind the inline AOT fast paths to main RAM.  bytes_ is never resized
+     // afterwards, and the instance is non-copyable, so this stays valid.
+     ram_data_ = bytes_.data();
+-    ram_limit8_ = size_bytes - 1u;
+-    ram_limit16_ = size_bytes - 2u;
+-    ram_limit32_ = size_bytes - 4u;
++    ram_limit8_ = static_cast<std::uint32_t>(size_bytes - 1u);
++    ram_limit16_ = static_cast<std::uint32_t>(size_bytes - 2u);
++    ram_limit32_ = static_cast<std::uint32_t>(size_bytes - 4u);
+ }
+ 
+ std::uint32_t GuestMemory::size() const noexcept { return static_cast<std::uint32_t>(bytes_.size()); }
+@@ -114,10 +125,7 @@
+     return {Region::Ram, static_cast<std::size_t>(c - kPhysicalBase)};
+ }
+ 
+-const std::vector<std::uint8_t> &GuestMemory::region_bytes(Region region) const noexcept {
+-    return region == Region::Vram ? vram_ : bytes_;
+-}
+-std::vector<std::uint8_t> &GuestMemory::region_bytes(Region region) noexcept {
++std::span<std::uint8_t> GuestMemory::region_bytes(Region region) const noexcept {
+     return region == Region::Vram ? vram_ : bytes_;
+ }
+ 
+@@ -150,7 +158,7 @@
+ 
+ std::uint32_t GuestMemory::aot_load32_slow(std::uint32_t address) const {
+     const std::uint32_t c = canonical(address);
+-    const std::vector<std::uint8_t> *data = nullptr;
++    const std::span<std::uint8_t> *data = nullptr;
+     std::size_t offset = 0u;
+     if (is_vram_window(c)) {
+         data = &vram_;
+@@ -192,7 +200,7 @@
+ void GuestMemory::aot_store16_slow(std::uint32_t address, std::uint16_t value) {
+     if (write_watch_enabled_) { store16(address, value); return; }
+     const std::uint32_t c = canonical(address);
+-    std::vector<std::uint8_t> *data = nullptr;
++    const std::span<std::uint8_t> *data = nullptr;
+     std::size_t offset = 0u;
+     if (is_vram_window(c)) { data = &vram_; offset = vram_offset(c); }
+     else if (c >= kPhysicalBase) { data = &bytes_; offset = static_cast<std::size_t>(c - kPhysicalBase); }
+@@ -206,7 +214,7 @@
+ void GuestMemory::aot_store32_slow(std::uint32_t address, std::uint32_t value) {
+     if (write_watch_enabled_) { store32(address, value); return; }
+     const std::uint32_t c = canonical(address);
+-    std::vector<std::uint8_t> *data = nullptr;
++    const std::span<std::uint8_t> *data = nullptr;
+     std::size_t offset = 0u;
+     if (is_vram_window(c)) { data = &vram_; offset = vram_offset(c); }
+     else if (c >= kPhysicalBase) { data = &bytes_; offset = static_cast<std::size_t>(c - kPhysicalBase); }
+@@ -259,7 +267,7 @@
+         return;
+     }
+ 
+-    auto &data = region_bytes(destination_resolved.region);
++    const auto data = region_bytes(destination_resolved.region);
+     if (destination_resolved.offset + length > data.size() ||
+         source_resolved.offset + length > data.size() ||
+         source_resolved.offset >= destination_resolved.offset) {
+@@ -331,7 +339,7 @@
+ }
+ void GuestMemory::store8_checked(std::uint32_t address, std::uint8_t value) {
+     const auto r = resolve(address, 1u);
+-    auto &data = region_bytes(r.region);
++    const auto data = region_bytes(r.region);
+     const std::uint8_t old = data[r.offset];
+     log_write_watch(address, 1u, "store8", old, value);
+     data[r.offset] = value;
+@@ -381,7 +389,7 @@
+     while (copied < source.size()) {
+         const std::uint32_t current = address + static_cast<std::uint32_t>(copied);
+         const auto r = resolve(current, 1u);
+-        auto &data = region_bytes(r.region);
++        const auto data = region_bytes(r.region);
+         const std::size_t chunk = std::min(source.size() - copied, data.size() - r.offset);
+         std::copy_n(source.begin() + static_cast<std::ptrdiff_t>(copied), chunk,
+                     data.begin() + static_cast<std::ptrdiff_t>(r.offset));
+@@ -395,7 +403,7 @@
+     while (copied < destination.size()) {
+         const std::uint32_t current = address + static_cast<std::uint32_t>(copied);
+         const auto r = resolve(current, 1u);
+-        const auto &data = region_bytes(r.region);
++        const auto data = region_bytes(r.region);
+         const std::size_t chunk = std::min(destination.size() - copied, data.size() - r.offset);
+         std::copy_n(data.begin() + static_cast<std::ptrdiff_t>(r.offset), chunk,
+                     destination.begin() + static_cast<std::ptrdiff_t>(copied));
+@@ -410,7 +418,7 @@
+     while (cleared < length) {
+         const std::uint32_t current = address + static_cast<std::uint32_t>(cleared);
+         const auto r = resolve(current, 1u);
+-        auto &data = region_bytes(r.region);
++        const auto data = region_bytes(r.region);
+         const std::size_t chunk = std::min(length - cleared, data.size() - r.offset);
+         std::fill_n(data.begin() + static_cast<std::ptrdiff_t>(r.offset), chunk, 0u);
+         cleared += chunk;
+@@ -426,7 +434,7 @@
+     }
+     throw Error("Unterminated guest string at " + hex32(address));
+ }
+-const std::vector<std::uint8_t> &GuestMemory::bytes() const noexcept { return bytes_; }
+-const std::vector<std::uint8_t> &GuestMemory::vram_bytes() const noexcept { return vram_; }
++std::span<const std::uint8_t> GuestMemory::bytes() const noexcept { return bytes_; }
++std::span<const std::uint8_t> GuestMemory::vram_bytes() const noexcept { return vram_; }
+ 
+ } // namespace psprecomp
+diff --git a/src/runtime.cpp b/src/runtime.cpp
+--- a/src/runtime.cpp
++++ b/src/runtime.cpp
+@@ -137,7 +137,11 @@
+     return generation == g_runtime_thread_switch_generation_fast;
+ }
+ 
+-Runtime::Runtime(std::uint32_t ram_size) : memory_(ram_size) {
++Runtime::Runtime(std::uint32_t ram_size) : memory_(ram_size) { configure(); }
++
++Runtime::Runtime(std::span<std::uint8_t> ram, std::span<std::uint8_t> vram) : memory_(ram, vram) { configure(); }
++
++void Runtime::configure() {
+     // Most commercial PSP titles use a few hundred import stubs. Seed a small
+     // binding table so first use of a late-numbered import does not reallocate
+     // in the middle of guest execution; larger profiles can still grow it.

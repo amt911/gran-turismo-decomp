@@ -5,6 +5,8 @@
 #include "gt/game/typed.hpp"
 #include "gt/memory.hpp"
 
+#include "game_window.hpp"
+
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -161,7 +163,12 @@ std::vector<gt::DecompiledFunction> &gt::decompiled_functions() {  // host/diff_
 }
 
 int main() {
+#ifdef GT_PLAIN_MEMORY
+    const gt::GameWindow window;
+    psprecomp::Runtime rt(window.ram(), window.video());
+#else
     psprecomp::Runtime rt;
+#endif
     rt.register_function(0x08900000u, &installed<&mix_entry, 0x08900000u>, "mix");
     rt.register_function(0x08900100u, &installed<&wide_entry, 0x08900100u>, "wide");
     rt.register_function(0x08900200u, &installed<&factorial_entry, 0x08900200u>, "factorial");

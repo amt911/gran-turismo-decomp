@@ -14,9 +14,10 @@
 // typed and untyped code live together; to see an object as another struct write `pointer_cast<Other>(p)`.
 //
 // The declaration has two forms. Checked (the default): each access goes through GuestMemory, like `word(game, address)`; the gate and the
-// comparisons use it. Plain (GT_PLAIN_MEMORY): a C++ struct laid over the memory, with one check for each pointer followed. It needs
-// -fno-strict-aliasing (untyped code reads the same bytes), and stores do not reach the write watch of the comparisons. A pointer to no
-// memory stops the program when it is read or written, not before, as in the checked form.
+// comparisons use it. Plain (GT_PLAIN_MEMORY): a C++ struct at its address, which is an address of this program too (gt/game_memory.hpp). It needs
+// -fno-strict-aliasing (untyped code reads the same bytes) and -fno-delete-null-pointer-checks (the game works out the address of a field of a
+// null pointer), and stores do not reach the write watch of the comparisons. A pointer to no memory stops the program when it is read or
+// written, not before, as in the checked form.
 //
 // In the checked form a field is a reference to memory, not its value: `auto x = p->load;` does not compile, write the type.
 #pragma once
@@ -289,34 +290,10 @@ static_assert(std::endian::native == std::endian::little, "the plain form reads 
 
 namespace detail {
 
-inline constexpr u32 kRamAt = 0x08000000u;
-inline u8 *ram = nullptr;
-inline u32 ram_bytes = 0u;
-
-// Where an address without memory lands: `nowhere + address`, in a space of 4 GB that is reserved and has no memory. The game works out
-// such addresses (`address_of(list->first)` of an empty list is 0) without reading them; a read or a write there stops the program.
-inline constexpr std::uint64_t kNowhereBytes = 0x100000000u + 0x1000000u;  // every address, and a field after the last one
-inline u8 *nowhere = nullptr;
-u8 *reserve_nowhere();  // host/typed_memory.cpp
-
-// The host address of an object of `bytes` bytes. Everything outside the main memory is rare: video memory, or no memory at all.
-[[gnu::noinline, gnu::cold]] inline u8 *host_elsewhere(u32 address, u32 bytes) {
-    if (u8 *found = memory->raw_pointer(address, bytes)) return found;
-    if (u8 *found = memory->raw_pointer(address, 1u)) return found;  // near the end of the memory, and smaller than its struct
-    return nowhere + address;
-}
-[[gnu::noinline, gnu::cold]] inline u32 address_elsewhere(const u8 *at) {
-    if (at >= nowhere && at < nowhere + kNowhereBytes) return static_cast<u32>(at - nowhere);
-    const auto &video = memory->vram_bytes();
-    if (at >= video.data() && at < video.data() + video.size()) return 0x04000000u + static_cast<u32>(at - video.data());
-    return kRamAt + static_cast<u32>(at - ram);  // after the end of the memory
-}
 template <typename T>
 T *host(u32 address) {
     static_assert(sizeof(T) == bytes_of<T>, "a struct whose fields do not add up to its size");
-    const u32 offset = (address & 0x1FFFFFFFu) - kRamAt;
-    if (offset <= ram_bytes - bytes_of<T>) [[likely]] return reinterpret_cast<T *>(ram + offset);
-    return reinterpret_cast<T *>(host_elsewhere(address, bytes_of<T>));
+    return reinterpret_cast<T *>(place(address));
 }
 
 // What is before a field. Of no bytes it is empty, and two empty objects of one type may not share an address: each struct has its own type.
@@ -343,10 +320,19 @@ struct Bits {
 }  // namespace detail
 
 inline void use_memory(psprecomp::GuestMemory &memory) {
+    constexpr u32 kRam = 0x08000000u, kVideo = 0x04000000u;
+    const auto ram = reinterpret_cast<std::uintptr_t>(memory.raw_pointer(kRam, 1u)), video = reinterpret_cast<std::uintptr_t>(memory.raw_pointer(kVideo, 1u));
+#ifdef GT_POINTER_BASE
+    const std::uintptr_t window = ram - kRam;
+#else
+    constexpr std::uintptr_t window = 0u;
+#endif
+    if (ram != window + kRam || video != window + kVideo)
+        throw std::runtime_error("the game's memory is not at its addresses: the runtime needs the memory of a gt::GameWindow");
     detail::memory = &memory;
-    detail::ram_bytes = static_cast<u32>(memory.bytes().size());
-    detail::ram = memory.raw_pointer(detail::kRamAt, 1u);
-    if (detail::nowhere == nullptr) detail::nowhere = detail::reserve_nowhere();
+#ifdef GT_POINTER_BASE
+    detail::window = window;
+#endif
 }
 
 template <typename T>
@@ -388,9 +374,7 @@ struct Ptr {
 
 template <typename T>
 Ptr<T> address_of(const T &object) {
-    const u8 *at = reinterpret_cast<const u8 *>(&object);
-    if (at >= detail::ram && at < detail::ram + detail::ram_bytes) [[likely]] return detail::kRamAt + static_cast<u32>(at - detail::ram);
-    return detail::address_elsewhere(at);
+    return static_cast<u32>(reinterpret_cast<std::uintptr_t>(&object) - detail::window);
 }
 
 inline detail::Bits bits(float &field) { return detail::Bits{&field}; }

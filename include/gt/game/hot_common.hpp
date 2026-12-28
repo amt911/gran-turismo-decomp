@@ -2,6 +2,7 @@
 // multiply, plus the addresses of the graphics library's state (.bss) that the display-list writers touch.
 #pragma once
 
+#include "gt/game_memory.hpp"
 #include "guest_call.hpp"
 #include "psprecomp/runtime.hpp"
 
@@ -49,11 +50,11 @@ inline constexpr std::uint32_t kGuListPointer = kGuState + 0x5Cu;
 inline constexpr std::uint32_t kGuCommandBlock = 0x08D6D0E0u;
 inline constexpr std::uint32_t kGuBlock2 = 0x08D6DE70u;
 
-inline std::uint32_t word(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load32(address); }
-inline void put(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store32(address, value); }
-inline float float_at(psprecomp::Runtime &rt, std::uint32_t address) { return std::bit_cast<float>(rt.memory().load32(address)); }
+inline std::uint32_t word(psprecomp::Runtime &rt, std::uint32_t address) { return gt::detail::by_address(rt).load32(address); }
+inline void put(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { gt::detail::by_address(rt).store32(address, value); }
+inline float float_at(psprecomp::Runtime &rt, std::uint32_t address) { return std::bit_cast<float>(gt::detail::by_address(rt).load32(address)); }
 inline void put_float(psprecomp::Runtime &rt, std::uint32_t address, float value) {
-    rt.memory().store32(address, std::bit_cast<std::uint32_t>(value));
+    gt::detail::by_address(rt).store32(address, std::bit_cast<std::uint32_t>(value));
 }
 
 // The FPU's multiply: inf * 0 is the PSP's default NaN (0x7FC00000), not the host's (0xFFC00000).
