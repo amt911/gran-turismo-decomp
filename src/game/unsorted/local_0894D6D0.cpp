@@ -46,7 +46,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // +0x7C0 after func_0894CF40(self, key)): the three floats at +0..+8, +0x30 / +0x34 = -1 and the 9 words at +0xC..+0x2C
 // copied. Then func_0894CFD8(self, key) = u is reset: words +0, +4, +0x14..+0x1C = 0, floats +8 = 1.0, words +0xC, +0x10 = 0
 // and four 0x24-byte entries from +0x20 (zeros, 1.0 at +4 and +0x10, bytes +0x20 / +0x21 = 0).
-GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, Ptr<Object_088921E0_3> key, u32 source)) {
+GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, u32 key, u32 source)) {
     const Frame original_frame(game, 0x30u);
     const Ptr<Object_0894D6D0_head> head = func_0894CFB8(game, self, key);
     const u32 target = func_0894CF98(game, self, key);

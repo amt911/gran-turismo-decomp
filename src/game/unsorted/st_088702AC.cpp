@@ -143,7 +143,7 @@ GT_FUNCTION(0x08873EA0u, func_08873EA0, Void, (Game &game, Ptr<Object_08873EA0> 
 
 // Object method (a0 = object): formats a temporary string, finds the record for it under 0x08CA0088 when the parsed
 // count at frame +0x10 is positive, converts it and passes it on with the parsed value; releases the temporary.
-GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(8u);
     func_08AB85F0(game, text, a1);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Object method (a0 = object): formats a temporary string with the parsed floats, adds a record when the parsed
 // count at frame +0x18 is at least 3 and calls the node's setter; releases the temporary.
-GT_FUNCTION(0x08879720u, func_08879720, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08879720u, func_08879720, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(0x10u);
     func_08AB85F0(game, text, a1);

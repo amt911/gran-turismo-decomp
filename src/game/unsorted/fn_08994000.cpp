@@ -666,7 +666,7 @@ GT_FUNCTION(0x08996250u, func_08996250, Word, (Game &game, u32 object, Ptr<Objec
     Frame frame(game, 0x20u);
     const u32 pair_value = frame.at(4u);
     func_08B20920(game, pair_value, 0x08C8C1C4u);
-    const Ptr<u8> value = func_08B20968(game, pair_value, source->f120);
+    const u32 value = func_08B20968(game, pair_value, source->f120);
     func_08B85EB8(game, object, value, frame.at(0u));
     return object;
 }

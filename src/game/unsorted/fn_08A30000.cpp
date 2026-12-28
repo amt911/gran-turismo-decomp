@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A3013Cu, MPDINetwork_getAdHocMatchingMemberList, Word, (Game &ga
         const u32 name_member = func_08A6BBE8(game, entry, 0x08CAC7C4u);
         const Ptr<Object_08A3013C_text> text = base + 0x10u;
         const Ptr<Object_08808608> name_value = base + 0x14u;
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(text), address_of(record->f10), base + 1u);
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(text), record + 0x10u, base + 1u);
         func_08A6D2D4(game, name_value, pointer_cast<Object_08808608>(text));
         if (name_member != name_value) gt_core_holder_reset(game, name_member, name_value->f0[0u]);
         gt_core_holder_destroy(game, name_value);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08A30F24u, MNetworkInterface_getProxy, Word, (Game &game, u32 scop
         const Ptr<Object_08A30F24_record> record = word(game, frame.at(0x2C));
         const u32 flag_again = u8_at(game, frame.at(4));
         const u32 second_member = record->f14 + 4u;
-        const Ptr<u8> text = flag_again != 0u ? frame.at(0x30) : 0x08C8E67Cu;
+        const u32 text = flag_again != 0u ? frame.at(0x30) : 0x08C8E67Cu;
         assign(second_member, 0x20u, [&] {
             func_08B85EB8(game, frame.at(0x1C), text, frame.at(3));
             func_08A6D2D4(game, frame.at(0x20), frame.at(0x1C));
@@ -750,7 +750,7 @@ GT_FUNCTION(0x08A32AE4u, func_08A32AE4, Word, (Game &game, u32 out)) {
 
 // Fills a set from a list of key/value name pairs (0-terminated), then appends the finished entry to the vector at self+0x408
 // and marks self ready.
-GT_FUNCTION(0x08A32D14u, func_08A32D14, Word, (Game &game, Ptr<Object_08A32D14> self, Ptr<u8> name, u32 pairs)) {
+GT_FUNCTION(0x08A32D14u, func_08A32D14, Word, (Game &game, Ptr<Object_08A32D14> self, u32 name, u32 pairs)) {
     Frame frame(game, 0x60);
     const u32 sp = frame.at(0);
     const Ptr<Object_08A32D14_list> list = address_of(self->f408);
@@ -1039,7 +1039,7 @@ GT_FUNCTION(0x08A33850u, func_08A33850, Void, (Game &game, u32 self, Ptr<Object_
     Frame frame(game, 0xC0u);
     const u32 flag_slot = frame.at(0x11u);
     const u32 cursor = frame.at(0x12u);
-    const Ptr<u8> text = 0x08C8E69Cu;
+    const u32 text = 0x08C8E69Cu;
     const u64 both = func_08B1B668(game, address_of(record->f14));
     const u32 combined = static_cast<u32>(both) | static_cast<u32>(both >> 32);
     if (combined == 0u) {

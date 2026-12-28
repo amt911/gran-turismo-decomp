@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A580A4u, func_08A580A4, Word, (Game &game, Ptr<Object_08A54104_1
         Frame frame(game, 0x10u);
         const u32 limit = call_virtual(game, self, 0xD8u, {self}).v0;
         if (count < limit) {
-            const Ptr<u8> slot = self->f14.f8;
+            const u32 slot = self->f14.f8;
             if (slot != 0u) {
                 result = slot + count;
             } else {

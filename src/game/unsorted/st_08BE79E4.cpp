@@ -183,12 +183,12 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
 }
 
 // Adds to a0 an item (vtable 0x08CCDC00) named by the text a1, holding the pairs at a2, a3 and t0.
-GT_FUNCTION(0x08BEA244u, func_08BEA244, Void, (Game &game, u32 self, Ptr<u8> text, u32 pair, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08BEA244u, func_08BEA244, Void, (Game &game, u32 self, u32 text, u32 pair, u32 third, u32 fourth)) {
     add_bound_item_149(game, self, text, pair, third, fourth, 0x08CCDC00u);
 }
 
 // Adds to a0 an item (vtable 0x08CCDA98) named by the text a1, holding the pairs at a2, a3 and t0.
-GT_FUNCTION(0x08BEA53Cu, func_08BEA53C, Void, (Game &game, u32 self, Ptr<u8> text, u32 pair, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08BEA53Cu, func_08BEA53C, Void, (Game &game, u32 self, u32 text, u32 pair, u32 third, u32 fourth)) {
     add_bound_item_149(game, self, text, pair, third, fourth, 0x08CCDA98u);
 }
 

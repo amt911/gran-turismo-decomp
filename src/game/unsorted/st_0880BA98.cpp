@@ -97,11 +97,11 @@ GT_FUNCTION(0x0880BFC8u, func_0880BFC8, Word, (Game &game, Ptr<Object_0880BFC8> 
 
 // Looks up `text` (a leading '/' skipped) from the object at self+4, copies the found data to `out`, at most `limit`
 // bytes when `limit` is not negative, and returns the number of bytes copied.
-GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<u8> text, Ptr<Object_0880D054_2> out, u32 limit)) {
+GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<s8> text, Ptr<Object_0880D054_2> out, u32 limit)) {
     Frame frame(game, 0x30u);
-    const u32 skip = s8(*text) == '/' ? 1u : 0u;
+    const u32 skip = *text == '/' ? 1u : 0u;
     const Ptr<Object_0880BEB0_1> base = self->f4;
-    func_08B85EB8(game, frame.at(4u), address_of(text[skip]), frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text + skip, frame.at(1u));
     const Ptr<u8> data = func_089A3348(game, base, frame.at(4u), frame.at(2u), frame.at(8u));
 
     // Releases the temporary string: its header is 0xC below the characters, the use count 4 below; the empty one is static.

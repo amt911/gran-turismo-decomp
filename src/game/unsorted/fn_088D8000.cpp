@@ -361,7 +361,7 @@ GT_FUNCTION(0x088DA6E0u, func_088DA6E0, Word, (Game &game, Ptr<Object_088DA6E0> 
     return func_088E8078(game, a0->fC0 + i * 0x2F8u, 0u);
 }
 
-GT_FUNCTION(0x088DA704u, func_088DA704, Void, (Game &game, Ptr<Object_08865F04_2> a0, Ptr<Object_088921E0_3> i)) {
+GT_FUNCTION(0x088DA704u, func_088DA704, Void, (Game &game, Ptr<Object_08865F04_2> a0, u32 i)) {
     func_088E8078(game, address_of(a0->fC0->f0[i]), 1u);
 }
 
@@ -372,7 +372,7 @@ GT_FUNCTION(0x088DA728u, func_088DA728, Word, (Game &game, Ptr<Object_088DA728> 
 
 // func_088DA74C / func_088DA704(this, i) -> func_088E80C0 (entry, 0) / func_088E8078 (entry, 1) for entry
 // i of the table at +0xC0.
-GT_FUNCTION(0x088DA74Cu, func_088DA74C, Void, (Game &game, Ptr<Object_08865F04_2> a0, Ptr<Object_088921E0_3> i)) {
+GT_FUNCTION(0x088DA74Cu, func_088DA74C, Void, (Game &game, Ptr<Object_08865F04_2> a0, u32 i)) {
     func_088E80C0(game, address_of(a0->fC0->f0[i]), 0u);
 }
 
@@ -393,7 +393,7 @@ GT_FUNCTION(0x088DA788u, func_088DA788, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // func_088DA7AC(a0, a1, a2, a3): func_088D06AC(func_088DA788(a0, a1, a2, a3), a2, the low byte of a3).
-GT_FUNCTION(0x088DA7ACu, func_088DA7AC, Void, (Game &game, Ptr<Object_08865F04_2> a0, Ptr<Object_088921E0_3> a1, u32 keep, u32 a3)) {
+GT_FUNCTION(0x088DA7ACu, func_088DA7AC, Void, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1, u32 keep, u32 a3)) {
     const u32 low = a3 & 0xFFu;
     Ptr<Object_0888C228_1> result = 0u;
     {

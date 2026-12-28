@@ -91,7 +91,7 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
     put(game, frame.at(0x40u), packed);
     func_08A813F4(game, result_string);
     Ptr<Object_08818C38_target> target = word(game, result_string);
-    const auto append = [&](Ptr<u8> name, u32 name_at, u32 text_at, u32 flag_at, u32 number_at, const auto &number, u32 release_at) {
+    const auto append = [&](u32 name, u32 name_at, u32 text_at, u32 flag_at, u32 number_at, const auto &number, u32 release_at) {
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08818C38_table> table = target->f0;
         const u32 name_string = frame.at(name_at);

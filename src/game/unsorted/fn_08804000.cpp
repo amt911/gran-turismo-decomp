@@ -28,7 +28,7 @@ using namespace structured;
 
 // The main thread: splits the argument block (`size` bytes of strings at `block`) into argv, sets up the C library's per-thread data
 // and the constructors, runs main and exits with its result. Returns 1 only when the per-thread data cannot be registered.
-GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, Ptr<u8> block)) {
+GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, u32 block)) {
     Frame frame(game, 0x3F0u);
     const u32 argv = frame.at(0u);
     const u32 reent = frame.at(0x50u);
@@ -37,12 +37,12 @@ GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, Ptr<u8> blo
 
     u32 argc = 0u;
     if (static_cast<s32>(size) > 0) {
-        Ptr<u8> text = block;
+        u32 text = block;
         do {
             put(game, argv + argc * 4u, text);
             const u32 length = gt_libc_strlen(game, text);
             ++argc;
-            text = address_of(text[length + 1u]);
+            text = text + length + 1u;
         } while (static_cast<s32>(argc) < 20 && static_cast<s32>(text - block) < static_cast<s32>(size));
     }
     put(game, argv + argc * 4u, 0u);
@@ -295,14 +295,14 @@ GT_FUNCTION(0x0880522Cu, func_0880522C, Word, (Game &game)) {
 GT_FUNCTION(0x08805238u, func_08805238, Void, (Game &game)) {
     const Frame frame(game, 0x20u);
     const Ptr<Object_08805238_code> code = func_08B49634(game, word(game, 0x08D69524u));
-    const u32 length = gt_libc_strlen(game, address_of(code->f0));
+    const u32 length = gt_libc_strlen(game, code);
     if (static_cast<s32>(length) < 2) return;
     Ptr<u32> source = 0x08CDC5C8u;
     Ptr<u32> next = 0x08CDC5B8u;
     for (Ptr<Object_08805238_text> text = word(game, 0x08CDC5B4u); text != 0u; text = *next, ++next) {
         func_08B7C830(game, address_of(text->f0), *source, 0x40u);
         ++source;
-        if (static_cast<s32>(gt_libc_strlen(game, address_of(text->f0))) < 0x16) continue;
+        if (static_cast<s32>(gt_libc_strlen(game, text)) < 0x16) continue;
         if (text->f13 != 0x58u || text->f14 != 0x58u) continue;
         text->f13 = code->f0;
         text->f14 = code->f1;
@@ -321,7 +321,7 @@ GT_FUNCTION(0x088053D4u, func_088053D4, Word, (Game &game, u32 initialize, u32 p
 }
 
 // Unless busy, converts the argument to a string and passes it to the global object.
-GT_FUNCTION(0x08805444u, func_08805444, Void, (Game &game, Ptr<u8> self)) {
+GT_FUNCTION(0x08805444u, func_08805444, Void, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     const u32 busy = func_08B1A844(game);
     if (busy != 0u) return;

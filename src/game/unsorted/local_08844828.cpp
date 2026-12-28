@@ -142,12 +142,12 @@ GT_FUNCTION(0x0884DA48u, MCarDriverParameter_deepCopy, Void, (Game &game, u32, u
     convert_pair(game, second_argument, count, third_argument, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08897470u);
 }
 
-GT_FUNCTION(0x08879354u, func_08879354, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08879354u, func_08879354, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     apply_text(game, self, a1, 0x088753A0u);
 }
 
 // Reads a string temporary, sums its lengths and applies 0x088758FC to self (the apply_text family).
-GT_FUNCTION(0x088795B4u, func_088795B4, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x088795B4u, func_088795B4, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     apply_text(game, self, a1, 0x088758FCu);
 }
 

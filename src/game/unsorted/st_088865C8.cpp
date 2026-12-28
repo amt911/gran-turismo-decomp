@@ -110,7 +110,7 @@ using namespace structured;
 using namespace st_088865C8;
 
 // Forwards to 0x08886B00 with the words at +0xC and +8 of the object in a0, and a1 as third argument.
-GT_FUNCTION(0x08886DE0u, func_08886DE0, Void, (Game &game, Ptr<Object_0886AAA4_1> object, Ptr<u8> value)) {
+GT_FUNCTION(0x08886DE0u, func_08886DE0, Void, (Game &game, Ptr<Object_0886AAA4_1> object, u32 value)) {
     Frame frame(game, 0x10u);
     func_08886B00(game, pointer_cast<Object_088737EC>(object->fC), object->f8, value);
 }

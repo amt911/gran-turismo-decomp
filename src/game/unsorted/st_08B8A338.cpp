@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> 
 
 // Makes a 0x18-byte object (vtable 0x08CBEB68, +0x14 = a3), wraps it in a smart pointer on the frame, hands that to
 // 0x08A7C5C8(a0, pointer) and destroys the pointer.
-GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> owner, Ptr<u8> a1, u32, u32 value)) {
+GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32 value)) {
     Frame frame(game, 0x30u);
     const u32 name = frame.at(8u);
     const u32 holder = frame.at(4u);

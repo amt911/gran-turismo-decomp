@@ -49,12 +49,12 @@ GT_FUNCTION(0x0885C1D0u, func_0885C1D0, Void, (Game &game, Ptr<Object_0885C1D0> 
 
 // 0x0885C1FC (a0, a1 = index, a2 = base): v0 = the byte at a2 + word(word(a0)) + a1 * 392 + 0x40. The index arithmetic is
 // the original's (`sll` by 6 and 3, `subu` -> 56, `sll` by 3, `subu` -> 392), all unsigned.
-GT_FUNCTION(0x0885C1FCu, RaceOperator_check_valid_driver, Word, (Game &game, Ptr<Object_0885C1FC> a0, u32 a1, Ptr<Object_0885C1FC_2> base)) {
+GT_FUNCTION(0x0885C1FCu, RaceOperator_check_valid_driver, Word, (Game &game, Ptr<Object_0885C1FC> a0, u32 a1, u32 base)) {
     const Ptr<Object_0885C1FC_table> table = a0->f0;
     const u32 times56 = (a1 << 6) - (a1 << 3);
     const u32 first = table->f0;
     const u32 offset = (times56 << 3) - times56 + first;
-    return base->f40[offset];
+    return u8_at(game, base + offset + 0x40u);
 }
 
 GT_FUNCTION(0x0885C2B4u, func_0885C2B4, Word, (Game &game, Ptr<Object_0885C2B4> self)) {

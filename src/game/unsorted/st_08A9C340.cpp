@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A9CEFCu, func_08A9CEFC, Void, (Game &game, Ptr<Object_08A9CEFC> 
 }
 
 // Fills `out` with a value looked up for `input` (the global handle 0x08CF6ED8 when `input` is null). Returns `out`.
-GT_FUNCTION(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> out, Ptr<u8> input)) {
+GT_FUNCTION(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> out, u32 input)) {
     Frame frame(game, 0x30u);
     if (input == 0u) {
         func_08A76AAC(game, out, 0x08CF6ED8u);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> 
 }
 
 // Looks up the number named by `source` and writes it as a float to *out. Returns 1 when it was written, else 0.
-GT_FUNCTION(0x08AA027Cu, func_08AA027C, Void, (Game &game, Ptr<float> out, Ptr<u8> source)) {
+GT_FUNCTION(0x08AA027Cu, func_08AA027C, Void, (Game &game, Ptr<float> out, u32 source)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(8u);
     func_08B85EB8(game, text, source, frame.at(1u));

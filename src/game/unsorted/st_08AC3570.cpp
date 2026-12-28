@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AC381Cu, func_08AC381C, Void, (Game &game, Ptr<Object_08AC2D10> 
 
 // Appends to `output` (limit `limit`) the name 0x08AC39B0 reads from this+0x9DC into the stack (under the lock at
 // this+0xB68), when it ends with 0x08CB46FC and fits with the text at this+0xC12; returns 1 when it did, 0 otherwise.
-GT_FUNCTION(0x08AC3A98u, func_08AC3A98, Word, (Game &game, Ptr<Object_08AC30B4> self, Ptr<u8> output, s32 limit)) {
+GT_FUNCTION(0x08AC3A98u, func_08AC3A98, Word, (Game &game, Ptr<Object_08AC30B4> self, u32 output, s32 limit)) {
     const u32 lock = self + 0xB68u;
     Frame frame(game, 0x120u);
     if (signed_of(self->fC98) < 0) {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AC3A98u, func_08AC3A98, Word, (Game &game, Ptr<Object_08AC30B4> 
     u32 result = 0u;
     if (signed_of(length) >= 5) {
         if (static_cast<u32>(func_08B7B8C4(game, frame.at(0u) + length - 4u, 0x08CB46FCu)) == 0u) {
-            const Ptr<u8> text = address_of(self->fC12);
+            const u32 text = self + 0xC12u;
             const u32 total = length + gt_libc_strlen(game, text);
             if (signed_of(total) < limit) {
                 func_08B7BB6C(game, output, text);

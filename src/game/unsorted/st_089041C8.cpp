@@ -21,7 +21,7 @@ GT_FUNCTION(0x089041C8u, func_089041C8, Word,
     if (level < 0) {
         return func_08903B30(game, tree, context, pointer_cast<Vector3>(start), pointer_cast<Vector3>(finish), lane);
     }
-    const u32 split_byte = tree->f80[index];
+    const u32 split_byte = u8_at(game, tree->f80 + index);
     const u32 axis = split_byte >> 6;
     const float weight = (static_cast<float>(split_byte & 0x3Fu) + 0.5f) * 0.015625f;
     const float low_value = box[axis];

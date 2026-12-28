@@ -439,7 +439,7 @@ GT_FUNCTION(0x08836844u, func_08836844, Void, (Game &game, u32, u32 version, Ptr
     func_08A76AA0(game, field);
 
     // Looks `name` up under the node of `parent` into `child`; true when it is there.
-    const auto find = [&](Ptr<Object_08836844_parent_find> parent, u32 child, Ptr<Object_08808608> key, Ptr<u8> name) {
+    const auto find = [&](Ptr<Object_08836844_parent_find> parent, u32 child, Ptr<Object_08808608> key, u32 name) {
         const u32 owner = parent->f0;
         require(owner);
         func_08A69B3C(game, pointer_cast<Object_08A69B3C>(key), name);

@@ -76,7 +76,7 @@ GT_FUNCTION(0x08904530u, func_08904530, Word, (Game &game, Ptr<Object_08904530> 
         put(game, sp + 0x34u, high2);
 
         while (level >= 0) {
-            const u32 packed = self->f80[node];
+            const u32 packed = u8_at(game, self->f80 + node);
             const float steps = static_cast<float>(static_cast<s32>(packed & 0x3Fu));
             const u32 axis = (packed >> 6) << 2;
             const float high = float_at(game, sp + axis + 0x2Cu);

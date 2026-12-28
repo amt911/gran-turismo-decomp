@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 a0)) {
         u32 index = 0u;
         do {
             const u32 elements = word(game, word(game, list) + 0x14u);
-            const Ptr<u8> name = names[index];
+            const u32 name = names[index];
             const u32 destination = elements + index * 4u;
             func_08B85EB8(game, text, name, parser_scratch);
             func_08A6D2D4(game, item, text);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             func_08A6BA44(game, record);
             const u32 name_field = func_08A6BBE8(game, record, 0x08CAF034u);
             const u32 name_text = frame.at(0x38u);
-            func_08B85EB8(game, name_text, address_of(entry->fC), frame.at(0x0Au));
+            func_08B85EB8(game, name_text, entry + 0x0Cu, frame.at(0x0Au));
             const u32 name = frame.at(0x3Cu);
             func_08A6D2D4(game, name, name_text);
             if (name_field != name) gt_core_holder_reset(game, name_field, word(game, name));

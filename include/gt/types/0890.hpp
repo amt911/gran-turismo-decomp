@@ -355,7 +355,7 @@ GT_STRUCT(Object_08903350, 0x94) {
     GT_MEMBER(Ptr<Vector3>, f74, 0x74);
     GT_MEMBER(Ptr<Object_08903B30_record>, f78, 0x78);
     GT_MEMBER(Ptr<Object_08903B30_cell>, f7C, 0x7c);
-    GT_MEMBER(Ptr<u8>, f80, 0x80);
+    GT_MEMBER(u32, f80, 0x80);
     GT_MEMBER(Ptr<Object_0890379C_next>, f84, 0x84);
     GT_MEMBER(Ptr<u16>, f8C, 0x8c);
     GT_MEMBER(u32, f90, 0x90);
@@ -424,7 +424,7 @@ GT_STRUCT(Object_089041C8_child_low, 0x10) {
 GT_STRUCT(Object_08904530, 0x84) {
     GT_STRUCT_BEGIN(Object_08904530, 0x84)
     GT_MEMBER(u16, f4C, 0x4c);
-    GT_MEMBER(Ptr<u8>, f80, 0x80);
+    GT_MEMBER(u32, f80, 0x80);
 };
 
 GT_STRUCT(Object_08904530_2, 0x18) {

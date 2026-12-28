@@ -35,7 +35,7 @@ GT_FUNCTION(0x08854000u, func_08854000, Void, (Game &game, Ptr<Object_08854000> 
     }
     Ptr<Object_08854000_1> entry = table;
     for (;;) {
-        const Ptr<u8> field4 = entry->f4;
+        const u32 field4 = entry->f4;
         const u32 field8 = entry->f8;
         if (type == 1u) {
             const Ptr<Object_0881B068> owner = self->f0;

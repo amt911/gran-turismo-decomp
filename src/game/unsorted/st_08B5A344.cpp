@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
 
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) {
         const Ptr<Object_08B5CFFC_entry> entry = source->f10 + offset;
-        const Ptr<u8> text = entry->f0;
+        const u32 text = entry->f0;
         if (text == 0u) {
             return entry;
         }
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
 
 // Compares the text (a0, a1 = its length) backwards against the string at *a2 (length at string - 0xC): answers whether
 // it matches, also checking the text byte after the compared part against the string's first byte.
-GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, Ptr<s8> text, u32 a1, Ptr<Object_08B60568_2> a2)) {
+GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 a1, Ptr<Object_08B60568_2> a2)) {
     const Ptr<s8> pattern = a2->f0;
     const u32 text_last = a1 - 1u;
     u32 remaining = word(game, pattern - 0xCu) - 1u;
@@ -152,13 +152,13 @@ GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, Ptr<s8> text, u32 a1,
     if (count != 0u) {
         u32 done = 0u;
         do {
-            match = pattern[remaining] == text[done];
+            match = pattern[remaining] == s8_at(game, text + done);
             ++done;
             --remaining;
         } while (done != count && match);
     }
 
-    const s32 next = text[count];
+    const s32 next = s8_at(game, text + count);
     if (remaining != 0u && match) {
         // The rest of the pattern must all be that byte.
         for (u32 step = 0u;; ++step) {
@@ -224,13 +224,13 @@ GT_FUNCTION(0x08B61718u, func_08B61718, Word, (Game &game, Ptr<Object_08B61528> 
 
 // Parses the text (a0) into the 8-byte value at a1 under the locale at 0x08CB5B14; on failure sets bit 2 of the state word
 // at a2. Does nothing if that bit is already set.
-GT_FUNCTION(0x08B61A80u, func_08B61A80, Void, (Game &game, Ptr<u8> text, Ptr<Object_08B61A80_1> out, Ptr<u32> state)) {
+GT_FUNCTION(0x08B61A80u, func_08B61A80, Void, (Game &game, u32 text, Ptr<Object_08B61A80_1> out, Ptr<u32> state)) {
     Frame frame(game, 0x30u);
     const u32 failed = *state & 4u;
     if (failed != 0u) {
         return;
     }
-    const Ptr<u8> current_locale = func_08B79794(game, 0u, 0u);
+    const u32 current_locale = func_08B79794(game, 0u, 0u);
     const Ptr<u8> saved_locale = func_08B7BBF4(game, current_locale);
     func_08B79794(game, 0u, 0x08CB5B14u);
     const Ptr<u32> error = func_08B77D40(game);
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08B61CDCu, func_08B61CDC, Void, (Game &game, Ptr<u8> text, Ptr<Obj
     if (failed != 0u) {
         return;
     }
-    const Ptr<u8> current_locale = func_08B79794(game, 0u, 0u);
+    const u32 current_locale = func_08B79794(game, 0u, 0u);
     const Ptr<u8> saved_locale = func_08B7BBF4(game, current_locale);
     func_08B79794(game, 0u, 0x08CB5B14u);
     const Ptr<u32> error = func_08B77D40(game);

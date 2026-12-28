@@ -32,7 +32,7 @@ GT_FUNCTION(0x089445D8u, func_089445D8, Word, (Game &game, Ptr<Car> self, u32 ki
     }
     if ((record->fB & mask) != 0u) return 0u;
     if (kind == 3u) return func_08944588(game, self) != 0u ? 1u : 0u;
-    if (kind == 2u) return record->f541 != 0 ? 1u : 0u;
+    if (kind == 2u) return record->f540[1u] != 0 ? 1u : 0u;
     return 1u;
 }
 

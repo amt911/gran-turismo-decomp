@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A7481Cu, func_08A7481C, Word, (Game &game, Ptr<Object_08A74418> 
     const u32 holder = frame.at(4u);
     func_08AAB5DC(game, builder);
     func_08AABA8C(game, builder, 0x08CB0C40u);
-    const Ptr<u8> label = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
+    const u32 label = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = func_08AABA8C(game, builder, label);
     func_08AABA8C(game, stream, 0x08CB0C50u);
     const u32 member = object->f14;

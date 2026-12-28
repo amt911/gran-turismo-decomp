@@ -22,14 +22,14 @@ using namespace structured;
 
 // 0x08AA03C0 (a0 = an object, f12 = a value): f12 goes to a local float at sp, 0x08AA027C(&local, object, f12) runs and
 // f0 is the float the callee left in that local.
-GT_FUNCTION(0x08AA03C0u, func_08AA03C0, Float, (Game &game, Ptr<u8> self, float value)) {
+GT_FUNCTION(0x08AA03C0u, func_08AA03C0, Float, (Game &game, u32 self, float value)) {
     Frame frame(game, 0x20u);
     put_float(game, frame.at(0u), value);
     func_08AA027C(game, frame.at(0u), self);
     return float_at(game, frame.at(0u));
 }
 
-GT_FUNCTION(0x08AA0668u, func_08AA0668, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
+GT_FUNCTION(0x08AA0668u, func_08AA0668, Word, (Game &game, u32 a0, u32 a1)) {
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), a1);
     if (false) {
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AA0668u, func_08AA0668, Word, (Game &game, Ptr<u8> a0, u32 a1)) 
     return word(game, frame.at(0u));
 }
 
-GT_FUNCTION(0x08AA0690u, func_08AA0690, Word, (Game &game, u32 event, Ptr<u8> name, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08AA0690u, func_08AA0690, Word, (Game &game, u32 event, u32 name, u32 argument2, u32 argument3)) {
     Frame frame(game, 0x50u);
     func_08B85EB8(game, frame.at(0x8u), name, frame.at(0x1u));
     const u32 found = func_08A69530(game, frame.at(0x8u));
@@ -72,14 +72,14 @@ GT_FUNCTION(0x08AA0690u, func_08AA0690, Word, (Game &game, u32 event, Ptr<u8> na
 }
 
 // 0x08AA0950: f12 goes to sp+0, func_08AA08B8(sp, a0, a1, a2), f0 = the slot afterwards.
-GT_FUNCTION(0x08AA0950u, func_08AA0950, Float, (Game &game, Ptr<u8> a0, u32 a1, u32 a2, float f0)) {
+GT_FUNCTION(0x08AA0950u, func_08AA0950, Float, (Game &game, u32 a0, u32 a1, u32 a2, float f0)) {
     Frame frame(game, 0x20u);
     put_float(game, frame.at(0u), f0);
     func_08AA08B8(game, frame.at(0u), a0, a1, a2);
     return float_at(game, frame.at(0u));
 }
 
-GT_FUNCTION(0x08AA0A18u, func_08AA0A18, Word, (Game &game, Ptr<u8> a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08AA0A18u, func_08AA0A18, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), a1);
     if (true) {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AA0A18u, func_08AA0A18, Word, (Game &game, Ptr<u8> a0, u32 a1, u
 }
 
 // 0x08AA0A40: a result from 0x08AA0690 on a local-prepared record, released with 0x08A5B9EC; v0 = the result.
-GT_FUNCTION(0x08AA0A40u, func_08AA0A40, Word, (Game &game, Ptr<u8> self, u32 arg1, u32 arg2)) {
+GT_FUNCTION(0x08AA0A40u, func_08AA0A40, Word, (Game &game, u32 self, u32 arg1, u32 arg2)) {
     Frame frame(game, 0x20u);
     func_08A85C88(game, frame.at(0u));
     const u32 result = func_08AA0690(game, frame.at(0u), self, arg1, arg2);

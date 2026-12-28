@@ -214,7 +214,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
             u32 matched = 0u;
             while (differ_r2282(game.rt, game.ctx, first, last) && matched < word(game, symbol_size)) {
                 const s32 character = static_cast<s8>(peek_r2282(game.rt, game.ctx, first));
-                if (character != facet->f14[matched]) break;
+                if (character != s8_at(game, facet->f14 + matched)) break;
                 advance_r2282(game.rt, game.ctx, first);
                 ++matched;
             }

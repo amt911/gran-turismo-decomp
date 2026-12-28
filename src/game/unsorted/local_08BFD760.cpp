@@ -50,7 +50,7 @@ void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 th
 
 } // namespace
 
-GT_FUNCTION(0x08BFD760u, func_08BFD760, Void, (Game &game, u32 self, Ptr<u8> text, Ptr<Object_08BFD760_2> pair_value, Ptr<Object_08BFD760_3> third, Ptr<Object_08BFD760_4> fourth)) {
+GT_FUNCTION(0x08BFD760u, func_08BFD760, Void, (Game &game, u32 self, u32 text, Ptr<Object_08BFD760_2> pair_value, Ptr<Object_08BFD760_3> third, Ptr<Object_08BFD760_4> fourth)) {
     make_holder_08BFD760(game, self, text, pair_value, third, fourth, 0x08CCEDF0u);
 }
 

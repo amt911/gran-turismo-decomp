@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BED6FCu, func_08BED6FC, Word, (Game &game, Ptr<Object_08BE5A78> 
 
 // Makes a 0x18-byte object (vtable 0x08CCE118, +0x14 = the fifth argument), wraps it in a counted pointer and hands that to
 // 0x08A7C5C8 for `owner`.
-GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> owner, Ptr<u8> a1, u32, u32, u32 value)) {
+GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32, u32 value)) {
     Frame frame(game, 0x30u);
     const u32 record = frame.at(8u);
     func_08A69B3C(game, record, a1);

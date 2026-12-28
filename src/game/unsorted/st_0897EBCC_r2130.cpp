@@ -53,7 +53,7 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> 
     }
     u32 lines = 0u;
     const u32 index = reader->f224.f0;
-    const Ptr<Object_0898DC1C_first> limit = reader->f220.f0;
+    const u32 limit = reader->f220.f0;
     put8(game, buffer + length, 0u);
     put(game, slot_index, 0xFFFFFFFFu);
     if (index != limit) {

@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A74FB4u, func_08A74FB4, Word, (Game &game, Ptr<Object_08A74E6C> 
     const u32 text = frame.at(4u);
     func_08AAB5DC(game, text);
     const u32 stream = func_08AABA8C(game, text, 0x08CB0CF8u);
-    const Ptr<u8> name = func_08A5D454(game, source);
+    const u32 name = func_08A5D454(game, source);
     const u32 after_name = func_08AABA8C(game, stream, name);
     func_08AABA8C(game, after_name, 0x08CB0D0Cu);
     const Ptr<Object_08808608> characters = func_08AAB540(game, text);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08A7B770u, func_08A7B770, Word, (Game &game, Ptr<Object_08A7B42C> 
     const u32 member_text = frame.at(4u);
     func_08AAB5DC(game, text);
     func_08AABA8C(game, text, 0x08CB12E0u);
-    const Ptr<u8> name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
+    const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = func_08AABA8C(game, text, name);
     func_08AABA8C(game, stream, 0x08CB12F0u);
     const u32 member = object->f14;

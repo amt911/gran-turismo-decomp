@@ -1922,7 +1922,7 @@ GT_STRUCT(Object_08BBF9B8_vector, 0xc) {
 
 GT_STRUCT(Object_08BBFAAC_inner, 0x8) {
     GT_STRUCT_BEGIN(Object_08BBFAAC_inner, 0x8)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(Ptr<Object_088B0AA0>, f0, 0x0);
     GT_MEMBER(u32, f4, 0x4);
 };
 

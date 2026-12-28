@@ -72,7 +72,7 @@ GT_FUNCTION(0x089E1674u, func_089E1674, Word, (Game &game, u32 self, Ptr<Object_
     Frame frame(game, 0x20u);
     const u32 scratch = frame.at(4u);
     func_08B20920(game, scratch, 0x08C8D41Cu);
-    const Ptr<u8> value = func_08B20968(game, scratch, bit_field(record->f1B0, 9u, 1u));
+    const u32 value = func_08B20968(game, scratch, bit_field(record->f1B0, 9u, 1u));
     func_08B85EB8(game, self, value, frame.at(0u));
     return self;
 }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089E16E0u, func_089E16E0, Word, (Game &game, u32 self, Ptr<Object_
     Frame frame(game, 0x20u);
     const u32 scratch = frame.at(4u);
     func_08B20920(game, scratch, 0x08C8D42Cu);
-    const Ptr<u8> value = func_08B20968(game, scratch, bit_field(record->f1B0, 8u, 1u));
+    const u32 value = func_08B20968(game, scratch, bit_field(record->f1B0, 8u, 1u));
     func_08B85EB8(game, self, value, frame.at(0u));
     return self;
 }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089E174Cu, func_089E174C, Word, (Game &game, u32 self, Ptr<Object_
     Frame frame(game, 0x20u);
     const u32 scratch = frame.at(4u);
     func_08B20920(game, scratch, 0x08C8D42Cu);
-    const Ptr<u8> value = func_08B20968(game, scratch, bit_field(record->f1B0, 7u, 1u));
+    const u32 value = func_08B20968(game, scratch, bit_field(record->f1B0, 7u, 1u));
     func_08B85EB8(game, self, value, frame.at(0u));
     return self;
 }

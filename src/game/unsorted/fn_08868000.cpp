@@ -21,12 +21,12 @@ namespace gt::game {
 using namespace structured;
 
 // func_08869220(object = a0, b = a1): the tail jump func_0886A464(object + 0x1B0, b, 1, 0).
-GT_FUNCTION(0x08869220u, func_08869220, Void, (Game &game, Ptr<Object_08869220> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08869220u, func_08869220, Void, (Game &game, Ptr<Object_08869220> a0, u32 a1)) {
     func_0886A464(game, address_of(a0->f1B0), a1, 1u, 0u);
 }
 
 // 0x08869230: tail call 0x0886A074(a0 + 0x1B0, a1, 1).
-GT_FUNCTION(0x08869230u, func_08869230, Void, (Game &game, Ptr<Object_08869230> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08869230u, func_08869230, Void, (Game &game, Ptr<Object_08869230> a0, u32 a1)) {
     func_0886A074(game, address_of(a0->f1B0), a1, 1u);
 }
 

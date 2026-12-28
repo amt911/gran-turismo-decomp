@@ -279,7 +279,7 @@ GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 a0, u32
     func_0893600C(game, query);
     const u64 key = func_0883B848(game, owner);
     func_08935B10(game, query, 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
-    const Ptr<u8> characters = func_08936184(game, query);
+    const u32 characters = func_08936184(game, query);
     func_08B85EB8(game, text, characters, frame.at(1u));
     func_08A6D2D4(game, made_holder, text);
     if (destination != made_holder) gt_core_holder_reset(game, destination, word(game, made_holder));

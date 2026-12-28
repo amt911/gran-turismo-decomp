@@ -528,11 +528,11 @@ GT_DECLARE(0x08A9E880u, func_08A9E880, Word, (Game &game, Ptr<Object_08A9E880> c
 GT_DECLARE(0x08A9E8D8u, func_08A9E8D8, Word, (Game &game, Ptr<Object_08A9E8D8> self), (game, self))
 GT_DECLARE(0x08A9E8E8u, func_08A9E8E8, Word, (Game &game, u32 stream, Ptr<Object_08838DA8_1> format), (game, stream, format))
 GT_DECLARE(0x08A9F9CCu, func_08A9F9CC, DoubleWord, (Game &game, Ptr<Object_08838DA8_1> text, Ptr<u32> end), (game, text, end))
-GT_DECLARE(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> out, Ptr<u8> input), (game, out, input))
+GT_DECLARE(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> out, u32 input), (game, out, input))
 GT_DECLARE(0x08A9FB90u, func_08A9FB90, Word, (Game &game, Ptr<Object_08838DA8_1> text, Ptr<u32> out), (game, text, out))
 GT_DECLARE(0x08A9FCD8u, func_08A9FCD8, Word, (Game &game, Ptr<Object_08838DA8_1> text, Ptr<u32> end), (game, text, end))
-GT_DECLARE(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, Ptr<u8> argument_value), (game, self, argument_value))
-GT_DECLARE(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, Ptr<u8> arg), (game, out, arg))
-GT_DECLARE(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, Ptr<u8> name), (game, self, value, name))
+GT_DECLARE(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, u32 argument_value), (game, self, argument_value))
+GT_DECLARE(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, u32 arg), (game, out, arg))
+GT_DECLARE(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, u32 name), (game, self, value, name))
 
 } // namespace gt::game

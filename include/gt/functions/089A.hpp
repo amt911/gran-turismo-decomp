@@ -381,7 +381,7 @@ GT_DECLARE(0x089AB8A8u, func_089AB8A8, Void, (Game &game, Ptr<Object_08809BB0_1>
 GT_DECLARE(0x089AB954u, func_089AB954, Void, (Game &game, Ptr<Object_08809BB0_1> self), (game, self))
 GT_DECLARE(0x089AB9FCu, func_089AB9FC, Word, (Game &game, u32 a0, u32 key, u32 count, u32 extra), (game, a0, key, count, extra))
 GT_DECLARE(0x089ABA7Cu, MRenderContext_setMousePositionOnFocus, Word, (Game &game, u32 a0, u32 key, s32 count, Ptr<Object_0880B184_2> source), (game, a0, key, count, source))
-GT_DECLARE(0x089ABB0Cu, func_089ABB0C, Word, (Game &game, Ptr<Object_089ABB0C> self, Ptr<u8> name), (game, self, name))
+GT_DECLARE(0x089ABB0Cu, func_089ABB0C, Word, (Game &game, Ptr<Object_089ABB0C> self, u32 name), (game, self, name))
 GT_DECLARE(0x089ABBB0u, func_089ABBB0, Word, (Game &game, Ptr<Object_089A8CA8> self), (game, self))
 GT_DECLARE(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089ABDCC_1> holder), (game, self, holder))
 GT_DECLARE(0x089ABF68u, func_089ABF68, Void, (Game &game, Ptr<Object_08809BB0_1> self), (game, self))

@@ -53,7 +53,7 @@ GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> 
             }
             if (!any) continue;
             func_08930EBC(game, record->f0, 0u, frame.at(0x10u), frame.at(0x14u));
-            const Ptr<u8> text = func_0892C8B8(game, word(game, frame.at(0x14u)));
+            const u32 text = func_0892C8B8(game, word(game, frame.at(0x14u)));
             func_08B85EB8(game, text_slot, text, frame.at(1u));
             func_08A6D2D4(game, key_slot, text_slot);
             // ~std::string of the key text.

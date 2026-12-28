@@ -733,8 +733,8 @@ GT_FUNCTION(0x089B25B4u, func_089B25B4, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, created);
 
-    const auto method = [&](Ptr<u8> name, u32 handler) { return func_08B87108(game, self, name, handler); };
-    const auto attribute = [&](Ptr<u8> name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
+    const auto method = [&](u32 name, u32 handler) { return func_08B87108(game, self, name, handler); };
+    const auto attribute = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
     // Copies one 8-byte constant describing a property to the stack and gives the copy.
     const auto property = [&](u32 offset, Ptr<Object_089B25B4_source_property> source) {
         const u32 high = source->f4;

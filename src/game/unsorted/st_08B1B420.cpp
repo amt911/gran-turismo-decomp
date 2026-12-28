@@ -244,12 +244,12 @@ GT_FUNCTION(0x08B21B8Cu, func_08B21B8C, Void, (Game &game, Ptr<Object_0892B9DC> 
 
 // Under the container's mutex (+4): when the stamp (argument 3 signed high part, argument 2 unsigned low part) is past the
 // one kept at +0x44 / +0x40 and there is an entry at +0x38, asks 0x08B23FA0(argument 1, entry). Returns 1 if it agreed.
-GT_FUNCTION(0x08B23DA8u, func_08B23DA8, Word, (Game &game, Ptr<Object_08B23DA8> container, Ptr<u8> handler, u32 low, s32 high)) {
+GT_FUNCTION(0x08B23DA8u, func_08B23DA8, Word, (Game &game, Ptr<Object_08B23DA8> container, u32 handler, u32 low, s32 high)) {
     Frame frame(game, 0x20u);
     const u32 lock = container + 4u;
     gt_libc_page_heap_heap_lock(game, lock);
     u32 accepted = 0u;
-    const Ptr<u8> entry = container->f38;
+    const u32 entry = container->f38;
     if (entry != 0u) {
         const s32 limit = container->f44;
         if (limit < high || (limit == high && container->f40 < low)) {

@@ -22,7 +22,7 @@ void copy_block(Runtime &rt, u32 source, u32 destination) {
 
 } // namespace
 
-GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, Ptr<Object_08936944>, Ptr<u8> name, Ptr<u8> second)) {
+GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, Ptr<Object_089364AC>, u32 name, u32 second)) {
     Frame frame(game, 0x1F0u);
     const u32 scratch = frame.at(0x80u);
     u32 best = 0u;

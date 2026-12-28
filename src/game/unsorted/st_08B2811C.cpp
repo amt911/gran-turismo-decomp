@@ -133,19 +133,19 @@ GT_FUNCTION(0x08B2B7D8u, func_08B2B7D8, Word, (Game &game, Ptr<Object_08AD6334> 
 
 // Clears the byte map a1 of pool a0 (+0x14 plus +0x18 entries), then sets the byte of each node in the list at +0x10,
 // at the index the pool's virtual +0x10 gives for the node.
-GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, Ptr<Object_08B2B828> pool, Ptr<u8> map)) {
+GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, Ptr<Object_08B2B828> pool, u32 map)) {
     Frame frame(game, 0x20u);
     const u32 total = pool->f18 + pool->f14;
     if (total != 0u) {
         u32 index = 0u;
         do {
-            map[index] = 0u;
+            put8(game, map + index, 0u);
             ++index;
         } while (index < pool->f14 + pool->f18);
     }
     Ptr<Object_08B2B828_node> node = pool->f10;
     while (node != 0u) {
-        const Ptr<u8> slot = call_virtual(game, pool, 0x10u, {pool, node}).v0;
+        const u32 slot = call_virtual(game, pool, 0x10u, {pool, node}).v0;
         put8(game, slot + map, 1u);
         node = node->f0;
     }

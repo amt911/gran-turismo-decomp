@@ -126,7 +126,7 @@ GT_FUNCTION(0x08939044u, func_08939044, Word, (Game &game, u32, u32 owner, u32 o
 
 // Reads a 15-word record of a1; when its first word is 0, clears object+0x1C, calls 0x08B7BB6C(object+0x20, a1) and
 // returns 1, else 0.
-GT_FUNCTION(0x089395C0u, func_089395C0, Word, (Game &game, Ptr<Object_089395C0> object, Ptr<u8> source)) {
+GT_FUNCTION(0x089395C0u, func_089395C0, Word, (Game &game, Ptr<Object_089395C0> object, u32 source)) {
     Frame frame(game, 0xE0u);
     func_08B0CE58(game, frame.at(0x40u));
     func_08B0EC60(game, frame.at(0x80u), source);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089395C0u, func_089395C0, Word, (Game &game, Ptr<Object_089395C0> 
         return 0u;
     }
     object->f1C = 0u;
-    func_08B7BB6C(game, address_of(object->f20), source);
+    func_08B7BB6C(game, object + 0x20u, source);
     return 1u;
 }
 

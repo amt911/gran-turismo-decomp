@@ -40,7 +40,7 @@ GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out,
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, holder);
     gt_core_holder_destroy(game, local);
-    const Ptr<u8> value = func_088A6184(game, converted);
+    const u32 value = func_088A6184(game, converted);
     func_08B85EB8(game, record, value, frame.at(1u));
     func_08A6D2D4(game, text_local, record);
     if (out != text_local) gt_core_holder_reset(game, out, word(game, text_local));

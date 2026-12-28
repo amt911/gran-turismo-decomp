@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
     const u32 record = record_slot->f0;
     if (record == 0u) gt_core_null_object_check(game);
     call_virtual(game, record, 0xCu, {frame.at(0x10u), record});
-    const Ptr<u8> result = func_08B1E528(game, word(game, frame.at(0x10u)));
+    const u32 result = func_08B1E528(game, word(game, frame.at(0x10u)));
     if (result != 0u) {
         const u32 dest = frame.at(0x8u);
         const u32 target = frame.at(0xCu);

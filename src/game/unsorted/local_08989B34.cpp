@@ -40,8 +40,8 @@ GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
 
-    const auto bind = [&](Ptr<u8> name, u32 handler) { func_08B87108(game, self, name, handler); };
-    const auto bind_pair = [&](Ptr<u8> name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
+    const auto bind = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
+    const auto bind_pair = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
     // Two 8-byte constants are copied to the frame and registered by address.
     const auto bind_values = [&](u32 function, u32 name, Ptr<Object_08989B34_first_source_bind_values> first_source, u32 first_offset, Ptr<Object_08989B34_second_source_bind_values> second_source,
                                  u32 second_offset) {

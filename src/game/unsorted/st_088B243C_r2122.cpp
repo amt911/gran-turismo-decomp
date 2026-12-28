@@ -83,7 +83,7 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
 
 // Sets up the car and screen of entry index (a1) of race self (a0): kind (a2) goes to the info builder,
 // hidden (a3, byte) skips the on-screen updates and quiet (t0, byte) skips the last view notification.
-GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_088921E0_3> index, u32 kind, u32 a3, u32 a4)) {
+GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 kind, u32 a3, u32 a4)) {
     Frame frame(game, 0xA0u);
     const Ptr<Object_088E7E94> car = address_of(self->fC0->f0[index]);
     const u32 is_one_at = frame.at(0x50u);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
     const Ptr<Object_088DC180> screen = word(game, self + 0x130u);
     const Ptr<Object_088D9B9C_table> cars = self->fC0;
     const Ptr<Object_08891080_2> view = word(game, self + 0x148u);
-    const s32 other = s8_at(game, index + screen + 0x54u);
+    const s32 other = screen->f54[index];
     const Ptr<Object_0887B1F4_table_v2> view_table = view->f0;
     const u32 other_state = cars->f0[other].f1C;
     const u32 pick = func_088DD0E4(game, self, index);

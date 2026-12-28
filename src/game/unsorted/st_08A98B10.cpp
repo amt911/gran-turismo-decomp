@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A9E3FCu, func_08A9E3FC, Word, (Game &game, Ptr<Object_08A9E3FC> 
 
 // Looks up a value with three keys through 0x08AA0690 and, if found, converts it into (object, destination) with
 // 0x08B7C830. Returns 1 when that happened, else 0.
-GT_FUNCTION(0x08AA0800u, func_08AA0800, Word, (Game &game, Ptr<u8> object, u32 destination, Ptr<u8> first_key, u32 second_key, u32 third_key)) {
+GT_FUNCTION(0x08AA0800u, func_08AA0800, Word, (Game &game, Ptr<u8> object, u32 destination, u32 first_key, u32 second_key, u32 third_key)) {
     Frame frame(game, 0x30u);
     const u32 holder = frame.at(0u);
     func_08A6D2D4(game, holder, 0x08CFF348u);

@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AB3258u, func_08AB3258, Word, (Game &game, Ptr<Object_08AB3258> 
         Ptr<u8> current = string->f0;
         const u32 length = word(game, current - 0xCu);
         const u32 terminator = u8_at(game, 0x08CB7430u);
-        current[length] = byte;
+        put8(game, current + length, byte);
         current = string->f0;
         put(game, current - 4u, 0u);
         put(game, current - 0xCu, new_length);

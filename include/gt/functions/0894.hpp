@@ -204,7 +204,7 @@ GT_DECLARE(0x0894D5F0u, func_0894D5F0, Void, (Game &game, Ptr<World> object, u32
 GT_DECLARE(0x0894D63Cu, func_0894D63C, Word, (Game &game, Ptr<World> object, u32 index), (game, object, index))
 GT_DECLARE(0x0894D6C0u, func_0894D6C0, Void, (Game &game), (game))
 GT_DECLARE(0x0894D6C8u, func_0894D6C8, Word, (Game &game), (game))
-GT_DECLARE(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, Ptr<Object_088921E0_3> key, u32 source), (game, self, key, source))
+GT_DECLARE(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, u32 key, u32 source), (game, self, key, source))
 GT_DECLARE(0x0894D934u, func_0894D934, Word, (Game &game, Ptr<World> a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x0894D9A0u, func_0894D9A0, Void, (Game &game, Ptr<World> first, u32 second, Ptr<u8> source), (game, first, second, source))
 GT_DECLARE(0x0894D9D0u, func_0894D9D0, Word, (Game &game, Ptr<World> a0, u32 a1, u32 a2, Ptr<Object_08940218_1> a3, Ptr<Object_088A6068_1> a4), (game, a0, a1, a2, a3, a4))

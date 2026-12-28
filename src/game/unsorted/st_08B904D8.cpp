@@ -167,7 +167,7 @@ GT_FUNCTION(0x08B943A0u, func_08B943A0, Void, (Game &game, Ptr<Object_08B943A0> 
     }
     put(game, data - 4u, 0u);
     put(game, data - 0xCu, new_length);
-    data->f0[new_length] = 0u;
+    put8(game, data + new_length, 0u);
 }
 
 } // namespace gt::game

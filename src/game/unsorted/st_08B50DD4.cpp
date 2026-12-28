@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B61BD8u, func_08B61BD8, Void, (Game &game, Ptr<u8> object, Ptr<f
     Frame frame(game, 0x40u);
     const u32 done = control->f0 & 0x4u;
     if (done != 0u) return;
-    const Ptr<u8> handle = func_08B79794(game, 0u, 0u);
+    const u32 handle = func_08B79794(game, 0u, 0u);
     const Ptr<u8> list = func_08B7BBF4(game, handle);
     func_08B79794(game, 0u, 0x08CB5B14u);
     const Ptr<u32> probe = func_08B77D40(game);

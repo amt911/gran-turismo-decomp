@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(0x20u), high);
     put(game, frame.at(0x30u), low);
     put(game, frame.at(0x34u), high);
-    const Ptr<u8> text = word(game, frame.at(8u));
+    const u32 text = word(game, frame.at(8u));
     put(game, frame.at(4u), func_08B5C230(game));
     func_08B61A80(game, text, out, flags);
     const u32 stream = word(game, frame.at(0x1Cu));

@@ -78,9 +78,9 @@ GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_
     const s32 angle = s8(record->f2);
     float bias = 0.0f;
     if (angle >= -0x7E) bias = hot::psp_mul(static_cast<float>(angle), std::bit_cast<float>(0x3E8E38E4u));
-    const Ptr<Object_088BDEE0_slot> slot = static_cast<u32>(record->f12);
+    const u32 slot = static_cast<u32>(record->f12);
     const Ptr<CarRecord> shared = link->f0;
-    const u32 locked = u8_at(game, slot + shared + 0x1318u);
+    const u32 locked = shared->f1318[slot];
     const float shift = psp_add(offset, bias);
     if (locked == 0u) {
         result = hot::psp_mul(result, func_089468C0(game, address_of(tune->f160), shared->f4A8[0u].f8[0u]));

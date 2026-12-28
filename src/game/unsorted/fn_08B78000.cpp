@@ -603,7 +603,7 @@ GT_FUNCTION(0x08B7B780u, func_08B7B780, Word, (Game &game, Ptr<Object_08B7B780> 
 
 // func_08B7B9AC(dest): strcat. The end of the string at dest (the first zero byte; the asm tests four bytes at a time once dest is aligned, which finds the same byte) is passed to
 // func_08B7BB6C(end, src) (a1 stays the caller's); the answer is dest.
-GT_FUNCTION(0x08B7B9ACu, func_08B7B9AC, Void, (Game &game, Ptr<u8> dest, Ptr<u8> a1)) {
+GT_FUNCTION(0x08B7B9ACu, func_08B7B9AC, Void, (Game &game, Ptr<u8> dest, u32 a1)) {
     Frame frame(game, 0x10u);
     u32 end = dest;
     while (*Ptr<u8>{end} != 0u) ++end;
@@ -631,11 +631,11 @@ GT_FUNCTION(0x08B7BB64u, func_08B7BB64, Word, (Game &game, Ptr<u8> a0, Ptr<u8> a
 }
 
 // func_08B7BB6C(dst = a0, src = a1): strcpy; the bytes up to and including the first zero are copied (the original copies whole words while none holds a zero byte, then bytes) and v0 = dst.
-GT_FUNCTION(0x08B7BB6Cu, func_08B7BB6C, Word, (Game &game, Ptr<u8> dst, Ptr<u8> src)) {
+GT_FUNCTION(0x08B7BB6Cu, func_08B7BB6C, Word, (Game &game, u32 dst, u32 src)) {
     u32 i = 0u;
     for (;;) {
-        const u32 c = src[i];
-        dst[i] = c;
+        const u32 c = u8_at(game, src + i);
+        put8(game, dst + i, c);
         ++i;
         if (c == 0u) break;
     }

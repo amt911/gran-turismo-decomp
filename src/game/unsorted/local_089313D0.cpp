@@ -54,8 +54,8 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_08
             out->f0 = record;
             for (u32 i = 0u; i < 6u; ++i) {
                 const Ptr<Object_089313D0_current> current = func_089363FC(game);
-                const Ptr<u8> converted = func_08937D90(game, current->f1EC, word(game, frame.at(0x18u + 4u * i)));
-                func_08B7BB6C(game, address_of(out->f18[i].f0), converted);
+                const u32 converted = func_08937D90(game, current->f1EC, word(game, frame.at(0x18u + 4u * i)));
+                func_08B7BB6C(game, out + 0x18u + 8u * i, converted);
             }
             const u32 half = u16_at(game, frame.at(0x34u));
             const u32 byte36 = u8_at(game, frame.at(0x36u));

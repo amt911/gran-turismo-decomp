@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
     case 1u: {
         const u32 kind = static_cast<u32>(read_bytes(game, stream, 4u));
         if (kind == 0u) return;
-        Ptr<u8> found = 0u;
+        u32 found = 0u;
         if (signed_of(kind) > 0xFFFF) {
             const Ptr<Object_08BC65F4_record_v2> record = type_record(game, types, kind - 0x10000u);
             if (record != 0u) found = record->f0;

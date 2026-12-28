@@ -61,7 +61,7 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
     const u32 file = frame.at(0x108u);
     const u32 path = frame.at(8u);
     func_08B0CC04(game, file);
-    func_08B7BB6C(game, path, address_of(self->fC));
+    func_08B7BB6C(game, path, self + 0xCu);
     func_08B7B9AC(game, path, 0x08CA2220u);
     Ptr<Object_0880D054_2> buffer = 0u;
     if (signed_of(func_08B0C99C(game, file, path, 0u, 0u)) >= 0) {

@@ -184,7 +184,7 @@ GT_FUNCTION(0x0883FF50u, MSpecDB_getMakerLabelList, Word, (Game &game, u32 targe
     const Ptr<Object_0883FF50_records> records = SpecDB_get_maker_size(game, count);
     func_08A98C1C(game, list, word(game, count));
     for (u32 index = 0u; index < word(game, count); ++index) {
-        const Ptr<u8> text = func_0892C880(game, records[index].f0);
+        const u32 text = func_0892C880(game, records[index].f0);
         const Ptr<Object_0883FF50_entries> entries = word(game, list);
         if (entries == 0u) gt_core_null_object_check(game);
         func_08B85EB8(game, name, text, allocator);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x088400B4u, MSpecDB_getMakerLabelListPair, Word, (Game &game, u32 t
     func_08A98C1C(game, list, word(game, count));
     for (u32 index = 0u; index < word(game, count); ++index) {
         const Ptr<Object_088400B4_record> record = records + index * 8u;
-        const Ptr<u8> text = func_0892C880(game, record->f0);
+        const u32 text = func_0892C880(game, record->f0);
         func_08A98C1C(game, pair, 2u);
         const u32 first = word(game, word(game, pair) + 0x14u);
         func_08B85EB8(game, name, text, allocator);

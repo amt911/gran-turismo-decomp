@@ -43,11 +43,11 @@ void build_record_object(Game &game, u32 self, u32 a1, u32 from, u32 to, u32 vta
 
 } // namespace
 
-GT_FUNCTION(0x08C39670u, func_08C39670, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> a1, u32 from, u32 to)) {
+GT_FUNCTION(0x08C39670u, func_08C39670, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 from, u32 to)) {
     build_record_object(game, self, a1, from, to, 0x08CD5848u);
 }
 
-GT_FUNCTION(0x08C3AC60u, func_08C3AC60, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> a1, u32 from, u32 to)) {
+GT_FUNCTION(0x08C3AC60u, func_08C3AC60, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 from, u32 to)) {
     build_record_object(game, self, a1, from, to, 0x08CD5D58u);
 }
 

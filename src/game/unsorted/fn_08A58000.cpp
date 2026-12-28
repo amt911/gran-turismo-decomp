@@ -947,7 +947,7 @@ GT_FUNCTION(0x08A5AD68u, func_08A5AD68, Word, (Game &game, Ptr<Object_08A56884> 
                 base = owner->fC;
             }
             const u32 target_slot = word(game, word(game, frame.at(0x1Cu)) + 0x14u) + (index << 2);
-            func_08A57B54(game, frame.at(4u), address_of(source->f38), address_of(layout->f18), address_of(base[offset]));
+            func_08A57B54(game, frame.at(4u), address_of(source->f38), address_of(layout->f18), base + offset);
             const u32 item = word(game, frame.at(4u));
             if (item == 0u) gt_core_null_object_check(game);
             call_virtual(game, item, 0xF0u, {frame.at(8u), item});
@@ -969,13 +969,13 @@ GT_FUNCTION(0x08A5B3F0u, func_08A5B3F0, Word, (Game &game, Ptr<Object_08A56884> 
     const Ptr<Object_08A5B3F0_object> object = x->f38.f0[0u];
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 offset = call_pointer(game, object->f0->f120, {object}).v0 * n;
-    Ptr<u8> base = scope->f18.f0[1u];
+    u32 base = scope->f18.f0[1u];
     if (base == 0u) {
         const Ptr<Object_08A5B3F0_parent> parent = scope->f18.f0[0u];
         if (parent == 0u) (void)gt_core_null_object_check(game);
         base = parent->fC;
     }
-    (void)func_08A57B54(game, frame.at(0u), address_of(x->f38), address_of(scope->f18), address_of(base[offset]));
+    (void)func_08A57B54(game, frame.at(0u), address_of(x->f38), address_of(scope->f18), base + offset);
     const Ptr<Object_08A54104_1> slot = word(game, frame.at(0u));
     if (slot == 0u) (void)gt_core_null_object_check(game);
     (void)func_08A56884(game, out, slot);
@@ -991,7 +991,7 @@ GT_FUNCTION(0x08A5B5C0u, func_08A5B5C0, Word, (Game &game, Ptr<Object_08A56884> 
     if (typed == 0u) (void)gt_core_null_object_check(game);
     const u32 element_size = call_pointer(game, typed->f0->f120, {typed}).v0;
     const u32 span = element_size * count;
-    Ptr<u8> end = descriptor->f18.f0[1u];
+    u32 end = descriptor->f18.f0[1u];
     if (end == 0u) {
         const Ptr<Object_08A5B5C0_owner> owner = descriptor->f18.f0[0u];
         if (owner == 0u) (void)gt_core_null_object_check(game);
@@ -1106,7 +1106,7 @@ GT_FUNCTION(0x08A5B8C0u, func_08A5B8C0, Word, (Game &game, u32 first, u32 second
 GT_FUNCTION(0x08A5B8ECu, func_08A5B8EC, Word, (Game &game, u32 self, Ptr<Object_08A5B8EC_1> source)) {
     Frame frame(game, 0x20u);
     const u32 method = source->f0->f10;
-    const Ptr<u8> value = call_pointer(game, method, {source, source}).v0;
+    const u32 value = call_pointer(game, method, {source, source}).v0;
     func_08B85EB8(game, self, value, frame.at(0x0u));
     return self;
 }

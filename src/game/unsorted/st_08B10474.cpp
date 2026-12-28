@@ -135,11 +135,11 @@ GT_FUNCTION(0x08B11DD8u, func_08B11DD8, Void, (Game &game, Ptr<Object_08B0CE24> 
 
 // Copies the string of the object's (a0) virtual +0x9C result to the destination (a2) if it is shorter than the limit (a3);
 // returns 1 if copied, else 0.
-GT_FUNCTION(0x08B11EA0u, func_08B11EA0, Word, (Game &game, Ptr<Object_08B0CE24> object, u32 a1, Ptr<u8> destination, u32 limit)) {
+GT_FUNCTION(0x08B11EA0u, func_08B11EA0, Word, (Game &game, Ptr<Object_08B0CE24> object, u32 a1, u32 destination, u32 limit)) {
     Frame frame(game, 0x20u);
     u32 copied = 0u;
     const u32 holder = call_virtual(game, object, 0x9Cu, {object, a1}).v0;
-    const Ptr<u8> text = func_08B17A98(game, holder);
+    const u32 text = func_08B17A98(game, holder);
     if (gt_libc_strlen(game, text) < limit) {
         copied = 1u;
         func_08B7BB6C(game, destination, text);

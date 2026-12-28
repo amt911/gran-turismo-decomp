@@ -193,9 +193,9 @@ GT_FUNCTION(0x08C2C36Cu, func_08C2C36C, Void, (Game &game, Ptr<Object_08808608> 
 
 // Makes a 0x24-byte object (vtable 0x08CD44A8) from the name a1 and the two word pairs at a2 and a3, wraps it in a
 // smart pointer and hands that to 0x08A7C5C8 on `this`.
-GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C2D27C_2> a2, Ptr<Object_08C2D27C_3> a3)) {
+GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C2D27C_2> a2, Ptr<Object_08C2D27C_3> a3)) {
     const Ptr<Object_08808D54> self = a0;
-    const Ptr<u8> source = a1;
+    const u32 source = a1;
     const Ptr<Object_08C2D27C_2> first_pair = a2;
     const Ptr<Object_08C2D27C_3> second_pair = a3;
     Frame frame(game, 0x40u);

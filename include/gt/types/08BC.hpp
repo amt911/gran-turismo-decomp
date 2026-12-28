@@ -726,7 +726,7 @@ GT_STRUCT(Object_08BC65F4_record, 0xc) {
 
 GT_STRUCT(Object_08BC65F4_record_v2, 0x4) {
     GT_STRUCT_BEGIN(Object_08BC65F4_record_v2, 0x4)
-    GT_MEMBER(Ptr<u8>, f0, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
 };
 
 GT_STRUCT(Object_08BC728C, 0x8) {
@@ -1075,8 +1075,6 @@ GT_STRUCT(Object_08BCF958_2, 0xa4) {
     GT_MEMBER(u32, f2C, 0x2c);
     GT_MEMBER(u32, f30, 0x30);
     GT_MEMBER(Ptr<Object_08898918_1>, f38, 0x38);
-    GT_MEMBER(u8, f3C, 0x3c);
-    GT_MEMBER(u8, f5C, 0x5c);
     GT_MEMBER(u32, f84, 0x84);
     GT_MEMBER(u32, f8C, 0x8c);
     GT_MEMBER(u32, f98, 0x98);

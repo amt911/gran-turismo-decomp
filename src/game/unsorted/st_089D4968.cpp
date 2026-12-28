@@ -75,7 +75,7 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u
         func_08B20920(game, frame.at(0x1Cu), 0x08CDEAB8u);
         const Ptr<Object_089DC10C_object> object = word(game, frame.at(0xCu));
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<u8> value = func_08B20968(game, frame.at(0x1Cu), object->fE8);
+        const u32 value = func_08B20968(game, frame.at(0x1Cu), object->fE8);
         if (value != 0u) {
             func_08B85EB8(game, frame.at(4u), value, frame.at(2u));
             func_08A6D2D4(game, frame.at(8u), frame.at(4u));

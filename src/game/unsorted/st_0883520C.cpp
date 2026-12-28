@@ -101,7 +101,7 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
                 const u32 name = cursor->f0;
                 if (sub_holder == 0u) gt_core_null_object_check(game);
                 const u32 sub_slot = sub_holder->f0->f9C;
-                const Ptr<u8> converted = func_088374A8(game, name);
+                const u32 converted = func_088374A8(game, name);
                 func_08B85EB8(game, frame.at(0x20u), converted, frame.at(0x05u));
                 func_08A6D2D4(game, frame.at(0x24u), frame.at(0x20u));
                 call_pointer(game, sub_slot, {frame.at(0x30u), sub_holder, frame.at(0x24u)});

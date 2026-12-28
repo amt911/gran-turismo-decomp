@@ -2,7 +2,6 @@
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/08C7.hpp"
-#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -204,7 +203,7 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
                     check_lengths = true;
                     break;
                 }
-                name_20 = item->f1C[index] == signed_of(character);
+                name_20 = s8_at(game, item->f1C + index) == signed_of(character);
             }
             if (name_18()) {
                 if (index >= item->f18) {
@@ -212,7 +211,7 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
                     check_lengths = true;
                     break;
                 }
-                put(game, frame.at(0x34u), item->f14[index] == signed_of(character) ? 1u : 0u);
+                put(game, frame.at(0x34u), s8_at(game, item->f14 + index) == signed_of(character) ? 1u : 0u);
             }
             if (!name_20 && !name_18()) {
                 put(game, flags(), word(game, flags()) | 4u);
@@ -268,7 +267,7 @@ GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, Ptr<Object_08C73E84> 
     const Ptr<Object_08838DA8_1> data = a0->f0;
     const u32 length = word(game, data - 0xCu);
     put(game, frame.at(0u), length);
-    const u32 text_length = gt_libc_strlen(game, pointer_cast<u8>(text));
+    const u32 text_length = gt_libc_strlen(game, text);
     put(game, frame.at(4u), text_length);
     const u32 shorter = word(game, frame.at(text_length < length ? 4u : 0u));  // read back after strlen
     const u32 answer = gt_libc_memcmp(game, data, text, shorter);

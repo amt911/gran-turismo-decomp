@@ -369,7 +369,7 @@ GT_FUNCTION(0x08B8D3F8u, func_08B8D3F8, Word, (Game &game)) {
     return 0x08D75178u;
 }
 
-GT_FUNCTION(0x08B8D51Cu, func_08B8D51C, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, u32 a2, u32)) {
+GT_FUNCTION(0x08B8D51Cu, func_08B8D51C, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2, u32)) {
     Frame frame(game, 0x20u);
     const u32 second = word(game, 0x08C88200u + 4u);
     const u32 first = word(game, 0x08C88200u);
@@ -417,7 +417,7 @@ GT_FUNCTION(0x08B8D7D0u, func_08B8D7D0, Void, (Game &game, u32 self, u32 a1)) {
     gt_core_holder_destroy(game, frame.at(0u));
 }
 
-GT_FUNCTION(0x08B8D810u, func_08B8D810, Void, (Game &game, Ptr<Object_08808D54> target, Ptr<u8> a1, Ptr<Object_08808608> argument)) {
+GT_FUNCTION(0x08B8D810u, func_08B8D810, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, Ptr<Object_08808608> argument)) {
     Frame frame(game, 0x30u);
     (void)func_08A69B3C(game, frame.at(8u), a1);
     (void)func_08A5DBE8(game, frame.at(0u), argument);

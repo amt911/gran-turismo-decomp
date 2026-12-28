@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C78E68u, func_08C78E68, Word, (Game &game, Ptr<Object_08C76AFC> 
         const Ptr<Object_08C76B7C_current> object = self->f90;
         const u32 read = call_virtual(game, object, 0x1Cu, {object, self + 0x60u, base, self->f9C,
                                        self->f8 - self->f4}).v0;
-        const Ptr<u8> position = address_of(base[read]);
+        const Ptr<u8> position = base + read;
         self->f9C = position;
         u32 count = self->fA0 - position;
         if (count != 0u) {

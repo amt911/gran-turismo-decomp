@@ -227,7 +227,7 @@ GT_DECLARE(0x08B35E3Cu, gt_libc_realloc, Word, (Game &game, Ptr<u8> old_block, u
 GT_DECLARE(0x08B35EB8u, func_08B35EB8, Word, (Game &game, u32 first, Ptr<u8> second, u32 third), (game, first, second, third))
 GT_DECLARE_GUEST(0x08B35EC4u, func_08B35EC4, Void, (Game &game), (game))
 GT_DECLARE(0x08B35ED0u, gt_libc_strchrnul, DoubleWord, (Game &game, u32 string, u32 wanted), (game, string, wanted))
-GT_DECLARE(0x08B35F60u, gt_libc_strlen, Word, (Game &game, Ptr<u8> string), (game, string))
+GT_DECLARE(0x08B35F60u, gt_libc_strlen, Word, (Game &game, u32 string), (game, string))
 GT_DECLARE(0x08B35FD8u, gt_libc_strcmp, Word, (Game &game, Ptr<u8> left, Ptr<u8> right), (game, left, right))
 GT_DECLARE(0x08B36018u, gt_libc_memset, Word, (Game &game, Ptr<u8> dest, u32 value, u32 count), (game, dest, value, count))
 GT_DECLARE(0x08B36170u, gt_libc_memcmp, Word, (Game &game, u32 left, u32 right, u32 count), (game, left, right, count))

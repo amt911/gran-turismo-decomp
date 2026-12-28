@@ -16,7 +16,7 @@ using namespace structured;
 
 // Builds a string from name, converts it, hands the result to 0x08A8220C on the object held at holder[0], then destroys both
 // temporaries. Returns what 0x08A8220C returned.
-GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, Ptr<Object_08808608> holder, Ptr<u8> name)) {
+GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, Ptr<Object_08808608> holder, u32 name)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(0x4u);
     const u32 converted = frame.at(0x8u);

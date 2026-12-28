@@ -178,7 +178,7 @@ GT_FUNCTION(0x08A86E70u, func_08A86E70, Word, (Game &game, Ptr<Object_08A86E70> 
     const u32 beginning = func_08AABA8C(game, text, 0x08CB18F8u);
     const u32 member = source->f14;
     if (member == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> rendered = func_08A5D454(game, member);
+    const u32 rendered = func_08A5D454(game, member);
     const u32 with_member = func_08AABA8C(game, beginning, rendered);
     func_08AABA8C(game, with_member, 0x08CB191Cu);
     const Ptr<Object_08808608> finished = func_08AAB540(game, text);

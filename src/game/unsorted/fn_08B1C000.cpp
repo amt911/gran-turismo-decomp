@@ -923,7 +923,7 @@ GT_FUNCTION(0x08B1E43Cu, func_08B1E43C, Word, (Game &game)) {
 // Reads a string-like value through func_08C74A68 and func_08C4E950 at the 0x08D68B00 table, releases the temporary
 // (func_08B60804, and func_08C74884 when the count drops to zero), and returns the value's +0x14 field (0 when the value is
 // the table's end sentinel).
-GT_FUNCTION(0x08B1E528u, func_08B1E528, Word, (Game &game, Ptr<u8> self)) {
+GT_FUNCTION(0x08B1E528u, func_08B1E528, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x20u);
     gt_libc_page_heap_heap_lock(game, 0x08D68B00u);
     func_08C74A68(game, frame.at(4u), self, frame.at(1u));
@@ -940,7 +940,7 @@ GT_FUNCTION(0x08B1E528u, func_08B1E528, Word, (Game &game, Ptr<u8> self)) {
 }
 
 // 0x08B1E5E8: v0 = func_08B1E390(func_08B1E528(a0), a1 & 0xFF).
-GT_FUNCTION(0x08B1E5E8u, func_08B1E5E8, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
+GT_FUNCTION(0x08B1E5E8u, func_08B1E5E8, Word, (Game &game, u32 a0, u32 a1)) {
     Frame frame(game, 0x10u);
     const u32 byte = a1 & 0xFFu;
     const Ptr<u8> inner = func_08B1E528(game, a0);

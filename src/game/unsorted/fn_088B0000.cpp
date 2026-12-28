@@ -87,7 +87,7 @@ GT_FUNCTION(0x088B0C18u, func_088B0C18, Word, (Game &game, Ptr<Object_088AFBA4> 
             source = self->f38;
             const Ptr<Object_088B0638_1> name = call_virtual(game, source, 8u, {source}).v0;
             source = self->f38;
-            const Ptr<u8> data = call_virtual(game, source, 0x10u, {source, self->f58.fC}).v0;
+            const u32 data = call_virtual(game, source, 0x10u, {source, self->f58.fC}).v0;
             func_088B0638(game, frame.at(0x8u), name, data);
 
             const u32 handle = word(game, frame.at(0x8u));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088B0C18u, func_088B0C18, Word, (Game &game, Ptr<Object_088AFBA4> 
                 source = self->f38;
                 const Ptr<Object_088B0818> first = call_virtual(game, source, 8u, {source}).v0;
                 source = self->f38;
-                const Ptr<u8> second = call_virtual(game, source, 0x10u, {source, self->f58.fC}).v0;
+                const u32 second = call_virtual(game, source, 0x10u, {source, self->f58.fC}).v0;
                 func_088B0818(game, first, second, address_of(self->f48));
                 query = true;
             }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x088B0C18u, func_088B0C18, Word, (Game &game, Ptr<Object_088AFBA4> 
             }
 
             const u32 object = self->f38;
-            const Ptr<u8> label = call_virtual(game, object, 0x10u, {object, self->f58.fC}).v0;
+            const u32 label = call_virtual(game, object, 0x10u, {object, self->f58.fC}).v0;
             func_088B0AA0(game, frame.at(0x4u), label);
             (void)func_08B957D8(game, address_of(self->f58), frame.at(0x4u));
             const u32 text = word(game, frame.at(0x4u));
@@ -178,7 +178,7 @@ GT_FUNCTION(0x088B0C18u, func_088B0C18, Word, (Game &game, Ptr<Object_088AFBA4> 
                 const s32 left = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
                 if (left <= 0) func_08B93554(game, rep);
             }
-            const Ptr<u8> current = pointer_cast<u8>(self->f58.f0);
+            const u32 current = self->f58.f0;
             if (word(game, current - 0xCu) != 0u) {
                 *state_address = 0xDFu;
                 result = func_08AC0764(game, self, 0u, current, 1u, 0u, frame.at(0x10u));

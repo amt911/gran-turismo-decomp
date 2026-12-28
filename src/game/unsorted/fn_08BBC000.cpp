@@ -1676,7 +1676,7 @@ GT_FUNCTION(0x08BBF7E8u, func_08BBF7E8, Void, (Game &game, u32 in, Ptr<Object_08
             const u32 capacity_end = allocated + (static_cast<u32>(size) << 4);
             slot->f0 = allocated;
             // The range is read again, and the capacity end is stored before the copy (delay slot 0x08BBF888).
-            const u32 from = word(game, in + 4u);
+            const Ptr<Object_088B0AA0> from = word(game, in + 4u);
             const u32 to = word(game, in + 8u);
             slot->f8 = capacity_end;
             const Ptr<Object_088B0AA0> copied = func_08BBEC68(game, from, to, allocated);
@@ -1780,7 +1780,7 @@ GT_FUNCTION(0x08BBFAACu, func_08BBFAAC, Void, (Game &game, Ptr<Object_08BBF46C> 
     // Room: build the element to insert in the frame, then move / fill.
     func_08B9432C(game, element, address_of(value->f0));
     const Ptr<Object_08BBFAAC_inner> inner = value + 4u;
-    const u32 source_begin = inner->f0;
+    const Ptr<Object_088B0AA0> source_begin = inner->f0;
     const u32 source_end = inner->f4;
     u32 record_bytes = 0u;
     Ptr<Object_088B0AA0> records_block = 0u;

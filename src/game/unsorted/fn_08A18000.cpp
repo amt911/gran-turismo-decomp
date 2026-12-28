@@ -251,10 +251,10 @@ GT_FUNCTION(0x08A197F8u, func_08A197F8, Word, (Game &game, Ptr<Object_08A19688> 
 
 // func_08A19A9C(this, a, b) -> func_08A19728(this, a, b, the string +0x4, 0 or 0x08C8E34C by the byte +0x34) when
 // the string has a representation (word -12 of it), else 0.
-GT_FUNCTION(0x08A19A9Cu, func_08A19A9C, Void, (Game &game, Ptr<Object_08A19728> self, Ptr<u8> a1, u32 a2)) {
-    const Ptr<u8> text = self->f4;
+GT_FUNCTION(0x08A19A9Cu, func_08A19A9C, Void, (Game &game, Ptr<Object_08A19728> self, u32 a1, u32 a2)) {
+    const u32 text = self->f4;
     if (word(game, text - 12u) == 0u) return;
-    const Ptr<u8> extra = self->f34 == 0u ? 0x08C8E34Cu : 0u;
+    const u32 extra = self->f34 == 0u ? 0x08C8E34Cu : 0u;
     Frame frame(game, 0x10u);
     func_08A19728(game, self, a1, a2, text, extra);
 }

@@ -145,7 +145,7 @@ GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
 
 // When 0x08A69530 accepts the string made from `name`, looks up the object for it and hands it with `value` to 0x08B7C830 on
 // `self`. Returns 1 when that happened, else 0.
-GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, Ptr<u8> name)) {
+GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, u32 name)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(8u);
     func_08B85EB8(game, text, name, frame.at(1u));

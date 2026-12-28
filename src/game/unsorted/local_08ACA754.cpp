@@ -27,7 +27,7 @@ GT_FUNCTION(0x08ACA754u, func_08ACA754, Word, (Game &game, u32, Ptr<Object_08ACA
     if (key == 0u || destination == 0u) {
         return 0x80001000u;
     }
-    const u32 length = gt_libc_strlen(game, address_of(key->f0));
+    const u32 length = gt_libc_strlen(game, key);
     if (length - 0x22u >= 2u) {
         return 0x80001004u;
     }

@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AA96B4u, func_08AA96B4, Word, (Game &game, Ptr<Object_08AA961C> 
 // handler->vtable[3](handler, a0, out); without, moves an empty string (0x08A76AA0) into out.
 GT_FUNCTION(0x08AA9B68u, func_08AA9B68, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08AA9B68_1> out)) {
     Frame frame(game, 0x20u);
-    const Ptr<u8> key = func_08AA8F38(game, self);
+    const u32 key = func_08AA8F38(game, self);
     const u32 handler = func_08AA9AC8(game, self, key);
     if (handler != 0u) {
         call_virtual(game, handler, 0xCu, {handler, self, out});
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AAB940u, func_08AAB940, Void, (Game &game, u32 self, u32, u32, u
 // with the table at 0x08CDFA60 and returns a0.
 GT_FUNCTION(0x08AAE2D4u, func_08AAE2D4, Void, (Game &game, u32 result, Ptr<Object_08AAE2D4_1> object)) {
     Frame frame(game, 0x20u);
-    const Ptr<u8> name = word(game, 0x08CDFA60u + object->f14 * 4u);
+    const u32 name = word(game, 0x08CDFA60u + object->f14 * 4u);
     func_08B85EB8(game, result, name, frame.at(0u));
 }
 

@@ -570,7 +570,7 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
     Ptr<Object_088EE6C0_cell> cell = self + 0x28u;
     Ptr<u16> pair = address_of(self->f458[0u]);
     for (u32 k = 0u; k != 4u; ++k) {
-        const Ptr<Object_088EE6C0_at_> at = k + self;
+        const Ptr<u8> at = k + self;
         put(game, column + 0x468u, 0u);
         put(game, column + 0x46Cu, 0u);
         put(game, column + 0x488u, 0u);
@@ -578,15 +578,15 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
         column += 8u;
         *pair = 0u;
         ++pair;
-        at->f210 = 0u;
-        at->f460 = 0u;
-        at->f4B0 = 0u;
-        at->f4B4 = 0xFFFFFFFFu;
-        at->f4AC = 0u;
-        at->f4B8 = 0u;
+        at[528u] = 0u;
+        at[1120u] = 0u;
+        at[1200u] = 0u;
+        at[1204u] = 0xFFFFFFFFu;
+        at[1196u] = 0u;
+        at[1208u] = 0u;
         cell->f0 = 0u;
         ++cell;
-        at->f4A8 = 0xFFFFFFFFu;
+        at[1192u] = 0xFFFFFFFFu;
     }
 }
 

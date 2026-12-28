@@ -160,7 +160,7 @@ GT_FUNCTION(0x08892544u, func_08892544, Void, (Game &game, Ptr<Object_08891014> 
         const u32 last_slot = object->f74;
         const Ptr<Object_08892468> head = object->f0;
         const Ptr<Object_088921E0_1> block = func_0888F548(game, object->f44[last_slot]);
-        const Ptr<Object_088921E0_3> field_1c = object->f1C;
+        const u32 field_1c = object->f1C;
         const Ptr<Object_08865F04_2> field_4 = object->f4;
         const Ptr<Object_08865F04_2> field_c = object->fC;
         func_08892468(game, head, block, 0u, field_1c, field_4, field_c);

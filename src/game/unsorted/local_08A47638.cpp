@@ -606,10 +606,10 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
     put(game, frame.at(kMarkerSlot), 0u);
     put(game, output, kEmptyStringChars);
 
-    u32 position = 0u;
+    Ptr<u8> position = 0u;
     while (position < word(game, word(game, input) - 0xCu)) {
-        const u32 less = func_08C1C89C(game, input, 0x3Cu, position);
-        const u32 greater = func_08C1C89C(game, input, 0x3Eu, less);
+        const Ptr<Object_08A47638_less> less = func_08C1C89C(game, input, 0x3Cu, position);
+        const Ptr<Object_08A47638_greater> greater = func_08C1C89C(game, input, 0x3Eu, address_of(less->f0));
         if (less == kNpos || greater == kNpos) {
             // No tag: the rest of the text, then the result is built.
             const u32 rest_length = word(game, word(game, input) - 0xCu);
@@ -639,7 +639,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
         put(game, frame.at(kUnitSlot), kEmptyStringChars);
         parse_tag(game, frame);
         convert_tag(game, frame);
-        position = greater + 1u;
+        position = address_of(greater->f1);
     }
 
     // The output text as a new Adhoc string in the result holder, then release.

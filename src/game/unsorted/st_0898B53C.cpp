@@ -235,7 +235,7 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> 
     const s32 room = signed_of(log->f4A8);
     const s32 content = signed_of(log->f4AC);
     if (content >= room) {
-        Ptr<Object_0898DC1C_first> index = log->f220.f0;
+        u32 index = log->f220.f0;
         u32 end = log->f224.f0;
         put(game, cursor, index);
         while (index != end) {
@@ -249,8 +249,8 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> 
     const u32 end = log->f224.f0;
     put(game, cursor, end - 1u);
     if (signed_of(end - 1u) < 0) put(game, cursor, end + 0x7Fu);
-    const Ptr<Object_0898DC1C_first> begin = log->f220.f0;
-    Ptr<Object_0898DDB8_index> index = word(game, cursor);
+    const u32 begin = log->f220.f0;
+    u32 index = word(game, cursor);
     const u32 stop = signed_of(begin - 1u) < 0 ? begin + 0x7Fu : begin - 1u;
     if (stop == index) {
         return;
@@ -291,7 +291,7 @@ GT_FUNCTION(0x0898DF5Cu, func_0898DF5C, Void, (Game &game, Ptr<Object_0898D854> 
     func_08995138(game, pointer_cast<Object_08994FD4>(log), other);
     if (other == 0u) return;
     func_0898449C(game, log + 0x130u, other + 0x130u);
-    const Ptr<Object_0898DC1C_first> begin = other->f220;
+    const u32 begin = other->f220;
     const u32 end = other->f224;
     log->f220.f0 = begin;
     log->f224.f0 = end;

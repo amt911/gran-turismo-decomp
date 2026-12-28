@@ -97,14 +97,14 @@ GT_FUNCTION(0x08A6B920u, func_08A6B920, Word, (Game &game, Ptr<Object_08A6ACEC> 
         u32 position = object->f1C.f0[1u];
         const Ptr<Object_08808608> string = address_of(object->f1C);
         for (u32 index = 0u; index != count; ++index) {
-            Ptr<u8> data = object->f1C.f0[0u];
+            u32 data = object->f1C.f0[0u];
             if (position < word(game, data - 0xCu)) {
                 const s32 references = s32_at(game, data - 4u);
                 if (references >= 0) {
                     func_08B88FF8(game, string);
                     data = object->f1C.f0[0u];
                 }
-                data[position] = source[index];
+                put8(game, data + position, source[index]);
             } else {
                 func_08BEED1C(game, pointer_cast<Object_08BEED1C>(string), source, count);
             }
@@ -201,10 +201,10 @@ GT_FUNCTION(0x08A74B34u, func_08A74B34, Word, (Game &game, Ptr<Object_08A74974> 
         const u32 field_4 = item->f4;
         if (field_4 == 0u) item = 0u;
     }
-    const Ptr<u8> item_text = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(item));
+    const u32 item_text = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(item));
     const u32 after_item = func_08AABA8C(game, opened, item_text);
     const u32 separated = func_08AABA8C(game, after_item, 0x08CB0CACu);
-    const Ptr<u8> state_text = func_08A5D454(game, pointer_cast<Object_08A5D454>(state));
+    const u32 state_text = func_08A5D454(game, pointer_cast<Object_08A5D454>(state));
     const u32 after_state = func_08AABA8C(game, separated, state_text);
     func_08AABA8C(game, after_state, 0x08CB0CB0u);
     const Ptr<Object_08808608> result = func_08AAB540(game, stream);

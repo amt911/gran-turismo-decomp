@@ -161,17 +161,17 @@ GT_FUNCTION(0x08930244u, func_08930244, DoubleWord, (Game &game, u32 id_low, u32
 }
 
 // Forwards (a0, a1, a2) to 0x089310A0 with the code 0x23 in front.
-GT_FUNCTION(0x0893116Cu, func_0893116C, Word, (Game &game, u32 first, Ptr<u8> second, u32 third)) {
+GT_FUNCTION(0x0893116Cu, func_0893116C, Word, (Game &game, u32 first, u32 second, u32 third)) {
     return func_089310A0(game, 0x23u, first, second, third);
 }
 
 // Forwards (a0, a1, a2) to 0x089310A0 with the code 0x26 in front.
-GT_FUNCTION(0x08931184u, func_08931184, Word, (Game &game, u32 first, Ptr<u8> second, u32 third)) {
+GT_FUNCTION(0x08931184u, func_08931184, Word, (Game &game, u32 first, u32 second, u32 third)) {
     return func_089310A0(game, 0x26u, first, second, third);
 }
 
 // Forwards (a0, a1, a2) to 0x089310A0 with the code 0x22 in front.
-GT_FUNCTION(0x089311B4u, func_089311B4, Word, (Game &game, u32 first, Ptr<u8> second, u32 third)) {
+GT_FUNCTION(0x089311B4u, func_089311B4, Word, (Game &game, u32 first, u32 second, u32 third)) {
     return func_089310A0(game, 0x22u, first, second, third);
 }
 

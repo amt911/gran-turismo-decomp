@@ -142,7 +142,7 @@ GT_FUNCTION(0x0882B460u, MOrganizer_setApplicationTimeLimitNoStopAtPause, Void, 
 
 // Fills the record (argument 0) from three keys (arguments 1-3) through a temporary string and value holder, then drops the
 // string's reference, freeing it on the last one; the shared empty string is left alone.
-GT_FUNCTION(0x0882D4BCu, func_0882D4BC, Void, (Game &game, Ptr<Object_08809BB0_1> record, u32 first, Ptr<u8> second, u32 third)) {
+GT_FUNCTION(0x0882D4BCu, func_0882D4BC, Void, (Game &game, Ptr<Object_08809BB0_1> record, u32 first, u32 second, u32 third)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     const u32 value = frame.at(8u);

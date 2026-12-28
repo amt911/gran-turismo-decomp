@@ -129,7 +129,7 @@ GT_FUNCTION(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> 
         self->f0 = address_of(block->fC);
         put(game, block + 0xCu - 4u, 0u);
         put(game, block + 0xCu - 0xCu, new_length);
-        block->fC.f0[new_length] = u8_at(game, 0x08CDBE28u);
+        put8(game, block + 0xCu + new_length, u8_at(game, 0x08CDBE28u));
         result = block + 0xCu;
     } else {
         if (tail != 0u && inserted != count) {
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> 
         const Ptr<Object_0880D054_2> text = self->f0;  // reloaded after the copy, as the asm does
         put(game, text - 4u, 0u);
         put(game, text - 0xCu, new_length);
-        text->f0[new_length] = u8_at(game, 0x08CDBE28u);
+        put8(game, text + new_length, u8_at(game, 0x08CDBE28u));
         result = text;
     }
     // Every exit passes the `lui $v1, 0x4D` before the fill byte (the asm's last write to v1): v1 = 0x08CDBE28 - 0x7E28.
@@ -373,24 +373,24 @@ GT_FUNCTION(0x08C75FF0u, func_08C75FF0, Void, (Game &game, u32 a0, u32 a1)) {
 }
 
 // 0x08C76214: the five-argument replace through 0x08C75FF8.
-GT_FUNCTION(0x08C76214u, func_08C76214, Word, (Game &game, Ptr<Object_08C76214> a0, u32 position, u32 count, Ptr<u8> source, u32 source_length)) {
+GT_FUNCTION(0x08C76214u, func_08C76214, Word, (Game &game, Ptr<Object_08C76214> a0, u32 position, u32 count, u32 source, u32 source_length)) {
     const u32 data = a0->f0;
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(a0), position - data, count - position, source, source_length - source);
 }
 
 // 0x08C7623C: an identical body to 0x08C76214.
-GT_FUNCTION(0x08C7623Cu, func_08C7623C, Word, (Game &game, Ptr<Object_08C7623C> a0, u32 position, u32 count, Ptr<u8> source, u32 source_length)) {
+GT_FUNCTION(0x08C7623Cu, func_08C7623C, Word, (Game &game, Ptr<Object_08C7623C> a0, u32 position, u32 count, u32 source, u32 source_length)) {
     const u32 data = a0->f0;
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(a0), position - data, count - position, source, source_length - source);
 }
 
 // 0x08C76264: the replace of count bytes at a1 (an address inside the data of the holder a0) with t0 bytes of a3.
-GT_FUNCTION(0x08C76264u, func_08C76264, Word, (Game &game, Ptr<Object_08C76264> a0, u32 position, u32 count, Ptr<u8> a3, u32 a4)) {
+GT_FUNCTION(0x08C76264u, func_08C76264, Word, (Game &game, Ptr<Object_08C76264> a0, u32 position, u32 count, u32 a3, u32 a4)) {
     const u32 data = a0->f0;
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(a0), position - data, count - position, a3, a4);
 }
 
-GT_FUNCTION(0x08C76274u, func_08C76274, Word, (Game &game, u32 first, u32 second, u32 third, Ptr<u8> fourth)) {
+GT_FUNCTION(0x08C76274u, func_08C76274, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
     u32 extra;
     {
         Frame frame(game, 0x20u);

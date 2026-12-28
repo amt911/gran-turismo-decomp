@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A3D494u, MLocale_getOrdinalSuffix, Void, (Game &game, u32 out, s
         if (value == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, value, 0x3Cu, {value, 0u}).v0;
     }
-    const Ptr<u8> found = func_08B496C0(game, word(game, 0x08D69524u), key);
+    const u32 found = func_08B496C0(game, word(game, 0x08D69524u), key);
     const u32 text = frame.at(4u);
     const u32 result = frame.at(8u);
     func_08B85EB8(game, text, found, frame.at(1u));

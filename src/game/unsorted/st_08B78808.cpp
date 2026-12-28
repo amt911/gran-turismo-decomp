@@ -26,7 +26,7 @@ using namespace structured;
 using namespace st_08B78808;
 
 // Measures the string in argument 0, keeps {string, length, {&string, 1, length}} on the stack and runs 0x08B79074(argument 1, &record).
-GT_FUNCTION(0x08B78808u, func_08B78808, Void, (Game &game, Ptr<u8> text, Ptr<Object_08B6197C_1> destination)) {
+GT_FUNCTION(0x08B78808u, func_08B78808, Void, (Game &game, u32 text, Ptr<Object_08B6197C_1> destination)) {
     Frame frame(game, 0x30u);
     put(game, frame.at(0u), text);
     const u32 length = gt_libc_strlen(game, text);

@@ -715,7 +715,7 @@ GT_FUNCTION(0x088A220Cu, func_088A220C, Word, (Game &game, Ptr<Object_088A220C> 
 }
 
 // func_088A2240(this, a1, base) -> base + func_088A1954() after func_0894D6D0(this->+0x54).
-GT_FUNCTION(0x088A2240u, func_088A2240, Void, (Game &game, Ptr<Object_088A2240> a0, Ptr<Object_088921E0_3> a1, u32 base)) {
+GT_FUNCTION(0x088A2240u, func_088A2240, Void, (Game &game, Ptr<Object_088A2240> a0, u32 a1, u32 base)) {
     Frame frame(game, 0x10u);
     func_0894D6D0(game, a0->f54, a1, base);
     (void)(base + func_088A1954(game));

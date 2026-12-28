@@ -43,7 +43,7 @@ GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<Object_088350E4> 
 // narrowed by 0x08938088 with (object, key, middle, length of key). Returns the found element's value, else -1.
 GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> object, Ptr<Object_08838DA8_1> key)) {
     Frame frame(game, 0x30u);
-    const u32 length = gt_libc_strlen(game, pointer_cast<u8>(key));
+    const u32 length = gt_libc_strlen(game, key);
     const Ptr<Object_08937E20_member> table = object->f4;
     const u32 count = table->f4;
     if (static_cast<s32>(count) <= 0) return 0xFFFFFFFFu;

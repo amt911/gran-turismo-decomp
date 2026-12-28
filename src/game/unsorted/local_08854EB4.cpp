@@ -41,8 +41,8 @@ GT_FUNCTION(0x08854EB4u, func_08854EB4, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, parent);
 
-    const auto method = [&](Ptr<u8> label, u32 handler) { func_08B87108(game, object, label, handler); };
-    const auto accessor = [&](Ptr<u8> label, u32 handler) { func_08B878E8(game, object, label, handler, handler); };
+    const auto method = [&](u32 label, u32 handler) { func_08B87108(game, object, label, handler); };
+    const auto accessor = [&](u32 label, u32 handler) { func_08B878E8(game, object, label, handler, handler); };
 
     func_08B8850C(game, object, 0x08CF6F14u, 0x08855698u);
     func_08B8A004(game, object, 0x08CF6F24u, 0x08858090u);

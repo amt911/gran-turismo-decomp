@@ -208,12 +208,12 @@ GT_FUNCTION(0x08C13590u, func_08C13590, Word, (Game &game, Ptr<Object_08B8C4A8> 
 }
 
 // Builds the chain of objects at a0 (see build_chain).
-GT_FUNCTION(0x08C5DCF8u, func_08C5DCF8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, Ptr<u8> second_arg, u32 a3)) {
+GT_FUNCTION(0x08C5DCF8u, func_08C5DCF8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, u32 second_arg, u32 a3)) {
     return build_chain(game, object, first_arg, second_arg, a3);
 }
 
 // As 0x08C5DCF8 (same code, another copy in the binary).
-GT_FUNCTION(0x08C5DDD8u, func_08C5DDD8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, Ptr<u8> second_arg, u32 a3)) {
+GT_FUNCTION(0x08C5DDD8u, func_08C5DDD8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, u32 second_arg, u32 a3)) {
     return build_chain(game, object, first_arg, second_arg, a3);
 }
 

@@ -329,7 +329,7 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
         func_08B8542C(game, rep);
     };
     const auto sext = [](u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 31); };
-    Ptr<u8> name = 0u;
+    u32 name = 0u;
     switch (field(0u) < 40u ? field(0u) : 30u) {
     case 0: {
         const u32 first = byte_field(8u);

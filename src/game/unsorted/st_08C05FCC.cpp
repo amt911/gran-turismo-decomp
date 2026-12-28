@@ -145,7 +145,7 @@ GT_FUNCTION(0x08C07A2Cu, func_08C07A2C, Word, (Game &game, u32 binding, u32 obje
 }
 
 // Makes a held object with vtable 0x08CCF910. Arguments: owner, text, pair, pair, pair.
-GT_FUNCTION(0x08C09C5Cu, func_08C09C5C, Void, (Game &game, u32 owner, Ptr<u8> text, u32 pair, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C09C5Cu, func_08C09C5C, Void, (Game &game, u32 owner, u32 text, u32 pair, u32 third, u32 fourth)) {
     make_held_object_153(game, owner, text, pair, third, fourth, 0x08CCF910u);
 }
 
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08C0A51Cu, func_08C0A51C, Word, (Game &game, u32 binding, u32 obje
 }
 
 // Makes a held object with vtable 0x08CCFC00. Arguments: owner, text, pair, pair, pair.
-GT_FUNCTION(0x08C0B6BCu, func_08C0B6BC, Void, (Game &game, u32 owner, Ptr<u8> text, u32 pair, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C0B6BCu, func_08C0B6BC, Void, (Game &game, u32 owner, u32 text, u32 pair, u32 third, u32 fourth)) {
     make_held_object_153(game, owner, text, pair, third, fourth, 0x08CCFC00u);
 }
 
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08C0C414u, func_08C0C414, Void, (Game &game, u32 binding, u32 resu
 
 // Makes a 0x24-byte object with vtable 0x08CCFD40 from a name and two word pairs, wraps it in a holder, hands the
 // holder to 0x08A7C5C8 for the owner and destroys the local holder. Arguments: owner, text, pair, pair.
-GT_FUNCTION(0x08C0C8F4u, func_08C0C8F4, Word, (Game &game, Ptr<Object_08808D54> owner, Ptr<u8> text, Ptr<Object_08C0C8F4_2> pair, Ptr<Object_08C0C8F4_3> third)) {
+GT_FUNCTION(0x08C0C8F4u, func_08C0C8F4, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, Ptr<Object_08C0C8F4_2> pair, Ptr<Object_08C0C8F4_3> third)) {
     Frame frame(game, 0x40u);
     const u32 name = frame.at(8u);
     const u32 holder = frame.at(4u);

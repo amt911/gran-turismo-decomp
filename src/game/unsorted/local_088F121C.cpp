@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B23C8Cu, func_08B23C8C, Word, (Game &game, Ptr<Object_08B23BA8> 
 // from `position` (argument 2). A position past the end goes to the out-of-range thrower 0x08B5AEDC.
 GT_FUNCTION(0x08B8D96Cu, func_08B8D96C, Void, (Game &game, Ptr<Object_08B8D96C> out, Ptr<Object_08B8D8B4_1> string, u32 position, u32 count)) {
     Frame frame(game, 0x20u);
-    const Ptr<u8> data = string->f0;
+    const u32 data = string->f0;
     const u32 length = word(game, data - 0xCu);
     if (length < position) {
         func_08B5AEDC(game, 0x08C9C3CCu);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B8D96Cu, func_08B8D96C, Void, (Game &game, Ptr<Object_08B8D96C> 
     }
     const u32 rest = length - position;
     if (!(count < rest)) count = rest;
-    const u32 result = func_08B8D8B4(game, address_of(data[position]), data + count + position);
+    const u32 result = func_08B8D8B4(game, data + position, data + count + position);
     out->f0 = result;
 }
 

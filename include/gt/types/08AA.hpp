@@ -1015,7 +1015,7 @@ GT_STRUCT(Object_08AAADC8_node, 0x20) {
 
 GT_STRUCT(Object_08AAB548, 0x8) {
     GT_STRUCT_BEGIN(Object_08AAB548, 0x8)
-    GT_MEMBER(Ptr<u8>, f0, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
     GT_MEMBER(u32, f4, 0x4);
 };
 
@@ -1441,7 +1441,7 @@ GT_STRUCT(Object_08AAEE04_entry, 0x18) {
 
 GT_STRUCT(Object_08AAEE04_key, 0x14) {
     GT_STRUCT_BEGIN(Object_08AAEE04_key, 0x14)
-    GT_MEMBER(Ptr<u8>, f0, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
     GT_MEMBER(Object_08808608, f4, 0x4);
 };
 

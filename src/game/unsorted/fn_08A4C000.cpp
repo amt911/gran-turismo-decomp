@@ -250,7 +250,7 @@ GT_FUNCTION(0x08A4D0E8u, func_08A4D0E8, Void, (Game &game, Ptr<Object_08A4CDD8> 
 }
 
 // 0x08A4D2D4: 0x08A50758(word(a0 + 0x78)).
-GT_FUNCTION(0x08A4D2D4u, func_08A4D2D4, Word, (Game &game, Ptr<Object_08A4D2D4> self, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x08A4D2D4u, func_08A4D2D4, Word, (Game &game, Ptr<Object_08A4D2D4> self, u32 a1, u32 a2)) {
     Frame frame(game, 0x10u);
     return func_08A50758(game, self->f78, a1, a2);
 }
@@ -653,7 +653,7 @@ GT_FUNCTION(0x08A4FB80u, func_08A4FB80, Word, (Game &game, Ptr<Object_08A4F76C> 
 // func_08A4FCBC (a0 = object, a1 read by func_08B93CD8): func_08B93CD8(object, a1, &frame[0]) fills object+0 and the
 // bytes / words at +4..+0xC are cleared; then func_08A4F580() takes no argument and returns a total that becomes the
 // half at +0x10 (the half at +0x12 is zeroed) and stays in v0.
-GT_FUNCTION(0x08A4FCBCu, func_08A4FCBC, Word, (Game &game, Ptr<Object_08A4FCBC> self, Ptr<u8> inherited)) {
+GT_FUNCTION(0x08A4FCBCu, func_08A4FCBC, Word, (Game &game, Ptr<Object_08A4FCBC> self, u32 inherited)) {
     Frame frame(game, 0x20u);
     func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), inherited, frame.at(0u));
     self->f4 = 0u;

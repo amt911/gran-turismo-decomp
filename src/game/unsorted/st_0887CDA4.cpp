@@ -331,7 +331,7 @@ GT_FUNCTION(0x0887FC90u, func_0887FC90, Void, (Game &game, Ptr<Object_0887F704> 
     const u32 tag = func_08AC2690(game, node);
     if (tag == tag_itmf) {
         const u32 value = read_child_string_026(game.rt, game.ctx, frame.at(0x8u), node, 0u);
-        const Ptr<u8> label = read_child_string_026(game.rt, game.ctx, frame.at(0x4u), node, 1u);
+        const u32 label = read_child_string_026(game.rt, game.ctx, frame.at(0x4u), node, 1u);
         if (value != 0u && label != 0u) {
             const Ptr<Object_0887F7C8_member> slot = pointer_cast<Object_0887F7C8_member>(owner->f74.f0);
             const Ptr<Object_0887E268> current = slot->f0;
@@ -360,13 +360,13 @@ GT_FUNCTION(0x0887FC90u, func_0887FC90, Void, (Game &game, Ptr<Object_0887F704> 
             if (static_cast<u32>(func_08B7B8C4(game, kind, 0x08CA03B8u)) == 0u) {
                 func_08884720(game, owner->f74.f0 + 0x28u);
                 const Ptr<Object_0886AF24> context = owner->f1C;
-                const Ptr<u8> string = func_08AC2900(game, payload);
+                const u32 string = func_08AC2900(game, payload);
                 func_0886C798(game, name, context, string);
                 func_0887F7C8(game, owner, word(game, name));
                 release_name_026(game.rt, game.ctx, name, frame.at(0x2u));
             } else if (static_cast<u32>(func_08B7B8C4(game, kind, 0x08CA03BCu)) == 0u) {
                 const Ptr<Object_0886AF24> context = owner->f1C;
-                const Ptr<u8> string = func_08AC2900(game, payload);
+                const u32 string = func_08AC2900(game, payload);
                 func_0886C798(game, name, context, string);
                 const u32 extra = frame.at(0xCu);
                 const u32 entry_name = word(game, name);

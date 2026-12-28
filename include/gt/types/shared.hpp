@@ -1658,7 +1658,7 @@ GT_STRUCT(Object_0886CBE8_1, 0xbc) {
     GT_MEMBER(float, f58, 0x58);
     GT_MEMBER(Ptr<Object_08870218_child>, f80, 0x80);
     GT_MEMBER(u32, f84, 0x84);
-    GT_MEMBER(Ptr<u8>, f88, 0x88);
+    GT_MEMBER(u32, f88, 0x88);
     GT_MEMBER(u8, f8C, 0x8c);
     GT_MEMBER(float, f90, 0x90);
     GT_MEMBER(float, f94, 0x94);

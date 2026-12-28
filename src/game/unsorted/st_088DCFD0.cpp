@@ -175,7 +175,7 @@ GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, Ptr<Object_08865F04_2
     }
     s32 index = 0;
     for (; index < signed_of(func_088D9F80(game, object)); ++index) {
-        const Ptr<Object_088E6864_1> number = static_cast<u32>(index);
+        const u32 number = static_cast<u32>(index);
         const Ptr<Object_088E7E94> slot = address_of(object->fC0->f0[number]);
         if (slot->fC != 0u && slot->f10 != 0u) {
             func_088E6864(game, object->f5E8.f28.f2C.f4, number);

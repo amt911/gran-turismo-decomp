@@ -49,7 +49,7 @@ GT_FUNCTION(0x08ACAE20u, func_08ACAE20, Word, (Game &game, u32, u32 file, Ptr<u3
 
 // Builds a string record on the stack (text, length, callback 0x08B7B5D0, the five variable arguments) and passes it with the
 // stream `to` and the format `form` to 0x08B7F220.
-GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, Ptr<u8> text, u32 form, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
+GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, u32 text, u32 form, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
     Frame frame(game, 0x90u);
     put(game, frame.at(0x7Cu), value3);
     put(game, frame.at(0x80u), value4);

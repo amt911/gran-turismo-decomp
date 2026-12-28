@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<Object_08A34DBC> 
 // hands it (or word(right) when there is none) to 0x08B85EB8(holder, value, scratch); returns `holder`.
 GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Object_08A3713C_1> owner, Ptr<Object_08A3713C_2> left, Ptr<Object_08A3713C_3> right)) {
     Frame frame(game, 0x20u);
-    const Ptr<u8> entry = func_08B488BC(game, address_of(owner->f14), left->f0, right->f0);
+    const u32 entry = func_08B488BC(game, address_of(owner->f14), left->f0, right->f0);
     if (entry != 0u) {
         func_08B85EB8(game, holder, entry, frame.at(0x1u));
     } else {

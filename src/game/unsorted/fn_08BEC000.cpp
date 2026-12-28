@@ -327,7 +327,7 @@ GT_FUNCTION(0x08BECC4Cu, func_08BECC4C, Word, (Game &game, u32 a0)) {
     return func_08974E9C(game, a0 + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BECD5Cu, func_08BECD5C, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08BECD5C_2> source)) {
+GT_FUNCTION(0x08BECD5Cu, func_08BECD5C, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BECD5C_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -391,7 +391,7 @@ GT_FUNCTION(0x08BED1B8u, func_08BED1B8, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08BED2FCu, func_08BED2FC, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08BED2FC_2> source)) {
+GT_FUNCTION(0x08BED2FCu, func_08BED2FC, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BED2FC_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -833,7 +833,7 @@ GT_FUNCTION(0x08BEE08Cu, func_08BEE08C, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08BEE500u, func_08BEE500, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08BEE500_2> source)) {
+GT_FUNCTION(0x08BEE500u, func_08BEE500, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BEE500_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -964,7 +964,7 @@ GT_FUNCTION(0x08BEEAA8u, func_08BEEAA8, Word, (Game &game, Ptr<Object_08BEEA94> 
     return gt_core_holder_destroy(game, temporary);
 }
 
-GT_FUNCTION(0x08BEEBB4u, func_08BEEBB4, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08BEEBB4u, func_08BEEBB4, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x20u);
     const u32 second = word(game, 0x08C8BF28u + 4u);
     const u32 first = word(game, 0x08C8BF28u);
@@ -1010,7 +1010,7 @@ GT_FUNCTION(0x08BEED1Cu, func_08BEED1C, Void, (Game &game, Ptr<Object_08BEED1C> 
             const u32 offset = text - data;
             func_08B864EC(game, pointer_cast<Object_08808608>(self), total);
             data = self->f0;
-            text = address_of(data[offset]);
+            text = data + offset;
         }
     }
     const Ptr<Object_0880D054_2> end = data + word(game, data - 0xCu);

@@ -66,7 +66,7 @@ u32 release_counted(Game &game, u32 counted) {
 
 } // namespace
 
-GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> self, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> 
     release_string(game, word(game, text), frame.at(0u));
 }
 
-GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> 
     release_string(game, word(game, text), frame.at(0u));
 }
 
-GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);

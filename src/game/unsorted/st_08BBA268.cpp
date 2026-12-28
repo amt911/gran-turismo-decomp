@@ -175,7 +175,7 @@ GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 coun
         if (element == 0u) continue;
         func_08B9432C(game, element, address_of(source->f0));
         const u32 source_end = source->f0.f8;
-        const u32 source_begin = source->f0.f4;
+        const Ptr<Object_088B0AA0> source_begin = source->f0.f4;
         put(game, element + 8u, 0u);
         const s32 records = signed_of(source_end - source_begin) >> 4;
         put(game, element + 4u, 0u);

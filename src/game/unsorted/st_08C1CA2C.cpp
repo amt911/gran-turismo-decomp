@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C1CDCCu, func_08C1CDCC, Word, (Game &game, Ptr<Object_08A4F76C> 
     const Ptr<Object_08838DA8_1> data = string->f0;
     const u32 length = word(game, data - 0xCu);
     put(game, frame.at(0u), length);
-    const u32 other_length = gt_libc_strlen(game, pointer_cast<u8>(other));
+    const u32 other_length = gt_libc_strlen(game, other);
     put(game, frame.at(4u), other_length);
     const u32 shorter = word(game, other_length < length ? frame.at(4u) : frame.at(0u));
     const u32 difference = length - other_length;

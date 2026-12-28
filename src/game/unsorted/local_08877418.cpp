@@ -231,7 +231,7 @@ u32 shared_callback(Game &game, u32 self) {
 } // namespace
 
 // func_XXXXXXXX (object parameter): see object_parameter.
-GT_FUNCTION(0x08877418u, func_08877418, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877418u, func_08877418, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     constexpr u32 kStringEmpty = 0x08D75298u;
     Frame frame(game, 0x30u);
     (void)func_08AB85F0(game, frame.at(0x10u), a1);
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08877418u, func_08877418, Void, (Game &game, Ptr<Object_088756F0> 
     (void)(release_string(game, frame.at(0u), word(game, frame.at(0x10u)), kStringEmpty, 0x08B93554u, kStringEmpty));
 }
 
-GT_FUNCTION(0x088774D8u, func_088774D8, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x088774D8u, func_088774D8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     constexpr u32 kStringEmpty = 0x08D75298u;
     Frame frame(game, 0x30u);
     (void)func_08AB85F0(game, frame.at(0x10u), a1);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x088774D8u, func_088774D8, Void, (Game &game, Ptr<Object_088756F0> 
     (void)(release_string(game, frame.at(0u), word(game, frame.at(0x10u)), kStringEmpty, 0x08B93554u, kStringEmpty));
 }
 
-GT_FUNCTION(0x08877598u, func_08877598, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877598u, func_08877598, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     constexpr u32 kStringEmpty = 0x08D75298u;
     Frame frame(game, 0x30u);
     (void)func_08AB85F0(game, frame.at(0x10u), a1);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08877598u, func_08877598, Void, (Game &game, Ptr<Object_088756F0> 
 }
 
 // func_XXXXXXXX (vector parameter): see vector_parameter.
-GT_FUNCTION(0x08877D64u, func_08877D64, Void, (Game &game, Ptr<Object_08877D64> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877D64u, func_08877D64, Void, (Game &game, Ptr<Object_08877D64> self, u32 a1)) {
     constexpr u32 kStringEmpty = 0x08D75298u;
     Frame frame(game, 0x40u);
     (void)func_08AB85F0(game, frame.at(4u), a1);
@@ -282,7 +282,7 @@ GT_FUNCTION(0x08877D64u, func_08877D64, Void, (Game &game, Ptr<Object_08877D64> 
     (void)(release_string(game, frame.at(0u), word(game, frame.at(4u)), kStringEmpty, 0x08B93554u, kStringEmpty));
 }
 
-GT_FUNCTION(0x08877E28u, func_08877E28, Void, (Game &game, Ptr<Object_08877E28> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877E28u, func_08877E28, Void, (Game &game, Ptr<Object_08877E28> self, u32 a1)) {
     constexpr u32 kStringEmpty = 0x08D75298u;
     Frame frame(game, 0x40u);
     (void)func_08AB85F0(game, frame.at(4u), a1);
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08877E28u, func_08877E28, Void, (Game &game, Ptr<Object_08877E28> 
     (void)(release_string(game, frame.at(0u), word(game, frame.at(4u)), kStringEmpty, 0x08B93554u, kStringEmpty));
 }
 
-GT_FUNCTION(0x08877EECu, func_08877EEC, Void, (Game &game, Ptr<Object_08877EEC> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877EECu, func_08877EEC, Void, (Game &game, Ptr<Object_08877EEC> self, u32 a1)) {
     constexpr u32 kStringEmpty = 0x08D75298u;
     Frame frame(game, 0x40u);
     (void)func_08AB85F0(game, frame.at(4u), a1);

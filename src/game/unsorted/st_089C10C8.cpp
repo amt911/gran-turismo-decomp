@@ -35,7 +35,7 @@ GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 a1, s32 co
     const Ptr<Object_08A6BFFC> third = word(game, third_holder);
     const u32 second = word(game, second_holder);
     if (third == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> converted = func_08A6BFFC(game, third);
+    const u32 converted = func_08A6BFFC(game, third);
     func_089C1440(game, first, second, converted);
     gt_core_holder_destroy(game, third_holder);
     gt_core_holder_destroy(game, second_holder);

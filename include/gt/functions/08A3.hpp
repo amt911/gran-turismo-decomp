@@ -113,7 +113,7 @@ GT_DECLARE(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> o
 GT_DECLARE(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> object, Ptr<Object_08808608> a1), (game, object, a1))
 GT_DECLARE(0x08A32BF4u, func_08A32BF4, Word, (Game &game, Ptr<Object_08808D54> self), (game, self))
 GT_DECLARE(0x08A32D08u, func_08A32D08, Word, (Game &game), (game))
-GT_DECLARE(0x08A32D14u, func_08A32D14, Word, (Game &game, Ptr<Object_08A32D14> self, Ptr<u8> name, u32 pairs), (game, self, name, pairs))
+GT_DECLARE(0x08A32D14u, func_08A32D14, Word, (Game &game, Ptr<Object_08A32D14> self, u32 name, u32 pairs), (game, self, name, pairs))
 GT_DECLARE(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> object), (game, object))
 GT_DECLARE(0x08A3309Cu, func_08A3309C, Word, (Game &game), (game))
 GT_DECLARE(0x08A330A8u, func_08A330A8, Word, (Game &game), (game))

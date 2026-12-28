@@ -151,9 +151,9 @@ GT_FUNCTION(0x089306DCu, func_089306DC, Word, (Game &game, u32 a0, u32 a1)) {
     u32 object = static_cast<u32>(func_08B62344(game, 0x64u));
     func_08938554(game, object);
     primary->f0 = object;
-    const Ptr<Object_089306DC_source> source = func_089363FC(game);
-    const Ptr<u8> name = word(game, slot_offset + 0x08CDDE38u);
-    const Ptr<u8> other = address_of(source->fC);
+    const u32 source = func_089363FC(game);
+    const u32 name = word(game, slot_offset + 0x08CDDE38u);
+    const u32 other = source + 0xCu;
     const u32 answer = gt_libc_strlen(game, other);
     object = answer;
     const u32 answer_2 = gt_libc_strlen(game, name);
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08931098u, func_08931098, Word, (Game &game)) {
 }
 
 // func_089310A0(0, a0, a1, a2) (a tail jump; its result is returned).
-GT_FUNCTION(0x0893119Cu, func_0893119C, Word, (Game &game, u32 a0, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0893119Cu, func_0893119C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
     return func_089310A0(game, 0u, a0, a1, a2);
 }
 

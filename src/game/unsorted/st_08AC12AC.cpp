@@ -155,8 +155,8 @@ GT_FUNCTION(0x08AC38ACu, func_08AC38AC, Word, (Game &game, Ptr<Object_08AC2D10> 
 }
 
 // For an id string (a1) shorter than 0x80: builds a name from it at object+0xCAC and returns 1 when 0x08AC3DDC accepts it.
-GT_FUNCTION(0x08AC3FD4u, func_08AC3FD4, Word, (Game &game, Ptr<Object_08AC3FD4> object, Ptr<u8> id)) {
-    const Ptr<u8> name = address_of(object->fC94.f18);
+GT_FUNCTION(0x08AC3FD4u, func_08AC3FD4, Word, (Game &game, Ptr<Object_08AC3FD4> object, u32 id)) {
+    const u32 name = object + 0xCACu;
     Frame frame(game, 0x10u);
     u32 accepted = 0u;
     if (gt_libc_strlen(game, id) < 0x80u) {

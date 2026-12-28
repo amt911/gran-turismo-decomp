@@ -264,7 +264,7 @@ GT_FUNCTION(0x089C1368u, func_089C1368, Word, (Game &game, u32, u32 a1, u32, Ptr
 // 0x089C1440 (a0 = object, a2 = a value): under the lock at a0+0x2B0, 0x08B85EB8 / 0x08B855E0 put the value into
 // a0+0x230 (the temporary at sp+8 drops its count at sp+1), 0x089C5680 builds sp+4 from a0+0x22C, which is assigned to
 // a0+0x264 when different, and the lock is released. v0 = the unlock's.
-GT_FUNCTION(0x089C1440u, func_089C1440, Void, (Game &game, Ptr<Object_089C1440> self, u32, Ptr<u8> value)) {
+GT_FUNCTION(0x089C1440u, func_089C1440, Void, (Game &game, Ptr<Object_089C1440> self, u32, u32 value)) {
     Frame frame(game, 0x30u);
     gt_libc_page_heap_heap_lock(game, self + 0x2B0u);
     func_08B85EB8(game, frame.at(8u), value, frame.at(1u));

@@ -138,7 +138,7 @@ GT_FUNCTION(0x08C73EFCu, func_08C73EFC, Word, (Game &game, Ptr<Object_08C73EFC> 
 // String member: tail-calls 08C752BC(text, position, data + count, min(limit, size - count)). A count past the size is reported,
 // then the code runs on into 08C75504 with the frame still open.
 GT_FUNCTION(0x08C754BCu, func_08C754BC, Word, (Game &game, u32 text, u32 position, Ptr<Object_08C754BC_2> source, u32 count, u32 limit)) {
-    const Ptr<u8> data = source->f0;
+    const u32 data = source->f0;
     u32 taken = limit;
     {
         Frame frame(game, 0x10u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C754BCu, func_08C754BC, Word, (Game &game, u32 text, u32 positio
         const u32 rest = size - count;
         if (!(limit < rest)) taken = rest;
     }
-    return func_08C752BC(game, text, position, address_of(data[count]), taken);
+    return func_08C752BC(game, text, position, data + count, taken);
 }
 
 } // namespace gt::game

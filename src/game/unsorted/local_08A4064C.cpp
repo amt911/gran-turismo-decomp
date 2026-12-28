@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A4064Cu, func_08A4064C, Void, (Game &game, u32 target, Ptr<Objec
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     Frame frame(game, 0x20u);
-    const Ptr<u8> text = call_pointer(game, formatter->f14, {u32(formatter->f1A), argument_value, 4u, a3}).v0;
+    const u32 text = call_pointer(game, formatter->f14, {u32(formatter->f1A), argument_value, 4u, a3}).v0;
     func_08B85EB8(game, frame.at(4u), text, frame.at(1u));
     func_08A6D2D4(game, target, frame.at(4u));
     release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);

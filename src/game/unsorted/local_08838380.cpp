@@ -106,7 +106,7 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                 }
                 convert_entries(game, item + 0x10u, second_holder, frame.at(0x18u), frame.at(0x14u));
                 gt_core_holder_destroy(game, second_holder);
-                const Ptr<u8> name = func_088374A8(game, value);
+                const u32 name = func_088374A8(game, value);
                 holder = word(game, element_holder);
                 slot = holder_slot(game, holder);
                 func_08B85EB8(game, frame.at(0x0Cu), name, frame.at(3u));

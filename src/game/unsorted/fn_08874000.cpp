@@ -226,13 +226,13 @@ GT_FUNCTION(0x08874820u, func_08874820, Word, (Game &game, Ptr<Object_088737EC> 
 }
 
 // 0x08874BE0 (a0 = object, a1): calls 0x08874820(*(object+0xC), *(object+8), a1); returns its v0.
-GT_FUNCTION(0x08874BE0u, func_08874BE0, Word, (Game &game, Ptr<Object_0886AAA4_1> object, Ptr<u8> a1)) {
+GT_FUNCTION(0x08874BE0u, func_08874BE0, Word, (Game &game, Ptr<Object_0886AAA4_1> object, u32 a1)) {
     Frame frame(game, 0x10u);
     return func_08874820(game, pointer_cast<Object_088737EC>(object->fC), object->f8, a1);
 }
 
 // 0x08874FC4 (a0 = object, a1): calls 0x08874C04(*(object+0xC), *(object+8), a1); returns its v0.
-GT_FUNCTION(0x08874FC4u, func_08874FC4, Word, (Game &game, Ptr<Object_08874FC4> object, Ptr<u8> a1)) {
+GT_FUNCTION(0x08874FC4u, func_08874FC4, Word, (Game &game, Ptr<Object_08874FC4> object, u32 a1)) {
     Frame frame(game, 0x10u);
     return func_08874C04(game, object->fC, object->f8, a1);
 }
@@ -410,7 +410,7 @@ GT_FUNCTION(0x088759BCu, func_088759BC, Void, (Game &game, Ptr<Object_088759BC> 
 
 // 0x08875A18: a0 = the owner, a1 = an input, a2 = an output; a three-word result is copied through 0x0886AFA8; the
 // temporary is released through the header word.
-GT_FUNCTION(0x08875A18u, func_08875A18, Void, (Game &game, Ptr<Object_08875A18> self, Ptr<u8> input, u32 output)) {
+GT_FUNCTION(0x08875A18u, func_08875A18, Void, (Game &game, Ptr<Object_08875A18> self, u32 input, u32 output)) {
     Frame frame(game, 0x50u);
     const u32 slot = frame.at(4u);
     const u32 record = frame.at(0x14u);
@@ -631,12 +631,12 @@ GT_FUNCTION(0x08876850u, func_08876850, Word, (Game &game, Ptr<Object_08875974> 
 }
 
 // func_08A8DB8C with other constants:
-GT_FUNCTION(0x08876B74u, func_08876B74, Void, (Game &game, Ptr<Object_08875878> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08876B74u, func_08876B74, Void, (Game &game, Ptr<Object_08875878> a0, u32 a1)) {
     func_088762F8(game, a0, a1, 0x1u);
 }
 
 // func_08B52550 with other constants:
-GT_FUNCTION(0x08876B7Cu, func_08876B7C, Void, (Game &game, Ptr<Object_08875878> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08876B7Cu, func_08876B7C, Void, (Game &game, Ptr<Object_08875878> a0, u32 a1)) {
     func_088762F8(game, a0, a1, 0u);
 }
 
@@ -654,13 +654,13 @@ GT_FUNCTION(0x08876B8Cu, func_08876B8C, Word, (Game &game, Ptr<Object_08876B8C> 
     return func_0887CFC0(game, object);
 }
 
-GT_FUNCTION(0x08877724u, func_08877724, Void, (Game &game, Ptr<Object_088756F0> factory, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877724u, func_08877724, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 first_slot = frame.at(4u);
     func_08AB85F0(game, first_slot, a1);
     const Ptr<u8> first_key = func_08AB856C(game, first_slot);
     const u32 attached = func_088755B4(game, factory, first_key);
-    const Ptr<u8> second_key = func_08AB856C(game, first_slot);
+    const u32 second_key = func_08AB856C(game, first_slot);
     const Ptr<Object_08872150> found = func_088757B0(game, factory, 0x08CA0074u);
     if (found != 0u) func_08873260(game, found, attached, second_key);
     const u32 holder = word(game, first_slot);
@@ -674,13 +674,13 @@ GT_FUNCTION(0x08877724u, func_08877724, Void, (Game &game, Ptr<Object_088756F0> 
 // func_088778A4 on its own (the asm differs from the shared key_lookup above): the 0x088755B4 result is kept in s2 by the
 // delay slot of the second 0x08AB856C call and is the found-path's a1; the release uses holder - 4 (the beq's delay slot),
 // the sentinel path leaves v0 = 0x08D75298 and v1 = holder, and the release calls' v0/v1 are the callees'.
-GT_FUNCTION(0x088778A4u, func_088778A4, Void, (Game &game, Ptr<Object_088756F0> factory, Ptr<u8> a1)) {
+GT_FUNCTION(0x088778A4u, func_088778A4, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 first_slot = frame.at(4u);
     func_08AB85F0(game, first_slot, a1);
     const Ptr<u8> first_key = func_08AB856C(game, first_slot);
     const u32 stored = func_088755B4(game, factory, first_key);
-    const Ptr<u8> second_key = func_08AB856C(game, first_slot);
+    const u32 second_key = func_08AB856C(game, first_slot);
     const Ptr<Object_08872150> found = func_088757B0(game, factory, 0x08CA0074u);
     if (found != 0u) func_08873194(game, found, stored, second_key);
     const u32 holder = word(game, first_slot);
@@ -694,7 +694,7 @@ GT_FUNCTION(0x088778A4u, func_088778A4, Void, (Game &game, Ptr<Object_088756F0> 
 // 0x08877CCC (a0 = an object): builds a value on the frame (0x08AB85F0 / 0x08AB856C), hands it to 0x08875584, hands the answer of 0x08875584
 // and the one of 0x0886AFA8 to 0x0887CB3C, then, unless the frame's first word minus 0xC is the sentinel 0x08D75298,
 // 0x08B60804 decides whether 0x08B93554 runs; v0 is the sentinel when the check is skipped.
-GT_FUNCTION(0x08877CCCu, func_08877CCC, Void, (Game &game, Ptr<Object_08877CCC> self, Ptr<u8> entry_a1)) {
+GT_FUNCTION(0x08877CCCu, func_08877CCC, Void, (Game &game, Ptr<Object_08877CCC> self, u32 entry_a1)) {
     Frame frame(game, 0x30u);
     const u32 scratch = frame.at(4);
     func_08AB85F0(game, scratch, entry_a1);

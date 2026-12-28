@@ -97,14 +97,14 @@ GT_FUNCTION(0x08A54A58u, func_08A54A58, Word, (Game &game, Ptr<Object_08A530B8> 
         return object;
     };
     const u32 offset = word(game, object_at(address_of(found->f14)) + 0x10u);
-    Ptr<u8> base = source->f18.f0[1u];
+    u32 base = source->f18.f0[1u];
     if (base == 0u) {
         const Ptr<Object_08A54A58_holder> holder = source->f18.f0[0u];
         if (holder == 0u) gt_core_null_object_check(game);
         base = holder->fC;
     }
     const Ptr<Object_08A54A58_object_v2> object = object_at(address_of(found->f14));
-    func_08A57B54(game, frame.at(0u), address_of(object->fC), address_of(source->f18), address_of(base[offset]));
+    func_08A57B54(game, frame.at(0u), address_of(object->fC), address_of(source->f18), base + offset);
     {
         u32 local = frame.at(0u);
         if (result != local) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(result), word(game, local));
@@ -689,7 +689,7 @@ GT_FUNCTION(0x08A56E8Cu, func_08A56E8C, Word, (Game &game, Ptr<Object_08A54104_1
 }
 
 // 0x08A57784 (a0 = this, a1, a2, a3): the vtable, the two sub-objects at +0x14 and +0x18, and the word a3 at +0x1C.
-GT_FUNCTION(0x08A57784u, func_08A57784, Word, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08808608> a1, u32 a2, Ptr<u8> a3)) {
+GT_FUNCTION(0x08A57784u, func_08A57784, Word, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08808608> a1, u32 a2, u32 a3)) {
     u32 result = 0u;
     Frame frame(game, 0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
@@ -755,7 +755,7 @@ GT_FUNCTION(0x08A579FCu, func_08A579FC, Void, (Game &game, Ptr<Object_08A54104_1
 }
 
 // 0x08A57AD4 (a0 = self, a1, a2, a3): as 0x08A5DE78, with the incoming a1 passed to the constructor.
-GT_FUNCTION(0x08A57AD4u, func_08A57AD4, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08808608> a1, u32 a2, Ptr<u8> a3)) {
+GT_FUNCTION(0x08A57AD4u, func_08A57AD4, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08808608> a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08A54104_1> block = func_08A5BC20(game, 0x20u, 4u);

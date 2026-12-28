@@ -55,9 +55,9 @@ GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> 
         const u32 slot = counter->f0;
         base->f22C4[slot] = self->f4260[payload];
         base->f22F4[slot] = payload;
-        const Ptr<u8> opening = call_virtual(game, object, 0x50u, {object}).v0;
+        const u32 opening = call_virtual(game, object, 0x50u, {object}).v0;
         func_08892F74(game, base, counter->f0, opening);
-        const Ptr<u8> closing = call_virtual(game, object, 0x54u, {object}).v0;
+        const u32 closing = call_virtual(game, object, 0x54u, {object}).v0;
         func_08892FE4(game, base, counter->f0, closing);
         const Ptr<Object_088A3BD0> record = func_088DCD28(game, self->f5AC, payload);
         if (record != 0u && payload != skip) {

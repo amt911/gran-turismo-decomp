@@ -768,7 +768,7 @@ GT_STRUCT(Object_08A7531C_1, 0x18) {
 
 GT_STRUCT(Object_08A7531C_1_14, 0x8) {
     GT_STRUCT_BEGIN(Object_08A7531C_1_14, 0x8)
-    GT_MEMBER(Ptr<u8>, f4, 0x4);
+    GT_MEMBER(u32, f4, 0x4);
 };
 
 GT_STRUCT(Object_08A75410_1, 0x4) {

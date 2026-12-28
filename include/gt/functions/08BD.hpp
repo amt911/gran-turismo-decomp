@@ -21,7 +21,7 @@ GT_DECLARE(0x08BD0B30u, func_08BD0B30, Void, (Game &game, Ptr<Object_08BD0B30> s
 GT_DECLARE(0x08BD0C84u, func_08BD0C84, Void, (Game &game, Ptr<Object_08AC032C> self), (game, self))
 GT_DECLARE(0x08BD2378u, func_08BD2378, Word, (Game &game, Ptr<Object_08BCF828> a0), (game, a0))
 GT_DECLARE(0x08BD24ACu, func_08BD24AC, Void, (Game &game, Ptr<Object_08BCF828> self), (game, self))
-GT_DECLARE(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, Ptr<u8> second, Ptr<u8> third, Ptr<Object_08BD25E4_4> owner_at), (game, result, first, second, third, owner_at))
+GT_DECLARE(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, u32 second, u32 third, Ptr<Object_08BD25E4_4> owner_at), (game, result, first, second, third, owner_at))
 GT_DECLARE(0x08BD2A58u, func_08BD2A58, Void, (Game &game, Ptr<Object_08BD2A58> dest, Ptr<Object_08BD2A58_1> source), (game, dest, source))
 GT_DECLARE(0x08BD2A80u, func_08BD2A80, Void, (Game &game, Ptr<Object_088FFFF8> a0, Ptr<Object_08BD2A80_1> a1), (game, a0, a1))
 GT_DECLARE(0x08BD2AB4u, func_08BD2AB4, Void, (Game &game, u32 a0), (game, a0))

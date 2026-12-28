@@ -50,7 +50,7 @@ GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 a0, u32 step, u32
 
 // Copies `count` bytes from `source` into the buffer 0x08AD9E74 gives for (owner, 0x08C90CDC) in chunks (0x08ADA968 /
 // 0x08B79A88, reported with 0x08ADA778), setting the buffer's +0x15 byte after each chunk; answers the bytes copied.
-GT_FUNCTION(0x08ADABE0u, func_08ADABE0, Word, (Game &game, u32 owner, Ptr<u8> source, u32 count)) {
+GT_FUNCTION(0x08ADABE0u, func_08ADABE0, Word, (Game &game, u32 owner, u32 source, u32 count)) {
     Frame frame(game, 0x20u);
     const Ptr<Object_08ADABE0_buffer> buffer = func_08AD9E74(game, owner, 0x08C90CDCu);
     if (buffer == 0u) return 0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08ADABE0u, func_08ADABE0, Word, (Game &game, u32 owner, Ptr<u8> so
             chunk = func_08ADAAC8(game, owner);
         if (static_cast<s32>(chunk) <= 0) break;
         const Ptr<Object_0880D054_2> storage = func_08ADA968(game, owner);
-        gt_libc_memcpy(game, storage, address_of(source[done]), chunk);
+        gt_libc_memcpy(game, storage, source + done, chunk);
         done += chunk;
         func_08ADA778(game, owner, chunk);
         buffer->f15 = 1u;

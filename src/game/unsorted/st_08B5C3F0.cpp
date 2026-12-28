@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> 
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, block + offset, 0u);
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) {
         const Ptr<Object_08B5CE18_slot> slot = source->f10 + offset;
-        const Ptr<u8> text = slot->f0;
+        const u32 text = slot->f0;
         if (text == 0u) return slot;
         // a1 still holds the zeroing loop's bound on the first round.
         const u32 length = offset == 0u ? gt_libc_strlen(game, text) : gt_libc_strlen(game, text);

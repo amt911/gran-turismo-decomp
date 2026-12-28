@@ -75,7 +75,7 @@ GT_FUNCTION(0x08C08150u, func_08C08150, DoubleWord, (Game &game, Ptr<Object_08C0
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C08714u, func_08C08714, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C08714_2> source)) {
+GT_FUNCTION(0x08C08714u, func_08C08714, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C08714_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -579,7 +579,7 @@ GT_FUNCTION(0x08C09ECCu, func_08C09ECC, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C0A010u, func_08C0A010, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C0A010_2> source)) {
+GT_FUNCTION(0x08C0A010u, func_08C0A010, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C0A010_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;

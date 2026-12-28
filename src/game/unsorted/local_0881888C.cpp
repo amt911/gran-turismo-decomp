@@ -59,13 +59,13 @@ GT_FUNCTION(0x0881888Cu, MCalendar_dayToGameDay, Word, (Game &game, u32 out, s32
     return counted_range(game, out, count, holder_ref, false);
 }
 
-GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> factory, Ptr<u8> a1)) {
+GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);
     const Ptr<u8> first_key = func_08AB856C(game, slot);
     const u32 created = func_088755B4(game, factory, first_key);
-    const Ptr<u8> second_key = func_08AB856C(game, slot);
+    const u32 second_key = func_08AB856C(game, slot);
     const Ptr<Object_08872150> found = func_088757B0(game, factory, 0x08CA0074u);
     if (found != 0u) func_088730B0(game, found, created, second_key);
     release_cell(game, word(game, slot), frame.at(0u), 0x08D75298u, 0x08B93554u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> 
 
 // 0x088798D0 (a0 = a factory): the same temporary, 0x088756F0(factory, 0, key) and, when it answers, the found object's
 // virtual at +0x1C; then the same release. v0 is 0x08D75298 on the untouched path.
-GT_FUNCTION(0x088798D0u, func_088798D0, Void, (Game &game, Ptr<Object_088756F0> factory, Ptr<u8> a1)) {
+GT_FUNCTION(0x088798D0u, func_088798D0, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);

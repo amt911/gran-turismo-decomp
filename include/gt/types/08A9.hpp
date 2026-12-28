@@ -552,7 +552,7 @@ GT_STRUCT(Object_08A954B8_vtable_v2, 0xe0) {
 
 GT_STRUCT(Object_08A95718_1, 0x20) {
     GT_STRUCT_BEGIN(Object_08A95718_1, 0x20)
-    GT_MEMBER(Ptr<u8>, f14, 0x14);
+    GT_MEMBER(u32, f14, 0x14);
     GT_MEMBER(u32, f1C, 0x1c);
 };
 
@@ -1697,7 +1697,7 @@ GT_STRUCT(Object_08A9E268_1, 0x28) {
 
 GT_STRUCT(Object_08A9E268_cursor, 0x4) {
     GT_STRUCT_BEGIN(Object_08A9E268_cursor, 0x4)
-    GT_MEMBER(Ptr<u8>, f0, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
 };
 
 GT_STRUCT(Object_08A9E2A4, 0x24) {

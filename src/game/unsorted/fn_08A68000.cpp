@@ -1138,13 +1138,13 @@ GT_FUNCTION(0x08A6ACFCu, func_08A6ACFC, Word, (Game &game, u32 phase, u32 priori
 
 // Field -0xCu of the object at +0x1C.
 GT_FUNCTION(0x08A6AD58u, func_08A6AD58, Word, (Game &game, Ptr<Object_08A6ACEC> a0)) {
-    const Ptr<u8> object = a0->f1C.f0[0u];
+    const u32 object = a0->f1C.f0[0u];
     return word(game, object + -0xCu);
 }
 
 // Address of an element of a counted array, or null when out of range.
 GT_FUNCTION(0x08A6AD64u, func_08A6AD64, Word, (Game &game, Ptr<Object_08A6ACEC> a0, u32 index)) {
-    const Ptr<u8> data = a0->f1C.f0[0u];
+    const u32 data = a0->f1C.f0[0u];
     const bool inside = index < word(game, data - 0xCu);
     return inside ? data + index : 0u;
 }
@@ -1291,7 +1291,7 @@ GT_FUNCTION(0x08A6BA4Cu, func_08A6BA4C, Word, (Game &game, u32 a0, u32 a1)) {
 }
 
 // Calls 08A8207C with the object in *a1 and a temporary string made from a2; returns a0.
-GT_FUNCTION(0x08A6BA54u, func_08A6BA54, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08A6BA54_1> holder, Ptr<u8> source)) {
+GT_FUNCTION(0x08A6BA54u, func_08A6BA54, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08A6BA54_1> holder, u32 source)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_08A80F84> object = holder->f0;
     if (object == 0) gt_core_null_object_check(game);
@@ -1310,7 +1310,7 @@ GT_FUNCTION(0x08A6BA54u, func_08A6BA54, Word, (Game &game, Ptr<Object_08808608> 
 
 // 0x08A6BB28 (192 B): stores into the out block at sp+4..sp+0xC through four calls, then the same member test as 0x0886C3A4
 // with a release call; v0 = 0x08D74FD0 when the test skips it.
-GT_FUNCTION(0x08A6BB28u, func_08A6BB28, Void, (Game &game, Ptr<Object_08A6BB28> holder, Ptr<u8> a1)) {
+GT_FUNCTION(0x08A6BB28u, func_08A6BB28, Void, (Game &game, Ptr<Object_08A6BB28> holder, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08A80F84> s2 = holder->f0;

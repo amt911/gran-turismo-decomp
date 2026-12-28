@@ -253,7 +253,7 @@ GT_FUNCTION(0x08A78490u, func_08A78490, Word, (Game &game, Ptr<Object_08A54104_1
     func_08AAB5DC(game, text);
     const u32 built = func_08AABA8C(game, text, 0x08CB0EC8u);
     const u32 kind = call_virtual(game, object, 0x24u, {object}).v0;
-    const Ptr<u8> name = func_08A7BDB0(game, kind);
+    const u32 name = func_08A7BDB0(game, kind);
     u32 chain = func_08AABA8C(game, built, name);
     chain = func_08AABA8C(game, chain, 0x08CB0ECCu);
     chain = func_08AAB604(game, chain, object);

@@ -18,9 +18,9 @@ using namespace structured;
 
 // Builds the display text of self into self+0xC and sums every appended part into self+4.
 // self is the object, name the optional name string (default when null).
-GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_08936944> self, u32 name)) {
+GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> self, u32 name)) {
     Frame frame(game, 0x10u);
-    const Ptr<u8> text = address_of(self->fC);
+    const u32 text = self + 0xCu;
     auto add = [&](u32 part) {
         const u32 previous = self->f4;
         self->f4 = part + previous;

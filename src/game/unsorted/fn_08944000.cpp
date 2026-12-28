@@ -83,7 +83,7 @@ GT_FUNCTION(0x08944484u, func_08944484, Void, (Game &game, Ptr<Car> a0)) {
     }
     for (u32 i = 0u; i < 6u; ++i) {
         const s32 sum = s8_at(game, 0x08CF2AF0u + i) + s8_at(game, 0x08CF2AE8u + i);
-        put8(game, car + 1344u + i, static_cast<u8>(static_cast<u8>((static_cast<u32>(sum / 2)))));
+        car->f540[i] = static_cast<u8>(static_cast<u8>((static_cast<u32>(sum / 2))));
     }
 }
 
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089444F8u, func_089444F8, Word, (Game &game, Ptr<Car> self, s32 a1
     if (a1 <= 0 || a1 >= 7) {
         return 0xFFFFFFFFu;
     }
-    const Ptr<Object_089444F8_i> i = static_cast<u32>(a1 - 1);
+    const u32 i = static_cast<u32>(a1 - 1);
     if (i == 1u) {
         const Ptr<Object_0893EB08> record = address_of(self->record->f270);
         if (a2 != 0u) *a2 = record->f16;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x089444F8u, func_089444F8, Word, (Game &game, Ptr<Car> self, s32 a1
         if (a2 != 0u) *a2 = static_cast<u32>(s8_at(game, 0x08CF2AF0u + i));
         if (a3 != 0u) *a3 = static_cast<u32>(s8_at(game, 0x08CF2AE8u + i));
     }
-    return static_cast<u32>(s8_at(game, i + base + 0x540u));
+    return static_cast<u32>(base->f540[i]);
 }
 
 // func_08944588(this) -> 1 when this->ptr8's signed byte at +3 is 2 or its byte at +0xE is set,

@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AC14E8u, func_08AC14E8, Word, (Game &game, Ptr<Object_0887D38C> 
 
 // Writes `count` words from `source` into the ring buffer of `self` (data at +0x20A0, position at +0x2090, size at +0x2098),
 // adds the bytes to the total at +0x209C and signals through the handle at +0x1C.
-GT_FUNCTION(0x08AECECCu, func_08AECECC, Void, (Game &game, Ptr<Object_08AEC6F8> self, Ptr<u8> source, u32 count)) {
+GT_FUNCTION(0x08AECECCu, func_08AECECC, Void, (Game &game, Ptr<Object_08AEC6F8> self, u32 source, u32 count)) {
     Frame frame(game, 0x20u);
     const u32 total = count << 2;
     u32 written = 0u;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AECECCu, func_08AECECC, Void, (Game &game, Ptr<Object_08AEC6F8> 
             const u32 remaining = total - written;
             room -= position;
             if (!(signed_of(room) < signed_of(remaining))) room = remaining;
-            gt_libc_memcpy(game, self + position + 0x20A0u, address_of(source[written]), room);
+            gt_libc_memcpy(game, self + position + 0x20A0u, source + written, room);
             const u32 capacity = self->f2098;
             written += room;
             const u32 end = self->f2090 + room;

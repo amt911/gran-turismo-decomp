@@ -39,12 +39,12 @@ GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
         put8(game, kTerminateCalled, 1u);
         const Ptr<Object_08B65C84_result> thrown = func_08B65C84(game);  // __cxa_current_exception_type
         if (thrown != 0u) {
-            const Ptr<u8> name = thrown->f4;  // type_info's __type_name
+            const u32 name = thrown->f4;  // type_info's __type_name
             const u32 status = frame.at(0u);
             put(game, status, 0xFFFFFFFFu);
             low_word_before(game, 0xFFFFFFFFu);
             visible.set(0u, name);
-            const Ptr<u8> demangled = func_08804514(game);  // demangle(name, 0, 0, &status)
+            const u32 demangled = func_08804514(game);  // demangle(name, 0, 0, &status)
             visible.set(1u, demangled);
             write_error_text(game, 0x08CB5DBCu, 0x30u);  // "terminate called after throwing an instance of '"
             bool write_name = true;

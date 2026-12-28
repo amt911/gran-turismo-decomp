@@ -228,7 +228,7 @@ GT_FUNCTION(0x0892EE54u, func_0892EE54, Void, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08936DBC(game);
-    const Ptr<Object_08936944> answer = func_089363FC(game);
+    const Ptr<Object_089364AC> answer = func_089363FC(game);
     func_089378D4(game, answer, word(game, 0x08D69524u), self);
     Ptr<u32> first = 0x08CF297Cu;
     Ptr<u32> second = 0x08CF296Cu;

@@ -84,7 +84,7 @@ using namespace st_0890A188;
 // Builds a 0x16C-byte task from (a0 value, a1 four words with two shared blocks, a2 text, a3 value, t0 flag, t1 user holder,
 // t2 shared pointer {object, block}), wraps it in a control block while holding the user, and hands it on.
 GT_FUNCTION(0x0890A188u, func_0890A188, Void,
-            (Game &game, u32 field_40, Ptr<Object_0889C2C0_2> source, Ptr<u8> text, u32 field_58, u32 a4, Ptr<Object_0889C2C0_5> user_holder, Ptr<Object_0890A188_6> shared)) {
+            (Game &game, u32 field_40, Ptr<Object_0889C2C0_2> source, u32 text, u32 field_58, u32 a4, Ptr<Object_0889C2C0_5> user_holder, Ptr<Object_0890A188_6> shared)) {
     const u32 flag = a4 & 0xFFu;
     Frame frame(game, 0x40u);
     const Ptr<Object_08873ADC_node> block = shared->f4;

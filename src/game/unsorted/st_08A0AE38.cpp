@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A0F990u, func_08A0F990, Word, (Game &game, Ptr<u32> result, Ptr<
     Frame frame(game, 0x20u);
     func_08B20920(game, frame.at(4u), 0x08C8E004u);
     const u32 index = source->f63 & 0xFu;
-    const Ptr<u8> text = func_08B20968(game, frame.at(4u), index);
+    const u32 text = func_08B20968(game, frame.at(4u), index);
     if (text != 0u) {
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A0FA1Cu, func_08A0FA1C, Word, (Game &game, Ptr<u32> result, Ptr<
     Frame frame(game, 0x20u);
     func_08B20920(game, frame.at(4u), 0x08C8E004u);
     const u32 index = bit_field(source->f60, 20u, 4u);
-    const Ptr<u8> text = func_08B20968(game, frame.at(4u), index);
+    const u32 text = func_08B20968(game, frame.at(4u), index);
     if (text != 0u) {
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {

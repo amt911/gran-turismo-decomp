@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, Ptr<Object_08A4646C> 
     for (Ptr<Object_08A4646C_entry> entry = 0x08CDEF40u; entry != 0x08CDEFA0u; ++entry) {
         const Ptr<Object_08808D54> list = word(game, frame.at(0xCu));
         if (list == 0u) gt_core_null_object_check(game);
-        const Ptr<u8> name = entry->f0;
+        const u32 name = entry->f0;
         const u32 value = entry->f4;
         adhoc_new_integer_object(game, frame.at(8u), value);
         func_08B86E98(game, list, name, frame.at(8u));

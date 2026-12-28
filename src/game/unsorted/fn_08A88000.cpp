@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A88C40u, func_08A88C40, Word, (Game &game)) {
 }
 
 // Copies a buffer through a 4 KiB ring, flushing through the virtual at +0x120 each time it fills; returns the length.
-GT_FUNCTION(0x08A88C48u, func_08A88C48, Word, (Game &game, Ptr<Object_08A88C48> self, Ptr<u8> source, u32 length)) {
+GT_FUNCTION(0x08A88C48u, func_08A88C48, Word, (Game &game, Ptr<Object_08A88C48> self, u32 source, u32 length)) {
     Frame frame(game, 0x20u);
     u32 done = 0u;
     if (length != 0u) {
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A88C48u, func_08A88C48, Word, (Game &game, Ptr<Object_08A88C48> 
             u32 chunk = length - done;
             const Ptr<u8> buffer = self->f20.f20.fF8.f0;
             if (!(chunk + position < 0x1000u)) chunk = 0x1000u - position;
-            gt_libc_memcpy(game, buffer + position, address_of(source[done]), chunk);
+            gt_libc_memcpy(game, buffer + position, source + done, chunk);
             const u32 filled = chunk + word(game, self + 0x140u);
             done += chunk;
             put(game, self + 0x140u, filled);

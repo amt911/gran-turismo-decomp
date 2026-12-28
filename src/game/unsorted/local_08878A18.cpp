@@ -37,12 +37,12 @@ void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
 } // namespace
 
 // Runs the side-effect sequence with selector 0.
-GT_FUNCTION(0x08878A18u, func_08878A18, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> value)) {
+GT_FUNCTION(0x08878A18u, func_08878A18, Void, (Game &game, Ptr<Object_088756F0> self, u32 value)) {
     side_effect_sequence(game, self, value, 0u);
 }
 
 // Runs the side-effect sequence with selector 1.
-GT_FUNCTION(0x08878AC0u, func_08878AC0, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> value)) {
+GT_FUNCTION(0x08878AC0u, func_08878AC0, Void, (Game &game, Ptr<Object_088756F0> self, u32 value)) {
     side_effect_sequence(game, self, value, 1u);
 }
 

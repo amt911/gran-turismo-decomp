@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/types/0884.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
@@ -28,8 +27,8 @@ GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source))
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884177C(game, holder);
     gt_core_holder_destroy(game, holder_local);
-    const Ptr<Object_0884308C_value> value = func_0888EB9C(game, converted);
-    func_08B85EB8(game, record, address_of(value->f20), frame.at(1u));
+    const u32 value = func_0888EB9C(game, converted);
+    func_08B85EB8(game, record, value + 0x20u, frame.at(1u));
     func_08A6D2D4(game, text, record);
     if (out != text) gt_core_holder_reset(game, out, word(game, text));
     gt_core_holder_destroy(game, text);

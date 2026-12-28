@@ -402,11 +402,11 @@ GT_FUNCTION(0x08C72614u, func_08C72614, Word, (Game &game, Ptr<u32> self, u32 ch
     return finish();
 }
 
-GT_FUNCTION(0x08C72BD4u, func_08C72BD4, Word, (Game &game, u32 a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08C72BD4u, func_08C72BD4, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08C728CC(game, a0, a1);
 }
 
-GT_FUNCTION(0x08C72BDCu, func_08C72BDC, Word, (Game &game, u32 a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08C72BDCu, func_08C72BDC, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08C728CC(game, a0, a1);
 }
 
@@ -930,9 +930,9 @@ GT_FUNCTION(0x08C73A98u, func_08C73A98, Word, (Game &game, Ptr<Object_08C73A98> 
     if (count == 0u) {
         return 0xFFFFFFFFu;
     }
-    Ptr<s8> data = self->f0;
+    u32 data = self->f0;
     while (position < word(game, data - 0xCu)) {
-        const u32 character = static_cast<u32>(data[position]);
+        const u32 character = static_cast<u32>(s8_at(game, data + position));
         if (func_08B79998(game, other, character, count) != 0u) {
             return position;
         }
@@ -943,7 +943,7 @@ GT_FUNCTION(0x08C73A98u, func_08C73A98, Word, (Game &game, Ptr<Object_08C73A98> 
 }
 
 // 0x08C73CA4: calls 0x08B35F60(a1, a1, a2), then tail-calls 0x08C735D0(a0, a1, a2, result) with the caller's own arguments.
-GT_FUNCTION(0x08C73CA4u, func_08C73CA4, Word, (Game &game, u32 self, Ptr<u8> first, u32 third)) {
+GT_FUNCTION(0x08C73CA4u, func_08C73CA4, Word, (Game &game, u32 self, u32 first, u32 third)) {
     u32 derived = 0u;
     {
         Frame frame(game, 0x10u);
@@ -955,7 +955,7 @@ GT_FUNCTION(0x08C73CA4u, func_08C73CA4, Word, (Game &game, u32 self, Ptr<u8> fir
 // 0x08C73CF4: v0 = lookup(a1) becomes the fourth argument of the tail call (a0, a1, a2 pass through).
 GT_FUNCTION(0x08C73CF4u, func_08C73CF4, Word, (Game &game, u32 self, Ptr<Object_08838DA8_1> key, u32 third)) {
     Frame frame(game, 0x10u);
-    const u32 answer = gt_libc_strlen(game, pointer_cast<u8>(key));
+    const u32 answer = gt_libc_strlen(game, key);
     frame.close();
     return func_08C73920(game, self, key, third, answer);
 }

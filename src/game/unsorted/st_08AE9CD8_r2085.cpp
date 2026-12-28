@@ -211,7 +211,7 @@ GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> 
     u32 index = 0u;
     u32 offset = 0u;
     do {
-        if (((bits >> (index & 31u)) & 1u) != 0u) g->f4B0[offset] = 0u;
+        if (((bits >> (index & 31u)) & 1u) != 0u) put8(game, g->f4B0 + offset, 0u);
         ++index;
         offset += 0x6Cu;
     } while (static_cast<s32>(index) < static_cast<s32>(g->f4B4));

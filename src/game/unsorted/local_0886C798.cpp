@@ -21,16 +21,16 @@ constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
 
 // (result, output, text, count): builds a string in `result` from `text`: an empty one from 0x08C8913C, "/x" from "x", "name:..."
 // from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
-GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<u8> text)) {
+GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
     Frame frame(game, 0x30u);
     u32 count = 0u;
     if (text == 0u) {
         func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), 0x08C8913Cu, frame.at(0x4u));
         return;
     }
-    s32 character = s8(*text);
+    s32 character = *text;
     if (character == '/') {
-        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), address_of(text[1u]), frame.at(0x3u));
+        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), text + 1u, frame.at(0x3u));
         return;
     }
     if (character != 0) {
@@ -42,17 +42,17 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
             ++count;
             if (!alphanumeric) break;
             ++cursor;
-            character = s8(*Ptr<u8>{cursor});  // read even when the eight characters are used up
+            character = *Ptr<s8>{cursor};  // read even when the eight characters are used up
             if (signed_of(count) >= 8 || character == 0) break;
             if (character == ':') {
-                func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), text, frame.at(0x2u));
+                func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), pointer_cast<u8>(text), frame.at(0x2u));
                 return;
             }
         }
     }
-    const Ptr<u8> value = func_0886B31C(game, output);
+    const u32 value = func_0886B31C(game, output);
     const u32 buffer = frame.at(0x8u);
-    func_08B93CD8(game, buffer, text, frame.at(0x1u));
+    func_08B93CD8(game, buffer, pointer_cast<u8>(text), frame.at(0x1u));
     func_08B95484(game, result, value, buffer);
     const u32 characters = word(game, buffer);
     const u32 header = characters - 0xCu;

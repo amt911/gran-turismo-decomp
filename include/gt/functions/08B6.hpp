@@ -12,7 +12,7 @@ using s32 = std::int32_t;
 
 GT_DECLARE(0x08B601D0u, func_08B601D0, Word, (Game &game, u32 kind, u32 priority), (game, kind, priority))
 GT_DECLARE(0x08B6055Cu, func_08B6055C, Word, (Game &game), (game))
-GT_DECLARE(0x08B60568u, func_08B60568, Word, (Game &game, Ptr<s8> text, u32 a1, Ptr<Object_08B60568_2> a2), (game, text, a1, a2))
+GT_DECLARE(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 a1, Ptr<Object_08B60568_2> a2), (game, text, a1, a2))
 GT_DECLARE(0x08B6065Cu, func_08B6065C, Word, (Game &game, Ptr<Object_08B6065C> input, Ptr<Object_08B6065C_1> output), (game, input, output))
 GT_DECLARE(0x08B60804u, func_08B60804, Word, (Game &game, Ptr<Object_08B60804> target, u32 amount), (game, target, amount))
 GT_DECLARE(0x08B6085Cu, func_08B6085C, Word, (Game &game, Ptr<Object_08B60804> a0, u32 a1), (game, a0, a1))
@@ -53,7 +53,7 @@ GT_DECLARE(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, Ptr<Object_08B61
 GT_DECLARE(0x08B61974u, func_08B61974, Word, (Game &game, Ptr<Object_08B61974> self), (game, self))
 GT_DECLARE(0x08B6197Cu, func_08B6197C, Word, (Game &game, Ptr<Object_08B61974> state, Ptr<Object_08B6197C_1> value), (game, state, value))
 GT_DECLARE(0x08B61A08u, func_08B61A08, Word, (Game &game, u32 self), (game, self))
-GT_DECLARE(0x08B61A80u, func_08B61A80, Void, (Game &game, Ptr<u8> text, Ptr<Object_08B61A80_1> out, Ptr<u32> state), (game, text, out, state))
+GT_DECLARE(0x08B61A80u, func_08B61A80, Void, (Game &game, u32 text, Ptr<Object_08B61A80_1> out, Ptr<u32> state), (game, text, out, state))
 GT_DECLARE_GUEST(0x08B61B90u, func_08B61B90, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x08B61BC8u, func_08B61BC8, Void, (Game &game, Ptr<u32> self), (game, self))
 GT_DECLARE(0x08B61BD0u, func_08B61BD0, Word, (Game &game), (game))

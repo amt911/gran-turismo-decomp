@@ -21,7 +21,7 @@ using namespace structured;
 
 // Looks the key a2 up in the map of the container a1 (under its lock) and copies the entry's {value, counted pointer} into the
 // pair a0, adding a use; a missing or dead entry gives {0, 0}. Returns a0.
-GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> pair, Ptr<Object_088B0638_1> container, Ptr<u8> key)) {
+GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> pair, Ptr<Object_088B0638_1> container, u32 key)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_08ACD404_1> lock = container + 0x20u;
     const u32 key_slot = frame.at(0x4u);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088B17A8u, func_088B17A8, Word, (Game &game, Ptr<Object_088B16E0> 
         return 0u;
     }
     const Ptr<Object_088BA628> matrix = address_of(object->f10);
-    const Ptr<Object_088BAE08_3> index = func_088B16A4(game, source);
+    const u32 index = func_088B16A4(game, source);
     const Ptr<u8> element = object->f2CC[index];
     if (element == 0u) {
         return 0u;

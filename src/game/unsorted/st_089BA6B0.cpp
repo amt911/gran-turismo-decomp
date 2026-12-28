@@ -142,9 +142,9 @@ GT_FUNCTION(0x089BE7E4u, func_089BE7E4, Word, (Game &game)) {
 }
 
 // Stores value (a1) at object+0x2A8 and tail-calls 0x08B7BB6C(object+0x268, a2).
-GT_FUNCTION(0x089BE874u, func_089BE874, Void, (Game &game, Ptr<Object_089BE874> object, u32 value, Ptr<u8> next)) {
+GT_FUNCTION(0x089BE874u, func_089BE874, Void, (Game &game, Ptr<Object_089BE874> object, u32 value, u32 next)) {
     object->f2A8 = value;
-    func_08B7BB6C(game, address_of(object->f268), next);
+    func_08B7BB6C(game, object + 0x268u, next);
 }
 
 // Tail call 0x089BE978(1, 0xFFFF).

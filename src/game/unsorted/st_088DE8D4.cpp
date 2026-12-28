@@ -211,7 +211,7 @@ GT_FUNCTION(0x088E3FB8u, func_088E3FB8, Word, (Game &game)) {
 }
 
 // Under the lock at (*a0)+0x1C8, zeroes the 64-bit value at (*a0) + 0x488 + index * 8 (index = a1).
-GT_FUNCTION(0x088E4804u, func_088E4804, Void, (Game &game, Ptr<Object_088DE24C_2> handle, Ptr<Object_088921E0_3> index)) {
+GT_FUNCTION(0x088E4804u, func_088E4804, Void, (Game &game, Ptr<Object_088DE24C_2> handle, u32 index)) {
     u32 lock;
     {
         Frame frame(game, 0x10u);

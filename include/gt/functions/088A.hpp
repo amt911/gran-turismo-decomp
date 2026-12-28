@@ -105,7 +105,7 @@ GT_DECLARE(0x088A205Cu, func_088A205C, Word, (Game &game, Ptr<Object_08891080_2>
 GT_DECLARE(0x088A2074u, func_088A2074, Word, (Game &game, Ptr<Object_08891080_2> self, u32 x, u32 y), (game, self, x, y))
 GT_DECLARE(0x088A2198u, func_088A2198, Word, (Game &game, Ptr<Object_088A1128> self, u32 count, Ptr<Object_088A2198_2> owner), (game, self, count, owner))
 GT_DECLARE(0x088A220Cu, func_088A220C, Word, (Game &game, Ptr<Object_088A220C> a0, u32 a1, Ptr<Object_088A220C_2> n), (game, a0, a1, n))
-GT_DECLARE(0x088A2240u, func_088A2240, Void, (Game &game, Ptr<Object_088A2240> a0, Ptr<Object_088921E0_3> a1, u32 base), (game, a0, a1, base))
+GT_DECLARE(0x088A2240u, func_088A2240, Void, (Game &game, Ptr<Object_088A2240> a0, u32 a1, u32 base), (game, a0, a1, base))
 GT_DECLARE(0x088A2274u, func_088A2274, Word, (Game &game, Ptr<Object_088A0EB4> self), (game, self))
 GT_DECLARE(0x088A2364u, func_088A2364, Word, (Game &game, Ptr<Object_088A11F8> self, u32 index), (game, self, index))
 GT_DECLARE(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2> self, u32 index), (game, self, index))

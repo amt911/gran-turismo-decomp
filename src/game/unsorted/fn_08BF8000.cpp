@@ -784,7 +784,7 @@ GT_FUNCTION(0x08BFAD84u, func_08BFAD84, Word, (Game &game, Ptr<Object_08BFAD84> 
     return ret;
 }
 
-GT_FUNCTION(0x08BFB644u, func_08BFB644, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08BFB644_2> source)) {
+GT_FUNCTION(0x08BFB644u, func_08BFB644, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BFB644_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;

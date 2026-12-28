@@ -97,15 +97,15 @@ GT_FUNCTION(0x08B20480u, func_08B20480, Void, (Game &game, Ptr<Object_08B20480> 
         const Ptr<u8> after = keys + (key >> 3);
         const u32 bit = key & 7u;
         if (((u32(*before) >> bit) & 1u) == 0u && ((u32(*after) >> bit) & 1u) != 0u) {
-            const Ptr<Object_08B20480_count_v2> count = self->fC;
+            const u32 count = self->fC;
             if (key - 0xE0u >= 8u) candidate = key;
-            put8(game, count + self + 0x10u, static_cast<u8>(key));
+            self->f10[count] = static_cast<u8>(key);
             self->fC = count + 1u;
         }
         if (((u32(*before) >> bit) & 1u) != 0u && ((u32(*after) >> bit) & 1u) == 0u) {
-            const Ptr<Object_08B20480_count> count = self->f110;
+            const u32 count = self->f110;
             released = true;
-            put8(game, count + self + 0x114u, static_cast<u8>(key));
+            self->f114[count] = static_cast<u8>(key);
             self->f110 = count + 1u;
         }
     }
@@ -129,10 +129,10 @@ GT_FUNCTION(0x08B20480u, func_08B20480, Void, (Game &game, Ptr<Object_08B20480> 
                 // Division by zero leaves the dividend in HI; a dividend of the minimum never gets here.
                 const s32 remainder = period == 0 ? ticks : period == -1 ? 0 : ticks % period;
                 if (remainder == 0) {
-                    const Ptr<Object_08B20480_count_v2> count = self->fC;
+                    const u32 count = self->fC;
                     const u32 last_now = self->f240;
                     const u32 last_delta = self->f244;
-                    put8(game, count + self + 0x10u, static_cast<u8>(repeat_key));
+                    self->f10[count] = static_cast<u8>(repeat_key);
                     self->f8 = last_delta;
                     self->fC = count + 1u;
                     self->f4 = last_now;

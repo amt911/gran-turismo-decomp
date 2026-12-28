@@ -148,12 +148,12 @@ GT_FUNCTION(0x08990D6Cu, func_08990D6C, Word, (Game &game, Ptr<Object_0898D854> 
     const u32 count = func_08990A1C(game, self);
     func_089AD4B8(game, other);
     func_08983F74(game, self + 0x130u, other);
-    Ptr<Object_0898DC1C_first> cursor = self->f220.f0;
+    u32 cursor = self->f220.f0;
     u32 total = 0u;
     put(game, frame.at(0u), cursor);
     if (cursor != self->f224.f0) {
         do {
-            total += static_cast<u32>(s8_at(game, cursor + self + 0x428u));
+            total += static_cast<u32>(self->f428[cursor]);
             func_0898D9E8(game, self, frame.at(0u), 0x80u, 1u);
             cursor = word(game, frame.at(0u));
         } while (cursor != self->f224.f0);

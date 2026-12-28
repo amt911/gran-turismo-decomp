@@ -29,7 +29,7 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 } // namespace
 
 // 0x08AA0134 (a0 = name, f12 = value): when the name is accepted, builds the object for it and stores the value.
-GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, Ptr<u8> name, float value)) {
+GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, u32 name, float value)) {
     float kept_f20 = 0.0f;
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     Frame frame(game, 0x50u);

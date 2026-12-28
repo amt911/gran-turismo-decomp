@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C047D8u, func_08C047D8, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C0491Cu, func_08C0491C, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C0491C_2> source)) {
+GT_FUNCTION(0x08C0491Cu, func_08C0491C, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C0491C_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08C04FFCu, func_08C04FFC, Void, (Game &game, Ptr<Object_08C04620> 
 }
 
 // Builds a holder object from the owner, text and two word pairs, stores it in the frame and passes it to the callbacks.
-GT_FUNCTION(0x08C05038u, func_08C05038, Void, (Game &game, u32 self, Ptr<u8> text, Ptr<Object_08C05038_2> pair_words, Ptr<Object_08C05038_3> third, Ptr<Object_08C05038_4> fourth)) {
+GT_FUNCTION(0x08C05038u, func_08C05038, Void, (Game &game, u32 self, u32 text, Ptr<Object_08C05038_2> pair_words, Ptr<Object_08C05038_3> third, Ptr<Object_08C05038_4> fourth)) {
     Frame frame(game, 0x50u);
     put(game, frame.at(0x10u), self);
     const u32 temporary = frame.at(8u);
@@ -338,7 +338,7 @@ GT_FUNCTION(0x08C05210u, func_08C05210, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C05354u, func_08C05354, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C05354_2> source)) {
+GT_FUNCTION(0x08C05354u, func_08C05354, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C05354_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08C06928u, func_08C06928, DoubleWord, (Game &game, Ptr<Object_08C0
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C06A78u, func_08C06A78, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C06A78_2> source)) {
+GT_FUNCTION(0x08C06A78u, func_08C06A78, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C06A78_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;

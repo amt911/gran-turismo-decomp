@@ -119,7 +119,7 @@ GT_FUNCTION(0x088B0754u, func_088B0754, Void, (Game &game, Ptr<Object_088B0754> 
 // Replaces the shared text of the object a0 with the shared empty text, or builds it from a1 (0x088B04F4 / 0x08B957D8, releasing the
 // temporary block) and normalizes it: refreshes the text while its header says shared, skips the '~' rewrite when it starts with '/', trims
 // trailing '/' and ' ' with 0x08B99E48 until the last character is neither; returns the object in v0.
-GT_FUNCTION(0x088B0AA0u, func_088B0AA0, Void, (Game &game, Ptr<Object_088B0AA0> self, Ptr<u8> source)) {
+GT_FUNCTION(0x088B0AA0u, func_088B0AA0, Void, (Game &game, Ptr<Object_088B0AA0> self, u32 source)) {
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x1Cu}, {16u, 0x10u}});
     constexpr u32 kEmptyText = 0x08D75298u;

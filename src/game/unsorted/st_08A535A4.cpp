@@ -161,11 +161,11 @@ GT_FUNCTION(0x08A7531Cu, func_08A7531C, Word, (Game &game, Ptr<Object_08A7531C> 
     const u32 local = frame.at(4u);
     func_08AAB5DC(game, local);
     func_08AABA8C(game, local, 0x08CB0D5Cu);
-    const Ptr<u8> name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
+    const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 named = func_08AABA8C(game, local, name);
     func_08AABA8C(game, named, 0x08CB0D70u);
     u32 stream = func_08AABA8C(game, local, 0x08CB0D74u);
-    const Ptr<u8> field = object->f14->f4;
+    const u32 field = object->f14->f4;
     stream = func_08AABA8C(game, stream, field);
     func_08AABA8C(game, stream, 0x08CB0D78u);
     const Ptr<Object_08808608> finished = func_08AAB540(game, local);

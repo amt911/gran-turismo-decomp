@@ -229,7 +229,7 @@ GT_FUNCTION(0x0884509Cu, MGadgetCondition_getGadgetNameFromDBID, Void, (Game &ga
     const u32 name = call_pointer(game, object->f0->f3C, {object}).v0;
     const u32 source = frame.at(4u);
     const u32 copy = frame.at(8u);
-    const Ptr<u8> found = func_08893B80(game, entry, name);
+    const u32 found = func_08893B80(game, entry, name);
     func_08B85EB8(game, source, found, frame.at(1u));
     func_08A6D2D4(game, copy, source);
     const u32 value = word(game, copy);

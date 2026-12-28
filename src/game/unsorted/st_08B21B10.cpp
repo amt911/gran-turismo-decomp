@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> 
 
 // (value): locks the heap, calls 0x08B2E05C() and walks the list at word(0x08D68C90) calling 0x08B23DA8(node->obj, value, v0, v1)
 // until one answers non-zero (1), otherwise 0; unlocks the heap and returns that answer.
-GT_FUNCTION(0x08B23E50u, func_08B23E50, Word, (Game &game, Ptr<u8> value)) {
+GT_FUNCTION(0x08B23E50u, func_08B23E50, Word, (Game &game, u32 value)) {
     {
         Frame frame(game, 0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08D68C98u);

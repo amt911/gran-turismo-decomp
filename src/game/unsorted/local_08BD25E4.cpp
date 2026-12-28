@@ -57,7 +57,7 @@ void lock_drop_use(Game &game, u32 owner) {
 // func_08B34B24, use count +0x2C counted up for each of the four holders) and finishes with func_08BCF958(result + 4, object +
 // 0x20, object). Each lock section drops one use: when the count reaches 0 the owner's weak state (+0x34 / +0x38) is
 // released (virtual slots 8 and 0), func_08B34C1C if byte +0x30 is set. Returns result.
-GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, Ptr<u8> second, Ptr<u8> third, Ptr<Object_08BD25E4_4> owner_at)) {
+GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, u32 second, u32 third, Ptr<Object_08BD25E4_4> owner_at)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_08BCF958> pair = address_of(result->f4);
     const Ptr<Object_08BCF958_2> object = static_cast<u32>(func_08B62344(game, 0xA4u));
@@ -69,8 +69,8 @@ GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> 
     object->f30 = 0x08BD0C84u;
     object->f38 = first;
     for (const u32 offset : {0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u, 0x88u, 0x8Cu, 0x94u, 0x98u, 0x9Cu, 0xA0u}) put(game, object + offset, 0u);
-    func_08B7BB6C(game, address_of(object->f3C), second);
-    func_08B7BB6C(game, address_of(object->f5C), third);
+    func_08B7BB6C(game, object + 0x3Cu, second);
+    func_08B7BB6C(game, object + 0x5Cu, third);
     const Ptr<Object_08BD25E4_owner> owner = owner_at->f0;
     {
         func_08B34888(game, address_of(owner->f0));

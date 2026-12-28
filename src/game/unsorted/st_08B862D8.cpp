@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B862D8u, func_08B862D8, Word, (Game &game, Ptr<Object_08A89B20> 
 
 // Runs 0x08A535A4(a0, &holder, a2, a3, t0) with a stack holder built by 0x08A69B3C and released by 0x08A69D68.
 // Returns whatever the last call leaves in v0.
-GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> first, Ptr<u8> a1, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> first, u32 a1, u32 third, u32 fourth, u32 fifth)) {
     Frame frame(game, 0x30u);
     const u32 holder = frame.at(0u);
     func_08A69B3C(game, holder, a1);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B87544u, func_08B87544, Word, (Game &game, Ptr<Object_08A80F84> 
 
 // Builds a 0x1C-byte record (0x08A5BC20, 0x08A98220) with table 0x08CB8CE8, stores a3 at +0x14 and t0 at +0x18, then
 // passes it to 0x08A7C5C8(a0, &slot) with a shared pointer slot built by 0x08A5D414 and released by 0x08A5B9EC.
-GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> owner, Ptr<u8> a1, u32, u32 count, u32 extra)) {
+GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32 count, u32 extra)) {
     Frame frame(game, 0x30u);
     const u32 scratch = frame.at(8u);
     const u32 slot = frame.at(4u);

@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AAF720u, func_08AAF720, Word, (Game &game, Ptr<Object_08AAF720> 
     func_08AAB5DC(game, message);
     const u32 handle = func_08AABA8C(game, message, 0x08CB3A44u);
     const u32 member = call_virtual(game, described, 0x24u, {described}).v0;
-    const Ptr<u8> text = func_08A7BDB0(game, member);
+    const u32 text = func_08A7BDB0(game, member);
     const u32 second = func_08AABA8C(game, handle, text);
     const u32 third = func_08AABA8C(game, second, 0x08CB3A48u);
     const u32 fourth = func_08AAB710(game, third, described + 0x14u);

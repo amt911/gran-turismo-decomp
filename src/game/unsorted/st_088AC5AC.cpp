@@ -50,7 +50,7 @@ namespace gt::game {
 using namespace structured;
 
 // Builds the object at self from a1 through 0x08B93CD8 (with a stack dummy as third argument) and returns self.
-GT_FUNCTION(0x088B04F4u, func_088B04F4, Void, (Game &game, u32 self, Ptr<u8> a1)) {
+GT_FUNCTION(0x088B04F4u, func_088B04F4, Void, (Game &game, u32 self, u32 a1)) {
     Frame frame(game, 0x20u);
     func_08B93CD8(game, self, a1, frame.at(0u));
 }

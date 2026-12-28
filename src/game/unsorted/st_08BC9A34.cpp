@@ -177,7 +177,7 @@ GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> 
 
 // Calls 0x08961928 with a copy of the shared pair pointed to by t1 (a0-a3 and t0 are passed on, reordered), holding a
 // reference for the duration of the call.
-GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, Ptr<u8> third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
+GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
     Frame frame(game, 0x20u);
     const u32 block = pair->f4;
     const u32 value = pair->f0;

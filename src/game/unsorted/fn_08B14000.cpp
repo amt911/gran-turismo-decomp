@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B14A18u, func_08B14A18, Word, (Game &game, Ptr<Object_08B0CE24> 
     Frame frame(game, 0x30u);
     const Ptr<Object_08B1297C_state> file = holder->f10;
     u32 wanted = request->f4;
-    const Ptr<u8> destination = request->f0;
+    const u32 destination = request->f0;
     const u32 left = file->fC;
     if (left < wanted) wanted = left;
     u32 id = func_08B14724(game, stream);
@@ -743,14 +743,14 @@ GT_FUNCTION(0x08B1668Cu, func_08B1668C, Void, (Game &game, Ptr<Object_08B165AC> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08B166C0u, func_08B166C0, Word, (Game &game, Ptr<Object_08B166C0> a0, Ptr<u8> a1)) {
-    const Ptr<u8> object = a0->fA4;
+GT_FUNCTION(0x08B166C0u, func_08B166C0, Word, (Game &game, Ptr<Object_08B166C0> a0, u32 a1)) {
+    const u32 object = a0->fA4;
     Frame frame(game, 0x10u);
     return func_08B23FA0(game, object, a1);
 }
 
 GT_FUNCTION(0x08B166DCu, func_08B166DC, Word, (Game &game, Ptr<Object_08B166DC> a0)) {
-    const Ptr<u8> object = a0->fA4;
+    const u32 object = a0->fA4;
     Frame frame(game, 0x10u);
     return func_08B23E50(game, object);
 }
@@ -775,10 +775,10 @@ GT_FUNCTION(0x08B169CCu, func_08B169CC, Word, (Game &game, Ptr<u32> a0)) {
 
 // func_08B169FC(this, _, char *out, n) -> whether this's name (virtual +0xA0, func_08B17A98) fits in n: then
 // it is copied to out (func_08B7BB6C); the name is released (func_08B17AA8).
-GT_FUNCTION(0x08B169FCu, func_08B169FC, Word, (Game &game, Ptr<Object_08B169FC> self, u32 a1, Ptr<u8> out, u32 n)) {
+GT_FUNCTION(0x08B169FCu, func_08B169FC, Word, (Game &game, Ptr<Object_08B169FC> self, u32 a1, u32 out, u32 n)) {
     Frame frame(game, 0x20u);
     const u32 name = call_pointer(game, self->f0->fA0, {self, a1, out, n}).v0;
-    const Ptr<u8> text = func_08B17A98(game, name);
+    const u32 text = func_08B17A98(game, name);
     u32 fits = 0u;
     if (gt_libc_strlen(game, text) < n) {
         fits = 1u;

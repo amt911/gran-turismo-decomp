@@ -23,7 +23,7 @@ using namespace structured;
 // 0x08878D44 (a0 = an object): 0x08AB85F0(frame); the frame's value (0x08AB856C) goes to 0x088755B4(object, value) and the next one
 // (0x08AB856C again) to 0x088756F0(object, 0x08CA008C, value); a non-null result is passed through 0x0886A9A0(result, 2) and, when
 // that is non-null too, 0x08885288(second, first); the frame string is released like a shared string.
-GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> object, Ptr<u8> a1)) {
+GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> object, u32 a1)) {
     Frame frame(game, 0x30u);
     func_08AB85F0(game, frame.at(4), a1);
     const Ptr<u8> first_value = func_08AB856C(game, frame.at(4));
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> 
 // 0x08879990 (a0 = object): a release — 0x088757EC on the node 0x08AB856C(0x08AB85F0(&temp)) fills, then the counter
 // word at temp-4: when the header at temp-0xC is not 0x08D75298 and 0x08B60804(header, -1) answers > 0 nothing else runs,
 // otherwise 0x08B93554(header, sp).
-GT_FUNCTION(0x08879990u, func_08879990, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08879990u, func_08879990, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     Frame frame(game, 0x30u);
     func_08AB85F0(game, frame.at(4), a1);
     const Ptr<u8> node = func_08AB856C(game, frame.at(4));
@@ -61,12 +61,12 @@ GT_FUNCTION(0x08879990u, func_08879990, Void, (Game &game, Ptr<Object_088756F0> 
     func_08B93554(game, header);
 }
 
-GT_FUNCTION(0x08879A10u, func_08879A10, Void, (Game &game, Ptr<Object_088756F0> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08879A10u, func_08879A10, Void, (Game &game, Ptr<Object_088756F0> a0, u32 a1)) {
     func_08879990(game, a0, a1);
 }
 
 // Registers the object a list entry names when its name matches one of three.
-GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 sp = frame.at(0u);
     func_08AB85F0(game, sp + 4u, a1);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> 
 // 0x0886B080's object (skipped when null) gets both as arguments through its virtual +8 (a0 = object, a1 = the answer, a2 = a3 = 0) and
 // 0x08875524(sp) -> 0x0887BEF4(->, 0) -> 0x0886BFC0(owner) follow; the temporary is released.
 // v0 = the last release call's, or 0x08D75298 when the temporary is the shared empty one.
-GT_FUNCTION(0x08879CB8u, func_08879CB8, Void, (Game &game, Ptr<Object_08875524> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08879CB8u, func_08879CB8, Void, (Game &game, Ptr<Object_08875524> self, u32 a1)) {
     Frame frame(game, 0x30u);
     func_08AB85F0(game, frame.at(4u), a1);
     const Ptr<s8> answer_2 = func_08AB856C(game, frame.at(4u));

@@ -131,10 +131,10 @@ GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 outp
         func_08B7C830(game, address_of(record->f80), word(game, text), 8u);
         release_string_016(game.rt, game.ctx, word(game, text), frame.at(1u));
     } else {
-        const Ptr<Object_0884EFAC_record_v2> record = func_08896FB0(game, converted);
+        const u32 record = func_08896FB0(game, converted);
         const u32 text = frame.at(4u);
         const u32 value = frame.at(8u);
-        func_08B85EB8(game, text, address_of(record->f80), frame.at(2u));
+        func_08B85EB8(game, text, record + 0x80u, frame.at(2u));
         func_08A6D2D4(game, value, text);
         if (output != value) gt_core_holder_reset(game, output, word(game, value));
         gt_core_holder_destroy(game, value);

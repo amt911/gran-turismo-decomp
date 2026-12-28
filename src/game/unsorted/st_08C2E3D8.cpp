@@ -187,7 +187,7 @@ GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<Object_08808608> 
 
 // Builds a 0x24-byte object from a tag and two word pairs, wraps it in a holder and hands it to `self`.
 // Arguments: self, tag, first pair, second pair.
-GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> tag, Ptr<Object_08C2F6A4_2> first_pair, Ptr<Object_08C2F6A4_3> second_pair)) {
+GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, Ptr<Object_08808D54> self, u32 tag, Ptr<Object_08C2F6A4_2> first_pair, Ptr<Object_08C2F6A4_3> second_pair)) {
     Frame frame(game, 0x40u);
     const u32 name = frame.at(8u);
     const u32 shared = frame.at(4u);

@@ -78,7 +78,7 @@ using namespace st_08961928_r339;
 // Builds a 0x6C-byte node (class 0x08CC68D0) from the four-word record at `source`, wires it into the control block of
 // `holder`, registers a 0x14-byte counted wrapper around it, then releases the temporary holders. a0 = source, a1..a3 = three
 // words, t0 = holder pointer, t1 = a word, t2 = pair of body and control block.
-GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1> source, Ptr<u8> arg1, u32 arg2, u32 arg3, Ptr<Object_0889C2C0_5> holder, u32 arg5, Ptr<Object_08961928_6> pair)) {
+GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1> source, u32 arg1, u32 arg2, u32 arg3, Ptr<Object_0889C2C0_5> holder, u32 arg5, Ptr<Object_08961928_6> pair)) {
     const u32 body = pair->f4;
     const u32 block = pair->f0;
     Frame frame(game, 0x40u);

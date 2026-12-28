@@ -114,7 +114,7 @@ GT_FUNCTION(0x0887661Cu, func_0887661C, Word, (Game &game, Ptr<Object_0887661C> 
 // Reads the temporary text at frame+4 (built by 0x08AB85F0, its key by 0x08AB856C) into a float through 0x08B77BF4 and
 // 0x08B71EC8; when the temporary's count at +0xC is positive, finds 0x08CA0074 in the `factory` (a0) with 0x088757B0
 // and applies the float to its +0xC through 0x08AF4458. Then releases the temporary.
-GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, Ptr<Object_088756F0> factory, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, Ptr<Object_088756F0> factory, u32 a1)) {
     Frame frame(game, 0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     func_08AB85F0(game, frame.at(4u), a1);

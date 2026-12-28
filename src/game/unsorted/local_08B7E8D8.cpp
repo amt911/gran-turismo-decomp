@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
     }
     gt_libc_free(game, word(game, kPrevious));
     const u32 size = gt_libc_strlen(game, text) + 1u;
-    const Ptr<u8> copy = gt_libc_malloc_r(game, reent, size);
+    const u32 copy = gt_libc_malloc_r(game, reent, size);
     put(game, kPrevious, copy);
     if (copy != 0u) func_08B7BB6C(game, copy, text);
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
         return;
     }
     const u32 offset = static_cast<u32>(sign) * seconds_of(game, sp);
-    const Ptr<u8> after = text + word(game, sp + 0xCu);
+    const u32 after = text + word(game, sp + 0xCu);
     put(game, kRules + 0x18u, offset);
     put(game, kTzNames, kZoneName);
     matched = signed_of(func_08B7B5D8(game, after, kNameFormat, kStandardName, sp + 0xCu));

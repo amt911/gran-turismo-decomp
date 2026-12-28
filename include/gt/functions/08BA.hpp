@@ -746,7 +746,7 @@ GT_DECLARE(0x08BAC688u, func_08BAC688, Void, (Game &game, Ptr<Object_08BAC688> d
 GT_DECLARE(0x08BAC6F4u, func_08BAC6F4, Word, (Game &game, Ptr<u32> a0), (game, a0))
 GT_DECLARE(0x08BAC704u, func_08BAC704, Void, (Game &game, Ptr<u32> self), (game, self))
 GT_DECLARE(0x08BAC714u, func_08BAC714, Void, (Game &game, Ptr<Object_08BAC46C> vector, Ptr<Object_08BAC354_1> position, u32 count, Ptr<Object_08BAC5AC_2> value), (game, vector, position, count, value))
-GT_DECLARE(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 a0, Ptr<Object_0889C2C0_2> a1, Ptr<u8> a2, u32 a3, u32 a4, u32 a5, u32 a6, Ptr<Object_08BAC9EC_7> pair), (game, a0, a1, a2, a3, a4, a5, a6, pair))
+GT_DECLARE(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 a0, Ptr<Object_0889C2C0_2> a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, Ptr<Object_08BAC9EC_7> pair), (game, a0, a1, a2, a3, a4, a5, a6, pair))
 GT_DECLARE(0x08BACAD4u, func_08BACAD4, Void, (Game &game, Ptr<Object_08909D98> a0), (game, a0))
 GT_DECLARE(0x08BACAE8u, func_08BACAE8, Word, (Game &game, Ptr<Object_08BACAE8> a0), (game, a0))
 GT_DECLARE(0x08BACAF8u, func_08BACAF8, Void, (Game &game, Ptr<Object_08BACAE8> self), (game, self))

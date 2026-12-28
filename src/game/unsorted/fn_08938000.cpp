@@ -38,7 +38,7 @@ GT_FUNCTION(0x08938088u, func_08938088, Word, (Game &game, Ptr<Object_08937DE8> 
 // length func_08B35F60), or -1.
 GT_FUNCTION(0x089380D8u, func_089380D8, Word, (Game &game, Ptr<Object_08937DE8> self, Ptr<Object_08838DA8_1> key)) {
     Frame frame(game, 0x20u);
-    const u32 length = gt_libc_strlen(game, pointer_cast<u8>(key));
+    const u32 length = gt_libc_strlen(game, key);
     s32 high = static_cast<s32>(self->f4->f4);
     s32 low = -1;
     u32 result = 0xFFFFFFFFu;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08938260u, func_08938260, Word, (Game &game, Ptr<Object_08937DE8> 
     u32 result;
     {
         Frame frame(game, 0x10u);
-        result = gt_libc_strlen(game, pointer_cast<u8>(second));
+        result = gt_libc_strlen(game, second);
     }
     return func_08938088(game, self, second, third, result);
 }

@@ -348,7 +348,7 @@ GT_FUNCTION(0x08B3F098u, func_08B3F098, Word, (Game &game, Ptr<Object_08B3EBF4> 
             for (;;) {
                 probe += 1u;
                 if (count == probe) break;
-                if (self->f20.f0[probe] != 0u) { found = true; index = probe; break; }
+                if (u8_at(game, self + 0x20u + probe) != 0u) { found = true; index = probe; break; }
             }
         }
         if (found && static_cast<s32>(index) >= 0) {

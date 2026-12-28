@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A78A4Cu, func_08A78A4C, Void, (Game &game, u32 self, Ptr<Object_
     Frame frame(game, 0x30u);
     const Ptr<Object_08A78A4C_source> source = a1->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> value = call_pointer(game, source->f0->f10, {source}).v0;
+    const u32 value = call_pointer(game, source->f0->f10, {source}).v0;
     func_08B85EB8(game, frame.at(4u), value, frame.at(1u));
     func_08A6D2D4(game, frame.at(8u), frame.at(4u));
     if (self != frame.at(8u)) gt_core_holder_reset(game, self, word(game, frame.at(8u)));
@@ -338,11 +338,11 @@ GT_FUNCTION(0x08A7A3D4u, func_08A7A3D4, Void, (Game &game, Ptr<Object_08A7A3D4> 
 GT_FUNCTION(0x08A7A614u, func_08A7A614, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0xC0u);
     // 0x08B87108 (a0, name, function).
-    const auto register_three = [&](Ptr<u8> string, u32 function) {
+    const auto register_three = [&](u32 string, u32 function) {
         func_08B87108(game, self, string, function);
     };
     // 0x08B8D51C (a0, name, function, 0).
-    const auto register_four = [&](Ptr<u8> string, u32 function) {
+    const auto register_four = [&](u32 string, u32 function) {
         func_08B8D51C(game, self, string, function, 0u);
     };
     // A pair of words read from `address`, copied to `slot` and passed by address (a3 keeps the first word).

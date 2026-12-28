@@ -55,7 +55,7 @@ GT_FUNCTION(0x0886ECD4u, func_0886ECD4, Void, (Game &game, Ptr<Object_0886E980> 
         func_08AC28E8(game, first);
         func_08AC26DC(game);
         func_08AC2730(game, second, command, 1u);
-        const Ptr<u8> value = func_08AC2900(game, second);
+        const u32 value = func_08AC2900(game, second);
         func_08AC26DC(game);
         func_0886CBE8(game, self->f1C, frame.at(0x40u), value);
         return;

@@ -198,7 +198,7 @@ GT_FUNCTION(0x08C305ECu, func_08C305EC, Void, (Game &game, u32 self, u32 a1)) {
     gt_core_holder_destroy(game, frame.at(0u));
 }
 
-GT_FUNCTION(0x08C3062Cu, func_08C3062C, Void, (Game &game, Ptr<Object_08808D54> target, Ptr<u8> a1, u32 argument)) {
+GT_FUNCTION(0x08C3062Cu, func_08C3062C, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, u32 argument)) {
     Frame frame(game, 0x30u);
     (void)func_08A69B3C(game, frame.at(8u), a1);
     (void)func_08A6C358(game, frame.at(0u), argument);
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08C307C8u, func_08C307C8, Word, (Game &game, Ptr<Object_08C307B4> 
     return call_address(game, method, {a1, 0u, 0u}).v0;
 }
 
-GT_FUNCTION(0x08C307DCu, func_08C307DC, Void, (Game &game, Ptr<Object_08A8220C> target, Ptr<u8> a1, u32 extra)) {
+GT_FUNCTION(0x08C307DCu, func_08C307DC, Void, (Game &game, Ptr<Object_08A8220C> target, u32 a1, u32 extra)) {
     Frame frame(game, 0x30u);
     func_08A69B3C(game, frame.at(8u), a1);
     const Ptr<Object_08C307B4> object = func_08A5BC20(game, 24u, 4u);

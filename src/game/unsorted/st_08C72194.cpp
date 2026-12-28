@@ -79,10 +79,10 @@ GT_FUNCTION(0x08C73790u, func_08C73790, Void, (Game &game, Ptr<u8> target, u32 k
 // Finds the byte a1 in the buffer (word at holder) from offset a2 on; returns the index or -1.
 GT_FUNCTION(0x08C73A28u, func_08C73A28, Word, (Game &game, Ptr<Object_08C73A28> holder, u32 character, u32 offset)) {
     Frame frame(game, 0x10u);
-    const Ptr<u8> buffer = holder->f0;
+    const u32 buffer = holder->f0;
     const u32 length = word(game, buffer - 0xCu);
     if (offset < length) {
-        const u32 found = func_08B79998(game, address_of(buffer[offset]), static_cast<u32>(static_cast<s8>(character)), length - offset);
+        const u32 found = func_08B79998(game, buffer + offset, static_cast<u32>(static_cast<s8>(character)), length - offset);
         if (found != 0u) {
             return found - buffer;
         }

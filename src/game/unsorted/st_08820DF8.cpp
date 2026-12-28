@@ -86,7 +86,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
         }
         case 4u: {
             const Ptr<Object_08820DF8_object_v3> object = word(game, dump);
-            const Ptr<u8> value = record->f4;
+            const u32 value = record->f4;
             const u32 target = object->f14;
             const u32 text = frame.at(0x10u);
             const u32 holder = frame.at(0x14u);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
         }
         case 5u: {
             const Ptr<Object_08820DF8_object_v4> object = word(game, dump);
-            const Ptr<u8> value = record->f4;
+            const u32 value = record->f4;
             const u32 target = object->f14;
             const u32 text = frame.at(0x08u);
             const u32 holder = frame.at(0x0Cu);

@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
     const u32 scratch = frame.at(0x14u);
     func_08C1A21C(game, scratch, word(game, first_text));
     func_08C1A0F0(game, scratch, word(game, second_text));
-    const Ptr<u8> combined = func_08C1A0C4(game, scratch);
+    const u32 combined = func_08C1A0C4(game, scratch);
     if (combined != 0u) {
         const u32 text = frame.at(4u);
         const u32 value = frame.at(8u);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
 
     const u32 scratch = frame.at(0x10u);
     func_08C1A21C(game, scratch, word(game, input));
-    const Ptr<u8> converted = func_08C1A0C4(game, scratch);
+    const u32 converted = func_08C1A0C4(game, scratch);
     func_08C1A2D4(game, scratch);
     if (converted != 0u) {
         const u32 text = frame.at(4u);

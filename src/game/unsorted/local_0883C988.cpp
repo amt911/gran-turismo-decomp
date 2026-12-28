@@ -106,7 +106,7 @@ GT_FUNCTION(0x0883CCC8u, MSpecDB_getCarCatalogTqRpm, Void, (Game &game, u32 targ
 // tokens (func_08B77BF4 to double, func_08B71EC8 to float) collected in a frame vector<float> (inline, or func_08B9A5C4
 // when full). When the tokenizer counted at least 2 tokens, func_0887CCA8(func_0886AFA8(self->+0) + 4, count, floats,
 // name) takes them. The vector is destroyed (func_08B9A574) and freed (func_08B35254), and the string released.
-GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> self, u32 a1)) {
     Frame frame(game, 0x40u);
     const u32 tokens = frame.at(0x14u);
     const u32 floats = frame.at(8u);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 secon
     func_089EE140(game, source, second);
     const Ptr<Object_089EF570_record_v2> record = word(game, source);
     if (record == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> name = func_08B20968(game, 0x08CF586Cu, record->f230);
+    const u32 name = func_08B20968(game, 0x08CF586Cu, record->f230);
     const u32 text = frame.at(8u);
     const u32 temporary = frame.at(0xCu);
     func_08B85EB8(game, text, name, frame.at(2u));
@@ -286,7 +286,7 @@ GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 secon
     func_089EE140(game, source, second);
     const Ptr<Object_089EF70C_record_v2> record = word(game, source);
     if (record == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> name = func_08B20968(game, 0x08CF5874u, record->f22C);
+    const u32 name = func_08B20968(game, 0x08CF5874u, record->f22C);
     const u32 text = frame.at(8u);
     const u32 temporary = frame.at(0xCu);
     func_08B85EB8(game, text, name, frame.at(2u));

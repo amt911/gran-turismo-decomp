@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A87B50u, func_08A87B50, Word, (Game &game, Ptr<Object_08A876C8> 
 
 // Formats into buffer with format and the variable arguments after them: builds a string stream over the buffer's current
 // length and hands it to 0x08B7F220.
-GT_FUNCTION(0x08B7B5D8u, func_08B7B5D8, Word, (Game &game, Ptr<u8> buffer, u32 format)) {
+GT_FUNCTION(0x08B7B5D8u, func_08B7B5D8, Word, (Game &game, u32 buffer, u32 format)) {
     Frame frame(game, 0x90u);
     const u32 va_list_slot = frame.at(0u);
     const u32 stream = frame.at(4u);

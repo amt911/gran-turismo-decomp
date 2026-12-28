@@ -34,7 +34,7 @@ GT_DECLARE(0x089C11D0u, MMovieFace_unload, Word, (Game &game, u32 a0, u32 a1), (
 GT_DECLARE(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_089C121C_3> source), (game, a0, a1, a2, source))
 GT_DECLARE(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> self, Ptr<Object_08808608> value), (game, self, value))
 GT_DECLARE(0x089C1368u, func_089C1368, Word, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_089C1368_3> source), (game, a0, a1, a2, source))
-GT_DECLARE(0x089C1440u, func_089C1440, Void, (Game &game, Ptr<Object_089C1440> self, u32 a1, Ptr<u8> value), (game, self, a1, value))
+GT_DECLARE(0x089C1440u, func_089C1440, Void, (Game &game, Ptr<Object_089C1440> self, u32 a1, u32 value), (game, self, a1, value))
 GT_DECLARE(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32 a0, u32 a1, s32 count, Ptr<Object_089C151C_3> source), (game, a0, a1, count, source))
 GT_DECLARE(0x089C15F4u, func_089C15F4, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x089C15FCu, func_089C15FC, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1), (game, a0, a1))

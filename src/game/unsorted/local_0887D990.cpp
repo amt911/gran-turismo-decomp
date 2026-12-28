@@ -404,7 +404,7 @@ GT_FUNCTION(0x089C06C0u, func_089C06C0, Word, (Game &game, Ptr<Object_089BE884> 
     const Ptr<Object_08ACD7F4_1> lock = self + 0x2B0u;
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
-    const auto emit = [&](u32 text, u32 object, u32 temporary, Ptr<u8> source, u32 construct_frame,
+    const auto emit = [&](u32 text, u32 object, u32 temporary, u32 source, u32 construct_frame,
                           u32 release_frame) {
         func_08B85EB8(game, frame.at(text), source, frame.at(construct_frame));
         func_08A98C1C(game, frame.at(object), 0u);
@@ -677,18 +677,18 @@ GT_FUNCTION(0x08C227FCu, func_08C227FC, Word, (Game &game, u32, Ptr<Object_08A61
     if (word(game, word(game, path) - 0xCu) != 0u) {
         u32 index = 0u;
         for (;;) {
-            Ptr<u8> text = word(game, path);
+            u32 text = word(game, path);
             if (!(signed_of(word(game, text - 4u)) < 0)) {
                 func_08B88FF8(game, path);
                 text = word(game, path);
             }
             u32 length;
-            if (static_cast<u32>(static_cast<s32>(static_cast<s8>(text[index]))) == 0x5Cu) {
+            if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, text + index)))) == 0x5Cu) {
                 if (!(signed_of(word(game, text - 4u)) < 0)) {
                     func_08B88FF8(game, path);
                     text = word(game, path);
                 }
-                text[index] = 0x2Fu;
+                put8(game, text + index, 0x2Fu);
                 length = word(game, word(game, path) - 0xCu);
             } else {
                 length = word(game, text - 0xCu);

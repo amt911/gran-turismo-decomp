@@ -139,12 +139,12 @@ GT_FUNCTION(0x08891984u, func_08891984, Word, (Game &game, Ptr<Object_08891014> 
 }
 
 // Tail-calls 0x088921E0 with the pointed-to object (a0 = *a0) and a null seventh argument (t2).
-GT_FUNCTION(0x0889245Cu, func_0889245C, Word, (Game &game, Ptr<Object_0889245C> a0, Ptr<Object_088921E0_1> a1, u32 a2, Ptr<Object_088921E0_3> a3, u32 a4, Ptr<Object_08865F04_2> a5)) {
+GT_FUNCTION(0x0889245Cu, func_0889245C, Word, (Game &game, Ptr<Object_0889245C> a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 a3, u32 a4, Ptr<Object_08865F04_2> a5)) {
     return func_088921E0(game, a0->f0, a1, a2, a3, a4, a5, 0u);
 }
 
 // Tail-calls 0x088921E0 with the pointed-to object (a0 = *a0) and t2 = 1, the other arguments unchanged.
-GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> a0, Ptr<Object_088921E0_1> a1, u32 a2, Ptr<Object_088921E0_3> a3, Ptr<Object_08865F04_2> a4, Ptr<Object_08865F04_2> a5)) {
+GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 a3, Ptr<Object_08865F04_2> a4, Ptr<Object_08865F04_2> a5)) {
     func_088921E0(game, a0->f0, a1, a2, a3, a4, a5, 1u);
 }
 

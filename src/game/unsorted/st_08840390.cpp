@@ -74,7 +74,7 @@ GT_FUNCTION(0x08840390u, MSpecDB_getTunerLabelList, Word, (Game &game, u32 objec
         do {
             const u32 id = cursor->f0;
             ++cursor;
-            const Ptr<u8> record = func_0892C8B8(game, id);
+            const u32 record = func_0892C8B8(game, id);
             const Ptr<Object_08840390_list> list = word(game, table);
             if (list == 0u) gt_core_null_object_check(game);
             func_08B85EB8(game, name, record, flag);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x088404F4u, MSpecDB_getTunerLabelListPair, Word, (Game &game, u32 o
     if (word(game, count) != 0u) {
         u32 index = 0u;
         do {
-            const Ptr<u8> record = func_0892C8B8(game, cursor->f0);
+            const u32 record = func_0892C8B8(game, cursor->f0);
             func_08A98C1C(game, pair, 2u);
             const u32 label_slot = word(game, word(game, pair) + 0x14u);
             func_08B85EB8(game, name, record, flag);

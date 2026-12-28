@@ -15,7 +15,7 @@ using namespace structured;
 
 // Builds the car of entry a2 of the data a1 for the object a0 (a3 = context, t0 = car table, t1 = owner of the parts,
 // t2 = mode): sets up its parameter, fills one part per 16-byte item of the entry, then applies the item values.
-GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_088921E0_1> a1, u32 a2, Ptr<Object_088921E0_3> context, u32 a4, Ptr<Object_08865F04_2> owner, u32 a6)) {
+GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 context, u32 a4, Ptr<Object_08865F04_2> owner, u32 a6)) {
     const u32 entry_offset = a2 * 32u;
     const u32 mode = a6 & 0xFFu;
     Frame frame(game, 0x90u);

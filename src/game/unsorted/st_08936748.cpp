@@ -30,7 +30,7 @@ GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> 
             const u32 iterator = frame.at(0x8u);
             const Ptr<Object_08936748_entry> entry = func_08938EF0(game, sub, handle);
             func_08B0CC04(game, buffer);
-            func_08B7BB6C(game, iterator, address_of(owner->fC));
+            func_08B7BB6C(game, iterator, owner + 0xCu);
             func_08B7B9AC(game, iterator, 0x08CA21B8u);
             const u32 status = func_08B0C99C(game, buffer, iterator, 0u, 0u);
             if (static_cast<s32>(status) >= 0) {

@@ -49,7 +49,7 @@ GT_FUNCTION(0x088E4160u, func_088E4160, Void, (Game &game)) {
 // count; a positive one formats each 0x10-byte record's words 0 / +4 / +8 / +0xC into area, area + 0x100 and area + 0x200 like
 // 08B37640(area + 08B35F60(area), 0x08CA0AB8, word, word). Each of the three strings is terminated in the next length call's delay
 // slot and handed over as 0x2B / 0x2C / 0x2D through 088EF430. v0 = the last call's.
-GT_FUNCTION(0x088E4168u, func_088E4168, Void, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<Object_088E4168_1> area, u32 a2)) {
+GT_FUNCTION(0x088E4168u, func_088E4168, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 area, u32 a2)) {
     Frame frame(game, 0x240u);
     const Ptr<Object_088EB410> node = self->f0;
     if (call_pointer(game, node->f0->f44, {node, frame.at(0u), a2}).v0 != 0u) {
@@ -62,18 +62,18 @@ GT_FUNCTION(0x088E4168u, func_088E4168, Void, (Game &game, Ptr<Object_088DE24C_2
     const Ptr<Object_088EB410> object = self->f0;
     const s32 count = static_cast<s32>(call_pointer(game, object->f0->f48, {object, frame.at(8u), 0xFFFFFFFFu}).v0);
     if (count > 0) {
-        const Ptr<u8> second = address_of(area->f100);
-        const Ptr<u8> third = address_of(area->f200);
+        const u32 second = area + 0x100u;
+        const u32 third = area + 0x200u;
         u32 record = frame.at(8u);
         for (s32 index = 0; index < count; ++index, record += 0x10u) {
-            const u32 length0 = gt_libc_strlen(game, address_of(area->f0));
+            const u32 length0 = gt_libc_strlen(game, area);
             gt_libc_sprintf(game, area + length0, 0x08CA0AB8u, word(game, record), word(game, record + 4u));
             const u32 length1 = gt_libc_strlen(game, second);
             gt_libc_sprintf(game, second + length1, 0x08CA0AB8u, word(game, record), word(game, record + 8u));
             const u32 length2 = gt_libc_strlen(game, third);
             gt_libc_sprintf(game, third + length2, 0x08CA0AB8u, word(game, record), word(game, record + 0xCu));
         }
-        const u32 length0 = gt_libc_strlen(game, address_of(area->f0));
+        const u32 length0 = gt_libc_strlen(game, area);
         put8(game, area + length0 - 1u, 0u);
         const u32 length1 = gt_libc_strlen(game, second);
         put8(game, second + length1 - 1u, 0u);
@@ -200,21 +200,21 @@ GT_FUNCTION(0x088E4744u, func_088E4744, Word, (Game &game, Ptr<u32> a0, u32 a1))
 
 // 0x088E47B4 (a0 = a holder, a1 = an offset): under 0x08B344E0 / 0x08B3457C on the lock at *a0 + 0x1C8, v0 is the
 // signed byte at a1 + *a0 + 0x4B0.
-GT_FUNCTION(0x088E47B4u, func_088E47B4, Word, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<Object_088921E0_3> offset)) {
+GT_FUNCTION(0x088E47B4u, func_088E47B4, Word, (Game &game, Ptr<Object_088DE24C_2> self, u32 offset)) {
     Frame frame(game, 0x10u);
     gt_libc_page_heap_heap_lock(game, self->f0 + 0x1C8u);
     const Ptr<Object_088EB410> base = self->f0;
-    const s32 value = s8_at(game, offset + base + 0x4B0u);
+    const s32 value = base->f4B0[offset];
     gt_libc_page_heap_heap_unlock(game, base + 0x1C8u);
     return static_cast<u32>(value);
 }
 
-GT_FUNCTION(0x088E4860u, func_088E4860, DoubleWord, (Game &game, Ptr<Object_088DE24C_2> a0, Ptr<Object_088921E0_3> a1)) {
+GT_FUNCTION(0x088E4860u, func_088E4860, DoubleWord, (Game &game, Ptr<Object_088DE24C_2> a0, u32 a1)) {
     const u32 entry = a0->f0 + a1 * 8u;
     return pair(word(game, entry + 0x488u), word(game, entry + 0x488u + 4u));
 }
 
-GT_FUNCTION(0x088E4878u, func_088E4878, Void, (Game &game, Ptr<Object_088DE24C_2> a0, Ptr<Object_088921E0_3> a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x088E4878u, func_088E4878, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
     Ptr<Object_088E444C_table> answer = 0u;
     u32 kept_r25 = 0u;
     const Ptr<Object_088EB410> object = a0->f0;

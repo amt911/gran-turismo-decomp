@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B61010u, func_08B61010, Void, (Game &game, Ptr<Object_08B61010> 
     const Ptr<Object_08B61010_4> arg4 = a4;
     Frame frame(game, 0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}});
-    const Ptr<u8> first = func_08B79794(game, 0u, 0u);
+    const u32 first = func_08B79794(game, 0u, 0u);
     const Ptr<u8> second = func_08B7BBF4(game, first);
     func_08B79794(game, 0u, object->f10);
     const u32 result = func_08B7BC8C(game, byte_address, arg2, arg3, arg4);

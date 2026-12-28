@@ -168,7 +168,7 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // (self, value): when 0x0886A9A0(self, 6) is zero, prepares member(+0x70)+0x28; 0x08874BE0 on that member with value answers
 // 1, or 0 after 0x0886AA0C(self, 6) when it answers zero.
-GT_FUNCTION(0x0886DF90u, func_0886DF90, Void, (Game &game, Ptr<Object_0886DF90> self, Ptr<u8> value)) {
+GT_FUNCTION(0x0886DF90u, func_0886DF90, Void, (Game &game, Ptr<Object_0886DF90> self, u32 value)) {
     Frame frame(game, 0x10u);
     if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u)
         func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));

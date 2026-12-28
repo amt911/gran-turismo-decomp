@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A4DDB8u, func_08A4DDB8, Void, (Game &game, Ptr<Object_08A4CD1C> 
 
 // Builds a scratch context for `object`, makes an item from the string `text` (by 0x08A4E198 when the object's flag 0x1000 is
 // set, else by 0x08A4E084 with its length), hands the object to 0x08A4E6F4 and returns the item.
-GT_FUNCTION(0x08A4E58Cu, func_08A4E58C, Void, (Game &game, Ptr<Object_08A4CDD8> object, Ptr<u8> text, u32 a2)) {
+GT_FUNCTION(0x08A4E58Cu, func_08A4E58C, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 a2)) {
     const u32 inverted = (a2 & 0xFFu) ^ 1u;
     Frame frame(game, 0x40u);
     const u32 scratch = frame.at(0u);

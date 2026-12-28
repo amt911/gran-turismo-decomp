@@ -188,7 +188,7 @@ GT_FUNCTION(0x089FBB78u, func_089FBB78, Void, (Game &game, Ptr<Object_089FBB78> 
 
 // Constructor of (object, source): base 0x089BB804, two vtables, members at +0x64 and +0x68, then 0x089FCA70 with a
 // temporary string made from `source`, which is released.
-GT_FUNCTION(0x089FCD60u, func_089FCD60, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<u8> source)) {
+GT_FUNCTION(0x089FCD60u, func_089FCD60, Void, (Game &game, Ptr<Object_08808D54> object, u32 source)) {
     Frame frame(game, 0x20u);
     func_089BB804(game, pointer_cast<Object_0896BA38>(object));
     object->f0 = 0x08CC7808u;

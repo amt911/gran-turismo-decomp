@@ -20,7 +20,7 @@ GT_FUNCTION(0x088710DCu, func_088710DC, Void, (Game &game, Ptr<Object_08870210> 
     self->f0 = 0x08CBF948u;
 
     const Ptr<Object_0886CBE8_1> member = static_cast<u32>(func_08B62344(game, 0xC0u));
-    const Ptr<u8> empty_string = 0x08D75298u + 0xCu;
+    const u32 empty_string = 0x08D75298u + 0xCu;
     member->f80 = 0u;
     member->f84 = 0u;
     member->f88 = empty_string;

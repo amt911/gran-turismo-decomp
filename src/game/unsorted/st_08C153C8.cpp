@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C159E4u, func_08C159E4, Word, (Game &game, u32 output, Ptr<Objec
 }
 
 // Builds a 0x24-byte object from the name source a1/a2/a3 and the pairs at a2 and t0, and hands it to a0 through a holder.
-GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> owner, Ptr<u8> source, Ptr<Object_08C15B68_2> range, u32 extra, Ptr<Object_08C15B68_4> pair)) {
+GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, Ptr<Object_08C15B68_2> range, u32 extra, Ptr<Object_08C15B68_4> pair)) {
     Frame frame(game, 0x40u);
     const u32 name = frame.at(8u);
     const u32 holder = frame.at(4u);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08C15FE4u, func_08C15FE4, Word, (Game &game, Ptr<Object_08C15FE4> 
 }
 
 // Makes a string of a0 copies of the character a1 (a0 = 0 gives the shared empty one); returns its characters.
-GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, Ptr<u8> length, u32 a1)) {
+GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 a1)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
     Frame frame(game, 0x20u);
     Ptr<u8> characters = 0x08D74FD0u + 0xCu;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, Ptr<u8> length, u32 a
         const u32 terminator = u8_at(game, 0x08CB7430u);
         rep->f0 = length;
         rep->f8 = 0u;
-        put8(game, length + characters, terminator);
+        characters[length] = terminator;
     }
     return characters;
 }

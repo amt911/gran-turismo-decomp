@@ -71,7 +71,7 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
         if (func_0886BAEC(game, pointer_cast<Object_0886B120>(self->f0)) != 0u) return;
         const Ptr<Object_088758C0> owner = holder->f0;
         if (owner->f28 != owner->f2C) {
-            func_08875AD8(game, self, address_of(owner->f28->f0));
+            func_08875AD8(game, self, owner->f28);
             // Skips the rest of the current string and the zero bytes after it, never past the end.
             Ptr<Object_088758C0> stream = holder->f0;
             Ptr<Object_088758C0_start> cursor = stream->f28;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
             for (;;) {
                 stream->f28 = cursor + 1u;
                 stream = holder->f0;
-                const bool at_zero = s8(stream->f28->f0) == 0;
+                const bool at_zero = stream->f28->f0 == 0;
                 if (in_string) {
                     in_string = !at_zero;
                 } else if (!at_zero) {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
 
 // Script command (a0 = the object, its word +0 the target; a1 = the script arguments; a2, a3 = two bytes): reads five values
 // from the arguments and, when there are any, makes a 0x7C-byte object from them and attaches it to the target.
-GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> object, Ptr<u8> a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> object, u32 a1, u32 a2, u32 a3)) {
     const u32 flag = a2 & 0xFFu;
     const u32 mode = a3 & 0xFFu;
     Frame frame(game, 0x60u);

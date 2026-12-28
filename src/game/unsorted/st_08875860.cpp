@@ -67,23 +67,23 @@ GT_FUNCTION(0x088758C0u, func_088758C0, Void, (Game &game, Ptr<Object_088758C0> 
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (1, 0).
-GT_FUNCTION(0x08876B50u, func_08876B50, Void, (Game &game, u32 a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08876B50u, func_08876B50, Void, (Game &game, u32 a0, u32 a1)) {
     func_08876188(game, a0, a1, 1u, 0u);
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (0, 0).
-GT_FUNCTION(0x08876B5Cu, func_08876B5C, Void, (Game &game, u32 a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08876B5Cu, func_08876B5C, Void, (Game &game, u32 a0, u32 a1)) {
     func_08876188(game, a0, a1, 0u, 0u);
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (0, 1).
-GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 a0, u32 a1)) {
     func_08876188(game, a0, a1, 0u, 1u);
 }
 
 // Builds a text and its number through 0x08B77BFC; when the count at frame+0xC is positive passes it to owner->[0] through
 // 0x0886D3AC, then releases the text.
-GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, Ptr<u8> a1)) {
+GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);

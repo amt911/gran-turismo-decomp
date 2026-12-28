@@ -336,7 +336,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
         if (named == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x1Cu);
         call_pointer(game, named->f0->fC, {text, named});
-        const Ptr<u8> found = func_089B4754(game, table, key, text);
+        const u32 found = func_089B4754(game, table, key, text);
         release(text, frame.at(4u));
         if (found != 0u) {
             const u32 name_string = frame.at(0x14u);
@@ -368,7 +368,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
         if (second == 0u) gt_core_null_object_check(game);
         const u32 second_text = frame.at(0x24u);
         call_pointer(game, second->f0->fC, {second_text, second});
-        const Ptr<u8> found = func_08B488BC(game, courses, word(game, first_text), word(game, second_text));
+        const u32 found = func_08B488BC(game, courses, word(game, first_text), word(game, second_text));
         if (found != 0u) {
             const u32 name_string = frame.at(8u);
             const u32 value = frame.at(0xCu);

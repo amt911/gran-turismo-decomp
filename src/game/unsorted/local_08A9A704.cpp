@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A9A704u, func_08A9A704, Word, (Game &game, Ptr<Object_08A987EC> 
     const u32 first = func_08AABA8C(game, text, kLiteralHead);
     const u32 target = list->f0->f24;
     const u32 named = call_pointer(game, target, {list}).v0;
-    const Ptr<u8> name = func_08A7BDB0(game, named);
+    const u32 name = func_08A7BDB0(game, named);
     func_08AABA8C(game, first, name);
     const u32 stream = func_08AABA8C(game, text, kLiteralHead);
     const Ptr<u32> begin = list->f14;

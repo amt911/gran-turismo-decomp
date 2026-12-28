@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A449B8u, func_08A449B8, Void, (Game &game, Ptr<Object_08808608> 
 
 GT_FUNCTION(0x08A44C28u, func_08A44C28, Word, (Game &game, Ptr<Object_08A44424> out, Ptr<Object_08A44C28_1> source)) {
     Frame frame(game, 0x20u);
-    const Ptr<u8> handle = source->f14;
+    const u32 handle = source->f14;
     if (handle == 0u) out->f0 = 0x08D74FDCu;
     else func_08C00AD4(game, out, handle, source->f18, frame.at(0x0u));
     return out;
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08A467F0u, func_08A467F0, Word, (Game &game, Ptr<Object_08A467F0> 
     do {
         const Ptr<Object_08808D54> list = word(game, frame.at(0xCu));
         if (list == 0u) (void)gt_core_null_object_check(game);
-        const Ptr<u8> name = entry->f0;
+        const u32 name = entry->f0;
         const u32 argument_value = entry->f4;
         adhoc_new_integer_object(game, frame.at(8u), argument_value);
         func_08B86E98(game, list, name, frame.at(8u));

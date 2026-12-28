@@ -487,7 +487,7 @@ GT_FUNCTION(0x08B51BF8u, func_08B51BF8, Word, (Game &game, Ptr<Object_08B51508> 
         if (character == 0x22) quoted ^= 1u;
         if (character == 0x3E && quoted == 0u) {
             if (previous != 0x2F) break;
-            buffer->f0[previous_start] = 0u;
+            put8(game, buffer + previous_start, 0u);
             length -= 1u;
             self->f18 = 3u;
             break;

@@ -86,10 +86,10 @@ GT_FUNCTION(0x088701A8u, func_088701A8, Word, (Game &game, u32 object)) {
 // answer zero; -1 when the range is empty or none does. The length is at data - 0xC.
 GT_FUNCTION(0x08C73C00u, func_08C73C00, Word, (Game &game, Ptr<Object_08C73C00> self, Ptr<u8> set, u32 index, u32 count)) {
     Frame frame(game, 0x20u);
-    Ptr<s8> data = self->f0;
+    u32 data = self->f0;
     if (!(index < word(game, data - 0xCu))) return 0xFFFFFFFFu;
     for (;;) {
-        const u32 byte = static_cast<u32>(data[index]);
+        const u32 byte = static_cast<u32>(s8_at(game, data + index));
         if (func_08B79998(game, set, byte, count) == 0u) return index;
         data = self->f0;
         ++index;

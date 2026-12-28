@@ -374,7 +374,7 @@ GT_FUNCTION(0x0885A6BCu, func_0885A6BC, Word, (Game &game, Ptr<Object_0885A6BC> 
     do {
         const Ptr<Object_08808D54> head = word(game, sp + 0xCu);
         if (head == 0u) gt_core_null_object_check(game);
-        const Ptr<u8> object = cursor->f0;
+        const u32 object = cursor->f0;
         const u32 argument_value = cursor->f4;
         ++cursor;
         adhoc_new_integer_object(game, sp + 8u, argument_value);
@@ -405,7 +405,7 @@ GT_FUNCTION(0x0885AEF0u, func_0885AEF0, Word, (Game &game, Ptr<Object_0885AEF0> 
     do {
         const Ptr<Object_08808D54> head = word(game, sp + 0xCu);  // reloaded in the delay slot of the loop's bne
         if (head == 0u) gt_core_null_object_check(game);
-        const Ptr<u8> object = cursor->f0;
+        const u32 object = cursor->f0;
         const u32 argument_value = cursor->f4;
         ++cursor;  // the delay slot of the jal to func_08A85B1C
         adhoc_new_integer_object(game, sp + 8u, argument_value);

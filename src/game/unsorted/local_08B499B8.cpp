@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, Ptr<Object_089F9B34> 
 GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
     constexpr u32 kStringEmpty = 0x08D74FD0u;
     Frame frame(game, 0x20u);
-    Ptr<u8> text = object->f14;
+    u32 text = object->f14;
     if (text == 0u) text = 0x08CB02B4u;
     func_08B85EB8(game, frame.at(4u), text, frame.at(1u));
     func_08AAF890(game, frame.at(8u), frame.at(4u), object->f18);

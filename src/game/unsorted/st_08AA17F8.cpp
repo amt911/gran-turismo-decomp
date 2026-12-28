@@ -216,14 +216,14 @@ GT_FUNCTION(0x08AA71CCu, func_08AA71CC, Void, (Game &game, u32 a0, Ptr<Object_08
     }
     const u32 size = word(game, data - 0xCu);
     const Ptr<Object_0897783C_object> source_object = holder->f0[0u];
-    const Ptr<u8> tail = data + size - length;
+    const u32 tail = data + size - length;
     if (source_object == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> source = call_virtual(game, source_object, 0xDCu, {source_object, 0u}).v0;
+    const u32 source = call_virtual(game, source_object, 0xDCu, {source_object, 0u}).v0;
     u32 index = 0u;
     do {
-        const u32 byte = source[index];
+        const u32 byte = u8_at(game, source + index);
         const u32 position = reverse != 0u ? length - 1u - index : index;
-        tail[position] = byte;
+        put8(game, tail + position, byte);
         ++index;
     } while (length != index);
 }

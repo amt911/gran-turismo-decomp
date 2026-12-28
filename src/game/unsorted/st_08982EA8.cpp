@@ -176,7 +176,7 @@ GT_FUNCTION(0x0898991Cu, MTextFace_reserveCapacity, Void, (Game &game, u32, u32 
 }
 
 // Like 0x0898952C, but a1 is first turned into a temporary string (0x08B85EB8), which is released afterwards; returns 1.
-GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<u8> source)) {
+GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> self, u32 source)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     const u32 temporary = frame.at(4u);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
 // Looks the string a1 up through the object at a0+0x1E0 and continues in 0x0898A0CC with the value found, or in 0x0898952C
 // with a1 itself when there is none; an empty string does nothing and returns 0.
 GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08808608> name)) {
-    Ptr<u8> found = 0u;
+    u32 found = 0u;
     {
         Frame frame(game, 0x20u);
         const Ptr<Object_089CBF70> owner = self->f1E0.f0[0u];

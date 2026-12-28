@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C35198u, func_08C35198, Void, (Game &game, Ptr<Object_08C35198> 
 
 // Builds a 0x24-byte object (vtable 0x08CD5A40) holding the two word pairs at arguments 2 and 3, and stores a
 // shared pointer to it into self (argument 0). Argument 1 goes to the constructor of the temporary.
-GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> name, Ptr<Object_08C38B2C_2> first_pair, Ptr<Object_08C38B2C_3> second_pair)) {
+GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, Ptr<Object_08C38B2C_2> first_pair, Ptr<Object_08C38B2C_3> second_pair)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(8u);
     const u32 pointer = frame.at(4u);

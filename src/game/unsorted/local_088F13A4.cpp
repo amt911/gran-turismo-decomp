@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
         do {
             const Ptr<Object_08A3C544_vector> vector = word(game, list_holder);
             const u32 element = vector->f14 + (index << 2);
-            const Ptr<u8> item = func_08ABCA74(game, source, index);
+            const u32 item = func_08ABCA74(game, source, index);
             func_08B85EB8(game, text, item, allocator);
             func_08A6D2D4(game, element_holder, text);
             if (element != element_holder) gt_core_holder_reset(game, element, word(game, element_holder));

@@ -4,7 +4,6 @@
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AF.hpp"
-#include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -140,12 +139,12 @@ GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> 
         func_08AFAA10(game, address_of(base->f0[4u]));
         const u32 object = func_08AFAA04(game);
         call_virtual(game, object, 0x18u, {object});
-        Ptr<Object_08AF4F24_1> index = 0u;
+        u32 index = 0u;
         if (signed_of(self->f18) < 2) {
             const float scale = float_of(0x358637BDu);
             const float limit = float_of(0x3C8CA11Cu);
             const float scaled = psp_mul(static_cast<float>(s32_at(game, self + 0xF0u)), scale);
-            if (!(limit <= scaled)) index = pointer_cast<Object_08AF4F24_1>(self->fB8.f28.f18);
+            if (!(limit <= scaled)) index = self->fB8.f28.f18;
         }
         func_08B571F4(game, 0x08CDFA88u + (index << 6));
     }

@@ -25,11 +25,11 @@ GT_FUNCTION(0x08C73368u, func_08C73368, Word, (Game &game, u32 out, Ptr<Object_0
 
 // First index from a2 on whose byte differs from the character a1 in the string a0 points to (length at -0xC), or -1.
 GT_FUNCTION(0x08C73830u, func_08C73830, Word, (Game &game, Ptr<Object_08C73830> a0, u32 a1, u32 a2)) {
-    const Ptr<s8> text = a0->f0;
+    const u32 text = a0->f0;
     const u32 length = word(game, text - 0xCu);
     const s32 character = static_cast<s8>(a1);
     for (u32 index = a2; index < length; ++index) {
-        if (text[index] != character) {
+        if (s8_at(game, text + index) != character) {
             return index;
         }
     }

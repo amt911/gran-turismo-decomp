@@ -853,7 +853,7 @@ GT_FUNCTION(0x0887F184u, func_0887F184, Void, (Game &game, Ptr<Object_08875418_1
             func_0887EE40(game, self, value2, low_byte, high_byte);
         } else if (static_cast<u32>(func_08B7B8C4(game, signature, 0x08CA03ACu)) == 0u) {
             const Ptr<Object_0886AF24> field = self->f1C;
-            const Ptr<u8> tag = func_08AC2900(game, frame.at(0x14u));
+            const u32 tag = func_08AC2900(game, frame.at(0x14u));
             func_0886C798(game, frame.at(0x18u), field, tag);
             const u32 holder2 = word(game, frame.at(0x18u));
             func_08AC2730(game, frame.at(0x04u), text, 1u);
@@ -955,7 +955,7 @@ GT_FUNCTION(0x0887F7BCu, func_0887F7BC, Word, (Game &game, Ptr<Object_0887F704> 
 }
 
 // 0x0887F7C8: 0x08886DE0(word(a0 + 0x74) + 4).
-GT_FUNCTION(0x0887F7C8u, func_0887F7C8, Void, (Game &game, Ptr<Object_0887F704> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x0887F7C8u, func_0887F7C8, Void, (Game &game, Ptr<Object_0887F704> a0, u32 a1)) {
     const Ptr<Object_0887F7C8_member> member = pointer_cast<Object_0887F7C8_member>(a0->f74.f0);
     Frame frame(game, 0x10u);
     func_08886DE0(game, address_of(member->f4), a1);

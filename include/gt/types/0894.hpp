@@ -61,7 +61,7 @@ GT_STRUCT(CarState, 0x784) {
     GT_MEMBER(float, f534, 0x534);
     GT_MEMBER(float, brake, 0x538);
     GT_MEMBER(float, f53C, 0x53c);
-    GT_MEMBER(s8, f541, 0x541);
+    GT_MEMBER(s8[6], f540, 0x540);
     GT_MEMBER(float, f550, 0x550);
     GT_MEMBER(float, f554, 0x554);
     GT_MEMBER(float, f558, 0x558);
@@ -326,11 +326,6 @@ GT_STRUCT(Object_089426C4_tyre, 0x230) {
     GT_MEMBER(float, f8, 0x8);
     GT_MEMBER(float, f16C, 0x16c);
     GT_MEMBER(Object_0894161C, f224, 0x224);
-};
-
-GT_STRUCT(Object_089444F8_i, 0x541) {
-    GT_STRUCT_BEGIN(Object_089444F8_i, 0x541)
-    GT_MEMBER(s8[1], f540, 0x540);
 };
 
 GT_STRUCT(Object_0894499C_cell, 0x541) {

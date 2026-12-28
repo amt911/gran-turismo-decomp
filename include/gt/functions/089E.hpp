@@ -257,7 +257,7 @@ GT_DECLARE(0x089EC778u, func_089EC778, Word, (Game &game, Ptr<Object_089EC778> o
 GT_DECLARE(0x089EC788u, func_089EC788, Word, (Game &game, Ptr<Object_089EC788> object), (game, object))
 GT_DECLARE(0x089EC798u, func_089EC798, Void, (Game &game, Ptr<Object_089EC798> a0), (game, a0))
 GT_DECLARE(0x089EC7BCu, func_089EC7BC, Word, (Game &game, Ptr<Object_08985E1C> self, u32 value), (game, self, value))
-GT_DECLARE_VARIADIC(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, Ptr<u8> format, auto... more), (game, self, format, more...), (Game &game, Ptr<Object_08985DD4> self, Ptr<u8> format), (game, self, format))
+GT_DECLARE_VARIADIC(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, u32 format, auto... more), (game, self, format, more...), (Game &game, Ptr<Object_08985DD4> self, u32 format), (game, self, format))
 GT_DECLARE(0x089EC958u, func_089EC958, Void, (Game &game, Ptr<Object_08970758_1> a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x089EC9C8u, func_089EC9C8, Word, (Game &game, Ptr<Object_08970758_1> self), (game, self))
 GT_DECLARE(0x089ECAE0u, func_089ECAE0, Void, (Game &game, Ptr<Object_089EC798> self, Ptr<Object_08985EE8_1> holder), (game, self, holder))

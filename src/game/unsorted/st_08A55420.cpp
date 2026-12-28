@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A57548u, func_08A57548, Float, (Game &game, Ptr<Object_08A54104_
 
 // (self, first, second, third): runs 0x08A76ACC(self), sets self's vtable to 0x08CB7730, stores first and second through
 // 0x08A52A98 at self+0x14 and 0x08A56010 at self+0x18, and third at self+0x1C.
-GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08808608> first, u32 second, Ptr<u8> third)) {
+GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08808608> first, u32 second, u32 third)) {
     Frame frame(game, 0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CB7730u;

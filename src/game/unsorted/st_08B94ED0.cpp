@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B953B4u, func_08B953B4, Void, (Game &game, Ptr<Object_0886C798> 
     Ptr<u8> text = source->f0;
     const u32 added = word(game, text - 0xCu);
     if (added != 0u) {
-        Ptr<u8> data = string->f0;
+        u32 data = string->f0;
         const u32 total = added + word(game, data - 0xCu);
         if (word(game, data - 8u) < total || s32_at(game, data - 4u) > 0) {
             func_08B951FC(game, pointer_cast<Object_08B951FC>(string), total);
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08B953B4u, func_08B953B4, Void, (Game &game, Ptr<Object_0886C798> 
         const Ptr<Object_0880D054_2> end = data + word(game, data - 0xCu);
         if (added == 1u) end->f0[0u] = *text;
         else gt_libc_memcpy(game, end, text, added);
-        const Ptr<u8> placed = string->f0;
+        const u32 placed = string->f0;
         put(game, placed - 4u, 0u);
         put(game, placed - 0xCu, total);
-        placed[total] = u8_at(game, 0x08CBF760u);
+        put8(game, placed + total, u8_at(game, 0x08CBF760u));
     }
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B958E8u, func_08B958E8, Void, (Game &game, Ptr<u32>, Ptr<Object_
 // Reverse character search: (pointer to a text pointer, character, start position). Returns the last index at or before
 // the start where the character is, or -1.
 GT_FUNCTION(0x08B99550u, func_08B99550, Word, (Game &game, Ptr<Object_089F09EC_1> a0, u32 a1, u32 a2)) {
-    const Ptr<s8> data = pointer_cast<s8>(a0->f0);
+    const Ptr<Object_0880D054_2> data = a0->f0;
     const u32 length = word(game, data - 0xCu);
     const s32 wanted = static_cast<s8>(a1);
     if (length != 0u) {
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B99550u, func_08B99550, Word, (Game &game, Ptr<Object_089F09EC_1
         u32 last = length - 1u;
         if (from < last) last = from;
         for (u32 index = last; index != 0xFFFFFFFFu; --index) {
-            if (data[index] == wanted) {
+            if (s8_at(game, data + index) == wanted) {
                 return index;
             }
         }

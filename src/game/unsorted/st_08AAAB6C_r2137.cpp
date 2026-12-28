@@ -33,7 +33,7 @@ using namespace st_08AAAB6C_r2137;
 
 // Looks `key` (a1) up in the map at self+8 (0x08C31D6C), inserts a new node when absent or ordered before the node found,
 // then hands the word at +4 of the node's value and the holder self+4 to 0x08A71B00; returns the value and releases the key.
-GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<u8> key)) {
+GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> self, u32 key)) {
     Frame frame(game, 0x40u);
     const Ptr<Object_08A71B00> holder = self->f4;
     if (holder == 0u) gt_core_null_object_check(game);

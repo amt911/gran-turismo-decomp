@@ -176,8 +176,8 @@ GT_FUNCTION(0x08B7564Cu, func_08B7564C, Word, (Game &game, Ptr<Object_08B7564C> 
 GT_FUNCTION(0x08C53ED0u, func_08C53ED0, Word, (Game &game, Ptr<Object_08C53ED0> node, u32 index)) {
     Frame frame(game, 0x20u);
     const Saved callers(game, frame, {{31u, 0x10u}});
-    const Ptr<s8> direct = node->f10;
-    if (direct != 0u) return static_cast<u32>(direct[index]);
+    const u32 direct = node->f10;
+    if (direct != 0u) return static_cast<u32>(s8_at(game, direct + index));
     for (;;) {
         const u32 kind = node->fC;
         if (kind == 1u) {

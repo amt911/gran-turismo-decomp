@@ -19,7 +19,7 @@ GT_FUNCTION(0x08C74458u, func_08C74458, Word, (Game &game, Ptr<Object_08C74458> 
     Frame frame(game, 0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08C74458_block> block = func_08C74398(game, string->f0 + extra, string->f4);
-    Ptr<u8> length = string->f0;
+    u32 length = string->f0;
     const Ptr<Object_0880D054_2> area = address_of(block->fC);
     u32 terminator;
     if (length == 1u) {
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08C74458u, func_08C74458, Word, (Game &game, Ptr<Object_08C74458> 
     }
     block->f0 = length;
     block->f8 = 0u;
-    put8(game, length + area, terminator);
+    area->f0[length] = terminator;
     return area;
 }
 

@@ -25,7 +25,7 @@ void release(Game &game, u32 string, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, Ptr<u8> key, Ptr<u8> value)) {
+GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, Ptr<u8> value)) {
     constexpr u32 kMutex = 0x08D68B00u;
     constexpr u32 kTable = 0x08D68AE8u;
     constexpr u32 kEnd = 0x08D68AECu;

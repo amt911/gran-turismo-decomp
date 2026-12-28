@@ -178,7 +178,7 @@ field	CarState	0x530	float	throttle
 field	CarState	0x534	float	f534
 field	CarState	0x538	float	brake
 field	CarState	0x53c	float	f53C
-field	CarState	0x541	s8	f541
+field	CarState	0x540	s8[6]	f540
 field	CarState	0x550	float	f550
 field	CarState	0x554	float	f554
 field	CarState	0x558	float	f558
@@ -712,11 +712,11 @@ field	Object_0880B5E8	0x204	u32	f204
 class	Object_0880B72C	0x1e8	0880B72C
 field	Object_0880B72C	0x30	Object_08869230	f30
 class	Object_0880B72C_1	0x4	0880B72C
-field	Object_0880B72C_1	0x0	*u8	f0
+field	Object_0880B72C_1	0x0	u32	f0
 class	Object_0880B750	0x1e8	0880B750
 field	Object_0880B750	0x30	Object_08869220	f30
 class	Object_0880B750_1	0x4	0880B750
-field	Object_0880B750_1	0x0	*u8	f0
+field	Object_0880B750_1	0x0	u32	f0
 class	Object_0880B774	0x1e8	0880B774
 field	Object_0880B774	0x30	Object_08869244	f30
 class	Object_0880B774_1	0x4	0880B774
@@ -1216,13 +1216,11 @@ field	Object_08815364_2	0x4	s16	f4
 field	Object_08815364_2	0xe	s8	fE
 field	Object_08815364_2	0xf	s8	fF
 field	Object_08815364_2	0x12	s8	f12
-field	Object_08815364_2	0x558	s16[24]	f558
+field	Object_08815364_2	0x558	s16[3756]	f558
 field	Object_08815364_2	0x22b0	u8	f22B0
 class	Object_08815364_2A8	0x8	08815364
 field	Object_08815364_2A8	0x0	u32	f0
 field	Object_08815364_2A8	0x4	u32	f4
-class	Object_08815364_2_588	0x80	08815364
-field	Object_08815364_2_588	0x0	u8	f0
 class	Object_08815364_shown_v2	0x94	08815364
 field	Object_08815364_shown_v2	0x90	u32	f90
 class	Object_08815DBC_layer_b	0xd4	08815DBC
@@ -1417,8 +1415,6 @@ class	Object_0881A8C0_record	0x3	0881A8C0
 field	Object_0881A8C0_record	0x2	u8[1]	f2
 class	Object_0881A8F0_record	0x3	0881A8F0
 field	Object_0881A8F0_record	0x2	u8[1]	f2
-class	Object_0881A9CC_entry	0x3	0881A9CC
-field	Object_0881A9CC_entry	0x2	u8[1]	f2
 class	Object_0881AA44	0x34	0881AA44
 field	Object_0881AA44	0x0	u32	f0
 field	Object_0881AA44	0x30	*u8	f30
@@ -1713,7 +1709,7 @@ class	Object_08820C0C_2	0x8	08820C0C
 field	Object_08820C0C_2	0x4	Object_0880B184_2	f4
 class	Object_08820DF8	0x18	08820DF8
 field	Object_08820DF8	0x0	u32	f0
-field	Object_08820DF8	0x4	*u8	f4
+field	Object_08820DF8	0x4	u32	f4
 field	Object_08820DF8	0x14	*Object_088D45D8_1	f14
 class	Object_08820DF8_object	0x18	08820DF8
 field	Object_08820DF8_object	0x14	u32	f14
@@ -2726,8 +2722,6 @@ class	Object_08842CB8_table_of_methods	0xa4	08842CB8
 field	Object_08842CB8_table_of_methods	0xa0	u32	fA0
 class	Object_08842CB8_target_object	0x4	08842CB8
 field	Object_08842CB8_target_object	0x0	*Object_08842CB8_table_of_methods	f0
-class	Object_0884308C_value	0x21	0884308C
-field	Object_0884308C_value	0x20	u8	f20
 class	Object_08843230_handle	0x8	08843230
 field	Object_08843230_handle	0x0	u32	f0
 field	Object_08843230_handle	0x4	*u32	f4
@@ -3050,8 +3044,6 @@ class	Object_0884EFAC_3	0x4	0884EFAC
 field	Object_0884EFAC_3	0x0	u32	f0
 class	Object_0884EFAC_record	0x81	0884EFAC
 field	Object_0884EFAC_record	0x80	u8	f80
-class	Object_0884EFAC_record_v2	0x81	0884EFAC
-field	Object_0884EFAC_record_v2	0x80	u8	f80
 class	Object_0884F138_3	0x4	0884F138
 field	Object_0884F138_3	0x0	u32	f0
 class	Object_0884F2C4_1	0x2c	0884F2C4
@@ -3676,8 +3668,6 @@ class	Object_0885C1D0_holder	0x4	0885C1D0
 field	Object_0885C1D0_holder	0x0	*Object_0885D868	f0
 class	Object_0885C1FC	0x4	0885C1FC
 field	Object_0885C1FC	0x0	*Object_0885C1FC_table	f0
-class	Object_0885C1FC_2	0x41	0885C1FC
-field	Object_0885C1FC_2	0x40	u8[1]	f40
 class	Object_0885C1FC_table	0x4	0885C1FC
 field	Object_0885C1FC_table	0x0	u32	f0
 class	Object_0885C250	0x4	0885C250
@@ -4038,7 +4028,7 @@ field	Object_0885DD70	0x3fdc	Object_08889BB4	f3FDC
 field	Object_0885DD70	0x3fe4	Object_08889BB4	f3FE4
 field	Object_0885DD70	0x3fec	Object_0885DD70_3FEC[4]	f3FEC
 field	Object_0885DD70	0x400c	Object_08889BB4	f400C
-field	Object_0885DD70	0x4014	u8[4]	f4014
+field	Object_0885DD70	0x4014	u8	f4014
 field	Object_0885DD70	0x4018	u8	f4018
 field	Object_0885DD70	0x4019	u8	f4019
 field	Object_0885DD70	0x401c	u32	f401C
@@ -6261,7 +6251,7 @@ field	Object_0886C74C	0x4	*Object_0886C74C_base	f4
 class	Object_0886C74C_base	0x20c	0886C74C
 field	Object_0886C74C_base	0x1f4	Object_08B95120	f1F4
 class	Object_0886C798	0x4	0886C798
-field	Object_0886C798	0x0	*u8	f0
+field	Object_0886C798	0x0	u32	f0
 class	Object_0886C92C_comma	0x0	0886C92C
 class	Object_0886CB54	0x8	0886CB54
 field	Object_0886CB54	0x4	*Object_0886CB54_tree	f4
@@ -6288,7 +6278,7 @@ field	Object_0886CBE8_1	0x54	float	f54
 field	Object_0886CBE8_1	0x58	float	f58
 field	Object_0886CBE8_1	0x80	*Object_08870218_child	f80
 field	Object_0886CBE8_1	0x84	u32	f84
-field	Object_0886CBE8_1	0x88	*u8	f88
+field	Object_0886CBE8_1	0x88	u32	f88
 field	Object_0886CBE8_1	0x8c	u8	f8C
 field	Object_0886CBE8_1	0x90	float	f90
 field	Object_0886CBE8_1	0x94	float	f94
@@ -6663,7 +6653,7 @@ field	Object_088723E8	0x5c	*Object_088723E8_5C	f5C
 class	Object_088723E8_5C	0x0	088723E8
 class	Object_088723F4	0x1ec	088723F4
 field	Object_088723F4	0x100	u32	f100
-field	Object_088723F4	0x104	*u8	f104
+field	Object_088723F4	0x104	u32	f104
 field	Object_088723F4	0x130	Object_0886CBE8_1	f130
 class	Object_08872470	0x60	08872470
 field	Object_08872470	0x8	*Object_0886AF24	f8
@@ -7048,7 +7038,7 @@ field	Object_088758C0_entry	0x8	*Object_088758C0_start	f8
 class	Object_088758C0_slot	0x8	088758C0
 field	Object_088758C0_slot	0x4	*Object_088758C0_entry	f4
 class	Object_088758C0_start	0x1	088758C0
-field	Object_088758C0_start	0x0	u8	f0
+field	Object_088758C0_start	0x0	s8	f0
 class	Object_088758FC	0x4	088758FC
 field	Object_088758FC	0x0	u32	f0
 class	Object_08875974	0x838	08875974
@@ -7657,9 +7647,6 @@ field	Object_0887EC04_terminator	0x0	s8	f0
 field	Object_0887EC04_terminator	0x1	u8	f1
 class	Object_0887ED1C_1	0x78	0887ED1C
 field	Object_0887ED1C_1	0x74	*Object_08882B20_1	f74
-class	Object_0887EE40_1	0x9	0887EE40
-field	Object_0887EE40_1	0x0	u8	f0
-field	Object_0887EE40_1	0x8	u8	f8
 class	Object_0887F37C_1	0x40	0887F37C
 field	Object_0887F37C_1	0xc	u32	fC
 field	Object_0887F37C_1	0x3c	u32	f3C
@@ -9260,7 +9247,7 @@ field	Object_08891014	0xc	*Object_08865F04_2	fC
 field	Object_08891014	0x10	u32	f10
 field	Object_08891014	0x14	u32	f14
 field	Object_08891014	0x18	u32	f18
-field	Object_08891014	0x1c	*Object_088921E0_3	f1C
+field	Object_08891014	0x1c	u32	f1C
 field	Object_08891014	0x20	u32	f20
 field	Object_08891014	0x24	*Object_0889605C	f24
 field	Object_08891014	0x28	*Object_0889605C	f28
@@ -9462,9 +9449,6 @@ field	Object_08892140_table	0xdc	u32	fDC
 class	Object_088921E0_1	0xe0	088921E0
 field	Object_088921E0_1	0xd8	u32	fD8
 field	Object_088921E0_1	0xdc	u32	fDC
-class	Object_088921E0_3	0x4b1	088921E0
-field	Object_088921E0_3	0x54	s8[1116]	f54
-field	Object_088921E0_3	0x4b0	s8[1]	f4B0
 class	Object_088921E0_entry	0x18	088921E0
 field	Object_088921E0_entry	0x4	u32	f4
 field	Object_088921E0_entry	0x8	u32	f8
@@ -9600,16 +9584,10 @@ class	Object_08892C28_names_8	0x40	08892C28
 field	Object_08892C28_names_8	0x0	u32	f0
 class	Object_08892F74	0x2678	08892F74
 field	Object_08892F74	0x22c4	float[12]	f22C4
-field	Object_08892F74	0x22f4	u32[6]	f22F4
-field	Object_08892F74	0x230c	Object_08892F74_230C[6]	f230C
-field	Object_08892F74	0x260c	Object_08892F74_260C[7]	f260C
+field	Object_08892F74	0x22f4	u32[212]	f22F4
 field	Object_08892F74	0x2644	float[6]	f2644
 field	Object_08892F74	0x265c	float[6]	f265C
 field	Object_08892F74	0x2674	float[1]	f2674
-class	Object_08892F74_230C	0x80	08892F74
-field	Object_08892F74_230C	0x0	u8	f0
-class	Object_08892F74_260C	0x8	08892F74
-field	Object_08892F74_260C	0x0	u8	f0
 class	Object_08893054	0x8464	08893054
 field	Object_08893054	0x0	u8	f0
 field	Object_08893054	0x1	u8	f1
@@ -12893,7 +12871,7 @@ class	Object_088B2A04_2	0x10	088B2A04
 field	Object_088B2A04_2	0x0	u32	f0
 field	Object_088B2A04_2	0x4	u32	f4
 field	Object_088B2A04_2	0x8	u32	f8
-field	Object_088B2A04_2	0xc	*Object_088BAE08_3	fC
+field	Object_088B2A04_2	0xc	u32	fC
 class	Object_088B2A04_bitmap	0x8	088B2A04
 field	Object_088B2A04_bitmap	0x0	*Object_088B2A04_slot	f0
 field	Object_088B2A04_bitmap	0x4	u32	f4
@@ -13634,8 +13612,8 @@ field	Object_088BAE08	0x96	u8	f96
 field	Object_088BAE08	0x97	u8	f97
 field	Object_088BAE08	0x98	u8	f98
 field	Object_088BAE08	0x99	u8	f99
-class	Object_088BAE08_3	0x21	088BAE08
-field	Object_088BAE08_3	0x20	u8[1]	f20
+class	Object_088BAE08_table	0x21	088BAE08
+field	Object_088BAE08_table	0x20	u8[1]	f20
 class	Object_088BB15C	0x80	088BB15C
 field	Object_088BB15C	0x7c	float[1]	f7C
 class	Object_088BB15C_record	0x1319	088BB15C
@@ -13959,8 +13937,6 @@ class	Object_088BDA50_holder_block	0x1364	088BDA50
 field	Object_088BDA50_holder_block	0x1360	float	f1360
 class	Object_088BDA50_key	0x18	088BDA50
 field	Object_088BDA50_key	0x14	float	f14
-class	Object_088BDEE0_slot	0x1319	088BDEE0
-field	Object_088BDEE0_slot	0x1318	u8[1]	f1318
 class	Object_088BE160_entry	0x3	088BE160
 field	Object_088BE160_entry	0x2	s8	f2
 class	Object_088BE248_r	0xbc	088BE248
@@ -15474,8 +15450,6 @@ class	Object_088D4CF8	0x4	088D4CF8
 field	Object_088D4CF8	0x0	*Object_088D4CF8_result	f0
 class	Object_088D4CF8_result	0x52	088D4CF8
 field	Object_088D4CF8_result	0x51	u8	f51
-class	Object_088D4D04_1	0x59	088D4D04
-field	Object_088D4D04_1	0x58	u8[1]	f58
 class	Object_088D4DAC	0x4	088D4DAC
 field	Object_088D4DAC	0x0	*Object_088D4DAC_result	f0
 class	Object_088D4DAC_result	0x50	088D4DAC
@@ -16107,11 +16081,11 @@ field	Object_088E1808_record	0x0	u32	f0
 field	Object_088E1808_record	0x4	*Object_08862C90	f4
 field	Object_088E1808_record	0x8	u32	f8
 field	Object_088E1808_record	0xc	u32	fC
-field	Object_088E1808_record	0x10	*Object_088921E0_3	f10
+field	Object_088E1808_record	0x10	u32	f10
 field	Object_088E1808_record	0x14	u32	f14
 field	Object_088E1808_record	0x18	u8	f18
 field	Object_088E1808_record	0x1c	*Object_088E7E94	f1C
-field	Object_088E1808_record	0x20	*Object_088921E0_3	f20
+field	Object_088E1808_record	0x20	u32	f20
 field	Object_088E1808_record	0x24	u32	f24
 field	Object_088E1808_record	0x28	*Object_08865F04_2	f28
 field	Object_088E1808_record	0x2c	u8	f2C
@@ -16132,10 +16106,7 @@ field	Object_088E4114_1	0x50c	u32	f50C
 field	Object_088E4114_1	0x534	u32	f534
 class	Object_088E4114_2	0x538	088E4114
 field	Object_088E4114_2	0x534	u32	f534
-class	Object_088E4168_1	0x201	088E4168
-field	Object_088E4168_1	0x0	u8	f0
-field	Object_088E4168_1	0x100	u8	f100
-field	Object_088E4168_1	0x200	u8	f200
+class	Object_088E4168_1	0x0	088E4168
 class	Object_088E43D0_helper	0x534	088E43D0
 field	Object_088E43D0_helper	0x0	*Object_088E43D0_helper_table	f0
 field	Object_088E43D0_helper	0x530	u32	f530
@@ -16334,8 +16305,6 @@ field	Object_088E672C_entry	0x7	u8	f7
 field	Object_088E672C_entry	0xa	u8	fA
 class	Object_088E672C_first	0xb	088E672C
 field	Object_088E672C_first	0xa	u8	fA
-class	Object_088E6864_1	0x4b5	088E6864
-field	Object_088E6864_1	0x4b4	u8[1]	f4B4
 class	Object_088E698C_record	0x9	088E698C
 field	Object_088E698C_record	0x8	u8	f8
 class	Object_088E6A14_record	0xa	088E6A14
@@ -16884,6 +16853,8 @@ field	Object_088EB410	0x20c	u32	f20C
 field	Object_088EB410	0x468	Object_088EB410_468[4]	f468
 field	Object_088EB410	0x488	Object_088EB410_488[4]	f488
 field	Object_088EB410	0x4ac	s8[4]	f4AC
+field	Object_088EB410	0x4b0	s8[4]	f4B0
+field	Object_088EB410	0x4b4	u8[12]	f4B4
 field	Object_088EB410	0x4c0	Object_088ED494	f4C0
 field	Object_088EB410	0x4e0	u32	f4E0
 field	Object_088EB410	0x4e4	u32	f4E4
@@ -17421,14 +17392,6 @@ field	Object_088EE1EC_entry	0x20	u32	f20
 field	Object_088EE1EC_entry	0x24	u32	f24
 class	Object_088EE1EC_lock	0x4	088EE1EC
 field	Object_088EE1EC_lock	0x0	u32	f0
-class	Object_088EE6C0_at_	0x4b9	088EE6C0
-field	Object_088EE6C0_at_	0x210	u8	f210
-field	Object_088EE6C0_at_	0x460	u8	f460
-field	Object_088EE6C0_at_	0x4a8	u8	f4A8
-field	Object_088EE6C0_at_	0x4ac	u8	f4AC
-field	Object_088EE6C0_at_	0x4b0	u8	f4B0
-field	Object_088EE6C0_at_	0x4b4	u8	f4B4
-field	Object_088EE6C0_at_	0x4b8	u8	f4B8
 class	Object_088EE6C0_cell	0x28	088EE6C0
 field	Object_088EE6C0_cell	0x0	u32	f0
 class	Object_088EE6C0_entry	0x90	088EE6C0
@@ -19327,7 +19290,7 @@ field	Object_08903350	0x64	u32	f64
 field	Object_08903350	0x74	*Vector3	f74
 field	Object_08903350	0x78	*Object_08903B30_record	f78
 field	Object_08903350	0x7c	*Object_08903B30_cell	f7C
-field	Object_08903350	0x80	*u8	f80
+field	Object_08903350	0x80	u32	f80
 field	Object_08903350	0x84	*Object_0890379C_next	f84
 field	Object_08903350	0x8c	*u16	f8C
 field	Object_08903350	0x90	u32	f90
@@ -19366,7 +19329,7 @@ field	Object_089041C8_child_low	0x0	float	f0
 field	Object_089041C8_child_low	0xc	float	fC
 class	Object_08904530	0x84	08904530
 field	Object_08904530	0x4c	u16	f4C
-field	Object_08904530	0x80	*u8	f80
+field	Object_08904530	0x80	u32	f80
 class	Object_08904530_2	0x18	08904530
 field	Object_08904530_2	0x0	u32	f0
 field	Object_08904530_2	0x4	u32	f4
@@ -22813,8 +22776,7 @@ class	Object_089306DC_primary	0x4	089306DC
 field	Object_089306DC_primary	0x0	*Object_089382B0	f0
 class	Object_089306DC_secondary	0x4	089306DC
 field	Object_089306DC_secondary	0x0	*Object_08937DE8	f0
-class	Object_089306DC_source	0xd	089306DC
-field	Object_089306DC_source	0xc	u8	fC
+class	Object_089306DC_source	0x0	089306DC
 class	Object_08930888_slot	0x4	08930888
 field	Object_08930888_slot	0x0	u32	f0
 class	Object_08930A28_2	0xc	08930A28
@@ -22850,15 +22812,12 @@ field	Object_089313D0_1	0x8	float	f8
 field	Object_089313D0_1	0xc	float	fC
 field	Object_089313D0_1	0x10	float	f10
 field	Object_089313D0_1	0x14	float	f14
-field	Object_089313D0_1	0x18	Object_089313D0_1_18[6]	f18
 field	Object_089313D0_1	0x48	u8	f48
 field	Object_089313D0_1	0x49	u8	f49
 field	Object_089313D0_1	0x4a	u8	f4A
 field	Object_089313D0_1	0x4b	u8	f4B
 field	Object_089313D0_1	0x4c	u8	f4C
 field	Object_089313D0_1	0x4e	u16	f4E
-class	Object_089313D0_1_18	0x8	089313D0
-field	Object_089313D0_1_18	0x0	u8	f0
 class	Object_089313D0_current	0x1f0	089313D0
 field	Object_089313D0_current	0x1ec	*Object_08937B28	f1EC
 class	Object_0893156C	0x8	0893156C
@@ -23247,8 +23206,8 @@ field	Object_089364AC	0xc	u32	fC
 field	Object_089364AC	0x10	u32	f10
 field	Object_089364AC	0x8c	u32[44]	f8C
 field	Object_089364AC	0x13c	u32[44]	f13C
-field	Object_089364AC	0x1ec	*Object_08936DF4_first_v2	f1EC
-field	Object_089364AC	0x1f0	*Object_08936DF4_second_v2	f1F0
+field	Object_089364AC	0x1ec	*Object_08937B28	f1EC
+field	Object_089364AC	0x1f0	*Object_08937B28	f1F0
 field	Object_089364AC	0x1f4	Object_08938E50	f1F4
 class	Object_0893665C	0x140	0893665C
 field	Object_0893665C	0x13c	u32[1]	f13C
@@ -23257,7 +23216,6 @@ field	Object_089366EC	0x8c	u32[1]	f8C
 class	Object_089366FC	0xc	089366FC
 field	Object_089366FC	0x8	u32	f8
 class	Object_08936748	0x49c	08936748
-field	Object_08936748	0xc	u8	fC
 field	Object_08936748	0x2d0	Object_08938E50	f2D0
 class	Object_08936748_4	0x4	08936748
 field	Object_08936748_4	0x0	u32	f0
@@ -23270,16 +23228,8 @@ field	Object_08936748_result	0x10	Object_08936748_result_10[1]	f10
 class	Object_08936748_result_10	0x10	08936748
 field	Object_08936748_result_10	0x0	u32	f0
 field	Object_08936748_result_10	0x4	u32	f4
-class	Object_08936944	0x1f4	08936944
-field	Object_08936944	0x4	u32	f4
-field	Object_08936944	0x8	u32	f8
-field	Object_08936944	0xc	u8	fC
-field	Object_08936944	0x13c	u32[44]	f13C
-field	Object_08936944	0x1ec	*Object_08937B28	f1EC
-field	Object_08936944	0x1f0	*Object_08937B28	f1F0
 class	Object_08936A00	0x1f4	08936A00
 field	Object_08936A00	0x8	u32	f8
-field	Object_08936A00	0xc	u8	fC
 field	Object_08936A00	0x8c	u32[44]	f8C
 field	Object_08936A00	0x13c	u32[44]	f13C
 field	Object_08936A00	0x1f0	*Object_08936A00_title	f1F0
@@ -23293,18 +23243,10 @@ class	Object_08936DF4_first	0x4	08936DF4
 field	Object_08936DF4_first	0x0	*Object_08936DF4_first_0	f0
 class	Object_08936DF4_first_0	0x8	08936DF4
 field	Object_08936DF4_first_0	0x4	u32	f4
-class	Object_08936DF4_first_v2	0x4	08936DF4
-field	Object_08936DF4_first_v2	0x0	*Object_08936DF4_first_v2_0	f0
-class	Object_08936DF4_first_v2_0	0x8	08936DF4
-field	Object_08936DF4_first_v2_0	0x4	u32	f4
 class	Object_08936DF4_second	0x4	08936DF4
 field	Object_08936DF4_second	0x0	*Object_08936DF4_second_0	f0
 class	Object_08936DF4_second_0	0x8	08936DF4
 field	Object_08936DF4_second_0	0x4	u32	f4
-class	Object_08936DF4_second_v2	0x4	08936DF4
-field	Object_08936DF4_second_v2	0x0	*Object_08936DF4_second_v2_0	f0
-class	Object_08936DF4_second_v2_0	0x8	08936DF4
-field	Object_08936DF4_second_v2_0	0x4	u32	f4
 class	Object_08936ED0_first	0x4	08936ED0
 field	Object_08936ED0_first	0x0	*Object_08936ED0_first_0	f0
 class	Object_08936ED0_first_0	0x8	08936ED0
@@ -23321,10 +23263,7 @@ class	Object_08936FAC_second	0x4	08936FAC
 field	Object_08936FAC_second	0x0	*Object_08936FAC_second_0	f0
 class	Object_08936FAC_second_0	0x8	08936FAC
 field	Object_08936FAC_second_0	0x4	u32	f4
-class	Object_08937090	0xd	08937090
-field	Object_08937090	0xc	u8	fC
 class	Object_08937918	0x3c0	08937918
-field	Object_08937918	0xc	u8	fC
 field	Object_08937918	0x1f4	Object_08938E50	f1F4
 class	Object_08937918_4	0x4	08937918
 field	Object_08937918_4	0x0	u32	f0
@@ -23337,9 +23276,11 @@ field	Object_08937A60_entry	0x4	u32	f4
 class	Object_08937B0C	0x8	08937B0C
 field	Object_08937B0C	0x4	*u32	f4
 class	Object_08937B28	0xc	08937B28
-field	Object_08937B28	0x0	u32	f0
+field	Object_08937B28	0x0	*Object_08937B28_0	f0
 field	Object_08937B28	0x4	*Object_08937B60_member	f4
 field	Object_08937B28	0x8	u32	f8
+class	Object_08937B28_0	0x8	08937B28
+field	Object_08937B28_0	0x4	u32	f4
 class	Object_08937B60_member	0x14	08937B60
 field	Object_08937B60_member	0x4	u32	f4
 field	Object_08937B60_member	0x10	u32[1]	f10
@@ -23451,9 +23392,8 @@ field	Object_08939370_entry	0x1	u8	f1
 class	Object_08939484	0x24	08939484
 field	Object_08939484	0x1c	u32	f1C
 field	Object_08939484	0x20	u8	f20
-class	Object_089395C0	0x24	089395C0
+class	Object_089395C0	0x20	089395C0
 field	Object_089395C0	0x1c	u32	f1C
-field	Object_089395C0	0x20	u8	f20
 class	Object_08939898_entry	0x8	08939898
 field	Object_08939898_entry	0x4	u32	f4
 class	Object_089398DC_entry	0x4	089398DC
@@ -24169,8 +24109,6 @@ class	Object_089426C4_tyre	0x230	089426C4
 field	Object_089426C4_tyre	0x8	float	f8
 field	Object_089426C4_tyre	0x16c	float	f16C
 field	Object_089426C4_tyre	0x224	Object_0894161C	f224
-class	Object_089444F8_i	0x541	089444F8
-field	Object_089444F8_i	0x540	s8[1]	f540
 class	Object_0894499C_cell	0x541	0894499C
 field	Object_0894499C_cell	0x540	s8	f540
 class	Object_08944AAC_entry	0xc	08944AAC
@@ -26746,7 +26684,7 @@ field	Object_08974A14_current_0	0x3c	u32	f3C
 class	Object_08974C20_3	0x4	08974C20
 field	Object_08974C20_3	0x0	*Object_089761DC_object	f0
 class	Object_08975088_node	0x10	08975088
-field	Object_08975088_node	0x0	*u8	f0
+field	Object_08975088_node	0x0	u32	f0
 field	Object_08975088_node	0xc	*Object_08975088_node	fC
 class	Object_089751CC_state	0x18	089751CC
 field	Object_089751CC_state	0x14	u32	f14
@@ -27330,7 +27268,7 @@ field	Object_0897F54C_held	0x0	*Object_0897F54C_held_0	f0
 class	Object_0897F54C_held_0	0x10	0897F54C
 field	Object_0897F54C_held_0	0xc	u32	fC
 class	Object_0897F6A4_1	0x4	0897F6A4
-field	Object_0897F6A4_1	0x0	*u8	f0
+field	Object_0897F6A4_1	0x0	u32	f0
 class	Object_0897F6A4_first	0x18	0897F6A4
 field	Object_0897F6A4_first	0x0	Object_089613A8	f0
 class	Object_0897F6A4_shorter	0x4	0897F6A4
@@ -27841,13 +27779,10 @@ class	Object_0898DA18_slot	0x4	0898DA18
 field	Object_0898DA18_slot	0x0	u32	f0
 class	Object_0898DB58_global	0x4	0898DB58
 field	Object_0898DB58_global	0x0	*Object_08A4CDD8	f0
-class	Object_0898DC1C_first	0x429	0898DC1C
-field	Object_0898DC1C_first	0x428	s8[1]	f428
+class	Object_0898DC1C_first	0x0	0898DC1C
 class	Object_0898DC1C_global	0x6c	0898DC1C
 field	Object_0898DC1C_global	0x24	float	f24
 field	Object_0898DC1C_global	0x68	float	f68
-class	Object_0898DDB8_index	0x429	0898DDB8
-field	Object_0898DDB8_index	0x428	s8[1]	f428
 class	Object_0898E0C4_1	0x4	0898E0C4
 field	Object_0898E0C4_1	0x0	u32	f0
 class	Object_0898E210_base	0xc4	0898E210
@@ -28213,7 +28148,7 @@ field	Object_089976AC_object	0x0	*Object_089976AC_table	f0
 class	Object_089976AC_table	0x34	089976AC
 field	Object_089976AC_table	0x30	u32	f30
 class	Object_08997794_node	0x10	08997794
-field	Object_08997794_node	0x0	*u8	f0
+field	Object_08997794_node	0x0	u32	f0
 field	Object_08997794_node	0xc	*Object_08997794_node	fC
 class	Object_089978C8_answer	0x18	089978C8
 field	Object_089978C8_answer	0x14	u32	f14
@@ -28300,7 +28235,7 @@ field	Object_0899A048_record	0x18	float	f18
 field	Object_0899A048_record	0x1c	u8	f1C
 field	Object_0899A048_record	0x1d	u8	f1D
 class	Object_0899A660_node	0x10	0899A660
-field	Object_0899A660_node	0x0	*u8	f0
+field	Object_0899A660_node	0x0	u32	f0
 field	Object_0899A660_node	0xc	*Object_0899A660_node	fC
 class	Object_0899A794_state	0x18	0899A794
 field	Object_0899A794_state	0x14	u32	f14
@@ -29658,7 +29593,6 @@ class	Object_089BE4BC_source_local	0x8	089BE4BC
 field	Object_089BE4BC_source_local	0x0	u32	f0
 field	Object_089BE4BC_source_local	0x4	u32	f4
 class	Object_089BE874	0x2ac	089BE874
-field	Object_089BE874	0x268	u8	f268
 field	Object_089BE874	0x2a8	u32	f2A8
 class	Object_089BE884	0x31c	089BE884
 field	Object_089BE884	0x0	u32	f0
@@ -33145,7 +33079,7 @@ class	Object_08A19698_initial	0x8	08A19698
 field	Object_08A19698_initial	0x0	u32	f0
 field	Object_08A19698_initial	0x4	u16	f4
 class	Object_08A19728	0x38	08A19728
-field	Object_08A19728	0x4	*u8	f4
+field	Object_08A19728	0x4	u32	f4
 field	Object_08A19728	0x15	u8	f15
 field	Object_08A19728	0x18	float	f18
 field	Object_08A19728	0x34	u8	f34
@@ -33862,7 +33796,6 @@ class	Object_08A2B004_slot	0x4	08A2B004
 field	Object_08A2B004_slot	0x0	u32	f0
 class	Object_08A2BA74_record	0x10	08A2BA74
 field	Object_08A2BA74_record	0x0	u32	f0
-field	Object_08A2BA74_record	0x4	u8	f4
 field	Object_08A2BA74_record	0xc	u8	fC
 class	Object_08A2CCC8_number	0x4	08A2CCC8
 field	Object_08A2CCC8_number	0x0	*Object_08A2CCC8_number_0	f0
@@ -33974,7 +33907,6 @@ class	Object_08A3013C_record	0x94	08A3013C
 field	Object_08A3013C_record	0x0	u32	f0
 field	Object_08A3013C_record	0x4	u32	f4
 field	Object_08A3013C_record	0x8	u32	f8
-field	Object_08A3013C_record	0x10	u8	f10
 field	Object_08A3013C_record	0x90	u8	f90
 class	Object_08A3013C_text	0x4	08A3013C
 field	Object_08A3013C_text	0x0	u32	f0
@@ -34299,7 +34231,7 @@ field	Object_08A3713C_1	0x14	Object_08B487AC	f14
 class	Object_08A3713C_2	0x4	08A3713C
 field	Object_08A3713C_2	0x0	u32	f0
 class	Object_08A3713C_3	0x4	08A3713C
-field	Object_08A3713C_3	0x0	*u8	f0
+field	Object_08A3713C_3	0x0	u32	f0
 class	Object_08A37510_3	0x4	08A37510
 field	Object_08A37510_3	0x0	u32	f0
 class	Object_08A378C8	0x1c	08A378C8
@@ -34878,7 +34810,7 @@ field	Object_08A44ADC_object	0x18	u32	f18
 class	Object_08A44B64_3	0x4	08A44B64
 field	Object_08A44B64_3	0x0	u32	f0
 class	Object_08A44C28_1	0x1c	08A44C28
-field	Object_08A44C28_1	0x14	*u8	f14
+field	Object_08A44C28_1	0x14	u32	f14
 field	Object_08A44C28_1	0x18	u32	f18
 class	Object_08A4646C	0x4	08A4646C
 field	Object_08A4646C	0x0	*Object_08808D54	f0
@@ -34904,8 +34836,10 @@ class	Object_08A47294_2	0x4	08A47294
 field	Object_08A47294_2	0x0	u32	f0
 class	Object_08A47638_2	0x4	08A47638
 field	Object_08A47638_2	0x0	*Object_08A47638_object	f0
-class	Object_08A47638_greater	0x0	08A47638
-class	Object_08A47638_less	0x0	08A47638
+class	Object_08A47638_greater	0x2	08A47638
+field	Object_08A47638_greater	0x1	u8	f1
+class	Object_08A47638_less	0x1	08A47638
+field	Object_08A47638_less	0x0	u8	f0
 class	Object_08A47638_object	0x4	08A47638
 field	Object_08A47638_object	0x0	*Object_08A47638_object_0	f0
 class	Object_08A47638_object_0	0x10	08A47638
@@ -34940,7 +34874,6 @@ class	Object_08A4BCF0_entry	0x40	08A4BCF0
 field	Object_08A4BCF0_entry	0x0	u32	f0
 field	Object_08A4BCF0_entry	0x4	u32	f4
 field	Object_08A4BCF0_entry	0x8	u32	f8
-field	Object_08A4BCF0_entry	0xc	u8	fC
 class	Object_08A4BCF0_holder	0x28	08A4BCF0
 field	Object_08A4BCF0_holder	0x14	Object_08B8A03C	f14
 class	Object_08A4C1E0_2	0x4	08A4C1E0
@@ -35238,7 +35171,7 @@ field	Object_08A4FF28_result	0x8	u32	f8
 class	Object_08A4FFF8_1	0x4	08A4FFF8
 field	Object_08A4FFF8_1	0x0	u32	f0
 class	Object_08A50038_1	0xc	08A50038
-field	Object_08A50038_1	0x0	*u8	f0
+field	Object_08A50038_1	0x0	u32	f0
 field	Object_08A50038_1	0x4	u32	f4
 field	Object_08A50038_1	0x8	u32	f8
 class	Object_08A500D4_1	0xc	08A500D4
@@ -35526,7 +35459,7 @@ field	Object_08A54104_item	0x14	*Object_08A54104_member	f14
 class	Object_08A54104_member	0x14	08A54104
 field	Object_08A54104_member	0x4	Object_08808608	f4
 class	Object_08A54104_owner	0x10	08A54104
-field	Object_08A54104_owner	0xc	*u8	fC
+field	Object_08A54104_owner	0xc	u32	fC
 class	Object_08A543C8_1	0x28	08A543C8
 field	Object_08A543C8_1	0x0	*Object_08A543C8_1_0	f0
 field	Object_08A543C8_1	0x18	Object_08808608	f18
@@ -35579,7 +35512,7 @@ field	Object_08A54A58_2	0x18	Object_08808608	f18
 class	Object_08A54A58_found	0x18	08A54A58
 field	Object_08A54A58_found	0x14	Object_08A54A58_slot_object_at_	f14
 class	Object_08A54A58_holder	0x10	08A54A58
-field	Object_08A54A58_holder	0xc	*u8	fC
+field	Object_08A54A58_holder	0xc	u32	fC
 class	Object_08A54A58_object_v2	0x1c	08A54A58
 field	Object_08A54A58_object_v2	0xc	Object_08808608	fC
 class	Object_08A54A58_slot_object_at_	0x4	08A54A58
@@ -35980,7 +35913,7 @@ field	Object_08A5B070_object_v4	0x0	*Object_08A5B070_object_v4_0	f0
 class	Object_08A5B070_object_v4_0	0xdc	08A5B070
 field	Object_08A5B070_object_v4_0	0xd8	u32	fD8
 class	Object_08A5B070_reference	0x10	08A5B070
-field	Object_08A5B070_reference	0xc	*u8	fC
+field	Object_08A5B070_reference	0xc	u32	fC
 class	Object_08A5B2D0_1	0x28	08A5B2D0
 field	Object_08A5B2D0_1	0x18	Object_08808608	f18
 class	Object_08A5B2D0_owner	0x10	08A5B2D0
@@ -35994,7 +35927,7 @@ field	Object_08A5B3F0_object	0x0	*Object_08A5B3F0_object_0	f0
 class	Object_08A5B3F0_object_0	0x124	08A5B3F0
 field	Object_08A5B3F0_object_0	0x120	u32	f120
 class	Object_08A5B3F0_parent	0x10	08A5B3F0
-field	Object_08A5B3F0_parent	0xc	*u8	fC
+field	Object_08A5B3F0_parent	0xc	u32	fC
 class	Object_08A5B4D8_1	0x28	08A5B4D8
 field	Object_08A5B4D8_1	0x18	Object_08808608	f18
 class	Object_08A5B4D8_node	0x10	08A5B4D8
@@ -36004,7 +35937,7 @@ field	Object_08A5B5C0_1	0x38	Object_08808608	f38
 class	Object_08A5B5C0_2	0x28	08A5B5C0
 field	Object_08A5B5C0_2	0x18	Object_08808608	f18
 class	Object_08A5B5C0_owner	0x10	08A5B5C0
-field	Object_08A5B5C0_owner	0xc	*u8	fC
+field	Object_08A5B5C0_owner	0xc	u32	fC
 class	Object_08A5B5C0_typed	0x4	08A5B5C0
 field	Object_08A5B5C0_typed	0x0	*Object_08A5B5C0_typed_0	f0
 class	Object_08A5B5C0_typed_0	0x124	08A5B5C0
@@ -36428,7 +36361,7 @@ class	Object_08A61444	0x30	08A61444
 field	Object_08A61444	0x18	Object_089613A8	f18
 class	Object_08A61444_entry	0x0	08A61444
 class	Object_08A61584	0x5c	08A61584
-field	Object_08A61584	0x14	*u8	f14
+field	Object_08A61584	0x14	u32	f14
 field	Object_08A61584	0x18	u32	f18
 field	Object_08A61584	0x1c	*Object_08A61584	f1C
 field	Object_08A61584	0x20	*Object_08A63F1C_slot	f20
@@ -36641,7 +36574,7 @@ field	Object_08A6217C	0x8	Object_08808608	f8
 class	Object_08A6222C_1	0xc	08A6222C
 field	Object_08A6222C_1	0x8	*Object_08A6222C_field_8	f8
 class	Object_08A6222C_field_8	0x8	08A6222C
-field	Object_08A6222C_field_8	0x4	*u8	f4
+field	Object_08A6222C_field_8	0x4	u32	f4
 class	Object_08A622CC	0x18	08A622CC
 field	Object_08A622CC	0x0	u32	f0
 field	Object_08A622CC	0x4	u32	f4
@@ -36660,7 +36593,7 @@ field	Object_08A62518	0x4	u32	f4
 field	Object_08A62518	0x8	Object_08808608	f8
 field	Object_08A62518	0x18	Object_08808608	f18
 class	Object_08A62518_8	0x8	08A62518
-field	Object_08A62518_8	0x4	*u8	f4
+field	Object_08A62518_8	0x4	u32	f4
 class	Object_08A625E8	0x20	08A625E8
 field	Object_08A625E8	0x0	u32	f0
 field	Object_08A625E8	0x4	u32	f4
@@ -37439,7 +37372,7 @@ field	Object_08A7531C	0x14	Object_08808608	f14
 class	Object_08A7531C_1	0x18	08A7531C
 field	Object_08A7531C_1	0x14	*Object_08A7531C_1_14	f14
 class	Object_08A7531C_1_14	0x8	08A7531C
-field	Object_08A7531C_1_14	0x4	*u8	f4
+field	Object_08A7531C_1_14	0x4	u32	f4
 class	Object_08A75410_1	0x4	08A75410
 field	Object_08A75410_1	0x0	u32	f0
 class	Object_08A75410_2	0x4	08A75410
@@ -39216,7 +39149,7 @@ class	Object_08A954B8_vtable_v2	0xe0	08A954B8
 field	Object_08A954B8_vtable_v2	0xd8	u32	fD8
 field	Object_08A954B8_vtable_v2	0xdc	u32	fDC
 class	Object_08A95718_1	0x20	08A95718
-field	Object_08A95718_1	0x14	*u8	f14
+field	Object_08A95718_1	0x14	u32	f14
 field	Object_08A95718_1	0x1c	u32	f1C
 class	Object_08A95718_sentinel	0xf0	08A95718
 field	Object_08A95718_sentinel	0xc	Object_08A93794_answer	fC
@@ -39700,7 +39633,7 @@ field	Object_08A9E224_table	0x20	u32	f20
 class	Object_08A9E268_1	0x28	08A9E268
 field	Object_08A9E268_1	0x24	*Object_08A9E268_cursor	f24
 class	Object_08A9E268_cursor	0x4	08A9E268
-field	Object_08A9E268_cursor	0x0	*u8	f0
+field	Object_08A9E268_cursor	0x0	u32	f0
 class	Object_08A9E2A4	0x24	08A9E2A4
 field	Object_08A9E2A4	0x20	u32	f20
 class	Object_08A9E300	0x24	08A9E300
@@ -40189,7 +40122,7 @@ field	Object_08AAACF4_table	0x8	u32	f8
 class	Object_08AAADC8_node	0x20	08AAADC8
 field	Object_08AAADC8_node	0x10	Object_08808608	f10
 class	Object_08AAB548	0x8	08AAB548
-field	Object_08AAB548	0x0	*u8	f0
+field	Object_08AAB548	0x0	u32	f0
 field	Object_08AAB548	0x4	u32	f4
 class	Object_08AAB5B4	0x8	08AAB5B4
 field	Object_08AAB5B4	0x4	u32	f4
@@ -40385,7 +40318,7 @@ field	Object_08AAEE04_element	0x8	u8	f8
 class	Object_08AAEE04_entry	0x18	08AAEE04
 field	Object_08AAEE04_entry	0x8	Object_08808608	f8
 class	Object_08AAEE04_key	0x14	08AAEE04
-field	Object_08AAEE04_key	0x0	*u8	f0
+field	Object_08AAEE04_key	0x0	u32	f0
 field	Object_08AAEE04_key	0x4	Object_08808608	f4
 class	Object_08AAEE04_made	0x0	08AAEE04
 class	Object_08AAEE04_made_v2	0x0	08AAEE04
@@ -42349,7 +42282,6 @@ field	Object_08AC30B4	0xc	float	fC
 field	Object_08AC30B4	0x10	float	f10
 field	Object_08AC30B4	0x14	Object_08B1EDE8	f14
 field	Object_08AC30B4	0x9dc	Object_08AC2D10	f9DC
-field	Object_08AC30B4	0xc12	u8	fC12
 field	Object_08AC30B4	0xc98	u32	fC98
 field	Object_08AC30B4	0xc9c	u32	fC9C
 field	Object_08AC30B4	0xca0	u32	fCA0
@@ -42436,7 +42368,6 @@ field	Object_08AC4050	0x0	*Object_08AC3FD4	f0
 class	Object_08AC406C	0xd2c	08AC406C
 field	Object_08AC406C	0x9dc	Object_08AC3DDC	f9DC
 field	Object_08AC406C	0xc94	Object_08AC406C_destination	fC94
-field	Object_08AC406C	0xcac	u8	fCAC
 field	Object_08AC406C	0xd2b	u8	fD2B
 class	Object_08AC406C_1	0x10	08AC406C
 field	Object_08AC406C_1	0x0	u32	f0
@@ -42975,7 +42906,6 @@ field	Object_08ACA674_1	0x0	u32	f0
 field	Object_08ACA674_1	0x8	Object_08ACA300	f8
 field	Object_08ACA674_1	0x22c	Object_08ACA438	f22C
 class	Object_08ACA754_1	0x3	08ACA754
-field	Object_08ACA754_1	0x0	u8	f0
 field	Object_08ACA754_1	0x2	u8	f2
 class	Object_08ACA880_4	0x4	08ACA880
 field	Object_08ACA880_4	0x0	u32	f0
@@ -43341,10 +43271,6 @@ class	Object_08AD0608	0x10	08AD0608
 field	Object_08AD0608	0x0	u32	f0
 field	Object_08AD0608	0x8	u32	f8
 field	Object_08AD0608	0xc	u8	fC
-class	Object_08AD066C	0x12	08AD066C
-field	Object_08AD066C	0x11	u8	f11
-class	Object_08AD0674	0x212	08AD0674
-field	Object_08AD0674	0x211	u8	f211
 class	Object_08AD067C	0x428	08AD067C
 field	Object_08AD067C	0x420	u32	f420
 field	Object_08AD067C	0x424	u32	f424
@@ -43971,14 +43897,8 @@ field	Object_08AD5834_54	0x0	u32	f0
 field	Object_08AD5834_54	0x4	u32	f4
 class	Object_08AD5990	0x108	08AD5990
 field	Object_08AD5990	0x104	float[1]	f104
-class	Object_08AD59AC_1	0x65	08AD59AC
-field	Object_08AD59AC_1	0x64	u8[1]	f64
-class	Object_08AD59AC_2	0x65	08AD59AC
-field	Object_08AD59AC_2	0x64	u8[1]	f64
 class	Object_08AD59E4_1	0x4	08AD59E4
 field	Object_08AD59E4_1	0x0	*Object_08AD59E4_destination	f0
-class	Object_08AD59E4_2	0x65	08AD59E4
-field	Object_08AD59E4_2	0x64	s8[1]	f64
 class	Object_08AD59E4_destination	0x4	08AD59E4
 field	Object_08AD59E4_destination	0x0	u32	f0
 class	Object_08AD5A04_voice	0x8	08AD5A04
@@ -44805,7 +44725,7 @@ field	Object_08ADDF88	0xa4	u32	fA4
 field	Object_08ADDF88	0xa8	u16[4]	fA8
 field	Object_08ADDF88	0xb0	u32[8]	fB0
 field	Object_08ADDF88	0xd0	u32	fD0
-field	Object_08ADDF88	0xd4	u8	fD4
+field	Object_08ADDF88	0xd4	u8[16]	fD4
 field	Object_08ADDF88	0xe4	u8	fE4
 field	Object_08ADDF88	0xe5	u8	fE5
 field	Object_08ADDF88	0xe6	u8	fE6
@@ -44895,10 +44815,6 @@ class	Object_08AE0BAC_3	0x4	08AE0BAC
 field	Object_08AE0BAC_3	0x0	u32	f0
 class	Object_08AE0BAC_4	0x4	08AE0BAC
 field	Object_08AE0BAC_4	0x0	u32	f0
-class	Object_08AE1A50_1	0xd5	08AE1A50
-field	Object_08AE1A50_1	0xd4	u8[1]	fD4
-class	Object_08AE1B00_1	0xd5	08AE1B00
-field	Object_08AE1B00_1	0xd4	u8[1]	fD4
 class	Object_08AE1D6C_3	0xc	08AE1D6C
 field	Object_08AE1D6C_3	0x4	s32	f4
 class	Object_08AE1EE4_state	0x34	08AE1EE4
@@ -45858,7 +45774,7 @@ field	Object_08AEC210	0x0	s16	f0
 field	Object_08AEC210	0x2	s16	f2
 class	Object_08AEC210_g	0x4c4	08AEC210
 field	Object_08AEC210_g	0x49c	u32	f49C
-field	Object_08AEC210_g	0x4b0	*u8	f4B0
+field	Object_08AEC210_g	0x4b0	u32	f4B0
 field	Object_08AEC210_g	0x4b4	u32	f4B4
 field	Object_08AEC210_g	0x4bc	u32	f4BC
 field	Object_08AEC210_g	0x4c0	u32	f4C0
@@ -46914,8 +46830,6 @@ field	Object_08AF4E9C	0x0	Object_08AFA5C0[5]	f0
 field	Object_08AF4E9C	0x424	u8[2]	f424
 field	Object_08AF4E9C	0x426	u8	f426
 field	Object_08AF4E9C	0x427	u8	f427
-class	Object_08AF4F24_1	0x425	08AF4F24
-field	Object_08AF4F24_1	0x424	u8[1]	f424
 class	Object_08AF5164	0x428	08AF5164
 field	Object_08AF5164	0x1a8	Object_08AFA5C0	f1A8
 field	Object_08AF5164	0x27c	Object_08AFA5C0	f27C
@@ -49534,7 +49448,7 @@ field	Object_08B14864_cell	0x8	u32	f8
 field	Object_08B14864_cell	0xc	u32	fC
 field	Object_08B14864_cell	0x10	u32	f10
 class	Object_08B14A18_2	0x8	08B14A18
-field	Object_08B14A18_2	0x0	*u8	f0
+field	Object_08B14A18_2	0x0	u32	f0
 field	Object_08B14A18_2	0x4	u32	f4
 class	Object_08B14CBC	0xb0	08B14CBC
 field	Object_08B14CBC	0x0	u32	f0
@@ -49664,9 +49578,9 @@ field	Object_08B165AC	0x10	u32	f10
 field	Object_08B165AC	0xa0	u32	fA0
 field	Object_08B165AC	0xa4	u32	fA4
 class	Object_08B166C0	0xa8	08B166C0
-field	Object_08B166C0	0xa4	*u8	fA4
+field	Object_08B166C0	0xa4	u32	fA4
 class	Object_08B166DC	0xa8	08B166DC
-field	Object_08B166DC	0xa4	*u8	fA4
+field	Object_08B166DC	0xa4	u32	fA4
 class	Object_08B1681C_1	0x54	08B1681C
 field	Object_08B1681C_1	0x50	u32	f50
 class	Object_08B16824_1	0xac	08B16824
@@ -50741,8 +50655,10 @@ field	Object_08B20330	0x24c	u32	f24C
 class	Object_08B20480	0x24c	08B20480
 field	Object_08B20480	0x4	u32	f4
 field	Object_08B20480	0x8	u32	f8
-field	Object_08B20480	0xc	*Object_08B20480_count_v2	fC
-field	Object_08B20480	0x110	*Object_08B20480_count	f110
+field	Object_08B20480	0xc	u32	fC
+field	Object_08B20480	0x10	u8[256]	f10
+field	Object_08B20480	0x110	u32	f110
+field	Object_08B20480	0x114	u8[256]	f114
 field	Object_08B20480	0x214	u8	f214
 field	Object_08B20480	0x234	u32	f234
 field	Object_08B20480	0x238	u32	f238
@@ -50750,10 +50666,6 @@ field	Object_08B20480	0x23c	u32	f23C
 field	Object_08B20480	0x240	u32	f240
 field	Object_08B20480	0x244	u32	f244
 field	Object_08B20480	0x248	u32	f248
-class	Object_08B20480_count	0x115	08B20480
-field	Object_08B20480_count	0x114	u8[1]	f114
-class	Object_08B20480_count_v2	0x11	08B20480
-field	Object_08B20480_count_v2	0x10	u8[1]	f10
 class	Object_08B2068C	0x10	08B2068C
 field	Object_08B2068C	0x0	u32	f0
 field	Object_08B2068C	0x4	u32	f4
@@ -51066,7 +50978,7 @@ class	Object_08B23BA8	0x11c	08B23BA8
 field	Object_08B23BA8	0x0	u32	f0
 field	Object_08B23BA8	0x4	Object_08ACD7F4_1	f4
 class	Object_08B23DA8	0x48	08B23DA8
-field	Object_08B23DA8	0x38	*u8	f38
+field	Object_08B23DA8	0x38	u32	f38
 field	Object_08B23DA8	0x40	u32	f40
 field	Object_08B23DA8	0x44	s32	f44
 class	Object_08B23E50_node	0xc	08B23E50
@@ -54978,7 +54890,7 @@ field	Object_08B5C4B0_descriptor	0x10	*Object_08B5C4B0_entry	f10
 class	Object_08B5C4B0_entry	0x4	08B5C4B0
 field	Object_08B5C4B0_entry	0x0	u32[1]	f0
 class	Object_08B5C4B0_static_names	0x4	08B5C4B0
-field	Object_08B5C4B0_static_names	0x0	*u8	f0
+field	Object_08B5C4B0_static_names	0x0	u32	f0
 class	Object_08B5C7D0	0x4	08B5C7D0
 field	Object_08B5C7D0	0x0	*Object_08B5C7D0_left_data	f0
 class	Object_08B5C7D0_1	0x4	08B5C7D0
@@ -55022,7 +54934,7 @@ class	Object_08B5CE18_entry	0x8	08B5CE18
 field	Object_08B5CE18_entry	0x4	Object_08B60804	f4
 class	Object_08B5CE18_length	0x0	08B5CE18
 class	Object_08B5CE18_slot	0x4	08B5CE18
-field	Object_08B5CE18_slot	0x0	*u8	f0
+field	Object_08B5CE18_slot	0x0	u32	f0
 class	Object_08B5CE18_to_slot	0x4	08B5CE18
 field	Object_08B5CE18_to_slot	0x0	*Object_0880D054_2	f0
 class	Object_08B5CFFC	0x14	08B5CFFC
@@ -55041,7 +54953,7 @@ field	Object_08B5CFFC_element	0x4	Object_08B60804	f4
 class	Object_08B5CFFC_element_v2	0x8	08B5CFFC
 field	Object_08B5CFFC_element_v2	0x4	Object_08B60804	f4
 class	Object_08B5CFFC_entry	0x4	08B5CFFC
-field	Object_08B5CFFC_entry	0x0	*u8	f0
+field	Object_08B5CFFC_entry	0x0	u32	f0
 class	Object_08B5CFFC_given	0x0	08B5CFFC
 class	Object_08B5CFFC_slot	0x4	08B5CFFC
 field	Object_08B5CFFC_slot	0x0	u32	f0
@@ -55574,7 +55486,7 @@ field	Object_08B65C84_given	0x0	*Object_08B65C84_object	f0
 class	Object_08B65C84_object	0x4	08B65C84
 field	Object_08B65C84_object	0x0	*Object_08B65C84_result	f0
 class	Object_08B65C84_result	0x8	08B65C84
-field	Object_08B65C84_result	0x4	*u8	f4
+field	Object_08B65C84_result	0x4	u32	f4
 class	Object_08B6683C_where	0x4	08B6683C
 field	Object_08B6683C_where	0x0	u32	f0
 class	Object_08B6683C_where_v2	0x4	08B6683C
@@ -56690,7 +56602,7 @@ class	Object_08B8D5D8_2	0x0	08B8D5D8
 class	Object_08B8D750	0x4	08B8D750
 field	Object_08B8D750	0x0	u32	f0
 class	Object_08B8D8B4_1	0x4	08B8D8B4
-field	Object_08B8D8B4_1	0x0	*u8	f0
+field	Object_08B8D8B4_1	0x0	u32	f0
 class	Object_08B8D96C	0x4	08B8D96C
 field	Object_08B8D96C	0x0	u32	f0
 class	Object_08B8DA64_1	0x8	08B8DA64
@@ -57004,7 +56916,7 @@ field	Object_08B93AE8_result	0xc	*Object_08B93AE8_result	fC
 field	Object_08B93AE8_result	0x10	u32	f10
 field	Object_08B93AE8_result	0x14	u32	f14
 class	Object_08B93BCC	0x4	08B93BCC
-field	Object_08B93BCC	0x0	*u8	f0
+field	Object_08B93BCC	0x0	u32	f0
 class	Object_08B93CD8	0x4	08B93CD8
 field	Object_08B93CD8	0x0	u32	f0
 class	Object_08B93D3C_1	0x10	08B93D3C
@@ -57068,7 +56980,7 @@ field	Object_08B95120_1	0x14	u32	f14
 class	Object_08B951FC	0x4	08B951FC
 field	Object_08B951FC	0x0	u32	f0
 class	Object_08B952A8	0x4	08B952A8
-field	Object_08B952A8	0x0	*u8	f0
+field	Object_08B952A8	0x0	u32	f0
 class	Object_08B953B4_1	0x4	08B953B4
 field	Object_08B953B4_1	0x0	*u8	f0
 class	Object_08B95540	0x4	08B95540
@@ -59656,7 +59568,7 @@ field	Object_08BBF9B8_vector	0x0	*Object_088B0AA0	f0
 field	Object_08BBF9B8_vector	0x4	*Object_088B0AA0	f4
 field	Object_08BBF9B8_vector	0x8	u32	f8
 class	Object_08BBFAAC_inner	0x8	08BBFAAC
-field	Object_08BBFAAC_inner	0x0	u32	f0
+field	Object_08BBFAAC_inner	0x0	*Object_088B0AA0	f0
 field	Object_08BBFAAC_inner	0x4	u32	f4
 class	Object_08BC0090	0x38	08BC0090
 field	Object_08BC0090	0xe	u8	fE
@@ -60032,7 +59944,7 @@ field	Object_08BC65F4_fields	0x4	u32	f4
 class	Object_08BC65F4_record	0xc	08BC65F4
 field	Object_08BC65F4_record	0x4	Object_08BC65F4_fields	f4
 class	Object_08BC65F4_record_v2	0x4	08BC65F4
-field	Object_08BC65F4_record_v2	0x0	*u8	f0
+field	Object_08BC65F4_record_v2	0x0	u32	f0
 class	Object_08BC728C	0x8	08BC728C
 field	Object_08BC728C	0x0	u32	f0
 field	Object_08BC728C	0x4	u32	f4
@@ -60235,8 +60147,6 @@ field	Object_08BCF958_2	0x20	Object_08BCF958_1	f20
 field	Object_08BCF958_2	0x2c	u32	f2C
 field	Object_08BCF958_2	0x30	u32	f30
 field	Object_08BCF958_2	0x38	*Object_08898918_1	f38
-field	Object_08BCF958_2	0x3c	u8	f3C
-field	Object_08BCF958_2	0x5c	u8	f5C
 field	Object_08BCF958_2	0x84	u32	f84
 field	Object_08BCF958_2	0x8c	u32	f8C
 field	Object_08BCF958_2	0x98	u32	f98
@@ -64515,7 +64425,7 @@ field	Object_08C1926C	0x0	*Object_08C1926C_0	f0
 class	Object_08C1926C_0	0x4	08C1926C
 field	Object_08C1926C_0	0x0	u32	f0
 class	Object_08C19348_rep	0x10	08C19348
-field	Object_08C19348_rep	0x0	*u8	f0
+field	Object_08C19348_rep	0x0	u32	f0
 field	Object_08C19348_rep	0x8	u32	f8
 field	Object_08C19348_rep	0xc	u8	fC
 class	Object_08C193EC	0x4	08C193EC
@@ -64692,7 +64602,7 @@ class	Object_08C1C854_2	0x8	08C1C854
 field	Object_08C1C854_2	0x0	u32	f0
 field	Object_08C1C854_2	0x4	u32	f4
 class	Object_08C1C89C	0x4	08C1C89C
-field	Object_08C1C89C	0x0	*u8	f0
+field	Object_08C1C89C	0x0	u32	f0
 class	Object_08C1C8F0_2	0x3	08C1C8F0
 field	Object_08C1C8F0_2	0x0	u8	f0
 field	Object_08C1C8F0_2	0x1	u8	f1
@@ -65090,7 +65000,7 @@ field	Object_08C2441C_2	0x4	u32	f4
 class	Object_08C24530	0x4	08C24530
 field	Object_08C24530	0x0	u32	f0
 class	Object_08C246E4	0x4	08C246E4
-field	Object_08C246E4	0x0	*u8	f0
+field	Object_08C246E4	0x0	u32	f0
 class	Object_08C24790_1	0x4	08C24790
 field	Object_08C24790_1	0x0	u32	f0
 class	Object_08C247E4_1	0x4	08C247E4
@@ -67374,13 +67284,13 @@ class	Object_08C51058_1	0xc	08C51058
 field	Object_08C51058_1	0x0	u8	f0
 field	Object_08C51058_1	0x4	Object_08C51058_key_string	f4
 class	Object_08C51058_key_string	0x8	08C51058
-field	Object_08C51058_key_string	0x0	*u8	f0
+field	Object_08C51058_key_string	0x0	u32	f0
 field	Object_08C51058_key_string	0x4	u32	f4
 class	Object_08C51058_node_meta	0xc	08C51058
 field	Object_08C51058_node_meta	0x0	u8	f0
 field	Object_08C51058_node_meta	0x4	Object_08C51058_node_string	f4
 class	Object_08C51058_node_string	0x8	08C51058
-field	Object_08C51058_node_string	0x0	*u8	f0
+field	Object_08C51058_node_string	0x0	u32	f0
 field	Object_08C51058_node_string	0x4	u32	f4
 class	Object_08C51058_result	0x20	08C51058
 field	Object_08C51058_result	0x4	u32	f4
@@ -67450,7 +67360,7 @@ field	Object_08C53CDC_1	0x0	u32	f0
 class	Object_08C53ED0	0x20	08C53ED0
 field	Object_08C53ED0	0x0	u32	f0
 field	Object_08C53ED0	0xc	u8	fC
-field	Object_08C53ED0	0x10	*s8	f10
+field	Object_08C53ED0	0x10	u32	f10
 field	Object_08C53ED0	0x18	*Object_08C53ED0	f18
 field	Object_08C53ED0	0x1c	*Object_08C53ED0	f1C
 class	Object_08C53F84	0x28	08C53F84
@@ -68577,47 +68487,47 @@ field	Object_08C61010_right_buffer	0xc	u32	fC
 class	Object_08C61238_1	0xc	08C61238
 field	Object_08C61238_1	0x8	*Object_08C61238_answer	f8
 class	Object_08C61238_answer	0xc	08C61238
-field	Object_08C61238_answer	0x8	*u8	f8
+field	Object_08C61238_answer	0x8	u32	f8
 class	Object_08C61274_1	0xc	08C61274
 field	Object_08C61274_1	0x8	*Object_08C61274_answer	f8
 class	Object_08C61274_answer	0x18	08C61274
-field	Object_08C61274_answer	0x14	*u8	f14
+field	Object_08C61274_answer	0x14	u32	f14
 class	Object_08C612B0_1	0xc	08C612B0
 field	Object_08C612B0_1	0x8	*Object_08C612B0_answer	f8
 class	Object_08C612B0_answer	0x20	08C612B0
-field	Object_08C612B0_answer	0x1c	*u8	f1C
+field	Object_08C612B0_answer	0x1c	u32	f1C
 class	Object_08C612EC_1	0xc	08C612EC
 field	Object_08C612EC_1	0x8	*Object_08C612EC_answer	f8
 class	Object_08C612EC_answer	0x28	08C612EC
-field	Object_08C612EC_answer	0x24	*u8	f24
+field	Object_08C612EC_answer	0x24	u32	f24
 class	Object_08C61328_1	0xc	08C61328
 field	Object_08C61328_1	0x8	*Object_08C61328_answer	f8
 class	Object_08C61328_answer	0xc	08C61328
-field	Object_08C61328_answer	0x8	*u8	f8
+field	Object_08C61328_answer	0x8	u32	f8
 class	Object_08C61364_1	0xc	08C61364
 field	Object_08C61364_1	0x8	*Object_08C61364_answer	f8
 class	Object_08C61364_answer	0x18	08C61364
-field	Object_08C61364_answer	0x14	*u8	f14
+field	Object_08C61364_answer	0x14	u32	f14
 class	Object_08C613A0_1	0xc	08C613A0
 field	Object_08C613A0_1	0x8	*Object_08C613A0_answer	f8
 class	Object_08C613A0_answer	0x20	08C613A0
-field	Object_08C613A0_answer	0x1c	*u8	f1C
+field	Object_08C613A0_answer	0x1c	u32	f1C
 class	Object_08C613DC_1	0xc	08C613DC
 field	Object_08C613DC_1	0x8	*Object_08C613DC_answer	f8
 class	Object_08C613DC_answer	0x28	08C613DC
-field	Object_08C613DC_answer	0x24	*u8	f24
+field	Object_08C613DC_answer	0x24	u32	f24
 class	Object_08C61418_1	0xc	08C61418
 field	Object_08C61418_1	0x8	*Object_08C61418_answer	f8
 class	Object_08C61418_answer	0xc	08C61418
-field	Object_08C61418_answer	0x8	*u8	f8
+field	Object_08C61418_answer	0x8	u32	f8
 class	Object_08C61454_1	0xc	08C61454
 field	Object_08C61454_1	0x8	*Object_08C61454_answer	f8
 class	Object_08C61454_answer	0x18	08C61454
-field	Object_08C61454_answer	0x14	*u8	f14
+field	Object_08C61454_answer	0x14	u32	f14
 class	Object_08C61490_1	0xc	08C61490
 field	Object_08C61490_1	0x8	*Object_08C61490_answer	f8
 class	Object_08C61490_answer	0x20	08C61490
-field	Object_08C61490_answer	0x1c	*u8	f1C
+field	Object_08C61490_answer	0x1c	u32	f1C
 class	Object_08C61C54_1	0x8	08C61C54
 field	Object_08C61C54_1	0x0	u32	f0
 field	Object_08C61C54_1	0x4	u32	f4
@@ -68629,12 +68539,12 @@ field	Object_08C61C54_3	0x6c	Object_08B64C80	f6C
 class	Object_08C61C54_cache_slot	0x4	08C61C54
 field	Object_08C61C54_cache_slot	0x0	*Object_08C61C54_facet	f0
 class	Object_08C61C54_facet	0x38	08C61C54
-field	Object_08C61C54_facet	0x8	*s8	f8
+field	Object_08C61C54_facet	0x8	u32	f8
 field	Object_08C61C54_facet	0xc	u32	fC
 field	Object_08C61C54_facet	0x10	u8	f10
 field	Object_08C61C54_facet	0x11	s8	f11
 field	Object_08C61C54_facet	0x12	s8	f12
-field	Object_08C61C54_facet	0x14	*s8	f14
+field	Object_08C61C54_facet	0x14	u32	f14
 field	Object_08C61C54_facet	0x18	u32	f18
 field	Object_08C61C54_facet	0x1c	*s8	f1C
 field	Object_08C61C54_facet	0x20	u32	f20
@@ -68780,7 +68690,7 @@ field	Object_08C684A4_2	0x4	u32	f4
 class	Object_08C684A4_3	0x70	08C684A4
 field	Object_08C684A4_3	0x6c	Object_08C684A4_locale	f6C
 class	Object_08C684A4_cache	0x64	08C684A4
-field	Object_08C684A4_cache	0x8	*s8	f8
+field	Object_08C684A4_cache	0x8	u32	f8
 field	Object_08C684A4_cache	0xc	u32	fC
 field	Object_08C684A4_cache	0x10	u8	f10
 field	Object_08C684A4_cache	0x24	s8	f24
@@ -68816,12 +68726,12 @@ field	Object_08C699FC_3	0x6c	*Object_08C699FC_3_6C	f6C
 class	Object_08C699FC_3_6C	0x10	08C699FC
 field	Object_08C699FC_3_6C	0xc	*Object_08C699FC_cache_slot	fC
 class	Object_08C699FC_cache	0x28	08C699FC
-field	Object_08C699FC_cache	0x8	*s8	f8
+field	Object_08C699FC_cache	0x8	u32	f8
 field	Object_08C699FC_cache	0xc	u32	fC
 field	Object_08C699FC_cache	0x10	u8	f10
-field	Object_08C699FC_cache	0x14	*s8	f14
+field	Object_08C699FC_cache	0x14	u32	f14
 field	Object_08C699FC_cache	0x18	u32	f18
-field	Object_08C699FC_cache	0x1c	*s8	f1C
+field	Object_08C699FC_cache	0x1c	u32	f1C
 field	Object_08C699FC_cache	0x20	u32	f20
 field	Object_08C699FC_cache	0x24	s8	f24
 field	Object_08C699FC_cache	0x25	s8	f25
@@ -68858,7 +68768,7 @@ field	Object_08C6AC7C_atoms	0x2	s8	f2
 field	Object_08C6AC7C_atoms	0x3	s8	f3
 field	Object_08C6AC7C_atoms	0x4	u8	f4
 class	Object_08C6AC7C_cache	0x50	08C6AC7C
-field	Object_08C6AC7C_cache	0x8	*s8	f8
+field	Object_08C6AC7C_cache	0x8	u32	f8
 field	Object_08C6AC7C_cache	0xc	u32	fC
 field	Object_08C6AC7C_cache	0x10	u8	f10
 field	Object_08C6AC7C_cache	0x24	s8	f24
@@ -68917,7 +68827,7 @@ field	Object_08C6D2A8_locale	0x0	*Object_08C6D2A8_locale_0	f0
 class	Object_08C6D2A8_locale_0	0x10	08C6D2A8
 field	Object_08C6D2A8_locale_0	0xc	*Object_08C6D2A8_cell	fC
 class	Object_08C6D2A8_punctuation	0x50	08C6D2A8
-field	Object_08C6D2A8_punctuation	0x8	*s8	f8
+field	Object_08C6D2A8_punctuation	0x8	u32	f8
 field	Object_08C6D2A8_punctuation	0xc	u32	fC
 field	Object_08C6D2A8_punctuation	0x10	u8	f10
 field	Object_08C6D2A8_punctuation	0x24	s8	f24
@@ -68941,7 +68851,7 @@ field	Object_08C6E08C_3	0x6c	*Object_08C6E08C_3_6C	f6C
 class	Object_08C6E08C_3_6C	0x10	08C6E08C
 field	Object_08C6E08C_3_6C	0xc	*Object_08C6E08C_cache_entry	fC
 class	Object_08C6E08C_cache	0x28	08C6E08C
-field	Object_08C6E08C_cache	0x8	*s8	f8
+field	Object_08C6E08C_cache	0x8	u32	f8
 field	Object_08C6E08C_cache	0xc	u32	fC
 field	Object_08C6E08C_cache	0x10	u8	f10
 field	Object_08C6E08C_cache	0x24	s8	f24
@@ -69358,7 +69268,7 @@ class	Object_08C737D0	0x4	08C737D0
 field	Object_08C737D0	0x0	u32	f0
 class	Object_08C737D0_2	0x0	08C737D0
 class	Object_08C73830	0x4	08C73830
-field	Object_08C73830	0x0	*s8	f0
+field	Object_08C73830	0x0	u32	f0
 class	Object_08C7388C	0x4	08C7388C
 field	Object_08C7388C	0x0	u32	f0
 class	Object_08C738E8	0x4	08C738E8
@@ -69376,15 +69286,15 @@ field	Object_08C739D0_1	0x0	*Object_08838DA8_1	f0
 class	Object_08C739D0_shorter	0x4	08C739D0
 field	Object_08C739D0_shorter	0x0	u32	f0
 class	Object_08C73A28	0x4	08C73A28
-field	Object_08C73A28	0x0	*u8	f0
+field	Object_08C73A28	0x0	u32	f0
 class	Object_08C73A98	0x4	08C73A98
-field	Object_08C73A98	0x0	*s8	f0
+field	Object_08C73A98	0x0	u32	f0
 class	Object_08C73B34_1	0x4	08C73B34
 field	Object_08C73B34_1	0x0	*u8	f0
 class	Object_08C73BF4_1	0x4	08C73BF4
 field	Object_08C73BF4_1	0x0	*u8	f0
 class	Object_08C73C00	0x4	08C73C00
-field	Object_08C73C00	0x0	*s8	f0
+field	Object_08C73C00	0x0	u32	f0
 class	Object_08C73C98_1	0x4	08C73C98
 field	Object_08C73C98_1	0x0	*u8	f0
 class	Object_08C73E84	0x4	08C73E84
@@ -69415,12 +69325,12 @@ field	Object_08C74240	0x0	u32	f0
 class	Object_08C74360	0x4	08C74360
 field	Object_08C74360	0x0	u32	f0
 class	Object_08C74458	0x10	08C74458
-field	Object_08C74458	0x0	*u8	f0
+field	Object_08C74458	0x0	u32	f0
 field	Object_08C74458	0x4	u32	f4
 field	Object_08C74458	0x8	Object_08B60804	f8
 field	Object_08C74458	0xc	Object_0880D054_2	fC
 class	Object_08C74458_block	0x10	08C74458
-field	Object_08C74458_block	0x0	*u8	f0
+field	Object_08C74458_block	0x0	u32	f0
 field	Object_08C74458_block	0x8	u32	f8
 field	Object_08C74458_block	0xc	Object_0880D054_2	fC
 class	Object_08C746F0_block	0x10	08C746F0
@@ -69450,7 +69360,7 @@ field	Object_08C75218	0x0	u32	f0
 class	Object_08C752BC	0x4	08C752BC
 field	Object_08C752BC	0x0	u32	f0
 class	Object_08C754BC_2	0x4	08C754BC
-field	Object_08C754BC_2	0x0	*u8	f0
+field	Object_08C754BC_2	0x0	u32	f0
 class	Object_08C75504_2	0x4	08C75504
 field	Object_08C75504_2	0x0	*u8	f0
 class	Object_08C75510	0x4	08C75510
@@ -69485,7 +69395,7 @@ class	Object_08C758FC_length	0x0	08C758FC
 class	Object_08C75C94	0x4	08C75C94
 field	Object_08C75C94	0x0	*u8	f0
 class	Object_08C75C94_1	0x4	08C75C94
-field	Object_08C75C94_1	0x0	*u8	f0
+field	Object_08C75C94_1	0x0	u32	f0
 class	Object_08C75D90	0x4	08C75D90
 field	Object_08C75D90	0x0	*u8	f0
 class	Object_08C75D90_1	0x4	08C75D90
@@ -69510,11 +69420,11 @@ field	Object_08C76250	0x0	u32	f0
 class	Object_08C76264	0x4	08C76264
 field	Object_08C76264	0x0	u32	f0
 class	Object_08C7631C_3	0x4	08C7631C
-field	Object_08C7631C_3	0x0	*u8	f0
+field	Object_08C7631C_3	0x0	u32	f0
 class	Object_08C76328	0x4	08C76328
 field	Object_08C76328	0x0	u32	f0
 class	Object_08C76328_3	0x4	08C76328
-field	Object_08C76328_3	0x0	*u8	f0
+field	Object_08C76328_3	0x0	u32	f0
 class	Object_08C765E8_storage	0x10	08C765E8
 field	Object_08C765E8_storage	0x0	u32	f0
 field	Object_08C765E8_storage	0x8	u32	f8
@@ -69526,7 +69436,7 @@ field	Object_08C766E8	0x0	u32	f0
 class	Object_08C766E8_1	0x4	08C766E8
 field	Object_08C766E8_1	0x0	u32	f0
 class	Object_08C76978_1	0x4	08C76978
-field	Object_08C76978_1	0x0	*u8	f0
+field	Object_08C76978_1	0x0	u32	f0
 class	Object_08C76A6C	0x28	08C76A6C
 field	Object_08C76A6C	0x24	u32	f24
 class	Object_08C76AFC	0xa4	08C76AFC
@@ -69902,8 +69812,6 @@ field	World	0x3b4	float	f3B4
 field	World	0x3b8	float[2]	f3B8
 field	World	0x3c0	float[2]	f3C0
 field	World	0x3c8	float	f3C8
-parameter	08804220	1	u8
-parameter	08805444	0	u8
 parameter	088056F8	0	Object_088056F8
 parameter	08805B1C	0	Object_088056F8
 parameter	08805D60	0	Object_08805D60
@@ -70024,16 +69932,12 @@ parameter	0880C1DC	3	Object_0880C1DC_3
 parameter	0880C2D4	3	Object_0880C2D4_3
 parameter	0880C3A8	0	Object_08808D54
 parameter	0880C584	0	Object_0880C584
-parameter	0880C584	2	u8
-parameter	0880C584	3	u8
 parameter	0880C838	0	Object_0880C584
-parameter	0880C838	2	u8
-parameter	0880C838	3	u8
 parameter	0880C840	3	Object_0880C840_3
 parameter	0880C9B8	3	Object_0880C9B8_3
 parameter	0880CB68	3	Object_0880CB68_3
 parameter	0880D054	0	Object_0880B5D8
-parameter	0880D054	1	u8
+parameter	0880D054	1	s8
 parameter	0880D054	2	Object_0880D054_2
 parameter	0880D148	0	Object_0880B5D8
 parameter	0880D148	1	u8
@@ -70263,7 +70167,6 @@ parameter	088205BC	2	Object_088205BC_2
 parameter	08820794	2	u32
 parameter	08820C0C	2	Object_08820C0C_2
 parameter	08820C98	0	Object_088175B8
-parameter	08820D1C	0	u8
 parameter	08820DF8	0	Object_08820DF8
 parameter	088212D0	0	u16
 parameter	088212F8	0	Object_0881BF5C_2
@@ -70360,7 +70263,6 @@ parameter	0882C234	0	Object_0882C16C
 parameter	0882C2A8	0	Object_08808D54
 parameter	0882D3E4	3	Object_0882D3E4_3
 parameter	0882D4BC	0	Object_08809BB0_1
-parameter	0882D4BC	2	u8
 parameter	0882D838	0	Object_0882C16C
 parameter	0882DE9C	3	u32
 parameter	0882E548	3	u32
@@ -70952,7 +70854,6 @@ parameter	0885C164	0	Object_0885C164
 parameter	0885C1D0	0	Object_0885C1D0
 parameter	0885C1D0	3	Object_0885C1D0_3
 parameter	0885C1FC	0	Object_0885C1FC
-parameter	0885C1FC	2	Object_0885C1FC_2
 parameter	0885C250	0	Object_0885C250
 parameter	0885C250	3	Object_0885C1D0_3
 parameter	0885C290	0	Object_0885C290
@@ -70980,7 +70881,6 @@ parameter	0885CB60	0	Object_0885CB60
 parameter	0885CBA4	0	Object_0885CBA4
 parameter	0885CBCC	0	Object_0885CBCC
 parameter	0885CBCC	1	u8
-parameter	0885CBCC	2	u8
 parameter	0885CBCC	4	Object_0881AFA0_1
 parameter	0885CBCC	5	u32
 parameter	0885CCDC	0	Object_0885CCDC
@@ -71391,9 +71291,7 @@ parameter	08867DE8	2	Object_08867DE8_2
 parameter	08869148	0	Object_08869148
 parameter	088691D8	0	Object_08869148
 parameter	08869220	0	Object_08869220
-parameter	08869220	1	u8
 parameter	08869230	0	Object_08869230
-parameter	08869230	1	u8
 parameter	08869244	0	Object_08869244
 parameter	08869244	1	u8
 parameter	0886924C	0	Object_08869148
@@ -71624,21 +71522,18 @@ parameter	0886C12C	0	Object_0886B344
 parameter	0886C12C	2	Object_08869CCC_1
 parameter	0886C31C	0	Object_0886AF24
 parameter	0886C3A4	0	Object_0886C3A4
-parameter	0886C3A4	1	u8
 parameter	0886C44C	0	Object_0886C44C
-parameter	0886C44C	1	u8
 parameter	0886C44C	2	u8
 parameter	0886C638	0	Object_0886AF24
 parameter	0886C74C	0	Object_0886C74C
 parameter	0886C798	0	Object_0886C798
 parameter	0886C798	1	Object_0886AF24
-parameter	0886C798	2	u8
+parameter	0886C798	2	s8
 parameter	0886C92C	0	float
-parameter	0886C92C	1	u8
+parameter	0886C92C	1	s8
 parameter	0886CB54	0	Object_0886CB54
 parameter	0886CBE8	0	Object_0886AF24
 parameter	0886CBE8	1	Object_0886CBE8_1
-parameter	0886CBE8	2	u8
 parameter	0886CE44	0	Object_0886AF24
 parameter	0886D0CC	0	Object_0886AF24
 parameter	0886D3AC	0	Object_0886C44C
@@ -71650,7 +71545,6 @@ parameter	0886DE00	0	Object_0886DE00
 parameter	0886DEB8	0	Object_0886DE00
 parameter	0886DF08	0	Object_0886DE00
 parameter	0886DF90	0	Object_0886DF90
-parameter	0886DF90	1	u8
 parameter	0886E008	0	Object_0886E008
 parameter	0886E088	0	Object_0886E088
 parameter	0886E0E0	0	Object_0886DE00
@@ -71789,7 +71683,6 @@ parameter	08872E18	0	Object_08872E18
 parameter	08872F28	0	Object_08872150
 parameter	08872F28	1	Object_08871614_1
 parameter	088730B0	0	Object_08872150
-parameter	088730B0	2	u8
 parameter	08873194	0	Object_08872150
 parameter	08873194	2	u8
 parameter	08873260	0	Object_08872150
@@ -71819,12 +71712,10 @@ parameter	08874820	0	Object_088737EC
 parameter	08874820	1	Object_0886AF24
 parameter	08874820	2	u8
 parameter	08874BE0	0	Object_0886AAA4_1
-parameter	08874BE0	1	u8
 parameter	08874C04	0	Object_08874C04
 parameter	08874C04	1	Object_0886AF24
 parameter	08874C04	2	u8
 parameter	08874FC4	0	Object_08874FC4
-parameter	08874FC4	1	u8
 parameter	08874FE8	0	Object_08874FE8
 parameter	08875038	0	Object_08875038
 parameter	08875038	1	Object_0886AF24
@@ -71874,169 +71765,93 @@ parameter	088758FC	0	Object_088758FC
 parameter	08875974	0	Object_08875974
 parameter	088759BC	0	Object_088759BC
 parameter	08875A18	0	Object_08875A18
-parameter	08875A18	1	u8
-parameter	08875AD8	1	u8
 parameter	08875D60	0	Object_08875974
 parameter	08875D60	1	u8
 parameter	08875DB0	0	Object_08875974
 parameter	08875DB0	1	Object_08875DB0_1
 parameter	08875F1C	0	Object_08875974
 parameter	08876188	0	Object_08875418
-parameter	08876188	1	u8
 parameter	088762F8	0	Object_08875878
-parameter	088762F8	1	u8
 parameter	088763E8	0	Object_088763E8
 parameter	088765D4	0	Object_088765D4
 parameter	0887661C	0	Object_0887661C
 parameter	08876664	0	Object_08876664
 parameter	08876850	0	Object_08875974
 parameter	08876850	1	u8
-parameter	08876B50	1	u8
-parameter	08876B5C	1	u8
-parameter	08876B68	1	u8
 parameter	08876B74	0	Object_08875878
-parameter	08876B74	1	u8
 parameter	08876B7C	0	Object_08875878
-parameter	08876B7C	1	u8
 parameter	08876B84	0	Object_08876B84
 parameter	08876B8C	0	Object_08876B8C
 parameter	08876BAC	0	Object_08876BAC
-parameter	08876BAC	1	u8
 parameter	08876C7C	0	Object_08876C7C
-parameter	08876C7C	1	u8
 parameter	08876D70	0	Object_08876D70
-parameter	08876D70	1	u8
 parameter	08876E04	0	Object_088756F0
-parameter	08876E04	1	u8
 parameter	08876EC0	0	Object_088756F0
-parameter	08876EC0	1	u8
 parameter	08876F98	0	Object_088756F0
-parameter	08876F98	1	u8
 parameter	08877090	0	Object_088756F0
-parameter	08877090	1	u8
 parameter	088771CC	0	Object_088756F0
-parameter	088771CC	1	u8
 parameter	08877290	0	Object_088756F0
-parameter	08877290	1	u8
 parameter	08877354	0	Object_088756F0
-parameter	08877354	1	u8
 parameter	08877418	0	Object_088756F0
-parameter	08877418	1	u8
 parameter	088774D8	0	Object_088756F0
-parameter	088774D8	1	u8
 parameter	08877598	0	Object_088756F0
-parameter	08877598	1	u8
 parameter	08877658	0	Object_088756F0
-parameter	08877658	1	u8
 parameter	08877724	0	Object_088756F0
-parameter	08877724	1	u8
 parameter	088777E4	0	Object_088756F0
-parameter	088777E4	1	u8
 parameter	088778A4	0	Object_088756F0
-parameter	088778A4	1	u8
 parameter	08877964	0	Object_08877964
-parameter	08877964	1	u8
 parameter	088779F8	0	Object_08875878
-parameter	088779F8	1	u8
 parameter	08877B68	0	Object_08877B68
-parameter	08877B68	1	u8
 parameter	08877CCC	0	Object_08877CCC
-parameter	08877CCC	1	u8
 parameter	08877D64	0	Object_08877D64
-parameter	08877D64	1	u8
 parameter	08877E28	0	Object_08877E28
-parameter	08877E28	1	u8
 parameter	08877EEC	0	Object_08877EEC
-parameter	08877EEC	1	u8
 parameter	08877FB0	0	Object_08877FB0
-parameter	08877FB0	1	u8
 parameter	088780E8	0	Object_088756F0
-parameter	088780E8	1	u8
 parameter	088781B4	0	Object_088781B4
-parameter	088781B4	1	u8
 parameter	08878248	0	Object_08878248
-parameter	08878248	1	u8
 parameter	088782F8	0	Object_088756F0
-parameter	088782F8	1	u8
 parameter	088783D4	0	Object_088783D4
-parameter	088783D4	1	u8
 parameter	088784F0	0	Object_088756F0
-parameter	088784F0	1	u8
 parameter	088785C8	0	Object_088756F0
-parameter	088785C8	1	u8
 parameter	0887871C	0	Object_088756F0
-parameter	0887871C	1	u8
 parameter	088787F4	0	Object_088787F4
-parameter	088787F4	1	u8
 parameter	088788A4	0	Object_088788A4
-parameter	088788A4	1	u8
 parameter	0887894C	0	Object_088756F0
-parameter	0887894C	1	u8
 parameter	08878A18	0	Object_088756F0
-parameter	08878A18	1	u8
 parameter	08878AC0	0	Object_088756F0
-parameter	08878AC0	1	u8
 parameter	08878B68	0	Object_08878B68
-parameter	08878B68	1	u8
 parameter	08878C78	0	Object_08878C78
-parameter	08878C78	1	u8
 parameter	08878D44	0	Object_088756F0
-parameter	08878D44	1	u8
 parameter	08878E14	0	Object_088756F0
-parameter	08878E14	1	u8
 parameter	08878EEC	0	Object_08878EEC
-parameter	08878EEC	1	u8
 parameter	08878FF8	0	Object_088756F0
-parameter	08878FF8	1	u8
 parameter	088790C0	0	Object_088756F0
-parameter	088790C0	1	u8
 parameter	08879190	0	Object_08879190
-parameter	08879190	1	u8
 parameter	08879354	0	Object_088756F0
-parameter	08879354	1	u8
 parameter	08879410	0	Object_088756F0
-parameter	08879410	1	u8
 parameter	088794DC	0	Object_088758FC
-parameter	088794DC	1	u8
 parameter	088795B4	0	Object_088756F0
-parameter	088795B4	1	u8
 parameter	08879670	0	Object_088756F0
-parameter	08879670	1	u8
 parameter	08879720	0	Object_088756F0
-parameter	08879720	1	u8
 parameter	088797F8	0	Object_088756F0
-parameter	088797F8	1	u8
 parameter	088798D0	0	Object_088756F0
-parameter	088798D0	1	u8
 parameter	08879990	0	Object_088756F0
-parameter	08879990	1	u8
 parameter	08879A10	0	Object_088756F0
-parameter	08879A10	1	u8
 parameter	08879A18	0	Object_088756F0
-parameter	08879A18	1	u8
 parameter	08879B00	0	Object_08879B00
-parameter	08879B00	1	u8
 parameter	08879CB8	0	Object_08875524
-parameter	08879CB8	1	u8
 parameter	08879D98	0	Object_08875974
-parameter	08879D98	1	u8
+parameter	08879D98	1	s8
 parameter	08879FC8	0	Object_08879FC8
 parameter	0887A038	0	Object_088756F0
-parameter	0887A038	1	u8
 parameter	0887A28C	0	Object_0887A28C
-parameter	0887A28C	1	u8
 parameter	0887A400	0	Object_088756F0
-parameter	0887A400	1	u8
 parameter	0887A518	0	Object_0887A518
-parameter	0887A518	1	u8
 parameter	0887A600	0	Object_088756F0
-parameter	0887A600	1	u8
 parameter	0887A70C	0	Object_088756F0
-parameter	0887A70C	1	u8
 parameter	0887A830	0	Object_088756F0
-parameter	0887A830	1	u8
 parameter	0887A950	0	Object_088756F0
-parameter	0887A950	1	u8
 parameter	0887AA74	0	Object_0887AA74
 parameter	0887AA9C	0	Object_08869D28_1
 parameter	0887AAA4	0	Object_08869D28_1
@@ -72228,7 +72043,6 @@ parameter	0887ED1C	2	u8
 parameter	0887ED48	0	Object_08875418_1
 parameter	0887EDF4	0	Object_08875418_1
 parameter	0887EE40	0	Object_08875418_1
-parameter	0887EE40	1	Object_0887EE40_1
 parameter	0887EE68	0	Object_08875418_1
 parameter	0887EEF0	0	Object_08875418_1
 parameter	0887F144	0	Object_08875418_1
@@ -72246,7 +72060,6 @@ parameter	0887F600	1	u8
 parameter	0887F704	0	Object_0887F704
 parameter	0887F7BC	0	Object_0887F704
 parameter	0887F7C8	0	Object_0887F704
-parameter	0887F7C8	1	u8
 parameter	0887F7E8	0	Object_0887F704
 parameter	0887F890	0	Object_0887F704
 parameter	0887F89C	0	Object_0887F704
@@ -72340,9 +72153,8 @@ parameter	08883B7C	0	Object_08883B7C
 parameter	08883B7C	1	Object_08883B7C_1
 parameter	08883E74	0	Object_0888244C
 parameter	08883E74	1	Object_0886AF24
-parameter	08883E74	2	Object_0887EE40_1
+parameter	08883E74	2	u8
 parameter	088841D0	0	Object_0887E1B0
-parameter	088841D0	1	Object_0887EE40_1
 parameter	08884208	0	Object_08884208
 parameter	08884314	0	Object_088737EC
 parameter	08884420	0	Object_0887E1B0
@@ -72426,7 +72238,6 @@ parameter	08886B00	0	Object_088737EC
 parameter	08886B00	1	Object_0886AF24
 parameter	08886B00	2	u8
 parameter	08886DE0	0	Object_0886AAA4_1
-parameter	08886DE0	1	u8
 parameter	08886E04	0	Object_088737EC
 parameter	08886E04	1	Object_0886AF24
 parameter	08886E7C	0	Object_0886AAA4_1
@@ -72824,15 +72635,12 @@ parameter	08892138	0	Object_088915E0
 parameter	08892140	0	Object_088910C0
 parameter	088921D8	0	Object_08891534
 parameter	088921E0	1	Object_088921E0_1
-parameter	088921E0	3	Object_088921E0_3
 parameter	088921E0	5	Object_08865F04_2
 parameter	0889245C	0	Object_0889245C
 parameter	0889245C	1	Object_088921E0_1
-parameter	0889245C	3	Object_088921E0_3
 parameter	0889245C	5	Object_08865F04_2
 parameter	08892468	0	Object_08892468
 parameter	08892468	1	Object_088921E0_1
-parameter	08892468	3	Object_088921E0_3
 parameter	08892468	4	Object_08865F04_2
 parameter	08892468	5	Object_08865F04_2
 parameter	08892474	0	Object_08891014
@@ -72851,9 +72659,7 @@ parameter	08892BF8	0	Object_08892BE0
 parameter	08892BF8	2	u8
 parameter	08892C28	0	Object_08892C28
 parameter	08892F74	0	Object_08892F74
-parameter	08892F74	2	u8
 parameter	08892FE4	0	Object_08892F74
-parameter	08892FE4	2	u8
 parameter	08893054	0	Object_08893054
 parameter	08893160	0	Object_08893160
 parameter	088931A0	0	Object_088931A0
@@ -73486,7 +73292,6 @@ parameter	088A2198	2	Object_088A2198_2
 parameter	088A220C	0	Object_088A220C
 parameter	088A220C	2	Object_088A220C_2
 parameter	088A2240	0	Object_088A2240
-parameter	088A2240	1	Object_088921E0_3
 parameter	088A2274	0	Object_088A0EB4
 parameter	088A2364	0	Object_088A11F8
 parameter	088A23EC	0	Object_08891080_2
@@ -74019,19 +73824,15 @@ parameter	088AFBA4	0	Object_088AFBA4
 parameter	088B0418	0	Object_088B0418
 parameter	088B0418	1	Object_088B0418_1
 parameter	088B0418	2	Object_088B0418_2
-parameter	088B04F4	1	u8
 parameter	088B0520	0	Object_08869D10_1
 parameter	088B0638	0	Object_088B0638
 parameter	088B0638	1	Object_088B0638_1
-parameter	088B0638	2	u8
 parameter	088B0754	0	Object_088B0754
 parameter	088B07B8	0	Object_088B07B8
 parameter	088B07E8	0	Object_088B07B8
 parameter	088B0818	0	Object_088B0818
-parameter	088B0818	1	u8
 parameter	088B0818	2	Object_088B0818_2
 parameter	088B0AA0	0	Object_088B0AA0
-parameter	088B0AA0	1	u8
 parameter	088B0C18	0	Object_088AFBA4
 parameter	088B11D4	0	Object_088AFB34
 parameter	088B1214	0	Object_088AFB34
@@ -74266,7 +74067,6 @@ parameter	088BADB4	1	Object_088BADB4_1
 parameter	088BAE08	0	Object_088BAE08
 parameter	088BAE08	1	u8
 parameter	088BAE08	2	Object_088BA628
-parameter	088BAE08	3	Object_088BAE08_3
 parameter	088BB15C	0	Object_088BB15C
 parameter	088BB15C	1	u32
 parameter	088BB178	0	Object_088BB178
@@ -74285,7 +74085,6 @@ parameter	088BB44C	0	Object_088BB178
 parameter	088BB44C	1	u8
 parameter	088BB44C	2	Object_088B5534_1
 parameter	088BB44C	3	Object_088BA628
-parameter	088BB44C	4	Object_088BAE08_3
 parameter	088BB4B8	1	Object_088BB4B8_1
 parameter	088BB57C	0	Object_088BB57C
 parameter	088BB5A0	0	Object_088BB57C
@@ -75003,7 +74802,6 @@ parameter	088D4CDC	0	Object_08861CB0_1
 parameter	088D4CE8	0	Object_088D4CE8
 parameter	088D4CF8	0	Object_088D4CF8
 parameter	088D4D04	0	Object_0885F844_1
-parameter	088D4D04	1	Object_088D4D04_1
 parameter	088D4D24	0	Object_08861CB0_1
 parameter	088D4D48	0	Object_08861CB0_1
 parameter	088D4D48	1	u16
@@ -75094,7 +74892,6 @@ parameter	088D6928	0	Object_088D6928
 parameter	088D6958	0	Object_088D6958
 parameter	088D69B4	0	Object_088D69B4
 parameter	088D69D0	0	Object_08865F04_2
-parameter	088D69D0	1	Object_088921E0_3
 parameter	088D6A50	0	Object_08865F04_2
 parameter	088D6A50	2	Object_08860AD8_2
 parameter	088D6AA0	0	Object_088D6AA0
@@ -75215,17 +75012,14 @@ parameter	088DA680	0	Object_08865F04_2
 parameter	088DA6A8	0	Object_08865F04_2
 parameter	088DA6E0	0	Object_088DA6E0
 parameter	088DA704	0	Object_08865F04_2
-parameter	088DA704	1	Object_088921E0_3
 parameter	088DA728	0	Object_088DA728
 parameter	088DA74C	0	Object_08865F04_2
-parameter	088DA74C	1	Object_088921E0_3
 parameter	088DA770	0	Object_08865F04_2
 parameter	088DA770	2	Object_08862C90
 parameter	088DA77C	0	Object_08865F04_2
 parameter	088DA77C	2	Object_08862C90
 parameter	088DA788	0	Object_08865F04_2
 parameter	088DA7AC	0	Object_08865F04_2
-parameter	088DA7AC	1	Object_088921E0_3
 parameter	088DA7E8	0	Object_088DA7E8
 parameter	088DA7F0	0	Object_08865F04_2
 parameter	088DA814	0	Object_088DA814
@@ -75340,9 +75134,7 @@ parameter	088DCF58	1	Object_08865F04_2
 parameter	088DCFD0	0	Object_088DCFD0
 parameter	088DD0E4	0	Object_08865F04_2
 parameter	088DD144	0	Object_08865F04_2
-parameter	088DD144	1	Object_088921E0_3
 parameter	088DD714	0	Object_08865F04_2
-parameter	088DD714	1	Object_088921E0_3
 parameter	088DD7D8	0	Object_08865F04_2
 parameter	088DD870	0	Object_08865F04_2
 parameter	088DD8E0	0	Object_08865F04_2
@@ -75439,13 +75231,9 @@ parameter	088E472C	0	Object_088DE24C_2
 parameter	088E4744	0	u32
 parameter	088E4754	0	Object_088DE24C_2
 parameter	088E47B4	0	Object_088DE24C_2
-parameter	088E47B4	1	Object_088921E0_3
 parameter	088E4804	0	Object_088DE24C_2
-parameter	088E4804	1	Object_088921E0_3
 parameter	088E4860	0	Object_088DE24C_2
-parameter	088E4860	1	Object_088921E0_3
 parameter	088E4878	0	Object_088DE24C_2
-parameter	088E4878	1	Object_088921E0_3
 parameter	088E488C	0	Object_088E488C
 parameter	088E48A4	0	Object_088DE24C_2
 parameter	088E48B0	0	Object_088DE24C_2
@@ -75535,9 +75323,7 @@ parameter	088E6648	0	Object_088DE24C_2
 parameter	088E66C0	0	Object_088DE24C_2
 parameter	088E672C	0	Object_088DE24C_2
 parameter	088E6864	0	Object_088DE24C_2
-parameter	088E6864	1	Object_088E6864_1
 parameter	088E68F8	0	Object_088DE24C_2
-parameter	088E68F8	1	Object_088E6864_1
 parameter	088E698C	0	Object_088DE24C_2
 parameter	088E6A14	0	Object_088DE24C_2
 parameter	088E6A9C	0	Object_088DE24C_2
@@ -76660,11 +76446,9 @@ parameter	08909FC8	0	Object_08909FC8
 parameter	08909FC8	1	Object_08909FC8_1
 parameter	08909FC8	2	Object_08909FC8_1
 parameter	0890A188	1	Object_0889C2C0_2
-parameter	0890A188	2	u8
 parameter	0890A188	5	Object_0889C2C0_5
 parameter	0890A188	6	Object_0890A188_6
 parameter	0890A78C	1	Object_0889C2C0_2
-parameter	0890A78C	2	u8
 parameter	0890A78C	4	Object_0889C2C0_5
 parameter	0890A78C	5	Object_0890A78C_5
 parameter	0890AD68	0	Object_0890AD68
@@ -77764,10 +77548,6 @@ parameter	08930F8C	0	Object_08930F8C
 parameter	08930F8C	1	Object_0880D054_2
 parameter	08931014	0	Object_08838DA8_1
 parameter	089310A0	2	u8
-parameter	0893116C	1	u8
-parameter	08931184	1	u8
-parameter	0893119C	1	u8
-parameter	089311B4	1	u8
 parameter	089311EC	2	u8
 parameter	089313D0	1	Object_089313D0_1
 parameter	0893156C	0	Object_0893156C
@@ -77926,12 +77706,8 @@ parameter	089343A8	0	Object_089343A8
 parameter	08934480	0	Object_08934480
 parameter	089344D8	0	Object_089344D8
 parameter	089348D0	0	Object_0892C9F0
-parameter	08934E38	2	u8
 parameter	08934EC8	0	Object_08934EC8
-parameter	08934EC8	1	u8
-parameter	08934ED8	2	u8
 parameter	08934F68	0	Object_08934F68
-parameter	08934F68	1	u8
 parameter	08935044	0	Object_08935044
 parameter	08935098	0	Object_0892C9F0
 parameter	089354CC	0	Object_0892C9F0
@@ -77979,7 +77755,7 @@ parameter	08936748	0	Object_08936748
 parameter	08936748	4	Object_08936748_4
 parameter	08936894	0	Object_089364AC
 parameter	089368DC	0	Object_089364AC
-parameter	08936944	0	Object_08936944
+parameter	08936944	0	Object_089364AC
 parameter	08936944	1	u8
 parameter	08936A00	0	Object_08936A00
 parameter	08936A00	1	u8
@@ -77989,18 +77765,14 @@ parameter	08936D20	0	Object_089364AC
 parameter	08936DF4	0	Object_089364AC
 parameter	08936ED0	0	Object_089364AC
 parameter	08936FAC	0	Object_089364AC
-parameter	08937090	0	Object_08937090
-parameter	08937090	1	u8
-parameter	08937098	0	Object_08936944
-parameter	089371B0	0	Object_08936944
-parameter	089372C8	0	Object_08936944
-parameter	089372C8	1	u8
-parameter	089372C8	2	u8
-parameter	08937460	0	Object_08936944
-parameter	08937574	0	Object_08936944
-parameter	0893769C	0	Object_08936944
-parameter	089377C4	0	Object_08936944
-parameter	089378D4	0	Object_08936944
+parameter	08937098	0	Object_089364AC
+parameter	089371B0	0	Object_089364AC
+parameter	089372C8	0	Object_089364AC
+parameter	08937460	0	Object_089364AC
+parameter	08937574	0	Object_089364AC
+parameter	0893769C	0	Object_089364AC
+parameter	089377C4	0	Object_089364AC
+parameter	089378D4	0	Object_089364AC
 parameter	08937918	0	Object_08937918
 parameter	08937918	4	Object_08937918_4
 parameter	08937A60	0	u8
@@ -78082,7 +77854,6 @@ parameter	089393B4	1	u8
 parameter	089393B4	2	u8
 parameter	08939484	0	Object_08939484
 parameter	089395C0	0	Object_089395C0
-parameter	089395C0	1	u8
 parameter	089396D8	0	Object_089382B0
 parameter	089396F8	0	Object_089382B0
 parameter	089396F8	1	u8
@@ -78440,7 +78211,6 @@ parameter	0894D5A0	0	World
 parameter	0894D5F0	0	World
 parameter	0894D63C	0	World
 parameter	0894D6D0	0	World
-parameter	0894D6D0	1	Object_088921E0_3
 parameter	0894D934	0	World
 parameter	0894D9A0	0	World
 parameter	0894D9A0	2	u8
@@ -78826,11 +78596,9 @@ parameter	0896167C	0	Object_0896167C
 parameter	0896167C	1	Object_0896167C_1
 parameter	08961784	0	Object_08961784
 parameter	08961928	0	Object_088D8B20_1
-parameter	08961928	1	u8
 parameter	08961928	4	Object_0889C2C0_5
 parameter	08961928	6	Object_08961928_6
 parameter	08961EF0	0	Object_0889C2C0_2
-parameter	08961EF0	1	u8
 parameter	089624F4	0	Object_089624F4
 parameter	089624FC	0	Object_088D8B20_1
 parameter	08962520	0	Object_08962520
@@ -79695,7 +79463,6 @@ parameter	089899A8	1	Object_089899A8_1
 parameter	089899EC	0	Object_08969B48
 parameter	08989B34	0	Object_08808D54
 parameter	0898A0CC	0	Object_08969B48
-parameter	0898A0CC	1	u8
 parameter	0898A188	0	Object_08969B48
 parameter	0898A1D4	0	Object_08969B48
 parameter	0898A220	0	Object_08969B48
@@ -80432,7 +80199,6 @@ parameter	089AB8A8	0	Object_08809BB0_1
 parameter	089AB954	0	Object_08809BB0_1
 parameter	089ABA7C	3	Object_0880B184_2
 parameter	089ABB0C	0	Object_089ABB0C
-parameter	089ABB0C	1	u8
 parameter	089ABBB0	0	Object_089A8CA8
 parameter	089ABDCC	0	Object_08809BB0_1
 parameter	089ABDCC	1	Object_089ABDCC_1
@@ -80642,7 +80408,6 @@ parameter	089B796C	1	Object_08809BB0_1
 parameter	089B7A08	0	Object_0896F9DC
 parameter	089B7C80	0	Object_0896F9DC
 parameter	089B7CF8	0	Object_089B7CF8
-parameter	089B7CF8	2	u8
 parameter	089B7E40	3	Object_089B7E40_3
 parameter	089B7FD8	3	Object_089B7FD8_3
 parameter	089B80AC	0	Object_0896F9DC
@@ -80824,7 +80589,6 @@ parameter	089BE400	0	Object_089BE400
 parameter	089BE400	1	Object_089BE400_1
 parameter	089BE4BC	0	Object_08808D54
 parameter	089BE874	0	Object_089BE874
-parameter	089BE874	2	u8
 parameter	089BE884	0	Object_089BE884
 parameter	089BE884	1	Object_089BE884_1
 parameter	089BE8C0	0	Object_089BE884
@@ -80887,7 +80651,6 @@ parameter	089C12F4	0	Object_089C12F4
 parameter	089C12F4	1	Object_08808608
 parameter	089C1368	3	Object_089C1368_3
 parameter	089C1440	0	Object_089C1440
-parameter	089C1440	2	u8
 parameter	089C151C	3	Object_089C151C_3
 parameter	089C15FC	0	Object_08808608
 parameter	089C1614	0	u32
@@ -81744,7 +81507,6 @@ parameter	089EC788	0	Object_089EC788
 parameter	089EC798	0	Object_089EC798
 parameter	089EC7BC	0	Object_08985E1C
 parameter	089EC820	0	Object_08985DD4
-parameter	089EC820	1	u8
 parameter	089EC958	0	Object_08970758_1
 parameter	089EC9C8	0	Object_08970758_1
 parameter	089ECAE0	0	Object_089EC798
@@ -82082,10 +81844,7 @@ parameter	089FCAE4	1	Object_089FCAE4_1
 parameter	089FCBA0	0	Object_08808D54
 parameter	089FCC10	1	Object_089BB9DC_1
 parameter	089FCC98	0	Object_08808D54
-parameter	089FCC98	1	u8
 parameter	089FCD60	0	Object_08808D54
-parameter	089FCD60	1	u8
-parameter	089FCE28	1	u8
 parameter	089FCF30	0	Object_08808D54
 parameter	089FCFB8	0	Object_08808D54
 parameter	089FD040	0	Object_08808D54
@@ -82800,13 +82559,10 @@ parameter	08A192D4	1	Object_08A192D4_1
 parameter	08A19688	0	Object_08A19688
 parameter	08A19728	0	Object_08A19728
 parameter	08A19728	1	u8
-parameter	08A19728	3	u8
-parameter	08A19728	4	u8
 parameter	08A197F0	0	Object_0897D5D0
 parameter	08A197F8	0	Object_08A19688
 parameter	08A197F8	1	Object_08A197F8_1
 parameter	08A19A9C	0	Object_08A19728
-parameter	08A19A9C	1	u8
 parameter	08A19AE4	0	Object_0897D5D0
 parameter	08A19AE4	1	Object_08A13784_1
 parameter	08A19BA0	0	Object_08A19BA0
@@ -83215,7 +82971,6 @@ parameter	08A32BC8	0	Object_08A32BC8
 parameter	08A32BC8	1	Object_08808608
 parameter	08A32BF4	0	Object_08808D54
 parameter	08A32D14	0	Object_08A32D14
-parameter	08A32D14	1	u8
 parameter	08A32F9C	0	Object_08A3233C
 parameter	08A330E0	0	Object_08A330E0
 parameter	08A33148	0	Object_08A33148
@@ -83769,7 +83524,6 @@ parameter	08A4CFEC	1	u8
 parameter	08A4D0E8	0	Object_08A4CDD8
 parameter	08A4D0E8	1	u8
 parameter	08A4D2D4	0	Object_08A4D2D4
-parameter	08A4D2D4	1	u8
 parameter	08A4D2F0	0	Object_08A4D2F0
 parameter	08A4D2F0	1	u8
 parameter	08A4D2F8	0	Object_08A4D2F8
@@ -83817,11 +83571,8 @@ parameter	08A4E01C	0	Object_08A4DFB4
 parameter	08A4E01C	1	Object_08A4E01C_1
 parameter	08A4E084	0	Object_08A4DE78
 parameter	08A4E198	0	Object_08A4DFB4
-parameter	08A4E198	1	u8
 parameter	08A4E58C	0	Object_08A4CDD8
-parameter	08A4E58C	1	u8
 parameter	08A4E634	0	Object_08A4CDD8
-parameter	08A4E634	1	u8
 parameter	08A4E6F4	0	Object_08A4CDD8
 parameter	08A4EE08	0	Object_08A4CDD8
 parameter	08A4EE1C	0	Object_08A4CDD8
@@ -83842,7 +83593,6 @@ parameter	08A4FA18	0	Object_08A4F76C
 parameter	08A4FB80	0	Object_08A4F76C
 parameter	08A4FC60	0	Object_08A4FC60
 parameter	08A4FCBC	0	Object_08A4FCBC
-parameter	08A4FCBC	1	u8
 parameter	08A4FD08	0	Object_08A4F76C
 parameter	08A4FD08	1	u8
 parameter	08A4FD54	0	Object_08A4FD54
@@ -84062,10 +83812,8 @@ parameter	08A5767C	0	Object_08A54104_1
 parameter	08A5767C	1	Object_08A54104_1
 parameter	08A57714	0	Object_08A54104_1
 parameter	08A57714	1	Object_08808608
-parameter	08A57714	3	u8
 parameter	08A57784	0	Object_08A54104_1
 parameter	08A57784	1	Object_08808608
-parameter	08A57784	3	u8
 parameter	08A577F4	0	Object_08808608
 parameter	08A577FC	0	Object_08808608
 parameter	08A57814	0	Object_08808608
@@ -84077,10 +83825,8 @@ parameter	08A579F0	0	Object_08808608
 parameter	08A579FC	0	Object_08A54104_1
 parameter	08A57AD4	0	Object_08808608
 parameter	08A57AD4	1	Object_08808608
-parameter	08A57AD4	3	u8
 parameter	08A57B54	1	Object_08808608
 parameter	08A57B54	2	Object_08808608
-parameter	08A57B54	3	u8
 parameter	08A57BD4	3	Object_08A57BD4_3
 parameter	08A57CB0	3	Object_08A57CB0_3
 parameter	08A57EE0	0	Object_08A56018
@@ -84985,7 +84731,6 @@ parameter	08A6B590	1	Object_08808608
 parameter	08A6B748	0	Object_08A6ACEC
 parameter	08A6B748	1	Object_08808608
 parameter	08A6B798	0	Object_08A6ACEC
-parameter	08A6B798	1	u8
 parameter	08A6B880	0	Object_08A6ACEC
 parameter	08A6B880	2	u8
 parameter	08A6B920	0	Object_08A6ACEC
@@ -84994,17 +84739,11 @@ parameter	08A6B9EC	0	Object_08A6B9EC
 parameter	08A6BA44	0	Object_08808608
 parameter	08A6BA54	0	Object_08808608
 parameter	08A6BA54	1	Object_08A6BA54_1
-parameter	08A6BA54	2	u8
 parameter	08A6BB28	0	Object_08A6BB28
-parameter	08A6BB28	1	u8
 parameter	08A6BBE8	0	Object_08808608
-parameter	08A6BBE8	1	u8
 parameter	08A6BCB0	0	Object_08A6BCB0
-parameter	08A6BCB0	1	u8
 parameter	08A6BD88	1	Object_08A6BD88_1
-parameter	08A6BD88	2	u8
 parameter	08A6BE64	0	Object_08A6BE64
-parameter	08A6BE64	1	u8
 parameter	08A6BF80	0	Object_08A6BF80
 parameter	08A6BF88	0	Object_08A6BF88
 parameter	08A6BF88	1	Object_08A6BF88_1
@@ -85362,9 +85101,7 @@ parameter	08A76744	0	Object_089E8408_current
 parameter	08A76754	0	Object_089E8408_current
 parameter	08A76764	0	Object_08A76764
 parameter	08A7677C	0	Object_08A62908_1
-parameter	08A7677C	1	u8
 parameter	08A767EC	0	Object_08A62908_1
-parameter	08A767EC	1	u8
 parameter	08A768CC	0	Object_08A62908_1
 parameter	08A768E0	0	Object_08A62908_1
 parameter	08A768F4	0	Object_08A62908_1
@@ -85518,18 +85255,13 @@ parameter	08A7C868	0	Object_08808D54
 parameter	08A7C8A4	0	Object_08808D54
 parameter	08A7C910	0	Object_08808D54
 parameter	08A7C97C	0	Object_08808D54
-parameter	08A7C97C	1	u8
 parameter	08A7C9E8	0	Object_08808D54
-parameter	08A7C9E8	1	u8
 parameter	08A7CA54	0	Object_08808D54
 parameter	08A7CAD4	0	Object_08808D54
-parameter	08A7CAD4	1	u8
 parameter	08A7CB20	0	Object_08808D54
 parameter	08A7CB5C	0	Object_08808D54
-parameter	08A7CB5C	1	u8
 parameter	08A7CBA8	0	Object_08808D54
 parameter	08A7CBE4	0	Object_08808D54
-parameter	08A7CBE4	1	u8
 parameter	08A7CC30	0	Object_08808D54
 parameter	08A7CC30	1	Object_08808D54
 parameter	08A7CCB8	0	Object_08808D54
@@ -86001,7 +85733,6 @@ parameter	08A889E4	0	Object_08808D54
 parameter	08A88B80	0	Object_08A876C8
 parameter	08A88B80	1	Object_08A88B80_1
 parameter	08A88C48	0	Object_08A88C48
-parameter	08A88C48	1	u8
 parameter	08A88D0C	0	Object_08A88C48
 parameter	08A88D50	0	Object_08A88C48
 parameter	08A88DA4	0	Object_08A88C48
@@ -86705,33 +86436,16 @@ parameter	08A9E8E8	1	Object_08838DA8_1
 parameter	08A9F9CC	0	Object_08838DA8_1
 parameter	08A9F9CC	1	u32
 parameter	08A9FA9C	0	Object_08808608
-parameter	08A9FA9C	1	u8
 parameter	08A9FB90	0	Object_08838DA8_1
 parameter	08A9FB90	1	u32
 parameter	08A9FCD8	0	Object_08838DA8_1
 parameter	08A9FCD8	1	u32
-parameter	08A9FDA0	1	u8
-parameter	08A9FE54	1	u8
 parameter	08A9FFD0	0	u8
-parameter	08A9FFD0	2	u8
-parameter	08AA0134	0	u8
 parameter	08AA027C	0	float
-parameter	08AA027C	1	u8
-parameter	08AA03C0	0	u8
-parameter	08AA03E8	1	u8
 parameter	08AA0528	0	Object_08AA0528
-parameter	08AA0528	1	u8
-parameter	08AA0668	0	u8
-parameter	08AA0690	1	u8
 parameter	08AA0800	0	u8
-parameter	08AA0800	2	u8
 parameter	08AA08B8	0	float
-parameter	08AA08B8	1	u8
-parameter	08AA0950	0	u8
 parameter	08AA0984	0	Object_08AA0984
-parameter	08AA0984	1	u8
-parameter	08AA0A18	0	u8
-parameter	08AA0A40	0	u8
 parameter	08AA0AA4	0	Object_08808608
 parameter	08AA0CAC	2	Object_08AA0CAC_2
 parameter	08AA0D0C	2	Object_08AA0D0C_2
@@ -86931,7 +86645,6 @@ parameter	08AA9960	0	Object_08AA961C
 parameter	08AA99DC	0	Object_08AA95E8_1
 parameter	08AA99DC	1	Object_08808608
 parameter	08AA9AC8	0	Object_08AA8F38
-parameter	08AA9AC8	1	u8
 parameter	08AA9B68	0	Object_08AA8F38
 parameter	08AA9B68	1	Object_08AA9B68_1
 parameter	08AA9BEC	0	Object_08AA9BEC
@@ -86941,7 +86654,6 @@ parameter	08AA9D34	1	Object_08808608
 parameter	08AA9D84	0	Object_08AA8F38
 parameter	08AAA2C0	0	Object_08AA8F38
 parameter	08AAAB6C	0	Object_08AA8F38
-parameter	08AAAB6C	1	u8
 parameter	08AAACF4	0	Object_08AA8F38
 parameter	08AAACF4	1	Object_08808608
 parameter	08AAADC8	0	Object_08AA8F38
@@ -87366,9 +87078,7 @@ parameter	08AB8430	0	Object_088755E4_2
 parameter	08AB856C	0	Object_088755E4_2
 parameter	08AB8594	0	Object_08AB8594
 parameter	08AB859C	0	Object_08AB859C
-parameter	08AB859C	1	u8
 parameter	08AB85F0	0	Object_08AB85F0
-parameter	08AB85F0	1	u8
 parameter	08AB8644	0	Object_08AB8644
 parameter	08AB86B8	0	Object_0890F664_1
 parameter	08AB86C0	0	Object_08AB86C0
@@ -88057,7 +87767,6 @@ parameter	08AC3360	0	Object_08AC3360
 parameter	08AC337C	0	Object_08AC337C
 parameter	08AC3384	0	Object_08AC3384
 parameter	08AC338C	0	Object_08AC338C
-parameter	08AC338C	1	u8
 parameter	08AC3490	0	Object_08AC3490
 parameter	08AC3490	1	Object_08AC3490_1
 parameter	08AC3554	0	Object_08AC3554
@@ -88075,15 +87784,12 @@ parameter	08AC391C	0	Object_08AC30B4
 parameter	08AC39B0	0	Object_08AC2D10
 parameter	08AC39B0	2	u8
 parameter	08AC3A98	0	Object_08AC30B4
-parameter	08AC3A98	1	u8
 parameter	08AC3BA8	0	Object_08AC30B4
 parameter	08AC3DD4	0	Object_08AC30B4
 parameter	08AC3DDC	0	Object_08AC3DDC
 parameter	08AC3DDC	1	u8
 parameter	08AC3FD4	0	Object_08AC3FD4
-parameter	08AC3FD4	1	u8
 parameter	08AC4050	0	Object_08AC4050
-parameter	08AC4050	1	u8
 parameter	08AC406C	0	Object_08AC406C
 parameter	08AC406C	1	Object_08AC406C_1
 parameter	08AC416C	0	Object_08AC416C
@@ -88607,10 +88313,6 @@ parameter	08AD04AC	0	Object_08AD04AC
 parameter	08AD058C	0	Object_08AD058C
 parameter	08AD0608	0	Object_08AD0608
 parameter	08AD0660	0	u32
-parameter	08AD066C	0	Object_08AD066C
-parameter	08AD066C	1	u8
-parameter	08AD0674	0	Object_08AD0674
-parameter	08AD0674	1	u8
 parameter	08AD067C	0	Object_08AD067C
 parameter	08AD0700	0	Object_08AD0700
 parameter	08AD075C	0	Object_08AD075C
@@ -88734,7 +88436,6 @@ parameter	08AD36AC	0	Object_08AC9240
 parameter	08AD372C	0	Object_08AC9240
 parameter	08AD372C	1	u8
 parameter	08AD3798	0	Object_08AD3798
-parameter	08AD3798	1	u8
 parameter	08AD37F8	0	Object_08AD37F8
 parameter	08AD380C	0	Object_08AC9240
 parameter	08AD384C	0	Object_08AC9240
@@ -88844,11 +88545,8 @@ parameter	08AD590C	0	Object_08AD5834
 parameter	08AD5940	0	Object_08AD5834
 parameter	08AD5990	0	Object_08AD5990
 parameter	08AD59AC	0	Object_08AD5834
-parameter	08AD59AC	1	Object_08AD59AC_1
-parameter	08AD59AC	2	Object_08AD59AC_2
 parameter	08AD59E4	0	Object_08AD5834
 parameter	08AD59E4	1	Object_08AD59E4_1
-parameter	08AD59E4	2	Object_08AD59E4_2
 parameter	08AD5A04	0	Object_08AD5834
 parameter	08AD5AC4	0	Object_08AD5834
 parameter	08AD5B4C	0	Object_08AD5834
@@ -88979,17 +88677,13 @@ parameter	08AD8754	1	u8
 parameter	08AD87B4	0	u8
 parameter	08AD8800	0	s8
 parameter	08AD8800	1	u8
-parameter	08AD8800	2	u8
 parameter	08AD88D4	0	s8
 parameter	08AD88D4	1	u8
-parameter	08AD88D4	2	u8
-parameter	08AD88D4	3	u8
 parameter	08AD8960	0	s8
 parameter	08AD8960	1	u8
 parameter	08AD8960	2	Object_08AD8960_2
 parameter	08AD89EC	0	u8
 parameter	08AD89EC	1	u8
-parameter	08AD8A30	0	u8
 parameter	08AD8A30	1	u8
 parameter	08AD8A84	0	u8
 parameter	08AD8A84	1	u8
@@ -89013,14 +88707,12 @@ parameter	08AD8F88	0	Object_08AD8F88
 parameter	08AD8F88	1	Object_08AD8F88_1
 parameter	08AD8FF8	0	u32
 parameter	08AD8FF8	1	Object_08AD8F88_1
-parameter	08AD8FF8	2	u8
 parameter	08AD9074	0	Object_08AD9074
 parameter	08AD90AC	0	s8
 parameter	08AD9D5C	0	Object_08AD9D5C
 parameter	08AD9E08	0	Object_08AD9E08
 parameter	08AD9F10	0	s8
 parameter	08ADA778	1	Object_08ADA778_1
-parameter	08ADABE0	1	u8
 parameter	08ADB03C	0	Object_08ADB03C
 parameter	08ADB114	0	u32
 parameter	08ADB314	0	u32
@@ -89100,9 +88792,6 @@ parameter	08AE0BAC	5	u32
 parameter	08AE0EB0	0	Object_08ADDF88
 parameter	08AE0F64	0	u32
 parameter	08AE1280	0	s8
-parameter	08AE1A50	1	Object_08AE1A50_1
-parameter	08AE1B00	1	Object_08AE1B00_1
-parameter	08AE1B8C	1	u8
 parameter	08AE1D6C	3	Object_08AE1D6C_3
 parameter	08AE1D6C	7	u32
 parameter	08AE25BC	0	u32
@@ -89302,7 +88991,6 @@ parameter	08AEC6F8	0	Object_08AEC6F8
 parameter	08AEC800	0	Object_08AEC6F8
 parameter	08AECEBC	0	Object_08AEC6F8
 parameter	08AECECC	0	Object_08AEC6F8
-parameter	08AECECC	1	u8
 parameter	08AECF9C	0	Object_08AECF9C
 parameter	08AECFA4	0	Object_08AECF9C
 parameter	08AECFD4	0	Object_08AECF9C
@@ -89572,9 +89260,7 @@ parameter	08AF4DF4	0	Object_08AF4DF4
 parameter	08AF4E9C	0	Object_08AF4E9C
 parameter	08AF4EA8	0	Object_08AF4E9C
 parameter	08AF4F24	0	Object_08AF4E9C
-parameter	08AF4F24	1	Object_08AF4F24_1
 parameter	08AF4F90	0	Object_08AF4E9C
-parameter	08AF4F90	1	Object_08AF4F24_1
 parameter	08AF5164	0	Object_08AF5164
 parameter	08AF52E4	0	Vector4
 parameter	08AF52E4	2	Object_08AF52E4_2
@@ -90616,9 +90302,7 @@ parameter	08B11DD8	0	Object_08B0CE24
 parameter	08B11E3C	0	Object_08B0CE24
 parameter	08B11E78	0	Object_08B0CE24
 parameter	08B11E84	0	Object_08B0CE24
-parameter	08B11E84	1	u8
 parameter	08B11EA0	0	Object_08B0CE24
-parameter	08B11EA0	2	u8
 parameter	08B11F30	0	Object_08B0CE24
 parameter	08B11F8C	0	Object_08B0CE24
 parameter	08B11F8C	1	u8
@@ -90634,7 +90318,6 @@ parameter	08B1213C	0	Object_08B0CE24
 parameter	08B12174	0	Object_08B0CE24
 parameter	08B12180	0	Object_08B0CE24
 parameter	08B12180	1	u8
-parameter	08B12180	2	u8
 parameter	08B121BC	0	Object_08B0CE24
 parameter	08B121BC	1	Object_08B121BC_1
 parameter	08B121BC	2	Object_08B121BC_2
@@ -90646,7 +90329,6 @@ parameter	08B1257C	0	Object_08B1257C
 parameter	08B125A8	0	Object_08B0CE24
 parameter	08B125F0	0	Object_08B0CE24
 parameter	08B125F0	1	u8
-parameter	08B125F0	2	u8
 parameter	08B1262C	0	Object_08B1262C
 parameter	08B126BC	0	Object_08B0CE24
 parameter	08B12784	0	Object_08B0CE24
@@ -90679,7 +90361,6 @@ parameter	08B136A8	0	Object_08B136A8
 parameter	08B137E0	0	Object_08B0CE24
 parameter	08B13B84	0	Object_08B0CE24
 parameter	08B13B84	2	u8
-parameter	08B13DC8	1	u8
 parameter	08B14188	0	Object_08B0CE24
 parameter	08B144F0	0	Object_08B0CE24
 parameter	08B14708	0	Object_08B0CE24
@@ -90752,7 +90433,6 @@ parameter	08B1666C	0	Object_08B165AC
 parameter	08B1667C	0	Object_08B165AC
 parameter	08B1668C	0	Object_08B165AC
 parameter	08B166C0	0	Object_08B166C0
-parameter	08B166C0	1	u8
 parameter	08B166DC	0	Object_08B166DC
 parameter	08B166F8	0	Object_08B0CE24
 parameter	08B166F8	1	u8
@@ -90762,7 +90442,6 @@ parameter	08B1681C	1	Object_08B1681C_1
 parameter	08B16824	1	Object_08B16824_1
 parameter	08B169CC	0	u32
 parameter	08B169FC	0	Object_08B169FC
-parameter	08B169FC	2	u8
 parameter	08B16A8C	0	Object_08B165AC
 parameter	08B16ABC	0	Object_08B165AC
 parameter	08B16AEC	0	Object_08B165AC
@@ -91116,9 +90795,6 @@ parameter	08B1E304	0	Object_08B1E11C
 parameter	08B1E334	0	Object_08B1E11C
 parameter	08B1E364	0	Object_08B1E0C0
 parameter	08B1E390	0	u8
-parameter	08B1E528	0	u8
-parameter	08B1E5E8	0	u8
-parameter	08B1E618	0	u8
 parameter	08B1E618	1	u8
 parameter	08B1E960	0	Object_08B1E960
 parameter	08B1E97C	0	Object_08B1E97C
@@ -91360,8 +91036,6 @@ parameter	08B23C8C	0	Object_08B23BA8
 parameter	08B23D28	0	Object_08B23BA8
 parameter	08B23D68	0	Object_08B23BA8
 parameter	08B23DA8	0	Object_08B23DA8
-parameter	08B23DA8	1	u8
-parameter	08B23E50	0	u8
 parameter	08B23EF4	0	Object_08B23EF4
 parameter	08B23FA0	0	u8
 parameter	08B23FA0	1	u8
@@ -91635,7 +91309,6 @@ parameter	08B2B7D8	0	Object_08AD6334
 parameter	08B2B800	0	Object_08AD6334
 parameter	08B2B800	1	Object_08B2B800_1
 parameter	08B2B828	0	Object_08B2B828
-parameter	08B2B828	1	u8
 parameter	08B2B8D0	0	Object_08B2B8D0
 parameter	08B2B8D0	1	Object_08B2B8D0_1
 parameter	08B2B8EC	0	Object_08B2B8EC
@@ -91912,7 +91585,6 @@ parameter	08B356C8	3	Object_08B356C8_3
 parameter	08B35E30	0	Object_08B35E30
 parameter	08B35E3C	0	u8
 parameter	08B35EB8	1	u8
-parameter	08B35F60	0	u8
 parameter	08B35FD8	0	u8
 parameter	08B35FD8	1	u8
 parameter	08B36018	0	u8
@@ -93177,7 +92849,6 @@ parameter	08B5F7EC	1	Object_08B5F7EC_1
 parameter	08B5FB4C	0	Object_08B5FB4C
 parameter	08B5FB4C	1	u8
 parameter	08B5FE68	0	Object_08B5FE68
-parameter	08B60568	0	s8
 parameter	08B60568	2	Object_08B60568_2
 parameter	08B6065C	0	Object_08B6065C
 parameter	08B6065C	1	Object_08B6065C_1
@@ -93222,7 +92893,6 @@ parameter	08B618AC	0	Object_08B61674
 parameter	08B61974	0	Object_08B61974
 parameter	08B6197C	0	Object_08B61974
 parameter	08B6197C	1	Object_08B6197C_1
-parameter	08B61A80	0	u8
 parameter	08B61A80	1	Object_08B61A80_1
 parameter	08B61A80	2	u32
 parameter	08B61BC8	0	u32
@@ -93472,7 +93142,6 @@ parameter	08B7865C	0	Object_08B7865C
 parameter	08B7865C	2	Object_08B77F84_2
 parameter	08B78750	1	Object_08B77F84_2
 parameter	08B7878C	1	Object_08B6197C_1
-parameter	08B78808	0	u8
 parameter	08B78808	1	Object_08B6197C_1
 parameter	08B78850	3	Object_08B6197C_1
 parameter	08B789A4	0	u32
@@ -93509,8 +93178,6 @@ parameter	08B7B0CC	0	Object_08B6197C_1
 parameter	08B7B298	0	Object_08B6197C_1
 parameter	08B7B3C0	0	Object_08B6197C_1
 parameter	08B7B3C0	1	Object_08B7B3C0_1
-parameter	08B7B5D8	0	u8
-parameter	08B7B660	1	u8
 parameter	08B7B6F0	0	Object_08B7B6F0
 parameter	08B7B780	0	Object_08B7B780
 parameter	08B7B804	0	Object_08B7B804
@@ -93518,12 +93185,9 @@ parameter	08B7B898	0	Object_08B7B898
 parameter	08B7B8C4	0	u8
 parameter	08B7B8C4	1	u8
 parameter	08B7B9AC	0	u8
-parameter	08B7B9AC	1	u8
 parameter	08B7BA50	0	u8
 parameter	08B7BB64	0	u8
 parameter	08B7BB64	1	u8
-parameter	08B7BB6C	0	u8
-parameter	08B7BB6C	1	u8
 parameter	08B7BBF4	0	u8
 parameter	08B7BC8C	0	u8
 parameter	08B7BC8C	2	s8
@@ -93817,7 +93481,6 @@ parameter	08B86BBC	0	Object_08A8548C
 parameter	08B86BC4	0	Object_08A8548C
 parameter	08B86BCC	0	Object_08A8548C
 parameter	08B86BE8	0	Object_0881B068
-parameter	08B86BE8	1	u8
 parameter	08B86C54	0	Object_08A530B8
 parameter	08B86C5C	0	Object_08A54104_1
 parameter	08B86CA8	0	Object_08A56884
@@ -93827,15 +93490,10 @@ parameter	08B86D74	0	Object_08A54104_1
 parameter	08B86DB8	0	Object_08A54104_1
 parameter	08B86DFC	0	Object_08A56884
 parameter	08B86E98	0	Object_08808D54
-parameter	08B86E98	1	u8
 parameter	08B86E98	2	Object_08808608
-parameter	08B86F3C	1	u8
 parameter	08B86FB0	0	Object_08808D54
-parameter	08B86FB0	1	u8
 parameter	08B8705C	0	Object_08808D54
-parameter	08B8705C	1	u8
 parameter	08B87108	0	Object_08808D54
-parameter	08B87108	1	u8
 parameter	08B87140	0	Object_08A52660
 parameter	08B87150	0	Object_08A52660
 parameter	08B8718C	0	Object_08A56884
@@ -93896,9 +93554,7 @@ parameter	08B87724	0	Object_08B87654
 parameter	08B87774	0	Object_08B87684
 parameter	08B877D4	0	Object_08A5D750
 parameter	08B8782C	0	Object_08808D54
-parameter	08B8782C	1	u8
 parameter	08B878E8	0	Object_08808D54
-parameter	08B878E8	1	u8
 parameter	08B87924	0	Object_08B87684
 parameter	08B87934	0	Object_08B87684
 parameter	08B87970	0	Object_08A41088
@@ -94345,9 +94001,7 @@ parameter	08B8C624	0	u32
 parameter	08B8C634	0	u32
 parameter	08B8C670	0	u32
 parameter	08B8C680	0	u32
-parameter	08B8C6BC	1	u8
 parameter	08B8C7DC	0	Object_08808D54
-parameter	08B8C838	1	u8
 parameter	08B8C838	2	Object_08B8C838_2
 parameter	08B8C838	3	Object_08B8C838_3
 parameter	08B8C838	4	Object_08B8C838_4
@@ -94391,9 +94045,7 @@ parameter	08B8D39C	0	Object_08B8D388
 parameter	08B8D3B4	0	u32
 parameter	08B8D3B4	1	Object_08838DA8
 parameter	08B8D470	0	Object_08808D54
-parameter	08B8D470	1	u8
 parameter	08B8D51C	0	Object_08808D54
-parameter	08B8D51C	1	u8
 parameter	08B8D558	0	u32
 parameter	08B8D568	0	u32
 parameter	08B8D578	0	Object_08B8D388
@@ -94403,7 +94055,6 @@ parameter	08B8D5C4	1	s8
 parameter	08B8D5D8	2	Object_08B8D5D8_2
 parameter	08B8D750	0	Object_08B8D750
 parameter	08B8D810	0	Object_08808D54
-parameter	08B8D810	1	u8
 parameter	08B8D810	2	Object_08808608
 parameter	08B8D8B4	0	u8
 parameter	08B8D8B4	1	Object_08B8D8B4_1
@@ -95888,7 +95539,6 @@ parameter	08BAC714	0	Object_08BAC46C
 parameter	08BAC714	1	Object_08BAC354_1
 parameter	08BAC714	3	Object_08BAC5AC_2
 parameter	08BAC9EC	1	Object_0889C2C0_2
-parameter	08BAC9EC	2	u8
 parameter	08BAC9EC	7	Object_08BAC9EC_7
 parameter	08BACAD4	0	Object_08909D98
 parameter	08BACAE8	0	Object_08BACAE8
@@ -96842,7 +96492,6 @@ parameter	08BC0554	0	Object_08BBD154
 parameter	08BC05FC	0	Object_08BBD210
 parameter	08BC06A8	0	Object_08BBD210
 parameter	08BC0808	1	Object_088D8B20_1
-parameter	08BC0808	2	u8
 parameter	08BC0808	3	Object_0889C2C0_5
 parameter	08BC0808	5	Object_08BC0808_5
 parameter	08BC08E4	0	Object_08BC08E4
@@ -97258,7 +96907,6 @@ parameter	08BCF958	0	Object_08BCF958
 parameter	08BCF958	1	Object_08BCF958_1
 parameter	08BCF958	2	Object_08BCF958_2
 parameter	08BCF9E4	1	Object_088D8B20_1
-parameter	08BCF9E4	2	u8
 parameter	08BCF9E4	3	Object_0889C2C0_5
 parameter	08BCF9E4	5	Object_08BCF9E4_5
 parameter	08BCFAC0	0	u32
@@ -97279,8 +96927,6 @@ parameter	08BD2378	0	Object_08BCF828
 parameter	08BD24AC	0	Object_08BCF828
 parameter	08BD25E4	0	Object_08BD25E4
 parameter	08BD25E4	1	Object_08898918_1
-parameter	08BD25E4	2	u8
-parameter	08BD25E4	3	u8
 parameter	08BD25E4	4	Object_08BD25E4_4
 parameter	08BD2A58	0	Object_08BD2A58
 parameter	08BD2A58	1	Object_08BD2A58_1
@@ -98141,9 +97787,7 @@ parameter	08BE5FD8	0	Object_08BE4CA4
 parameter	08BE6028	0	Object_08BE6028
 parameter	08BE6028	2	Object_08BE6028_2
 parameter	08BE6098	0	Object_08808D54
-parameter	08BE6098	1	u8
 parameter	08BE6154	0	Object_08808D54
-parameter	08BE6154	1	u8
 parameter	08BE6200	0	Object_0898D854
 parameter	08BE6200	1	Object_08BE6200_1
 parameter	08BE6244	0	Object_08BE6244
@@ -98349,23 +97993,14 @@ parameter	08BE9C90	3	Object_08BE9C90_3
 parameter	08BE9D90	0	Object_0896BF44
 parameter	08BE9EEC	1	Object_08808608
 parameter	08BE9F78	0	Object_08808D54
-parameter	08BE9F78	1	u8
 parameter	08BEA080	0	Object_08808D54
-parameter	08BEA080	1	u8
 parameter	08BEA080	2	Object_08BEA080_2
-parameter	08BEA0C8	1	u8
-parameter	08BEA244	1	u8
-parameter	08BEA3C0	1	u8
-parameter	08BEA53C	1	u8
 parameter	08BEA6B8	0	Object_08808D54
-parameter	08BEA6B8	1	u8
 parameter	08BEA7C0	0	Object_08808D54
-parameter	08BEA7C0	1	u8
 parameter	08BEA7C0	2	Object_08BEA7C0_2
 parameter	08BEA80C	0	u32
 parameter	08BEA81C	0	u32
 parameter	08BEA858	0	Object_08808D54
-parameter	08BEA858	1	u8
 parameter	08BEA858	2	Object_08BEA858_2
 parameter	08BEA858	3	Object_08BEA858_3
 parameter	08BEA858	4	Object_08BEA858_4
@@ -98373,15 +98008,12 @@ parameter	08BEA9D4	0	u32
 parameter	08BEA9E4	0	u32
 parameter	08BEAA20	0	Object_08BE8F40
 parameter	08BEAA30	0	Object_08BE8F40
-parameter	08BEAA6C	1	u8
 parameter	08BEABE8	0	Object_08BE8F40
 parameter	08BEABF8	0	Object_08BE8F40
 parameter	08BEAC34	0	u32
 parameter	08BEAC44	0	u32
 parameter	08BEAC80	0	Object_08808D54
-parameter	08BEAC80	1	u8
 parameter	08BEAD88	0	Object_08808D54
-parameter	08BEAD88	1	u8
 parameter	08BEAD88	2	Object_08BEAD88_2
 parameter	08BEADD0	0	u32
 parameter	08BEADE0	0	u32
@@ -98447,9 +98079,7 @@ parameter	08BECB24	2	Object_08BECB24_2
 parameter	08BECB24	4	Object_08BECB24_4
 parameter	08BECBFC	0	Object_08BECBFC
 parameter	08BECC54	0	Object_08808D54
-parameter	08BECC54	1	u8
 parameter	08BECD5C	0	Object_08808D54
-parameter	08BECD5C	1	u8
 parameter	08BECD5C	2	Object_08BECD5C_2
 parameter	08BECEAC	0	Object_08BECEAC
 parameter	08BECEAC	1	Object_08BE7828_1
@@ -98459,9 +98089,7 @@ parameter	08BECF40	1	Object_08BE5A78
 parameter	08BED1A8	0	u32
 parameter	08BED1B8	0	u32
 parameter	08BED1F4	0	Object_08808D54
-parameter	08BED1F4	1	u8
 parameter	08BED2FC	0	Object_08808D54
-parameter	08BED2FC	1	u8
 parameter	08BED2FC	2	Object_08BED2FC_2
 parameter	08BED344	0	u32
 parameter	08BED354	0	u32
@@ -98505,12 +98133,9 @@ parameter	08BEE07C	0	u32
 parameter	08BEE08C	0	u32
 parameter	08BEE09C	0	Object_08B8CB18
 parameter	08BEE158	0	Object_08BEE158
-parameter	08BEE27C	1	u8
 parameter	08BEE39C	0	Object_08808D54
 parameter	08BEE3F8	0	Object_08808D54
-parameter	08BEE3F8	1	u8
 parameter	08BEE500	0	Object_08808D54
-parameter	08BEE500	1	u8
 parameter	08BEE500	2	Object_08BEE500_2
 parameter	08BEE548	0	u32
 parameter	08BEE558	0	u32
@@ -98528,9 +98153,7 @@ parameter	08BEEA94	0	Object_08BEEA94
 parameter	08BEEAA0	0	Object_08BEEA94
 parameter	08BEEAA8	0	Object_08BEEA94
 parameter	08BEEB08	0	Object_08808D54
-parameter	08BEEB08	1	u8
 parameter	08BEEBB4	0	Object_08808D54
-parameter	08BEEBB4	1	u8
 parameter	08BEEBF0	0	Object_08BEEA94
 parameter	08BEEC00	0	Object_08BEEA94
 parameter	08BEEC3C	0	u8
@@ -98593,8 +98216,6 @@ parameter	08BEFE64	1	Object_08BEFE64_1
 parameter	08BEFEB0	0	Object_08BEFEB0
 parameter	08BEFEF8	0	u32
 parameter	08BEFF08	0	u32
-parameter	08BEFF44	1	u8
-parameter	08BF00C0	1	u8
 parameter	08BF023C	0	u32
 parameter	08BF024C	0	u32
 parameter	08BF0288	0	u32
@@ -98682,18 +98303,12 @@ parameter	08BF1B04	0	u32
 parameter	08BF1B14	0	u32
 parameter	08BF1B50	0	u32
 parameter	08BF1B60	0	u32
-parameter	08BF1B9C	1	u8
 parameter	08BF1CBC	0	Object_08808D54
-parameter	08BF1D18	1	u8
 parameter	08BF1E38	0	Object_08808D54
-parameter	08BF1E94	1	u8
 parameter	08BF1FB4	0	Object_08808D54
-parameter	08BF2010	1	u8
 parameter	08BF2130	0	Object_08808D54
 parameter	08BF218C	0	Object_08808D54
-parameter	08BF218C	1	u8
 parameter	08BF2294	0	Object_08808D54
-parameter	08BF2294	1	u8
 parameter	08BF2294	2	Object_08BF2294_2
 parameter	08BF22DC	0	Object_08BF22DC
 parameter	08BF22DC	2	Object_08BF22DC_2
@@ -98718,16 +98333,12 @@ parameter	08BF2F18	0	Object_08BF2F18
 parameter	08BF2FB0	0	u32
 parameter	08BF2FC0	0	u32
 parameter	08BF2FFC	0	Object_08808D54
-parameter	08BF2FFC	1	u8
 parameter	08BF3104	0	Object_08808D54
-parameter	08BF3104	1	u8
 parameter	08BF3104	2	Object_08BF3104_2
 parameter	08BF314C	0	u32
 parameter	08BF315C	0	u32
 parameter	08BF3198	0	Object_08808D54
-parameter	08BF3198	1	u8
 parameter	08BF32A0	0	Object_08808D54
-parameter	08BF32A0	1	u8
 parameter	08BF32A0	2	Object_08BF32A0_2
 parameter	08BF32E8	0	u32
 parameter	08BF32F8	0	u32
@@ -98754,7 +98365,6 @@ parameter	08BF3490	2	Object_08BF3490_2
 parameter	08BF34C0	0	Object_08BF2F18
 parameter	08BF3558	0	Object_08BF3558
 parameter	08BF35B0	0	Object_08BEB268
-parameter	08BF3848	1	u8
 parameter	08BF3968	0	Object_0899B224
 parameter	08BF3968	2	Object_08BF3968_2
 parameter	08BF3968	3	Object_08BF3968_3
@@ -98778,7 +98388,6 @@ parameter	08BF3C94	0	Object_08BF3AF8
 parameter	08BF3C94	2	Object_08BF3C94_2
 parameter	08BF3D60	0	Object_08BF3AF8
 parameter	08BF3E1C	0	Object_08BF3AF8
-parameter	08BF3EA4	1	u8
 parameter	08BF3EA4	2	Object_08BF3EA4_2
 parameter	08BF3EA4	3	Object_08BF3EA4_3
 parameter	08BF3EA4	4	Object_08BF3EA4_4
@@ -98795,7 +98404,6 @@ parameter	08BF40C0	2	Object_08BF40C0_2
 parameter	08BF4188	0	Object_08BF4188
 parameter	08BF41D0	0	Object_08BEB5E0
 parameter	08BF428C	0	Object_08BEE158
-parameter	08BF43B0	1	u8
 parameter	08BF44D0	0	Object_08808D54
 parameter	08BF452C	0	u32
 parameter	08BF453C	0	u32
@@ -98818,9 +98426,7 @@ parameter	08BF48E4	2	Object_08BF48E4_2
 parameter	08BF48E4	4	Object_08BF48E4_4
 parameter	08BF49C0	0	Object_08BF49C0
 parameter	08BF4A18	0	Object_08808D54
-parameter	08BF4A18	1	u8
 parameter	08BF4B20	0	Object_08808D54
-parameter	08BF4B20	1	u8
 parameter	08BF4B20	2	Object_08BF4B20_2
 parameter	08BF4C70	0	Object_08BECEAC
 parameter	08BF4C70	1	Object_08BE7828_1
@@ -98830,9 +98436,7 @@ parameter	08BF4CF0	1	Object_08BE5A78
 parameter	08BF4F38	0	u32
 parameter	08BF4F48	0	u32
 parameter	08BF4F84	0	Object_08808D54
-parameter	08BF4F84	1	u8
 parameter	08BF508C	0	Object_08808D54
-parameter	08BF508C	1	u8
 parameter	08BF508C	2	Object_08BF508C_2
 parameter	08BF50D4	0	u32
 parameter	08BF50E4	0	u32
@@ -98875,11 +98479,8 @@ parameter	08BF5C1C	1	Object_089A2FCC_1
 parameter	08BF5C88	0	Object_08BF5C88
 parameter	08BF5CD0	0	Object_08BF5C1C
 parameter	08BF5CE0	0	Object_08BF5C1C
-parameter	08BF5CF0	1	u8
 parameter	08BF5E10	0	Object_08808D54
-parameter	08BF5E6C	1	u8
 parameter	08BF5F8C	0	Object_08808D54
-parameter	08BF5FE8	1	u8
 parameter	08BF6108	0	Object_08808D54
 parameter	08BF6164	0	Object_0896BF44
 parameter	08BF6164	1	Object_08808608
@@ -98949,12 +98550,8 @@ parameter	08BF7D84	0	u32
 parameter	08BF7DC0	0	u32
 parameter	08BF7DD0	0	u32
 parameter	08BF7E0C	0	Object_08808D54
-parameter	08BF7E0C	1	u8
 parameter	08BF7F14	0	Object_08808D54
-parameter	08BF7F14	1	u8
 parameter	08BF7F14	2	Object_08BF7F14_2
-parameter	08BF7F60	1	u8
-parameter	08BF80DC	1	u8
 parameter	08BF8258	0	u32
 parameter	08BF8268	0	u32
 parameter	08BF82A4	0	u32
@@ -99110,14 +98707,8 @@ parameter	08BFAD48	0	u32
 parameter	08BFAD84	0	Object_08BFAD84
 parameter	08BFAE80	0	Object_08BFAE80
 parameter	08BFAE80	2	Object_08BFAE80_2
-parameter	08BFAF4C	1	u8
-parameter	08BFB0C8	1	u8
-parameter	08BFB244	1	u8
-parameter	08BFB3C0	1	u8
 parameter	08BFB53C	0	Object_08808D54
-parameter	08BFB53C	1	u8
 parameter	08BFB644	0	Object_08808D54
-parameter	08BFB644	1	u8
 parameter	08BFB644	2	Object_08BFB644_2
 parameter	08BFB68C	0	Object_088219F8
 parameter	08BFB68C	1	u8
@@ -99147,30 +98738,22 @@ parameter	08BFCA48	0	Object_08BEB268
 parameter	08BFCB14	0	u32
 parameter	08BFCB24	0	u32
 parameter	08BFCB60	0	Object_08808D54
-parameter	08BFCB60	1	u8
 parameter	08BFCC68	0	Object_08808D54
-parameter	08BFCC68	1	u8
 parameter	08BFCC68	2	Object_08BFCC68_2
 parameter	08BFCCB0	0	u32
 parameter	08BFCCC0	0	u32
 parameter	08BFCCFC	0	Object_08808D54
-parameter	08BFCCFC	1	u8
 parameter	08BFCE04	0	Object_08808D54
-parameter	08BFCE04	1	u8
 parameter	08BFCE04	2	Object_08BFCE04_2
 parameter	08BFCE4C	0	u32
 parameter	08BFCE5C	0	u32
 parameter	08BFCE98	0	Object_08808D54
-parameter	08BFCE98	1	u8
 parameter	08BFCFA0	0	Object_08808D54
-parameter	08BFCFA0	1	u8
 parameter	08BFCFA0	2	Object_08BFCFA0_2
 parameter	08BFCFE8	0	u32
 parameter	08BFCFF8	0	u32
 parameter	08BFD034	0	Object_08808D54
-parameter	08BFD034	1	u8
 parameter	08BFD13C	0	Object_08808D54
-parameter	08BFD13C	1	u8
 parameter	08BFD13C	2	Object_08BFD13C_2
 parameter	08BFD184	0	u32
 parameter	08BFD194	0	u32
@@ -99192,9 +98775,7 @@ parameter	08BFD428	0	Object_08BFD428
 parameter	08BFD430	0	Object_08BFD430
 parameter	08BFD4F8	0	Object_08BFD4F8
 parameter	08BFD550	0	Object_08808D54
-parameter	08BFD5E4	1	u8
 parameter	08BFD704	0	Object_08808D54
-parameter	08BFD760	1	u8
 parameter	08BFD760	2	Object_08BFD760_2
 parameter	08BFD760	3	Object_08BFD760_3
 parameter	08BFD760	4	Object_08BFD760_4
@@ -99227,14 +98808,10 @@ parameter	08BFE018	2	Object_08BFE018_2
 parameter	08BFE104	0	Object_08BFE104
 parameter	08BFE104	2	Object_08BFE104_2
 parameter	08BFE1E0	0	Object_08808D54
-parameter	08BFE1E0	1	u8
 parameter	08BFE2E8	0	Object_08808D54
-parameter	08BFE2E8	1	u8
 parameter	08BFE2E8	2	Object_08BFE2E8_2
 parameter	08BFE330	0	Object_08808D54
-parameter	08BFE330	1	u8
 parameter	08BFE438	0	Object_08808D54
-parameter	08BFE438	1	u8
 parameter	08BFE438	2	Object_08BFE438_2
 parameter	08BFE484	0	u32
 parameter	08BFE494	0	u32
@@ -99266,9 +98843,7 @@ parameter	08BFEBAC	1	Object_08B5F174
 parameter	08BFED5C	0	Object_08BFED5C
 parameter	08BFEDA4	0	Object_08BFEDA4
 parameter	08BFEDA4	1	Object_08BFEDA4_1
-parameter	08BFEE30	1	u8
 parameter	08BFEF50	0	Object_08808D54
-parameter	08BFEFAC	1	u8
 parameter	08BFEFAC	2	Object_08BFEFAC_2
 parameter	08BFEFAC	3	Object_08BFEFAC_3
 parameter	08BFEFAC	4	Object_08BFEFAC_4
@@ -99288,9 +98863,7 @@ parameter	08BFF7B8	2	Object_08BFF7B8_2
 parameter	08BFF8D4	0	u32
 parameter	08BFF8E4	0	u32
 parameter	08BFF920	0	Object_08808D54
-parameter	08BFF920	1	u8
 parameter	08BFFA28	0	Object_08808D54
-parameter	08BFFA28	1	u8
 parameter	08BFFA28	2	Object_08BFFA28_2
 parameter	08BFFA74	0	u32
 parameter	08BFFA84	0	u32
@@ -99314,9 +98887,7 @@ parameter	08BFFDE4	0	Object_08BFFDC0
 parameter	08BFFDE4	2	Object_08BFFDE4_2
 parameter	08BFFE28	0	Object_08B8C4A8
 parameter	08BFFEC0	0	Object_08BFFEC0
-parameter	08BFFF08	1	u8
 parameter	08C00028	0	Object_08808D54
-parameter	08C00084	1	u8
 parameter	08C001A4	0	Object_08808D54
 parameter	08C00200	0	u32
 parameter	08C00210	0	u32
@@ -99451,25 +99022,17 @@ parameter	08C02D28	0	u32
 parameter	08C02D38	0	u32
 parameter	08C02D74	0	u32
 parameter	08C02D84	0	u32
-parameter	08C02DC0	1	u8
 parameter	08C02EE0	0	Object_08808D54
-parameter	08C02F3C	1	u8
-parameter	08C030B8	1	u8
 parameter	08C03234	0	Object_08808D54
-parameter	08C03234	1	u8
 parameter	08C0333C	0	Object_08808D54
-parameter	08C0333C	1	u8
 parameter	08C0333C	2	Object_08C0333C_2
 parameter	08C03388	0	u32
 parameter	08C03398	0	u32
 parameter	08C033D4	0	Object_08808D54
-parameter	08C033D4	1	u8
 parameter	08C034DC	0	Object_08808D54
-parameter	08C034DC	1	u8
 parameter	08C034DC	2	Object_08C034DC_2
 parameter	08C035BC	0	u32
 parameter	08C035CC	0	u32
-parameter	08C03608	1	u8
 parameter	08C03784	0	u32
 parameter	08C03794	0	u32
 parameter	08C037D0	0	Object_08C037D0
@@ -99511,20 +99074,13 @@ parameter	08C0478C	0	u32
 parameter	08C047C8	0	u32
 parameter	08C047D8	0	u32
 parameter	08C04814	0	Object_08808D54
-parameter	08C04814	1	u8
 parameter	08C0491C	0	Object_08808D54
-parameter	08C0491C	1	u8
 parameter	08C0491C	2	Object_08C0491C_2
-parameter	08C04964	1	u8
-parameter	08C04AE0	1	u8
-parameter	08C04C5C	1	u8
 parameter	08C04C5C	2	Object_08C04C5C_2
 parameter	08C04C5C	3	Object_08C04C5C_3
 parameter	08C04C5C	4	Object_08C04C5C_4
-parameter	08C04DD8	1	u8
 parameter	08C04FEC	0	Object_08C04620
 parameter	08C04FFC	0	Object_08C04620
-parameter	08C05038	1	u8
 parameter	08C05038	2	Object_08C05038_2
 parameter	08C05038	3	Object_08C05038_3
 parameter	08C05038	4	Object_08C05038_4
@@ -99533,9 +99089,7 @@ parameter	08C051C4	0	u32
 parameter	08C05200	0	u32
 parameter	08C05210	0	u32
 parameter	08C0524C	0	Object_08808D54
-parameter	08C0524C	1	u8
 parameter	08C05354	0	Object_08808D54
-parameter	08C05354	1	u8
 parameter	08C05354	2	Object_08C05354_2
 parameter	08C0539C	0	u32
 parameter	08C053AC	0	u32
@@ -99582,18 +99136,13 @@ parameter	08C066F4	0	Object_08C066F4
 parameter	08C066F4	2	Object_08C066F4_2
 parameter	08C06928	0	Object_08C06928
 parameter	08C06970	0	Object_08808D54
-parameter	08C06970	1	u8
 parameter	08C06A78	0	Object_08808D54
-parameter	08C06A78	1	u8
 parameter	08C06A78	2	Object_08C06A78_2
-parameter	08C06AC0	1	u8
 parameter	08C06BE0	0	Object_08808D54
-parameter	08C06C3C	1	u8
 parameter	08C06C3C	2	Object_08C06C3C_2
 parameter	08C06C3C	3	Object_08C06C3C_3
 parameter	08C06C3C	4	Object_08C06C3C_4
 parameter	08C06D5C	0	Object_08808D54
-parameter	08C06DB8	1	u8
 parameter	08C06ED8	0	Object_08808D54
 parameter	08C06F34	0	u32
 parameter	08C06F44	0	u32
@@ -99629,19 +99178,14 @@ parameter	08C08078	0	Object_08BF282C
 parameter	08C0810C	0	Object_08C0810C
 parameter	08C0810C	1	Object_08C0810C_1
 parameter	08C08150	0	Object_08C08150
-parameter	08C08198	1	u8
 parameter	08C082B8	0	Object_08808D54
-parameter	08C08314	1	u8
 parameter	08C08314	2	Object_08C08314_2
 parameter	08C08314	3	Object_08C08314_3
 parameter	08C08314	4	Object_08C08314_4
 parameter	08C08434	0	Object_08808D54
-parameter	08C08490	1	u8
 parameter	08C085B0	0	Object_08808D54
 parameter	08C0860C	0	Object_08808D54
-parameter	08C0860C	1	u8
 parameter	08C08714	0	Object_08808D54
-parameter	08C08714	1	u8
 parameter	08C08714	2	Object_08C08714_2
 parameter	08C0875C	0	u32
 parameter	08C0876C	0	u32
@@ -99712,9 +99256,6 @@ parameter	08C09730	0	Object_08C09730
 parameter	08C09864	0	Object_08C09864
 parameter	08C098AC	0	Object_08C09730
 parameter	08C098BC	0	Object_08C09730
-parameter	08C09964	1	u8
-parameter	08C09AE0	1	u8
-parameter	08C09C5C	1	u8
 parameter	08C09DD8	0	u32
 parameter	08C09DE8	0	u32
 parameter	08C09E24	0	u32
@@ -99724,9 +99265,7 @@ parameter	08C09E80	0	u32
 parameter	08C09EBC	0	u32
 parameter	08C09ECC	0	u32
 parameter	08C09F08	0	Object_08808D54
-parameter	08C09F08	1	u8
 parameter	08C0A010	0	Object_08808D54
-parameter	08C0A010	1	u8
 parameter	08C0A010	2	Object_08C0A010_2
 parameter	08C0A058	0	Object_08BF282C
 parameter	08C0A0EC	0	Object_08B8CCF8
@@ -99795,8 +99334,6 @@ parameter	08C0B5A0	0	Object_08BEB08C
 parameter	08C0B5AC	0	Object_08BEB08C
 parameter	08C0B5DC	0	Object_08B8C4A8
 parameter	08C0B674	0	Object_08C0B674
-parameter	08C0B6BC	1	u8
-parameter	08C0B838	1	u8
 parameter	08C0B9B4	0	u32
 parameter	08C0B9C4	0	u32
 parameter	08C0BA00	0	Object_08BEB08C
@@ -99811,11 +99348,9 @@ parameter	08C0BECC	1	Object_08C0BECC_1
 parameter	08C0C098	0	Object_08BEB08C
 parameter	08C0C0A8	0	Object_08BEB08C
 parameter	08C0C0E4	0	Object_08808D54
-parameter	08C0C0E4	1	u8
 parameter	08C0C0E4	2	Object_08C0C0E4_2
 parameter	08C0C0E4	4	Object_08C0C0E4_4
 parameter	08C0C1EC	0	Object_08808D54
-parameter	08C0C1EC	1	u8
 parameter	08C0C1EC	3	Object_08C0C1EC_3
 parameter	08C0C238	0	u32
 parameter	08C0C248	0	u32
@@ -99839,18 +99374,14 @@ parameter	08C0C518	2	Object_08C0C518_2
 parameter	08C0C518	4	Object_08C0C518_4
 parameter	08C0C5F8	0	Object_08C0C5F8
 parameter	08C0C650	0	Object_08808D54
-parameter	08C0C650	1	u8
 parameter	08C0C758	0	Object_08808D54
-parameter	08C0C758	1	u8
 parameter	08C0C758	2	Object_08C0C758_2
 parameter	08C0C8A8	0	Object_08C0C3EC
 parameter	08C0C8B8	0	Object_08C0C3EC
 parameter	08C0C8F4	0	Object_08808D54
-parameter	08C0C8F4	1	u8
 parameter	08C0C8F4	2	Object_08C0C8F4_2
 parameter	08C0C8F4	3	Object_08C0C8F4_3
 parameter	08C0C9FC	0	Object_08808D54
-parameter	08C0C9FC	1	u8
 parameter	08C0C9FC	2	Object_08C0C9FC_2
 parameter	08C0CA44	0	u32
 parameter	08C0CA54	0	u32
@@ -99945,7 +99476,6 @@ parameter	08C0EF64	0	Object_08C0ECAC
 parameter	08C0EF64	2	Object_08C0ECD0_2
 parameter	08C0F02C	0	Object_08C0F02C
 parameter	08C0F10C	0	Object_08BEB268
-parameter	08C0F31C	1	u8
 parameter	08C0F43C	0	Object_08808D54
 parameter	08C0F498	0	u32
 parameter	08C0F4A8	0	u32
@@ -99960,7 +99490,6 @@ parameter	08C0F718	0	Object_08C0F718
 parameter	08C0F718	2	Object_08C0F718_2
 parameter	08C0F7E8	0	Object_08BEAF2C
 parameter	08C0F87C	1	Object_08BEB9E4_1
-parameter	08C0F928	1	u8
 parameter	08C0FA48	0	Object_08808D54
 parameter	08C0FAA4	0	u32
 parameter	08C0FAB4	0	u32
@@ -99970,16 +99499,12 @@ parameter	08C0FC84	2	Object_08C0FC84_2
 parameter	08C0FDB0	0	u32
 parameter	08C0FDC0	0	u32
 parameter	08C0FDFC	0	Object_08808D54
-parameter	08C0FDFC	1	u8
 parameter	08C0FF04	0	Object_08808D54
-parameter	08C0FF04	1	u8
 parameter	08C0FF04	2	Object_08C0FF04_2
 parameter	08C0FF4C	0	u32
 parameter	08C0FF5C	0	u32
 parameter	08C0FF98	0	Object_08808D54
-parameter	08C0FF98	1	u8
 parameter	08C100A0	0	Object_08808D54
-parameter	08C100A0	1	u8
 parameter	08C100A0	2	Object_08C100A0_2
 parameter	08C100F8	0	Object_08C100F8
 parameter	08C10100	0	Object_08C10100
@@ -99998,7 +99523,6 @@ parameter	08C10228	0	Object_08C10228
 parameter	08C10238	0	Object_08C10238
 parameter	08C1024C	0	Object_08C1024C
 parameter	08C10260	0	Object_08C10260
-parameter	08C102A8	1	u8
 parameter	08C103C8	0	Object_08808D54
 parameter	08C10424	0	Object_08B8CCF8
 parameter	08C10578	0	Object_08B8CCF8
@@ -100007,9 +99531,7 @@ parameter	08C10644	1	Object_08C10644_1
 parameter	08C10788	0	u32
 parameter	08C10798	0	u32
 parameter	08C107D4	0	Object_08808D54
-parameter	08C107D4	1	u8
 parameter	08C108DC	0	Object_08808D54
-parameter	08C108DC	1	u8
 parameter	08C108DC	2	Object_08C108DC_2
 parameter	08C10928	0	u32
 parameter	08C10938	0	u32
@@ -100029,9 +99551,7 @@ parameter	08C10B60	2	Object_08C10B60_2
 parameter	08C10B60	4	Object_08C10B60_4
 parameter	08C10C38	0	Object_08C10C38
 parameter	08C10C90	0	Object_08808D54
-parameter	08C10C90	1	u8
 parameter	08C10D98	0	Object_08808D54
-parameter	08C10D98	1	u8
 parameter	08C10D98	2	Object_08C10D98_2
 parameter	08C10EE8	0	Object_08C10EE8
 parameter	08C10EE8	1	Object_089F7908
@@ -100039,9 +99559,7 @@ parameter	08C10EE8	2	Object_08C10EE8_2
 parameter	08C10FE4	0	u32
 parameter	08C10FF4	0	u32
 parameter	08C11030	0	Object_08808D54
-parameter	08C11030	1	u8
 parameter	08C11138	0	Object_08808D54
-parameter	08C11138	1	u8
 parameter	08C11138	2	Object_08C11138_2
 parameter	08C11180	0	u32
 parameter	08C11190	0	u32
@@ -100090,12 +99608,9 @@ parameter	08C12584	1	Object_08C12584_1
 parameter	08C125E0	0	Object_08C125E0
 parameter	08C12628	0	u32
 parameter	08C12638	0	u32
-parameter	08C12674	1	u8
 parameter	08C12794	0	Object_08808D54
 parameter	08C127F0	0	Object_08808D54
-parameter	08C127F0	1	u8
 parameter	08C12910	0	Object_08808D54
-parameter	08C1296C	1	u8
 parameter	08C12A8C	0	Object_08808D54
 parameter	08C12AF8	0	u32
 parameter	08C12B08	0	u32
@@ -100142,19 +99657,13 @@ parameter	08C13EC0	2	Object_08C13EC0_2
 parameter	08C14014	0	Object_08BEB268
 parameter	08C14168	0	Object_08B8CCF8
 parameter	08C14234	0	Object_08808D54
-parameter	08C14234	1	u8
 parameter	08C1433C	0	Object_08808D54
-parameter	08C1433C	1	u8
 parameter	08C1433C	2	Object_08C1433C_2
 parameter	08C14388	0	Object_08808D54
-parameter	08C14388	1	u8
 parameter	08C14490	0	Object_08808D54
-parameter	08C14490	1	u8
 parameter	08C14490	2	Object_08C14490_2
 parameter	08C144DC	0	Object_08808D54
-parameter	08C144DC	1	u8
 parameter	08C145E4	0	Object_08808D54
-parameter	08C145E4	1	u8
 parameter	08C145E4	2	Object_08C145E4_2
 parameter	08C14630	0	u32
 parameter	08C14640	0	u32
@@ -100184,13 +99693,8 @@ parameter	08C14AA0	0	u32
 parameter	08C14ADC	0	u32
 parameter	08C14AEC	0	u32
 parameter	08C14B28	0	Object_08808D54
-parameter	08C14B28	1	u8
-parameter	08C14CA4	1	u8
-parameter	08C14E20	1	u8
 parameter	08C14F9C	0	Object_08808D54
-parameter	08C14F9C	1	u8
 parameter	08C150A4	0	Object_08808D54
-parameter	08C150A4	1	u8
 parameter	08C150A4	2	Object_08C150A4_2
 parameter	08C150EC	0	Object_08C1486C
 parameter	08C151A8	0	Object_08C1486C
@@ -100207,11 +99711,9 @@ parameter	08C159E4	1	Object_08C159E4_1
 parameter	08C15B1C	0	Object_08C1486C
 parameter	08C15B2C	0	Object_08C1486C
 parameter	08C15B68	0	Object_08808D54
-parameter	08C15B68	1	u8
 parameter	08C15B68	2	Object_08C15B68_2
 parameter	08C15B68	4	Object_08C15B68_4
 parameter	08C15C70	0	Object_08808D54
-parameter	08C15C70	1	u8
 parameter	08C15C70	3	Object_08C15C70_3
 parameter	08C15CBC	0	u32
 parameter	08C15CCC	0	u32
@@ -100317,7 +99819,6 @@ parameter	08C1926C	0	Object_08C1926C
 parameter	08C1926C	1	Object_08A1CB1C
 parameter	08C19328	0	Object_08C1926C
 parameter	08C19338	0	Object_08C1926C
-parameter	08C19348	0	u8
 parameter	08C193EC	0	Object_08C193EC
 parameter	08C19420	0	u32
 parameter	08C19430	0	u32
@@ -100517,6 +100018,7 @@ parameter	08C1C790	0	Object_08808D54
 parameter	08C1C854	0	Object_08808D54
 parameter	08C1C854	2	Object_08C1C854_2
 parameter	08C1C89C	0	Object_08C1C89C
+parameter	08C1C89C	2	u8
 parameter	08C1C8F0	1	u8
 parameter	08C1C8F0	2	Object_08C1C8F0_2
 parameter	08C1CA2C	1	Object_08C1CA2C_1
@@ -100570,7 +100072,6 @@ parameter	08C1DA98	0	Object_08C1DA98
 parameter	08C1DA98	2	Object_08808608
 parameter	08C1DB0C	0	Object_08C1D0C8
 parameter	08C1DB44	0	Object_08C1D0C8
-parameter	08C1DB8C	1	u8
 parameter	08C1DCAC	0	Object_08808D54
 parameter	08C1DD08	0	Object_08C1D198
 parameter	08C1DD4C	0	Object_08C1D198
@@ -100598,9 +100099,7 @@ parameter	08C1E150	2	Object_08C1E150_2
 parameter	08C1E21C	0	u32
 parameter	08C1E22C	0	u32
 parameter	08C1E268	0	Object_08808D54
-parameter	08C1E268	1	u8
 parameter	08C1E370	0	Object_08808D54
-parameter	08C1E370	1	u8
 parameter	08C1E370	2	Object_08C1E370_2
 parameter	08C1E3B8	0	u32
 parameter	08C1E3C8	0	u32
@@ -100626,7 +100125,6 @@ parameter	08C1E78C	0	Object_08C1E78C
 parameter	08C1E858	0	Object_08C05BCC
 parameter	08C1E858	1	Object_08C1E858_1
 parameter	08C1E914	0	Object_08C1E914
-parameter	08C1E9A0	1	u8
 parameter	08C1EAC0	0	Object_08808D54
 parameter	08C1EB1C	0	Object_08C1E594
 parameter	08C1EB60	0	Object_08C1E594
@@ -100933,12 +100431,12 @@ parameter	08C244F8	0	Object_08AAFBB8
 parameter	08C24500	0	Object_08AAFBB8
 parameter	08C24530	0	Object_08C24530
 parameter	08C24530	1	u8
-parameter	08C24530	2	s8
 parameter	08C245C0	0	Object_08AB133C
 parameter	08C245F0	0	Object_08AAFBB8
 parameter	08C24620	0	Object_08C1F0C4
 parameter	08C246E4	0	Object_08C246E4
 parameter	08C246E4	1	u8
+parameter	08C246E4	2	u8
 parameter	08C24790	0	Object_08AAFBB8
 parameter	08C24790	1	Object_08C24790_1
 parameter	08C247E4	0	Object_08AB133C
@@ -101039,9 +100537,7 @@ parameter	08C26328	4	Object_08C26328_4
 parameter	08C26414	2	u32
 parameter	08C26414	4	Object_08C26414_4
 parameter	08C264F4	0	Object_08808D54
-parameter	08C264F4	1	u8
 parameter	08C265FC	0	Object_08808D54
-parameter	08C265FC	1	u8
 parameter	08C265FC	2	Object_08C265FC_2
 parameter	08C26644	0	Object_08C154EC
 parameter	08C2671C	0	Object_08C2671C
@@ -101059,72 +100555,52 @@ parameter	08C26B8C	2	u32
 parameter	08C26C88	0	u32
 parameter	08C26C98	0	u32
 parameter	08C26CD4	0	Object_08808D54
-parameter	08C26CD4	1	u8
 parameter	08C26DDC	0	Object_08808D54
-parameter	08C26DDC	1	u8
 parameter	08C26DDC	2	Object_08C26DDC_2
 parameter	08C26E24	0	u32
 parameter	08C26E34	0	u32
 parameter	08C26E70	0	Object_08808D54
-parameter	08C26E70	1	u8
 parameter	08C26F78	0	Object_08808D54
-parameter	08C26F78	1	u8
 parameter	08C26F78	2	Object_08C26F78_2
 parameter	08C26FC0	0	u32
 parameter	08C26FD0	0	u32
 parameter	08C2700C	0	Object_08808D54
-parameter	08C2700C	1	u8
 parameter	08C27114	0	Object_08808D54
-parameter	08C27114	1	u8
 parameter	08C27114	2	Object_08C27114_2
 parameter	08C2715C	0	u32
 parameter	08C2716C	0	u32
 parameter	08C271A8	0	Object_08808D54
-parameter	08C271A8	1	u8
 parameter	08C272B0	0	Object_08808D54
-parameter	08C272B0	1	u8
 parameter	08C272B0	2	Object_08C272B0_2
 parameter	08C272F8	0	u32
 parameter	08C27308	0	u32
 parameter	08C27344	0	Object_08808D54
-parameter	08C27344	1	u8
 parameter	08C2744C	0	Object_08808D54
-parameter	08C2744C	1	u8
 parameter	08C2744C	2	Object_08C2744C_2
 parameter	08C27494	0	u32
 parameter	08C274A4	0	u32
 parameter	08C274E0	0	Object_08808D54
-parameter	08C274E0	1	u8
 parameter	08C275E8	0	Object_08808D54
-parameter	08C275E8	1	u8
 parameter	08C275E8	2	Object_08C275E8_2
 parameter	08C27630	0	u32
 parameter	08C27640	0	u32
 parameter	08C2767C	0	Object_08808D54
-parameter	08C2767C	1	u8
 parameter	08C27784	0	Object_08808D54
-parameter	08C27784	1	u8
 parameter	08C27784	2	Object_08C27784_2
 parameter	08C277CC	0	u32
 parameter	08C277DC	0	u32
 parameter	08C27818	0	Object_08808D54
-parameter	08C27818	1	u8
 parameter	08C27920	0	Object_08808D54
-parameter	08C27920	1	u8
 parameter	08C27920	2	Object_08C27920_2
 parameter	08C27968	0	u32
 parameter	08C27978	0	u32
 parameter	08C279B4	0	Object_08808D54
-parameter	08C279B4	1	u8
 parameter	08C27ABC	0	Object_08808D54
-parameter	08C27ABC	1	u8
 parameter	08C27ABC	2	Object_08C27ABC_2
 parameter	08C27B04	0	u32
 parameter	08C27B14	0	u32
 parameter	08C27B50	0	Object_08808D54
-parameter	08C27B50	1	u8
 parameter	08C27C58	0	Object_08808D54
-parameter	08C27C58	1	u8
 parameter	08C27C58	2	Object_08C27C58_2
 parameter	08C27CA0	0	u32
 parameter	08C27CB0	0	u32
@@ -101205,7 +100681,6 @@ parameter	08C29D7C	0	Object_08C29D7C
 parameter	08C29D7C	1	Object_08C29D7C_1
 parameter	08C29E44	1	Object_08C039F0_1
 parameter	08C29EE4	0	Object_08808D54
-parameter	08C29EE4	1	u8
 parameter	08C29EE4	2	Object_08C29EE4_2
 parameter	08C29EE4	3	Object_08C29EE4_3
 parameter	08C29EE4	4	Object_08C29EE4_4
@@ -101331,7 +100806,6 @@ parameter	08C2C8D0	0	Object_08C2C8D0
 parameter	08C2C8EC	0	Object_08C2C8EC
 parameter	08C2C8F8	0	Object_08C2C8EC
 parameter	08C2CA00	0	Object_08C2CA00
-parameter	08C2CA48	1	u8
 parameter	08C2CB68	0	Object_08808D54
 parameter	08C2CBC4	0	Object_08C2CBC4
 parameter	08C2CBC4	2	Object_08C2CBC4_2
@@ -101350,18 +100824,14 @@ parameter	08C2D1E8	2	Object_08C2D1E8_2
 parameter	08C2D230	0	Object_08C2C8EC
 parameter	08C2D240	0	Object_08C2C8EC
 parameter	08C2D27C	0	Object_08808D54
-parameter	08C2D27C	1	u8
 parameter	08C2D27C	2	Object_08C2D27C_2
 parameter	08C2D27C	3	Object_08C2D27C_3
 parameter	08C2D384	0	Object_08808D54
-parameter	08C2D384	1	u8
 parameter	08C2D384	2	Object_08C2D384_2
 parameter	08C2D3CC	0	u32
 parameter	08C2D3DC	0	u32
 parameter	08C2D418	0	Object_08808D54
-parameter	08C2D418	1	u8
 parameter	08C2D520	0	Object_08808D54
-parameter	08C2D520	1	u8
 parameter	08C2D520	2	Object_08C2D520_2
 parameter	08C2D57C	0	Object_08C1F0C4
 parameter	08C2D640	0	u32
@@ -101459,9 +100929,7 @@ parameter	08C2F2E4	2	Object_08808608
 parameter	08C2F364	0	u32
 parameter	08C2F374	0	u32
 parameter	08C2F3B0	0	Object_08808D54
-parameter	08C2F3B0	1	u8
 parameter	08C2F4B8	0	Object_08808D54
-parameter	08C2F4B8	1	u8
 parameter	08C2F4B8	2	Object_08C2F4B8_2
 parameter	08C2F500	0	u32
 parameter	08C2F510	0	u32
@@ -101471,18 +100939,14 @@ parameter	08C2F610	2	Object_08C2F610_2
 parameter	08C2F658	0	Object_08C154EC
 parameter	08C2F668	0	Object_08C154EC
 parameter	08C2F6A4	0	Object_08808D54
-parameter	08C2F6A4	1	u8
 parameter	08C2F6A4	2	Object_08C2F6A4_2
 parameter	08C2F6A4	3	Object_08C2F6A4_3
 parameter	08C2F7AC	0	Object_08808D54
-parameter	08C2F7AC	1	u8
 parameter	08C2F7AC	2	Object_08C2F7AC_2
 parameter	08C2F7F4	0	u32
 parameter	08C2F804	0	u32
 parameter	08C2F840	0	Object_08808D54
-parameter	08C2F840	1	u8
 parameter	08C2F948	0	Object_08808D54
-parameter	08C2F948	1	u8
 parameter	08C2F948	2	Object_08C2F948_2
 parameter	08C2F990	0	Object_08A9CEFC
 parameter	08C2F99C	0	Object_08A9CEFC
@@ -101528,7 +100992,6 @@ parameter	08C30534	0	Object_08AABD2C
 parameter	08C30540	0	Object_08AABD2C
 parameter	08C3055C	0	Object_08808D54
 parameter	08C3062C	0	Object_08808D54
-parameter	08C3062C	1	u8
 parameter	08C306D0	0	Object_08AABD2C
 parameter	08C3070C	0	Object_08AAC6BC
 parameter	08C3071C	0	Object_08AAC6BC
@@ -101539,7 +101002,6 @@ parameter	08C307B4	0	Object_08C307B4
 parameter	08C307C0	0	Object_08C307B4
 parameter	08C307C8	0	Object_08C307B4
 parameter	08C307DC	0	Object_08A8220C
-parameter	08C307DC	1	u8
 parameter	08C30888	0	Object_08C307B4
 parameter	08C30898	0	Object_08C307B4
 parameter	08C308D4	0	u8
@@ -101886,12 +101348,10 @@ parameter	08C36C6C	1	Object_08C36C6C_1
 parameter	08C36C98	0	Object_08C36C98
 parameter	08C36CE0	0	Object_08C36CE0
 parameter	08C36CE0	1	Object_08808608
-parameter	08C36CE8	1	u8
 parameter	08C36CE8	2	Object_08C36CE8_2
 parameter	08C36CE8	3	Object_08C36CE8_3
 parameter	08C36CE8	4	Object_08C36CE8_4
 parameter	08C36E08	0	Object_08808D54
-parameter	08C36E64	1	u8
 parameter	08C36F84	0	Object_08808D54
 parameter	08C36FE0	0	u32
 parameter	08C36FF0	0	u32
@@ -101958,88 +101418,64 @@ parameter	08C386F0	0	Object_08C2CDC4
 parameter	08C387A8	0	u32
 parameter	08C387B8	0	u32
 parameter	08C387F4	0	Object_08808D54
-parameter	08C387F4	1	u8
 parameter	08C388FC	0	Object_08808D54
-parameter	08C388FC	1	u8
 parameter	08C388FC	2	Object_08C388FC_2
 parameter	08C38944	0	u32
 parameter	08C38954	0	u32
 parameter	08C38990	0	Object_08808D54
-parameter	08C38990	1	u8
 parameter	08C38A98	0	Object_08808D54
-parameter	08C38A98	1	u8
 parameter	08C38A98	2	Object_08C38A98_2
 parameter	08C38AE0	0	Object_08C37DC4
 parameter	08C38AF0	0	Object_08C37DC4
 parameter	08C38B2C	0	Object_08808D54
-parameter	08C38B2C	1	u8
 parameter	08C38B2C	2	Object_08C38B2C_2
 parameter	08C38B2C	3	Object_08C38B2C_3
 parameter	08C38C34	0	Object_08808D54
-parameter	08C38C34	1	u8
 parameter	08C38C34	2	Object_08C38C34_2
 parameter	08C38C7C	0	u32
 parameter	08C38C8C	0	u32
 parameter	08C38CC8	0	Object_08808D54
-parameter	08C38CC8	1	u8
 parameter	08C38DD0	0	Object_08808D54
-parameter	08C38DD0	1	u8
 parameter	08C38DD0	2	Object_08C38DD0_2
 parameter	08C38E18	0	u32
 parameter	08C38E28	0	u32
 parameter	08C38E64	0	Object_08808D54
-parameter	08C38E64	1	u8
 parameter	08C38F6C	0	Object_08808D54
-parameter	08C38F6C	1	u8
 parameter	08C38F6C	2	Object_08C38F6C_2
 parameter	08C38FB4	0	u32
 parameter	08C38FC4	0	u32
 parameter	08C39000	0	Object_08808D54
-parameter	08C39000	1	u8
 parameter	08C39108	0	Object_08808D54
-parameter	08C39108	1	u8
 parameter	08C39108	2	Object_08C39108_2
 parameter	08C39150	0	u32
 parameter	08C39160	0	u32
 parameter	08C3919C	0	Object_08808D54
-parameter	08C3919C	1	u8
 parameter	08C392A4	0	Object_08808D54
-parameter	08C392A4	1	u8
 parameter	08C392A4	2	Object_08C392A4_2
 parameter	08C392EC	0	u32
 parameter	08C392FC	0	u32
 parameter	08C39338	0	Object_08808D54
-parameter	08C39338	1	u8
 parameter	08C39440	0	Object_08808D54
-parameter	08C39440	1	u8
 parameter	08C39440	2	Object_08C39440_2
 parameter	08C39488	0	u32
 parameter	08C39498	0	u32
 parameter	08C394D4	0	Object_08808D54
-parameter	08C394D4	1	u8
 parameter	08C395DC	0	Object_08808D54
-parameter	08C395DC	1	u8
 parameter	08C395DC	2	Object_08C395DC_2
 parameter	08C39624	0	u32
 parameter	08C39634	0	u32
 parameter	08C39670	0	Object_08808D54
-parameter	08C39670	1	u8
 parameter	08C39778	0	Object_08808D54
-parameter	08C39778	1	u8
 parameter	08C39778	2	Object_08C39778_2
 parameter	08C397C0	0	u32
 parameter	08C397D0	0	u32
 parameter	08C3980C	0	Object_08808D54
-parameter	08C3980C	1	u8
 parameter	08C39914	0	Object_08808D54
-parameter	08C39914	1	u8
 parameter	08C39914	2	Object_08C39914_2
 parameter	08C3995C	0	u32
 parameter	08C3996C	0	u32
 parameter	08C399A8	0	Object_08808D54
-parameter	08C399A8	1	u8
 parameter	08C39AB0	0	Object_08808D54
-parameter	08C39AB0	1	u8
 parameter	08C39AB0	2	Object_08C39AB0_2
 parameter	08C39B30	0	Object_08AB5F38
 parameter	08C39BB4	0	Object_08AB5F54
@@ -102066,79 +101502,57 @@ parameter	08C3A810	2	Object_08C3A810_2
 parameter	08C3A8DC	0	u32
 parameter	08C3A8EC	0	u32
 parameter	08C3A928	0	Object_08808D54
-parameter	08C3A928	1	u8
 parameter	08C3AA30	0	Object_08808D54
-parameter	08C3AA30	1	u8
 parameter	08C3AA30	2	Object_08C3AA30_2
 parameter	08C3AA78	0	u32
 parameter	08C3AA88	0	u32
 parameter	08C3AAC4	0	Object_08808D54
-parameter	08C3AAC4	1	u8
 parameter	08C3ABCC	0	Object_08808D54
-parameter	08C3ABCC	1	u8
 parameter	08C3ABCC	2	Object_08C3ABCC_2
 parameter	08C3AC14	0	u32
 parameter	08C3AC24	0	u32
 parameter	08C3AC60	0	Object_08808D54
-parameter	08C3AC60	1	u8
 parameter	08C3AD68	0	Object_08808D54
-parameter	08C3AD68	1	u8
 parameter	08C3AD68	2	Object_08C3AD68_2
 parameter	08C3ADB0	0	u32
 parameter	08C3ADC0	0	u32
 parameter	08C3ADFC	0	Object_08808D54
-parameter	08C3ADFC	1	u8
 parameter	08C3AF04	0	Object_08808D54
-parameter	08C3AF04	1	u8
 parameter	08C3AF04	2	Object_08C3AF04_2
 parameter	08C3AF4C	0	u32
 parameter	08C3AF5C	0	u32
 parameter	08C3AF98	0	Object_08808D54
-parameter	08C3AF98	1	u8
 parameter	08C3B0A0	0	Object_08808D54
-parameter	08C3B0A0	1	u8
 parameter	08C3B0A0	2	Object_08C3B0A0_2
 parameter	08C3B0E8	0	u32
 parameter	08C3B0F8	0	u32
 parameter	08C3B134	0	Object_08808D54
-parameter	08C3B134	1	u8
 parameter	08C3B23C	0	Object_08808D54
-parameter	08C3B23C	1	u8
 parameter	08C3B23C	2	Object_08C3B23C_2
 parameter	08C3B284	0	u32
 parameter	08C3B294	0	u32
 parameter	08C3B2D0	0	Object_08808D54
-parameter	08C3B2D0	1	u8
 parameter	08C3B3D8	0	Object_08808D54
-parameter	08C3B3D8	1	u8
 parameter	08C3B3D8	2	Object_08C3B3D8_2
 parameter	08C3B420	0	u32
 parameter	08C3B430	0	u32
 parameter	08C3B46C	0	Object_08808D54
-parameter	08C3B46C	1	u8
 parameter	08C3B574	0	Object_08808D54
-parameter	08C3B574	1	u8
 parameter	08C3B574	2	Object_08C3B574_2
 parameter	08C3B5BC	0	u32
 parameter	08C3B5CC	0	u32
 parameter	08C3B608	0	Object_08808D54
-parameter	08C3B608	1	u8
 parameter	08C3B710	0	Object_08808D54
-parameter	08C3B710	1	u8
 parameter	08C3B710	2	Object_08C3B710_2
 parameter	08C3B758	0	u32
 parameter	08C3B768	0	u32
 parameter	08C3B7A4	0	Object_08808D54
-parameter	08C3B7A4	1	u8
 parameter	08C3B8AC	0	Object_08808D54
-parameter	08C3B8AC	1	u8
 parameter	08C3B8AC	2	Object_08C3B8AC_2
 parameter	08C3B8F4	0	u32
 parameter	08C3B904	0	u32
 parameter	08C3B940	0	Object_08808D54
-parameter	08C3B940	1	u8
 parameter	08C3BA48	0	Object_08808D54
-parameter	08C3BA48	1	u8
 parameter	08C3BA48	2	Object_08C3BA48_2
 parameter	08C3BA90	0	Object_08AB7190
 parameter	08C3BA9C	0	Object_08AB7190
@@ -103628,9 +103042,7 @@ parameter	08C5DC28	1	Object_08C5A260
 parameter	08C5DC90	0	Object_08B610C0
 parameter	08C5DC90	1	Object_08C5A260
 parameter	08C5DCF8	0	Object_08B610C0
-parameter	08C5DCF8	2	u8
 parameter	08C5DDD8	0	Object_08B610C0
-parameter	08C5DDD8	2	u8
 parameter	08C5DEB8	0	Object_08C5A260
 parameter	08C5DF90	0	Object_08C5A260
 parameter	08C5E068	0	Object_08C5A310
@@ -103906,8 +103318,6 @@ parameter	08C7240C	0	u32
 parameter	08C72614	0	u32
 parameter	08C728CC	0	u32
 parameter	08C728CC	1	u8
-parameter	08C72BD4	1	u8
-parameter	08C72BDC	1	u8
 parameter	08C72BE4	0	Object_08C5457C
 parameter	08C72BF8	0	Object_08C5457C
 parameter	08C72C0C	0	Object_08C5457C
@@ -104010,7 +103420,6 @@ parameter	08C73BF4	1	Object_08C73BF4_1
 parameter	08C73C00	0	Object_08C73C00
 parameter	08C73C00	1	u8
 parameter	08C73C98	1	Object_08C73C98_1
-parameter	08C73CA4	1	u8
 parameter	08C73CF4	1	Object_08838DA8_1
 parameter	08C73D44	1	u8
 parameter	08C73D94	1	u8
@@ -104092,8 +103501,6 @@ parameter	08C75770	0	Object_08C75770
 parameter	08C757D8	0	Object_08C757D8
 parameter	08C75840	0	Object_08C75840
 parameter	08C758FC	0	Object_08C758FC
-parameter	08C75C14	1	u8
-parameter	08C75C54	1	u8
 parameter	08C75C94	0	Object_08C75C94
 parameter	08C75C94	1	Object_08C75C94_1
 parameter	08C75D90	0	Object_08C75D90
@@ -104104,23 +103511,15 @@ parameter	08C75EFC	1	Object_08C75EFC_1
 parameter	08C75FF8	0	Object_08C75FF8
 parameter	08C75FF8	3	u8
 parameter	08C76214	0	Object_08C76214
-parameter	08C76214	3	u8
 parameter	08C76228	0	Object_08C76228
-parameter	08C76228	3	u8
 parameter	08C7623C	0	Object_08C7623C
-parameter	08C7623C	3	u8
 parameter	08C76250	0	Object_08C76250
-parameter	08C76250	3	u8
 parameter	08C76264	0	Object_08C76264
-parameter	08C76264	3	u8
-parameter	08C76274	3	u8
 parameter	08C7631C	3	Object_08C7631C_3
 parameter	08C76328	0	Object_08C76328
 parameter	08C76328	3	Object_08C76328_3
 parameter	08C76340	0	u32
-parameter	08C76340	3	u8
 parameter	08C763A4	0	u32
-parameter	08C763A4	1	u8
 parameter	08C763A4	2	u32
 parameter	08C76488	0	u32
 parameter	08C76488	2	u32
@@ -104367,6 +103766,7 @@ any	0885C228	1
 any	0885C228	2
 any	0885C2C0	1
 any	0885C978	1
+any	0885DAB0	1
 any	0885DBF4	1
 any	0885DDD8	1
 any	0885DDD8	2
@@ -104407,6 +103807,8 @@ any	088659D0	1
 any	088661B8	1
 any	088661B8	4
 any	08866510	1
+any	0886A074	1
+any	0886A464	1
 any	0886A8B8	0
 any	0886A950	0
 any	0886A9A0	0
@@ -104427,16 +103829,29 @@ any	0886B2E8	0
 any	0886B2E8	1
 any	0886B47C	0
 any	0886BC5C	0
+any	0886C44C	2
+any	0886C798	2
+any	0886C92C	1
+any	0886CBE8	2
 any	0887051C	0
+any	088708E8	1
 any	08870A38	1
 any	08870A38	2
+any	08873194	2
+any	08873260	2
+any	08874820	2
+any	08874C04	2
 any	08875584	0
 any	088755B4	0
 any	088755E4	0
 any	08875658	0
 any	08875AD8	0
+any	08875AD8	1
 any	08876188	0
+any	08876188	1
+any	088762F8	1
 any	088765D4	1
+any	08876850	1
 any	08879E14	0
 any	08879E14	1
 any	0887BD94	0
@@ -104447,12 +103862,14 @@ any	0887F4FC	2
 any	08881D28	0
 any	08881D28	1
 any	088824F8	0
+any	08883E74	2
 any	08884788	1
 any	08884788	2
 any	08884B1C	0
 any	088852DC	1
 any	0888598C	0
 any	08885F78	2
+any	08886B00	2
 any	08887094	0
 any	088870A4	0
 any	0888832C	1
@@ -104501,6 +103918,7 @@ any	08891710	1
 any	08891854	1
 any	088921E0	0
 any	088921E0	2
+any	088921E0	3
 any	088921E0	4
 any	08893674	0
 any	08893684	0
@@ -104598,6 +104016,7 @@ any	088B69AC	2
 any	088BA424	0
 any	088BA424	1
 any	088BA534	0
+any	088BB44C	4
 any	088BB4B8	2
 any	088BD23C	0
 any	088BD288	4
@@ -104713,6 +104132,7 @@ any	088DCD90	1
 any	088DCEAC	1
 any	088DD0E4	1
 any	088DD144	2
+any	088DD714	1
 any	088DD714	2
 any	088DE700	1
 any	088DF13C	1
@@ -104723,6 +104143,7 @@ any	088E1ADC	1
 any	088E1B90	1
 any	088E43D0	1
 any	088E46BC	1
+any	088E4860	1
 any	088E7894	1
 any	088E798C	1
 any	088E7E94	1
@@ -104876,6 +104297,7 @@ any	08930D20	1
 any	08930EBC	0
 any	08930EBC	1
 any	089310A0	1
+any	089310A0	2
 any	089310A0	3
 any	0893119C	0
 any	089312DC	0
@@ -105002,6 +104424,7 @@ any	0895DCB8	1
 any	0895DD1C	1
 any	0895F174	0
 any	0895FFBC	2
+any	08961928	1
 any	08961928	3
 any	08961928	5
 any	089624EC	0
@@ -105553,6 +104976,7 @@ any	08A17CD8	0
 any	08A17D50	0
 any	08A17EBC	0
 any	08A18270	1
+any	08A19728	1
 any	08A1A718	1
 any	08A1AA24	1
 any	08A1B4C4	1
@@ -105654,10 +105078,7 @@ any	08A4CFCC	3
 any	08A4D57C	1
 any	08A4D79C	1
 any	08A4DEC8	2
-any	08A4E084	1
 any	08A4E084	2
-any	08A4E58C	1
-any	08A4E634	1
 any	08A4E6F4	2
 any	08A4F5C0	0
 any	08A4F6EC	0
@@ -105666,6 +105087,7 @@ any	08A4F8B4	1
 any	08A4FA18	1
 any	08A4FB80	1
 any	08A50634	1
+any	08A50758	1
 any	08A50AB8	1
 any	08A51D94	0
 any	08A51D94	1
@@ -105706,6 +105128,7 @@ any	08A56784	2
 any	08A56824	1
 any	08A56B28	1
 any	08A57714	2
+any	08A57714	3
 any	08A57854	1
 any	08A57B54	0
 any	08A58394	1
@@ -105795,6 +105218,7 @@ any	08A68FD4	1
 any	08A69638	0
 any	08A69654	0
 any	08A69A0C	1
+any	08A69B3C	1
 any	08A69D3C	0
 any	08A6A40C	1
 any	08A6AE3C	0
@@ -106045,6 +105469,7 @@ any	08A9BACC	1
 any	08A9CD70	2
 any	08A9D890	1
 any	08A9E820	0
+any	08AA0690	1
 any	08AA0690	2
 any	08AA0690	3
 any	08AA1C2C	0
@@ -106078,10 +105503,12 @@ any	08AA6404	0
 any	08AA643C	0
 any	08AA64DC	0
 any	08AA65E4	0
+any	08AA9AC8	1
 any	08AAB710	0
 any	08AAB8F0	0
 any	08AAB8F0	1
 any	08AABA8C	0
+any	08AABA8C	1
 any	08AABBE0	0
 any	08AABBE0	1
 any	08AAC0A8	0
@@ -106130,6 +105557,7 @@ any	08AB6F64	1
 any	08AB7004	1
 any	08AB7054	1
 any	08AB836C	0
+any	08AB85F0	1
 any	08AB9894	0
 any	08AB9EF0	0
 any	08ABA0BC	1
@@ -106211,6 +105639,7 @@ any	08AC2900	0
 any	08AC2CDC	0
 any	08AC3324	0
 any	08AC36E0	1
+any	08AC3DDC	1
 any	08AC69C0	0
 any	08AC79B0	1
 any	08AC963C	1
@@ -106224,7 +105653,6 @@ any	08ACC704	2
 any	08ACC8C0	2
 any	08ACC8D8	1
 any	08AD36AC	1
-any	08AD3798	1
 any	08AD393C	1
 any	08AD39E4	1
 any	08AD6398	1
@@ -106518,6 +105946,7 @@ any	08B10204	1
 any	08B104F8	0
 any	08B1065C	0
 any	08B10F7C	0
+any	08B11BF0	2
 any	08B11BF0	3
 any	08B11F30	2
 any	08B11F30	3
@@ -106549,6 +105978,7 @@ any	08B1830C	0
 any	08B18C3C	1
 any	08B18DC4	1
 any	08B18DFC	0
+any	08B19030	0
 any	08B19154	1
 any	08B1935C	0
 any	08B19390	0
@@ -106585,6 +106015,7 @@ any	08B1CA60	2
 any	08B1D080	1
 any	08B1D080	2
 any	08B1D080	3
+any	08B1D1F4	0
 any	08B1DDEC	2
 any	08B1DDEC	3
 any	08B1DEB4	1
@@ -106639,6 +106070,8 @@ any	08B21858	1
 any	08B21894	0
 any	08B21A4C	0
 any	08B22C74	1
+any	08B23FA0	0
+any	08B23FA0	1
 any	08B248FC	0
 any	08B24954	0
 any	08B24954	1
@@ -106745,6 +106178,7 @@ any	08B35DDC	1
 any	08B35E3C	1
 any	08B35EB8	0
 any	08B35ED0	0
+any	08B35F60	0
 any	08B36018	1
 any	08B36018	2
 any	08B36170	2
@@ -106937,6 +106371,7 @@ any	08B5F100	0
 any	08B5F16C	0
 any	08B5F2B8	0
 any	08B5F7EC	0
+any	08B60568	0
 any	08B60568	1
 any	08B6065C	0
 any	08B60C98	0
@@ -107058,7 +106493,13 @@ any	08B79BAC	2
 any	08B7A3BC	0
 any	08B7A3BC	1
 any	08B7ADCC	1
+any	08B7B5D8	0
+any	08B7B9AC	0
+any	08B7B9AC	1
 any	08B7BA50	1
+any	08B7BB6C	0
+any	08B7BB6C	1
+any	08B7BBF4	0
 any	08B7BC8C	0
 any	08B7C6BC	2
 any	08B7CABC	2
@@ -107095,6 +106536,7 @@ any	08B85AF4	0
 any	08B85AF4	1
 any	08B85E00	1
 any	08B85EB8	0
+any	08B85EB8	1
 any	08B85EB8	2
 any	08B85F30	1
 any	08B8634C	0
@@ -107105,10 +106547,14 @@ any	08B864EC	1
 any	08B86598	0
 any	08B86674	0
 any	08B86674	1
+any	08B86E98	1
+any	08B86FB0	1
 any	08B86FB0	2
+any	08B87108	1
 any	08B87108	2
 any	08B876E0	0
 any	08B876E0	1
+any	08B878E8	1
 any	08B878E8	2
 any	08B878E8	3
 any	08B88CD4	0
@@ -107155,6 +106601,7 @@ any	08B92B58	1
 any	08B92C28	1
 any	08B93554	0
 any	08B93734	0
+any	08B93CD8	1
 any	08B93D3C	1
 any	08B943A0	0
 any	08B943A0	1
@@ -107170,6 +106617,7 @@ any	08B951FC	0
 any	08B951FC	1
 any	08B952A8	0
 any	08B952A8	2
+any	08B95484	1
 any	08B99E48	0
 any	08B9A574	0
 any	08B9A574	1
@@ -107333,6 +106781,7 @@ any	08BE9070	1
 any	08BEDE24	0
 any	08BEEA84	0
 any	08BEEA84	1
+any	08BEEBB4	1
 any	08BEEBB4	3
 any	08BEED1C	0
 any	08BEED1C	2
@@ -107373,6 +106822,7 @@ any	08BFE8D8	1
 any	08BFEF50	2
 any	08BFEF50	3
 any	08C00A44	1
+any	08C00AD4	1
 any	08C00AD4	2
 any	08C00C10	1
 any	08C02614	0
@@ -107433,7 +106883,6 @@ any	08C1AE00	3
 any	08C1B07C	0
 any	08C1B07C	1
 any	08C1BB98	1
-any	08C1C89C	2
 any	08C1CC2C	1
 any	08C1D1AC	1
 any	08C1ECC0	0
@@ -107574,6 +107023,7 @@ any	08C70A50	0
 any	08C72194	0
 any	08C72614	0
 any	08C728CC	0
+any	08C728CC	1
 any	08C735D0	0
 any	08C735D0	1
 any	08C735D0	2
@@ -107595,6 +107045,8 @@ any	08C746F0	1
 any	08C74884	0
 any	08C7488C	1
 any	08C74968	2
+any	08C749D0	1
+any	08C74A68	1
 any	08C74B68	0
 any	08C74B68	1
 any	08C74B68	2
@@ -107617,16 +107069,15 @@ any	08C75EFC	1
 any	08C75FF8	0
 any	08C75FF8	1
 any	08C75FF8	2
+any	08C75FF8	3
 any	08C75FF8	4
 any	08C765E8	1
 any	08C76750	1
 any	08C78130	0
 any	08C7835C	1
 any	08C7835C	2
-result	08804514	u8
 result	0880DDC0	Object_0880DDC0_result
 result	0880DE34	Object_0880DDC0_result
-result	08817934	u8
 result	08817DC8	Object_08817B10
 result	08817DD0	Object_08817934
 result	08817E44	Object_08817A5C
@@ -107848,7 +107299,6 @@ result	088A5950	Object_088A5950_result
 result	088A5968	Object_088A5450
 result	088A5D30	Object_088A5D30_result
 result	088A5D3C	Object_088A5D3C_result
-result	088A6184	u8
 result	088A693C	Object_088975D0_1
 result	088A6AB4	Object_088975D0_1
 result	088A7398	Object_088A5450
@@ -108025,7 +107475,6 @@ result	0892B71C	u8
 result	0892B968	Object_0892B428
 result	0892C778	Object_08941D74_1
 result	0892C790	Object_08941D74_1
-result	0892C964	u8
 result	0892EE4C	Object_0883A3D4_result
 result	08936324	u8
 result	089363BC	Object_0883A3D4_result
@@ -108230,7 +107679,6 @@ result	08A19F24	Object_08B5F174
 result	08A1B3CC	Object_08A1B3B8
 result	08A22090	Object_08A22090_result
 result	08A29588	Object_08808608
-result	08A3233C	u8
 result	08A3F3CC	Object_08A3EA98
 result	08A3F458	Object_08A3E9E0
 result	08A412C4	Object_08A41088
@@ -108501,7 +107949,6 @@ result	08AA6124	Object_08AA5D2C
 result	08AA6150	Object_08AA5D2C
 result	08AA6664	Object_08AA5D2C
 result	08AA69A0	Object_08A616DC_1
-result	08AA8F38	u8
 result	08AA98E4	Object_0896BF44
 result	08AAB540	u32
 result	08AAB67C	Object_08AAB67C
@@ -108549,8 +107996,6 @@ result	08AB897C	Object_08AD1040
 result	08ABAD70	Object_08ABA404
 result	08ABADE0	Object_08ABA404
 result	08ABB0B8	Object_08ABB0B8_result
-result	08ABBB60	u8
-result	08ABCA74	u8
 result	08ABEAEC	Object_08AD401C
 result	08ABED84	Object_08ABF7EC_1
 result	08ABEEE0	Object_08ABF7EC_1
@@ -108603,7 +108048,6 @@ result	08AD5AC4	Object_08AD5AC4_result
 result	08AD63FC	Object_08AD63FC_result
 result	08AD84B4	u8
 result	08AD8754	s8
-result	08AD88D4	u8
 result	08AD9E74	Object_08AD9E74_result
 result	08ADA968	Object_0880D054_2
 result	08ADAA34	u8
@@ -108713,7 +108157,6 @@ result	08B063FC	Object_08BAE2B0
 result	08B066B8	Object_08BAE2B0
 result	08B07048	Object_08BAE2B0
 result	08B07630	Object_08BAE2B0
-result	08B09504	u8
 result	08B0A458	Object_08B08450
 result	08B0A5F0	Object_08B0A5F0_result
 result	08B0AE94	Object_08B0AE94
@@ -108847,8 +108290,6 @@ result	08B47FD8	Object_0886B5A4
 result	08B48078	Object_08B48078_result
 result	08B48398	Object_08B48398_result
 result	08B48814	Object_08B48848
-result	08B48DCC	u8
-result	08B496C0	u8
 result	08B527B4	Object_0880D054_2
 result	08B52DA0	Object_08B54858_1
 result	08B53814	Object_08B54858_1
@@ -108904,7 +108345,6 @@ result	08B7865C	Object_08B6197C_1
 result	08B78750	Object_08B6197C_1
 result	08B79A88	Object_0880D054_2
 result	08B7AD14	Object_08B7AD14_result
-result	08B7BB6C	u8
 result	08B7BBF4	Object_0880D054_2
 result	08B7DCA4	Object_08B7DCA4
 result	08B7E820	Object_08B60890_result
@@ -109354,6 +108794,7 @@ result	08BF9F3C	Object_08BF9ECC_4
 result	08BFA134	Object_08BF8FC0_1
 result	08BFA300	Object_08BFA300
 result	08BFA370	Object_08BFA370
+result	08BFD224	u8
 result	08BFE7D0	Object_08B5F174
 result	08BFE808	Object_08BFE808_result
 result	08BFE92C	Object_08BFE92C_result

@@ -102,7 +102,7 @@ GT_FUNCTION(0x0886BC5Cu, func_0886BC5C, Word, (Game &game, Ptr<Object_0886BC5C> 
 
 // (target, out, text): splits "before.after:rest" and asks 0x0886B9A4(target, before, after) for an object, whose virtual +0x28
 // gets (object, out, rest or 0 when there is no ':'). Returns that answer, or 0 without text or object.
-GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> target, Ptr<Object_0886CBE8_1> out, Ptr<u8> text)) {
+GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> target, Ptr<Object_0886CBE8_1> out, u32 text)) {
     Frame frame(game, 0x50u);
     u32 result = 0u;
     if (text == 0u) {

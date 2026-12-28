@@ -170,7 +170,7 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
     found->fA0 = 0u;
     found->fA4 = 0u;
     for (u32 at = 0xB0u; at <= 0xD0u; at += 4u) put(game, found + at, 0u);
-    gt_libc_memset(game, address_of(found->fD4), 0x80u, 0x10u);
+    gt_libc_memset(game, address_of(found->fD4[0u]), 0x80u, 0x10u);
     found->fEA = 0xFFFFu;
     found->fE4 = 0u;
     found->fE5 = 0u;

@@ -228,7 +228,7 @@ GT_FUNCTION(0x089CD884u, func_089CD884, Void, (Game &game, Ptr<u32> object, Ptr<
     Frame frame(game, 0x20u);
     const u32 name = frame.at(4u);
     func_08B20920(game, name, 0x08C8CCC4u);
-    const Ptr<u8> resource = func_08B20968(game, name, bit_field(source->f14C, 6u, 1u));
+    const u32 resource = func_08B20968(game, name, bit_field(source->f14C, 6u, 1u));
     if (resource != 0u) {
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
     } else {

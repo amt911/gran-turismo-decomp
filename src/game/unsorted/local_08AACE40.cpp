@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
     const u32 map_end = self + 0x6Cu;
     const u32 end_slot = frame.at(0x70u);
     put(game, end_slot, map_end);
-    Ptr<u8> name = word(game, kRecordTable + 4u);
+    u32 name = word(game, kRecordTable + 4u);
     if (name != 0u) {
         const u32 holder = frame.at(0x24u);
         const u32 key = frame.at(0x3Cu);

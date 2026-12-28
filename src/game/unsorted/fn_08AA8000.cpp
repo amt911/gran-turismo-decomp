@@ -256,7 +256,7 @@ GT_FUNCTION(0x08AA9960u, func_08AA9960, Void, (Game &game, Ptr<Object_08AA961C> 
 // 0x08AA9AC8 (a0 = an object, a1 = a second word): 0x08B85EB8 fills a block on the frame, 0x08C31E0C(a0 + 8, block) finds an
 // entry; the block's first word minus 0xC is released (0x08B8542C) unless it is the sentinel 0x08D74FD0 or 0x08B60804 says it
 // is still in use; v0 = the word at +0x14 of the entry, or 0 when the entry is the end marker a0 + 0xC.
-GT_FUNCTION(0x08AA9AC8u, func_08AA9AC8, Word, (Game &game, Ptr<Object_08AA8F38> self, Ptr<u8> second)) {
+GT_FUNCTION(0x08AA9AC8u, func_08AA9AC8, Word, (Game &game, Ptr<Object_08AA8F38> self, u32 second)) {
     Frame frame(game, 0x20u);
     const u32 block = frame.at(4);
     func_08B85EB8(game, block, second, frame.at(1));
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08AAB540u, func_08AAB540, Word, (Game &, Ptr<u32> first)) {
 // call 0x08B88FF8(a0) and reload table = *a0; v0 = (signed byte) table[idx]. Otherwise v0 = -1.
 GT_FUNCTION(0x08AAB548u, func_08AAB548, Word, (Game &game, Ptr<Object_08AAB548> self)) {
     Frame frame(game, 0x10u);
-    Ptr<u8> table = self->f0;
+    u32 table = self->f0;
     const u32 index = self->f4;
     u32 value = 0xFFFFFFFFu;
     if (index < word(game, table - 0xCu)) {
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08AAB548u, func_08AAB548, Word, (Game &game, Ptr<Object_08AAB548> 
             func_08B88FF8(game, pointer_cast<Object_08808608>(self));
             table = self->f0;
         }
-        value = static_cast<u32>(static_cast<s32>(static_cast<s8>(static_cast<u32>(table[index]))));
+        value = static_cast<u32>(static_cast<s32>(static_cast<s8>(static_cast<u32>(u8_at(game, (table + index))))));
     }
     return value;
 }
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08AAB67Cu, func_08AAB67C, Word, (Game &game, Ptr<Object_08AAB67C> 
         if (grow) func_08B864EC(game, pointer_cast<Object_08808608>(self), need);
         const Ptr<u8> base = self->f0;
         const u32 size = word(game, base - 0xCu);
-        base[size] = ch;
+        put8(game, base + size, ch);
         put(game, base - 4u, 0u);
         put(game, base - 0xCu, need);
         base[need] = u8_at(game, 0x08CB7430u);

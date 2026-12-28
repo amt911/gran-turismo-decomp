@@ -200,7 +200,7 @@ GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> 
 
 // Under the mutex at a0 + 8, adds a record to the table of up to four (a1, a2, the byte a3, t0 and t1 describe it) and
 // stamps it with the personal id and its index. Returns the index, or -1 when the table is full.
-GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> self, Ptr<u8> source, Ptr<u8> parameter, u32 a3, Ptr<Object_0881AFA0_1> entries, Ptr<u32> extra)) {
+GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> self, Ptr<u8> source, u32 parameter, u32 a3, Ptr<Object_0881AFA0_1> entries, Ptr<u32> extra)) {
     const u32 flag = a3 & 0xFFu;
     Frame frame(game, 0x30u);
     const u32 mutex = self + 8u;

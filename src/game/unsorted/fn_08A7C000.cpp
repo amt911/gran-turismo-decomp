@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A7C910u, func_08A7C910, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A69D68(game, sp);
 }
 
-GT_FUNCTION(0x08A7C97Cu, func_08A7C97C, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x08A7C97Cu, func_08A7C97C, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2)) {
     Frame frame(game, 0x20u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08808608> pair_value = sp + 4u;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A7C97Cu, func_08A7C97C, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A69D68(game, sp);
 }
 
-GT_FUNCTION(0x08A7C9E8u, func_08A7C9E8, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x08A7C9E8u, func_08A7C9E8, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2)) {
     Frame frame(game, 0x20u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08808608> pair_value = sp + 4u;
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08A7CA54u, func_08A7CA54, Void, (Game &game, Ptr<Object_08808D54> 
     gt_core_holder_destroy(game, first);
 }
 
-GT_FUNCTION(0x08A7CAD4u, func_08A7CAD4, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> a1, u32 x)) {
+GT_FUNCTION(0x08A7CAD4u, func_08A7CAD4, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 x)) {
     Frame frame(game, 0x20u);
     (void)func_08A69B3C(game, frame.at(0u), a1);
     (void)func_08A7CA54(game, self, frame.at(0u), x);
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08A7CAD4u, func_08A7CAD4, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // 0x08A7CB5C (76 B): builds a block at sp, 0x08A7CB20(a0, sp, a2), then 0x08A69D68(sp).
-GT_FUNCTION(0x08A7CB5Cu, func_08A7CB5C, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> a1, u32 third)) {
+GT_FUNCTION(0x08A7CB5Cu, func_08A7CB5C, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 third)) {
     Frame frame(game, 0x20u);
     func_08A69B3C(game, frame.at(0u), a1);
     func_08A7CB20(game, self, frame.at(0u), third);
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08A7CBA8u, func_08A7CBA8, Void, (Game &game, Ptr<Object_08808D54> 
 
 // func_08A7CBE4 / func_08A7CAD4(this, _, x): a local made by func_08A69B3C, func_08A7CBA8 / func_08A7CA54(this,
 // local, x), then the local released (func_08A69D68).
-GT_FUNCTION(0x08A7CBE4u, func_08A7CBE4, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> a1, u32 x)) {
+GT_FUNCTION(0x08A7CBE4u, func_08A7CBE4, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 x)) {
     Frame frame(game, 0x20u);
     (void)func_08A69B3C(game, frame.at(0u), a1);
     (void)func_08A7CBA8(game, self, frame.at(0u), x);

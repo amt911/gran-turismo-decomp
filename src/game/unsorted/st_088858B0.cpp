@@ -43,7 +43,7 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
     }
     func_08884B98(game, self);
     const u32 empty = 0x08D75298u;
-    Ptr<u8> block = address_of(self->f188.f0->f0[0u]);
+    u32 block = self->f188.f0;
     if (block - 0xCu != empty) {
         if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B93554(game, block - 0xCu);

@@ -68,7 +68,7 @@ GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, Ptr<Object_0887E8F0> 
 }
 
 // Whether 0x088841D0 answers non-zero for the object held at +0x74, a1 and the low bytes of a2 and a3.
-GT_FUNCTION(0x0887EE40u, func_0887EE40, Void, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887EE40_1> value, u32 a2, u32 a3)) {
+GT_FUNCTION(0x0887EE40u, func_0887EE40, Void, (Game &game, Ptr<Object_08875418_1> self, u32 value, u32 a2, u32 a3)) {
     const u32 first_byte = a2 & 0xFFu;
     const u32 second_byte = a3 & 0xFFu;
     Frame frame(game, 0x10u);

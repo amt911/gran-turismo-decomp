@@ -92,13 +92,13 @@ GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> 
 
 // std::string::find(character, position): the offset of the character (searched by 0x08B79998) from the start of the string, or -1.
 // The string's length is the word 0xC bytes before its characters.
-GT_FUNCTION(0x08C1C89Cu, func_08C1C89C, Word, (Game &game, Ptr<Object_08C1C89C> string, u32 character, u32 position)) {
+GT_FUNCTION(0x08C1C89Cu, func_08C1C89C, Word, (Game &game, Ptr<Object_08C1C89C> string, u32 character, Ptr<u8> position)) {
     Frame frame(game, 0x10u);
-    const Ptr<u8> text = string->f0;
+    const u32 text = string->f0;
     const u32 length = word(game, text - 0xCu);
     if (position < length) {
         const u32 extended = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
-        const u32 found = func_08B79998(game, address_of(text[position]), extended, length - position);
+        const u32 found = func_08B79998(game, address_of(position[text]), extended, length - position);
         if (found != 0u) {
             return found - text;
         }

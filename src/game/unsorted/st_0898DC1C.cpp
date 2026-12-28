@@ -29,7 +29,7 @@ GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> 
     const float offset = psp_mul(base, scale);
     float cursor = (limit - psp_mul(unit, static_cast<float>(signed_of(self->f4A8)))) +
                    psp_mul(unit, self->f4B8 + 1.0f) + offset;
-    const Ptr<Object_0898DC1C_first> first = self->f220.f0;
+    const u32 first = self->f220.f0;
     const u32 count = self->f224.f0;
     put(game, frame.at(0x0u), first);
     if (first == count) {
@@ -37,7 +37,7 @@ GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> 
     }
     do {
         const u32 index = word(game, frame.at(0x0u));
-        const s32 span = self->f428[index];
+        const s32 span = s8_at(game, self + index + 0x428u);
         const float width = psp_mul(unit, static_cast<float>(span));
         if (cursor <= -width) {
             cursor += width;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> 
             const u32 entry = word(game, frame.at(0x0u));
             self->f4B8 = total;
             if (accumulate != 0u) self->f4BC = value + self->f4BC;
-            cursor += psp_mul(unit, static_cast<float>(self->f428[entry]));
+            cursor += psp_mul(unit, static_cast<float>(s8_at(game, self + entry + 0x428u)));
             func_0898D9E8(game, self, frame.at(0x0u), 0x80u, 1u);
         }
     } while (word(game, frame.at(0x0u)) != self->f224.f0);

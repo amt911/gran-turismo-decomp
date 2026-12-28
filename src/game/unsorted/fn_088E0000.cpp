@@ -356,7 +356,7 @@ GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2
     const u32 now_high = static_cast<u32>(now >> 32);
     for (s32 index = 0;; ++index) {
         if (!(index < signed_of(func_088D9F80(game, race)))) return;
-        const Ptr<Object_088921E0_3> number = static_cast<u32>(index);
+        const u32 number = static_cast<u32>(index);
         const Ptr<Object_088E7E94> car = address_of(race->fC0->f0[number]);
         if (race->f5E8.f28.f2C.f4 != 0u) {
             if (func_088D9E58(game, race) != 0u && car->fC != 0u) {
@@ -386,7 +386,7 @@ GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2
         }
         if (word(game, frame.at(0u)) != state) continue;
         const Ptr<Object_088E1808_record> record = word(game, race + 0x77Cu) + number * 0x38u;
-        const Ptr<Object_088921E0_3> previous = record->f20;
+        const u32 previous = record->f20;
         if (previous != 0xFFFFFFFFu) return;
         record->f1C = car;
         const u32 field_118 = word(game, race + 0x118u);

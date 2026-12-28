@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> 
     put(game, frame.at(0x14u), empty + 0xCu);
     put(game, frame.at(0x10u), empty + 0xCu);
     const u32 text = frame.at(0x18u);
-    const Ptr<u8> name = func_08ABBB60(game, stream);
+    const u32 name = func_08ABBB60(game, stream);
     func_08B85EB8(game, text, name, frame.at(5u));
     func_08B89124(game, frame.at(0xCu), address_of(self->f64), text);
     func_08B855E0(game, frame.at(0x10u), frame.at(0xCu));

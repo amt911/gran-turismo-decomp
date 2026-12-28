@@ -2539,7 +2539,7 @@ GT_STRUCT(Object_0886C74C_base, 0x20c) {
 
 GT_STRUCT(Object_0886C798, 0x4) {
     GT_STRUCT_BEGIN(Object_0886C798, 0x4)
-    GT_MEMBER(Ptr<u8>, f0, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
 };
 
 GT_STRUCT(Object_0886C92C_comma, 0x0) {

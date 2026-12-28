@@ -1356,7 +1356,7 @@ GT_FUNCTION(0x08BE6028u, func_08BE6028, Void, (Game &game, Ptr<Object_08BE6028> 
 // func_08BE6098(target, a1, a2, a3): a holder on the frame (func_08A69B3C), a 0x1C-byte object from func_08A5BC20(0x1C, 4) built by func_08A725A0(object, &holder) gets the vtable D_08CCD5D8,
 // object[5] = a2 and object[6] = a3; the holder is destroyed (func_08A69D68), the object goes into a smart pointer (func_08A5D414(&p, &object)), func_08A7C5C8(target, &p) takes it and
 // func_08A5B9EC(&p) ends.
-GT_FUNCTION(0x08BE6098u, func_08BE6098, Void, (Game &game, Ptr<Object_08808D54> target, Ptr<u8> a1, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08BE6098u, func_08BE6098, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, u32 third, u32 fourth)) {
     Frame frame(game, 0x30u);
     const u32 holder = frame.at(8u);
     const u32 pointer = frame.at(4u);
@@ -1374,7 +1374,7 @@ GT_FUNCTION(0x08BE6098u, func_08BE6098, Void, (Game &game, Ptr<Object_08808D54> 
     gt_core_holder_destroy(game, pointer);
 }
 
-GT_FUNCTION(0x08BE6154u, func_08BE6154, Void, (Game &game, Ptr<Object_08808D54> target, Ptr<u8> a1, u32, u32 extra)) {
+GT_FUNCTION(0x08BE6154u, func_08BE6154, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, u32, u32 extra)) {
     Frame frame(game, 0x30u);
     func_08A69B3C(game, frame.at(8u), a1);
     const Ptr<Object_08BE4CA4> object = func_08A5BC20(game, 24u, 4u);

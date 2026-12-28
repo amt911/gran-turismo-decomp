@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, 
     if (func_08B1D7BC(game, word(game, source)) != 0u) {
         const u32 text = frame.at(4u);
         const u32 result = frame.at(8u);
-        const Ptr<u8> characters = func_08B1D7F0(game, word(game, source), 0u);
+        const u32 characters = func_08B1D7F0(game, word(game, source), 0u);
         func_08B85EB8(game, text, characters, frame.at(2u));
         func_08A6D2D4(game, result, text);
         if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, Ptr<Object_08858E20> 
 
     const Ptr<Object_08808D54> object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> key = word(game, 0x08CDEC44u);
+    const u32 key = word(game, 0x08CDEC44u);
     adhoc_new_integer_object(game, attribute, word(game, 0x08CDEC48u));
     func_08B86E98(game, object, key, attribute);
     gt_core_holder_destroy(game, attribute);

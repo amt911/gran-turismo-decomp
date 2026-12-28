@@ -771,7 +771,7 @@ GT_FUNCTION(0x08BE9F70u, func_08BE9F70, Word, (Game &game, u32 a0)) {
 }
 
 // func_XXXXXXXX (pair call A: the pair at STATIC and the pair a2 points to are copied to the stack and CALLEE gets pointers to both.)
-GT_FUNCTION(0x08BEA080u, func_08BEA080, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08BEA080_2> source)) {
+GT_FUNCTION(0x08BEA080u, func_08BEA080, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BEA080_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -785,7 +785,7 @@ GT_FUNCTION(0x08BEA080u, func_08BEA080, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // func_XXXXXXXX (pair call D): see pair_call_d (pairs, callee).
-GT_FUNCTION(0x08BEA7C0u, func_08BEA7C0, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08BEA7C0_2> second, u32)) {
+GT_FUNCTION(0x08BEA7C0u, func_08BEA7C0, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BEA7C0_2> second, u32)) {
     Frame frame(game, 0x20u);
     const u32 second_hi = second->f4;
     const u32 second_lo = second->f0;
@@ -874,7 +874,7 @@ GT_FUNCTION(0x08BEAC44u, func_08BEAC44, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // func_XXXXXXXX (pair call A: the pair at STATIC and the pair a2 points to are copied to the stack and CALLEE gets pointers to both.)
-GT_FUNCTION(0x08BEAD88u, func_08BEAD88, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08BEAD88_2> source)) {
+GT_FUNCTION(0x08BEAD88u, func_08BEAD88, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BEAD88_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;

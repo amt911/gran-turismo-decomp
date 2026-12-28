@@ -29,7 +29,7 @@ using namespace structured;
 
 // func_088841D0(this, a, b, c): v0 = 0 when this[2] is null; else tail call func_08883E74(this[3], this[2], a, b & 255, c & 255, this), v0 = a.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): this[2] null (v0 = 0, no tail call; the argument masks in the delay slots are dead then).
-GT_FUNCTION(0x088841D0u, func_088841D0, Word, (Game &game, Ptr<Object_0887E1B0> self, Ptr<Object_0887EE40_1> a, u32 a2, u32 a3)) {
+GT_FUNCTION(0x088841D0u, func_088841D0, Word, (Game &game, Ptr<Object_0887E1B0> self, u32 a, u32 a2, u32 a3)) {
     const Ptr<Object_0886AF24> target = self->f0.f8;
     const u32 b = a2 & 255u;
     if (target == 0u) {

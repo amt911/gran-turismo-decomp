@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A2D840u, func_08A2D840, Word, (Game &game, u32 out, u32 source))
     func_08A2D338(game, local, source);
     const Ptr<Object_08A2D1B8> holder = word(game, local);
     if (holder == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> value = func_08B09658(game, func_08A2D1B8(game, holder));
+    const u32 value = func_08B09658(game, func_08A2D1B8(game, holder));
     func_08B85EB8(game, record, value, frame.at(1u));
     func_08A6D2D4(game, text_local, record);
     if (out != text_local) gt_core_holder_reset(game, out, word(game, text_local));

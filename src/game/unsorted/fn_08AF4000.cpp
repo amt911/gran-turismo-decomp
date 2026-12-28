@@ -441,18 +441,18 @@ GT_FUNCTION(0x08AF4EA8u, func_08AF4EA8, Void, (Game &game, Ptr<Object_08AF4E9C> 
 }
 
 // func_08AF4F24(this, i): the flag byte i at +0x424 = 1.
-GT_FUNCTION(0x08AF4F24u, func_08AF4F24, Void, (Game &game, Ptr<Object_08AF4E9C> a0, Ptr<Object_08AF4F24_1> a1)) {
-    put8(game, a1 + a0 + 0x424u, 1u);
+GT_FUNCTION(0x08AF4F24u, func_08AF4F24, Void, (Game &game, Ptr<Object_08AF4E9C> a0, u32 a1)) {
+    a0->f424[a1] = 1u;
 }
 
 // func_08AF4F90(this, i): under the lock at 0x08D470C4, channel i (enabled by byte +0x424 + i) gets
 // func_08B52D58 on its 212-byte block at +0x1D4 when both +0x427 and +0x426 are set, else at +0x2C;
 // +0x426 = +0x427. A disabled channel gets func_08B58B10(0).
-GT_FUNCTION(0x08AF4F90u, func_08AF4F90, Void, (Game &game, Ptr<Object_08AF4E9C> self, Ptr<Object_08AF4F24_1> i)) {
+GT_FUNCTION(0x08AF4F90u, func_08AF4F90, Void, (Game &game, Ptr<Object_08AF4E9C> self, u32 i)) {
     {
         Frame frame(game, 0x10u);
         (void)gt_libc_page_heap_heap_lock(game, 0x08D470C4u);
-        if (u8_at(game, self + i + 0x424u) == 0u) {
+        if (self->f424[i] == 0u) {
             (void)func_08B58B10(game, 0u);
         } else {
             const bool both = self->f427 != 0u && self->f426 != 0u;

@@ -21,18 +21,18 @@ void release_rep(Game &game, u32 data, u32 empty_rep, u32 allocator) {
 
 } // namespace
 
-GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destination, Ptr<u8> text)) {
+GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destination, Ptr<s8> text)) {
     Frame frame(game, 0x40u);
     *destination = 0.0f;
     destination[1u] = 0.0f;
     destination[2u] = 0.0f;
     destination[3u] = 0.0f;
-    if (text == 0u || s8(*text) == 0) {
+    if (text == 0u || *text == 0) {
         return;
     }
     const u32 whole = frame.at(4);
     const u32 field = frame.at(8);
-    func_08B93CD8(game, whole, text, frame.at(2));
+    func_08B93CD8(game, whole, pointer_cast<u8>(text), frame.at(2));
     u32 start = 0u;
     u32 fields = 0u;
     Ptr<float> out = destination;

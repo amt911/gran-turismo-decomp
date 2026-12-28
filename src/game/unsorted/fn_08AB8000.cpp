@@ -1337,13 +1337,13 @@ GT_FUNCTION(0x08ABAA00u, func_08ABAA00, Word, (Game &game, Ptr<Object_08ABA43C> 
         func_08B34888(game, lock);
         const u32 high = word(game, kList + 0x18u);
         const u32 low = word(game, kList + 0x14u);
-        const Ptr<u8> buffer = static_cast<u32>(func_08B6461C(game, high + low));
+        const u32 buffer = static_cast<u32>(func_08B6461C(game, high + low));
         func_08B2B828(game, kList, buffer);
         if (word(game, kList + 0x14u) + word(game, kList + 0x18u) != 0u) {
             u32 index = 0u;
             u32 length = 0u;
             do {
-                const u32 flag = buffer[index];
+                const u32 flag = u8_at(game, buffer + index);
                 const u32 position = index;
                 ++index;
                 if (flag == 0u) {

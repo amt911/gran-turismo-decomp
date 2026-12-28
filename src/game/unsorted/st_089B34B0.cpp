@@ -128,7 +128,7 @@ GT_FUNCTION(0x089B4614u, func_089B4614, Void, (Game &game, u32 output, Ptr<Objec
     const u32 suffix = frame.at(4u);
     const u32 converted = frame.at(8u);
     const u32 prefix = frame.at(0xCu);
-    const Ptr<u8> name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(object));
+    const u32 name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(object));
     func_08B85EB8(game, converted, name, frame.at(3u));
     func_08B88F44(game, prefix, converted);
     func_08BEED1C(game, prefix, 0x08CA573Cu, 2u);

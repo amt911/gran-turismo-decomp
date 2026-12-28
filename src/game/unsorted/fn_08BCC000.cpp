@@ -612,7 +612,7 @@ GT_FUNCTION(0x08BCE37Cu, func_08BCE37C, Word, (Game &game, Ptr<Object_08BCE37C> 
 
     // ---- 0x08BCE8F4: the type tag, then the value object gets an object to write through
     const u32 tag = static_cast<u32>(read(4u));
-    const Ptr<u8> found = resolve(tag);
+    const u32 found = resolve(tag);
     if (value->f0 == 0u) {  // 0x08BCE9AC: a value object without a type takes the default one
         const u32 made = func_08B19030(game, found);
         if (made == 0u) {  // 0x08BCE9F0
@@ -670,7 +670,7 @@ GT_FUNCTION(0x08BCE37Cu, func_08BCE37C, Word, (Game &game, Ptr<Object_08BCE37C> 
         if (class_tag == 0u) {  // 0x08BCF3F4
             return leave(true);
         }
-        const Ptr<u8> class_found = resolve(class_tag);
+        const u32 class_found = resolve(class_tag);
         const u32 made = func_08B19030(game, class_found);
         const Ptr<Object_08B18A58_object> token = value->f0;
         u32 holder = 0u;

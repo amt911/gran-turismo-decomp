@@ -32,12 +32,12 @@ void toggle_flag(Game &game, u32 self, u32 index, u32 expected, u32 value) {
 } // namespace
 
 // Sets the flag of `index` if it is clear.
-GT_FUNCTION(0x088E6864u, func_088E6864, Void, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<Object_088E6864_1> index)) {
+GT_FUNCTION(0x088E6864u, func_088E6864, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
     toggle_flag(game, self, index, 0u, 1u);
 }
 
 // Clears the flag of `index` if it is set.
-GT_FUNCTION(0x088E68F8u, func_088E68F8, Void, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<Object_088E6864_1> index)) {
+GT_FUNCTION(0x088E68F8u, func_088E68F8, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
     toggle_flag(game, self, index, 1u, 0u);
 }
 

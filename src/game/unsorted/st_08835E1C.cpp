@@ -130,7 +130,7 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 coun
         release_string_011(game.rt, game.ctx, characters, frame.at(1u));
         return;
     }
-    const Ptr<u8> formatted = func_08B20968(game, 0x08CE2BCCu, number->f0);
+    const u32 formatted = func_08B20968(game, 0x08CE2BCCu, number->f0);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);
     func_08B85EB8(game, text, formatted, frame.at(2u));

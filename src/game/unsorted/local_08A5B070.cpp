@@ -38,13 +38,13 @@ GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> 
             const Ptr<Object_08A5B070_holder> holder = object_of(game, source + 0x38u, kBufferName);
             const u32 stride = call_pointer(game, holder->f0->f120, {holder}).v0;
             const u32 offset = index * stride;
-            Ptr<u8> data = destination->f18.f0[1u];
+            u32 data = destination->f18.f0[1u];
             if (data == 0u) {
                 const Ptr<Object_08A5B070_reference> reference = destination->f18.f0[0u];
                 if (reference == 0u) gt_core_null_object_check(game);
                 data = reference->fC;
             }
-            func_08A57B54(game, view, address_of(source->f38), address_of(destination->f18), address_of(data[offset]));
+            func_08A57B54(game, view, address_of(source->f38), address_of(destination->f18), data + offset);
             const Ptr<Object_08A5B070_made> made = word(game, view);
             if (made == 0u) gt_core_null_object_check(game);
             const u32 store = made->f0->fF4;

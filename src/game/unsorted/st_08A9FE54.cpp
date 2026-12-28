@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> 
         func_08A7CE50(game, object, pointer_cast<Object_08A7CE50_1>(temporary));
         gt_core_holder_destroy(game, temporary);
     };
-    const auto named = [&](Ptr<Object_08808608> temporary, u32 number, Ptr<u8> name) {
+    const auto named = [&](Ptr<Object_08808608> temporary, u32 number, u32 name) {
         const Ptr<Object_08808D54> object = pointer_cast<Object_08808D54>(object_of_self());
         adhoc_new_integer_object(game, temporary, number);
         func_08B86E98(game, object, name, temporary);

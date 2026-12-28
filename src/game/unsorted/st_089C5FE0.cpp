@@ -53,7 +53,7 @@ GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<Object_089C72A0> 
     if (word(game, word_slot) != 0u) {
         value = argument_ptr->f0;
         if (value == 0u) gt_core_null_object_check(game);
-        const Ptr<u8> printed = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(value));
+        const u32 printed = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(value));
         func_08B85EB8(game, line, printed, frame.at(0x3u));
         const u32 owner = word(game, word_slot);
         if (owner == 0u) gt_core_null_object_check(game);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x089CC4C0u, func_089CC4C0, Word, (Game &game, Ptr<Object_089CBF70> 
 GT_FUNCTION(0x089CC760u, func_089CC760, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     Frame frame(game, 0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
-    const Ptr<u8> empty = 0x08D74FD0u + 0xCu;
+    const u32 empty = 0x08D74FD0u + 0xCu;
     self->fC.f8 = empty;
     self->f0 = 0x08CCF240u;
     self->fC.f0[0u] = empty;

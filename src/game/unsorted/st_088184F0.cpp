@@ -102,8 +102,8 @@ GT_FUNCTION(0x0881A880u, func_0881A880, Word, (Game &game, Ptr<Object_0881A880> 
 // Bit t1 of the high nibble of byte 2 + t0 of the entry that 0x0881A840 finds with the same arguments.
 GT_FUNCTION(0x0881A9CCu, CarCollection_get_flg, Word, (Game &game, Ptr<s32> a0, u32 a1, u32 a2, u32 a3, u32 offset, u32 bit)) {
     Frame frame(game, 0x10u);
-    const Ptr<Object_0881A9CC_entry> entry = func_0881A840(game, a0, a1, a2, a3);
-    const u32 flags = u32(entry->f2[offset]) >> 4;
+    const u32 entry = func_0881A840(game, a0, a1, a2, a3);
+    const u32 flags = u8_at(game, entry + offset + 2u) >> 4;
     return flags >> (bit & 31u) & 1u;
 }
 
@@ -174,7 +174,7 @@ GT_FUNCTION(0x088209A0u, func_088209A0, Word, (Game &game, u32 mode, u32 priorit
 
 // Looks up the two objects for (a0, a1) and, when both exist, has 0x0899C764 build a value from them and a string made from
 // a0, hands it to the first and releases the temporaries.
-GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, Ptr<u8> owner, u32 key)) {
+GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, u32 owner, u32 key)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_08809BB0_1> target = func_08820B14(game);
     const u32 source = func_08820AC0(game);  // the asm sets no argument here

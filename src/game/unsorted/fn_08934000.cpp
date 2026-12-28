@@ -381,8 +381,8 @@ GT_FUNCTION(0x08936A00u, func_08936A00, Word, (Game &game, Ptr<Object_08936A00> 
     self->f8 = mode;
 
     const u32 text = frame.at(0u);
-    const Ptr<u8> prefix = address_of(self->fC);
-    const auto compose = [&](u32 item, Ptr<u8> suffix) {
+    const u32 prefix = self + 0xCu;
+    const auto compose = [&](u32 item, u32 suffix) {
         func_08B7BB6C(game, text, prefix);
         func_08B7B9AC(game, text, word(game, kItemNames + item * 4u));
         func_08B7B9AC(game, text, word(game, kModeNames + self->f8 * 4u));
@@ -489,9 +489,9 @@ GT_FUNCTION(0x08936DF4u, func_08936DF4, Word, (Game &game, Ptr<Object_089364AC> 
             cursor += 4u;
             if (second != 0u) call_pointer(game, second->f0->f4, {second});
         }
-        const Ptr<Object_08936DF4_first_v2> first = self->f1EC;
+        const Ptr<Object_08937B28> first = self->f1EC;
         if (first != 0u) call_pointer(game, first->f0->f4, {first});
-        const Ptr<Object_08936DF4_second_v2> second = self->f1F0;
+        const Ptr<Object_08937B28> second = self->f1F0;
         if (second != 0u) call_pointer(game, second->f0->f4, {second});
         func_08938FCC(game, lock);
     }
@@ -512,9 +512,9 @@ GT_FUNCTION(0x08936ED0u, func_08936ED0, Word, (Game &game, Ptr<Object_089364AC> 
             cursor += 4u;
             if (second != 0u) call_pointer(game, second->f0->f4, {second});
         }
-        const Ptr<Object_08936DF4_first_v2> first = self->f1EC;
+        const Ptr<Object_08937B28> first = self->f1EC;
         if (first != 0u) call_pointer(game, first->f0->f4, {first});
-        const Ptr<Object_08936DF4_second_v2> second = self->f1F0;
+        const Ptr<Object_08937B28> second = self->f1F0;
         if (second != 0u) call_pointer(game, second->f0->f4, {second});
         func_08938FCC(game, self + 0x2D0u);
     }
@@ -533,9 +533,9 @@ GT_FUNCTION(0x08936FACu, func_08936FAC, Void, (Game &game, Ptr<Object_089364AC> 
             const Ptr<Object_08936FAC_second> second = self->f13C[i];
             if (second != 0u) call_pointer(game, second->f0->f4, {second});
         }
-        const Ptr<Object_08936DF4_first_v2> extra1 = self->f1EC;
+        const Ptr<Object_08937B28> extra1 = self->f1EC;
         if (extra1 != 0u) call_pointer(game, extra1->f0->f4, {extra1});
-        const Ptr<Object_08936DF4_second_v2> extra2 = self->f1F0;
+        const Ptr<Object_08937B28> extra2 = self->f1F0;
         if (extra2 != 0u) call_pointer(game, extra2->f0->f4, {extra2});
         func_08938FCC(game, self + 0x2D0u);
         func_08938FCC(game, address_of(self->f1F4));
@@ -543,16 +543,16 @@ GT_FUNCTION(0x08936FACu, func_08936FAC, Void, (Game &game, Ptr<Object_089364AC> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08937090u, func_08937090, Word, (Game &game, Ptr<Object_08937090> a0, Ptr<u8> a1)) {
-    return func_08B7BB6C(game, address_of(a0->fC), a1);
+GT_FUNCTION(0x08937090u, func_08937090, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08B7BB6C(game, a0 + 0xCu, a1);
 }
 
-GT_FUNCTION(0x0893769Cu, func_0893769C, Word, (Game &game, Ptr<Object_08936944> self, u32 index)) {
+GT_FUNCTION(0x0893769Cu, func_0893769C, Word, (Game &game, Ptr<Object_089364AC> self, u32 index)) {
     constexpr u32 kSeparator = 0x08CA21C8u;
     Frame frame(game, 0x120u);
     const u32 text = frame.at(0u);
 
-    func_08B7BB6C(game, text, address_of(self->fC));
+    func_08B7BB6C(game, text, self + 0xCu);
     func_08B7B9AC(game, text, word(game, 0x08CDDE40u + (index << 2)));
     const Ptr<Object_089382B0> record = static_cast<u32>(func_08B62344(game, 0x64u));
     func_08938554(game, record);
@@ -574,7 +574,7 @@ GT_FUNCTION(0x0893769Cu, func_0893769C, Word, (Game &game, Ptr<Object_08936944> 
 // 0x08936944(this, that) stores the class index it finds at this + 8, then 0x089377C4(this, a2) finishes.
 // tools.arg_reads: 0x0893641C's a3 is written (a3 = 0) on the only path that reaches its first a3 read, so not passing
 // it is harmless.
-GT_FUNCTION(0x089378D4u, func_089378D4, Void, (Game &game, Ptr<Object_08936944> self, u32 a1, u32 last)) {
+GT_FUNCTION(0x089378D4u, func_089378D4, Void, (Game &game, Ptr<Object_089364AC> self, u32 a1, u32 last)) {
     Frame frame(game, 0x10u);
     const Ptr<u8> found = func_0893641C(game, self, a1);
     func_08936944(game, self, found);

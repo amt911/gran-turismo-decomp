@@ -482,9 +482,9 @@ GT_FUNCTION(0x089E2860u, func_089E2860, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, shared);
 
-    const auto bind_function = [&](Ptr<u8> name, u32 handler) { func_08B87108(game, self, name, handler); };
-    const auto bind_property = [&](Ptr<u8> name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
-    const auto bind_setter = [&](Ptr<u8> name, u32 handler) { func_08BEEBB4(game, self, name, 0u, handler); };
+    const auto bind_function = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
+    const auto bind_property = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
+    const auto bind_setter = [&](u32 name, u32 handler) { func_08BEEBB4(game, self, name, 0u, handler); };
     // Two constant word pairs are copied to the stack and passed by address.
     const auto copy_pairs = [&](u32 slot_a, Ptr<Object_089E2860_source_a_copy_pairs> source_a, u32 slot_b, Ptr<Object_089E2860_source_b_copy_pairs> source_b) {
         const u32 high_a = source_a->f4;

@@ -501,7 +501,7 @@ GT_FUNCTION(0x08C1DD98u, func_08C1DD98, Word, (Game &game, Ptr<Object_08C1D198> 
     check(inner, 0x08CAF594u);
     inner = word(game, inner + 0x10u);
     u32 base = part->f18.f0[1u];  // v0
-    Ptr<u8> position = base + inner;        // s6
+    u32 position = base + inner;        // s6
     if (base == 0u) {
         part = part->f18.f0[0u];
         check(part, 0x08CAF540u);
@@ -646,7 +646,7 @@ GT_FUNCTION(0x08C1E22Cu, func_08C1E22C, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C1E370u, func_08C1E370, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C1E370_2> source)) {
+GT_FUNCTION(0x08C1E370u, func_08C1E370, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C1E370_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;

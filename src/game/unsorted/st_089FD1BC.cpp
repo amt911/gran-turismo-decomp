@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A08384u, func_08A08384, Void, (Game &game, u32 result, Ptr<Objec
     Frame frame(game, 0x20u);
     const u32 names = frame.at(4u);
     func_08B20920(game, names, 0x08C8DDACu);
-    const Ptr<u8> name = func_08B20968(game, names, bit_field(record->f1A0, 6u, 2u));
+    const u32 name = func_08B20968(game, names, bit_field(record->f1A0, 6u, 2u));
     func_08B85EB8(game, result, name, frame.at(0u));
 }
 

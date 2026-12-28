@@ -81,7 +81,7 @@ GT_FUNCTION(0x0880FBF4u, func_0880FBF4, Word, (Game &game)) {
 // Returns the entry of the four-word table at 0x08CDC5FC selected by the object's byte at +4, or 0 when it is out of range.
 GT_FUNCTION(0x08817934u, func_08817934, Word, (Game &game, Ptr<Object_08817934> object)) {
     const u32 kind = object->f4;
-    Ptr<u8> value = 0u;
+    u32 value = 0u;
     if (kind < 4u) value = word(game, 0x08CDC5FCu + kind * 4u);
     return value;
 }

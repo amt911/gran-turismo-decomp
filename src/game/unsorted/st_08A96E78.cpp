@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A96E78u, func_08A96E78, Word, (Game &game, Ptr<Object_08A96E78> 
 // Calls 0x08B85EB8(self, text, &scratch) where text is 0x08CB22F8 if byte at arg1+0x14 is non-zero else 0x08CB2300; returns self.
 GT_FUNCTION(0x08A976E0u, func_08A976E0, Word, (Game &game, Ptr<Object_08A9737C> self, Ptr<Object_08A976E0_1> a1)) {
     Frame frame(game, 0x20u);
-    const Ptr<u8> text = a1->f14 != 0u ? 0x08CB22F8u : 0x08CB2300u;
+    const u32 text = a1->f14 != 0u ? 0x08CB22F8u : 0x08CB2300u;
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(self), text, frame.at(0u));
     return self;
 }
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A976E0u, func_08A976E0, Word, (Game &game, Ptr<Object_08A9737C> 
 // Calls 0x08B85EB8(self, text, &scratch) where text is 0x08CB22F8 if byte at arg1+0x14 is non-zero else 0x08CB2300; returns self.
 GT_FUNCTION(0x08A97728u, func_08A97728, Word, (Game &game, Ptr<Object_08A9737C> self, Ptr<Object_08A97728_1> a1)) {
     Frame frame(game, 0x20u);
-    const Ptr<u8> text = a1->f14 != 0u ? 0x08CB22F8u : 0x08CB2300u;
+    const u32 text = a1->f14 != 0u ? 0x08CB22F8u : 0x08CB2300u;
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(self), text, frame.at(0u));
     return self;
 }

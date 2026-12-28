@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<Object_08808608> 
             destination[offset] = source[i];
         }
     }
-    out->f0 = address_of(out->f0[count]);
+    out->f0 = out->f0 + count;
 }
 
 // When argument 0 is 1 and argument 1 is 0xFFFF, copies 17 words from the table 0x08CDF7D8..0x08CDF804 to 0x08CFF7D8 and

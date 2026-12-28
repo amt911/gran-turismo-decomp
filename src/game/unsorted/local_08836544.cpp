@@ -31,8 +31,8 @@ GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
     func_08B8850C(game, self, 0x08CF6F14u, 0x08835DDCu);
-    const auto method = [&](Ptr<u8> name, u32 code) { func_08B878E8(game, self, name, code, code); };
-    const auto property = [&](Ptr<u8> name, u32 code) { func_08B86FB0(game, self, name, code); };
+    const auto method = [&](u32 name, u32 code) { func_08B878E8(game, self, name, code, code); };
+    const auto property = [&](u32 name, u32 code) { func_08B86FB0(game, self, name, code); };
     property(0x08C9B810u, 0x088359E0u);
     property(0x08C9B82Cu, 0x0883728Cu);
     property(0x08C9B840u, 0x0883712Cu);
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08A22E38u, func_08A22E38, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
     func_08B8850C(game, self, 0x08CF6F14u, 0x08A2240Cu);
-    const auto method = [&](Ptr<u8> name, u32 code) { func_08B878E8(game, self, name, code, code); };
-    const auto property = [&](Ptr<u8> name, u32 code) { func_08B87108(game, self, name, code); };
+    const auto method = [&](u32 name, u32 code) { func_08B878E8(game, self, name, code, code); };
+    const auto property = [&](u32 name, u32 code) { func_08B87108(game, self, name, code); };
     method(0x08CAAADCu, 0x08A224C8u);
     method(0x08CAAAF0u, 0x08A225B0u);
     method(0x08CAAB08u, 0x08A22698u);

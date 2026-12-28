@@ -55,7 +55,7 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> 
             put(game, slot16, word(game, slot8));
             func_08AC26DC(game);
             const Ptr<Object_0886AF24> field = object->f1C;
-            const Ptr<u8> size = func_08AC2900(game, slot16);
+            const u32 size = func_08AC2900(game, slot16);
             func_0886C798(game, slot20, field, size);
             const u32 record = word(game, slot20);
             func_08AC2730(game, slot4, key, 1u);

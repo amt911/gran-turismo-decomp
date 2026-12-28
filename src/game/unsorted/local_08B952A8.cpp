@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> string, Ptr<u8> chars, u32 count)) {
     Frame frame(game, 0x20u);
     if (count == 0u) return;
-    Ptr<u8> text = string->f0;
+    u32 text = string->f0;
     u32 length = word(game, text - 0xCu);
     u32 capacity;
     if (0x3FFFFFFCu - length < count) {
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> 
             const u32 offset = chars - text;
             func_08B951FC(game, pointer_cast<Object_08B951FC>(string), total);
             text = string->f0;
-            chars = address_of(text[offset]);
+            chars = text + offset;
         }
     }
     const Ptr<Object_0880D054_2> end = text + word(game, text - 0xCu);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> 
     text = string->f0;
     put(game, text - 4u, 0u);
     put(game, text - 0xCu, total);
-    text[total] = u8_at(game, 0x08CBF760u);
+    put8(game, text + total, u8_at(game, 0x08CBF760u));
 }
 
 // Reserves room for `count` 4-byte elements in the vector {begin, end, capacity end}; more than 0x3FFFFFFF raises an error.

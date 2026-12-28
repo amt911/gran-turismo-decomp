@@ -101,7 +101,7 @@ u32 find_in_tree(Game &game, u32 self, u32 node, u32 wanted, u32 extra, u32 itse
 
 // Fills the pair at frame+0x10 through 0x088755E4 (with the owner, frame+4 and the pair; its count at frame+0x18), and when the count is
 // at least 3 releases the owner's first member (0x0886AFA8, then 0x0887CB18 on its +4); then the pair is released (release_tail).
-GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, Ptr<u8> a1)) {
+GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 pair_value = frame.at(0x10u);
     const u32 slot = frame.at(4u);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> 
 
 // Two pairs of 0x08AB856C / 0x08B77BFC results; when the count at frame+0xC is positive, 0x0886CB54 gets the owner's first word, the
 // second pair value and the first one. Then the frame+4 pair is released (release_tail).
-GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, Ptr<u8> a1)) {
+GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 slot = frame.at(4u);
     func_08AB85F0(game, slot, a1);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> 
 
 // Fills the pair at frame+4 through 0x08AB85F0 / 0x08AB856C and 0x088756F0; a handle from 0x0886A9A0 (with a1 = 4) that is nonzero goes to
 // 0x0887051C with three zero floats. The pair is then released (release_tail).
-GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, Ptr<u8> a1)) {
+GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, u32 a1)) {
     {
         Frame frame(game, 0x30u);
         const u32 slot = frame.at(4u);

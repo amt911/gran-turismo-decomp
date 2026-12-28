@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AA4748u, func_08AA4748, Void, (Game &game, u32 out, Ptr<Object_0
         return;
     }
     const u32 buffer = frame.at(1u);
-    (void)func_08B7BB6C(game, buffer, pointer_cast<u8>(text));
+    (void)func_08B7BB6C(game, buffer, text);
     const auto c = static_cast<u32>(s8_at(game, buffer));
     Ptr<Object_08AA4748_start> start = buffer;
     if ((c - 65u < 26u || c - 97u < 26u) && s8_at(game, buffer + 1u) == ':') start = frame.at(3u);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08AA4850u, func_08AA4850, Void, (Game &game, u32 self, Ptr<Object_
     }
     const u32 length = func_08B7C9E4(game, pointer_cast<u8>(owner), 0x2Fu);
     const u32 buffer = frame.at(1u);
-    func_08B7BB6C(game, buffer, length != 0u ? Ptr<u8>(length + 1u) : pointer_cast<u8>(owner));
+    func_08B7BB6C(game, buffer, length != 0u ? length + 1u : owner.address);
     func_08B85EB8(game, self, buffer, frame.at(0u));
 }
 

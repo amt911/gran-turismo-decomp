@@ -85,7 +85,7 @@ GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> 
     if (word(game, frame.at(0x10u)) != 0u) {
         result->f0 = empty_text;
     } else {
-        const Ptr<u8> found = word(game, frame.at(0x30u));
+        const u32 found = word(game, frame.at(0x30u));
         func_08C00AD4(game, frame.at(4u), found, word(game, frame.at(0x20u)), frame.at(2u));
         func_08B855E0(game, frame.at(8u), frame.at(4u));
         release_text_778(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(1u));

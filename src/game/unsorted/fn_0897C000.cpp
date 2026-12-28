@@ -921,9 +921,9 @@ GT_FUNCTION(0x0897EBCCu, func_0897EBCC, Word, (Game &game, Ptr<Object_08808D54> 
 
     // Name/handler registrations, in the order of the original.
     func_08B8850C(game, self, 0x08CF6F14u, 0x0898307Cu);
-    auto bind = [&](Ptr<u8> name, u32 handler) { func_08B87108(game, self, name, handler); };
-    auto bind_ee = [&](Ptr<u8> name, u32 handler) { func_08BEEBB4(game, self, name, 0u, handler); };
-    auto bind2 = [&](Ptr<u8> name, u32 first, u32 second) { func_08B878E8(game, self, name, first, second); };
+    auto bind = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
+    auto bind_ee = [&](u32 name, u32 handler) { func_08BEEBB4(game, self, name, 0u, handler); };
+    auto bind2 = [&](u32 name, u32 first, u32 second) { func_08B878E8(game, self, name, first, second); };
     bind(0x08CA3498u, 0x0897E9E0u);
     bind(0x08CA34A0u, 0x0897E994u);
     bind_ee(0x08CA34A8u, 0x0897F474u);
@@ -987,7 +987,7 @@ GT_FUNCTION(0x0897F34Cu, func_0897F34C, Void, (Game &game, Ptr<Object_0897E2E0> 
     };
     func_08BEEED0(game, buffer, 0x08CA369Cu, text);
     const Ptr<Object_08968668> key = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
-    const Ptr<u8> found = func_08968668(game, key, address_of(self->f1E0), buffer);
+    const u32 found = func_08968668(game, key, address_of(self->f1E0), buffer);
     if (found != 0u) {
         func_08B85EB8(game, found_slot, found, frame.at(2u));
         func_0897F1D8(game, self, found_slot);

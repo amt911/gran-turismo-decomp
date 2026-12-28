@@ -41,7 +41,7 @@ GT_FUNCTION(0x089CC678u, func_089CC678, Void, (Game &game, Ptr<Object_089CBF70> 
     {
         func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
     }
-    const Ptr<u8> member = 0x08D74FDCu;
+    const u32 member = 0x08D74FDCu;
     self->fC.f8 = member;
     self->f0 = 0x08CCF240u;
     self->fC.f0[0u] = member;

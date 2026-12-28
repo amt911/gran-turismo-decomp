@@ -609,11 +609,6 @@ GT_STRUCT(Object_088D4CF8_result, 0x52) {
     GT_MEMBER(u8, f51, 0x51);
 };
 
-GT_STRUCT(Object_088D4D04_1, 0x59) {
-    GT_STRUCT_BEGIN(Object_088D4D04_1, 0x59)
-    GT_MEMBER(u8[1], f58, 0x58);
-};
-
 GT_STRUCT(Object_088D4DAC, 0x4) {
     GT_STRUCT_BEGIN(Object_088D4DAC, 0x4)
     GT_MEMBER(Ptr<Object_088D4DAC_result>, f0, 0x0);

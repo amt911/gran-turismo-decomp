@@ -57,7 +57,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
         if (node + 8u != 0u) func_08B88F44(game, node + 8u, frame.at(slot));
         func_08B5C078(game, node, address_of(position->f0));
     };
-    const Ptr<u8> text = holder->f0;
+    const u32 text = holder->f0;
     if (word(game, text - 0xCu) == 0u) {
         put(game, frame.at(8u), kEmptyRep + 0xCu);
         append(8u);

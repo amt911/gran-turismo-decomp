@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C24530u, func_08C24530, Word, (Game &game, Ptr<Object_08C24530> 
     u32 characters = self->f0;
     if (index < word(game, characters - 0xCu)) {
         do {
-            const s32 character = Ptr<s8>{index}[characters];
+            const s32 character = s8_at(game, index + characters);
             if (func_08B79998(game, set, static_cast<u32>(character), count) == 0u) {
                 return index;
             }

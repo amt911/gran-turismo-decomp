@@ -1,7 +1,5 @@
 // Structured rewrites of functions from 08ACF390 on, in address order (each was a register-style body before; same address, same behaviour).
 #include "gt/types/08AC.hpp"
-#include "gt/types/08AF.hpp"
-#include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AC.hpp"
@@ -28,7 +26,7 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
     {
         Frame frame(game, 0x20u);
         const Saved callers(game.rt, game.ctx, frame, {{31u, 0x14u}});
-        func_08AF4F24(game, tracker, pointer_cast<Object_08AF4F24_1>(object->fB8.f28.f18));
+        func_08AF4F24(game, tracker, object->fB8.f28.f18);
         token = call_address(game, 0x08C7AA88u, {}).v0;
         call_address(game, 0x08C7AA50u, {0u, 0x10u});
         const u32 old = slot->f0;
@@ -38,8 +36,8 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
         const u64 pair = func_08B1B198(game, timer);
         object->fB8.f28.f10 = static_cast<u32>(pair);
         object->fB8.f28.f14 = static_cast<u32>(pair >> 32);
-        const Ptr<Object_08AF4F24_1> flag = object->fB8.f28.f18 ^ 1u;
-        object->fB8.f28.f18 = pointer_cast<Object_08B34748_answer>(flag);
+        const u32 flag = object->fB8.f28.f18 ^ 1u;
+        object->fB8.f28.f18 = flag;
         func_08AF4F90(game, tracker, flag);
         if (call_virtual(game, object, 8u, {object}).v0 != 0u) func_08B58E84(game, 0u);
         const u32 answer = func_08B2E314(game, 6u, 0u);

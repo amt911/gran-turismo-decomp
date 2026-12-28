@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<Object_08A6ACEC> 
     Frame frame(game, 0x20u);
     self->f0 = 0x08CD2338u;
     func_08A6AFBC(game, self);
-    const Ptr<u8> link = self->f1C.f0[0u];
+    const u32 link = self->f1C.f0[0u];
     const u32 node = link - 0xCu;
     if (node != 0x08D74FD0u) {
         if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<Object_08A6ACEC> 
 
 // Builds a temporary string and holder from `name` (a1) and calls the virtual +0x98 method of *this (a0) with the
 // holder; destroys the holder and releases the string; v0 = the method's result.
-GT_FUNCTION(0x08A6BE64u, func_08A6BE64, Word, (Game &game, Ptr<Object_08A6BE64> self, Ptr<u8> name)) {
+GT_FUNCTION(0x08A6BE64u, func_08A6BE64, Word, (Game &game, Ptr<Object_08A6BE64> self, u32 name)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);

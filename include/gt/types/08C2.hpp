@@ -404,7 +404,7 @@ GT_STRUCT(Object_08C24530, 0x4) {
 
 GT_STRUCT(Object_08C246E4, 0x4) {
     GT_STRUCT_BEGIN(Object_08C246E4, 0x4)
-    GT_MEMBER(Ptr<u8>, f0, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
 };
 
 GT_STRUCT(Object_08C24790_1, 0x4) {

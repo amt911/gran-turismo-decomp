@@ -66,7 +66,7 @@ GT_FUNCTION(0x0899AC9Cu, func_0899AC9C, Void, (Game &game, Ptr<Object_0899AC9C> 
 
 // Builds a float object in the frame, parses first..third into it, and if that succeeds and an object exists, stores its float
 // at `out`; the slot is released either way.
-GT_FUNCTION(0x08AA08B8u, func_08AA08B8, Void, (Game &game, Ptr<float> out, Ptr<u8> first, u32 second, u32 third)) {
+GT_FUNCTION(0x08AA08B8u, func_08AA08B8, Void, (Game &game, Ptr<float> out, u32 first, u32 second, u32 third)) {
     Frame frame(game, 0x30u);
     adhoc_new_float_object(game, frame.at(0u), 0.0f);
     const bool found = func_08AA0690(game, frame.at(0u), first, second, third) != 0u;

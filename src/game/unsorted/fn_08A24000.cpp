@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A261E0u, MUnit_GetUnitOfTemperature, Void, (Game &game, u32 dest
     Frame frame(game, 0x20u);
     const u32 temp = frame.at(8u);
     const u32 text = frame.at(4u);
-    const Ptr<u8> integer = UnitSystem_get_unit_of_temperature(game, 0x08D6950Cu);
+    const u32 integer = UnitSystem_get_unit_of_temperature(game, 0x08D6950Cu);
     func_08B85EB8(game, text, integer, frame.at(1u));
     func_08A6D2D4(game, temp, text);
     if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A26290u, MUnit_GetUnitOfRpm, Void, (Game &game, u32 destination)
     Frame frame(game, 0x20u);
     const u32 temp = frame.at(8u);
     const u32 text = frame.at(4u);
-    const Ptr<u8> integer = UnitSystem_get_unit_of_rpm(game, 0x08D6950Cu);
+    const u32 integer = UnitSystem_get_unit_of_rpm(game, 0x08D6950Cu);
     func_08B85EB8(game, text, integer, frame.at(1u));
     func_08A6D2D4(game, temp, text);
     if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A263E8u, MUnit_GetUnitOfTorque, Void, (Game &game, u32 destinati
     Frame frame(game, 0x20u);
     const u32 temp = frame.at(8u);
     const u32 text = frame.at(4u);
-    const Ptr<u8> integer = UnitSystem_get_unit_of_torque(game, 0x08D6950Cu);
+    const u32 integer = UnitSystem_get_unit_of_torque(game, 0x08D6950Cu);
     func_08B85EB8(game, text, integer, frame.at(1u));
     func_08A6D2D4(game, temp, text);
     if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08A26498u, MUnit_GetUnitOfPower, Void, (Game &game, u32 destinatio
     Frame frame(game, 0x20u);
     const u32 temp = frame.at(8u);
     const u32 text = frame.at(4u);
-    const Ptr<u8> integer = UnitSystem_get_unit_of_power(game, 0x08D6950Cu);
+    const u32 integer = UnitSystem_get_unit_of_power(game, 0x08D6950Cu);
     func_08B85EB8(game, text, integer, frame.at(1u));
     func_08A6D2D4(game, temp, text);
     if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08A26548u, MUnit_GetUnitOfVelocity, Void, (Game &game, u32 destina
     Frame frame(game, 0x20u);
     const u32 temp = frame.at(8u);
     const u32 text = frame.at(4u);
-    const Ptr<u8> integer = UnitSystem_get_unit_of_velocity(game, 0x08D6950Cu);
+    const u32 integer = UnitSystem_get_unit_of_velocity(game, 0x08D6950Cu);
     func_08B85EB8(game, text, integer, frame.at(1u));
     func_08A6D2D4(game, temp, text);
     if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));

@@ -32,7 +32,7 @@ u32 copy_built_text(Game &game, u32 self, u32 field, u32 suffix) {
 
 } // namespace
 
-GT_FUNCTION(0x08937098u, func_08937098, Word, (Game &game, Ptr<Object_08936944> self)) {
+GT_FUNCTION(0x08937098u, func_08937098, Word, (Game &game, Ptr<Object_089364AC> self)) {
     return copy_built_text(game, self, 0x1F4u, 0x08CA21ECu);
 }
 

@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C75E68u, func_08C75E68, Word, (Game &game, Ptr<Object_08C75E68> 
 
 // a0 = string object, [a1, a2) = a range of it, a3 = C string: tail call of 0x08C75FF8(string, offset of a1, range length, a3,
 // strlen(a3)).
-GT_FUNCTION(0x08C76340u, func_08C76340, Word, (Game &game, Ptr<u32> self, u32 first, u32 last, Ptr<u8> text)) {
+GT_FUNCTION(0x08C76340u, func_08C76340, Word, (Game &game, Ptr<u32> self, u32 first, u32 last, u32 text)) {
     u32 offset;
     u32 text_length;
     {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C76340u, func_08C76340, Word, (Game &game, Ptr<u32> self, u32 fi
 
 // Constructor at a0 from a C string (a1) followed by the string object a2: sets the vtable, makes room for both lengths with
 // 0x08C75840, then 0x08C75AF8 takes the C string and 0x08C75D90 the object. Returns a0.
-GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, Ptr<u32> self, Ptr<u8> text, Ptr<u32> suffix)) {
+GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, Ptr<u32> self, u32 text, Ptr<u32> suffix)) {
     Frame frame(game, 0x30u);
     const u32 text_length = gt_libc_strlen(game, text);
     *self = 0x08D77498u + 0xCu;

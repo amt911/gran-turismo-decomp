@@ -152,10 +152,10 @@ GT_FUNCTION(0x08A1845Cu, func_08A1845C, Void, (Game &game, Ptr<Object_08A17B38> 
 
 // Joins the string from 0x08A19698(a0), a3 and t0 (a default when null) into the buffer a1 if their lengths sum to
 // less than a2. Returns 1 when it did, else 0.
-GT_FUNCTION(0x08A19728u, func_08A19728, Word, (Game &game, Ptr<Object_08A19728> source, Ptr<u8> out, u32 limit, Ptr<u8> middle, Ptr<u8> suffix)) {
+GT_FUNCTION(0x08A19728u, func_08A19728, Word, (Game &game, Ptr<Object_08A19728> source, Ptr<u8> out, u32 limit, u32 middle, u32 suffix)) {
     if (suffix == 0u) suffix = 0x08CA9D14u;
     Frame frame(game, 0x20u);
-    const Ptr<u8> prefix = func_08A19698(game);
+    const u32 prefix = func_08A19698(game);
     u32 length = gt_libc_strlen(game, prefix);
     length += gt_libc_strlen(game, middle);
     length += gt_libc_strlen(game, suffix);

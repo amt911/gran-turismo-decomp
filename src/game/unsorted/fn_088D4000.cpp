@@ -455,10 +455,10 @@ GT_FUNCTION(0x088D4CF8u, RaceParameter_set_accumulation, Word, (Game &game, Ptr<
     return result;
 }
 
-GT_FUNCTION(0x088D4D04u, func_088D4D04, Void, (Game &game, Ptr<Object_0885F844_1> a0, Ptr<Object_088D4D04_1> a1, u32 a2)) {
+GT_FUNCTION(0x088D4D04u, func_088D4D04, Void, (Game &game, Ptr<Object_0885F844_1> a0, u32 a1, u32 a2)) {
     u32 answer = 0u;
     answer = a0->f0;
-    a1->f58[answer] = a2;
+    put8(game, a1 + answer + 0x58u, a2);
 }
 
 GT_FUNCTION(0x088D4DACu, RaceParameter_set_with_ghost, Word, (Game &game, Ptr<Object_088D4DAC> a0, u32 a1)) {

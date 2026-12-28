@@ -141,7 +141,7 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> 
     }
 
     if (zero_runs == 1u) {
-        base[first_zero] = 0xFFu;
+        put8(game, base + first_zero, 0xFFu);
         if (first_zero + 1u == owner->f10) owner->f10 = first_zero;
     }
     if (set_count < 2u) {

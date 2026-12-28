@@ -816,7 +816,7 @@ GT_FUNCTION(0x08AD5990u, func_08AD5990, Word, (Game &game, Ptr<Object_08AD5990> 
 }
 
 // Whether two slots hold the same byte (same index: yes; a negative one: no).
-GT_FUNCTION(0x08AD59ACu, func_08AD59AC, Word, (Game &game, Ptr<Object_08AD5834> self, Ptr<Object_08AD59AC_1> first, Ptr<Object_08AD59AC_2> second)) {
+GT_FUNCTION(0x08AD59ACu, func_08AD59AC, Word, (Game &game, Ptr<Object_08AD5834> self, u32 first, u32 second)) {
     u32 same = 1u;
     if (first != second) {
         same = 0u;
@@ -830,7 +830,7 @@ GT_FUNCTION(0x08AD59ACu, func_08AD59AC, Word, (Game &game, Ptr<Object_08AD5834> 
 }
 
 // Writes to *a1 the word the signed slot table at +0x64 selects for a2.
-GT_FUNCTION(0x08AD59E4u, func_08AD59E4, Word, (Game &game, Ptr<Object_08AD5834> self, Ptr<Object_08AD59E4_1> a1, Ptr<Object_08AD59E4_2> a2)) {
+GT_FUNCTION(0x08AD59E4u, func_08AD59E4, Word, (Game &game, Ptr<Object_08AD5834> self, Ptr<Object_08AD59E4_1> a1, u32 a2)) {
     const s32 slot = s8_at(game, a2 + self + 0x64u);
     const Ptr<Object_08AD59E4_destination> destination = a1->f0;
     const u32 entry = static_cast<u32>(slot) * 4u + self;

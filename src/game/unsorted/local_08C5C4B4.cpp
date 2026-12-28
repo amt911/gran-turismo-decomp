@@ -138,7 +138,7 @@ GT_FUNCTION(0x08C5C4B4u, func_08C5C4B4, DoubleWord, (Game &game, u32, Ptr<Object
                     const u32 cand_index = scan[1u];
                     const Ptr<u32> names_now = rd(0x28u);
                     ++inner;
-                    const Ptr<u8> name = names_now[cand_index];
+                    const u32 name = names_now[cand_index];
                     const u32 length = gt_libc_strlen(game, name);
                     ++scan;
                     const u32 prev = rd(0x04u);
@@ -166,9 +166,9 @@ GT_FUNCTION(0x08C5C4B4u, func_08C5C4B4, DoubleWord, (Game &game, u32, Ptr<Object
                 while (true) {
                     const u32 cand_index = *scan_ptr;
                     const Ptr<u32> names_now = rd(0x28u);
-                    const Ptr<s8> name = names_now[cand_index];
+                    const u32 name = names_now[cand_index];
                     const u32 pos = rd(0x10u);
-                    const s32 expected = name[pos];
+                    const s32 expected = s8_at(game, name + pos);
                     const s32 actual = static_cast<s8>(look_r2208(game, buffer, cached));
                     if (expected == actual) {
                         const u32 bound = rd(0x1Cu);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08C5C4B4u, func_08C5C4B4, DoubleWord, (Game &game, u32, Ptr<Object
     // The rest of the only name left has to follow in the input.
     const Ptr<u32> cand_ptr = rd(0x30u);
     const u32 position = rd(0x10u);
-    const Ptr<u8> name = word(game, rd(0x28u) + *cand_ptr * 4u);
+    const u32 name = word(game, rd(0x28u) + *cand_ptr * 4u);
     const u32 length = gt_libc_strlen(game, name);
     u32 compared = position + 1u;
     if (compared < length) {

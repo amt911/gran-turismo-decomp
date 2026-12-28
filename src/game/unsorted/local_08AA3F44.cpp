@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
             func_08B88FF8(game, temp);
             text = word(game, temp);
         }
-        if (static_cast<u32>(static_cast<s32>(static_cast<s8>(Ptr<u8>{text}[last]))) != 0x2Fu) {
+        if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, text + last)))) != 0x2Fu) {
             size = word(game, text - 0xCu);
             const u32 grown = size + 1u;
             bool reserve = word(game, text - 0xCu + 4u) < grown;

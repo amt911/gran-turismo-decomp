@@ -509,7 +509,7 @@ GT_FUNCTION(0x08A2BA74u, func_08A2BA74, Word, (Game &game, u32 holder)) {
             if (moved_to != fp + 0x14u) (void)gt_core_holder_reset(game, moved_to, word(game, fp + 0x14u));
             gt_core_holder_destroy(game, fp + 0x14u);
             moved_to = func_08A6BBE8(game, element, 0x08CAC00Cu);
-            func_08B85EB8(game, fp + 0x0Cu, address_of(record->f4), fp + 1u);
+            func_08B85EB8(game, fp + 0x0Cu, record + 4u, fp + 1u);
             func_08A6D2D4(game, fp + 0x10u, fp + 0x0Cu);
             if (moved_to != fp + 0x10u) (void)gt_core_holder_reset(game, moved_to, word(game, fp + 0x10u));
             gt_core_holder_destroy(game, fp + 0x10u);

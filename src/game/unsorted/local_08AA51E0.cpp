@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AA51E0u, func_08AA51E0, Void, (Game &game, u32 result, u32 text,
         }
         *Ptr<u8>{end} = 0u;
     }
-    func_08B7B9AC(game, end, pointer_cast<u8>(cursor));
+    func_08B7B9AC(game, end, cursor);
     func_08AA4C64(game, scratch, buffer);
     func_08B85EB8(game, result, scratch, frame.at(0x0u));
 }

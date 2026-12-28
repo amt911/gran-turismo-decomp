@@ -1147,7 +1147,7 @@ GT_FUNCTION(0x089ABA7Cu, MRenderContext_setMousePositionOnFocus, Word, (Game &ga
 
 // func_089ABB0C(this, const char *name) -> the style this's sheet (+0xB8) has for name (func_08A69B3C /
 // func_08A7BFD0 into the context func_089A5CF0 gives), 0 without a sheet.
-GT_FUNCTION(0x089ABB0Cu, func_089ABB0C, Word, (Game &game, Ptr<Object_089ABB0C> self, Ptr<u8> name)) {
+GT_FUNCTION(0x089ABB0Cu, func_089ABB0C, Word, (Game &game, Ptr<Object_089ABB0C> self, u32 name)) {
     if (self->fB8 == 0u) return 0u;
     Frame frame(game, 0x30u);
     (void)func_089A5CF0(game, frame.at(4u));

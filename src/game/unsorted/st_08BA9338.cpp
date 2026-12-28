@@ -93,7 +93,7 @@ GT_FUNCTION(0x08BABCF4u, func_08BABCF4, Void, (Game &game, Ptr<Object_08894B70> 
 
 // Calls 0x08961EF0 with the arguments rotated, the callback 0x0889B6B0 and, on the stack, a copy of the shared pointer at
 // t3; the copy is released afterwards.
-GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 a0, Ptr<Object_0889C2C0_2> a1, Ptr<u8> a2, u32 a3, u32 a4, u32 a5, u32 a6, Ptr<Object_08BAC9EC_7> pair)) {
+GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 a0, Ptr<Object_0889C2C0_2> a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, Ptr<Object_08BAC9EC_7> pair)) {
     Frame frame(game, 0x30u);
     const u32 block = pair->f4;
     put(game, frame.at(0x10u), pair->f0);

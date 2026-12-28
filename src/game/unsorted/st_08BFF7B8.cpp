@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C0BCDCu, func_08C0BCDC, Word, (Game &game, Ptr<Object_08C0BCDC> 
 
 // Builds a 0x24-byte node (0x08A5BC20) with vtable 0x08CCFC48, the word pair at *a2 at +0x14/+0x18 and the pair at *t0
 // at +0x1C/+0x20, around a temporary at frame+8 (0x08A69B3C / 0x08A69D68), and stores it through *a0.
-GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> destination, Ptr<u8> a1, Ptr<Object_08C0C0E4_2> a2, u32, Ptr<Object_08C0C0E4_4> a4)) {
+GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> destination, u32 a1, Ptr<Object_08C0C0E4_2> a2, u32, Ptr<Object_08C0C0E4_4> a4)) {
     const u32 first = a2->f0;
     const u32 second = a2->f4;
     const u32 third = a4->f0;

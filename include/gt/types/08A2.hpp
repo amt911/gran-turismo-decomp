@@ -939,7 +939,6 @@ GT_STRUCT(Object_08A2B004_slot, 0x4) {
 GT_STRUCT(Object_08A2BA74_record, 0x10) {
     GT_STRUCT_BEGIN(Object_08A2BA74_record, 0x10)
     GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u8, f4, 0x4);
     GT_MEMBER(u8, fC, 0xc);
 };
 

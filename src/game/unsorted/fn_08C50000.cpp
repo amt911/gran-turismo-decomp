@@ -301,11 +301,11 @@ GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, Ptr<Object_08C51058> 
             } else if (!(signed_of(key_length) < signed_of(node_length))) {
                 // Same length: is the node's text below the key's?
                 if (signed_of(0u) < signed_of(node_length)) {
-                    const Ptr<u8> node_text = node_string->f0;
-                    const Ptr<u8> key_text = key_string->f0;
+                    const u32 node_text = node_string->f0;
+                    const u32 key_text = key_string->f0;
                     for (u32 index = 0u;;) {
-                        const u32 node_char = node_text[index];
-                        const u32 key_char = key_text[index];
+                        const u32 node_char = u8_at(game, node_text + index);
+                        const u32 key_char = u8_at(game, key_text + index);
                         if (node_char < key_char) {
                             go_right = true;
                             break;
@@ -316,11 +316,11 @@ GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, Ptr<Object_08C51058> 
                 }
                 // The reverse comparison: every way out of it goes left.
                 if (!go_right && signed_of(0u) < signed_of(key_length)) {
-                    const Ptr<u8> key_text = key_string->f0;
-                    const Ptr<u8> node_text = node_string->f0;
+                    const u32 key_text = key_string->f0;
+                    const u32 node_text = node_string->f0;
                     for (u32 index = 0u;;) {
-                        const u32 key_char = key_text[index];
-                        const u32 node_char = node_text[index];
+                        const u32 key_char = u8_at(game, key_text + index);
+                        const u32 node_char = u8_at(game, node_text + index);
                         if (key_char < node_char || node_char < key_char) break;
                         if (++index == key_length) break;
                     }
@@ -356,11 +356,11 @@ GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, Ptr<Object_08C51058> 
             } else {
                 bool below = false;  // key < node
                 if (signed_of(0u) < signed_of(key_length)) {
-                    const Ptr<u8> key_text = key_string->f0;
-                    const Ptr<u8> node_text = node_string->f0;
+                    const u32 key_text = key_string->f0;
+                    const u32 node_text = node_string->f0;
                     for (u32 index = 0u;;) {
-                        const u32 key_char = key_text[index];
-                        const u32 node_char = node_text[index];
+                        const u32 key_char = u8_at(game, key_text + index);
+                        const u32 node_char = u8_at(game, node_text + index);
                         if (key_char < node_char) {
                             below = true;
                             break;
@@ -375,11 +375,11 @@ GT_FUNCTION(0x08C51058u, func_08C51058, Word, (Game &game, Ptr<Object_08C51058> 
                 if (below) {
                     found = header;
                 } else if (signed_of(0u) < signed_of(node_length)) {
-                    const Ptr<u8> node_text = node_string->f0;
-                    const Ptr<u8> key_text = key_string->f0;
+                    const u32 node_text = node_string->f0;
+                    const u32 key_text = key_string->f0;
                     for (u32 index = 0u;;) {
-                        const u32 node_char = node_text[index];
-                        const u32 key_char = key_text[index];
+                        const u32 node_char = u8_at(game, node_text + index);
+                        const u32 key_char = u8_at(game, key_text + index);
                         if (node_char < key_char || key_char < node_char) break;
                         if (++index == node_length) break;
                     }

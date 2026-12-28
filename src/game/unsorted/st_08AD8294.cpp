@@ -47,7 +47,7 @@ using namespace st_08AD8294;
 
 // (list, wanted, out): steps through `list` with 0x08AD8754, decoding each name with 0x08AD85F0 until one equals `wanted`;
 // that decoded value goes to 0x08B7BB6C(out, value) and the result is 1. Returns 0 when there is no match.
-GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, Ptr<s8> cursor, Ptr<u8> wanted, Ptr<u8> out)) {
+GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, Ptr<s8> cursor, Ptr<u8> wanted, u32 out)) {
     Frame frame(game, 0x820u);
     if (cursor == 0u) {
         return 0u;

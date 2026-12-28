@@ -4660,7 +4660,7 @@ GT_FUNCTION(0x08A53C58u, func_08A53C58, Void, (Game &game, u32, u32 a1, u32 a2, 
 // no +0x38, else y's +0x1C or its +0x18's +0xC (func_08A76ABC).
 GT_FUNCTION(0x08A55690u, func_08A55690, Word, (Game &game, Ptr<Object_08A55420> out, Ptr<Object_08A55420> x, Ptr<Object_08A54104_1> y)) {
     Frame frame(game, 0x20u);
-    Ptr<u8> text = 0x08C8E9C8u;
+    u32 text = 0x08C8E9C8u;
     if (x->f38 != 0u) {
         text = y->f14.f8;
         if (text == 0u) {
@@ -5678,7 +5678,7 @@ GT_FUNCTION(0x08B0DF38u, func_08B0DF38, Void, (Game &game, Ptr<Object_08B0DF38> 
     self->fF0 = 0u;
 }
 
-GT_FUNCTION(0x08B12180u, func_08B12180, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> a1, Ptr<u8> a2, u32 a3)) {
+GT_FUNCTION(0x08B12180u, func_08B12180, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> a1, u32 a2, u32 a3)) {
     {
         Frame frame(game, 0x10u);
         (void)func_08B11BF0(game, self, a1, a2, a3);

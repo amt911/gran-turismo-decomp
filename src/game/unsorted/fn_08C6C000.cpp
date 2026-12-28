@@ -81,7 +81,7 @@ GT_FUNCTION(0x08C6F004u, func_08C6F004, Word, (Game &game, Ptr<Object_08C6F004> 
             data = output->f0;
         }
         const u32 current = word(game, data - 0xCu);
-        data[current] = 0u;
+        put8(game, data + current, 0u);
         const Ptr<u8> text = output->f0;
         put(game, text - 4u, 0u);
         put(game, text - 0xCu, grown);

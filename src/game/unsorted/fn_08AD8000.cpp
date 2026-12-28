@@ -148,7 +148,7 @@ GT_FUNCTION(0x08AD87B4u, func_08AD87B4, Word, (Game &game, Ptr<u8> argument_valu
 }
 
 // Runs one of two copy routines on the destination and returns it.
-GT_FUNCTION(0x08AD88D4u, func_08AD88D4, Word, (Game &game, Ptr<s8> a0, Ptr<u8> name, Ptr<u8> destination, Ptr<u8> source)) {
+GT_FUNCTION(0x08AD88D4u, func_08AD88D4, Word, (Game &game, Ptr<s8> a0, Ptr<u8> name, u32 destination, u32 source)) {
     const Frame frame(game, 0x10u);
     if (func_08AD8800(game, a0, name, destination) == 0u) {
         func_08B7BB6C(game, destination, source);
@@ -194,10 +194,10 @@ GT_FUNCTION(0x08AD89ECu, func_08AD89EC, Word, (Game &game, Ptr<u8> dst, Ptr<u8> 
 
 // 0x08AD8A30 (a0 = destination buffer, a1 = source string, a2 = buffer size): appends the source after the
 // destination's current end, bounded by the size. v0 = the copy call's answer.
-GT_FUNCTION(0x08AD8A30u, func_08AD8A30, Word, (Game &game, Ptr<u8> destination, Ptr<u8> source, u32 size)) {
+GT_FUNCTION(0x08AD8A30u, func_08AD8A30, Word, (Game &game, u32 destination, Ptr<u8> source, u32 size)) {
     Frame frame(game, 0x10u);
     const u32 used = gt_libc_strlen(game, destination);
-    return func_08AD89EC(game, address_of(destination[used]), source, size - used);
+    return func_08AD89EC(game, destination + used, source, size - used);
 }
 
 // Wildcard match of a string against a pattern with '*' and '?'; recursive.
@@ -355,7 +355,7 @@ GT_FUNCTION(0x08AD8F78u, func_08AD8F78, Word, (Game &game, Ptr<Object_08AD8F78> 
 }
 
 // Allocates room for a string and copies it.
-GT_FUNCTION(0x08AD8FF8u, func_08AD8FF8, Word, (Game &game, Ptr<u32> self, Ptr<Object_08AD8F88_1> owner, Ptr<u8> text)) {
+GT_FUNCTION(0x08AD8FF8u, func_08AD8FF8, Word, (Game &game, Ptr<u32> self, Ptr<Object_08AD8F88_1> owner, u32 text)) {
     Frame frame(game, 0x10u);
     const u32 length = gt_libc_strlen(game, text);
     func_08AD8F88(game, pointer_cast<Object_08AD8F88>(self), owner, length + 1u);

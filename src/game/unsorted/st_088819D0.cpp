@@ -128,22 +128,22 @@ GT_FUNCTION(0x08883AE0u, func_08883AE0, Void, (Game &game, Ptr<Object_088737EC> 
 
 // (self, owner, name, flag): once only (self+0x16F4), looks `name` up in the owner's handler, creates the 0x48-byte item object
 // as the shared pointer at self+0x4C/+0x50 and tells the handler. Returns self+0x16F4, or 0 when nothing was started.
-GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<Object_0887EE40_1> name, u32 a3)) {
+GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<u8> name, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     Frame frame(game, 0x50u);
     if (self->f16F4 != 0u) {
         return 0u;
     }
     const u32 text = frame.at(0x10u);
-    func_08B7C830(game, text, address_of(name->f0), 8u);
+    func_08B7C830(game, text, name, 8u);
     put8(game, frame.at(0x18u), 0u);
     u32 width = 0u;
     if (static_cast<u32>(func_08B7B8C4(game, text, 0x08CA0634u)) == 0u) {
-        func_08B7BB6C(game, text, address_of(name->f8));
+        func_08B7BB6C(game, text, name + 8u);
         width = func_08B77BFC(game, text);
         name = func_0886C638(game, owner, width);
     }
-    if (name == 0u || s8(name->f0) == 0) {
+    if (name == 0u || s8(*name) == 0) {
         return 0u;
     }
     const Ptr<Object_08883E74_handler> handler = func_0886B080(game, owner);

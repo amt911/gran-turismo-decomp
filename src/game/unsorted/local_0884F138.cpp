@@ -46,7 +46,7 @@ GT_FUNCTION(0x0884F138u, MCarDriverParameter_display_name, Void, (Game &game, u3
         release_message_text(game, word(game, frame.at(0x10u)));
         return;
     }
-    const Ptr<u8> buffer = func_08896FB0(game, message);
+    const u32 buffer = func_08896FB0(game, message);
     func_08B85EB8(game, frame.at(4u), buffer, frame.at(2u));
     func_08A6D2D4(game, frame.at(8u), frame.at(4u));
     if (destination != frame.at(8u)) gt_core_holder_reset(game, destination, word(game, frame.at(8u)));

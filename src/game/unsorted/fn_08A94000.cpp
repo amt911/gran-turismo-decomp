@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A94B24u, func_08A94B24, Word, (Game &game, u32 out, Ptr<Object_0
 // byte result at *(container + 0x14 + a1); a null object asserts with 0x08CB211C.
 GT_FUNCTION(0x08A94B90u, func_08A94B90, Word, (Game &game, Ptr<Object_08A94498> container, u32 a1, Ptr<Object_08A94B90_2> holder)) {
     Frame frame(game, 0x10u);
-    const Ptr<u8> target = address_of(container->f14->f0[a1]);
+    const Ptr<u8> target = container->f14 + a1;
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, object, 0x3Cu, {object}).v0;

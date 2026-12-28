@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> 
         const u32 scaled = static_cast<u32>(static_cast<s32>(index) * static_cast<s32>(size));
         ++index;
         const u32 key = record->f18.f0[1u];
-        Ptr<u8> offset = key + scaled;
+        u32 offset = key + scaled;
         if (key == 0u) {
             const Ptr<Object_08A5B2D0_owner> owner = record->f18.f0[0u];
             if (owner == 0u) gt_core_null_object_check(game);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<Object_08A56884> 
     const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
     const u32 scaled = static_cast<u32>(static_cast<s32>(size) * static_cast<s32>(count));
     const u32 key = record->f18.f0[1u];
-    Ptr<u8> extent = key + scaled;
+    u32 extent = key + scaled;
     if (key == 0u) {
         const Ptr<Object_08A5B4D8_node> node = record->f18.f0[0u];
         if (node == 0u) gt_core_null_object_check(game);

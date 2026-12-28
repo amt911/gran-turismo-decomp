@@ -101,7 +101,7 @@ GT_FUNCTION(0x0880C3A8u, func_0880C3A8, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Builds a message from the object's name and one of three optional texts and posts it to the object's target.
-GT_FUNCTION(0x0880C584u, func_0880C584, Word, (Game &game, Ptr<Object_0880C584> self, u32 first, Ptr<u8> second, Ptr<u8> third)) {
+GT_FUNCTION(0x0880C584u, func_0880C584, Word, (Game &game, Ptr<Object_0880C584> self, u32 first, u32 second, u32 third)) {
     Frame frame(game, 0x60);
     const u32 sp = frame.at(0);
     func_08A76AA0(game, sp + 0x24);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x0880C584u, func_0880C584, Word, (Game &game, Ptr<Object_0880C584> 
     return gt_core_holder_destroy(game, sp + 0x24);
 }
 
-GT_FUNCTION(0x0880C838u, func_0880C838, Word, (Game &game, Ptr<Object_0880C584> a0, u32 a1, Ptr<u8> a2, Ptr<u8> a3)) {
+GT_FUNCTION(0x0880C838u, func_0880C838, Word, (Game &game, Ptr<Object_0880C584> a0, u32 a1, u32 a2, u32 a3)) {
     return func_0880C584(game, a0, a1, a2, a3);
 }
 

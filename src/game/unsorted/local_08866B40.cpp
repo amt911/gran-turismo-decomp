@@ -85,7 +85,7 @@ GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> 
             func_08AC2730(game, frame.at(8u), key, 2u);
             func_08AC2A8C(game, frame.at(8u), frame.at(0x14u), 0u);
             func_08AC26DC(game);
-            const Ptr<u8> length = word(game, frame.at(0x14u));
+            const u32 length = word(game, frame.at(0x14u));
             if (length != 0u) {
                 func_0886C798(game, frame.at(0x18u), object->f1C, length);
                 const u32 record = word(game, frame.at(0x18u));

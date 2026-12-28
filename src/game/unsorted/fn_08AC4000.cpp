@@ -22,7 +22,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08AC4050u, func_08AC4050, Word, (Game &game, Ptr<Object_08AC4050> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08AC4050u, func_08AC4050, Word, (Game &game, Ptr<Object_08AC4050> a0, u32 a1)) {
     const Ptr<Object_08AC3FD4> object = a0->f0;
     Frame frame(game, 0x10u);
     return func_08AC3FD4(game, object, a1);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AC406Cu, func_08AC406C, Word, (Game &game, Ptr<Object_08AC406C> 
         copy_word(to, from);
         copy_word(to + 0x4u, from + 0x4u);
         object->fD2B = 0u;
-        result = func_08AC3DDC(game, address_of(object->f9DC), address_of(object->fCAC)) != 0u ? 1u : 0u;
+        result = func_08AC3DDC(game, address_of(object->f9DC), object + 0xCACu) != 0u ? 1u : 0u;
     }
     return result;
 }

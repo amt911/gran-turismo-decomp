@@ -87,7 +87,7 @@ GT_FUNCTION(0x089BCFF0u, func_089BCFF0, Word, (Game &game, Ptr<Object_08808608> 
         if (obj != 0u && obj->f4 != 0u) {
             func_089BCE20(game, self, obj, 0u, kTable);
         } else {
-            const Ptr<u8> found = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(a1));
+            const u32 found = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(a1));
             func_08B85EB8(game, pointer_cast<Object_08B85EB8>(self), found, frame.at(0));
         }
     }

@@ -157,7 +157,7 @@ GT_FUNCTION(0x08BBF640u, func_08BBF640, Word, (Game &game, u32 source, u32 end, 
         put(game, dest + 8u, buffer);
         put(game, dest + 4u, buffer);
         const u32 range_end = word(game, source + 8u);
-        const u32 range_begin = word(game, source + 4u);
+        const Ptr<Object_088B0AA0> range_begin = word(game, source + 4u);
         put(game, dest + 0xCu, buffer + bytes);
         put(game, dest + 8u, func_08BBEC68(game, range_begin, range_end, buffer));
         put(game, dest + 0x10u, word(game, source + 0x10u));
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08BC0090u, func_08BC0090, Word, (Game &game, Ptr<Object_08BC0090> 
 
 // Calls 0x08961928 with a1, a2, a fixed address, a0, a3, t0, a stack copy of the shared pointer at t1 and a0 again, then
 // releases the copy.
-GT_FUNCTION(0x08BC0808u, func_08BC0808, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, Ptr<u8> third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BC0808_5> pointer)) {
+GT_FUNCTION(0x08BC0808u, func_08BC0808, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BC0808_5> pointer)) {
     Frame frame(game, 0x20u);
     const u32 block = pointer->f4;
     const u32 value = pointer->f0;

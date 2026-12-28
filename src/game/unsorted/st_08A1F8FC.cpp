@@ -196,13 +196,13 @@ GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, Ptr<Object_08A56884> 
                 const u32 stride = call_virtual(game, source, 0x120u, {source}).v0;
                 const u32 offset = index * stride;
                 ++index;
-                Ptr<u8> base = list->f14.f8;
+                u32 base = list->f14.f8;
                 if (base == 0u) {
                     const Ptr<Object_08A54104_owner> storage = list->f14.f0[1u];
                     if (storage == 0u) gt_core_null_object_check(game);
                     base = storage->fC;
                 }
-                func_08A57B54(game, frame.at(4u), address_of(self->f38), list + 0x18u, address_of(base[offset]));
+                func_08A57B54(game, frame.at(4u), address_of(self->f38), list + 0x18u, base + offset);
                 const Ptr<Object_08A54104_1> item = word(game, frame.at(4u));
                 if (item == 0u) gt_core_null_object_check(game);
                 func_08A56824(game, item, slot);

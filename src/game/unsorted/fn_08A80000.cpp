@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A80468u, func_08A80468, Word, (Game &game, Ptr<Object_08A80468> 
     const u32 first = func_08AABA8C(game, stream, 0x08CB1514u);
     const u32 item = record->f18;
     if (item == 0u) gt_core_null_object_check(game);
-    const Ptr<u8> name = func_08A5D454(game, item);
+    const u32 name = func_08A5D454(game, item);
     const u32 second = func_08AABA8C(game, first, name);
     func_08AABA8C(game, second, 0x08CB1534u);
     const Ptr<Object_08808608> text = func_08AAB540(game, stream);
@@ -777,7 +777,7 @@ GT_FUNCTION(0x08A82594u, func_08A82594, Word, (Game &game, Ptr<Object_08A80F84> 
     put(game, sp + 0x10, output);
     const Ptr<Object_08A82594_tail> tail = address_of(object->f14);
     const u32 sentinel = object + 0x18;
-    const auto write = [&](u32 to, Ptr<u8> text) { return func_08AABA8C(game, to, text); };
+    const auto write = [&](u32 to, u32 text) { return func_08AABA8C(game, to, text); };
     const auto release = [&](Ptr<Object_08A82594_holder_release> holder, u32 flag) {
         const u32 text = holder->f0;
         if (text - 0xC != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4, 0xFFFFFFFFu)) <= 0)

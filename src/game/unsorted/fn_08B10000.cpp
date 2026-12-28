@@ -635,7 +635,7 @@ GT_FUNCTION(0x08B11E78u, func_08B11E78, DoubleWord, (Game &game, Ptr<Object_08B0
     return pair(a0->f1B8.f28.f2C.f4, a0->f1B8.f28.f2C.f8.f0);
 }
 
-GT_FUNCTION(0x08B11E84u, func_08B11E84, Word, (Game &game, Ptr<Object_08B0CE24> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x08B11E84u, func_08B11E84, Word, (Game &game, Ptr<Object_08B0CE24> a0, u32 a1)) {
     const Ptr<u8> object = a0->f1AC;
     Frame frame(game, 0x10u);
     return func_08B23FA0(game, object, a1);
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08B125A8u, func_08B125A8, Word, (Game &game, Ptr<Object_08B0CE24> 
     return 1u;
 }
 
-GT_FUNCTION(0x08B125F0u, func_08B125F0, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> a1, Ptr<u8> a2, u32 a3)) {
+GT_FUNCTION(0x08B125F0u, func_08B125F0, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x10u);
     func_08B11BF0(game, self, a1, a2, a3);
      // lui $a0, 0xA leaves the high half in a0
@@ -1228,10 +1228,10 @@ GT_FUNCTION(0x08B13B84u, func_08B13B84, Word, (Game &game, Ptr<Object_08B0CE24> 
 
 // func_08B13DC8(position = a0, buffer = a1, length = a2): XORs `length` bytes of the buffer with the 256-byte keystream table at 0x08C92BC0, starting at table index position & 0xFF and wrapping at 256. The original works in three stages (a head up to the next 64-byte table boundary, whole 64-byte blocks as word or lwr/lwl xors, a byte tail) and issues `cache 0x1E` hints (a no-op in the host); the effect on memory is the same as the byte loop below.
 // A zero length is not handled by the original (its do-while loops run on), so it is not reproduced. No callee-saved register or return value is set (v0 / v1 are whatever the last stage leaves).
-GT_FUNCTION(0x08B13DC8u, func_08B13DC8, Void, (Game &game, u32 position, Ptr<u8> buffer, u32 length)) {
+GT_FUNCTION(0x08B13DC8u, func_08B13DC8, Void, (Game &game, u32 position, u32 buffer, u32 length)) {
     constexpr u32 kTable = 0x08C92BC0u;
     for (u32 i = 0u; i != length; ++i) {
-        buffer[i] = buffer[i] ^ u8_at(game, kTable + ((position + i) & 0xFFu));
+        put8(game, buffer + i, u8_at(game, buffer + i) ^ u8_at(game, kTable + ((position + i) & 0xFFu)));
     }
 }
 

@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<O
         if (source == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0xCu);
         call_virtual(game, source, 0xCu, {text, source});
-        Ptr<u8> data = word(game, text);
+        u32 data = word(game, text);
         const u32 length = word(game, data - 0xCu);
         if (index < length) {
             const s32 uses = s32_at(game, data - 0xCu + 8u);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<O
                 func_08B88FF8(game, text);
                 data = word(game, text);
             }
-            const u32 character = data[index];
+            const u32 character = u8_at(game, data + index);
             const u32 result = frame.at(8u);
             adhoc_new_integer_object(game, result, character);
             if (out != result) gt_core_holder_reset(game, out, word(game, result));

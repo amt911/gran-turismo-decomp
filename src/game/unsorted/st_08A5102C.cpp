@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> 
             const Ptr<Object_08A5D460> entry = node->f10.f4;
             if (entry == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08A54104_height> height = word(game, entry + 0x10u);
-            const Ptr<u8> direct = object->f14.f8;
+            const u32 direct = object->f14.f8;
             u32 total;
             if (direct != 0u) {
                 total = direct + height;

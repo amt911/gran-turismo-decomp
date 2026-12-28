@@ -186,7 +186,7 @@ GT_DECLARE(0x089899A8u, func_089899A8, Void, (Game &game, Ptr<Object_089899A8> a
 GT_DECLARE(0x089899ECu, func_089899EC, Void, (Game &game, Ptr<Object_08969B48> self), (game, self))
 GT_DECLARE(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> self), (game, self))
 GT_DECLARE(0x0898A0C0u, func_0898A0C0, Word, (Game &game), (game))
-GT_DECLARE(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<u8> source), (game, self, source))
+GT_DECLARE(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> self, u32 source), (game, self, source))
 GT_DECLARE(0x0898A188u, func_0898A188, Word, (Game &game, Ptr<Object_08969B48> self), (game, self))
 GT_DECLARE(0x0898A1D4u, func_0898A1D4, Word, (Game &game, Ptr<Object_08969B48> self), (game, self))
 GT_DECLARE(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08808608> name), (game, self, name))

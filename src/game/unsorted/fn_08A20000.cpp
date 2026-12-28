@@ -714,7 +714,7 @@ GT_FUNCTION(0x08A23118u, func_08A23118, Void, (Game &game, u32 output, u32, s32 
     gt_core_holder_destroy(game, sp + 0x14);
     const u32 value = record->f24;
     field = word(game, word(game, sp + 0x1C) + 0x14) + 8;
-    const Ptr<u8> formatted = func_08B20968(game, 0x08CF64C4u, value);
+    const u32 formatted = func_08B20968(game, 0x08CF64C4u, value);
     func_08B85EB8(game, sp + 0xC, formatted, sp + 1);
     func_08A6D2D4(game, sp + 0x10, sp + 0xC);
     text = word(game, sp + 0x10);

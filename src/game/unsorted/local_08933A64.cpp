@@ -63,12 +63,12 @@ GT_FUNCTION(0x089341A0u, func_089341A0, Word, (Game &game, Ptr<Object_0892C9F0> 
 
 // Unless the 64-bit id is all ones, looks up its record and, when there is one, copies to target what 0x089365F8 gives for
 // the id. v0: -1 for no id, 0 for no record, else the result of 0x08B7BB6C.
-GT_FUNCTION(0x08934E38u, func_08934E38, Word, (Game &game, u32 id_low, u32 id_high, Ptr<u8> target)) {
+GT_FUNCTION(0x08934E38u, func_08934E38, Word, (Game &game, u32 id_low, u32 id_high, u32 target)) {
     return copy_id_string(game, id_low, id_high, target);
 }
 
 // The same code as 0x08934E38 at another address.
-GT_FUNCTION(0x08934ED8u, func_08934ED8, Word, (Game &game, u32 id_low, u32 id_high, Ptr<u8> target)) {
+GT_FUNCTION(0x08934ED8u, func_08934ED8, Word, (Game &game, u32 id_low, u32 id_high, u32 target)) {
     return copy_id_string(game, id_low, id_high, target);
 }
 

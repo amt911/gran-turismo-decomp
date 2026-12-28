@@ -81,7 +81,7 @@ GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, Ptr<Object_08968668> 
 }
 
 // Looks a name up and, if it is registered, hands the found object to `self`; v0 = whether one was handed over.
-GT_FUNCTION(0x08AA03E8u, func_08AA03E8, Word, (Game &game, u32 self, Ptr<u8> key)) {
+GT_FUNCTION(0x08AA03E8u, func_08AA03E8, Word, (Game &game, u32 self, u32 key)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(8u);
 

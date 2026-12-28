@@ -75,7 +75,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
 
 // (self): 0x08B93CD8(self, a1, frame) runs, self+8 is cleared, 0x08BAFF30(self) runs unless the count at word(self)-4 is
 // negative; self+4 takes the (reloaded) word at self and 0x08AB836C(self) ends it (v0 = its answer).
-GT_FUNCTION(0x08AB85F0u, func_08AB85F0, Void, (Game &game, Ptr<Object_08AB85F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08AB85F0u, func_08AB85F0, Void, (Game &game, Ptr<Object_08AB85F0> self, u32 a1)) {
     Frame frame(game, 0x20u);
     func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), a1, frame.at(0u));
     u32 head = self->f0;

@@ -15,7 +15,7 @@ namespace gt::game {
 using namespace structured;
 
 // Object method (a0 = object): like func_08879720 with the shared float parse and the node's other setter (0x08870448).
-GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(0x10u);
     func_08AB85F0(game, text, a1);

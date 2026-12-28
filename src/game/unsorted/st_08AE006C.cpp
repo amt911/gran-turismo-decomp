@@ -81,8 +81,8 @@ GT_FUNCTION(0x08AE2C98u, func_08AE2C98, Word, (Game &game, s32 index, u32 compla
 // Returns the unsigned byte at (0x08ADA9A0's result for the signed half at object +0x1C) + offset (a1).
 GT_FUNCTION(0x08AE30E0u, func_08AE30E0, Word, (Game &game, Ptr<Object_08AE30E0> object, u32 offset, u32, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x10u);
-    const Ptr<u8> base = func_08ADA9A0(game, static_cast<u32>(object->f1C));
-    return base[offset];
+    const u32 base = func_08ADA9A0(game, static_cast<u32>(object->f1C));
+    return u8_at(game, base + offset);
 }
 
 // Reads one byte through 0x08ADACC8 into a one-byte stack buffer for the signed half at object +0x1C, and returns it.

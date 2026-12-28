@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> 
     const u32 part = frame.at(4u);
     func_08AAB5DC(game, stream);
     func_08AABA8C(game, stream, 0x08CB1EF4u);
-    const Ptr<u8> name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
+    const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 chain = func_08AABA8C(game, stream, name);
     func_08AABA8C(game, chain, 0x08CB1F04u);
 

@@ -363,7 +363,7 @@ GT_FUNCTION(0x08A2EEDCu, MPDINetwork_initializeCommunicator, Void,
     func_08A6BA34(game, text, key_source);
     // Each key is read only when the source holds it (0x08A6BE64), through the element 0x08A6BBE8 finds; its vtable is read
     // even when the element is null (the delay slot of the `bne`), and the null path reports and reads it again.
-    const auto lookup = [&](Ptr<u8> key, u32 method, auto &&store) {
+    const auto lookup = [&](u32 key, u32 method, auto &&store) {
         if (func_08A6BE64(game, text, key) == 0u) return;
         const Ptr<Object_08A2EEDC_element> element = Ptr<Object_08A2EEDC_given>(func_08A6BBE8(game, text, key))->f0;
         u32 vtable = element->f0;
@@ -391,7 +391,7 @@ GT_FUNCTION(0x08A2F29Cu, MPDINetwork_getClientName, Void, (Game &game, u32 desti
     Frame frame(game, 0x20u);
     const u32 temp = frame.at(8u);
     const u32 text = frame.at(4u);
-    const Ptr<u8> integer = func_08B09974(game, first_argument);
+    const u32 integer = func_08B09974(game, first_argument);
     func_08B85EB8(game, text, integer, frame.at(1u));
     func_08A6D2D4(game, temp, text);
     if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));
@@ -410,7 +410,7 @@ GT_FUNCTION(0x08A2F34Cu, MPDINetwork_getRegionName, Void, (Game &game, u32 desti
     Frame frame(game, 0x20u);
     const u32 temp = frame.at(8u);
     const u32 text = frame.at(4u);
-    const Ptr<u8> integer = func_08B09504(game);
+    const u32 integer = func_08B09504(game);
     func_08B85EB8(game, text, integer, frame.at(1u));
     func_08A6D2D4(game, temp, text);
     if (destination != temp) gt_core_holder_reset(game, destination, word(game, temp));

@@ -89,7 +89,7 @@ GT_FUNCTION(0x088BB178u, func_088BB178, Void, (Game &game, Ptr<Object_088BB178> 
 
 // Runs 0x088BAE08(self, a1, a3, t0) and 0x088BB3F8(self, list), then, when 0x08949A08(list->+0) is nonzero, scales the
 // float at self+8 by 0.95. `a1`, `a3`, `t0` are passed straight through to the first call.
-GT_FUNCTION(0x088BB44Cu, func_088BB44C, Void, (Game &game, Ptr<Object_088BB178> self, Ptr<u8> a1, Ptr<Object_088B5534_1> list, Ptr<Object_088BA628> a3, Ptr<Object_088BAE08_3> a4)) {
+GT_FUNCTION(0x088BB44Cu, func_088BB44C, Void, (Game &game, Ptr<Object_088BB178> self, Ptr<u8> a1, Ptr<Object_088B5534_1> list, Ptr<Object_088BA628> a3, u32 a4)) {
     Frame frame(game, 0x10u);
     func_088BAE08(game, pointer_cast<Object_088BAE08>(self), a1, a3, a4);
     func_088BB3F8(game, self, list);

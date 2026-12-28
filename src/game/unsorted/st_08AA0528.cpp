@@ -29,7 +29,7 @@ using namespace st_08AA0528;
 
 // Formats `argument` into the text at frame+8, parses it with a temporary stream, runs the lookup pipeline and stores
 // the resulting value at `out`. Returns 1 when a value was stored, 0 otherwise.
-GT_FUNCTION(0x08AA0528u, func_08AA0528, Void, (Game &game, Ptr<Object_08AA0528> out, Ptr<u8> text_arg)) {
+GT_FUNCTION(0x08AA0528u, func_08AA0528, Void, (Game &game, Ptr<Object_08AA0528> out, u32 text_arg)) {
     Frame frame(game, 0x40u);
     func_08B85EB8(game, frame.at(0x8u), text_arg, frame.at(0x1u));
     const u32 handle = func_08A69530(game, frame.at(0x8u));
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AA0528u, func_08AA0528, Void, (Game &game, Ptr<Object_08AA0528> 
 
 // Fills a scratch record, parses first..third into it, and if that succeeds with a value, converts it and stores the result at
 // `out`. Returns 1 when stored, 0 otherwise; the scratch is released either way.
-GT_FUNCTION(0x08AA0984u, func_08AA0984, Void, (Game &game, Ptr<Object_08AA0984> out, Ptr<u8> first, u32 second, u32 third)) {
+GT_FUNCTION(0x08AA0984u, func_08AA0984, Void, (Game &game, Ptr<Object_08AA0984> out, u32 first, u32 second, u32 third)) {
     Frame frame(game, 0x30u);
     func_08A85C88(game, frame.at(0u));
     const u32 answer = func_08AA0690(game, frame.at(0u), first, second, third);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<Object_08808608> 
     put(game, frame.at(4u), record);
     func_08A76AB4(game, out, frame.at(4u));
     func_08A69D68(game, frame.at(0u));
-    const auto register_callback = [&game, out](Ptr<u8> name, u32 function) {
+    const auto register_callback = [&game, out](u32 name, u32 function) {
         const Ptr<Object_08A8220C> object = out->f0[0u];
         if (object == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(object), name, function);

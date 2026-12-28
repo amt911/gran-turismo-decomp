@@ -69,7 +69,7 @@ GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> 
 
 // Builds a temporary text, converts it to a float and a string, and when the frame count at +0xC is positive looks up an
 // entry (0x088756F0 with 0x08CA0088), takes its part 2 and calls 0x08881A5C with the float; then releases the text.
-GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);

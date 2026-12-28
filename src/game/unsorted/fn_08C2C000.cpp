@@ -263,7 +263,7 @@ GT_FUNCTION(0x08C2D240u, func_08C2D240, Void, (Game &game, Ptr<Object_08C2C8EC> 
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C2D384u, func_08C2D384, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C2D384_2> source)) {
+GT_FUNCTION(0x08C2D384u, func_08C2D384, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C2D384_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08C2D3DCu, func_08C2D3DC, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C2D520u, func_08C2D520, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C2D520_2> source)) {
+GT_FUNCTION(0x08C2D520u, func_08C2D520, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C2D520_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -792,7 +792,7 @@ GT_FUNCTION(0x08C2F374u, func_08C2F374, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C2F4B8u, func_08C2F4B8, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C2F4B8_2> source)) {
+GT_FUNCTION(0x08C2F4B8u, func_08C2F4B8, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C2F4B8_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -848,7 +848,7 @@ GT_FUNCTION(0x08C2F668u, func_08C2F668, Void, (Game &game, Ptr<Object_08C154EC> 
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C2F7ACu, func_08C2F7AC, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C2F7AC_2> source)) {
+GT_FUNCTION(0x08C2F7ACu, func_08C2F7AC, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C2F7AC_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;
@@ -876,7 +876,7 @@ GT_FUNCTION(0x08C2F804u, func_08C2F804, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C2F948u, func_08C2F948, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, Ptr<Object_08C2F948_2> source)) {
+GT_FUNCTION(0x08C2F948u, func_08C2F948, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C2F948_2> source)) {
     Frame frame(game, 0x20u);
     const u32 arg_hi = source->f4;
     const u32 arg_lo = source->f0;

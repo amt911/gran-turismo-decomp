@@ -49,7 +49,7 @@ using namespace structured;
 
 // Formats argument 1 into the object (a0) through a 0x50-byte temporary: with bit 0x1000 of +0x58 set by 0x08B36358, else as a
 // string with its length. Argument 2 goes to 0x08B36358; argument 3 is a byte flag. Returns what the writer returned.
-GT_FUNCTION(0x08A4E634u, func_08A4E634, Void, (Game &game, Ptr<Object_08A4CDD8> object, Ptr<u8> text, u32 value, u32 flag)) {
+GT_FUNCTION(0x08A4E634u, func_08A4E634, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 value, u32 flag)) {
     const u32 inverted = (flag & 0xFFu) ^ 1u;
     Frame frame(game, 0x50u);
     const u32 sink = frame.at(0u);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<Object_08A530B8> 
         return self;
     }
     const Ptr<Object_08A54830_cell> cell = address_of(node->f14);
-    const Ptr<u8> position = string_position_094(game.rt, game.ctx, cell, strings);
+    const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
     const Ptr<Object_08A54830_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
     func_08A57B54(game, frame.at(0u), address_of(entry->fC), address_of(strings->f18), position);
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08A54958u, func_08A54958, Word, (Game &game, Ptr<Object_08A530B8> 
     const Ptr<Object_08A54958_node> node = func_08C1D1AC(game, address_of(self->f38), key);
     if (node == self + 0x3Cu) return node;
     const Ptr<Object_08A54958_cell> cell = address_of(node->f14);
-    const Ptr<u8> position = string_position_094(game.rt, game.ctx, cell, strings);
+    const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
     const Ptr<Object_08A54958_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
     func_08A57B54(game, frame.at(0u), address_of(entry->fC), address_of(strings->f18), position);

@@ -66,14 +66,14 @@ GT_FUNCTION(0x08870A38u, func_08870A38, Word, (Game &game, Ptr<Object_0886AAA4_1
         Ptr<Vector3> position = 0u;
         const Ptr<u8> position_text = read_token_string(game, frame.at(0x8u), text, 2u);
         if (position_text != 0u && *position_text != 0u) {
-            func_0886C92C(game, frame.at(0x60u), position_text);
+            func_0886C92C(game, frame.at(0x60u), pointer_cast<s8>(position_text));
             for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x70u) + 4u * i, float_at(game, frame.at(0x60u) + 4u * i));
             position = frame.at(0x70u);
         }
         Ptr<Vector3> rotation = 0u;
         const Ptr<u8> rotation_text = read_token_string(game, frame.at(0x4u), text, 3u);
         if (rotation_text != 0u && *rotation_text != 0u) {
-            func_0886C92C(game, frame.at(0x40u), rotation_text);
+            func_0886C92C(game, frame.at(0x40u), pointer_cast<s8>(rotation_text));
             for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x50u) + 4u * i, float_at(game, frame.at(0x40u) + 4u * i));
             func_08B4A6A0(game, frame.at(0x50u), float_of(0x3C8EFA35u));  // degrees to radians
             for (u32 i = 0u; i < 4u; ++i) put_float(game, frame.at(0x80u) + 4u * i, float_at(game, frame.at(0x50u) + 4u * i));

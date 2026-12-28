@@ -81,7 +81,7 @@ GT_FUNCTION(0x088D6294u, func_088D6294, Word, (Game &game, Ptr<Object_08861CB0_1
 
 // (object, a1, a2, a3): when word(object + 0x640) is set, 0x088F8A14(word(object + 0x14C)) gives the fourth argument and the tail
 // call is 0x088E4878(word(object + 0x640), a1, a2, result, a3); otherwise the tail call is 0x088DD714(object, a1, a2, a3).
-GT_FUNCTION(0x088D69D0u, func_088D69D0, Void, (Game &game, Ptr<Object_08865F04_2> object, Ptr<Object_088921E0_3> first, u32 second, u32 third)) {
+GT_FUNCTION(0x088D69D0u, func_088D69D0, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 first, u32 second, u32 third)) {
     bool active = false;
     u32 slot;
     u32 mapped;

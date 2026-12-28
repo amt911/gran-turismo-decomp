@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
                 if (source == 0u) gt_core_null_object_check(game);
                 base = source->fC;
             }
-            const Ptr<u8> address = address_of(base[offset]);
+            const u32 address = base + offset;
             member = node->f10.f0[1u];
             if (member == 0u) gt_core_null_object_check(game);
             func_08A57B54(game, frame.at(8u), address_of(member->fC), word(game, frame.at(0x34u)), address);

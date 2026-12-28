@@ -30,13 +30,13 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 pending = record->f98[i].f0;
         if (pending == 0u) continue;
-        const Ptr<u8> name = record->f98[i].f8;
+        const u32 name = record->f98[i].f8;
         float value = record->f98[i].f4;
         if (func_0886CBE8(game, owner, values, name) != 0u) value = value + float_at(game, values + 0x30u + 4u * i);
         record->f30.f0[i] = value;
         record->f98[i].f0 = 0u;
     }
-    const Ptr<u8> text = record->f88;
+    const u32 text = record->f88;
     const u32 length = word(game, text - 0xCu);
     if (length != 0u) {
         const u32 block = frame.at(0x40u);

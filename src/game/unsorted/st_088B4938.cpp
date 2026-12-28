@@ -32,7 +32,7 @@ GT_FUNCTION(0x088B4938u, func_088B4938, Word, (Game &game, Ptr<Object_088B4894> 
         // The addresses of the blocks just zeroed are still in a2..t3 when the virtual function starts.
         const Ptr<u8> answer = call_virtual(game, object, 0x5Cu, {object, self->f3FC, self + 0x1E0u, self + 0x1ECu, self + 0x1F8u, self + 0x204u, self + 0x210u, self + 0x21Cu}).v0;
         if (answer != 0u) {
-            func_088BB44C(game, address_of(self->f3C), answer, self + 8u, word(game, self + 0x18u), u32(self->f3FC));
+            func_088BB44C(game, address_of(self->f3C), answer, self + 8u, word(game, self + 0x18u), self->f3FC);
         }
         func_088B55EC(game, address_of(self->f1B8), self + 8u);
         func_088B6664(game, address_of(self->f260));
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088B4938u, func_088B4938, Word, (Game &game, Ptr<Object_088B4894> 
 
 // Fills the object (a0) with the float parameters decoded from the bytes of a record (a1); a2 holds a scale at +0xFC and a3 is a
 // mode that also indexes the percentage table returned by 0x088BA61C.
-GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> object, Ptr<u8> record, Ptr<Object_088BA628> aux, Ptr<Object_088BAE08_3> mode)) {
+GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> object, Ptr<u8> record, Ptr<Object_088BA628> aux, u32 mode)) {
     Frame frame(game, 0x10u);
     const float degree_step = float_of(0x3E8E38E4u);
     const float hundredth = float_of(0x3C23D70Au);
@@ -96,8 +96,8 @@ GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> 
         object->f54 = static_cast<float>(record[29u]) * degree_step;
     }
 
-    const u32 table = func_088BA61C(game);
-    const u32 percent = mode->f20[table];
+    const Ptr<Object_088BAE08_table> table = func_088BA61C(game);
+    const u32 percent = table->f20[mode];
     if (percent != 0u && percent != 100u) {
         const float ratio = static_cast<float>(percent) / 100.0f;
         object->f54 *= ratio;

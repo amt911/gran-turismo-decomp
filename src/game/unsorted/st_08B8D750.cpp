@@ -160,12 +160,12 @@ GT_FUNCTION(0x08B93734u, func_08B93734, Word, (Game &game, u32 self)) {
 // Finds the byte `value` in the string held at `holder` from `position` on (0x08B79998); returns its offset, or -1.
 GT_FUNCTION(0x08B93BCCu, func_08B93BCC, Word, (Game &game, Ptr<Object_08B93BCC> holder, u32 value, u32 position)) {
     Frame frame(game, 0x10u);
-    const Ptr<u8> data = holder->f0;
+    const u32 data = holder->f0;
     const u32 length = word(game, data - 0xCu);
     u32 offset = 0xFFFFFFFFu;
     if (position < length) {
         const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(value)));
-        const u32 found = func_08B79998(game, address_of(data[position]), byte, length - position);
+        const u32 found = func_08B79998(game, data + position, byte, length - position);
         if (found != 0u) offset = found - data;
     }
     return offset;

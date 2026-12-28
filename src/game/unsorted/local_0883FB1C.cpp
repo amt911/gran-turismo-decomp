@@ -79,7 +79,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
                 const u32 function = vtable->f84;
                 call_pointer(game, function, {scratch, object, index});
             }
-            const Ptr<u8> key = func_0883B7F8(game, 1u, scratch);
+            const u32 key = func_0883B7F8(game, 1u, scratch);
             func_08B85EB8(game, frame.at(0x10u), key, frame.at(2u));
             const Ptr<Object_08838DA8_1> listed = word(game, frame.at(4u));  // a0
             Ptr<Object_08838DA8_1> candidate = word(game, frame.at(0x10u));  // s2

@@ -283,7 +283,7 @@ GT_FUNCTION(0x08AE19C0u, func_08AE19C0, Word, (Game &game, u32 self, u32 index, 
 }
 
 // Sets a slot's volume-like byte (0..0x80) and updates it; asserts on a slot number of 16 or more.
-GT_FUNCTION(0x08AE1A50u, func_08AE1A50, Word, (Game &game, u32 owner, Ptr<Object_08AE1A50_1> slot, s32 level, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE1A50u, func_08AE1A50, Word, (Game &game, u32 owner, u32 slot, s32 level, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x10u);
     const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, owner, 0x08C91328u);
     if (found == 0) return found;
@@ -295,18 +295,18 @@ GT_FUNCTION(0x08AE1A50u, func_08AE1A50, Word, (Game &game, u32 owner, Ptr<Object
     }
     u32 value = 0;
     if (level >= 0) value = level < 0x80 ? static_cast<u32>(level) : 0x80u;
-    put8(game, slot + found + 0xD4u, static_cast<u8>(value));
+    found->fD4[slot] = static_cast<u8>(value);
     return func_08AD8D54(game, found + 0x3Cu, 4u);
 }
 
 // The byte at +0xD4 + index of the object, for an index below 16.
-GT_FUNCTION(0x08AE1B00u, func_08AE1B00, Word, (Game &game, u32 self, Ptr<Object_08AE1B00_1> index, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE1B00u, func_08AE1B00, Word, (Game &game, u32 self, u32 index, u32, u32, u32, u32, u32, u32)) {
     const Frame frame(game, 0x10u);
     const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, self, 0x08C91358u);
     u32 result = 0u;
     if (object != 0u) {
         if (index < 0x10u) {
-            result = u8_at(game, index + object + 0xD4u);
+            result = object->fD4[index];
         } else if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90FE4u, 0xA5Eu, 0x08C9133Cu, index);
         }
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08AE1B00u, func_08AE1B00, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Looks a method up by name and calls it by its id.
-GT_FUNCTION(0x08AE1B8Cu, func_08AE1B8C, Word, (Game &game, u32 self, Ptr<u8> first, u32 second, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE1B8Cu, func_08AE1B8C, Word, (Game &game, u32 self, u32 first, u32 second, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x10u);
     const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, self, 0x08C9136Cu);
     u32 result = 0u;

@@ -149,7 +149,7 @@ GT_FUNCTION(0x08827658u, MRaceOperator_checkValidDriver, Void, (Game &game, u32 
     if (signed_of(count) < 2) return;
     const Ptr<Object_0885C1FC> operator_object = take_context_field(game, frame.at(4u), context);
     const u32 first = holder_value(game, arguments);
-    const Ptr<Object_0885C1FC_2> second = holder_value(game, arguments + 4u);
+    const u32 second = holder_value(game, arguments + 4u);
     const u32 valid = RaceOperator_check_valid_driver(game, operator_object, first, second);
     adhoc_new_bool_object(game, frame.at(0u), valid);
     move_holder(game, result, frame.at(0u));

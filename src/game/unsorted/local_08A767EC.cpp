@@ -18,7 +18,7 @@ using namespace structured;
 // Formats text with the variadic arguments (a2-t3, spilled at frame + 0x428 and passed as frame + 0) into the buffer at
 // frame + 4, prefixed by word(object) << 2 spaces when the flag byte at +4 is set, passes the buffer to
 // func_08A7677C(object, buffer), sets the flag to whether the last formatted byte is a newline and returns the end of text.
-GT_FUNCTION(0x08A767ECu, func_08A767EC, Word, (Game &game, Ptr<Object_08A62908_1> object, Ptr<u8> text)) {
+GT_FUNCTION(0x08A767ECu, func_08A767EC, Word, (Game &game, Ptr<Object_08A62908_1> object, u32 text)) {
     Frame frame(game, 0x440u);
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x428u + 4u * (n - 2u)), later_argument(game, n));
     put(game, frame.at(0u), frame.at(0x428u));

@@ -61,7 +61,7 @@ void drop_owner_reference(Game &game, u32 owner) {
 
 // Constructs a 0x88-byte job from the source record and the context, wraps it in a counted handle, hands it to the owner's
 // queue under the owner's lock and drops the local references. A ninth argument on the stack points to a counted pair.
-GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2> source, Ptr<u8> name, u32 word_a2, u32 word_a3,
+GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2> source, u32 name, u32 word_a2, u32 word_a3,
             u32 value_58, u32 value_5c, u32 value_60, u32 value_64)) {
     Frame frame(game, 0x50u);
     const Ptr<Object_08961EF0_pair_argument> pair_argument = word(game, frame.at(0x50u));

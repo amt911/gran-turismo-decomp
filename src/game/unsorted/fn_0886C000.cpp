@@ -111,7 +111,7 @@ GT_FUNCTION(0x0886C31Cu, func_0886C31C, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // 0x0886C3A4 (168 B): two calls on a0's block (the second gets the first's sp+4 out word), then a compare against 0x08D75298
 // (the list head) with a release call; returns the word at +0x14 of the second result, or 0 when it is the object at +0x1F8.
-GT_FUNCTION(0x0886C3A4u, func_0886C3A4, Word, (Game &game, Ptr<Object_0886C3A4> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x0886C3A4u, func_0886C3A4, Word, (Game &game, Ptr<Object_0886C3A4> self, u32 a1)) {
     Frame frame(game, 0x20u);
     const u32 sp = frame.at(0u);
     Ptr<Object_0886C3A4_s0> s0 = self->f4;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x0886D3ACu, func_0886D3AC, Void, (Game &game, Ptr<Object_0886C44C> 
             if (static_cast<s32>(func_08B60804(game, second_cell - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, second_cell - 0xCu);
         }
     }
-    const u32 count = gt_libc_strlen(game, pointer_cast<u8>(value));
+    const u32 count = gt_libc_strlen(game, value);
     func_08B945C4(game, element + 0x14u, pointer_cast<u8>(value), count);
     if (word(game, frame.at(0x120u)) != 0u) return;
     const u64 made = func_08930170(game, value);
@@ -231,11 +231,11 @@ GT_FUNCTION(0x0886D3ACu, func_0886D3AC, Void, (Game &game, Ptr<Object_0886C44C> 
         if (static_cast<s32>(second_code) < 0) {
             func_0886C44C(game, writer, 0x08C9F764u, 0x08C8913Cu);
         } else {
-            const Ptr<u8> answer = func_0892C880(game, second_code);
+            const u32 answer = func_0892C880(game, second_code);
             func_0886C44C(game, writer, 0x08C9F764u, answer);
         }
     } else {
-        const Ptr<u8> answer = func_0892C8B8(game, word(game, frame.at(0xCu)));
+        const u32 answer = func_0892C8B8(game, word(game, frame.at(0xCu)));
         func_0886C44C(game, writer, 0x08C9F764u, answer);
     }
     func_089311EC(game, made_low, made_high, frame.at(0x18u), 0x100u);

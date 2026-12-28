@@ -258,7 +258,7 @@ GT_FUNCTION(0x089FCC58u, func_089FCC58, Void, (Game &game, u32 out, u32 source))
 // sp+4, 0x08A5D414(this+0x68, 0x08CF6ED8), 0x089FCA70(this, sp+4); word(sp+4)-0xC compared with 0x08D74FD0, else
 // 0x08B60804(word(sp+4)-4, -1) and 0x08B8542C(word(sp+4)-0xC, sp) when it answers <= 0.
 // v0 = 0x08D74FD0 on the sentinel path, else 0x08B60804's result, else 0x08B8542C's.
-GT_FUNCTION(0x089FCC98u, func_089FCC98, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u8> arg)) {
+GT_FUNCTION(0x089FCC98u, func_089FCC98, Void, (Game &game, Ptr<Object_08808D54> self, u32 arg)) {
     Frame frame(game, 0x20u);
     const u32 first = frame.at(4u);
     func_089BB804(game, pointer_cast<Object_0896BA38>(self));
@@ -279,7 +279,7 @@ GT_FUNCTION(0x089FCC98u, func_089FCC98, Void, (Game &game, Ptr<Object_08808D54> 
 
 // 0x089FCE28: allocates a 0x6C-byte object filled with 4 (0x08A5BC20), builds it with 0x089FCD60(allocated, second), then hands it to
 // 0x089BAC44(self, &allocated).
-GT_FUNCTION(0x089FCE28u, func_089FCE28, Void, (Game &game, u32 self, Ptr<u8> second)) {
+GT_FUNCTION(0x089FCE28u, func_089FCE28, Void, (Game &game, u32 self, u32 second)) {
     Frame frame(game, 0x20u);
     const Ptr<Object_08808D54> allocated = func_08A5BC20(game, 0x6Cu, 4u);
     func_089FCD60(game, allocated, second);

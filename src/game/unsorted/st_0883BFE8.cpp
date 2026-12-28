@@ -192,7 +192,7 @@ GT_FUNCTION(0x0883D800u, MSpecDB_getCarCountry, Void, (Game &game, u32 out, s32 
     const u32 holder = frame.at(8u);
     const u64 car = func_0883B848(game, source);
     const u32 country = SpecDB_get_car_country(game, static_cast<u32>(car), static_cast<u32>(car >> 32));
-    const Ptr<u8> name = func_0892C964(game, country);
+    const u32 name = func_0892C964(game, country);
     func_08B85EB8(game, string, name, frame.at(1u));
     func_08A6D2D4(game, holder, string);
     move_holder_012(game.rt, game.ctx, out, holder);
@@ -231,7 +231,7 @@ GT_FUNCTION(0x0883E058u, MSpecDB_TunerCodeToLabel, Void, (Game &game, u32 out, s
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {string, object});
-    const Ptr<u8> chars = word(game, prefix);
+    const u32 chars = word(game, prefix);
     const u32 length = gt_libc_strlen(game, chars);
     if (func_08B8D750(game, string, chars, 0u, length) != 0u) {
         const u32 holder = frame.at(4u);
@@ -265,7 +265,7 @@ GT_FUNCTION(0x0883E228u, MSpecDB_TunerLabelToCode, Void, (Game &game, u32 out, s
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {string, object});
-    const Ptr<u8> chars = word(game, prefix);
+    const u32 chars = word(game, prefix);
     const u32 length = gt_libc_strlen(game, chars);
     if (func_08B8D750(game, string, chars, 0u, length) == 0u) {
         const u32 holder = frame.at(4u);

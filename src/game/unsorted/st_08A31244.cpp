@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> 
 GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> object)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_08A32F9C_end_slot> end_slot = address_of(object->f40C);
-    const Ptr<u8> answer = func_08A3233C(game, object);
+    const u32 answer = func_08A3233C(game, object);
     if (answer != 0u) {
         const u32 holder = frame.at(0x8u);
         func_08A40C24(game, holder, end_slot->f0 - 4u);

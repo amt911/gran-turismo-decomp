@@ -152,7 +152,7 @@ GT_FUNCTION(0x08BF2E78u, func_08BF2E78, Word, (Game &game, u32 output, Ptr<Objec
 }
 
 // Holder constructor (a0) for the object with vtable 0x08CCE4B0; a1 = text, a2 / a3 / t0 = word pairs.
-GT_FUNCTION(0x08BF3848u, func_08BF3848, Word, (Game &game, u32 holder, Ptr<u8> text, u32 first_pair, u32 second_pair, u32 third_pair)) {
+GT_FUNCTION(0x08BF3848u, func_08BF3848, Word, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
     return construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, 0x08CCE4B0u);
 }
 
@@ -200,12 +200,12 @@ GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, Ptr<Object_08BF48E4> 
 }
 
 // Holder constructor (a0) for the object with vtable 0x08CCE838; a1 = text, a2 / a3 / t0 = word pairs.
-GT_FUNCTION(0x08BF5E6Cu, func_08BF5E6C, Void, (Game &game, u32 holder, Ptr<u8> text, u32 first_pair, u32 second_pair, u32 third_pair)) {
+GT_FUNCTION(0x08BF5E6Cu, func_08BF5E6C, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
     construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, 0x08CCE838u);
 }
 
 // Holder constructor (a0) for the object with vtable 0x08CCE7F0; a1 = text, a2 / a3 / t0 = word pairs.
-GT_FUNCTION(0x08BF5FE8u, func_08BF5FE8, Void, (Game &game, u32 holder, Ptr<u8> text, u32 first_pair, u32 second_pair, u32 third_pair)) {
+GT_FUNCTION(0x08BF5FE8u, func_08BF5FE8, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
     construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, 0x08CCE7F0u);
 }
 

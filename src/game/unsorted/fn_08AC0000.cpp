@@ -1342,7 +1342,7 @@ GT_FUNCTION(0x08AC3BA8u, func_08AC3BA8, Word, (Game &game, Ptr<Object_08AC30B4> 
     const u32 local = frame.at(0u);
     func_08AC2EDC(game, local);
     float speed = self->fC;
-    Ptr<u8> state = 0u;
+    u32 state = 0u;
     for (;;) {
         if (self->f5 != 0u) {
             return func_08AC2F54(game, local);

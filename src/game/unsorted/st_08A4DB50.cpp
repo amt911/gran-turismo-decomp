@@ -144,10 +144,10 @@ GT_FUNCTION(0x08A50038u, func_08A50038, Word,
     u32 amount = element_size * element_count;
     const u32 position = stream->f4;
     const u32 size = stream->f8;
-    const Ptr<u8> base = stream->f0;
+    const u32 base = stream->f0;
     const u32 available = size - position;
     if (available < amount) amount = available;
-    gt_libc_memcpy(game, destination, address_of(base[position]), amount);
+    gt_libc_memcpy(game, destination, base + position, amount);
     stream->f4 = amount + stream->f4;
     *status = 0u;
     return element_size == 0u ? 0xFFFFFFFFu : amount / element_size;

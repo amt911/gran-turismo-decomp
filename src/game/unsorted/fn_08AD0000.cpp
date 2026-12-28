@@ -206,12 +206,12 @@ GT_FUNCTION(0x08AD0660u, func_08AD0660, Word, (Game &game, Ptr<u32> a0)) {
     return 4294967294u;
 }
 
-GT_FUNCTION(0x08AD066Cu, func_08AD066C, Word, (Game &game, Ptr<Object_08AD066C> a0, Ptr<u8> a1)) {
-    return func_08B7BB6C(game, address_of(a0->f11), a1);
+GT_FUNCTION(0x08AD066Cu, func_08AD066C, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08B7BB6C(game, a0 + 0x11u, a1);
 }
 
-GT_FUNCTION(0x08AD0674u, func_08AD0674, Word, (Game &game, Ptr<Object_08AD0674> a0, Ptr<u8> a1)) {
-    return func_08B7BB6C(game, address_of(a0->f211), a1);
+GT_FUNCTION(0x08AD0674u, func_08AD0674, Word, (Game &game, u32 a0, u32 a1)) {
+    return func_08B7BB6C(game, a0 + 0x211u, a1);
 }
 
 GT_FUNCTION(0x08AD067Cu, func_08AD067C, Void, (Game &game, Ptr<Object_08AD067C> self, u32 second, u32 first)) {
@@ -1568,7 +1568,7 @@ GT_FUNCTION(0x08AD372Cu, func_08AD372C, Void, (Game &game, Ptr<Object_08AC9240> 
 
 // func_08AD3798(this, x) -> -1, or func_08B1D1BC(this[7], r) once r = func_08B1D080(this[7], x, func_08B1D1F4(x) as a 64-bit value) is not negative.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a negative func_08B1D080 result (answers -1).
-GT_FUNCTION(0x08AD3798u, func_08AD3798, Word, (Game &game, Ptr<Object_08AD3798> self, Ptr<u8> x)) {
+GT_FUNCTION(0x08AD3798u, func_08AD3798, Word, (Game &game, Ptr<Object_08AD3798> self, u32 x)) {
     const Ptr<Object_08B1CEF0> target = self->f1C;
     Frame frame(game, 0x10u);
     const u64 pair = func_08B1D1F4(game, x);

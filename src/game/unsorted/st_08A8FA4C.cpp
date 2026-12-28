@@ -41,7 +41,7 @@ using namespace st_08A8FA4C;
 
 // out = a0 (holder), arg = a1: builds a filter object from arg, and when 0x08A69530 accepts the frame's string and the
 // object matches class 0x08A98330, resets `out` to a copy and returns 1; otherwise 0.
-GT_FUNCTION(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, Ptr<u8> arg)) {
+GT_FUNCTION(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, u32 arg)) {
     Frame frame(game, 0x40u);
     const u32 result_holder = frame.at(0xCu);
     func_08B85EB8(game, result_holder, arg, frame.at(1u));

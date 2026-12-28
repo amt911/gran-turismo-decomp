@@ -1,5 +1,4 @@
 // Structured rewrites of functions from 08A5FFE8 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/0897.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
@@ -152,7 +151,7 @@ GT_FUNCTION(0x08A6B2BCu, func_08A6B2BC, Void, (Game &game, u32, u32 source, u32 
 
 // Reads up to `count` (a2) bytes from the string stream `self` (a0) into `destination` (a1) and returns how many were read.
 // Starting at or past the end sets the flag at +0x14.
-GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> self, Ptr<u8> destination, u32 count)) {
+GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> self, u32 destination, u32 count)) {
     Frame frame(game, 0x20u);
     const Ptr<Object_08808608> buffer = address_of(self->f1C);
     Ptr<Object_0897783C_object> text = buffer->f0[0u];
@@ -168,7 +167,7 @@ GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> 
                 func_08B88FF8(game, buffer);
                 text = buffer->f0[0u];
             }
-            destination[copied] = u8_at(game, text + position);
+            put8(game, destination + copied, u8_at(game, text + position));
             ++copied;
             if (count == copied) break;
             text = buffer->f0[0u];

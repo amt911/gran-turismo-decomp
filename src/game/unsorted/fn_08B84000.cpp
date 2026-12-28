@@ -1338,7 +1338,7 @@ GT_FUNCTION(0x08B86E58u, func_08B86E58, Void, (Game &game, u32 self, u32 a1)) {
 }
 
 // func_XXXXXXXX (holder_pair): see holder_pair.
-GT_FUNCTION(0x08B86E98u, func_08B86E98, Void, (Game &game, Ptr<Object_08808D54> target, Ptr<u8> a1, Ptr<Object_08808608> argument)) {
+GT_FUNCTION(0x08B86E98u, func_08B86E98, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, Ptr<Object_08808608> argument)) {
     Frame frame(game, 0x30u);
     (void)func_08A69B3C(game, frame.at(8u), a1);
     (void)func_08A85834(game, frame.at(0u), argument);
@@ -1353,7 +1353,7 @@ GT_FUNCTION(0x08B86E98u, func_08B86E98, Void, (Game &game, Ptr<Object_08808D54> 
 
 // func_08B86F3C(target, a1, a2): a holder on the frame is filled (func_08A69B3C(&holder)), a 0x5C-byte object from func_08A5BC20(0x5C, 4) is built by func_08A54F3C(object, &holder, a2), its
 // address is stored in a second frame word and func_08A52AB0(target, &that) takes it; func_08A69D68(&holder) destroys the holder.
-GT_FUNCTION(0x08B86F3Cu, func_08B86F3C, Void, (Game &game, u32 target, Ptr<u8> a1, u32 third)) {
+GT_FUNCTION(0x08B86F3Cu, func_08B86F3C, Void, (Game &game, u32 target, u32 a1, u32 third)) {
     Frame frame(game, 0x20u);
     const u32 holder = frame.at(0u);
     const u32 slot = frame.at(4u);
@@ -1366,7 +1366,7 @@ GT_FUNCTION(0x08B86F3Cu, func_08B86F3C, Void, (Game &game, u32 target, Ptr<u8> a
 }
 
 // func_XXXXXXXX (new_holder_temp_a2): see new_holder_temp (constructor, vtable); the extra argument is a2.
-GT_FUNCTION(0x08B86FB0u, func_08B86FB0, Word, (Game &game, Ptr<Object_08808D54> target, Ptr<u8> a1, u32 extra)) {
+GT_FUNCTION(0x08B86FB0u, func_08B86FB0, Word, (Game &game, Ptr<Object_08808D54> target, u32 a1, u32 extra)) {
     Frame frame(game, 0x30u);
     func_08A69B3C(game, frame.at(8u), a1);
     const Ptr<Object_089382B0_1> object = func_08A5BC20(game, 24u, 4u);
@@ -1381,7 +1381,7 @@ GT_FUNCTION(0x08B86FB0u, func_08B86FB0, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // func_08B8705C (new_holder_temp_a3): the same body with the extra argument taken from a3, a shape of its own (the word that moves the argument differs).
-GT_FUNCTION(0x08B8705Cu, func_08B8705C, Word, (Game &game, Ptr<Object_08808D54> target, Ptr<u8> a1, u32, u32 extra)) {
+GT_FUNCTION(0x08B8705Cu, func_08B8705C, Word, (Game &game, Ptr<Object_08808D54> target, u32 a1, u32, u32 extra)) {
     Frame frame(game, 0x30u);
     func_08A69B3C(game, frame.at(8u), a1);
     const Ptr<Object_08A9718C> object = func_08A5BC20(game, 24u, 4u);
@@ -1396,7 +1396,7 @@ GT_FUNCTION(0x08B8705Cu, func_08B8705C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // func_XXXXXXXX (pair_call_e): see pair_call_e (pair, callee).
-GT_FUNCTION(0x08B87108u, func_08B87108, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x08B87108u, func_08B87108, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2)) {
     const u32 second = word(game, 0x08C87D04u + 4u);
     const u32 first = word(game, 0x08C87D04u);
     Frame frame(game, 0x20u);
@@ -1749,7 +1749,7 @@ GT_FUNCTION(0x08B87774u, func_08B87774, Word, (Game &game, Ptr<Object_08B87684> 
 }
 
 // func_XXXXXXXX (pair_call): see pair_call.
-GT_FUNCTION(0x08B878E8u, func_08B878E8, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u8> a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B878E8u, func_08B878E8, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x20u);
     const u32 second = word(game, 0x08C87D10u + 4u);
     const u32 first = word(game, 0x08C87D10u);

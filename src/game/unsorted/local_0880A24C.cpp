@@ -559,7 +559,7 @@ GT_FUNCTION(0x08843978u, MRaceBuildParameter_deepCopy, Void, (Game &game, u32, u
     copy_block(game, a1, count, holder);
 }
 
-GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, Ptr<Object_08872150> self, u32 a1, Ptr<u8> text)) {
+GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, Ptr<Object_08872150> self, u32 a1, u32 text)) {
     set_flag_and_text(game, self, a1, text);
 }
 

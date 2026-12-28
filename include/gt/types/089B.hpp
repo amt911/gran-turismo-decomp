@@ -1083,7 +1083,6 @@ GT_STRUCT(Object_089BE4BC_source_local, 0x8) {
 
 GT_STRUCT(Object_089BE874, 0x2ac) {
     GT_STRUCT_BEGIN(Object_089BE874, 0x2ac)
-    GT_MEMBER(u8, f268, 0x268);
     GT_MEMBER(u32, f2A8, 0x2a8);
 };
 

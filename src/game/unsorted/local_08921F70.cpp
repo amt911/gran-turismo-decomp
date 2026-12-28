@@ -358,7 +358,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     constexpr u32 kEmpty = 0x08D74FD0u;
     constexpr u32 kRelease = 0x08B8542Cu;
     // A value object from the C string `text` through the frame string at `string` and the value at `value`, assigned to out.
-    const auto text_value = [&](Ptr<u8> text, u32 string, u32 value, u32 tag, u32 release_tag) {
+    const auto text_value = [&](u32 text, u32 string, u32 value, u32 tag, u32 release_tag) {
         func_08B85EB8(game, frame.at(string), text, frame.at(tag));
         func_08A6D2D4(game, frame.at(value), frame.at(string));
         keep_temporary(game, out, frame.at(value));
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
             const Ptr<Object_08968668> first_object = word(game, frame.at(0x40u));
             const u32 second = checked(game, second_raw, 0x08CA517Cu);
             const u32 second_value = func_08A6BF80(game, second);
-            const Ptr<u8> found = func_089B4754(game, key, first_object, second_value);
+            const u32 found = func_089B4754(game, key, first_object, second_value);
             if (found != 0u) {
                 text_value(found, 0x2Cu, 0x30u, 0xCu, 6u);
             } else {
@@ -409,7 +409,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
         call_virtual_v1(game, second, 0xCu, {frame.at(0x40u), second});
         func_08B85EB8(game, frame.at(0x1Cu), word(game, frame.at(0x3Cu)), frame.at(0xAu));
         func_08B85EB8(game, frame.at(0x18u), word(game, frame.at(0x40u)), frame.at(9u));
-        const Ptr<u8> entry = func_089B3688(game, key, frame.at(0x1Cu), frame.at(0x18u));
+        const u32 entry = func_089B3688(game, key, frame.at(0x1Cu), frame.at(0x18u));
         release_string(game, frame.at(0x18u), kEmpty, kRelease, frame.at(4u));
         release_string(game, frame.at(0x1Cu), kEmpty, kRelease, frame.at(3u));
         if (entry != 0u) {

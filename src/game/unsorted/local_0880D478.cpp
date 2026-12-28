@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C75C94u, func_08C75C94, Word, (Game &game, Ptr<Object_08C75C94> 
     registers.set(4u, other);
     registers.set(3u, string);
     registers.set(1u, position);
-    Ptr<u8> source = other->f0;
+    u32 source = other->f0;
     const u32 other_length = word(game, source - 0xCu);
     registers.set(0u, count);
     if (other_length < position) {
@@ -123,9 +123,9 @@ GT_FUNCTION(0x08C75C94u, func_08C75C94, Word, (Game &game, Ptr<Object_08C75C94> 
     }
     const Ptr<Object_0880D054_2> end = data + word(game, data - 0xCu);
     if (copied == 1u) {
-        end->f0[0u] = source[position];
+        end->f0[0u] = u8_at(game, source + position);
     } else {
-        gt_libc_memcpy(game, end, address_of(source[position]), copied);
+        gt_libc_memcpy(game, end, source + position, copied);
     }
     data = string->f0;
     put(game, data - 4u, 0u);

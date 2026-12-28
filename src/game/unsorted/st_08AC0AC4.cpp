@@ -242,7 +242,7 @@ GT_FUNCTION(0x08AC31B4u, func_08AC31B4, Word, (Game &game, Ptr<Object_08AC31B4> 
 // virtual of word(a0): with byte +8 set (cleared first) its +0x30 and the function returns 1; otherwise its +0x34, then
 // its +0x38 with the +4 word, and +4 is cleared. Then stores 0x08AB9EF0(0x08CB46F8) at a0 and, when set, calls its +0x28
 // virtual with (destination, flag, 0) and stores the result at +4. Returns whether that result is set.
-GT_FUNCTION(0x08AC338Cu, func_08AC338C, Void, (Game &game, Ptr<Object_08AC338C> object, Ptr<u8> destination, u32 a2, float first, float second)) {
+GT_FUNCTION(0x08AC338Cu, func_08AC338C, Void, (Game &game, Ptr<Object_08AC338C> object, u32 destination, u32 a2, float first, float second)) {
     Frame frame(game, 0x20u);
     const u32 flag = a2 & 0xFFu;
     bool tail = true;
