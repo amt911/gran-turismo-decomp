@@ -1561,7 +1561,7 @@ GT_FUNCTION(0x08AF7EA0u, func_08AF7EA0, Word, (Game &game, u32 a0)) {
 }
 
 GT_FUNCTION(0x08AF7EACu, func_08AF7EAC, Void, (Game &game, float f0)) {
-    bits(g_08CE0A14) = std::bit_cast<u32>(f0);
+    gt::bits(g_08CE0A14) = std::bit_cast<u32>(f0);
 }
 
 // Sets the word at 0x08D472B0 to 1.

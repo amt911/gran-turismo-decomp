@@ -276,8 +276,8 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
         bits->f0 = fresh;
     }
     const u32 method = self->f0->f110;
-    const u32 first_constant = bits(g_08CDE764);
-    const u32 second_constant = bits(g_08CDE760);
+    const u32 first_constant = gt::bits(g_08CDE764);
+    const u32 second_constant = gt::bits(g_08CDE760);
     // The address high half of the second constant is still in the second argument register at this call.
     const Ptr<Object_089A94B8> handle = call_pointer(game, method, {self, 0x08CE0000u}).v0;
     self->f180 = handle;

@@ -57,9 +57,9 @@ GT_FUNCTION(0x089B09CCu, func_089B09CC, Word, (Game &game, Ptr<Object_08809BB0_1
     self->fB4 = 0u;
     record->f0 = 0u;
     record->f4 = 0u;
-    record->f8 = bits(g_08CDE764);
+    record->f8 = gt::bits(g_08CDE764);
     record->f10.f0 = float_of(0x3F800000u);
-    record->fC = bits(g_08CDE760);
+    record->fC = gt::bits(g_08CDE760);
     const Ptr<Object_08B4EB70> tail = address_of(record->f10);
     tail->f20 = float_of(0x3F800000u);
     tail->fC = 0.0f;

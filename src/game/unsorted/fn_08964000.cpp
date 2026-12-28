@@ -73,7 +73,7 @@ GT_FUNCTION(0x0896432Cu, func_0896432C, Void, (Game &game, u32 self, u32 mode, P
     } else if (mode == 1u) {
         const u32 object = a2->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        bits(g_08CDE764) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
+        gt::bits(g_08CDE764) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
     }
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089643BCu, func_089643BC, Void, (Game &game, u32 self, u32 mode, P
     } else if (mode == 1u) {
         const u32 object = a2->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        bits(g_08CDE760) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
+        gt::bits(g_08CDE760) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
     }
 }
 
