@@ -65,7 +65,7 @@ def _index(code: str, start: int, end: int, address: int) -> Use | None:
 
 def _assigned(code: str, start: int, known: Known) -> str:
     """The type of the field that `x->f0.f4 = ` before `start` writes, when it is a pointer."""
-    target = re.search(r"\b(\w+)((?:(?:->|\.)\w+|\[[^\][]*\])+) = $", code[max(0, start - 160):start])
+    target = re.search(r"\b(\w+)((?:(?:->|\.)\w+|\[[^\][]*\])*) = $", code[max(0, start - 160):start])
     if not target or not (declared := re.findall(rf"\bPtr<([\w<>]+)> {target[1]}\b", code[:start])):
         return ""
     kind = f"Ptr<{declared[-1]}>"

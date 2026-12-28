@@ -167,3 +167,8 @@ def test_a_function_that_takes_any_number_of_things_gets_values():
 def test_a_list_of_addresses_is_one_of_numbers():
     lines, _ = run("for (const u32 one : {self, 0x08D69174u}) takes_number(game, one);", "return 0u;")
     assert lines[0] == "for (const u32 one : {self, data_08D69174.address}) takes_number(game, one);"
+
+
+def test_a_pointer_that_gets_its_value_later():
+    lines, _ = run("Ptr<Object_Pair> pair = 0u;", "if (i != 0u) pair = 0x08CC1860u;", "return pair->f0;", content={0x08CC1860: "methods"})
+    assert lines[1] == "if (i != 0u) pair = pointer_cast<Object_Pair>(methods_08CC1860);"
