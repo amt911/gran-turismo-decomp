@@ -77,10 +77,10 @@ GT_FUNCTION(0x08A6FD00u, func_08A6FD00, Void, (Game &game, Ptr<Object_08A6BF88> 
     call_virtual(game, source, 0xCu, {text_slot, source});
     Ptr<s8> text = word(game, text_slot);
     if (word(game, text - 0xCu) != 0u) {
-        Ptr<Object_08838DA8_1> table = self->f14.f0[0u];
+        Ptr<Object_08838DA8_1> table = self->f14;
         if (s32_at(game, table - 4u) >= 0) {
             func_08B88FF8(game, address_of(self->f14));
-            table = self->f14.f0[0u];
+            table = self->f14;
             text = word(game, text_slot);
         }
         const Ptr<u8> target = table + offset;

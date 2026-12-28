@@ -26,7 +26,7 @@ using namespace st_08A566A8;
 // (0x08A5BB7C with 0x08CAF798) when null. Arguments: a0 = self, a1 = value.
 GT_FUNCTION(0x08A566A8u, func_08A566A8, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+    const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x13Cu, {object, self, value}).v0;
 }
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A566A8u, func_08A566A8, Word, (Game &game, Ptr<Object_08A54104_1
 GT_FUNCTION(0x08A56824u, func_08A56824, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+        const Ptr<Object_08A56358_result> object = self->f14;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A5623C_table> table = object->f0;
         const u32 target = table->f12C;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A56974u, func_08A56974, Void, (Game &game, Ptr<Object_08A56974> 
 GT_FUNCTION(0x08A569C4u, func_08A569C4, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+        const Ptr<Object_08A56358_result> object = self->f14;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A5623C_table> table = object->f0;
         const u32 target = table->f150;
@@ -124,11 +124,11 @@ GT_FUNCTION(0x08A580A4u, func_08A580A4, Word, (Game &game, Ptr<Object_08A54104_1
         GT_FRAME(0x10u);
         const u32 limit = call_virtual(game, self, 0xD8u, {self}).v0;
         if (count < limit) {
-            const u32 slot = self->f14.f8;
+            const u32 slot = self->f1C;
             if (slot != 0u) {
                 result = slot + count;
             } else {
-                const Ptr<Object_08A54104_owner> object = self->f14.f0[1u];
+                const Ptr<Object_08A54104_owner> object = self->f18;
                 if (object == 0u) gt_core_null_object_check(game);
                 result = object->fC + count;
             }

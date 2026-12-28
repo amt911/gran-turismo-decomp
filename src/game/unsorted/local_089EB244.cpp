@@ -26,7 +26,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
     constexpr u32 kLock = 0x08CF575Cu;
     GT_FRAME(0x70u);
     const u32 base = frame.at(0u);
-    const Ptr<Object_08808608> key = base + 0x20u;
+    const Ptr<u32> key = base + 0x20u;
     gt_libc_page_heap_heap_lock(game, kLock);
     const u32 index = word(game, self + 0x19Cu);
     u32 previous = word(game, self + 0x1A0u);
@@ -45,19 +45,19 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
             func_08A98C1C(game, base + 0x1Cu, 1u);
             gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(key), word(game, base + 0x1Cu));
             gt_core_holder_destroy(game, base + 0x1Cu);
-            const Ptr<Object_0881AFA0_1> member = word(game, key->f0[0u] + 0x14u);
+            const Ptr<Object_0881AFA0_1> member = word(game, *key + 0x14u);
             adhoc_new_integer_object(game, base + 0x18u, index);
             if (member != base + 0x18u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), word(game, base + 0x18u));
             gt_core_holder_destroy(game, base + 0x18u);
         }
     }
-    if (word(game, self + 0x188u) != 0u && key->f0[0u] != 0u) {
+    if (word(game, self + 0x188u) != 0u && *key != 0u) {
         for (u32 slot = base + 0x28u; slot < base + 0x30u; slot += 4u) func_08A76AA0(game, slot);
         put(game, base + 0x10u, value);
         func_08A76AAC(game, base + 0x14u, base + 0x10u);
         gt_core_holder_reset(game, base + 0x28u, word(game, base + 0x14u));
         gt_core_holder_destroy(game, base + 0x14u);
-        gt_core_holder_reset(game, base + 0x2Cu, key->f0[0u]);
+        gt_core_holder_reset(game, base + 0x2Cu, *key);
         func_08A76AA0(game, base + 0x24u);
         const u32 listener = word(game, self + 0x188u);
         if (listener == 0u) gt_core_null_object_check(game);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
         gt_core_holder_destroy(game, base + 0x24u);
         for (u32 slot = base + 0x2Cu; slot >= base + 0x28u; slot -= 4u) gt_core_holder_destroy(game, slot);
     }
-    if (self->f18C.f0[0u] != 0u && previous != index) {
+    if (self->f18C != 0u && previous != index) {
         for (u32 slot = base + 0x28u; slot < base + 0x34u; slot += 4u) func_08A76AA0(game, slot);
         put(game, base + 8u, value);
         func_08A76AAC(game, base + 0xCu, base + 8u);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
         gt_core_holder_reset(game, base + 0x30u, word(game, base));
         gt_core_holder_destroy(game, base);
         func_08A76AA0(game, base + 0x24u);
-        const u32 listener = self->f18C.f0[0u];
+        const u32 listener = self->f18C;
         if (listener == 0u) gt_core_null_object_check(game);
         call_virtual(game, listener, 0xCCu, {listener, base + 0x24u, 3u, base + 0x28u});
         gt_core_holder_destroy(game, base + 0x24u);

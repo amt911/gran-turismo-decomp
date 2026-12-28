@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> 
 }
 
 // (out, source): resets the holder `out` to the empty holder 0x08CF6ED8, then tail-calls the cast 0x08A120A4(out, source).
-GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);

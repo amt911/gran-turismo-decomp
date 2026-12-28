@@ -31,7 +31,7 @@ using namespace structured;
 // and passes them to the object's virtual +0xCC.
 GT_FUNCTION(0x089B6E88u, func_089B6E88, Void, (Game &game, Ptr<Object_0896F9DC> self, u32 value)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_089B6E88_object> present = self->f12C.f8;
+    const Ptr<Object_089B6E88_object> present = self->f134;
     if (present == 0u) return;
     const u32 integer = frame.at(0u);
     const u32 source = frame.at(4u);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x089B6E88u, func_089B6E88, Void, (Game &game, Ptr<Object_0896F9DC> 
     gt_core_holder_reset(game, number, word(game, integer));
     gt_core_holder_destroy(game, integer);
 
-    const Ptr<Object_089B6E88_object> object = self->f12C.f8;
+    const Ptr<Object_089B6E88_object> object = self->f134;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089B6E88_table> table = object->f0;
     const u32 method = table->fCC;

@@ -625,7 +625,7 @@ GT_FUNCTION(0x08A52A58u, func_08A52A58, Word, (Game &game, u32 slot, u32 object)
     return func_08A5296C(game, slot, object);
 }
 
-GT_FUNCTION(0x08A52A98u, func_08A52A98, Word, (Game &game, Ptr<Object_08808608> a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A52A98u, func_08A52A98, Word, (Game &game, Ptr<u32> a0, Ptr<u32> a1)) {
     return func_08A7C0E8(game, a0, a1);
 }
 
@@ -798,7 +798,7 @@ GT_FUNCTION(0x08A533CCu, func_08A533CC, Word, (Game &game, Ptr<Object_08A530B8> 
     (void)func_08A577FC(game, object + 8u, frame.at(0u));
     put(game, object + 16u, self + 60u);
     put(game, object + 20u, member);
-    object->f4.f8 = member;
+    object->fC = member;
     return object;
 }
 
@@ -939,7 +939,7 @@ GT_FUNCTION(0x08A53EB0u, func_08A53EB0, Void, (Game &game, Ptr<Object_08A530B8> 
             const u32 place = word(game, previous + 0x14u);
             const u32 field = word(game, frame.at(0xC)) + (place << 3) + 4u;
             if (entry == 0u) gt_core_null_object_check(game);
-            if (field != entry + 0xCu) gt_core_holder_reset(game, field, entry->f4.f8);
+            if (field != entry + 0xCu) gt_core_holder_reset(game, field, entry->fC);
             node = func_08B5F16C(game, node);
         } while (node != header);
         array = word(game, frame.at(0xC));

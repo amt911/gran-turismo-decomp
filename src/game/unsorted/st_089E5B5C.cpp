@@ -99,7 +99,7 @@ GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, Ptr<Object_0899AFCC> 
 
 // Number of 4-byte elements in the vector of the current entry (index at object+0x180, 12-byte entries from object+0x160).
 GT_FUNCTION(0x089E6B00u, func_089E6B00, Word, (Game &game, Ptr<Object_089699D8> object)) {
-    const u32 index = object->f180.f0[0u];
+    const u32 index = object->f180;
     const u32 entry = object + index * 12u + 0x160u;
     const u32 begin = word(game, entry + 8u);
     return static_cast<u32>(signed_of(word(game, entry + 0xCu) - begin) >> 2);

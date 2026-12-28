@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> 
         erased = true;
     }
     const u32 local = frame.at(8u);
-    func_08A6D2D4(game, local, pointer_cast<Object_08808608>(text));
+    func_08A6D2D4(game, local, pointer_cast<u32>(text));
     if (holder != local) gt_core_holder_reset(game, holder, word(game, local));
     gt_core_holder_destroy(game, local);
     if (erased) release(game, word(game, frame.at(4u)), frame.at(0u));

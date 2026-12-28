@@ -233,19 +233,19 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
 // func_08A69D68(copy), func_08A7D5FC again; while the object's word is set the name is rebuilt as prefix + the counter
 // formatted by func_08B3767C (template 0x08CB14A4, 0x20-byte buffer; func_08B35F60 length, func_08BEED1C append) and
 // assigned. Strings released (empty rep 0x08D74FD0, free func_08B8542C), the object destroyed; returns self.
-GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08808D54> table, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Object_08808D54> table, Ptr<u32> key)) {
     GT_FRAME(0x80u);
     constexpr u32 kEmpty = 0x08D74FD0u;
     constexpr u32 kFree = 0x08B8542Cu;
     func_08A6972C(game, self, key);
-    if (self->f0[0u] != word(game, 0x08CF6FDCu)) {
+    if (*self != word(game, 0x08CF6FDCu)) {
         const u32 object = frame.at(0xCu);
         const u32 name = frame.at(0x10u);
         const u32 prefix = frame.at(0x14u);
         func_08A5D438(game, object);
-        func_08A7D5FC(game, table, object, address_of(self->f0[0u]));
+        func_08A7D5FC(game, table, object, address_of(*self));
         if (word(game, object) != 0u) {
-            func_08B88F44(game, name, self->f0[0u] + 4u);
+            func_08B88F44(game, name, *self + 4u);
             const s32 last = signed_of(word(game, word(game, name) - 0xCu)) - 1;
             s32 cut = last;
             if (last >= 0) {
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<Object_08808608> 
                 func_08A69654(game, copy, name);
                 func_08A6A23C(game, self, copy);
                 func_08A69D68(game, copy);
-                func_08A7D5FC(game, table, object, address_of(self->f0[0u]));
+                func_08A7D5FC(game, table, object, address_of(*self));
                 if (word(game, object) == 0u) break;
                 gt_libc_snprintf(game, buffer, 0x20u, 0x08CB14A4u, counter);
                 func_08B88F44(game, built, prefix);
@@ -294,17 +294,17 @@ GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<Object_08808608> 
 // elements), a block of size + max(size, count) elements allocated (func_08A5BC20), the front copied (func_08C30A6C), count
 // copies of the value made (func_08C30D44), the rest copied (func_08C30A6C), the old range destroyed (func_08C2FBF8) and
 // freed (func_08A5BC54), the vector updated; v0 = block + bytes.
-GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> vector, Ptr<Object_08808608> position, u32 count, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> vector, Ptr<u32> position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x40u);
     if (count == 0u) return;
     if (static_cast<u32>(signed_of(vector->f8 - vector->f4) >> 2) >= count) {
         const u32 copy = frame.at(8u);
         func_08B88F44(game, copy, value);
-        const Ptr<Object_08808608> end = vector->f4;
+        const Ptr<u32> end = vector->f4;
         u32 after = static_cast<u32>(signed_of(end - position) >> 2);
         if (count < after) {
             func_08C30DAC(game, end - count * 4u, end, end);
-            const Ptr<Object_08808608> new_end = vector->f4 + count * 4u;
+            const Ptr<u32> new_end = vector->f4 + count * 4u;
             u32 source = end - count * 4u;
             after = static_cast<u32>(signed_of(source - position) >> 2);
             vector->f4 = new_end;
@@ -320,7 +320,7 @@ GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> 
             func_08C30ED8(game, position, position + count * 4u, copy);
         } else {
             func_08C30E0C(game, end, count - after, copy);
-            const Ptr<Object_08808608> moved_end = vector->f4 + (count - after) * 4u;
+            const Ptr<u32> moved_end = vector->f4 + (count - after) * 4u;
             vector->f4 = moved_end;
             func_08C30E74(game, position, end, moved_end);
             vector->f4 = vector->f4 + after * 4u;
@@ -338,7 +338,7 @@ GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> 
     const Ptr<Object_08AA6178_1> block = func_08A5BC20(game, bytes, 4u);
     const u32 middle = func_08C30A6C(game, vector->f0, position, block);
     func_08C30D44(game, middle, count, value);
-    const Ptr<Object_08808608> finish = func_08C30A6C(game, position, vector->f4, middle + count * 4u);
+    const Ptr<u32> finish = func_08C30A6C(game, position, vector->f4, middle + count * 4u);
     func_08C2FBF8(game, address_of(vector->f0->f0), vector->f4);
     const Ptr<Object_08AA6178_1> begin = vector->f0;
     if (begin != 0u) {

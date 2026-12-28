@@ -860,11 +860,11 @@ GT_FUNCTION(0x08B88EF8u, func_08B88EF8, Void, (Game &game, u32 a0)) {
 // data - 12) is copied by func_08B854DC; the empty string is taken as it is; any other gets its count (data - 4) incremented.
 // Branches the routes do not take (checked against the asm by hand): a negative count (func_08B854DC copies), the empty representation (taken as it
 // is).
-GT_FUNCTION(0x08B88F44u, func_08B88F44, Word, (Game &game, Ptr<Object_08B88F44> out, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08B88F44u, func_08B88F44, Word, (Game &game, Ptr<Object_08B88F44> out, Ptr<u32> a1)) {
     Ptr<Object_08838DA8_1> result = 0u;
     Ptr<Object_08838DA8_1> answer = 0u;
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    const Ptr<Object_08838DA8_1> data = a1->f0[0u];
+    const Ptr<Object_08838DA8_1> data = *a1;
     const Ptr<Object_08B854DC> rep = data - 12u;
     GT_FRAME(0x20u);
     if (static_cast<s32>(rep->f8) < 0) {
@@ -888,19 +888,19 @@ GT_FUNCTION(0x08B88FB8u, func_08B88FB8, Word, (Game &game, u32 out)) {
 // func_08B88FF8(p): marks the string *p unshareable: unless it is the empty string, a positive count (word -4 of the data) first has the string
 // copied by func_08B8634C(p, 0, 0, 0), then the count is set to -1. v0 = -1, or 0x08D74FD0 (the empty representation's address) for the empty string.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): the empty string, a positive count (the copy call).
-GT_FUNCTION(0x08B88FF8u, func_08B88FF8, Void, (Game &game, Ptr<Object_08808608> p)) {
-    Ptr<Object_0897783C_object> data = p->f0[0u];
+GT_FUNCTION(0x08B88FF8u, func_08B88FF8, Void, (Game &game, Ptr<u32> p)) {
+    Ptr<Object_0897783C_object> data = *p;
     if (data - 12u == 0x08D74FD0u) return;
     if (static_cast<s32>(word(game, data - 4u)) > 0) {
         GT_FRAME(0x10u);
         (void)func_08B8634C(game, pointer_cast<Object_08B8634C>(p), 0u, 0u, 0u);
-        data = p->f0[0u];
+        data = *p;
     }
     put(game, data - 4u, 0xFFFFFFFFu);
 }
 
 // func_08B89124(a0, a1, a2): func_08B88F44(a0, a1); func_08B89054(a0, a2). v0 = a0.
-GT_FUNCTION(0x08B89124u, func_08B89124, Void, (Game &game, u32 self, Ptr<Object_08808608> a1, Ptr<Object_08808608> third)) {
+GT_FUNCTION(0x08B89124u, func_08B89124, Void, (Game &game, u32 self, Ptr<u32> a1, Ptr<u32> third)) {
     GT_FRAME(0x10u);
     (void)func_08B88F44(game, self, a1);
     (void)func_08B89054(game, self, pointer_cast<Object_08B89054_1>(third));
@@ -1426,7 +1426,7 @@ GT_FUNCTION(0x08B8A004u, func_08B8A004, Word, (Game &game, Ptr<Object_08808D54> 
 // past the end, the others move up by assignment (from the back) and *position = a frame copy of value; full, a block of
 // twice the size (one element at least; func_08B5ADDC(0x08C98DA4) at the maximum) from func_08A5BC20 gets the halves
 // around a copy of value (func_08B859C4), the old range is destroyed (func_08B85754) and freed (func_08A5BC54).
-GT_FUNCTION(0x08B8A03Cu, func_08B8A03C, Word, (Game &game, Ptr<Object_08B8A03C> vector, Ptr<Object_08B859C4_1> position, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08B8A03Cu, func_08B8A03C, Word, (Game &game, Ptr<Object_08B8A03C> vector, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B859C4_1> end = vector->f4;
     if (end != vector->f8) {
@@ -1454,12 +1454,12 @@ GT_FUNCTION(0x08B8A03Cu, func_08B8A03C, Word, (Game &game, Ptr<Object_08B8A03C> 
     u32 bytes;
     if (count == 0u) bytes = 4u;
     else bytes = count * 2u < count ? 0xFFFFFFFCu : (count * 2u) << 2;
-    const Ptr<Object_08808608> block = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> block = func_08A5BC20(game, bytes, 4u);
     const Ptr<Object_08B8A03C_middle> middle = func_08B859C4(game, vector->f0, position, block);
     if (middle != 0u) func_08A76ABC(game, middle, value);
     const Ptr<Object_08B859C4_1> finish = func_08B859C4(game, position, vector->f4, address_of(middle->f4));
     func_08B85754(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<Object_08808608> begin = vector->f0;
+    const Ptr<u32> begin = vector->f0;
     if (begin != 0u) func_08A5BC54(game, begin);
     vector->f8 = block + bytes;
     vector->f4 = finish;
@@ -1562,10 +1562,10 @@ GT_FUNCTION(0x08B8A420u, func_08B8A420, Word, (Game &game, Ptr<Object_08A2D540> 
 // jump to func_08B8A43C(self, 0, length, text, count) (the general replace); otherwise in place: count bytes moved from
 // text (one inline; func_08B79A88 when they cannot overlap, func_08B79BAC when they can; nothing when text is the start),
 // then the rep's count and length are set and the terminator byte at 0x08CB7430 written.
-GT_FUNCTION(0x08B8A4C0u, func_08B8A4C0, Void, (Game &game, Ptr<Object_08808608> self, Ptr<u8> text, u32 count)) {
+GT_FUNCTION(0x08B8A4C0u, func_08B8A4C0, Void, (Game &game, Ptr<u32> self, Ptr<u8> text, u32 count)) {
     GT_FRAME(0x10u);
     if (0x3FFFFFFCu < count) func_08B5ADDC(game, 0x08C99400u);
-    const Ptr<Object_0880D054_2> data = self->f0[0u];
+    const Ptr<Object_0880D054_2> data = *self;
     const u32 length = word(game, data - 0xCu);
     if (text < data || data + length < text || signed_of(word(game, data - 4u)) > 0) {
         { frame.close();
@@ -1579,7 +1579,7 @@ GT_FUNCTION(0x08B8A4C0u, func_08B8A4C0, Void, (Game &game, Ptr<Object_08808608> 
         if (count == 1u) data->f0[0u] = *text;
         else gt_libc_memmove(game, address_of(data->f0[0u]), text, count);
     }
-    const Ptr<Object_0880D054_2> current = self->f0[0u];
+    const Ptr<Object_0880D054_2> current = *self;
     put(game, current - 4u, 0u);
     put(game, current - 0xCu, count);
     current->f0[count] = u8_at(game, 0x08CB7430u);

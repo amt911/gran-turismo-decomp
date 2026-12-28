@@ -180,8 +180,8 @@ GT_FUNCTION(0x08BFD208u, func_08BFD208, Word, (Game &game, Ptr<Object_08BFD1E4> 
 // func_08BFD224(this, character, from): the last position <= from of the byte `character` (compared as a signed byte) in the string this[0] (length at data - 0xC); -1 when there is none or the string is empty.
 // v0 = v1 = the position.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty string (v0 = v1 = -1 at once) and a `from` below length - 1 (the `movn` keeps `from`).
-GT_FUNCTION(0x08BFD224u, func_08BFD224, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32 from)) {
-    const Ptr<Object_0897783C_object> data = a0->f0[0u];
+GT_FUNCTION(0x08BFD224u, func_08BFD224, Word, (Game &game, Ptr<u32> a0, u32 a1, u32 from)) {
+    const Ptr<Object_0897783C_object> data = *a0;
     const u32 length = word(game, data - 0xCu);
     const s32 wanted = static_cast<s8>(a1 & 0xFFu);
     Ptr<u8> found = 0xFFFFFFFFu;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08BFD308u, func_08BFD308, Word, (Game &game, u32 a0)) {
 
 // func_08BE9AFC with other constants:
 GT_FUNCTION(0x08BFD310u, func_08BFD310, Void, (Game &game, Ptr<Object_08A189C0> self)) {
-    const u32 text = self->f4.f0[0u];
+    const u32 text = self->f4;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->f0 = 0x08CCD990u;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08BFD374u, func_08BFD374, Void, (Game &game, Ptr<Object_08A189C0> 
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08A189C0> self = a0;
-        const u32 characters = self->f4.f0[0u];
+        const u32 characters = self->f4;
         const u32 header = characters - 0xCu;
         self->f0 = 0x08CCD990u;
         if (header != 0x08D74FD0u) {
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08BFDC6Cu, func_08BFDC6C, Word, (Game &game, Ptr<Object_08BFDC6C> 
         target = word(game, second->f0 + self->f1C);
     else
         target = self->f1C;
-    const Ptr<Object_08808608> value = call_pointer(game, target, {second, first}).v0;
+    const Ptr<u32> value = call_pointer(game, target, {second, first}).v0;
     func_08A76ABC(game, sp, value);
     func_08BF7C60(game, sp + 4u, sp);
     if (out != sp + 4u) gt_core_holder_reset(game, out, word(game, sp + 4u));

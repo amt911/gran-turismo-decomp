@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A88948u, func_08A88948, Word, (Game &game, Ptr<Object_08A88948> 
 // Object at `self`, key `key`, code `code`. Code 7 hands the tree at +0x50 to 0x08C2BE98. Otherwise, for codes 0,1,2,4,5,6
 // when the flag byte at +8 of the +0x70 object is set, syncs the entry of `key` in the tree at +0x20. Then looks `key` up
 // in the tree at +0x50: when absent, inserts a change record; when present, acts on its kind (jump table 0x08C8F73C).
-GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1> self, Ptr<Object_08808608> key, u32 code)) {
+GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1> self, Ptr<u32> key, u32 code)) {
     GT_FRAME(0x90u);
     if (code == 7u) {
         func_08C2BE98(game, self->f50, key);
@@ -124,9 +124,9 @@ GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1
                 put8(game, entry + 0x20u, 1u);
                 const Ptr<Object_08A8FA4C_changed> changed = word(game, iterator);
                 if (changed == 0u) gt_core_null_object_check(game);
-                const u32 label = self->f74.f0[1u];
+                const u32 label = self->f78;
                 func_08B855E0(game, address_of(changed->f18), address_of(self->f74));
-                changed->f18.f0[1u] = label;
+                changed->f1C = label;
             } else {
                 if (entry == 0u) gt_core_null_object_check(game);
                 func_08AAECB0(game, frame.at(0x10u), entry);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A8FA4Cu, func_08A8FA4C, Void, (Game &game, Ptr<Object_08A192D4_1
     const Ptr<Object_08A8FA4C_node> node = func_08C2AFBC(game, pointer_cast<Object_08C2AFBC>(self->f50), key);
     if (self->f50 + 4u == node) {
         const u32 made = code == 3u ? func_08A8C424(game, self) : func_08A8C384(game, self);
-        const u32 label = self->f74.f0[1u];
+        const u32 label = self->f78;
         put(game, frame.at(0x24u), made);
         put(game, frame.at(0x28u), code);
         func_08B88F44(game, frame.at(0x2Cu), address_of(self->f74));

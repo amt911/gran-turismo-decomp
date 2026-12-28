@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<Object_08A6ACEC> 
     GT_FRAME(0x20u);
     self->f0 = 0x08CD2338u;
     func_08A6AFBC(game, self);
-    const u32 link = self->f1C.f0[0u];
+    const u32 link = self->f1C;
     const u32 node = link - 0xCu;
     if (node != 0x08D74FD0u) {
         if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A6BE64u, func_08A6BE64, Word, (Game &game, Ptr<Object_08A6BE64> 
 
 // When a2 is zero: builds a handle (0x08A6C410), an integer object from 0x08A6BFCC(handle) and moves it into self
 // (a0) unless it is the temporary; releases both. Nothing when a2 is not zero.
-GT_FUNCTION(0x08A6C620u, func_08A6C620, Void, (Game &game, u32 self, Ptr<Object_08808608> a1, u32 flag)) {
+GT_FUNCTION(0x08A6C620u, func_08A6C620, Void, (Game &game, u32 self, Ptr<u32> a1, u32 flag)) {
     GT_FRAME(0x20u);
     const u32 handle_holder = frame.at(0u);
     const u32 object_holder = frame.at(4u);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A6C620u, func_08A6C620, Void, (Game &game, u32 self, Ptr<Object_
 
 // Only for mode (a2) 1: takes a handle (0x08A6C410), calls the virtual +0xC of the source in *a3 into a text slot,
 // hands it to 0x08A6C5C8, releases the text and the handle. Returns 1 for any other mode, otherwise the last call's v0.
-GT_FUNCTION(0x08A6DE64u, func_08A6DE64, Word, (Game &game, u32, Ptr<Object_08808608> a1, u32 mode, Ptr<Object_08A6DE64_3> holder)) {
+GT_FUNCTION(0x08A6DE64u, func_08A6DE64, Word, (Game &game, u32, Ptr<u32> a1, u32 mode, Ptr<Object_08A6DE64_3> holder)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 handle_holder = frame.at(8u);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A7051Cu, func_08A7051C, Word, (Game &game, u32 target, u32 name,
 GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<Object_08A70940> self)) {
     GT_FRAME(0x20u);
     self->f0 = 0x08CCD860u;
-    const u32 link = self->f14.f0[1u];
+    const u32 link = self->f18;
     const u32 node = link - 0xCu;
     if (node != 0x08D74FD0u) {
         if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<Object_08A70940> 
 // 0x08A780B0(self).
 GT_FUNCTION(0x08A709CCu, func_08A709CC, Word, (Game &game, Ptr<Object_08A70940> self)) {
     GT_FRAME(0x20u);
-    const u32 link = self->f14.f0[1u];
+    const u32 link = self->f18;
     const u32 node = link - 0xCu;
     self->f0 = 0x08CCD860u;
     if (node != 0x08D74FD0u) {
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08A71294u, func_08A71294, Word, (Game &game, u32 target, u32 name,
 GT_FUNCTION(0x08A7161Cu, func_08A7161C, Void, (Game &game, Ptr<Object_08A7161C> self)) {
     GT_FRAME(0x20u);
     self->f0 = 0x08CCD748u;
-    func_08C249F8(game, self->f14.f0[1u], self->f14.f8);
-    const u32 first = self->f14.f0[1u];
+    func_08C249F8(game, self->f18, self->f1C);
+    const u32 first = self->f18;
     if (first != 0u) func_08A5BC54(game, first);
     gt_core_holder_destroy(game, address_of(self->f14));
     func_08A780B0(game, pointer_cast<Object_0881C378>(self));

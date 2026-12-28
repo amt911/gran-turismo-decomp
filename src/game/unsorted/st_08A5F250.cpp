@@ -26,7 +26,7 @@ GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<Object_08A5D750> 
     func_08AAB5DC(game, stream);
     const u32 low = source->f18;  // read before the call's delay slot stores a3
     func_08AAB98C(game, stream, 0u, low, source->f1C);
-    const Ptr<Object_08808608> text = func_08AAB540(game, stream);
+    const Ptr<u32> text = func_08AAB540(game, stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = word(game, frame.at(4u));
     const u32 header = data - 0xCu;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<Object_08A60E10> 
     self->f0 = 0x08CD2468u;
     func_08A61BC0(game, address_of(self->f14), 0x08CF6ED8u);
     const Ptr<Object_08C1F510> ring = self + 0x18u;
-    self->f14.f0[1u] = ring;
+    self->f18 = ring;
     ring->f4 = ring;
 }
 

@@ -124,9 +124,9 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> 
 
 // Stores the shared value *value_at (weak reference) under the string key in the map at owner + 0x154, inserting
 // the key if it is missing. A key that already holds a live value is left alone.
-GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> owner, Ptr<Object_08808608> key, Ptr<Object_08808608> value_at)) {
+GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> owner, Ptr<u32> key, Ptr<u32> value_at)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_0897783C_object> offered = value_at->f0[0u];
+    const Ptr<Object_0897783C_object> offered = *value_at;
     if (offered == 0u) return;
     const Ptr<Object_0896BF44> map = address_of(owner->f154);
     const Ptr<Object_089A4EFC_found> found = func_08BF6204(game, map, key);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> 
     u32 slot;
     if (found != end) {
         slot = found + 0x14u;
-        const Ptr<Object_089A4EFC_held> held = found->f14.f0[0u];
+        const Ptr<Object_089A4EFC_held> held = found->f14;
         if (held != 0u) {
             const u32 uses = held->f4;
             if (uses != 0u) return;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> 
         Ptr<Object_08B5F174> node = func_08BF6164(game, map, key);
         bool insert = node == end;
         if (!insert) {
-            const Ptr<Object_08838DA8_1> text = key->f0[0u];
+            const Ptr<Object_08838DA8_1> text = *key;
             const u32 length = word(game, text - 0xCu);
             put(game, frame.at(4u), length);
             const u32 node_length = word(game, node->f10.f0 - 0xCu);
@@ -165,11 +165,11 @@ GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> 
         }
         slot = node + 0x14u;
     }
-    const Ptr<Object_0897783C_object> value = value_at->f0[0u];
+    const Ptr<Object_0897783C_object> value = *value_at;
     if (value != 0u) gt_core_object_retain_weak(game, value);
-    const Ptr<Object_0897783C_object> old = Ptr<Object_08808608>(slot)->f0[0u];
+    const Ptr<Object_0897783C_object> old = word(game, slot);
     if (old != 0u) gt_core_object_release_weak(game, old);
-    Ptr<Object_08808608>(slot)->f0[0u] = value;
+    put(game, slot, value);
 }
 
 // Re-points the weak reference at self + 0x50 to what 0x089A95D0 finds for source (only if 0x089BD4DC and 0x089AAC8C

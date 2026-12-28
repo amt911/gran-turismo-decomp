@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A3D720u, func_08A3D720, Void, (Game &game, u32 object, u32 a1, u
 }
 
 // Initialises the object a0 with 0x08A76AB4 and the text at 0x08CF6ED8, then continues in 0x08A3D804 with the source a1.
-GT_FUNCTION(0x08A3D8B0u, func_08A3D8B0, Void, (Game &game, Ptr<Object_08808608> object, u32 source)) {
+GT_FUNCTION(0x08A3D8B0u, func_08A3D8B0, Void, (Game &game, Ptr<u32> object, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, object, 0x08CF6ED8u);

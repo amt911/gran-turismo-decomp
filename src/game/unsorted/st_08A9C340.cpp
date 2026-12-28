@@ -105,10 +105,10 @@ GT_FUNCTION(0x08A9CD70u, func_08A9CD70, Void, (Game &game, u32 out, Ptr<Object_0
     const u32 middle = frame.at(8u);
     const u32 suffix = frame.at(0x10u);
     const u32 joined = frame.at(0x14u);
-    const Ptr<Object_08808608> text = func_08A9BE00(game, source);
+    const Ptr<u32> text = func_08A9BE00(game, source);
     func_08B88F44(game, prefix, text);
     func_08AA45F8(game, middle);
-    func_08AA51E0(game, suffix, middle, pointer_cast<Object_08808608>(slot));
+    func_08AA51E0(game, suffix, middle, pointer_cast<u32>(slot));
     release_string_102(game.rt, game.ctx, word(game, middle), frame.at(3u));
 
     func_08AA553C(game, joined, prefix, suffix);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A9CEFCu, func_08A9CEFC, Void, (Game &game, Ptr<Object_08A9CEFC> 
 }
 
 // Fills `out` with a value looked up for `input` (the global handle 0x08CF6ED8 when `input` is null). Returns `out`.
-GT_FUNCTION(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<Object_08808608> out, u32 input)) {
+GT_FUNCTION(0x08A9FA9Cu, func_08A9FA9C, Void, (Game &game, Ptr<u32> out, u32 input)) {
     GT_FRAME(0x30u);
     if (input == 0u) {
         func_08A76AAC(game, out, 0x08CF6ED8u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08AA027Cu, func_08AA027C, Void, (Game &game, Ptr<float> out, u32 s
 
 // Sets up the holder `out` with a new object, names it with two strings through a record from 0x08AA0DAC and attaches that
 // record and a second new object to it. Returns `out`.
-GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x40u);
     const u32 record = frame.at(0x14u);
 
@@ -229,10 +229,10 @@ GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<Object_08808608> 
     put(game, frame.at(8u), object);
     func_08A76AB4(game, out, frame.at(8u));
     func_08AA0DAC(game, record);
-    const Ptr<Object_08808D54> target = required_102(game.rt, game.ctx, out->f0[0u], 0x08CB28ACu);
+    const Ptr<Object_08808D54> target = required_102(game.rt, game.ctx, *out, 0x08CB28ACu);
     func_08A7CE50(game, target, record);
 
-    const Ptr<Object_08808D54> named = required_102(game.rt, game.ctx, out->f0[0u], 0x08CB28ACu);
+    const Ptr<Object_08808D54> named = required_102(game.rt, game.ctx, *out, 0x08CB28ACu);
     const u32 first_text = frame.at(0x10u);
     const u32 second_text = frame.at(0xCu);
     func_08B85EB8(game, first_text, 0x08CB28B4u, frame.at(3u));
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<Object_08808608> 
     func_08A7E914(game, extra, 0x08CF6FECu);
     put(game, frame.at(4u), extra);
     func_08A76AB4(game, holder, frame.at(4u));
-    const Ptr<Object_08808D54> receiver = required_102(game.rt, game.ctx, out->f0[0u], 0x08CB28ACu);
+    const Ptr<Object_08808D54> receiver = required_102(game.rt, game.ctx, *out, 0x08CB28ACu);
     func_08A7CE50(game, receiver, holder);
     gt_core_holder_destroy(game, holder);
     gt_core_holder_destroy(game, record);

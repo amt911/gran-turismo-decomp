@@ -56,11 +56,11 @@ GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> 
 
 // Searches the tree at root+4 (nodes at +8 / +0xC, key word at +0x10) for the key held by the holder at a1: walks left
 // while key < node key, right otherwise, and returns the node (or the slot where it would go).
-GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> root, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> root, Ptr<u32> a1)) {
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(root->f4.f4.f0);
     Ptr<Object_08B5F174> slot = address_of(root->f4);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = a1->f0[0u];
+        const Ptr<Object_08838DA8_1> key = *a1;
         while (node != 0u) {
             if (key < node->f10.f0) {
                 slot = node;

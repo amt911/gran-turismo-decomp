@@ -234,8 +234,8 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
                 break;
             }
             func_08B85EB8(game, pointer_cast<Object_08B85EB8>(Ptr<u32>(text)), kind_string, literal_allocator);
-            func_08A6D2D4(game, value, pointer_cast<Object_08808608>(Ptr<u32>(text)));
-            gt_core_holder_reset(game, label, Ptr<Object_08808608>(value)->f0[0u]);
+            func_08A6D2D4(game, value, pointer_cast<u32>(Ptr<u32>(text)));
+            gt_core_holder_reset(game, label, word(game, value));
             gt_core_holder_destroy(game, value);
             release_string_r395(game.rt, game.ctx, *Ptr<u32>{text}, allocator);
 

@@ -498,8 +498,8 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> 
     for (u32 s0 = s1 + 0x19Cu, s2 = 4u; s2 != 0u; --s2, s0 += 4u) (void)func_08A76AA0(game, s0);
     const Ptr<Object_0897B108_v1_1e0> v1_1e0 = address_of(s1->f1E0);
     put(game, s1 + 0x1D4u, one);
-    s1->f1AC.f0[0u] = 0u;
-    s1->f1AC.f0[1u] = 0u;
+    s1->f1AC = 0u;
+    s1->f1B0 = 0u;
     put8(game, s1 + 0x1B4u, 0u);
     put8(game, s1 + 0x1B5u, 0u);
     put(game, s1 + 0x1B8u, 0u);

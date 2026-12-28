@@ -70,8 +70,8 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
         return gt_core_holder_destroy(game, holder);
     }
     func_08A98C1C(game, holder, 4u);
-    const auto assign = [&](u32 target, Ptr<Object_08808608> temporary) {
-        if (target != temporary) gt_core_holder_reset(game, target, temporary->f0[0u]);
+    const auto assign = [&](u32 target, Ptr<u32> temporary) {
+        if (target != temporary) gt_core_holder_reset(game, target, *temporary);
         gt_core_holder_destroy(game, temporary);
     };
     const auto make = [&](u32 temporary, float value) {

@@ -417,7 +417,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
     }
     // A non-digit follows: the digits become the number this[3].
     const u32 number = func_08B77BFC(game, word(game, holder));
-    self->f4.f8 = number;
+    self->fC = number;
     const Ptr<Object_089861BC_digits_rep> digits_rep = word(game, holder) - 0xCu;
     if (digits_rep != kEmptyStringRep) {
         if (static_cast<s32>(func_08B60804(game, address_of(digits_rep->f8), 0xFFFFFFFFu)) <= 0) {

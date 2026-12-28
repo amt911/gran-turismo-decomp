@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> 
     }
 
     const Ptr<Object_08A5D460> value = node->f10.f4;
-    func_08A71B00(game, holder, value->f4.f0[0u]);
+    func_08A71B00(game, holder, value->f4);
     const u32 name_string = word(game, name);
     const u32 name_rep = name_string - 0xCu;
     if (name_rep != 0x08D74FD0u &&

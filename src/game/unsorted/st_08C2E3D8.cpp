@@ -48,7 +48,7 @@ using namespace st_08C2E3D8;
 
 // Insertion sort of the 4-byte holders in [first, last); the owner's virtual +8 says whether an element goes before the
 // first one. Arguments: first, last, owner.
-GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, Ptr<Object_08C2E7C4> first, Ptr<Object_08808608> last, Ptr<Object_08A997D0_1> owner)) {
+GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, Ptr<Object_08C2E7C4> first, Ptr<u32> last, Ptr<Object_08A997D0_1> owner)) {
     GT_FRAME(0x40u);
     if (last == first) return;
     const u32 held = frame.at(4u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, Ptr<Object_08C2E7C4> 
 
 // Insertion sort of [first, last): up to 16 holders in one call of 0x08C2E7C4, else the first 16 that way and each later
 // one placed with 0x08C2E724. Arguments: first, last, owner.
-GT_FUNCTION(0x08C2E8F4u, func_08C2E8F4, Void, (Game &game, Ptr<Object_08C2E7C4> first, Ptr<Object_08808608> last, Ptr<Object_08A997D0_1> owner)) {
+GT_FUNCTION(0x08C2E8F4u, func_08C2E8F4, Void, (Game &game, Ptr<Object_08C2E7C4> first, Ptr<u32> last, Ptr<Object_08A997D0_1> owner)) {
     GT_FRAME(0x30u);
     if ((signed_of(last - first) >> 2) < 17) {
         func_08C2E7C4(game, first, last, owner);
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08C2E8F4u, func_08C2E8F4, Void, (Game &game, Ptr<Object_08C2E7C4> 
 
 // Sifts `holder` up the heap of 4-byte holders at `array` from slot `size` while it is above `top`; the comparator's
 // virtual +8 decides. Arguments: array, size, top, holder, comparator.
-GT_FUNCTION(0x08C2EA68u, func_08C2EA68, Void, (Game &game, Ptr<Object_08808608> array, u32 size, s32 top, Ptr<Object_08C2EA68_3> holder, Ptr<Object_08A997D0_1> comparator)) {
-    Ptr<Object_08808608> slot = array + size * 4u;
+GT_FUNCTION(0x08C2EA68u, func_08C2EA68, Void, (Game &game, Ptr<u32> array, u32 size, s32 top, Ptr<Object_08C2EA68_3> holder, Ptr<Object_08A997D0_1> comparator)) {
+    Ptr<u32> slot = array + size * 4u;
     {
         GT_FRAME(0x20u);
         u32 parent = static_cast<u32>(signed_of(size - 1u) / 2);
@@ -107,13 +107,13 @@ GT_FUNCTION(0x08C2EA68u, func_08C2EA68, Void, (Game &game, Ptr<Object_08808608> 
             for (;;) {
                 slot = array + parent * 4u;
                 const u32 goes_down = call_virtual(game, comparator, 8u, {comparator, slot, holder}).v0;
-                const Ptr<Object_08808608> hole_slot = array + hole * 4u;
+                const Ptr<u32> hole_slot = array + hole * 4u;
                 if (goes_down == 0u) {
                     slot = hole_slot;
                     result = 0u;
                     break;
                 }
-                if (hole_slot != slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), slot->f0[0u]);
+                if (hole_slot != slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), *slot);
                 hole = parent;
                 result = static_cast<u32>(signed_of(parent - 1u) / 2);
                 if (top >= signed_of(hole)) break;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C2EA68u, func_08C2EA68, Void, (Game &game, Ptr<Object_08808608> 
 
 // Heap sort of the holders in [first, last): the top goes to the end and 0x08C2EB94 sifts the displaced one into the
 // smaller heap. Arguments: first, last, comparator. Returns 1.
-GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, Ptr<Object_08808608> first, u32 last, Ptr<Object_08A997D0_1> comparator)) {
+GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, Ptr<u32> first, u32 last, Ptr<Object_08A997D0_1> comparator)) {
     const u32 bytes = last - first;
     GT_FRAME(0x30u);
     if ((signed_of(bytes) >> 2) >= 2) {
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, Ptr<Object_08808608> 
             count = signed_of(remaining) >> 2;
             func_08A76ABC(game, held, last);
             remaining -= 4u;
-            if (last != first) gt_core_holder_reset(game, last, first->f0[0u]);
+            if (last != first) gt_core_holder_reset(game, last, *first);
             func_08A76ABC(game, value, held);
             func_08C2EB94(game, first, 0u, static_cast<u32>(count), value, comparator);
             gt_core_holder_destroy(game, value);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, Ptr<Object_08808608> 
 
 // Partial sort of holders: heaps [first, middle), lets every later element that compares before the top replace it, then
 // heap sorts the range. Arguments: first, middle, last, comparator (virtual +8).
-GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08808608> middle, Ptr<Object_08808608> last, Ptr<Object_08A997D0_1> comparator)) {
+GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<u32> first, Ptr<u32> middle, Ptr<u32> last, Ptr<Object_08A997D0_1> comparator)) {
     GT_FRAME(0x40u);
     const s32 count = signed_of(middle - first) >> 2;
     const u32 size = static_cast<u32>(count);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<Object_08808608> 
             if (call_virtual(game, comparator, 8u, {comparator, current, first}).v0 != 0u) {
                 const u32 value = frame.at(0u);
                 func_08A76ABC(game, held, current);
-                if (current != first) gt_core_holder_reset(game, current, first->f0[0u]);
+                if (current != first) gt_core_holder_reset(game, current, *first);
                 func_08A76ABC(game, value, held);
                 func_08C2EB94(game, first, 0u, size, value, comparator);
                 gt_core_holder_destroy(game, value);

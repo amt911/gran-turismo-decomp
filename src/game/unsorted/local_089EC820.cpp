@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1
         VisibleRegisters visible(game);
         visible.set(3u, x);
         visible.set(2u, holder);
-        Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+        Ptr<Object_08A56358_result> object = self->f14;
         visible.set(0u, object);
         visible.set(1u, self);
         if (object == 0u) gt_core_null_object_check(game);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1
             if (source == 0u) gt_core_null_object_check(game);
             first = call_virtual(game, source, 0x4Cu, {source}).v0;
         } else {
-            object = self->f14.f0[0u];
+            object = self->f14;
             visible.set(0u, object);
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x164u, {object}).v0 == 0u) return;

@@ -93,9 +93,9 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
     GT_FRAME(0x50u);
     VisibleRegisters visible(game);
     visible.set(5u, self);
-    if (call_virtual(game, self, 0x10Cu, {self}).v0 == 0u || self->f24.f0[0u] == 0u) return 1u;
-    const Ptr<Object_08808608> source = self + 0x28u;
-    const Ptr<Object_0881B068> container = source->f0[0u];
+    if (call_virtual(game, self, 0x10Cu, {self}).v0 == 0u || self->f24 == 0u) return 1u;
+    const Ptr<u32> source = self + 0x28u;
+    const Ptr<Object_0881B068> container = *source;
     visible.set(7u, source);
     visible.set(0u, container);
     if (container == 0u) gt_core_null_object_check(game);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
 
     for (u32 index = 0u; index < static_cast<u32>(elements); ++index) {
         const u32 to = word(game, frame.at(0x14u)) + (index + 1u) * 4u;
-        const Ptr<Object_0899CB44_from> from = word(game, source->f0[0u] + 0x14u) + index * 4u;
+        const Ptr<Object_0899CB44_from> from = word(game, *source + 0x14u) + index * 4u;
         visible.set(1u, index + 1u);
         visible.set(0u, (index + 2u) * 4u);
         if (to != from) gt_core_holder_reset(game, to, from->f0);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> 
     const u32 holder = frame.at(0x10u);
     visible.set(1u, holder);
     func_08A76AA0(game, holder);
-    const Ptr<Object_0899CB44_object> object = self->f24.f0[0u];
+    const Ptr<Object_0899CB44_object> object = self->f24;
     visible.set(0u, object);
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0899CB44_table> table = object->f0;

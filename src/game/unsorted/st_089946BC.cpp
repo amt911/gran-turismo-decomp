@@ -190,12 +190,12 @@ GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 a0, u32 a1)) {
 }
 
 // Constructor of the object in a0: a1-a3 go to the base constructor, a2 is weak-held at +0x20, a3 builds +0x24, t0 builds +0x28.
-GT_FUNCTION(0x0899C884u, func_0899C884, Word, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 target, Ptr<Object_08808608> source, u32 last_source)) {
+GT_FUNCTION(0x0899C884u, func_0899C884, Word, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
     return construct_linked_object_566(game, self, a1, target, source, last_source);
 }
 
 // The same constructor as 0x0899C884: a1-a3 go to the base, a2 is weak-held at +0x20, a3 builds +0x24, t0 builds +0x28.
-GT_FUNCTION(0x0899C900u, func_0899C900, Void, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 target, Ptr<Object_08808608> source, u32 last_source)) {
+GT_FUNCTION(0x0899C900u, func_0899C900, Void, (Game &game, Ptr<Object_0899C4F4> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
     construct_linked_object_566(game, self, a1, target, source, last_source);
 }
 

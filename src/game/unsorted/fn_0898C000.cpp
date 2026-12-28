@@ -31,8 +31,8 @@ GT_FUNCTION(0x0898D484u, func_0898D484, Void, (Game &game, Ptr<Object_08969B48> 
     self->f38.f0 = 0x08CBC26Cu;
     func_08984824(game, self + 0xF0u);
     func_089CC6C0(game, address_of(self->f1E0));
-    self->f1F4.f0[0u] = 0x08D74FD0u + 0xCu;
-    self->f1E0.f0[1u] = 0u;
+    self->f1F4 = 0x08D74FD0u + 0xCu;
+    self->f1E4 = 0u;
     put8(game, self + 0x1E8u, 0u);
     put8(game, self + 0x1E9u, 0u);
     put8(game, self + 0x1EAu, 0u);

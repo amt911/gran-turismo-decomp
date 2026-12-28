@@ -21,7 +21,7 @@ using namespace structured;
 
 // Cast to the class 0x08A3F1AC: resets the holder `out` (a0) to the shared empty holder (0x08CF6ED8) and tail-calls the cast
 // with the source holder `source` (a1).
-GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     func_08A76AB4(game, out, 0x08CF6ED8u);
     frame.close();
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<Object_08808608> 
 
 // Cast to the class 0x08A3F320: resets the holder `out` (a0) to the shared empty holder (0x08CF6ED8) and tail-calls the cast
 // with the source holder `source` (a1).
-GT_FUNCTION(0x08A3F76Cu, func_08A3F76C, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A3F76Cu, func_08A3F76C, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     func_08A76AB4(game, out, 0x08CF6ED8u);
     frame.close();
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A40FB0u, func_08A40FB0, Void, (Game &game, u32 owner, Ptr<Object
 
 // (owner, list, value): inserts `value` into the list at list + 0x14 (0x08C1BB98); when the returned end is the list's own
 // sentinel (list + 0x18) it reports 0x08CF6ED8 with 0x08A40C34, otherwise the element at end + 0x14 with 0x08A40C44. Returns owner.
-GT_FUNCTION(0x08A4101Cu, func_08A4101C, Void, (Game &game, Ptr<Object_08808608> owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
+GT_FUNCTION(0x08A4101Cu, func_08A4101C, Void, (Game &game, Ptr<u32> owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A4101C_end> end = func_08C1BB98(game, address_of(list->f14), value);
     if (end == list + 0x18u) {

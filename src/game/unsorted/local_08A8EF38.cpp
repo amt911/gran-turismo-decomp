@@ -128,8 +128,8 @@ GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1
 
     u32 result = 0u;
     if (!answered) {
-        Ptr<Object_08808608> end = list->f4;
-        Ptr<Object_08808608> begin = list->f0;
+        Ptr<u32> end = list->f4;
+        Ptr<u32> begin = list->f0;
         if (static_cast<u32>(signed_of(end - begin) >> 2) < 2u && flag != 0u) {
             func_08A75ED8(game, list);
             end = list->f4;

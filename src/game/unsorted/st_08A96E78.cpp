@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A99050u, func_08A99050, Void, (Game &game, u32 self, Ptr<Object_
     const Ptr<Object_08C2E0AC_1> begin = record->f0;
     const u32 end = record->f4;
     if (begin != end) {
-        func_08A76ABC(game, frame.at(0u), pointer_cast<Object_08808608>(begin));
+        func_08A76ABC(game, frame.at(0u), pointer_cast<u32>(begin));
         func_08C2E0AC(game, pointer_cast<Object_08C2E0AC>(record), record->f0);
         func_08A76ABC(game, self, frame.at(0u));
         gt_core_holder_destroy(game, frame.at(0u));
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A9932Cu, func_08A9932C, Void, (Game &game, u32 out, Ptr<Object_0
 // a2 = mode, a3 = holder. Mode 0: 0x08A98674(&scratch); item = scratch[0] (logged if zero); 0x08A997D0(item, &frame) with
 // frame = 0x08CD4890; holder_destroy(scratch) with scratch = 0x08CBE7C8. Mode 1: same with holder copied by
 // 0x08A76ABC(&slot, holder) and frame = 0x08CD48A8, then holder_destroy(slot) and holder_destroy(scratch). Other: v0 = 1.
-GT_FUNCTION(0x08A99864u, Array_sort, Word, (Game &game, u32, Ptr<Object_0881E0AC_3> a1, u32 mode, Ptr<Object_08808608> holder)) {
+GT_FUNCTION(0x08A99864u, Array_sort, Word, (Game &game, u32, Ptr<Object_0881E0AC_3> a1, u32 mode, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     const u32 scratch = frame.at(4u);
     if (mode == 0u) {

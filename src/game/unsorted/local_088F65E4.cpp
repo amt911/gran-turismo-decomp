@@ -43,7 +43,7 @@ GT_FUNCTION(0x08BEF6F4u, func_08BEF6F4, Word, (Game &game, Ptr<Object_0897D5D0> 
     func_08BEEA84(game, list_cc->f0, list_cc->f4);
     const Ptr<Object_08984824_answer> begin_cc = list_cc->f0;
     if (begin_cc != 0u) func_08A5BC54(game, begin_cc);
-    const u32 owner = object->f30.f0[0u];
+    const u32 owner = object->f30;
     const u32 header = owner - 0xCu;
     if (header != 0x08D74FD0u) {
         const u32 released = func_08B60804(game, owner - 4u, 0xFFFFFFFFu);

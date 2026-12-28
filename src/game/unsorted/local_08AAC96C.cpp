@@ -64,24 +64,24 @@ void own_release_block(Game &game, u32 block, u32 flag) {
 // decides. A zero result answers 1 without touching the this-side tables; otherwise this + 0x84 is locked, 0x08B88F44 copies the
 // object into the frame, 0x08B29E88 builds the row handle, 0x08C34FE8 looks it up among the entries at this + 0x68 and the answer is
 // whether it differs from the word at this + 0x6C. v0 = that answer (1 when the strings are equal).
-GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> self, Ptr<Object_08808608> holder)) {
+GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> self, Ptr<u32> holder)) {
     GT_FRAME(0x50u);
-    if (word(game, holder->f0[0u] - 0xCu) == 0u) { return 0u;  }
+    if (word(game, *holder - 0xCu) == 0u) { return 0u;  }
     func_08B85EB8(game, frame.at(4u), 0x08CB3374u, frame.at(2u));
     const Ptr<Object_08838DA8_1> temporary = word(game, frame.at(4u));
-    const u32 wanted = word(game, holder->f0[0u] - 0xCu);
+    const u32 wanted = word(game, *holder - 0xCu);
     const u32 available = word(game, temporary - 0xCu);
     put(game, frame.at(8u), wanted);
     put(game, frame.at(0xCu), available);
     const u32 length = available < wanted ? available : wanted;
-    const u32 compared = gt_libc_memcmp(game, holder->f0[0u], temporary, length);
+    const u32 compared = gt_libc_memcmp(game, *holder, temporary, length);
     u32 result = wanted - available;
     if (compared != 0u) result = compared;
     own_release_block(game, temporary, frame.at(1u));
     if (result == 0u) { return 1u;  }
     gt_libc_page_heap_heap_lock(game, self + 0x84u);
     func_08B88F44(game, frame.at(0x10u), holder);
-    put(game, frame.at(0x14u), gt_game_crc32(game, 0u, holder->f0[0u], word(game, holder->f0[0u] - 0xCu)));
+    put(game, frame.at(0x14u), gt_game_crc32(game, 0u, *holder, word(game, *holder - 0xCu)));
     const u32 found = func_08C34FE8(game, address_of(self->f68), frame.at(0x10u));
     own_release_block(game, word(game, frame.at(0x10u)), frame.at(0u));
     const bool differs = (self + 0x6Cu) != found;

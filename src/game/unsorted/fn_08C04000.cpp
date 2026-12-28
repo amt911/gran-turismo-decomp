@@ -163,7 +163,7 @@ GT_FUNCTION(0x08C04640u, func_08C04640, Word, (Game &)) {
     return 44u;
 }
 
-GT_FUNCTION(0x08C046E0u, func_08C046E0, Word, (Game &game, Ptr<Object_08C046E0> a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C046E0u, func_08C046E0, Word, (Game &game, Ptr<Object_08C046E0> a0, Ptr<u32> a1)) {
     return func_08B855E0(game, address_of(a0->f78), a1);
 }
 

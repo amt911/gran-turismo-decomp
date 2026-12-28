@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AAF720u, func_08AAF720, Word, (Game &game, Ptr<Object_08AAF720> 
     const u32 fifth = func_08AABA8C(game, fourth, 0x08CB3A58u);
     const u32 sixth = func_08AAB8F0(game, fifth, described->f18);
     func_08AABA8C(game, sixth, 0x08CB3A5Cu);
-    const Ptr<Object_08808608> assembled = func_08AAB540(game, message);
+    const Ptr<u32> assembled = func_08AAB540(game, message);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(output), assembled);
     drop_block_384(game.rt, game.ctx, message, frame.at(0x0u));
     return output;

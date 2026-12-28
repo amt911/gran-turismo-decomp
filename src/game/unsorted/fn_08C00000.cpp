@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C01094u, func_08C01094, Word, (Game &game, Ptr<Object_08C01094> 
     u32 selector = 1u;
     if (flag == 0u && other != self4) {
         selector = 0u;
-        const Ptr<Object_08838DA8_1> left = record->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> left = record->f0;
         const Ptr<Object_08838DA8_1> right = other->f10;
         const u32 left_adjust = word(game, left - 0xCu);
         const u32 right_adjust = word(game, right - 0xCu);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08C01094u, func_08C01094, Word, (Game &game, Ptr<Object_08C01094> 
     const Ptr<Object_08C01094_result> block = func_08A5BC20(game, 0x1Cu, 4u);
     if (block + 0x10u != 0u) {
         func_08B88F44(game, block + 0x10u, address_of(record->f0));
-        block->f14 = record->f0.f0[1u];
+        block->f14 = record->f4;
         func_089BAC2C(game, block + 0x18u, record + 8u);
     }
     func_08B5F2B8(game, selector, pointer_cast<Object_08B5F2B8_1>(block), pointer_cast<Object_08B5F2B8_1>(other), self4);
@@ -513,14 +513,14 @@ GT_FUNCTION(0x08C0248Cu, func_08C0248C, Void, (Game &game, Ptr<u32> self)) {
 // *v0 after the jump to 0x08C024F8, whose delay slot loads it); the routes only take the plain pointer (the `beqz` lands on `lw v0, 4(a3)`).
 GT_FUNCTION(0x08C024C0u, func_08C024C0, Word, (Game &game, Ptr<Object_08A5D460> self, u32 object, u32 extra)) {
     GT_FRAME(0x10u);
-    const u32 adjust = self->f4.f0[1u];
+    const u32 adjust = self->f8;
     const Ptr<Object_08C024C0_receiver> receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
     u32 callee;
     if ((adjust & 1u) != 0u) {
-        const u32 function = self->f4.f0[0u];
+        const u32 function = self->f4;
         callee = word(game, receiver->f0 + function);
     } else {
-        callee = self->f4.f0[0u];
+        callee = self->f4;
     }
     return call_pointer(game, callee, {receiver, extra, extra, self}).v0;
 }
@@ -573,12 +573,12 @@ GT_FUNCTION(0x08C02604u, func_08C02604, Word, (Game &)) {
     return 44u;
 }
 
-GT_FUNCTION(0x08C0260Cu, func_08C0260C, Word, (Game &game, Ptr<Object_08C0260C> a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C0260Cu, func_08C0260C, Word, (Game &game, Ptr<Object_08C0260C> a0, Ptr<u32> a1)) {
     return func_08B855E0(game, address_of(a0->f150), a1);
 }
 
 // func_08C02614 / func_08B876E0 (first, last): func_08A5B9EC(p) for each word p of [first, last), as func_08C1D3AC.
-GT_FUNCTION(0x08C02614u, func_08C02614, Void, (Game &game, Ptr<Object_08808608> first, u32 last, u32)) {
+GT_FUNCTION(0x08C02614u, func_08C02614, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     if (first == last) return;
     GT_FRAME(0x10u);
     u32 p = first;

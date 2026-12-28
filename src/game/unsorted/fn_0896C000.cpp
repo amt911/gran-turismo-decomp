@@ -122,14 +122,14 @@ GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> 
     flags = insert(flags, extract(other->fE0, 17u, 1u), 17u, 1u);
     self->fE0 = flags;
     if ((flags & 0x20000u) != 0u) {
-        const Ptr<Object_0896E9F4_current> source = other->fCC.f0[1u];
+        const Ptr<Object_0896E9F4_current> source = other->fD0;
         if (source != 0u) {
-            Ptr<Object_08965B24> target = self->fCC.f0[1u];
+            Ptr<Object_08965B24> target = self->fD0;
             if (target == 0u) {
                 target = func_08968FE4(game);
-                self->fCC.f0[1u] = target;
+                self->fD0 = target;
             }
-            const Ptr<Object_0896E9F4_current> current = other->fCC.f0[1u];
+            const Ptr<Object_0896E9F4_current> current = other->fD0;
             if (target != current) {
                 const u32 a = current->f0;
                 const u32 b = current->f4;
@@ -152,17 +152,17 @@ GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> 
             }
             bits(target->f20) = current->f20;
             if (target + 0x24u != current + 0x24u) gt_core_holder_reset(game, target + 0x24u, current->f24);
-            u32 tail = insert(target->f24.f0[1u], current->f28, 0u, 1u);
-            target->f24.f0[1u] = tail;
+            u32 tail = insert(target->f28, current->f28, 0u, 1u);
+            target->f28 = tail;
             tail = insert(tail, extract(current->f28, 1u, 1u), 1u, 1u);
-            target->f24.f0[1u] = tail;
+            target->f28 = tail;
             flags = self->fE0;
         }
     }
-    const u32 d4 = other->fCC.f8;
+    const u32 d4 = other->fD4;
     const u32 d8 = word(game, other + 0xD8u);
     const u32 dc = other->fDC;
-    self->fCC.f8 = d4;
+    self->fD4 = d4;
     put(game, self + 0xD8u, d8);
     bits(self->fDC) = dc;
     u32 second = self->fE4;

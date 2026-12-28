@@ -29,7 +29,7 @@ void release_string(Game &game, u32 pointer, u32 second) {
 
 } // namespace
 
-GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> self, u32 flags, Ptr<Object_08808D54> tree, Ptr<Object_08808608> argument_value)) {
+GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> self, u32 flags, Ptr<Object_08808D54> tree, Ptr<u32> argument_value)) {
     GT_FRAME(0x90u);
     const u32 key = frame.at(0xCu);
     const Ptr<u8> first_item = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(tree));

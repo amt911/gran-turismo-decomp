@@ -61,7 +61,7 @@ GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1
     self->f38 = 0x08CBC970u;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 text = self->f134.f0[0u];
+    const u32 text = self->f134;
     const u32 header = text - 0xCu;
     // The shared empty string is left alone.
     if (header != 0x08D74FD0u && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {

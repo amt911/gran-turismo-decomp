@@ -70,7 +70,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
 
     const Ptr<Object_0897F6A4_first> head = list->f0;
     const Ptr<Object_08838DA8_1> other = word(game, frame.at(0xCu));
-    const Ptr<Object_08838DA8_1> entry = head->f0.f8.f0[0u];
+    const Ptr<Object_08838DA8_1> entry = head->f0.f8;
     const u32 other_rep = other - 0xCu;
     const u32 length = word(game, entry - 0xCu);
     const u32 other_length = word(game, other - 0xCu);

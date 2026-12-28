@@ -48,10 +48,10 @@ GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> 
 
 // Vector append of the value at a2: if position (a1) is the end and there is room, 0x08A76ABC copies the element in place;
 // otherwise 0x08B8A03C grows. Returns the address of the element at index (position - begin) / 4.
-GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> a0, Ptr<Object_08B859C4_1> a1, Ptr<Object_08808608> a2)) {
+GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> a0, Ptr<Object_08B859C4_1> a1, Ptr<u32> a2)) {
     const Ptr<Object_08B8A03C> self = a0;
     const Ptr<Object_08B859C4_1> position = a1;
-    const Ptr<Object_08808608> value = a2;
+    const Ptr<u32> value = a2;
     GT_FRAME(0x10u);
     Ptr<Object_08B859C4_1> end = self->f4;
     const u32 capacity = self->f8;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool below = true;
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = holder->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> key = holder->f0;
         while (true) {
             const u32 key_size = word(game, key - 0xCu);
             put(game, frame.at(4u), key_size);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
         inserted = 1u;
     } else {
         if (below) result = func_08B5F174(game, parent);
-        const Ptr<Object_08838DA8_1> key = holder->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> key = holder->f0;
         const Ptr<Object_08838DA8_1> node_key = result->f10.f0;
         const u32 node_size = word(game, node_key - 0xCu);
         put(game, frame.at(0u), node_size);

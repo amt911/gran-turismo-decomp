@@ -57,14 +57,14 @@ GT_FUNCTION(0x08AA6298u, func_08AA6298, Word, (Game &game, u32 self, Ptr<Object_
 // Copies up to `count` bytes (t0) from the run that *out (argument 2) points to into the buffer word(word(self) + 0x14),
 // capped by the room (argument 3 minus *out), through 0x08A951B8; backwards when argument 1's low byte is set. Then
 // advances *out by the copied count and returns self (argument 0).
-GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<Object_08808608> self, u32 a1, Ptr<Object_08AA6CBC_2> out, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<u32> self, u32 a1, Ptr<Object_08AA6CBC_2> out, u32 a3, u32 a4)) {
     const bool reverse = (a1 & 0xFFu) != 0u;
     const u32 room = a3 - out->f0;
     const u32 count = a4 < room ? a4 : room;
     GT_FRAME(0x20u);
     func_08A951B8(game, self, count);
     if (count != 0u) {
-        const Ptr<u8> destination = word(game, self->f0[0u] + 0x14u);
+        const Ptr<u8> destination = word(game, *self + 0x14u);
         const Ptr<u8> source = out->f0;
         for (u32 i = 0u; i != count; ++i) {
             const u32 offset = reverse ? count - 1u - i : i;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
     second->f4.f10.f0 = 0u;
     second->f4.f8.f0 = self + 0x24u;
     second->f4.f4.f0 = 0u;
-    const Ptr<Object_08808608> begin = pointer_cast<Object_08808608>(self->f38.f0);
+    const Ptr<u32> begin = pointer_cast<u32>(self->f38.f0);
     const u32 middle = self->f38.f4;
     const u32 end = self->f38.f8;
     self->f38.f0 = 0u;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
     put(game, frame.at(4u), begin);
     put(game, frame.at(0xCu), end);
     put(game, frame.at(8u), middle);
-    func_08C2FBF8(game, address_of(begin->f0[0u]), middle);
+    func_08C2FBF8(game, address_of(*begin), middle);
     const u32 freed = word(game, frame.at(4u));
     if (freed != 0u) func_08A5BC54(game, freed);
 }

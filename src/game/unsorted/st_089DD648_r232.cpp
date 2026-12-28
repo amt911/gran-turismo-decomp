@@ -51,7 +51,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
         GT_FRAME(0x30u);
         if (take_flag_r232(game, self + 0x1B8u) == 1u) {
             gt_libc_page_heap_heap_lock(game, 0x08CF5428u);
-            func_089AB194(game, target, address_of(self->f134.f0[1u]), self + 0x13Cu);
+            func_089AB194(game, target, address_of(self->f138), self + 0x13Cu);
             gt_libc_page_heap_heap_unlock(game, 0x08CF5428u);
         }
         const u32 second = take_flag_r232(game, self + 0x1BCu);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
             return 1u;
         }
         u32 exact = 0u;
-        if (self->f134.f0[1u] != 0u) {
+        if (self->f138 != 0u) {
             const Ptr<Object_089DD648_range> range = self + bit_field(flags, 8u, 1u) * 12u + 0x100u;
             const u32 first = range->f4;
             const s32 size = signed_of(range->f8 - first) >> 3;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
             call_virtual(game, target, 0x108u, {target, self + 0x170u});
             if (exact != 0u) {
                 target->f118 = 1u;
-                target->f11C = self->f134.f0[1u];
+                target->f11C = self->f138;
             }
             const float offset_x = self->f1B0;
             const float offset_y = self->f1B4;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
             target->f118 = 1u;
             target->f150 = bit_field(word(game, self + 0x140u), 5u, 1u);
             target->f151 = bit_field(word(game, self + 0x140u), 6u, 1u);
-            target->f11C = self->f134.f0[1u];
+            target->f11C = self->f138;
         }
         call_virtual(game, target, 0x110u, {target, word(game, self + 0x144u)});
         call_virtual(game, target, 0x10Cu, {target, item_a, static_cast<u32>(count), begin, exact, item_b});

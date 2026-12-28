@@ -48,7 +48,7 @@ using namespace st_08A243FC;
 
 // Script function (destination holder, argument count, argument array): with two or more arguments, feeds a name from each of
 // the first two objects to a lookup and stores the answer in the destination as a bool object.
-GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808608> arguments)) {
+GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destination, s32 count, Ptr<u32> arguments)) {
     GT_FRAME(0x40u);
     if (count < 2) return;
     const u32 first_holder = frame.at(0x10u);
@@ -275,8 +275,8 @@ GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u
         release_pad = frame.at(1u);
     }
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(Ptr<Object_08A29C9C_text>(text)), characters, text_pad);
-    func_08A6D2D4(game, result, pointer_cast<Object_08808608>(Ptr<Object_08A29C9C_text>(text)));
-    if (destination != result) gt_core_holder_reset(game, destination, Ptr<Object_08808608>(result)->f0[0u]);
+    func_08A6D2D4(game, result, pointer_cast<u32>(Ptr<Object_08A29C9C_text>(text)));
+    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
     gt_core_holder_destroy(game, result);
     const u32 made = Ptr<Object_08A29C9C_text>(text)->f0;
     release_string_087(game.rt, game.ctx, made, release_pad);

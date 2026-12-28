@@ -177,7 +177,7 @@ GT_FUNCTION(0x089D8974u, func_089D8974, Void, (Game &game, Ptr<Object_089D83B8> 
 
 // Forwarders: func_089D8A54(key) -> func_08A0FD20(key, the table at 0x08CF6ED8); func_0894E9B4(this, a)
 // -> func_0894E87C(this, a, 0, 0.0); func_08B0EA48(a, b) -> func_08B112FC(b, a).
-GT_FUNCTION(0x089D8A54u, func_089D8A54, Void, (Game &game, Ptr<Object_08808608> a0)) {
+GT_FUNCTION(0x089D8A54u, func_089D8A54, Void, (Game &game, Ptr<u32> a0)) {
     constexpr u32 kLookupTable = 0x08CF6ED8u; func_08A0FD20(game, a0, kLookupTable); }
 
 GT_FUNCTION(0x089D8A60u, func_089D8A60, Word, (Game &game, u32 a0, u32 a1)) {
@@ -225,7 +225,7 @@ GT_FUNCTION(0x089D8C20u, func_089D8C20, Void, (Game &game, Ptr<Object_089D83B8> 
     self->f0 = 0x08CBCDE0u;
     self->f38 = 0x08CBCFCCu;
     {
-        const u32 block = self->f78.f0[0u];
+        const u32 block = self->f78;
         const u32 inner = block - 0xCu;
         if (inner != 0x08D74FD0u) {
             const u32 reference = func_08B60804(game, block - 4u, 0xFFFFFFFFu);
@@ -242,10 +242,10 @@ GT_FUNCTION(0x089D8DB0u, func_089D8DB0, Word, (Game &game, Ptr<Object_089D83B8> 
     func_08A0FDD8(game, pointer_cast<Object_089FF574>(self));
     self->f0 = 0x08CBCDE0u;
     self->f38 = 0x08CBCFCCu;
-    self->f78.f0[0u] = 0x08D74FDCu;
+    self->f78 = 0x08D74FDCu;
     put(game, self + 0xA4u, 0u);
-    self->f78.f0[1u] = 0u;
-    self->f78.f8 = 0u;
+    self->f7C = 0u;
+    self->f80 = 0u;
     put(game, self + 0x84u, 0u);
     put(game, self + 0x88u, 0u);
     put8(game, self + 0x8Cu, 0u);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x089D8E2Cu, func_089D8E2C, Void, (Game &game, Ptr<Object_089D83B8> 
     }
     self->f0 = 0x08CBCDE0u;
     self->f38 = 0x08CBCFCCu;
-    self->f78.f0[0u] = kEmptyString;
+    self->f78 = kEmptyString;
     put(game, self + 0xA4u, 0u);
     for (u32 offset = 0x7Cu; offset < 0x8Cu; offset += 4u) put(game, self + offset, 0u);
     put8(game, self + 0x8Cu, 0u);
@@ -832,11 +832,11 @@ GT_FUNCTION(0x089DBB68u, func_089DBB68, Void, (Game &game, Ptr<Object_0880E024_1
     self->f38 = 0x08CBC970u;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 data = self->f134.f0[0u];
+    const u32 data = self->f134;
     if (data - 0xCu != 0x08D74FD0u) {
         if (s32(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, data - 0xCu);
     }
-    const Ptr<Object_08808608> first = self + 0x11Cu;
+    const Ptr<u32> first = self + 0x11Cu;
     if (first != 0u) {
         u32 record = self + 0x134u;
         if (first != record) {
@@ -848,7 +848,7 @@ GT_FUNCTION(0x089DBB68u, func_089DBB68, Void, (Game &game, Ptr<Object_0880E024_1
             } while (first != record);
         }
     }
-    const Ptr<Object_08808608> second = self + 0x104u;
+    const Ptr<u32> second = self + 0x104u;
     if (second != 0u && second != first) {
         u32 record = first;
         do {

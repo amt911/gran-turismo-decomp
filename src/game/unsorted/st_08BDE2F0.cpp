@@ -57,7 +57,7 @@ GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> 
         second_function = self->f1C;
     }
     low_word_before(game, (second_member & 1u) != 0u ? second_target.address : 0u);
-    const Ptr<Object_08808608> result = call_address(game, second_function, {second_target, second_member, answer}).v0;
+    const Ptr<u32> result = call_address(game, second_function, {second_target, second_member, answer}).v0;
     func_08B88F44(game, frame.at(4u), result);
     func_08BE9EEC(game, frame.at(8u), frame.at(4u));
     if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));

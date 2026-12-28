@@ -57,8 +57,8 @@ GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<Object_0897E2E0> 
     func_08984824(game, block);
     const u32 sentinel = 0x08D74FD0u;
     const Ptr<Object_089613A8> node = self + 0x1E4u;
-    self->f1E0.f0[0u] = sentinel + 0xCu;
-    self->f1E0.f0[1u] = node;
+    self->f1E0 = sentinel + 0xCu;
+    self->f1E4 = node;
     node->f4 = node;
     put(game, frame.at(4), sentinel + 0xCu);
     const u32 allocated = func_08A5BC20(game, 0xCu, 4u);

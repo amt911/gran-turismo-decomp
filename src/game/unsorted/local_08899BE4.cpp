@@ -314,7 +314,7 @@ GT_FUNCTION(0x08A98E14u, func_08A98E14, Void, (Game &game, Ptr<Object_08A98E14> 
     shift_string_elements(game, self, first, last);
 }
 
-GT_FUNCTION(0x08A99CB0u, func_08A99CB0, Word, (Game &game, Ptr<Object_08A99CB0> list, Ptr<Object_08808608> text, s32 first, s32 span)) {
+GT_FUNCTION(0x08A99CB0u, func_08A99CB0, Word, (Game &game, Ptr<Object_08A99CB0> list, Ptr<u32> text, s32 first, s32 span)) {
     return find_matching_index(game, list, text, first, span);
 }
 

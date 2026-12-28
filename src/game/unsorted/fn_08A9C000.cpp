@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A9C594u, func_08A9C594, Word, (Game &game, Ptr<Object_08A9C594> 
 // released, the result's first word is handled with 0x08A9109C, and the temporary's word is passed to its virtual +0x11C, then the array of
 // the frame is replaced (0x08C2FBF8, 0x08A5BC54 for the size) and 0x08C0DD50 runs. v0 = the result object. The callee-saved registers hold
 // what the asm keeps in them (their stores land on the stack).
-GT_FUNCTION(0x08A9C7B8u, func_08A9C7B8, Void, (Game &game, Ptr<Object_08808608> result, Ptr<Object_08A9BED4>, Ptr<Object_08808608> other)) {
+GT_FUNCTION(0x08A9C7B8u, func_08A9C7B8, Void, (Game &game, Ptr<u32> result, Ptr<Object_08A9BED4>, Ptr<u32> other)) {
     GT_FRAME(0x1070u);
     const u32 temp = frame.at(0xCu);
     const u32 entry = frame.at(0x18u);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A9C7B8u, func_08A9C7B8, Void, (Game &game, Ptr<Object_08808608> 
         func_08A76AB4(game, frame.at(0x8u), frame.at(0x4u));
         if (result != frame.at(0x8u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(result), word(game, frame.at(0x8u)));
         gt_core_holder_destroy(game, frame.at(0x8u));
-        const Ptr<Object_08A8220C> first = result->f0[0u];
+        const Ptr<Object_08A8220C> first = *result;
         if (first == 0u) gt_core_null_object_check(game);
         func_08A9109C(game, pointer_cast<Object_08A907CC>(first), entry);
     }
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A9C998u, func_08A9C998, Word, (Game &game, u32, Ptr<Object_08A9C
 // the smaller length) gives r (r, or when it is 0 the length difference, is the answer): a non-negative answer stores value at n[0x14]. Otherwise (the end node, or a negative answer) a new node comes from func_08C2FED8(this + 0xC, n, h) with the holder h at sp + 0xC filled by func_08B88F44(h, key) (sp[0x10] = 0 first), its value is stored at [0x14], and
 // h's string data is released (func_08B60804(data - 4, -1), then func_08B8542C(data - 0xC, sp) when that is not positive; skipped when it is D_08D74FD0 + 0xC). func_08B3457C(this + 0x4C) ends the function.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the key being found with a non-negative answer (0x08A9CBDC bgezl: node[0x14] = value, 0x08A9CC48) never happened (every case inserted a new node), func_08B36170 never returned 0 (the length difference, 0x08A9CBD8, was never the answer) and the string data was never released by func_08B8542C (0x08A9CC38-0x08A9CC40: its reference count was never <= 0 at 0x08A9CC20-0x08A9CC24 bgtz, which was always taken). Read from the asm only: those three paths.
-GT_FUNCTION(0x08A9CB38u, func_08A9CB38, Void, (Game &game, Ptr<Object_08A9CB38> self, Ptr<Object_08808608> key, Ptr<Object_08A5D460> value)) {
+GT_FUNCTION(0x08A9CB38u, func_08A9CB38, Void, (Game &game, Ptr<Object_08A9CB38> self, Ptr<u32> key, Ptr<Object_08A5D460> value)) {
     u32 kept_s0 = 0u;
     GT_FRAME(0x50u);
     constexpr u32 empty = 0x08D74FD0u;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A9CB38u, func_08A9CB38, Void, (Game &game, Ptr<Object_08A9CB38> 
       // the delay slot of the beq
     bool inserted = true;
     if (self + 0x10u != node) {
-        const Ptr<Object_08838DA8_1> text = key->f0[0u];
+        const Ptr<Object_08838DA8_1> text = *key;
         u32 length = word(game, text - 0xCu);
         kept_s0 = length;
         put(game, frame.at(4u), length);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08A9CC80u, func_08A9CC80, Void, (Game &game, Ptr<Object_08A9CC80> 
     const u32 sentinel = 0x08D74FD0u;
     GT_FRAME(0x30u);
     const u32 holder_a = self + 0x4Cu;
-    const Ptr<Object_08808608> holder_b = address_of(self->f48);
+    const Ptr<u32> holder_b = address_of(self->f48);
     const u32 slot_a = frame.at(4u);
     const u32 slot_b = frame.at(8u);
     gt_libc_page_heap_heap_lock(game, holder_a);
@@ -292,10 +292,10 @@ GT_FUNCTION(0x08A9CC80u, func_08A9CC80, Void, (Game &game, Ptr<Object_08A9CC80> 
 // through 08A9C7B8 / 08A5BAD8 into the object at frame +0x40; when that has entries, 08A9C1C0 consumes them. v0 = 1 when the
 // name was already accepted (0x08A9C778) or the entry list was consumed, else 0. Every string temporary is released where
 // the asm releases it (empty representation 0x08D74FD0, free through 08B8542C).
-GT_FUNCTION(0x08A9D2D8u, func_08A9D2D8, Word, (Game &game, Ptr<Object_08A9BED4> a0, Ptr<Object_08808608> a1, Ptr<Object_08A9C1C0_3> a2)) {
+GT_FUNCTION(0x08A9D2D8u, func_08A9D2D8, Word, (Game &game, Ptr<Object_08A9BED4> a0, Ptr<u32> a1, Ptr<Object_08A9C1C0_3> a2)) {
     GT_FRAME(0x80u);
     const Ptr<Object_08A9BED4> self = a0;  // s5
-    const Ptr<Object_08808608> name = a1;  // s1
+    const Ptr<u32> name = a1;  // s1
     const Ptr<Object_08A9C1C0_3> other = a2; // s4
     const u32 empty_rep = 0x08D74FD0u;
     auto release_temp = [&](Ptr<Object_08A9D2D8_slot_release_temp> slot, u32 scratch) {
@@ -318,11 +318,11 @@ GT_FUNCTION(0x08A9D2D8u, func_08A9D2D8, Word, (Game &game, Ptr<Object_08A9BED4> 
     }
 
     // Two copies of the "empty" name at frame +0x2C / +0x30, the second from the caller's name.
-    const Ptr<Object_08808608> empty_value = func_08A5CC40(game);
+    const Ptr<u32> empty_value = func_08A5CC40(game);
     func_08B88F44(game, frame.at(0x2Cu), empty_value);
     func_08B88F44(game, frame.at(0x30u), name);
     if (func_08AA43CC(game, name) == 0u) {
-        const Ptr<Object_08808608> prefix = func_08A5CC40(game);
+        const Ptr<u32> prefix = func_08A5CC40(game);
         func_08B89124(game, frame.at(0x28u), prefix, name);
         func_08B855E0(game, frame.at(0x30u), frame.at(0x28u));
         release_temp(frame.at(0x28u), frame.at(0xBu));
@@ -417,7 +417,7 @@ GT_FUNCTION(0x08A9D2D8u, func_08A9D2D8, Word, (Game &game, Ptr<Object_08A9BED4> 
     return result;
 }
 
-GT_FUNCTION(0x08A9D890u, func_08A9D890, Word, (Game &game, Ptr<Object_08A9BED4> a0, Ptr<Object_08808608> a1, Ptr<Object_08A9C1C0_3> a2)) {
+GT_FUNCTION(0x08A9D890u, func_08A9D890, Word, (Game &game, Ptr<Object_08A9BED4> a0, Ptr<u32> a1, Ptr<Object_08A9C1C0_3> a2)) {
     GT_FRAME(0x10u);
     return func_08A9D2D8(game, a0, a1, a2);
 }
@@ -425,7 +425,7 @@ GT_FUNCTION(0x08A9D890u, func_08A9D890, Word, (Game &game, Ptr<Object_08A9BED4> 
 // 0x08A9D8AC (a0 = the key, a1 = the object, a2 = the value): under the object's +0x4C lock, 0x08A76AB4(key,
 // 0x08CF6ED8) and 0x08A7BFD0(object's word at +0x38, key, value) (asserted at 0x08CB2570); v0 = the key after the lock
 // releases.
-GT_FUNCTION(0x08A9D8ACu, func_08A9D8AC, Void, (Game &game, Ptr<Object_08808608> key, Ptr<Object_08A9BED4> object, u32 value)) {
+GT_FUNCTION(0x08A9D8ACu, func_08A9D8AC, Void, (Game &game, Ptr<u32> key, Ptr<Object_08A9BED4> object, u32 value)) {
     GT_FRAME(0x20u);
     const u32 lock = object + 0x4Cu;
     gt_libc_page_heap_heap_lock(game, lock);
@@ -594,7 +594,7 @@ GT_FUNCTION(0x08A9E358u, func_08A9E358, Word, (Game &game, Ptr<Object_08A9E358> 
     const u32 need = size + 1u;
     const u32 capacity = word(game, data - 8u);
     if (capacity < need || static_cast<s32>(word(game, data - 4u)) > 0) {
-        func_08B864EC(game, pointer_cast<Object_08808608>(string), need);
+        func_08B864EC(game, pointer_cast<u32>(string), need);
         data = string->f0;
         size = word(game, data - 0xCu);
     }

@@ -122,8 +122,8 @@ GT_FUNCTION(0x089101F0u, func_089101F0, Void, (Game &game, Ptr<Object_089101F0> 
 GT_FUNCTION(0x089104C8u, func_089104C8, Word, (Game &game, Ptr<u8> s3, u32 s2, Ptr<u8> s6)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08808608> s4 = sp + 0xCu;
-    const Ptr<Object_08808608> s7 = sp + 0x10u;
+    const Ptr<u32> s4 = sp + 0xCu;
+    const Ptr<u32> s7 = sp + 0x10u;
     bool ok = false;
 
     func_08A9FA9C(game, s4, 0x08CA17F8u);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089104C8u, func_089104C8, Word, (Game &game, Ptr<u8> s3, u32 s2, P
         if (word(game, sp + 0x10u) != 0u) {
             const u32 s0 = sp + 0x8u;
             func_08B85EB8(game, s0, s6, sp + 0x1u);
-            const Ptr<Object_08808608> s5 = sp + 0x14u;
+            const Ptr<u32> s5 = sp + 0x14u;
             func_08A6D2D4(game, s5, s0);
             const u32 a0v = word(game, sp + 0x8u);
             if (a0v - 0xCu != 0x08D74FD0u) {
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089104C8u, func_089104C8, Word, (Game &game, Ptr<u8> s3, u32 s2, P
             gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(s4), word(game, sp + 0x4u));
             gt_core_holder_destroy(game, sp + 0x4u);
             if (word(game, sp + 0xCu) != 0u) {
-                const Ptr<Object_08808608> s1b = sp + 0x18u;
+                const Ptr<u32> s1b = sp + 0x18u;
                 func_08A6C410(game, s1b, s4);
                 const Ptr<Object_08A6BFFC> p = word(game, sp + 0x18u);
                 if (p == 0u) {

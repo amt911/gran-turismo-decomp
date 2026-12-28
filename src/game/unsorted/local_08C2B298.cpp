@@ -148,11 +148,11 @@ u32 locale_digit_step(Game &game, u32 out, u32 text, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<Object_08808608> position, Ptr<Object_08A8D308_2> source)) {
+GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, Ptr<Object_08A8D308_2> source)) {
     insert_one_element(game, self, position, source, 0x08AAE3A8u, 0x08C2B234u, 0x08C2AD88u, 0x08CB1CA0u);
 }
 
-GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<Object_08808608> position, u32 source)) {
+GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, u32 source)) {
     insert_one_element(game, self, position, source, 0x08AAE214u, 0x08C35428u, 0x08C35154u, 0x08CB398Cu);
 }
 

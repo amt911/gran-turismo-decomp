@@ -66,15 +66,15 @@ void move_record_range(Game &game, u32 self, u32 destination, u32 source, u32 bu
 
 } // namespace
 
-GT_FUNCTION(0x08A730D8u, func_08A730D8, Word, (Game &game, Ptr<Object_08808608> out, u32 holder_ref)) {
+GT_FUNCTION(0x08A730D8u, func_08A730D8, Word, (Game &game, Ptr<u32> out, u32 holder_ref)) {
     return assign_or_insert(game, out, holder_ref, 0x08A72CC0u, 0x08AA257Cu);
 }
 
-GT_FUNCTION(0x08A87C28u, func_08A87C28, Word, (Game &game, Ptr<Object_08808608> out, u32 holder_ref)) {
+GT_FUNCTION(0x08A87C28u, func_08A87C28, Word, (Game &game, Ptr<u32> out, u32 holder_ref)) {
     return assign_or_insert(game, out, holder_ref, 0x08A87690u, 0x08AA22BCu);
 }
 
-GT_FUNCTION(0x08AB173Cu, func_08AB173C, Word, (Game &game, Ptr<Object_08808608> out, u32 holder_ref)) {
+GT_FUNCTION(0x08AB173Cu, func_08AB173C, Word, (Game &game, Ptr<u32> out, u32 holder_ref)) {
     return assign_or_insert(game, out, holder_ref, 0x08AB1304u, 0x08AA25F0u);
 }
 

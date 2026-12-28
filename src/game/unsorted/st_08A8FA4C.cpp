@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, u32 arg)) {
 
 // self = a0, out = a1: below version 0xE forwards to 0x08C313B4(self->+4, out); from 0xE on builds a string of
 // 0x08A71C1C(self->+4) bytes with 0x08AA95E8, passes it to 0x08B855E0(out, &string) and releases it.
-GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1> self, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1> self, Ptr<u32> out)) {
     GT_FRAME(0x30u);
     const u32 version = self->f44;
     const Ptr<Object_08A71B00> object = self->f4;

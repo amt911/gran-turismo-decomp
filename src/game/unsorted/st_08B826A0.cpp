@@ -66,12 +66,12 @@ GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, Ptr<Object_089675A0> 
 
 // Resizes the string embedded at self+0x14 to `size` with fill byte 0 (tail call to 0x08B86674).
 GT_FUNCTION(0x08B866FCu, func_08B866FC, Word, (Game &game, Ptr<Object_08A6BF88> a0, u32 size)) {
-    return func_08B86674(game, address_of(a0->f14.f0[0u]), size, 0u);
+    return func_08B86674(game, address_of(a0->f14), size, 0u);
 }
 
 // Calls virtual slot 0x160 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).
 GT_FUNCTION(0x08B86CECu, func_08B86CEC, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
-    const Ptr<Object_08A56358_result> object = a0->f14.f0[0u];
+    const Ptr<Object_08A56358_result> object = a0->f14;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x160u, {object}).v0;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B86CECu, func_08B86CEC, Word, (Game &game, Ptr<Object_08A54104_1
 
 // Calls virtual slot 0x164 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).
 GT_FUNCTION(0x08B86D30u, func_08B86D30, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
-    const Ptr<Object_08A56358_result> object = a0->f14.f0[0u];
+    const Ptr<Object_08A56358_result> object = a0->f14;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x164u, {object}).v0;

@@ -18,7 +18,7 @@ namespace gt::game {
 using namespace structured;
 
 // Allocates 0x24 bytes, constructs with (0, arg, 0x10), stores the block on the stack and calls func_08A76AB4(out, slot).
-GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<Object_08808608> out, u32 arg)) {
+GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<u32> out, u32 arg)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A94498> block = func_08A5BC20(game, 0x24u, 4u);
     func_08A94564(game, block, 0u, arg, 0x10u);

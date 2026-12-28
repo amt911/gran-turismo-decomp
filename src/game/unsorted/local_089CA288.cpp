@@ -45,7 +45,7 @@ GT_FUNCTION(0x089CA288u, func_089CA288, Void, (Game &game, Ptr<Object_089C4FD4> 
         Ptr<Object_08808D54> handle = word(game, handle_slot);
         if (handle == 0u) gt_core_null_object_check(game);
         func_08A7CE50(game, handle, pointer_cast<Object_08A7CE50_1>(holder));
-        Ptr<Object_08808D54> member = self->f30.f8.f0[1u];
+        Ptr<Object_08808D54> member = self->f30.fC;
         if (member == 0u) gt_core_null_object_check(game);
         func_08A7CE50(game, member, handle_slot);
         u32 object = holder->f0;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x089CA288u, func_089CA288, Void, (Game &game, Ptr<Object_089C4FD4> 
         object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0x130u, {object});
-        member = self->f30.f8.f0[1u];
+        member = self->f30.fC;
         if (member == 0u) gt_core_null_object_check(game);
         handle = word(game, handle_slot);
         if (handle == 0u) gt_core_null_object_check(game);

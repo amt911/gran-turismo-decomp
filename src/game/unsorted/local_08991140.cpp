@@ -35,7 +35,7 @@ GT_FUNCTION(0x08991140u, func_08991140, Word, (Game &game, Ptr<Object_0898D854> 
     if (self + 0x12Cu != ref) gt_core_holder_reset(game, self + 0x12Cu, word(game, ref));
     gt_core_holder_destroy(game, ref);
 
-    const Ptr<Object_08808608> first = self + 0x228u;
+    const Ptr<u32> first = self + 0x228u;
     const Ptr<u32> end = self + 0x428u;
     if (first != 0u && first != end) {
         u32 slot = end;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08991140u, func_08991140, Word, (Game &game, Ptr<Object_0898D854> 
             release_string(game, *Ptr<u32>{slot}, frame.at(0x3u));
         } while (first != slot);
     }
-    self->f12C.f0[1u] = 0x08CCE158u;
+    self->f130 = 0x08CCE158u;
     {
         Ptr<Object_08991140_vector> vector = address_of(self->f214);
         u32 scratch = frame.at(0x2u);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08991140u, func_08991140, Word, (Game &game, Ptr<Object_0898D854> 
         if (begin != 0u) func_08A5BC54(game, begin);
     }
     release_string(game, word(game, self + 0x160u), frame.at(0x0u));
-    func_0897D548(game, address_of(self->f12C.f0[1u]));
+    func_0897D548(game, address_of(self->f130));
     gt_core_holder_destroy(game, address_of(self->f12C));
     return func_08995714(game, pointer_cast<Object_08994FD4>(self));
 }

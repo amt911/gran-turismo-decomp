@@ -33,7 +33,7 @@ GT_FUNCTION(0x089EF980u, func_089EF980, Word, (Game &game, Ptr<Object_089EDA30> 
     self->f38 = 0x08CBF2BCu;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
-    release_shared_string(game, self->f23C.f0[0u], sp + 1u);
+    release_shared_string(game, self->f23C, sp + 1u);
     release_shared_string(game, self->f238[0u], sp);
     return func_089E2430(game, pointer_cast<Object_08966878>(self));
 }

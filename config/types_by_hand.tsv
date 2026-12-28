@@ -34,3 +34,4 @@ kind	0893A6BC.0->0x8	0x10	float[3]	x, y and z (host/game_state.cpp kPosition)
 kind	0893A6BC.0->0x8	0x34	Vector3	a row of the basis, as the first one
 kind	0893A6BC.0->0x8	0x6FC	float[3]	three angles (host/game_state.cpp); some code copies them as words
 kind	0893A6BC.0->0xC	0x4A8	[6]	func_08942548 goes through six of them
+words	08A5D438.0	a mixed class of the script helpers: all they do is read and write words, and 731 frames of a third of the sources give the object 4 bytes (tools.native_locals)

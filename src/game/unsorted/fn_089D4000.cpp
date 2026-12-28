@@ -495,13 +495,13 @@ GT_FUNCTION(0x089D5E94u, func_089D5E94, Word, (Game &game, u32, u32 source, u32 
 GT_FUNCTION(0x089D6070u, func_089D6070, Word, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08808608> pair_value = sp + 4u;
+    const Ptr<u32> pair_value = sp + 4u;
     func_089D5DF4(game, sp, a1);
     const Ptr<Object_089D6070_s0> s0 = word(game, sp);
     if (s0 == 0u) gt_core_null_object_check(game);
     const u32 mask = s0->f2C & 0xFu;
     adhoc_new_integer_object(game, pair_value, mask);
-    if (self != pair_value) gt_core_holder_reset(game, self, pair_value->f0[0u]);
+    if (self != pair_value) gt_core_holder_reset(game, self, *pair_value);
     gt_core_holder_destroy(game, pair_value);
     return gt_core_holder_destroy(game, sp);
 }

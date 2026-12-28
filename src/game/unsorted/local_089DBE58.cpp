@@ -37,7 +37,7 @@ GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<Object_0880E024_1
     self->f38 = 0x08CBC970u;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 chars = self->f134.f0[0u];
+    const u32 chars = self->f134;
     const u32 rep = chars - 0xCu;
     if (rep != kEmptyStringRep) {
         if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)

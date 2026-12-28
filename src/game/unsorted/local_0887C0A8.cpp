@@ -154,8 +154,8 @@ GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> 
     self->f198 = 0u;
     for (u32 i = 0u; i < 4u; ++i) func_08A76AA0(game, self + 0x19Cu + 4u * i);
     put_float(game, self + 0x1D4u, 1.0f);
-    self->f1AC.f0[0u] = 0u;
-    self->f1AC.f0[1u] = 0u;
+    self->f1AC = 0u;
+    self->f1B0 = 0u;
     put8(game, self + 0x1B4u, 0u);
     put8(game, self + 0x1B5u, 0u);
     put(game, self + 0x1B8u, 0u);

@@ -38,7 +38,7 @@ u32 virtual_of_second(Game &game, u32 first, u32 second) {
 } // namespace
 
 // Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls func_08824838(a0, a1).
-GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<Object_08808608> object, u32 argument)) {
+GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<u32> object, u32 argument)) {
     GT_FRAME(0x10u);
     (void)func_08A76AB4(game, object, 0x08CF6ED8u);
     frame.close();

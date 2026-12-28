@@ -63,11 +63,11 @@ GT_FUNCTION(0x08B8A338u, func_08B8A338, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Writes `size` (t0) bytes from `source` (a3) at `offset` (a1) into the buffer of a0, after 0x08B8634C(a0, offset, a2, size) has
 // made room. Returns a0.
-GT_FUNCTION(0x08B8A43Cu, func_08B8A43C, Void, (Game &game, Ptr<Object_08808608> object, u32 offset, u32 range, Ptr<u8> source, u32 size)) {
+GT_FUNCTION(0x08B8A43Cu, func_08B8A43C, Void, (Game &game, Ptr<u32> object, u32 offset, u32 range, Ptr<u8> source, u32 size)) {
     GT_FRAME(0x20u);
     func_08B8634C(game, pointer_cast<Object_08B8634C>(object), offset, range, size);
     if (size != 0u) {
-        const Ptr<Object_0880D054_2> destination = object->f0[0u] + offset;
+        const Ptr<Object_0880D054_2> destination = *object + offset;
         if (size == 1u) {
             destination->f0[0u] = *source;
         } else {

@@ -251,7 +251,7 @@ GT_FUNCTION(0x08BF6B98u, func_08BF6B98, Void, (Game &game, Ptr<Object_08BF6B98> 
     const u32 part = call_pointer(game, first.function, {first.object, offset, base}).v0;
     const u32 second_delta = self->f20;
     const MemberCall_663 second = member_call_663(game, part, self->f1C, second_delta);
-    const Ptr<Object_08808608> value = call_pointer(game, second.function, {second.object, second_delta, part}).v0;
+    const Ptr<u32> value = call_pointer(game, second.function, {second.object, second_delta, part}).v0;
     const u32 text = frame.at(4u);
     const u32 converted = frame.at(8u);
     func_08B88F44(game, text, value);

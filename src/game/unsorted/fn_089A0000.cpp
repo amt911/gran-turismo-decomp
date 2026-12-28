@@ -682,7 +682,7 @@ GT_FUNCTION(0x089A301Cu, func_089A301C, Void, (Game &game, Ptr<Object_08968668> 
 // func_089A30D4(this): the handle +0x150 is released (func_089F0AFC) and reset to a fresh func_089F09DC value.
 GT_FUNCTION(0x089A30D4u, func_089A30D4, Void, (Game &game, Ptr<Object_08968668> self)) {
     constexpr u32 kLookupTable = 0x08CF6ED8u;
-    const Ptr<Object_089F0AF4> handle = self->f150.f0[0u];
+    const Ptr<Object_089F0AF4> handle = self->f150;
     if (handle == 0u) return;
     GT_FRAME(0x20u);
     (void)func_089F0AFC(game, handle);
@@ -746,12 +746,12 @@ GT_FUNCTION(0x089A32BCu, func_089A32BC, Word, (Game &game, u32 a0, u32 a1)) {
 // func_089A3348(this, key, bool *b, int *n) -> the entry for key: from the +0x150 table (func_089F0B04)
 // when it has one, else from the shared object func_089C9C34 gives (func_089C6610(object, key, b, n));
 // *n and *b cleared first.
-GT_FUNCTION(0x089A3348u, func_089A3348, Word, (Game &game, Ptr<Object_0880BEB0_1> self, Ptr<Object_08808608> key, Ptr<u8> flag, Ptr<u32> count)) {
+GT_FUNCTION(0x089A3348u, func_089A3348, Word, (Game &game, Ptr<Object_0880BEB0_1> self, Ptr<u32> key, Ptr<u8> flag, Ptr<u32> count)) {
     *count = 0u;
     *flag = 0u;
     GT_FRAME(0x30u);
     if (const u32 table = self->f150; table != 0u) {
-        const u32 found = func_089F0B04(game, table, key->f0[0u], flag, pointer_cast<Object_089F0B04_3>(count));
+        const u32 found = func_089F0B04(game, table, *key, flag, pointer_cast<Object_089F0B04_3>(count));
         if (found != 0u) {
             return found;
         }
@@ -844,7 +844,7 @@ GT_FUNCTION(0x089A3930u, func_089A3930, Word, (Game &game, Ptr<Object_08968668> 
         func_08A36C3C(game, holder);
         const Ptr<Object_08A34DA8> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A34DA8(game, object, self->f128.f0[0u]);
+        func_08A34DA8(game, object, self->f128);
         gt_core_holder_destroy(game, holder);
         return 1u;
     };

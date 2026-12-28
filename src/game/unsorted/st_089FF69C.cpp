@@ -191,11 +191,11 @@ GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 a1)) 
 
 // Assigns the string a1 points to (length at text - 0xC) to the one at a0 + 0x104, then calls 0x08A02110(a0, 1). An equal
 // string is skipped if it is empty or the word at a0 + 0x108 is set; an empty new string releases the old block instead.
-GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<Object_08808608> source, u32, u32, u32, u32, u32, u32)) {
-    const Ptr<Object_08808608> string = address_of(self->f104);
+GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<u32> source, u32, u32, u32, u32, u32, u32)) {
+    const Ptr<u32> string = address_of(self->f104);
     GT_FRAME(0x30u);
-    const Ptr<Object_08838DA8_1> incoming = source->f0[0u];
-    const Ptr<Object_08838DA8_1> current = string->f0[0u];
+    const Ptr<Object_08838DA8_1> incoming = *source;
+    const Ptr<Object_08838DA8_1> current = *string;
     const u32 incoming_length = word(game, incoming - 0xCu);
     put(game, frame.at(8u), incoming_length);
     const u32 current_length = word(game, current - 0xCu);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> 
         if (word(game, current - 0xCu) == 0u) {
             return 0u;
         }
-        const u32 field_108 = self->f104.f0[1u];
+        const u32 field_108 = self->f108;
         if (field_108 != 0u) {
             return field_108;
         }

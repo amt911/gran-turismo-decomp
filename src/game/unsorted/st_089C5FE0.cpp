@@ -58,7 +58,7 @@ GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<Object_089C72A0> 
         const u32 owner = word(game, word_slot);
         if (owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, owner, 0x108u, {owner, line});
-        const Ptr<Object_08808D54> entry = object->f38.f8;
+        const Ptr<Object_08808D54> entry = object->f40;
         if (entry == 0u) gt_core_null_object_check(game);
         value = argument_ptr->f0;
         if (value == 0u) gt_core_null_object_check(game);
@@ -160,8 +160,8 @@ GT_FUNCTION(0x089CC068u, func_089CC068, Word, (Game &game, Ptr<Object_089CBF70> 
 GT_FUNCTION(0x089CC4C0u, func_089CC4C0, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
     self->f0 = 0x08CCF240u;
-    const auto drop_string = [&](Ptr<Object_08808608> address, u32 pad) {
-        const Ptr<Object_0897783C_object> data = address->f0[0u];
+    const auto drop_string = [&](Ptr<u32> address, u32 pad) {
+        const Ptr<Object_0897783C_object> data = *address;
         const u32 header = data - 0xCu;
         if (header == 0x08D74FD0u) return;
         const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
@@ -179,10 +179,10 @@ GT_FUNCTION(0x089CC760u, func_089CC760, Word, (Game &game, Ptr<Object_089CBF70> 
     GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
     const u32 empty = 0x08D74FD0u + 0xCu;
-    self->fC.f8 = empty;
+    self->f14 = empty;
     self->f0 = 0x08CCF240u;
-    self->fC.f0[0u] = empty;
-    self->fC.f0[1u] = empty;
+    self->fC = empty;
+    self->f10 = empty;
     return 0x08CCF240u;
 }
 
@@ -190,7 +190,7 @@ GT_FUNCTION(0x089CC760u, func_089CC760, Word, (Game &game, Ptr<Object_089CBF70> 
 // (0x08CA6984) and calls 0x0896A35C(object, 0, 0, a3, a4). v0 is the call's result and f0 the float written to sp+0.
 GT_FUNCTION(0x089CD6ACu, func_089CD6AC, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     GT_FRAME(0x20u);
-    const u32 flag = self->fF0.f30.f0[0u];
+    const u32 flag = self->fF0.f30;
     const Ptr<Object_08808D54> object = self->fF0.f98;
     if (object == 0u) gt_core_null_object_check(game);
     if (flag == 0u) {

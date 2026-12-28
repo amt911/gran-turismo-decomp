@@ -95,8 +95,8 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
     }
 
     for (Ptr<Object_0897B800_node_v4> node = word(game, local + 0u); node != local; node = node->f0) {
-        const Ptr<Object_08808608> holder = address_of(node->f8);
-        const Ptr<Object_0897B800_object> object = holder->f0[0u];
+        const Ptr<u32> holder = address_of(node->f8);
+        const Ptr<Object_0897B800_object> object = *holder;
         if (object == 0u) gt_core_null_object_check(game);
         if (object->f14 == 0u) {
                                                          const u32 node = func_08A5BC20(game, 0x0Cu, 4u);

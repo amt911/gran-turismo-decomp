@@ -607,7 +607,7 @@ GT_FUNCTION(0x08BF6554u, func_08BF6554, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08BF6590u, func_08BF6590, Word, (Game &game, Ptr<Object_08BF6590> a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08BF6590u, func_08BF6590, Word, (Game &game, Ptr<Object_08BF6590> a0, Ptr<u32> a1)) {
     return func_08B855E0(game, address_of(a0->f128), a1);
 }
 
@@ -747,7 +747,7 @@ GT_FUNCTION(0x08BF7BACu, func_08BF7BAC, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08BF7BD8u, func_08BF7BD8, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08BF7BE0u, func_08BF7BE0, Void, (Game &game, u32 self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08BF7BE0u, func_08BF7BE0, Void, (Game &game, u32 self, Ptr<u32> a1)) {
     GT_FRAME(0x10u);
     func_08A76ABC(game, self, a1);
 }
@@ -765,7 +765,7 @@ GT_FUNCTION(0x08BF7C30u, func_08BF7C30, Void, (Game &game, u32 o, u32 a1)) {
 }
 
 // func_08BF7C60(o) -> o: a value func_08A76ABC makes, func_08A76ABC(o, value), the value destroyed.
-GT_FUNCTION(0x08BF7C60u, func_08BF7C60, Void, (Game &game, u32 o, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08BF7C60u, func_08BF7C60, Void, (Game &game, u32 o, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
     (void)func_08A76ABC(game, frame.at(0u), a1);
     (void)func_08A76ABC(game, o, frame.at(0u));

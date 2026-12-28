@@ -92,7 +92,7 @@ GT_FUNCTION(0x089F52B4u, func_089F52B4, Word, (Game &)) {
 }
 
 // func_089F52BC(out, x): out = func_089E4C0C of a new 36-byte func_089F51E4(x).
-GT_FUNCTION(0x089F52BCu, func_089F52BC, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_089A41A8> x)) {
+GT_FUNCTION(0x089F52BCu, func_089F52BC, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> x)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089F51E4> object = func_08A5BC20(game, 36u, 4u);
     (void)func_089F51E4(game, object, x);

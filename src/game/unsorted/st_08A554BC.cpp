@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 a1, u32 
 }
 
 // Allocates a 0x20-byte, 4-aligned block, builds it from a1 (0x08A58394) and registers it in a0 (0x08A76AB4) through a local holder.
-GT_FUNCTION(0x08A584B8u, func_08A584B8, Word, (Game &game, Ptr<Object_08808608> self, u32 value)) {
+GT_FUNCTION(0x08A584B8u, func_08A584B8, Word, (Game &game, Ptr<u32> self, u32 value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A54104_1> block = func_08A5BC20(game, 0x20u, 4u);
     func_08A58394(game, block, value);
@@ -115,22 +115,22 @@ GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> 
 // holder, hands it to 0x08A56974 and releases it; returns 0 (also at once when the count is 0).
 GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> self, Ptr<Object_08A5B2D0_1> record)) {
     GT_FRAME(0x40u);
-    if (self->f38.f0[1u] == 0u) {
+    if (self->f3C == 0u) {
         return 0u;
     }
-    const Ptr<Object_08808608> list = address_of(self->f38);
-    const Ptr<Object_08808608> stamp = address_of(record->f18);
+    const Ptr<u32> list = address_of(self->f38);
+    const Ptr<u32> stamp = address_of(record->f18);
     u32 index = 0u;
     do {
-        const Ptr<Object_08A56884> entry = self->f38.f0[0u];
+        const Ptr<Object_08A56884> entry = self->f38;
         if (entry == 0u) gt_core_null_object_check(game);
         const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
         const u32 scaled = static_cast<u32>(static_cast<s32>(index) * static_cast<s32>(size));
         ++index;
-        const u32 key = record->f18.f0[1u];
+        const u32 key = record->f1C;
         u32 offset = key + scaled;
         if (key == 0u) {
-            const Ptr<Object_08A5B2D0_owner> owner = record->f18.f0[0u];
+            const Ptr<Object_08A5B2D0_owner> owner = record->f18;
             if (owner == 0u) gt_core_null_object_check(game);
             offset = owner->fC + scaled;
         }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> 
         if (result == 0u) gt_core_null_object_check(game);
         func_08A56974(game, result);
         gt_core_holder_destroy(game, frame.at(0u));
-    } while (index < self->f38.f0[1u]);
+    } while (index < self->f3C);
     return 0u;
 }
 
@@ -148,15 +148,15 @@ GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<Object_08A56884> 
 // gives it to output through 0x08A56824 and releases it.
 GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<Object_08A56884> owner, Ptr<Object_08A5B4D8_1> record, u32 count, u32 output)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08808608> list = address_of(owner->f38);
-    const Ptr<Object_08A56884> entry = owner->f38.f0[0u];
+    const Ptr<u32> list = address_of(owner->f38);
+    const Ptr<Object_08A56884> entry = owner->f38;
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
     const u32 scaled = static_cast<u32>(static_cast<s32>(size) * static_cast<s32>(count));
-    const u32 key = record->f18.f0[1u];
+    const u32 key = record->f1C;
     u32 extent = key + scaled;
     if (key == 0u) {
-        const Ptr<Object_08A5B4D8_node> node = record->f18.f0[0u];
+        const Ptr<Object_08A5B4D8_node> node = record->f18;
         if (node == 0u) gt_core_null_object_check(game);
         extent = node->fC + scaled;
     }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<Object_08A56884> 
 GT_FUNCTION(0x08A5D9D4u, func_08A5D9D4, DoubleWord, (Game &game, Ptr<Object_08A5D750> record)) {
     GT_FRAME(0x10u);
     const u32 value_hi = record->f1C;
-    const Ptr<Object_08808608> value_lo = record->f18;
+    const Ptr<u32> value_lo = record->f18;
     const u32 answer = func_08B6EE4C(game, value_lo, value_hi, 0u, 0u);
     const u32 carry = value_hi << 31;
     if (signed_of(answer) > 0) {

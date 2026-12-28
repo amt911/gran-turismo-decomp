@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A44734u, func_08A44734, Word, (Game &game, u32 self, Ptr<Object_
     return result;
 }
 
-GT_FUNCTION(0x08A447A0u, func_08A447A0, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08A447A0_1> source)) {
+GT_FUNCTION(0x08A447A0u, func_08A447A0, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A447A0_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
@@ -171,11 +171,11 @@ GT_FUNCTION(0x08A447A0u, func_08A447A0, Void, (Game &game, Ptr<Object_08808608> 
     gt_core_holder_destroy(game, made);
 }
 
-GT_FUNCTION(0x08A44958u, func_08A44958, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A44958u, func_08A44958, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08A44960u, func_08A44960, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A44960u, func_08A44960, Void, (Game &game, Ptr<u32> a0, u32 a1)) {
     func_08A76AB4(game, a0, a1);
 }
 
@@ -187,12 +187,12 @@ GT_FUNCTION(0x08A44970u, func_08A44970, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08A76AC4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08A44978u, func_08A44978, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A44978u, func_08A44978, Void, (Game &game, Ptr<u32> out, u32 source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_08A447A0(game, out, source);
 }
 
-GT_FUNCTION(0x08A449B8u, func_08A449B8, Void, (Game &game, Ptr<Object_08808608> self, u32 second)) {
+GT_FUNCTION(0x08A449B8u, func_08A449B8, Void, (Game &game, Ptr<u32> self, u32 second)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A44C28u, func_08A44C28, Word, (Game &game, Ptr<Object_08A44424> 
 }
 
 // 0x08A44C7C (size 0x20): func_08A44460, then func_08A76AB4(this, &block).
-GT_FUNCTION(0x08A44C7Cu, func_08A44C7C, Word, (Game &game, Ptr<Object_08808608> container)) {
+GT_FUNCTION(0x08A44C7Cu, func_08A44C7C, Word, (Game &game, Ptr<u32> container)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A44424> object = func_08A5BC20(game, 0x20u, 4u);
     func_08A44460(game, object);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A44C7Cu, func_08A44C7C, Word, (Game &game, Ptr<Object_08808608> 
 }
 
 // A new 0x20-byte object (func_08A5BC20(0x20, 4), constructed by func_08A44460) handed to func_08A76AB4(self, &it).
-GT_FUNCTION(0x08A44CCCu, func_08A44CCC, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A44CCCu, func_08A44CCC, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A44424> object = func_08A5BC20(game, 0x20u, 4u);
     func_08A44460(game, object);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A44CCCu, func_08A44CCC, Void, (Game &game, Ptr<Object_08808608> 
 
 // 0x08A44D1C (a0 = this, a1, a2, a3 & 0xFF): a 0x20-byte record from 0x08A5BC20, filled by 0x08A444FC, then 0x08A76AB4 with the
 // record in the stack word.
-GT_FUNCTION(0x08A44D1Cu, func_08A44D1C, Word, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3_given)) {
+GT_FUNCTION(0x08A44D1Cu, func_08A44D1C, Word, (Game &game, Ptr<u32> object, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3_given)) {
     const u32 a3 = a3_given & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_08A44424> record = func_08A5BC20(game, 0x20u, 4u);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08A44D1Cu, func_08A44D1C, Word, (Game &game, Ptr<Object_08808608> 
 
 // func_08A44D9C(this, a, b, flag): a new 32-byte object (func_08A5BC20) constructed by func_08A444FC(object, a, b, flag), handed in a local
 // holder to func_08A76AB4(this, &holder).
-GT_FUNCTION(0x08A44D9Cu, func_08A44D9C, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A44D9Cu, func_08A44D9C, Void, (Game &game, Ptr<u32> self, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A44424> object = func_08A5BC20(game, 32u, 4u);
     (void)func_08A444FC(game, object, a1, a2, a3 & 255u);

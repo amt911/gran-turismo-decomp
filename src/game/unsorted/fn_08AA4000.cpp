@@ -30,8 +30,8 @@ using namespace structured;
 
 // func_08AA43CC(const char **path) -> whether the path is absolute: it starts with '/' or with a scheme
 // (a letter, then letters and digits) followed by ":/".
-GT_FUNCTION(0x08AA43CCu, func_08AA43CC, Word, (Game &game, Ptr<Object_08808608> a0)) {
-    u32 at = a0->f0[0u];
+GT_FUNCTION(0x08AA43CCu, func_08AA43CC, Word, (Game &game, Ptr<u32> a0)) {
+    u32 at = *a0;
     auto c = [&](Ptr<s8> p) { return static_cast<u32>(*p); };
     auto alpha = [](u32 ch) { return ch - 'A' < 26u || ch - 'a' < 26u; };
     u32 ch = c(at);
@@ -57,9 +57,9 @@ GT_FUNCTION(0x08AA45F8u, func_08AA45F8, Void, (Game &game, u32 a0)) {
 }
 
 // 0x08AA462C: looks a string up through the vtable of the object at a1 (the word at -0xC); returns a0 (= the first argument).
-GT_FUNCTION(0x08AA462Cu, func_08AA462C, Word, (Game &game, u32 result, Ptr<Object_08808608> s0)) {
+GT_FUNCTION(0x08AA462Cu, func_08AA462C, Word, (Game &game, u32 result, Ptr<u32> s0)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08838DA8_1> vt = s0->f0[0u];
+    const Ptr<Object_08838DA8_1> vt = *s0;
     const u32 offset = word(game, vt - 0xCu);
     if (offset == 0u) {
         func_08B88F44(game, result, s0);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08AA462Cu, func_08AA462C, Word, (Game &game, u32 result, Ptr<Objec
         if (r == 0xFFFFFFFFu) {
             func_08B88F44(game, result, s0);
         } else {
-            const Ptr<Object_08838DA8_1> vt2 = s0->f0[0u];
+            const Ptr<Object_08838DA8_1> vt2 = *s0;
             const u32 offset2 = word(game, vt2 - 0xCu);
             u32 a0 = result;
             if (offset2 < r) {
@@ -83,9 +83,9 @@ GT_FUNCTION(0x08AA462Cu, func_08AA462C, Word, (Game &game, u32 result, Ptr<Objec
 
 // func_08AA46C4(string *out, const string *name) -> out: name without its extension (up to the last '.',
 // func_08BFD224 / func_08B8D96C), or name itself.
-GT_FUNCTION(0x08AA46C4u, func_08AA46C4, Void, (Game &game, u32 out, Ptr<Object_08808608> name)) {
+GT_FUNCTION(0x08AA46C4u, func_08AA46C4, Void, (Game &game, u32 out, Ptr<u32> name)) {
     GT_FRAME(0x10u);
-    if (word(game, name->f0[0u] - 12u) != 0u) {
+    if (word(game, *name - 12u) != 0u) {
         if (const u32 dot = func_08BFD224(game, name, '.', 0xFFFFFFFFu); dot != 0xFFFFFFFFu) {
             (void)func_08B8D96C(game, out, pointer_cast<Object_08B8D8B4_1>(name), 0u, dot);
             return;
@@ -97,8 +97,8 @@ GT_FUNCTION(0x08AA46C4u, func_08AA46C4, Void, (Game &game, u32 out, Ptr<Object_0
 // func_08AA4748(string *out, const string *path) -> out: the directory part of path — up to its last '/',
 // trailing slashes dropped, after any drive prefix ("C:"); the default 0x08CB2D9C ("." and its end) when
 // there is no slash; an empty path is copied as is.
-GT_FUNCTION(0x08AA4748u, func_08AA4748, Void, (Game &game, u32 out, Ptr<Object_08808608> path)) {
-    const Ptr<Object_08838DA8_1> text = path->f0[0u];
+GT_FUNCTION(0x08AA4748u, func_08AA4748, Void, (Game &game, u32 out, Ptr<u32> path)) {
+    const Ptr<Object_08838DA8_1> text = *path;
     GT_FRAME(0x420u);
     if (word(game, text - 12u) == 0u) {
         (void)func_08B88F44(game, out, path);
@@ -124,8 +124,8 @@ GT_FUNCTION(0x08AA4748u, func_08AA4748, Void, (Game &game, u32 out, Ptr<Object_0
 
 // a1 points at a pointer to an object: when its word at -0xC is 0 the call 0x08B88F44 is made and a0 is returned; otherwise a
 // 0x2F-keyed length from 0x08B7C9E4 fills a scratch buffer through 0x08B7BB6C and 0x08B85EB8(a0, buffer, scratch). Returns a0.
-GT_FUNCTION(0x08AA4850u, func_08AA4850, Void, (Game &game, u32 self, Ptr<Object_08808608> a1)) {
-    const Ptr<Object_08838DA8_1> owner = a1->f0[0u];
+GT_FUNCTION(0x08AA4850u, func_08AA4850, Void, (Game &game, u32 self, Ptr<u32> a1)) {
+    const Ptr<Object_08838DA8_1> owner = *a1;
     GT_FRAME(0x420u);
     if (word(game, owner - 0xCu) == 0u) {
         {
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08AA4C64u, func_08AA4C64, Void, (Game &game, Ptr<Object_08AA4C64> 
         func_08B8542C(game, rep);
     };
     // vector<string>::push_back of the string object at `source`
-    auto push_back = [&](Ptr<Object_08C30AD0> vector, Ptr<Object_08808608> source) {
+    auto push_back = [&](Ptr<Object_08C30AD0> vector, Ptr<u32> source) {
         const u32 end = vector->f4;
         if (end == vector->f8) {
             func_08C30AD0(game, vector, end, source);
@@ -303,18 +303,18 @@ GT_FUNCTION(0x08AA4C64u, func_08AA4C64, Void, (Game &game, Ptr<Object_08AA4C64> 
 
 // Writes into the string `result` the path of `path_string` relative to the directory `base_string`: "../" for every component of the base
 // below the common directory, then the rest of the path. An empty or non-absolute path is copied as it is.
-GT_FUNCTION(0x08AA553Cu, func_08AA553C, Void, (Game &game, u32 result, Ptr<Object_08AA553C_1> base_string, Ptr<Object_08808608> path_string)) {
+GT_FUNCTION(0x08AA553Cu, func_08AA553C, Void, (Game &game, u32 result, Ptr<Object_08AA553C_1> base_string, Ptr<u32> path_string)) {
     GT_FRAME(0xC20u);
     const u32 base = frame.at(1u);      // the canonical base
     const u32 path = frame.at(0x401u);  // the canonical path
     const u32 out = frame.at(0x801u);   // the answer under construction
 
-    if (word(game, path_string->f0[0u] - 0xCu) == 0u || func_08AA43CC(game, path_string) == 0u) {
+    if (word(game, *path_string - 0xCu) == 0u || func_08AA43CC(game, path_string) == 0u) {
         func_08B88F44(game, result, path_string);
         return;
     }
     func_08AA4C64(game, base, base_string->f0);
-    func_08AA4C64(game, path, path_string->f0[0u]);
+    func_08AA4C64(game, path, *path_string);
 
     // The answer is written at `write`; the string goes out through `finish` (a trailing '/' is dropped).
     Ptr<u8> write = out;
@@ -400,8 +400,8 @@ GT_FUNCTION(0x08AA553Cu, func_08AA553C, Void, (Game &game, u32 result, Ptr<Objec
 
 // func_08AA58D4(string *out, const string *path) -> out: path normalised by func_08AA4C64 through a local
 // buffer; an empty path copied as is.
-GT_FUNCTION(0x08AA58D4u, func_08AA58D4, Void, (Game &game, u32 out, Ptr<Object_08808608> path)) {
-    const Ptr<Object_08838DA8_1> text = path->f0[0u];
+GT_FUNCTION(0x08AA58D4u, func_08AA58D4, Void, (Game &game, u32 out, Ptr<u32> path)) {
+    const Ptr<Object_08838DA8_1> text = *path;
     GT_FRAME(0x420u);
     if (word(game, text - 12u) == 0u) {
         (void)func_08B88F44(game, out, path);
@@ -724,7 +724,7 @@ GT_FUNCTION(0x08AA65E4u, func_08AA65E4, Word, (Game &game, u32 source)) {
 // v0 = word(+0x1C), also stored at +0x20.
 GT_FUNCTION(0x08AA6824u, func_08AA6824, Word, (Game &game, Ptr<Object_08AA6824> self, u32 a1)) {
     GT_FRAME(0x30u);
-    func_08A71E28(game, pointer_cast<Object_08808608>(self), a1);
+    func_08A71E28(game, pointer_cast<u32>(self), a1);
     self->f14 = self + 8u;
     self->f10 = self + 8u;
     self->f18 = 0u;
@@ -761,7 +761,7 @@ GT_FUNCTION(0x08AA6908u, func_08AA6908, Void, (Game &game, Ptr<Object_08AA6908> 
     target->f0 = 0x08D74FDCu;
     if (built != 0u) {
         func_08B86674(game, address_of(target->f0), built, 0u);
-        if (signed_of(word(game, target->f0 - 4u)) >= 0) func_08B88FF8(game, pointer_cast<Object_08808608>(target));
+        if (signed_of(word(game, target->f0 - 4u)) >= 0) func_08B88FF8(game, pointer_cast<u32>(target));
         func_08AA61D8(game, pointer_cast<Object_08AA61D8>(source), target->f0, built);
     }
 }
@@ -769,18 +769,18 @@ GT_FUNCTION(0x08AA6908u, func_08AA6908, Void, (Game &game, Ptr<Object_08AA6908> 
 // func_08AA69A0(stream, string *out) -> stream: from version 9 (+0x28) on an index into the string
 // table +0x1C (func_08AA65E4), before that a length (func_08AA643C) and the characters read in place
 // (func_08B86674 sizes the string, func_08B88FF8 unshares it, func_08AA61D8 reads).
-GT_FUNCTION(0x08AA69A0u, func_08AA69A0, Word, (Game &game, Ptr<Object_08A616DC_1> self, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08AA69A0u, func_08AA69A0, Word, (Game &game, Ptr<Object_08A616DC_1> self, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     if (!(static_cast<s32>(self->f28) < 9)) {
         const u32 i = func_08AA65E4(game, self);
         (void)func_08B855E0(game, out, self->f1C + (i << 2));
     } else {
         const u32 length = func_08AA643C(game, self);
-        (void)func_08B86674(game, address_of(out->f0[0u]), length, 0u);
-        Ptr<Object_08A8220C> data = out->f0[0u];
+        (void)func_08B86674(game, address_of(*out), length, 0u);
+        Ptr<Object_08A8220C> data = *out;
         if (static_cast<s32>(word(game, data - 4u)) >= 0) {
             (void)func_08B88FF8(game, out);
-            data = out->f0[0u];
+            data = *out;
         }
         (void)func_08AA61D8(game, pointer_cast<Object_08AA61D8>(self), data, length);
     }
@@ -818,8 +818,8 @@ GT_FUNCTION(0x08AA6A4Cu, func_08AA6A4C, Word, (Game &game, Ptr<Object_08AA5D2C> 
     }
 
     while (node != header) {
-        const Ptr<Object_08AA6178_1> destination = vector->f0 + (node->f10.f0[1u] << 2);
-        func_08B855E0(game, pointer_cast<Object_08808608>(destination), address_of(node->f10));
+        const Ptr<Object_08AA6178_1> destination = vector->f0 + (node->f14 << 2);
+        func_08B855E0(game, pointer_cast<u32>(destination), address_of(node->f10));
         node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
     }
 
@@ -834,7 +834,7 @@ GT_FUNCTION(0x08AA6A4Cu, func_08AA6A4C, Word, (Game &game, Ptr<Object_08AA5D2C> 
 // Reads the value the format character asks for (B/b one byte, S/s two, I/i F/f four, L/l D/d eight; lower case little-endian, upper
 // case big-endian) from the stream at the cursor, formats it into a temporary string (unsigned_form: unsigned variant) and appends
 // that to the vector at +0x14 of the object held at destination_holder.
-GT_FUNCTION(0x08AA6E38u, func_08AA6E38, Void, (Game &game, u32 unsigned_form, u32 format, Ptr<Object_08AA6E38_2> cursor_holder, Ptr<Object_08808608> destination_holder)) {
+GT_FUNCTION(0x08AA6E38u, func_08AA6E38, Void, (Game &game, u32 unsigned_form, u32 format, Ptr<Object_08AA6E38_2> cursor_holder, Ptr<u32> destination_holder)) {
     const bool is_unsigned = (unsigned_form & 0xFFu) != 0u;
     GT_FRAME(0x50u);
     const bool in_table = format - 0x42u < 0x32u;
@@ -865,7 +865,7 @@ GT_FUNCTION(0x08AA6E38u, func_08AA6E38, Void, (Game &game, u32 unsigned_form, u3
     // The 64-bit formatters receive whatever the constructor leaves in a1.
     const u32 leftover = call_address(game, 0x08A76AA0u, {accumulator, second}).a1;
     bool have_temporary = false;
-    Ptr<Object_08808608> temporary = 0u;
+    Ptr<u32> temporary = 0u;
     if (in_table) {
         switch (letter) {
         case 'b':
@@ -907,10 +907,10 @@ GT_FUNCTION(0x08AA6E38u, func_08AA6E38, Void, (Game &game, u32 unsigned_form, u3
         }
     }
     if (have_temporary) {
-        gt_core_holder_reset(game, accumulator, temporary->f0[0u]);
+        gt_core_holder_reset(game, accumulator, *temporary);
         gt_core_holder_destroy(game, temporary);
     }
-    const Ptr<Object_08A8220C> container = destination_holder->f0[0u];
+    const Ptr<Object_08A8220C> container = *destination_holder;
     // A null container runs the null check and is then written through, as in the original.
     if (container == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08B8A03C> vector = address_of(container->f14);

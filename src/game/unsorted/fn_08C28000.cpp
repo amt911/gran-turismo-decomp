@@ -174,13 +174,13 @@ GT_FUNCTION(0x08C295D0u, func_08C295D0, Word, (Game &game, Ptr<Object_08C28648> 
     put(game, kept, object + 0x4u);
     Ptr<Object_08C28648_1> node = object->f4.f4;
     while (node != 0u) {
-        const Ptr<Object_08808608> link = address_of(node->f10);
+        const Ptr<u32> link = address_of(node->f10);
         const Ptr<Object_08A80F84> object_word = object->f0;
         func_08A76AA0(game, slot0);
         for (u32 p = slot4; p != slot12; p += 0x4u) func_08A76AA0(game, p);
         if (slot4 != out) gt_core_holder_reset(game, slot4, out->f0);
-        if (slot8 != link) gt_core_holder_reset(game, slot8, link->f0[0u]);
-        const Ptr<Object_08A82864_object> member = object_word->f14.f4.f10.f0[1u];
+        if (slot8 != link) gt_core_holder_reset(game, slot8, *link);
+        const Ptr<Object_08A82864_object> member = object_word->f14.f4.f14;
         if (member == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08C295D0_member_class> member_class = member->f0;
         call_address(game, member_class->fCC, {member, slot0, 2u, slot4});
@@ -541,7 +541,7 @@ GT_FUNCTION(0x08C2AAC0u, func_08C2AAC0, Void, (Game &, u32 cursor, u32 last)) {
 }
 
 // func_08C2AE8C(first, last): for each 12-byte element [first, last): func_08A5B9EC(p + 8), then func_08A69D68(p).
-GT_FUNCTION(0x08C2AE8Cu, func_08C2AE8C, Void, (Game &game, Ptr<Object_08808608> first, u32 last, u32)) {
+GT_FUNCTION(0x08C2AE8Cu, func_08C2AE8C, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     if (first == last) return;
     GT_FRAME(0x10u);
     u32 p = first;
@@ -576,13 +576,13 @@ GT_FUNCTION(0x08C2AED8u, func_08C2AED8, Word, (Game &game, u32 source, u32 last,
 // 0x08C2AFBC: the lower bound of the key at *a1 in the tree at a0 (see tree_lower_bound); v0 = the node, or a0+4.
 // Looks up the key at *a1 in the tree at a0+8 (nodes: left +8, right +0xC, key +0x10): the lower-bound node when its key equals it,
 // else the header a0+4 (the end).
-GT_FUNCTION(0x08C2AFBCu, func_08C2AFBC, Word, (Game &game, Ptr<Object_08C2AFBC> header, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C2AFBCu, func_08C2AFBC, Word, (Game &game, Ptr<Object_08C2AFBC> header, Ptr<u32> a1)) {
     const Ptr<Object_08C2AFBC_best> end = address_of(header->f4);
     Ptr<Object_08C2AFBC_best> best = end;
     Ptr<Object_08C2AFBC_best> node = header->f4.f4;
     Ptr<Object_0897783C_object> key = 0u;
     if (node != 0u) {
-        key = a1->f0[0u];
+        key = *a1;
         while (node != 0u) {
             if (node->f10 < key) {
                 node = node->fC;
@@ -621,11 +621,11 @@ GT_FUNCTION(0x08C2B010u, func_08C2B010, Word, (Game &game, Ptr<Object_08C2B010> 
 
 // 0x08C2B064: unsigned binary-tree lookup: walks the tree at a0+8 comparing the node key at +0x10 with [a1];
 // v0 = the last node it moved left from, or 0 when the tree is empty.
-GT_FUNCTION(0x08C2B064u, func_08C2B064, Word, (Game &game, Ptr<Object_08C2B064> a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C2B064u, func_08C2B064, Word, (Game &game, Ptr<Object_08C2B064> a0, Ptr<u32> a1)) {
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(a0->f4.f4.f0);
     Ptr<Object_08B5F174> result = address_of(a0->f4);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = a1->f0[0u];
+        const Ptr<Object_08838DA8_1> key = *a1;
         for (;;) {
             if (node->f10.f0 < key) {
                 node = node->fC.f0;
@@ -658,16 +658,16 @@ GT_FUNCTION(0x08C2B54Cu, func_08C2B54C, Void, (Game &game, Ptr<Object_08C2B54C> 
         put(game, target + 4u, source->f4);
         if (target + 8u != source + 8u) gt_core_holder_reset(game, target + 8u, source->f8);
     };
-    const Ptr<Object_08808608> begin = self->f0;
-    const Ptr<Object_08808608> end = self->f4;
+    const Ptr<u32> begin = self->f0;
+    const Ptr<u32> end = self->f4;
     const u32 capacity_end = self->f8;
-    const Ptr<Object_08808608> source_begin = other->f0;
+    const Ptr<u32> source_begin = other->f0;
     const u32 source_end = other->f4;
     const u32 count = (static_cast<u32>(signed_of((source_end - source_begin)) >> 2) * 0xAAAAAAABu);
     const u32 capacity = (static_cast<u32>(signed_of((capacity_end - begin)) >> 2) * 0xAAAAAAABu);
     if (capacity < count) {
         const u32 bytes = (source_end - source_begin) & ~3u;
-        const Ptr<Object_08808608> block = func_08A5BC20(game, bytes, 4u);
+        const Ptr<u32> block = func_08A5BC20(game, bytes, 4u);
         func_08C2AED8(game, source_begin, source_end, block);
         func_08C2AE8C(game, begin, end, frame.at(3u));
         if (begin != 0u) func_08A5BC54(game, begin);
@@ -703,7 +703,7 @@ GT_FUNCTION(0x08C2B54Cu, func_08C2B54C, Void, (Game &game, Ptr<Object_08C2B54C> 
 // `value` goes into `position` and the temporary is destroyed. Without room, the new capacity is 1 element (an
 // empty vector), twice the size, or 0xFFFFFFFC bytes when that overflows; the head and tail are copied around
 // the gap (0x08C2B76C), the old range is destroyed (0x08C2B500) and freed, and the control block is updated.
-GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> vector, Ptr<Object_08808608> position, Ptr<Object_08C2B7F0_2> value)) {
+GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> vector, Ptr<u32> position, Ptr<Object_08C2B7F0_2> value)) {
     constexpr u32 kNodeSize = 0xCu;
     constexpr u32 kNodeHolder = 8u;
     GT_FRAME(0x40u);
@@ -712,14 +712,14 @@ GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> 
         // Room: the last element is copy-constructed into the free slot, so that [position, finish) can move back.
         if (finish != 0u) {
             func_08A6972C(game, address_of(finish->f0), finish - kNodeSize);
-            finish->f0.f0[1u] = word(game, finish - kNodeSize + 4u);
+            finish->f4 = word(game, finish - kNodeSize + 4u);
             func_08A76ABC(game, finish + kNodeHolder, finish - 4u);
         }
         finish = vector->f4 + kNodeSize;
         // The temporary copy of `value` at frame + 4 / + 8 / + 0xC.
         vector->f4 = finish;
         func_08A6972C(game, frame.at(4u), address_of(value->f0));
-        put(game, frame.at(8u), value->f0.f0[1u]);
+        put(game, frame.at(8u), value->f4);
         func_08A76ABC(game, frame.at(0xCu), value + kNodeHolder);
         // count = ((finish - 0x18) - position) / 0x0C (the exact-multiple divide), the elements to slide back.
         const u32 count = static_cast<u32>(signed_of((finish - kNodeSize - kNodeSize) - position) >> 2) * 0xAAAAAAABu;
@@ -740,7 +740,7 @@ GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> 
             }
         }
         func_08A6A23C(game, position, frame.at(4u));
-        position->f0[1u] = word(game, frame.at(8u));
+        position[1u] = word(game, frame.at(8u));
         if (position + kNodeHolder != frame.at(0xCu))
             gt_core_holder_reset(game, position + kNodeHolder, word(game, frame.at(0xCu)));
         gt_core_holder_destroy(game, frame.at(0xCu));
@@ -748,7 +748,7 @@ GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> 
         return;
     }
     // No room: grow.
-    const Ptr<Object_08808608> begin = vector->f0;
+    const Ptr<u32> begin = vector->f0;
     const u32 count = static_cast<u32>(signed_of(finish - begin) >> 2) * 0xAAAAAAABu;
     if (count == 0x15555555u) {
         func_08B5ADDC(game, 0x08CB1CA0u);  // the length-error throw: it does not return
@@ -758,16 +758,16 @@ GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> 
     // capacity * 0x0C bytes; the overflow arm keeps libstdc++'s npos-sized request (dead: max_size is checked).
     u32 bytes = (capacity << 4) - (capacity << 2);
     if (count != 0u && (count << 1) < count) bytes = 0xFFFFFFFCu;
-    const Ptr<Object_08808608> block = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> block = func_08A5BC20(game, bytes, 4u);
     const Ptr<Object_08C2B7F0_head_end> head_end = func_08C2B76C(game, begin, position, pointer_cast<Object_08C2B76C_2>(block));
     if (head_end != 0u) {
         func_08A6972C(game, address_of(head_end->f0), address_of(value->f0));
-        head_end->f0.f0[1u] = value->f0.f0[1u];
+        head_end->f4 = value->f4;
         func_08A76ABC(game, head_end + kNodeHolder, value + kNodeHolder);
     }
     const Ptr<Object_08C2B7F0_finish> tail_end = func_08C2B76C(game, position, vector->f4, head_end + kNodeSize);
     func_08C2B500(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<Object_08808608> old_begin = vector->f0;
+    const Ptr<u32> old_begin = vector->f0;
     if (old_begin != 0u) {
         func_08A5BC54(game, old_begin);
     }
@@ -786,16 +786,16 @@ GT_FUNCTION(0x08C2BB8Cu, func_08C2BB8C, Word, (Game &game, Ptr<Object_08C2B064> 
     const Ptr<Object_08B5F174> link = address_of(object->f4);
     u32 flag = 1u;
     if (a1 == 0u && a2 != link) {
-        flag = a3->f0.f0[0u] < a2->f10.f0 ? 1u : 0u;
+        flag = a3->f0 < a2->f10.f0 ? 1u : 0u;
     }
     const Ptr<Object_08C2BB8C_result> base = func_08A5BC20(game, 0x24u, 0x4u);
-    const Ptr<Object_08808608> inner = address_of(base->f10);
+    const Ptr<u32> inner = address_of(base->f10);
     if (inner != 0u) {
         func_08A6972C(game, inner, address_of(a3->f0));
-        const u32 value = a3->f0.f0[1u];
-        const u32 other = a3->f0.f8;
-        base->f10.f0[1u] = value;
-        base->f10.f8 = other;
+        const u32 value = a3->f4;
+        const u32 other = a3->f8;
+        base->f14 = value;
+        base->f18 = other;
         func_08B88F44(game, base + 0x1Cu, a3 + 0xCu);
         put(game, base + 0x20u, word(game, a3 + 0x10u));
     }

@@ -35,7 +35,7 @@ void release_string(Game &game, u32 chars, u32 allocator) {
 } // namespace
 
 // Serializes the script at `self` to its stream, passing a reference value `ref`; also pads and fixes up the script's string vector.
-GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08808608> ref)) {
+GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<u32> ref)) {
     GT_FRAME(0x40u);
     func_08AAA2C0(game, self);
 
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> 
 
     const Ptr<Object_08B5F174> header = self + 0x24u;
     for (Ptr<Object_08AAADC8_node> node = word(game, self + 0x2Cu); node != header;) {
-        func_08B855E0(game, self->f38.f0 + (node->f10.f0[1u] << 2), address_of(node->f10));
+        func_08B855E0(game, self->f38.f0 + (node->f14 << 2), address_of(node->f10));
         node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
     }
 

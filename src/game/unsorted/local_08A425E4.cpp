@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     }
     // The value and the children decide whether the tag opens or closes itself.
     const u32 kids = frame.at(0x50u);
-    const Ptr<Object_08808608> member = address_of(node->f44);
+    const Ptr<u32> member = address_of(node->f44);
     func_08A416BC(game, kids, node);
     func_08B88F44(game, frame.at(0x24u), member);
     bool content = word(game, word(game, frame.at(0x24u)) - 0xCu) != 0u;

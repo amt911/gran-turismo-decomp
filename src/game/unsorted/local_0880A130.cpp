@@ -220,7 +220,7 @@ GT_FUNCTION(0x089E2F88u, func_089E2F88, Void, (Game &game, u32 self, u32 text)) 
     set_string_field_void(game, self, text, 0x1A8u, 0x214u);
 }
 
-GT_FUNCTION(0x089E3200u, func_089E3200, Word, (Game &game, Ptr<Object_089E3200> self, Ptr<Object_08808608> text)) {
+GT_FUNCTION(0x089E3200u, func_089E3200, Word, (Game &game, Ptr<Object_089E3200> self, Ptr<u32> text)) {
     return set_string_field(game, self, text, 0x1A4u, 0x20Cu);
 }
 

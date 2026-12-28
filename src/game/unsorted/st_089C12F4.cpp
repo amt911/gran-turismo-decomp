@@ -29,7 +29,7 @@ using namespace st_089C12F4;
 
 // Locks the mutex at self+0x2B0, fills a member at self+0x230 from `argument`, calls virtual slot 0x1C on the object at
 // self+0x264 (with self+0x22C) when it exists, then unlocks the mutex as a tail call.
-GT_FUNCTION(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> self, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> self, Ptr<u32> value)) {
     const u32 mutex = self + 0x2B0u;
     const u32 member = self + 0x22Cu;
     GT_FRAME(0x10u);
@@ -65,8 +65,8 @@ GT_FUNCTION(0x089C5000u, func_089C5000, Word, (Game &game, Ptr<Object_08809BB0_1
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->f0 = 0x08CCD190u;
-    self->f178.f8.f0[0u] = 0xFFFFFFFFu;
-    self->f178.f8.f0[1u] = 2u;
+    self->f178.f8 = 0xFFFFFFFFu;
+    self->f178.fC = 2u;
     func_08AFB4B4(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
     const s32 first_whole = gt::trunc_word(float_at(game, 0x08CDE760u));

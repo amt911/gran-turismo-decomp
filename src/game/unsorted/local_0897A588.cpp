@@ -110,7 +110,7 @@ GT_FUNCTION(0x089C9238u, MManager_unloadGpb, Void, (Game &game, u32, u32 a1, u32
 // The fallback: a default is made at sp + 4 (0x089BAC3C(sp + 4, 0x08CF6ED8)), assigned to the out-parameter
 // (0x08A5BAD8(a1, word(sp + 4)) unless a1 IS sp + 4) and destroyed, and the result becomes 0. At the end the iterator at sp + 0xC
 // is destroyed (the delay slot of the jump to the epilogue sets s0 = sp + 4, unused afterwards) and v0 is the result.
-GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<Object_08808608> container, Ptr<Object_089C9CE4_1> out)) {
+GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, Ptr<Object_089C9CE4_1> out)) {
     GT_FRAME(0x1090u);
     const u32 iterator = frame.at(0xCu);
     const u32 record = frame.at(0x20u);

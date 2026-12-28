@@ -21,12 +21,12 @@ using namespace structured;
 
 // Compares the two nodes `*arg` and `*(self + 0x134)` (size words 0xC below each) with 0x08B36170 over the smaller size.
 // Unless they match as non-empty with `self + 0x13C` set (or both empty), stores one in `self + 0x134` and runs 0x089DB454.
-GT_FUNCTION(0x089DB610u, func_089DB610, Word, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_08808608> arg, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x089DB610u, func_089DB610, Word, (Game &game, Ptr<Object_0880E024_1> self, Ptr<u32> arg, u32, u32, u32, u32, u32, u32)) {
     constexpr u32 kSentinel = 0x08D74FD0u;
     GT_FRAME(0x30u);
-    const Ptr<Object_08808608> cell = address_of(self->f134);
-    const Ptr<Object_08838DA8_1> left = arg->f0[0u];
-    const Ptr<Object_08838DA8_1> right = cell->f0[0u];
+    const Ptr<u32> cell = address_of(self->f134);
+    const Ptr<Object_08838DA8_1> left = *arg;
+    const Ptr<Object_08838DA8_1> right = *cell;
     const u32 left_size = word(game, left - 0xCu);
     put(game, frame.at(8u), left_size);
     const u32 right_size = word(game, right - 0xCu);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x089DB610u, func_089DB610, Word, (Game &game, Ptr<Object_0880E024_1
         if (size_now == 0u) {
             return size_now;
         }
-        const u32 field_13c = self->f134.f8;
+        const u32 field_13c = self->f13C;
         if (field_13c != 0u) {
             return field_13c;
         }

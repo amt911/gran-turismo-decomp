@@ -193,8 +193,8 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<Object_0899AFCC> 
         self->f154 = 0u;
         self->f158 = 0u;
         func_08969188(game, address_of(self->f15C), 0x08CF6ED8u);
-        self->f15C.f8 = 0x41800000u;
-        self->f15C.f0[1u] = 0x41800000u;
+        self->f164 = 0x41800000u;
+        self->f160 = 0x41800000u;
         for (u32 i = 0; i < 6u; ++i) put(game, self + 0x168u + 4u * i, 0u);
         self->f180.f0 = 0u;
         func_08A76AA0(game, self + 0x184u);
@@ -203,9 +203,9 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<Object_0899AFCC> 
         func_08969188(game, self + 0x190u, 0x08CF6ED8u);
         const u32 e0 = self->fE0;
         self->f1D4 = 0xFFFFFFFFu;
-        self->f1E0.f0[0u] = 0x08D74FDCu;
+        self->f1E0 = 0x08D74FDCu;
         self->fE0 = e0 & ~(1u << 24);
-        self->f18C.f8 = 0u;
+        self->f194 = 0u;
         put(game, self + 0x198u, 0u);
         put(game, self + 0x19Cu, 0xFFFFFFFFu);
         put(game, self + 0x1A0u, 0xFFFFFFFFu);
@@ -310,11 +310,11 @@ GT_FUNCTION(0x089EB580u, func_089EB580, Word, (Game &game, Ptr<Object_0899AFCC> 
     if (moved != 0u) {
         func_089EB244(game, self, input);
         self->f1D8 = 1u;
-        if (word(game, self->f1E0.f0[0u] - 0xCu) != 0u) {
+        if (word(game, self->f1E0 - 0xCu) != 0u) {
             func_08A36C3C(game, frame.at(0u));
             const Ptr<Object_08A34DA8> sound = word(game, frame.at(0u));
             if (sound == 0u) (void)gt_core_null_object_check(game);
-            func_08A34DA8(game, sound, self->f1E0.f0[0u]);
+            func_08A34DA8(game, sound, self->f1E0);
             gt_core_holder_destroy(game, frame.at(0u));
         }
         result = 1u;

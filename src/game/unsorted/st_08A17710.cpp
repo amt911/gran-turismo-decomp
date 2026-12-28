@@ -66,7 +66,7 @@ using namespace st_08A17710;
 
 // Under the lock at 0x08CF6250, makes a 0x10-byte record holding a copy of the string `name` and a weak reference to
 // `target`, and hands it to 0x08B5C078 with the value of 0x08A17698.
-GT_FUNCTION(0x08A17710u, func_08A17710, Void, (Game &game, Ptr<Object_08808608> name, Ptr<Object_08A1256C> target)) {
+GT_FUNCTION(0x08A17710u, func_08A17710, Void, (Game &game, Ptr<u32> name, Ptr<Object_08A1256C> target)) {
     const u32 lock = 0x08CF6250u;
     GT_FRAME(0x30u);
     const u32 scratch = frame.at(0u);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> 
         release_string_085(game.rt, game.ctx, word(game, member_text), frame.at(1u));
     }
     func_08AABA8C(game, text, 0x08CA9CC8u);
-    const Ptr<Object_08808608> characters = func_08AAB540(game, text);
+    const Ptr<u32> characters = func_08AAB540(game, text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string_085(game.rt, game.ctx, word(game, text), frame.at(0u));
     return result;

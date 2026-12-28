@@ -117,7 +117,7 @@ GT_FUNCTION(0x08C37B5Cu, func_08C37B5C, Word, (Game &game, Ptr<Object_08AB5518> 
 
 // Like 0x08C37540 with a temporary as the output: 0x08A76ABC builds it from argument 4, two bound member calls of the
 // binding (argument 0) run on the object *argument 2 and fill it, then it is destroyed.
-GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> binding, u32, Ptr<Object_08C37F8C_2> base_pointer, u32, Ptr<Object_08808608> a4)) {
+GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> binding, u32, Ptr<Object_08C37F8C_2> base_pointer, u32, Ptr<u32> a4)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(0u);
     func_08A76ABC(game, temporary, a4);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08C3B134u, func_08C3B134, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Destroys the holders (4 bytes each) in [first, last).
-GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<Object_08808608> first, u32 last, u32)) {
+GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     GT_FRAME(0x10u);
     for (u32 cursor = first; cursor != last; cursor += 4u) {
         gt_core_holder_destroy(game, cursor);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<Object_08808608> 
 
 // Inserts a copy of *value (argument 2) at position (argument 1) in the vector of holders (argument 0: begin, end,
 // capacity end), shifting in place when there is room and reallocating to twice the size otherwise.
-GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> vector, Ptr<Object_08B859C4_1> position, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> vector, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B859C4_1> end = vector->f4;
     if (end != vector->f8) {
@@ -200,12 +200,12 @@ GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> 
         const u32 doubled = size * 2u;
         bytes = doubled < size ? 0xFFFFFFFCu : doubled * 4u;
     }
-    const Ptr<Object_08808608> storage = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> storage = func_08A5BC20(game, bytes, 4u);
     const Ptr<Object_08C3BBB8_middle> middle = func_08C3BB54(game, vector->f0, position, storage);
     if (middle != 0u) func_08AB6F6C(game, middle, value);
     const Ptr<Object_08B859C4_1> moved_end = func_08C3BB54(game, position, vector->f4, address_of(middle->f4));
     func_08C3BB10(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<Object_08808608> old_begin = vector->f0;
+    const Ptr<u32> old_begin = vector->f0;
     if (old_begin != 0u) func_08A5BC54(game, old_begin);
     const u32 capacity_end = storage + bytes;
     vector->f8 = capacity_end;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08C3BF2Cu, func_08C3BF2C, Word, (Game &game, Ptr<Object_08AB70A4> 
     const Ptr<Object_08C3BDF8_list> vector = object + 0x14u;
     object->f0 = 0x08CD5E80u;
     func_08C351DC(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<Object_08808608> begin = vector->f0;
+    const Ptr<u32> begin = vector->f0;
     if (begin != 0u) func_08A5BC54(game, begin);
     object->f0 = 0x08CD5E30u;
     gt_core_holder_destroy(game, address_of(object->fC));

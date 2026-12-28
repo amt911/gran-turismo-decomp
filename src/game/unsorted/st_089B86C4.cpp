@@ -186,9 +186,9 @@ GT_FUNCTION(0x089BBF8Cu, func_089BBF8C, Void, (Game &game, Ptr<Object_089BBF8C> 
 
 // Builds in *out (argument 0) the string of the node (argument 1): first, recursively, that of its child at +0x4C (unless it is
 // `stop`, argument 2) followed by the separator (argument 3), then the node's own name. Returns out.
-GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08808D54> node, Ptr<Object_08808D54> stop, Ptr<u8> separator)) {
+GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<u32> out, Ptr<Object_08808D54> node, Ptr<Object_08808D54> stop, Ptr<u8> separator)) {
     GT_FRAME(0x30u);
-    out->f0[0u] = 0x08D74FD0u + 0xCu;
+    *out = 0x08D74FD0u + 0xCu;
     const Ptr<Object_08808D54> child = node->f4C;
     if (child != 0u && stop != child) {
         const u32 prefix = frame.at(4u);

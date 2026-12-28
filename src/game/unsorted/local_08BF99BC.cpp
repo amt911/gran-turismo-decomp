@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C1D530u, func_08C1D530, Word, (Game &game, Ptr<Object_089BA6E8_2
 }
 
 // Inserts a value into the fourth tree family; returns the resulting node (or position when keys are equal).
-GT_FUNCTION(0x08C25E64u, func_08C25E64, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08C25E64u, func_08C25E64, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<Object_08B5F174> position, Ptr<u32> value)) {
     return hint_insert(game, 0x08C25D8Cu, 0x08C25B2Cu, self, position, value);
 }
 

@@ -141,7 +141,7 @@ GT_FUNCTION(0x089E67FCu, func_089E67FC, Word, (Game &game, Ptr<Object_0899AFCC> 
     VisibleRegisters visible(game);
     GT_FRAME(0x20u);
     visible.set(1u, self);
-    const u32 text = self->f1E0.f0[0u];
+    const u32 text = self->f1E0;
     self->f0 = 0x08CC93B0u;
     const u32 header = text - 0xCu;
     visible.set(0u, header);

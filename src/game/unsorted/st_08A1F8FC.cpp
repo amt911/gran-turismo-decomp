@@ -188,17 +188,17 @@ GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, Ptr<Object_08A56884> 
     GT_FRAME(0x40u);
     const u32 held = slot->f0;
     if (held == 0u) {
-        if (self->f38.f0[1u] != 0u) {
+        if (self->f3C != 0u) {
             u32 index = 0u;
             do {
-                const Ptr<Object_08A56884> source = self->f38.f0[0u];
+                const Ptr<Object_08A56884> source = self->f38;
                 if (source == 0u) gt_core_null_object_check(game);
                 const u32 stride = call_virtual(game, source, 0x120u, {source}).v0;
                 const u32 offset = index * stride;
                 ++index;
-                u32 base = list->f14.f8;
+                u32 base = list->f1C;
                 if (base == 0u) {
-                    const Ptr<Object_08A54104_owner> storage = list->f14.f0[1u];
+                    const Ptr<Object_08A54104_owner> storage = list->f18;
                     if (storage == 0u) gt_core_null_object_check(game);
                     base = storage->fC;
                 }
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, Ptr<Object_08A56884> 
                 if (item == 0u) gt_core_null_object_check(game);
                 func_08A56824(game, item, slot);
                 gt_core_holder_destroy(game, frame.at(4u));
-            } while (index < self->f38.f0[1u]);
+            } while (index < self->f3C);
         }
         return 0u;
     }
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, Ptr<Object_08A56884> 
     const u32 sized = slot->f0;
     if (sized == 0u) gt_core_null_object_check(game);
     u32 count = call_virtual(game, sized, 0x7Cu, {sized}).v0;
-    const u32 limit = self->f38.f0[1u];
+    const u32 limit = self->f3C;
     const bool clamped = limit < count;
     if (clamped) count = limit;
     if (count == 0u) {

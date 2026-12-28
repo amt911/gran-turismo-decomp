@@ -366,7 +366,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     };
     if (count == 2u) {
         func_089A354C(game, frame.at(0x40u), address_of(args->f0));
-        if (args->f4.f0[0u] == 0u) {
+        if (args->f4 == 0u) {
             text_value(0x08C8C74Cu, 0x34u, 0x38u, 0xDu, 7u);
         } else {
             func_08A6C410(game, frame.at(0x3Cu), address_of(args->f4));
@@ -400,9 +400,9 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     const Ptr<Object_08968668> holder = checked(game, word(game, frame.at(0x28u)), 0x08CA5184u);
     const Ptr<Object_089B3448> key = func_089BD608(game, holder);
     gt_core_holder_destroy(game, frame.at(0x28u));
-    const u32 first = checked(game, args->f4.f0[0u], 0x08CA50BCu);
+    const u32 first = checked(game, args->f4, 0x08CA50BCu);
     call_virtual(game, first, 0xCu, {frame.at(0x3Cu), first});
-    const Ptr<Object_089AE690_second> second = args->f4.f0[1u];
+    const Ptr<Object_089AE690_second> second = args->f8;
     if (second == 0u) {
         text_value(0x08C8C74Cu, 0x20u, 0x24u, 0xBu, 5u);
     } else {
@@ -415,7 +415,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
         if (entry != 0u) {
             text_value(entry, 0x10u, 0x14u, 8u, 2u);
         } else if (args + 8u != out) {
-            gt_core_holder_reset(game, out, args->f4.f0[1u]);
+            gt_core_holder_reset(game, out, args->f8);
         }
         release_string(game, frame.at(0x40u), kEmpty, kRelease, frame.at(1u));
     }

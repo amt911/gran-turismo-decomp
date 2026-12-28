@@ -37,7 +37,7 @@ u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, boo
 
 } // namespace
 
-GT_FUNCTION(0x08A31E30u, func_08A31E30, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A31E30u, func_08A31E30, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A31CC8u, kNilHolder, false); }
 
 GT_FUNCTION(0x08A55984u, func_08A55984, Word, (Game &game, u32 a0, u32 a1)) {

@@ -111,8 +111,8 @@ GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> 
     GT_FRAME(0x20u);
     self->f0 = 0x08CCFA30u;
     func_089EC798(game, self);
-    func_08C0A850(game, self->f10.f0[1u], self->f10.f8);
-    const u32 begin = self->f10.f0[1u];
+    func_08C0A850(game, self->f14, self->f18);
+    const u32 begin = self->f14;
     if (begin != 0u) {
         func_08A5BC54(game, begin);
         gt_core_holder_destroy(game, address_of(self->f10));
@@ -162,7 +162,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
 }
 
 // Refreshes the holder at object+0x240 from a string built by 0x089E4C14 and clears bit 7 of the flags at +0x60.
-GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> object, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> object, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
     const u32 built = frame.at(0x0u);
     func_08B855E0(game, address_of(object->f238), a1);
@@ -208,8 +208,8 @@ GT_FUNCTION(0x089F0F5Cu, func_089F0F5C, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<Object_089F0C90> self)) {
     GT_FRAME(0x20u);
     self->f0 = 0x08CBA5F8u;
-    func_08B856B0(game, self->f1C.f0[1u], self->f1C.f8, frame.at(0x0u));
-    const u32 begin = self->f1C.f0[1u];
+    func_08B856B0(game, self->f20, self->f24, frame.at(0x0u));
+    const u32 begin = self->f20;
     if (begin != 0u) {
         func_08A5BC54(game, begin);
         gt_core_holder_destroy(game, address_of(self->f1C));

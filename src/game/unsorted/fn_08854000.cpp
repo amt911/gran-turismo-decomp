@@ -159,11 +159,11 @@ GT_FUNCTION(0x088546F0u, func_088546F0, Word, (Game &game, Ptr<Object_088546F0> 
     return self->f14;
 }
 
-GT_FUNCTION(0x088546F8u, func_088546F8, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x088546F8u, func_088546F8, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08854700u, func_08854700, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08854700u, func_08854700, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08854710u, func_08854710, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08A76AC4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08854718u, func_08854718, Word, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08854718_1> source)) {
+GT_FUNCTION(0x08854718u, func_08854718, Word, (Game &game, Ptr<u32> out, Ptr<Object_08854718_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
@@ -199,13 +199,13 @@ GT_FUNCTION(0x08854718u, func_08854718, Word, (Game &game, Ptr<Object_08808608> 
     return holds;
 }
 
-GT_FUNCTION(0x088547C4u, func_088547C4, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_0881BF5C_2> source)) {
+GT_FUNCTION(0x088547C4u, func_088547C4, Void, (Game &game, Ptr<u32> out, Ptr<Object_0881BF5C_2> source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_08854718(game, out, pointer_cast<Object_08854718_1>(source));
 }
 
 // 0x08854804 (a0 = object, a1 = handle record): the base-class selection with the 0x08CF6ED8 key, then the assignment.
-GT_FUNCTION(0x08854804u, func_08854804, Word, (Game &game, Ptr<Object_08808608> self, u32 handle)) {
+GT_FUNCTION(0x08854804u, func_08854804, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08854C74u, func_08854C74, Void, (Game &game, Ptr<Object_0881B068> 
     self->f0[1u].f0 = 0u;
 }
 
-GT_FUNCTION(0x08854CE4u, func_08854CE4, Word, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08854CE4u, func_08854CE4, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0881B068> block = func_08A5BC20(game, 0x1Cu, 4u);
     func_08854C74(game, block);
@@ -282,7 +282,7 @@ GT_FUNCTION(0x08854CE4u, func_08854CE4, Word, (Game &game, Ptr<Object_08808608> 
     return func_08A76AB4(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x08854D34u, func_08854D34, Void, (Game &game, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08854D34u, func_08854D34, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0881B068> object = func_08A5BC20(game, 0x1Cu, 0x4u);
     func_08854C74(game, object);
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> 
     self->f0[0u].f0 = 0x08CBD238u;
     const Ptr<Object_0881AFA0_1> block = static_cast<u32>(func_08B62344(game, 8u));
     func_088A79AC(game, block, flag);
-    self->f0[1u].f0 = pointer_cast<Object_08808608>(block);
+    self->f0[1u].f0 = pointer_cast<u32>(block);
     result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         // a1 is the guard byte the lb loaded (0 here) at the first call, and the lui high half at the second.
@@ -586,7 +586,7 @@ GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> 
 
 // 0x08857F54 (a0 = this, a1, a2 = a byte): a 0x1C-byte record is allocated by 0x08A5BC20(0x1C, 4), built by
 // 0x08857E1C(record, a1, byte), stored on the stack and handed to 0x08A76AB4(this, sp).
-GT_FUNCTION(0x08857F54u, func_08857F54, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08857B24_1> second, u32 a2)) {
+GT_FUNCTION(0x08857F54u, func_08857F54, Word, (Game &game, Ptr<u32> self, Ptr<Object_08857B24_1> second, u32 a2)) {
     GT_FRAME(0x30u);
     const u32 third = a2 & 0xFFu;
     const Ptr<Object_0881B068> record = func_08A5BC20(game, 0x1Cu, 4u);

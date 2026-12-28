@@ -285,7 +285,7 @@ GT_FUNCTION(0x089C15F4u, func_089C15F4, Word, (Game &game, u32 a0, u32 a1)) {
     return gt_core_holder_copy_2(game, a0, a1);
 }
 
-GT_FUNCTION(0x089C15FCu, func_089C15FC, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x089C15FCu, func_089C15FC, Void, (Game &game, Ptr<u32> a0, u32 a1)) {
     gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(a0), a1);
 }
 

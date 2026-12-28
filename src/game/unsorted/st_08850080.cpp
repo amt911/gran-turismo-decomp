@@ -151,7 +151,7 @@ GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> 
     self->f0[0u].f0 = 0x08CBD238u;
     const Ptr<Object_0881AFA0_1> member = static_cast<u32>(func_08B62344(game, 8u));
     func_088A7B3C(game, member, count, mode);
-    self->f0[1u].f0 = pointer_cast<Object_08808608>(member);
+    self->f0[1u].f0 = pointer_cast<u32>(member);
     const s32 initialised = s8_at(game, 0x08D751E0u);
     if (initialised != 0) {
     } else if (static_cast<u32>(func_08B6441C(game, 0x08D751E0u)) != 0u) {

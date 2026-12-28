@@ -46,7 +46,7 @@ using namespace structured;
 using namespace st_08A89EB0;
 
 // Builds a 0x18-byte object from `source` and hands a pointer to the block (not the constructor's result) to 0x08A76AB4.
-GT_FUNCTION(0x08A89EB0u, func_08A89EB0, Word, (Game &game, Ptr<Object_08808608> self, u32 source)) {
+GT_FUNCTION(0x08A89EB0u, func_08A89EB0, Word, (Game &game, Ptr<u32> self, u32 source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A89B20> block = func_08A5BC20(game, 0x18u, 4u);
     func_08A89D64(game, block, source);
@@ -124,14 +124,14 @@ GT_FUNCTION(0x08A8DCB8u, func_08A8DCB8, Void, (Game &game, Ptr<Object_08A8C628> 
     if (present == 0u) {
         return;
     }
-    const Ptr<Object_08808608> text = address_of(self->f74);
+    const Ptr<u32> text = address_of(self->f74);
     const u32 old_copy = frame.at(0xCu);
     func_08B88F44(game, old_copy, text);
     Ptr<Object_08A8DCB8_object> object = source_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08B855E0(game, text, address_of(object->f10));
 
-    const Ptr<Object_08838DA8_1> new_chars = text->f0[0u];
+    const Ptr<Object_08838DA8_1> new_chars = *text;
     const Ptr<Object_08838DA8_1> old_chars = word(game, old_copy);
     const u32 new_length = word(game, new_chars - 0xCu);
     put(game, frame.at(0x10u), new_length);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A8DCB8u, func_08A8DCB8, Void, (Game &game, Ptr<Object_08A8C628> 
         func_08A9DD14(game, made_slot);
         const Ptr<Object_08A9BE00> made = word(game, made_slot);
         if (made == 0u) gt_core_null_object_check(game);
-        func_08A9CD70(game, string_slot, made, address_of(text->f0[0u]));
+        func_08A9CD70(game, string_slot, made, address_of(*text));
         const Ptr<Object_08A61800> converted = func_08A67270(game, string_slot);
         func_08A8C628(game, self, converted);
         release_string_100(game.rt, game.ctx, word(game, string_slot), frame.at(1u));
@@ -156,8 +156,8 @@ GT_FUNCTION(0x08A8DCB8u, func_08A8DCB8, Void, (Game &game, Ptr<Object_08A8C628> 
     object = source_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 chars = word(game, old_copy);
-    const u32 field_14 = object->f10.f0[1u];
-    self->f74.f0[1u] = field_14;
+    const u32 field_14 = object->f14;
+    self->f78 = field_14;
     release_string_100(game.rt, game.ctx, chars, frame.at(0u));
 }
 
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> 
         release_string_100(game.rt, game.ctx, word(game, part), frame.at(1u));
     }
     func_08AABA8C(game, stream, 0x08CB1F10u);
-    const Ptr<Object_08808608> built = func_08AAB540(game, stream);
+    const Ptr<u32> built = func_08AAB540(game, stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), built);
     release_string_100(game.rt, game.ctx, word(game, stream), frame.at(0u));
     return result;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A940BCu, func_08A940BC, Word, (Game &game, u32 self, u32 source)
 }
 
 // Wraps `value` in a temporary holder, passes it with `third` to 0x08AA8168 on `self`, releases it and returns `self`.
-GT_FUNCTION(0x08A94FECu, func_08A94FEC, Word, (Game &game, Ptr<Object_08808608> self, u32 value, Ptr<Object_08A94FEC_2> third)) {
+GT_FUNCTION(0x08A94FECu, func_08A94FEC, Word, (Game &game, Ptr<u32> self, u32 value, Ptr<Object_08A94FEC_2> third)) {
     GT_FRAME(0x20u);
     const u32 holder = frame.at(4u);
     put(game, frame.at(0u), value);
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08A95378u, func_08A95378, Word, (Game &game, u32 self, u32 destina
         result = frame.at(4u);
         adhoc_new_bool_object(game, result, order == 0u ? 1u : 0u);
     }
-    if (destination != result) gt_core_holder_reset(game, destination, Ptr<Object_08808608>(result)->f0[0u]);
+    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
     return gt_core_holder_destroy(game, result);
 }
 

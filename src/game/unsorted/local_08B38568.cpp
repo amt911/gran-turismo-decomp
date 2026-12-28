@@ -277,7 +277,7 @@ GT_FUNCTION(0x08B5C4B0u, func_08B5C4B0, Word, (Game &game, Ptr<Object_08B5C4B0> 
     }
     if (!differing) {
         const u32 length = gt_libc_strlen(game, first);
-        func_08C74DD8(game, pointer_cast<Object_08808608>(out), first, length);
+        func_08C74DD8(game, pointer_cast<u32>(out), first, length);
         return out;
     }
     func_08C75840(game, pointer_cast<Object_08C75840>(out), 0x80u);

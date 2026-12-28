@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A5CEB8u, func_08A5CEB8, Void, (Game &game, u32 self, u32 second,
 GT_FUNCTION(0x08A5D544u, func_08A5D544, Void, (Game &game, Ptr<Object_08A5D544> self)) {
     {
         GT_FRAME(0x10u);
-        const u32 block = self->fC.f0[1u];
+        const u32 block = self->f10;
         self->f0 = 0x08CD2578u;
         if (block != 0u) gt_core_object_release_weak(game, block);
         func_08A69D68(game, address_of(self->fC));
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A5D888u, func_08A5D888, Word, (Game &game, Ptr<Object_08A5B8B0> 
 }
 
 // Calls 0x08A76AB4(out, 0x08CF6ED8), then tail-calls 0x08A5DC48(out, source).
-GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A5F054u, func_08A5F054, Word, (Game &game, Ptr<Object_08A5F054> 
 // Reset of self: 0x08A77FF8 on the base, the holder at +0x14 gets what 0x08A61BC0 makes from 0x08CF6ED8, and the list at
 // +0x18 is cleared and linked back to itself.
 GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<Object_08A60E10> self)) {
-    const Ptr<Object_08808608> holder = address_of(self->f14);
+    const Ptr<u32> holder = address_of(self->f14);
     const Ptr<Object_08C1F510> list = self + 0x18u;
     GT_FRAME(0x20u);
     func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<Object_08A60E10> 
     if (holder != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), word(game, frame.at(0u)));
     gt_core_holder_destroy(game, frame.at(0u));
     func_08C1F510(game, list);
-    self->f14.f0[1u] = list;
+    self->f18 = list;
     list->f4 = list;
 }
 

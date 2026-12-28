@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> 
 // Registers the 28 methods of the script module `self` (a0): builds a name string at frame+0 and a 0x38-byte
 // descriptor at frame+4, passes them to 0x08A76AB4(self, frame+4), releases the string, then registers each
 // (name, handler) pair through 0x08B86FB0(self->vtable, name, handler); returns self.
-GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<u32> self)) {
     Frame frame(game, 0x20u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     func_08A69B3C(game, frame.at(0u), 0x08CAAFCCu);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<Object_08808608> 
         {0x08CAB1E4u, 0x08A26068u}, {0x08CAB1FCu, 0x08A25FACu}, {0x08CAB214u, 0x08A25EF0u}, {0x08CAB234u, 0x08A25E34u},
     };
     for (const Method &method : methods) {
-        const Ptr<Object_08A8220C> table = self->f0[0u];
+        const Ptr<Object_08A8220C> table = *self;
         if (table == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(table), method.name, method.handler);
     }

@@ -73,13 +73,13 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
     const u32 temporary = frame.at(8u);
     func_08B85EB8(game, temporary, 0x08CB1FD0u, frame.at(3u));
     const Ptr<Object_08838DA8_1> text = word(game, temporary);
-    const Ptr<Object_08838DA8_1> node_text = node->f0.f8.f0[0u];
+    const Ptr<Object_08838DA8_1> node_text = node->f0.f8;
     const u32 node_length = word(game, node_text - 0xCu);
     const u32 text_length = word(game, text - 0xCu);
     put(game, frame.at(0x24u), node_length);
     put(game, frame.at(0x28u), text_length);
     const Ptr<Object_08A930E8_shorter> shorter = text_length < node_length ? frame.at(0x28u) : frame.at(0x24u);
-    const u32 compare = gt_libc_memcmp(game, node->f0.f8.f0[0u], text, shorter->f0);
+    const u32 compare = gt_libc_memcmp(game, node->f0.f8, text, shorter->f0);
     const u32 difference = compare != 0u ? compare : node_length - text_length;
     drop_string(game, text);
     if (difference != 0u) return;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
 
     const Ptr<Object_08A930E8_front> front = list->f0;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(front));
-    drop_string(game, front->f0.f8.f0[0u]);
+    drop_string(game, front->f0.f8);
     func_08A5BC54(game, front);
     const Ptr<Object_08808D54> holder = ready_holder(game, self);
     call_virtual(game, holder, 0x11Cu, {holder, first, container, list});

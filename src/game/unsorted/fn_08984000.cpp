@@ -337,14 +337,14 @@ GT_FUNCTION(0x08985F2Cu, func_08985F2C, Void, (Game &game, Ptr<Object_08970758_1
         (void)func_089ECAE0(game, pointer_cast<Object_089EC798>(self), a1);
     }
     self->f0 = 0x08CCE1A8u;
-    self->f30.f0[0u] = kEmptyString;
-    self->f30.f0[1u] = 0u;
+    self->f30 = kEmptyString;
+    self->f34 = 0u;
 }
 
 // 0x08985F70: the release_inner_block shape with link 0x30, vtable 0x08CCE1A8, finish 0x089ECC78.
 GT_FUNCTION(0x08985F70u, func_08985F70, Void, (Game &game, Ptr<Object_08970758_1> self)) {
     GT_FRAME(0x20u);
-    const u32 inner = self->f30.f0[0u];
+    const u32 inner = self->f30;
     const u32 block = inner - 0xCu;
     self->f0 = 0x08CCE1A8u;
     if (block != 0x08D74FD0u) {
@@ -379,7 +379,7 @@ GT_FUNCTION(0x0898682Cu, func_0898682C, Void, (Game &game, Ptr<Object_08970758_1
 GT_FUNCTION(0x08987A74u, func_08987A74, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089868A8_1> a1)) {
     GT_FRAME(0x10u);
     const u32 state = func_089868A8(game, self, a1);
-    self->f30.f0[1u] = state;
+    self->f34 = state;
     return state;
 }
 
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08987C7Cu, func_08987C7C, Word, (Game &game, Ptr<Object_08970758_1
     return is_number;
 }
 
-GT_FUNCTION(0x08987D24u, func_08987D24, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08808608> arg)) {
+GT_FUNCTION(0x08987D24u, func_08987D24, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<u32> arg)) {
     const u32 head = 0x08D74FD0u;
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);

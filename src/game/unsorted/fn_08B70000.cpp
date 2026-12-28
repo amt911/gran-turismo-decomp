@@ -297,7 +297,7 @@ GT_FUNCTION(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 a0, u32 a1, u32 a
     return answer;
 }
 
-GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<u32> a0, u32 a1, u32 a2, u32 a3)) {
     GT_FRAME(0x50u);
     const u32 first = frame.at(0x10u);
     const u32 second = frame.at(0x28u);

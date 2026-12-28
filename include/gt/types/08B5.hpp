@@ -1960,7 +1960,7 @@ GT_STRUCT(Object_08B5F2B8_1, 0x24) {
     GT_MEMBER(Ptr<Object_08B5F2B8_1>, f4, 0x4);
     GT_MEMBER(Ptr<Object_08B5F2B8_1>, f8, 0x8);
     GT_MEMBER(Ptr<Object_08B5F2B8_1>, fC, 0xc);
-    GT_MEMBER(Object_08808608, f14, 0x14);
+    GT_MEMBER(u32, f14, 0x14);
 };
 
 GT_STRUCT(Object_08B5F7BC, 0x8) {

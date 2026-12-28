@@ -202,7 +202,7 @@ GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Registers the set named at 0x08CA9EC8 on `object` with its nineteen handlers.
-GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, Ptr<Object_08808608> object)) {
+GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, Ptr<u32> object)) {
     register_handler_set(game, object, 0x08CA9EC8u, {
         {0x08CA9EE0u, 0x08A2AB38u}, {0x08CA9EF8u, 0x08A2ABF0u}, {0x08CA9F14u, 0x08A2ACA8u}, {0x08CA9F2Cu, 0x08A2AD60u},
         {0x08CA9F48u, 0x08A2ADB4u}, {0x08CA9F58u, 0x08A2AEDCu}, {0x08CA9F64u, 0x08A2B004u}, {0x08CA9F70u, 0x08A2B5DCu},
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, Ptr<Object_08808608> 
 }
 
 // Registers the set named at 0x08CAC870 on `object` with its ten handlers.
-GT_FUNCTION(0x08A30AC8u, func_08A30AC8, Void, (Game &game, Ptr<Object_08808608> object)) {
+GT_FUNCTION(0x08A30AC8u, func_08A30AC8, Void, (Game &game, Ptr<u32> object)) {
     register_handler_set(game, object, 0x08CAC870u, {
         {0x08CAC88Cu, 0x08A30D18u}, {0x08CAC8A0u, 0x08A30D5Cu}, {0x08CAC8A8u, 0x08A314B0u}, {0x08CAC8B8u, 0x08A31244u},
         {0x08CAC8C8u, 0x08A30DACu}, {0x08CAC8DCu, 0x08A30E48u}, {0x08CAC8F0u, 0x08A3119Cu}, {0x08CAC8FCu, 0x08A30F24u},

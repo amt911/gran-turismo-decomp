@@ -27,7 +27,7 @@ GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> 
     GT_FRAME(0x30u);
     func_08A782D8(game, pointer_cast<Object_0881C378>(self), source);
     self->f0 = 0x08CB7108u;
-    const u32 size = (source->f18.f0[0u] - source->f14) & ~3u;
+    const u32 size = (source->f18 - source->f14) & ~3u;
     self->f14.f0[0u] = 0u;
     self->f14.f0[1u] = 0u;
     self->f14.f8[0u] = 0u;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> 
     self->f14.f0[0u] = buffer;
     self->f14.f0[1u] = buffer;
     const Ptr<u8> begin = source->f14;
-    const Ptr<Object_08808608> finish = source->f18.f0[0u];
+    const Ptr<u32> finish = source->f18;
     self->f14.f8[0u] = end;
     const Ptr<u32> result = func_08C2DC4C(game, begin, finish, buffer);
     self->f14.f0[1u] = result;

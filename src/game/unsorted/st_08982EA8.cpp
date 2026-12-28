@@ -56,7 +56,7 @@ GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<Object_0897E2E0> 
     const u32 empty_header = 0x08D74FD0u;
     const u32 empty_text = empty_header + 0xCu;
     const Ptr<Object_089613A8> head = self + 0x1E4u;
-    self->f1E0.f0[0u] = empty_text;
+    self->f1E0 = empty_text;
     head->f0 = pointer_cast<Object_0897F6A4_first>(head);
     head->f4 = head;
     put(game, frame.at(4u), empty_text);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08983A18u, func_08983A18, Void, (Game &game, Ptr<Object_08983A18> 
 GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A4CDD8> target = word(game, 0x08CF68E8u);
-    func_08A4D57C(game, target, source->f30.f0[0u]);
+    func_08A4D57C(game, target, source->f30);
     const float field_C0 = source->fC0;
     const float field_BC = source->fBC;
     u32 flags = target->f58;
@@ -151,11 +151,11 @@ GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> 
 }
 
 // Clears a0+0x19C, hands a1 to 0x089CC2C4 on the object at a0+0x1E0 and sets the byte a0+0x1B4; returns 1.
-GT_FUNCTION(0x0898952Cu, func_0898952C, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x0898952Cu, func_0898952C, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     member->fAC = 0u;
-    const Ptr<Object_089CBF70> owner = self->f1E0.f0[0u];
+    const Ptr<Object_089CBF70> owner = self->f1E0;
     if (owner == 0u) gt_core_null_object_check(game);
     func_089CC2C4(game, owner, value);
     member->fC4 = 1u;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     const u32 temporary = frame.at(4u);
     member->fAC = 0u;
-    const Ptr<Object_089CBF70> owner = self->f1E0.f0[0u];
+    const Ptr<Object_089CBF70> owner = self->f1E0;
     if (owner == 0u) gt_core_null_object_check(game);
     func_08B85EB8(game, temporary, source, frame.at(1u));
     func_089CC2C4(game, owner, temporary);
@@ -197,20 +197,20 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
 
 // Looks the string a1 up through the object at a0+0x1E0 and continues in 0x0898A0CC with the value found, or in 0x0898952C
 // with a1 itself when there is none; an empty string does nothing and returns 0.
-GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08808608> name)) {
+GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<u32> name)) {
     u32 found = 0u;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_089CBF70> owner = self->f1E0.f0[0u];
+        const Ptr<Object_089CBF70> owner = self->f1E0;
         if (owner == 0u) gt_core_null_object_check(game);
         func_089CBFDC(game, owner, name);
-        if (word(game, name->f0[0u] - 0xCu) == 0u) {
+        if (word(game, *name - 0xCu) == 0u) {
             return;
         }
         const Ptr<Object_08968668> table = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
-        const Ptr<Object_089CBF70> current_owner = self->f1E0.f0[0u];
+        const Ptr<Object_089CBF70> current_owner = self->f1E0;
         if (current_owner == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08808608> key = func_089CBF68(game, current_owner);
+        const Ptr<u32> key = func_089CBF68(game, current_owner);
         found = func_08968668(game, table, key, name);
     }
     if (found != 0u) {

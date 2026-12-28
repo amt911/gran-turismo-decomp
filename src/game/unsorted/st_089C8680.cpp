@@ -49,7 +49,7 @@ using namespace st_089C8680;
 
 // Sets the string of entry `key` (a1) to `value` (a2) in the map of the object's (a0) block at +0x2C, inserting an entry
 // with an empty string first when the key is missing.
-GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> self, u32 a1, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> self, u32 a1, Ptr<u32> value)) {
     GT_FRAME(0x40u);
     put(game, frame.at(0x10u), a1);
     const Ptr<Object_089C8680_block> block = self->f2C;
@@ -74,16 +74,16 @@ GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> 
 
 // Builds into `out` (a0) from the strings *first (a1) and *second (a2): a copy of first is replaced by second when first
 // is shorter or does not end with second. Returns out.
-GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<Object_08808608> first, Ptr<Object_089C8818_2> second)) {
+GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<u32> first, Ptr<Object_089C8818_2> second)) {
     GT_FRAME(0x40u);
     const u32 result = frame.at(0xCu);
-    const s32 first_length = s32_at(game, first->f0[0u] - 0xCu);
+    const s32 first_length = s32_at(game, *first - 0xCu);
     const s32 second_length = s32_at(game, second->f0 - 0xCu);
     func_08B88F44(game, result, first);
     bool replace = true;
     if (first_length >= second_length) {
         const u32 start = static_cast<u32>(first_length - second_length);
-        if (word(game, first->f0[0u] - 0xCu) < start) func_08B5AEDC(game, 0x08CA663Cu);
+        if (word(game, *first - 0xCu) < start) func_08B5AEDC(game, 0x08CA663Cu);
         func_08B8D96C(game, frame.at(0x8u), pointer_cast<Object_08B8D8B4_1>(first), start, static_cast<u32>(second_length));
         const Ptr<Object_08838DA8_1> second_text = second->f0;
         const Ptr<Object_08838DA8_1> tail_text = word(game, frame.at(0x8u));
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<Object_0
     }
     if (replace) func_08B89054(game, result, pointer_cast<Object_08B89054_1>(second));
     if (func_08AA43CC(game, result) == 0u) {
-        const Ptr<Object_08808608> source = func_08A5CC40(game);
+        const Ptr<u32> source = func_08A5CC40(game);
         func_08B89124(game, frame.at(0x4u), source, result);
         func_08B855E0(game, result, frame.at(0x4u));
         release_string_071(game.rt, game.ctx, word(game, frame.at(0x4u)), frame.at(0x1u));
@@ -263,16 +263,16 @@ GT_FUNCTION(0x089CC0E0u, func_089CC0E0, Void, (Game &game, Ptr<Object_089CBF70> 
 
 // Under the heap lock, takes the smart pointer at object+0x154 (a0) and empties it, detaches `listener` (a1) from it,
 // attaches the one in `next` (a2) and `listener` to that, then stores `next` in the object.
-GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> listener, Ptr<Object_08808608> next)) {
+GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> listener, Ptr<u32> next)) {
     GT_FRAME(0x40u);
     constexpr u32 empty_holder = 0x08CF6ED8u;
     constexpr u32 mutex = 0x08CF5134u;
     const u32 previous = frame.at(0x4u);
-    const Ptr<Object_08808608> slot = object + 0x154u;
+    const Ptr<u32> slot = object + 0x154u;
     func_08969188(game, previous, empty_holder);
     const u32 saved_state = object->fF0.fA8;
     gt_libc_page_heap_heap_lock(game, mutex);
-    if (previous != slot) gt_core_holder_reset(game, previous, slot->f0[0u]);
+    if (previous != slot) gt_core_holder_reset(game, previous, *slot);
     object->fF0.fA8 = 0xFFFFFFFFu;
     const u32 empty = frame.at(0u);
     func_08969188(game, empty, empty_holder);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, Ptr<Object_0896E9F4_1
         if (old_object == 0u) gt_core_null_object_check(game);
         func_089BA6CC(game, old_object, 0u);
     }
-    if (next->f0[0u] != 0u) {
+    if (*next != 0u) {
         const u32 added = frame.at(0x8u);
         func_08969178(game, added, next);
         Ptr<Object_08808D54> new_object = word(game, added);
@@ -303,7 +303,7 @@ GT_FUNCTION(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, Ptr<Object_0896E9F4_1
         gt_core_holder_destroy(game, added);
     }
     gt_libc_page_heap_heap_lock(game, mutex);
-    if (slot != next) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), next->f0[0u]);
+    if (slot != next) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), *next);
     object->fF0.fD4 = 1u;
     object->fF0.fA8 = saved_state;
     gt_libc_page_heap_heap_unlock(game, mutex);

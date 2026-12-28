@@ -44,7 +44,7 @@ GT_FUNCTION(0x08983F74u, func_08983F74, Void, (Game &game, Ptr<Object_0897D5D0> 
     GT_FRAME(0x20u);
     const Ptr<Object_08A4CDD8> record = word(game, 0x08CF68E8u);  // s0, the delay slot of the first jal
     const float scale = func_089A8BF4(game, object);  // f20
-    func_08A4D57C(game, record, self->f30.f0[0u]);
+    func_08A4D57C(game, record, self->f30);
     record->f20 = self->fBC;
     record->f24 = self->fC0;
     record->f5C = self->f48;  // the delay slot of the jal
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 secon
 // Without room: size = (end - begin) >> 2 (0x3FFFFFFF calls func_08B5ADDC(D_08CB2DA0)), bytes = 4 for an empty vector, size * 8 otherwise (-4 when the doubling overflowed), block = func_08A5BC20(bytes, 4), e = func_08C30A6C(begin, position, block, sp + 3), a non-null e gets func_08B88F44(e, value), last = func_08C30A6C(position, end, e + 4, sp + 2),
 // func_08C309E8(begin, end, sp + 1) destroys the old elements, the old block is freed with func_08A5BC54(begin, ((capacity - begin) >> 2) * 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end != word(rt, vector + 8u))`; `if (end != 0u) (void)call_set(rt, ctx, 0x08B88F44u, {end, end - 4u});`; `if (signed_of(moved) > 0)`; `for (u32 done = 0u; done != moved; ++done)`; `if (size == 0x3FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CB2DA0u});`; `bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;`; `if (e != 0u) (void)call_set(rt, ctx, 0x08B88F44u, {e, value});`
-GT_FUNCTION(0x08C30AD0u, func_08C30AD0, Void, (Game &game, Ptr<Object_08C30AD0> vector, Ptr<Object_08808608> position, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08C30AD0u, func_08C30AD0, Void, (Game &game, Ptr<Object_08C30AD0> vector, Ptr<u32> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
     const u32 end = vector->f4;
     if (end != vector->f8) {

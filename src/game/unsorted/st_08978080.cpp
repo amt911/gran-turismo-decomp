@@ -200,7 +200,7 @@ GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<Object_0897D76C> 
 GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<Object_0897E2E0> owner)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, 0x08CF4100u);
-    func_08B88F44(game, frame.at(4u), owner->f1E0.f0[1u] + 8u);
+    func_08B88F44(game, frame.at(4u), owner->f1E4 + 8u);
     func_08B85EB8(game, self, word(game, frame.at(4u)), frame.at(1u));
     const u32 data = word(game, frame.at(4u));
     const u32 representation = data - 0xCu;
@@ -216,15 +216,15 @@ GT_FUNCTION(0x08985EE8u, func_08985EE8, Word, (Game &game, Ptr<Object_08970758_1
     GT_FRAME(0x10u);
     func_089ECAE0(game, pointer_cast<Object_089EC798>(self), a1);
     self->f0 = 0x08CCE1A8u;
-    self->f30.f0[0u] = 0x08D74FDCu;
-    self->f30.f0[1u] = 0u;
+    self->f30 = 0x08D74FDCu;
+    self->f34 = 0u;
     return 0x08CCE1A8u;
 }
 
 // Destructor of a0: releases the string at +0x30 unless it is the shared empty one, then 0x089ECC78 and 0x08B64654.
 GT_FUNCTION(0x08986058u, func_08986058, Void, (Game &game, Ptr<Object_08970758_1> self)) {
     GT_FRAME(0x20u);
-    const u32 data = self->f30.f0[0u];
+    const u32 data = self->f30;
     const u32 representation = data - 0xCu;
     self->f0 = 0x08CCE1A8u;
     if (representation != 0x08D74FD0u) {

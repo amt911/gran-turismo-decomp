@@ -132,8 +132,8 @@ GT_FUNCTION(0x08A5BAD8u, gt_core_holder_reset, Word, (Game &game, Ptr<Object_08A
 }
 
 // holder_destroy(holder *h): releases the held object, if any (the word itself is left as is).
-GT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, Ptr<Object_08808608> holder)) {
-    const Ptr<Object_0881B068> object = holder->f0[0u];
+GT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, Ptr<u32> holder)) {
+    const Ptr<Object_0881B068> object = *holder;
     if (object != 0u) return gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
     return object;
 }

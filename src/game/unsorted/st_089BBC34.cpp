@@ -121,13 +121,13 @@ GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 sou
 // a3 and t0. A 0x780 wide screen at least 0x438 high uses a fixed placement; otherwise the picture is scaled and centred.
 GT_FUNCTION(0x089BEA78u, func_089BEA78, Void, (Game &game, Ptr<Object_089BE884> object, Ptr<float> out_x, Ptr<float> out_y, Ptr<float> out_width, Ptr<float> out_height)) {
     GT_FRAME(0x40u);
-    const u32 display = object->f22C.f30.f8;
+    const u32 display = object->f22C.f38;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     if (display == 0u) gt_core_null_object_check(game);
     call_virtual(game, display, 0x74u, {display, frame.at(0u), frame.at(4u)});
     func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, frame.at(8u), frame.at(0xCu));
-    const float x_scale = static_cast<float>(signed_of(object->f22C.f4.f0[1u]));
+    const float x_scale = static_cast<float>(signed_of(object->f22C.f8));
     const float y_scale = static_cast<float>(signed_of(func_08A197F0(game, address_of(object->f22C))));
     const u32 width = word(game, frame.at(0u));
     if (width == 0x780u) {

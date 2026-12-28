@@ -81,7 +81,7 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> 
     Ptr<u32> destination = 0u;
     for (u32 row = 0u; row < 3u; ++row) {
         for (u32 column = 0u; column < 3u; ++column) {
-            destination = self->f4.f8 + row * 4u + column * 0xCu;
+            destination = self->fC + row * 4u + column * 0xCu;
             *destination = word(game, values + (row * 3u + column) * 4u);
         }
     }
@@ -106,7 +106,7 @@ GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> 
     u32 result = 0u;
     func_089C843C(game, self);
     if (func_089C9CE4(game, frame.at(8u), pointer_cast<Object_089C9CE4_1>(holder)) != 0u) {
-        const Ptr<Object_08808D54> owner = self->f30.f8.f0[1u];
+        const Ptr<Object_08808D54> owner = self->f30.fC;
         if (owner == 0u) gt_core_null_object_check(game);
         func_08A7CE50(game, owner, pointer_cast<Object_08A7CE50_1>(holder));
         func_089B47EC(game, target(), frame.at(8u));

@@ -26,13 +26,13 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08978000u, func_08978000, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08978000u, func_08978000, Void, (Game &game, Ptr<u32> out, u32 source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_08977F54(game, out, source);
 }
 
 // 0x08978040: the 0x08CF6ED8 selection, then the assign tail.
-GT_FUNCTION(0x08978040u, func_08978040, Word, (Game &game, Ptr<Object_08808608> self, u32 handle)) {
+GT_FUNCTION(0x08978040u, func_08978040, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);
@@ -450,7 +450,7 @@ GT_FUNCTION(0x0897B5C0u, func_0897B5C0, Word, (Game &game, Ptr<Object_089771F4> 
     u32 result = 0u;
     if (sentinel->f0 != sentinel) {
         Ptr<Object_089FD5AC> node = sentinel->f4;
-        if (out != node + 8u) (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), node->f8.f0[0u]);
+        if (out != node + 8u) (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), node->f8);
         {
             Ptr<Object_089FD5AC> node = sentinel->f4;
             (void)func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
@@ -462,7 +462,7 @@ GT_FUNCTION(0x0897B5C0u, func_0897B5C0, Word, (Game &game, Ptr<Object_089771F4> 
             Ptr<Object_0897B5C0_object> object = out->f0;
             if (object == 0u) (void)gt_core_null_object_check(game);
             node = sentinel->f4;
-            const u32 accepted = call_pointer(game, object->f0->f110, {object, node->f8.f0[0u], node}).v0;
+            const u32 accepted = call_pointer(game, object->f0->f110, {object, node->f8, node}).v0;
             if (accepted == 0u) break;
             {
                 Ptr<Object_089FD5AC> node = sentinel->f4;

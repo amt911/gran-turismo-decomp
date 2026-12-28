@@ -861,7 +861,7 @@ GT_FUNCTION(0x08BF39D4u, func_08BF39D4, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BF3A10u, func_08BF3A10, Void, (Game &game, Ptr<Object_089880D8> self)) {
-    const u32 text = self->f4.f0[0u];
+    const u32 text = self->f4;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->f0 = 0x08CCD990u;
@@ -875,7 +875,7 @@ GT_FUNCTION(0x08BF3A74u, func_08BF3A74, Void, (Game &game, Ptr<Object_089880D8> 
     GT_FRAME(0x20u);
     {
         const Ptr<Object_089880D8> self = a0;
-        const u32 characters = self->f4.f0[0u];
+        const u32 characters = self->f4;
         const u32 header = characters - 0xCu;
         self->f0 = 0x08CCD990u;
         if (header != 0x08D74FD0u) {

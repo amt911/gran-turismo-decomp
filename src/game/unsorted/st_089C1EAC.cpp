@@ -123,7 +123,7 @@ GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> 
 
 // (slot, name, record): resizes the slot's vector of 32-byte elements to one, copies the record into its first element
 // and inserts (name, slot) into the registry's tree.
-GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<Object_08808608> name, Ptr<Object_089FAFD4_2> record)) {
+GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> name, Ptr<Object_089FAFD4_2> record)) {
     GT_FRAME(0x90u);
     const u32 offset = slot * 12u;
     const Ptr<Object_089E8408_current> elements = Ptr<Object_08C0E874>(func_089F9BFC(game))->f0 + offset;

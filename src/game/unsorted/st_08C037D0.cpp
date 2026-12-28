@@ -126,31 +126,31 @@ GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> 
 
 // Heap sift of holders: in `array` of `length`, moves the hole at index `start` down to a leaf, taking the child the
 // comparator object (fifth argument, virtual +8) picks, then 0x08C2EA68 pushes a copy of `value` up from there.
-GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<Object_08808608> array, u32 start, u32 length, u32 value, Ptr<Object_08A997D0_1> comparator)) {
+GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<u32> array, u32 start, u32 length, u32 value, Ptr<Object_08A997D0_1> comparator)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), value);
     u32 hole = start;
     u32 right = start * 2u + 2u;
     while (signed_of(right) < signed_of(length)) {
         const u32 left = right - 1u;
-        Ptr<Object_08808608> child_slot = array + left * 4u;
-        const Ptr<Object_08808608> right_slot = array + right * 4u;
+        Ptr<u32> child_slot = array + left * 4u;
+        const Ptr<u32> right_slot = array + right * 4u;
         u32 child = right;
         if (call_virtual(game, comparator, 8u, {comparator, right_slot, child_slot}).v0 != 0u) {
             child = left;
         } else {
             child_slot = right_slot;
         }
-        const Ptr<Object_08808608> hole_slot = array + hole * 4u;
+        const Ptr<u32> hole_slot = array + hole * 4u;
         hole = child;
-        if (hole_slot != child_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), child_slot->f0[0u]);
+        if (hole_slot != child_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), *child_slot);
         right = child * 2u + 2u;
     }
     if (length == right) {
         const u32 left = right - 1u;
-        const Ptr<Object_08808608> left_slot = array + left * 4u;
-        const Ptr<Object_08808608> hole_slot = array + hole * 4u;
-        if (hole_slot != left_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), left_slot->f0[0u]);
+        const Ptr<u32> left_slot = array + left * 4u;
+        const Ptr<u32> hole_slot = array + hole * 4u;
+        if (hole_slot != left_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), *left_slot);
         hole = left;
     }
     func_08A76ABC(game, frame.at(0u), word(game, frame.at(0x10u)));
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C3
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool less = true;
     if (node != 0u) {
-        const u32 order = key->f0.f0[1u];
+        const u32 order = key->f4;
         while (true) {
             const Ptr<Object_08A5D460> node_order = node->f10.f4;
             if (order < node_order) {
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C3
             } else if (node_order < order) {
                 less = false;
             } else {
-                const Ptr<Object_08838DA8_1> key_string = key->f0.f0[0u];
+                const Ptr<Object_08838DA8_1> key_string = key->f0;
                 const u32 key_length = word(game, key_string - 0xCu);
                 put(game, frame.at(4u), key_length);
                 const u32 node_length = word(game, node->f10.f0 - 0xCu);
@@ -195,12 +195,12 @@ GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C3
     if (!insert) {
         if (less) node = func_08B5F174(game, parent);
         const Ptr<Object_08A5D460> node_order = node->f10.f4;
-        const u32 key_order = key->f0.f0[1u];
+        const u32 key_order = key->f4;
         if (node_order < key_order) {
             insert = true;
         } else if (!(key_order < node_order)) {
             const Ptr<Object_08838DA8_1> node_string = node->f10.f0;
-            const Ptr<Object_08838DA8_1> key_string = key->f0.f0[0u];
+            const Ptr<Object_08838DA8_1> key_string = key->f0;
             const u32 node_length = word(game, node_string - 0xCu);
             put(game, frame.at(0u), node_length);
             const u32 key_length = word(game, key_string - 0xCu);

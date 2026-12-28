@@ -137,7 +137,7 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
     Ptr<u8> destination_text = destination->f0;
     const u32 source_end = text + word(game, text - 0xCu);
     if (signed_of(word(game, destination_text - 4u)) >= 0) {
-        func_08B88FF8(game, pointer_cast<Object_08808608>(destination));
+        func_08B88FF8(game, pointer_cast<u32>(destination));
         destination_text = destination->f0;
     }
     gt_libc_memmove(game, destination_text, source_begin, source_end - source_begin);

@@ -84,9 +84,9 @@ GT_FUNCTION(0x089BB87Cu, func_089BB87C, Word, (Game &game, Ptr<Object_0896BA38> 
     self->f50 = 0u;
     self->f54 = 0u;
     func_08A696E4(game, address_of(self->f58));
-    self->f58.f0[1u] = 0u;
-    const u32 flags = self->f58.f8 & ~((1u << 10) - 1u);
-    self->f58.f8 = flags;
+    self->f5C = 0u;
+    const u32 flags = self->f60 & ~((1u << 10) - 1u);
+    self->f60 = flags;
     return flags;
 }
 
@@ -214,9 +214,9 @@ GT_FUNCTION(0x089BFB70u, func_089BFB70, Word, (Game &game, Ptr<Object_089BE884> 
     GT_FRAME(0x20u);
     func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
     gt_libc_page_heap_heap_lock(game, base);
-    if (self->f22C.f30.f8 == 0u) {
+    if (self->f22C.f38 == 0u) {
         func_089C5680(game, frame.at(0u), self + 0x22Cu);
-        const Ptr<Object_08808608> slot = self + 0x264u;
+        const Ptr<u32> slot = self + 0x264u;
         if (slot != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, frame.at(0u)));
         gt_core_holder_destroy(game, frame.at(0u));
     }

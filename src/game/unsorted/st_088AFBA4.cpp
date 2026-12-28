@@ -117,7 +117,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         }
     }
     release_block(game, word(game, frame.at(0x0Cu)));
-    const Ptr<Object_0880D054_2> frame_object = self->f48.f0->f4.f0[1u];
+    const Ptr<Object_0880D054_2> frame_object = self->f48.f0->f8;
     if (frame_object == 0u) {
         return 4u;
     }
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
     const u32 length = call_virtual(game, length_interface, 0x18u, {length_interface}).v0;
     gt_libc_memcpy(game, frame_object, position, length);
     const u32 base_position_interface = self->f38;
-    const Ptr<Object_0880D054_2> base = self->f48.f0->f4.f0[1u];
+    const Ptr<Object_0880D054_2> base = self->f48.f0->f8;
     const u32 base_position = call_virtual(game, base_position_interface, 0x18u, {base_position_interface}).v0;
     const u32 limit_interface = self->f38;
     const u32 limit = call_virtual(game, limit_interface, 0x24u, {limit_interface}).v0;

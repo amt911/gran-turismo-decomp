@@ -223,12 +223,12 @@ GT_FUNCTION(0x08C1568Cu, func_08C1568C, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Same lower-bound descent as 0x08B93E98 (see lower_bound_string).
-GT_FUNCTION(0x08C1B7ACu, func_08C1B7AC, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_ref)) {
+GT_FUNCTION(0x08C1B7ACu, func_08C1B7AC, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 
 // Same lower-bound descent as 0x08B93E98 (see lower_bound_string).
-GT_FUNCTION(0x08C1BAF8u, func_08C1BAF8, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_ref)) {
+GT_FUNCTION(0x08C1BAF8u, func_08C1BAF8, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_ref)) {
     return lower_bound_string(game, tree, key_ref);
 }
 

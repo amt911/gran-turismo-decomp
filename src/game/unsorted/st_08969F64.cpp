@@ -150,7 +150,7 @@ GT_FUNCTION(0x0896D72Cu, func_0896D72C, Void, (Game &game, Ptr<Object_08965B24> 
     object->f20 = remaining;
     if (0.0f < remaining) return;
 
-    const u32 handler = object->f24.f0[0u];
+    const u32 handler = object->f24;
     if (handler == 0u) return;
     const u32 argument_slot = frame.at(0u);
     const u32 boxed = frame.at(4u);

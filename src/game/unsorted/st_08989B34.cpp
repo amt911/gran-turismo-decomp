@@ -77,7 +77,7 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
     if (output != made) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(output), word(game, made));
     gt_core_holder_destroy(game, made);
 
-    const auto set_element = [&](u32 index, float value, Ptr<Object_08808608> slot) {
+    const auto set_element = [&](u32 index, float value, Ptr<u32> slot) {
         const Ptr<Object_0898B0E0_object> object = output->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 method = object->f0->f88;

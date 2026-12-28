@@ -417,7 +417,7 @@ GT_FUNCTION(0x08B8D7D0u, func_08B8D7D0, Void, (Game &game, u32 self, u32 a1)) {
     gt_core_holder_destroy(game, frame.at(0u));
 }
 
-GT_FUNCTION(0x08B8D810u, func_08B8D810, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, Ptr<Object_08808608> argument)) {
+GT_FUNCTION(0x08B8D810u, func_08B8D810, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, Ptr<u32> argument)) {
     GT_FRAME(0x30u);
     (void)func_08A69B3C(game, frame.at(8u), a1);
     (void)func_08A5DBE8(game, frame.at(0u), argument);

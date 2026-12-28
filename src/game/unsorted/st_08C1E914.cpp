@@ -137,9 +137,9 @@ GT_FUNCTION(0x08C23080u, func_08C23080, Word, (Game &game, Ptr<Object_08A616DC> 
 }
 
 // Inserts a copy of value at position in the vector {begin, end, capacity end} of 4-byte holders, doubling the storage when full.
-GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> vector, Ptr<Object_08808608> position, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> vector, Ptr<u32> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08808608> end = vector->f4;
+    Ptr<u32> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {
             func_08A6972C(game, end, end - 4u);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> 
         }
         vector->f4 = end + 4u;
         func_08A6972C(game, frame.at(4u), value);
-        const Ptr<Object_08808608> top = vector->f4;
+        const Ptr<u32> top = vector->f4;
         const s32 moves = signed_of(top - 8u - position) >> 2;
         u32 destination = top - 8u;
         for (s32 i = 0; i < moves; ++i) {
@@ -166,12 +166,12 @@ GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> 
     }
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 4u;
-    const Ptr<Object_08808608> storage = func_08A5BC20(game, bytes, 4u);
-    const Ptr<Object_08808608> slot = func_08C25298(game, vector->f0, position, storage);
+    const Ptr<u32> storage = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> slot = func_08C25298(game, vector->f0, position, storage);
     if (slot != 0u) func_08A6972C(game, slot, value);
-    const Ptr<Object_08808608> new_end = func_08C25298(game, position, vector->f4, slot + 4u);
+    const Ptr<u32> new_end = func_08C25298(game, position, vector->f4, slot + 4u);
     func_08C24F98(game, vector->f0, vector->f4);
-    const Ptr<Object_08808608> begin = vector->f0;
+    const Ptr<u32> begin = vector->f0;
     if (begin != 0u) func_08A5BC54(game, begin);
     vector->f8 = storage + bytes;
     vector->f4 = new_end;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08C267E8u, func_08C267E8, Word, (Game &game, Ptr<Object_08C267E8> 
 }
 
 // Like 08C267E8, with a third holder built from argument 4 that the second member takes; the result is converted and stored in out.
-GT_FUNCTION(0x08C268C0u, func_08C268C0, Word, (Game &game, Ptr<Object_08C268C0> self, u32 out, Ptr<Object_08C268C0_2> source, u32, Ptr<Object_08808608> input)) {
+GT_FUNCTION(0x08C268C0u, func_08C268C0, Word, (Game &game, Ptr<Object_08C268C0> self, u32 out, Ptr<Object_08C268C0_2> source, u32, Ptr<u32> input)) {
     GT_FRAME(0x30u);
     func_08A76ABC(game, frame.at(8u), input);
     const u32 encoded = self->f18;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08C268C0u, func_08C268C0, Word, (Game &game, Ptr<Object_08C268C0> 
 }
 
 // Runs the two chained pointers to member from *source, the second taking a holder built from argument 4; converts and stores in out.
-GT_FUNCTION(0x08C269C8u, func_08C269C8, Word, (Game &game, Ptr<Object_08C269C8> self, u32 out, Ptr<Object_08C269C8_2> source, u32, Ptr<Object_08808608> input)) {
+GT_FUNCTION(0x08C269C8u, func_08C269C8, Word, (Game &game, Ptr<Object_08C269C8> self, u32 out, Ptr<Object_08C269C8_2> source, u32, Ptr<u32> input)) {
     GT_FRAME(0x30u);
     func_08A76ABC(game, frame.at(4u), input);
     const u32 encoded = self->f18;
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08C286C4u, func_08C286C4, Void, (Game &game, Ptr<Object_08C28648> 
     if (leftmost == first && last == header) {
         func_08C28648(game, self, self->f4.f4);
         self->f4.fC = header;
-        self->f4.f10.f0[0u] = 0u;
+        self->f4.f10 = 0u;
         self->f4.f8 = header;
         self->f4.f4 = 0u;
         return;
@@ -290,8 +290,8 @@ GT_FUNCTION(0x08C286C4u, func_08C286C4, Void, (Game &game, Ptr<Object_08C28648> 
         gt_core_holder_destroy(game, erased + 0x14u);
         gt_core_holder_destroy(game, address_of(erased->f10));
         func_08A5BC54(game, erased);
-        const u32 count = self->f4.f10.f0[0u] - 1u;
-        self->f4.f10.f0[0u] = count;
+        const u32 count = self->f4.f10 - 1u;
+        self->f4.f10 = count;
         current = next;
     }
 }

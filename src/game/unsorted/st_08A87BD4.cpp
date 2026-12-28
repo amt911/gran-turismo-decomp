@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A88F54u, func_08A88F54, Word, (Game &game, Ptr<Object_08A88C48> 
 // destroyed (0x08A5B9EC).
 GT_FUNCTION(0x08A8A464u, func_08A8A464, Word, (Game &game, Ptr<Object_08A8A1B0> self, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A8A464_child> child = self->f18.f0[0u];
+    const Ptr<Object_08A8A464_child> child = self->f18;
     if (child == 0u) gt_core_null_object_check(game);
     call_virtual(game, child, 0x70u, {frame.at(0u), child, self + 0x1Cu});
     if (out != frame.at(0u)) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A8A464u, func_08A8A464, Word, (Game &game, Ptr<Object_08A8A1B0> 
 // 0x08B71B30(first, second, 0, 0x3CB00000) runs and the result is 0 only when its answer is negative, else 1.
 GT_FUNCTION(0x08A8A9DCu, func_08A8A9DC, Word, (Game &game, Ptr<Object_08A8A838> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08808608> first = self->f18;
+    const Ptr<u32> first = self->f18;
     const u32 second = self->f1C;
     const s32 first_answer = static_cast<s32>(func_08B71C58(game, first, second, 0u, 0xBCB00000u));
     u32 answer = 1u;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A8A9DCu, func_08A8A9DC, Word, (Game &game, Ptr<Object_08A8A838> 
 
 // Allocates a 0x20-byte block (0x08A5BC20(0x20, 4)), fills it with 0x08A8A888(block, a2, a3), and passes self and a
 // frame slot holding the block to 0x08A76AB4.
-GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<Object_08808608> self, u32, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<u32> self, u32, u32 arg2, u32 arg3)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A8A838> block = func_08A5BC20(game, 0x20u, 4u);
     func_08A8A888(game, block, 4u, arg2, arg3);
@@ -137,9 +137,9 @@ GT_FUNCTION(0x08A8C104u, func_08A8C104, Word, (Game &game, Ptr<Object_08A8C104> 
     GT_FRAME(0x10u);
     const Ptr<Object_08A8C104_node> node = out->f0;
     if (node == 0u) gt_core_null_object_check(game);
-    const u32 value = self->f74.f0[1u];
+    const u32 value = self->f78;
     result = func_08B855E0(game, address_of(node->f10), address_of(self->f74));
-    node->f10.f0[1u] = value;
+    node->f14 = value;
     return result;
 }
 

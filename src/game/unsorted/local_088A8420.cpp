@@ -51,7 +51,7 @@ GT_FUNCTION(0x088A8420u, func_088A8420, Word, (Game &game, Ptr<Object_088A8420> 
 
 // Releases the string at +0x78, sets the vtables +0 and +0x38, then calls func_08A101F8(self).
 GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> self)) {
-    const u32 text = self->f78.f0[0u];
+    const u32 text = self->f78;
     self->f0 = 0x08CBCDE0u;
     self->f38 = 0x08CBCFCCu;
     GT_FRAME(0x20u);

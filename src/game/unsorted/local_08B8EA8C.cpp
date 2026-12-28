@@ -538,7 +538,7 @@ GT_FUNCTION(0x08C2C928u, func_08C2C928, Word, (Game &game, u32 self, u32 object,
     return ptmf_tail_arg_u32(game, self, object, extra);
 }
 
-GT_FUNCTION(0x08C2FA50u, func_08C2FA50, Word, (Game &game, u32 tree, Ptr<Object_08808608> key_slot)) {
+GT_FUNCTION(0x08C2FA50u, func_08C2FA50, Word, (Game &game, u32 tree, Ptr<u32> key_slot)) {
     return tree_find(game, tree, key_slot);
 }
 

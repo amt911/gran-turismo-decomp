@@ -178,7 +178,7 @@ GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 a1)) 
 }
 
 // Inserts the shared value at a2 before position a1 in the vector a0 (begin, end, capacity) of 4-byte holders.
-GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> vector, u32 position, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> vector, u32 position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
     u32 end = vector->f4;
     const u32 capacity = vector->f8;
@@ -211,12 +211,12 @@ GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> 
         const u32 doubled = count << 1;
         bytes = doubled < count ? 0xFFFFFFFCu : doubled * 4u;
     }
-    const Ptr<Object_08808608> storage = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> storage = func_08A5BC20(game, bytes, 4u);
     const Ptr<Object_08C1ABE0_slot> slot = func_08C1AB7C(game, vector->f0, position, storage);
     if (slot != 0u) func_08A40C24(game, slot, value);
     const u32 new_end = func_08C1AB7C(game, position, vector->f4, address_of(slot->f4));
     func_08C1AB38(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<Object_08808608> old_begin = vector->f0;
+    const Ptr<u32> old_begin = vector->f0;
     if (old_begin != 0u) func_08A5BC54(game, old_begin);
     vector->f8 = storage + bytes;
     vector->f4 = new_end;
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08C1D980u, func_08C1D980, Word, (Game &game, Ptr<Object_08C153C8> 
 // as the second element of a new pair whose first is the index); increments and returns the index.
 GT_FUNCTION(0x08C1E634u, func_08C1E634, Word, (Game &game, Ptr<Object_08C1E594> self)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08808608> result = address_of(self->f4);
+    const Ptr<u32> result = address_of(self->f4);
     if (u8_at(game, self + 0xCu) != 0u) {
         const u32 pair = frame.at(0xCu);
         func_08A98C1C(game, pair, 2u);
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08C1E634u, func_08C1E634, Word, (Game &game, Ptr<Object_08C1E594> 
         if (first_slot != number) gt_core_holder_reset(game, first_slot, word(game, number));
         gt_core_holder_destroy(game, number);
         const Ptr<Object_08C1E634_elements> elements = word(game, pair);
-        const Ptr<Object_08C1E594_object> object = self->f4.f0[1u];
+        const Ptr<Object_08C1E594_object> object = self->f8;
         const u32 second_slot = elements->f14 + 4u;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08C1E594_table> table = object->f0;
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08C1E634u, func_08C1E634, Word, (Game &game, Ptr<Object_08C1E594> 
         if (result != pair) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(result), word(game, pair));
         gt_core_holder_destroy(game, pair);
     } else {
-        const Ptr<Object_08C1E594_object> object = self->f4.f0[1u];
+        const Ptr<Object_08C1E594_object> object = self->f8;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = frame.at(0u);
         call_virtual(game, object, 0x84u, {value, object, word(game, self + 0x10u)});

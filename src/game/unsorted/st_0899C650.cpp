@@ -82,7 +82,7 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<Object_0899D044> 
     func_08A34DA8(game, head, 0x08CA4A14u);
     gt_core_holder_destroy(game, cursor);
     owner->f13C = (owner->f13C | 8u) & ~0x10u;
-    if (owner->f160.f0[0u] != 0u) {
+    if (owner->f160 != 0u) {
         const u32 first = frame.at(0x10u);
         const u32 second = frame.at(0x14u);
         const u32 temporary = frame.at(4u);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<Object_0899D044> 
         func_08A76AAC(game, temporary, frame.at(0u));
         if (second != temporary) gt_core_holder_reset(game, second, word(game, frame.at(4u)));
         gt_core_holder_destroy(game, temporary);
-        const u32 target = owner->f160.f0[0u];
+        const u32 target = owner->f160;
         if (target == 0u) gt_core_null_object_check(game);
         call_virtual(game, target, 0xCCu, {target, first, 1u, second});
         gt_core_holder_destroy(game, second);

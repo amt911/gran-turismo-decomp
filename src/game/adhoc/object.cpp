@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A7758Cu, Object_getObjectAttribute, Void, (Game &game, u32 out, 
 }
 
 // self.setObjectAttribute(name, value), with exactly two arguments.
-GT_FUNCTION(0x08A7788Cu, Object_setObjectAttribute, Void, (Game &game, u32, Ptr<Object_08808608> self_holder, u32 argc, Ptr<Object_08A7788C_3> argv)) {
+GT_FUNCTION(0x08A7788Cu, Object_setObjectAttribute, Void, (Game &game, u32, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A7788C_3> argv)) {
     GT_FRAME(0x30u);
     if (argc != 2u) return;
     const u32 symbol = frame.at(0x0u);

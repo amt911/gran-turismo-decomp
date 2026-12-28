@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AB4698u, func_08AB4698, Void, (Game &game, Ptr<Object_08AB3D8C> 
 
 // Builds a 0x28-byte node from the text 0x08C902BC (0x08AB481C fills it), attaches it to `self` with 0x08A76AB4, then
 // releases the temporary text; v0 is 0x08D74FD0 or the text release's last call.
-GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08AB4864u, func_08AB4864, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
     func_08B85EB8(game, name_slot, 0x08C902BCu, frame.at(1u));

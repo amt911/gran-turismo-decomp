@@ -33,8 +33,8 @@ GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> 
     self->f38.f0 = 0x08CBC26Cu;
     func_08984824(game, self + 0xF0u);
     func_089CC6C0(game, address_of(self->f1E0));
-    self->f1F4.f0[0u] = 0x08D74FDCu;
-    self->f1E0.f0[1u] = 0u;
+    self->f1F4 = 0x08D74FDCu;
+    self->f1E4 = 0u;
     put8(game, self + 0x1E8u, 0u);
     put8(game, self + 0x1E9u, 0u);
     put8(game, self + 0x1EAu, 0u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0898E2F4u, func_0898E2F4, Void, (Game &game, u32, u32 a1, u32 coun
 
 // Constructor of an object (a0 = self): builds the callback list in the frame, allocates a 0x38-byte object and
 // attaches it to self, then registers five (name, callback) pairs on self's holder; returns self.
-GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     func_08A69B3C(game, frame.at(0x0u), 0x08CA3F0Cu);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<Object_08808608> 
                                      {0x08CA3F2Cu, 0x08A11E18u}, {0x08CA3F34u, 0x08A11E20u},
                                      {0x08CA3F44u, 0x08A11E28u}};
     for (const Pair &pair : pairs) {
-        const Ptr<Object_08A8220C> holder = self->f0[0u];
+        const Ptr<Object_08A8220C> holder = *self;
         if (holder == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(holder), pair.name, pair.callback);
     }

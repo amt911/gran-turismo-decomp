@@ -65,8 +65,8 @@ GT_FUNCTION(0x08A907C0u, func_08A907C0, Word, (Game &game)) {
 
 // Assigns the pointer held at self+0x14 to the holder `destination`, unless that is the same holder.
 GT_FUNCTION(0x08A91914u, func_08A91914, Word, (Game &game, Ptr<Object_08A91914> self, u32 destination)) {
-    const Ptr<Object_08808608> source = address_of(self->f14);
-    if (source != destination) return gt_core_holder_reset(game, destination, source->f0[0u]);
+    const Ptr<u32> source = address_of(self->f14);
+    if (source != destination) return gt_core_holder_reset(game, destination, *source);
     return source;
 }
 

@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A9A704u, func_08A9A704, Word, (Game &game, Ptr<Object_08A987EC> 
     }
     func_08AABA8C(game, text, kLiteralClose);
     func_08AABA8C(game, text, kLiteralEnd);
-    const Ptr<Object_08808608> whole = func_08AAB540(game, text);
+    const Ptr<u32> whole = func_08AAB540(game, text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(output), whole);
     release(game, text, scratch);
     return output;

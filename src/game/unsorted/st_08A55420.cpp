@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A55420u, func_08A55420, Word, (Game &game, Ptr<Object_08A55420> 
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x144 with (handler, self, arg1, arg2).
 GT_FUNCTION(0x08A565C0u, func_08A565C0, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
-    const Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+    const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5623C_table> vtable = object->f0;
     call_address(game, vtable->f144, {object, self, arg1, arg2});
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A565C0u, func_08A565C0, Void, (Game &game, Ptr<Object_08A54104_1
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x134 with (handler, self, arg1, arg2).
 GT_FUNCTION(0x08A5670Cu, func_08A5670C, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
-    const Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+    const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5623C_table> vtable = object->f0;
     return call_table(game, vtable, 0x134u, {object, self, arg1, arg2}).v0;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A5670Cu, func_08A5670C, Word, (Game &game, Ptr<Object_08A54104_1
 // `slot` (vtable+0x5C), passes it to 0x08A566A8 and releases it; returns 1 if 0x08A566A8 answered non-zero, else 0.
 GT_FUNCTION(0x08A56DDCu, func_08A56DDC, Word, (Game &game, Ptr<Object_08A54104_1> object, Ptr<Object_08A56DDC_1> slot)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A56358_result> handler = object->f14.f0[0u];
+    const Ptr<Object_08A56358_result> handler = object->f14;
     if (handler == 0u) gt_core_null_object_check(game);
     const u32 probe = call_virtual(game, handler, 0x164u, {handler}).v0;
     if (probe == 0u) {
@@ -140,13 +140,13 @@ GT_FUNCTION(0x08A57548u, func_08A57548, Float, (Game &game, Ptr<Object_08A54104_
 
 // (self, first, second, third): runs 0x08A76ACC(self), sets self's vtable to 0x08CB7730, stores first and second through
 // 0x08A52A98 at self+0x14 and 0x08A56010 at self+0x18, and third at self+0x1C.
-GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08808608> first, u32 second, u32 third)) {
+GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CB7730u;
     func_08A52A98(game, address_of(self->f14), first);
     func_08A56010(game, self + 0x18u, second);
-    self->f14.f8 = third;
+    self->f1C = third;
 }
 
 // (self, -, mode, extra): returns 2; when mode is 2, fetches a handle with 0x08A57854, calls the object at word(extra)'s

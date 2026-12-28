@@ -49,7 +49,7 @@ GT_FUNCTION(0x08987F4Cu, func_08987F4C, Void, (Game &game, Ptr<Object_08987F4C> 
     const u32 found = func_08987A74(game, lookup, frame.at(0x14u));
     if (found == 0x101u) {
         const Ptr<s8> entry = word(game, frame.at(0x14u));
-        const Ptr<u8> dst = self->f4.f8;
+        const Ptr<u8> dst = self->fC;
         const u32 value = func_08985D38(game, entry);
         *dst = value;
     }

@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
     Ptr<Object_08A61018_node> node = pointer_cast<Object_08A61018_node>(sentinel->f0);
     while (node != sentinel) {
         if (slot != node + 8u) {
-            gt_core_holder_reset(game, slot, node->f8.f0[0u]);
+            gt_core_holder_reset(game, slot, node->f8);
             node = pointer_cast<Object_08A61018_node>(sentinel->f0);
         }
         func_08B5C094(game, pointer_cast<Object_08B5C094>(node));

@@ -138,7 +138,7 @@ GT_FUNCTION(0x0898BDB4u, func_0898BDB4, Word, (Game &game, u32 destination, u32 
             result = frame.at(0u);
             adhoc_new_integer_object(game, result, 0xFFFFFFFFu);
         }
-        const Ptr<Object_0881B068> built = Ptr<Object_08808608>(result)->f0[0u];
+        const Ptr<Object_0881B068> built = word(game, result);
         if (destination != result) gt_core_holder_reset(game, destination, built);
         gt_core_holder_destroy(game, result);
     } else {
@@ -213,7 +213,7 @@ GT_FUNCTION(0x0898CC60u, func_0898CC60, Word, (Game &game, u32 destination, u32 
 // and +0x1BC, then destroys the part at +0xF0 and the base.
 GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> object)) {
     GT_FRAME(0x30u);
-    const u32 title = object->f1F4.f0[0u];
+    const u32 title = object->f1F4;
     object->f0 = 0x08CBC030u;
     object->f38.f0 = 0x08CBC26Cu;
     release_string_060(game.rt, game.ctx, title, frame.at(3u));

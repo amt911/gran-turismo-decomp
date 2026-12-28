@@ -143,8 +143,8 @@ GT_FUNCTION(0x089C4590u, func_089C4590, Void, (Game &game, Ptr<Object_08809BB0_1
     GT_FRAME(0x10u);
     func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->f0 = 0x08CCD190u;
-    self->f178.f8.f0[0u] = 0xFFFFFFFFu;
-    self->f178.f8.f0[1u] = 2u;
+    self->f178.f8 = 0xFFFFFFFFu;
+    self->f178.fC = 2u;
     func_08AFB4B4(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
     const float first_whole = static_cast<float>(gt::trunc_word(float_at(game, 0x08CDE760u)));

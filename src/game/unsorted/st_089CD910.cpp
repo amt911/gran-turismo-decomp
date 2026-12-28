@@ -74,9 +74,9 @@ static u32 construct_with_target_573(Game &game, u32 self, u32 a1, u32 target, u
 GT_FUNCTION(0x089CD910u, func_089CD910, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const bool flag_clear = object->fF0.f30.f0[0u] == 0u;
+    const bool flag_clear = object->fF0.f30 == 0u;
     func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag_clear ? out : 0u, flag_clear ? 0u : out);
-    const float offset = float_of(object->fF0.f30.f0[1u]);
+    const float offset = float_of(object->fF0.f34);
     return float_at(game, out) + offset * -2.0f;
 }
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089CD910u, func_089CD910, Float, (Game &game, Ptr<Object_0896E9F4_
 GT_FUNCTION(0x089CD978u, func_089CD978, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const u32 flag = object->fF0.f30.f0[0u];
+    const u32 flag = object->fF0.f30;
     func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag != 0u ? out : 0u, flag != 0u ? 0u : out);
     return float_at(game, out);
 }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089CD978u, func_089CD978, Float, (Game &game, Ptr<Object_0896E9F4_
 GT_FUNCTION(0x089CD9C0u, func_089CD9C0, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const u32 flag = self->fF0.f30.f0[0u];
+    const u32 flag = self->fF0.f30;
     const Ptr<Object_08808D54> object = self->fF0.f98;
     if (object == 0u) gt_core_null_object_check(game);
     func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag == 0u ? out : 0u, flag == 0u ? 0u : out);

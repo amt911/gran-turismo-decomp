@@ -642,7 +642,7 @@ GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<Object_0880E024_1
         at->f0[1u] = 0u;
         at->f8[0u] = 0u;
     }
-    self->f134.f0[0u] = 0x08D74FDCu;
+    self->f134 = 0x08D74FDCu;
     func_089E4BB8(game, self + 0x138u);
     func_089E4BB8(game, self + 0x13Cu);
     // ins v0, zero, 2, 11: clear bits 2..12 of the word at +0x140, after or-ing 3 into it.

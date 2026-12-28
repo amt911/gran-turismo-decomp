@@ -216,11 +216,11 @@ GT_FUNCTION(0x08817DD0u, func_08817DD0, Word, (Game &game, Ptr<Object_08817DD0> 
     return base + slot * 148u + 0x10u;
 }
 
-GT_FUNCTION(0x08817E24u, func_08817E24, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08817E24u, func_08817E24, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08817E2Cu, func_08817E2C, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08817E2Cu, func_08817E2C, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08817E44u, func_08817E44, Word, (Game &game, Ptr<Object_08817A5C> 
     return self;
 }
 
-GT_FUNCTION(0x08817F20u, func_08817F20, Word, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08817F20_1> source)) {
+GT_FUNCTION(0x08817F20u, func_08817F20, Word, (Game &game, Ptr<u32> out, Ptr<Object_08817F20_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08817F20u, func_08817F20, Word, (Game &game, Ptr<Object_08808608> 
     return holds;
 }
 
-GT_FUNCTION(0x08817FCCu, func_08817FCC, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08817FCCu, func_08817FCC, Void, (Game &game, Ptr<u32> out, u32 source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_08817F20(game, out, source);
 }

@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AA1F40u, func_08AA1F40, Void, (Game &game, Ptr<Object_08A71B00> 
     u32 body = text->f0;
     const u32 method = stream->f0->f110;
     if (signed_of(word(game, body - 4u)) >= 0) {
-        func_08B88FF8(game, pointer_cast<Object_08808608>(text));
+        func_08B88FF8(game, pointer_cast<u32>(text));
         body = text->f0;
     }
     frame.close();
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08AA2D10u, func_08AA2D10, Word, (Game &game, u32 self, u32 a1)) {
 // Builds a callback list in a stack record, allocates a 0x38-byte object (0x08A5BC20) into slot 4, stores it
 // into self (0x08A76AB4), frees the record, then registers 18 name/callback pairs and a final 0x08C307DC
 // entry on *self; returns self.
-GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<u32> self)) {
     struct Handler {
         u32 name;
         u32 function;
@@ -148,11 +148,11 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<Object_08808608> 
         {0x08CB2C40u, 0x08AA3E4Cu}, {0x08CB2C48u, 0x08AA3EC8u},
     };
     for (const Handler &handler : handlers) {
-        const Ptr<Object_08A8220C> target = self->f0[0u];
+        const Ptr<Object_08A8220C> target = *self;
         if (target == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(target), handler.name, handler.function);
     }
-    const Ptr<Object_08A8220C> target = self->f0[0u];
+    const Ptr<Object_08A8220C> target = *self;
     if (target == 0u) gt_core_null_object_check(game);
     func_08C307DC(game, target, 0x08CB2C50u, 0x08AA30A0u);
 }

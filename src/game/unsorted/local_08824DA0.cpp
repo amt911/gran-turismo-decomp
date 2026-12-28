@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C2AD88u, func_08C2AD88, Void, (Game &game, u32 first, u32 last, 
 }
 
 // Destroys the holders in [first, last).
-GT_FUNCTION(0x08C3BB10u, func_08C3BB10, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08B859C4_1> last, u32)) {
+GT_FUNCTION(0x08C3BB10u, func_08C3BB10, Void, (Game &game, Ptr<u32> first, Ptr<Object_08B859C4_1> last, u32)) {
     destroy_holders(game, first, last);
 }
 

@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A74FB4u, func_08A74FB4, Word, (Game &game, Ptr<Object_08A74E6C> 
     const u32 name = func_08A5D454(game, source);
     const u32 after_name = func_08AABA8C(game, stream, name);
     func_08AABA8C(game, after_name, 0x08CB0D0Cu);
-    const Ptr<Object_08808608> characters = func_08AAB540(game, text);
+    const Ptr<u32> characters = func_08AAB540(game, text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(object), characters);
     release_string_098(game.rt, game.ctx, word(game, text), frame.at(0u));
     return object;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A777CCu, func_08A777CC, Word, (Game &game, u32 out, u32 key)) {
 
 // Looks `key` up in the object's cache (map at +0x10) and puts the cached value into the holder `result`. When there is
 // none, makes it from the object in `source` and stores it in the cache, creating the map and the entry as needed.
-GT_FUNCTION(0x08A79DD4u, func_08A79DD4, Word, (Game &game, Ptr<Object_08A79DD4> self, Ptr<Object_08A75410_1> result, Ptr<Object_08808608> key, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x08A79DD4u, func_08A79DD4, Word, (Game &game, Ptr<Object_08A79DD4> self, Ptr<Object_08A75410_1> result, Ptr<u32> key, Ptr<u32> source)) {
     u32 returned = 0u;
     GT_FRAME(0x40u);
     const Ptr<Object_089BA6E8_2> map = self->f10;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08A79DD4u, func_08A79DD4, Word, (Game &game, Ptr<Object_08A79DD4> 
     }
     const u32 found = result->f0;
     if (found != 0u) return found;
-    Ptr<Object_08838DA8_1> item = source->f0[0u];
+    Ptr<Object_08838DA8_1> item = *source;
     if (item == 0u) return found;
     if (self->f10 == 0u) {
         const Ptr<Object_089BA6E8_2> header = func_08A5BC20(game, 0x240u, 4u);
@@ -162,11 +162,11 @@ GT_FUNCTION(0x08A79DD4u, func_08A79DD4, Word, (Game &game, Ptr<Object_08A79DD4> 
         header->f4.f4 = 0u;
         header->f4.f8 = pointer_cast<Object_08B93AE8_result>(end_node);
         self->f10 = header;
-        item = source->f0[0u];
+        item = *source;
     }
     check_object_098(game.rt, game.ctx, item, 0x08CB0E38u);
     const u32 fills_result = call_virtual(game, item, 0xC8u, {item}).v0;
-    item = source->f0[0u];
+    item = *source;
     check_object_098(game.rt, game.ctx, item, 0x08CB0E38u);
     if (fills_result != 0u) {
         call_virtual(game, item, 0xCCu, {item, result, 0u, 0u});
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08A79DD4u, func_08A79DD4, Word, (Game &game, Ptr<Object_08A79DD4> 
     const Ptr<Object_089BA6E8_2> cache = self->f10;
     const Ptr<Object_08B5F174> hint = func_08C25AF4(game, cache, key);
     Ptr<Object_08B5F174> node = hint;
-    if (hint == cache + 4u || key->f0[0u] < hint->f10.f0) {
+    if (hint == cache + 4u || *key < hint->f10.f0) {
         const u32 empty = frame.at(0u);
         const u32 entry = frame.at(0x14u);
         const u32 entry_value = frame.at(0x18u);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A7B770u, func_08A7B770, Word, (Game &game, Ptr<Object_08A7B42C> 
         release_string_098(game.rt, game.ctx, word(game, member_text), frame.at(1u));
     }
     func_08AABA8C(game, text, 0x08CB12FCu);
-    const Ptr<Object_08808608> characters = func_08AAB540(game, text);
+    const Ptr<u32> characters = func_08AAB540(game, text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string_098(game.rt, game.ctx, word(game, text), frame.at(0u));
     return result;

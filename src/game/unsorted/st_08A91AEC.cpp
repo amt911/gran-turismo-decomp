@@ -19,7 +19,7 @@ using namespace structured;
 // then tail-jumps to its slot 0xD8 with a0 = the object.
 GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, Ptr<Object_08A93698> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0881B068> object = self->f1C.f0[0u];
+    const Ptr<Object_0881B068> object = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 target = word(game, object->f0[0u].f0 + 0xD8u);
     frame.close();

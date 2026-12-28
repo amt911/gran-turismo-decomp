@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A695F0u, func_08A695F0, Word, (Game &game)) {
 
 // Loads the field at +0x14 of the object, then the word at +4 of that field, and forwards it to 0x08B77BF4.
 GT_FUNCTION(0x08A695FCu, func_08A695FC, DoubleWord, (Game &game, Ptr<Object_08A695FC> a0)) {
-    const Ptr<Object_08A695FC_field> field = a0->f14.f0[0u];
+    const Ptr<Object_08A695FC_field> field = a0->f14;
     const Ptr<Object_08838DA8_1> inner = field->f4;
     return func_08B77BF4(game, pointer_cast<u8>(inner));
 }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A6B154u, func_08A6B154, Word, (Game &game)) {
 // Calls 0x08A9FB90(object->+0x14, frame_zero) with a zeroed stack word and returns its result.
 GT_FUNCTION(0x08A6C004u, func_08A6C004, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08838DA8_1> object = a0->f14.f0[0u];
+    const Ptr<Object_08838DA8_1> object = a0->f14;
     put(game, frame.at(0u), 0u);
     return func_08A9FB90(game, object, frame.at(0u));
 }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A6C004u, func_08A6C004, Word, (Game &game, Ptr<Object_08A6BF88> 
 // Calls 0x08A9FCD8(object->+0x14, frame_zero) with a zeroed stack word and returns its result.
 GT_FUNCTION(0x08A6C110u, func_08A6C110, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08838DA8_1> object = a0->f14.f0[0u];
+    const Ptr<Object_08838DA8_1> object = a0->f14;
     put(game, frame.at(0u), 0u);
     return func_08A9FCD8(game, object, frame.at(0u));
 }

@@ -347,7 +347,7 @@ GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> 
     func_08A69B3C(game, frame.at(0x10u), 0x08CA4410u);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), self + 0x180u, frame.at(0x10u));
     func_08A69D68(game, frame.at(0x10u));
-    const Ptr<Object_08808608> slot_target = self + 0x184u;
+    const Ptr<u32> slot_target = self + 0x184u;
     Ptr<Object_08998838_entry> entry = self->f90;
     while (entry != 0u) {
         const u32 kind = func_089D8374(game);
@@ -376,13 +376,13 @@ GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> 
         }
         entry = entry->f54;
     }
-    const Ptr<Object_0881B068> object = slot_target->f0[0u];
+    const Ptr<Object_0881B068> object = *slot_target;
     if (object != 0u) {
         call_virtual(game, object, 0x198u, {object});
-        const Ptr<Object_0881B068> holder = slot_target->f0[0u];
+        const Ptr<Object_0881B068> holder = *slot_target;
         checked(game, holder, 0x08CA43F8u);
-        const Ptr<Object_0881B068> again = holder == 0u ? Ptr<Object_0881B068>(slot_target->f0[0u]) : holder;
-        self->f180.f8 = bits(holder->f9C);
+        const Ptr<Object_0881B068> again = holder == 0u ? Ptr<Object_0881B068>(*slot_target) : holder;
+        self->f188 = bits(holder->f9C);
         checked(game, again, 0x08CA43F8u);
         call_virtual(game, again, 0x1B8u, {again});
     }
@@ -414,10 +414,10 @@ GT_FUNCTION(0x089C06C0u, func_089C06C0, Word, (Game &game, Ptr<Object_089BE884> 
         gt_core_holder_destroy(game, frame.at(object));
         release_string(game, frame.at(text), kEmptyString, kStringFree, frame.at(release_frame));
     };
-    const auto holder = [&]() { return checked(game, self->f22C.f30.f8, 0x08CA5EA4u); };
+    const auto holder = [&]() { return checked(game, self->f22C.f38, 0x08CA5EA4u); };
     gt_libc_page_heap_heap_lock(game, lock);
     do {
-        u32 object = self->f22C.f30.f8;
+        u32 object = self->f22C.f38;
         if (object == 0u) break;
         call_virtual_v1(game, object, 0x20u, {object});
         if (signed_of(word(game, self + 0x2A8u)) >= 0) {
@@ -451,7 +451,7 @@ GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> 
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
     put(game, frame.at(0x80u), self);
-    const u32 count = self->f4.f0[1u];
+    const u32 count = self->f8;
     if (signed_of(count) > 0) {
         const u32 bytes = count << 5;
         put(game, frame.at(0x18u), 0u);
@@ -477,7 +477,7 @@ GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> 
             put(game, frame.at(0x44u), 0x08CCD990u);
             release_string(game, frame.at(0x48u), kEmptyString, kStringFree, frame.at(5u));
         }
-        const Ptr<Object_089F9B34> holder = self->f4.f8;
+        const Ptr<Object_089F9B34> holder = self->fC;
         func_089FA398(game, frame.at(0x34u), frame.at(0x18u));
         func_089FB570(game, holder, frame.at(0x34u));
         func_089F9B74(game, frame.at(0x34u));
@@ -504,7 +504,7 @@ GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> 
     put(game, frame.at(0x18u), kEmptyString + 0xCu);
     func_08987A74(game, target, frame.at(0x18u));
     if (func_08987A74(game, target, frame.at(0x18u)) == 0x102u) {
-        const Ptr<Object_089F9B34> holder = self->f4.f8;
+        const Ptr<Object_089F9B34> holder = self->fC;
         func_089FB374(game, frame.at(0x24u), frame.at(0x18u));
         func_089FB570(game, holder, frame.at(0x24u));
         func_089F9B74(game, frame.at(0x24u));
@@ -523,9 +523,9 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
     if (signed_of(count) <= 0) return;
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
-    const auto target_of = [&](Ptr<Object_08808608> slot) {
+    const auto target_of = [&](Ptr<u32> slot) {
         func_08A40E90(game, slot, key);
-        return checked(game, slot->f0[0u], 0x08CADBFCu);
+        return checked(game, *slot, 0x08CADBFCu);
     };
     const auto fill_from_first = [&](u32 destination) {
         const u32 object = checked(game, args->f0, 0x08CADB98u);
@@ -670,7 +670,7 @@ GT_FUNCTION(0x08C227FCu, func_08C227FC, Word, (Game &game, u32, Ptr<Object_08A61
     constexpr u32 kEmptyString = 0x08D74FD0u;
     constexpr u32 kStringFree = 0x08B8542Cu;
     const u32 path = frame.at(0x10u);
-    const Ptr<Object_08808608> lookup = func_08A6158C(game, key);
+    const Ptr<u32> lookup = func_08A6158C(game, key);
     func_08A76ABC(game, frame.at(0xCu), lookup);
     const u32 source = checked(game, word(game, frame.at(0xCu)), 0x08CB0284u);
     call_virtual_v1(game, source, 0xCu, {path, source});

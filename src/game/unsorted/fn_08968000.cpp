@@ -123,7 +123,7 @@ GT_FUNCTION(0x08968660u, func_08968660, Float, (Game &game, Ptr<Object_08968660>
 
 // func_08968668(a, b, c) -> func_089B4754(r, a, c) when b's string is empty, else func_089B3688(r, b, c), for
 // r = func_089BD608(a, b, c); 0 without a or r.
-GT_FUNCTION(0x08968668u, func_08968668, Word, (Game &game, Ptr<Object_08968668> a, Ptr<Object_08808608> b, Ptr<Object_08808608> c)) {
+GT_FUNCTION(0x08968668u, func_08968668, Word, (Game &game, Ptr<Object_08968668> a, Ptr<u32> b, Ptr<u32> c)) {
     if (a == 0u) return 0u;
     u32 r;
     {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08968668u, func_08968668, Word, (Game &game, Ptr<Object_08968668> 
         r = func_089BD608(game, a);
     }
     if (r == 0u) return 0u;
-    if (word(game, b->f0[0u] - 12u) == 0u) return func_089B4754(game, r, a, c);
+    if (word(game, *b - 12u) == 0u) return func_089B4754(game, r, a, c);
     else return func_089B3688(game, r, b, pointer_cast<Object_089B3688_2>(c));
 }
 
@@ -405,7 +405,7 @@ GT_FUNCTION(0x08968F44u, func_08968F44, Word, (Game &game, Ptr<Object_08968F44> 
     return out;
 }
 
-GT_FUNCTION(0x08968F90u, func_08968F90, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08968F90u, func_08968F90, Word, (Game &game, Ptr<Object_08808D54> a0, Ptr<u32> a1)) {
     return func_08B855E0(game, address_of(a0->fCC), a1);
 }
 
@@ -426,19 +426,19 @@ GT_FUNCTION(0x08968FE4u, func_08968FE4, Word, (Game &game)) {
         object->f10 = 0u;
         object->f20 = 0.0f;
         (void)func_08A76AAC(game, object + 0x24u, kLookupTable);
-        object->f24.f0[1u] &= ~3u;
+        object->f28 &= ~3u;
     }
     return object;
 }
 
-GT_FUNCTION(0x08969160u, func_08969160, Void, (Game &game, Ptr<Object_08808608> a0)) {
+GT_FUNCTION(0x08969160u, func_08969160, Void, (Game &game, Ptr<u32> a0)) {
     constexpr u32 kLookupTable = 0x08CF6ED8u; func_089BAC44(game, a0, kLookupTable); }
 
 GT_FUNCTION(0x0896916Cu, func_0896916C, Word, (Game &game, u32 a0)) {
     return func_089BAC44(game, a0, 0x08CF6ED8u);
 }
 
-GT_FUNCTION(0x08969178u, func_08969178, Void, (Game &game, u32 a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08969178u, func_08969178, Void, (Game &game, u32 a0, Ptr<u32> a1)) {
     func_089BAC34(game, a0, a1);
 }
 
@@ -446,7 +446,7 @@ GT_FUNCTION(0x08969180u, func_08969180, Word, (Game &game, u32 a0, u32 a1)) {
     return func_089BAC34(game, a0, a1);
 }
 
-GT_FUNCTION(0x08969188u, func_08969188, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08969188u, func_08969188, Void, (Game &game, Ptr<u32> a0, u32 a1)) {
     func_089BAC44(game, a0, a1);
 }
 
@@ -567,7 +567,7 @@ GT_FUNCTION(0x0896A540u, func_0896A540, Word, (Game &game, Ptr<Object_08808D54> 
         func_08966040(game, pointer_cast<Object_08966040>(self), mode_arg);
     }
     if (func_08968C84(game, self) != 0u) {
-        if (self->fCC.f0[1u] == 0u) self->fCC.f0[1u] = func_08968FE4(game);
+        if (self->fD0 == 0u) self->fD0 = func_08968FE4(game);
     }
     func_0896A254(game, self, 0u);
     const u32 mode = func_08965BD4(game, self);
@@ -575,14 +575,14 @@ GT_FUNCTION(0x0896A540u, func_0896A540, Word, (Game &game, Ptr<Object_08808D54> 
     if (!scale && mode == 1u) scale = func_08965CE0(game, self) != 0u;
     if (scale) {
         func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, frame.at(0u), frame.at(4u));
-        if (self->fCC.f0[1u] != 0u) {
+        if (self->fD0 != 0u) {
             const auto divide = [&](u32 offset, u32 by) {
-                const Ptr<Object_08965B24> o = self->fCC.f0[1u];
+                const Ptr<Object_08965B24> o = self->fD0;
                 put_float(game, o + offset, float_at(game, o + offset) / float_at(game, frame.at(by)));
             };
-            u32 flags = word(game, self->fCC.f0[1u] + 0x28u);
+            u32 flags = word(game, self->fD0 + 0x28u);
             if ((flags & 1u) != 0u) {
-                put(game, self->fCC.f0[1u] + 0x28u, flags & ~1u);
+                put(game, self->fD0 + 0x28u, flags & ~1u);
                 if (0.0f < float_at(game, frame.at(0u))) {
                     divide(0u, 0u);
                     divide(8u, 0u);
@@ -591,10 +591,10 @@ GT_FUNCTION(0x0896A540u, func_0896A540, Word, (Game &game, Ptr<Object_08808D54> 
                     divide(4u, 4u);
                     divide(0xCu, 4u);
                 }
-                flags = word(game, self->fCC.f0[1u] + 0x28u);
+                flags = word(game, self->fD0 + 0x28u);
             }
             if ((flags & 2u) != 0u) {
-                put(game, self->fCC.f0[1u] + 0x28u, flags & ~2u);
+                put(game, self->fD0 + 0x28u, flags & ~2u);
                 if (0.0f < float_at(game, frame.at(0u))) {
                     divide(0x10u, 0u);
                     divide(0x18u, 0u);
@@ -639,7 +639,7 @@ GT_FUNCTION(0x0896A7B0u, func_0896A7B0, Void, (Game &game, Ptr<Object_08808D54> 
             self->fE4 = updated;
             (void)func_0896890C(game, self);
         }
-        if ((self->f58.f8 & 256u) != 0u) return;
+        if ((self->f60 & 256u) != 0u) return;
         (void)func_0896A4E0(game, self);
     }
     func_0896A254(game, self, 0u);
@@ -716,7 +716,7 @@ GT_FUNCTION(0x0896B0E4u, func_0896B0E4, Word, (Game &game, Ptr<Object_08808D54> 
         if (owner != 0u) {
             owner->f14C = x;
             (void)func_0896AD58(game, self);
-            if (const Ptr<Object_08965B24> object = self->fCC.f0[1u]; object != 0u) (void)func_08965B24(game, object, x, self);
+            if (const Ptr<Object_08965B24> object = self->fD0; object != 0u) (void)func_08965B24(game, object, x, self);
         }
     }
     answer = self->fE4 | 4u; result = answer;
@@ -881,8 +881,8 @@ GT_FUNCTION(0x0896BDF8u, func_0896BDF8, Void, (Game &game, Ptr<Object_0896BABC> 
     self->fD8 = 0.5f;
     self->fDC = -22.5f;
     self->fE0 = flags;
-    self->fA0.f0[1u] = std::bit_cast<u32>(0.5f);
-    self->fA0.f8 = std::bit_cast<u32>(0.5f);
+    self->fA4 = std::bit_cast<u32>(0.5f);
+    self->fA8 = std::bit_cast<u32>(0.5f);
     put(game, self + 172u, 0u);
     self->fB0 = 0u;
     self->fB4 = 1.0f;

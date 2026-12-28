@@ -85,9 +85,9 @@ GT_FUNCTION(0x08A978D4u, func_08A978D4, Word, (Game &game, u32, u32 a1, u32 mode
 
 // Tails into 0x08C2E514(begin = *(a0+0x14), begin + a1*4, end = *(a0+0x18)).
 GT_FUNCTION(0x08A99680u, func_08A99680, Void, (Game &game, Ptr<Object_08A99680> base, u32 index)) {
-    const Ptr<Object_08808608> begin = base->f14;
+    const Ptr<u32> begin = base->f14;
     const u32 end = base->f18;
-    func_08C2E514(game, begin, address_of(begin->f0[index]), end);
+    func_08C2E514(game, begin, address_of(begin[index]), end);
 }
 
 // a0 = an object: 0x08AA97D4(a0) initialises it; registers eleven (global string, vtable) entries in the map at

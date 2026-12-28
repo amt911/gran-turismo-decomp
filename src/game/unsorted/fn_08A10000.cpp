@@ -429,11 +429,11 @@ GT_FUNCTION(0x08A12000u, func_08A12000, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-GT_FUNCTION(0x08A1206Cu, func_08A1206C, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A1206Cu, func_08A1206C, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08A12074u, func_08A12074, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A12074u, func_08A12074, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
@@ -445,15 +445,15 @@ GT_FUNCTION(0x08A12084u, func_08A12084, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08A76AC4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08A1208Cu, func_08A1208C, Word, (Game &game, Ptr<Object_08808608> a0)) {
+GT_FUNCTION(0x08A1208Cu, func_08A1208C, Word, (Game &game, Ptr<u32> a0)) {
     return func_08A76AB4(game, a0, 0x08CF6ED8u);
 }
 
-GT_FUNCTION(0x08A12098u, func_08A12098, Word, (Game &game, Ptr<Object_08808608> a0)) {
+GT_FUNCTION(0x08A12098u, func_08A12098, Word, (Game &game, Ptr<u32> a0)) {
     return func_08A76AB4(game, a0, 0x08CF6ED8u);
 }
 
-GT_FUNCTION(0x08A120A4u, func_08A120A4, Word, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08A120A4_1> source)) {
+GT_FUNCTION(0x08A120A4u, func_08A120A4, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A120A4_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
@@ -477,7 +477,7 @@ GT_FUNCTION(0x08A120A4u, func_08A120A4, Word, (Game &game, Ptr<Object_08808608> 
     return holds;
 }
 
-GT_FUNCTION(0x08A122A0u, func_08A122A0, Word, (Game &game, Ptr<Object_08808608> self, u32 argument_value)) {
+GT_FUNCTION(0x08A122A0u, func_08A122A0, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);
@@ -974,7 +974,7 @@ GT_FUNCTION(0x08A1369Cu, func_08A1369C, Word, (Game &game, Ptr<Object_08A13604> 
 // state cleared, the descriptor +0x140 takes s (func_08A19AE4), func_08A12E88 when there is no layer
 // (+0x58), and the lock is signalled (func_08B28BE8).
 GT_FUNCTION(0x08A13784u, func_08A13784, Void, (Game &game, Ptr<Object_08A12AE0> self, Ptr<Object_08A13784_1> screen)) {
-    if (word(game, screen->f4.f0[0u] - 12u) == 0u) return;
+    if (word(game, screen->f4 - 12u) == 0u) return;
     {
         GT_FRAME(0x10u);
         (void)func_08B34888(game, address_of(self->f10));

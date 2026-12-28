@@ -114,7 +114,7 @@ GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, Ptr<Object_0896E9F4_1
 
 // Fills the holder a0 (returned) with the text held for the pair (a1, a2); if it stays empty and the flag a3 is set, builds
 // the text from a1 and passes it to 089CF330.
-GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
+GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
     constexpr u32 lock = 0x08CF5134u;
     GT_FRAME(0x30u);
     const u32 made = func_089CE09C(game, first, second);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<Object_08808608> 
         const Ptr<Object_089CF584_entry> entry = func_089CE1F4(game, first, second);
         if (object != entry + 0xCu) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), entry->fC);
         gt_libc_page_heap_heap_unlock(game, lock);
-        if (flag != 0u && object->f0[0u] == 0u) {
+        if (flag != 0u && *object == 0u) {
             const u32 source = frame.at(0x0u);
             func_089CD49C(game, source, first);
             const u32 node = word(game, source);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 a1, u32 
 
 // Property accessor on the object 089CD62C supplies. Mode (a2) 0: reads it into the holder a0. Mode 1: stores the value
 // built from a3. Other modes only answer 1.
-GT_FUNCTION(0x089D30D4u, func_089D30D4, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x089D30D4u, func_089D30D4, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     const u32 holder = frame.at(0x4u);
     if (mode == 0u) {

@@ -692,7 +692,7 @@ GT_FUNCTION(0x08A0EA3Cu, func_08A0EA3C, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-GT_FUNCTION(0x08A0EAA8u, func_08A0EAA8, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08A0EAA8_1> source)) {
+GT_FUNCTION(0x08A0EAA8u, func_08A0EAA8, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A0EAA8_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
@@ -713,11 +713,11 @@ GT_FUNCTION(0x08A0EAA8u, func_08A0EAA8, Void, (Game &game, Ptr<Object_08808608> 
     gt_core_holder_destroy(game, made);
 }
 
-GT_FUNCTION(0x08A0EB54u, func_08A0EB54, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A0EB54u, func_08A0EB54, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08A0EB5Cu, func_08A0EB5C, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A0EB5Cu, func_08A0EB5C, Void, (Game &game, Ptr<u32> a0, u32 a1)) {
     func_08A76AB4(game, a0, a1);
 }
 
@@ -729,17 +729,17 @@ GT_FUNCTION(0x08A0EB6Cu, func_08A0EB6C, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08A76AC4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08A0EB74u, func_08A0EB74, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A0EB74u, func_08A0EB74, Void, (Game &game, Ptr<u32> out, u32 source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_08A0EAA8(game, out, source);
 }
 
-GT_FUNCTION(0x08A0EBB4u, func_08A0EBB4, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A0EBB4u, func_08A0EBB4, Void, (Game &game, Ptr<u32> out, u32 source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_08A0EAA8(game, out, source);
 }
 
-GT_FUNCTION(0x08A0EE4Cu, func_08A0EE4C, Void, (Game &game, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08A0EE4Cu, func_08A0EE4C, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A0E888> object = func_08A5BC20(game, 0x20u, 0x4u);
     func_08A0E8D0(game, object);

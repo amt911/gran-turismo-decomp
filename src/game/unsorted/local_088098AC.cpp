@@ -22,7 +22,7 @@ GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game,
     const u32 second_slot = frame.at(8u);
     if (static_cast<s32>(count) <= 0) return;
     func_08A3A9D0(game, object_slot, source);
-    func_08A76ABC(game, first_slot, pointer_cast<Object_08808608>(pair));
+    func_08A76ABC(game, first_slot, pointer_cast<u32>(pair));
     func_08A76AA0(game, second_slot);
     if (static_cast<s32>(count) >= 2 && second_slot != pair + 4u) {
         gt_core_holder_reset(game, second_slot, pair->f4);

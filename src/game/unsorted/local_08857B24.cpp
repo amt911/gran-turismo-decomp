@@ -41,7 +41,7 @@ GT_FUNCTION(0x08857B24u, func_08857B24, Word, (Game &game, Ptr<Object_0881B068> 
     self->f0[0u].f0 = 0x08CBD238u;
     const Ptr<Object_0881AFA0_1> node = static_cast<u32>(func_08B62344(game, 8u));
     func_088A7B3C(game, node, argument_value, flag);
-    self->f0[1u].f0 = pointer_cast<Object_08808608>(node);
+    self->f0[1u].f0 = pointer_cast<u32>(node);
     (void)(result = singleton_once(game, 0x08D751E0u, 0x08D751E8u, 0x08CBF2D8u));
     self->f0[1u].f4 = 0x08D751E8u;
     return result;

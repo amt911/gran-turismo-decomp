@@ -308,10 +308,10 @@ GT_FUNCTION(0x08A54718u, func_08A54718, Void, (Game &game, Ptr<Object_08A530B8> 
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A54104_height> base = word(game, object + 0x10u);
         u32 key;
-        if (holder->f18.f0[1u] != 0u) {
-            key = holder->f18.f0[1u] + base;
+        if (holder->f1C != 0u) {
+            key = holder->f1C + base;
         } else {
-            const Ptr<Object_08A54718_table> table = holder->f18.f0[0u];
+            const Ptr<Object_08A54718_table> table = holder->f18;
             if (table == 0u) gt_core_null_object_check(game);
             key = table->fC + base;
         }

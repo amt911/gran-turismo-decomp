@@ -113,14 +113,14 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
         made = frame.at(0x4u);
         func_08A44D9C(game, made, found, detail_value, u8_at(game, kind));
     }
-    if (out != made) gt_core_holder_reset(game, out, Ptr<Object_08808608>(made)->f0[0u]);
+    if (out != made) gt_core_holder_reset(game, out, word(game, made));
     gt_core_holder_destroy(game, made);
     release_string_065(game.rt, game.ctx, word(game, text), frame.at(0x0u));
 }
 
 // When *a2 is set and the map at a0 + 0x16C passes the 0x08BF63A8 check: finds the string key a1 (inserting a default
 // record if missing) and assigns *a2 to the holder at +0x14 of the record.
-GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<Object_08808608> key, Ptr<Object_089A54A0_2> output)) {
+GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key, Ptr<Object_089A54A0_2> output)) {
     Ptr<Object_08B5F174> result = 0u;
     GT_FRAME(0x40u);
     const u32 wanted = output->f0;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
     Ptr<Object_08B5F174> record = func_08BF6308(game, map, key); result = record;
     bool insert = record == end;
     if (!insert) {
-        const Ptr<Object_08838DA8_1> text = key->f0[0u];
+        const Ptr<Object_08838DA8_1> text = *key;
         const u32 length = word(game, text - 0xCu);
         const Ptr<Object_08838DA8_1> record_text = record->f10.f0;
         const u32 record_length = word(game, record_text - 0xCu);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
         release_string_065(game.rt, game.ctx, word(game, entry), frame.at(0x0u));
         result = gt_core_holder_destroy(game, fallback);
     }
-    const Ptr<Object_08808608> target = record + 0x14u;
+    const Ptr<u32> target = record + 0x14u;
     if (output != target) return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), output->f0);
     return result;
 }
@@ -189,9 +189,9 @@ GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> 
     flags = with_bit_field(flags, 0u, 0u, 4u) | 0x10u;
     flags = with_bit_field(flags, 0u, 5u, 2u);
     put(game, object + 0x138u, flags);
-    object->f128.f8 = empty_text;
+    object->f130 = empty_text;
     const Ptr<Object_08BF5ADC> list = address_of(object->f13C);
-    object->f128.f0[1u] = empty_text;
+    object->f12C = empty_text;
     put(game, object + 0x134u, 0u);
     const u32 option = u8_at(game, 0x08CF38F0u);
     list->f0 = list;

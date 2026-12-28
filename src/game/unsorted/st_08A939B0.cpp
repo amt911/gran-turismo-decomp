@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A93CC8u, func_08A93CC8, Word, (Game &game, Ptr<Object_08A93698> 
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     call_slot(game, self, 0x11Cu, {self, other});
-    const Ptr<Object_08808608> member = address_of(self->f1C);
+    const Ptr<u32> member = address_of(self->f1C);
     if (member != other) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), other->f0);
     self->f14 = 0u;
     self->f18 = 1u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A983F0u, func_08A983F0, Void, (Game &game, u32 self, Ptr<Object_
         func_08A76AA0(game, self);
     } else {
         func_08A76ABC(game, frame.at(0u), range->f4 - 4u);
-        const Ptr<Object_08808608> last = range->f4 - 4u;
+        const Ptr<u32> last = range->f4 - 4u;
         range->f4 = last;
         gt_core_holder_destroy(game, last);
         func_08A76ABC(game, self, frame.at(0u));

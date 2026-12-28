@@ -64,7 +64,7 @@ GT_FUNCTION(0x089A361Cu, func_089A361C, Void, (Game &game, u32, Ptr<Object_0880B
 
 // Object (argument 0), result holder (argument 1), key (argument 2): looks the key up in the map at +0x154. When the entry holds a live
 // value, stores what 0x089FE2E0 makes of it in the holder and answers 1, else 0.
-GT_FUNCTION(0x089A41A8u, func_089A41A8, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<Object_08808608> result, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x089A41A8u, func_089A41A8, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> result, Ptr<u32> key)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089A41A8_entry> entry = func_08BF6204(game, address_of(self->f154), key);
     if (entry == self + 0x158u) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089A41A8u, func_089A41A8, Word, (Game &game, Ptr<Object_089A41A8> 
 }
 
 // Object (argument 0): answers whether 0x08BF63A8 on the container at +0x16C returns something other than the address at +0x170.
-GT_FUNCTION(0x089A4250u, func_089A4250, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x089A4250u, func_089A4250, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> a1)) {
     GT_FRAME(0x10u);
     const u32 found = func_08BF63A8(game, address_of(self->f16C), a1);
     return found != self + 0x170u ? 1u : 0u;

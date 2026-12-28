@@ -264,7 +264,7 @@ GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<Object_0884C52C> 
 
 // Builds the element at `out` (a0) from `arg2` (a2), `arg3` (a3) and `arg4` (t0): allocates 0x28 bytes (0x08A5BC20(0x28, 4)),
 // constructs it with 0x0884C590(object, 4, arg2, arg3, arg4) and assigns it through 0x08A76AB4(out, &object). v0 is that call's.
-GT_FUNCTION(0x0884CC18u, func_0884CC18, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_0884CC18_1>, u32 arg2, u32 arg3, u32 arg4)) {
+GT_FUNCTION(0x0884CC18u, func_0884CC18, Void, (Game &game, Ptr<u32> out, Ptr<Object_0884CC18_1>, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0884C52C> object = func_08A5BC20(game, 0x28u, 4u);
     func_0884C590(game, object, 4u, arg2, arg3, arg4);

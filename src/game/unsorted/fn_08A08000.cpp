@@ -541,7 +541,7 @@ GT_FUNCTION(0x08A09F84u, func_08A09F84, Void, (Game &game, Ptr<Object_089E1F4C> 
     put(game, self + 284u, other->fF0.f2C);
     flags = (flags & ~0xC0u) | (other->fF0.fB0 & 0xC0u);
     self->f1A0 = flags;
-    put(game, self + 288u, other->fF0.f30.f0[0u]);
+    put(game, self + 288u, other->fF0.f30);
     copy_block(304u);
     for (const u32 at : {336u, 340u, 344u}) put(game, self + at, word(game, other + at));
     copy_block(352u);

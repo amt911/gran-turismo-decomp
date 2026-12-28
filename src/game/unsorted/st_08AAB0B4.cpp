@@ -124,7 +124,7 @@ GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, Ptr<Object
     const u32 check = key->f14;
     const u32 stored_check = entry->f4;
     if (stored_check != check) return;
-    const u32 stored_owner = entry->f8.f0[0u];
+    const u32 stored_owner = entry->f8;
     if (owner != stored_owner) return;
     const u32 holder = entry + 0xCu;
     const u32 fresh = frame.at(0u);

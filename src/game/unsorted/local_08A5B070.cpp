@@ -18,7 +18,7 @@ u32 object_of(Game &game, u32 reference, u32 name) {
 
 } // namespace
 
-GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> source, Ptr<Object_08A5B070_1> destination, Ptr<Object_08808608> argument_value)) {
+GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> source, Ptr<Object_08A5B070_1> destination, Ptr<u32> argument_value)) {
     u32 result = 0u;
     constexpr u32 kArgumentName = 0x08CAFB14u;
     constexpr u32 kBufferName = 0x08CAFB04u;
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> 
     if (call_pointer(game, Ptr<Object_08A5B070_object>(object)->f0->f78, {object}).v0 != 0u) {
         object = object_of(game, argument_value, kArgumentName);
         const u32 length = call_pointer(game, Ptr<Object_08A5B070_object>(object)->f0->f7C, {object}).v0;
-        const u32 limit = source->f38.f0[1u];
+        const u32 limit = source->f3C;
         const u32 count = limit < length ? limit : length;
           // sltu v0, v1, v0 (movn leaves it)
         if (count == 0u) return limit < length ? 1u : 0u;
@@ -38,9 +38,9 @@ GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> 
             const Ptr<Object_08A5B070_holder> holder = object_of(game, source + 0x38u, kBufferName);
             const u32 stride = call_pointer(game, holder->f0->f120, {holder}).v0;
             const u32 offset = index * stride;
-            u32 data = destination->f18.f0[1u];
+            u32 data = destination->f1C;
             if (data == 0u) {
-                const Ptr<Object_08A5B070_reference> reference = destination->f18.f0[0u];
+                const Ptr<Object_08A5B070_reference> reference = destination->f18;
                 if (reference == 0u) gt_core_null_object_check(game);
                 data = reference->fC;
             }

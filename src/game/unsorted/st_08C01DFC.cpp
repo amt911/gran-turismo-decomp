@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C0632Cu, func_08C0632C, Word, (Game &game, u32 a0, Ptr<Object_08
     } else {
         next_function = entry->f1C;
     }
-    const Ptr<Object_08808608> value = call_pointer(game, next_function, {next_object, owner}).v0;
+    const Ptr<u32> value = call_pointer(game, next_function, {next_object, owner}).v0;
     func_08B88F44(game, result, value);
     return result;
 }
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> 
         next_function = entry->f1C;
     }
     const u32 next_object = owner + static_cast<u32>(signed_of(next_adjust) >> 1);
-    const Ptr<Object_08808608> value = call_address(game, next_function, {next_object, next_adjust, owner}).v0;
+    const Ptr<u32> value = call_address(game, next_function, {next_object, next_adjust, owner}).v0;
 
     const u32 text = frame.at(4u);
     const u32 name = frame.at(8u);

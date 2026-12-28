@@ -24,11 +24,11 @@ using namespace structured;
 GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<Object_088350E4> effect)) {
     GT_FRAME(0x20u);
     if ((effect->f60 & 0x40000u) == 0u) return 1u;
-    const Ptr<Object_0881B068> source = effect->f7C.f0[0u];
+    const Ptr<Object_0881B068> source = effect->f7C;
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F068> channel = func_088294D0(game, source);
     const u32 mode = u8_at(game, effect + 0x81u);
-    const float time = float_of(effect->f7C.f8);
+    const float time = float_of(effect->f84);
     func_0885F068(game, channel, mode, time);
     const float progress = func_0885F07C(game, channel);
     const Ptr<Object_08808D54> target = effect->f78;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool goes_left = false;
     if (node != 0u) {
-        const u32 key_value = key->f0.f0[0u];
+        const u32 key_value = key->f0;
         for (;;) {
             goes_left = key_value < node->f10.f0;
             const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->f8.f0) : Ptr<Object_08B5F174>(node->fC.f0);
@@ -86,13 +86,13 @@ GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2
             node = child;
         }
         if (!goes_left) {
-            if (node->f10.f0 < key->f0.f0[0u]) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
+            if (node->f10.f0 < key->f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
             return finish(node, 0u);
         }
     }
     if (parent == tree->f4.f8.f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
     const Ptr<Object_08C2BC8C_previous> previous = func_08B5F174(game, parent);
-    if (previous->f10 < key->f0.f0[0u]) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
+    if (previous->f10 < key->f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
     return finish(previous, 0u);
 }
 

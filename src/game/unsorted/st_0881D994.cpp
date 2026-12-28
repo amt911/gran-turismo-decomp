@@ -61,7 +61,7 @@ using namespace st_0881D994;
 
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACA0 that holds a car id.
 // Returns the object.
-GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0881ACA0> base)) {
+GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACA0> base)) {
     GT_FRAME(0x40u);
     const u32 item = frame.at(0u);
     func_08A98A70(game, object);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<Object_08808608> 
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
         const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
-        const Ptr<Object_08A8220C> target = object->f0[0u];
+        const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
         func_0884CD28(game, item, 0u, code_low, code_high, entry->f2, record);
         push_holder_005(game.rt, game.ctx, target + 0x14u, item);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<Object_08808608> 
 
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACB0 that holds a car id.
 // Returns the object.
-GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0881ACB0> base)) {
+GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACB0> base)) {
     GT_FRAME(0x40u);
     const u32 item = frame.at(0u);
     func_08A98A70(game, object);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<Object_08808608> 
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
         const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
-        const Ptr<Object_08A8220C> target = object->f0[0u];
+        const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
         func_0884CD28(game, item, 0u, code_low, code_high, entry->f2, record);
         push_holder_005(game.rt, game.ctx, target + 0x14u, item);

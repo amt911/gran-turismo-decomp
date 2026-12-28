@@ -63,7 +63,7 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
     const u32 method = table->f14;
     const Ptr<Object_08838380_answer> answer = call_pointer(game, method, {object, query}).v0;
     const Ptr<Object_08838380_elements> elements = answer->f4;
-    func_08A813F4(game, pointer_cast<Object_08808608>(result_ref));
+    func_08A813F4(game, pointer_cast<u32>(result_ref));
     Ptr<Object_08838380_element> element = elements->f0;
     if (element == elements->f4) {
         return;

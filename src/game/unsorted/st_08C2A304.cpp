@@ -18,7 +18,7 @@ using namespace structured;
 
 // Copies 0x0C-byte records from first up to end into out: each is prepared by 0x08A6972C, its word +4 is copied and
 // 0x08A76ABC copies +8. Returns the output cursor; a zero destination skips the copy but still advances.
-GT_FUNCTION(0x08C2C46Cu, func_08C2C46C, Void, (Game &game, Ptr<Object_08808608> begin, Ptr<Object_08808608> end, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08C2C46Cu, func_08C2C46C, Void, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     u32 source = begin;
     u32 destination = out;

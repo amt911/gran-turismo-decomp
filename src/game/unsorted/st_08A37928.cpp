@@ -84,14 +84,14 @@ GT_FUNCTION(0x08A37998u, func_08A37998, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
-GT_FUNCTION(0x08A37E90u, func_08A37E90, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A37E90u, func_08A37E90, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), func_08A37DD0(game, 0u));
     func_08A76AB4(game, self, frame.at(0u));
 }
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
-GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), func_08A37DD0(game, 0u));
     return func_08A76AB4(game, self, frame.at(0u));

@@ -149,7 +149,7 @@ GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target,
 
 // Mode (third argument) 0: formats the current value with 0x089CC8DC into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2EA8 with the current value.
-GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08808608> text)) {
+GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     const u32 built = frame.at(0x0u);
     const u32 source = frame.at(0x4u);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 
 
 // Mode (third argument) 0: formats the current value with 0x089CC908 into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2FB0 with the current value.
-GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08808608> text)) {
+GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     const u32 built = frame.at(0x0u);
     const u32 source = frame.at(0x4u);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> 
 // one) and runs the base destructor 0x08A101F8.
 GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<Object_089D83B8> object)) {
     GT_FRAME(0x20u);
-    const u32 data = object->f78.f0[0u];
+    const u32 data = object->f78;
     object->f0 = 0x08CBCDE0u;
     const u32 header = data - 0xCu;
     object->f38 = 0x08CBCFCCu;
@@ -266,10 +266,10 @@ GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<Object_0880E024_1
     const u32 force = a1 & 0xFFu;
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, 0x08CF5428u);
-    if (force != 0u || object->f134.f8 == 0u) {
-        const u32 text = object->f134.f0[0u];
+    if (force != 0u || object->f13C == 0u) {
+        const u32 text = object->f134;
         const u32 length = word(game, text - 0xCu);
-        const Ptr<Object_08808608> target = object + 0x13Cu;
+        const Ptr<u32> target = object + 0x13Cu;
         if (length != 0u) {
             const u32 built = frame.at(0x4u);
             const Ptr<Object_089A41A8> made = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(object));

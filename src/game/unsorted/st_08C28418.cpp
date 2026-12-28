@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_
 
 // Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
 // 0x08C2BD64 and returns the count.
-GT_FUNCTION(0x08C2BE98u, func_08C2BE98, Void, (Game &game, Ptr<Object_08C2B064> self, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08C2BE98u, func_08C2BE98, Void, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> key)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> first = func_08C2B064(game, self, key);
     const Ptr<Object_08B5F174> last = func_08C2B09C(game, self, key);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C2C2F0u, func_08C2C2F0, Void, (Game &game, u32 record, u32 count
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
         func_08A6972C(game, record, address_of(source->f0));
-        const u32 value = source->f0.f0[1u];
+        const u32 value = source->f4;
         put(game, record + 4u, value);
         func_08A76ABC(game, record + 8u, source + 8u);
     }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08C2C3F0u, func_08C2C3F0, Void, (Game &game, u32 record, u32 count
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
         func_08A6972C(game, record, address_of(source->f0));
-        const u32 value = source->f0.f0[1u];
+        const u32 value = source->f4;
         put(game, record + 4u, value);
         func_08A76ABC(game, record + 8u, source + 8u);
     }

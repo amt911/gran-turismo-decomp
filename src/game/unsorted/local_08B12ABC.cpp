@@ -98,12 +98,12 @@ GT_FUNCTION(0x08C1D1ACu, func_08C1D1AC, Word, (Game &game, Ptr<Object_089BA6E8_2
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C1D288u, func_08C1D288, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08808608> key_address)) {
+GT_FUNCTION(0x08C1D288u, func_08C1D288, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
     return tree_find(game, tree, key_address);
 }
 
 // The node of `tree` with the key at `key_address`, or the end node.
-GT_FUNCTION(0x08C25C78u, func_08C25C78, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08808608> key_address)) {
+GT_FUNCTION(0x08C25C78u, func_08C25C78, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_address)) {
     return tree_find(game, tree, key_address);
 }
 

@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<Object_08A527D8> 
 // Builds a counted value from x with the optional count (0x44-byte block when count >= 0),
 // checks the pointer is not null, calls its virtual 0x124, creates a 0x18-byte object with
 // func_08A56018(object, name, 0, p, q), fills `result` with func_08A57B54 and releases the pointers.
-GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<Object_08808608> result, u32 x, Ptr<u8> name, u32 count, u32 p, u32 q)) {
+GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 x, Ptr<u8> name, u32 count, u32 p, u32 q)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), x);
     func_08A52AA8(game, frame.at(0x14u), frame.at(0x10u));
@@ -104,12 +104,12 @@ GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> 
             const Ptr<Object_08A5D460> entry = node->f10.f4;
             if (entry == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08A54104_height> height = word(game, entry + 0x10u);
-            const u32 direct = object->f14.f8;
+            const u32 direct = object->f1C;
             u32 total;
             if (direct != 0u) {
                 total = direct + height;
             } else {
-                const Ptr<Object_08A54104_owner> owner = object->f14.f0[1u];
+                const Ptr<Object_08A54104_owner> owner = object->f18;
                 if (owner == 0u) gt_core_null_object_check(game);
                 total = owner->fC + height;
             }
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> 
 // the vtable when the callee starts.
 GT_FUNCTION(0x08A5623Cu, func_08A5623C, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+    const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5623C_table> table = object->f0;
     frame.close();

@@ -141,7 +141,7 @@ GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, Ptr<Object_08808D54> 
         if (found != 0u) func_089A4CBC(game, found);
         func_08968B9C(game, child, object);
     }
-    if ((object->f58.f8 & 4u) == 0u || (object->fE0 & 0x10000000u) == 0u) {
+    if ((object->f60 & 4u) == 0u || (object->fE0 & 0x10000000u) == 0u) {
         return 0u;
     }
     return dispatch_event_r508(game.rt, game.ctx, frame, object, child, sender, 0x08CA2B54u, 0x10000000u, 0u);

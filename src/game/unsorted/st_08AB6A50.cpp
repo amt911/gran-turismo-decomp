@@ -75,12 +75,12 @@ GT_FUNCTION(0x08AB6A50u, func_08AB6A50, DoubleWord, (Game &game, Ptr<Object_08AB
 
 // Marks the object *element (byte +0x10) and appends the element to the pointer vector at self + 0x14; a full vector
 // goes to 0x08C3BBB8, which grows it.
-GT_FUNCTION(0x08AB70ECu, func_08AB70EC, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08808608> element)) {
+GT_FUNCTION(0x08AB70ECu, func_08AB70EC, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<u32> element)) {
     const Ptr<Object_08B8A03C> vector = address_of(self->f0[1u]);
     u32 end;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0897783C_object> object = element->f0[0u];
+        const Ptr<Object_0897783C_object> object = *element;
         if (object == 0u) gt_core_null_object_check(game);
         object->f10 = 1u;
         end = vector->f4;

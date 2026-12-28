@@ -167,11 +167,11 @@ class _Scope:
     size: int
     units: list[_Unit]
     saved: list[int]
-    above: int     # from here up, a place may be reached by an index
+    indexed: list[int]  # from each of these up to the next object, a place may be reached by an index
 
 
 def _read(code: str, size: int, takes: Mapping[str, list[str]]) -> _Scope:
-    scope = _Scope(code, size, [_Unit(0, len(code))], [], size)
+    scope = _Scope(code, size, [_Unit(0, len(code))], [], [])
     for m in _SAVED.finditer(code):
         end = code.find(";", m.end())
         inside = code[m.end():end]
@@ -200,14 +200,14 @@ def _read(code: str, size: int, takes: Mapping[str, list[str]]) -> _Scope:
         inside = code[m.end():close]
         if not re.fullmatch(_NUMBER, inside):
             first = re.match(rf"({_NUMBER}) \+ ", inside)
-            scope.above = min(scope.above, number(first[1]) if first else 0)
+            scope.indexed.append(number(first[1]) if first else 0)
             continue
         offset, end = number(inside), close + 1
         more = re.compile(rf" \+ ({_NUMBER})(?![\w.]| [*])").match(code, end)
         at = offset + (number(more[1]) if more else 0)
         end = more.end() if more else end
         if not more and re.match(r" [-+*]", code[end:end + 2]):
-            scope.above = min(scope.above, offset)
+            scope.indexed.append(offset)
             continue
         uses.append((_use(code, m.start(), end, at, offset, takes), None))
     for use, unit in uses:
@@ -330,7 +330,7 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
             kind, end = alone[offset], offset + _WIDTH.get(alone[offset] or "", 4)
             if offset in unit.bad:
                 left["its address is used in another way"] += 1
-            elif offset >= scope.above:
+            elif any(base <= offset and not any(base < x <= offset for x in [*ends, *roots]) for base in scope.indexed):
                 left["an index may reach it"] += 1
             elif kind is None:
                 left["two widths"] += 1
@@ -343,7 +343,7 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
         done.update(group)
         uses = [u for p in group for u in unit.uses[p]]
         kinds = {p: _kind(unit.uses[p]) for p in group if any(u.what != "address" for u in unit.uses[p])}
-        if limit > scope.above or offset >= scope.above:
+        if any(offset <= base < limit for base in scope.indexed):
             left["an index may reach it"] += len(group)
         elif offset in unit.bad or any(u.what == "unknown" for u in uses):
             left["its address is used in another way"] += len(group)

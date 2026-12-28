@@ -143,7 +143,7 @@ GT_FUNCTION(0x0899C764u, func_0899C764, Void, (Game &game, u32 self, Ptr<Object_
 }
 
 // func_0899C97C(this, a, b, c, d): func_089BA130(this, &object) for a new 44-byte func_0899C900(a, b, c, d).
-GT_FUNCTION(0x0899C97Cu, func_0899C97C, Void, (Game &game, u32 self, u32 a, u32 b, Ptr<Object_08808608> c, u32 d)) {
+GT_FUNCTION(0x0899C97Cu, func_0899C97C, Void, (Game &game, u32 self, u32 a, u32 b, Ptr<u32> c, u32 d)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0899C4F4> object = func_08A5BC20(game, 44u, 4u);
     (void)func_0899C900(game, object, a, b, c, d);
@@ -365,7 +365,7 @@ GT_FUNCTION(0x0899D610u, func_0899D610, Void, (Game &game, Ptr<Object_0899D044> 
     const u32 f0 = word(game, source + 0x138);
     const u32 f1 = source->f120;
     const u32 f2 = source->f124;
-    const u32 f3 = source->f128.f0[0u];
+    const u32 f3 = source->f128;
     const u32 f4 = word(game, source + 0x134);
     bits(self->f138) = f0;
     bits(self->f120) = f1;
@@ -696,7 +696,7 @@ GT_FUNCTION(0x0899EFFCu, func_0899EFFC, Word, (Game &game, u32 result, u32 sourc
         }
         if (object == 0u) gt_core_null_object_check(game);
     };
-    const auto append = [&](Ptr<Object_08808608> temporary) {
+    const auto append = [&](Ptr<u32> temporary) {
         const Ptr<Object_08B8A03C> vector = address_of(holder->f14);
         const Ptr<Object_08B859C4_1> end = vector->f4;
         if (end == vector->f8) {

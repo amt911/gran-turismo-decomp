@@ -131,7 +131,7 @@ GT_FUNCTION(0x08C28918u, func_08C28918, Word, (Game &game, Ptr<Object_08C28918> 
     }
     const Ptr<Object_08B5F2B8_1> node = func_08A5BC20(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {
-        func_08A76ABC(game, node + 0x10u, pointer_cast<Object_08808608>(value));
+        func_08A76ABC(game, node + 0x10u, pointer_cast<u32>(value));
         func_08A76ABC(game, node + 0x14u, address_of(value->f4));
     }
     func_08B5F2B8(game, left, node, parent, header);
@@ -145,8 +145,8 @@ GT_FUNCTION(0x08C2ABE4u, func_08C2ABE4, Void, (Game &game, Ptr<Object_08C2ABE4> 
 }
 
 // Destroys each 4-byte smart pointer in [first, last).
-GT_FUNCTION(0x08C2AD44u, func_08C2AD44, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32)) {
-    const Ptr<Object_08808608> first = a0;
+GT_FUNCTION(0x08C2AD44u, func_08C2AD44, Void, (Game &game, Ptr<u32> a0, u32 a1, u32)) {
+    const Ptr<u32> first = a0;
     const u32 last = a1;
     GT_FRAME(0x10u);
     for (u32 holder = first; holder != last; holder += 4u) gt_core_holder_destroy(game, holder);
@@ -161,8 +161,8 @@ GT_FUNCTION(0x08C2ADCCu, func_08C2ADCC, Void, (Game &game, Ptr<Object_08C2ADCC> 
 }
 
 // Destroys each 12-byte element in [first, last): the smart pointer at +8, then the member at +0.
-GT_FUNCTION(0x08C2B500u, func_08C2B500, Void, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32)) {
-    const Ptr<Object_08808608> first = a0;
+GT_FUNCTION(0x08C2B500u, func_08C2B500, Void, (Game &game, Ptr<u32> a0, u32 a1, u32)) {
+    const Ptr<u32> first = a0;
     const u32 last = a1;
     GT_FRAME(0x10u);
     for (u32 element = first; element != last; element += 0xCu) {
@@ -177,9 +177,9 @@ GT_FUNCTION(0x08C2C09Cu, func_08C2C09C, Void, (Game &game, Ptr<Object_08C2ABE4> 
 }
 
 // Copy-constructs the 12-byte records of [first, last) into `destination` and returns the end of the copies.
-GT_FUNCTION(0x08C2C36Cu, func_08C2C36C, Void, (Game &game, Ptr<Object_08808608> a0, Ptr<Object_08808608> a1, u32 destination)) {
-    const Ptr<Object_08808608> first = a0;
-    const Ptr<Object_08808608> last = a1;
+GT_FUNCTION(0x08C2C36Cu, func_08C2C36C, Void, (Game &game, Ptr<u32> a0, Ptr<u32> a1, u32 destination)) {
+    const Ptr<u32> first = a0;
+    const Ptr<u32> last = a1;
     GT_FRAME(0x20u);
     for (u32 source = first; source != last; source += 0xCu) {
         if (destination != 0u) {
@@ -222,8 +222,8 @@ GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Swaps the smart pointers of [first, last) with those starting at `other`; returns the end of the second range.
-GT_FUNCTION(0x08C2E14Cu, func_08C2E14C, Void, (Game &game, Ptr<Object_08808608> a0, Ptr<u32> a1, Ptr<u32> other)) {
-    const Ptr<Object_08808608> first = a0;
+GT_FUNCTION(0x08C2E14Cu, func_08C2E14C, Void, (Game &game, Ptr<u32> a0, Ptr<u32> a1, Ptr<u32> other)) {
+    const Ptr<u32> first = a0;
     const Ptr<u32> last = a1;
     GT_FRAME(0x30u);
     const u32 saved = frame.at(0u);

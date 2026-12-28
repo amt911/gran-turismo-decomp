@@ -1343,12 +1343,12 @@ GT_FUNCTION(0x08C1B79Cu, func_08C1B79C, Void, (Game &game, Ptr<Object_08C1B6D0> 
 // Descent from the root at header+8 (children +0xC / +8, key text at +0x10 with its length in the word before it), comparing
 // the key at [a1] with 0x08B36170 over the shorter length, then by length; answers the last node whose order was negative (header+4 when
 // none).
-GT_FUNCTION(0x08C1BA58u, func_08C1BA58, Word, (Game &game, Ptr<Object_0896BF44> header, Ptr<Object_08808608> key_ref)) {
+GT_FUNCTION(0x08C1BA58u, func_08C1BA58, Word, (Game &game, Ptr<Object_0896BF44> header, Ptr<u32> key_ref)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(header->f4.f4.f0);
     Ptr<Object_08B5F174> result = address_of(header->f4);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = key_ref->f0[0u];
+        const Ptr<Object_08838DA8_1> key = *key_ref;
         do {
             const u32 key_length = word(game, key - 0xCu);
             put(game, frame.at(0u), key_length);
@@ -1372,12 +1372,12 @@ GT_FUNCTION(0x08C1BA58u, func_08C1BA58, Word, (Game &game, Ptr<Object_0896BF44> 
 }
 
 // Same descent as 0x08C1BA58 (same asm).
-GT_FUNCTION(0x08C1BC9Cu, func_08C1BC9C, Word, (Game &game, Ptr<Object_0896BF44> header, Ptr<Object_08808608> key_ref)) {
+GT_FUNCTION(0x08C1BC9Cu, func_08C1BC9C, Word, (Game &game, Ptr<Object_0896BF44> header, Ptr<u32> key_ref)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(header->f4.f4.f0);
     Ptr<Object_08B5F174> result = address_of(header->f4);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = key_ref->f0[0u];
+        const Ptr<Object_08838DA8_1> key = *key_ref;
         do {
             const u32 key_length = word(game, key - 0xCu);
             put(game, frame.at(0u), key_length);
@@ -1404,13 +1404,13 @@ GT_FUNCTION(0x08C1BC9Cu, func_08C1BC9C, Word, (Game &game, Ptr<Object_0896BF44> 
 // compares below the hint's key (func_08B36170 on the lengths' minimum, the length difference breaking a tie); a node of 0x18 bytes is allocated (func_08A5BC20(0x18, 4)), its key copy-constructed
 // (func_08B88F44(node + 0x10, key), func_08A40C44(node + 0x14, key + 4)), func_08B5F2B8(flag, node, hint, header) links and rebalances it, map[5] is incremented. v0 = the node.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): force_left set or the hint being the header (the node goes left without a comparison, s6 = 1), a comparison that answers 0 (the length difference decides) and a null allocation (the key copy is skipped).
-GT_FUNCTION(0x08C1BE44u, func_08C1BE44, Word, (Game &game, Ptr<Object_08C1BE44> map, u32 force_left, Ptr<Object_08C1BE44_2> hint, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08C1BE44u, func_08C1BE44, Word, (Game &game, Ptr<Object_08C1BE44> map, u32 force_left, Ptr<Object_08C1BE44_2> hint, Ptr<u32> key)) {
     const u32 header = map + 4u;
     GT_FRAME(0x30u);
     u32 left = 1u;
     if (force_left == 0u && hint != header) {
         left = 0u;
-        const Ptr<Object_08838DA8_1> data = key->f0[0u];
+        const Ptr<Object_08838DA8_1> data = *key;
         const Ptr<Object_08838DA8_1> hint_key = hint->f10;
         u32 difference = word(game, data - 0xCu);
         put(game, frame.at(0u), difference);

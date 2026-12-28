@@ -67,19 +67,19 @@ GT_FUNCTION(0x0880855Cu, func_0880855C, Word, (Game &game, u32 phase, u32 priori
 }
 
 // func_08B785A4 with other constants:
-GT_FUNCTION(0x08808608u, func_08808608, Word, (Game &game, Ptr<Object_08808608> a0)) {
+GT_FUNCTION(0x08808608u, func_08808608, Word, (Game &game, Ptr<u32> a0)) {
     return func_08A76AB4(game, a0, 0x08CF6ED8u);
 }
 
-GT_FUNCTION(0x08808614u, func_08808614, Word, (Game &game, Ptr<Object_08808608> a0)) {
+GT_FUNCTION(0x08808614u, func_08808614, Word, (Game &game, Ptr<u32> a0)) {
     return func_08A76AB4(game, a0, 0x08CF6ED8u);
 }
 
-GT_FUNCTION(0x08808620u, func_08808620, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08808620u, func_08808620, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08808628u, func_08808628, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08808628u, func_08808628, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08808638u, func_08808638, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08A76AC4(game, a0, a1);
 }
 
-GT_FUNCTION(0x0880881Cu, func_0880881C, Word, (Game &game, Ptr<Object_08808608> out, Ptr<Object_0880881C_1> source)) {
+GT_FUNCTION(0x0880881Cu, func_0880881C, Word, (Game &game, Ptr<u32> out, Ptr<Object_0880881C_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
@@ -115,12 +115,12 @@ GT_FUNCTION(0x0880881Cu, func_0880881C, Word, (Game &game, Ptr<Object_08808608> 
     return holds;
 }
 
-GT_FUNCTION(0x088088C8u, func_088088C8, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x088088C8u, func_088088C8, Void, (Game &game, Ptr<u32> out, u32 source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_0880881C(game, out, source);
 }
 
-GT_FUNCTION(0x08808908u, func_08808908, Word, (Game &game, Ptr<Object_08808608> self, u32 argument_value)) {
+GT_FUNCTION(0x08808908u, func_08808908, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);

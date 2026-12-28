@@ -342,7 +342,7 @@ GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, Ptr<Object_089B90B4> 
         const u32 data = word(game, frame.at(0xCu));
         put(game, record, 0x08CCD990u);  // the delay slot of the beq: runs on both paths
         release_cell(game, data, frame.at(0u));
-        if (object->f30.f0[1u] == 0x103u) break;
+        if (object->f34 == 0x103u) break;
         const Ptr<Object_08808D54> pending = word(game, holder);
         if (pending != 0u) (void)func_089B8C6C(game, pointer_cast<Object_089B8804>(self->fC), pending, s2);
         gt_core_holder_destroy(game, holder);
@@ -770,17 +770,17 @@ GT_FUNCTION(0x08C34C58u, func_08C34C58, Word, (Game &game, Ptr<Object_08C345A8> 
         } else {
             const Ptr<Object_08B5F174> rightmost = tree->f4.fC.f0;
             const Ptr<Object_08A5D460> node_word = rightmost->f10.f4;
-            const u32 key_word = value->f0.f0[1u];
+            const u32 key_word = value->f4;
             bool append;
             if (node_word < key_word) append = true;
             else if (key_word < node_word) append = false;
-            else append = compare_keys(game, rightmost->f10.f0, value->f0.f0[0u]) < 0;
+            else append = compare_keys(game, rightmost->f10.f0, value->f0) < 0;
             result = append ? insert(0u, tree->f4.fC.f0) : search();
         }
     } else {
-        const u32 key_word = value->f0.f0[1u];
+        const u32 key_word = value->f4;
         const Ptr<Object_08A5D460> hint_word = hint->f10.f4;
-        const Ptr<Object_08838DA8_1> key = value->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> key = value->f0;
         bool below = false, equal = false;
         if (key_word < hint_word) {
             below = true;
@@ -799,7 +799,7 @@ GT_FUNCTION(0x08C34C58u, func_08C34C58, Word, (Game &game, Ptr<Object_08C345A8> 
             } else {
                 const Ptr<Object_08B5F174> previous = func_08B5F174(game, hint);
                 const Ptr<Object_08A5D460> previous_word = previous->f10.f4;
-                const u32 probe = value->f0.f0[1u];
+                const u32 probe = value->f4;
                 bool search_it = false;
                 if (previous_word < probe) search_it = false;
                 else if (probe < previous_word) search_it = true;
@@ -813,7 +813,7 @@ GT_FUNCTION(0x08C34C58u, func_08C34C58, Word, (Game &game, Ptr<Object_08C345A8> 
         } else {
             const Ptr<Object_08B5F174> next = func_08B5F100(game, pointer_cast<Object_08B5F100>(hint));
             const Ptr<Object_08A5D460> next_word = next->f10.f4;
-            const u32 probe = value->f0.f0[1u];
+            const u32 probe = value->f4;
             bool search_it = false;
             if (probe < next_word) search_it = false;
             else if (next_word < probe) search_it = true;

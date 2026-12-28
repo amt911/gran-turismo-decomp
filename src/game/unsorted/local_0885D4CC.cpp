@@ -88,7 +88,7 @@ GT_FUNCTION(0x0895EDA0u, func_0895EDA0, Void, (Game &game, Ptr<CarRecord> self, 
 // Feeds the 64-bit answer of 08B77BF4 (for the word at holder +4, holder being object +0x14) to 08B71EC8; v0 is what that leaves.
 GT_FUNCTION(0x08A697F0u, func_08A697F0, Word, (Game &game, Ptr<Object_08A695FC> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A695FC_field> holder = object->f14.f0[0u];
+    const Ptr<Object_08A695FC_field> holder = object->f14;
     const u64 answer = func_08B77BF4(game, pointer_cast<u8>(holder->f4));
     return call_address(game, 0x08B71EC8u, {static_cast<u32>(answer), static_cast<u32>(answer >> 32)}).v0;
 }

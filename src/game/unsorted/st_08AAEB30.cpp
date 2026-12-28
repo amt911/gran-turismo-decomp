@@ -38,12 +38,12 @@ static void construct_handle_object_603(Game &game, u32 object, u32 handle, u32 
 
 // Constructor (vtable 0x08CD55E8): a0 object, a1 handle whose pointer goes to +0xC (weak retain), a2 copied into +0x10,
 // a3 to +0x14, t0 copied into +0x18, t1 to +0x1C; the byte +0x20 is cleared.
-GT_FUNCTION(0x08AAEB30u, func_08AAEB30, Void, (Game &game, Ptr<Object_08AAE250> object, Ptr<Object_08A8D308_2> handle, Ptr<Object_08808608> member_source, u32 field_14, Ptr<Object_08808608> other_source, u32 field_1C)) {
+GT_FUNCTION(0x08AAEB30u, func_08AAEB30, Void, (Game &game, Ptr<Object_08AAE250> object, Ptr<Object_08A8D308_2> handle, Ptr<u32> member_source, u32 field_14, Ptr<u32> other_source, u32 field_1C)) {
     construct_handle_object_603(game, object, handle, member_source, field_14, other_source, field_1C);
 }
 
 // Constructor, same code as 0x08AAEB30: a0 object, a1 handle, a2 and t0 copied into members, a3 and t1 stored as they are.
-GT_FUNCTION(0x08AAEBF0u, func_08AAEBF0, Void, (Game &game, Ptr<Object_08AAE288> object, Ptr<Object_08A8D308_2> handle, Ptr<Object_08808608> member_source, u32 field_14, Ptr<Object_08808608> other_source, u32 field_1C)) {
+GT_FUNCTION(0x08AAEBF0u, func_08AAEBF0, Void, (Game &game, Ptr<Object_08AAE288> object, Ptr<Object_08A8D308_2> handle, Ptr<u32> member_source, u32 field_14, Ptr<u32> other_source, u32 field_1C)) {
     construct_handle_object_603(game, object, handle, member_source, field_14, other_source, field_1C);
 }
 
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB
 }
 
 // Runs 0x08A76AB4 on a0 with the data at 0x08CF6ED8, then continues in 0x08AB3EB4(a0, a1).
-GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<Object_08808608> object, u32 source)) {
+GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<u32> object, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, object, 0x08CF6ED8u);
@@ -138,10 +138,10 @@ GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<Object_08808608> 
 
 // Makes the string at a0 (empty at first) from part a2 of a1: the 8-byte [first, end) entries at +0x1C (count +0x18) cut
 // the string at +0x24. Returns a0.
-GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<Object_08808608> result, Ptr<Object_08AB4090_1> source, u32 index)) {
+GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<u32> result, Ptr<Object_08AB4090_1> source, u32 index)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AB4090_empty_header> empty_header = 0x08D74FD0u;
-    result->f0[0u] = empty_header + 0xCu;
+    *result = empty_header + 0xCu;
     if (signed_of(index) < source->f18) {
         const Ptr<Object_08AB4090_entry> entry = source->f1C + index * 8u;
         const u32 length = word(game, source->f24 - 0xCu);

@@ -92,7 +92,7 @@ GT_FUNCTION(0x089097E8u, func_089097E8, Word, (Game &game, Ptr<Object_08909628> 
 
 // Stores a1 at a0 + 0x184, then tail calls func_089C4810(a0, a1).
 GT_FUNCTION(0x089C48ACu, func_089C48AC, Word, (Game &game, Ptr<Object_08809BB0_1> object, u32 value)) {
-    object->f178.f8.f0[1u] = value;
+    object->f178.fC = value;
     return func_089C4810(game, object, value);
 }
 

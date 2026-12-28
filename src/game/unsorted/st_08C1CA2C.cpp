@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
     GT_FRAME(0x30u);
     const u32 source = frame.at(0u);
     const u32 result = frame.at(4u);
-    const Ptr<Object_08808608> found = func_08A6159C(game, context, 2u);
+    const Ptr<u32> found = func_08A6159C(game, context, 2u);
     func_08A76ABC(game, source, found);
     u32 target = word(game, source);
     if (target == 0u) gt_core_null_object_check(game);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
 // Builds temporaries from the key at object + 8 (argument 0) and the table of argument 1, stores the last one through
 // 0x08A61584 and destroys them.
 GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> a0, Ptr<Object_08A61584> context)) {
-    const Ptr<Object_08808608> key = address_of(a0->f8);
+    const Ptr<u32> key = address_of(a0->f8);
     GT_FRAME(0x30u);
     const u32 lookup = frame.at(0u);
     const u32 result = frame.at(4u);

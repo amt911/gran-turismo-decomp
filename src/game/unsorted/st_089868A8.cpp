@@ -102,7 +102,7 @@ GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, Ptr<Object_08970758_1
         current = read();
         if (!is_digit_zr925(current) && current != '.') {
             unread(current);
-            if (s32_at(game, text->f0 - 4u) >= 0) func_08B88FF8(game, pointer_cast<Object_08808608>(text));
+            if (s32_at(game, text->f0 - 4u) >= 0) func_08B88FF8(game, pointer_cast<u32>(text));
             current = static_cast<u32>(*text->f0);
         }
     }

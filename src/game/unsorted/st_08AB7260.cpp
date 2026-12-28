@@ -44,7 +44,7 @@ using namespace st_08AB7260;
 GT_FUNCTION(0x08AB7260u, func_08AB7260, Void, (Game &game, Ptr<Object_08AB6F7C_1> self, Ptr<Object_08A62908_1> output)) {
     GT_FRAME(0x40u);
     func_08AB7004(game, frame.at(0xCu), pointer_cast<Object_08AB7004_1>(self));
-    const Ptr<Object_08838DA8_1> current = self->fC.f8;
+    const Ptr<Object_08838DA8_1> current = self->f14;
     const Ptr<Object_08838DA8_1> other = word(game, frame.at(0xCu));
     const u32 current_length = word(game, current - 0xCu);
     put(game, frame.at(0x10u), current_length);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AB7260u, func_08AB7260, Void, (Game &game, Ptr<Object_08AB6F7C_1
     release_string_r169(game.rt, game.ctx, other, frame.at(2u));
     if (difference != 0u) {
         func_08AB6F7C(game, frame.at(8u), self);
-        const Ptr<Object_08838DA8_1> value = self->fC.f8;
+        const Ptr<Object_08838DA8_1> value = self->f14;
         func_08A767EC(game, output, 0x08CB428Cu, word(game, frame.at(8u)), value);
         release_string_r169(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(1u));
     } else {

@@ -143,11 +143,11 @@ GT_FUNCTION(0x08A0817Cu, func_08A0817C, Word, (Game &game, u32 destination, u32 
     return assign_from_holder(game, destination, source, 0x08A06E50u);
 }
 
-GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, Ptr<Object_08808608> destination, u32 source)) {
+GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, Ptr<u32> destination, u32 source)) {
     assign_from_holder_void(game, destination, source, 0x08A2D114u);
 }
 
-GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A2DDACu, kNilHolder, false); }
 
 GT_FUNCTION(0x08A52264u, func_08A52264, Word, (Game &game, u32 a0, u32 a1)) {
@@ -163,17 +163,17 @@ GT_FUNCTION(0x08A5A0C8u, func_08A5A0C8, Word, (Game &game, u32 a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A59FC8u, kNilHolder, false); }
 
 // 0x08A82EC0: the one instance whose fallback takes the source instead of the class.
-GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return holder_cast(game, a0, a1, 0x08A82A68u, 0x08AA23A8u, true);
 }
 
 GT_FUNCTION(0x08A8A3B8u, func_08A8A3B8, Word, (Game &game, u32 a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8A178u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8BF90u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A9B7A4u, kNilHolder, false); }
 
 // ---------------------------------------------------------------------------------------------------------------

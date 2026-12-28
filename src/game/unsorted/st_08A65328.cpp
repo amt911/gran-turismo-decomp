@@ -16,7 +16,7 @@ namespace gt::game {
 using namespace structured;
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08808608> a1, u32 extra)) {
+GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> a1, u32 extra)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> 
 }
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08808608> a1, u32 extra)) {
+GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> a1, u32 extra)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> 
 }
 
 // Constructor: class byte 0xB at +4, vtable 0x08CD2A48 at +0, sets +8 (with a1) and +0x14 (with a2), tail-calls 0x08A6972C(self + 0x18, a3).
-GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<Object_08808608> first, Ptr<Object_08808608> second)) {
+GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<u32> first, Ptr<u32> second)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 0xBu);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> 
 }
 
 // Constructor: class byte 0xB at +4, vtable 0x08CD2A48 at +0, sets +8 (with a1) and +0x14 (with a2), tail-calls 0x08A6972C(self + 0x18, a3).
-GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<Object_08808608> first, Ptr<Object_08808608> second)) {
+GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<u32> first, Ptr<u32> second)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 0xBu);

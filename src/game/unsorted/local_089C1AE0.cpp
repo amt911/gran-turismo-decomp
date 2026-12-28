@@ -36,7 +36,7 @@ GT_FUNCTION(0x089C1AE0u, func_089C1AE0, Void, (Game &game, Ptr<Object_089C172C> 
 
 // Builds three temporaries (two strings, the second from `text`) and stores the pair returned by 0x08C35350 for self+0x24 in
 // the structure on the stack.
-GT_FUNCTION(0x08AAE678u, func_08AAE678, Void, (Game &game, u32 self, Ptr<Object_08808608> context, Ptr<Object_08808608> text)) {
+GT_FUNCTION(0x08AAE678u, func_08AAE678, Void, (Game &game, u32 self, Ptr<u32> context, Ptr<u32> text)) {
     GT_FRAME(0x40u);
     const u32 first = frame.at(0x8u);
     const u32 second = frame.at(0xCu);

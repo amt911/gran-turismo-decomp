@@ -170,10 +170,10 @@ GT_FUNCTION(0x08A02110u, func_08A02110, Word, (Game &game, Ptr<Object_08A02110> 
     GT_FRAME(0x30u);
     const u32 lock = 0x08CF5D34u;
     gt_libc_page_heap_heap_lock(game, lock);
-    if (force != 0u || self->f104.f0[1u] == 0u) {
+    if (force != 0u || self->f108 == 0u) {
         const u32 held = self + 0x108u;
-        const Ptr<Object_08808608> source = address_of(self->f104);
-        if (word(game, source->f0[0u] - 0xCu) != 0u) {
+        const Ptr<u32> source = address_of(self->f104);
+        if (word(game, *source - 0xCu) != 0u) {
             const u32 made_holder = frame.at(4u);
             const Ptr<Object_089A41A8> made = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
             const u32 flags = word(game, self + 0x110u);
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A03354u, func_08A03354, Void, (Game &game, Ptr<Object_08A03354> 
     const u32 format_slot = frame.at(8u);
     const u32 sink = frame.at(0xCu);
     const u32 empty_text = 0x08D74FD0u + 0xCu;
-    const Ptr<Object_08808608> target = address_of(self->f104);
+    const Ptr<u32> target = address_of(self->f104);
     const Ptr<Object_08A03354_vtable> vtable = object->f0;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_text);

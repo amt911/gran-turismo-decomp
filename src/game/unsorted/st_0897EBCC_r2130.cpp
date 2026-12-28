@@ -42,7 +42,7 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> 
             static_cast<s32>(func_08B60804(game, holder - 4u, 0xFFFFFFFFu)) <= 0)
             func_08B8542C(game, holder - 0xCu);
     };
-    const Ptr<Object_08A39BE0> stream = reader->f12C.f0[0u];
+    const Ptr<Object_08A39BE0> stream = reader->f12C;
     if (stream == 0u) {
         return 0u;
     }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> 
             u32 end = position;
             s32 letter = s8_at(game, buffer + end);
             while (letter != '\n' && signed_of(end) < signed_of(stream_length)) letter = s8_at(game, buffer + ++end);
-            const Ptr<Object_08808608> slot = reader + 0x228u + word(game, slot_index) * 4u;
+            const Ptr<u32> slot = reader + 0x228u + word(game, slot_index) * 4u;
             if (letter == '\n') {
                 put8(game, buffer + end, 0u);
                 func_08B85EB8(game, string_holder, buffer + start, frame.at(5u));

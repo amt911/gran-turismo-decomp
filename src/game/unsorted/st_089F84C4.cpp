@@ -112,9 +112,9 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> 
 
 // (object, key): sets the object's vtable, then walks the registry's tree until the node whose key (+0x14) is `key`,
 // which is handled by 0x08B855E0 with the object. Returns the object.
-GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<Object_08808608> object, u32 key)) {
+GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<u32> object, u32 key)) {
     GT_FRAME(0x20u);
-    object->f0[0u] = 0x08D74FDCu;
+    *object = 0x08D74FDCu;
     Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(func_089F9E54(game))->f4.f8.f0;
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(func_089F9E54(game))->f4);
     while (node != end) {

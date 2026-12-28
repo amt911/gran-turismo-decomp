@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A350C4u, func_08A350C4, Void, (Game &game, Ptr<Object_08A34DBC> 
     {
         GT_FRAME(0x10u);
         func_08A35088(game, self);
-        member = self->f14.f8;
+        member = self->f1C;
         if (member == 0u) gt_core_null_object_check(game);
     }
     func_08A3A66C(game, member, second);

@@ -62,7 +62,7 @@ GT_FUNCTION(0x0899865Cu, func_0899865C, Void, (Game &game, Ptr<Object_089699D8> 
     self->f17C = 0u;
     func_08A76AA0(game, self + 0x180u);
     func_089D8A54(game, self + 0x184u);
-    self->f180.f8 = 0u;
+    self->f188 = 0u;
 }
 
 GT_FUNCTION(0x08998758u, func_08998758, Void, (Game &game, u32 out)) {
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08999744u, func_08999744, Void, (Game &game, Ptr<Object_08999708> 
     GT_FRAME(0x10u);
     func_08A0D0CC(game, self, source);
     if (source != 0u) {
-        answer = source->fF0.f30.f0[0u];
+        answer = source->fF0.f30;
         self->f120 = answer;
     }
 }
@@ -926,7 +926,7 @@ GT_FUNCTION(0x0899BBCCu, func_0899BBCC, Word, (Game &game, Ptr<Object_0899BB20> 
     self->f2C.f8[0u] = 0u;
     func_08A76AA0(game, self + 0x38u);
     result = func_08A61BC0(game, self + 0x3Cu, 0x08CF6ED8u);
-    self->f38.f8 = 0u;
+    self->f40 = 0u;
     return result;
 }
 
@@ -941,7 +941,7 @@ GT_FUNCTION(0x0899BC2Cu, func_0899BC2C, Void, (Game &game, Ptr<Object_0899BB20> 
     tail->f0[1u] = 0u;
     func_08A76AA0(game, object + 0x38u);
     func_08A61BC0(game, object + 0x3Cu, 0x08CF6ED8u);
-    object->f38.f8 = 0u;
+    object->f40 = 0u;
 }
 
 GT_FUNCTION(0x0899BC8Cu, func_0899BC8C, Void, (Game &game, u32 out)) {

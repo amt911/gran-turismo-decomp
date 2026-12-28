@@ -258,7 +258,7 @@ GT_FUNCTION(0x08A78490u, func_08A78490, Word, (Game &game, Ptr<Object_08A54104_1
     chain = func_08AABA8C(game, chain, 0x08CB0ECCu);
     chain = func_08AAB604(game, chain, object);
     func_08AABA8C(game, chain, 0x08CB0ED0u);
-    const Ptr<Object_08808608> characters = func_08AAB540(game, text);
+    const Ptr<u32> characters = func_08AAB540(game, text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
     return result;

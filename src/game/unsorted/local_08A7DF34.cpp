@@ -31,12 +31,12 @@ u32 checked(Game &game, u32 pointer, u32 message) {
 // last value (func_08A759E0(sp + 0xC)) equals the global at 0x08CF6FA0 (func_08A7D24C on the value at sp + 0x18) or must
 // be built again from source and assigned to the value at sp + 0x18 (func_08A7DE18), then every temporary and
 // the vector are released and v0 is the last call's result (the vector's word count when its begin pointer is null).
-GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> result, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> result, Ptr<u32> source)) {
     GT_FRAME(0x70u);
 
     const u32 temporary = frame.at(0x14u);
     const u32 other = frame.at(0x18u);
-    const s32 elements = (static_cast<s32>(source->f0[1u]) - static_cast<s32>(source->f0[0u])) >> 2;
+    const s32 elements = (static_cast<s32>(source[1u]) - static_cast<s32>(*source)) >> 2;
     if (static_cast<u32>(elements) < 2u) {
         func_08A5D438(game, temporary);
         func_08A7D710(game, other, result, temporary, source);
@@ -87,12 +87,12 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A696E4(game, scratch);
     func_08C251D0(game, block, size, scratch);
     func_08A69D68(game, scratch);
-    const Ptr<Object_08808608> begin_built = word(game, frame.at(0x1Cu));
+    const Ptr<u32> begin_built = word(game, frame.at(0x1Cu));
     put(game, frame.at(0x20u), begin_built + bytes);
     func_08A6A23C(game, begin_built, 0x08CF6FDCu);
 
     for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(size - 1u); ++index) {
-        const Ptr<Object_08808608> element = word(game, frame.at(0x1Cu)) + (index + 1u) * 4u;
+        const Ptr<u32> element = word(game, frame.at(0x1Cu)) + (index + 1u) * 4u;
         func_08A759E0(game, frame.at(0x10u), pointer_cast<Object_08A759E0_1>(source), index);
         func_08A6A23C(game, element, frame.at(0x10u));
         func_08A69D68(game, frame.at(0x10u));

@@ -201,7 +201,7 @@ GT_FUNCTION(0x088205BCu, func_088205BC, Void, (Game &game, u32 result, s32 argum
 
 // String "less than" of two objects: each is converted to a string (0x08A6C410, then virtual +0xC) and compared by
 // bytes, then by length. Returns 1 when the first sorts before the second.
-GT_FUNCTION(0x08821ADCu, func_08821ADC, Word, (Game &game, Ptr<Object_08808608> first_object, Ptr<Object_08808608> second_object)) {
+GT_FUNCTION(0x08821ADCu, func_08821ADC, Word, (Game &game, Ptr<u32> first_object, Ptr<u32> second_object)) {
     GT_FRAME(0x40u);
     const u32 first_holder = frame.at(0xCu);
     const u32 second_holder = frame.at(4u);

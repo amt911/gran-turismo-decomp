@@ -33,7 +33,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A04204u, func_08A04204, Void, (Game &game, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08A04204u, func_08A04204, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A03ABC> object = func_08A5BC20(game, 0x40u, 0x4u);
     func_08A03B64(game, object);

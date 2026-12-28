@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A24008u, func_08A24008, Word, (Game &game, u32 a0, Ptr<Object_08
 }
 
 // Builds a string from the arguments and assigns it to the output (a1 <= 0: nothing).
-GT_FUNCTION(0x08A242F8u, MEngineSound_unloadPreset, Void, (Game &game, u32 output, s32 count, Ptr<Object_08808608> values)) {
+GT_FUNCTION(0x08A242F8u, MEngineSound_unloadPreset, Void, (Game &game, u32 output, s32 count, Ptr<u32> values)) {
     if (count <= 0) return;
     GT_FRAME(0x30u);
     func_08A6C410(game, frame.at(0xCu), values);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A25158u, func_08A25158, Void, (Game &game, Ptr<Object_08A23F00> 
     handle->f4 = object;
 }
 
-GT_FUNCTION(0x08A25208u, func_08A25208, Void, (Game &game, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08A25208u, func_08A25208, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A23F00> object = func_08A5BC20(game, 0x1Cu, 0x4u);
     func_08A25158(game, object);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A26548u, MUnit_GetUnitOfVelocity, Void, (Game &game, u32 destina
     }
 }
 
-GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     (void)func_08A69B3C(game, frame.at(0u), 0x08CAB304u);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 56u, 4u);
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, Ptr<Object_08808608> 
     put(game, frame.at(4u), object);
     (void)func_08A76AB4(game, self, frame.at(4u));
     (void)func_08A69D68(game, frame.at(0u));
-    const Ptr<Object_08A8220C> target = self->f0[0u];
+    const Ptr<Object_08A8220C> target = *self;
     if (target == 0u) (void)gt_core_null_object_check(game);
     (void)func_08B86FB0(game, pointer_cast<Object_08808D54>(target), 0x08CAB314u, 0x08A26C38u);
 }
@@ -442,7 +442,7 @@ GT_FUNCTION(0x08A277C0u, MSystemPatch_postProcess, Word, (Game &game, u32 self))
 
 // Makes the product information script class for `holder`: the name symbol, a 0x38-byte object built from it and handed to the
 // holder, then its 32 methods registered through func_08B86FB0 (an empty holder is reported first).
-GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, Ptr<Object_08808608> holder)) {
+GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, Ptr<u32> holder)) {
     static constexpr u32 methods[][2] = {
         {0x08CAB594u, 0x08A29408u}, {0x08CAB5B0u, 0x08A29338u}, {0x08CAB5CCu, 0x08A29268u},
         {0x08CAB5E8u, 0x08A29190u}, {0x08CAB604u, 0x08A290B8u}, {0x08CAB620u, 0x08A29010u},
@@ -464,7 +464,7 @@ GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, Ptr<Object_08808608> 
     func_08A76AB4(game, holder, frame.at(4u));
     func_08A69D68(game, frame.at(0u));
     for (const auto &method : methods) {
-        const Ptr<Object_08A8220C> target = holder->f0[0u];
+        const Ptr<Object_08A8220C> target = *holder;
         if (target == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(target), method[0], method[1]);
     }

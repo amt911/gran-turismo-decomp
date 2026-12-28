@@ -62,7 +62,7 @@ static u32 forward_to_target_577(Game &game, u32 self, u32 source, u32 target, u
 }
 
 // Allocates 0x40 bytes, constructs an object there from `source`, and hands a pointer to that pointer to 0x08A76AB4 with `out`.
-GT_FUNCTION(0x08A042F4u, func_08A042F4, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08A03BB8_1> source)) {
+GT_FUNCTION(0x08A042F4u, func_08A042F4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A03BB8_1> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A03ABC> object = func_08A5BC20(game, 0x40u, 4u);
     func_08A03BB8(game, object, source);

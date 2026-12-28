@@ -57,13 +57,13 @@ GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<Object_08A987EC> 
 
 // Builds `object` from (text, name, value): when the last four characters of *name compare equal to the string made from
 // 0x08CB2698, the default holder is replaced by one made from `text` and `name`; then 0x08A9C1C0 constructs it. Returns object.
-GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<Object_08808608> name, u32 a3)) {
+GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> name, u32 a3)) {
     GT_FRAME(0x60u);
     const u32 holder = frame.at(0x14u);
     const u32 extra = frame.at(0x8u);
     put(game, frame.at(0x20u), a3);
     func_08A90470(game, holder, 0x08CF6ED8u);
-    const u32 length = word(game, name->f0[0u] - 0xCu);
+    const u32 length = word(game, *name - 0xCu);
     if (signed_of(length) >= 4) {
         const u32 start = length - 4u;
         if (length < start) func_08B5AEDC(game, 0x08CB2680u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Objec
 }
 
 // Runs 0x08A9D0D4 on `object` with (text, name) and the value text + 0x40; returns object.
-GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<Object_08808608> a2)) {
+GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> a2)) {
     GT_FRAME(0x10u);
     func_08A9D0D4(game, object, text, a2, text + 0x40u);
     return object;

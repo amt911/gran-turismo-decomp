@@ -195,7 +195,7 @@ GT_FUNCTION(0x089A4070u, func_089A4070, Void, (Game &game, Ptr<Object_08968668> 
 
 // Looks `key` (a2) up in the container at self+0x16C. Returns 0 when it is not there; else 1, after storing the found
 // node's value in the holder `out` (a1) unless that holder is the node's own.
-GT_FUNCTION(0x089A4284u, func_089A4284, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<Object_08808608> out, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x089A4284u, func_089A4284, Word, (Game &game, Ptr<Object_089A41A8> self, Ptr<u32> out, Ptr<u32> key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089A4284_node> node = func_08BF63A8(game, self + 0x16Cu, key);
     const bool found = self + 0x170u != node;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x089A4284u, func_089A4284, Word, (Game &game, Ptr<Object_089A41A8> 
 
 // When the flags at self+0x138 allow it (bytes a2 zero, a3 and t0 non-zero, 0x089A4250 zero), makes a holder for `self`,
 // offers `target` (a1) to its virtual +0x18 and, if accepted, runs 0x089A54A0. Early exits return 1.
-GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<Object_08808608> target, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> target, u32 a2, u32 a3, u32 a4)) {
     u32 result = 0u;
     const u32 skip = a2 & 0xFFu;
     const u32 first_option = a3 & 0xFFu;
@@ -236,9 +236,9 @@ GT_FUNCTION(0x089A5AB0u, func_089A5AB0, Word, (Game &game, Ptr<Object_08968668> 
     if (held != 0u) gt_core_object_release_weak(game, held);
     func_08BF5ADC(game, address_of(self->f13C));
       // upper half of the empty string's address
-    release_string_567(game.rt, game.ctx, self->f128.f8, frame.at(2u));
-    release_string_567(game.rt, game.ctx, self->f128.f0[1u], frame.at(1u));
-    release_string_567(game.rt, game.ctx, self->f128.f0[0u], frame.at(0u));
+    release_string_567(game.rt, game.ctx, self->f130, frame.at(2u));
+    release_string_567(game.rt, game.ctx, self->f12C, frame.at(1u));
+    release_string_567(game.rt, game.ctx, self->f128, frame.at(0u));
     return func_089A29E4(game, pointer_cast<Object_089A2564>(self));
 }
 
@@ -256,8 +256,8 @@ GT_FUNCTION(0x089A5DD0u, func_089A5DD0, Word, (Game &game, Ptr<Object_08968668> 
     u32 mode = with_bit_field(word(game, self + 0x138u), 0u, 0u, 4u) | 0x10u;
     mode = with_bit_field(mode, 0u, 5u, 2u);
     put(game, self + 0x138u, mode);
-    self->f128.f8 = 0x08D74FDCu;
-    self->f128.f0[1u] = 0x08D74FDCu;
+    self->f130 = 0x08D74FDCu;
+    self->f12C = 0x08D74FDCu;
     put(game, self + 0x134u, 0u);
     const u32 flag = u8_at(game, 0x08CF38F0u);
     const Ptr<Object_08BF5ADC> ring = address_of(self->f13C);

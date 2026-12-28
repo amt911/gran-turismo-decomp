@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C07B50u, func_08C07B50, Void, (Game &game, Ptr<Object_08C07B50> 
     const u32 second_plain = self->f1C;
     const Ptr<Object_08C07B50_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_plain) : second_plain;
-    const Ptr<Object_08808608> answer_2 = call_pointer(game, second_function, {second_target, second_member, answer}).v0;
+    const Ptr<u32> answer_2 = call_pointer(game, second_function, {second_target, second_member, answer}).v0;
     func_08B88F44(game, frame.at(4u), answer_2);
     func_08BE9EEC(game, frame.at(8u), frame.at(4u));
     if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));

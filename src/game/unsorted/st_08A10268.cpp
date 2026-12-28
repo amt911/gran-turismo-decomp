@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A12218u, func_08A12218, Void, (Game &game, u32, u32 a1, s32 coun
 GT_FUNCTION(0x08A12B60u, func_08A12B60, Void, (Game &game, Ptr<Object_08A12AE0> self)) {
     GT_FRAME(0x20u);
     func_08ACCB50(game, address_of(self->f240), 0u, frame.at(0u), frame.at(4u));
-    const u32 record = self->f140.f4.f0[1u];
+    const u32 record = self->f140.f8;
     const u32 available = func_08A197F0(game, address_of(self->f140));
     if (record != 0u && available != 0u) {
         const float width = static_cast<float>(s32_at(game, frame.at(0u)));

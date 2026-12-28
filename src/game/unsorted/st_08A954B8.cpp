@@ -49,7 +49,7 @@ using namespace structured;
 using namespace st_08A954B8;
 
 // Allocates a 0x18-byte object, constructs it from the signed byte in a1 and hands it to `self` (a0) through 0x08A76AB4.
-GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<Object_08808608> self, u32 a1)) {
+GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<u32> self, u32 a1)) {
     const u32 number = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
     GT_FRAME(0x20u);
     const Ptr<Object_08A95A6C> block = func_08A5BC20(game, 0x18u, 4u);
@@ -134,10 +134,10 @@ GT_FUNCTION(0x08A986F4u, func_08A986F4, Word, (Game &game, Ptr<Object_08A986F4> 
 
 // Method (out, -, mode, args): calls 0x08A99CB0 on a temporary object with up to two numbers taken from args[1] and args[2]
 // as `mode` (1-3) says, and gives `out` an integer object with the result (-1 for any other mode).
-GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 a0, Ptr<Object_0881E0AC_3> a1, u32 a2, Ptr<Object_08808608> a3)) {
+GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 a0, Ptr<Object_0881E0AC_3> a1, u32 a2, Ptr<u32> a3)) {
     const u32 out = a0;
     const u32 mode = a2;
-    const Ptr<Object_08808608> args = a3;
+    const Ptr<u32> args = a3;
     GT_FRAME(0x30u);
     u32 value = 0xFFFFFFFFu;
     if (mode == 2u) {
@@ -208,17 +208,17 @@ GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> 
 
 // (destination, owner, target*, source*, three more): if the object at target's +0x30 has a non-empty list, links the two objects
 // and has 0x08A64008 build a result that is assigned to `destination`, which is returned.
-GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 a0, Ptr<Object_08A9BED4> a1, Ptr<Object_08808608> a2, Ptr<Object_08A9C1C0_3> a3, u32 a4, u32 a5, u32 a6)) {
+GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 a0, Ptr<Object_08A9BED4> a1, Ptr<u32> a2, Ptr<Object_08A9C1C0_3> a3, u32 a4, u32 a5, u32 a6)) {
     const u32 destination = a0;
     const Ptr<Object_08A9BED4> owner = a1;
-    const Ptr<Object_08808608> target = a2;
+    const Ptr<u32> target = a2;
     const Ptr<Object_08A9C1C0_3> source = a3;
     const u32 first_extra = a4;
     const u32 second_extra = a5;
     const u32 third_extra = a6;
     GT_FRAME(0x40u);
     func_08A76AA0(game, destination);
-    Ptr<Object_08A90BF4> receiver = target->f0[0u];
+    Ptr<Object_08A90BF4> receiver = *target;
     if (receiver == 0u) {
         return;
     }
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 a0, Ptr<Object_08
         if (object == 0u) gt_core_null_object_check(game);
         func_08A7BE18(game, object, owner->f34);
     }
-    receiver = target->f0[0u];
+    receiver = *target;
     if (receiver == 0u) gt_core_null_object_check(game);
     func_08A90BF4(game, receiver, source->f0);
 

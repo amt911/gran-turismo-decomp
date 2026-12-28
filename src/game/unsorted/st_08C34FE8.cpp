@@ -196,7 +196,7 @@ GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> 
         }
         const Ptr<Object_08C35F34> hole_record = base + static_cast<u32>(hole) * 0xCu;
         hole_record->f0 = parent_word;
-        if (hole_record + 4u != parent_record + 4u) gt_core_holder_reset(game, hole_record + 4u, parent_record->f4.f0[0u]);
+        if (hole_record + 4u != parent_record + 4u) gt_core_holder_reset(game, hole_record + 4u, parent_record->f4);
         put8(game, hole_record + 8u, u8_at(game, parent_record + 8u));
         hole = parent;
     }
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
     // Exact division by 12: a shift, then the inverse of 3.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 2) * 0xAAAAAAABu);
     // The third argument of the final call: whatever the loops looked at last, or else the caller's saved register.
-    Ptr<Object_08808608> leftover = word(game, frame.at(0x30u));
+    Ptr<u32> leftover = word(game, frame.at(0x30u));
     if (count >= 2) {
         const u32 value = frame.at(0xCu);
         const u32 value_text = frame.at(0x10u);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
         const u32 displaced = frame.at(0x18u);
         const u32 displaced_text = frame.at(0x1Cu);
         const u32 displaced_byte = frame.at(0x20u);
-        const Ptr<Object_08808608> text_field = element + 4u;
+        const Ptr<u32> text_field = element + 4u;
         leftover = text_field;
         const u32 element_word = word(game, element);
         put(game, displaced, element_word);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
         const Ptr<u8> top_word = first->f0;
         put8(game, displaced_byte, element_byte);
         put(game, element, top_word);
-        if (text_field != first + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(text_field), first->f4.f0[0u]);
+        if (text_field != first + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(text_field), first->f4);
         put8(game, element + 8u, u8_at(game, first + 8u));
         put(game, value, word(game, displaced));
         func_08AAE214(game, value_text, displaced_text);

@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A56230u, func_08A56230, Word, (Game &game)) {
 GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
-        func_08A76E0C(game, pointer_cast<Object_08808608>(result));
+        func_08A76E0C(game, pointer_cast<u32>(result));
     } else {
         func_08A56884(game, frame.at(0u), object);
         const u32 value = word(game, frame.at(0u));
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, Ptr<Object_08A54104_1
     {
         GT_FRAME(0x20u);
         const auto size = [&] {
-            const Ptr<Object_08A56358_result> object = stream->f14.f0[0u];
+            const Ptr<Object_08A56358_result> object = stream->f14;
             if (object == 0u) gt_core_null_object_check(game);
             return call_virtual(game, object, 0x120u, {object}).v0;
         };
@@ -120,9 +120,9 @@ GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, Ptr<Object_08A54104_1
         }
         const u32 end = offset + length;
         if (size() < end) length = size() - offset;
-        data = stream->f14.f8;
+        data = stream->f1C;
         if (data == 0u) {
-            const Ptr<Object_08A54104_owner> buffer = stream->f14.f0[1u];
+            const Ptr<Object_08A54104_owner> buffer = stream->f18;
             if (buffer == 0u) gt_core_null_object_check(game);
             data = buffer->fC;
         }

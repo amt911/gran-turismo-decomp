@@ -52,7 +52,7 @@ GT_FUNCTION(0x089E4B7Cu, func_089E4B7C, Void, (Game &game, Ptr<Object_089E4AEC> 
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x089E4BB8u, func_089E4BB8, Void, (Game &game, Ptr<Object_08808608> a0)) {
+GT_FUNCTION(0x089E4BB8u, func_089E4BB8, Void, (Game &game, Ptr<u32> a0)) {
     constexpr u32 kLookupTable = 0x08CF6ED8u; func_089FE2D8(game, a0, kLookupTable); }
 
 // func_089E4BC4(this, out, flag): out = {0, 0, x, 0, ...} with x = this->+0x18 and y = this->+0x1C laid out in one of two
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089E4C0Cu, func_089E4C0C, Word, (Game &game, u32 a0, u32 a1)) {
     return func_089FE2D8(game, a0, a1);
 }
 
-GT_FUNCTION(0x089E4C14u, func_089E4C14, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x089E4C14u, func_089E4C14, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_089FE2D8(game, a0, a1);
 }
 
@@ -412,7 +412,7 @@ GT_FUNCTION(0x089E6EECu, func_089E6EEC, Void, (Game &game, Ptr<Object_0899AFCC> 
 // func_08969188(ledger, 0x08CF6ED8); the lock is taken again, the entry's value is assigned through func_08A5BAD8,
 // self+0x1D8 is set to 1 when index equals self+0x19C, the lock is dropped, the ledger is adjusted
 // (func_089BA4D8(flag), func_089BA6CC(ledger, 0)) and destroyed. v0/v1 are the last call's.
-GT_FUNCTION(0x089E778Cu, func_089E778C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808608> entry)) {
+GT_FUNCTION(0x089E778Cu, func_089E778C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, Ptr<Object_08809BB0_1> flag, Ptr<u32> entry)) {
     GT_FRAME(0x30u);
     const u32 lock = 0x08CF575Cu;
     gt_libc_page_heap_heap_lock(game, lock);
@@ -425,12 +425,12 @@ GT_FUNCTION(0x089E778Cu, func_089E778C, Void, (Game &game, Ptr<Object_089699D8> 
         return;
     }
     const Ptr<Object_089E778C_slot> slot = func_089E5814(game, self, index);
-    if (entry->f0[0u] == slot->fC) {
+    if (*entry == slot->fC) {
         gt_libc_page_heap_heap_unlock(game, lock);
         return;
     }
     gt_libc_page_heap_heap_unlock(game, lock);
-    if (entry->f0[0u] != 0u) {
+    if (*entry != 0u) {
         func_08969178(game, frame.at(4u), entry);
         Ptr<Object_08808D54> temporary = word(game, frame.at(4u));
         if (temporary == 0u) gt_core_null_object_check(game);
@@ -445,7 +445,7 @@ GT_FUNCTION(0x089E778Cu, func_089E778C, Void, (Game &game, Ptr<Object_089699D8> 
         func_08968850(game, temporary, value);
         temporary = word(game, frame.at(4u));
         if (temporary == 0u) gt_core_null_object_check(game);
-        temporary->f58.f8 |= 8u;
+        temporary->f60 |= 8u;
         if (flag != 0u) {
             temporary = word(game, frame.at(4u));
             if (temporary == 0u) gt_core_null_object_check(game);
@@ -459,7 +459,7 @@ GT_FUNCTION(0x089E778Cu, func_089E778C, Void, (Game &game, Ptr<Object_089699D8> 
     if (frame.at(0u) != current + 0xCu) gt_core_holder_reset(game, frame.at(0u), Ptr<Object_089E778C_current>(current)->fC);
     current = func_089E5814(game, self, index);
     const u32 target = current + 0xCu;
-    if (entry != target) gt_core_holder_reset(game, target, entry->f0[0u]);
+    if (entry != target) gt_core_holder_reset(game, target, *entry);
     if (index == self->f19C) self->f1D8 = 1u;
     gt_libc_page_heap_heap_unlock(game, lock);
     Ptr<Object_08808D54> ledger = word(game, frame.at(0u));

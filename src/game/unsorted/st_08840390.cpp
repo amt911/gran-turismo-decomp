@@ -271,14 +271,14 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
         flag = 1u;
     }
     adhoc_new_bool_object(game, answer, flag);
-    if (result != answer) gt_core_holder_reset(game, result, Ptr<Object_08808608>(answer)->f0[0u]);
+    if (result != answer) gt_core_holder_reset(game, result, word(game, answer));
     gt_core_holder_destroy(game, answer);
     func_08B09290(game);
     gt_core_holder_destroy(game, holder);
 }
 
 // Makes a 0x1C-byte object from `value` with 0x08844478 and hands it to the holder `output` through 0x08A76AB4.
-GT_FUNCTION(0x08844530u, func_08844530, Void, (Game &game, Ptr<Object_08808608> output, Ptr<Object_08844478_1> value)) {
+GT_FUNCTION(0x08844530u, func_08844530, Void, (Game &game, Ptr<u32> output, Ptr<Object_08844478_1> value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08843B00> block = func_08A5BC20(game, 0x1Cu, 4u);
     func_08844478(game, block, value);

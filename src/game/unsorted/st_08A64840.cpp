@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A69CBCu, func_08A69CBC, Void, (Game &game, Ptr<Object_08A69528> 
     GT_FRAME(0x20u);
     func_08AACD84(game, 0x08CFF060u, object);
     if (object != 0u) {
-        const Ptr<u8> buffer = object->f4.f0[0u];
+        const Ptr<u8> buffer = object->f4;
         const u32 body = buffer - 0xCu;
         if (body != 0x08D74FD0u) {
             const u32 remaining = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A6AFBCu, func_08A6AFBC, Void, (Game &game, Ptr<Object_08A6ACEC> 
         const u32 remaining = func_08B60804(game, slot_value - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, body);
     }
-    self->f1C.f0[1u] = 0u;
+    self->f20 = 0u;
 }
 
 } // namespace gt::game

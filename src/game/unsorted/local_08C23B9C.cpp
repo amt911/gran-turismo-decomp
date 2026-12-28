@@ -42,7 +42,7 @@ void assign_records(Game &game, u32 list, u32 begin, u32 end, u32 destination) {
 // target's arrays, and registers a derived 0x1C-byte holder with the target.
 GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> self, Ptr<Object_08A61584> target)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_08A5D7F0_1> owner = self->f8.f0[0u];
+    const Ptr<Object_08A5D7F0_1> owner = self->f8;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A907CC> node = func_08A5BC20(game, 0x34u, 4u);
     func_08A90D6C(game, node, owner);

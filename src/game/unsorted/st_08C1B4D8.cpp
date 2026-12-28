@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C1B4D8u, func_08C1B4D8, Word, (Game &game, Ptr<Object_08C1B4A0> 
 
 // Takes the bounds of a range from 0x08C1B7AC and 0x08C1BC9C (object, key), counts the steps between them and passes the range to
 // 0x08C1C304. Returns the count.
-GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> first = func_08C1B7AC(game, object, key);
     const Ptr<Object_08B5F174> last = func_08C1BC9C(game, object, key);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> 
 
 // Takes the bounds of a range from 0x08C1BAF8 and 0x08C1BA58 (object, key), counts the steps between them and passes the range to
 // 0x08C1C4B8. Returns the count.
-GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> first = func_08C1BAF8(game, object, key);
     const Ptr<Object_08B5F174> last = func_08C1BA58(game, object, key);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C1F830u, func_08C1F830, Void, (Game &game, Ptr<Object_08A61778> 
 }
 
 // Builds three temporary holders from `source` and `context`, gives the last one to the object (0x08A7C5C8) and destroys them.
-GT_FUNCTION(0x08C203C8u, func_08C203C8, Void, (Game &game, Ptr<Object_08808D54> object, u32 context, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x08C203C8u, func_08C203C8, Void, (Game &game, Ptr<Object_08808D54> object, u32 context, Ptr<u32> source)) {
     GT_FRAME(0x30u);
     const u32 first = frame.at(0u);
     const u32 second = frame.at(4u);

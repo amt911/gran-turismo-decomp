@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 en
 
 // Calls 0x08B88F44(destination, source) for each word in [first, end), skipping the call while destination is null; returns
 // the destination after the last word.
-GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08808608> end, u32 destination)) {
+GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<u32> first, Ptr<u32> end, u32 destination)) {
     GT_FRAME(0x10u);
     for (u32 source = first; source != end; source += 4u) {
         if (destination != 0u) func_08B88F44(game, destination, source);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<Object_08808608> 
 }
 
 // Calls 0x08B855E0(element, extra) for each 4-byte element in [begin, end).
-GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, Ptr<Object_08808608> begin, Ptr<Object_08808608> end, Ptr<Object_08808608> extra)) {
+GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> extra)) {
     GT_FRAME(0x10u);
     for (u32 element = begin; element != end; element += 4u) func_08B855E0(game, element, extra);
 }

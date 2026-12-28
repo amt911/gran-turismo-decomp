@@ -56,7 +56,7 @@ GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> 
     u32 before = 1u;
     if (flag == 0u && iterator != header) {
         before = 0u;
-        const Ptr<Object_08838DA8_1> text = value->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> text = value->f0;
         const Ptr<Object_08838DA8_1> key = iterator->f10;
         const u32 length = word(game, text - 0xCu);
         const u32 key_length = word(game, key - 0xCu);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> 
     const Ptr<Object_08BF6E48_entry> entry = address_of(node->f10);
     if (entry != 0u) {
         func_08B88F44(game, pointer_cast<Object_08B88F44>(entry), address_of(value->f0));
-        const u32 counted = value->f0.f0[1u];
+        const u32 counted = value->f4;
         entry->f4 = counted;
         if (counted != 0u) gt_core_object_retain_weak(game, counted);
     }

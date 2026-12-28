@@ -193,11 +193,11 @@ GT_FUNCTION(0x08BF3D60u, func_08BF3D60, Word, (Game &game, Ptr<Object_08BF3AF8> 
     return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BF3BF8u);
 }
 
-GT_FUNCTION(0x08BF6204u, func_08BF6204, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08BF6204u, func_08BF6204, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08BF63A8u, func_08BF63A8, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08BF63A8u, func_08BF63A8, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
     return map_find(game, self, key);
 }
 
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08C2D98Cu, func_08C2D98C, Word, (Game &game, Ptr<Object_08C1F0C4> 
     return getter_then_setter_args(game, self, first, a2, third, fourth);
 }
 
-GT_FUNCTION(0x08C315C4u, func_08C315C4, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<Object_08808608> key)) {
+GT_FUNCTION(0x08C315C4u, func_08C315C4, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
     return map_find(game, self, key);
 }
 

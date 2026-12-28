@@ -23,7 +23,7 @@ GT_FUNCTION(0x08BE96DCu, func_08BE96DC, Word, (Game &game, Ptr<u32> self)) {
 
 // Fills the word at sp+4 through 0x08B88F44 and 0x08AA2D50, then, unless the object read back is 0x08D74FD0 + 0xC, calls
 // 0x08B60804 with (object - 4, -1) and, when its result is <= 0, 0x08B8542C with (object - 0xC, sp). Returns the entry a0.
-GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
     const u32 local = frame.at(4u);
     func_08B88F44(game, local, a1);

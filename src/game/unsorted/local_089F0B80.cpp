@@ -68,15 +68,15 @@ GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> 
 
 // Copies the 0x10-byte record at source (a2) into the one at record (a0): 0x08A6972C(record, a1) first, then the words
 // at +0 and +4, the 0x08B88F44(record+0xC, source+8) copy, and the word at source+0xC into record+0x10.
-GT_FUNCTION(0x08C2BB2Cu, func_08C2BB2C, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<Object_08808608> extra, Ptr<Object_08C2BB2C_2> source)) {
+GT_FUNCTION(0x08C2BB2Cu, func_08C2BB2C, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<u32> extra, Ptr<Object_08C2BB2C_2> source)) {
     GT_FRAME(0x10u);
     func_08A6972C(game, address_of(record->f0), extra);
     const u32 first = source->f0;
     const u32 second = source->f4;
-    record->f0.f0[1u] = first;
-    record->f0.f8 = second;
+    record->f4 = first;
+    record->f8 = second;
     func_08B88F44(game, record + 0xCu, address_of(source->f8));
-    const u32 tail_word = source->f8.f0[1u];
+    const u32 tail_word = source->fC;
     put(game, record + 0x10u, tail_word);
 }
 

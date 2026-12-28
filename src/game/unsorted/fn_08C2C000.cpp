@@ -24,7 +24,7 @@ using namespace structured;
 // (0x08A6A23C plus the word at +4 and, when the addresses differ, the smart pointer at +8 through 0x08A5BAD8), lets 0x08C2B500
 // fix what is left, and shrinks the container's end (+4) by (source - destination) with its low two bits cleared.
 // v0 = the entry destination.
-GT_FUNCTION(0x08C2C1FCu, func_08C2C1FC, Void, (Game &game, Ptr<Object_08C2C1FC> self, Ptr<Object_08808608> entry_destination, Ptr<Object_08808608> entry_source)) {
+GT_FUNCTION(0x08C2C1FCu, func_08C2C1FC, Void, (Game &game, Ptr<Object_08C2C1FC> self, Ptr<u32> entry_destination, Ptr<u32> entry_source)) {
     u32 destination = entry_destination;
     u32 source = entry_source;
     GT_FRAME(0x40u);
@@ -45,14 +45,14 @@ GT_FUNCTION(0x08C2C1FCu, func_08C2C1FC, Void, (Game &game, Ptr<Object_08C2C1FC> 
 // 0x08A6A23C(element, source), the source's word at +4 at +4 and — unless the element's +8 already is the source's —
 // the source's word at +8 through 0x08A5BAD8(element + 8, that word). v0 is the last call's answer, or element + 8 when
 // the assign was skipped (the `addiu v0` before the branch).
-GT_FUNCTION(0x08C2C4E0u, func_08C2C4E0, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08808608> last, Ptr<Object_08C2C4E0_2> source)) {
+GT_FUNCTION(0x08C2C4E0u, func_08C2C4E0, Void, (Game &game, Ptr<u32> first, Ptr<u32> last, Ptr<Object_08C2C4E0_2> source)) {
     GT_FRAME(0x20u);
     if (first == last) return;
     u32 cursor = first;
     do {
         func_08A6A23C(game, cursor, address_of(source->f0));
         put(game, cursor + 0x4u, source->f0.f4);
-        const Ptr<Object_08808608> slot = cursor + 0x8u;
+        const Ptr<u32> slot = cursor + 0x8u;
         if (slot != source + 0x8u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), source->f0.f8);
         cursor += 0xCu;
     } while (cursor != last);
@@ -67,17 +67,17 @@ GT_FUNCTION(0x08C2C4E0u, func_08C2C4E0, Void, (Game &game, Ptr<Object_08808608> 
 // size + max(size, count) elements (maximum 0x15555555, func_08B5ADDC(0x08CB1E84) beyond; func_08A5BC20 allocates),
 // func_08C2B76C / func_08C2C3F0 / func_08C2B76C build the new range, func_08C2AE8C destroys the old one, func_08A5BC54 frees it
 // and begin / end / capacity are updated.
-GT_FUNCTION(0x08C2C56Cu, func_08C2C56C, Void, (Game &game, Ptr<Object_08C2C1FC> vector, Ptr<Object_08808608> position, u32 count, Ptr<Object_08C2C3F0_2> value)) {
+GT_FUNCTION(0x08C2C56Cu, func_08C2C56C, Void, (Game &game, Ptr<Object_08C2C1FC> vector, Ptr<u32> position, u32 count, Ptr<Object_08C2C3F0_2> value)) {
     GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;
-    const Ptr<Object_08808608> end = pointer_cast<Object_08808608>(vector->f4);
+    const Ptr<u32> end = pointer_cast<u32>(vector->f4);
     const u32 room = static_cast<u32>(signed_of(vector->f8 - end) >> 2) * 0xAAAAAAABu;
     if (!(room < count)) {
         const u32 temp = frame.at(0xCu);
         const u32 temp_object = frame.at(0x14u);
         func_08A6972C(game, temp, address_of(value->f0));
-        put(game, frame.at(0x10u), value->f0.f0[1u]);
+        put(game, frame.at(0x10u), value->f4);
         func_08A76ABC(game, temp_object, value + 8u);
         const u32 after = static_cast<u32>(signed_of(end - position) >> 2) * 0xAAAAAAABu;
         if (count < after) {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08C2C56Cu, func_08C2C56C, Void, (Game &game, Ptr<Object_08C2C1FC> 
         } else {
             const u32 before = static_cast<u32>(signed_of(end - position) >> 2);
             func_08C2C2F0(game, end, count - after, temp);
-            const Ptr<Object_08808608> new_end = vector->f4 + (count - after) * 12u;
+            const Ptr<u32> new_end = vector->f4 + (count - after) * 12u;
             vector->f4 = pointer_cast<Object_08C2B76C_2>(new_end);
             func_08C2C36C(game, position, end, new_end);
             vector->f4 = vector->f4 + (before << 2);
@@ -120,10 +120,10 @@ GT_FUNCTION(0x08C2C56Cu, func_08C2C56C, Void, (Game &game, Ptr<Object_08C2C1FC> 
     u32 bytes = 0xFFFFFFFCu;
     if (!(total < size)) bytes = total * 12u;
     const Ptr<Object_08C2B76C_2> block = func_08A5BC20(game, bytes, 4u);
-    const Ptr<Object_08808608> front = func_08C2B76C(game, vector->f0, position, block);
+    const Ptr<u32> front = func_08C2B76C(game, vector->f0, position, block);
     func_08C2C3F0(game, front, count, value);
-    const Ptr<Object_08808608> back = func_08C2B76C(game, position, vector->f4, front + count * 12u);
-    func_08C2AE8C(game, pointer_cast<Object_08808608>(vector->f0), vector->f4, frame.at(0u));
+    const Ptr<u32> back = func_08C2B76C(game, position, vector->f4, front + count * 12u);
+    func_08C2AE8C(game, pointer_cast<u32>(vector->f0), vector->f4, frame.at(0u));
     const Ptr<Object_08C2B76C_2> old_block = vector->f0;
     if (old_block != 0u) func_08A5BC54(game, old_block);
     vector->f8 = block + bytes;
@@ -589,7 +589,7 @@ GT_FUNCTION(0x08C2E1DCu, func_08C2E1DC, Word, (Game &game, Ptr<Object_08C2DE50> 
     if (first_holder != first) gt_core_holder_reset(game, first, first_holder->f0);
     if (second != second_holder) gt_core_holder_reset(game, second, second_holder->f0);
     func_08A76AA0(game, frame.at(0u));
-    const u32 object = self->f4.f0[0u];
+    const u32 object = self->f4;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCCu, {object, frame.at(0u), 2u, first});
     const u32 produced = word(game, frame.at(0u));
@@ -647,9 +647,9 @@ GT_FUNCTION(0x08C2E3D8u, func_08C2E3D8, Void, (Game &game, Ptr<Object_08C2E3D8> 
 // 0x08C2E724 (a0 = first, a1 = end, a2 = object): walk the slots from first-4 downward while the object's +8 virtual
 // (object, end, slot) answers non-zero, copying each accepted slot into the previous one (0x08A5BAD8). On a zero answer
 // return when the hole is at the end, else tail-call 0x08A5BAD8 to copy the end slot into it.
-GT_FUNCTION(0x08C2E724u, func_08C2E724, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08C2E724_1> end, Ptr<Object_08A997D0_1> object)) {
+GT_FUNCTION(0x08C2E724u, func_08C2E724, Void, (Game &game, Ptr<u32> first, Ptr<Object_08C2E724_1> end, Ptr<Object_08A997D0_1> object)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08808608> hole = first;       // s1
+    Ptr<u32> hole = first;       // s1
     u32 slot = first - 4u;  // s0
     for (;;) {
         const Ptr<Object_08C2E724_table> table = object->f0;
@@ -689,9 +689,9 @@ GT_FUNCTION(0x08C2E994u, func_08C2E994, Word, (Game &game, u32 position, u32 end
 
 // Introsort of the words in [begin, end): partitions around a median of three while more than 16 remain, recursing on the upper part.
 // After `depth` partitions it hands the range to func_08C2EDC4. The comparator object is asked through slot +8 of its table.
-GT_FUNCTION(0x08C2EF40u, func_08C2EF40, Void, (Game &game, Ptr<Object_08808608> begin, Ptr<Object_08808608> end, u32 depth, Ptr<Object_08A997D0_1> comparator)) {
+GT_FUNCTION(0x08C2EF40u, func_08C2EF40, Void, (Game &game, Ptr<u32> begin, Ptr<u32> end, u32 depth, Ptr<Object_08A997D0_1> comparator)) {
     GT_FRAME(0x50u);
-    const auto less = [&](Ptr<Object_08808608> left, Ptr<Object_08808608> right) {
+    const auto less = [&](Ptr<u32> left, Ptr<u32> right) {
         return call_virtual(game, comparator, 8u, {comparator, left, right}).v0 != 0u;
     };
     s32 count = static_cast<s32>(end - begin) >> 2;
@@ -699,9 +699,9 @@ GT_FUNCTION(0x08C2EF40u, func_08C2EF40, Void, (Game &game, Ptr<Object_08808608> 
     if (count < 17) return;
     u32 remaining = depth;
     for (u32 passed = 0u; passed != depth; ++passed) {
-        const Ptr<Object_08808608> middle = begin + 4u * static_cast<u32>(count / 2);
-        const Ptr<Object_08808608> last = end - 4u;
-        Ptr<Object_08808608> position = begin;
+        const Ptr<u32> middle = begin + 4u * static_cast<u32>(count / 2);
+        const Ptr<u32> last = end - 4u;
+        Ptr<u32> position = begin;
         remaining -= 1u;
         if (less(begin, middle)) {
             if (less(middle, last)) {
@@ -713,7 +713,7 @@ GT_FUNCTION(0x08C2EF40u, func_08C2EF40, Void, (Game &game, Ptr<Object_08808608> 
             position = less(middle, last) ? last : middle;
         }
         func_08A76ABC(game, frame.at(0x00u), position);
-        const Ptr<Object_08808608> pivot = func_08C2E994(game, begin, end, frame.at(0x00u), comparator);
+        const Ptr<u32> pivot = func_08C2E994(game, begin, end, frame.at(0x00u), comparator);
         gt_core_holder_destroy(game, frame.at(0x00u));
         func_08C2EF40(game, pivot, end, remaining, comparator);
         count = static_cast<s32>(pivot - word(game, frame.at(0x10u))) >> 2;
@@ -736,10 +736,10 @@ GT_FUNCTION(0x08C2F130u, func_08C2F130, Void, (Game &game, Ptr<Object_08C2F130> 
     u32 bytes;
     if (room < count) {
         bytes = count << 2;
-        const Ptr<Object_08808608> block = func_08A5BC20(game, bytes, 4u);
+        const Ptr<u32> block = func_08A5BC20(game, bytes, 4u);
         func_08C2DC4C(game, pointer_cast<u8>(source), source_end, block);
         func_08B856B0(game, self->f0, self->f4, frame.at(3u));
-        const Ptr<Object_08808608> old = self->f0;
+        const Ptr<u32> old = self->f0;
         if (old != 0u) func_08A5BC54(game, old);
         self->f8 = block + bytes;
         self->f0 = block;

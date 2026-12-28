@@ -43,7 +43,7 @@ GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 a1)) {
     return func_08817960(game, value);
 }
 
-GT_FUNCTION(0x088180BCu, func_088180BC, Word, (Game &game, Ptr<Object_08808608> self, u32 argument_value)) {
+GT_FUNCTION(0x088180BCu, func_088180BC, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
 // 0x08A76AB4(self, &local). The delay slot of the constructor's jal captures the allocator's answer in s0, so the local
 // and the sink get the block, never the constructor's v0 (the earlier draft stored the constructor's v0, which is the
 // object's vtable: the gate saw a vtable at self+0 and the sink's counters inside .data).
-GT_FUNCTION(0x0881A708u, func_0881A708, Word, (Game &game, Ptr<Object_08808608> self, u32 argument_value)) {
+GT_FUNCTION(0x0881A708u, func_0881A708, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08817A5C> block = func_08A5BC20(game, 0x1Cu, 4u);
     func_0881A5B4(game, block);
@@ -361,11 +361,11 @@ GT_FUNCTION(0x0881BBF4u, func_0881BBF4, Word, (Game &game, Ptr<Object_0881BBF4> 
     return self->f14;
 }
 
-GT_FUNCTION(0x0881BBFCu, func_0881BBFC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x0881BBFCu, func_0881BBFC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
-GT_FUNCTION(0x0881BC04u, func_0881BC04, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x0881BC04u, func_0881BC04, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return func_08A76AB4(game, a0, a1);
 }
 
@@ -377,7 +377,7 @@ GT_FUNCTION(0x0881BC14u, func_0881BC14, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08A76AC4(game, a0, a1);
 }
 
-GT_FUNCTION(0x0881BCECu, func_0881BCEC, Word, (Game &game, Ptr<Object_08808608> out, Ptr<Object_0881BCEC_1> source)) {
+GT_FUNCTION(0x0881BCECu, func_0881BCEC, Word, (Game &game, Ptr<u32> out, Ptr<Object_0881BCEC_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
@@ -401,7 +401,7 @@ GT_FUNCTION(0x0881BCECu, func_0881BCEC, Word, (Game &game, Ptr<Object_08808608> 
     return holds;
 }
 
-GT_FUNCTION(0x0881BD98u, func_0881BD98, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x0881BD98u, func_0881BD98, Void, (Game &game, Ptr<u32> out, u32 source)) {
     func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
     func_0881BCEC(game, out, source);
 }
@@ -420,7 +420,7 @@ GT_FUNCTION(0x0881BE7Cu, func_0881BE7C, Void, (Game &game, u32, u32 a1, u32 n, P
     (void)func_0881A7AC(game, value, result);
 }
 
-GT_FUNCTION(0x0881BF1Cu, func_0881BF1C, Word, (Game &game, Ptr<Object_08808608> self, u32 argument_value)) {
+GT_FUNCTION(0x0881BF1Cu, func_0881BF1C, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, self, 0x08CF6ED8u);

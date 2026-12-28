@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
             const float level = value < 0 ? 0.0f : (value < 0x100 ? static_cast<float>(value) : 255.0f);
             channel[index] = level / 255.0f;
         }
-        set_colour(game, self->f4.f8, channel);
+        set_colour(game, self->fC, channel);
         release_characters(game, word(game, token));
         return;
     }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
         });
         float channel[4];
         for (u32 index = 0u; index < 4u; ++index) channel[index] = float_at(game, values + index * 4u);
-        set_colour(game, self->f4.f8, channel);
+        set_colour(game, self->fC, channel);
         release_characters(game, word(game, token));
         return;
     }
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
         put(game, token, kEmptyText);
         func_08987A74(game, lexer, token);
         if (func_08987A74(game, lexer, token) == 0x102u) {
-            const Ptr<Object_08A0B264_colour> colour = self->f4.f8;
+            const Ptr<Object_08A0B264_colour> colour = self->fC;
             const u32 parsed = frame.at(0x80u);
             func_08A0B0CC(game, parsed, token);
             copy_colour(game, colour, parsed);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
         put(game, token, kEmptyText);
         func_08987A74(game, lexer, token);
         if (func_08987A74(game, lexer, token) == 0x101u) {
-            const Ptr<Object_08A0B264_colour> colour = self->f4.f8;
+            const Ptr<Object_08A0B264_colour> colour = self->fC;
             const u32 index = func_08B77BFC(game, word(game, token));
             const u32 name = frame.at(0x24u);
             func_089F9ED4(game, name, index);

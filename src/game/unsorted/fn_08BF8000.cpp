@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BF8490u, func_08BF8490, Word, (Game &game, Ptr<Object_08BF8490> 
         target = word(game, second->f0 + self->f1C);
     else
         target = self->f1C;
-    const Ptr<Object_08808608> value = call_pointer(game, target, {second, first}).v0;
+    const Ptr<u32> value = call_pointer(game, target, {second, first}).v0;
     func_08A76ABC(game, sp, value);
     func_08BF7C60(game, sp + 4u, sp);
     if (out != sp + 4u) gt_core_holder_reset(game, out, word(game, sp + 4u));
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08BF863Cu, func_08BF863C, Word, (Game &game, u32 result_holder, Pt
     const Ptr<Object_08BF863C_second_object> second_object = first_result + static_cast<u32>(signed_of(second_offset) >> 1);
     const u32 second_function = pairs->f1C;
     const u32 second_target = (second_offset & 1u) != 0u ? word(game, second_object->f0 + second_function) : second_function;
-    const Ptr<Object_08808608> second_result = call_pointer(game, second_target, {second_object, first_result}).v0;
+    const Ptr<u32> second_result = call_pointer(game, second_target, {second_object, first_result}).v0;
     func_08A76ABC(game, result_holder, second_result);
     return result_holder;
 }
@@ -764,9 +764,9 @@ GT_FUNCTION(0x08BFAD48u, func_08BFAD48, Void, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08BFAD84u, func_08BFAD84, Word, (Game &game, Ptr<Object_08BFAD84> self, u32 a1)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08808608> s1 = sp + 4u;
-    const Ptr<Object_08808608> s2 = sp + 8u;
-    const Ptr<Object_08808608> s4 = sp + 0xCu;
+    const Ptr<u32> s1 = sp + 4u;
+    const Ptr<u32> s2 = sp + 8u;
+    const Ptr<u32> s4 = sp + 0xCu;
     func_08A76AA0(game, s2);
     put(game, sp, a1);
     func_08A76AAC(game, s1, sp);

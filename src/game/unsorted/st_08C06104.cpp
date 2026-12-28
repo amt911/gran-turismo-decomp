@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, Ptr<Object_08C06104> 
     const u32 second_adjust = self->f20;
     const u32 second_function = self->f1C;
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    const Ptr<Object_08808608> result = call_pointer(game, member_function_r423(game, second_receiver, second_adjust, second_function), {second_receiver, second_adjust, answer}).v0;
+    const Ptr<u32> result = call_pointer(game, member_function_r423(game, second_receiver, second_adjust, second_function), {second_receiver, second_adjust, answer}).v0;
     func_08B88F44(game, frame.at(4u), result);
     func_08BE9EEC(game, frame.at(8u), frame.at(4u));
     if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));

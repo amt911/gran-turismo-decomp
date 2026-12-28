@@ -120,7 +120,7 @@ GT_FUNCTION(0x089E2788u, func_089E2788, Void, (Game &game, u32, u32 destination,
 // Formats into the frame through the virtual +8 of the object (a1) with the descriptor at frame +0xC, 0x089ECF44 builds
 // a string from the result into frame +4, 0x08B855E0 stores it at a0 + 0x1AC and the three temporaries are released.
 GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> a0, Ptr<Object_089E3AC0_1> object)) {
-    const Ptr<Object_08808608> target = address_of(a0->f1AC);
+    const Ptr<u32> target = address_of(a0->f1AC);
     GT_FRAME(0x40u);
     const u32 first = frame.at(4u);
     const u32 second = frame.at(8u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> 
 
 // The same as 0x089E3AC0 with the object's +0x1A8 as the target of the formatted text.
 GT_FUNCTION(0x089E3C0Cu, func_089E3C0C, Void, (Game &game, Ptr<Object_089E3C0C> a0, Ptr<Object_089E3C0C_1> object)) {
-    const Ptr<Object_08808608> target = address_of(a0->f1A8);
+    const Ptr<u32> target = address_of(a0->f1A8);
     GT_FRAME(0x40u);
     const u32 first = frame.at(4u);
     const u32 second = frame.at(8u);

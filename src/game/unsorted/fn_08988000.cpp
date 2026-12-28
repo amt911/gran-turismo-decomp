@@ -72,7 +72,7 @@ GT_FUNCTION(0x08988F44u, func_08988F44, Word, (Game &game, Ptr<Object_08969B48> 
     Ptr<Object_08988F44_answer> answer = 0u;
     {
         GT_FRAME(0x10u);
-        (void)call_slot(game, x, 0x110u, {x, self->f1E0.f0[1u]});
+        (void)call_slot(game, x, 0x110u, {x, self->f1E4});
         (void)func_08983F74(game, self + 0xF0u, x);
         (void)func_089A9478(game, x, address_of(self->f1F4));
         func_08983440(game, self + 0xF0u);
@@ -116,15 +116,15 @@ GT_FUNCTION(0x08989264u, func_08989264, Void, (Game &game, Ptr<Object_08969B48> 
     func_0896E9F4(game, pointer_cast<Object_08808D54>(self), source);
     if (source == 0) return;
     func_0898449C(game, self + 0xF0, address_of(source->fF0));
-    const Ptr<Object_089CBF70> owned = self->f1E0.f0[0u];
+    const Ptr<Object_089CBF70> owned = self->f1E0;
     if (owned == 0) gt_core_null_object_check(game);
     const Ptr<Object_08989264_table> table = owned->f0;
-    const u32 other = source->f1E0.f0[0u];
+    const u32 other = source->f1E0;
     call_pointer(game, table->f18, {owned, other});
     const u32 flag = u8_at(game, source + 0x1E9);
-    const u32 value = source->f1E0.f0[1u];
+    const u32 value = source->f1E4;
     put8(game, self + 0x1E9, flag);
-    self->f1E0.f0[1u] = value;
+    self->f1E4 = value;
 }
 
 GT_FUNCTION(0x089892ECu, func_089892EC, Void, (Game &game, Ptr<Object_089892EC> a0, u32 a1)) {
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08989414u, func_08989414, Word, (Game &game, Ptr<Object_08989414> 
 
 GT_FUNCTION(0x0898944Cu, func_0898944C, Void, (Game &game, u32 self, Ptr<Object_08969B48> a1)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089CBF70> name = a1->f1E0.f0[0u];
+    const Ptr<Object_089CBF70> name = a1->f1E0;
     if (name == 0u) gt_core_null_object_check(game);
     func_089CBFE4(game, self, name);
 }

@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A6F4CCu, func_08A6F4CC, Word, (Game &game)) {
 }
 
 // (target): 0x08A6C410 makes a holder, 0x08A6FA6C builds a second one from its value, and that one is stored in *target.
-GT_FUNCTION(0x08A6FBD0u, adhoc_init_26B010_downcase, Word, (Game &game, u32 target, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A6FBD0u, adhoc_init_26B010_downcase, Word, (Game &game, u32 target, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
     const u32 source = frame.at(0u);
     const u32 built = frame.at(4u);

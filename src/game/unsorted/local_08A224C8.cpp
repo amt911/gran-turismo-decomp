@@ -300,11 +300,11 @@ GT_FUNCTION(0x08BE0828u, func_08BE0828, Void, (Game &game, u32 source, u32 dest,
 }
 
 // func_XXXXXXXX (tree lower bound): see tree_lower_bound.
-GT_FUNCTION(0x08BF6164u, func_08BF6164, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
+GT_FUNCTION(0x08BF6164u, func_08BF6164, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08BF6308u, func_08BF6308, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
+GT_FUNCTION(0x08BF6308u, func_08BF6308, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
@@ -312,15 +312,15 @@ GT_FUNCTION(0x08C00D14u, func_08C00D14, Word, (Game &game, Ptr<Object_0896BF44> 
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C2FB58u, func_08C2FB58, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
+GT_FUNCTION(0x08C2FB58u, func_08C2FB58, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C31D6Cu, func_08C31D6C, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
+GT_FUNCTION(0x08C31D6Cu, func_08C31D6C, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C31F14u, func_08C31F14, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
+GT_FUNCTION(0x08C31F14u, func_08C31F14, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 

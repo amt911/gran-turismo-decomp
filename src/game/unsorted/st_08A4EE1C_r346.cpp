@@ -151,8 +151,8 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
 // tail-calls 0x08C25730(range, end, begin) at capacity, else calls 0x08A6972C on the old element if end is set and
 // advances end. v0 is the count when it is not one.
 GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, Ptr<Object_08A75ED8> range)) {
-    const Ptr<Object_08808608> begin = range->f0;
-    Ptr<Object_08808608> tail_end = 0u;
+    const Ptr<u32> begin = range->f0;
+    Ptr<u32> tail_end = 0u;
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});

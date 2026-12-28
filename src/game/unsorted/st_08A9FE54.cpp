@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AA2964u, func_08AA2964, Word, (Game &game, Ptr<Object_08AA2964> 
 }
 
 // self = a0: registers getters and named values on self's object at +0 and returns self.
-GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x40u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
     func_08A69B3C(game, frame.at(0u), 0x08CB2E2Cu);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> 
     func_08A76AB4(game, self, frame.at(4u));
     func_08A69D68(game, frame.at(0u));
     const auto object_of_self = [&]() {
-        const Ptr<Object_08A8220C> object = self->f0[0u];
+        const Ptr<Object_08A8220C> object = *self;
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };
@@ -66,13 +66,13 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> 
         const Ptr<Object_08808D54> value = call_address(game, address, {}).v0;
         func_08A7CC30(game, object, value);
     };
-    const auto built = [&](u32 builder, Ptr<Object_08808608> temporary) {
+    const auto built = [&](u32 builder, Ptr<u32> temporary) {
         const Ptr<Object_08808D54> object = pointer_cast<Object_08808D54>(object_of_self());
         call_address(game, builder, {temporary});
         func_08A7CE50(game, object, pointer_cast<Object_08A7CE50_1>(temporary));
         gt_core_holder_destroy(game, temporary);
     };
-    const auto named = [&](Ptr<Object_08808608> temporary, u32 number, u32 name) {
+    const auto named = [&](Ptr<u32> temporary, u32 number, u32 name) {
         const Ptr<Object_08808D54> object = pointer_cast<Object_08808D54>(object_of_self());
         adhoc_new_integer_object(game, temporary, number);
         func_08B86E98(game, object, name, temporary);
@@ -113,11 +113,11 @@ GT_FUNCTION(0x08AA602Cu, func_08AA602C, Word, (Game &game, Ptr<Object_08AA5D2C> 
 
 // kind = a0 (format letter), holder = a1 (pointer to object), destination = a2: converts the object's value to the type
 // named by kind and passes it to 0x08BEED1C(destination, bytes, size); returns that call's result.
-GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<Object_08808608> holder, u32 destination)) {
+GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<u32> holder, u32 destination)) {
     GT_FRAME(0x20u);
     u32 low = 0u;
     u32 high = 0u;
-    const Ptr<Object_0897783C_object> object = holder->f0[0u];
+    const Ptr<Object_0897783C_object> object = *holder;
     if (object != 0u) {
         const GuestResult both = call_virtual(game, object, 0x50u, {object});
         low = both.v0;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<Object_
         case 'f': {
             size = 4u;
             u32 bits = 0u;
-            const Ptr<Object_0897783C_object> floating = holder->f0[0u];
+            const Ptr<Object_0897783C_object> floating = *holder;
             if (floating != 0u) bits = bits_of(call_pointer(game, floating->f0->f54, {floating}).f0);
             low = bits;
             high = 0u;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<Object_
             size = 8u;
             u32 value_low = 0u;
             u32 value_high = 0u;
-            const Ptr<Object_0897783C_object> wide = holder->f0[0u];
+            const Ptr<Object_0897783C_object> wide = *holder;
             if (wide != 0u) {
                 const u32 target = wide->f0->f58;
                 const GuestResult both_2 = call_pointer(game, target, {wide, target});

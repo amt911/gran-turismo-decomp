@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BEE778u, func_08BEE778, Void, (Game &game, Ptr<Object_089FD5AC> 
     Ptr<Object_08BEDE24_1> node = head->f0;
     if (node == head) return;
     do {
-        const Ptr<Object_089FD6E0_1> owner = node->f8.f0[0u];
+        const Ptr<Object_089FD6E0_1> owner = node->f8;
         const Ptr<Object_08BEDE24_1> next = node->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         if (gt_game_isInstanceOf(game, owner, key) != 0u) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BEEED0u, func_08BEEED0, Void, (Game &game, Ptr<u32> out, Ptr<u8>
     *out = 0x08D74FD0u + 0xCu;
     const Ptr<u8> other_data = other->f0;
     const u32 total = length + word(game, other_data - 0xCu);
-    func_08B864EC(game, pointer_cast<Object_08808608>(out), total);
+    func_08B864EC(game, pointer_cast<u32>(out), total);
     func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), text, length);
     func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(other));
 }

@@ -156,19 +156,19 @@ GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, Ptr<Object_0897E2E0> 
     GT_FRAME(0x40u);
     const u32 old = frame.at(8u);
     gt_libc_page_heap_heap_lock(game, kLockWord);
-    func_08B88F44(game, old, self->f1E0.f0[1u] + 8u);
+    func_08B88F44(game, old, self->f1E4 + 8u);
     const Ptr<u8> text = holder->f0;
     if (word(game, text - 0xCu) == 0u) {
         const u32 empty = frame.at(4u);
         put(game, empty, kEmpty + 0xCu);
-        func_08BEEF60(game, empty, self->f1E0.f0[1u] + 8u);
+        func_08BEEF60(game, empty, self->f1E4 + 8u);
         release_string(game, empty, kEmpty, 0x08B8542Cu, frame.at(1u));
     } else {
-        const Ptr<Object_08808608> target = self->f1E0.f0[1u] + 8u;
+        const Ptr<u32> target = self->f1E4 + 8u;
         const u32 length = gt_libc_strlen(game, text);
         func_08B8A4C0(game, target, text, length);
     }
-    const Ptr<Object_08838DA8_1> current = word(game, self->f1E0.f0[1u] + 8u);
+    const Ptr<Object_08838DA8_1> current = word(game, self->f1E4 + 8u);
     const Ptr<Object_08838DA8_1> previous = word(game, old);
     const u32 new_length = word(game, current - 0xCu);
     const u32 old_length = word(game, previous - 0xCu);

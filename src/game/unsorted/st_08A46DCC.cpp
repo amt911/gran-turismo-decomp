@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 li
         slot = frame.at(4u);
         func_08A76AA0(game, slot);
     }
-    if (list != slot) gt_core_holder_reset(game, list, Ptr<Object_08808608>(slot)->f0[0u]);
+    if (list != slot) gt_core_holder_reset(game, list, word(game, slot));
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list
         slot = frame.at(4u);
         func_08A76AA0(game, slot);
     }
-    if (list != slot) gt_core_holder_reset(game, list, Ptr<Object_08808608>(slot)->f0[0u]);
+    if (list != slot) gt_core_holder_reset(game, list, word(game, slot));
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list,
         slot = frame.at(4u);
         func_08A76AA0(game, slot);
     }
-    if (list != slot) gt_core_holder_reset(game, list, Ptr<Object_08808608>(slot)->f0[0u]);
+    if (list != slot) gt_core_holder_reset(game, list, word(game, slot));
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;

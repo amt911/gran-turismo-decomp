@@ -159,7 +159,7 @@ GT_FUNCTION(0x08976938u, func_08976938, Word, (Game &game, u32 output, u32 input
     return convert_string(game, output, input, 0x089767B8u);
 }
 
-GT_FUNCTION(0x089918F4u, func_089918F4, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x089918F4u, func_089918F4, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x089915FCu);
 }
 
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08A1D5F8u, func_08A1D5F8, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CD0A28u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A2A14Cu);
 }
 
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08A2D4E0u, func_08A2D4E0, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CBE6A0u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A315FCu);
 }
 
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08A31958u, func_08A31958, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CD14C0u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A3762Cu);
 }
 
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A37868u, func_08A37868, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CD17F0u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A43DFCu, func_08A43DFC, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A43DFCu, func_08A43DFC, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A43C9Cu);
 }
 
@@ -287,11 +287,11 @@ GT_FUNCTION(0x08AAC0A8u, func_08AAC0A8, Word, (Game &game, u32 output, u32 input
     return convert_string(game, output, input, 0x08AABFA8u);
 }
 
-GT_FUNCTION(0x08AAF588u, func_08AAF588, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08AAF588u, func_08AAF588, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08AAF4BCu);
 }
 
-GT_FUNCTION(0x08AB4C40u, func_08AB4C40, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08AB4C40u, func_08AB4C40, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08AB4A50u);
 }
 

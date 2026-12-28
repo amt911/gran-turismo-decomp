@@ -144,9 +144,11 @@ def test_a_struct_without_that_member_stays():
     assert body(*past_its_end) == ["GT_FRAME(0x20u);", *past_its_end]
 
 
-def test_a_place_worked_out_at_run_time_leaves_what_is_above_it():
+def test_a_place_worked_out_at_run_time_leaves_the_object_it_is_in():
     lines = ["put(game, frame.at(4u + self * 4u), 1u);", "put(game, frame.at(0u), 1u);", "return word(game, frame.at(8u));"]
     assert body(*lines)[1:] == ["GT_LOCAL(u32, local_0, 0u);", lines[0], "local_0 = 1u;", lines[2]]
+    after = [*lines[:2], "takes_word(game, frame.at(8u));", "return 0u;"]
+    assert body(*after)[1:] == ["GT_LOCAL(u32, local_0, 0u);", "GT_LOCAL(u32, local_8, 8u);", lines[0], "local_0 = 1u;", "takes_word(game, &local_8);", "return 0u;"]
 
 
 def test_a_copy_of_the_variable_is_made_now():

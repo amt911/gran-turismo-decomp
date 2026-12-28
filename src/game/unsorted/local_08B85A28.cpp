@@ -97,7 +97,7 @@ GT_FUNCTION(0x08C25104u, func_08C25104, Void, (Game &game, u32 a0, u32 a1, u32 a
     construct_copies(game, a0, a1, a2, 0x08A6972Cu, 4u);
 }
 
-GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08808608> a2)) {
+GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 a0, u32 a1, Ptr<u32> a2)) {
     GT_FRAME(0x20u);
     construct_copies(game, a0, a1, a2, 0x08B88F44u, 4u);
 }

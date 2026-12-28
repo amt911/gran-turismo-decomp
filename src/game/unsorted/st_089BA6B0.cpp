@@ -40,7 +40,7 @@ GT_FUNCTION(0x089BA91Cu, func_089BA91C, Word, (Game &game)) {
 // Whether object (a0) +0x58 differs from the word at 0x08CF6FDC.
 GT_FUNCTION(0x089BAF28u, func_089BAF28, Word, (Game &game, Ptr<Object_08808D54> object)) {
     const u32 stored = word(game, 0x08CF6FDCu);
-    const Ptr<Object_089BAF28_field> field = object->f58.f0[0u];
+    const Ptr<Object_089BAF28_field> field = object->f58;
     return (field ^ stored) != 0u ? 1u : 0u;
 }
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 literal = frame.at(8u);
     func_08B85EB8(game, literal, 0x08CA5D44u, frame.at(3u));
     const Ptr<Object_08838DA8_1> ours = word(game, literal);
-    const Ptr<Object_08838DA8_1> theirs = first->f0.f8.f0[0u];
+    const Ptr<Object_08838DA8_1> theirs = first->f0.f8;
     const u32 their_length = word(game, theirs - 0xCu);
     put(game, frame.at(0x24u), their_length);
     const u32 our_length = word(game, ours - 0xCu);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     if (model->f4 == 0u) return;
     const Ptr<Object_089BC7E4_first> head = list->f0;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(head));
-    const Ptr<Object_08838DA8_1> head_string = head->f0.f8.f0[0u];
+    const Ptr<Object_08838DA8_1> head_string = head->f0.f8;
     const u32 head_block = head_string - 0xCu;
     if (head_block != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, head_string - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, head_block);

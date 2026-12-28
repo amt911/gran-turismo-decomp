@@ -391,7 +391,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         }
 
         // ---- 0xAE00: the two delegates of the window itself, each a value object with a delay in its +0x18.
-        if (self->f180.f8 != 0u && word(game, low_holder) != 0u) {
+        if (self->f188 != 0u && word(game, low_holder) != 0u) {
             const u32 box = frame.at(0x38u);  // s3
             func_08A98C1C(game, box, 1u);
             const u32 inner = word(game, word(game, box) + 0x14u);
@@ -406,7 +406,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
             (void)gt_core_holder_destroy(game, frame.at(0x3Cu));
             (void)gt_core_holder_destroy(game, box);
         }
-        if (self->f180.f0[1u] != 0u && word(game, high_holder) != 0u) {
+        if (self->f184 != 0u && word(game, high_holder) != 0u) {
             const u32 box = frame.at(0x3Cu);  // s3
             func_08A98C1C(game, box, 1u);
             const u32 inner = word(game, word(game, box) + 0x14u);

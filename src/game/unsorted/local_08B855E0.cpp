@@ -97,7 +97,7 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
 } // namespace
 
 // func_XXXXXXXX (string_assign): see string_assign (empty representation, clone, release).
-GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<u32> self, Ptr<u32> a1)) {
     return string_assign(game, self, a1, 0x08D74FD0u, 0x08B854DCu, 0x08B8542Cu);
 }
 

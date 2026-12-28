@@ -33,7 +33,7 @@ GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> 
     const u32 key_slot = frame.at(0x18u);
     const u32 text_slot = frame.at(0xCu);
     const s32 count = static_cast<s32>(table->f0);
-    func_08A813F4(game, pointer_cast<Object_08808608>(self));
+    func_08A813F4(game, pointer_cast<u32>(self));
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
             const Ptr<Object_0881C89C_record> records = table->f30;

@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A843A0u, func_08A843A0, Word, (Game &game, Ptr<Object_08A82AA0> 
     const u32 stream = frame.at(4u);
     func_08AAB5DC(game, stream);
     func_08AAB940(game, stream, 0u, source->f18, source->f1C);
-    const Ptr<Object_08808608> text = func_08AAB540(game, stream);
+    const Ptr<u32> text = func_08AAB540(game, stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = word(game, frame.at(4u));
     const u32 header = data - 0xCu;

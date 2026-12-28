@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A92A9Cu, func_08A92A9C, Void, (Game &game, Ptr<Object_089675A0> 
     }
     func_08B85EB8(game, frame.at(0x8u), 0x08CB1FD0u, frame.at(0x3u));
     const Ptr<Object_08838DA8_1> key = word(game, frame.at(0x8u));
-    const Ptr<Object_08838DA8_1> other = node->f0.f8.f0[0u];
+    const Ptr<Object_08838DA8_1> other = node->f0.f8;
     const u32 other_length = word(game, other - 0xCu);
     put(game, frame.at(0x24u), other_length);
     const u32 own_length = word(game, key - 0xCu);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A92A9Cu, func_08A92A9C, Void, (Game &game, Ptr<Object_089675A0> 
     if (word(game, self + 0x38u) == 0u) return;
     const Ptr<Object_08A92A9C_current> current = holder->f0;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(current));
-    const Ptr<Object_08838DA8_1> text = current->f0.f8.f0[0u];
+    const Ptr<Object_08838DA8_1> text = current->f0.f8;
     if (text - 0xCu != 0x08D74FD0u) {
         if (static_cast<s32>(func_08B60804(game, text - 0x4u, 0xFFFFFFFFu)) <= 0)
             func_08B8542C(game, text - 0xCu);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08A9402Cu, func_08A9402C, Void, (Game &game, Ptr<Object_08A93698> 
         self->f0 = 0x08CD3B28u;
         func_08A76AA0(game, self + 0x1Cu);
         func_08A94CE8(game, self + 0x20u);
-        self->f1C.f8 = 0u;
+        self->f24 = 0u;
     }
     func_08A93DD4(game, self);
 }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08A95718u, func_08A95718, Word, (Game &game, Ptr<Object_08A94498> 
             func_08C00AD4(game, frame.at(4u), source->f14, extra, frame.at(1u));
             const Ptr<u8> obj = word(game, frame.at(4u));
             const u32 length = gt_libc_strlen(game, obj);
-            func_08B8A4C0(game, pointer_cast<Object_08808608>(self), obj, length);
+            func_08B8A4C0(game, pointer_cast<u32>(self), obj, length);
             const u32 slot = word(game, frame.at(4u));
             if (slot - 0xCu != sentinel) {
                 if (static_cast<s32>(func_08B60804(game, slot - 4u, 0xFFFFFFFFu)) <= 0)

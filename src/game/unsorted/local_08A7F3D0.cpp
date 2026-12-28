@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, Ptr<Object_08808D54> 
         if (word(game, temporary) != 0u) {
             const Ptr<Object_08A7F3D0_next> node = list->f0;
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
-            release_name(game, node->f0.f8.f0[0u]);
+            release_name(game, node->f0.f8);
             func_08A5BC54(game, node);
             const u32 result = word(game, temporary);
             if (result == 0u) gt_core_null_object_check(game);  // "HObject" 0x08CB1350

@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A29724u, func_08A29724, Word, (Game &game)) {
 // Registers the script class `self`: makes a string at frame+0, builds a 0x38-byte block for it, hands it to
 // 0x08A76AB4(self, frame+4) and frees the string; then for each of nine (name, handler) pairs checks self[0] and
 // calls 0x08B86FB0(self[0], name, handler). Returns self in v0.
-GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     func_08A69B3C(game, frame.at(0u), 0x08CABA2Cu);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<Object_08808608> 
         {0x08CABAB4u, 0x08A29BECu}, {0x08CABAC4u, 0x08A29780u}, {0x08CABAE0u, 0x08A29B1Cu},
     };
     for (const Pair &pair : kPairs) {
-        const Ptr<Object_08A8220C> target = self->f0[0u];
+        const Ptr<Object_08A8220C> target = *self;
         if (target == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(target), pair.name, pair.handler);
     }

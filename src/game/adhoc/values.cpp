@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A97A6Cu, adhoc_new_bool_object, Void, (Game &game, u32 out, u32 
 }
 
 // Allocates and constructs a 64-bit integer object holding low:high, and hands it out through `out`.
-GT_FUNCTION(0x08A5DEE8u, adhoc_new_long_object, Void, (Game &game, Ptr<Object_08808608> out, u32, u32 low, u32 high)) {
+GT_FUNCTION(0x08A5DEE8u, adhoc_new_long_object, Void, (Game &game, Ptr<u32> out, u32, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A5D7A0> object = func_08A5BC20(game, 0x20u, 4u);
     adhoc_construct_long(game, object, 0u, low, high);

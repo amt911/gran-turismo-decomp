@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 va
 // Converts the 64-bit integer at record+0x18/+0x1C to a float: when 0x08B6EE4C(low, high, 0, 0) is positive it converts directly
 // with 0x08B6EF68, otherwise it halves the value keeping the low bit as a sticky bit, converts and doubles the float. Result in f0.
 GT_FUNCTION(0x08A5D950u, func_08A5D950, Float, (Game &game, Ptr<Object_08A5D750> record)) {
-    const Ptr<Object_08808608> low = record->f18;
+    const Ptr<u32> low = record->f18;
     const u32 high = record->f1C;
     GT_FRAME(0x10u);
     const s32 sign = signed_of(func_08B6EE4C(game, low, high, 0u, 0u));

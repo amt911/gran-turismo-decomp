@@ -209,7 +209,7 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         func_08B55B90(game);
         call_virtual(game, sink, 0x18u, {sink});
         func_08B57DE8(game, 0xFFFFFFFFu);
-        func_089C4810(game, self, self->f178.f8.f0[1u]);
+        func_089C4810(game, self, self->f178.fC);
         func_08B55AAC(game, 2u, 0x8000u);
         func_089C5394(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
         func_08AFB0F8(game, frame.at(0u));

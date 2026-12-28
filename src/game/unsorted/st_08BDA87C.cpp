@@ -132,7 +132,7 @@ GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> 
     const u32 list_end = owner + 4u;
     u32 mark = 1u;
     if (flag == 0u && node != list_end) {
-        const Ptr<Object_08838DA8_1> text = text_holder->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> text = text_holder->f0;
         const Ptr<Object_08838DA8_1> node_text = node->f10;
         const u32 length = word(game, text - 0xCu);
         put(game, frame.at(0u), length);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> 
     const Ptr<Object_08BE9C90_part> part = address_of(made->f10);
     if (part != 0u) {
         func_08B88F44(game, pointer_cast<Object_08B88F44>(part), address_of(text_holder->f0));
-        part->f4 = text_holder->f0.f0[1u];
+        part->f4 = text_holder->f4;
     }
     func_08B5F2B8(game, mark, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), list_end);
     owner->f14 += 1u;
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08C0DDF8u, func_08C0DDF8, Word, (Game &game, Ptr<Object_08C0DDF8> 
     const u32 link = owner + 4u;
     u32 before = 1u;
     if (flag == 0u && position != link) {
-        const Ptr<Object_08838DA8_1> text = holder->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> text = holder->f0;
         const Ptr<Object_08838DA8_1> other = position->f10;
         const u32 length = word(game, text - 0xCu);
         put(game, frame.at(0u), length);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C0DDF8u, func_08C0DDF8, Word, (Game &game, Ptr<Object_08C0DDF8> 
     const Ptr<Object_08C0DDF8_part> part = address_of(node->f10);
     if (part != 0u) {
         func_08B88F44(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
-        part->f4 = holder->f0.f0[1u];
+        part->f4 = holder->f4;
     }
     func_08B5F2B8(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), link);
     owner->f14 += 1u;

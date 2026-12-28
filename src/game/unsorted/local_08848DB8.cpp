@@ -60,17 +60,17 @@ GT_FUNCTION(0x08A105B8u, func_08A105B8, Word, (Game &game, Ptr<Object_08A105B8> 
 }
 
 // out = holder of a new 32-byte func_08A57714(first, second, third).
-GT_FUNCTION(0x08A57B54u, func_08A57B54, Void, (Game &game, u32 out, Ptr<Object_08808608> first, Ptr<Object_08808608> second, u32 third)) {
+GT_FUNCTION(0x08A57B54u, func_08A57B54, Void, (Game &game, u32 out, Ptr<u32> first, Ptr<u32> second, u32 third)) {
     holder_new(game, out, 32u, 0x30u, [&](u32 object) { func_08A57714(game, object, first, second, third); });
 }
 
 // out = holder of a new 24-byte func_08A5F3F8(value).
-GT_FUNCTION(0x08A5FA8Cu, func_08A5FA8C, Void, (Game &game, Ptr<Object_08808608> out, u32 value)) {
+GT_FUNCTION(0x08A5FA8Cu, func_08A5FA8C, Void, (Game &game, Ptr<u32> out, u32 value)) {
     holder_new(game, out, 24u, 0x20u, [&](u32 object) { func_08A5F3F8(game, object, value); });
 }
 
 // out = holder of a new 32-byte func_08A82AF0(first, second).
-GT_FUNCTION(0x08A83160u, func_08A83160, Void, (Game &game, Ptr<Object_08808608> out, u32, u32 first, u32 second)) {
+GT_FUNCTION(0x08A83160u, func_08A83160, Void, (Game &game, Ptr<u32> out, u32, u32 first, u32 second)) {
     holder_new(game, out, 32u, 0x30u, [&](u32 object) { func_08A82AF0(game, object, 0u, first, second); });
 }
 

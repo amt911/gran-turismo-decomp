@@ -55,7 +55,7 @@ GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32
     visible.set(8u, base);
     visible.set(6u, collection);
     if (signed_of(count) <= 0) return;
-    const Ptr<Object_08808608> holder = base + 4u;
+    const Ptr<u32> holder = base + 4u;
     visible.set(7u, holder);
     func_08A98674(game, holder, object);
     const Ptr<Object_08847B38_list> list = word(game, base + 4u);

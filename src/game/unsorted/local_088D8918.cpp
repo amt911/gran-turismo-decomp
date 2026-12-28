@@ -101,19 +101,19 @@ GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
         if (node + 8u != 0x08CF6244u) {
             func_08B855E0(game, 0x08CF6244u, address_of(node->f8));
             if (node + 0xCu != 0x08CF6248u) {
-                const u32 incoming = node->f8.f0[1u];
+                const u32 incoming = node->fC;
                 if (incoming != 0u) gt_core_object_retain_weak(game, incoming);
                 const u32 outgoing = word(game, 0x08CF6248u);
                 if (outgoing != 0u) gt_core_object_release_weak(game, outgoing);
-                put(game, 0x08CF6248u, node->f8.f0[1u]);
+                put(game, 0x08CF6248u, node->fC);
             }
         }
         list = func_08A17698(game);
         const Ptr<Object_08A17818_holder> holder = list->f0;
         func_08B5C094(game, pointer_cast<Object_08B5C094>(holder));
-        const u32 stored = holder->f8.f0[1u];
+        const u32 stored = holder->fC;
         if (stored != 0u) gt_core_object_release_weak(game, stored);
-        const u32 value = holder->f8.f0[0u];
+        const u32 value = holder->f8;
         if (value - 0xCu != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, value - 0xCu);
         }

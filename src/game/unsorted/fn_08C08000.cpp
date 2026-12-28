@@ -967,7 +967,7 @@ GT_FUNCTION(0x08C0B3E0u, func_08C0B3E0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C0B3E8u, func_08C0B3E8, Word, (Game &game, Ptr<Object_08A80468> a0, Ptr<Object_08C0B3E8_1> a1)) {
-    const Ptr<Object_08808608> member = address_of(a0->f14);
+    const Ptr<u32> member = address_of(a0->f14);
     if (member == a1) return member;
     return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), a1->f0);
 }

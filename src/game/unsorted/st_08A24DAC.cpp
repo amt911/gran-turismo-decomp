@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
 }
 
 // Copies the static data at 0x08CF6ED8 into `out` with 0x08A76AB4, then goes on in 0x08A2D22C(out, source).
-GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);

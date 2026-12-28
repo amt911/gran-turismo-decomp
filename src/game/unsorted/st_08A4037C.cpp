@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A4085Cu, func_08A4085C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Handler: when the count in a2 is positive, builds two holders (the second from a3) and passes them to 0x08A4094C.
-GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 a1, s32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 target_holder = frame.at(0u);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A40F7Cu, func_08A40F7C, Word, (Game &game, Ptr<Object_08A40F7C> 
 
 // When the count in a2 is positive: builds a holder from a3 and one from a1, then links the second's value into the
 // first object's member at +0x44.
-GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<Object_08808608> value_source)) {
+GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> value_source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     const u32 target_holder = frame.at(0u);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_sourc
     if (target == 0u) gt_core_null_object_check(game);
     const u32 value_object = word(game, value_holder);
     if (value_object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08808608> value = func_08A6BF80(game, value_object);
+    const Ptr<u32> value = func_08A6BF80(game, value_object);
     func_08B855E0(game, address_of(target->f44), value);
     gt_core_holder_destroy(game, target_holder);
     gt_core_holder_destroy(game, value_holder);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_sourc
 
 // Links a2 into the member at +0x44 of a new object, then builds a key from a1 and a holder of the object and passes the
 // key to the container at a0 + 0x2C (0x08C1C1A8); the temporaries are released.
-GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> self, Ptr<Object_08808608> name, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> self, Ptr<u32> name, Ptr<u32> value)) {
     GT_FRAME(0x50u);
     const u32 object_holder = frame.at(4u);
     const u32 key = frame.at(0x10u);

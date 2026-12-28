@@ -312,7 +312,7 @@ GT_FUNCTION(0x08A9AB10u, Array_erase, Word, (Game &game, u32, u32 key, u32 count
 
 GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
-    const u32 buffer = self->f10.f8;
+    const u32 buffer = self->f18;
     self->f0 = 0x08CD55E8u;
     drop_buffer_reference(game, buffer, frame.at(0u));
     func_08A69D68(game, address_of(self->f10));
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> 
 
 GT_FUNCTION(0x08AAE904u, func_08AAE904, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
-    const u32 buffer = self->f10.f8;
+    const u32 buffer = self->f18;
     self->f0 = 0x08CD55E8u;
     drop_buffer_reference(game, buffer, frame.at(0u));
     func_08A69D68(game, address_of(self->f10));

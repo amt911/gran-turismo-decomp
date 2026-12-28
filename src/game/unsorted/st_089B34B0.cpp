@@ -83,7 +83,7 @@ GT_FUNCTION(0x089B4098u, func_089B4098, Void, (Game &game, Ptr<Object_089B3448> 
     func_08A02B98(game, pointer_cast<Object_08970758>(object));
     object->f0 = 0x08CBB320u;
     object->f38 = 0x08CBB578u;
-    object->f118.f0[0u] = 0x08D74FD0u + 0xCu;
+    object->f118 = 0x08D74FD0u + 0xCu;
     func_08A03794(game, object + 0x11Cu, 0x08CF6ED8u);
     func_08B487AC(game, object + 0x120u);
     const u32 flags = object->f60 | 8u;

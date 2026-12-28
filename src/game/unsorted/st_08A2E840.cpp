@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
 }
 
 // Passes the singleton at 0x08D77154 (built on the first call) to 0x08A76AB4 together with the output argument.
-GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     if (word(game, 0x08D77154u) == 0u) {
         const Ptr<Object_08A2DE64> created = func_08A5BC20(game, 0x14u, 4u);

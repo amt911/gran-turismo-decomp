@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> 
     free_storage_886(game.rt, game.ctx, object + 0xE4u);
     func_08BEEA84(game, object->fCC.f0, object->fCC.f4);
     free_storage_886(game.rt, game.ctx, object + 0xCCu);
-    const u32 text = object->f30.f0[0u];
+    const u32 text = object->f30;
     release_string_886(game.rt, game.ctx, text, frame.at(0u));
     func_0897D548(game, pointer_cast<u32>(object));
     func_08B64654(game, object);

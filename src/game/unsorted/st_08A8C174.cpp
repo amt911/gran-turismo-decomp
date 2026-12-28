@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A8C6E4u, func_08A8C6E4, Word, (Game &game, u32 self)) {
 // 0x08AAE214(result, &node) for a non-8 node. Otherwise copies a holder to frame+0x10 (0x08A5BAB8), makes a node of
 // tag 5/1 (0x48 bytes, 0x08AAEBF0) or another tag (0x24 bytes, 0x08AAEB30), inserts it and stores the new holder
 // with 0x08AAE678(container, key, &slot); then copies the slot into result (0x08AAE214) and releases it.
-GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<Object_08808608> result, Ptr<Object_08A192D4_1> self, Ptr<Object_08A8D308_2> container_ref, Ptr<Object_08808608> key, u32 tag)) {
+GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<u32> result, Ptr<Object_08A192D4_1> self, Ptr<Object_08A8D308_2> container_ref, Ptr<u32> key, u32 tag)) {
     GT_FRAME(0x50u);
     const Ptr<Object_08AAE5F0> object = container_ref->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -63,8 +63,8 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<Object_08808608> 
             if (target == 0u) gt_core_null_object_check(game);
             func_08AAE5F0(game, target, key);
         } else {
-            const Ptr<Object_08808608> node_ref = address_of(found->f14);
-            const Ptr<Object_08A8D308_node> node = found->f14.f0[0u];
+            const Ptr<u32> node_ref = address_of(found->f14);
+            const Ptr<Object_08A8D308_node> node = found->f14;
             if (node == 0u) gt_core_null_object_check(game);
             if (node->f14 != 8u) {
                 func_08AAE214(game, result, node_ref);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<Object_08808608> 
     const u32 slot = frame.at(0x10u);
     gt_core_holder_copy_2(game, slot, 0x08CF6ED8u);
     if (tag == 5u || tag == 1u) {
-        const u32 first = self->f74.f0[1u];
+        const u32 first = self->f78;
         const Ptr<Object_08AAE288> node = func_08A5BC20(game, 0x48u, 4u);
         func_08AAEBF0(game, node, container_ref, key, tag, address_of(self->f74), first);
         node->f0 = 0x08CD5618u;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<Object_08808608> 
         }
         gt_core_holder_destroy(game, frame.at(0xCu));
     } else {
-        const u32 second = self->f74.f0[1u];
+        const u32 second = self->f78;
         const Ptr<Object_08AAE250> node = func_08A5BC20(game, 0x24u, 4u);
         func_08AAEB30(game, node, container_ref, key, tag, address_of(self->f74), second);
         put(game, frame.at(0u), node);
@@ -119,8 +119,8 @@ GT_FUNCTION(0x08A90888u, func_08A90888, Void, (Game &game, Ptr<Object_08A907CC> 
     GT_FRAME(0x30u);
     const u32 slot = frame.at(4u);
     const u32 block_slot = frame.at(0u);
-    const Ptr<Object_08808608> field = address_of(self->f30);
-    const Ptr<Object_0897783C_object> object = field->f0[0u];
+    const Ptr<u32> field = address_of(self->f30);
+    const Ptr<Object_0897783C_object> object = *field;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 begin = object->f1C;
     const u32 end = object->f20;

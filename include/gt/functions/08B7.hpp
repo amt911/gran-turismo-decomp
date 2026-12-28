@@ -23,7 +23,7 @@ GT_DECLARE(0x08B71A08u, func_08B71A08, Word, (Game &game, u32 a0, u32 a1, u32 a2
 GT_DECLARE(0x08B71A90u, func_08B71A90, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
 GT_DECLARE(0x08B71B30u, func_08B71B30, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
 GT_DECLARE(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
-GT_DECLARE(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
+GT_DECLARE(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<u32> a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
 GT_DECLARE(0x08B71CE0u, func_08B71CE0, DoubleWord, (Game &game, u32 value), (game, value))
 GT_DECLARE(0x08B71DC8u, func_08B71DC8, Word, (Game &game, u32 low, u32 high), (game, low, high))
 GT_DECLARE(0x08B71E98u, func_08B71E98, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5), (game, a0, a1, a2, a3, a4, a5))

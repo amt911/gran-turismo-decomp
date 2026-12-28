@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C24790u, func_08C24790, Word, (Game &game, Ptr<Object_08AAFBB8> 
 // Builds a string local at the frame from t0 (0x08A76ABC), calls the member pointer at self+0x14 (offset at self+0x18,
 // low bit = virtual) on the object *a2, then the member pointer at self+0x1C (offset at self+0x20) on the first result
 // with the string, and destroys the string (0x08A5B9EC).
-GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> self, u32, Ptr<Object_08C2626C_2> object_holder, u32, Ptr<Object_08808608> text)) {
+GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> self, u32, Ptr<Object_08C2626C_2> object_holder, u32, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     func_08A76ABC(game, frame.at(0u), text);
     const u32 object = object_holder->f0;

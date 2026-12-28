@@ -22,12 +22,12 @@ using namespace structured;
 // frame holder with 0x08A76AA0, resets the receiver at self + 0x30 with it unless it is the frame holder, and drops it.
 GT_FUNCTION(0x08A81EB4u, func_08A81EB4, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     const Ptr<Object_08C28648> list = address_of(self->f14);
-    const Ptr<Object_08808608> receiver = self + 0x30u;
+    const Ptr<u32> receiver = self + 0x30u;
     const Ptr<Object_08C28648_1> empty = address_of(self->f14.f4);
     GT_FRAME(0x20u);
     func_08C28648(game, list, list->f4.f4);
     list->f4.fC = empty;
-    list->f4.f10.f0[0u] = 0u;
+    list->f4.f10 = 0u;
     list->f4.f8 = empty;
     list->f4.f4 = 0u;
     func_08A76AA0(game, frame.at(0u));
@@ -45,9 +45,9 @@ GT_FUNCTION(0x08A81F80u, func_08A81F80, Void, (Game &game, Ptr<Object_08A80F84> 
     func_08A818A0(game, slot, self, original);
     if (word(game, slot) != 0u) {
         func_08C2973C(game, address_of(self->f14), slot);
-        if (self->f14.f4.f10.f0[0u] == 0u) {
+        if (self->f14.f4.f10 == 0u) {
             func_08A76AA0(game, scratch);
-            const Ptr<Object_08808608> tail = self + 0x30u;
+            const Ptr<u32> tail = self + 0x30u;
             if (tail != scratch) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(tail), word(game, scratch));
             gt_core_holder_destroy(game, scratch);
         }
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A86E70u, func_08A86E70, Word, (Game &game, Ptr<Object_08A86E70> 
     const u32 rendered = func_08A5D454(game, member);
     const u32 with_member = func_08AABA8C(game, beginning, rendered);
     func_08AABA8C(game, with_member, 0x08CB191Cu);
-    const Ptr<Object_08808608> finished = func_08AAB540(game, text);
+    const Ptr<u32> finished = func_08AAB540(game, text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(object), finished);
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;

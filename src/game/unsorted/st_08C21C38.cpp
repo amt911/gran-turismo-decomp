@@ -112,7 +112,7 @@ GT_FUNCTION(0x08C24838u, func_08C24838, Void, (Game &game, Ptr<Object_08C24838> 
 // method at self+0x1C on its answer with both strings.
 GT_FUNCTION(0x08C26328u, func_08C26328, Word, (Game &game, u32 self, u32, Ptr<u32> source, u32, Ptr<Object_08C26328_4> names)) {
     GT_FRAME(0x30u);
-    func_08A76ABC(game, frame.at(4u), pointer_cast<Object_08808608>(names));
+    func_08A76ABC(game, frame.at(4u), pointer_cast<u32>(names));
     func_08A76ABC(game, frame.at(0u), address_of(names->f4));
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08C282B0u, func_08C282B0, Word, (Game &game, Ptr<Object_08C28218> 
 GT_FUNCTION(0x08C283A8u, func_08C283A8, Word, (Game &game, Ptr<Object_08C2822C> self)) {
     GT_FRAME(0x20u);
     func_08A76AA0(game, frame.at(0u));
-    const Ptr<Object_08A61584> object = self->f4.f0[1u];
+    const Ptr<Object_08A61584> object = self->f8;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A640EC(game, object, frame.at(0u));
     if (self + 4u != frame.at(0u)) gt_core_holder_reset(game, self + 4u, word(game, frame.at(0u)));

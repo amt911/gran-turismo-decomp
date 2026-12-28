@@ -81,10 +81,10 @@ GT_FUNCTION(0x08AA0984u, func_08AA0984, Void, (Game &game, Ptr<Object_08AA0984> 
 GT_FUNCTION(0x08AA0D0Cu, adhoc_init_29CDAC_nilp, Word, (Game &game, u32 self, u32, Ptr<Object_08AA0D0C_2> a2)) {
     const u32 flag = a2->f0;
     GT_FRAME(0x20u);
-    const Ptr<Object_08808608> holder = flag == 0u ? frame.at(4u) : frame.at(0u);
+    const Ptr<u32> holder = flag == 0u ? frame.at(4u) : frame.at(0u);
     const u32 value = flag == 0u ? 1u : 0u;
     adhoc_new_integer_object(game, holder, value);
-    if (self != holder) gt_core_holder_reset(game, self, holder->f0[0u]);
+    if (self != holder) gt_core_holder_reset(game, self, *holder);
     return gt_core_holder_destroy(game, holder);
 }
 
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08AA29A8u, func_08AA29A8, Word, (Game &game, Ptr<Object_08AA29A8> 
 GT_FUNCTION(0x08AA4330u, func_08AA4330, Void, (Game &game, Ptr<Object_08AA4330> self)) {
     GT_FRAME(0x20u);
     const u32 empty_rep = 0x08D74FD0u;
-    self->f4.f0[0u] = empty_rep + 0xCu;
+    self->f4 = empty_rep + 0xCu;
     self->f0 = 0u;
     func_08B864EC(game, address_of(self->f4), 0x80u);
     func_08AA45F8(game, frame.at(4u));
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AA4330u, func_08AA4330, Void, (Game &game, Ptr<Object_08AA4330> 
 
 // Builds a descriptor at `out`: creates a 0x38-byte record, installs it, and registers six callback pairs on the object
 // at *out. Returns `out`.
-GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<Object_08808608> out)) {
+GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     func_08A69B3C(game, frame.at(0u), 0x08CB2CDCu);
     const Ptr<Object_08A7D4E4> record = func_08A5BC20(game, 0x38u, 4u);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<Object_08808608> 
     func_08A76AB4(game, out, frame.at(4u));
     func_08A69D68(game, frame.at(0u));
     const auto register_callback = [&game, out](u32 name, u32 function) {
-        const Ptr<Object_08A8220C> object = out->f0[0u];
+        const Ptr<Object_08A8220C> object = *out;
         if (object == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(object), name, function);
     };

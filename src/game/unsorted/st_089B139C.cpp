@@ -79,19 +79,19 @@ GT_FUNCTION(0x089B17B8u, func_089B17B8, Void, (Game &game, Ptr<Object_08809BB0_1
 // with 1.0 to 0x08968F20 and, as two rows, to 0x089E0550; finishes with 0x089E0620(object, a1).
 GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> object, Ptr<Object_08809BB0_1> option)) {
     GT_FRAME(0x40u);
-    const u32 handle = object->f22C.f0[0u];
+    const u32 handle = object->f22C;
     if (handle == 0u) {
-        object->f22C.f8 = 0u;
+        object->f234 = 0u;
     } else {
         const u32 flag = u8_at(game, object + 0x230u);
         low_word_before(game, flag);
         const float fetched = call_address(game, flag != 0u ? 0x08A38BE0u : 0x08A38C1Cu, {handle}).f0;
-        object->f22C.f8 = std::bit_cast<u32>(fetched);
+        object->f234 = std::bit_cast<u32>(fetched);
     }
-    put_float(game, frame.at(0u), float_of(object->f22C.f8));
+    put_float(game, frame.at(0u), float_of(object->f234));
     put_float(game, frame.at(4u), 1.0f);
     func_08968F20(game, object, frame.at(0u));
-    const float value = float_of(object->f22C.f8);
+    const float value = float_of(object->f234);
     put_float(game, frame.at(0x10u), value);
     put_float(game, frame.at(8u), value);
     put_float(game, frame.at(0x14u), 1.0f);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089B5CD4u, func_089B5CD4, Word, (Game &game, Ptr<Object_0896F9DC> 
 
 // Asks 0x089B5D48(a1, a2) for a value and hands it, by address, to 0x08969188(object, ...); 0x08CF6ED8 stands in when it is 0.
 // Returns the object (a0).
-GT_FUNCTION(0x089B5DB4u, func_089B5DB4, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0896F9DC> a1, u32 a2)) {
+GT_FUNCTION(0x089B5DB4u, func_089B5DB4, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896F9DC> a1, u32 a2)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08808D54> found = func_089B5D48(game, a1, a2);
     if (found != 0u) {

@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A2B890u, MSystemUtility_getAdHocScanState, Word, (Game &game, u3
 
 // Builds a 0x38-byte block and hands it to 0x08A76AB4 for the object at a0, then registers what that holds with 0x08B86FB0.
 // Returns a0.
-GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(0u);
     func_08A69B3C(game, name, 0x08CAC248u);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<Object_08808608> 
     func_08A76AB4(game, self, frame.at(4u));
     func_08A69D68(game, name);
     // The pointer read here is passed on even when it is null, as the original does.
-    const Ptr<Object_08A8220C> object = self->f0[0u];
+    const Ptr<Object_08A8220C> object = *self;
     if (object == 0u) gt_core_null_object_check(game);
     func_08B86FB0(game, pointer_cast<Object_08808D54>(object), 0x08CAC260u, 0x08A4C9A4u);
 }

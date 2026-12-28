@@ -232,7 +232,7 @@ void parse_text(Game &game, Frame &frame, u32 out, u32 cursor_slot, u32 counts_s
 } // namespace
 
 // Parses the text at the slots through a holder, filling the object's list up to its limit.
-GT_FUNCTION(0x08AA8168u, func_08AA8168, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_08A94FEC_2> cursor_slot, Ptr<Object_08AA8168_2> counts_slot)) {
+GT_FUNCTION(0x08AA8168u, func_08AA8168, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A94FEC_2> cursor_slot, Ptr<Object_08AA8168_2> counts_slot)) {
     Frame frame(game, 0x60u);
     parse_text(game, frame, out, cursor_slot, counts_slot);
 }

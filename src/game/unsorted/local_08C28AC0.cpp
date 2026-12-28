@@ -36,7 +36,7 @@ u32 compare(Game &game, u32 owner, u32 result, u32 argv, u32 first, u32 second) 
 GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, Ptr<Object_08C28918> map, Ptr<Object_08C28918_3> key)) {
     GT_FRAME(0x60u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
-    const Ptr<Object_08808608> result_ref = sp(0x0u);
+    const Ptr<u32> result_ref = sp(0x0u);
     const Ptr<Object_08C28AC0_argv> argv = sp(0xCu);
     const Ptr<Object_08C28AC0_flag_slot> flag_slot = sp(0x8u);
 

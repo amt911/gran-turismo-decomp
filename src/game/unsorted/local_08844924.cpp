@@ -361,7 +361,7 @@ GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> 
             func_08A76AA0(game, pair + 4u);
             const u32 text = frame.at(8u);
             const u32 copy = frame.at(0xCu);
-            func_08B85EB8(game, text, word(game, self->f8.f0[0u] + 4u), frame.at(1u));
+            func_08B85EB8(game, text, word(game, self->f8 + 4u), frame.at(1u));
             func_08A6D2D4(game, copy, text);
             const u32 assigned = word(game, copy);
             if (pair != copy) gt_core_holder_reset(game, pair, assigned);

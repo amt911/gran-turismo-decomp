@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A7FA70u, func_08A7FA70, Word, (Game &game, u32 object, Ptr<Objec
     func_08AABA8C(game, appended, 0x08CB14B8u);
     release_text_099(game.rt, game.ctx, word(game, text), frame.at(0x1u));
 
-    const Ptr<Object_08808608> result = func_08AAB540(game, builder);
+    const Ptr<u32> result = func_08AAB540(game, builder);
     func_08B88F44(game, object, result);
     gt_core_holder_destroy(game, value_holder);
     release_text_099(game.rt, game.ctx, word(game, builder), frame.at(0x0u));
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A80BECu, func_08A80BEC, Word, (Game &game, u32 self, u32 a1, u32
 
 // Creates a function node (vtable 0x08CD4658, code 0x08A80F14), wraps it in a second object and registers it on a0 under
 // the name at 0x08CB15EC. Returns a0.
-GT_FUNCTION(0x08A812D4u, func_08A812D4, Void, (Game &game, Ptr<Object_08808608> self)) {
+GT_FUNCTION(0x08A812D4u, func_08A812D4, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(0x0u);
     const u32 holder = frame.at(0x4u);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A812D4u, func_08A812D4, Void, (Game &game, Ptr<Object_08808608> 
 
 // Looks up (a1, a2) and, when the result is held and found in the map at a1+0x14, copies the entry's two holders into the
 // object of the holder a0. Returns a0.
-GT_FUNCTION(0x08A8207Cu, func_08A8207C, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_08A80F84> list, u32 key)) {
+GT_FUNCTION(0x08A8207Cu, func_08A8207C, Void, (Game &game, Ptr<u32> object, Ptr<Object_08A80F84> list, u32 key)) {
     GT_FRAME(0x30u);
     const u32 created = frame.at(0x0u);
     const u32 found = frame.at(0x4u);
@@ -148,10 +148,10 @@ GT_FUNCTION(0x08A8207Cu, func_08A8207C, Void, (Game &game, Ptr<Object_08808608> 
             func_08A98C1C(game, created, 2u);
             if (object != created) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), word(game, created));
             gt_core_holder_destroy(game, created);
-            Ptr<Object_08A8207C_target> target = word(game, object->f0[0u] + 0x14u);
+            Ptr<Object_08A8207C_target> target = word(game, *object + 0x14u);
             if (target != entry + 0x10u) {
                 gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), entry->f10);
-                target = word(game, object->f0[0u] + 0x14u);
+                target = word(game, *object + 0x14u);
             }
             if (target + 4u != entry + 0x14u) {
                 gt_core_holder_reset(game, target + 4u, entry->f14);

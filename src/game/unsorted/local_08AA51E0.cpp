@@ -26,14 +26,14 @@ u32 sext(u32 value, unsigned bits) {
 // name moves the cursor past it). A frame buffer gets the text copied with 0x08B7B9AC and 0x08B35F60 (its length), a '/' when a section follows,
 // and then the object's text appended with 0x08B7B9AC; the result is built into a second buffer by 0x08AA4C64 and 0x08B85EB8 writes it out.
 // v0 = the result. The callee-saved registers hold what the asm keeps in them (their stores land on the stack).
-GT_FUNCTION(0x08AA51E0u, func_08AA51E0, Void, (Game &game, u32 result, u32 text, Ptr<Object_08808608> handle)) {
+GT_FUNCTION(0x08AA51E0u, func_08AA51E0, Void, (Game &game, u32 result, u32 text, Ptr<u32> handle)) {
     GT_FRAME(0x830u);
     const auto letter = [](u32 c) { return (c - 0x41u) < 0x1Au || (c - 0x61u) < 0x1Au; };
     const auto alnum = [&](u32 c) { return letter(c) || (c - 0x30u) < 0xAu; };
     const u32 buffer = frame.at(0x1u);
     const u32 scratch = frame.at(0x401u);
 
-    if (word(game, handle->f0[0u] - 0xCu) == 0u) {
+    if (word(game, *handle - 0xCu) == 0u) {
         func_08B88F44(game, result, handle);
         return;
     }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AA51E0u, func_08AA51E0, Void, (Game &game, u32 result, u32 text,
     }
 
     // The handle's object: the same scan, and a ':' moves the cursor past the name; the frame's byte +1 is 0 on every path.
-    Ptr<Object_08838DA8_1> cursor = handle->f0[0u];
+    Ptr<Object_08838DA8_1> cursor = *handle;
     if (letter(sext(u8_at(game, cursor), 8))) {
         u32 scan = cursor;
         while (alnum(sext(u8_at(game, scan + 1u), 8))) ++scan;

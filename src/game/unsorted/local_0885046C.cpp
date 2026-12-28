@@ -99,7 +99,7 @@ GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> 
                 }
                 func_089B87B8(game);
             }
-            const Ptr<Object_08965B24> attachment = self->fCC.f0[1u];
+            const Ptr<Object_08965B24> attachment = self->fD0;
             if (attachment != 0u) func_0896D72C(game, attachment, value, self);
         }
         if (visible == 0u && (self->fE0 & 0x80000u) == 0u) return 0u;

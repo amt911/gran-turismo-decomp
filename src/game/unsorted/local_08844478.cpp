@@ -247,7 +247,7 @@ GT_FUNCTION(0x08857BECu, func_08857BEC, Void, (Game &game, Ptr<Object_0881B068> 
         self->f0[0u].f0 = 0x08CBD238u;
         const Ptr<Object_0881AFA0_1> part = static_cast<u32>(func_08B62344(game, 8u));
         func_088A79AC(game, part, arg);
-        self->f0[1u].f0 = pointer_cast<Object_08808608>(part);
+        self->f0[1u].f0 = pointer_cast<u32>(part);
         const Ptr<u8> guard = 0x08D751E0u;
         const Ptr<Object_08B859C4_1> object = 0x08D751E8u;
         if (sext(*guard, 8u) == 0u) {

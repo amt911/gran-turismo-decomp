@@ -86,13 +86,13 @@ GT_FUNCTION(0x089E0288u, func_089E0288, Word, (Game &game, Ptr<Object_08966878> 
 
 // Base step, then forwards the three option bits of +0x1B0 when the name at +0x1A4 is not empty.
 GT_FUNCTION(0x089E0478u, func_089E0478, Word, (Game &game, Ptr<Object_089E0478> self)) {
-    const Ptr<Object_08808608> name = address_of(self->f1A4);
+    const Ptr<u32> name = address_of(self->f1A4);
     u32 handle;
     u32 options;
     {
         GT_FRAME(0x10u);
         func_089BA59C(game, pointer_cast<Object_089BA59C>(self));
-        const u32 length = word(game, self->f1A4.f0[0u] - 0xCu);
+        const u32 length = word(game, self->f1A4 - 0xCu);
         if (length == 0u) return length;
         handle = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
         options = word(game, self + 0x1B0u);
@@ -354,18 +354,18 @@ GT_FUNCTION(0x089E1C90u, func_089E1C90, Word, (Game &game, Ptr<Object_089E1C90> 
     func_089E4C24(game, first, self + 0x20Cu);
     func_089E4C24(game, second, self + 0x214u);
     func_089E4C24(game, third, self + 0x21Cu);
-    const auto rebuild = [&](Ptr<u32> copy, Ptr<u32> string_slot, Ptr<Object_08808608> full_temporary, Ptr<Object_08808608> empty_temporary) {
+    const auto rebuild = [&](Ptr<u32> copy, Ptr<u32> string_slot, Ptr<u32> full_temporary, Ptr<u32> empty_temporary) {
         if (flag == 0u && *copy != 0u) return;
         if (word(game, *string_slot - 0xCu) == 0u) {
             func_089E4C14(game, empty_temporary, 0x08CF6ED8u);
-            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(copy), empty_temporary->f0[0u]);
+            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(copy), *empty_temporary);
             gt_core_holder_destroy(game, empty_temporary);
             return;
         }
         const Ptr<Object_089A41A8> owner = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
         const u32 bits = self->f1B0;
-        func_089A50A0(game, full_temporary, owner, pointer_cast<Object_08808608>(string_slot), (bits >> 3) & 1u, (bits >> 2) & 1u, (bits >> 1) & 1u);
-        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(copy), full_temporary->f0[0u]);
+        func_089A50A0(game, full_temporary, owner, pointer_cast<u32>(string_slot), (bits >> 3) & 1u, (bits >> 2) & 1u, (bits >> 1) & 1u);
+        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(copy), *full_temporary);
         gt_core_holder_destroy(game, full_temporary);
     };
     rebuild(first, address_of(self->f1A4), frame.at(0x14u), frame.at(0x10u));

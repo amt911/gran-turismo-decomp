@@ -53,7 +53,7 @@ using namespace structured;
 using namespace st_08A32A14;
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
-GT_FUNCTION(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> a1)) {
     const Ptr<Object_08C1ABE0> member = address_of(object->f408);
     member->f0 = 0u;
     object->f0 = 0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> 
 }
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
-GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> object, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> object, Ptr<u32> a1)) {
     const Ptr<Object_08C1ABE0> member = address_of(object->f408);
     member->f0 = 0u;
     object->f0 = 0u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> 
 GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    const Ptr<Object_08808608> first_member = address_of(object->f14);
+    const Ptr<u32> first_member = address_of(object->f14);
     object->f0 = 0x08CCE588u;
     func_08A3AB20(game, first_member);
     func_08A3AB20(game, object + 0x18u);

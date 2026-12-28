@@ -46,12 +46,12 @@ GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, Ptr<Object
     put(game, value_slot, value);
     func_08AAE20C(game, third_slot, value_slot);
 
-    const Ptr<Object_08808608> finish = list->f4;
+    const Ptr<u32> finish = list->f4;
     const u32 end = list->f8;
     if (finish == end) {
         func_08C3548C(game, list, finish, third_slot);
     } else {
-        Ptr<Object_08808608> next = finish;
+        Ptr<u32> next = finish;
         if (finish != 0u) {
             func_08AAE214(game, finish, third_slot);
             next = list->f4;

@@ -64,12 +64,12 @@ GT_FUNCTION(0x08A7DC44u, func_08A7DC44, Word, (Game &game, Ptr<Object_08808D54> 
 // Under the global lock 0x08CFF450: looks up `key` in self's table at +0x20 (0x08BFE7D0). When the entry is the end
 // marker (self+0x24) or its word +0x10 differs from key's word, builds a temporary pair (0x08A6972C/0x08A5D424) and inserts
 // it (0x08BFEBAC), then releases it. Ends with 0x08AAD93C(0x08CF705C, self, key, extra) and unlocks.
-GT_FUNCTION(0x08A7E360u, func_08A7E360, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08808608> key, u32 extra)) {
+GT_FUNCTION(0x08A7E360u, func_08A7E360, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> key, u32 extra)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
     gt_libc_page_heap_heap_lock(game, 0x08CFF450u);
     const Ptr<Object_08A7E360_item> item = func_08BFE7D0(game, table, key);
-    if (item == self + 0x24u || item->f10 != key->f0[0u]) {
+    if (item == self + 0x24u || item->f10 != *key) {
         func_08A6972C(game, frame.at(0u), key);
         func_08A5D424(game, frame.at(4u), extra);
         func_08BFEBAC(game, table, pointer_cast<Object_08B5F174>(item), frame.at(0u));
@@ -83,12 +83,12 @@ GT_FUNCTION(0x08A7E360u, func_08A7E360, Void, (Game &game, Ptr<Object_08808D54> 
 // Under the global lock 0x08CFF450: looks up `key` in self's table at +0x20; on a hit with equal key word, refreshes the
 // payload at entry+0x14 with `value`'s word (0x08A5BAD8) unless it is that payload; otherwise inserts a new entry built
 // from the frame temporaries (0x08A6972C/0x08A5D424/0x08BFEBAC) and releases them. Ends with 0x08AAD93C and unlock.
-GT_FUNCTION(0x08A7E6E0u, func_08A7E6E0, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08808608> key, Ptr<Object_08A7E6E0_2> value)) {
+GT_FUNCTION(0x08A7E6E0u, func_08A7E6E0, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> key, Ptr<Object_08A7E6E0_2> value)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
     gt_libc_page_heap_heap_lock(game, 0x08CFF450u);
     const Ptr<Object_08A7E6E0_found> found = func_08BFE7D0(game, table, key);
-    if (found != self + 0x24u && found->f10 == key->f0[0u]) {
+    if (found != self + 0x24u && found->f10 == *key) {
         const u32 payload = found + 0x14u;
         if (value != payload) gt_core_holder_reset(game, payload, value->f0);
     } else {
@@ -115,10 +115,10 @@ GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<Object_08A80468> 
     func_08A76AA0(game, node + 4u);
     node->f0 = 0x08CD4168u;
     func_08A62AB8(game, node + 8u);
-    const Ptr<Object_08A61584> member = node->f4.f0[1u];
+    const Ptr<Object_08A61584> member = node->f8;
     if (member == 0u) gt_core_null_object_check(game);
     func_08A641F4(game, member, holder, second, third);
-    func_08A851CC(game, pointer_cast<Object_08808608>(object), node);
+    func_08A851CC(game, pointer_cast<u32>(object), node);
     gt_core_holder_destroy(game, holder);
     return object;
 }
@@ -141,21 +141,21 @@ GT_FUNCTION(0x08A81288u, func_08A81288, Word, (Game &game, Ptr<Object_08A80F84> 
 // (0x08A5BAD8 unless already there); otherwise source+0x30's object is asked virtual +0x24 and 0x08A76F20(text, answer)
 // decides whether the text is taken as it is or whether the object's virtual +0x68(sp, object, holder) produces a new
 // holder for it. A non-empty holder is assigned to self (0x08A76ABC); an empty one gets 0x08A76AA0(self). Returns self.
-GT_FUNCTION(0x08A818A0u, func_08A818A0, Void, (Game &game, u32 self, Ptr<Object_08A80F84> source, Ptr<Object_08808608> holder)) {
+GT_FUNCTION(0x08A818A0u, func_08A818A0, Void, (Game &game, u32 self, Ptr<Object_08A80F84> source, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     const u32 local = frame.at(0u);
-    const Ptr<Object_08A8220C> text = holder->f0[0u];
+    const Ptr<Object_08A8220C> text = *holder;
     if (text == 0u) {
         func_08A76AA0(game, self);
         return;
     }
-    if (source->f14.f4.f10.f0[0u] == 0u) {
-        const Ptr<Object_08808608> slot = source + 0x30u;
+    if (source->f14.f4.f10 == 0u) {
+        const Ptr<u32> slot = source + 0x30u;
         if (holder != slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), text);
         func_08A76ABC(game, self, holder);
         return;
     }
-    const Ptr<Object_08A818A0_next> object = source->f14.f4.f10.f8;
+    const Ptr<Object_08A818A0_next> object = source->f14.f4.f18;
     if (object == 0u) {
         func_08A76AA0(game, self);
         return;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A818A0u, func_08A818A0, Void, (Game &game, u32 self, Ptr<Object_
         func_08A76ABC(game, self, holder);
         return;
     }
-    const Ptr<Object_08A818A0_next> next = source->f14.f4.f10.f8;
+    const Ptr<Object_08A818A0_next> next = source->f14.f4.f18;
     if (next == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A818A0_next_table> next_table = next->f0;
     const u32 write = next_table->f68;

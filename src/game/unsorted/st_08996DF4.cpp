@@ -113,7 +113,7 @@ GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<O
 
 // Script accessor (self = holder pointer, -, mode, value). Mode 0 copies the object that 0x08995DA8 gives into `self`;
 // mode 1 hands `value`, converted by 0x08A76ABC, to 0x08996F50 on the object. Other modes do nothing.
-GT_FUNCTION(0x08996F6Cu, func_08996F6C, Word, (Game &game, u32 self, u32 a1, u32 mode, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08996F6Cu, func_08996F6C, Word, (Game &game, u32 self, u32 a1, u32 mode, Ptr<u32> value)) {
     GT_FRAME(0x20u);
     const u32 holder = frame.at(0u);
     if (mode == 0u) {
@@ -204,8 +204,8 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
     if (self + 0x180u != first_holder) gt_core_holder_reset(game, self + 0x180u, first_object);
     gt_core_holder_destroy(game, first_holder);
 
-    const Ptr<Object_089D83F4> target = self->f180.f0[1u];
-    if (target != 0u) func_089D87E0(game, target, float_of(self->f180.f8));
+    const Ptr<Object_089D83F4> target = self->f184;
+    if (target != 0u) func_089D87E0(game, target, float_of(self->f188));
 
     const u32 second_holder = frame.at(4u);
     func_089D8A68(game, second_holder, 0x08CF6ED8u);

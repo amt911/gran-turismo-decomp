@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_
     func_08AAB5DC(game, temporary);
     const Ptr<Object_08A6222C_field_8> field_8 = value->f8;
     func_08AABA8C(game, temporary, field_8->f4);
-    const Ptr<Object_08808608> converted = func_08AAB540(game, temporary);
+    const Ptr<u32> converted = func_08AAB540(game, temporary);
     func_08B88F44(game, self, converted);
     const u32 text = word(game, temporary);
     const u32 block = text - 0xCu;
@@ -153,25 +153,25 @@ GT_FUNCTION(0x08A6B2BCu, func_08A6B2BC, Void, (Game &game, u32, u32 source, u32 
 // Starting at or past the end sets the flag at +0x14.
 GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<Object_08A6ACEC> self, u32 destination, u32 count)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08808608> buffer = address_of(self->f1C);
-    Ptr<Object_0897783C_object> text = buffer->f0[0u];
-    u32 position = self->f1C.f0[1u];
+    const Ptr<u32> buffer = address_of(self->f1C);
+    Ptr<Object_0897783C_object> text = *buffer;
+    u32 position = self->f20;
     u32 copied = 0u;
     if (position >= word(game, text - 0xCu)) {
         self->f14 = 1u;
     } else if (count != 0u) {
         while (true) {
-            self->f1C.f0[1u] = position + 1u;
-            text = buffer->f0[0u];
+            self->f20 = position + 1u;
+            text = *buffer;
             if (s32_at(game, text - 4u) >= 0) {
                 func_08B88FF8(game, buffer);
-                text = buffer->f0[0u];
+                text = *buffer;
             }
             put8(game, destination + copied, u8_at(game, text + position));
             ++copied;
             if (count == copied) break;
-            text = buffer->f0[0u];
-            position = self->f1C.f0[1u];
+            text = *buffer;
+            position = self->f20;
             if (position >= word(game, text - 0xCu)) break;
         }
     }
@@ -185,16 +185,16 @@ GT_FUNCTION(0x08A6B880u, func_08A6B880, Word, (Game &game, Ptr<Object_08A6ACEC> 
     {
         GT_FRAME(0x20u);
         const u32 end = offset + size;
-        const Ptr<Object_08808608> buffer = address_of(self->f1C);
-        text = buffer->f0[0u];
+        const Ptr<u32> buffer = address_of(self->f1C);
+        text = *buffer;
         if (word(game, text - 0xCu) < end) {
-            func_08B86674(game, address_of(buffer->f0[0u]), end, 0u);
-            text = buffer->f0[0u];
+            func_08B86674(game, address_of(*buffer), end, 0u);
+            text = *buffer;
         }
         const s32 references = s32_at(game, text - 4u);
         if (references >= 0) {
             func_08B88FF8(game, buffer);
-            text = buffer->f0[0u];
+            text = *buffer;
         }
     }
     return gt_libc_memcpy(game, text + offset, source, size);

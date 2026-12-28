@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A83F28u, func_08A83F28, Word, (Game &game, Ptr<Object_08A83F28> 
 GT_FUNCTION(0x08A8C174u, func_08A8C174, Void, (Game &game, Ptr<Object_08A192D4_1> self)) {
     const Ptr<Object_08AAE4E4_1> member = address_of(self->f14);
     const Ptr<Object_08A8D308_2> current = address_of(self->f20);
-    Ptr<Object_08808608> end = 0u;
+    Ptr<u32> end = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A8C174_last> last = member->f4 - 4u;

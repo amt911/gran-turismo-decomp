@@ -221,12 +221,12 @@ GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32
     float second_value = 0.0f;
     if (count < 2) {
     } else {
-        const u32 second = objects->f0.f0[1u];
+        const u32 second = objects->f4;
         if (second == 0u) gt_core_null_object_check(game);
         first_value = call_slot(game, second, 0x54u, {second}).f0;
         if (count < 3) {
         } else {
-            const Ptr<Object_089780E0_third> third = objects->f0.f8;
+            const Ptr<Object_089780E0_third> third = objects->f8;
             if (third == 0u) gt_core_null_object_check(game);
             const u32 method = third->f0->f54;
             low_word_before(game, method);

@@ -128,13 +128,13 @@ GT_FUNCTION(0x08B4956Cu, func_08B4956C, Word, (Game &game)) {
 }
 
 // Every 4-byte slot from `first` to `last` goes to func_08A6A23C(slot, argument).
-GT_FUNCTION(0x08C24F48u, func_08C24F48, Void, (Game &game, Ptr<Object_08808608> first, u32 last, Ptr<Object_08A6A23C_1> argument)) {
+GT_FUNCTION(0x08C24F48u, func_08C24F48, Void, (Game &game, Ptr<u32> first, u32 last, Ptr<Object_08A6A23C_1> argument)) {
     GT_FRAME(0x10u);
     for (u32 slot = first; slot != last; slot += 4u) func_08A6A23C(game, slot, argument);
 }
 
 // Calls func_08A69D68 on every 4-byte slot from `first` up to (not including) `last`.
-GT_FUNCTION(0x08C24F98u, func_08C24F98, Void, (Game &game, Ptr<Object_08808608> first, u32 last)) {
+GT_FUNCTION(0x08C24F98u, func_08C24F98, Void, (Game &game, Ptr<u32> first, u32 last)) {
     destroy_range(game, first, last, 0x08A69D68u);
 }
 

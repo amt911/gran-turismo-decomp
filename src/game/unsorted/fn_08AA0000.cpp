@@ -487,10 +487,10 @@ GT_FUNCTION(0x08AA2D50u, func_08AA2D50, Void, (Game &game, u32 self, u32 a1)) {
 }
 
 // func_08AA2D90: an object of 0x18 bytes is built at a fresh block, its vtable set, then used and freed; v0 = a0.
-GT_FUNCTION(0x08AA2D90u, func_08AA2D90, Word, (Game &game, u32 result, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08AA2D90u, func_08AA2D90, Word, (Game &game, u32 result, Ptr<u32> a1)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08808608> slot = sp + 4u;
+    const Ptr<u32> slot = sp + 4u;
     const Ptr<Object_08A695FC> object = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = 0x08CB6B88u;
@@ -517,7 +517,7 @@ GT_FUNCTION(0x08AA2E28u, func_08AA2E28, Word, (Game &game, u32 self, s32 count))
         const u32 answer = func_08AABA8C(game, slot, 0x08CB2B5Cu);
         func_08AAB8A0(game, answer, static_cast<u32>(i));
     }
-    const Ptr<Object_08808608> list = func_08AAB540(game, slot);
+    const Ptr<u32> list = func_08AAB540(game, slot);
     func_08B88F44(game, self, list);
     const u32 head = word(game, slot);
     const u32 node = head - 0xCu;

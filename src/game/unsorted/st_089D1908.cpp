@@ -89,7 +89,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     }
 
     const float item_height = func_089CD180(game, self);
-    const float row_pitch = item_height + float_of(self->fF0.f30.f8);
+    const float row_pitch = item_height + float_of(self->fF0.f38);
     const float page = func_089CD910(game, self);
     const float ease_factor = self->fF0.f44;
     const float ease_step = psp_mul(ease_factor, func_089A8E94(game, target));
@@ -172,12 +172,12 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
                         cursor_top = above_cursor + objects_height;
                         cursor_height = extent;
                     }
-                    objects_height = objects_height + (extent + float_of(self->fF0.f30.f8));
+                    objects_height = objects_height + (extent + float_of(self->fF0.f38));
                 }
                 ++index;
                 ++coefficient;
             } while (signed_of(cursor + 1u) >= signed_of(index));
-            if (signed_of(fixed_count) > 0) objects_height -= float_of(self->fF0.f30.f8);
+            if (signed_of(fixed_count) > 0) objects_height -= float_of(self->fF0.f38);
             flags = self->fF0.f5C;
         }
         base_row = fixed_count + first_fixed - 1u;
@@ -252,12 +252,12 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     if (total < page) {
         self->fF0.fC0 = 0u;
         const u32 rows = func_089CE0F8(game, self);
-        margin = float_of(self->fF0.f30.f0[1u]);
+        margin = float_of(self->fF0.f34);
         last_row = rows - 1u;
         row = 0u;
         self->fF0.fC4 = last_row;
     } else {
-        margin = float_of(self->fF0.f30.f0[1u]);
+        margin = float_of(self->fF0.f34);
         const float span = page - scroll;
         const float walked = above_cursor + objects_height;
         const float top_limit = -scroll - margin;
@@ -347,7 +347,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
             const float factor = func_089CD20C(game, self);
             func_089CEF8C(game, self, row, draw_top, psp_mul(gap, factor));
             const float extent = func_089CFC94(game, self, row);
-            const float spacing = float_of(self->fF0.f30.f8);
+            const float spacing = float_of(self->fF0.f38);
             last_row = self->fF0.fC4;
             draw_top = draw_top + (extent + spacing);
         }

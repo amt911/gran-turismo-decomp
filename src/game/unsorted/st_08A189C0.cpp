@@ -47,7 +47,7 @@ using namespace st_08A189C0;
 // and flags the object of self->+0xC; any other name looks up a new object for self->+0xC and offers it the stream's items.
 GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> self, Ptr<Object_08970758_1> other)) {
     GT_FRAME(0x70u);
-    const Ptr<Object_08808608> source = address_of(self->f4);
+    const Ptr<u32> source = address_of(self->f4);
     const u32 empty_text = 0x08D74FD0u + 0xCu;
 
     func_08B88F44(game, frame.at(0x24u), source);
@@ -94,8 +94,8 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
             func_08BEED1C(game, item, 0x08CA9C58u, 1u);
             func_08B89054(game, item, text);
             func_08BEED1C(game, item, 0x08CA9C5Cu, 8u);
-            if (func_089C9CE4(game, item, self->f4.f8) != 0u) {
-                const Ptr<Object_08A189C0_current> object = word(game, self->f4.f8);
+            if (func_089C9CE4(game, item, self->fC) != 0u) {
+                const Ptr<Object_08A189C0_current> object = word(game, self->fC);
                 if (object == 0u) gt_core_null_object_check(game);
                 object->f60 |= 0x10u;
             }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
 
     put(game, item, empty_text);
     func_08987A74(game, other, item);
-    const Ptr<Object_08A189C0_holder> target = self->f4.f8;
+    const Ptr<Object_08A189C0_holder> target = self->fC;
     func_089C9C34(game, frame.at(0x18u));
     const Ptr<Object_089C7128> key = word(game, frame.at(0x18u));
     if (key == 0u) gt_core_null_object_check(game);
@@ -119,14 +119,14 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
     release_string_793(game.rt, game.ctx, word(game, frame.at(0x14u)), frame.at(1u));
     gt_core_holder_destroy(game, frame.at(0x18u));
 
-    const Ptr<Object_08A189C0_holder> holder = self->f4.f8;
+    const Ptr<Object_08A189C0_holder> holder = self->fC;
     const Ptr<Object_08A189C0_current> object = holder->f0;
     if (object != 0u) {
         call_virtual(game, object, 0x128u, {object});
         for (;;) {
             const u32 code = func_08987A74(game, other, item);
             if (code == 0xFFFFFFFFu || code == 0x7Du) break;
-            const Ptr<Object_08A189C0_current> current = word(game, self->f4.f8);
+            const Ptr<Object_08A189C0_current> current = word(game, self->fC);
             if (current == 0u) gt_core_null_object_check(game);
             const u32 listener = current + 0x38u;
             if (call_virtual(game, listener, 8u, {listener, other, item}).v0 == 0u) func_0898682C(game, other, 0u);
@@ -137,8 +137,8 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
 
 // Hands the value at self+0x14 to the smart pointer `destination`, unless that is the member itself.
 GT_FUNCTION(0x08A18E28u, func_08A18E28, Word, (Game &game, Ptr<Object_08A18E28> a0, u32 destination)) {
-    const Ptr<Object_08808608> member = address_of(a0->f14);
-    if (member != destination) return gt_core_holder_reset(game, destination, member->f0[0u]);
+    const Ptr<u32> member = address_of(a0->f14);
+    if (member != destination) return gt_core_holder_reset(game, destination, *member);
     return member;
 }
 

@@ -144,7 +144,7 @@ GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<Object_0880E024_1
         entry->f8[0u] = 0u;
     }
     constexpr u32 kEmptyString = 0x08D74FD0u + 0xCu;
-    object->f134.f0[0u] = kEmptyString;
+    object->f134 = kEmptyString;
     func_089E4BB8(game, object + 0x138u);
     func_089E4BB8(game, object + 0x13Cu);
 

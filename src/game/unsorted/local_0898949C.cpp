@@ -30,7 +30,7 @@ u32 member_or_complain(Game &game, u32 a0, u32 offset, u32 text) {
 
 } // namespace
 
-GT_FUNCTION(0x0898949Cu, func_0898949C, Void, (Game &game, u32 a0, Ptr<Object_08808608> second)) {
+GT_FUNCTION(0x0898949Cu, func_0898949C, Void, (Game &game, u32 a0, Ptr<u32> second)) {
     u32 member;
     {
         GT_FRAME(0x10u);

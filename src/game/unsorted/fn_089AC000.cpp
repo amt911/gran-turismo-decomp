@@ -574,8 +574,8 @@ GT_FUNCTION(0x089AFA10u, func_089AFA10, Void, (Game &game, Ptr<Object_08809BB0_1
     }
     const Ptr<Object_08A5D460> entry = static_cast<u32>(func_08B62344(game, 0xCu));
     entry->f0 = kEntryVtable;
-    entry->f4.f0[0u] = kEntryHandler;
-    entry->f4.f0[1u] = 0u;
+    entry->f4 = kEntryHandler;
+    entry->f8 = 0u;
     node->f10.f4 = entry;
     const Ptr<Object_089771F4> visitor = self->f14;
     put(game, functor, kEmptyFunctorVtable);

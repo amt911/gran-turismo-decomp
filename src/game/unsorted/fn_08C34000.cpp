@@ -201,7 +201,7 @@ GT_FUNCTION(0x08C34238u, func_08C34238, Void, (Game &game, Ptr<Object_08C312D4> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08C34248u, func_08C34248, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C34248u, func_08C34248, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<u32> a1)) {
     GT_FRAME(0x10u);
     func_08AAACF4(game, self, a1);
 }
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C34358u, func_08C34358, Word, (Game &game, Ptr<Object_08C32D1C>,
     object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xA8u, {holder8, object});
-    const auto append_item = [&](Ptr<Object_08808608> target, u32 flag) {
+    const auto append_item = [&](Ptr<u32> target, u32 flag) {
         const u32 holder = word(game, item_holder);
         if (holder == 0u) gt_core_null_object_check(game);
         call_virtual(game, holder, 0x84u, {target, holder, flag});
@@ -411,7 +411,7 @@ GT_FUNCTION(0x08C35D44u, func_08C35D44, Word, (Game &game, u32 forward, u32 back
         const u32 saved_word = word(game, forward);
         func_08AAE214(game, temp, forward + 4u);
         put(game, frame.at(0x00u), saved_word);
-        const Ptr<Object_08808608> next = backward + 4u;
+        const Ptr<u32> next = backward + 4u;
         put8(game, frame.at(0x08u), u8_at(game, forward + 8u));
         put(game, forward, word(game, backward));
         if (forward + 4u != next) gt_core_holder_reset(game, forward + 4u, word(game, backward + 4u));
@@ -436,13 +436,13 @@ GT_FUNCTION(0x08C36358u, func_08C36358, Void, (Game &game, Ptr<Object_08C35F34> 
         u32 back = last - 0xCu;
         u32 walk = back;
         u32 n = span - 0xCu;
-        const Ptr<Object_08808608> end = address_of(first->f4);
+        const Ptr<u32> end = address_of(first->f4);
         const u32 tempA = frame.at(4u);
         const u32 tempB = frame.at(0x10u);
         bool done = false;
         do {
             const u32 backWord = word(game, back);
-            const Ptr<Object_08808608> walkPlus = walk + 4u;
+            const Ptr<u32> walkPlus = walk + 4u;
             put(game, frame.at(0xCu), backWord);
             func_08AAE214(game, tempB, walkPlus);
             walk -= 0xCu;
@@ -450,7 +450,7 @@ GT_FUNCTION(0x08C36358u, func_08C36358, Void, (Game &game, Ptr<Object_08C35F34> 
             const Ptr<u8> firstWord = first->f0;
             put8(game, frame.at(0x14u), backByte);
             put(game, back, firstWord);
-            if (walkPlus != end) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(walkPlus), first->f4.f0[0u]);
+            if (walkPlus != end) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(walkPlus), first->f4);
             const u32 q = static_cast<u32>(static_cast<s32>(n) >> 2) * 0xAAAAAAABu;
             const u32 firstByte = u8_at(game, first + 8u);
             const u32 cell = word(game, frame.at(0xCu));
@@ -509,7 +509,7 @@ GT_FUNCTION(0x08C36C98u, func_08C36C98, DoubleWord, (Game &game, Ptr<Object_08C3
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C36CE0u, func_08C36CE0, Word, (Game &game, Ptr<Object_08C36CE0> a0, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C36CE0u, func_08C36CE0, Word, (Game &game, Ptr<Object_08C36CE0> a0, Ptr<u32> a1)) {
     return func_08B855E0(game, address_of(a0->f14), a1);
 }
 

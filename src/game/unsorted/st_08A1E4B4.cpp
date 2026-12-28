@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> 
 }
 
 // (out, source): 0x08A76AB4 prepares `out` with the class at 0x08CF6ED8, then 0x08A2176C fills it from `source`.
-GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);

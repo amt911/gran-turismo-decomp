@@ -18,7 +18,7 @@ using namespace structured;
 
 // Fills the container `self` from `source` with `count` entries (asked from the source when <= 0): the source is split into
 // 8-byte pairs and 4-byte values on the stack, and each becomes an element of the container's table (+0x14).
-GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08838DA8> source, u32 requested)) {
+GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<u32> self, Ptr<Object_08838DA8> source, u32 requested)) {
     u32 count = requested;
     Frame prologue(game, 0x50u);
     // The prologue stores the caller's registers and the epilogue reads them back, whatever a callee has written there.
@@ -47,7 +47,7 @@ GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<Object_08808608> 
     do {
         const u32 first = entry->f0;
         const u32 second = entry->f4;
-        const u32 slot = word(game, self->f0[0u] + 0x14u) + index * 4u;
+        const u32 slot = word(game, *self + 0x14u) + index * 4u;
         visible.set(0u, slot);
         visible.set(1u, index);
         visible.set(4u, entry);

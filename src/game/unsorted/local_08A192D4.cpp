@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
     GT_FRAME(0x90u);
     const u32 name = frame.at(0x0Cu);
     const u32 name_vector = frame.at(0x34u);
-    Ptr<Object_08808D54> klass = self->f14.f0[0u];
+    Ptr<Object_08808D54> klass = self->f14;
     if (klass == 0u) gt_core_null_object_check(game);
     func_08A7F8E8(game, name, klass, 0u, 0x08CA9CCCu);
     func_08A76724(game, name_vector, name);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
 
     const u32 tree = frame.at(0x40u);
     const u32 header = frame.at(0x44u);
-    klass = self->f14.f0[0u];
+    klass = self->f14;
     put(game, frame.at(0x54u), 0u);
     put(game, header, 0u);
     put(game, frame.at(0x48u), 0u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
     while (node != header) {
         Ptr<Object_08A192D4_member> member = member_of(game, node);
         const u32 first_owner = owner_of(game, member);
-        const Ptr<Object_08808D54> own_class = self->f14.f0[0u];
+        const Ptr<Object_08808D54> own_class = self->f14;
         member = node->f14;
         if (first_owner == own_class) {
             member = member_of(game, node);

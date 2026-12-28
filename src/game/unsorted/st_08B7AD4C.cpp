@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B85200u, func_08B85200, Word, (Game &game, Ptr<Object_08B85200> 
 // The object's virtual at vtable +0x5C fills a stack record with (record, object); the member takes it (0x08A6A23C) and
 // the record is released (0x08A69D68, whose v0 is returned).
 GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<Object_08A695FC> a0, Ptr<Object_08B85860_1> holder)) {
-    const Ptr<Object_08808608> member = address_of(a0->f14);
+    const Ptr<u32> member = address_of(a0->f14);
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
     const u32 object = holder->f0;

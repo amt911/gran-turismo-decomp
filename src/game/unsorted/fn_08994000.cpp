@@ -344,9 +344,9 @@ GT_FUNCTION(0x08995138u, func_08995138, Void, (Game &game, Ptr<Object_08994FD4> 
     }
     if (other == 0u) return;
     // the three loads come before the stores
-    kept_f0 = float_of(other->fF0.f30.f8);
-    answer = other->fF0.f30.f0[0u];
-    kept_f1 = float_of(other->fF0.f30.f0[1u]);
+    kept_f0 = float_of(other->fF0.f38);
+    answer = other->fF0.f30;
+    kept_f1 = float_of(other->fF0.f34);
     self->f128 = kept_f0;
     self->f120 = answer;
     self->f124 = kept_f1;
@@ -1229,19 +1229,19 @@ GT_FUNCTION(0x08997D38u, func_08997D38, Void, (Game &game, Ptr<Object_089699D8> 
         flags = (flags & ~0x18u) | (1u << 3);
         self->f178 = 0.0f;
         self->f12C = flags;
-        Ptr<Object_089D83F4> animation = self->f180.f0[1u];
+        Ptr<Object_089D83F4> animation = self->f184;
         if (animation != 0u) {
             const float speed = self->f128;
             if (0.0f < speed) {
                 const float length = float_at(game, self + 0x170u + (flags & 4u));
-                func_089D87E0(game, animation, hot::psp_mul(length / speed, float_of(self->f180.f8)));
-                animation = self->f180.f0[1u];
+                func_089D87E0(game, animation, hot::psp_mul(length / speed, float_of(self->f188)));
+                animation = self->f184;
             }
             if (animation == 0u) gt_core_null_object_check(game);
             func_08A0F0CC(game, animation);
         }
     } else if (state == 8u) {
-        const Ptr<Object_089D83F4> animation = self->f180.f0[1u];
+        const Ptr<Object_089D83F4> animation = self->f184;
         if (animation != 0u) {
             if ((animation->f60 & 0x40000u) == 0u) {
                 flags = (flags & ~0x18u) | (2u << 3);
@@ -1264,7 +1264,7 @@ GT_FUNCTION(0x08997D38u, func_08997D38, Void, (Game &game, Ptr<Object_089699D8> 
                 self->f12C = flags;
             }
         }
-        if ((flags & 0x18u) == 0x10u && self->f180.f0[0u] != 0u) {
+        if ((flags & 0x18u) == 0x10u && self->f180 != 0u) {
             func_08A98A70(game, sp(0u));
             func_0899C97C(game, sp(0x30u), cursor, self, address_of(self->f180), sp(0u));
             gt_core_holder_destroy(game, sp(0u));

@@ -245,7 +245,7 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
             const Ptr<Object_08815364_shown_v2> shown = build_handle(game, self->fB0[chosen], frame.at(0x14u), frame.at(0x20u), 0x08C98C00u);
             const u32 panel = shown->f90;
             call_virtual(game, panel, 0x1B0u, {panel});
-            if (self->f2D8.f0[0u] != 0u) {
+            if (self->f2D8 != 0u) {
                 func_08A98C1C(game, frame.at(0x20u), 2u);
                 const u32 first_slot = word(game, word(game, frame.at(0x20u)) + 0x14u);
                 adhoc_new_integer_object(game, frame.at(0x10u), 0u);

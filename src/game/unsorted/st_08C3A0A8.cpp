@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C3BDF8u, func_08C3BDF8, Void, (Game &game, Ptr<Object_08AB70A4> 
     self->f0 = 0x08CD5E80u;
     const u32 list_end = list->f4;
     func_08C351DC(game, list->f0, list_end, frame.at(0u));
-    const Ptr<Object_08808608> begin = list->f0;
+    const Ptr<u32> begin = list->f0;
     if (begin != 0u) func_08A5BC54(game, begin);
     self->f0 = 0x08CD5E30u;
     gt_core_holder_destroy(game, address_of(self->fC));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C3BDF8u, func_08C3BDF8, Void, (Game &game, Ptr<Object_08AB70A4> 
 // destroys the base parts and the object itself (0x18 bytes).
 GT_FUNCTION(0x08C3BE94u, func_08C3BE94, Void, (Game &game, Ptr<Object_08AB6F7C_1> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08838DA8_1> text = self->fC.f8;
+    const Ptr<Object_08838DA8_1> text = self->f14;
     const u32 header = text - 0xCu;
     self->f0 = 0x08CD5E58u;
     if (header != 0x08D74FD0u) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C3BE94u, func_08C3BE94, Void, (Game &game, Ptr<Object_08AB6F7C_1
 // empty one), then destroys the base parts.
 GT_FUNCTION(0x08C3BFB8u, func_08C3BFB8, Word, (Game &game, Ptr<Object_08AB6F7C_1> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08838DA8_1> text = self->fC.f8;
+    const Ptr<Object_08838DA8_1> text = self->f14;
     const u32 header = text - 0xCu;
     self->f0 = 0x08CD5E58u;
     if (header != 0x08D74FD0u) {

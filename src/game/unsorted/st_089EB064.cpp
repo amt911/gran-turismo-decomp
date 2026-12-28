@@ -90,13 +90,13 @@ GT_FUNCTION(0x089EB064u, func_089EB064, Word, (Game &game, Ptr<Object_0899AFCC> 
                             const u32 cell = func_089E4DE0(game, self, static_cast<u32>(column), static_cast<u32>(row));
                             const Ptr<Object_08808D54> object = func_089E583C(game, pointer_cast<Object_089699D8>(self), cell);
                             if (object != 0u) {
-                                const u32 known = self->f15C.f0[0u];
+                                const u32 known = self->f15C;
                                 if (known == 0u || object != known) func_08A009CC(game, pointer_cast<Object_08A009CC>(self), target, object);
                             }
                             const bool active = func_08969330(game, pointer_cast<Object_08969330>(self)) != 0u;
                             if (active && cell == word(game, self + 0x19Cu)) {
                                 if (self->f1D8 != 0u && (self->fE0 & 0x01000000u) == 0u) {
-                                    const Ptr<Object_08808D54> preferred = self->f18C.f0[1u];
+                                    const Ptr<Object_08808D54> preferred = self->f190;
                                     const Ptr<Object_08808D54> subject = preferred != 0u ? preferred : object;
                                     if (subject != 0u && func_08968C84(game, subject) != 0u) {
                                         func_089AFF3C(game, target, subject);
@@ -233,7 +233,7 @@ GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<Object_089EDA30> 
     if (source == 0u) return;
 
     const u32 field_234 = source->f22C.f4.f0[1u];
-    const u32 field_230 = source->f22C.f4.f0[0u];
+    const u32 field_230 = source->f22C.f4;
     const u32 field_22C = word(game, source + 0x22Cu);
     bits(self->f234) = field_234;
     self->f230 = field_230;
@@ -283,25 +283,25 @@ GT_FUNCTION(0x089F07B8u, func_089F07B8, Void, (Game &game, Ptr<Object_089F07B8> 
 
 // Constructs the object (a0) from a1: a vector at +0x20 of `count` (a2) elements, converted from and then reset to the
 // entries of the array of holders `source` (a3).
-GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> self, Ptr<Object_08808608> parent, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> self, Ptr<u32> parent, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089F1120_range> vector = self + 0x20u;
     const u32 bytes = count * 4u;
     func_089FD978(game, pointer_cast<Object_089FD978>(self));
     self->f0 = 0x08CBA5F8u;
     func_08A76ABC(game, self + 0x1Cu, parent);
-    self->f1C.f0[1u] = 0u;
+    self->f20 = 0u;
     vector->f4 = 0u;
     vector->f8 = 0u;
     const u32 block = func_08A5BC20(game, bytes, 4u);
     vector->f8 = block + bytes;
-    self->f1C.f0[1u] = block;
+    self->f20 = block;
     vector->f4 = block;
     const u32 holder = frame.at(4u);
     func_08A76AA0(game, holder);
     func_08B85AF4(game, block, count, holder);
     gt_core_holder_destroy(game, holder);
-    u32 begin = self->f1C.f0[1u];
+    u32 begin = self->f20;
     vector->f4 = bytes + begin;
     if (signed_of(count) > 0) {
         for (u32 index = 0u;;) {
@@ -310,7 +310,7 @@ GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> 
             if (source != slot) gt_core_holder_reset(game, slot, *source);
             ++source;
             if (count == index) break;
-            begin = self->f1C.f0[1u];
+            begin = self->f20;
         }
     }
 }

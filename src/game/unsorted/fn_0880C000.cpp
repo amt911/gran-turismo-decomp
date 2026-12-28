@@ -112,8 +112,8 @@ GT_FUNCTION(0x0880C584u, func_0880C584, Word, (Game &game, Ptr<Object_0880C584> 
     if (word(game, sp + 0x24) == 0 || target == 0) {
         return gt_core_holder_destroy(game, sp + 0x24);
     }
-    const auto assign = [&](u32 field, Ptr<Object_08808608> holder) {
-        const Ptr<Object_0881B068> text = holder->f0[0u];
+    const auto assign = [&](u32 field, Ptr<u32> holder) {
+        const Ptr<Object_0881B068> text = *holder;
         if (field != holder) gt_core_holder_reset(game, field, text);
         gt_core_holder_destroy(game, holder);
     };

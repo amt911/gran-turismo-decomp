@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Loads something for `this` (a0) from the request in a1: builds or looks up a buffer and hands it to virtual +0x1C.
 // Returns 1 when accepted (or when the work is only started), 0 otherwise.
-GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> self, Ptr<Object_08808608> request)) {
+GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> self, Ptr<u32> request)) {
     GT_FRAME(0xA0u);
     const u32 owned_flag = frame.at(0u);
     const u32 size_slot = frame.at(4u);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> 
         }
         const u32 built = frame.at(0x50u);
         const u32 record = frame.at(8u);
-        func_08B10204(game, built, request->f0[0u], 1u);
+        func_08B10204(game, built, *request, 1u);
         for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, built + offset));
         if (word(game, record) != 0u) {
             return 0u;

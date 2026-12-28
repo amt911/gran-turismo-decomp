@@ -359,7 +359,7 @@ GT_FUNCTION(0x08C1D218u, func_08C1D218, Void, (Game &game, Ptr<Object_08C1D204> 
 }
 
 // func_08C1D3AC(first, last): func_08A5B9EC(p) for each word p of [first, last).
-GT_FUNCTION(0x08C1D3ACu, func_08C1D3AC, Void, (Game &game, Ptr<Object_08808608> first, u32 last, u32)) {
+GT_FUNCTION(0x08C1D3ACu, func_08C1D3AC, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     if (first == last) return;
     GT_FRAME(0x10u);
     u32 p = first;
@@ -407,7 +407,7 @@ GT_FUNCTION(0x08C1D728u, func_08C1D728, Void, (Game &game, u32 owner, Ptr<Object
 }
 
 // func_08C1D7A4(a, _, c): func_08A535A4(a, value, c, -1, 0) with the value func_08A6972C makes, then destroyed.
-GT_FUNCTION(0x08C1D7A4u, func_08C1D7A4, Void, (Game &game, Ptr<Object_0881B068> first, Ptr<Object_08808608> a1, u32 third)) {
+GT_FUNCTION(0x08C1D7A4u, func_08C1D7A4, Void, (Game &game, Ptr<Object_0881B068> first, Ptr<u32> a1, u32 third)) {
     GT_FRAME(0x20u);
     (void)func_08A6972C(game, frame.at(0u), a1);
     (void)func_08A535A4(game, first, frame.at(0u), third, 0xFFFFFFFFu, 0u);
@@ -436,7 +436,7 @@ GT_FUNCTION(0x08C1DA0Cu, func_08C1DA0C, Void, (Game &game, u32 entry, u32 last, 
 // func_08C1DA98(first, count, source): count times (a null element only advances): func_08B88F44(element, source), then
 // func_08A52A98(element + 4, source + 4); element += 8. v0 = the last result of the second call (v0 as it came when nothing was called).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): count == 0 (beqz to the epilogue, v0 untouched) and a null element (beqz lands on the loop's bne, the delay slot `move a1, source` is dead there; r17 was already incremented and the element still advances 8 in the bne's delay slot).
-GT_FUNCTION(0x08C1DA98u, func_08C1DA98, Void, (Game &game, u32 element, u32 count, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x08C1DA98u, func_08C1DA98, Void, (Game &game, u32 element, u32 count, Ptr<u32> source)) {
     if (count == 0u) return;
     u32 done = 0u;
     do {
@@ -491,7 +491,7 @@ GT_FUNCTION(0x08C1DD98u, func_08C1DD98, Word, (Game &game, Ptr<Object_08C1D198> 
     const u32 text = frame.at(0x10u);
     func_08A98C1C(game, text, 2u);
     const Ptr<Object_08B5F174> owner = word(game, self + 0x14u);
-    Ptr<Object_08C1DD98_head> part = self->f4.f0[1u];  // s1
+    Ptr<Object_08C1DD98_head> part = self->f8;  // s1
     const Ptr<Object_089F09EC_1> owner_field = owner + 0x14u;  // s5
     const auto check = [&](u32 value, u32 message) {
         if (value == 0u) (void)gt_core_null_object_check(game);
@@ -500,10 +500,10 @@ GT_FUNCTION(0x08C1DD98u, func_08C1DD98, Word, (Game &game, Ptr<Object_08C1D198> 
     u32 inner = owner->f10.f4;  // s0
     check(inner, 0x08CAF594u);
     inner = word(game, inner + 0x10u);
-    u32 base = part->f18.f0[1u];  // v0
+    u32 base = part->f1C;  // v0
     u32 position = base + inner;        // s6
     if (base == 0u) {
-        part = part->f18.f0[0u];
+        part = part->f18;
         check(part, 0x08CAF540u);
         base = part->fC;
         position = base + inner;
@@ -523,7 +523,7 @@ GT_FUNCTION(0x08C1DD98u, func_08C1DD98, Word, (Game &game, Ptr<Object_08C1D198> 
     const Ptr<Object_08A7A0D8_object> sink_owner = pointer_cast<Object_08A7A0D8_object>(owner_field->f0);  // s1
     const u32 second_slot = current->f14 + 4u;  // s2
     check(sink_owner, 0x08CAF594u);
-    const Ptr<Object_08C1DD98_head> head = self->f4.f0[1u];  // s0
+    const Ptr<Object_08C1DD98_head> head = self->f8;  // s0
     check(head, 0x08CAF5E0u);
     const u32 temp_b = frame.at(4u);
     const u32 temp_c = frame.at(8u);
@@ -739,7 +739,7 @@ GT_FUNCTION(0x08C1E4F4u, func_08C1E4F4, Word, (Game &)) {
 // Whether the index at +0x10 is below the size the virtual of the object at +8 returns.
 GT_FUNCTION(0x08C1E594u, func_08C1E594, Word, (Game &game, Ptr<Object_08C1E594> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C1E594_object> object = self->f4.f0[1u];
+    const Ptr<Object_08C1E594_object> object = self->f8;
     const u32 index = word(game, self + 0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08C1E594_table> table = object->f0;
@@ -1457,7 +1457,7 @@ GT_FUNCTION(0x08C1FAFCu, func_08C1FAFC, Void, (Game &)) {
 
 // func_08C1F664 with other constants:
 GT_FUNCTION(0x08C1FB04u, func_08C1FB04, Word, (Game &game, Ptr<Object_08A61800> a0, Ptr<Object_08C1FB04_1> a1)) {
-    const u32 value = a0->f8.f0[0u];
+    const u32 value = a0->f8;
     a1->f14 = value;
     return value;
 }

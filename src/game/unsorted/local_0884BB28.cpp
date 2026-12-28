@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<Object_08A629FC> 
     self->f44 = 0u;
     self->f48 = 0u;
     func_08A76AA0(game, self + 0x4Cu);
-    self->f4C.f0[1u] = 0u;
+    self->f50 = 0u;
     gt_core_holder_copy_2(game, self + 0x54u, 0x08CF6ED8u);
     put8(game, self + 0x58u, u8_at(game, 0x08CFF20Cu));
     frame.close();

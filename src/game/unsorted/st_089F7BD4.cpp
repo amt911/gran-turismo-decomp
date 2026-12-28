@@ -153,7 +153,7 @@ GT_FUNCTION(0x089FB344u, func_089FB344, Void, (Game &game, Ptr<Object_089FB25C> 
 
 // (index, source, end): erases table element `index` up to `end` (0x08C0E654), then converts the string made from `source`
 // with 0x08C0DEF8 and releases that string.
-GT_FUNCTION(0x089FB48Cu, func_089FB48C, Void, (Game &game, u32 index, Ptr<Object_08808608> source, u32 end)) {
+GT_FUNCTION(0x089FB48Cu, func_089FB48C, Void, (Game &game, u32 index, Ptr<u32> source, u32 end)) {
     GT_FRAME(0x50u);
     const Ptr<Object_08C0E874> table = func_089F9BFC(game);
     const Ptr<Object_08C0DCF0> element = table->f0 + index * 12u;

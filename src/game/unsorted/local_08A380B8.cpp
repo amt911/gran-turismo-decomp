@@ -68,7 +68,7 @@ GT_FUNCTION(0x08BF9104u, func_08BF9104, Word, (Game &game, u32 tree, u32 key_poi
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().
-GT_FUNCTION(0x08BFE7D0u, func_08BFE7D0, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08808608> key_pointer)) {
+GT_FUNCTION(0x08BFE7D0u, func_08BFE7D0, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_pointer)) {
     return tree_lower_bound(game, tree, key_pointer);
 }
 
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C009CCu, func_08C009CC, Word, (Game &game, Ptr<Object_089BA6E8_2
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().
-GT_FUNCTION(0x08C1D250u, func_08C1D250, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08808608> key_pointer)) {
+GT_FUNCTION(0x08C1D250u, func_08C1D250, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_pointer)) {
     return tree_lower_bound(game, tree, key_pointer);
 }
 

@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A64D64u, func_08A64D64, Void, (Game &game, Ptr<Object_08A63714> 
     write_header(game, a0, 1u, 0x08CD28B8u);
 }
 
-GT_FUNCTION(0x08A64FC4u, func_08A64FC4, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A64FC4u, func_08A64FC4, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<u32> a1)) {
     write_header(game, self, 4u, 0x08CD2930u);
     func_08A6972C(game, address_of(self->f8), a1);
 }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A6639Cu, func_08A6639C, Void, (Game &game, Ptr<Object_08A63714> 
     write_header(game, a0, 26u, 0x08CD2CA0u);
 }
 
-GT_FUNCTION(0x08A6651Cu, func_08A6651C, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A6651Cu, func_08A6651C, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<u32> a1)) {
     write_header(game, self, 29u, 0x08CD2D18u);
     func_08B88F44(game, self + 8u, a1);
 }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A667ECu, func_08A667EC, Void, (Game &game, Ptr<Object_08A63714> 
     write_header(game, a0, 31u, 0x08CD2D68u);
 }
 
-GT_FUNCTION(0x08A6696Cu, func_08A6696C, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A6696Cu, func_08A6696C, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<u32> a1)) {
     write_header(game, self, 33u, 0x08CD2DB8u);
     func_08A6972C(game, address_of(self->f8), a1);
 }
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A67B58u, func_08A67B58, Void, (Game &game, u32 a0)) {
     write_header(game, a0, 47u, 0x08CD2FE8u);
 }
 
-GT_FUNCTION(0x08A67C54u, func_08A67C54, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08A67C54u, func_08A67C54, Void, (Game &game, Ptr<Object_08A63714> self, Ptr<u32> a1)) {
     write_header(game, self, 48u, 0x08CD3010u);
     func_08A6972C(game, address_of(self->f8), a1);
 }

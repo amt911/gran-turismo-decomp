@@ -79,7 +79,7 @@ GT_FUNCTION(0x0898ACF0u, func_0898ACF0, Void, (Game &game, u32 result, u32 scrip
         func_089896CC(game, work, script);
         const Ptr<Object_08989414> object = word(game, work);
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08808608> value = func_08989414(game, object);
+        const Ptr<u32> value = func_08989414(game, object);
         const u32 made = frame.at(0xCu);
         func_08A6D2D4(game, made, value);
         if (result != made) gt_core_holder_reset(game, result, word(game, made));

@@ -112,7 +112,7 @@ GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u
             boxed = frame.at(0u);
         }
         adhoc_new_integer_object(game, boxed, number);
-        if (result != boxed) gt_core_holder_reset(game, result, Ptr<Object_08808608>(boxed)->f0[0u]);
+        if (result != boxed) gt_core_holder_reset(game, result, word(game, boxed));
         gt_core_holder_destroy(game, boxed);
         return gt_core_holder_destroy(game, record_holder);
     }
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> 
     const u32 kind = func_08987A74(game, parser, token);
     if (kind == 0x101u) {
         const Ptr<u8> text = word(game, token);
-        const Ptr<float> destination = object->f4.f8;
+        const Ptr<float> destination = object->fC;
         const u64 parsed = func_08B77BF4(game, text);
         const float number = func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
         *destination = number;

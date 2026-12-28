@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, Ptr<Object_08C3029C> 
 
 // For count (a1) entries 4 bytes apart starting at address (a0), calls 0x08B88F44(entry, argument a2) for each non-null
 // entry; a zero count returns at once.
-GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count, Ptr<Object_08808608> argument_value)) {
+GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count, Ptr<u32> argument_value)) {
     GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 index = 0u;

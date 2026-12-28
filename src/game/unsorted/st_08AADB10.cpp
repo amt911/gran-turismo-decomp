@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AAE288u, func_08AAE288, Void, (Game &game, Ptr<Object_08AAE288> 
 
 // Takes the object at source + 0xC (null when that is null or its word(+4) is 0), stores it in a stack slot and passes
 // the slot as a1 to 0x08AAE320(self, &slot); returns self. a0 = self, a1 = source.
-GT_FUNCTION(0x08AAE358u, func_08AAE358, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08AAE358_1> source)) {
+GT_FUNCTION(0x08AAE358u, func_08AAE358, Void, (Game &game, Ptr<u32> self, Ptr<Object_08AAE358_1> source)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     Ptr<Object_08AAE358_object> object = source->fC;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AB3258u, func_08AB3258, Word, (Game &game, Ptr<Object_08AB3258> 
         const Ptr<u8> data = string->f0;
         const u32 new_length = word(game, data - 0xCu) + 1u;
         if (word(game, data - 8u) < new_length || signed_of(word(game, data - 4u)) > 0) {
-            func_08B864EC(game, pointer_cast<Object_08808608>(string), new_length);
+            func_08B864EC(game, pointer_cast<u32>(string), new_length);
         }
         Ptr<u8> current = string->f0;
         const u32 length = word(game, current - 0xCu);

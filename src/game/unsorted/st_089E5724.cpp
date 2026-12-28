@@ -112,7 +112,7 @@ GT_FUNCTION(0x089E5BF4u, func_089E5BF4, Word, (Game &game, Ptr<Object_0899AFCC> 
             if (found >= 0) {
                 const Ptr<Object_08965BE0> object = func_089E583C(game, pointer_cast<Object_089699D8>(self), static_cast<u32>(found));
                 if (object != 0u) {
-                    const Ptr<Object_08808D54> known = self->f18C.f0[1u];
+                    const Ptr<Object_08808D54> known = self->f190;
                     if (known == 0u || object != known) func_08A01B7C(game, pointer_cast<Object_08965BE0>(self), target, object);
                 }
             }
@@ -123,19 +123,19 @@ GT_FUNCTION(0x089E5BF4u, func_089E5BF4, Word, (Game &game, Ptr<Object_0899AFCC> 
 
 // Under the lock, hands the global holder's object over to `self` (a1 = a value bound to it, a2 = the holder of the new
 // object): the old one is detached, the new one set up, and +0x15C takes it. +0x19C is -1 meanwhile.
-GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> value, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
     constexpr u32 lock = 0x08CF575Cu;
     constexpr u32 global_holder = 0x08CF6ED8u;
     GT_FRAME(0x40u);
     const u32 scratch = frame.at(0x0u);
     const u32 previous = frame.at(0x4u);
     const u32 incoming = frame.at(0x8u);
-    const Ptr<Object_08808608> own_holder = address_of(self->f15C);
+    const Ptr<u32> own_holder = address_of(self->f15C);
 
     func_08969188(game, previous, global_holder);
     const u32 selected = word(game, self + 0x19Cu);
     gt_libc_page_heap_heap_lock(game, lock);
-    if (previous != own_holder) gt_core_holder_reset(game, previous, own_holder->f0[0u]);
+    if (previous != own_holder) gt_core_holder_reset(game, previous, *own_holder);
     put(game, self + 0x19Cu, 0xFFFFFFFFu);
     func_08969188(game, scratch, global_holder);
     if (own_holder != scratch) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(own_holder), word(game, scratch));
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<Object_0899AFCC> 
         if (object == 0u) gt_core_null_object_check(game);
         func_089BA6CC(game, object, 0u);
     }
-    if (source->f0[0u] != 0u) {
+    if (*source != 0u) {
         func_08969178(game, incoming, source);
         const Ptr<Object_08808D54> added = held_object_076(game.rt, game.ctx, incoming);
         func_089BA6CC(game, added, address_of(self->fE8));
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<Object_0899AFCC> 
     }
 
     gt_libc_page_heap_heap_lock(game, lock);
-    if (own_holder != source) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(own_holder), source->f0[0u]);
+    if (own_holder != source) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(own_holder), *source);
     self->f1DC = 1u;
     put(game, self + 0x19Cu, selected);
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -197,18 +197,18 @@ GT_FUNCTION(0x089E6050u, func_089E6050, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 // Like 089E5E90 for the holder at +0x190 of `owner` (a1 = a value bound to the object, a2 = the holder of the new one):
 // it also clears bit 14 of the new object's +0xE0 and gives the value the owner's holder (089AB114).
-GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<Object_0899AFCC> owner, Ptr<Object_08809BB0_1> value, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<Object_0899AFCC> owner, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
     constexpr u32 lock = 0x08CF575Cu;
     constexpr u32 global_holder = 0x08CF6ED8u;
     GT_FRAME(0x40u);
     const u32 scratch = frame.at(0x0u);
     const u32 previous = frame.at(0x4u);
     const u32 incoming = frame.at(0x8u);
-    const Ptr<Object_08808608> own_holder = owner + 0x190u;
+    const Ptr<u32> own_holder = owner + 0x190u;
 
     func_08969188(game, previous, global_holder);
     gt_libc_page_heap_heap_lock(game, lock);
-    if (previous != own_holder) gt_core_holder_reset(game, previous, own_holder->f0[0u]);
+    if (previous != own_holder) gt_core_holder_reset(game, previous, *own_holder);
     func_08969188(game, scratch, global_holder);
     if (own_holder != scratch) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(own_holder), word(game, scratch));
     gt_core_holder_destroy(game, scratch);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<Object_0899AFCC> 
         if (object == 0u) gt_core_null_object_check(game);
         func_089BA6CC(game, object, 0u);
     }
-    if (source->f0[0u] != 0u) {
+    if (*source != 0u) {
         func_08969178(game, incoming, source);
         const Ptr<Object_08808D54> added = held_object_076(game.rt, game.ctx, incoming);
         func_089BA6CC(game, added, address_of(owner->fE8));
@@ -237,8 +237,8 @@ GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<Object_0899AFCC> 
     }
 
     gt_libc_page_heap_heap_lock(game, lock);
-    if (own_holder != source) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(own_holder), source->f0[0u]);
-    if (value != 0u) func_089AB114(game, value, own_holder->f0[0u]);
+    if (own_holder != source) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(own_holder), *source);
+    if (value != 0u) func_089AB114(game, value, *own_holder);
     gt_libc_page_heap_heap_unlock(game, lock);
     gt_core_holder_destroy(game, previous);
 }
@@ -259,7 +259,7 @@ GT_FUNCTION(0x089E7020u, func_089E7020, Void, (Game &game, Ptr<Object_089699D8> 
 
 // Builds in `self` (returned) the holder of entry a2 of the object a1. When the entry has none and a3 is not 0, one is
 // made from 089E5D98(a1) and given to the entry with 089E778C(a1, a2, a3, self).
-GT_FUNCTION(0x089E7AF4u, func_089E7AF4, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_089699D8> owner, u32 index, Ptr<Object_08809BB0_1> maker)) {
+GT_FUNCTION(0x089E7AF4u, func_089E7AF4, Word, (Game &game, Ptr<u32> self, Ptr<Object_089699D8> owner, u32 index, Ptr<Object_08809BB0_1> maker)) {
     constexpr u32 lock = 0x08CF575Cu;
     GT_FRAME(0x30u);
     func_08969188(game, self, 0x08CF6ED8u);
@@ -271,7 +271,7 @@ GT_FUNCTION(0x089E7AF4u, func_089E7AF4, Word, (Game &game, Ptr<Object_08808608> 
         if (self != entry + 0xCu) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), entry->fC);
     }
     gt_libc_page_heap_heap_unlock(game, lock);
-    if (inside && maker != 0u && self->f0[0u] == 0u) {
+    if (inside && maker != 0u && *self == 0u) {
         const u32 base = frame.at(0x0u);
         const u32 name = frame.at(0x4u);
         const u32 made = frame.at(0x8u);

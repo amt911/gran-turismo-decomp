@@ -66,9 +66,9 @@ GT_FUNCTION(0x08852FC0u, func_08852FC0, Word, (Game &game, u32 text, Ptr<Object_
 GT_FUNCTION(0x089CC59Cu, func_089CC59C, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
     self->f0 = 0x08CCF240u;
-    release_string(game, self->fC.f8);
-    release_string(game, self->fC.f0[1u]);
-    release_string(game, self->fC.f0[0u]);
+    release_string(game, self->f14);
+    release_string(game, self->f10);
+    release_string(game, self->fC);
     return func_08A5BB5C(game, pointer_cast<u32>(self));
 }
 

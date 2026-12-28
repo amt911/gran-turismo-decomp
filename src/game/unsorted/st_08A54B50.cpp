@@ -88,9 +88,9 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
             func_08A76ABC(game, key_ref, frame.at(0x0Cu));
             gt_core_holder_destroy(game, frame.at(0x0Cu));
 
-            Ptr<Object_08A54B50_member> member = node->f10.f0[1u];
+            Ptr<Object_08A54B50_member> member = node->f14;
             if (member == 0u) gt_core_null_object_check(game);
-            const u32 offset = member->fC.f0[1u];
+            const u32 offset = member->f10;
             Ptr<u8> base = description->f1C;
             if (base == 0u) {
                 const Ptr<Object_08A54B50_source> source = description->f18;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
                 base = source->fC;
             }
             const u32 address = base + offset;
-            member = node->f10.f0[1u];
+            member = node->f14;
             if (member == 0u) gt_core_null_object_check(game);
             func_08A57B54(game, frame.at(8u), address_of(member->fC), word(game, frame.at(0x34u)), address);
 

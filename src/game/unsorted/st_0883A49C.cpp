@@ -54,7 +54,7 @@ GT_FUNCTION(0x0883D988u, MSpecDB_getCarSellPrice, Void, (Game &game, u32 destina
 }
 
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08841808(out, source).
-GT_FUNCTION(0x088418B4u, func_088418B4, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x088418B4u, func_088418B4, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     func_08A76AB4(game, out, 0x08CF6ED8u);
     frame.close();
@@ -149,7 +149,7 @@ GT_FUNCTION(0x0884C5F4u, func_0884C5F4, Word, (Game &game, Ptr<Object_0884C52C> 
 
 // Allocates a 0x28-byte record, fills it with 0x0884C590(record, a1, a2, a3, t0), stores it in the stack word and hands
 // that word to 0x08A76AB4(object, &word).
-GT_FUNCTION(0x0884CB98u, func_0884CB98, Word, (Game &game, Ptr<Object_08808608> object, u32, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x0884CB98u, func_0884CB98, Word, (Game &game, Ptr<u32> object, u32, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0884C52C> record = func_08A5BC20(game, 0x28u, 4u);
     func_0884C590(game, record, 4u, second, third, fourth);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0884D550u, func_0884D550, Word, (Game &game, Ptr<Object_0884D3E0> 
 }
 
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08858784(out, source).
-GT_FUNCTION(0x08858830u, func_08858830, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08858830u, func_08858830, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     func_08A76AB4(game, out, 0x08CF6ED8u);
     frame.close();

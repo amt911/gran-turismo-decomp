@@ -334,7 +334,7 @@ GT_FUNCTION(0x08C0CCBCu, func_08C0CCBC, Void, (Game &game, Ptr<Object_08BE9A88> 
 }
 
 GT_FUNCTION(0x08C0CD30u, func_08C0CD30, Void, (Game &game, Ptr<Object_089FB5B4> self)) {
-    const u32 text = self->f4.f0[0u];
+    const u32 text = self->f4;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->f0 = 0x08CCD990u;
@@ -348,7 +348,7 @@ GT_FUNCTION(0x08C0CD94u, func_08C0CD94, Void, (Game &game, Ptr<Object_089FB5B4> 
     GT_FRAME(0x20u);
     {
         const Ptr<Object_089FB5B4> self = a0;
-        const u32 characters = self->f4.f0[0u];
+        const u32 characters = self->f4;
         const u32 header = characters - 0xCu;
         self->f0 = 0x08CCD990u;
         if (header != 0x08D74FD0u) {
@@ -656,7 +656,7 @@ GT_FUNCTION(0x08C0ED7Cu, func_08C0ED7C, Word, (Game &game, u32 a0)) {
 // func_08C0ED84(list, pos, x): a 12-byte node (func_08A5BC20(12, 4)) whose holder at +8 is set by func_089FDAC8(node + 8, x) (skipped when
 // node + 8 is 0), linked before `pos` (func_08B5C078(node, pos)); v0 = the node.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): node + 8 == 0 (the holder set is skipped).
-GT_FUNCTION(0x08C0ED84u, func_08C0ED84, Void, (Game &game, Ptr<Object_089FD5AC>, Ptr<Object_089613A8> pos, Ptr<Object_08808608> x)) {
+GT_FUNCTION(0x08C0ED84u, func_08C0ED84, Void, (Game &game, Ptr<Object_089FD5AC>, Ptr<Object_089613A8> pos, Ptr<u32> x)) {
     GT_FRAME(0x10u);
     const u32 node = func_08A5BC20(game, 12u, 4u);
     if (node + 8u != 0u) (void)func_089FDAC8(game, node + 8u, x);

@@ -62,7 +62,7 @@ u64 call_with_record(Game &game, u32 object, u32 record, u32 slot, u32 count, u3
 
 // 0x08AA6664 (self = argument 0, key = argument 1): looks the key up through func_08C0DA48; on the header's branch it inserts
 // through func_08C0DEF8 and releases the string, otherwise it reads the found node's +0x14; then func_08AA5E90 runs. Returns self.
-GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<Object_08808608> key, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<u32> key, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
     const Ptr<Object_0896BF44> member = address_of(self->f4);
     const u32 slot = frame.at(0xCu);

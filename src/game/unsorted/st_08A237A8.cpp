@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A24D04u, func_08A24D04, Void, (Game &game, Ptr<Object_08A24D04> 
 
 // When argument 1 is positive: gets an owner for argument 2, looks up its language index and sets the unit system at
 // 0x08D6950C from it.
-GT_FUNCTION(0x08A25428u, MUnit_SetUnitSystemByLanguage, Void, (Game &game, u32, u32 count, Ptr<Object_08808608> source)) {
+GT_FUNCTION(0x08A25428u, MUnit_SetUnitSystemByLanguage, Void, (Game &game, u32, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (signed_of(count) <= 0) return;
     func_08A6C410(game, frame.at(0u), source);

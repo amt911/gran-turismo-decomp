@@ -53,11 +53,11 @@ GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, Ptr<Object_08968668> 
     release_string(game, first_text, frame.at(0u));
 
     const u32 loaded = frame.at(4u);
-    const Ptr<Object_08808608> member = address_of(self->f150);
+    const Ptr<u32> member = address_of(self->f150);
     func_089F0AA4(game, loaded);
     if (member != loaded) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), word(game, loaded));
     gt_core_holder_destroy(game, loaded);
-    const Ptr<Object_089F0AF4> resource = self->f150.f0[0u];
+    const Ptr<Object_089F0AF4> resource = self->f150;
     if (resource == 0u) gt_core_null_object_check(game);
     func_089F0AF4(game, resource, buffer);
 }

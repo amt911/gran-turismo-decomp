@@ -133,7 +133,7 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
 
 // Appends `count` words of `items` to one object's vector, then stores in `out` what 0x08AB37F0 builds from another.
 // Arguments: out, unused, count, items.
-GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, Ptr<Object_08808608> a1, u32 count, Ptr<u32> items)) {
+GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, Ptr<u32> a1, u32 count, Ptr<u32> items)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const u32 result = frame.at(0u);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, P
 }
 
 // Like 0x08A6CFC0, but the result comes from 0x08AB398C, which takes the list itself. Arguments: out, unused, count, items.
-GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Ptr<Object_08808608> a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Ptr<u32> a1, u32 count, u32 items)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     const u32 result = frame.at(0u);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<O
 
 // (out, item, mode, args): mode 1 stores in `out` what 0x08A6F4D8 builds from args[0]; any other mode appends `item` to
 // the vector at +0x14 of a new list object and stores that object in `out`.
-GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Ptr<Object_08808608> item, u32 mode, Ptr<Object_08A6F704_3> args)) {
+GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Ptr<u32> item, u32 mode, Ptr<Object_08A6F704_3> args)) {
     GT_FRAME(0x30u);
     const u32 holder = frame.at(0xCu);
     if (mode == 1u) {

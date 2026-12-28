@@ -146,13 +146,13 @@ GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> 
     object->f0 = 0u;
     object->f8 = 0u;
     object->f4 = 0u;
-    const Ptr<Object_08808608> end = end_slot->f0 - 4u;
+    const Ptr<u32> end = end_slot->f0 - 4u;
     end_slot->f0 = end;
     return gt_core_holder_destroy(game, end);
 }
 
 // Builds `out` (a0) with 0x08A76AB4 and hands it with the source (a1) to 0x08A33558.
-GT_FUNCTION(0x08A33604u, func_08A33604, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A33604u, func_08A33604, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
