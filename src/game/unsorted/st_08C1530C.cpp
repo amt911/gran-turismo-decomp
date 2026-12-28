@@ -134,6 +134,7 @@ GT_FUNCTION(0x08C25A3Cu, func_08C25A3C, Word, (Game &game, Ptr<Object_08C25A3C> 
         if ((delta & 1) != 0) {
             const Ptr<Object_08C25A3C_entry> entry = target_object->f0 + getter;
             target = entry->f0;
+            low_word_before(game, entry);
         }
         const u32 got = call_address(game, target, {target_object, static_cast<u32>(delta), getter, target}).v0;
         const s32 setter_delta = self->f20;

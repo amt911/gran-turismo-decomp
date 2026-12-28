@@ -167,6 +167,7 @@ GT_FUNCTION(0x08B0E4B8u, func_08B0E4B8, Float, (Game &game, Ptr<Object_08B0E4B8>
     const float raw = object->f108;
       // f0 holds the unconverted integer when the first item is asked: an empty method hands it back
     float total = static_cast<float>(signed_of(bits_of(raw)));
+    float_before(game, raw);
     for (Ptr<Object_08B0E4B8_node> node = word(game, object + 0xFCu); node != 0u; node = node->f8) {
         const Ptr<Object_08B0E4B8_item> item = node->f0;
         const Ptr<Object_08B0E4B8_table> table = item->f0;

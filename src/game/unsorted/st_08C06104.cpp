@@ -70,6 +70,7 @@ GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, Ptr<Object_08C06104> 
 GT_FUNCTION(0x08C064C8u, func_08C064C8, Word, (Game &game, Ptr<Object_08C064C8> self, u32 object, u32 extra)) {
     u32 target;
     u32 receiver;
+    u32 leftover = 0u;
     {
         GT_FRAME(0x10u);
         const u32 adjust = self->f18;
@@ -81,12 +82,14 @@ GT_FUNCTION(0x08C064C8u, func_08C064C8, Word, (Game &game, Ptr<Object_08C064C8> 
         const u32 second_function = self->f24;
         receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
         if ((second_adjust & 1u) != 0u) {
-            target = word(game, Ptr<Object_08C064C8_receiver>(receiver)->f0 + second_function);
+            leftover = Ptr<Object_08C064C8_receiver>(receiver)->f0 + second_function;
+            target = word(game, leftover);
         } else {
             target = second_function;
         }
     }
-    return call_pointer(game, target, {receiver, extra}).v0;
+    low_word_before(game, leftover);
+    return call_address(game, target, {receiver, extra}).v0;
 }
 
 // Allocates a 0x14-byte object (0x08B62344) and initialises it (0x08C1A5EC) from the word at a0+0xC and the float at

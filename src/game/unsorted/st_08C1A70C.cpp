@@ -130,7 +130,12 @@ GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> 
     const u32 pointer = self->f14;
     const u32 adjust = self->f18;
     const Ptr<Object_08C2626C_target> target = object + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 function = (adjust & 1u) != 0u ? word(game, target->f0 + pointer) : pointer;
+    u32 function = pointer;
+    if ((adjust & 1u) != 0u) {
+        const u32 entry = target->f0 + pointer;
+        function = word(game, entry);
+        low_word_before(game, entry);
+    }
     const u32 result = call_address(game, function, {target, adjust, pointer, function}).v0;
     const u32 adjust2 = self->f20;
     const Ptr<Object_08C2626C_target2> target2 = result + static_cast<u32>(signed_of(adjust2) >> 1);

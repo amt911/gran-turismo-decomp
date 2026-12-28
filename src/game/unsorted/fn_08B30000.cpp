@@ -300,8 +300,8 @@ GT_FUNCTION(0x08B31600u, func_08B31600, Void, (Game &game, Ptr<Object_08B2F44C> 
     for (u32 i = 0u; i < 0x20u; i += 1u, slot += 0x418u) {
         const Ptr<Object_08B31600_field> field = slot + 8u;
         if (word(game, slot + 0x410u) == 0u) continue;
-        const u32 a2 = word(game, slot + 0x8u);
         if (func_08B2F704(game) != 0u) continue;
+        const u32 a2 = word(game, slot + 0x8u);
         const u32 a3b = word(game, slot + 0xCu);
         const u32 t0 = slot + 0x10u;
         const Ptr<u8> t1 = word(game, slot + 0x410u);
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08B31600u, func_08B31600, Void, (Game &game, Ptr<Object_08B2F44C> 
         local_4 = out;
         put8(game, out, 0u);
         local_0 = 0u;
-        if (func_08B30660(game, self, a2, a3b, t0, t1, t2, 0u, 0u) != 0u) {
+        if (func_08B30660(game, self, 0u, a2, a3b, t0, t1, t2, 0u) != 0u) {
             gt_libc_page_heap_heap_lock(game, mutex);
             field->f0 = 0u;
             field->f4 = 0u;

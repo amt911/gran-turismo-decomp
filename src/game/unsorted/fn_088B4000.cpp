@@ -396,8 +396,8 @@ GT_FUNCTION(0x088B4AE8u, func_088B4AE8, Void, (Game &game, Ptr<Object_088B4894> 
     put(game, self + 0x14u, word(game, frame.at(0xCu)));
     put(game, self + 0xCu, word(game, frame.at(4u)));
     put(game, self + 8u, word(game, frame.at(0u)));
-    const Ptr<Object_088BA628> counted = func_088B19E8(game, owner);
     put(game, self + 0x10u, word(game, frame.at(8u)));  // the delay slot of the jal
+    const Ptr<Object_088BA628> counted = func_088B19E8(game, owner);
     self->f4.f2C = tail;
     put(game, self + 0x1Cu, lists);
     self->f4.f28 = pointer_cast<Object_088B5D30>(sink);

@@ -112,6 +112,7 @@ GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, Ptr<Object_08C053E8> 
         if ((adjust & 1u) != 0u) {
             const Ptr<Object_08C053E8_slot> slot = receiver->f0 + function;
             target = slot->f0;
+            low_word_before(game, slot.address);
         }
         const u32 answer = call_address(game, target, {receiver, adjust, function, target}).v0;
 
@@ -119,6 +120,7 @@ GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, Ptr<Object_08C053E8> 
         second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
         second_target = member_target_r268(game, second_receiver, second_adjust, binding->f1C);
         // v0 at the jump: 0, or the address of the table slot of a virtual member.
+        low_word_before(game, (second_adjust & 1u) != 0u ? word(game, second_receiver) + binding->f1C : 0u);
     }
     // A tail jump in the original; a call here, so that the float argument reaches f12.
     return call_address(game, second_target, {second_receiver, first_result}, {value}).v0;

@@ -30,6 +30,7 @@ GT_FUNCTION(0x08C10A58u, func_08C10A58, Word, (Game &game, Ptr<Object_08C10A58> 
     if ((first_code & 1u) != 0u) {
         const Ptr<Object_08C10A58_entry> entry = first_this->f0 + first_member;
         first_target = entry->f0;
+        low_word_before(game, entry.address);
     }
     const u32 middle = call_address(game, first_target, {first_this, first_code, first_member, first_target}).v0;
 
