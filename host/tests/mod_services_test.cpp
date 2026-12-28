@@ -307,6 +307,24 @@ int main() {
         std::uint32_t again = 0u;
         check(api5.mesh_copy(&v5, &hook5, blob, &again) != 0, "mesh_copy refuses outside a tick (call_guest rule)");
         check(api5.mesh_release(&v5, &tick5, copy) == 0 && frees == 1, "v5 mesh_release frees through the game's allocator");
+        {   // v10: memory that the game can keep a pointer to.
+            const GtModApi &api10 = mod_api(10);
+            check(api10.version == 10 && mod_api(9).version == 9, "api 10 is its own table");
+            GtMod v10;
+            v10.id = "ten";
+            v10.api_version = 10;
+            v10.active.store(true);
+            GtModCtx tick10{&r5, &tick_regs, 0, 0, true, &v10}, hook10{&r5, &tick_regs, 0x08B550A8u, 0, false, &v10};
+            r5.memory().store32(0x09300000u, 7u);
+            r5.memory().store32(0x0930001Cu, 7u);
+            r5.memory().store32(0x09300020u, 7u);
+            std::uint32_t got = 0u, none = 0u;
+            check(api10.memory_take(&v10, &tick10, 0x20u, &got) == 0 && got == 0x09300000u, "v10 memory_take from a tick");
+            check(r5.memory().load32(got) == 0u && r5.memory().load32(got + 0x1Cu) == 0u && r5.memory().load32(got + 0x20u) == 7u, "all zeros, and nothing after it");
+            check(api10.memory_give_back(&v10, &tick10, got) == 0 && frees == 2, "v10 memory_give_back");
+            check(api10.memory_take(&v10, &hook10, 0x20u, &none) != 0 && api10.memory_take(&v10, &tick10, 0u, &none) != 0 && none == 0u, "not from a hook, and not of nothing");
+            check(api10.memory_take(&v5, &tick5, 0x20u, &none) != 0 && api10.memory_give_back(&v5, &tick5, got) != 0 && frees == 2, "v10 functions refuse an api-5 mod");
+        }
         tick_regs.gpr[4] = blob;
         check(api5.draw_mesh_blob(&hook5) == blob, "draw_mesh_blob is the leaf's a0");
         api5.draw_mesh_redirect(&hook5, copy);
