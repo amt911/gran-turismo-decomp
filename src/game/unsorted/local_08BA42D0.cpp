@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088B.hpp"
+#include "gt/types/08B9.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -30,33 +34,33 @@ void release_record(Game &game, u32 record) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, u32 pair_value)) {
+GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> pair_value)) {
     Frame frame(game, 0x30u);
-    const u32 first_block = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_088AFB34> first_block = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B1214(game, first_block);
     put(game, frame.at(8u), first_block);
-    const u32 first_record = static_cast<u32>(func_08B62344(game, 0x10u));
-    put(game, first_record, 0x08CC0F70u);
-    put(game, first_record + 4u, 1u);
-    put(game, first_record + 8u, 1u);
-    put(game, first_record + 0xCu, first_block);
+    const Ptr<Object_08BA3C50> first_record = static_cast<u32>(func_08B62344(game, 0x10u));
+    first_record->f0 = 0x08CC0F70u;
+    first_record->f4 = 1u;
+    first_record->f8 = 1u;
+    first_record->fC = first_block;
     put(game, frame.at(0xCu), first_record);
     func_08B8E380(game, frame.at(0xCu), first_block, first_block, 1u);
-    const u32 control = word(game, pair_value + 4u);
+    const Ptr<Object_08BA42D0_control> control = pair_value->f4;
     put(game, frame.at(0x14u), control);
-    put(game, frame.at(0x10u), word(game, pair_value));
+    put(game, frame.at(0x10u), pair_value->f0);
     if (control != 0u) {
-        put(game, control + 4u, word(game, control + 4u) + 1u);
+        control->f4 += 1u;
           // the sc's success flag
     }
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x68u));
+    const Ptr<Object_088B0418> block = static_cast<u32>(func_08B62344(game, 0x68u));
     func_088B0418(game, block, frame.at(0x10u), frame.at(8u));
     put(game, frame.at(0u), block);
-    const u32 second_record = static_cast<u32>(func_08B62344(game, 0x10u));
-    put(game, second_record + 4u, 1u);
-    put(game, second_record + 0xCu, block);
-    put(game, second_record, 0x08CBFBF8u);
-    put(game, second_record + 8u, 1u);
+    const Ptr<Object_08B97770> second_record = static_cast<u32>(func_08B62344(game, 0x10u));
+    second_record->f4 = 1u;
+    second_record->fC = block;
+    second_record->f0 = 0x08CBFBF8u;
+    second_record->f8 = 1u;
     put(game, frame.at(4u), second_record);
     func_08B97820(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);
     func_088B0C18(game, word(game, frame.at(0u)));

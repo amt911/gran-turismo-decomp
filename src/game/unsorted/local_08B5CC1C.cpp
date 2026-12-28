@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -85,7 +86,7 @@ u32 release_buffers(Game &game, u32 object) {
 } // namespace
 
 // Releases the buffers of the object at a0; when its function table survives, passes it to func_08B61FC0.
-GT_FUNCTION(0x08B5CC1Cu, func_08B5CC1C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B5CC1Cu, func_08B5CC1C, Void, (Game &game, Ptr<Object_08B5CC1C> object)) {
     const u32 table = release_buffers(game, object);
     if (table != 0u) return func_08B61FC0(game, table);
 }

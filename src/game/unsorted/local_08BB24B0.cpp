@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
 
@@ -65,7 +66,7 @@ void release_range_void(Game &game, u32 begin, u32 end) {
 
 } // namespace
 
-GT_FUNCTION(0x08BB24B0u, func_08BB24B0, Void, (Game &game, u32 begin, u32 end)) {
+GT_FUNCTION(0x08BB24B0u, func_08BB24B0, Void, (Game &game, Ptr<u32> begin, Ptr<Object_08BB24B0_1> end)) {
     release_range_void(game, begin, end);
 }
 

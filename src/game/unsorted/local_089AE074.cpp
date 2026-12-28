@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -56,11 +57,11 @@ u32 destroy_with_vectors(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x089AE074u, func_089AE074, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089AE074u, func_089AE074, Word, (Game &game, Ptr<Object_089A8CA8> self)) {
     return destroy_with_vectors(game, self);
 }
 
-GT_FUNCTION(0x089AE21Cu, func_089AE21C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089AE21Cu, func_089AE21C, Word, (Game &game, Ptr<Object_089A8CA8> self)) {
     return destroy_with_vectors(game, self);
 }
 

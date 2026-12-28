@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -30,7 +31,7 @@ void container_step(Game &game, u32 self, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x08C4B740u, func_08C4B740, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C4B740u, func_08C4B740, Void, (Game &game, Ptr<Object_08B05DC4> self)) {
     container_step(game, self, 0x08C498B4u);
 }
 

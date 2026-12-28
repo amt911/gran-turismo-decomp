@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A03668 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089D.hpp"
+#include "gt/types/08A0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A0.hpp"
@@ -30,26 +33,26 @@ GT_FUNCTION(0x08A03B58u, func_08A03B58, Word, (Game &game)) {
 
 // Constructor of `self` (a0) taking fields from `other` (a1): calls 0x08A76ACC(self), sets the vtable word at self[0],
 // builds the sub-object at self + 0x20 with 0x0896418C and copies other[0x10] into self[0x30]; returns that word.
-GT_FUNCTION(0x08A03BB8u, func_08A03BB8, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A03BB8u, func_08A03BB8, Void, (Game &game, Ptr<Object_08A03ABC> self, Ptr<Object_08A03BB8_1> other)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, self);
-    put(game, self, 0x08CBBE10u);
-    const u32 sub = self + 0x20u;
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f0 = 0x08CBBE10u;
+    const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
     func_0896418C(game, sub, other);
-    const u32 value = word(game, other + 0x10u);
-    put(game, sub + 0x10u, value);
+    const u32 value = other->f10;
+    sub->f10 = value;
 }
 
 // Same as 08A03BB8: constructs `self` (a0) from `other` (a1), setting the vtable, the sub-object at self + 0x20 and
 // self[0x30] = other[0x10]; returns that word.
-GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, Ptr<Object_08A03ABC> self, Ptr<Object_08A03CFC_1> other)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, self);
-    put(game, self, 0x08CBBE10u);
-    const u32 sub = self + 0x20u;
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f0 = 0x08CBBE10u;
+    const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
     func_0896418C(game, sub, other);
-    const u32 value = word(game, other + 0x10u);
-    put(game, sub + 0x10u, value);
+    const u32 value = other->f10;
+    sub->f10 = value;
     return value;
 }
 
@@ -65,13 +68,13 @@ GT_FUNCTION(0x08A04E78u, func_08A04E78, Word, (Game &game)) {
 
 // For `self` (a0): calls 0x08C10DE0 and if its result's word at +0x14 is zero tail-calls 0x089D7D14(self); otherwise returns
 // leaving v0 as 0x08C10DE0 returned it.
-GT_FUNCTION(0x08A05BF4u, func_08A05BF4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A05BF4u, func_08A05BF4, Word, (Game &game, Ptr<Object_089D76A8> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08C10DE0(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;
+        const Ptr<Object_08A05BF4_answer> answer = func_08C10DE0(game);
+        if (answer->f14 != 0u) return answer;
     }
-    return func_089D7D14(game, self);
+    return func_089D7D14(game, address_of(self->f0[0u].f0));
 }
 
 // Tail call 0x08A06244 with the global pointer at 0x08CF5DC8; v0 is preset to 0x08CF0000.
@@ -85,10 +88,10 @@ GT_FUNCTION(0x08A073D4u, func_08A073D4, Word, (Game &game)) {
 }
 
 // Sets bit 3 of the word at self + 0x1A0 to whether the float at self + 0x13C equals 1.0 (false for NaN); returns the new word.
-GT_FUNCTION(0x08A075E4u, func_08A075E4, Word, (Game &game, u32 self)) {
-    const bool is_one = float_at(game, self + 0x13Cu) == 1.0f;
-    const u32 flags = with_bit_field(word(game, self + 0x1A0u), is_one ? 1u : 0u, 3u, 1u);
-    put(game, self + 0x1A0u, flags);
+GT_FUNCTION(0x08A075E4u, func_08A075E4, Word, (Game &game, Ptr<Object_08A075E4> self)) {
+    const bool is_one = self->f130.fC == 1.0f;
+    const u32 flags = with_bit_field(self->f1A0, is_one ? 1u : 0u, 3u, 1u);
+    self->f1A0 = flags;
     return flags;
 }
 

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08893DD0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
@@ -24,14 +27,14 @@ using namespace structured;
 
 // Looks up the five keys (5, 6, 4, 1, 2) in the table at *(this + 0x18) with 0x089445D8, stores each present value
 // (0x089444F8) in a stack array of -1s, and passes it to 0x088A6628(this + 8, array).
-GT_FUNCTION(0x088A40B0u, func_088A40B0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088A40B0u, func_088A40B0, Void, (Game &game, Ptr<Object_088A40B0> self)) {
     Frame frame(game, 0x30u);
     const u32 values = frame.at(0u);
     for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(game, values + offset, 0xFFFFFFFFu);
     const u32 keys[5] = {5u, 6u, 4u, 1u, 2u};
     for (unsigned index = 0; index < 5u; ++index) {
-        if (func_089445D8(game, word(game, self + 0x18u), keys[index]) == 1u) {
-            const u32 value = func_089444F8(game, word(game, self + 0x18u), keys[index], 0u, 0u);
+        if (func_089445D8(game, self->f18, keys[index]) == 1u) {
+            const u32 value = func_089444F8(game, self->f18, keys[index], 0u, 0u);
             put(game, values + 4u * index, value);
         }
     }
@@ -47,22 +50,22 @@ using namespace st_08893DD0_r375;
 
 // Copies the record at *holder (a 32-byte header holding the row count at +4 and the rows at +8) to out, and returns the
 // address after the copied rows. holder is the holder object, out the destination buffer.
-GT_FUNCTION(0x08893DD0u, func_08893DD0, Word, (Game &game, u32 holder, u32 out)) {
+GT_FUNCTION(0x08893DD0u, func_08893DD0, Word, (Game &game, Ptr<Object_08893DD0> holder, Ptr<Object_08893DD0_1> out)) {
     Frame frame(game, 0x10u);
-    const u32 rows = out + 4u;
-    put(game, out, word(game, word(game, holder) + 4u));
-    const u32 container = word(game, holder);  // read again: the store above may have changed it
-    gt_libc_memcpy(game, rows, word(game, container + 8u), word(game, container + 4u) * 32u);
-    const u32 row_count = word(game, word(game, holder) + 4u);
+    const Ptr<Object_08893DD0_result> rows = address_of(out->f4);
+    out->f0 = holder->f0->f4;
+    const Ptr<Object_08893DD0_container> container = holder->f0;  // read again: the store above may have changed it
+    gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(rows), container->f8, container->f4 * 32u);
+    const u32 row_count = holder->f0->f4;
     return rows + row_count * 32u;
 }
 
 // Calls 0x08896D94(object+8), copies the 0xB8 bytes at a1 into the block word(object) points at (in chunks, each read whole
 // before it is written) and returns a1 + 0xC0.
-GT_FUNCTION(0x088972BCu, func_088972BC, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x088972BCu, func_088972BC, Word, (Game &game, Ptr<Object_08866510_4> object, u32 source)) {
     Frame frame(game, 0x10u);
-    func_08896D94(game, object + 8u);
-    const u32 block = word(game, object);
+    func_08896D94(game, address_of(object->f8));
+    const Ptr<Object_088972BC_block> block = object->f0;
     u32 offset = 0u;
     for (; offset < 0x80u; offset += 0x10u) {
         u32 chunk[4];
@@ -72,19 +75,19 @@ GT_FUNCTION(0x088972BCu, func_088972BC, Word, (Game &game, u32 object, u32 sourc
     const u32 word_80 = unaligned_word(game, source + 0x80u);
     const u32 word_84 = unaligned_word(game, source + 0x84u);
     const u32 word_88 = unaligned_word(game, source + 0x88u);
-    put(game, block + 0x80u, word_80);
-    put(game, block + 0x88u, word_88);
-    put(game, block + 0x84u, word_84);
+    block->f80 = word_80;
+    block->f88 = word_88;
+    block->f84 = word_84;
     u32 middle[4];
     for (u32 i = 0u; i < 4u; ++i) middle[i] = unaligned_word(game, source + 0x8Cu + 4u * i);
     for (u32 i = 0u; i < 4u; ++i) put_unaligned(game, block + 0x8Cu + 4u * i, middle[i]);
-    put(game, block + 0x9Cu, unaligned_word(game, source + 0x9Cu));
+    block->f9C = unaligned_word(game, source + 0x9Cu);
     u32 late[4];
     for (u32 i = 0u; i < 4u; ++i) late[i] = unaligned_word(game, source + 0xA0u + 4u * i);
-    put(game, block + 0xA0u, late[0]);
-    put(game, block + 0xACu, late[3]);
-    put(game, block + 0xA4u, late[1]);
-    put(game, block + 0xA8u, late[2]);
+    block->fA0 = late[0];
+    block->fAC = late[3];
+    block->fA4 = late[1];
+    block->fA8 = late[2];
     const u32 word_B0 = unaligned_word(game, source + 0xB0u);
     const u32 word_B4 = unaligned_word(game, source + 0xB4u);
     put_unaligned(game, block + 0xB0u, word_B0);
@@ -94,26 +97,26 @@ GT_FUNCTION(0x088972BCu, func_088972BC, Word, (Game &game, u32 object, u32 sourc
 
 // Whether the records at a0 and a1 agree: the word at +4, the bytes +8..+0xB, the three entries from +0x38 (0x08932494),
 // the block at +0xC (0x0895832C), the bytes +0x2C..+0x2F, the word at +0x30, the halfwords +0x4B8..+0x4BE and the word +0x4D0.
-GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, u32 left, u32 right)) {
+GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> left, Ptr<Object_088A76F8_1> right)) {
     u32 result = 0u;
     Frame frame(game, 0x30u);
-    const u32 left_id = word(game, left + 4u);
-    const u32 right_id = word(game, right + 4u);
+    const u32 left_id = left->f4;
+    const u32 right_id = right->f4;
     put(game, frame.at(0u), right_id);
     if (left_id != right_id) return 0u;
     for (u32 offset = 8u; offset <= 0xBu; ++offset) {
-        if (s8_at(game, left + offset) != s8_at(game, right + offset)) return 0u;
+        if (left->f0[offset] != right->f0[offset]) return 0u;
     }
     for (u32 index = 0u; index < 3u; ++index) {
         const u32 offset = 0x38u + index * 0x180u;
         if ((result = func_08932494(game, left + offset, right + offset)) == 0u) return result;
     }
-    if ((result = func_0895832C(game, left + 0xCu, right + 0xCu)) == 0u) return result;
+    if ((result = func_0895832C(game, address_of(left->fC), address_of(right->fC))) == 0u) return result;
     for (u32 offset = 0x2Cu; offset <= 0x2Fu; ++offset) {
-        if (s8_at(game, left + offset) != s8_at(game, right + offset)) return 0u;
+        if (left->f0[offset] != right->f0[offset]) return 0u;
     }
-    const u32 right_word = word(game, right + 0x30u);
-    const u32 left_word = word(game, left + 0x30u);
+    const u32 right_word = right->f30;
+    const u32 left_word = left->f30;
     put(game, frame.at(0u), right_word);
     if (left_word != right_word) return 0u;
     for (u32 offset = 0x4B8u; offset <= 0x4BEu; offset += 2u) {
@@ -122,12 +125,12 @@ GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, u32 left, u32 right))
         put16(game, frame.at(0u), right_half);
         if (left_half != right_half) return 0u;
     }
-    return word(game, left + 0x4D0u) == word(game, right + 0x4D0u) ? 1u : 0u;
+    return left->f4D0 == right->f4D0 ? 1u : 0u;
 }
 
 // Asks the object at +0xC of a0 (0x089559D0, zero float argument, a1 passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F08u, func_088A8F08, Float, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0xCu);
+GT_FUNCTION(0x088A8F08u, func_088A8F08, Float, (Game &game, Ptr<Object_08899D84> a0)) {
+    const Ptr<Car> object = a0->fC;
     if (object != 0u) return func_089559D0(game, object, 0.0f);
     return 0.0f;
 }

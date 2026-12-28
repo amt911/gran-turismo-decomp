@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ABCBEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -19,34 +20,34 @@ using namespace structured;
 using namespace st_08ABCBEC;
 
 // Tail-calls the virtual +0x24 of *holder with (object, holder, low byte of flag) when both holder and *holder are set.
-GT_FUNCTION(0x08ABCBECu, func_08ABCBEC, Void, (Game &game, u32 holder, u32 a1)) {
+GT_FUNCTION(0x08ABCBECu, func_08ABCBEC, Void, (Game &game, Ptr<Object_08ABCBEC> holder, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
     if (holder == 0u) return;
-    const u32 object = word(game, holder);
+    const Ptr<Object_08ABCBEC_object> object = holder->f0;
     if (object == 0u) return;
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x24u);
+    const Ptr<Object_08ABCBEC_table> table = object->f0;
+    const u32 method = table->f24;
     call_address(game, method, {object, holder, flag});
 }
 
 // Tail-calls the virtual +0x40 of the global object at 0x08CFFAAC with the low byte of the argument.
 GT_FUNCTION(0x08ABCE94u, func_08ABCE94, Word, (Game &game, u32 a0)) {
     const u32 value = a0 & 0xFFu;
-    const u32 object = word(game, 0x08CFFAACu);
-    const u32 table = word(game, object);
+    const Ptr<Object_08ABCE94_object> object = word(game, 0x08CFFAACu);
+    const Ptr<Object_08ABCE94_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0x40u), {object, value}).v0;
+    return call_address(game, table->f40, {object, value}).v0;
 }
 
 // Tail-calls the virtual +0x28 of the object (a0).
-GT_FUNCTION(0x08ABCFA8u, func_08ABCFA8, Word, (Game &game, u32 object)) {
-    const u32 table = word(game, object);
+GT_FUNCTION(0x08ABCFA8u, func_08ABCFA8, Word, (Game &game, Ptr<Object_08ABCFA8> object)) {
+    const Ptr<Object_08ABCFA8_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0x28u), {object}).v0;
+    return call_address(game, table->f28, {object}).v0;
 }
 
 // Passes on to 0x08ABE53C with the first argument (a0) sign-extended to 64 bits; a1 and a2 move up one place.
-GT_FUNCTION(0x08ABE38Cu, func_08ABE38C, Word, (Game &game, u32 value, u32 second, u32 third)) {
+GT_FUNCTION(0x08ABE38Cu, func_08ABE38C, Word, (Game &game, u32 value, Ptr<u8> second, u32 third)) {
     const u32 sign = static_cast<u32>(signed_of(value) >> 31);
     return func_08ABE53C(game, value, sign, second, third);
 }
@@ -58,46 +59,46 @@ GT_FUNCTION(0x08ABE514u, func_08ABE514, Void, (Game &game, u32 value, u32 group,
 }
 
 // Passes on to 0x08ABE53C with the first argument (a0) sign-extended to 64 bits; a1 and a2 move up one place.
-GT_FUNCTION(0x08ABE760u, func_08ABE760, Void, (Game &game, u32 value, u32 second, u32 third)) {
+GT_FUNCTION(0x08ABE760u, func_08ABE760, Void, (Game &game, u32 value, Ptr<u8> second, u32 third)) {
     const u32 sign = static_cast<u32>(signed_of(value) >> 31);
     func_08ABE53C(game, value, sign, second, third);
 }
 
 // Tail-calls the virtual +8 of the member object at +0x58, if there is one.
-GT_FUNCTION(0x08ABFA18u, func_08ABFA18, Word, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0x58u);
+GT_FUNCTION(0x08ABFA18u, func_08ABFA18, Word, (Game &game, Ptr<Object_08ABFA18> a0)) {
+    const Ptr<Object_08ABFA18_result> object = a0->f58;
     if (object == 0u) return object;
-    const u32 table = word(game, object);
+    const Ptr<Object_08ABFA18_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 8u), {object}).v0;
+    return call_address(game, table->f8, {object}).v0;
 }
 
 // Tail-calls the virtual +0xC of the member object at +0x58, if there is one.
-GT_FUNCTION(0x08ABFA3Cu, func_08ABFA3C, Word, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0x58u);
+GT_FUNCTION(0x08ABFA3Cu, func_08ABFA3C, Word, (Game &game, Ptr<Object_08ABFA3C> a0)) {
+    const Ptr<Object_08ABFA3C_result> object = a0->f58;
     if (object == 0u) return object;
-    const u32 table = word(game, object);
+    const Ptr<Object_08ABFA3C_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0xCu), {object}).v0;
+    return call_address(game, table->fC, {object}).v0;
 }
 
 // Calls the virtuals +0x48 and +0x44 of the object (a0), then ends in its virtual +0x28 with the float argument (f12).
-GT_FUNCTION(0x08ABFA60u, func_08ABFA60, Void, (Game &game, u32 object, float value)) {
+GT_FUNCTION(0x08ABFA60u, func_08ABFA60, Void, (Game &game, Ptr<Object_08ABFA60> object, float value)) {
     u32 method = 0u;
     {
         Frame frame(game, 0x20u);
         call_virtual(game, object, 0x48u, {object});
         call_virtual(game, object, 0x44u, {object});
-        method = word(game, word(game, object) + 0x28u);
+        method = object->f0->f28;
     }
     call_address(game, method, {object}, {value});
 }
 
 // Tail-calls the virtual +0xC of the object (a0).
-GT_FUNCTION(0x08ABFBD8u, func_08ABFBD8, Word, (Game &game, u32 object)) {
-    const u32 table = word(game, object);
+GT_FUNCTION(0x08ABFBD8u, func_08ABFBD8, Word, (Game &game, Ptr<Object_08ABFBD8> object)) {
+    const Ptr<Object_08ABFBD8_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0xCu), {object}).v0;
+    return call_address(game, table->fC, {object}).v0;
 }
 
 } // namespace gt::game

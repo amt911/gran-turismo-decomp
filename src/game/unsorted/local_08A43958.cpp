@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -20,7 +21,7 @@ using namespace structured;
 // header sits 0xC below it and is not the 0x08D74FD0 sentinel has its count at -4 lowered through 0x08B60804 and is
 // destroyed by 0x08B8542C when that reaches zero. v0 is the last answer on every exit (0x08D74FD0 on the two paths
 // that load it before the first release).
-GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, u32 output, u32 first_input, u32 second_holder)) {
+GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<Object_08A418CC> output, Ptr<Object_08A43958_1> first_input, Ptr<Object_08A43958_2> second_holder)) {
     Frame frame(game, 0x40u);
     const u32 sp = frame.at(0u);
     // The inline release: v0 is left as the last call left it (or as it was, on the sentinel path).
@@ -30,11 +31,11 @@ GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, u32 output, u32 first
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, held - 0x0Cu);
     };
     // `word(a2)` is read once, before the first call (the original keeps it in s0).
-    const u32 second_word = word(game, second_holder);
+    const u32 second_word = second_holder->f0;
     if (second_word != 0u) {
         const u32 remembered = func_08A40AD0(game);
         const u32 asked = gt_game_isInstanceOf(game, second_word, remembered);
-        const u32 source = word(game, first_input);
+        const u32 source = first_input->f0;
         if (asked != 0u) {
             if (source == 0u) gt_core_null_object_check(game);
             call_slot(game, source, 0x0Cu, {sp + 0x18u, source});
@@ -45,7 +46,7 @@ GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, u32 output, u32 first
         } else {
             if (source == 0u) gt_core_null_object_check(game);
             call_virtual(game, source, 0x0Cu, {sp + 0x10u, source});
-            const u32 second = word(game, second_holder);
+            const u32 second = second_holder->f0;
             if (second == 0u) gt_core_null_object_check(game);
             call_virtual(game, second, 0x0Cu, {sp + 0x0Cu, second});
             func_08A436A0(game, output, sp + 0x10u, sp + 0x0Cu);
@@ -55,7 +56,7 @@ GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, u32 output, u32 first
             release(word(game, sp + 0x10u), sp + 1u);
         }
     } else {
-        const u32 source = word(game, first_input);
+        const u32 source = first_input->f0;
         if (source == 0u) gt_core_null_object_check(game);
         call_slot(game, source, 0x0Cu, {sp + 8u, source});
         func_08A40C14(game, sp + 4u, 0x08CF6ED8u);

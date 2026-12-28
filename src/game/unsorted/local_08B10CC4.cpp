@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -23,11 +24,11 @@ void relink_members(Game &game, u32 self, u32 other, u32 member_offset) {
 
 } // namespace
 
-GT_FUNCTION(0x08B10CC4u, func_08B10CC4, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08B10CC4u, func_08B10CC4, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> other)) {
     relink_members(game, self, other, 0x58u);
 }
 
-GT_FUNCTION(0x08B11434u, func_08B11434, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08B11434u, func_08B11434, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> other)) {
     relink_members(game, self, other, 0x4Cu);
 }
 

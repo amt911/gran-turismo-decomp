@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0880BD18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/game/typed.hpp"
@@ -39,13 +40,13 @@ using namespace st_0880BD18;
 
 // Constructor of the object at `self`: runs the base constructor 0x0896BDF8, then stores the vtables 0x08CBA148 and
 // 0x08CBA380 and clears the words at +0xE8 and +0xEC.
-GT_FUNCTION(0x0880BD18u, func_0880BD18, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0880BD18u, func_0880BD18, Word, (Game &game, Ptr<Object_0880B9D0> self)) {
     Frame frame(game, 0x10u);
-    func_0896BDF8(game, self);
-    put(game, self, 0x08CBA148u);
-    put(game, self + 0x38u, 0x08CBA380u);
-    put(game, self + 0xECu, 0u);
-    put(game, self + 0xE8u, 0u);
+    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    self->f0 = 0x08CBA148u;
+    self->f38 = 0x08CBA380u;
+    self->fE8.f4 = 0u;
+    self->fE8.f0 = 0u;
     return 0x08CBA148u;
 }
 

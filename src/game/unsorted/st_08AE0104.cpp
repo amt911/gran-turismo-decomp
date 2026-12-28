@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AE0104 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -80,54 +81,54 @@ GT_FUNCTION(0x08AE24B0u, func_08AE24B0, Void, (Game &game, u32 object, u32, u32,
 }
 
 // Sends the pair {0x15, a1}, built on the stack, to 0x08AE85E8 for the target held at object (a0) +0x98.
-GT_FUNCTION(0x08AE2980u, func_08AE2980, Word, (Game &game, u32 object, u32 value, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE2980u, func_08AE2980, Word, (Game &game, Ptr<Object_08AE2980> object, u32 value, u32, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x50u);
-    const u32 target = word(game, object + 0x98u);
+    const u32 target = object->f98;
     put(game, frame.at(0x0u), 0x15u);
     put(game, frame.at(0x4u), value);
     return func_08AE85E8(game, target, frame.at(0x0u));
 }
 
 // Free space of the buffer (a0): the capacity at +0x44 minus the used span from +0x40 to +0x48.
-GT_FUNCTION(0x08AE30A8u, func_08AE30A8, Word, (Game &game, u32 buffer)) {
-    const u32 used = word(game, buffer + 0x48u) - word(game, buffer + 0x40u);
-    return word(game, buffer + 0x44u) - used;
+GT_FUNCTION(0x08AE30A8u, func_08AE30A8, Word, (Game &game, Ptr<Object_08AE30A8> buffer)) {
+    const u32 used = buffer->f48 - buffer->f40;
+    return buffer->f44 - used;
 }
 
 // Calls 0x08ADAB0C with the signed halfword at object (a0) +0x1C.
-GT_FUNCTION(0x08AE313Cu, func_08AE313C, Word, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE313Cu, func_08AE313C, Word, (Game &game, Ptr<Object_08AE313C> object, u32, u32, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x10u);
-    return func_08ADAB0C(game, static_cast<u32>(s16_at(game, object + 0x1Cu)));
+    return func_08ADAB0C(game, static_cast<u32>(object->f1C));
 }
 
 // Calls 0x08AE3604 with a0 and the word at a1 +4.
-GT_FUNCTION(0x08AE3AECu, func_08AE3AEC, Word, (Game &game, u32 object, u32 source, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE3AECu, func_08AE3AEC, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3AEC_1> source, u32, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x10u);
-    return func_08AE3604(game, object, word(game, source + 4u));
+    return func_08AE3604(game, object, source->f4);
 }
 
 // Flags (byte +0x5A) entries of the list at 0x08D40938: every entry of a node whose head matches (id at *(a0+0x24), a1, a2),
 // and in other nodes the entries that match those three themselves.
-GT_FUNCTION(0x08AE4230u, func_08AE4230, Void, (Game &game, u32 query, u32 key, u32 extra)) {
+GT_FUNCTION(0x08AE4230u, func_08AE4230, Void, (Game &game, Ptr<Object_08AE3678> query, u32 key, u32 extra)) {
     const u32 first_node = word(game, 0x08D40938u);
-    const u32 id_address = word(game, query + 0x24u);
-    u32 node = live_node_838(game.rt, game.ctx, first_node);
-    const u32 id = static_cast<u32>(s16_at(game, id_address));
+    const Ptr<s16> id_address = query->f24;
+    Ptr<Object_08AE4230_node> node = live_node_838(game.rt, game.ctx, first_node);
+    const u32 id = static_cast<u32>(*id_address);
     while (node != 0u) {
-        const u32 head = word(game, node + 0x10u);
+        const Ptr<Object_08AE4230_head> head = node->f10;
         bool node_matches = false;
-        if (head != 0u && static_cast<u32>(s16_at(game, head + 0x12u)) == id && word(game, head + 0x14u) == key) {
-            node_matches = word(game, head + 0x18u) == extra;
+        if (head != 0u && static_cast<u32>(head->f12) == id && head->f14 == key) {
+            node_matches = head->f18 == extra;
         }
-        for (u32 entry = live_node_838(game.rt, game.ctx, word(game, node + 0x18u)); entry != 0u;
-             entry = live_node_838(game.rt, game.ctx, word(game, entry + 4u))) {
-            if (node_matches || (static_cast<u32>(s16_at(game, entry + 0x18u)) == id &&
-                                 static_cast<u32>(s16_at(game, entry + 0x1Eu)) == key &&
-                                 static_cast<u32>(s16_at(game, entry + 0x20u)) == extra)) {
-                put8(game, entry + 0x5Au, 1u);
+        for (Ptr<Object_08AE4230_entry> entry = live_node_838(game.rt, game.ctx, node->f18); entry != 0u;
+             entry = live_node_838(game.rt, game.ctx, entry->f4)) {
+            if (node_matches || (static_cast<u32>(entry->f18) == id &&
+                                 static_cast<u32>(entry->f1E) == key &&
+                                 static_cast<u32>(entry->f20) == extra)) {
+                entry->f5A = 1u;
             }
         }
-        node = live_node_838(game.rt, game.ctx, word(game, node + 4u));
+        node = live_node_838(game.rt, game.ctx, node->f4);
     }
 }
 
@@ -138,28 +139,28 @@ GT_FUNCTION(0x08AE4BA4u, func_08AE4BA4, Word, (Game &, u32 preferred, u32 a1)) {
 
 // Handles the next code byte of a stream object (a1): the high nibble picks the command, the low one is its operand.
 // a0 goes to the 0x80 / 0x90 commands; a non-zero a2 sets byte +0x55 on an unknown command. Returns 0 only when 0xB0 fails.
-GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, u32 object, u32 flag)) {
+GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, Ptr<Object_08AE3678> object, u32 flag)) {
     Frame frame(game, 0x30u);
-    const u32 read_method = word(game, object + 0x2Cu);
-    const u32 previous_position = word(game, object + 0x48u);
+    const u32 read_method = object->f2C;
+    const u32 previous_position = object->f48;
     u32 code;
     if ((call_pointer(game, read_method, {object}).v0 & 0x80u) != 0u) {
-        const u32 fetched = call_pointer(game, word(game, object + 0x34u), {object}).v0;
+        const u32 fetched = call_pointer(game, object->f34, {object}).v0;
         code = fetched & 0xFFu;
-        put8(game, object + 0x54u, fetched);
+        object->f54 = fetched;
     } else {
-        code = u8_at(game, object + 0x54u);
+        code = object->f54;
     }
     const u32 command = code & 0xF0u;
     const u32 operand = code & 0xFu;
-    if (command >= u8_at(game, object + 0x84u) && command <= u8_at(game, object + 0x85u) && operand >= u8_at(game, object + 0x86u) &&
-        operand <= u8_at(game, object + 0x87u)) {
-        const u32 high_byte = call_pointer(game, word(game, object + 0x30u), {object, 1u}).v0 << 8;
-        const u32 peek_method = word(game, object + 0x30u);
+    if (command >= u32(object->f84) && command <= u32(object->f85) && operand >= u32(object->f86) &&
+        operand <= object->f87) {
+        const u32 high_byte = call_pointer(game, object->f30, {object, 1u}).v0 << 8;
+        const u32 peek_method = object->f30;
         const u32 low_byte = call_address(game, peek_method, {object, 0u}).v0;
         const u32 packed = code << 16 | high_byte | low_byte;
-        const u32 table = word(game, word(game, object + 0x10u) + 0x10u);
-        func_08AE0CD8(game, word(game, table + 8u), packed);
+        const Ptr<Object_08AE3708_slots> table = object->f10->f10;
+        func_08AE0CD8(game, table->f8, packed);
     }
     switch (command) {
     case 0x80u:
@@ -173,8 +174,8 @@ GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, u32 object
         break;
     case 0xB0u:
         if (func_08AE5878(game, object, operand) == 0u) {
-            put(game, object + 0x48u, previous_position);
-            put(game, object + 0x4Cu, 0u);
+            object->f48 = previous_position;
+            object->f4C = 0u;
             return 0u;
         }
         break;
@@ -194,8 +195,8 @@ GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, u32 object
         if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x9AAu, 0x08C918ECu, code);
         }
-        if (flag != 0u) put8(game, object + 0x55u, 1u);
-        call_pointer(game, word(game, object + 0x34u), {object});
+        if (flag != 0u) object->f55 = 1u;
+        call_pointer(game, object->f34, {object});
         break;
     }
     return 1u;

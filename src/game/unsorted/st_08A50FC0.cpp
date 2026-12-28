@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A50FC0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -16,13 +17,13 @@ GT_FUNCTION(0x08A50FC0u, func_08A50FC0, Word, (Game &game)) {
 }
 
 // Destroys the object at self: takes the heap mutex, releases the two holders at self+0 and self+4, then unlocks.
-GT_FUNCTION(0x08A50FCCu, func_08A50FCC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A50FCCu, func_08A50FCC, Word, (Game &game, Ptr<Object_08A50FCC> self)) {
     {
         Frame frame(game, 0x10u);
         gt_libc_page_heap_heap_lock(game, 0x08CF6D34u);
-        const u32 first = word(game, self);
+        const u32 first = self->f0;
         if (first != 0u) call_address(game, 0x08C7AC68u, {first});
-        const u32 second = word(game, self + 4u);
+        const u32 second = self->f4;
         if (second != 0u) call_address(game, 0x08C7AC68u, {second});
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08CF6D34u));

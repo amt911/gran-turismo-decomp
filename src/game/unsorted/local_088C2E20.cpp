@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/088B.hpp"
+#include "gt/types/088C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
@@ -27,20 +31,20 @@ u32 store16(Runtime &rt, u32 address, u32 value) {
 // and 0x14, folds it into state[0x24][0x10]'s timer and, when the window is met, reports code 6 or 7 through
 // 0x088BF978. The other one reports 4, or drives the object at state+8 (byte +3 / +0xE / +0x69E) with slots 0x18 and 0x24
 // and then 0x088BF94C.
-GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     Frame frame(game, 0x40u);
-    const u32 state = word(game, self + 0x24u);  // s2
-    const u32 mode = u8_at(game, state + 0x10u);
+    const Ptr<Object_088BB57C> state = self->f24;  // s2
+    const u32 mode = state->f10;
     if (mode != 3u) {
         if (mode == 4u) {
               // the delay slot of the mode-4 test
             return;
         }
-        const u32 step = word(game, self + 8u);  // a0 in the second branch
-        const u32 object = word(game, self + 0x1Cu);
-        if (static_cast<s8>(u8_at(game, step + 3u)) == 2 || u8_at(game, step + 0xEu) != 0u) {
-            if ((u8_at(game, state + 0x97u) & 0x10u) != 0u) {
-                if (u8_at(game, step + 0x69Eu) != 0u) {
+        const Ptr<Object_088BC000_result> step = pointer_cast<Object_088BC000_result>(self->f4.f4);  // a0 in the second branch
+        const Ptr<Object_088BBED4> object = self->f1C;
+        if (static_cast<s8>(u8(step->f3)) == 2 || step->fE != 0u) {
+            if ((state->f97 & 0x10u) != 0u) {
+                if (step->f69E != 0u) {
                     if (vcall(game, object, 0x18u, {object, 3u}) != 0u) {
                         const u32 outcome = vcall(game, object, 0x24u, {object, 3u});
                         func_088BF94C(game, outcome, self);
@@ -51,7 +55,7 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, u32 self)) {
         }
         return;
     }
-    const u32 object = word(game, self + 0x1Cu);  // s0
+    const Ptr<Object_088BBED4> object = self->f1C;  // s0
     if (vcall(game, object, 0x18u, {object, 4u}) == 0u) {
         func_088BF978(game, 6u, 0u, self);
         return;
@@ -61,12 +65,12 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, u32 self)) {
         func_088BF978(game, 6u, 0u, self);
         return;
     }
-    const u32 chain = self + 4u;              // s3
-    const u32 child = word(game, chain + 4u);    // word(self + 8)
+    const Ptr<Object_088BC9A8> chain = address_of(self->f4);              // s3
+    const Ptr<Object_088BC31C_scale_object> child = chain->f4;    // word(self + 8)
     bool early_slot = false;
-    if (static_cast<s8>(u8_at(game, child + 3u)) == 0) {
-        const u32 found = func_088DF13C(game, word(game, chain + 8u), word(game, chain + 0xCu));
-        early_slot = u8_at(game, found + 0x25u) == 0u;
+    if (static_cast<s8>(u8(child->f3)) == 0) {
+        const Ptr<Object_088C2E20_found> found = func_088DF13C(game, chain->f8, chain->fC);
+        early_slot = found->f25 == 0u;
     }
     if (early_slot) (void)vcall(game, object, 0x40u, {object, frame.at(0u)});
     else (void)vcall(game, object, 0x44u, {object, frame.at(0u)});
@@ -75,10 +79,10 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, u32 self)) {
     const float reach = span + half;                                        // f1
     const float timer = float_at(game, frame.at(0u));                         // f2
     if (reach <= timer) put_float(game, frame.at(0u), timer - span);
-    u32 table = func_088DF13C(game, word(game, chain + 8u), word(game, chain + 0xCu));
-    float low = float_at(game, table);                                        // f20
-    table = func_088DF13C(game, word(game, chain + 8u), word(game, chain + 0xCu));
-    float high = float_at(game, table + 4u);                                  // f0
+    u32 table = func_088DF13C(game, chain->f8, chain->fC);
+    float low = *Ptr<float>{table};                                        // f20
+    table = func_088DF13C(game, chain->f8, chain->fC);
+    float high = Ptr<Object_088C2E20_table_v2>(table)->f4;                                  // f0
     if (low < half) low = low + span;
     if (high < half) high = high + span;
     const float window = float_at(game, frame.at(0u));
@@ -86,7 +90,7 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, u32 self)) {
     if (!(high < window)) return;
     if (!(window <= low)) return;
     u32 code = 6u;
-    if (static_cast<s8>((u8_at(game, word(game, chain + 4u) + 3u))) == 0 && u8_at(game, state + 0xA5u) == 0u) code = 7u;
+    if (static_cast<s8>((u8(chain->f4->f3))) == 0 && state->fA5 == 0u) code = 7u;
     func_088BF978(game, code, 0u, self);
 }
 
@@ -96,7 +100,7 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, u32 self)) {
 // penalty from 0x088DC90C (0xF4240, or 0x1E8480 when it answers 3); mode 2 / 4 sorts descending (the flag at sp+0x14), any
 // other non-zero mode ascending.
 // The sorted list goes through 0x088D4D48(owner+4, permutations); v0 is that call's (a1 == 0 leaves v0 untouched).
-GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, u32 owner, u32 mode)) {
+GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, Ptr<Object_08865F04_2> owner, u32 mode)) {
     if (mode == 0u) return;
     Frame frame(game, 0x50u);
     const u32 descending = (mode == 2u || mode == 4u) ? 0u : 1u;
@@ -108,8 +112,8 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, u32 owner, u32 mode))
     for (;;) {
         const u32 total = func_088D9F80(game, owner);
         if (!(static_cast<s32>(lowest) < static_cast<s32>(total - 1u))) break;
-        const u32 at = word(game, frame.at(0x10u));
-        u32 current = static_cast<u32>(static_cast<s16>(u16_at(game, at)));  // s6
+        const Ptr<u16> at = word(game, frame.at(0x10u));
+        u32 current = static_cast<u32>(static_cast<s16>(*at));  // s6
         u32 best = func_088DAA64(game, owner, current);
         const u32 best_delay = RaceParameter_delay_start_second(game, owner + 4u, current);
         if (static_cast<s32>(best_delay) > 0) best += best_delay * 1000u;
@@ -134,7 +138,7 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, u32 owner, u32 mode))
             const u32 below = static_cast<s32>(best) < static_cast<s32>(key) ? 1u : 0u;
             if (best != key && descending != below) {
                 best = key;
-                store16(game, at, element);
+                *at = element;
                 store16(game, slot, current);
                 current = element;
             }
@@ -150,7 +154,7 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, u32 owner, u32 mode))
         const u32 rank = static_cast<u32>(i);
         store16(game, frame.at(8u) + slot * 2u, ((rank & 0x00FF00FFu) << 8u) | ((rank >> 8u) & 0x00FF00FFu));
     }
-    func_088D4D48(game, owner + 4u, frame.at(8u));
+    func_088D4D48(game, address_of(owner->f4[0u]), frame.at(8u));
 }
 
 } // namespace gt::game

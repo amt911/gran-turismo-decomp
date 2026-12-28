@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BDE2F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -36,25 +39,25 @@ GT_FUNCTION(0x08BE96B0u, func_08BE96B0, Void, (Game &game, u32 object, float val
 
 // Calls two functions picked from the pairs at self +0x14/+0x18 and +0x1C/+0x20 (an odd member holds a table offset; the
 // second call gets the first answer), then builds a holder from the result, assigns it to `output` and releases it.
-GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, u32 self, u32 output, u32 holder)) {
+GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> self, u32 output, Ptr<Object_08BEB7BC_2> holder)) {
     Frame frame(game, 0x20u);
-    const u32 member = word(game, self + 0x18u);
-    const u32 object = word(game, holder);
-    const u32 adjust = word(game, self + 0x14u);
-    const u32 target = object + static_cast<u32>(signed_of(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(game, word(game, target) + adjust) : adjust;
+    const u32 member = self->f18;
+    const u32 object = holder->f0;
+    const u32 adjust = self->f14;
+    const Ptr<Object_08BEB7BC_target> target = object + static_cast<u32>(signed_of(member) >> 1);
+    const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
     const u32 answer = call_pointer(game, function, {target, adjust, object}).v0;
-    const u32 second_member = word(game, self + 0x20u);
-    const u32 second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
+    const u32 second_member = self->f20;
+    const Ptr<Object_08BEB7BC_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
     u32 second_function = 0u;
     if ((second_member & 1u) != 0u) {
-        const u32 table = word(game, second_target);
-        second_function = word(game, table + word(game, self + 0x1Cu));
+        const u32 table = second_target->f0;
+        second_function = word(game, table + self->f1C);
     } else {
-        second_function = word(game, self + 0x1Cu);
+        second_function = self->f1C;
     }
-    low_word_before(game, (second_member & 1u) != 0u ? second_target : 0u);
-    const u32 result = call_address(game, second_function, {second_target, second_member, answer}).v0;
+    low_word_before(game, (second_member & 1u) != 0u ? second_target.address : 0u);
+    const Ptr<Object_08808608> result = call_address(game, second_function, {second_target, second_member, answer}).v0;
     func_08B88F44(game, frame.at(4u), result);
     func_08BE9EEC(game, frame.at(8u), frame.at(4u));
     if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));
@@ -68,9 +71,9 @@ GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, u32 self, u32 output,
 
 // Drops the record at `buffer` from the vector at `container` (0x30-byte records, end at +4): the later records move
 // down by one (the 0x2C bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns buffer.
-GT_FUNCTION(0x08BECA44u, func_08BECA44, Word, (Game &game, u32 container, u32 buffer)) {
+GT_FUNCTION(0x08BECA44u, func_08BECA44, Word, (Game &game, Ptr<Object_08BE5A78> container, u32 buffer)) {
     Frame frame(game, 0x10u);
-    u32 end = word(game, container + 4u);
+    Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(container->f4);
     if (buffer + 0x30u != end) {
         const s32 units = signed_of(end - (buffer + 0x30u)) >> 4;
         // Exact division by 3: the low word of the product with the inverse of 3.
@@ -80,21 +83,21 @@ GT_FUNCTION(0x08BECA44u, func_08BECA44, Word, (Game &game, u32 container, u32 bu
             for (s32 index = 0; index != moved; ++index, record += 0x30u) {
                 for (u32 offset = 4u; offset < 0x30u; offset += 4u) put(game, record + offset, word(game, record + 0x30u + offset));
             }
-            end = word(game, container + 4u);
+            end = pointer_cast<Object_0897434C>(container->f4);
         }
     }
-    const u32 last = end - 0x30u;
-    put(game, container + 4u, last);
-    const u32 table = word(game, end - 0x30u);
-    call_address(game, word(game, table), {last});
+    const Ptr<Object_0897434C> last = end - 0x30u;
+    container->f4 = pointer_cast<Object_08BECEAC_2>(last);
+    const Ptr<u32> table = word(game, end - 0x30u);
+    call_address(game, *table, {last});
     return buffer;
 }
 
 // Removes the record at `destination` from the vector at `self` (0x28-byte records, end at +4): the later records move
 // down by one (the 0x24 bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns destination.
-GT_FUNCTION(0x08BF4814u, func_08BF4814, Word, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x08BF4814u, func_08BF4814, Word, (Game &game, Ptr<Object_08BE5A78> self, u32 destination)) {
     Frame frame(game, 0x10u);
-    u32 end = word(game, self + 4u);
+    Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(self->f4);
     if (destination + 0x28u != end) {
         const s32 units = signed_of(end - (destination + 0x28u)) >> 3;
         // Exact division by 5: the low word of the product with the inverse of 5.
@@ -104,13 +107,13 @@ GT_FUNCTION(0x08BF4814u, func_08BF4814, Word, (Game &game, u32 self, u32 destina
             for (s32 index = 0; index != moved; ++index, record += 0x28u) {
                 for (u32 offset = 4u; offset < 0x28u; offset += 4u) put(game, record + offset, word(game, record + 0x28u + offset));
             }
-            end = word(game, self + 4u);
+            end = pointer_cast<Object_089A0774>(self->f4);
         }
     }
-    const u32 last = end - 0x28u;
-    put(game, self + 4u, last);
-    const u32 table = word(game, end - 0x28u);
-    call_address(game, word(game, table), {last});
+    const Ptr<Object_089A0774> last = end - 0x28u;
+    self->f4 = pointer_cast<Object_08BECEAC_2>(last);
+    const Ptr<u32> table = word(game, end - 0x28u);
+    call_address(game, *table, {last});
     return destination;
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -45,7 +46,7 @@ u32 text_pair(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 read_fn, u32
 
 } // namespace
 
-GT_FUNCTION(0x088572F8u, MCarParameter_quicktune_chassis_performance, Word, (Game &game, u32 text, u32 a1, u32 a2, u32 holder)) {
+GT_FUNCTION(0x088572F8u, MCarParameter_quicktune_chassis_performance, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_088572F8_3> holder)) {
     return text_pair(game, text, a1, a2, holder, 0x088A63D4u, 0x088A63F4u, true);
 }
 

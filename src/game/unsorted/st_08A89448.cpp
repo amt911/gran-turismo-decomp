@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A89448 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
@@ -37,20 +39,20 @@ using namespace st_08A89448;
 // Constructor of an object at `self` (arg 1 = optional buffer pointer): base constructors 0x08A719F0(self) and
 // 0x08B0CC04(self + 0x20), vtables at +0 and +0x1C, +0x138 = arg, +0x13C/+0x140 = 0, +0x144 = 0; when arg is 0,
 // 0x08B6461C(0x1000) allocates the buffer and +0x144 is set to 1.
-GT_FUNCTION(0x08A89448u, func_08A89448, Void, (Game &game, u32 self, u32 buffer)) {
+GT_FUNCTION(0x08A89448u, func_08A89448, Void, (Game &game, Ptr<Object_08A88C48> self, Ptr<u8> buffer)) {
     Frame frame(game, 0x10u);
-    func_08A719F0(game, self);
-    put(game, self, 0x08CCF110u);
-    put(game, self + 0x1Cu, 0x08D74FDCu);
-    func_08B0CC04(game, self + 0x20u);
-    put(game, self + 0x138u, buffer);
-    put(game, self + 0x13Cu, 0u);
+    func_08A719F0(game, pointer_cast<Object_08A719F0>(self));
+    self->f0 = 0x08CCF110u;
+    self->f1C = 0x08D74FDCu;
+    func_08B0CC04(game, address_of(self->f20));
+    self->f20.f20.fF8.f0 = buffer;
+    self->f20.f20.fF8.f4 = 0u;
     put(game, self + 0x140u, 0u);
     put8(game, self + 0x144u, 0u);
     if (buffer == 0u) {
-        const u32 answer = static_cast<u32>(func_08B6461C(game, 0x1000u));
+        const Ptr<u8> answer = static_cast<u32>(func_08B6461C(game, 0x1000u));
         put8(game, self + 0x144u, 1u);
-        put(game, self + 0x138u, answer);
+        self->f20.f20.fF8.f0 = answer;
     }
 }
 

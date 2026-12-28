@@ -1,4 +1,5 @@
 // Math: the Adhoc math module (initializer 0x29F0EC: "Math", "PI"; abs, sin, ..., clamp, lerp).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/natives.hpp"
@@ -26,7 +27,7 @@ float float_value_at(Game &game, u32 slot) {
 // Math.clamp(x, lo, hi) -> float, written to *result. Three arguments are assumed (argc isn't checked). With ordered
 // operands this is min(max(x, lo), hi); the two `<` tests are kept as written because NaNs fall
 // through them differently than std::clamp would.
-GT_FUNCTION(0x08AA39FCu, Math_clamp, Void, (Game &game, u32 result, u32, u32 argv)) {
+GT_FUNCTION(0x08AA39FCu, Math_clamp, Void, (Game &game, u32 result, u32, Ptr<Object_08AA39FC_2> argv)) {
     Frame frame(game, 0x30u);
     float x = float_value_at(game, argv);
     const float lo = float_value_at(game, argv + 4u);
@@ -37,14 +38,14 @@ GT_FUNCTION(0x08AA39FCu, Math_clamp, Void, (Game &game, u32 result, u32, u32 arg
 }
 
 // Math.sqrt(x) -> float, written to *result, from argv[0]'s float value (sqrt.s).
-GT_FUNCTION(0x08AA3BE8u, Math_sqrt, Void, (Game &game, u32 result, u32, u32 argv)) {
+GT_FUNCTION(0x08AA3BE8u, Math_sqrt, Void, (Game &game, u32 result, u32, Ptr<Object_08AA34F0_2> argv)) {
     Frame frame(game, 0x20u);
     const float x = float_value_at(game, argv);
     return_float(game, result, frame.at(0u), std::sqrt(x));
 }
 
 // Math.abs(x) -> float, written to *result, from argv[0]'s float value (abs.s clears the sign bit, NaNs included).
-GT_FUNCTION(0x08AA34F0u, Math_abs, Void, (Game &game, u32 result, u32, u32 argv)) {
+GT_FUNCTION(0x08AA34F0u, Math_abs, Void, (Game &game, u32 result, u32, Ptr<Object_08AA34F0_2> argv)) {
     Frame frame(game, 0x20u);
     const float x = float_value_at(game, argv);
     return_float(game, result, frame.at(0u), float_of(bits_of(x) & 0x7FFFFFFFu));

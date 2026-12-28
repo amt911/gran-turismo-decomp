@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/08B6.hpp"
+#include "gt/types/08B7.hpp"
+#include "gt/types/08C5.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -51,52 +56,51 @@ union KeptFrame {
 
 // Moves the object `self` to the position `value` (f12): scales its velocity (+0x34/+0x38) by the fraction of the old
 // position (+4) to end (+0x18) span covered, advances the point at +0x10 and ends in 0x088AB798(self, self+4, 1).
-GT_FUNCTION(0x088AC5ACu, func_088AC5AC, Void, (Game &game, u32 self, float value)) {
+GT_FUNCTION(0x088AC5ACu, func_088AC5AC, Void, (Game &game, Ptr<Object_088AB42C> self, float value)) {
     {
         Frame frame(game, 0x20u);
         const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         const SavedFloats caller_float(game, frame, 0x10u, 1u);
-        const u32 member = self + 0x2Cu;
-        const float start = float_at(game, self + 4u);
-        const float span = float_at(game, self + 0x18u) - start;
+        const Ptr<Object_088AC5AC_member> member = address_of(self->f2C);
+        const float start = self->f4.f0;
+        const float span = self->f18.f0 - start;
         float fraction = 0.0f;
         if (span != 0.0f) fraction = (value - start) / span;
-        put_float(game, self + 4u, value);
-        func_08B4A560(game, member, fraction);
-        const float x = multiply_component(fraction, float_at(game, self + 0x34u));
-        const float y = multiply_component(fraction, float_at(game, self + 0x38u));
-        put_float(game, self + 0x34u, x);
-        put_float(game, self + 0x38u, y);
-        func_08B4AC0C(game, self + 8u, self + 8u, member);
-        const float moved_x = add_component(float_at(game, self + 0x10u), float_at(game, self + 0x34u));
-        const float moved_y = add_component(float_at(game, self + 0x38u), float_at(game, self + 0x14u));
-        put_float(game, self + 0x10u, moved_x);
-        put_float(game, self + 0x14u, moved_y);
+        self->f4.f0 = value;
+        func_08B4A560(game, address_of(member->f0), fraction);
+        const float x = multiply_component(fraction, self->f34);
+        const float y = multiply_component(fraction, self->f38);
+        self->f34 = x;
+        self->f38 = y;
+        func_08B4AC0C(game, address_of(self->f4.f4), address_of(self->f4.f4), address_of(member->f0));
+        const float moved_x = add_component(self->f4.fC, self->f34);
+        const float moved_y = add_component(self->f38, self->f4.f10);
+        self->f4.fC = moved_x;
+        self->f4.f10 = moved_y;
     }
-    return func_088AB798(game, self, self + 4u, 1u);
+    return func_088AB798(game, self, address_of(self->f4), 1u);
 }
 
 // Sets or clears bit 4 of the flags at self + 0x8A (and the bit of `flag` in +0x8B that matches it) around
 // 0x08AEB808 / 0x08AEB82C, then does the same on the word at +0xC with `flag` (nonzero sets the bit, zero clears it).
-GT_FUNCTION(0x08ADFCECu, func_08ADFCEC, Word, (Game &game, u32 self, u32 flag)) {
+GT_FUNCTION(0x08ADFCECu, func_08ADFCEC, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
     const u32 wanted = flag == 0u ? 0u : 4u;
-    const u32 flags = self + 0x8Au;
+    const Ptr<Object_08ADF670_bits> flags = self + 0x8Au;
     Frame frame(game, 0x20u);
-    const SavedAndReloaded callers(game, frame,
-        {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    const u32 current = static_cast<u32>(s8_at(game, flags + 1u)) & 4u;
+    const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    const u32 current = static_cast<u32>(s8(flags->f1)) & 4u;
     if (current != wanted) {
         func_08AEB808(game);
-        put8(game, self + 0x8Au, u8_at(game, self + 0x8Au) | 4u);
-        const u32 changed = (u8_at(game, flags + 1u) & ~4u) | wanted;
-        put8(game, flags + 1u, changed);
+        self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 4u;
+        const u32 changed = (flags->f1 & ~4u) | wanted;
+        flags->f1 = changed;
         func_08AEB82C(game);
     }
     func_08AEB808(game);
-    const u32 state = word(game, self + 0xCu);
+    const u32 state = self->fC;
     const u32 next = flag != 0u ? (state | 4u) : (state & ~4u);
     low_word_before(game, next);
-    put(game, self + 0xCu, next);
+    self->fC = next;
     func_08AEB82C(game);
     return low_word_left(game);
 }
@@ -106,12 +110,11 @@ GT_FUNCTION(0x08ADFCECu, func_08ADFCEC, Word, (Game &game, u32 self, u32 flag)) 
 GT_FUNCTION(0x08AE1554u, func_08AE1554, Void, (Game &game, u32 object, u32 amount_bits, float scale)) {
     const s32 amount = signed_of(amount_bits);
     Frame frame(game, 0x40u);
-    const SavedAndReloaded callers(game, frame,
-        {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {30u, 0x1Cu}, {31u, 0x20u}});
+    const SavedAndReloaded callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {30u, 0x1Cu}, {31u, 0x20u}});
     const SavedFloats caller_float(game, frame, 0x30u, 1u);
     func_08AEB808(game);
     VariableFrame alloca_frame(game, 0u);
-    const u32 entries = alloca_frame.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = alloca_frame.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4u);
     const u32 count = func_08ADE4AC(game, entries, object, 0u);
     func_08AEB82C(game);
     const s32 clamped = amount < -0x80 ? -0x80 : (amount < 0x80 ? amount : 0x80);
@@ -122,9 +125,8 @@ GT_FUNCTION(0x08AE1554u, func_08AE1554, Void, (Game &game, u32 object, u32 amoun
 // Runs rounds of 0x08B7394C / 0x08B75204 on the target (a1) until the round's mode or the optional callback ends it.
 // a0 = source. Returns 2 on failure or a callback answer other than 7 or 8 (7 is returned as is); else 0x08B77B04(target),
 // then 0x08B75710, which runs with this frame and these registers still live (neither is put back on that path).
-GT_FUNCTION(0x08B7564Cu, func_08B7564C, Word, (Game &game, u32 source, u32 target)) {
-    KeptFrame kept(game, 0x9F0u,
-        {{16u, 0x9D0u}, {17u, 0x9D4u}, {18u, 0x9D8u}, {19u, 0x9DCu}, {20u, 0x9E0u}, {31u, 0x9E4u}});
+GT_FUNCTION(0x08B7564Cu, func_08B7564C, Word, (Game &game, Ptr<Object_08B7564C> source, Ptr<Object_08B63574_1> target)) {
+    KeptFrame kept(game, 0x9F0u, {{16u, 0x9D0u}, {17u, 0x9D4u}, {18u, 0x9D8u}, {19u, 0x9DCu}, {20u, 0x9E0u}, {31u, 0x9E4u}});
     VisibleRegisters &registers = kept.state.registers;
     Frame &frame = kept.state.frame;
     registers.set(4u, 7u);
@@ -134,7 +136,7 @@ GT_FUNCTION(0x08B7564Cu, func_08B7564C, Word, (Game &game, u32 source, u32 targe
     u32 mode;
     for (;;) {
         const u32 failed = func_08B7394C(game, target, frame.at(0u));
-        mode = word(game, target + 0x4D0u) != word(game, source + 0x10u) ? 0u : 4u;
+        mode = target->f4D0 != source->f10 ? 0u : 4u;
         registers.set(0u, mode);
         if (failed != 0u) {
             kept.restore();
@@ -142,8 +144,7 @@ GT_FUNCTION(0x08B7564Cu, func_08B7564C, Word, (Game &game, u32 source, u32 targe
         }
         const u32 callback = word(game, frame.at(0x9B0u));
         if (callback != 0u) {
-            const u32 answer = call_pointer(game, callback,
-                {1u, mode | 2u, word(game, source), word(game, source + 4u), source, target}).v0;
+            const u32 answer = call_pointer(game, callback, {1u, mode | 2u, source->f0, source->f4, source, target}).v0;
             if (answer == 7u) {
                 kept.restore();
                 return answer;
@@ -172,26 +173,26 @@ GT_FUNCTION(0x08B7564Cu, func_08B7564C, Word, (Game &game, u32 source, u32 targe
 // first child while the index is below that length, else in the second with the index reduced; 2 and up ask the object
 // at +0x18 through its virtual slot 2 (+8) to write the byte into the frame (the original loops for ever from 4 on,
 // but the test's optimized original falls through to the virtual call). v0 = the signed byte.
-GT_FUNCTION(0x08C53ED0u, func_08C53ED0, Word, (Game &game, u32 node, u32 index)) {
+GT_FUNCTION(0x08C53ED0u, func_08C53ED0, Word, (Game &game, Ptr<Object_08C53ED0> node, u32 index)) {
     Frame frame(game, 0x20u);
     const Saved callers(game, frame, {{31u, 0x10u}});
-    const u32 direct = word(game, node + 0x10u);
+    const u32 direct = node->f10;
     if (direct != 0u) return static_cast<u32>(s8_at(game, direct + index));
     for (;;) {
-        const u32 kind = u8_at(game, node + 0xCu);
+        const u32 kind = node->fC;
         if (kind == 1u) {
-            const u32 first = word(game, node + 0x18u);
-            const u32 length = word(game, first);
+            const Ptr<Object_08C53ED0> first = node->f18;
+            const u32 length = first->f0;
             if (index < length) {
                 node = first;
             } else {
-                node = word(game, node + 0x1Cu);
+                node = node->f1C;
                 index -= length;
             }
         } else if (kind == 0u) {
-            return static_cast<u32>(s8_at(game, word(game, node + 0x18u) + index));
+            return static_cast<u32>(s8_at(game, node->f18 + index));
         } else {
-            const u32 object = word(game, node + 0x18u);
+            const Ptr<Object_08C53ED0> object = node->f18;
             call_virtual(game, object, 8u, {object, index, 1u, frame.at(0u)});
             return static_cast<u32>(s8_at(game, frame.at(0u)));
         }

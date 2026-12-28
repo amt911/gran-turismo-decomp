@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0884739C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/0889.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
@@ -68,33 +70,33 @@ GT_FUNCTION(0x088477A0u, MRaceParameter_setEventV, Void, (Game &game, u32, u32, 
 
 // Asks the source at +0x40 of the record at a0+0xC for an object and tail-calls its virtual +0x10 with a2; 0.0 when
 // there is no source or object.
-GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, u32 self, u32 a1, u32 value)) {
-    u32 object = 0u;
+GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, Ptr<Object_08898FF8> self, u32 a1, u32 value)) {
+    Ptr<Object_08899410_object> object = 0u;
     {
         Frame frame(game, 0x10u);
-        const u32 source = word(game, word(game, self + 0xCu) + 0x40u);
+        const Ptr<Object_088984E4> source = word(game, self->fC + 0x40u);
         if (source != 0u) object = call_virtual(game, source, 0x1Cu, {source, a1}).v0;
     }
     if (object == 0u) {
         return 0.0f;
     }
-    const u32 table = word(game, object);
+    const Ptr<Object_08899410_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0x10u), {object, value}).f0;
+    return call_address(game, table->f10, {object, value}).f0;
 }
 
 // Releases the shared-pointer block at a0+4: virtual +8 on the last use, then tail-calls virtual +0xC on the last weak use.
-GT_FUNCTION(0x0889B624u, func_0889B624, Void, (Game &game, u32 a0)) {
-    u32 block = 0u;
+GT_FUNCTION(0x0889B624u, func_0889B624, Void, (Game &game, Ptr<Object_0889B624> a0)) {
+    Ptr<Object_0889B624_block> block = 0u;
     {
         Frame frame(game, 0x10u);
-        block = word(game, a0 + 4u);
+        block = a0->f4;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const u32 table = word(game, block);
-    call_address(game, word(game, table + 0xCu), {block});
+    const Ptr<Object_0889B624_table> table = block->f0;
+    call_address(game, table->fC, {block});
 }
 
 } // namespace gt::game

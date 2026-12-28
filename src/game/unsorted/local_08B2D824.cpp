@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -28,10 +30,10 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 // 08B36170 against the block and counting the matches, until a chunk is shorter than 0x10000. Finally the count is
 // written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = 0x08C7AA68(0)'s result.
 // Error paths close the handle, set the state (2, 3, 4, 6 or 7) and keep going (or answer 0 for the first two).
-GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D824_1> a1)) {
     Frame frame(game, 0x70u);
     constexpr u32 kState = 0x08D68CF8u;
-    const u32 argument_word = word(game, a1);
+    const u32 argument_word = a1->f0;
     // 0x08C7A980(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).
     put(game, frame.at(0x10u), 8u);
     put(game, frame.at(0x14u), 0x40u);
@@ -80,8 +82,8 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, u32 a1)) {
     }
     u32 buffer = word(game, frame.at(0u));  // s3
     // The unaligned word the header covers: it must be zero.
-    const u32 header = (u8_at(game, buffer) | u8_at(game, buffer + 1u) << 8u |
-           u8_at(game, buffer + 2u) << 16u | static_cast<u32>(u8_at(game, buffer + 3u)) << 24u);
+    const u32 header = (u32(Ptr<Object_0880D054_2>(buffer)->f0[0u]) | Ptr<Object_0880D054_2>(buffer)->f0[1u] << 8u |
+           u32(Ptr<Object_0880D054_2>(buffer)->f0[2u]) << 16u | static_cast<u32>(Ptr<Object_0880D054_2>(buffer)->f0[3u]) << 24u);
     put(game, frame.at(4u), header);
     if (header != 0u) {
         put(game, kState, 7u);  // the delay slot of the close
@@ -92,7 +94,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, u32 a1)) {
     // 0x08B2D7D8 skips the copy and goes straight to 0x08B2D2CC with the block's base as the cursor.
     u32 remaining = word(game, 0x08D68D50u);
     u32 piece = static_cast<u32>(smin(static_cast<s32>(remaining), 0x10000));
-    u32 source = word(game, 0x08D68D54u);
+    Ptr<u8> source = word(game, 0x08D68D54u);
     const bool seek_failed = static_cast<s32>(func_08B2D7D8(game, stream_handle)) < 0;
     u32 cursor;
     if (seek_failed) {

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AF.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/08C4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
@@ -16,35 +20,35 @@ u32 entry_at(Runtime &rt, u32 container, s32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x08B044C0u, func_08B044C0, Void, (Game &game, u32 self, float dt)) {
-    const u32 view = self + 0x1Cu;
+GT_FUNCTION(0x08B044C0u, func_08B044C0, Void, (Game &game, Ptr<Object_08AFD994_1> self, float dt)) {
+    const Ptr<Object_08C48120_1> view = self + 0x1Cu;
     Frame frame(game, 0x80u);
     (void)frame;
 
     // The original also loads the second chain's first entry address (a dead value) and so reads through +0x24.
-    if (s16_at(game, view + 2u) >= 0) (void)word(game, word(game, self + 0x24u));
-    u32 container = word(game, view + 8u);
-    u32 entry = entry_at(game, container, s16_at(game, view));
+    if (view->f2 >= 0) (void)word(game, word(game, self + 0x24u));
+    Ptr<Object_08B02938_table> container = view->f8;
+    u32 entry = entry_at(game, container, view->f0);
     while (entry != 0u) {
-        const u32 flags = u16_at(game, entry + 0xE2u);
+        const u32 flags = Ptr<Object_08AFF62C>(entry)->fE2;
         if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u && (flags & 0x100u) == 0u)
             func_08AFF62C(game, entry, self + 0xB4u, dt);
-        entry = entry_at(game, container, s16_at(game, entry + 0xE8u));
+        entry = entry_at(game, container, Ptr<Object_08AFF62C>(entry)->fE8);
     }
 
     func_08B04000(game, self);
     func_08B03F10(game, self, dt);
 
-    container = word(game, view + 8u);
-    entry = entry_at(game, container, s16_at(game, view));
+    container = view->f8;
+    entry = entry_at(game, container, view->f0);
     while (entry != 0u) {
-        const u32 flags = u16_at(game, entry + 0xE2u);
+        const u32 flags = Ptr<Object_08AFD67C>(entry)->fE2;
         if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u) {
             func_08B00220(game, entry, dt);
-            const u32 first = word(game, self + 0x38u);
-            if (first != word(game, self + 0x3Cu)) (void)func_08AFD748(game, entry, word(game, first));
+            const Ptr<Object_08B03BD0_first> first = self->f0.f38;
+            if (first != self->f0.f3C) (void)func_08AFD748(game, entry, first->f0);
         }
-        entry = entry_at(game, container, s16_at(game, entry + 0xE8u));
+        entry = entry_at(game, container, Ptr<Object_08AFD67C>(entry)->fE8);
     }
 }
 

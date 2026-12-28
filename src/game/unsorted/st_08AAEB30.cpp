@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AAEB30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
+#include "gt/types/08AB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -35,18 +38,18 @@ static void construct_handle_object_603(Game &game, u32 object, u32 handle, u32 
 
 // Constructor (vtable 0x08CD55E8): a0 object, a1 handle whose pointer goes to +0xC (weak retain), a2 copied into +0x10,
 // a3 to +0x14, t0 copied into +0x18, t1 to +0x1C; the byte +0x20 is cleared.
-GT_FUNCTION(0x08AAEB30u, func_08AAEB30, Void, (Game &game, u32 object, u32 handle, u32 member_source, u32 field_14, u32 other_source, u32 field_1C)) {
+GT_FUNCTION(0x08AAEB30u, func_08AAEB30, Void, (Game &game, Ptr<Object_08AAE250> object, Ptr<Object_08A8D308_2> handle, Ptr<Object_08808608> member_source, u32 field_14, Ptr<Object_08808608> other_source, u32 field_1C)) {
     construct_handle_object_603(game, object, handle, member_source, field_14, other_source, field_1C);
 }
 
 // Constructor, same code as 0x08AAEB30: a0 object, a1 handle, a2 and t0 copied into members, a3 and t1 stored as they are.
-GT_FUNCTION(0x08AAEBF0u, func_08AAEBF0, Void, (Game &game, u32 object, u32 handle, u32 member_source, u32 field_14, u32 other_source, u32 field_1C)) {
+GT_FUNCTION(0x08AAEBF0u, func_08AAEBF0, Void, (Game &game, Ptr<Object_08AAE288> object, Ptr<Object_08A8D308_2> handle, Ptr<Object_08808608> member_source, u32 field_14, Ptr<Object_08808608> other_source, u32 field_1C)) {
     construct_handle_object_603(game, object, handle, member_source, field_14, other_source, field_1C);
 }
 
 // Reads a code from the object a0; after a 0xD it reads the next one, hands it to 0x08A70D40 unless it is 0xA, and counts
 // it as 0xA. Each 0xA increments the counter at +0x24. Returns the code.
-GT_FUNCTION(0x08AB2B50u, func_08AB2B50, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AB2B50u, func_08AB2B50, Word, (Game &game, Ptr<Object_08A70D40> object)) {
     Frame frame(game, 0x10u);
     u32 code = func_08A7107C(game, object);
     if (code == 0xDu) {
@@ -54,12 +57,12 @@ GT_FUNCTION(0x08AB2B50u, func_08AB2B50, Word, (Game &game, u32 object)) {
         if (next != 0xAu) func_08A70D40(game, object, next);
         code = 0xAu;
     }
-    if (code == 0xAu) put(game, object + 0x24u, word(game, object + 0x24u) + 1u);
+    if (code == 0xAu) object->f24 += 1u;
     return code;
 }
 
 // Runs 0x08A70EC8 on a0 with the data at 0x08CF6ED8, then continues in 0x08AB2CD4(a0, a1).
-GT_FUNCTION(0x08AB2D80u, func_08AB2D80, Void, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08AB2D80u, func_08AB2D80, Void, (Game &game, u32 object, Ptr<Object_08AB2CD4_1> source)) {
     {
         Frame frame(game, 0x10u);
         func_08A70EC8(game, object, 0x08CF6ED8u);
@@ -69,61 +72,63 @@ GT_FUNCTION(0x08AB2D80u, func_08AB2D80, Void, (Game &game, u32 object, u32 sourc
 
 // Iterator step on a0: the 64-bit result of virtual +0x40 of entry [+0x2C] of the table +0x28 (0 when the entry is null or
 // the index is not below +0x24); the index is incremented.
-GT_FUNCTION(0x08AB3690u, func_08AB3690, DoubleWord, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AB3690u, func_08AB3690, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
     GuestResult both{};
     Frame frame(game, 0x10u);
-    u32 index = word(game, object + 0x2Cu);
-    const u32 entry = word(game, word(game, object + 0x28u) + index * 4u);
-    u32 low = 0u, high = 0u;
-    if (entry != 0u && signed_of(index) < s32_at(game, object + 0x24u)) {
+    u32 index = object->f2C;
+    const u32 entry = object->f28[index];
+    u32 low = 0u;
+    u32 high = 0u;
+    if (entry != 0u && signed_of(index) < signed_of(object->f24)) {
         low = (both = call_virtual(game, entry, 0x40u, {entry, index, 0u, 0u})).v0;
         high = both.v1;
-        index = word(game, object + 0x2Cu);
+        index = object->f2C;
     }
-    put(game, object + 0x2Cu, index + 1u);
+    object->f2C = index + 1u;
     return pair(low, high);
 }
 
 // Iterator step on a0: calls virtual +0x54 of entry [+0x2C] of the table +0x28 when it is set and the index is below +0x24,
 // then increments the index and returns it. f0 is cleared first.
-GT_FUNCTION(0x08AB370Cu, func_08AB370C, Float, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AB370Cu, func_08AB370C, Float, (Game &game, Ptr<Object_08AB34FC> object)) {
     float result = 0.0f;
     Frame frame(game, 0x10u);
-    u32 index = word(game, object + 0x2Cu);
-    const u32 entry = word(game, word(game, object + 0x28u) + index * 4u);
-    if (entry != 0u && signed_of(index) < s32_at(game, object + 0x24u)) {
+    u32 index = object->f2C;
+    const u32 entry = object->f28[index];
+    if (entry != 0u && signed_of(index) < signed_of(object->f24)) {
         float_before(game, 0.0f);
         result = call_slot(game, entry, 0x54u, {entry, index}).f0;
-        index = word(game, object + 0x2Cu);
+        index = object->f2C;
     }
-    put(game, object + 0x2Cu, index + 1u);
+    object->f2C = index + 1u;
     return result;
 }
 
 // Iterator step on a0: the 64-bit result of virtual +0x58 of entry [+0x2C] of the table +0x28 (0 when the entry is null or
 // the index is not below +0x24); the index is incremented.
-GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
     GuestResult both{};
     Frame frame(game, 0x10u);
-    u32 index = word(game, object + 0x2Cu);
-    const u32 entry = word(game, word(game, object + 0x28u) + index * 4u);
-    u32 low = 0u, high = 0u;
-    if (entry != 0u && signed_of(index) < s32_at(game, object + 0x24u)) {
-        const u32 table = word(game, entry);
-        const u32 method = word(game, table + 0x58u);
+    u32 index = object->f2C;
+    const Ptr<Object_08AB3774_entry> entry = object->f28[index];
+    u32 low = 0u;
+    u32 high = 0u;
+    if (entry != 0u && signed_of(index) < signed_of(object->f24)) {
+        const Ptr<Object_08AB3774_table> table = entry->f0;
+        const u32 method = table->f58;
         high_word_before(game, entry);
         low_word_before(game, table);
           // what a method that returns nothing hands back
         low = (both = call_address(game, method, {entry, method, 0u, 0u})).v0;
         high = both.v1;
-        index = word(game, object + 0x2Cu);
+        index = object->f2C;
     }
-    put(game, object + 0x2Cu, index + 1u);
+    object->f2C = index + 1u;
     return pair(low, high);
 }
 
 // Runs 0x08A76AB4 on a0 with the data at 0x08CF6ED8, then continues in 0x08AB3EB4(a0, a1).
-GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, Ptr<Object_08808608> object, u32 source)) {
     {
         Frame frame(game, 0x10u);
         func_08A76AB4(game, object, 0x08CF6ED8u);
@@ -133,15 +138,15 @@ GT_FUNCTION(0x08AB3FC0u, func_08AB3FC0, Void, (Game &game, u32 object, u32 sourc
 
 // Makes the string at a0 (empty at first) from part a2 of a1: the 8-byte [first, end) entries at +0x1C (count +0x18) cut
 // the string at +0x24. Returns a0.
-GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, u32 result, u32 source, u32 index)) {
+GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<Object_08808608> result, Ptr<Object_08AB4090_1> source, u32 index)) {
     Frame frame(game, 0x20u);
-    const u32 empty_header = 0x08D74FD0u;
-    put(game, result, empty_header + 0xCu);
-    if (signed_of(index) < s32_at(game, source + 0x18u)) {
-        const u32 entry = word(game, source + 0x1Cu) + index * 8u;
-        const u32 length = word(game, word(game, source + 0x24u) - 0xCu);
-        const u32 first = word(game, entry);
-        const u32 size = word(game, entry + 4u) - first;
+    const Ptr<Object_08AB4090_empty_header> empty_header = 0x08D74FD0u;
+    result->f0[0u] = empty_header + 0xCu;
+    if (signed_of(index) < source->f18) {
+        const Ptr<Object_08AB4090_entry> entry = source->f1C + index * 8u;
+        const u32 length = word(game, source->f24 - 0xCu);
+        const u32 first = entry->f0;
+        const u32 size = entry->f4 - first;
         const u32 whole = source + 0x24u;
         if (length < first) func_08B5AEDC(game, 0x08CB3D90u);
         const u32 text = frame.at(0x4u);
@@ -158,49 +163,49 @@ GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, u32 result, u32 sourc
 
 // Destructor of the object a0 (vtable 0x08CD4A58): releases the string at +0x24, then 0x08B1E9F0 on +0x14 and the base
 // 0x08A780B0.
-GT_FUNCTION(0x08AB4724u, func_08AB4724, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AB4724u, func_08AB4724, Word, (Game &game, Ptr<Object_08AB3D8C> object)) {
     Frame frame(game, 0x20u);
-    const u32 data = word(game, object + 0x24u);
+    const u32 data = object->f24;
     const u32 header = data - 0xCu;
     const u32 empty_header = 0x08D74FD0u;
-    put(game, object, 0x08CD4A58u);
+    object->f0 = 0x08CD4A58u;
     if (header != empty_header) {
         const s32 references = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) func_08B8542C(game, header);
     }
-    func_08B1E9F0(game, object + 0x14u);
-    return func_08A780B0(game, object);
+    func_08B1E9F0(game, address_of(object->f14));
+    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Scales a matrix given as arrays of column pointers (a0 source, a1 target, a2 columns, a3 rows) by f12; t0 and t1 are the
 // row strides of source and target in floats.
-GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, u32 sources, u32 targets, s32 columns, s32 rows, u32 a4, u32 a5, float scale)) {
+GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, Ptr<u32> sources, Ptr<u32> targets, s32 columns, s32 rows, u32 a4, u32 a5, float scale)) {
     const u32 source_step = a4 * 4u;
     const u32 target_step = a5 * 4u;
     for (s32 column = 0; column < columns; ++column) {
-        u32 source = word(game, sources);
-        u32 target = word(game, targets);
+        u32 source = *sources;
+        u32 target = *targets;
         for (s32 row = 0; row < rows; ++row) {
             put_float(game, target, psp_mul(float_at(game, source), scale));
             source += source_step;
             target += target_step;
         }
-        sources += 4u;
-        targets += 4u;
+        ++sources;
+        ++targets;
     }
 }
 
 // Meter update: a0 levels, a1 column pointers, a2 columns, a3 samples, t0 stride in floats. Each level becomes a quarter of
 // the column's square sum plus 3/4 of itself; t1 gets the peak magnitude, t2 the root of the levels' sum / (a2 * a3).
 GT_FUNCTION(0x08AB8C44u, func_08AB8C44, Void,
-            (Game &game, u32 levels, u32 columns, s32 column_count, s32 sample_count, u32 a4, u32 peak_out, u32 rms_out)) {
+            (Game &game, Ptr<float> levels, Ptr<u32> columns, s32 column_count, s32 sample_count, u32 a4, Ptr<float> peak_out, Ptr<float> rms_out)) {
     const u32 stride = a4 * 4u;
     Frame frame(game, 0x10u);
     float lowest = 0.0f;
     float highest = 0.0f;
     float level_sum = 0.0f;
     for (s32 column = 0; column < column_count; ++column) {
-        u32 track = word(game, columns);
+        u32 track = *columns;
         float square_sum = 0.0f;
         for (s32 sample = 0; sample < sample_count; ++sample) {
             const float value = float_at(game, track);
@@ -209,19 +214,19 @@ GT_FUNCTION(0x08AB8C44u, func_08AB8C44, Void,
             if (!(lowest < value)) lowest = value;
             if (highest < value) highest = value;
         }
-        const float level = square_sum * 0.25f + float_at(game, levels) * 0.75f;
-        put_float(game, levels, level);
+        const float level = square_sum * 0.25f + *levels * 0.75f;
+        *levels = level;
         level_sum += level;
-        columns += 4u;
-        levels += 4u;
+        ++columns;
+        ++levels;
     }
     float peak = std::fabs(highest);
     const float low_magnitude = std::fabs(lowest);
     if (peak < low_magnitude) peak = low_magnitude;
-    put_float(game, peak_out, peak);
+    *peak_out = peak;
     const s32 total = signed_of(static_cast<u32>(column_count) * static_cast<u32>(sample_count));
     const float mean = level_sum / static_cast<float>(total);
-    put_float(game, rms_out, func_08B49D7C(game, mean));
+    *rms_out = func_08B49D7C(game, mean);
 }
 
 } // namespace gt::game

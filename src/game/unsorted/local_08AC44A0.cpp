@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -141,11 +142,11 @@ u32 store_wide_char(Game &game, u32 destination, u32 source, u32 convert) {
 
 } // namespace
 
-GT_FUNCTION(0x08AC44A0u, func_08AC44A0, Word, (Game &game, u32 cursor, u32 end)) {
+GT_FUNCTION(0x08AC44A0u, func_08AC44A0, Word, (Game &game, Ptr<s8> cursor, u32 end)) {
     return find_terminator_bounded(game, cursor, end);
 }
 
-GT_FUNCTION(0x08AD8BD0u, func_08AD8BD0, Word, (Game &game, u32 cursor)) {
+GT_FUNCTION(0x08AD8BD0u, func_08AD8BD0, Word, (Game &game, Ptr<s8> cursor)) {
     return has_wildcard(game, cursor);
 }
 
@@ -153,19 +154,19 @@ GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, 
     return scale_by_code(game, code, value, a3);
 }
 
-GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, u32 a0, u32 wanted)) {
+GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> a0, u32 wanted)) {
     return chain_contains(game, a0, wanted);
 }
 
-GT_FUNCTION(0x08B18B58u, func_08B18B58, Word, (Game &game, u32 cursor)) {
+GT_FUNCTION(0x08B18B58u, func_08B18B58, Word, (Game &game, Ptr<s8> cursor)) {
     return find_dot_or_bracket(game, cursor);
 }
 
-GT_FUNCTION(0x08B54940u, func_08B54940, Void, (Game &game, u32 head, u32 node)) {
+GT_FUNCTION(0x08B54940u, func_08B54940, Void, (Game &game, Ptr<Object_08B54810> head, Ptr<Object_08B54858_1> node)) {
     insert_sorted(game, head, node);
 }
 
-GT_FUNCTION(0x08B80948u, func_08B80948, Word, (Game &game, u32, u32 destination, u32 source, u32 convert)) {
+GT_FUNCTION(0x08B80948u, func_08B80948, Word, (Game &game, Ptr<u32>, Ptr<u16> destination, Ptr<u8> source, u32 convert)) {
     return store_wide_char(game, destination, source, convert);
 }
 

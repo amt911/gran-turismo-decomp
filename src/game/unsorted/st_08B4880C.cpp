@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B4880C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -20,64 +22,64 @@ using namespace structured;
 using namespace st_08B4880C;
 
 // strcmp of the first argument with the string whose pointer the second argument points at.
-GT_FUNCTION(0x08B4880Cu, func_08B4880C, Word, (Game &game, u32 text, u32 a1)) {
-    const u32 other = word(game, a1);
+GT_FUNCTION(0x08B4880Cu, func_08B4880C, Word, (Game &game, Ptr<u8> text, Ptr<Object_08B4880C_1> a1)) {
+    const Ptr<u8> other = a1->f0;
     return gt_libc_strcmp(game, text, other);
 }
 
 // strcmp of the first argument with the string whose pointer the second argument points at.
-GT_FUNCTION(0x08B48840u, func_08B48840, Word, (Game &game, u32 text, u32 a1)) {
-    const u32 other = word(game, a1);
+GT_FUNCTION(0x08B48840u, func_08B48840, Word, (Game &game, Ptr<u8> text, Ptr<Object_08B48840_1> a1)) {
+    const Ptr<u8> other = a1->f0;
     return gt_libc_strcmp(game, text, other);
 }
 
 // (-, object, value): passes (object, value) on to 0x08B48848; returns 0 when there is no object.
-GT_FUNCTION(0x08B4889Cu, func_08B4889C, Word, (Game &game, u32, u32 object, u32 value)) {
+GT_FUNCTION(0x08B4889Cu, func_08B4889C, Word, (Game &game, Ptr<Object_08B487AC>, Ptr<Object_08B48848> object, u32 value)) {
     if (object == 0u) return object;
     return func_08B48848(game, object, value);
 }
 
 // (self, -, value): when self's first word is set, 0x08B48814 finds an entry for self and 0x08B4889C gets (self, entry, value).
 // Returns 0 when the first word is 0.
-GT_FUNCTION(0x08B488BCu, func_08B488BC, Word, (Game &game, u32 self, u32 a1, u32 value)) {
-    u32 entry = 0u;
+GT_FUNCTION(0x08B488BCu, func_08B488BC, Word, (Game &game, Ptr<Object_08B487AC> self, u32 a1, u32 value)) {
+    Ptr<Object_08B48848> entry = 0u;
     {
         Frame frame(game, 0x10u);
-        if (word(game, self) == 0u) return 0u;
+        if (self->f0 == 0u) return 0u;
         entry = func_08B48814(game, self, a1);
     }
     return func_08B4889C(game, self, entry, value);
 }
 
 // (record, delta): relocates the two pointers of an 8-byte record by delta; null pointers stay null.
-GT_FUNCTION(0x08B4891Cu, func_08B4891C, Void, (Game &game, u32 record, u32 delta)) {
-    const u32 first = word(game, record);
-    if (first != 0u) put(game, record, delta + first);
-    const u32 second = word(game, record + 4u);
-    if (second != 0u) put(game, record + 4u, delta + second);
+GT_FUNCTION(0x08B4891Cu, func_08B4891C, Void, (Game &game, Ptr<Object_08B4891C> record, u32 delta)) {
+    const u32 first = record->f0;
+    if (first != 0u) record->f0 = delta + first;
+    const u32 second = record->f4;
+    if (second != 0u) record->f4 = delta + second;
 }
 
 // (list, delta): relocates a record list (pointer at +0, count at +4, 8-byte records at +8) by delta, then each record.
-GT_FUNCTION(0x08B48944u, func_08B48944, Void, (Game &game, u32 list, u32 delta)) {
+GT_FUNCTION(0x08B48944u, func_08B48944, Void, (Game &game, Ptr<Object_08B48944> list, u32 delta)) {
     Frame frame(game, 0x10u);
-    const u32 pointer = word(game, list);
-    if (pointer != 0u) put(game, list, delta + pointer);
-    const u32 records = word(game, list + 8u);
-    if (records != 0u) put(game, list + 8u, delta + records);
-    const s32 count = s32_at(game, list + 4u);
+    const u32 pointer = list->f0;
+    if (pointer != 0u) list->f0 = delta + pointer;
+    const Ptr<Object_08B4891C> records = list->f8;
+    if (records != 0u) list->f8 = delta + records;
+    const s32 count = list->f4;
     if (count <= 0) {
         return;
     }
     s32 index = 0;
     do {
-        func_08B4891C(game, word(game, list + 8u) + static_cast<u32>(index) * 8u, delta);
+        func_08B4891C(game, list->f8 + static_cast<u32>(index) * 8u, delta);
         ++index;
-    } while (index < s32_at(game, list + 4u));
+    } while (index < list->f4);
 }
 
 // (object, x): converts x by the mode at object+0x10: modes 1 and 2 scale it, modes 3 and 4 give 100 / x, others keep it.
-GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, u32 a0, float input)) {
-    const s32 mode = s32_at(game, a0 + 0x10u);
+GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, Ptr<Object_08B48FA0> a0, float input)) {
+    const s32 mode = signed_of(a0->f10);
     float result = input;
     if (mode == 2) {
         result = input * float_of(0x3E61413Bu);
@@ -90,8 +92,8 @@ GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, u32 a0, float input)
 }
 
 // (setting, x): x scaled by 0.000625 when the word at setting is 1, by 0.001 otherwise.
-GT_FUNCTION(0x08B49150u, func_08B49150, Float, (Game &game, u32 a0, float f0)) {
-    const u32 mode = word(game, a0);
+GT_FUNCTION(0x08B49150u, func_08B49150, Float, (Game &game, Ptr<Object_08B49150> a0, float f0)) {
+    const u32 mode = a0->f0;
     const float factor = float_of(mode == 1u ? 0x3A22E4C7u : 0x3A83126Fu);
     return f0 * factor;
 }

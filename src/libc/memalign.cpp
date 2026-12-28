@@ -4,6 +4,7 @@
 // Runtime 0x08B35840 (ELF vaddr 0x331840). Name evidence: malloc(size) is memalign(4, size); the
 // function rounds the alignment up to a power of two (at least 4) and returns an address aligned to
 // it, or NULL; ~1.2 million calls on the way to a race. Heap layout: src/libc/page_heap.hpp.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 
@@ -109,7 +110,7 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 siz
     const u32 pages_with_free = kHeap + kPagesWithFree + cls * 4u;
 
     u32 result = 0u;
-    u32 page = memory.load32(pages_with_free);
+    Ptr<Object_08B34E44_2> page = memory.load32(pages_with_free);
     bool fresh = false;
     bool failed = false;
     if (page == 0u) {
@@ -122,7 +123,7 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 siz
                 failed = true;
             } else {
                 (void)call_address(game, kBlockHeadAddr, {static_cast<u32>(id), table_out});
-                const u32 block = memory.load32(table_out);
+                const Ptr<u8> block = memory.load32(table_out);
                 (void)gt_libc_memset(game, block, 0u, 0xFF0u);
                 {
                     const u32 spare_head = memory.load32(table_out);

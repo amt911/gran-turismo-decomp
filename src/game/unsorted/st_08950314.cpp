@@ -1,5 +1,9 @@
 // Structured rewrites of functions from 08950314 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -93,7 +97,7 @@ GT_FUNCTION(0x0895469Cu, func_0895469C, Void, (Game &game, Ptr<Car> object)) {
     const Ptr<CarState> data = object->state;
     const Ptr<CarRecord> table = object->record;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Wheel> point = func_08955300(game, object, wheel);
+        const Ptr<Object_0895469C_point> point = func_08955300(game, object, wheel);
         const float width = table->f28[wheel >> 1];
         float x = ordered_mul_r524(data->right.x, width);
         float y = ordered_mul_r524(width, data->right.y);

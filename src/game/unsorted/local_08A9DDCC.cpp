@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A9.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B2.hpp"
@@ -31,9 +33,9 @@ void release_block_08A9DDCC(Game &game, u32 slot, u32 sink) {
 // (0x08B28DC4) are released, then the shared blocks at +0x48 (sink sp + 1) and +0x44 (sink sp), the four temporaries at
 // +0x40, +0x3C, +0x38 and +0x34, the blocks at +0x2C (0x08C2F9F0) and +0x24 (0x08C2F9A4), the list at +0xC
 // (0x08C301B0 with the word at +0x14), and finally this itself goes to 0x08A5BB5C and to 0x08A5BC54(0x80, 4).
-GT_FUNCTION(0x08A9DDCCu, func_08A9DDCC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A9DDCCu, func_08A9DDCC, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CD48C0u);
+    self->f0 = 0x08CD48C0u;
     func_08A9DCB0(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);
     gt_core_holder_destroy(game, self + 0x74u);
@@ -43,11 +45,11 @@ GT_FUNCTION(0x08A9DDCCu, func_08A9DDCC, Void, (Game &game, u32 self)) {
     gt_core_holder_destroy(game, self + 0x40u);
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, self + 0x38u);
-    gt_core_holder_destroy(game, self + 0x34u);
+    gt_core_holder_destroy(game, address_of(self->f34));
     func_08C2F9F0(game, self + 0x2Cu);
-    func_08C2F9A4(game, self + 0x24u);
-    func_08C301B0(game, self + 0xCu, word(game, self + 0x14u));
-    func_08A5BB5C(game, self);
+    func_08C2F9A4(game, address_of(self->f24));
+    func_08C301B0(game, address_of(self->fC), self->fC.f8);
+    func_08A5BB5C(game, address_of(self->f0));
     func_08A5BC54(game, self);
 }
 

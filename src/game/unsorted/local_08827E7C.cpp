@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
@@ -67,7 +68,7 @@ GT_FUNCTION(0x08827F50u, MRaceOperator_getMemoryAssign_WithGhost, Word, (Game &g
 
 // func_08A29588(this): the text D_08CAB93C, the message D_08CAB950 and the three registrations (D_08CAB958, D_08A29540), (D_08CAB964, D_08A29530), (D_08CAB970, D_08A29538).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[0] is never null (the func_08A5BB7C assertion calls are skipped by the `bnez`).
-GT_FUNCTION(0x08A29588u, func_08A29588, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A29588u, func_08A29588, Word, (Game &game, Ptr<Object_08808608> a0)) {
     static constexpr u32 kNames[3] = {0x08CAB958u, 0x08CAB964u, 0x08CAB970u};
     static constexpr u32 kHandlers[3] = {0x08A29540u, 0x08A29530u, 0x08A29538u};
     return class_registration(game, a0, 0x08CAB93Cu, 0x08CAB950u, kNames, kHandlers, 3u);
@@ -75,7 +76,7 @@ GT_FUNCTION(0x08A29588u, func_08A29588, Word, (Game &game, u32 a0)) {
 
 // func_08A3D394(this): the text D_08CAD800, the message D_08CAD808 and the three registrations (D_08CAD810, D_08A3D61C), (D_08CAD81C, D_08A3D588), (D_08CAD828, D_08A3D494).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08A29588: this[0] is never null.
-GT_FUNCTION(0x08A3D394u, func_08A3D394, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A3D394u, func_08A3D394, Void, (Game &game, Ptr<Object_08808608> a0)) {
     static constexpr u32 kNames[3] = {0x08CAD810u, 0x08CAD81Cu, 0x08CAD828u};
     static constexpr u32 kHandlers[3] = {0x08A3D61Cu, 0x08A3D588u, 0x08A3D494u};
     class_registration(game, a0, 0x08CAD800u, 0x08CAD808u, kNames, kHandlers, 3u);
@@ -83,7 +84,7 @@ GT_FUNCTION(0x08A3D394u, func_08A3D394, Void, (Game &game, u32 a0)) {
 
 // func_08AA6D68(this): the text D_08CB2F60, the message D_08CB2F68 and the two registrations (D_08CB2F70, D_08AA8088), (D_08CB2F78, D_08AA8D20).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08A29588: this[0] is never null.
-GT_FUNCTION(0x08AA6D68u, func_08AA6D68, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AA6D68u, func_08AA6D68, Void, (Game &game, Ptr<Object_08808608> a0)) {
     static constexpr u32 kNames[2] = {0x08CB2F70u, 0x08CB2F78u};
     static constexpr u32 kHandlers[2] = {0x08AA8088u, 0x08AA8D20u};
     class_registration(game, a0, 0x08CB2F60u, 0x08CB2F68u, kNames, kHandlers, 2u);
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08AA6D68u, func_08AA6D68, Void, (Game &game, u32 a0)) {
 
 // func_08AB6AD0(this): the text D_08CB41BC, the message D_08CB41C4 and the two registrations (D_08CB41CC, D_08AB6E80), (D_08CB41D8, D_08AB6BA0).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08A29588: this[0] is never null.
-GT_FUNCTION(0x08AB6AD0u, func_08AB6AD0, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AB6AD0u, func_08AB6AD0, Void, (Game &game, Ptr<Object_08808608> a0)) {
     static constexpr u32 kNames[2] = {0x08CB41CCu, 0x08CB41D8u};
     static constexpr u32 kHandlers[2] = {0x08AB6E80u, 0x08AB6BA0u};
     class_registration(game, a0, 0x08CB41BCu, 0x08CB41C4u, kNames, kHandlers, 2u);

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
@@ -54,17 +56,17 @@ float unit_channel(s32 value) {
 // Each index ends with the release of the sp+0x3C object and func_08A5B9EC(sp+0x38); v0 = a2 when the count is used up.
 // Branches the compared routes may not take (checked against the asm by hand): the null reports, the count == 0 exit
 // and the slot-0x78-zero payload branch.
-GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Object_08964B48_2> holder)) {
     Frame frame(game, 0x100u);
     put(game, frame.at(0xB0u), holder);  // the delay slot of the mode test
     if (mode != 1u) {
         return 1u;
     }
     const auto report = [&]() { (void)gt_core_null_object_check(game); };
-    u32 object = word(game, holder);
+    u32 object = holder->f0;
     if (object == 0u) report();
     const u32 count = own_call_virtual(game, object, 0x7Cu, {object});
-    const u32 prepared = func_089FB3A4(game, count);
+    const Ptr<Object_08B5F174> prepared = func_089FB3A4(game, count);
     if (static_cast<s32>(count) <= 0) {
         return prepared;
     }
@@ -72,19 +74,19 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, u32 ho
     const u32 shaped = frame.at(0x70u); // sp + 0x70: the structure func_08A0B0CC fills
     // One channel: a counted pointer at sp+`slot` to child `index`, whose slot 0x3C is scaled and stored at `dest`
     // (the store sits in the release's delay slot).
-    const auto channel = [&](u32 slot, u32 index_of_child, u32 dest) {
+    const auto channel = [&](u32 slot, u32 index_of_child, Ptr<float> dest) {
         u32 child = word(game, frame.at(0x38u));
         if (child == 0u) report();
         (void)own_call_virtual(game, child, 0x84u, {frame.at(slot), child, index_of_child});
         child = word(game, frame.at(slot));
         if (child == 0u) report();
         const u32 value = own_call_virtual(game, child, 0x3Cu, {child});
-        put_float(game, dest, unit_channel(static_cast<s32>(value)));
+        *dest = unit_channel(static_cast<s32>(value));
         gt_core_holder_destroy(game, frame.at(slot));
     };
     u32 index = 0u;
     for (;;) {
-        object = word(game, holder);
+        object = holder->f0;
         if (object == 0u) report();
         (void)own_call_virtual(game, object, 0x84u, {frame.at(0x38u), object, index});
         u32 child = word(game, frame.at(0x38u));
@@ -117,7 +119,7 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, u32 ho
             u32 step = 0u;    // s3
             u32 offset = 0u;  // s2, the element's byte offset in the block
             put(game, frame.at(0x94u), 0u);
-            const u32 block = static_cast<u32>(gt_libc_memalign(game, 0x10u, 0x80u));
+            const Ptr<Object_08BE6028> block = static_cast<u32>(gt_libc_memalign(game, 0x10u, 0x80u));
             put(game, frame.at(0x98u), block + 0x80u);
             put(game, frame.at(0x90u), block);
             put(game, frame.at(0x94u), block);
@@ -129,14 +131,14 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, u32 ho
             func_08BE6028(game, block, 4u, frame.at(0x50u));
             put(game, frame.at(0x94u), word(game, frame.at(0x90u)) + 0x80u);
             // The same channel read, one element of the block: child = sp+0x40's object.
-            const auto element_channel = [&](u32 slot, u32 index_of_child, u32 dest) {
+            const auto element_channel = [&](u32 slot, u32 index_of_child, Ptr<float> dest) {
                 u32 grand = word(game, frame.at(0x40u));
                 if (grand == 0u) report();
                 (void)own_call_virtual(game, grand, 0x84u, {frame.at(slot), grand, index_of_child});
                 grand = word(game, frame.at(slot));
                 if (grand == 0u) report();
                 const u32 value = own_call_virtual(game, grand, 0x3Cu, {grand});
-                put_float(game, dest, unit_channel(static_cast<s32>(value)));
+                *dest = unit_channel(static_cast<s32>(value));
                 gt_core_holder_destroy(game, frame.at(slot));
             };
             for (;;) {
@@ -151,7 +153,7 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, u32 ho
                 if (leaf == 0u) report();
                 const u32 present_element = own_call_virtual(game, leaf, 0x78u, {leaf});
                 gt_core_holder_destroy(game, frame.at(0x1Cu));
-                const u32 base = offset + word(game, frame.at(0x90u));
+                const Ptr<Object_08A0B050> base = offset + word(game, frame.at(0x90u));
                 element = word(game, frame.at(0x40u));
                 if (present_element == 0u) {
                     if (element == 0u) report();
@@ -162,15 +164,15 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, u32 ho
                     func_08A0B0CC(game, shaped, frame.at(0x18u));
                     if (base != shaped) {
                         func_089641C4(game, base, shaped);
-                        put(game, base + 0x10u, word(game, frame.at(0x80u)));
+                        base->f10 = word(game, frame.at(0x80u));
                     }
                     release_cell(game, word(game, frame.at(0x18u)), frame.at(2u));
                     gt_core_holder_destroy(game, frame.at(0x14u));
                 } else {
-                    element_channel(0x10u, 0u, base);
-                    element_channel(0x0Cu, 1u, base + 4u);
-                    element_channel(0x08u, 2u, base + 8u);
-                    element_channel(0x04u, 3u, base + 0xCu);
+                    element_channel(0x10u, 0u, address_of(base->f0));
+                    element_channel(0x0Cu, 1u, address_of(base->f4));
+                    element_channel(0x08u, 2u, address_of(base->f8));
+                    element_channel(0x04u, 3u, address_of(base->fC));
                 }
                 gt_core_holder_destroy(game, frame.at(0x40u));
                 if (step == 4u) break;

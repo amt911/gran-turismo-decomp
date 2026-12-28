@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B6.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -223,13 +226,13 @@ void convert_field(Game &game, const TimeExtractor &state, s32 conversion) {
 
 // Reads a time from the characters between two stream iterators according to a strftime-like format (time_get with a format).
 // first / last point at the iterators, io holds the locale, err the error bits, tm the result. Returns the final first iterator.
-GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, u32 first, u32 last, u32 io, u32 err, u32 tm, u32 format)) {
+GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, Ptr<Object_08C5FBAC_1> first, Ptr<Object_08C5FBAC_2> last, Ptr<Object_08C5FBAC_3> io, Ptr<u32> err, u32 tm, u32 format)) {
     Frame frame(game, 0x240u);
     TimeExtractor state{io, err, 0u, 0u, frame.at(0x28u), frame.at(0x20u), frame.at(0u)};
-    const u32 first_buffer = word(game, first);
-    const u32 first_cached = word(game, first + 4u);
-    const u32 last_buffer = word(game, last);
-    const u32 last_cached = word(game, last + 4u);
+    const u32 first_buffer = first->f0;
+    const u32 first_cached = first->f4;
+    const u32 last_buffer = last->f0;
+    const u32 last_cached = last->f4;
     put(game, frame.at(0x1F8u), self);
     put(game, state.begin, first_buffer);
     put(game, state.begin + 4u, first_cached);
@@ -238,13 +241,13 @@ GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, u32 f
     put(game, state.end + 4u, last_cached);
     put(game, state.end, last_buffer);
     const u32 id = func_08B5C2B0(game, 0x08D77478u);
-    const u32 locale = word(game, io + 0x6Cu);
-    if (id < word(game, locale + 8u)) state.facet = word(game, word(game, locale + 4u) + 4u * id);
+    const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->f6C.f0);
+    if (id < locale->f8) state.facet = locale->f4[id];
     if (state.facet == 0u) {
         func_08B5A9FC(game);  // bad_cast: does not return
         return pair(word(game, state.begin), word(game, state.begin + 4u));
     }
-    state.ctype = func_08B64C80(game, io + 0x6Cu);
+    state.ctype = func_08B64C80(game, address_of(io->f6C));
     const u32 length = gt_libc_strlen(game, word(game, frame.at(0x200u)));
     put(game, frame.at(0x204u), length);
     u32 position = 0u;
@@ -253,7 +256,7 @@ GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, u32 f
         const u32 end_character = peek_character(game, state.end);
         if ((current == end_of_input) == (end_character == end_of_input)) break;
         if (!(position < word(game, frame.at(0x204u)))) break;
-        if (word(game, err) != 0u) break;
+        if (*err != 0u) break;
         const s32 literal = s8_at(game, word(game, frame.at(0x200u)) + position);
         if (narrow_character(game, state, literal) != 0x25) {
             if (literal == peek_signed(game, state)) {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -14,7 +15,7 @@ using namespace structured;
 
 // Looks up `key` (index >= 0: 0x08ADC4E0; index < 0: 0x08ADC764, which also fills the index slot) into three frame slots and
 // passes them on to 0x08ADEBA0. On failure reports through 0x08AD83B8 if bit 0 of 0x08CDFB3C is set, and returns -2.
-GT_FUNCTION(0x08ADF54Cu, func_08ADF54C, Word, (Game &game, u32 index, u32 key, u32 flags)) {
+GT_FUNCTION(0x08ADF54Cu, func_08ADF54C, Word, (Game &game, u32 index, Ptr<u8> key, u32 flags)) {
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), index);
     u32 status;
@@ -56,11 +57,11 @@ GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priorit
 }
 
 // Releases the strings held by the words in [first, last): drops the use count of each one that is not the empty string.
-GT_FUNCTION(0x08C2FBF8u, func_08C2FBF8, Void, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08C2FBF8u, func_08C2FBF8, Void, (Game &game, Ptr<u32> first, u32 last)) {
     Frame frame(game, 0x30u);
-    for (u32 cursor = first; cursor != last;) {
-        const u32 chars = word(game, cursor);
-        cursor += 4u;
+    for (Ptr<u32> cursor = first; cursor != last;) {
+        const u32 chars = *cursor;
+        ++cursor;
         const u32 rep = chars - 0xCu;
         if (rep == 0x08D74FD0u) continue;
         if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) continue;

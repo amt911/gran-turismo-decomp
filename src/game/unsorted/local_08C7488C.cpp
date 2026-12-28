@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C7.hpp"
@@ -38,12 +39,12 @@ u32 string_from_range(Game &game, u32 first, u32 last) {
 } // namespace
 
 // Data pointer of a new string holding the characters in [first, last).
-GT_FUNCTION(0x08C7488Cu, func_08C7488C, Word, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08C7488Cu, func_08C7488C, Word, (Game &game, Ptr<u8> first, u32 last)) {
     return string_from_range(game, first, last);
 }
 
 // Data pointer of a new string holding the characters in [first, last).
-GT_FUNCTION(0x08C76750u, func_08C76750, Word, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08C76750u, func_08C76750, Word, (Game &game, Ptr<u8> first, u32 last)) {
     return string_from_range(game, first, last);
 }
 

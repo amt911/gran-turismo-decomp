@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AA19C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -17,79 +20,79 @@ namespace gt::game {
 using namespace structured;
 
 // Tail jump to the virtual slot 0x110 of the object `*a0` (a0 and a1 pass through, a2 = 1).
-GT_FUNCTION(0x08AA19C8u, func_08AA19C8, Void, (Game &game, u32 self, u32 other)) {
-    const u32 object = word(game, self);
-    const u32 method = word(game, object + 0x110u);
+GT_FUNCTION(0x08AA19C8u, func_08AA19C8, Void, (Game &game, Ptr<Object_08A71B00> self, u32 other)) {
+    const Ptr<Object_08AA19C8_object> object = self->f0;
+    const u32 method = object->f110;
     call_address(game, method, {self, other, 1u});
 }
 
 // Reads 2 bytes from the object at a0 (virtual 0x110 into a stack buffer) and stores at a1 the big-endian
 // half-word with the high byte sign extended and the result truncated to 16 bits; returns that value.
-GT_FUNCTION(0x08AA1A28u, func_08AA1A28, Void, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x08AA1A28u, func_08AA1A28, Void, (Game &game, Ptr<Object_08AA1A28> self, Ptr<u16> destination)) {
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 buffer = frame.at(0u);
-    const u32 method = word(game, word(game, self) + 0x110u);
+    const u32 method = self->f0->f110;
     call_pointer(game, method, {self, buffer, 2u});
-    put16(game, destination, 0u);
+    *destination = 0u;
     u32 value = 0u;
     for (u32 cursor = buffer; cursor != buffer + 2u; ++cursor) {
-        const u32 byte = u8_at(game, cursor);
+        const u32 byte = *Ptr<u8>{cursor};
         value = (static_cast<u32>(signed_of(value << 24) >> 24) << 8) | byte;
     }
-    put16(game, destination, value);
+    *destination = value;
 }
 
 // As 0x08AA1A28 but the high byte is shifted in unsigned; returns the 16-bit big-endian value.
-GT_FUNCTION(0x08AA1AD8u, func_08AA1AD8, Void, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x08AA1AD8u, func_08AA1AD8, Void, (Game &game, Ptr<Object_08AA1AD8> self, Ptr<u16> destination)) {
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 buffer = frame.at(0u);
-    const u32 method = word(game, word(game, self) + 0x110u);
+    const u32 method = self->f0->f110;
     call_pointer(game, method, {self, buffer, 2u});
-    put16(game, destination, 0u);
+    *destination = 0u;
     u32 value = 0u;
     for (u32 cursor = buffer; cursor != buffer + 2u; ++cursor) {
-        const u32 byte = u8_at(game, cursor);
+        const u32 byte = *Ptr<u8>{cursor};
         value = ((value << 8) & 0xFFFFu) | byte;
     }
-    put16(game, destination, value);
+    *destination = value;
 }
 
 // Reads 8 bytes from the object at a0 (virtual 0x110 into a stack buffer) and stores them at a1 as two
 // big-endian words (low, high); returns low in v0 and high in v1.
-GT_FUNCTION(0x08AA1DE8u, func_08AA1DE8, Void, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x08AA1DE8u, func_08AA1DE8, Void, (Game &game, Ptr<Object_08AA1DE8> self, Ptr<Object_08AA1DE8_1> destination)) {
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 buffer = frame.at(0u);
-    const u32 method = word(game, word(game, self) + 0x110u);
+    const u32 method = self->f0->f110;
     call_pointer(game, method, {self, buffer, 8u});
-    put(game, destination, 0u);
-    put(game, destination + 4u, 0u);
+    destination->f0 = 0u;
+    destination->f4 = 0u;
     u32 low = 0u;
     u32 high = 0u;
     for (u32 cursor = buffer; cursor != buffer + 8u; ++cursor) {
-        const u32 byte = u8_at(game, cursor);
+        const u32 byte = *Ptr<u8>{cursor};
         high = (high << 8) | (low >> 24);
         low = (low << 8) | byte;
     }
-    put(game, destination, low);
-    put(game, destination + 4u, high);
+    destination->f0 = low;
+    destination->f4 = high;
 }
 
 // Reads a string of n = 0x08A71C1C(stream) bytes into the holder *a1 (0x08B86674, made unique by 0x08B88FF8
 // when its count is not negative), then tail-jumps to the stream's virtual 0x110(stream, body, n).
-GT_FUNCTION(0x08AA1F40u, func_08AA1F40, Void, (Game &game, u32 stream, u32 text)) {
+GT_FUNCTION(0x08AA1F40u, func_08AA1F40, Void, (Game &game, Ptr<Object_08A71B00> stream, Ptr<Object_08AA1F40_1> text)) {
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     const u32 n = func_08A71C1C(game, stream);
     if (n == 0u) return;
-    func_08B86674(game, text, n, 0u);
-    u32 body = word(game, text);
-    const u32 method = word(game, word(game, stream) + 0x110u);
+    func_08B86674(game, address_of(text->f0), n, 0u);
+    u32 body = text->f0;
+    const u32 method = stream->f0->f110;
     if (signed_of(word(game, body - 4u)) >= 0) {
-        func_08B88FF8(game, text);
-        body = word(game, text);
+        func_08B88FF8(game, pointer_cast<Object_08808608>(text));
+        body = text->f0;
     }
     frame.close();
     call_address(game, method, {stream, body, n});
@@ -122,16 +125,17 @@ GT_FUNCTION(0x08AA2D10u, func_08AA2D10, Word, (Game &game, u32 self, u32 a1)) {
 // Builds a callback list in a stack record, allocates a 0x38-byte object (0x08A5BC20) into slot 4, stores it
 // into self (0x08A76AB4), frees the record, then registers 18 name/callback pairs and a final 0x08C307DC
 // entry on *self; returns self.
-GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<Object_08808608> self)) {
     struct Handler {
-        u32 name, function;
+        u32 name;
+        u32 function;
     };
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 list = frame.at(0u);
     const u32 slot = frame.at(4u);
     func_08A69B3C(game, list, 0x08CB2BCCu);
-    const u32 allocated = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> allocated = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, allocated, list);
     put(game, slot, allocated);
     func_08A76AB4(game, self, slot);
@@ -144,11 +148,11 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, u32 self)) {
         {0x08CB2C40u, 0x08AA3E4Cu}, {0x08CB2C48u, 0x08AA3EC8u},
     };
     for (const Handler &handler : handlers) {
-        const u32 target = word(game, self);
+        const Ptr<Object_08A8220C> target = self->f0[0u];
         if (target == 0u) gt_core_null_object_check(game);
-        func_08B86FB0(game, target, handler.name, handler.function);
+        func_08B86FB0(game, pointer_cast<Object_08808D54>(target), handler.name, handler.function);
     }
-    const u32 target = word(game, self);
+    const Ptr<Object_08A8220C> target = self->f0[0u];
     if (target == 0u) gt_core_null_object_check(game);
     func_08C307DC(game, target, 0x08CB2C50u, 0x08AA30A0u);
 }
@@ -156,12 +160,12 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, u32 self)) {
 // Calls virtual 0x54 of the object held by *a2 (assert 0x08CB2BB8 when null), converts its float result with
 // 0x08B663B4, wraps it in a new float object (0x08A87EEC) and assigns that to self unless it is the same slot;
 // destroys the temporary. Returns v0 of the destructor call.
-GT_FUNCTION(0x08AA3DD0u, Math_floor, Word, (Game &game, u32 self, u32, u32 holder)) {
+GT_FUNCTION(0x08AA3DD0u, Math_floor, Word, (Game &game, u32 self, u32, Ptr<Object_08AA3DD0_2> holder)) {
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 object = word(game, holder);
+    const Ptr<Object_08AA3DD0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = word(game, word(game, object) + 0x54u);
+    const u32 method = object->f0->f54;
     const float value = call_pointer(game, method, {object}).f0;
     const float converted = func_08B663B4(game, value);
     const u32 slot = frame.at(0u);
@@ -172,12 +176,12 @@ GT_FUNCTION(0x08AA3DD0u, Math_floor, Word, (Game &game, u32 self, u32, u32 holde
 
 // Tail jump to virtual 0x10C of the object held by *a0 (assert 0x08CB2EB8 when null), with a0 = object, a1 and a2
 // passed through; v0 holds the method address.
-GT_FUNCTION(0x08AA5D2Cu, func_08AA5D2C, Word, (Game &game, u32 holder, u32 first, u32 second)) {
+GT_FUNCTION(0x08AA5D2Cu, func_08AA5D2C, Word, (Game &game, Ptr<Object_08AA5D2C> holder, u32 first, u32 second)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 object = word(game, holder);
+    const Ptr<Object_08AA5D2C_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = word(game, word(game, object) + 0x10Cu);
+    const u32 method = object->f0->f10C;
     frame.close();
     return call_pointer(game, method, {object, first, second}).v0;
 }

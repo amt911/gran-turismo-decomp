@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -20,21 +21,21 @@ void release_rep(Game &game, u32 data, u32 empty_rep, u32 allocator) {
 
 } // namespace
 
-GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, u32 destination, u32 text)) {
+GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destination, Ptr<s8> text)) {
     Frame frame(game, 0x40u);
-    put(game, destination, 0u);
-    put(game, destination + 4u, 0u);
-    put(game, destination + 8u, 0u);
-    put(game, destination + 12u, 0u);
-    if (text == 0u || s8_at(game, text) == 0) {
+    *destination = 0.0f;
+    destination[1u] = 0.0f;
+    destination[2u] = 0.0f;
+    destination[3u] = 0.0f;
+    if (text == 0u || *text == 0) {
         return;
     }
     const u32 whole = frame.at(4);
     const u32 field = frame.at(8);
-    func_08B93CD8(game, whole, text, frame.at(2));
+    func_08B93CD8(game, whole, pointer_cast<u8>(text), frame.at(2));
     u32 start = 0u;
     u32 fields = 0u;
-    u32 out = destination;
+    Ptr<float> out = destination;
     u32 empty_rep;
     for (;;) {
         const u32 comma = func_08B93BCC(game, whole, 0x2Cu, start);
@@ -53,7 +54,7 @@ GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, u32 destination, u32 
         }
         const u64 number = func_08B77BF4(game, word(game, field));
         const float single = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
-        put_float(game, out, single);
+        *out = single;
         if (comma == space) {
             empty_rep = 0x08D75298u;
             release_rep(game, word(game, field), empty_rep, frame.at(1));
@@ -63,7 +64,7 @@ GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, u32 destination, u32 
         start = comma + 1u;
         release_rep(game, word(game, field), empty_rep, frame.at(1));
         ++fields;
-        out += 4u;
+        ++out;
         if (fields == 4u) break;
     }
     release_rep(game, word(game, whole), empty_rep, frame.at(0));

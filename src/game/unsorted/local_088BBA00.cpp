@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088B.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -31,42 +32,42 @@ u32 add_to_member(Game &game, u32 destination, u32 list, u32 slot, u32 field_add
 // owner: block = owner[0x24], object = owner[0x1C]. For each of block+0x58 / +0x5C above 5.0 calls the object's virtual slots
 // 0x28 / 0x2C twice (with `argument`, then with the answer), keeping the second answer when not negative. Picks one by block
 // byte 0x13 (1: slot 0x28, 2: slot 0x2C, else the first valid one, filtered by bytes 0x96 and 0x12), or -1.
-GT_FUNCTION(0x088BBA00u, func_088BBA00, Word, (Game &game, u32 argument, u32 owner)) {
-    const u32 block = word(game, owner + 0x24u);
-    const u32 object = word(game, owner + 0x1Cu);
+GT_FUNCTION(0x088BBA00u, func_088BBA00, Word, (Game &game, u32 argument, Ptr<Object_088BBA00_1> owner)) {
+    const Ptr<Object_088BB57C> block = owner->f24;
+    const Ptr<Object_088BBED4> object = owner->f1C;
     Frame frame(game, 0x20u);
     s32 first = -1;
-    if (5.0f < float_at(game, block + 0x58u)) {
+    if (5.0f < block->f58) {
         first = signed_of(call_virtual(game, object, 0x28u, {object, argument}).v0);
         const s32 again = signed_of(call_virtual(game, object, 0x28u, {object, static_cast<u32>(first)}).v0);
         if (again >= 0) first = again;
     }
     s32 second = -1;
-    if (5.0f < float_at(game, block + 0x5Cu)) {
+    if (5.0f < block->f5C) {
         second = signed_of(call_virtual(game, object, 0x2Cu, {object, argument}).v0);
         const s32 again = signed_of(call_virtual(game, object, 0x2Cu, {object, static_cast<u32>(second)}).v0);
         if (again >= 0) second = again;
     }
-    const u32 kind = u8_at(game, block + 0x13u);
+    const u32 kind = block->f13;
     if (kind == 1u) {
         if (first >= 0) return static_cast<u32>(first);
     } else {
         if (kind == 2u && second >= 0) return static_cast<u32>(second);
-        if (first >= 0 && s8_at(game, block + 0x96u) != 3 && u8_at(game, block + 0x12u) != 2u) return static_cast<u32>(first);
+        if (first >= 0 && block->f96 != 3 && block->f12 != 2u) return static_cast<u32>(first);
     }
     if (second < 0) return static_cast<u32>(-1);
-    if (s8_at(game, block + 0x96u) == 4) return static_cast<u32>(-1);
-    if (u8_at(game, block + 0x12u) != 1u) return static_cast<u32>(second);
+    if (block->f96 == 4) return static_cast<u32>(-1);
+    if (block->f12 != 1u) return static_cast<u32>(second);
     return static_cast<u32>(-1);
 }
 
 // Stores in `destination` the signed byte at self+0x14 plus the result of virtual slot 0x34 of the first object in `list`.
-GT_FUNCTION(0x08A9631Cu, func_08A9631C, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08A9631Cu, func_08A9631C, Word, (Game &game, Ptr<Object_08A9631C> self, u32 destination, u32, u32 list)) {
     return add_to_member(game, destination, list, 0x34u, self + 0x14u, true);
 }
 
 // Stores in `destination` the unsigned byte at self+0x14 plus the result of virtual slot 0x44 of the first object in `list`.
-GT_FUNCTION(0x08AB1C0Cu, func_08AB1C0C, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08AB1C0Cu, func_08AB1C0C, Word, (Game &game, Ptr<Object_08AB1C0C> self, u32 destination, u32, u32 list)) {
     return add_to_member(game, destination, list, 0x44u, self + 0x14u, false);
 }
 

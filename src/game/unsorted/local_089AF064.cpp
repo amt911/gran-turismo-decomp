@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
@@ -197,11 +198,11 @@ GT_FUNCTION(0x089AF1CCu, MRenderContext_flushEvent, Word, (Game &game, u32, u32 
     return build_then_call(game, a1_in, a2_given, a3_in, 0x0897876Cu);
 }
 
-GT_FUNCTION(0x08C3F648u, func_08C3F648, Void, (Game &game, u32 self, u32 position, u32 value)) {
+GT_FUNCTION(0x08C3F648u, func_08C3F648, Void, (Game &game, Ptr<Object_08C3F648> self, u32 position, Ptr<Object_08C3F648_2> value)) {
     insert_element(game, self, position, value, {4u, 0x3FFFFFFFu, 0x08CB4AACu, 0x08C3F618u, 0x08C3F588u});
 }
 
-GT_FUNCTION(0x08C47EA4u, func_08C47EA4, Void, (Game &game, u32 vector, u32 position, u32 value_pointer)) {
+GT_FUNCTION(0x08C47EA4u, func_08C47EA4, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C47EA4_1> position, Ptr<Object_08C47EA4_2> value_pointer)) {
     vector_insert(game, vector, position, value_pointer, 2u, 0x08C46FA4u, 0x08C46F94u);
 }
 

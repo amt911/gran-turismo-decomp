@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08963814 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A5.hpp"
@@ -35,27 +38,27 @@ GT_FUNCTION(0x08965698u, func_08965698, Word, (Game &game)) {
 
 // (self, arg, value): base constructor 0x089B9EA4(self, arg, value), then the vtable 0x08CC6970 at self+0 and value at
 // self+0x20; a non-zero value is retained with the weak count (tail call to 0x08A5BA08). v0 = the vtable.
-GT_FUNCTION(0x08965984u, func_08965984, Void, (Game &game, u32 self, u32 arg, u32 value)) {
+GT_FUNCTION(0x08965984u, func_08965984, Void, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value)) {
     {
         Frame frame(game, 0x10u);
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        func_089B9EA4(game, self, arg);
+        func_089B9EA4(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    put(game, self, 0x08CC6970u);
-    put(game, self + 0x20u, value);
+    self->f0 = 0x08CC6970u;
+    self->f20 = value;
     if (value != 0u) gt_core_object_retain_weak(game, value);
 }
 
 // (self, arg, value): base constructor 0x089B9EA4(self, arg, value), then the vtable 0x08CC6970 at self+0 and value at
 // self+0x20; a non-zero value is retained with the weak count (tail call to 0x08A5BA08). v0 = the vtable.
-GT_FUNCTION(0x089659E0u, func_089659E0, Word, (Game &game, u32 self, u32 arg, u32 value)) {
+GT_FUNCTION(0x089659E0u, func_089659E0, Word, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value)) {
     {
         Frame frame(game, 0x10u);
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        func_089B9EA4(game, self, arg);
+        func_089B9EA4(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    put(game, self, 0x08CC6970u);
-    put(game, self + 0x20u, value);
+    self->f0 = 0x08CC6970u;
+    self->f20 = value;
     if (value != 0u) return gt_core_object_retain_weak(game, value);
     return 0x08CC6970u;
 }
@@ -68,50 +71,50 @@ GT_FUNCTION(0x08965B78u, func_08965B78, Void, (Game &game, u32 object)) {
 
 // (object; f12 = value): clamps value below 0 to 0, f0 = the float at object+0x78 read before the store; when value differs
 // from it, stores value there and sets bits 0x00100000 / 4 in the flag words object+0xE0 / object+0xE4 (v0 = 0x00100000).
-GT_FUNCTION(0x08965C40u, func_08965C40, Void, (Game &game, u32 object, float value)) {
+GT_FUNCTION(0x08965C40u, func_08965C40, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     if (value < 0.0f) value = 0.0f;  // NaN keeps its value
-    const float old = float_at(game, object + 0x78u);
+    const float old = object->f70.f8;
     if (value == old) return;
     {
-        const u32 low = word(game, object + 0xE0u) | 0x00100000u;
-        const u32 high = word(game, object + 0xE4u) | 4u;
-        put_float(game, object + 0x78u, value);
-        put(game, object + 0xE4u, high);
-        put(game, object + 0xE0u, low);
+        const u32 low = object->fE0 | 0x00100000u;
+        const Ptr<Object_0896B0E4_result> high = object->fE4 | 4u;
+        object->f70.f8 = value;
+        object->fE4 = high;
+        object->fE0 = low;
     }
 }
 
 // (object; f12 = value): clamps value below 0 to 0, f0 = the float at object+0x7C read before the store; when value differs
 // from it, stores value there and sets bits 0x00100000 / 4 in the flag words object+0xE0 / object+0xE4 (v0 = 0x00100000).
-GT_FUNCTION(0x08965C90u, func_08965C90, Void, (Game &game, u32 object, float value)) {
+GT_FUNCTION(0x08965C90u, func_08965C90, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     if (value < 0.0f) value = 0.0f;  // NaN keeps its value
-    const float old = float_at(game, object + 0x7Cu);
+    const float old = object->f70.fC;
     if (value == old) return;
     {
-        const u32 low = word(game, object + 0xE0u) | 0x00100000u;
-        const u32 high = word(game, object + 0xE4u) | 4u;
-        put_float(game, object + 0x7Cu, value);
-        put(game, object + 0xE4u, high);
-        put(game, object + 0xE0u, low);
+        const u32 low = object->fE0 | 0x00100000u;
+        const Ptr<Object_0896B0E4_result> high = object->fE4 | 4u;
+        object->f70.fC = value;
+        object->fE4 = high;
+        object->fE0 = low;
     }
 }
 
 // (object, value): replaces the low four bits of the flag word at object+0xE0 by ((value & 0xFF) | (old & 0xE)) & 0xF
 // and stores the result (v0 = the new word).
-GT_FUNCTION(0x08965DDCu, func_08965DDC, Word, (Game &game, u32 object, u32 value)) {
-    const u32 old = word(game, object + 0xE0u);
+GT_FUNCTION(0x08965DDCu, func_08965DDC, Word, (Game &game, Ptr<Object_08808D54> object, u32 value)) {
+    const u32 old = object->fE0;
     const u32 merged = (value & 0xFFu) | (old & 0xEu);
     const u32 result = with_bit_field(old, merged, 0u, 4u);
-    put(game, object + 0xE0u, result);
+    object->fE0 = result;
     return result;
 }
 
 // (object, on): sets bit 1 of the flag word at object+0xE0 to on != 0, keeping bits 0, 2 and 3; returns the new low four bits.
-GT_FUNCTION(0x0896601Cu, func_0896601C, Void, (Game &game, u32 object, u32 on)) {
-    const u32 flags = word(game, object + 0xE0u);
+GT_FUNCTION(0x0896601Cu, func_0896601C, Void, (Game &game, Ptr<Object_08808D54> object, u32 on)) {
+    const u32 flags = object->fE0;
     const u32 low = ((on & 0xFFu) != 0u ? 2u : 0u) | (flags & 0xDu);
     const u32 updated = with_bit_field(flags, low, 0u, 4u);
-    put(game, object + 0xE0u, updated);
+    object->fE0 = updated;
 }
 
 } // namespace gt::game

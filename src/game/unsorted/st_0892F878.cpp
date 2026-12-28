@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0892F878 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0892.hpp"
+#include "gt/types/0893.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/game/typed.hpp"
@@ -30,21 +32,21 @@ using namespace structured;
 using namespace st_0892F878;
 
 // The 64-bit value at +8 of entry `index` (16 bytes each) of the table at object+0x10.
-GT_FUNCTION(0x0892F878u, func_0892F878, DoubleWord, (Game &game, u32 a0, u32 a1)) {
-    const u32 table = word(game, a0 + 0x10u);
-    const u32 entry = table + a1 * 16u;
-    return pair(word(game, entry + 8u), word(game, entry + 0xCu));
+GT_FUNCTION(0x0892F878u, func_0892F878, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> a0, u32 a1)) {
+    const Ptr<Object_0892F868_target> table = a0->f10;
+    const Ptr<Object_0892F878_entry> entry = address_of(table->f0[a1]);
+    return pair(entry->f8, entry->fC);
 }
 
 // The word at +0x10 of entry `index` (16 bytes each) of the table at object+0x10.
-GT_FUNCTION(0x0892F890u, func_0892F890, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 table = word(game, a0 + 0x10u);
-    return word(game, table + a1 * 16u + 0x10u);
+GT_FUNCTION(0x0892F890u, func_0892F890, Word, (Game &game, Ptr<Object_0892C4B8_1> a0, u32 a1)) {
+    const Ptr<Object_0892F868_target> table = a0->f10;
+    return table->f10[a1].f0;
 }
 
 // A field of the record of the entry that 0x0892F95C finds for (a0, kind = a1, a2); the kind picks the field.
 // -1 when there is no entry or record, or the kind has no field.
-GT_FUNCTION(0x0892FDA0u, func_0892FDA0, Word, (Game &game, u32 object, u32 kind, u32 value)) {
+GT_FUNCTION(0x0892FDA0u, func_0892FDA0, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32 kind, u32 value)) {
     Frame frame(game, 0xB0u);
     const u64 entry = func_0892F95C(game, object, kind, value);
     if ((static_cast<u32>(entry) == 0xFFFFFFFFu && static_cast<u32>(entry >> 32) == 0xFFFFFFFFu) || kind >= 0x20u) {
@@ -107,7 +109,7 @@ GT_FUNCTION(0x0892FDA0u, func_0892FDA0, Word, (Game &game, u32 object, u32 kind,
 }
 
 // The 64-bit result of 0x08930140(object), or that of 0x08930110(object) when the first is -1.
-GT_FUNCTION(0x08930170u, func_08930170, DoubleWord, (Game &game, u32 object)) {
+GT_FUNCTION(0x08930170u, func_08930170, DoubleWord, (Game &game, Ptr<Object_08838DA8_1> object)) {
     {
         Frame frame(game, 0x10u);
         const u64 found = func_08930140(game, object);
@@ -124,7 +126,7 @@ GT_FUNCTION(0x08930DD8u, SpecDB_get_car_sell_price, Word, (Game &game, u32 a0, u
 }
 
 // 1 when 0x08938CB4 accepts the value of the 64-bit entry of object a0 together with a1, else 0 (also for entry -1).
-GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, u32 object, u32 second)) {
+GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, Ptr<Object_08930F8C> object, Ptr<Object_0880D054_2> second)) {
     Frame frame(game, 0x10u);
     const u64 entry = func_08931900(game, object);
     if (static_cast<u32>(entry) == 0xFFFFFFFFu && static_cast<u32>(entry >> 32) == 0xFFFFFFFFu) {
@@ -137,21 +139,21 @@ GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, u32 object, u32 secon
 }
 
 // Ten times the byte at +0x89 of the record at object+4.
-GT_FUNCTION(0x089318C4u, func_089318C4, Word, (Game &game, u32 a0)) {
-    const u32 record = word(game, a0 + 4u);
-    return u8_at(game, record + 0x89u) * 10u;
+GT_FUNCTION(0x089318C4u, func_089318C4, Word, (Game &game, Ptr<Object_089318C4> a0)) {
+    const Ptr<Object_089318C4_record> record = a0->f4;
+    return record->f89 * 10u;
 }
 
 // Ten times the byte at +0x5E of the record at object+4.
-GT_FUNCTION(0x089318DCu, func_089318DC, Word, (Game &game, u32 a0)) {
-    const u32 record = word(game, a0 + 4u);
-    return u8_at(game, record + 0x5Eu) * 10u;
+GT_FUNCTION(0x089318DCu, func_089318DC, Word, (Game &game, Ptr<Object_089318DC> a0)) {
+    const Ptr<Object_089318DC_record> record = a0->f4;
+    return record->f5E * 10u;
 }
 
 // The 64-bit value at +8 of the record at object+4.
-GT_FUNCTION(0x08931900u, func_08931900, DoubleWord, (Game &game, u32 a0)) {
-    const u32 record = word(game, a0 + 4u);
-    return pair(word(game, record + 8u), word(game, record + 0xCu));
+GT_FUNCTION(0x08931900u, func_08931900, DoubleWord, (Game &game, Ptr<Object_08930F8C> a0)) {
+    const Ptr<Object_08931900_record> record = a0->f4;
+    return pair(record->f8, record->fC);
 }
 
 } // namespace gt::game

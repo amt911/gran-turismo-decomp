@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AB57E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A8.hpp"
@@ -21,15 +22,15 @@ using namespace structured;
 
 // (destination, -, mode, object): copies the text carried by the holder in mode 0 (through the 0x1C field) or, in mode 1,
 // stores the result of the object's virtual +0x3C (word at object+0) into the holder's +0x1C; any other mode returns 1.
-GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 a1, u32 mode, u32 object)) {
+GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08AB57E4_3> object)) {
     Frame frame(game, 0x20u);
     if (mode == 0u) {
         const u32 source = frame.at(4u);
         const u32 text = frame.at(8u);
         func_08AB57A4(game, source, a1);
-        const u32 held = word(game, source);
+        const Ptr<Object_08AB57E4_held> held = word(game, source);
         if (held == 0u) gt_core_null_object_check(game);
-        const u32 value = word(game, held + 0x1Cu);
+        const u32 value = held->f1C;
         adhoc_new_integer_object(game, text, value);
         if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
         gt_core_holder_destroy(game, text);
@@ -37,12 +38,12 @@ GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 
     }
     if (mode != 1u) return 1u;
     func_08AB57A4(game, frame.at(0u), a1);
-    const u32 held = word(game, frame.at(0u));
+    const Ptr<Object_08AB57E4_held_v2> held = word(game, frame.at(0u));
     if (held == 0u) gt_core_null_object_check(game);
-    const u32 inner = word(game, object);
+    const u32 inner = object->f0;
     if (inner == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, inner, 0x3Cu, {inner}).v0;
-    put(game, held + 0x1Cu, result);
+    held->f1C = result;
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
@@ -74,22 +75,22 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
 
 // (self): 0x08B93CD8(self, a1, frame) runs, self+8 is cleared, 0x08BAFF30(self) runs unless the count at word(self)-4 is
 // negative; self+4 takes the (reloaded) word at self and 0x08AB836C(self) ends it (v0 = its answer).
-GT_FUNCTION(0x08AB85F0u, func_08AB85F0, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08AB85F0u, func_08AB85F0, Void, (Game &game, Ptr<Object_08AB85F0> self, u32 a1)) {
     Frame frame(game, 0x20u);
-    func_08B93CD8(game, self, a1, frame.at(0u));
-    u32 head = word(game, self);
-    put(game, self + 8u, 0u);
+    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), a1, frame.at(0u));
+    u32 head = self->f0;
+    self->f8 = 0u;
     const s32 count = s32_at(game, head - 4u);
     if (count >= 0) {
-        func_08BAFF30(game, self);
-        head = word(game, self);
+        func_08BAFF30(game, pointer_cast<Object_08BAFF30>(self));
+        head = self->f0;
     }
-    put(game, self + 4u, head);
-    func_08AB836C(game, self);
+    self->f4 = head;
+    func_08AB836C(game, pointer_cast<Object_08AB836C>(self));
 }
 
 // (a0, a1): 0x08AD3C38(a0) gives a value that is handed to the tail-called 0x08AD3CB0(value, a1).
-GT_FUNCTION(0x08ABA410u, func_08ABA410, Word, (Game &game, u32 a0, u32 argument_1)) {
+GT_FUNCTION(0x08ABA410u, func_08ABA410, Word, (Game &game, Ptr<u8> a0, u32 argument_1)) {
     u32 value;
     {
         Frame frame(game, 0x10u);
@@ -101,12 +102,12 @@ GT_FUNCTION(0x08ABA410u, func_08ABA410, Word, (Game &game, u32 a0, u32 argument_
 // (self, record, value, flag; f12/f13 = floats): when word(record+4) is zero, 0x08AD3BA4(value, f12, f13) gives a value
 // that is tail-called into 0x08ABADE0(self, value, flag & 0xFF, f12, f13); otherwise v0 = 0.
 GT_FUNCTION(0x08ABAF40u, func_08ABAF40, Word,
-            (Game &game, u32 self, u32 record, u32 value, u32 a3, float first_float, float second_float)) {
-    u32 answer = 0u;
+            (Game &game, Ptr<Object_08ABA43C> self, Ptr<Object_08ABAF40_1> record, Ptr<u8> value, u32 a3, float first_float, float second_float)) {
+    Ptr<Object_08ABADE0_1> answer = 0u;
     const u32 flag = a3 & 0xFFu;
     {
         Frame frame(game, 0x20u);
-        if (word(game, record + 4u) != 0u) {
+        if (record->f4 != 0u) {
             return 0u;
         }
         answer = func_08AD3BA4(game, value);
@@ -118,16 +119,16 @@ GT_FUNCTION(0x08ABAF40u, func_08ABAF40, Word,
 // negative index is taken modulo the count (unsigned), the element's +0x14 word goes through 0x08AD3B5C and the result
 // is tail-called into 0x08ABADE0(self, converted, flags & 0xFF, index). Returns 0 when the table, count or index is bad.
 GT_FUNCTION(0x08ABAFCCu, func_08ABAFCC, Word,
-            (Game &game, u32 self, u32 argument_1, u32 argument_2, u32 index, u32 a4, float first_float, float second_float)) {
-    u32 answer = 0u;
+            (Game &game, Ptr<Object_08ABA43C> self, u32 argument_1, Ptr<u8> argument_2, u32 index, u32 a4, float first_float, float second_float)) {
+    Ptr<Object_08ABADE0_1> answer = 0u;
     const u32 flags = a4 & 0xFFu;
     {
         Frame frame(game, 0x30u);
-        const u32 found = func_08AD3C5C(game, argument_2);
+        const Ptr<Object_08ABAFCC_found> found = func_08AD3C5C(game, argument_2);
         if (found == 0u) {
             return 0u;
         }
-        const u32 count = word(game, found + 0x10u);
+        const u32 count = found->f10;
         if (count == 0u) {
             return 0u;
         }
@@ -140,7 +141,7 @@ GT_FUNCTION(0x08ABAFCCu, func_08ABAFCC, Word,
         if (position >= count) {
             return 0u;
         }
-        const u32 inner = word(game, found + 0x14u + position * 4u);
+        const u32 inner = found->f14[position];
         answer = func_08AD3B5C(game, inner);
     }
     return func_08ABADE0(game, self, answer, flags, first_float, second_float);

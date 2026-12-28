@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0896E380 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/game/typed.hpp"
@@ -12,7 +13,7 @@ using namespace structured;
 
 // (self, amount): for a positive amount calls 0x0898D8A0(self, amount), for a negative one 0x0898D854(self, -amount);
 // v0 is 0 when amount is zero. Both callees receive the amount in a1.
-GT_FUNCTION(0x0898D8D4u, func_0898D8D4, Word, (Game &game, u32 self, u32 amount)) {
+GT_FUNCTION(0x0898D8D4u, func_0898D8D4, Word, (Game &game, Ptr<Object_0898D854> self, u32 amount)) {
     Frame frame(game, 0x10u);
     if (amount == 0u) {
         return 0u;

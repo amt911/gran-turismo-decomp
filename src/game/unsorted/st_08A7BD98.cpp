@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A7BD98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -54,7 +55,7 @@ GT_FUNCTION(0x08A7C194u, func_08A7C194, Word, (Game &game, u32 first, u32 second
     func_08A9DD14(game, outer);
     put(game, frame.at(0u), first);
     func_08A7C0E0(game, inner, frame.at(0u));
-    const u32 object = word(game, outer);
+    const Ptr<Object_08A9BED4> object = word(game, outer);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = func_08A9D890(game, object, second, inner);
     gt_core_holder_destroy(game, inner);
@@ -97,11 +98,11 @@ GT_FUNCTION(0x08A80F78u, func_08A80F78, Word, (Game &game)) {
 }
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A816C4 and destroys it.
-GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 a1, u32 mode, u32 extra)) {
+GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A816C4_1> extra)) {
     Frame frame(game, 0x20u);
     if (mode != 1u) return 1u;
     func_08A810F4(game, frame.at(0u), a1);
-    const u32 object = word(game, frame.at(0u));
+    const Ptr<Object_08A816C4> object = word(game, frame.at(0u));
     if (object == 0u) gt_core_null_object_check(game);
     func_08A816C4(game, object, extra);
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -112,7 +113,7 @@ GT_FUNCTION(0x08A81E4Cu, adhoc_init_27E3E4_insert, Word, (Game &game, u32, u32 a
     Frame frame(game, 0x20u);
     if (mode != 1u) return 1u;
     func_08A810F4(game, frame.at(0u), a1);
-    const u32 object = word(game, frame.at(0u));
+    const Ptr<Object_08A80F84> object = word(game, frame.at(0u));
     if (object == 0u) gt_core_null_object_check(game);
     func_08A81C60(game, object, extra);
     return gt_core_holder_destroy(game, frame.at(0u));

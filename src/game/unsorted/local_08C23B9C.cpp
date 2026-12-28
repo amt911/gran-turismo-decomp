@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08C2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -37,24 +40,24 @@ void assign_records(Game &game, u32 list, u32 begin, u32 end, u32 destination) {
 
 // Builds a new 0x34-byte node from the object's member at +8, copies the two record lists of it (at +0x24 and +0x18) into the
 // target's arrays, and registers a derived 0x1C-byte holder with the target.
-GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> self, Ptr<Object_08A61584> target)) {
     Frame frame(game, 0x50u);
-    const u32 owner = word(game, self + 8u);
+    const Ptr<Object_08A5D7F0_1> owner = self->f8.f0[0u];
     if (owner == 0u) gt_core_null_object_check(game);
-    const u32 node = func_08A5BC20(game, 0x34u, 4u);
+    const Ptr<Object_08A907CC> node = func_08A5BC20(game, 0x34u, 4u);
     func_08A90D6C(game, node, owner);
     put(game, frame.at(0xCu), node);
     func_08A90470(game, frame.at(0x1Cu), frame.at(0xCu));
     u32 holder = word(game, frame.at(0x1Cu));
     if (holder == 0u) gt_core_null_object_check(game);
     u32 list = holder + 0x24u;
-    u32 destination = func_08A6159C(game, target, record_count(word(game, holder + 0x24u), word(game, list + 4u)));
-    assign_records(game, list, word(game, holder + 0x24u), word(game, list + 4u), destination);
+    Ptr<u32> destination = func_08A6159C(game, target, record_count(Ptr<Object_08C23B9C_holder>(holder)->f24.f0, Ptr<Object_08C23B9C_list>(list)->f4));
+    assign_records(game, list, Ptr<Object_08C23B9C_holder>(holder)->f24.f0, Ptr<Object_08C23B9C_list>(list)->f4, destination);
     holder = word(game, frame.at(0x1Cu));
     if (holder == 0u) gt_core_null_object_check(game);
     list = holder + 0x18u;
-    destination = func_08A6159C(game, target, record_count(word(game, holder + 0x18u), word(game, list + 4u)));
-    assign_records(game, list, word(game, holder + 0x18u), word(game, list + 4u), destination);
+    destination = func_08A6159C(game, target, record_count(Ptr<Object_08C23B9C_holder_v2>(holder)->f18.f0, Ptr<Object_08C23B9C_list_v2>(list)->f4));
+    assign_records(game, list, Ptr<Object_08C23B9C_holder_v2>(holder)->f18.f0, Ptr<Object_08C23B9C_list_v2>(list)->f4, destination);
     const u32 total = func_08A61624(game, target);
     holder = word(game, frame.at(0x1Cu));
     if (holder == 0u) gt_core_null_object_check(game);
@@ -63,7 +66,7 @@ GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, u32 self, u32 target)
     func_08A76AA0(game, frame.at(0x10u));
     func_08A6972C(game, frame.at(0u), frame.at(0x14u));
     func_08A74A4C(game, frame.at(4u), frame.at(0u), frame.at(0x1Cu));
-    const u32 object = func_08A5BC20(game, 0x1Cu, 4u);
+    const Ptr<Object_08A80468> object = func_08A5BC20(game, 0x1Cu, 4u);
     func_08A80550(game, object, frame.at(0x10u), frame.at(4u));
     put(game, frame.at(8u), object);
     func_08A76AB4(game, frame.at(0x18u), frame.at(8u));

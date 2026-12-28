@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088D.hpp"
+#include "gt/types/088E.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
@@ -33,35 +36,35 @@ void copy_block(Runtime &rt, u32 source, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x088EFA1Cu, func_088EFA1C, Word, (Game &game, u32 self, u32, u32 block)) {
+GT_FUNCTION(0x088EFA1Cu, func_088EFA1C, Word, (Game &game, Ptr<Object_088DB5CC_1> self, u32, u32 block)) {
     constexpr u32 kDefaultBlock = 0x08CDD650u;
     constexpr u32 kRecordFunctor = 0x088F12E0u;
     constexpr u32 kPairFunctor = 0x088F0F08u;
     Frame frame(game, 0x40u);
-    put8(game, self + 0xC8u, 8u);
-    put8(game, self + 0xC9u, 0u);
-    put8(game, self + 0xCAu, 0u);
+    self->fC8 = 8u;
+    self->fC9 = 0u;
+    self->fCA = 0u;
     put8(game, self + 0xCBu, 0u);
     copy_block(game, block != 0u ? block : kDefaultBlock, self + 0x24u);
-    const u32 state = self + 0xB6u;
-    func_088EF8B0(game, state);
-    const u32 flag = word(game, self + 0x20u);
+    const Ptr<Object_088EF814> state = address_of(self->fB6);
+    func_088EF8B0(game, address_of(state->f0));
+    const Ptr<Object_088EF814_1> flag = self->f20;
     if (flag != 0u) func_088EF814(game, state, flag);
-    put8(game, self + 0xC9u, u8_at(game, self + 0xB7u));
-    const u32 records = word(game, self + 0xCCu);
-    const u32 record_count = word(game, records + 4u);
-    const u32 record_begin = word(game, records);
+    self->fC9 = self->fB6.f1;
+    const Ptr<Object_088EFA1C_pairs> records = word(game, self + 0xCCu);
+    const u32 record_count = records->f4;
+    const Ptr<Object_088F1268> record_begin = records->f0;
     put(game, frame.at(0x10u), kRecordFunctor);
     put(game, frame.at(0x14u), 0u);
     const u64 first = func_08BB8784(game, record_begin, record_begin + record_count * 0x54u, frame.at(0x10u));
     high_word_before(game, static_cast<u32>(first >> 32));
-    const u32 pairs = word(game, self + 0xCCu);
+    const Ptr<Object_088EFA1C_pairs> pairs = word(game, self + 0xCCu);
     put(game, frame.at(0x18u), static_cast<u32>(first));
     put(game, frame.at(0x20u), static_cast<u32>(first));
     put(game, frame.at(0x1Cu), static_cast<u32>(first >> 32));
     put(game, frame.at(0x24u), static_cast<u32>(first >> 32));
-    const u32 pair_count = word(game, pairs + 0xCu);
-    const u32 pair_begin = word(game, pairs + 8u);
+    const u32 pair_count = pairs->fC;
+    const Ptr<Object_088F0EF4> pair_begin = pairs->f8;
     put(game, frame.at(0u), kPairFunctor);
     put(game, frame.at(4u), 0u);
     return static_cast<u32>(func_08BB8838(game, pair_begin, pair_begin + (pair_count << 3), frame.at(0u)));

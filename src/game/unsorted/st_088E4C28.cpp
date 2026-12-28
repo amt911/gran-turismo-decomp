@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088E4C28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088D.hpp"
+#include "gt/types/088E.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -11,40 +14,40 @@ using namespace structured;
 
 // Clears bytes +0x12 and +0x2B7 of a0 and sets word +8 to 9; when +0x1C is null and the object at +0x2E4 exists,
 // clears its byte +3 and sets its word +0x38 to 9.
-GT_FUNCTION(0x088E82ACu, func_088E82AC, Void, (Game &game, u32 self)) {
-    const u32 field_1c = word(game, self + 0x1Cu);
-    put8(game, self + 0x12u, 0u);
-    put8(game, self + 0x2B7u, 0u);
-    put(game, self + 8u, 9u);
+GT_FUNCTION(0x088E82ACu, func_088E82AC, Void, (Game &game, Ptr<Object_088E7E94> self)) {
+    const u32 field_1c = self->f1C;
+    self->f12 = 0u;
+    self->f2B7 = 0u;
+    self->f8 = 9u;
     if (field_1c != 0u) {
         return;
     }
-    const u32 mirror = word(game, self + 0x2E4u);
+    const Ptr<Object_088E82AC_mirror> mirror = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
     if (mirror == 0u) {
         return;
     }
-    put8(game, mirror + 3u, 0u);
-    const u32 mirror_again = word(game, self + 0x2E4u);
-    put(game, mirror_again + 0x38u, 9u);
+    mirror->f3 = 0u;
+    const Ptr<Object_088E82AC_mirror> mirror_again = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
+    mirror_again->f38 = 9u;
 }
 
 // Whether the 64-bit stamp (+0x2D4 high, +0x2D0 low) of the object is older than (a3 high, a2 low), for an unmarked
 // (+0x2B4), started (+0xC), unpaused (+0x11) object.
-GT_FUNCTION(0x088E88C4u, func_088E88C4, Word, (Game &game, u32 self, u32, u32 low, u32 high)) {
-    const u32 marked = u8_at(game, self + 0x2B4u);
+GT_FUNCTION(0x088E88C4u, func_088E88C4, Word, (Game &game, Ptr<Object_088E7E94> self, u32, u32 low, u32 high)) {
+    const u32 marked = self->f2B4;
     u32 result = marked ^ 1u;
     if (marked == 0u) {
-        if (word(game, self + 0xCu) == 0u) {
+        if (self->fC == 0u) {
             result = 1u;
-        } else if (u8_at(game, self + 0x11u) != 0u) {
+        } else if (self->f11 != 0u) {
             result = 0u;
         } else {
-            const u32 stamp_high = word(game, self + 0x2D4u);
+            const u32 stamp_high = self->f2D4;
             if (signed_of(stamp_high) < signed_of(high)) {
                 result = 1u;
             } else if (stamp_high != high) {
                 result = 0u;
-            } else if (word(game, self + 0x2D0u) < low) {
+            } else if (self->f2D0 < low) {
                 result = 1u;
             } else {
                 result = 0u;

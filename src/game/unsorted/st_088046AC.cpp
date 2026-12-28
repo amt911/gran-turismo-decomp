@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088046AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -48,7 +49,9 @@ using namespace st_088046AC;
 // `priority` (a1) 0xFFFF.
 GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 priority)) {
     struct Binding {
-        u32 object, name, label;
+        u32 object;
+        u32 name;
+        u32 label;
     };
     static constexpr Binding bindings[] = {
         {0x08CE1770u, 0x08C97760u, 0x08C97768u}, {0x08CE1748u, 0x08C97760u, 0x08C97774u},
@@ -74,7 +77,7 @@ GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 p
             Frame frame(game, 0x10u);
             for (u32 index = 0u; index < kCount; ++index) {
                 const Binding &binding = bindings[index];
-                const u32 value = binding.object + 0x18u;
+                const Ptr<Object_08B1D4DC> value = binding.object + 0x18u;
                 if (binding.name == 0u) func_08B1D4DC(game, value, 2u);
                 else func_08B1D5B0(game, value, binding.name);
                 // The last one is bound by the tail call.
@@ -103,12 +106,12 @@ GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
     gt_core_holder_reset(game, kItemHolder, word(game, temporary));
     gt_core_holder_destroy(game, temporary);
     const s32 count = signed_of(func_08B36278(game));
-    const u32 list = func_08B36284(game);
+    const Ptr<u32> list = func_08B36284(game);
     const u32 string = frame.at(0x4u);
     for (s32 index = 0; index < count; ++index) {
-        const u32 item = word(game, kItemHolder);
+        const Ptr<Object_08A9C650> item = word(game, kItemHolder);
         if (item == 0u) gt_core_null_object_check(game);
-        func_08B85EB8(game, string, word(game, list + static_cast<u32>(index) * 4u), frame.at(0x1u));
+        func_08B85EB8(game, string, list[index], frame.at(0x1u));
         func_08A9C650(game, item, string);
         const u32 text = word(game, string);
         const u32 header = text - 0xCu;
@@ -121,28 +124,28 @@ GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
 
 // (out, text, count, holder): adds the amount of the holder's object (virtual +0x3C) to the counter of the record for
 // `text`, capped at 100, updates its level and stores the counter as an integer object in `out`. Nothing if count <= 0.
-GT_FUNCTION(0x08806408u, adhoc_init_0021D8_addPoint, Void, (Game &game, u32 out, u32 text, s32 count, u32 holder)) {
+GT_FUNCTION(0x08806408u, adhoc_init_0021D8_addPoint, Void, (Game &game, u32 out, u32 text, s32 count, Ptr<Object_08806408_3> holder)) {
     Frame frame(game, 0x30u);
     if (count <= 0) return;
-    const u32 source = word(game, holder);
+    const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 amount = call_virtual(game, source, 0x3Cu, {source}).v0;
-    const u32 record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
-    const u32 level = word(game, record);
-    u32 counter = word(game, record + 4u);
+    const Ptr<Object_08806408_record> record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
+    const u32 level = record->f0;
+    u32 counter = record->f4;
     if (level != 0u) {
         counter += amount;
-        put(game, record + 4u, counter);
+        record->f4 = counter;
         if (signed_of(counter) >= 100) {
             counter = 100u;
-            put(game, record + 4u, counter);
-            put(game, record, 0u);
+            record->f4 = counter;
+            record->f0 = 0u;
         } else if (signed_of(counter) >= 60) {
-            put(game, record, 1u);
+            record->f0 = 1u;
         } else if (signed_of(counter) >= 30) {
-            put(game, record, 2u);
+            record->f0 = 2u;
         } else if (signed_of(counter) >= 15) {
-            put(game, record, 3u);
+            record->f0 = 3u;
         }
     }
     const u32 integer = frame.at(0x0u);
@@ -153,21 +156,21 @@ GT_FUNCTION(0x08806408u, adhoc_init_0021D8_addPoint, Void, (Game &game, u32 out,
 
 // (out, text, count, pair): with count >= 2, offers the values of the two objects in `pair` (virtual +0x3C) as new minima
 // of the record for `text`; `out` receives what changed: 3 the first minimum, 1 only the second, 0 nothing.
-GT_FUNCTION(0x08806730u, adhoc_init_0032F8_setResult, Void, (Game &game, u32 out, u32 text, s32 count, u32 pair)) {
+GT_FUNCTION(0x08806730u, adhoc_init_0032F8_setResult, Void, (Game &game, u32 out, u32 text, s32 count, Ptr<Object_08806730_3> pair)) {
     Frame frame(game, 0x30u);
     if (count < 2) return;
-    const u32 first = word(game, pair);
+    const u32 first = pair->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const s32 value = signed_of(call_virtual(game, first, 0x3Cu, {first}).v0);
-    const u32 second = word(game, pair + 4u);
+    const u32 second = pair->f4;
     if (second == 0u) gt_core_null_object_check(game);
     const s32 rank = signed_of(call_virtual(game, second, 0x3Cu, {second}).v0);
-    const u32 record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
-    const s32 best = s32_at(game, record);
+    const Ptr<Object_08806730_record> record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
+    const s32 best = signed_of(record->f0);
     const bool new_value = best < 0 || (value >= 0 && value < best);
-    if (new_value) put(game, record, static_cast<u32>(value));
-    const bool new_rank = rank < s32_at(game, record + 4u);
-    if (new_rank) put(game, record + 4u, static_cast<u32>(rank));
+    if (new_value) record->f0 = static_cast<u32>(value);
+    const bool new_rank = rank < signed_of(record->f4);
+    if (new_rank) record->f4 = static_cast<u32>(rank);
     u32 changes = new_value ? 3u : 0u;
     if (new_rank) changes |= 1u;
     const u32 integer = frame.at(0x0u);

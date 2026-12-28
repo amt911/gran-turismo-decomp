@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0887B768 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/0887.hpp"
+#include "gt/types/0888.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
@@ -38,17 +43,17 @@ using namespace st_0887B768_r2119;
 // Reserves the first free slot (below the pool's count at +0xC) of the pool at a0 for the argument a1, builds its handle
 // through 0x088A26E0, marks the bit, bumps the pool's +0x24 counter and notifies the pool's virtuals (0x24, 0x30) and 0x088A1854.
 // Returns the slot index, or -1 when the pool is full or the handle failed.
-GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, u32 pool, u32 source)) {
+GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, Ptr<Object_0887AA74> pool, Ptr<Object_08838DA8_1> source)) {
     Frame frame(game, 0x40u);
     const s32 count = s32_at(game, pool + 0xCu);
     if (count <= 0) {
         return 0xFFFFFFFFu;
     }
-    const u32 bitmap = pool + 0x28u;
+    const Ptr<u32> bitmap = address_of(pool->f28[0u]);
     u32 slot = 0u;
     for (;;) {
         if (slot == 0x18u) break;
-        if ((word(game, bitmap + static_cast<u32>(slot >> 5) * 4u) & (1u << (slot & 31u))) == 0u) break;
+        if ((bitmap[slot >> 5] & (1u << (slot & 31u))) == 0u) break;
         slot += 1u;
         if (slot == static_cast<u32>(count)) {
             return 0xFFFFFFFFu;
@@ -61,16 +66,16 @@ GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, u32 pool, u32 source)
     put8(game, frame.at(8u), 0u);
     put8(game, frame.at(9u), 1u);
     put(game, frame.at(4u), scratch);
-    const u32 handle = func_088A26E0(game, word(game, pool), slot, frame.at(0u));
+    const Ptr<Object_088A3710> handle = func_088A26E0(game, word(game, pool), slot, frame.at(0u));
     const u32 record = pool + slot * 0x38u;
-    put(game, record + 0x60u, handle);
+    pool->f60[slot].f0 = handle;
     func_088A7548(game, scratch);
-    if (word(game, record + 0x60u) == 0u) {
+    if (pool->f60[slot].f0 == 0u) {
         return 0xFFFFFFFFu;
     }
     if (slot < 0x18u) {
-        const u32 cell = bitmap + static_cast<u32>(slot >> 5) * 4u;
-        put(game, cell, word(game, cell) | (1u << (slot & 31u)));
+        const Ptr<u32> cell = address_of(bitmap[slot >> 5]);
+        *cell |= (1u << (slot & 31u));
     }
     const u32 counter = word(game, pool + 0x24u);
     put(game, pool + 0x24u, with_bit_field(counter, (counter << 2 >> 2) + 1u, 0u, 30u));
@@ -81,9 +86,9 @@ GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, u32 pool, u32 source)
     put(game, frame.at(0xCu), word(game, 0x08C89824u));
     put(game, frame.at(0x10u), word(game, 0x08C89824u + 4u));
     put(game, frame.at(0x14u), word(game, 0x08C89824u + 8u));
-    const u32 owner = word(game, pool);
+    const Ptr<Object_08891080_2> owner = word(game, pool);
     call_virtual(game, owner, 0x24u, {owner, slot, word(game, frame.at(0u)), owner, word(game, frame.at(4u)), word(game, frame.at(8u)), word(game, frame.at(0x14u))});
-    const u32 reloaded = word(game, pool);
+    const Ptr<Object_08891080_2> reloaded = word(game, pool);
     call_virtual(game, reloaded, 0x30u, {reloaded, slot, frame.at(0u), scratch, 0u, 0u, 0u, word(game, pool + 8u)});
     func_088A1854(game, word(game, pool), slot, frame.at(0u), float_at(game, frame.at(0x10u)));
     return slot;
@@ -92,7 +97,7 @@ GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, u32 pool, u32 source)
 // self = manager, key, ids = u16 id list, count, mode, flag: when 0x088D4C50(word(self+4)+4) is zero, activates the listed
 // objects (flag picks the second virtual slot); then for each id (stopping after the first report) resolves a code through
 // 0x088D6204 and the 0x0889410C limits and posts a 0x0D record through 0x088936A4(word(self+0x18)).
-GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, u32 self, u32 key, u32 ids, u32 given_count, u32 a4, u32 a5)) {
+GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, Ptr<u16> ids, u32 given_count, u32 a4, u32 a5)) {
     u32 result = 0u;
     const u32 given_mode = a4 & 0xFFu;
     const u32 flag = a5 & 0xFFu;
@@ -100,14 +105,14 @@ GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, u32 self, u32 key, u3
     put(game, frame.at(0xA0u), key);
     put(game, frame.at(0xA4u), given_count);
     put(game, frame.at(0xA8u), given_mode);
-    const u32 checked = RaceParameter_endless(game, word(game, self + 4u) + 4u);
+    const u32 checked = RaceParameter_endless(game, address_of(self->f4->f4[0u]));
     const s32 count = s32_at(game, frame.at(0xA4u));
     if (count <= 0) return static_cast<u32>(count);
     if (checked == 0u) {
-        u32 cursor = ids;
+        Ptr<u16> cursor = ids;
         s32 i = 0;
         do {
-            const u32 object = func_088DA588(game, word(game, self + 4u), u16_at(game, cursor));
+            const u32 object = func_088DA588(game, self->f4, *cursor);
             if (object != 0u) {
                 call_virtual(game, object, 0x1Cu, {object, 1u});
                 if (flag != 0u) {
@@ -117,46 +122,46 @@ GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, u32 self, u32 key, u3
                 }
             }
             ++i;
-            cursor += 2u;
+            ++cursor;
         } while (i != s32_at(game, frame.at(0xA4u)));
     }
-    u32 cursor = ids;
+    Ptr<u16> cursor = ids;
     s32 done = 0;
     for (;;) {
-        const u32 id = u16_at(game, cursor);
-        const u32 first_entry = func_088DA788(game, word(game, self + 4u), id);
-        const u32 entry = func_088DA1C8(game, word(game, self + 4u), id);
+        const u32 id = *cursor;
+        const Ptr<Object_0888C750_first_entry> first_entry = func_088DA788(game, self->f4, id);
+        const u32 entry = func_088DA1C8(game, self->f4, id);
         const u32 resolved = RaceParameter_finish_type(game, word(game, frame.at(0xA0u)));
         u32 code = entry;
         bool report = false;
         u32 report_flag = 0u;
         if (resolved == 0u) {
-            if (func_088DB2C8(game, word(game, self + 4u), id) != 0u) {
+            if (func_088DB2C8(game, self->f4, id) != 0u) {
                 report = true;
                 code = 0xFFFFFFFFu;
                 report_flag = 0u;
                 if (word(game, frame.at(0xA8u)) == 0u) {
-                    code = func_088DA1C8(game, word(game, self + 4u), id);
-                    const u32 limits = func_0889410C(game, word(game, self + 0xCu));
-                    const u32 kind = word(game, limits);
+                    code = func_088DA1C8(game, self->f4, id);
+                    const Ptr<Object_0888C750_limits> limits = func_0889410C(game, self->fC);
+                    const u32 kind = limits->f0;
                     report_flag = 1u;
                     if (kind == 1u) {
-                        const u32 bound = word(game, first_entry + 0x74u);
-                        if (!(word(game, limits + 4u) < bound)) code = 0x23u;
-                        else if (!(word(game, limits + 8u) < bound)) code = 0x24u;
-                        else if (!(word(game, limits + 0xCu) < bound)) code = 0x25u;
+                        const u32 bound = first_entry->f74;
+                        if (!(limits->f4 < bound)) code = 0x23u;
+                        else if (!(limits->f8 < bound)) code = 0x24u;
+                        else if (!(limits->fC < bound)) code = 0x25u;
                     } else if (kind == 2u) {
-                        const s32 bound = static_cast<s32>(func_088DA1C8(game, word(game, self + 4u), id)) + 1;
-                        if (!(static_cast<s32>(word(game, limits + 4u)) < bound)) code = 0x23u;
-                        else if (!(static_cast<s32>(word(game, limits + 8u)) < bound)) code = 0x24u;
-                        else if (!(static_cast<s32>(word(game, limits + 0xCu)) < bound)) code = 0x25u;
+                        const s32 bound = static_cast<s32>(func_088DA1C8(game, self->f4, id)) + 1;
+                        if (!(static_cast<s32>(limits->f4) < bound)) code = 0x23u;
+                        else if (!(static_cast<s32>(limits->f8) < bound)) code = 0x24u;
+                        else if (!(static_cast<s32>(limits->fC) < bound)) code = 0x25u;
                     } else if (kind == 4u) {
                         s32 bound = 0;
-                        const u32 source = word(game, word(game, self + 4u) + 0x628u);
+                        const Ptr<Object_088CEA34> source = pointer_cast<Object_088CEA34>(self->f4->f5E8.f28.f18);
                         if (source != 0u) bound = static_cast<s32>(func_088CEF68(game, source));
-                        if (!(bound < static_cast<s32>(word(game, limits + 4u)))) code = 0x23u;
-                        else if (!(bound < static_cast<s32>(word(game, limits + 8u)))) code = 0x24u;
-                        else if (!(bound < static_cast<s32>(word(game, limits + 0xCu)))) code = 0x25u;
+                        if (!(bound < static_cast<s32>(limits->f4))) code = 0x23u;
+                        else if (!(bound < static_cast<s32>(limits->f8))) code = 0x24u;
+                        else if (!(bound < static_cast<s32>(limits->fC))) code = 0x25u;
                     }
                 }
             }
@@ -166,16 +171,16 @@ GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, u32 self, u32 key, u3
             report_flag = 0u;
             if (word(game, frame.at(0xA8u)) == 0u) {
                 report_flag = 1u;
-                code = func_088DA1C8(game, word(game, self + 4u), id);
+                code = func_088DA1C8(game, self->f4, id);
             }
         }
         if (report) {
-            func_08917AB0(game, word(game, self + 8u));
-            const u32 owner = word(game, self + 4u);
+            func_08917AB0(game, self->f8);
+            const Ptr<Object_08865F04_2> owner = self->f4;
             const u32 value = RaceParameter_time_to_finish(game, word(game, frame.at(0xA0u)));
             func_088D6FD4(game, owner, value, report_flag, code);
         }
-        const u32 manager = word(game, self + 4u);
+        const Ptr<Object_08865F04_2> manager = self->f4;
         put(game, frame.at(0u), 0xDu);
         ++done;
         put(game, frame.at(0xCu), code);
@@ -184,9 +189,9 @@ GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, u32 self, u32 key, u3
         put8(game, frame.at(0x10u), mode);
         const u32 status = func_088DB2C8(game, manager, id);
         put8(game, frame.at(0x11u), status);
-        result = func_088936A4(game, word(game, self + 0x18u), frame.at(0u));
+        result = func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
         if (s32_at(game, frame.at(0xA4u)) == done || report) return result;
-        cursor += 2u;
+        ++cursor;
     }
 }
 

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089C5148 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/08A4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -30,29 +34,29 @@ using namespace structured;
 using namespace st_089C5148;
 
 // Returns the element count of the vector at object+0x160+0xC*index, where index is the word at object+0x178.
-GT_FUNCTION(0x089CDFC4u, func_089CDFC4, Word, (Game &game, u32 object)) {
-    const u32 index = word(game, object + 0x178u);
-    const u32 vector = object + index * 0xCu + 0x160u;
-    const u32 begin = word(game, vector);
-    const u32 end = word(game, vector + 4u);
+GT_FUNCTION(0x089CDFC4u, func_089CDFC4, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+    const u32 index = object->fF0.f88;
+    const Ptr<Object_089CDFC4_vector> vector = object + index * 0xCu + 0x160u;
+    const u32 begin = vector->f0;
+    const u32 end = vector->f4;
     return static_cast<u32>(signed_of(end - begin) >> 2);
 }
 
 // (owner, value): pushes value into the vector at owner + 0x14. A full vector (end == limit) goes to 0x08C1ABE0(list, end, value);
 // otherwise 0x08A40C24 builds the element at a non-null end and the end advances by 4.
-GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, u32 owner, u32 value)) {
-    const u32 list = owner + 0x14u;
+GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> owner, Ptr<Object_08808608> value)) {
+    const Ptr<Object_08C1ABE0> list = address_of(owner->f14);
     u32 end;
     {
         Frame frame(game, 0x10u);
-        end = word(game, list + 4u);
-        const u32 limit = word(game, list + 8u);
+        end = list->f4;
+        const u32 limit = list->f8;
         if (end != limit) {
             if (end != 0u) {
                 func_08A40C24(game, end, value);
-                end = word(game, list + 4u);
+                end = list->f4;
             }
-            put(game, list + 4u, end + 4u);
+            list->f4 = end + 4u;
             return;
         }
     }
@@ -67,7 +71,7 @@ GT_FUNCTION(0x08A41414u, func_08A41414, Word, (Game &game, u32, u32 source, u32 
     const u32 second_holder = frame.at(0u);
     func_08A40E90(game, first_holder, other);
     func_08A40CF8(game, second_holder, source);
-    const u32 object = word(game, second_holder);
+    const Ptr<Object_08A413B0> object = word(game, second_holder);
     if (object == 0u) gt_core_null_object_check(game);
     func_08A413B0(game, object, first_holder);
     gt_core_holder_destroy(game, second_holder);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0884DEA0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08A5.hpp"
@@ -14,7 +15,7 @@ using namespace structured;
 
 // Looks up an object through a temporary holder; a positive count stores the value of source's object (virtual +0x3C) at
 // +0x88 of it, otherwise the value stored there is copied as a new integer object into the holder `out`.
-GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32 out, u32 a1, s32 count, u32 source)) {
+GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0884DEA0_3> source)) {
     Frame frame(game, 0x30u);
     const u32 found = frame.at(4u);
     func_0884D660(game, found, a1);
@@ -23,16 +24,16 @@ GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32
     const u32 converted = func_0884D3D8(game, holder);
     gt_core_holder_destroy(game, found);
     if (count > 0) {
-        const u32 target = func_08896FB0(game, converted);
-        const u32 object = word(game, source);
+        const Ptr<Object_0884DEA0_target> target = func_08896FB0(game, converted);
+        const u32 object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
-        put(game, target + 0x88u, value);
+        target->f88 = value;
         return value;
     }
-    const u32 target = func_08896FB0(game, converted);
+    const Ptr<Object_0884DEA0_target_v2> target = func_08896FB0(game, converted);
     const u32 integer = frame.at(0u);
-    adhoc_new_integer_object(game, integer, word(game, target + 0x88u));
+    adhoc_new_integer_object(game, integer, target->f88);
     if (out != integer) gt_core_holder_reset(game, out, word(game, integer));
     return gt_core_holder_destroy(game, integer);
 }

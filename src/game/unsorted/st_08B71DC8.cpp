@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B71DC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -73,57 +75,57 @@ GT_FUNCTION(0x08B71DC8u, func_08B71DC8, Word, (Game &game, u32 low, u32 high)) {
 
 // Unpacks the float at `source` into `out`: +0 class (0 NaN with bit 20 set, 1 NaN without it, 2 zero, 3 finite,
 // 4 infinity), +4 sign, +8 unbiased exponent, +0xC mantissa (denormals are normalised).
-GT_FUNCTION(0x08B71F2Cu, func_08B71F2C, Void, (Game &game, u32 source, u32 out)) {
-    const u32 bits = word(game, source);
-    put(game, out + 4u, bits >> 31);
+GT_FUNCTION(0x08B71F2Cu, func_08B71F2C, Void, (Game &game, Ptr<Object_08B71F2C> source, Ptr<Object_08B71F2C_1> out)) {
+    const u32 bits = source->f0;
+    out->f4 = bits >> 31;
     const u32 exponent_field = bit_field(bits, 23u, 8u);
     const u32 fraction = with_bit_field(bits, 0u, 23u, 9u);
     if (exponent_field == 0u) {
         if (fraction == 0u) {
-            put(game, out, 2u);
+            out->f0 = 2u;
             return;
         }
         u32 mantissa = fraction << 7;
         s32 exponent = -126;
-        put(game, out + 8u, static_cast<u32>(exponent));
-        put(game, out, 3u);
+        out->f8 = static_cast<u32>(exponent);
+        out->f0 = 3u;
         if (0x3FFFFFFFu < mantissa) {
         } else {
             do {
                 mantissa <<= 1;
                 --exponent;
             } while (!(0x3FFFFFFFu < mantissa));
-            put(game, out + 8u, static_cast<u32>(exponent));
+            out->f8 = static_cast<u32>(exponent);
         }
-        put(game, out + 0xCu, mantissa);
+        out->fC = mantissa;
         return;
     }
     if (exponent_field != 0xFFu) {
-        put(game, out + 0xCu, fraction << 7 | 0x40000000u);
-        put(game, out + 8u, exponent_field - 127u);
-        put(game, out, 3u);
+        out->fC = fraction << 7 | 0x40000000u;
+        out->f8 = exponent_field - 127u;
+        out->f0 = 3u;
         return;
     }
     if (fraction == 0u) {
-        put(game, out, 4u);
+        out->f0 = 4u;
         return;
     }
     const u32 quiet = fraction & 0x00100000u;
     if (quiet == 0u) {
-        put(game, out, 1u);
+        out->f0 = 1u;
     } else {
-        put(game, out, 0u);
+        out->f0 = 0u;
     }
-    put(game, out + 0xCu, fraction);
+    out->fC = fraction;
 }
 
 // Compares the keys that 0x08B75DA0 reads from two entries (`left` + 8, `right` + 8) under the sequence selected by
 // bits 3-10 of self+0x10: 1 when the right key is below the left one, -1 when above, 0 when equal.
-GT_FUNCTION(0x08B760A8u, func_08B760A8, Word, (Game &game, u32 self, u32 left, u32 right)) {
+GT_FUNCTION(0x08B760A8u, func_08B760A8, Word, (Game &game, Ptr<Object_08B760A8> self, Ptr<Object_08B760A8_1> left, Ptr<Object_08B760A8_2> right)) {
     Frame frame(game, 0x30u);
-    const u32 column = func_08B75EDC(game, bit_field(word(game, self + 0x10u), 3u, 8u), self);
-    func_08B75DA0(game, bit_field(word(game, self + 0x10u), 3u, 8u), column, left + 8u, frame.at(0u));
-    func_08B75DA0(game, bit_field(word(game, self + 0x10u), 3u, 8u), column, right + 8u, frame.at(4u));
+    const u32 column = func_08B75EDC(game, bit_field(self->f10, 3u, 8u), self);
+    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(left->f8), frame.at(0u));
+    func_08B75DA0(game, bit_field(self->f10, 3u, 8u), column, address_of(right->f8), frame.at(4u));
     const u32 left_key = word(game, frame.at(0u));
     const u32 right_key = word(game, frame.at(4u));
     if (right_key < left_key) {
@@ -168,13 +170,13 @@ GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, 
 GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
     Frame frame(game, 0x20u);
     u32 interrupts = call_address(game, 0x08C7A888u, {value}).v0;
-    const u32 record = func_08B79E68(game);
-    u32 block = word(game, record + 0x148u);
+    const Ptr<Object_08B77B1C_record> record = func_08B79E68(game);
+    Ptr<Object_08B77B1C_block> block = record->f148;
     if (block == 0u) {
-        block = record + 0x14Cu;
-        put(game, record + 0x148u, block);
+        block = address_of(record->f14C);
+        record->f148 = block;
     }
-    u32 count = word(game, block + 4u);
+    u32 count = block->f4;
     if (signed_of(count) >= 0x20) {
         call_address(game, 0x08C7A8A8u, {interrupts});
         block = gt_libc_malloc_r(game, record, 0x10Cu);
@@ -182,68 +184,68 @@ GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
             return 0xFFFFFFFFu;
         }
         interrupts = call_address(game, 0x08C7A888u, {}).v0;
-        const u32 head = word(game, record + 0x148u);
-        put(game, block + 4u, 0u);
-        put(game, block, head);
-        put(game, block + 0x108u, 0u);
-        put(game, record + 0x148u, block);
+        const Ptr<Object_08B77B1C_block> head = record->f148;
+        block->f4 = 0u;
+        block->f0 = head;
+        block->f108 = 0u;
+        record->f148 = block;
         count = 0u;
     }
-    put(game, block + count * 4u + 8u, value);
-    put(game, block + 4u, count + 1u);
+    block->f8[count] = value;
+    block->f4 = count + 1u;
     call_address(game, 0x08C7A8A8u, {interrupts});
     return 0u;
 }
 
 // Makes a record for `object`: 0x08B785BC(object, name, &flags) gives its index and 0x08B784B0 the record, which gets
 // the index (bit 8 when flag 8 is set), `id` and four method pointers. Returns the record or 0.
-GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, u32 object, u32 id, u32 name)) {
+GT_FUNCTION(0x08B77F84u, func_08B77F84, Word, (Game &game, Ptr<u32> object, u32 id, Ptr<Object_08B77F84_2> name)) {
     Frame frame(game, 0x20u);
     const u32 index = func_08B785BC(game, object, name, frame.at(0u));
     if (index == 0u) {
         return 0u;
     }
-    const u32 record = func_08B784B0(game, object);
+    const Ptr<Object_08B6197C_1> record = func_08B784B0(game, object);
     if (record == 0u) {
         return 0u;
     }
     const u32 type = static_cast<u32>(static_cast<s32>(static_cast<s16>(index)));
-    put16(game, record + 0xCu, type);
-    if ((word(game, frame.at(0u)) & 8u) != 0u) put16(game, record + 0xCu, type | 0x100u);
-    put(game, record + 0x20u, 0x08B7B6F0u);
-    put(game, record + 0x24u, 0x08B7B780u);
-    put16(game, record + 0xEu, id);
-    put(game, record + 0x28u, 0x08B7B804u);
-    put(game, record + 0x2Cu, 0x08B7B898u);
-    put(game, record + 0x1Cu, record);
+    record->fC = type;
+    if ((word(game, frame.at(0u)) & 8u) != 0u) record->fC = type | 0x100u;
+    record->f20 = 0x08B7B6F0u;
+    record->f24 = 0x08B7B780u;
+    record->fE = id;
+    record->f28 = 0x08B7B804u;
+    record->f2C = 0x08B7B898u;
+    record->f1C = record;
     return record;
 }
 
 // Opens an entry of `object`: flags from 0x08B785BC, an entry from 0x08B784B0, a handle from 0x08B7A2C8 (mode 0x1B6);
 // flag 0x100 also runs 0x08B789A4. Returns the entry, or 0 when any step fails.
-GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, u32 object, u32 path, u32 name)) {
+GT_FUNCTION(0x08B7865Cu, func_08B7865C, Word, (Game &game, Ptr<Object_08B7865C> object, u32 path, Ptr<Object_08B77F84_2> name)) {
     Frame frame(game, 0x30u);
-    const u32 flags = func_08B785BC(game, object, name, frame.at(0u));
+    const u32 flags = func_08B785BC(game, address_of(object->f0), name, frame.at(0u));
     if (flags == 0u) {
         return 0u;
     }
-    const u32 entry = func_08B784B0(game, object);
+    const Ptr<Object_08B6197C_1> entry = func_08B784B0(game, address_of(object->f0));
     if (entry == 0u) {
         return 0u;
     }
     const u32 handle = func_08B7A2C8(game, object, path, word(game, frame.at(0u)), 0x1B6u);
     if (signed_of(handle) < 0) {
-        put16(game, entry + 0xCu, 0u);
+        entry->fC = 0u;
         return 0u;
     }
-    put16(game, entry + 0xEu, handle);
-    put(game, entry + 0x20u, 0x08B7B6F0u);
-    put(game, entry + 0x24u, 0x08B7B780u);
-    put(game, entry + 0x28u, 0x08B7B804u);
-    put(game, entry + 0x2Cu, 0x08B7B898u);
-    put16(game, entry + 0xCu, flags);
-    put(game, entry + 0x1Cu, entry);
-    if ((flags & 0x100u) != 0u) func_08B789A4(game, object, entry, 0u, 2u);
+    entry->fE = handle;
+    entry->f20 = 0x08B7B6F0u;
+    entry->f24 = 0x08B7B780u;
+    entry->f28 = 0x08B7B804u;
+    entry->f2C = 0x08B7B898u;
+    entry->fC = flags;
+    entry->f1C = entry;
+    if ((flags & 0x100u) != 0u) func_08B789A4(game, address_of(object->f0), entry, 0u, 2u);
     return entry;
 }
 

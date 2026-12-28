@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/0887.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
@@ -15,35 +18,35 @@ using namespace structured;
 
 // Constructor of `self`: a new 0x368-byte block for `owner` at +4 (24 + 48 entries of 12 bytes) and, at +8, the address of a lazily
 // initialised static.
-GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, u32 self, u32 owner)) {
+GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> self, Ptr<Object_08854CAC> owner)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CBFE88u);
+    self->f0 = 0x08CBFE88u;
 
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x368u));
-    put(game, block, owner);
+    const Ptr<Object_0887C2BC> block = static_cast<u32>(func_08B62344(game, 0x368u));
+    block->f0 = owner;
     u32 entry = block + 4u;
-    for (u32 i = 0u; i < 24u; ++i, entry += 0xCu) func_08AC26A4(game, entry + 8u, 0u);
+    for (u32 i = 0u; i < 24u; ++i, entry += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot>(entry)->f8), 0u);
     entry = block + 0x124u;
-    for (u32 i = 0u; i < 48u; ++i, entry += 0xCu) func_08AC26A4(game, entry + 8u, 0u);
-    put16(game, block + 0x364u, 0u);
-    put16(game, block + 0x366u, 0u);
-    put(game, self + 4u, block);
+    for (u32 i = 0u; i < 48u; ++i, entry += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot_v2>(entry)->f8), 0u);
+    block->f364 = 0u;
+    block->f366 = 0u;
+    self->f4 = block;
 
-    const u32 guard = 0x08D753F8u;
-    const u32 instance = 0x08D75400u;
-    if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        put(game, instance, 0x08CBFED8u);
-        func_08B64494(game, guard);
+    const Ptr<s8> guard = 0x08D753F8u;
+    const Ptr<u32> instance = 0x08D75400u;
+    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        *instance = 0x08CBFED8u;
+        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
-    put(game, self + 8u, instance);
+    self->f8 = instance;
 }
 
 // object = a0: when word +0x640 is set runs 0x088DBF0C, 0x088DBE80 and 0x088DBC40 on it; then one of the byte flags at
 // +0x20 / +0x22 / +0x23 (or word +0x30 == 2 with byte +0x1F) picks a handler, else loops over 0x088D636C(object+4) into
 // 0x088DD144(object, index, value, 0, 0); every path runs 0x088E06E8(object) and tail-calls 0x088DF63C(object).
-GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     Frame frame(game, 0x10u);
-    if (word(game, object + 0x640u) != 0u) {
+    if (object->f5E8.f28.f2C.f4 != 0u) {
         func_088DBF0C(game, object);
         func_088DBE80(game, object);
         func_088DBC40(game, object);
@@ -72,7 +75,7 @@ GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, u32 object)) {
     for (u32 index = 0u;; ++index) {
         const s32 count = static_cast<s32>(func_088D9F80(game, object));
         if (!(static_cast<s32>(index) < count)) break;
-        const u32 value = func_088D636C(game, object + 4u, index);
+        const u32 value = func_088D636C(game, address_of(object->f4[0u]), index);
         func_088DD144(game, object, index, value, 0u, 0u);
     }
     finish();
@@ -80,7 +83,7 @@ GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, u32 object)) {
 
 // The 64-bit entry of object `object` whose rank equals `key` and whose value equals `value`. (0, 0x1F) when key is
 // 0x1F; (-1, -1) when there is none, giving up at the first rank above key.
-GT_FUNCTION(0x0892F95Cu, func_0892F95C, DoubleWord, (Game &game, u32 object, u32 key, u32 value)) {
+GT_FUNCTION(0x0892F95Cu, func_0892F95C, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> object, u32 key, u32 value)) {
     Frame frame(game, 0x30u);
     if (key == 0x1Fu) return pair(0u, 0x1Fu);
     const s32 count = static_cast<s32>(func_0892F868(game, object));

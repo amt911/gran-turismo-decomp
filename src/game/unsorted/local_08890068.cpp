@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0888.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B2.hpp"
@@ -47,13 +52,13 @@ u32 relocate_word(Runtime &rt, u32 address, u32 delta) {
 // pointers inside each of the (+0xD8) records of 0x20 bytes (+4, +8, +0xC and +0x14, the table of (+0x10) entries of 0x10 bytes
 // whose words +0 and +4 are relocated too), the word +8 of each of the (+0xE8) entries of 0x20 bytes at +0xEC and of each of the
 // (+0xF0) entries of 0x10 bytes at +0xF4; +4 becomes the header's own address. The counts are compared as signed values. v0 = 1.
-GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, u32 a0)) {
-    const u32 header = word(game, a0);
-    const u32 delta = header - __builtin_bswap32(word(game, header + 4u));
+GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, Ptr<Object_0888F53C> a0)) {
+    const Ptr<Object_0888F53C_1> header = a0->f0;
+    const u32 delta = header - __builtin_bswap32(header->f4);
     if (delta == 0u) {
         return 0u;
     }
-    const u32 records = relocate_word(game, header + 0xDCu, delta);
+    const Ptr<Object_08890068_record> records = relocate_word(game, header + 0xDCu, delta);
     relocate_word(game, header + 0xA0u, delta);
     relocate_word(game, header + 0xA4u, delta);
     relocate_word(game, header + 0xACu, delta);
@@ -62,25 +67,25 @@ GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, u32 a0)) {
     relocate_word(game, header + 0xCCu, delta);
     relocate_word(game, header + 0xECu, delta);
     relocate_word(game, header + 0xF4u, delta);
-    put(game, header + 4u, __builtin_bswap32(header));
-    const s32 record_count = static_cast<s32>(__builtin_bswap32(word(game, header + 0xD8u)));
+    header->f4 = __builtin_bswap32(header);
+    const s32 record_count = static_cast<s32>(__builtin_bswap32(header->fD8));
     for (s32 index = 0; index < record_count; ++index) {
-        const u32 record = records + static_cast<u32>(index) * 0x20u;
+        const Ptr<Object_08890068_record> record = records + static_cast<u32>(index) * 0x20u;
         const u32 entries = relocate_word(game, record + 0x14u, delta);
         relocate_word(game, record + 4u, delta);
         relocate_word(game, record + 8u, delta);
         relocate_word(game, record + 0xCu, delta);
-        for (s32 entry = 0; entry < static_cast<s32>(__builtin_bswap32(word(game, record + 0x10u))); ++entry) {
+        for (s32 entry = 0; entry < static_cast<s32>(__builtin_bswap32(record->f10)); ++entry) {
             relocate_word(game, entries + static_cast<u32>(entry) * 0x10u, delta);
             relocate_word(game, entries + static_cast<u32>(entry) * 0x10u + 4u, delta);
         }
     }
-    const u32 words = __builtin_bswap32(word(game, header + 0xECu));
-    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(word(game, header + 0xE8u))); ++index) {
+    const u32 words = __builtin_bswap32(header->fE8.f4);
+    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(header->fE8.f0)); ++index) {
         relocate_word(game, words + static_cast<u32>(index) * 0x20u + 8u, delta);
     }
-    const u32 halfwords = __builtin_bswap32(word(game, header + 0xF4u));
-    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(word(game, header + 0xF0u))); ++index) {
+    const u32 halfwords = __builtin_bswap32(header->fF0.f4);
+    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(header->fF0.f0)); ++index) {
         relocate_word(game, halfwords + static_cast<u32>(index) * 0x10u + 8u, delta);
     }
     return 1u;
@@ -88,44 +93,44 @@ GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, u32 a0)) {
 
 // 0x08963418 (a0 = out, a1 = source {id, id2}): zeroes the 4-word output, builds a reference-counted object from source[0] (a 0xA0-byte
 // allocation and its 16-byte control block, kept in out[0] / out[1]) and, when source[1] is set, a second shared pair in out[2] / out[3].
-GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> self, Ptr<Object_08963418_1> source)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     Frame frame(game, 0x40u);
-    const u32 first_id = word(game, source);
-    const u32 second_id = word(game, source + 4u);
-    for (u32 i = 0; i < 4u; ++i) put(game, self + 4u * i, 0u);
+    const u32 first_id = source->f0;
+    const u32 second_id = source->f4;
+    for (u32 i = 0; i < 4u; ++i) self->f0[i] = 0u;
     if (first_id != 0u) {
         const u32 text = func_08B2B4D8(game, 0x80u, first_id);
         func_08BE43E4(game, frame.at(0u), text, 0x08B35254u);
-        const u32 object = static_cast<u32>(func_08B62344(game, 0xA0u));
+        const Ptr<Object_08BE45C4> object = static_cast<u32>(func_08B62344(game, 0xA0u));
         func_08BE45C4(game, object, frame.at(0u), first_id);
         put(game, frame.at(0x18u), object);
-        const u32 block = static_cast<u32>(func_08B62344(game, 0x10u));
-        put(game, block + 4u, 1u);
-        put(game, block + 0xCu, object);
-        put(game, block, 0x08CC6928u);
-        put(game, block + 8u, 1u);
+        const Ptr<Object_08BE41B0> block = static_cast<u32>(func_08B62344(game, 0x10u));
+        block->f4 = 1u;
+        block->fC = object;
+        block->f0 = 0x08CC6928u;
+        block->f8 = 1u;
         put(game, frame.at(0x1Cu), block);
         func_08B8E380(game, frame.at(0x1Cu), object, object, 1u);
-        const u32 text_block = word(game, frame.at(4u));
+        const Ptr<Object_08963418_local_block> text_block = word(game, frame.at(4u));
         if (text_block != 0u) ref_release(game, text_block);
         answer = word(game, frame.at(0x18u));
-        const u32 new_block = word(game, frame.at(0x1Cu));
-        const u32 old_block = word(game, self + 4u);
-        put(game, self, answer);
+        const Ptr<Object_08963418_local_block> new_block = word(game, frame.at(0x1Cu));
+        const u32 old_block = self->f4.f0;
+        self->f0[0u] = answer;
         if (new_block != old_block) {
-                                        u32 slot = self + 4u;
+                                        Ptr<Object_08963418_slot> slot = address_of(self->f4);
                                         if (new_block != 0u) {
-                                                                 u32 address = new_block + 4u;
-                                                                 put(game, address, word(game, address) + 1u);
+                                                                 Ptr<Object_08963418_address> address = address_of(new_block->f4);
+                                                                 address->f0 += 1u;
                                                              }
-                                        const u32 old = word(game, slot);
+                                        const Ptr<Object_08963418_local_block> old = slot->f0;
                                         if (old != 0u) ref_release(game, old);
                                         else ;
-                                        put(game, slot, new_block);
+                                        slot->f0 = new_block;
                                     }
-        const u32 local_block = word(game, frame.at(0x1Cu));
+        const Ptr<Object_08963418_local_block> local_block = word(game, frame.at(0x1Cu));
         if (local_block != 0u) ref_release(game, local_block);
     }
     if (second_id != 0u) {
@@ -133,23 +138,23 @@ GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, u32 self, u32 source)
         func_08BE43E4(game, frame.at(8u), name, 0x08B59ADCu);
         func_08BE449C(game, frame.at(0x10u), frame.at(8u), second_id, 0u);
         answer_2 = word(game, frame.at(0x10u));
-        const u32 old_block = word(game, self + 0xCu);
-        const u32 new_block = word(game, frame.at(0x14u));
-        put(game, self + 8u, answer_2);
+        const u32 old_block = self->fC.f0;
+        const Ptr<Object_08963418_local_block> new_block = word(game, frame.at(0x14u));
+        self->f8 = answer_2;
         if (new_block != old_block) {
-                                        u32 slot = self + 0xCu;
+                                        Ptr<Object_08963418_slot_v2> slot = address_of(self->fC);
                                         if (new_block != 0u) {
-                                                                 u32 address = new_block + 4u;
-                                                                 put(game, address, word(game, address) + 1u);
+                                                                 Ptr<Object_08963418_address> address = address_of(new_block->f4);
+                                                                 address->f0 += 1u;
                                                              }
-                                        const u32 old = word(game, slot);
+                                        const Ptr<Object_08963418_local_block> old = slot->f0;
                                         if (old != 0u) ref_release(game, old);
                                         else ;
-                                        put(game, slot, new_block);
+                                        slot->f0 = new_block;
                                     }
-        const u32 local_block = word(game, frame.at(0x14u));
+        const Ptr<Object_08963418_local_block> local_block = word(game, frame.at(0x14u));
         if (local_block != 0u) ref_release(game, local_block);
-        const u32 text_block = word(game, frame.at(0xCu));
+        const Ptr<Object_08963418_local_block> text_block = word(game, frame.at(0xCu));
         if (text_block != 0u) ref_release(game, text_block);
     }
 }

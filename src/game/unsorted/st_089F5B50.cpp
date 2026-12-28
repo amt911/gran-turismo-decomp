@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089F5B50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089F.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08C0.hpp"
 #include "gt/game/typed.hpp"
@@ -51,11 +54,11 @@ GT_FUNCTION(0x089F9164u, func_089F9164, Word, (Game &game)) {
 
 // Forwards to 0x08C0CA90(self + 0xA8, array + index * 64) for the 64-byte element `index` (a1) of the array at self +
 // 0xA8; a negative index returns self in v0 without calling.
-GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, Ptr<Object_089F78A4> self, u32 index)) {
     const u32 offset = index << 6u;
     if (signed_of(index) >= 0) {
-        const u32 array = word(game, self + 0xA8u);
-        return func_08C0CA90(game, self + 0xA8u, array + offset);
+        const Ptr<Object_08BE834C> array = pointer_cast<Object_08BE834C>(self->fA8.f0);
+        return func_08C0CA90(game, address_of(self->fA8), array + offset);
     } else {
         return self;
     }
@@ -63,12 +66,12 @@ GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, u32 self, u32 index))
 
 // Picks a field of the record at a0: the word at +0x10 of its first element when it holds exactly one 32-byte element,
 // otherwise the word at +0xC.
-GT_FUNCTION(0x089FAEC0u, func_089FAEC0, Word, (Game &game, u32 a0)) {
-    const u32 first = word(game, a0);
-    const u32 end = word(game, a0 + 4u);
+GT_FUNCTION(0x089FAEC0u, func_089FAEC0, Word, (Game &game, Ptr<Object_089F9B24> a0)) {
+    const Ptr<Object_089FAEC0_first> first = a0->f0;
+    const u32 end = a0->f4;
     const s32 count = signed_of(end - first) >> 5;
-    if (count == 1) return word(game, first + 0x10u);
-    else return word(game, a0 + 0xCu);
+    if (count == 1) return first->f10;
+    else return a0->fC;
 }
 
 // Tail call to 0x089FC45C with a0 = 1 and a1 = 0xFFFF.

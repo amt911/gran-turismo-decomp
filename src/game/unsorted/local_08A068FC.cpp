@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A0.hpp"
@@ -26,7 +27,8 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
             return func_08C11A30(game, owner + 0xA8u, after ? at + 0x60u : at, at);
         }
     }
-    const u32 vec = owner + 0xA8u, temp = frame.at(0u);
+    const u32 vec = owner + 0xA8u;
+    const u32 temp = frame.at(0u);
     func_089D76A8(game, temp);
     u32 end = word(game, vec + 0x4u);
     const u32 capacity_end = word(game, vec + 0x8u);
@@ -65,7 +67,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
 
 } // namespace
 
-GT_FUNCTION(0x08A068FCu, func_08A068FC, Word, (Game &game, u32 owner, u32 index)) {
+GT_FUNCTION(0x08A068FCu, func_08A068FC, Word, (Game &game, Ptr<Object_08A04C14> owner, u32 index)) {
     return insert_record_u32(game, owner, index, true);
 }
 

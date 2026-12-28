@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
@@ -37,7 +38,7 @@ u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 ho
 
 // 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
 // build the result (int or float).
-GT_FUNCTION(0x08C1984Cu, func_08C1984C, Word, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder)) {
+GT_FUNCTION(0x08C1984Cu, func_08C1984C, Word, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3, Ptr<Object_08C1984C_4> holder)) {
     return dispatch_builder(game, destination, a1, a2, a3, holder, 0x08A23C8Cu, 0x08A87EECu, true);
 }
 

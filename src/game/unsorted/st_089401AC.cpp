@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 089401AC on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/game/typed.hpp"
@@ -29,7 +32,7 @@ GT_FUNCTION(0x089445D8u, func_089445D8, Word, (Game &game, Ptr<Car> self, u32 ki
     }
     if ((record->fB & mask) != 0u) return 0u;
     if (kind == 3u) return func_08944588(game, self) != 0u ? 1u : 0u;
-    if (kind == 2u) return record->f541 != 0 ? 1u : 0u;
+    if (kind == 2u) return record->f540[1u] != 0 ? 1u : 0u;
     return 1u;
 }
 
@@ -143,7 +146,7 @@ GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 
         if (float_of(0xBE8E38E4u) < speed && speed < float_of(0x3E8E38E4u)) {
             bool stopped = true;
             for (u32 index = 0u; index < 4u; ++index) {
-                const Ptr<Wheel> wheel = func_08955300(game, object, index);
+                const Ptr<Object_0894AA7C_wheel> wheel = func_08955300(game, object, index);
                 if (!(wheel->f70 == 0.0f)) {
                     stopped = false;
                     break;

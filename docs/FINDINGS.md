@@ -4782,3 +4782,50 @@ To find the function: link the game with half of the files from the other form's
 Rule: a class that stands for something in memory defines its copy assignment.
 
 Found: 2026-12-27 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp
+
+## A script that splits an expression by one operator must know which operators bind less
+
+The converter to structs read `self + 0x1A0u - i * 0x2Cu` as element `0x1A0 - i` of an array of 0x2C bytes: it split the term `0x1A0u - i * 0x2Cu` at
+` * ` and took all of the left side for the index. The result compiled in both forms, every field was in its place and the source looked right. The
+check of instructions only said "different", as it does for thousands of functions whose registers change. Random inputs against the original found it
+(`08BDD140`, `088A48C8`), and it had spoilt the structs of 49 sources.
+Rule: an operand ends at any operator that binds less (`_LOOSER` in `tools/types.py`), unless it is in parentheses. And a converted function whose
+instructions change is run against the original, however obvious the change looks.
+
+Found: 2026-12-27 · tools/types.py, tools/tests/test_typed_memory.py
+
+## The address of a field of nothing is a number, not an access
+
+`address_of(list->first)` with an empty list is address 0: the game works out such addresses all the time (a `std::vector` without elements) and never
+reads them. The plain form of `include/gt/memory.hpp` turns the pointer into a host address before the field is named, found no memory there and
+stopped the game at start-up (`08C3D298`). The checked form only adds numbers, so the gate, the random inputs and the unit tests saw nothing; the
+first run of `tools/both_forms.sh` over the whole game did.
+Fix: an address without memory lands in 4 GB of address space that is reserved and has no memory (`host/typed_memory.cpp`); `address_of` turns it back
+into the same number, and a read or a write there stops the program.
+
+Found: 2026-12-28 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp
+
+## In a sum of two names, the first one is not always the pointer
+
+`u8_at(game, mode + table + 0x20u)` became `mode->f20[table]`: the converter to structs took the first name for the pointer. `mode` is 1 and `table` is
+the address of a table. The sum is the same number, so the checked form, the random inputs and the gate saw nothing; the plain form follows `mode`,
+finds nothing at address 1 and stops (at the end of a race, `088BAE08`). There were 166 such sums among 5,339 of two names.
+Fix (`tools/types.py`): a first pass learns which variables are pointers (something is read through them) and which are numbers (multiplied, shifted,
+compared with small numbers, counted from zero), following them through calls; the pointer of a sum is the one that is known to be one. About 800 sums of
+which nothing says it stay plain addresses, which is right in both forms.
+Rule: what only one of the two forms can get wrong needs a run in that form. `tools/both_forms.sh` is that run.
+
+## An index of 32 bits goes around; a pointer of 64 bits does not
+
+The game reads element -1 of an array inside an object (`self + 0x13C + i * 4` with `i` = 0xFFFFFFFF, `08936544`): the sum goes around at 32 bits and
+gives the word before the array. In the plain form `self->f13C[i]` was C++'s own array, and `i` a number of 32 bits without sign: 16 GB further on. The
+route with a saved game found it; the race and the garage do not get there.
+Fix: an array inside a struct is a `Row` (`include/gt/memory.hpp`), whose index goes around like the address. For the same reason a pointer near the end
+of the memory is good even if its struct would end after it: what is there can be smaller than the struct says.
+
+## Dumps in /tmp are memory of the job that writes them
+
+Three runs of the game stopped advancing at the same picture, in both forms, with one thread at 65 % of a CPU: it looked like a hang of the game.
+`/tmp` is a tmpfs, so 5.4 GB of old dumps of `tools/both_forms.sh` counted in the memory of `gt-heavy.slice`, which was at `MemoryHigh` and slowed down
+everything in it (`memory.pressure`: 50 % of the time). With the dumps deleted the same runs went on.
+Fix: the script writes to `build-plain/`, on the disk. When a run stops advancing, read the slice's `memory.pressure` before its stack.

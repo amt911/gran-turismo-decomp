@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A5.hpp"
@@ -26,10 +29,10 @@ void release_string(Game &game, u32 pointer, u32 second) {
 
 } // namespace
 
-GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, u32 self, u32 flags, u32 tree, u32 argument_value)) {
+GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> self, u32 flags, Ptr<Object_08808D54> tree, Ptr<Object_08808608> argument_value)) {
     Frame frame(game, 0x90u);
     const u32 key = frame.at(0xCu);
-    const u32 first_item = func_08A7BDB0(game, tree);
+    const Ptr<u8> first_item = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(tree));
     func_08B88F44(game, key, argument_value);
     const u32 answer = gt_libc_strlen(game, first_item);
     func_08BEED1C(game, key, first_item, answer);
@@ -40,13 +43,13 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, u32 self, u32 flags, 
         func_089BAC3C(game, frame.at(8u), frame.at(4u));
         gt_core_holder_reset(game, holder, word(game, frame.at(8u)));
         gt_core_holder_destroy(game, frame.at(8u));
-        const u32 object = word(game, holder);
+        const Ptr<Object_089C79F0_object> object = word(game, holder);
         if (object != 0u) {
-            put(game, object + 0x60u, word(game, object + 0x60u) & ~0x10u);
+            object->f60 &= ~0x10u;
             if ((flags & 0x24u) == 4u) {
                 const u32 local = frame.at(0x30u);
                 put(game, frame.at(0x2Cu), flags);
-                const u32 member = word(game, self + 0x2Cu);
+                const Ptr<Object_0896BF44> member = self->f14.f4.f10.f4;
                 func_089BAC2C(game, local, holder);
                 func_08B88F44(game, frame.at(0x40u), key);
                 put(game, frame.at(0x44u), word(game, frame.at(0x2Cu)));
@@ -62,7 +65,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, u32 self, u32 flags, 
             } else {
                 const u32 local = frame.at(0x28u);
                 put(game, frame.at(0x24u), flags);
-                const u32 member = self + 0x14u;
+                const Ptr<Object_0896BF44> member = address_of(self->f14);
                 func_089BAC2C(game, local, holder);
                 func_08B88F44(game, frame.at(0x34u), key);
                 put(game, frame.at(0x38u), word(game, frame.at(0x24u)));
@@ -80,14 +83,14 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, u32 self, u32 flags, 
         gt_core_holder_destroy(game, holder);
     }
     func_08BEED1C(game, key, 0x08CA65F0u, 2u);
-    u32 node = word(game, tree + 0x44u);
+    Ptr<Object_089B8804> node = tree->f44;
     while (node != 0u) {
-        u32 child = word(game, node + 0xCu);
+        Ptr<Object_08808D54> child = node->fC;
         while (child != 0u) {
             func_089C79F0(game, self, flags | 8u, child, key);
-            child = word(game, child + 0x54u);
+            child = child->f54;
         }
-        node = word(game, node + 0x18u);
+        node = node->f18;
     }
     release_string(game, word(game, key), frame.at(0u));
 }

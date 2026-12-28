@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08C4.hpp"
@@ -43,11 +44,11 @@ u32 node_insert(Game &game, u32 self, u32 side, u32 other, u32 holder, u32 alloc
 
 } // namespace
 
-GT_FUNCTION(0x08B947FCu, func_08B947FC, Word, (Game &game, u32 self, u32 side, u32 other, u32 holder)) {
+GT_FUNCTION(0x08B947FCu, func_08B947FC, Word, (Game &game, Ptr<Object_08B947FC> self, u32 side, Ptr<Object_08B5F174> other, u32 holder)) {
     return node_insert(game, self, side, other, holder, 0x08B35DA0u, 0x08B36170u, 0x08B9432Cu);
 }
 
-GT_FUNCTION(0x08C4EA54u, func_08C4EA54, Word, (Game &game, u32 self, u32 side, u32 other, u32 holder)) {
+GT_FUNCTION(0x08C4EA54u, func_08C4EA54, Word, (Game &game, Ptr<Object_08B947FC> self, u32 side, Ptr<Object_08B5F174> other, Ptr<Object_08C4EA54_3> holder)) {
     return node_insert(game, self, side, other, holder, 0x08B62344u, 0x08B36170u, 0x08C7464Cu);
 }
 

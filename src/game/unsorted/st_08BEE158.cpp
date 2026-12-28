@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BEE158 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -94,22 +95,22 @@ static u32 construct_holder_150(Game &game, u32 holder, u32 text, u32 first_pair
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
-GT_FUNCTION(0x08BEE158u, func_08BEE158, Word, (Game &game, u32 object, u32 base)) {
+GT_FUNCTION(0x08BEE158u, func_08BEE158, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
     return call_member_chain_150(game, object, base);
 }
 
 // Vector erase of 0x24-byte elements: moves [a2, end of vector a0) down to a1, destroys the leftover tail and lowers the end. Returns a1.
-GT_FUNCTION(0x08BF0CD0u, func_08BF0CD0, Void, (Game &game, u32 vector, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BF0CD0u, func_08BF0CD0, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 destination, u32 source)) {
     Frame frame(game, 0x20u);
     // (end - source) / 0x24 by the inverse of 9
-    const s32 count = signed_of(static_cast<u32>(signed_of(word(game, vector + 4u) - source) >> 2) * 0x38E38E39u);
+    const s32 count = signed_of(static_cast<u32>(signed_of(vector->f4 - source) >> 2) * 0x38E38E39u);
     u32 to = destination;
     if (count > 0) {
         u32 from = source;
         for (s32 i = 0; i != count; ++i, from += 0x24u, to += 0x24u) copy_element_150(game, to, from);
     }
-    func_08BF0C8C(game, to, word(game, vector + 4u));
-    put(game, vector + 4u, word(game, vector + 4u) - ((source - destination) & ~3u));
+    func_08BF0C8C(game, to, vector->f4);
+    vector->f4 -= ((source - destination) & ~3u);
 }
 
 // Fills the 0x24-byte elements of [a0, a1) with copies of the element at a2.
@@ -129,23 +130,23 @@ GT_FUNCTION(0x08BF0F5Cu, func_08BF0F5C, Void, (Game &game, u32 a0, u32 last, u32
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
-GT_FUNCTION(0x08BF2B34u, func_08BF2B34, Word, (Game &game, u32 object, u32 base)) {
+GT_FUNCTION(0x08BF2B34u, func_08BF2B34, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
     return call_member_chain_150(game, object, base);
 }
 
 // Calls the two bound member functions of a1: the first on a2, the second on its result with a0 as argument. Returns a0.
-GT_FUNCTION(0x08BF2E78u, func_08BF2E78, Word, (Game &game, u32 output, u32 object, u32 base)) {
+GT_FUNCTION(0x08BF2E78u, func_08BF2E78, Word, (Game &game, u32 output, Ptr<Object_08BF2E78_1> object, u32 base)) {
     Frame frame(game, 0x10u);
-    const u32 delta = word(game, object + 0x18u);
-    const u32 self = base + static_cast<u32>(signed_of(delta) >> 1);
-    const u32 pointer = word(game, object + 0x14u);
+    const u32 delta = object->f18;
+    const Ptr<Object_08BF2E78_self> self = base + static_cast<u32>(signed_of(delta) >> 1);
+    const u32 pointer = object->f14;
     u32 target = pointer;
-    if ((delta & 1u) != 0u) target = word(game, word(game, self) + pointer);
+    if ((delta & 1u) != 0u) target = word(game, self->f0 + pointer);
     const u32 first = call_pointer(game, target, {self, pointer, base}).v0;
-    const u32 next_delta = word(game, object + 0x20u);
-    const u32 next_self = first + static_cast<u32>(signed_of(next_delta) >> 1);
-    u32 next_target = word(game, object + 0x1Cu);
-    if ((next_delta & 1u) != 0u) next_target = word(game, word(game, next_self) + next_target);
+    const u32 next_delta = object->f20;
+    const Ptr<Object_08BF2E78_next_self> next_self = first + static_cast<u32>(signed_of(next_delta) >> 1);
+    u32 next_target = object->f1C;
+    if ((next_delta & 1u) != 0u) next_target = word(game, next_self->f0 + next_target);
     call_pointer(game, next_target, {output, next_self});
     return output;
 }
@@ -156,37 +157,40 @@ GT_FUNCTION(0x08BF3848u, func_08BF3848, Word, (Game &game, u32 holder, u32 text,
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
-GT_FUNCTION(0x08BF428Cu, func_08BF428C, Word, (Game &game, u32 object, u32 base)) {
+GT_FUNCTION(0x08BF428Cu, func_08BF428C, Word, (Game &game, Ptr<Object_08BEE158> object, u32 base)) {
     return call_member_chain_150(game, object, base);
 }
 
 // a0 = object with two bound member functions, a2 = pointer to a word, t0 = a pair of values read by 0x08AA2A30 / 0x08AA2898.
 // Calls the first member on *a2, then the second on its result with the first value and the float.
-GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, u32 object, u32, u32 source, u32, u32 values)) {
-    u32 made, self, target, leftover;
+GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, Ptr<Object_08BF48E4> object, u32, Ptr<Object_08BF48E4_2> source, u32, u32 values)) {
+    u32 made;
+    u32 self;
+    u32 target;
+    u32 leftover;
     float amount;
     {
         Frame frame(game, 0x30u);
         made = func_08AA2A30(game, values);
         amount = func_08AA2898(game, values + 4u);
-        const u32 delta = word(game, object + 0x18u);
-        const u32 base = word(game, source);
-        const u32 pointer = word(game, object + 0x14u);
-        const u32 first_self = base + static_cast<u32>(signed_of(delta) >> 1);
+        const u32 delta = object->f18;
+        const u32 base = source->f0;
+        const u32 pointer = object->f14;
+        const Ptr<Object_08BF48E4_first_self> first_self = base + static_cast<u32>(signed_of(delta) >> 1);
         u32 first_target = pointer;
         if ((delta & 1u) != 0u) {
-            const u32 entry = word(game, first_self) + pointer;
-            first_target = word(game, entry);
+            const Ptr<Object_08BF48E4_entry> entry = first_self->f0 + pointer;
+            first_target = entry->f0;
         }
         const u32 first = call_address(game, first_target, {first_self, delta, pointer, first_target}).v0;
-        const u32 next_delta = word(game, object + 0x20u);
+        const u32 next_delta = object->f20;
         self = first + static_cast<u32>(signed_of(next_delta) >> 1);
         if ((next_delta & 1u) != 0u) {
-            const u32 offset = word(game, object + 0x1Cu);
-            leftover = word(game, self) + offset;
-            target = word(game, leftover);
+            const u32 offset = object->f1C;
+            leftover = Ptr<Object_08BF48E4_self>(self)->f0 + offset;
+            target = Ptr<Object_08BF48E4_leftover>(leftover)->f0;
         } else {
-            target = word(game, object + 0x1Cu);
+            target = object->f1C;
             leftover = 0u;
         }
     }
@@ -207,25 +211,27 @@ GT_FUNCTION(0x08BF5FE8u, func_08BF5FE8, Void, (Game &game, u32 holder, u32 text,
 
 // a0 = invoker with two bound member functions, a1 = pointer to a word, a2 = value. Calls the first on *a1, then tail calls the
 // second on that result with what 0x08B8C590 makes of the value.
-GT_FUNCTION(0x08BF6664u, func_08BF6664, Word, (Game &game, u32 invoker, u32 a1, u32 value)) {
-    u32 self, target, converted;
+GT_FUNCTION(0x08BF6664u, func_08BF6664, Word, (Game &game, Ptr<Object_08BF6664> invoker, Ptr<Object_08BF6664_1> a1, u32 value)) {
+    u32 self;
+    u32 target;
+    u32 converted;
     {
         Frame frame(game, 0x10u);
-        const u32 delta = word(game, invoker + 0x18u);
-        const u32 base = word(game, a1);
-        const u32 pointer = word(game, invoker + 0x14u);
-        const u32 first_self = base + static_cast<u32>(signed_of(delta) >> 1);
+        const u32 delta = invoker->f18;
+        const u32 base = a1->f0;
+        const u32 pointer = invoker->f14;
+        const Ptr<Object_08BF6664_first_self> first_self = base + static_cast<u32>(signed_of(delta) >> 1);
         u32 first_target = pointer;
-        if ((delta & 1u) != 0u) first_target = word(game, word(game, first_self) + pointer);
+        if ((delta & 1u) != 0u) first_target = word(game, first_self->f0 + pointer);
         const u32 first = call_pointer(game, first_target, {first_self, base, pointer, delta}).v0;
-        const u32 next_delta = word(game, invoker + 0x28u);
+        const u32 next_delta = invoker->f28;
         self = first + static_cast<u32>(signed_of(next_delta) >> 1);
         if ((next_delta & 1u) != 0u) {
-            const u32 offset = word(game, invoker + 0x24u);
-            const u32 entry = word(game, self) + offset;
-            target = word(game, entry);
+            const u32 offset = invoker->f24;
+            const Ptr<Object_08BF6664_entry> entry = Ptr<Object_08BF6664_self>(self)->f0 + offset;
+            target = entry->f0;
         } else {
-            target = word(game, invoker + 0x24u);
+            target = invoker->f24;
         }
         converted = func_08B8C590(game, value);
     }

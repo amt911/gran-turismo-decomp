@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088511E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -15,13 +16,13 @@ using namespace structured;
 
 // Builds an array (a0) from a temporary smart pointer to a fresh object (a1 is the caller's argument to 0x088547C4); fills five
 // floats in the frame with 0x088A5CC0 and each float becomes a string object (0x08A87EEC) stored in array->data[i].
-GT_FUNCTION(0x088511E0u, adhoc_init_04B808_computeQuickTunePerformance, Word, (Game &game, u32 output, u32 a1)) {
+GT_FUNCTION(0x088511E0u, adhoc_init_04B808_computeQuickTunePerformance, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> a1)) {
     Frame frame(game, 0x40u);
     const u32 temporary = frame.at(4u);
     func_088547C4(game, temporary, a1);
-    const u32 object = word(game, temporary);
+    const Ptr<Object_0881B068> object = word(game, temporary);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 converted = func_08854678(game, object);
+    const Ptr<Object_088A5CC0> converted = func_08854678(game, object);
     gt_core_holder_destroy(game, temporary);
     const u32 values = frame.at(0xCu);
     const u32 array = frame.at(8u);

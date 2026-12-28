@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -77,8 +78,8 @@ u32 reset_state(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x088ED560u, func_088ED560, Void, (Game &game, u32 self)) {
-    const u32 result = reset_state(game, self);
+GT_FUNCTION(0x088ED560u, func_088ED560, Void, (Game &game, Ptr<Object_088EB410> self)) {
+    const Ptr<Object_088E49C8_1> result = reset_state(game, self);
     func_088ECB0C(game, self, result);
 }
 

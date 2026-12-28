@@ -1,5 +1,5 @@
 // Structured rewrites of functions from 0894106C on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"

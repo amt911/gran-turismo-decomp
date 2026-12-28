@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08860500 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B3.hpp"
@@ -56,7 +59,7 @@ using namespace st_08860500;
 
 // (self, count, x, y, z, w): replaces the counted pairs at self+0x4490 by those 0x08963418 builds from (x+y, z+w), fills a local
 // vector with `count` elements of two counted pairs, sets its two extra pairs and moves it into self+0x44A0.
-GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, u32 self, u32 count, u32 block_x, u32 block_y, u32 block_z, u32 block_w)) {
+GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 block_x, u32 block_y, u32 block_z, u32 block_w)) {
     Frame frame(game, 0xC0u);
     const u32 pair = self + 0x4490u;
     if (func_089624FC(game, pair) != 0u) return;
@@ -85,7 +88,7 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, u32 self, u32 count, 
         for (u32 i = 0u; i != count; ++i) {
             const u32 element = frame.at(0x38u);
             func_08962AC0(game, element, pair, frame.at(0xCu));
-            const u32 end = word(game, frame.at(0x5Cu));
+            const Ptr<Object_08B8F81C_1> end = word(game, frame.at(0x5Cu));
             const u32 capacity_end = word(game, frame.at(0x60u));
             if (end == capacity_end) {
                 func_08B8F81C(game, elements, end, element);
@@ -120,14 +123,14 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, u32 self, u32 count, 
     release_block(game, word(game, frame.at(0x34u)));
     release_block(game, word(game, frame.at(0x2Cu)));
 
-    const u32 target = self + 0x44A0u;
+    const Ptr<Object_088D8F8C_1> target = address_of(self->f44A0);
     if (target != elements) {
-        const u32 old_begin = word(game, target);
-        const u32 old_end = word(game, target + 4u);
-        const u32 old_capacity_end = word(game, target + 8u);
-        put(game, target, 0u);
-        put(game, target + 4u, 0u);
-        put(game, target + 8u, 0u);
+        const Ptr<Object_088E884C_1> old_begin = target->f0;
+        const Ptr<Object_08B8F680> old_end = target->f4;
+        const u32 old_capacity_end = target->f8;
+        target->f0 = 0u;
+        target->f4 = 0u;
+        target->f8 = 0u;
         put(game, frame.at(0x1Cu), old_begin);
         put(game, frame.at(0x20u), old_end);
         put(game, frame.at(0x24u), old_capacity_end);

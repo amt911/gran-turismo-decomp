@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A9.hpp"
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B5.hpp"
@@ -13,10 +15,10 @@ using namespace structured;
 
 // Stores into `destination` a new bool object: the signed byte at self+0x14 is less than what virtual slot 0x34 of the first
 // object in `list` returns.
-GT_FUNCTION(0x08A968C4u, func_08A968C4, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08A968C4u, func_08A968C4, Word, (Game &game, Ptr<Object_08A968C4> self, u32 destination, u32, Ptr<Object_08A968C4_3> list)) {
     Frame frame(game, 0x20u);
-    const u32 object = word(game, list);
-    const s32 field = s8_at(game, self + 0x14u);
+    const u32 object = list->f0;
+    const s32 field = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x34u, {object}).v0;
     adhoc_new_bool_object(game, frame.at(0u), field < signed_of(value) ? 1u : 0u);
@@ -107,11 +109,11 @@ GT_FUNCTION(0x08B58874u, func_08B58874, Word, (Game &game, u32 mode)) {
 
 // Heap sort of the words at record+8 (their count at record+4); func_08B76150 sifts one entry down, `context` and `compare`
 // being passed through to it.
-GT_FUNCTION(0x08B76274u, func_08B76274, Word, (Game &game, u32 context, u32 compare, u32 record)) {
+GT_FUNCTION(0x08B76274u, func_08B76274, Word, (Game &game, Ptr<Object_08B76150> context, u32 compare, Ptr<Object_08B76274_2> record)) {
     Frame frame(game, 0x20u);
-    const u32 count = word(game, record + 4u);
+    const u32 count = record->f4;
     const u32 half = count >> 1;
-    const u32 items = record + 8u;
+    const Ptr<Object_08B76150_2> items = address_of(record->f8);
     for (s32 root = signed_of(half - 1u); root >= 0; --root) {
         func_08B76150(game, context, compare, items, static_cast<u32>(root), signed_of(count));
     }
@@ -120,10 +122,10 @@ GT_FUNCTION(0x08B76274u, func_08B76274, Word, (Game &game, u32 context, u32 comp
     if (signed_of(remaining) <= 0) return result;
     u32 last = items + remaining * 4u;
     for (u32 done = 0u; done != remaining; ++done, last -= 4u) {
-        const u32 bottom = word(game, last);
-        const u32 top = word(game, items);
-        put(game, items, bottom);
-        put(game, last, top);
+        const u32 bottom = Ptr<Object_08B76150_child_slot>(last)->f0[0u];
+        const u32 top = items->f0[0u].f0[0u];
+        items->f0[0u].f0[0u] = bottom;
+        Ptr<Object_08B76150_child_slot>(last)->f0[0u] = top;
         low_word_before(game, bottom);
         result = func_08B76150(game, context, compare, items, 0u, signed_of(remaining - done));
     }

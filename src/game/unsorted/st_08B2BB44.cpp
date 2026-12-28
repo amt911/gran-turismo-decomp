@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B2BB44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -14,13 +16,13 @@ using namespace structured;
 
 // If self+0x40 is non-zero, clears it and tail-calls 0x08B7A3BC(word(self+0x44), word(self+0x48), 8, 0x08B2B8D0);
 // returns the word that was at self+0x40.
-GT_FUNCTION(0x08B2BB44u, func_08B2BB44, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B2BB44u, func_08B2BB44, Void, (Game &game, Ptr<Object_08B2B918> self)) {
     u32 answer = 0u;
-    answer = word(game, self + 0x40u);
+    answer = self->f0.f28.f18;
     if (answer == 0u) return;
-    const u32 arg0 = word(game, self + 0x44u);
-    const u32 arg1 = word(game, self + 0x48u);
-    put(game, self + 0x40u, 0u);
+    const Ptr<Object_08B2B9BC_entries> arg0 = self->f0.f28.f1C;
+    const u32 arg1 = self->f0.f28.f20;
+    self->f0.f28.f18 = 0u;
     func_08B7A3BC(game, arg0, arg1, 8u, 0x08B2B8D0u);
 }
 
@@ -34,21 +36,21 @@ GT_FUNCTION(0x08B2F17Cu, func_08B2F17C, Word, (Game &game, u32 value, u32 flag))
 // Under the lock at self+0x8FC, takes the first free of the 15 slots at self+0x9B8 (stride 0x98; free when the words at
 // +8 and +0xC are zero), fills its header from the 6-byte record at a1 and the index+1, runs 0x08C7AF00 into a stack
 // buffer and, when non-negative, copies 0x80 bytes to the slot's data through 0x08B7C830. v0 = unlock result.
-GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, u32 self, u32 record)) {
+GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2F5D0_1> record)) {
     Frame frame(game, 0xA0u);
     const u32 lock = self + 0x8FCu;
     gt_libc_page_heap_heap_lock(game, lock);
     for (u32 index = 0u; index < 15u; ++index) {
-        const u32 slot = self + 0x9B8u + index * 0x98u;
-        if ((word(game, slot + 8u) | word(game, slot + 0xCu)) == 0u) {
-            put(game, slot + 8u, unaligned_word(game, record));
-            put8(game, slot + 0xCu, u8_at(game, record + 4u));
-            const u32 last_byte = u8_at(game, record + 5u);
-            put(game, slot + 0x10u, index + 1u);
+        const Ptr<Object_08B2FA04_slot> slot = self + 0x9B8u + index * 0x98u;
+        if ((slot->f8 | slot->fC) == 0u) {
+            slot->f8 = unaligned_word(game, record);
+            put8(game, slot + 0xCu, record->f4);
+            const u32 last_byte = record->f5;
+            slot->f10 = index + 1u;
             put8(game, slot + 0xDu, last_byte);
             const u32 status = call_address(game, 0x08C7AF00u, {record, frame.at(0u), slot, index + 1u}).v0;
             if (signed_of(status) >= 0) {
-                func_08B7C830(game, self + 0x9D0u + index * 0x98u, frame.at(0u), 0x80u);
+                func_08B7C830(game, address_of(self->f9D0[index].f0), frame.at(0u), 0x80u);
             }
             break;
         }
@@ -58,14 +60,14 @@ GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, u32 self, u32 record)
 
 // Object constructor: sets vtable 0x08CDA720 at self, clears 0x08D69160, under the lock from 0x08B35214
 // inits self+0x964C (0x08B2F1B4) and calls 0x08B35238(0), then tail-calls 0x08B28DC4(self+0x8FC).
-GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CDA720u);
+        self->f0 = 0x08CDA720u;
         put(game, 0x08D69160u, 0u);
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
-        func_08B2F1B4(game, self + 0x964Cu);
+        func_08B2F1B4(game, address_of(self->f964C));
         func_08B35238(game, 0u);
         gt_libc_page_heap_heap_unlock(game, lock);
     }
@@ -74,14 +76,14 @@ GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, u32 self)) {
 
 // Object constructor: same init as 0x08B2FF20 (vtable 0x08CDA720, clear 0x08D69160, lock, init self+0x964C and 0,
 // unlock, 0x08B28DC4(self+0x8FC)), then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CDA720u);
+        self->f0 = 0x08CDA720u;
         put(game, 0x08D69160u, 0u);
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
-        func_08B2F1B4(game, self + 0x964Cu);
+        func_08B2F1B4(game, address_of(self->f964C));
         func_08B35238(game, 0u);
         gt_libc_page_heap_heap_unlock(game, lock);
         func_08B28DC4(game, self + 0x8FCu);
@@ -92,16 +94,16 @@ GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, u32 self)) {
 // Sets up the object (a0) with the pool (a1) unless its byte +4 is already set (then returns 1). When every setup step
 // succeeds and 0x08C7AE70(pool+0x1000) is non-negative, sets the byte and returns 1; on that last failure stores
 // 0x08B2F17C's result at 0x08D69164. Any failure returns 0.
-GT_FUNCTION(0x08B30000u, func_08B30000, Word, (Game &game, u32 object, u32 pool)) {
+GT_FUNCTION(0x08B30000u, func_08B30000, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 pool)) {
     Frame frame(game, 0x20u);
-    if (u8_at(game, object + 4u) != 0u) {
+    if (object->f4 != 0u) {
         return 1u;
     }
     func_08B2F468(game, object);
     if (func_08B2ED6C(game, 1u, object + 0x1Cu, 0x80u) != 0u) {
         return 0u;
     }
-    if (func_08B31C14(game, 0x08D69170u, object + 0xA0u, 8u) == 0u) {
+    if (func_08B31C14(game, 0x08D69170u, address_of(object->fA0), 8u) == 0u) {
         return 0u;
     }
     const u32 first = func_08B2E0B0(game);
@@ -118,7 +120,7 @@ GT_FUNCTION(0x08B30000u, func_08B30000, Word, (Game &game, u32 object, u32 pool)
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, first);
-    put8(game, object + 4u, 1u);
+    object->f4 = 1u;
     return 1u;
 }
 

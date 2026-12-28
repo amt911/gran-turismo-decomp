@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08903208 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AF.hpp"
@@ -15,78 +18,78 @@ using namespace structured;
 
 // With the object's words +0x8C and +0x90 set: query the inner object at +0x20 with (value, source) and, on a hit, run 0x08901DB8 into destination.
 // Otherwise copy the two 12-byte vectors value and source to the stack and hand them to 0x08908A14(destination, object, vectors).
-GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, u32 object, u32 destination, u32 value, u32 source)) {
+GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> destination, Ptr<u8> value, Ptr<Object_088FAB04_3> source)) {
     u32 result = 0u;
     Frame frame(game, 0x50u);
-    if (word(game, object + 0x8Cu) != 0u) {
-        const u32 field_90 = word(game, object + 0x90u);
+    if (object->f8C != 0u) {
+        const Ptr<Object_0890171C_grid> field_90 = object->f90;
         if (field_90 != 0u) {
-            const u32 inner = object + 0x20u;
+            const Ptr<float> inner = address_of(object->f20);
             const u32 near_point = frame.at(0u);
             const u32 far_point = frame.at(0xCu);
-            if ((result = func_088FB728(game, inner, near_point, far_point, value, source)) != 0u) {
-                const u32 top_level = word(game, object + 0x94u) - 1u;
+            if ((result = func_088FB728(game, inner, near_point, far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->f0))) != 0u) {
+                const u32 top_level = object->f94 - 1u;
                 return func_08901DB8(game, object, destination, inner, near_point, far_point, 0u, top_level, 0u);
             }
             return result;
         }
     }
     gt_libc_memmove(game, frame.at(0x18u), value, 0xCu);
-    gt_libc_memmove(game, frame.at(0x24u), source, 0xCu);
+    gt_libc_memmove(game, frame.at(0x24u), pointer_cast<u8>(source), 0xCu);
     return func_08908A14(game, destination, object, frame.at(0x18u));
 }
 
 // Prepares a query over the inner object at self+0x20 (0x088FB8F8) and, when it succeeds, walks the tree with 0x089041C8.
 // Arguments: self, the walk's argument, and two values for the preparation. Returns the walk's result, else 0.
-GT_FUNCTION(0x08904970u, func_08904970, Word, (Game &game, u32 self, u32 query, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08904970u, func_08904970, Word, (Game &game, Ptr<Object_08903350> self, Ptr<Object_088D2D10_1> query, Ptr<u8> third, Ptr<u8> fourth)) {
     Frame frame(game, 0x40u);
-    const u32 inner = self + 0x20u;
+    const Ptr<float> inner = address_of(self->f20);
     const u32 near_point = frame.at(0u);
     const u32 far_point = frame.at(0xCu);
     u32 result = 0u;
     if (func_088FB8F8(game, inner, near_point, far_point, third, fourth) != 0u) {
-        const u32 top_level = u16_at(game, self + 0x4Cu) - 1u;
+        const u32 top_level = self->f4C - 1u;
         result = func_089041C8(game, self, query, inner, near_point, far_point, 0u, top_level, 0u);
     }
     return result;
 }
 
 // Releases the members of the object (+4..+0x18 with 0x08BD2D48, +0x50 and +0x54 with 0x08BD2C50), then hands +0x84, if set, to 0x08AF75A0.
-GT_FUNCTION(0x08905A18u, func_08905A18, Void, (Game &game, u32 object)) {
-    u32 component = 0u;
+GT_FUNCTION(0x08905A18u, func_08905A18, Void, (Game &game, Ptr<Object_08905A18> object)) {
+    Ptr<Object_0890153C> component = 0u;
     {
         Frame frame(game, 0x10u);
         for (u32 offset = 4u; offset <= 0x18u; offset += 4u) func_08BD2D48(game, word(game, object + offset));
-        func_08BD2C50(game, word(game, object + 0x50u));
-        func_08BD2C50(game, word(game, object + 0x54u));
-        component = word(game, object + 0x84u);
+        func_08BD2C50(game, object->f50);
+        func_08BD2C50(game, object->f54);
+        component = object->f84;
     }
     if (component != 0u) func_08AF75A0(game, component);
 }
 
 // With a component (word +0x84 of the block at +0x48) the work goes to 0x08AF7CB8. Otherwise 0x08AF7C8C runs for up to four slots
 // of the block at +0xA8 (count = word +0xC / word +0x10).
-GT_FUNCTION(0x08905AE4u, func_08905AE4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08905AE4u, func_08905AE4, Void, (Game &game, Ptr<Object_08905AE4> object)) {
     Frame frame(game, 0x30u);
-    const u32 holder = word(game, object + 0x48u);
-    const u32 component = word(game, holder + 0x84u);
+    const Ptr<Object_08905AE4_holder> holder = object->f48;
+    const u32 component = holder->f84;
     if (component != 0u) {
         func_08AF7CB8(game, component);
         return;
     }
-    const u32 block = word(game, object + 0xA8u);
+    const Ptr<Object_08905AE4_block> block = object->fA8;
     u32 total = 0u;
     u32 per_slot = 0u;
     if (block != 0u) {
-        per_slot = word(game, block + 0x10u);
-        total = word(game, block + 0xCu);
+        per_slot = block->f10;
+        total = block->fC;
     }
     const s32 available = quotient(signed_of(total), signed_of(per_slot));
     const u32 limit_slot = frame.at(4u);
     put(game, limit_slot, 4u);
-    const u32 smaller = available < 4 ? frame.at(0u) : limit_slot;
+    const Ptr<s32> smaller = available < 4 ? frame.at(0u) : limit_slot;
     put(game, frame.at(0u), static_cast<u32>(available));
-    const s32 slots = s32_at(game, smaller);
+    const s32 slots = *smaller;
     if (slots <= 0) {
         return;
     }
@@ -103,18 +106,18 @@ GT_FUNCTION(0x08905AE4u, func_08905AE4, Void, (Game &game, u32 object)) {
 }
 
 // Relocates an object that was moved: word +0 holds its old address; every member is told the distance moved.
-GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, Ptr<Object_08905BE0> self)) {
     u32 distance = 0u;
     {
         Frame frame(game, 0x10u);
-        const u32 old_address = word(game, self);
-        put(game, self, self);
+        const Ptr<Object_08905BE0> old_address = self->f0;
+        self->f0 = self;
         distance = self - old_address;
-        func_08BD2BD8(game, self + 4u, distance);
-        func_08BD2BD8(game, self + 8u, distance);
-        func_08BD2BD8(game, self + 0xCu, distance);
-        func_08BD2BD8(game, self + 0x10u, distance);
-        func_08BD2BD8(game, self + 0x14u, distance);
+        func_08BD2BD8(game, address_of(self->f4[0u]), distance);
+        func_08BD2BD8(game, address_of(self->f4[1u]), distance);
+        func_08BD2BD8(game, address_of(self->f4[2u]), distance);
+        func_08BD2BD8(game, address_of(self->f4[3u]), distance);
+        func_08BD2BD8(game, address_of(self->f4[4u]), distance);
         func_08BD2C68(game, self + 0x18u, distance);
         func_08BD2BF0(game, self + 0x4Cu, distance);
         func_08BD2C94(game, self + 0x64u, distance);
@@ -123,25 +126,25 @@ GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, u32 self)) {
         func_08BD2C08(game, self + 0x40u, distance);
         for (u32 offset = 0x28u; offset <= 0x3Cu; offset += 4u) func_08BD2CDC(game, self + offset, distance);
         func_08BD2D00(game, self + 0x74u, distance);
-        func_08BD2BD8(game, self + 0x78u, distance);
-        func_08BD2C20(game, self + 0x7Cu, distance);
-        func_08BD2D24(game, self + 0x80u, distance);
+        func_08BD2BD8(game, address_of(self->f4[29u]), distance);
+        func_08BD2C20(game, address_of(self->f7C), distance);
+        func_08BD2D24(game, address_of(self->f80), distance);
     }
-    func_08BD2C38(game, self + 0x84u, distance);
+    func_08BD2C38(game, address_of(self->f84), distance);
 }
 
 // Runs 0x08905E90(child, flag, value) on each of the five children at +4..+0x14.
-GT_FUNCTION(0x08905EB4u, func_08905EB4, Void, (Game &game, u32 self, u32 flag, float value)) {
+GT_FUNCTION(0x08905EB4u, func_08905EB4, Void, (Game &game, Ptr<Object_08905EB4> self, u32 flag, float value)) {
     {
         Frame frame(game, 0x20u);
         for (u32 offset = 4u; offset <= 0x10u; offset += 4u) func_08905E90(game, word(game, self + offset), flag, value);
     }
     // The original jumps here with its frame closed.
-    func_08905E90(game, word(game, self + 0x14u), flag, value);
+    func_08905E90(game, self->f14, flag, value);
 }
 
 // Applies 100.0 and then minus `value` to the object's children, each step bracketed by 0x08905FD8 / 0x08905F54.
-GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, u32 self, float value)) {
+GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
     {
         Frame frame(game, 0x20u);
         func_08905FD8(game, self, 1u);
@@ -153,19 +156,19 @@ GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, u32 self, float value
 }
 
 // For a non-null object, tail-calls 0x08AF8214 with the first word of the record at +0x68, the record and 0.
-GT_FUNCTION(0x089061D8u, func_089061D8, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x089061D8u, func_089061D8, Void, (Game &game, Ptr<Object_089061D8> object)) {
     if (object == 0u) return;
-    const u32 record = word(game, object + 0x68u);
-    func_08AF8214(game, word(game, record), record, 0u);
+    const Ptr<Object_08AF7FF8_1> record = object->f68;
+    func_08AF8214(game, record->f0, record, 0u);
 }
 
 // Index, relative to the start 0x08907D64 gives, of the last 48-byte entry (table at +0x30, float key at +0x10) whose key is not
 // above f12, by binary search over the count from 0x08907D5C; -1 if f12 is below the first entry or the count is not positive.
-GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, u32 self, u32 context, float key)) {
+GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, Ptr<Object_08907D5C> self, u32 context, float key)) {
     Frame frame(game, 0x30u);
     const u32 start = func_08907D64(game);
-    const u32 table = word(game, self + 0x30u);
-    if (key < float_at(game, table + start * 48u + 0x10u)) {
+    const Ptr<Object_08907D6C_table> table = self->f30;
+    if (key < table[start].f10) {
         return 0xFFFFFFFFu;
     }
     const s32 count = signed_of(func_08907D5C(game, self));
@@ -176,7 +179,7 @@ GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, u32 self, u32 context
     s32 end = count;
     do {
         const s32 middle = signed_of(static_cast<u32>(first) + static_cast<u32>(end)) >> 1;
-        if (key < float_at(game, table + (start + static_cast<u32>(middle)) * 48u + 0x10u)) end = middle;
+        if (key < table[start + static_cast<u32>(middle)].f10) end = middle;
         else first = middle + 1;
     } while (first < end);
     return static_cast<u32>(first - 1);
@@ -184,52 +187,52 @@ GT_FUNCTION(0x08907D6Cu, func_08907D6C, Word, (Game &game, u32 self, u32 context
 
 // Relocates a resource tagged "REP4" (word +4 holds its old address): moves its pointers and each 0x7C-byte entry (+0x20 count,
 // +0x24 array), then leaves in +0x18 the largest entry float at +8 (at least 0).
-GT_FUNCTION(0x0890815Cu, func_0890815C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x0890815Cu, func_0890815C, Void, (Game &game, Ptr<Object_0890815C> object)) {
     constexpr u32 kTag = 0x34504552u;
     Frame frame(game, 0x20u);
-    if (word(game, object) != kTag) {
+    if (object->f0 != kTag) {
         return;
     }
-    const u32 delta = object - word(game, object + 4u);
-    const u32 moved_entries = word(game, object + 0x24u) + delta;
-    u32 count = word(game, object + 0x20u);
-    put(game, object + 4u, object);
-    put(game, object + 0x24u, moved_entries);
+    const u32 delta = object - object->f4;
+    const Ptr<Object_0890815C_entries> moved_entries = object->f24 + delta;
+    u32 count = object->f20;
+    object->f4 = object;
+    object->f24 = moved_entries;
     if (count != 0u) {
         u32 offset = 0u;
         u32 index = 0u;
         do {
-            const u32 entries = word(game, object + 0x24u);
+            const Ptr<Object_0890815C_entries> entries = object->f24;
             func_08908098(game, entries + offset, delta);
-            count = word(game, object + 0x20u);
+            count = object->f20;
             ++index;
             offset += 0x7Cu;
         } while (index < count);
     }
-    const u32 field_30 = word(game, object + 0x30u) + delta;
-    const u32 field_38 = word(game, object + 0x38u) + delta;
-    const u32 field_40 = word(game, object + 0x40u) + delta;
-    put(game, object + 0x30u, field_30);
-    put(game, object + 0x38u, field_38);
-    put(game, object + 0x40u, field_40);
-    put(game, object + 0x18u, 0u);
+    const u32 field_30 = object->f30 + delta;
+    const u32 field_38 = object->f38 + delta;
+    const u32 field_40 = object->f40 + delta;
+    object->f30 = field_30;
+    object->f38 = field_38;
+    object->f40 = field_40;
+    object->f18 = 0.0f;
     if (count == 0u) {
         return;
     }
-    const u32 entries = word(game, object + 0x24u);
-    u32 entry = entries;
-    for (u32 index = 0u; index < count; ++index, entry += 0x7Cu) {
-        const float sample = float_at(game, entry + 8u);
-        if (float_at(game, object + 0x18u) < sample) put_float(game, object + 0x18u, sample);
+    const Ptr<Object_0890815C_entries> entries = object->f24;
+    Ptr<Object_0890815C_entries> entry = entries;
+    for (u32 index = 0u; index < count; ++index, ++entry) {
+        const float sample = entry->f8;
+        if (object->f18 < sample) object->f18 = sample;
     }
 }
 
 // Sets the word at +8 to the object's own address and tail-calls 0x08BD5C88(distance moved, object+0x14, word +0x10).
-GT_FUNCTION(0x08908F54u, func_08908F54, Void, (Game &game, u32 object)) {
-    const u32 old_address = word(game, object + 8u);
-    const u32 field_10 = word(game, object + 0x10u);
-    put(game, object + 8u, object);
-    func_08BD5C88(game, object - old_address, object + 0x14u, field_10);
+GT_FUNCTION(0x08908F54u, func_08908F54, Void, (Game &game, Ptr<Object_08908F54> object)) {
+    const Ptr<Object_08908F54> old_address = object->f8;
+    const u32 field_10 = object->f10;
+    object->f8 = object;
+    func_08BD5C88(game, object - old_address, address_of(object->f14), field_10);
 }
 
 } // namespace gt::game

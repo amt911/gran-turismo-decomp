@@ -1,5 +1,9 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08A9.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0893.hpp"
@@ -31,20 +35,20 @@ u32 scaled_entry(Game &game, u32 table, u32 index, u32 extra) {
 } // namespace
 
 // Tails to 0x08957930(object, a1, f12 = self[0x34]) where object = self[0xC]; without one returns 0 in v0 and 0.0 in f0.
-GT_FUNCTION(0x088A9060u, func_088A9060, Float, (Game &game, u32 self, u32 input)) {
-    const u32 object = word(game, self + 0xCu);
+GT_FUNCTION(0x088A9060u, func_088A9060, Float, (Game &game, Ptr<Object_08899D84> self, u32 input)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_08957930(game, object, input);
 }
 
 // func_088D43E4(this): func_088D43A8(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
-GT_FUNCTION(0x088D43E4u, func_088D43E4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088D43E4u, func_088D43E4, Word, (Game &game, Ptr<Object_088D43A8> self)) {
     Frame frame(game, 0x10u);
     func_088D43A8(game, self);
-    put(game, self + 0x7Cu, 0xFFFFFFFFu);
-    put(game, self + 0x84u, 0u);
-    put8(game, self + 0x80u, 0u);
-    put8(game, self + 0x81u, 0u);
+    self->f7C = 0xFFFFFFFFu;
+    self->f84 = 0u;
+    self->f80 = 0u;
+    self->f81 = 0u;
     return 0xFFFFFFFFu;
 }
 
@@ -81,24 +85,24 @@ GT_FUNCTION(0x08964254u, func_08964254, Word, (Game &game, u32 color, float alph
 }
 
 // func_08A17C48(this) -> func_08A17B28(this), after which the words at +0x4..+0x14 are cleared.
-GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, Ptr<Object_08A17C10> self, u32 value)) {
     Frame frame(game, 0x10u);
-    func_08A17B28(game, self, value);
-    put(game, self + 0x14u, 0u);
-    put(game, self + 0x4u, 0u);
-    put(game, self + 0x8u, 0u);
-    put(game, self + 0xCu, 0u);
-    put(game, self + 0x10u, 0u);
+    func_08A17B28(game, pointer_cast<Object_08A17B28>(self), value);
+    self->f14 = 0u;
+    self->f4 = 0u;
+    self->f8 = 0u;
+    self->fC = 0u;
+    self->f10 = 0u;
 }
 
 // Allocates an 8-byte-aligned pair from the arena at self+0x24, advances the arena pointer, and calls 0x08B71EC8 with
 // the pair's two words.
-GT_FUNCTION(0x08A9E1B0u, func_08A9E1B0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A9E1B0u, func_08A9E1B0, Word, (Game &game, Ptr<Object_08A9E0F4> self)) {
     Frame frame(game, 0x10u);
-    const u32 entry = (word(game, self + 0x24u) + 7u) & ~7u;
-    put(game, self + 0x24u, entry + 8u);
-    const u32 low = word(game, entry);
-    const u32 high = word(game, entry + 4u);
+    const Ptr<Object_08A9E1B0_entry> entry = (self->f24 + 7u) & ~7u;
+    self->f24 = address_of(entry->f8);
+    const u32 low = entry->f0;
+    const u32 high = entry->f4;
     return call_address(game, 0x08B71EC8u, {low, high}).v0;
 }
 
@@ -108,15 +112,15 @@ GT_FUNCTION(0x08B34DB0u, func_08B34DB0, Void, (Game &game)) {
 
 // This-adjusting thunk (-8).
 GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
-    const u32 object = self - 8u;
-    put(game, object, 0x08CC4338u);
-    put(game, object + 8u, 0x08CC4320u);
-    put(game, object + 4u, 0x08CD7118u);
+    const Ptr<Object_08BBC024> object = self - 8u;
+    object->f0 = 0x08CC4338u;
+    object->f8 = 0x08CC4320u;
+    object->f4 = 0x08CD7118u;
     func_08B64654(game, object);
 }
 
 // Forwards to 0x08BBD0E4 with the eight argument registers a0-t3, after storing a2-t3 in the frame's outgoing slots (a2 is then 0).
-GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 fifth,
+GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, Ptr<Object_08B9BD70> first, u32 second, u32 third, u32 fourth, u32 fifth,
                                               u32 sixth, u32 seventh, u32 eighth)) {
     Frame frame(game, 0x30u);
     put(game, frame.at(0x18u), third);
@@ -130,10 +134,10 @@ GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, u32 first, u32 second
 
 // This-adjusting thunk (-8).
 GT_FUNCTION(0x08BD2B80u, func_08BD2B80, Word, (Game &game, u32 self)) {
-    const u32 object = self - 8u;
-    put(game, object, 0x08CC4338u);
-    put(game, object + 8u, 0x08CC4320u);
-    put(game, object + 4u, 0x08CD7118u);
+    const Ptr<Object_08BBC024> object = self - 8u;
+    object->f0 = 0x08CC4338u;
+    object->f8 = 0x08CC4320u;
+    object->f4 = 0x08CD7118u;
     return 0x08CD7118u;
 }
 

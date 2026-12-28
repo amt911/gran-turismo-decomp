@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BA.hpp"
@@ -31,7 +32,7 @@ void register_object(Game &game, u32 object, u32 a1, u32 a2, u32 vtable, u32 reg
 } // namespace
 
 // Templates of their families (pending members; the other members are the batch 157 rows below).
-GT_FUNCTION(0x08B9F91Cu, func_08B9F91C, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B9F91Cu, func_08B9F91C, Void, (Game &game, Ptr<Object_08B9B0B4> object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, 0x08CC0ED0u, 0x08B9D090u);
 }
 
@@ -92,7 +93,7 @@ GT_FUNCTION(0x08BA1920u, func_08BA1920, Void, (Game &game, u32 object, u32 a1, u
     register_object(game, object, a1, a2, 0x08CC0CB8u, 0x08B9E208u);
 }
 
-GT_FUNCTION(0x08BA1A10u, func_08BA1A10, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BA1A10u, func_08BA1A10, Void, (Game &game, Ptr<Object_08B9B1D4> object, u32 a1, u32 a2)) {
     register_object(game, object, a1, a2, 0x08CC0BA8u, 0x08B9E208u);
 }
 

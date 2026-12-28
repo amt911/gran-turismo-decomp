@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BBA65C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BC.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BB.hpp"
@@ -13,81 +17,81 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls the virtual function at +8 of the object in a1 (argument 1), if there is one, with the object as a0 and a1.
-GT_FUNCTION(0x08BBA65Cu, func_08BBA65C, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08BBA65Cu, func_08BBA65C, Void, (Game &game, Ptr<Object_08BBA65C>, Ptr<Object_08BBA65C_1> object)) {
     if (object == 0u) return;
-    const u32 vtable = word(game, object);
-    call_address(game, word(game, vtable + 8u), {object, object});
+    const Ptr<Object_08BBA65C_vtable> vtable = object->f0;
+    call_address(game, vtable->f8, {object, object});
 }
 
 // Tail-calls the virtual function at +8 of the object in a1 (argument 1), if there is one, with the object as a0 and a1.
-GT_FUNCTION(0x08BBA67Cu, func_08BBA67C, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08BBA67Cu, func_08BBA67C, Void, (Game &game, Ptr<u32>, Ptr<Object_08BBA67C_1> object)) {
     if (object == 0u) return;
-    const u32 vtable = word(game, object);
-    call_address(game, word(game, vtable + 8u), {object, object});
+    const Ptr<Object_08BBA67C_vtable> vtable = object->f0;
+    call_address(game, vtable->f8, {object, object});
 }
 
 // Calls 0x08BBD2DC with a1, the signed byte in a2 and a3, and stores its answer at the address in a0.
-GT_FUNCTION(0x08BBD380u, func_08BBD380, Void, (Game &game, u32 out, u32 a1, u32 a2, u32)) {
+GT_FUNCTION(0x08BBD380u, func_08BBD380, Void, (Game &game, Ptr<Object_08BBD380> out, u32 a1, u32 a2, u32)) {
     Frame frame(game, 0x10u);
     const u32 byte = static_cast<u32>(static_cast<s8>(a2));
-    put(game, out, func_08BBD2DC(game, a1, byte));
+    out->f0 = func_08BBD2DC(game, a1, byte);
 }
 
 // Runs the member-function pointer at +0x30/+0x34 of the object (a0) while holding the shared block at +0x2C. Unless a flag
 // (+0xD / +0xE, chosen by word +0xA8 of the state in a1) is set afterwards, it then lets go of the thing at +8.
-GT_FUNCTION(0x08BC0190u, func_08BC0190, Void, (Game &game, u32 self, u32 state)) {
+GT_FUNCTION(0x08BC0190u, func_08BC0190, Void, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BC0190_1> state)) {
     u32 block;
     u32 vtable;
     {
         Frame frame(game, 0x10u);
-        block = word(game, self + 0x2Cu);
+        block = self->f2C;
         retain_block(game, block);
-        const u32 selector = word(game, self + 0x34u);
-        put8(game, self + 0xCu, 1u);
-        put8(game, self + 0xEu, 0u);
-        const u32 base = word(game, self + 0x28u);
-        const u32 adjusted = base + static_cast<u32>(signed_of(selector) >> 1);
+        const u32 selector = self->f34;
+        self->fC = 1u;
+        self->fE = 0u;
+        const u32 base = self->f28;
+        const Ptr<Object_08BC0190_adjusted> adjusted = base + static_cast<u32>(signed_of(selector) >> 1);
         u32 method;
         if ((selector & 1u) != 0u) {
-            method = word(game, word(game, adjusted) + word(game, self + 0x30u));
+            method = word(game, adjusted->f0 + self->f30);
         } else {
-            method = word(game, self + 0x30u);
+            method = self->f30;
         }
         call_address(game, method, {adjusted, selector, base});
         u32 flag;
-        if (word(game, state + 0xA8u) != 0u) {
-            flag = u8_at(game, self + 0xEu);
+        if (state->fA8 != 0u) {
+            flag = self->fE;
         } else {
-            flag = u8_at(game, self + 0xDu);
-            if (flag == 0u) flag = u8_at(game, self + 0xEu);
+            flag = self->fD;
+            if (flag == 0u) flag = self->fE;
         }
         if (flag == 0u) {
-            const u32 held = word(game, self + 8u);
+            const Ptr<Object_08AC0248_1> held = self->f8;
             call_virtual(game, held, 0xCu, {held, 0u});
             func_08AC05F4(game, self);
-            put(game, self + 8u, 0u);
+            self->f8 = 0u;
         }
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
-        vtable = word(game, block);
+        vtable = Ptr<Object_08BAF064_block>(block)->f0;
     }
-    call_address(game, word(game, vtable + 0xCu), {block});
+    call_address(game, Ptr<Object_08BC0190_vtable>(vtable)->fC, {block});
 }
 
 // Drops one reference of the holder in a1 (count at +4). When the count reaches -1, calls the virtual function at +4 of the
 // object it holds (first word) and hands the holder to 0x08B64654.
-GT_FUNCTION(0x08BC11DCu, func_08BC11DC, Void, (Game &game, u32, u32 holder)) {
+GT_FUNCTION(0x08BC11DCu, func_08BC11DC, Void, (Game &game, u32, Ptr<Object_08BC11DC_1> holder)) {
     {
         Frame frame(game, 0x10u);
-        const u32 count = word(game, holder + 4u) - 1u;
-        put(game, holder + 4u, count);
+        const u32 count = holder->f4 - 1u;
+        holder->f4 = count;
         if (count != 0xFFFFFFFFu) return;
-        const u32 object = word(game, holder);
+        const Ptr<Object_08BC11DC_object> object = holder->f0;
         if (object != 0u) {
-            const u32 vtable = word(game, object);
+            const Ptr<Object_08BC11DC_vtable> vtable = object->f0;
             low_word_before(game, vtable);
-            call_address(game, word(game, vtable + 4u), {object, holder});
+            call_address(game, vtable->f4, {object, holder});
         }
     }
     func_08B64654(game, holder);
@@ -95,98 +99,98 @@ GT_FUNCTION(0x08BC11DCu, func_08BC11DC, Void, (Game &game, u32, u32 holder)) {
 
 // Destructor of the object in a0: releases the shared blocks at +0xA0, +0x98, +0x8C, +0x84 and +0x2C, then one weak count of
 // the block at +0x24, moving the vtable down to the base classes on the way.
-GT_FUNCTION(0x08BC12ACu, func_08BC12AC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC12ACu, func_08BC12AC, Word, (Game &game, Ptr<Object_08BC12AC> self)) {
     Frame frame(game, 0x10u);
-    const u32 first_block = word(game, self + 0xA0u);
-    put(game, self, 0x08CC5200u);
+    const u32 first_block = self->fA0;
+    self->f0 = 0x08CC5200u;
     release_block(game, first_block);
-    release_block(game, word(game, self + 0x98u));
-    release_block(game, word(game, self + 0x8Cu));
-    release_block(game, word(game, self + 0x84u));
-    const u32 base_block = word(game, self + 0x2Cu);
-    put(game, self, 0x08CC5220u);
+    release_block(game, self->f98);
+    release_block(game, self->f8C);
+    release_block(game, self->f84);
+    const u32 base_block = self->f2C;
+    self->f0 = 0x08CC5220u;
     release_block(game, base_block);
-    const u32 weak_block = word(game, self + 0x24u);
+    const u32 weak_block = self->f24;
     if (weak_block != 0u && count_down(game, weak_block + 8u)) {
         call_virtual(game, weak_block, 0xCu, {weak_block, 1u});
     }
-    put(game, self, 0x08CC3000u);
+    self->f0 = 0x08CC3000u;
     return 0x08CC3000u;
 }
 
 // Clones the 0x18-byte object in a0: allocates a new one with vtable 0x08CC4970 and copies the words +4 to +0x14.
-GT_FUNCTION(0x08BC31A0u, func_08BC31A0, Word, (Game &game, u32 source)) {
+GT_FUNCTION(0x08BC31A0u, func_08BC31A0, Word, (Game &game, Ptr<Object_08BBDDBC> source)) {
     Frame frame(game, 0x10u);
-    const u32 copy = static_cast<u32>(func_08B62344(game, 0x18u));
-    put(game, copy, 0x08CC4970u);
-    const u32 field_14 = word(game, source + 0x14u);
-    const u32 field_4 = word(game, source + 4u);
-    const u32 field_8 = word(game, source + 8u);
-    const u32 field_C = word(game, source + 0xCu);
-    const u32 field_10 = word(game, source + 0x10u);
-    put(game, copy + 0x14u, field_14);
-    put(game, copy + 4u, field_4);
-    put(game, copy + 8u, field_8);
-    put(game, copy + 0xCu, field_C);
-    put(game, copy + 0x10u, field_10);
+    const Ptr<Object_08BBDDBC> copy = static_cast<u32>(func_08B62344(game, 0x18u));
+    copy->f0 = 0x08CC4970u;
+    const u32 field_14 = source->f14;
+    const u32 field_4 = source->f4;
+    const u32 field_8 = source->f8;
+    const u32 field_C = source->fC;
+    const u32 field_10 = source->f10;
+    copy->f14 = field_14;
+    copy->f4 = field_4;
+    copy->f8 = field_8;
+    copy->fC = field_C;
+    copy->f10 = field_10;
     return copy;
 }
 
 // Clones the 0x14-byte object in a0: allocates a new one with vtable 0x08CC4458 and copies the words +4 to +0x10.
-GT_FUNCTION(0x08BC31FCu, func_08BC31FC, Word, (Game &game, u32 source)) {
+GT_FUNCTION(0x08BC31FCu, func_08BC31FC, Word, (Game &game, Ptr<Object_08BBE628> source)) {
     Frame frame(game, 0x10u);
-    const u32 copy = static_cast<u32>(func_08B62344(game, 0x14u));
-    put(game, copy, 0x08CC4458u);
-    const u32 field_10 = word(game, source + 0x10u);
-    const u32 field_4 = word(game, source + 4u);
-    const u32 field_8 = word(game, source + 8u);
-    const u32 field_C = word(game, source + 0xCu);
-    put(game, copy + 0x10u, field_10);
-    put(game, copy + 4u, field_4);
-    put(game, copy + 8u, field_8);
-    put(game, copy + 0xCu, field_C);
+    const Ptr<Object_08BBE628> copy = static_cast<u32>(func_08B62344(game, 0x14u));
+    copy->f0 = 0x08CC4458u;
+    const u32 field_10 = source->f10;
+    const u32 field_4 = source->f4;
+    const u32 field_8 = source->f8;
+    const u32 field_C = source->fC;
+    copy->f10 = field_10;
+    copy->f4 = field_4;
+    copy->f8 = field_8;
+    copy->fC = field_C;
     return copy;
 }
 
 // Clones the object in a0: allocates 0x14 bytes with vtable 0x08CC4D00 and copies the words +4, +8, +0xC and the byte +0x10.
-GT_FUNCTION(0x08BC32D4u, func_08BC32D4, Word, (Game &game, u32 source)) {
+GT_FUNCTION(0x08BC32D4u, func_08BC32D4, Word, (Game &game, Ptr<Object_08BBE560> source)) {
     Frame frame(game, 0x10u);
-    const u32 copy = static_cast<u32>(func_08B62344(game, 0x14u));
-    put(game, copy, 0x08CC4D00u);
-    const u32 field_8 = word(game, source + 8u);
-    const u32 field_4 = word(game, source + 4u);
-    const u32 field_C = word(game, source + 0xCu);
-    put(game, copy + 8u, field_8);
-    put(game, copy + 4u, field_4);
-    put(game, copy + 0xCu, field_C);
-    put8(game, copy + 0x10u, u8_at(game, source + 0x10u));
+    const Ptr<Object_08BBE560> copy = static_cast<u32>(func_08B62344(game, 0x14u));
+    copy->f0 = 0x08CC4D00u;
+    const u32 field_8 = source->f8;
+    const u32 field_4 = source->f4;
+    const u32 field_C = source->fC;
+    copy->f8 = field_8;
+    copy->f4 = field_4;
+    copy->fC = field_C;
+    copy->f10 = source->f10;
     return copy;
 }
 
 // Clones the object in a0: allocates 8 bytes with vtable 0x08CC5070 and copies the halfword at +4.
-GT_FUNCTION(0x08BC3428u, func_08BC3428, Word, (Game &game, u32 source)) {
+GT_FUNCTION(0x08BC3428u, func_08BC3428, Word, (Game &game, Ptr<Object_08BBDF4C> source)) {
     Frame frame(game, 0x10u);
-    const u32 copy = static_cast<u32>(func_08B62344(game, 8u));
-    put(game, copy, 0x08CC5070u);
-    put16(game, copy + 4u, u16_at(game, source + 4u));
+    const Ptr<Object_08BBDF4C> copy = static_cast<u32>(func_08B62344(game, 8u));
+    copy->f0 = 0x08CC5070u;
+    copy->f4 = source->f4;
     return copy;
 }
 
 // Clones the object in a0: allocates 8 bytes with vtable 0x08CC5028 and copies the byte at +4.
-GT_FUNCTION(0x08BC3464u, func_08BC3464, Word, (Game &game, u32 source)) {
+GT_FUNCTION(0x08BC3464u, func_08BC3464, Word, (Game &game, Ptr<Object_08BBDA9C> source)) {
     Frame frame(game, 0x10u);
-    const u32 copy = static_cast<u32>(func_08B62344(game, 8u));
-    put(game, copy, 0x08CC5028u);
-    put8(game, copy + 4u, u8_at(game, source + 4u));
+    const Ptr<Object_08BBDA9C> copy = static_cast<u32>(func_08B62344(game, 8u));
+    copy->f0 = 0x08CC5028u;
+    copy->f4 = source->f4;
     return copy;
 }
 
 // Clones the object in a0: allocates 8 bytes with vtable 0x08CC50B8 and copies the halfword at +4.
-GT_FUNCTION(0x08BC34A0u, func_08BC34A0, Word, (Game &game, u32 source)) {
+GT_FUNCTION(0x08BC34A0u, func_08BC34A0, Word, (Game &game, Ptr<Object_08BBE014> source)) {
     Frame frame(game, 0x10u);
-    const u32 copy = static_cast<u32>(func_08B62344(game, 8u));
-    put(game, copy, 0x08CC50B8u);
-    put16(game, copy + 4u, u16_at(game, source + 4u));
+    const Ptr<Object_08BBE014> copy = static_cast<u32>(func_08B62344(game, 8u));
+    copy->f0 = 0x08CC50B8u;
+    copy->f4 = source->f4;
     return copy;
 }
 

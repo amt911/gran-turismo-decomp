@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089D7524 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0881.hpp"
+#include "gt/types/089D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089D.hpp"
@@ -20,11 +24,11 @@ GT_FUNCTION(0x089D7524u, func_089D7524, Word, (Game &game)) {
 }
 
 // Calls 0x08C044BC on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x0897D66C with self.
-GT_FUNCTION(0x089D7D14u, func_089D7D14, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089D7D14u, func_089D7D14, Word, (Game &game, Ptr<u32> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08C044BC(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;
+        const Ptr<Object_089D7D14_answer> answer = func_08C044BC(game);
+        if (answer->f14 != 0u) return answer;
     }
     return func_0897D66C(game);
 }
@@ -35,13 +39,13 @@ GT_FUNCTION(0x089D86DCu, func_089D86DC, Word, (Game &game)) {
 }
 
 // Calls 0x08C04F64 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x08A10154 with self.
-GT_FUNCTION(0x089D8EB8u, func_089D8EB8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089D8EB8u, func_089D8EB8, Word, (Game &game, Ptr<Object_089D83B8> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08C04F64(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;
+        const Ptr<Object_089D8EB8_answer> answer = func_08C04F64(game);
+        if (answer->f14 != 0u) return answer;
     }
-    return func_08A10154(game, self);
+    return func_08A10154(game, pointer_cast<Object_0896BA38>(self));
 }
 
 // Returns 0x08CF0000 and tail-calls 0x089D9080 with the word at 0x08CF5294.
@@ -50,12 +54,12 @@ GT_FUNCTION(0x089D95C4u, func_089D95C4, Word, (Game &game)) {
 }
 
 // Copies the word at src+0x10 into self+0x170+0x10 after 0x089641C4(self+0x170), unless src is already self+0x170.
-GT_FUNCTION(0x089DA90Cu, func_089DA90C, Void, (Game &game, u32 a0, u32 source)) {
+GT_FUNCTION(0x089DA90Cu, func_089DA90C, Void, (Game &game, Ptr<Object_089DA90C> a0, Ptr<Object_089DA90C_1> source)) {
     Frame frame(game, 0x10u);
-    const u32 member = a0 + 0x170u;
+    const Ptr<Object_089DA90C_member> member = address_of(a0->f170);
     if (member != source) {
         func_089641C4(game, member, source);
-        put(game, member + 0x10u, word(game, source + 0x10u));
+        member->f10 = source->f10;
     }
 }
 
@@ -71,51 +75,51 @@ GT_FUNCTION(0x089DAD90u, func_089DAD90, Word, (Game &game)) {
 
 // Locks the 0x08CF5400 mutex, ORs flags into self+0x140 from the low bytes of a1/a2/a3 (0x400/0x800/0x1000),
 // sets self+0x1BC to 1 when any is set, then unlocks and tail-calls 0x08B3457C.
-GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> self, u32 a1, u32 a2, u32 a3)) {
     const u32 flags_a1 = a1 & 0xFFu;
     const u32 flags_a2 = a2 & 0xFFu;
     const u32 flags_a3 = a3 & 0xFFu;
     {
         Frame frame(game, 0x20u);
         gt_libc_page_heap_heap_lock(game, 0x08CF5400u);
-        if (flags_a1 != 0u) put(game, self + 0x140u, word(game, self + 0x140u) | 0x400u);
-        if (flags_a2 != 0u) put(game, self + 0x140u, word(game, self + 0x140u) | 0x800u);
-        if (flags_a3 != 0u) put(game, self + 0x140u, word(game, self + 0x140u) | 0x1000u);
+        if (flags_a1 != 0u) self->f140 |= 0x400u;
+        if (flags_a2 != 0u) self->f140 |= 0x800u;
+        if (flags_a3 != 0u) self->f140 |= 0x1000u;
         if (flags_a1 != 0u || flags_a2 != 0u || flags_a3 != 0u) {
-            put(game, self + 0x1BCu, 1u);
+            self->f1BC = 1u;
         }
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08CF5400u));
 }
 
 // Copies the word at src+0x10 into self+0x190+0x10 after 0x089641C4(self+0x190), unless src is already self+0x190.
-GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, u32 a0, u32 source)) {
+GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> a0, Ptr<Object_089DB588_1> source)) {
     Frame frame(game, 0x10u);
-    const u32 member = a0 + 0x190u;
+    const Ptr<Object_089DB588_member> member = address_of(a0->f190);
     if (member != source) {
         func_089641C4(game, member, source);
-        put(game, member + 0x10u, word(game, source + 0x10u));
+        member->f10 = source->f10;
     }
 }
 
 // Copies the word at other+0x10 into self+0x150+0x10 after 0x089641C4(self+0x150), unless other is already self+0x150.
-GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, u32 a0, u32 other)) {
+GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<Object_0880E024_1> a0, Ptr<Object_08811684_3> other)) {
     Frame frame(game, 0x10u);
-    const u32 member = a0 + 0x150u;
+    const Ptr<Object_08A0B050> member = address_of(a0->f150);
     if (member != other) {
         func_089641C4(game, member, other);
-        put(game, member + 0x10u, word(game, other + 0x10u));
+        member->f10 = other->f10;
     }
 }
 
 // Calls 0x08C07064 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x0896BA38 with self.
-GT_FUNCTION(0x089DB74Cu, func_089DB74C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089DB74Cu, func_089DB74C, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08C07064(game);
-        if (word(game, answer + 0x14u) != 0u) return answer;
+        const Ptr<Object_089DB74C_answer> answer = func_08C07064(game);
+        if (answer->f14 != 0u) return answer;
     }
-    return func_0896BA38(game, self);
+    return func_0896BA38(game, pointer_cast<Object_0896BA38>(self));
 }
 
 } // namespace gt::game

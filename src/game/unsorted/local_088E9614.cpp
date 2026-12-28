@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/08A5.hpp"
@@ -25,9 +30,9 @@ u32 put_table(Game &game, u32 object, u32 table) {
 
 // Runs the setup steps of `self` (its race parameter handle is at +4), then applies func_088D0924 to each of its listed entries.
 // Race type 4 or 0 runs steps 2, 1, 4, 5 and 0; any other type runs steps 3 and 0.
-GT_FUNCTION(0x088E9614u, func_088E9614, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088E9614u, func_088E9614, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     Frame frame(game, 0x10u);
-    const u32 handle = self + 4u;
+    const Ptr<Object_08861CB0_1> handle = address_of(self->f4[0u]);
     if (RaceParameter_race_type(game, handle) != 0u && RaceParameter_race_type(game, handle) != 4u) {
         func_088E9520(game, self, 3u);
     } else {
@@ -38,37 +43,37 @@ GT_FUNCTION(0x088E9614u, func_088E9614, Void, (Game &game, u32 self)) {
     }
     func_088E9520(game, self, 0u);
     for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(func_088D9F80(game, self)); ++index) {
-        const u32 address = (index << 1) + word(game, self + 0x138u);
-        const u32 object = func_088DA788(game, self, u16_at(game, address));
+        const Ptr<Object_088DA1C8_list> address = (index << 1) + word(game, self + 0x138u);
+        const Ptr<Object_088D0924> object = func_088DA788(game, self, address->f0);
         func_088D0924(game, object, index);
     }
 }
 
 // Destructor of `self`: releases the members at +0x18, +0xC and +8, then leaves the base table.
-GT_FUNCTION(0x08A65444u, func_08A65444, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A65444u, func_08A65444, Word, (Game &game, Ptr<Object_08A65444> self)) {
     Frame frame(game, 0x10u);
     put_table(game, self, 0x08CD29A8u);
-    gt_core_holder_destroy(game, self + 0x18u);
+    gt_core_holder_destroy(game, address_of(self->f18));
     func_08A75A88(game, self + 0xCu);
-    func_08A69D68(game, self + 0x8u);
+    func_08A69D68(game, address_of(self->f8));
     return put_table(game, self, 0x08CD3638u);
 }
 
 // Destructor of `self`: releases the members at +0x18, +0x14 and +8, then leaves the base table.
-GT_FUNCTION(0x08A65844u, func_08A65844, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A65844u, func_08A65844, Word, (Game &game, Ptr<Object_08A65844> self)) {
     Frame frame(game, 0x10u);
     put_table(game, self, 0x08CD2A48u);
     func_08A69D68(game, self + 0x18u);
     func_08A69D68(game, self + 0x14u);
-    func_08A75A88(game, self + 0x8u);
+    func_08A75A88(game, address_of(self->f8));
     return put_table(game, self, 0x08CD3638u);
 }
 
 // Destructor of `self`: releases the member at +8, then leaves the base table.
-GT_FUNCTION(0x08AC64BCu, func_08AC64BC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC64BCu, func_08AC64BC, Word, (Game &game, Ptr<Object_08AC64BC> self)) {
     Frame frame(game, 0x10u);
     put_table(game, self, 0x08CD6690u);
-    func_08B0C808(game, self + 0x8u);
+    func_08B0C808(game, address_of(self->f8));
     return put_table(game, self, 0x08CD6718u);
 }
 

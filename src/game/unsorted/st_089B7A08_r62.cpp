@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089B7A08 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AC.hpp"
@@ -46,16 +47,16 @@ using namespace st_089B7A08_r62;
 
 // (object, count, holder): for count > 0 calls 0x08AC32A4(object), reads the object at the holder (null check
 // 0x08CAA6B4), calls its virtual +0x54, and tail-calls 0x08AC337C with the first result and f0 as f12.
-GT_FUNCTION(0x08A1FF94u, MSystemBGM_setVolume, Void, (Game &game, u32 object_arg, s32 count, u32 holder)) {
+GT_FUNCTION(0x08A1FF94u, MSystemBGM_setVolume, Void, (Game &game, u32 object_arg, s32 count, Ptr<Object_08A1FF94_2> holder)) {
     u32 kept = 0u;
     float level = 0.0f;
     {
         Frame frame(game, 0x10u);
         if (count <= 0) return;
         kept = func_08AC32A4(game);
-        const u32 object = word(game, holder);
+        const Ptr<Object_08A1FF94_object> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = word(game, word(game, object) + 0x54u);
+        const u32 method = object->f0->f54;
         low_word_before(game, method);
         level = call_pointer(game, method, {object}).f0;
     }

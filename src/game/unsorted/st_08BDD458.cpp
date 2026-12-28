@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BDD458 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0892.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -97,63 +101,63 @@ using namespace structured;
 using namespace st_08BDD458;
 
 // Destructor of `object` (a0): destroys its two arrays of three members, resets the vtable words and ends in 0x08925F98(object).
-GT_FUNCTION(0x08BDD458u, func_08BDD458, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BDD458u, func_08BDD458, Word, (Game &game, Ptr<Object_08920E78_1> object)) {
     {
         Frame frame(game, 0x20u);
         destroy_arrays_660(game.rt, game.ctx, object);
     }
-    return func_08925F98(game, object);
+    return func_08925F98(game, pointer_cast<Object_08925F98>(object));
 }
 
 // Deleting form of the destructor of `object` (a0): as 08BDD458, then hands the object to 0x08B64654.
-GT_FUNCTION(0x08BDD558u, func_08BDD558, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BDD558u, func_08BDD558, Void, (Game &game, Ptr<Object_08920E78_1> object)) {
     {
         Frame frame(game, 0x20u);
         destroy_arrays_660(game.rt, game.ctx, object);
-        func_08925F98(game, object);
+        func_08925F98(game, pointer_cast<Object_08925F98>(object));
     }
     func_08B64654(game, object);
 }
 
 // Walks the 16-byte records of [first, end): passes words +4 and +8 to 0x08BDD7D8, then frees the block at +4 if there is one.
-GT_FUNCTION(0x08BDDC68u, func_08BDDC68, Void, (Game &game, u32 first, u32 end)) {
+GT_FUNCTION(0x08BDDC68u, func_08BDDC68, Void, (Game &game, Ptr<Object_0892A58C> first, Ptr<Object_08BDD878_1> end)) {
     Frame frame(game, 0x20u);
-    for (u32 record = first; record != end; record += 0x10u) {
-        func_08BDD7D8(game, word(game, record + 4u), word(game, record + 8u));
-        const u32 block = word(game, record + 4u);
+    for (Ptr<Object_0892A58C> record = first; record != end; ++record) {
+        func_08BDD7D8(game, pointer_cast<Object_08BDD7D8>(record->f4.f0), record->f4.f4);
+        const u32 block = record->f4.f0;
         if (block != 0u) gt_libc_free(game, block);
     }
 }
 
 // Deleting destructor of `object` (a0): releases +0x18 and the shared blocks at +0x10 and +8, then hands the object to 0x08B64654.
-GT_FUNCTION(0x08BE0128u, func_08BE0128, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BE0128u, func_08BE0128, Void, (Game &game, Ptr<Object_08961468> object)) {
     {
         Frame frame(game, 0x10u);
-        put(game, object, 0x08CC6838u);
+        object->f0 = 0x08CC6838u;
         func_08B28DC4(game, object + 0x18u);
-        release_block(game, word(game, object + 0x10u));
-        release_block(game, word(game, object + 8u));
+        release_block(game, object->f10);
+        release_block(game, object->f8);
     }
     func_08B64654(game, object);
 }
 
 // Deleting destructor of `object` (a0): runs the pointer-to-member at +0xC/+0x10 on the sub-object at +8, then hands the object to 0x08B64654.
-GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, Ptr<Object_08BE06B0> object)) {
     {
         Frame frame(game, 0x10u);
-        const u32 flags = word(game, object + 0x10u);
-        put(game, object, 0x08CC68C0u);
+        const u32 flags = object->f10;
+        object->f0 = 0x08CC68C0u;
         const u32 adjustment = static_cast<u32>(signed_of(flags) >> 1);
-        const u32 target = word(game, object + 8u) + adjustment;
+        const Ptr<Object_08BE0724_target> target = object->f8 + adjustment;
         u32 method = 0u;
         if ((flags & 1u) != 0u) {
-            const u32 vtable = word(game, target);
-            method = word(game, vtable + word(game, object + 0xCu));
+            const u32 vtable = target->f0;
+            method = word(game, vtable + object->fC);
         } else {
-            method = word(game, object + 0xCu);
+            method = object->fC;
         }
         call_pointer(game, method, {target, adjustment});
-        put(game, object, 0x08CC52E0u);
+        object->f0 = 0x08CC52E0u;
     }
     func_08B64654(game, object);
 }

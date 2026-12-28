@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08992AA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
+#include "gt/types/089A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/089F.hpp"
@@ -26,7 +29,7 @@ using namespace st_08992AA4;
 
 // Fills the holder `out` with the value object for `text` of `owner` and returns `out`: a1 owner, a2 text, a3 and t0 two
 // byte flags stored at +0x10 / +0x11 of the object, t1 whether to look it up first and register it afterwards.
-GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, u32 out, u32 owner, u32 text, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<Object_08808608> out, Ptr<Object_089A41A8> owner, Ptr<Object_08808608> text, u32 a3, u32 a4, u32 a5)) {
     const u32 flag_a = a3 & 0xFFu;
     const u32 flag_b = a4 & 0xFFu;
     u32 cached = a5 & 0xFFu;
@@ -38,10 +41,10 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, u32 out, u32 owner, u
         }
     }
     put(game, frame.at(0x20u), 0u);  // the saved state, stored on both paths
-    if ((word(game, owner + 0x138u) & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
+    if ((owner->f138 & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
     func_08B85EB8(game, frame.at(4u), 0x08CA4EF8u, frame.at(1u));
-    const u32 chars = word(game, text);
-    const u32 other = word(game, frame.at(4u));
+    const Ptr<Object_08838DA8_1> chars = text->f0[0u];
+    const Ptr<Object_08838DA8_1> other = word(game, frame.at(4u));
     const u32 length = word(game, chars - 0xCu);
     const u32 other_length = word(game, other - 0xCu);
     put(game, frame.at(0x14u), length);
@@ -61,24 +64,24 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, u32 out, u32 owner, u
         temporary = frame.at(0xCu);
         func_089E4C2C(game, temporary, owner);
     }
-    if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
+    if (out != temporary) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), Ptr<Object_08808608>(temporary)->f0[0u]);
     gt_core_holder_destroy(game, temporary);
-    u32 object = word(game, out);
+    Ptr<Object_0881B068> object = out->f0[0u];
     if (object == 0u) gt_core_null_object_check(game);
-    put8(game, object + 0x10u, flag_a);
-    object = word(game, out);
+    object->f0[0u].f10 = flag_a;
+    object = out->f0[0u];
     if (object == 0u) gt_core_null_object_check(game);
-    put8(game, object + 0x11u, flag_b);
-    object = word(game, out);
+    object->f0[0u].f11 = flag_b;
+    object = out->f0[0u];
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, text}).v0 == 0u) {
         const u32 fallback = frame.at(8u);
         func_089E4C14(game, fallback, 0x08CF6ED8u);
-        if (out != fallback) gt_core_holder_reset(game, out, word(game, fallback));
+        if (out != fallback) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, fallback));
         gt_core_holder_destroy(game, fallback);
         cached = 0u;
     }
-    if ((word(game, owner + 0x138u) & 2u) != 0u) func_08B3544C(game);
+    if ((owner->f138 & 2u) != 0u) func_08B3544C(game);
     if (cached != 0u) func_089A4EFC(game, owner, text, out);
 }
 

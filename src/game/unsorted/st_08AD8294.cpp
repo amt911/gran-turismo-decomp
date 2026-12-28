@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AD8294 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
@@ -46,7 +47,7 @@ using namespace st_08AD8294;
 
 // (list, wanted, out): steps through `list` with 0x08AD8754, decoding each name with 0x08AD85F0 until one equals `wanted`;
 // that decoded value goes to 0x08B7BB6C(out, value) and the result is 1. Returns 0 when there is no match.
-GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, u32 cursor, u32 wanted, u32 out)) {
+GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, Ptr<s8> cursor, Ptr<u8> wanted, u32 out)) {
     Frame frame(game, 0x820u);
     if (cursor == 0u) {
         return 0u;
@@ -56,7 +57,7 @@ GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, u32 cursor, u32 wante
     u32 value;
     do {
         cursor = func_08AD8754(game, cursor, token);
-        if (s8_at(game, cursor) == 0 && s8_at(game, token) == 0) {
+        if (*cursor == 0 && s8_at(game, token) == 0) {
             return 0u;
         }
         value = func_08AD85F0(game, token, decoded, 0x08C908A4u, 0x08C908A8u);
@@ -68,22 +69,22 @@ GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, u32 cursor, u32 wante
 // Shutdown, when the flag at 0x08D405FC is set: releases every node of the list at 0x08D40600 with 0x08ADA528, frees the block
 // at +0x24 with 0x08AD85C8 and clears the state.
 GT_FUNCTION(0x08AD9FF0u, func_08AD9FF0, Void, (Game &game)) {
-    constexpr u32 state = 0x08D405FCu;
-    constexpr u32 list = 0x08D40600u;
+    constexpr Ptr<Object_08AD9FF0_state> state = 0x08D405FCu;
+    constexpr Ptr<Object_08AD9FF0_list> list = 0x08D40600u;
     Frame frame(game, 0x10u);
-    const u32 active = word(game, state);
+    const u32 active = state->f0;
     if (active == 0u) {
         return;
     }
     while (true) {
-        u32 node = word(game, list + 4u);
-        if (s32_at(game, node + 8u) < 0) node = 0u;
+        Ptr<Object_08AD9FF0_node> node = list->f4;
+        if (signed_of(node->f8) < 0) node = 0u;
         if (node == 0u) break;
-        func_08ADA528(game, word(game, node + 8u));
+        func_08ADA528(game, node->f8);
     }
-    func_08AD85C8(game, word(game, state + 0x24u));
-    put(game, state, 0u);
-    put(game, state + 0x28u, 0u);
+    func_08AD85C8(game, state->f24);
+    state->f0 = 0u;
+    state->f28 = 0u;
     for (u32 offset = 4u; offset <= 0x24u; offset += 4u) put(game, state + offset, 0u);
 }
 
@@ -92,22 +93,22 @@ GT_FUNCTION(0x08AD9FF0u, func_08AD9FF0, Void, (Game &game)) {
 GT_FUNCTION(0x08ADA528u, func_08ADA528, Void, (Game &game, u32 id)) {
     Frame frame(game, 0x20u);
     while (true) {
-        const u32 node = func_08AD9E74(game, id, 0x08C90C44u);
+        const Ptr<Object_08ADA528_node> node = func_08AD9E74(game, id, 0x08C90C44u);
         if (node == 0u) break;
         func_08AEB808(game);
-        const u32 remaining = u16_at(game, node + 0x10u) - 1u;
-        put16(game, node + 0x10u, remaining);
+        const u32 remaining = node->f10 - 1u;
+        node->f10 = remaining;
         u32 block = 0u;
         u32 callback = 0u;
         u32 callback_first = 0u;
         u32 callback_second = 0u;
         s32 parent = -1;
         if (static_cast<s16>(remaining) <= 0) {
-            block = word(game, node + 0x18u);
-            callback = word(game, node + 0x44u);
-            callback_first = word(game, node + 0x1Cu);
-            parent = s16_at(game, node + 0x12u);
-            callback_second = word(game, node + 0x24u);
+            block = node->f18;
+            callback = node->f44;
+            callback_first = node->f1C;
+            parent = node->f12;
+            callback_second = node->f24;
             move_to_front_109(game, node, 0x08D40610u);
         }
         func_08AEB82C(game);
@@ -131,11 +132,11 @@ GT_FUNCTION(0x08ADADC8u, func_08ADADC8, Word, (Game &game, u32 id, u32 offset, u
             const u32 position = offset + static_cast<u32>(done);
             const s32 room = signed_of(func_08ADAB7C(game, id, position));
             const s32 rest = signed_of(static_cast<u32>(length) - static_cast<u32>(done));
-            const u32 target = destination + static_cast<u32>(done);
+            const Ptr<Object_0880D054_2> target = destination + static_cast<u32>(done);
             const s32 piece = rest < room ? rest : signed_of(func_08ADAB7C(game, id, position));
             if (piece <= 0) break;
             done = signed_of(static_cast<u32>(done) + static_cast<u32>(piece));
-            const u32 source = func_08ADAA34(game, id, position);
+            const Ptr<u8> source = func_08ADAA34(game, id, position);
             gt_libc_memcpy(game, target, source, static_cast<u32>(piece));
         }
     }
@@ -146,37 +147,37 @@ GT_FUNCTION(0x08ADADC8u, func_08ADADC8, Word, (Game &game, u32 id, u32 offset, u
 // overlaps its range [+0x1C, +0x1C + +0x20), otherwise 1. Returns the flag, or 0 when there is no entry.
 GT_FUNCTION(0x08ADB138u, func_08ADB138, Word, (Game &game, u32 id)) {
     Frame frame(game, 0x10u);
-    const u32 record = func_08AD9E74(game, id, 0x08C90D30u);
+    const Ptr<Object_08ADB138_record> record = func_08AD9E74(game, id, 0x08C90D30u);
     if (record == 0u) {
         return 0u;
     }
-    const u32 size = word(game, record + 0x20u);
-    const s32 begin = s32_at(game, record + 0x1Cu);
+    const u32 size = record->f20;
+    const s32 begin = record->f1C;
     func_08AEB808(game);
     const s32 end = signed_of(static_cast<u32>(begin) + size);
-    u32 node = word(game, 0x08D40604u);
-    if (s32_at(game, node + 8u) < 0) node = 0u;
+    Ptr<Object_08ADB138_next> node = word(game, 0x08D40604u);
+    if (signed_of(node->f8) < 0) node = 0u;
     bool overlapped = false;
     while (node != 0u) {
         if (record != node) {
-            const u32 node_id = word(game, node + 8u);
-            if (static_cast<u32>(s16_at(game, record + 0x12u)) != node_id) {
-                const s32 start = s32_at(game, node + 0x1Cu);
-                const u32 node_size = word(game, node + 0x20u);
+            const u32 node_id = node->f8;
+            if (static_cast<u32>(record->f12) != node_id) {
+                const s32 start = node->f1C;
+                const u32 node_size = node->f20;
                 const bool starts_inside = start >= begin && start < end;
                 const bool covers_begin = begin >= start && begin < signed_of(static_cast<u32>(start) + node_size);
-                if ((starts_inside || covers_begin) && s8_at(game, node + 0x17u) != 0) {
+                if ((starts_inside || covers_begin) && node->f17 != 0) {
                     overlapped = true;
                     break;
                 }
             }
         }
-        u32 next = word(game, node + 4u);
-        if (s32_at(game, next + 8u) < 0) next = 0u;
+        Ptr<Object_08ADB138_next> next = node->f4;
+        if (signed_of(next->f8) < 0) next = 0u;
         node = next;
     }
     const u32 flag = overlapped ? 0u : 1u;
-    if (!overlapped) put8(game, record + 0x17u, flag);
+    if (!overlapped) record->f17 = flag;
     func_08AEB82C(game);
     return flag;
 }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C2.hpp"
 #include "gt/functions/08C3.hpp"
@@ -100,83 +101,83 @@ GT_FUNCTION(0x08C250A0u, func_08C250A0, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 // func_08C3F42C(begin*, end*, x) -> x: the nodes from *begin to *end, vtable[12](object, x) on each node's object (word +4).
-GT_FUNCTION(0x08C3F42Cu, func_08C3F42C, Void, (Game &game, u32 a0, u32 a1, u32 x)) {
+GT_FUNCTION(0x08C3F42Cu, func_08C3F42C, Void, (Game &game, Ptr<Object_08C3F42C> a0, Ptr<Object_08C3F42C_1> a1, u32 x)) {
     walk_nodes_virtual_void(game, a0, a1, x, 12u);
 }
 
 // func_08C3F490(begin*, end*, x) -> x: the same with vtable[0].
-GT_FUNCTION(0x08C3F490u, func_08C3F490, Word, (Game &game, u32 a0, u32 a1, u32 x)) {
+GT_FUNCTION(0x08C3F490u, func_08C3F490, Word, (Game &game, Ptr<Object_08C3F490> a0, Ptr<Object_08C3F490_1> a1, Ptr<Object_08AF1068_1> x)) {
     return walk_nodes_virtual(game, a0, a1, x, 0u);
 }
 
-GT_FUNCTION(0x08C3FEB8u, func_08C3FEB8, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C3FEB8u, func_08C3FEB8, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-GT_FUNCTION(0x08C4015Cu, func_08C4015C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4015Cu, func_08C4015C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08C4015C_1> p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C4022Cu, func_08C4022C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4022Cu, func_08C4022C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08C4022C_1> p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C40294u, func_08C40294, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C40294u, func_08C40294, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C402FCu, func_08C402FC, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C402FCu, func_08C402FC, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08C402FC_1> p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C40364u, func_08C40364, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C40364u, func_08C40364, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08C40364_1> p)) {
     clamp_step_void(game, limits, p);
 }
 
 // func_08C4045C(limits, p) / func_08C3FEB8(limits, p): *p = 0 for a zero *p; else *p = *p + (limits word +0 or +4, chosen by comparing *p with the bounds
 // +8 and +12); v0 = the new *p. Unsigned compares. Branches the routes do not take: see clamp_step.
-GT_FUNCTION(0x08C4045Cu, func_08C4045C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4045Cu, func_08C4045C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08AF7684> p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C405D4u, func_08C405D4, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C405D4u, func_08C405D4, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C407B4u, func_08C407B4, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C407B4u, func_08C407B4, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C4089Cu, func_08C4089C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4089Cu, func_08C4089C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C40DECu, func_08C40DEC, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C40DECu, func_08C40DEC, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C40E54u, func_08C40E54, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C40E54u, func_08C40E54, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08C40E54_1> p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C40F3Cu, func_08C40F3C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C40F3Cu, func_08C40F3C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C410DCu, func_08C410DC, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C410DCu, func_08C410DC, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08C410DC_1> p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C4123Cu, func_08C4123C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4123Cu, func_08C4123C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C412A4u, func_08C412A4, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C412A4u, func_08C412A4, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<u32> p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C414ACu, func_08C414AC, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C414ACu, func_08C414AC, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08C414AC_1> p)) {
     clamp_step_void(game, limits, p);
 }
 

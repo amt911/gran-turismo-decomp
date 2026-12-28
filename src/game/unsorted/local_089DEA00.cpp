@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089E.hpp"
@@ -38,13 +40,13 @@ void empty_buffer(Game &game, u32 buffer, u32 moved, Destroy destroy) {
 
 // Resets `self` after func_0896D6A4(self, x): clears bits 10..12 of self+0x140 and self+0x1B8 / +0x1BC, empties two slots of
 // three buffers (self+0xEC, +0x104, +0x11C), then gives self+0x138 and self+0x13C each a fresh value from func_089E4C14.
-GT_FUNCTION(0x089DEA00u, func_089DEA00, Word, (Game &game, u32 self, u32 x)) {
+GT_FUNCTION(0x089DEA00u, func_089DEA00, Word, (Game &game, Ptr<Object_0880E024_1> self, u32 x)) {
     Frame frame(game, 0x60u);
-    func_0896D6A4(game, self, x);
+    func_0896D6A4(game, pointer_cast<Object_08969B48>(self), x);
     const u32 bits = word(game, self + 0x140u);
-    put(game, self + 0x1B8u, 0u);
+    self->f1B8 = 0u;
     put(game, self + 0x140u, bits & ~0x1C00u);
-    put(game, self + 0x1BCu, 0u);
+    self->f1BC = 0u;
     for (u32 slot = 0u; slot < 2u; ++slot) {
         empty_buffer(game, self + 0xECu + slot * 0xCu, frame.at(0x24u), func_08BF0BF0);
         empty_buffer(game, self + 0x104u + slot * 0xCu, frame.at(0x18u), func_08BF0BF0);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0886A804 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08B2.hpp"
@@ -12,16 +13,16 @@ namespace gt::game {
 using namespace structured;
 
 // Resets the object's table at +0x4240, reinitializes its part at +0x4238 and +0x4210, then tail-calls 0x08875138(self + 8).
-GT_FUNCTION(0x0886A804u, func_0886A804, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886A804u, func_0886A804, Void, (Game &game, Ptr<Object_0886A804> self)) {
     {
         Frame frame(game, 0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        func_0886BFC0(game, self + 0x4238u);
-        put(game, self + 0x4240u, 0x08CBF6E8u);
-        func_0886D88C(game, self + 0x4238u);
+        func_0886BFC0(game, address_of(self->f4238));
+        self->f4240 = 0x08CBF6E8u;
+        func_0886D88C(game, address_of(self->f4238));
         func_08B28DC4(game, self + 0x4210u);
     }
-    func_08875138(game, self + 8u);
+    func_08875138(game, address_of(self->f8));
 }
 
 } // namespace gt::game

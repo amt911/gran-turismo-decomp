@@ -1,5 +1,9 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/08B4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B4.hpp"
@@ -40,7 +44,7 @@ GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 a
         return func_08954F18(game, self, static_cast<u32>(static_cast<s32>(amount) >> 1));
     }
     if (kind != 3u) return 0.0f;
-    const Ptr<Wheel> result = func_08955300(game, self, amount);
+    const Ptr<Object_08958410_result> result = func_08955300(game, self, amount);
     const u32 flag = u8_at(game, result->fE9 + 0x08CDE0E8u);
     return flag != 0u ? 0.0f : float(record->fC);
 }
@@ -56,24 +60,24 @@ GT_FUNCTION(0x08B2A230u, func_08B2A230, Word, (Game &game, float hue, float satu
 }
 
 // 0x08B4E734(out, matrix) first; then adds the transposed 3x4 matrix times the vector at vector+0x30 to the four floats at out+0x30.
-GT_FUNCTION(0x08B4E780u, func_08B4E780, Void, (Game &game, u32 out, u32 matrix, u32 vector)) {
+GT_FUNCTION(0x08B4E780u, func_08B4E780, Void, (Game &game, Ptr<Object_08B4E780> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E780_2> vector)) {
     Frame frame(game, 0x10u);
     func_08B4E734(game, out, matrix);
-    const float m0 = float_at(game, matrix), m1 = float_at(game, matrix + 4u), m2 = float_at(game, matrix + 8u);
-    const float m3 = float_at(game, matrix + 0xCu), m4 = float_at(game, matrix + 0x10u), m5 = float_at(game, matrix + 0x14u);
-    const float m6 = float_at(game, matrix + 0x18u), m7 = float_at(game, matrix + 0x1Cu), m8 = float_at(game, matrix + 0x20u);
-    const float m9 = float_at(game, matrix + 0x24u), m10 = float_at(game, matrix + 0x28u), m11 = float_at(game, matrix + 0x2Cu);
-    const float c0 = float_at(game, vector + 0x30u), c1 = float_at(game, vector + 0x34u), c2 = float_at(game, vector + 0x38u);
-    const float o0 = float_at(game, out + 0x30u), o1 = float_at(game, out + 0x34u);
-    const float o2 = float_at(game, out + 0x38u), o3 = float_at(game, out + 0x3Cu);
+    const float m0 = matrix->f0, m1 = matrix->f4, m2 = matrix->f8;
+    const float m3 = matrix->fC, m4 = matrix->f10, m5 = matrix->f14;
+    const float m6 = matrix->f18, m7 = matrix->f1C, m8 = matrix->f20;
+    const float m9 = matrix->f24, m10 = matrix->f28, m11 = matrix->f2C;
+    const float c0 = vector->f30, c1 = vector->f34, c2 = vector->f38;
+    const float o0 = out->f30, o1 = out->f34;
+    const float o2 = out->f38, o3 = out->f3C;
     const float x = add_first(add_first(add_first(mul_first(m0, c0), mul_first(m4, c1)), mul_first(m8, c2)), o0);
     const float y = add_first(add_first(add_first(mul_first(m1, c0), mul_first(c1, m5)), mul_first(c2, m9)), o1);
     const float z = add_first(add_first(add_first(mul_first(m2, c0), mul_first(c1, m6)), mul_first(c2, m10)), o2);
     const float w = add_first(o3, add_first(add_first(mul_first(c0, m3), mul_first(c1, m7)), mul_first(c2, m11)));
-    put_float(game, out + 0x30u, x);
-    put_float(game, out + 0x3Cu, w);
-    put_float(game, out + 0x34u, y);
-    put_float(game, out + 0x38u, z);
+    out->f30 = x;
+    out->f3C = w;
+    out->f34 = y;
+    out->f38 = z;
 }
 
 } // namespace gt::game

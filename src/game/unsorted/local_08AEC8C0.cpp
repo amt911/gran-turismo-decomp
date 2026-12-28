@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -80,32 +81,32 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
     };
     const auto logging = [&]() { return (word(game, 0x08CDFB3Cu) & 1u) != 0u; };
     for (s32 index = 0; index < s32_at(game, kBlock + 0x47Cu); ++index) {
-        const u32 record = word(game, kBlock + 0x478u) + static_cast<u32>(index) * kRecordSize;
+        const Ptr<Object_08AEC8C0_record> record = word(game, kBlock + 0x478u) + static_cast<u32>(index) * kRecordSize;
         put(game, slot, record);
-        put(game, record + 4u, static_cast<u32>(index));
-        put(game, record + 0x10u, 1u);
-        put(game, record + 0x2Cu, 0xFFFFFFFFu);
-        put(game, record + 0x18u, 0xFFFFFFFFu);
-        put(game, record + 0x1Cu, 0xFFFFFFFFu);
-        put(game, record + 0x14u, 0xFFFFFFFFu);
+        record->f4 = static_cast<u32>(index);
+        record->f10 = 1u;
+        record->f2C = 0xFFFFFFFFu;
+        record->f18 = 0xFFFFFFFFu;
+        record->f1C = 0xFFFFFFFFu;
+        record->f14 = 0xFFFFFFFFu;
         const u32 first_sema = call_address(game, 0x08C7A998u, {0x08C92164u, 0u, 0u, 1u, 0u}).v0;
-        put(game, record + 0x18u, first_sema);
+        record->f18 = first_sema;
         if (signed_of(first_sema) < 0) {
             fail(logging(), 0x738u, 0x08C921E8u);
             return 0u;
         }
-        const u32 current = word(game, slot);
+        const Ptr<Object_08AEC8C0_current> current = word(game, slot);
         const u32 second_sema = call_address(game, 0x08C7A998u, {0x08C92178u, 0u, 1u, 1u, 0u}).v0;
-        put(game, current + 0x1Cu, second_sema);
+        current->f1C = second_sema;
         if (signed_of(second_sema) < 0) {
             fail(logging(), 0x743u, 0x08C921C8u);
             return 0u;
         }
         const u32 priority = word(game, kBlock + 0x46Cu);
         const u32 stack_size = word(game, kBlock + 0x470u);
-        const u32 worker = word(game, slot);
+        const Ptr<Object_08AEC8C0_worker> worker = word(game, slot);
         const u32 thread = call_address(game, 0x08C7AA18u, {0x08C92154u, 0x08AED0ACu, priority, stack_size, 0u, 0u}).v0;
-        put(game, worker + 0x14u, thread);
+        worker->f14 = thread;
         if (signed_of(thread) < 0) {
             fail(logging(), 0x751u, 0x08C921A8u);
             return 0u;

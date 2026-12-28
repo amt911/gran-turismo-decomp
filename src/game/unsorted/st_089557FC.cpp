@@ -1,5 +1,9 @@
 // Structured rewrites of functions from 089557FC on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B4.hpp"
@@ -14,10 +18,10 @@ namespace gt::game {
 using namespace structured;
 
 // If 0x089557AC(object) succeeds, returns the signed half at word(object + 8) + 0x74C; 0 otherwise.
-GT_FUNCTION(0x089557FCu, func_089557FC, Word, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x089557FCu, func_089557FC, Word, (Game &game, Ptr<Object_089557FC> object)) {
     Frame frame(game, 0x10u);
-    const Ptr<CarState> inner = object->state;  // loaded in the call's delay slot, before 0x089557AC
-    const u32 found = func_089557AC(game, object);
+    const Ptr<Object_089557FC_inner> inner = object->f8;  // loaded in the call's delay slot, before 0x089557AC
+    const u32 found = func_089557AC(game, pointer_cast<Object_089557AC>(object));
     u32 value = 0u;
     if (found != 0u) value = static_cast<u32>(inner->f74C);
     return value;
@@ -27,7 +31,7 @@ GT_FUNCTION(0x089557FCu, func_089557FC, Word, (Game &game, Ptr<Car> object)) {
 GT_FUNCTION(0x08956758u, func_08956758, Void, (Game &game, Ptr<Car> object, float value)) {
     Frame frame(game, 0x20u);
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Wheel> result = func_08955300(game, object, i);
+        const Ptr<Object_08956758_result> result = func_08955300(game, object, i);
         result->f84 = value;
     }
 }
@@ -56,7 +60,7 @@ GT_FUNCTION(0x0895B5B0u, func_0895B5B0, Word, (Game &game, Ptr<Car> object, Ptr<
     const u32 called_ok = func_0895B59C(game, object);
     u32 result = 0u;
     if (called_ok != 0u && word(game, 0x08CF35DCu) != 0u) {
-        const float value = float_at(game, object->state + 0x780u);
+        const float value = object->state->f778.f8;
         *out = value;
         result = 1u;
     }
@@ -88,9 +92,9 @@ GT_FUNCTION(0x0895B668u, func_0895B668, Word, (Game &game, Ptr<Car> object, Ptr<
         const Ptr<CarState> state = object->state;
         if (state->f3 != 2 && state->fE == 0u && state->f564 != 1.0f &&
             bits(state->f778.f0) != 0u) {
-            const Ptr<Object_0893EEC4_record> slip = address_of(state->f778);
-            const float first = slip->fC[0u];
-            const float second = slip->fC[1u];
+            const Ptr<Object_0893EEC4_record> slip = state + 0x778u;
+            const float first = slip->fC;
+            const float second = slip->f10;
             *outA = first;
             *outB = second;
             *outC = word(game, 0x08CF35A0u + 0x24u);
@@ -103,45 +107,45 @@ GT_FUNCTION(0x0895B668u, func_0895B668, Word, (Game &game, Ptr<Car> object, Ptr<
 
 // Evaluates the curve at a0 (kind at +0: 1 quadratic, 2 a curve through 0x08B49D7C, 3 an eighth power, else the identity)
 // at |x| for float argument x, mirrored for a negative x; stores the slope at *a1 when a1 is non-zero; returns f0.
-GT_FUNCTION(0x08960BE8u, func_08960BE8, Float, (Game &game, u32 curve, u32 slope_out, float x)) {
+GT_FUNCTION(0x08960BE8u, func_08960BE8, Float, (Game &game, Ptr<Vector4> curve, Ptr<float> slope_out, float x)) {
     Frame frame(game, 0x20u);
     const float magnitude = x < 0.0f ? -x : x;
     float value;
-    switch (word(game, curve)) {
+    switch (bits(curve->x)) {
     case 1u: {
-        const float centre = float_at(game, curve + 4u);
-        const float scale = float_at(game, curve + 0xCu);
-        const float offset = float_at(game, curve + 8u);
+        const float centre = curve->y;
+        const float scale = curve->w;
+        const float offset = curve->z;
         const float delta = magnitude - centre;
         value = psp_mul(delta, psp_mul(delta, scale)) + offset;
-        if (slope_out != 0u) put_float(game, slope_out, psp_mul(delta, scale + scale));
+        if (slope_out != 0u) *slope_out = psp_mul(delta, scale + scale);
         break;
     }
     case 2u: {
-        const float shaped = func_08B49D7C(game, magnitude - float_at(game, curve + 4u));
-        const float scale = float_at(game, curve + 0xCu);
-        const float offset = float_at(game, curve + 8u);
+        const float shaped = func_08B49D7C(game, magnitude - curve->y);
+        const float scale = curve->w;
+        const float offset = curve->z;
         value = psp_mul(shaped, scale) + offset;
         if (slope_out != 0u) {
             const float divisor = shaped < float_of(0x3C23D70Au) ? float_of(0x3CA3D70Au) : shaped + shaped;
-            put_float(game, slope_out, scale / divisor);
+            *slope_out = scale / divisor;
         }
         break;
     }
     case 3u: {
-        const float scale = float_at(game, curve + 0xCu);
-        const float offset = float_at(game, curve + 8u);
+        const float scale = curve->w;
+        const float offset = curve->z;
         const float square = psp_mul(magnitude, magnitude);
         const float fourth = psp_mul(square, square);
         const float cube = psp_mul(magnitude, square);
         value = psp_mul(fourth, psp_mul(fourth, scale)) + psp_mul(magnitude, offset);
         if (slope_out != 0u)
-            put_float(game, slope_out, offset + psp_mul(cube, psp_mul(fourth, psp_mul(scale, float_of(0x41000000u)))));
+            *slope_out = offset + psp_mul(cube, psp_mul(fourth, psp_mul(scale, float_of(0x41000000u))));
         break;
     }
     default:
         value = magnitude;
-        if (slope_out != 0u) put_float(game, slope_out, 1.0f);
+        if (slope_out != 0u) *slope_out = 1.0f;
         break;
     }
     if (x < 0.0f) value = -value;
@@ -150,18 +154,18 @@ GT_FUNCTION(0x08960BE8u, func_08960BE8, Float, (Game &game, u32 curve, u32 slope
 
 // For every node before the sentinel a0, calls the virtual +0x10 of the object at node + 8 with the object, then calls
 // 0x08BBC0A0(sentinel) and makes the sentinel an empty list.
-GT_FUNCTION(0x08961310u, func_08961310, Void, (Game &game, u32 sentinel)) {
+GT_FUNCTION(0x08961310u, func_08961310, Void, (Game &game, Ptr<Object_08961310> sentinel)) {
     Frame frame(game, 0x10u);
-    u32 node = word(game, sentinel);
+    Ptr<Object_08961310> node = sentinel->f0;
     while (node != sentinel) {
-        const u32 object = word(game, node + 8u);
+        const u32 object = node->f8;
         call_virtual(game, object, 0x10u, {object});
-        node = word(game, node);
+        node = node->f0;
     }
       // the sentinel: an empty list's 0x08BBC0A0 leaves it
     func_08BBC0A0(game, sentinel);
-    put(game, sentinel + 4u, sentinel);
-    put(game, sentinel, sentinel);
+    sentinel->f4 = sentinel;
+    sentinel->f0 = sentinel;
 }
 
 } // namespace gt::game

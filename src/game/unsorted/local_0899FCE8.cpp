@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
@@ -180,35 +181,35 @@ GT_FUNCTION(0x089E6FA0u, MIconBox_leaveDragMode, Word, (Game &game, u32, u32 key
     return fill_pair_and_receive(game, key, count, extra, 0x089E5E50u, 0x089AB370u, 0x08CA7A10u, 0x089E6EECu);
 }
 
-GT_FUNCTION(0x08ADE328u, func_08ADE328, Word, (Game &game, u32 out, u32 wanted, u32 use_half)) {
+GT_FUNCTION(0x08ADE328u, func_08ADE328, Word, (Game &game, Ptr<u32> out, u32 wanted, u32 use_half)) {
     return collect_matching(game, out, wanted, use_half, 0x12u);
 }
 
-GT_FUNCTION(0x08ADE4ACu, func_08ADE4AC, Word, (Game &game, u32 out, u32 wanted, u32 use_half)) {
+GT_FUNCTION(0x08ADE4ACu, func_08ADE4AC, Word, (Game &game, Ptr<u32> out, u32 wanted, u32 use_half)) {
     return collect_matching(game, out, wanted, use_half, 0x20u);
 }
 
-GT_FUNCTION(0x08BBE850u, func_08BBE850, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08BBE850u, func_08BBE850, Void, (Game &game, Ptr<Object_088B0AA0> dest, u32 count, Ptr<Object_08BBE850_2> source)) {
     construct_records(game, dest, count, source);
 }
 
-GT_FUNCTION(0x08BBEFC8u, func_08BBEFC8, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08BBEFC8u, func_08BBEFC8, Void, (Game &game, Ptr<Object_088B0AA0> dest, u32 count, Ptr<Object_08BBE850_2> source)) {
     construct_records(game, dest, count, source);
 }
 
-GT_FUNCTION(0x08BC3A40u, func_08BC3A40, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC3A40u, func_08BC3A40, Void, (Game &game, Ptr<Object_08BBE3D0> self)) {
     release_counted_buffer_then_base(game, self, 0x08CC4F50u, 0x08D77498u, 0x08C74884u);
 }
 
-GT_FUNCTION(0x08BC3BC0u, func_08BC3BC0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC3BC0u, func_08BC3BC0, Void, (Game &game, Ptr<Object_08BBDC2C> self)) {
     release_counted_buffer_then_base(game, self, 0x08CC4F08u, 0x08D75298u, 0x08B93554u);
 }
 
-GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, Ptr<Object_08B610C0> self)) {
     return release_members_then_base(game, self);
 }
 
-GT_FUNCTION(0x08C5A130u, func_08C5A130, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C5A130u, func_08C5A130, Word, (Game &game, Ptr<Object_08B610C0> self)) {
     return release_members_then_base(game, self);
 }
 

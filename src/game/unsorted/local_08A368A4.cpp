@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B1.hpp"
@@ -44,17 +48,17 @@ u32 crc_chain(Runtime &rt, u32 source, u32 state, u32 table) {
 // 0x08B855E0 into frame slots and hands them to 0x08A354EC / 0x08A3523C with the two sub-object values and
 // the scale in f12; the temporaries are released and v0 is the last call's (or the mode word on the early
 // exit: 2 below 4, else 5). a0 is ignored.
-GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner, u32 mode, u32 source)) {
+GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner, u32 mode, Ptr<Object_08A368A4_3> source)) {
     Frame frame(game, 0x50u);
     const u32 sp = frame.at(0u);
     constexpr u32 kEmpty = 0x08D74FD0u;
     put(game, sp + 0x10u, kEmpty + 0xCu);
     put(game, sp + 0x14u, kEmpty + 0xCu);
 
-    u32 s0 = 0u;
-    u32 s1 = 0u;
+    Ptr<Object_08A368A4_s0> s0 = 0u;
+    Ptr<Object_08A3523C_4> s1 = 0u;
     u32 s5 = 0xFFFFFFFFu;
-    u32 s6 = 0u;
+    Ptr<Object_08A3523C_4> s6 = 0u;
     float f20 = 1.0f;
     u32 step = 0u;  // 3 = only the +0xC object, 2 = the +8 object, 1 = the +4 object, 0 = none
     if (mode == 2u) {
@@ -63,15 +67,15 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
         s1 = 0u;
         step = 2u;
     } else if (mode == 4u) {
-        s0 = word(game, source + 0xCu);
+        s0 = source->fC;
         step = 3u;
     } else if (mode == 5u) {
-        s0 = word(game, source + 0x10u);
+        s0 = source->f10;
         if (s0 == 0u) gt_core_null_object_check(game);
-        const u32 vtable = word(game, s0);
-        const float answer = call_pointer(game, word(game, vtable + 0x54u), {s0}).f0;
+        const Ptr<Object_08A368A4_vtable> vtable = s0->f0;
+        const float answer = call_pointer(game, vtable->f54, {s0}).f0;
         f20 = answer;
-        s0 = word(game, source + 0xCu);
+        s0 = source->fC;
         step = 3u;
     } else {
           // the asm's `slti` is signed
@@ -79,35 +83,35 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
 
     if (step == 3u) {
         if (s0 == 0u) gt_core_null_object_check(game);
-        const u32 vtable = word(game, s0);
-        s1 = call_pointer(game, word(game, vtable + 0x30u), {s0}).v0 & 0xFFu;
+        const Ptr<Object_08A368A4_vtable> vtable = s0->f0;
+        s1 = call_pointer(game, vtable->f30, {s0}).v0 & 0xFFu;
         step = 2u;
     }
     if (step == 2u) {
-        s0 = word(game, source + 8u);
+        s0 = source->f8;
         if (s0 == 0u) gt_core_null_object_check(game);
-        const u32 vtable = word(game, s0);
+        const Ptr<Object_08A368A4_vtable> vtable = s0->f0;
         s6 = s1;
-        s5 = call_pointer(game, word(game, vtable + 0x3Cu), {s0}).v0;
+        s5 = call_pointer(game, vtable->f3C, {s0}).v0;
         step = 1u;
     }
     if (step == 1u) {
-        s1 = word(game, source + 4u);
+        s1 = source->f4;
         if (s1 == 0u) gt_core_null_object_check(game);
-        const u32 vtable = word(game, s1);
-        call_keeping_v0(game, vtable, word(game, vtable + 0xCu), {sp + 0xCu, s1});
+        const Ptr<Object_08A368A4_second_vtable> vtable = s1->f0;
+        call_keeping_v0(game, vtable, vtable->fC, {sp + 0xCu, s1});
         func_08B855E0(game, sp + 0x14u, sp + 0xCu);
         release_reference(game, word(game, sp + 0xCu), sp + 3u);
 
-        s1 = word(game, source);
+        s1 = source->f0;
         if (s1 == 0u) gt_core_null_object_check(game);
-        const u32 second_vtable = word(game, s1);
-        call_keeping_v0(game, second_vtable, word(game, second_vtable + 0xCu), {sp + 8u, s1});
+        const Ptr<Object_08A368A4_second_vtable> second_vtable = s1->f0;
+        call_keeping_v0(game, second_vtable, second_vtable->fC, {sp + 8u, s1});
         func_08B855E0(game, sp + 0x10u, sp + 8u);
         release_reference(game, word(game, sp + 8u), sp + 2u);
 
         func_08A354EC(game, sp + 4u, owner);
-        const u32 first = word(game, sp + 4u);
+        const Ptr<Object_08A3523C> first = word(game, sp + 4u);
         if (first == 0u) gt_core_null_object_check(game);
         func_08A3523C(game, first, word(game, sp + 0x10u), word(game, sp + 0x14u), s5, s6, f20);
         gt_core_holder_destroy(game, sp + 4u);
@@ -124,7 +128,7 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
 // into the buffer at +0x270, over which four CRC-like chains run (32-bit state, table[byte ^ state >> 24]
 // ^ state << 8, tables at 0x08CB616C / 0x08CB6170 / 0x08CB6174 / 0x08CB6178). When the four words at the
 // record match, the index's bit is set in the second table at +0x26C. v0 = whether the bit is set there.
-GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, u32 state, u32 index)) {
+GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, Ptr<Object_08B0CE24> state, u32 index)) {
     Frame frame(game, 0x40u);
 
     gt_libc_page_heap_heap_lock(game, state + 0x1E0u);  // lock
@@ -133,9 +137,9 @@ GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, u32 state, u32 index)
     const u32 byte_index = index >> 3;
     const u32 bit = (1u << (index & 7u)) & 0xFFu;
     if (check) {
-        const u32 table = word(game, state + 0x268u) + byte_index;
-        if ((u8_at(game, table) & bit) == 0u) {
-            put8(game, table, bit | u8_at(game, table));
+        const Ptr<u8> table = word(game, state + 0x268u) + byte_index;
+        if ((*table & bit) == 0u) {
+            *table = bit | *table;
             const u32 shifted = index << 4;
             const u32 slot = shifted >> 11;
             if (slot != word(game, state + 0x238u)) {
@@ -144,8 +148,8 @@ GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, u32 state, u32 index)
                 func_08B11F30(game, state, word(game, state + 0x234u) + (slot << 11), word(game, state + 0x23Cu), 0x800u);
                 gt_libc_page_heap_heap_unlock(game, state + 0x1B8u);
             }
-            const u32 record = word(game, state + 0x23Cu) + (shifted & 0x7FFu);
-            const u32 handle = func_08B11F8C(game, state, state + 0x12Cu, index << 16);
+            const Ptr<Object_08B12D50_record> record = word(game, state + 0x23Cu) + (shifted & 0x7FFu);
+            const u32 handle = func_08B11F8C(game, state, address_of(state->f12C), index << 16);
             const u32 buffer = word(game, state + 0x270u);
             bool matched = true;
             if (static_cast<s32>(handle) < 0) {
@@ -171,19 +175,19 @@ GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, u32 state, u32 index)
                 }
                 if (matched) {
                     func_08B33A24(game, handle);
-                    matched = word(game, record) == third && word(game, record + 4u) == second &&
-                              word(game, record + 8u) == first && word(game, record + 0xCu) == fourth;
+                    matched = record->f0 == third && record->f4 == second &&
+                              record->f8 == first && record->fC == fourth;
                     if (matched) {
-                        const u32 second_table = word(game, state + 0x26Cu) + byte_index;
-                        put8(game, second_table, bit | u8_at(game, second_table));
+                        const Ptr<u8> second_table = word(game, state + 0x26Cu) + byte_index;
+                        *second_table = bit | *second_table;
                     }
                 }
             }
         }
     }
     if (check) {
-        const u32 second_table = word(game, state + 0x26Cu) + byte_index;
-        result = ((bit & u8_at(game, second_table)) != 0u) ? 1u : 0u;
+        const Ptr<u8> second_table = word(game, state + 0x26Cu) + byte_index;
+        result = ((bit & *second_table) != 0u) ? 1u : 0u;
     }
     gt_libc_page_heap_heap_unlock(game, state + 0x1E0u);  // unlock
     return result;

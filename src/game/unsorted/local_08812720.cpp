@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0881.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/089D.hpp"
@@ -34,32 +36,32 @@ std::array<float, 4> record_floats(Game &game, u32 address) {
 // func_089DB078(w, 0xA; d(n % 10)); with m = n / 10: func_089DB078(w, 8; d(m % 10)), or the static record at 0x08CE29F0
 // (floats at +0) when m is 0; with h = m / 10: the tail call func_089DB078(w, 6; d(h % 10)) (the record when h is 0).
 // The divisions are signed (the asm multiplies by 0x66666667); v0 = the callee's.
-GT_FUNCTION(0x08812720u, func_08812720, Void, (Game &game, u32 self, u32 n)) {
+GT_FUNCTION(0x08812720u, func_08812720, Void, (Game &game, Ptr<Object_08812720> self, u32 n)) {
     Frame frame(game, 0x20u);
-    const u32 window = word(game, self + 0x28u);
+    const Ptr<Object_0880E024_1> window = self->f28;
     if (window == 0u) return;
-    const u32 list = self + 0x210u;
+    const Ptr<u32> list = address_of(self->f210);
     if (func_089DDC94(game, window) != 0xCu) {
-        put(game, window + 0xE8u, 6u);
+        window->fE8 = 6u;
         func_089DE054(game, window, 0xCu);
         func_089DE1BC(game, window, 0xCu);
         func_089DCCD0(game, window, 0xCu);
         const float xs[3] = {0.0f, std::bit_cast<float>(0x41B80000u), std::bit_cast<float>(0x42380000u)};
         for (u32 i = 0u; i != 6u; ++i) {
-            func_0880E024(game, list, window, 2u * i, 0x38u, xs[i % 3u], 1.0f);
-            func_089DB204(game, window, 2u * i + 1u, word(game, self + 0x23Cu) + (i < 3u ? 0xA0u : 0x80u));
+            func_0880E024(game, pointer_cast<Object_0880E024>(list), window, 2u * i, 0x38u, xs[i % 3u], 1.0f);
+            func_089DB204(game, window, 2u * i + 1u, self->f23C + (i < 3u ? 0xA0u : 0x80u));
         }
     }
     const u32 ones = n - 10u * static_cast<u32>(quotient(signed_of(n), 10));
     const u32 m = static_cast<u32>(quotient(signed_of(n), 10));
     {
-        const auto row = table_row(game, word(game, list), ones, 0x300u);
+        const auto row = table_row(game, *list, ones, 0x300u);
         func_089DB078(game, window, 0xAu, row[0], row[1], row[2], row[3]);
     }
     std::array<float, 4> row;
     if (m != 0u) {
         const u32 digit = m - 10u * static_cast<u32>(quotient(signed_of(m), 10));
-        row = table_row(game, word(game, list), digit, 0x300u);
+        row = table_row(game, *list, digit, 0x300u);
     } else {
         row = record_floats(game, 0x08CE29F0u);
     }
@@ -67,7 +69,7 @@ GT_FUNCTION(0x08812720u, func_08812720, Void, (Game &game, u32 self, u32 n)) {
     const u32 h = static_cast<u32>(quotient(signed_of(m), 10));
     if (h != 0u) {
         const u32 digit = h - 10u * static_cast<u32>(quotient(signed_of(h), 10));
-        row = table_row(game, word(game, list), digit, 0x300u);
+        row = table_row(game, *list, digit, 0x300u);
     } else {
         row = record_floats(game, 0x08CE29F0u);
     }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A8.hpp"
@@ -56,11 +57,11 @@ u32 flag_convert(Game &game, u32 descriptor, u32 target, bool full_when_set, u32
 
 } // namespace
 
-GT_FUNCTION(0x08C216A4u, func_08C216A4, Word, (Game &game, u32 descriptor, u32 target)) {
+GT_FUNCTION(0x08C216A4u, func_08C216A4, Word, (Game &game, Ptr<Object_08A616BC> descriptor, Ptr<Object_08A61584> target)) {
     return flag_convert(game, descriptor, target, false, 0u, 1u);
 }
 
-GT_FUNCTION(0x08C24FDCu, func_08C24FDC, Void, (Game &game, u32 vector, u32 destination, u32 source)) {
+GT_FUNCTION(0x08C24FDCu, func_08C24FDC, Void, (Game &game, Ptr<Object_08C24FDC> vector, u32 destination, u32 source)) {
     vector_move_down(game, vector, destination, source, 0x08A6A23Cu, 0x08C24F98u);
 }
 

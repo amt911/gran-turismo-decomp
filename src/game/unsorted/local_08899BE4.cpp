@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -309,31 +310,31 @@ GT_FUNCTION(0x08899BE4u, func_08899BE4, Void, (Game &game)) {
     set_up_screen_state(game);
 }
 
-GT_FUNCTION(0x08A98E14u, func_08A98E14, Void, (Game &game, u32 self, s32 first, s32 last)) {
+GT_FUNCTION(0x08A98E14u, func_08A98E14, Void, (Game &game, Ptr<Object_08A98E14> self, s32 first, s32 last)) {
     shift_string_elements(game, self, first, last);
 }
 
-GT_FUNCTION(0x08A99CB0u, func_08A99CB0, Word, (Game &game, u32 list, u32 text, s32 first, s32 span)) {
+GT_FUNCTION(0x08A99CB0u, func_08A99CB0, Word, (Game &game, Ptr<Object_08A99CB0> list, Ptr<Object_08808608> text, s32 first, s32 span)) {
     return find_matching_index(game, list, text, first, span);
 }
 
-GT_FUNCTION(0x08B308FCu, func_08B308FC, Word, (Game &game, u32 object, u32 pass_through, u32 first, u32 second, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08B308FCu, func_08B308FC, Word, (Game &game, Ptr<Object_08B2F44C> object, Ptr<u8> pass_through, u32 first, u32 second, u32 a4, u32 a5)) {
     return run_entries_for_pair(game, object, pass_through, first, second, a4, a5);
 }
 
-GT_FUNCTION(0x08B62EA0u, func_08B62EA0, Word, (Game &game, u32 table, u32 mode, u32 base, u32 other, u32 extra)) {
+GT_FUNCTION(0x08B62EA0u, func_08B62EA0, Word, (Game &game, Ptr<Object_08B62724> table, u32 mode, Ptr<Object_08B62EA0_2> base, Ptr<Object_08B62EA0_3> other, u32 extra)) {
     return query_flagged_entries(game, table, mode, base, other, extra);
 }
 
-GT_FUNCTION(0x08C42530u, func_08C42530, Word, (Game &game, u32 position, u32 last, u32 key)) {
+GT_FUNCTION(0x08C42530u, func_08C42530, Word, (Game &game, u32 position, u32 last, Ptr<u8> key)) {
     return find_element_by_string(game, position, last, key);
 }
 
-GT_FUNCTION(0x08C5592Cu, func_08C5592C, Word, (Game &game, u32 self, u32 block)) {
+GT_FUNCTION(0x08C5592Cu, func_08C5592C, Word, (Game &game, Ptr<u32> self, Ptr<u32> block)) {
     return check_stream_block(game, self, block, 8u);
 }
 
-GT_FUNCTION(0x08C705A4u, func_08C705A4, Word, (Game &game, u32 self, u32 block)) {
+GT_FUNCTION(0x08C705A4u, func_08C705A4, Word, (Game &game, Ptr<u32> self, Ptr<u32> block)) {
     return check_stream_block(game, self, block, 0x10u);
 }
 

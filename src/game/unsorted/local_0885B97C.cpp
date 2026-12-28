@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
@@ -64,11 +65,11 @@ u32 release_chain_and_array(Game &game, u32 s1) {
 
 } // namespace
 
-GT_FUNCTION(0x0885B97Cu, func_0885B97C, Word, (Game &game, u32 s1)) {
+GT_FUNCTION(0x0885B97Cu, func_0885B97C, Word, (Game &game, Ptr<Object_0885B97C> s1)) {
     return release_chain_and_array(game, s1);
 }
 
-GT_FUNCTION(0x0885BA8Cu, func_0885BA8C, Word, (Game &game, u32 s1)) {
+GT_FUNCTION(0x0885BA8Cu, func_0885BA8C, Word, (Game &game, Ptr<Object_0885B97C> s1)) {
     return release_chain_and_array(game, s1);
 }
 

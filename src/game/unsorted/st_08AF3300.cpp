@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AF3300 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B4.hpp"
@@ -14,7 +16,7 @@ using namespace structured;
 
 // Fits a camera to points: a0 = output (projection from +0x20, view at +0x60, window rectangle at +4), a1 = camera object,
 // a2 = point count, a3 = 12-byte points, t0 = their transform. Four passes move the eye until the points fill the window.
-GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, u32 self, u32 camera, s32 count, u32 points, u32 transform)) {
+GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, s32 count, u32 points, u32 transform)) {
     Frame frame(game, 0x240u);
     const u32 stack = frame.at(0x0u);
     const u32 scales = frame.at(0x10u);      // one per axis
@@ -39,8 +41,8 @@ GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, u32 self, u32 camera,
     call_virtual(game, camera, 8u, {frame.at(0xB0u), camera});
     func_08B4E734(game, self + 0x20u, frame.at(0xB0u));
 
-    const float inverse_height = 1.0f / float_at(game, self + 0x34u);
-    const float inverse_width = 1.0f / float_at(game, self + 0x20u);
+    const float inverse_height = 1.0f / self->f34;
+    const float inverse_width = 1.0f / self->f20;
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, eye + offset, word(game, frame.at(0x120u) + offset));
     put_float(game, scales + 4u, inverse_height);
     put_float(game, scales, inverse_width);
@@ -73,15 +75,15 @@ GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, u32 self, u32 camera,
             for (u32 axis = 0u; axis < 2u; ++axis) {
                 const float depth = -float_at(game, projected + 8u);
                 const float ratio = float_at(game, projected + axis * 4u) / depth;
-                const u32 minimum = extents + axis * 4u;
-                if (ratio < float_at(game, minimum)) {
-                    put_float(game, minimum, ratio);
+                const Ptr<Object_08AF3300_minimum> minimum = extents + axis * 4u;
+                if (ratio < minimum->f0) {
+                    minimum->f0 = ratio;
                     for (u32 offset = 0u; offset < 12u; offset += 4u) {
                         put(game, extents + 0x10u + axis * 12u + offset, word(game, projected + offset));
                     }
                 }
-                if (float_at(game, minimum + 8u) < ratio) {
-                    put_float(game, minimum + 8u, ratio);
+                if (minimum->f8 < ratio) {
+                    minimum->f8 = ratio;
                     for (u32 offset = 0u; offset < 12u; offset += 4u) {
                         put(game, extents + 0x28u + axis * 12u + offset, word(game, projected + offset));
                     }
@@ -90,10 +92,10 @@ GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, u32 self, u32 camera,
         }
 
         // The window is (self + 4, self + 8) to (self + 0xC, self + 0x10).
-        const float low_y = float_at(game, self + 8u);
-        const float high_y = float_at(game, self + 0x10u);
-        const float low_x = float_at(game, self + 4u);
-        const float high_x = float_at(game, self + 0xCu);
+        const float low_y = self->f4[1u];
+        const float high_y = self->fC[1u];
+        const float low_x = self->f4[0u];
+        const float high_x = self->fC[0u];
         const float extent_x = float_at(game, extents + 8u) - float_at(game, extents);
         const float size_x = psp_mul(high_x - low_x, inverse_width);
         const float size_y = psp_mul(inverse_height, high_y - low_y);
@@ -102,15 +104,15 @@ GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, u32 self, u32 camera,
 
         // The tighter axis fixes the distance of the eye and its own offset.
         const float scale = float_at(game, scales + axis * 4u);
-        const float high = psp_mul(scale, float_at(game, self + 0xCu + axis * 4u));
-        const float low = psp_mul(float_at(game, self + 4u + axis * 4u), scale);
-        const u32 lower_point = lower_points + axis * 12u;
-        const u32 upper_point = upper_points + axis * 12u;
-        const float lower_depth = -float_at(game, lower_point + 8u);
-        const float upper_depth = -float_at(game, upper_point + 8u);
+        const float high = psp_mul(scale, self->fC[axis]);
+        const float low = psp_mul(self->f4[axis], scale);
+        const Ptr<float> lower_point = lower_points + axis * 12u;
+        const Ptr<float> upper_point = upper_points + axis * 12u;
+        const float lower_depth = -lower_point[2u];
+        const float upper_depth = -upper_point[2u];
         const float product = psp_mul(low, high);
-        const float lower_side = float_at(game, lower_point + axis * 4u);
-        const float upper_side = float_at(game, upper_point + axis * 4u);
+        const float lower_side = lower_point[axis];
+        const float upper_side = upper_point[axis];
         const float offset = (psp_mul(lower_depth, product) - psp_mul(upper_depth, product) - psp_mul(high, lower_side) +
                               psp_mul(low, upper_side)) /
                              (high - low);
@@ -120,15 +122,15 @@ GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, u32 self, u32 camera,
         // The other axis only needs its offset at that distance.
         const u32 other = axis ^ 1u;
         const float other_scale = float_at(game, scales + other * 4u);
-        const float other_high = psp_mul(other_scale, float_at(game, self + 0xCu + other * 4u));
-        const float other_low = psp_mul(float_at(game, self + 4u + other * 4u), other_scale);
-        const u32 other_lower = lower_points + other * 12u;
-        const u32 other_upper = upper_points + other * 12u;
+        const float other_high = psp_mul(other_scale, self->fC[other]);
+        const float other_low = psp_mul(self->f4[other], other_scale);
+        const Ptr<float> other_lower = lower_points + other * 12u;
+        const Ptr<float> other_upper = upper_points + other * 12u;
         put_float(game, offsets + axis * 4u, offset);
-        const float from_lower = distance - float_at(game, other_lower + 8u);
-        const float from_upper = distance - float_at(game, other_upper + 8u);
-        const float other_lower_side = float_at(game, other_lower + other * 4u);
-        const float other_upper_side = float_at(game, other_upper + other * 4u);
+        const float from_lower = distance - other_lower[2u];
+        const float from_upper = distance - other_upper[2u];
+        const float other_lower_side = other_lower[other];
+        const float other_upper_side = other_upper[other];
         const float other_offset =
             (psp_mul(from_upper, psp_mul(other_low, from_lower)) + psp_mul(from_upper, psp_mul(other_high, from_lower)) -
              psp_mul(other_lower_side, from_upper) - psp_mul(from_lower, other_upper_side)) /
@@ -165,23 +167,25 @@ GT_FUNCTION(0x08AF3300u, func_08AF3300, Void, (Game &game, u32 self, u32 camera,
     const float target_x = float_at(game, projected), target_y = float_at(game, projected + 4u), target_z = float_at(game, projected + 8u);
     const float up_x = float_at(game, up), up_y = float_at(game, up + 4u);
     put_float(game, stack, up_z);
-    func_08B509EC(game, self + 0x60u, eye_x, eye_y, eye_z, target_x, target_y, target_z, up_x, up_y);
+    func_08B509EC(game, address_of(self->f60), eye_x, eye_y, eye_z, target_x, target_y, target_z, up_x, up_y);
 }
 
 // (context, first, first_data, second, second_data): tests every block of `first` against every block of `second` with
 // 0x08AFDA58 / 0x08AFDCD8, keeping the last hit; flags it, passes it to 0x08B012D8 and returns whether there was one.
-GT_FUNCTION(0x08AFFA70u, func_08AFFA70, Word, (Game &game, u32 context, u32 first, u32 first_data, u32 second, u32 second_data)) {
+GT_FUNCTION(0x08AFFA70u, func_08AFFA70, Word, (Game &game, Ptr<Object_08AFD994_1> context, Ptr<Object_08AFD524> first, u32 first_data, Ptr<Object_08AFD524> second, u32 second_data)) {
     Frame frame(game, 0x240u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x210u}, {17u, 0x214u}, {18u, 0x218u}, {19u, 0x21Cu}, {20u, 0x220u},
                            {21u, 0x224u}, {22u, 0x228u}, {23u, 0x22Cu}, {30u, 0x230u}, {31u, 0x234u}});
-    const u32 first_table = word(game, first + 0xD8u);
-    const u32 second_table = word(game, second + 0xD8u);
+    const Ptr<Object_088A82F8_2> first_table = first->fD8;
+    const Ptr<Object_088A82F8_2> second_table = second->fD8;
     put(game, frame.at(0x1F8u), first_table);
     put(game, frame.at(0x1F4u), second_table);
-    u32 hit = 0u;
+    Ptr<u16> hit = 0u;
     if (u16_at(game, word(game, frame.at(0x1F8u)) + 0x7Eu) > 0u) {
-        const u32 first_rows = frame.at(0x30u), second_rows = frame.at(0x110u);
-        const u32 first_position = frame.at(0x18u), second_position = frame.at(0x24u);
+        const u32 first_rows = frame.at(0x30u);
+        const u32 second_rows = frame.at(0x110u);
+        const u32 first_position = frame.at(0x18u);
+        const u32 second_position = frame.at(0x24u);
         const u32 first_entries = word(game, frame.at(0x1F8u)) + 0x27Cu;
         put(game, frame.at(0x1FCu), second + 0x20u);
         put(game, frame.at(0x200u), first + 0x20u);
@@ -191,18 +195,18 @@ GT_FUNCTION(0x08AFFA70u, func_08AFFA70, Word, (Game &game, u32 context, u32 firs
             const u32 i = static_cast<u32>(outer);
             func_08AFF7E0(game, first, first_rows, i, second, word(game, frame.at(0x1FCu)), first_position);
             const u32 kind = bit_field(word(game, word(game, frame.at(0x204u))), 8u, 4u);
-            const u32 table = word(game, frame.at(0x1F4u));
-            const u32 second_count = u16_at(game, table + 0x7Eu);
+            const Ptr<Object_08AFFA70_table> table = word(game, frame.at(0x1F4u));
+            const u32 second_count = table->f7E;
             put(game, frame.at(0x1F0u), kind);
             if (second_count > 0u) {
-                u32 second_entry = table + 0x27Cu;
+                Ptr<Object_08AFFA70_second_entry> second_entry = address_of(table->f27C);
                 s32 inner = 0;
                 do {
                     const u32 j = static_cast<u32>(inner);
                     func_08AFF7E0(game, second, second_rows, j, first, word(game, frame.at(0x200u)), second_position);
-                    const u32 second_kind = bit_field(word(game, second_entry), 8u, 4u);
+                    const u32 second_kind = bit_field(second_entry->f0, 8u, 4u);
                     put(game, frame.at(8u), hit);
-                    second_entry += 0x200u;
+                    ++second_entry;
                     put(game, frame.at(4u), j);
                     put(game, frame.at(0x10u), 0u);
                     put(game, frame.at(0x14u), 0u);
@@ -226,16 +230,16 @@ GT_FUNCTION(0x08AFFA70u, func_08AFFA70, Word, (Game &game, u32 context, u32 firs
                 } while (inner < signed_of(u16_at(game, word(game, frame.at(0x1F4u)) + 0x7Eu)));
             }
             ++outer;
-            const u32 table_of_first = word(game, frame.at(0x1F8u));
+            const Ptr<Object_08AFFA70_table_of_first> table_of_first = word(game, frame.at(0x1F8u));
             const u32 next_entry = word(game, frame.at(0x204u)) + 0x200u;
-            const s32 first_count = signed_of(u16_at(game, table_of_first + 0x7Eu));
+            const s32 first_count = signed_of(table_of_first->f7E);
             put(game, frame.at(0x204u), next_entry);
             if (outer >= first_count) break;
         } while (true);
     }
     if (hit != 0u) {
-        put16(game, hit, u16_at(game, hit) | 1u);
-        func_08B012D8(game, hit, context);
+        *hit |= 1u;
+        func_08B012D8(game, pointer_cast<Object_08B012D8>(hit), context);
     }
     return hit != 0u ? 1u : 0u;
 }

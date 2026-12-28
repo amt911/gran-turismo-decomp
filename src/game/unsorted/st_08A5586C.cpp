@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A5586C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -35,10 +37,10 @@ GT_FUNCTION(0x08A56230u, func_08A56230, Word, (Game &game)) {
 
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A76E0C fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0x5C writes the result. Returns result.
-GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, u32 result, u32 object)) {
+GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     Frame frame(game, 0x20u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
-        func_08A76E0C(game, result);
+        func_08A76E0C(game, pointer_cast<Object_08808608>(result));
     } else {
         func_08A56884(game, frame.at(0u), object);
         const u32 value = word(game, frame.at(0u));
@@ -51,13 +53,13 @@ GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, u32 result, u32 objec
 
 // (result, owner, source holder): the source's virtual +0x5C builds a temporary, which the virtual +0x148 of the object at
 // owner+0x14 receives as (result, object, owner, temporary). The temporary is destroyed; returns result.
-GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, u32 result, u32 owner, u32 source_holder)) {
+GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A56F80_1> owner, Ptr<Object_08A56F80_2> source_holder)) {
     Frame frame(game, 0x30u);
-    const u32 target = word(game, owner + 0x14u);
+    const Ptr<Object_08A56F80_target> target = owner->f14;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, target);
-    const u32 source = word(game, source_holder);
-    const u32 method = word(game, table + 0x148u);
+    const Ptr<Object_08A56F80_table> table = target->f0;
+    const u32 source = source_holder->f0;
+    const u32 method = table->f148;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0x5Cu, {frame.at(0u), source});
     call_address(game, method, {result, target, owner, frame.at(0u)});
@@ -67,7 +69,7 @@ GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, u32 result, u32 owner
 
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A78490 fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0xC writes the result. Returns result.
-GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, u32 result, u32 object)) {
+GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     Frame frame(game, 0x20u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
         func_08A78490(game, result, object);
@@ -104,12 +106,12 @@ GT_FUNCTION(0x08A582C4u, func_08A582C4, Word, (Game &game)) {
 
 // (stream, offset, destination, length): copies from the stream's data (+0x1C, else +0xC of the object at +0x18) at
 // offset to destination, cutting the length to the size from virtual +0x120 of the object at +0x14.
-GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, u32 stream, u32 offset, u32 destination, u32 length)) {
+GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, Ptr<Object_08A54104_1> stream, u32 offset, Ptr<u8> destination, u32 length)) {
     u32 data;
     {
         Frame frame(game, 0x20u);
         const auto size = [&] {
-            const u32 object = word(game, stream + 0x14u);
+            const Ptr<Object_08A56358_result> object = stream->f14.f0[0u];
             if (object == 0u) gt_core_null_object_check(game);
             return call_virtual(game, object, 0x120u, {object}).v0;
         };
@@ -118,31 +120,31 @@ GT_FUNCTION(0x08A58794u, func_08A58794, Word, (Game &game, u32 stream, u32 offse
         }
         const u32 end = offset + length;
         if (size() < end) length = size() - offset;
-        data = word(game, stream + 0x1Cu);
+        data = stream->f14.f8;
         if (data == 0u) {
-            const u32 buffer = word(game, stream + 0x18u);
+            const Ptr<Object_08A54104_owner> buffer = stream->f14.f0[1u];
             if (buffer == 0u) gt_core_null_object_check(game);
-            data = word(game, buffer + 0xCu);
+            data = buffer->fC;
         }
     }
     return gt_libc_memcpy(game, data + offset, destination, length);
 }
 
 // (unused, object): releases one strong reference of the object, if there is one.
-GT_FUNCTION(0x08A58910u, func_08A58910, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08A58910u, func_08A58910, Void, (Game &game, Ptr<Object_08A58910>, u32 object)) {
     if (object != 0u) gt_core_object_release(game, object);
 }
 
 // (owner, value): calls virtual +4 of the object at owner+0x38, if there is one, then stores value there.
-GT_FUNCTION(0x08A58928u, func_08A58928, Void, (Game &game, u32 owner, u32 value)) {
+GT_FUNCTION(0x08A58928u, func_08A58928, Void, (Game &game, Ptr<Object_08A58928> owner, Ptr<Object_08A58910> value)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, owner + 0x38u);
+    const Ptr<Object_08A58910> object = owner->f38;
     if (object != 0u) {
-        const u32 table = word(game, object);
+        const Ptr<Object_08A58928_table> table = object->f0;
         low_word_before(game, table);
-        call_address(game, word(game, table + 4u), {object, value});
+        call_address(game, table->f4, {object, value});
     }
-    put(game, owner + 0x38u, value);
+    owner->f38 = value;
 }
 
 } // namespace gt::game

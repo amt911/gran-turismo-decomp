@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/game/typed.hpp"
 
@@ -37,7 +38,7 @@ void run_pair(Game &game, u32 node, u32 a1, Frame &frame, u32 self_target, u32 s
 
 // The same walk as 0x0896A09C (see run_pair), with 2 as the status that skips the block and mode 2 for 0x08966040; the chain
 // recurses into this function.
-GT_FUNCTION(0x0896A178u, func_0896A178, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0896A178u, func_0896A178, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1)) {
     Frame frame(game, 0x30u);
     run_pair(game, a0, a1, frame, 0x0896A178u, 2u, 2u);
 }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/functions/08C0.hpp"
@@ -33,20 +34,20 @@ u32 dispatch_pair_exact(Game &game, u32 result_holder, u32 pairs, u32 base, u32 
 
 } // namespace
 
-GT_FUNCTION(0x08BEB9E4u, func_08BEB9E4, Word, (Game &game, u32 result_holder, u32 pairs, u32 base)) {
+GT_FUNCTION(0x08BEB9E4u, func_08BEB9E4, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 
 // func_08BEB9E4 with other constants:
-GT_FUNCTION(0x08BF6AECu, func_08BF6AEC, Word, (Game &game, u32 result_holder, u32 pairs, u32 base)) {
+GT_FUNCTION(0x08BF6AECu, func_08BF6AEC, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 
-GT_FUNCTION(0x08BFF578u, func_08BFF578, Word, (Game &game, u32 result_holder, u32 pairs, u32 base)) {
+GT_FUNCTION(0x08BFF578u, func_08BFF578, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 
-GT_FUNCTION(0x08C0F87Cu, func_08C0F87C, Word, (Game &game, u32 result_holder, u32 pairs, u32 base)) {
+GT_FUNCTION(0x08C0F87Cu, func_08C0F87C, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 

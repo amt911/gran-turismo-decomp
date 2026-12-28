@@ -1,5 +1,8 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/08B4.hpp"
+#include "gt/types/08C6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/089A.hpp"
@@ -38,11 +41,11 @@ void approach(Game &game, u32 from, u32 to, u32 length) {
 
 // Looks up the 64-bit id at object+0x100 and returns byte 6 of the 16-byte record that 0x08936584 fills; -1 when the id is
 // all ones.
-GT_FUNCTION(0x08933580u, func_08933580, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08933580u, func_08933580, Word, (Game &game, Ptr<Object_08933580> object)) {
     Frame frame(game, 0x20u);
-    if (word(game, object + 0x100u) == 0xFFFFFFFFu && word(game, object + 0x104u) == 0xFFFFFFFFu) return 0xFFFFFFFFu;
-    const u32 table = func_089363FC(game);
-    func_08936584(game, table, 0u, word(game, object + 0x100u), word(game, object + 0x104u), frame.at(0u));
+    if (object->f100 == 0xFFFFFFFFu && object->f104 == 0xFFFFFFFFu) return 0xFFFFFFFFu;
+    const Ptr<Object_089364AC> table = func_089363FC(game);
+    func_08936584(game, table, 0u, object->f100, object->f104, frame.at(0u));
     return u8_at(game, frame.at(6u));
 }
 
@@ -110,23 +113,23 @@ GT_FUNCTION(0x08ADFA70u, func_08ADFA70, Void, (Game &game, u32 fmt, u32 w1, u32 
 }
 
 // The 64-bit result of a virtual method (slot 0x1C) of the object at +0xB0, plus the 64-bit value at +0x920.
-GT_FUNCTION(0x08B400F0u, func_08B400F0, DoubleWord, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B400F0u, func_08B400F0, DoubleWord, (Game &game, Ptr<Object_08B08450> self)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, self + 0xB0u);
-    const u32 table = word(game, object);
+    const Ptr<Object_08B46270> object = self->fB0;
+    const Ptr<Object_08B400F0_table> table = object->f0;
     high_word_before(game, table);
-    const GuestResult result = call_pointer(game, word(game, table + 0x1Cu), {object});
-    const u32 add_low = word(game, self + 0x920u);
-    const u32 add_high = word(game, self + 0x924u);
+    const GuestResult result = call_pointer(game, table->f1C, {object});
+    const u32 add_low = self->f910[4u];
+    const u32 add_high = self->f910[5u];
     return pair(result.v0, result.v1) + pair(add_low, add_high);
 }
 
 // Copies the 5-byte value at `source` into a local and passes it to 0x08C677D4; returns that call's v0, with the low byte of
 // its v1 (stored through the stack) as the high word.
-GT_FUNCTION(0x08C67B7Cu, func_08C67B7C, DoubleWord, (Game &game, u32 self, u32 source, u32 other, u32 mode, u32 fifth, u32 sixth)) {
+GT_FUNCTION(0x08C67B7Cu, func_08C67B7C, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C67B7C_1> source, Ptr<Object_08B659B4> other, u32 mode, u32 fifth, u32 sixth)) {
     Frame frame(game, 0x30u);
-    const u32 last_byte = u8_at(game, source + 4u);
-    const u32 first_word = word(game, source);
+    const u32 last_byte = source->f4;
+    const u32 first_word = source->f0;
     put8(game, frame.at(0xCu), last_byte);
     put(game, frame.at(0x8u), first_word);
     const u32 signed_mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(mode)));

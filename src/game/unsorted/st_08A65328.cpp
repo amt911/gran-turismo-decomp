@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A65328 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -14,52 +16,52 @@ namespace gt::game {
 using namespace structured;
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, u32 self, u32 a1, u32 extra)) {
+GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08808608> a1, u32 extra)) {
     {
         Frame frame(game, 0x10u);
         put8(game, self + 4u, 7u);
-        put(game, self, 0x08CD29A8u);
-        put(game, self + 4u, word(game, self + 4u) & 0xFFu);
-        func_08A6972C(game, self + 8u, a1);
+        self->f0 = 0x08CD29A8u;
+        self->f4 &= 0xFFu;
+        func_08A6972C(game, address_of(self->f8), a1);
         func_08A75D04(game, self + 0xCu, extra);
     }
-    return func_08A5D438(game, self + 0x18u);
+    return func_08A5D438(game, address_of(self->f18));
 }
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, u32 self, u32 a1, u32 extra)) {
+GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08808608> a1, u32 extra)) {
     {
         Frame frame(game, 0x10u);
         put8(game, self + 4u, 7u);
-        put(game, self, 0x08CD29A8u);
-        put(game, self + 4u, word(game, self + 4u) & 0xFFu);
-        func_08A6972C(game, self + 8u, a1);
+        self->f0 = 0x08CD29A8u;
+        self->f4 &= 0xFFu;
+        func_08A6972C(game, address_of(self->f8), a1);
         func_08A75D04(game, self + 0xCu, extra);
     }
-    func_08A5D438(game, self + 0x18u);
+    func_08A5D438(game, address_of(self->f18));
 }
 
 // Constructor: class byte 0xB at +4, vtable 0x08CD2A48 at +0, sets +8 (with a1) and +0x14 (with a2), tail-calls 0x08A6972C(self + 0x18, a3).
-GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, u32 self, u32 second_argument, u32 first, u32 second)) {
+GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<Object_08808608> first, Ptr<Object_08808608> second)) {
     {
         Frame frame(game, 0x10u);
         put8(game, self + 4u, 0xBu);
-        put(game, self, 0x08CD2A48u);
-        put(game, self + 4u, word(game, self + 4u) & 0xFFu);
-        func_08A75D04(game, self + 8u, second_argument);
+        self->f0 = 0x08CD2A48u;
+        self->f4 &= 0xFFu;
+        func_08A75D04(game, address_of(self->f8), second_argument);
         func_08A6972C(game, self + 0x14u, first);
     }
     return func_08A6972C(game, self + 0x18u, second);
 }
 
 // Constructor: class byte 0xB at +4, vtable 0x08CD2A48 at +0, sets +8 (with a1) and +0x14 (with a2), tail-calls 0x08A6972C(self + 0x18, a3).
-GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, u32 self, u32 second_argument, u32 first, u32 second)) {
+GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, Ptr<Object_08A625E8> self, u32 second_argument, Ptr<Object_08808608> first, Ptr<Object_08808608> second)) {
     {
         Frame frame(game, 0x10u);
         put8(game, self + 4u, 0xBu);
-        put(game, self, 0x08CD2A48u);
-        put(game, self + 4u, word(game, self + 4u) & 0xFFu);
-        func_08A75D04(game, self + 8u, second_argument);
+        self->f0 = 0x08CD2A48u;
+        self->f4 &= 0xFFu;
+        func_08A75D04(game, address_of(self->f8), second_argument);
         func_08A6972C(game, self + 0x14u, first);
     }
     func_08A6972C(game, self + 0x18u, second);
@@ -69,11 +71,11 @@ GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, u32 self, u32 second_
 // takes the flag and registers destructor 0x08A6619C. Returns 0x08CFF298.
 GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
     Frame frame(game, 0x10u);
-    const u32 once_flag = 0x08CFF260u;
-    const u32 object = 0x08CFF298u;
-    if (s8_at(game, once_flag) == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
+    const Ptr<s8> once_flag = 0x08CFF260u;
+    const Ptr<Object_08A63714> object = 0x08CFF298u;
+    if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
         func_08A660EC(game, object);
-        func_08B64494(game, once_flag);
+        func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
         func_08B77B1C(game, 0x08A6619Cu);
     }
     return object;
@@ -83,38 +85,38 @@ GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
 // takes the flag and registers destructor 0x08A66290. Returns 0x08CFF2A0.
 GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
     Frame frame(game, 0x10u);
-    const u32 once_flag = 0x08CFF258u;
-    const u32 object = 0x08CFF2A0u;
-    if (s8_at(game, once_flag) == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
+    const Ptr<s8> once_flag = 0x08CFF258u;
+    const Ptr<Object_08A63714> object = 0x08CFF2A0u;
+    if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
         func_08A661E0(game, object);
-        func_08B64494(game, once_flag);
+        func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
         func_08B77B1C(game, 0x08A66290u);
     }
     return object;
 }
 
 // Constructor of self: class byte 0x24 at +4 (rest of word cleared), vtable 0x08CD2E30 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
-GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, Ptr<Object_08A66D6C> self, u32 a1)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
     put8(game, self + 4u, 0x24u);
-    const u32 flags = word(game, self + 4u) & 0xFFu;
-    put(game, self, 0x08CD2E30u);
-    put(game, self + 4u, flags);
-    result = func_08A75D04(game, self + 8u, a1);
+    const u32 flags = self->f4 & 0xFFu;
+    self->f0 = 0x08CD2E30u;
+    self->f4 = flags;
+    result = func_08A75D04(game, address_of(self->f8), a1);
     put(game, self + 0x14u, 0u);
     return result;
 }
 
 // Constructor of self: class byte 0x26 at +4 (rest of word cleared), vtable 0x08CD2E80 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
-GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> self, u32 a1)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
     put8(game, self + 4u, 0x26u);
-    const u32 flags = word(game, self + 4u) & 0xFFu;
-    put(game, self, 0x08CD2E80u);
-    put(game, self + 4u, flags);
-    result = func_08A75D04(game, self + 8u, a1);
+    const u32 flags = self->f4 & 0xFFu;
+    self->f0 = 0x08CD2E80u;
+    self->f4 = flags;
+    result = func_08A75D04(game, address_of(self->f8), a1);
     put(game, self + 0x14u, 0u);
     return result;
 }
@@ -122,7 +124,7 @@ GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, u32 self, u32 a1)) {
 // Allocates a 0x10-byte block with 0x08A5BC14, initialises it with 0x08A68700(block, a1, a0, a1) and returns the block.
 GT_FUNCTION(0x08A6872Cu, func_08A6872C, Word, (Game &game, u32 first, u32 second)) {
     Frame frame(game, 0x10u);
-    const u32 block = func_08A5BC14(game, 0x10u);
+    const Ptr<Object_08A61978> block = func_08A5BC14(game, 0x10u);
     func_08A68700(game, block, second, first, second);
     return block;
 }
@@ -131,21 +133,21 @@ GT_FUNCTION(0x08A6872Cu, func_08A6872C, Word, (Game &game, u32 first, u32 second
 // takes the flag and registers destructor 0x08A68CC8. Returns 0x08CFF2E8.
 GT_FUNCTION(0x08A68C3Cu, func_08A68C3C, Word, (Game &game)) {
     Frame frame(game, 0x10u);
-    const u32 once_flag = 0x08CFF210u;
-    const u32 object = 0x08CFF2E8u;
-    if (s8_at(game, once_flag) == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
+    const Ptr<s8> once_flag = 0x08CFF210u;
+    const Ptr<Object_08A63714> object = 0x08CFF2E8u;
+    if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
         func_08A68C18(game, object);
-        func_08B64494(game, once_flag);
+        func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
         func_08B77B1C(game, 0x08A68CC8u);
     }
     return object;
 }
 
 // Calls the virtual at vtable+0x108(self, arg, word(arg - 0xC)) where arg = word(a1), then tail-calls 0x08A68D78(self, 0xA).
-GT_FUNCTION(0x08A68E00u, func_08A68E00, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08A68E00u, func_08A68E00, Void, (Game &game, Ptr<Object_08A68D78> self, Ptr<Object_08A68E00_1> a1)) {
     {
         Frame frame(game, 0x10u);
-        const u32 arg = word(game, a1);
+        const u32 arg = a1->f0;
         const u32 third = word(game, arg - 0xCu);
         call_virtual(game, self, 0x108u, {self, arg, third});
     }

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0883.hpp"
+#include "gt/types/08A5.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08A5.hpp"
@@ -29,11 +31,11 @@ void release_string(Game &game, u32 data) {
 // func_0883E7CC(holder *out, n, holder): for n > 0, out = the value func_08A5DEE8 makes of the held
 // object's 64-bit id — of its name (virtual +0xC, func_08931014) when it is of the class func_08A6BF34
 // names (func_08A76F20), else its virtual +0x50.
-GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 count, u32 holder)) {
+GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 count, Ptr<Object_0883E7CC_2> holder)) {
     if (static_cast<s32>(count) <= 0) return;
     Frame frame(game, 0x20u);
     const auto held = [&] {
-        const u32 value = word(game, holder);
+        const u32 value = holder->f0;
         if (value == 0u) gt_core_null_object_check(game);
         return value;
     };
@@ -61,29 +63,26 @@ GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 
 // with 0x08B71328 when the answer is <= 0), divides it (0x08B6683C) by the virtual +0x50 value of the holder's object (converted
 // the same way), converts the quotient (0x08B6F1B8), stores it as a long in a frame holder (0x08A5DEE8), moves it to output and
 // releases both.
-GT_FUNCTION(0x08A5E4E0u, func_08A5E4E0, Word, (Game &game, u32 self, u32 output, u32, u32 holder)) {
+GT_FUNCTION(0x08A5E4E0u, func_08A5E4E0, Word, (Game &game, Ptr<Object_08A5E4E0> self, u32 output, u32, Ptr<Object_08A5E4E0_3> holder)) {
     Frame frame(game, 0x30u);
-    const u32 high = word(game, self + 0x1Cu);
-    const u32 low = word(game, self + 0x18u);
+    const u32 high = self->f1C;
+    const u32 low = self->f18;
     const auto convert = [&](u32 lo, u32 hi) -> u64 {
         const u32 answer = func_08B6EE4C(game, lo, hi, 0u, 0u);
         if (static_cast<s32>(answer) > 0) return func_08B6EE80(game, lo, hi);
         const u32 half_lo = (lo >> 1) | (hi << 31);
         const u32 half_hi = hi >> 1;
         const u64 half = func_08B6EE80(game, (lo & 1u) | half_lo, half_hi);
-        return func_08B71328(game, static_cast<u32>(half), static_cast<u32>(half >> 32),
-                              static_cast<u32>(half), static_cast<u32>(half >> 32));
+        return func_08B71328(game, static_cast<u32>(half), static_cast<u32>(half >> 32), static_cast<u32>(half), static_cast<u32>(half >> 32));
     };
     const u64 numerator = convert(low, high);
-    const u32 object = word(game, holder);
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult size = call_virtual(game, object, 0x50u, {object});
     const u64 denominator = convert(size.v0, size.v1);
-    const u64 quotient = func_08B6683C(game, static_cast<u32>(numerator), static_cast<u32>(numerator >> 32),
-                                       static_cast<u32>(denominator), static_cast<u32>(denominator >> 32));
+    const u64 quotient = func_08B6683C(game, static_cast<u32>(numerator), static_cast<u32>(numerator >> 32), static_cast<u32>(denominator), static_cast<u32>(denominator >> 32));
     const u64 converted = func_08B6F1B8(game, static_cast<u32>(quotient), static_cast<u32>(quotient >> 32));
-    adhoc_new_long_object(game, frame.at(0u), static_cast<u32>(converted), static_cast<u32>(converted),
-                          static_cast<u32>(converted >> 32));
+    adhoc_new_long_object(game, frame.at(0u), static_cast<u32>(converted), static_cast<u32>(converted), static_cast<u32>(converted >> 32));
     const u32 made = word(game, frame.at(0u));
     if (output != frame.at(0u)) gt_core_holder_reset(game, output, made);
     return gt_core_holder_destroy(game, frame.at(0u));

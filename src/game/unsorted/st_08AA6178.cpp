@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AA6178 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AA.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -29,11 +32,11 @@ using namespace st_08AA6178;
 
 // `self` (argument 0) and `slot` (argument 1): calls 0x08AA5E90(self, the offset word(slot) - 0xC) first, then tail-calls
 // 0x08AA5D2C(self, word(slot), that offset), or returns 0 when the offset is zero.
-GT_FUNCTION(0x08AA6178u, func_08AA6178, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x08AA6178u, func_08AA6178, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<Object_08AA6178_1> slot)) {
     {
         Frame frame(game, 0x10u);
-        func_08AA5E90(game, self, word(game, word(game, slot) - 0xCu));
-        const u32 object = word(game, slot);
+        func_08AA5E90(game, self, word(game, slot->f0 - 0xCu));
+        const u32 object = slot->f0;
         const u32 offset = word(game, object - 0xCu);
         if (offset == 0u) return offset;
         frame.close();
@@ -43,32 +46,32 @@ GT_FUNCTION(0x08AA6178u, func_08AA6178, Word, (Game &game, u32 self, u32 slot)) 
 
 // `self` (argument 0) and `out` (argument 1): 0x08AA623C(self) gives a 64-bit value that is stored at out and out + 4;
 // returns self.
-GT_FUNCTION(0x08AA6298u, func_08AA6298, Word, (Game &game, u32 self, u32 out)) {
+GT_FUNCTION(0x08AA6298u, func_08AA6298, Word, (Game &game, u32 self, Ptr<Object_08AA6298_1> out)) {
     Frame frame(game, 0x10u);
     const u64 result = func_08AA623C(game, self);
-    put(game, out, static_cast<u32>(result));
-    put(game, out + 4u, static_cast<u32>(result >> 32));
+    out->f0 = static_cast<u32>(result);
+    out->f4 = static_cast<u32>(result >> 32);
     return self;
 }
 
 // Copies up to `count` bytes (t0) from the run that *out (argument 2) points to into the buffer word(word(self) + 0x14),
 // capped by the room (argument 3 minus *out), through 0x08A951B8; backwards when argument 1's low byte is set. Then
 // advances *out by the copied count and returns self (argument 0).
-GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, u32 self, u32 a1, u32 out, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<Object_08808608> self, u32 a1, Ptr<Object_08AA6CBC_2> out, u32 a3, u32 a4)) {
     const bool reverse = (a1 & 0xFFu) != 0u;
-    const u32 room = a3 - word(game, out);
+    const u32 room = a3 - out->f0;
     const u32 count = a4 < room ? a4 : room;
     Frame frame(game, 0x20u);
     func_08A951B8(game, self, count);
     if (count != 0u) {
-        const u32 destination = word(game, word(game, self) + 0x14u);
-        const u32 source = word(game, out);
+        const Ptr<u8> destination = word(game, self->f0[0u] + 0x14u);
+        const Ptr<u8> source = out->f0;
         for (u32 i = 0u; i != count; ++i) {
             const u32 offset = reverse ? count - 1u - i : i;
-            put8(game, destination + offset, u8_at(game, source + i));
+            destination[offset] = source[i];
         }
     }
-    put(game, out, word(game, out) + count);
+    out->f0 = out->f0 + count;
 }
 
 // When argument 0 is 1 and argument 1 is 0xFFFF, copies 17 words from the table 0x08CDF7D8..0x08CDF804 to 0x08CFF7D8 and
@@ -88,56 +91,56 @@ GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 a0, u32 a1)) {
 // Destructor of `self` (argument 0): stores the vtable 0x08CD5358, tears down the list at +0x38 through 0x08C2FBF8 with a
 // stack output, frees its buffer (0x08A5BC54, element size 4) when set, then +0x20 (0x08C32A04), +8 (0x08C3295C),
 // +4 (0x08A5B9EC) and the object itself (0x08B64654).
-GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> self)) {
     Frame frame(game, 0x20u);
-    const u32 list = self + 0x38u;
-    put(game, self, 0x08CD5358u);
-    func_08C2FBF8(game, word(game, list), word(game, list + 4u));
-    const u32 begin = word(game, list);
+    const Ptr<Object_08AA961C_list> list = self + 0x38u;
+    self->f0 = 0x08CD5358u;
+    func_08C2FBF8(game, list->f0, list->f4);
+    const Ptr<u32> begin = list->f0;
     if (begin != 0u) func_08A5BC54(game, begin);
-    const u32 part = self + 0x20u;
-    func_08C32A04(game, part, word(game, part + 8u));
+    const Ptr<Object_0896BF44> part = address_of(self->f20);
+    func_08C32A04(game, part, part->f4.f4.f0);
     func_08C3295C(game, self + 8u, word(game, self + 0x10u));
-    gt_core_holder_destroy(game, self + 4u);
+    gt_core_holder_destroy(game, address_of(self->f4));
     func_08B64654(game, self);
 }
 
 // `self` (argument 0): for every node of the list at self + 0x14 (sentinel self + 0xC) calls the virtual +4 of the
 // object at node + 0x14 when set and advances with 0x08B5F100; resets both lists (+8 and +0x20) through 0x08C3295C /
 // 0x08C32A04, then empties the vector at +0x38 through 0x08C2FBF8(sp) and frees its buffer (0x08A5BC54) when set.
-GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
     Frame frame(game, 0x30u);
-    const u32 head = self + 8u;
-    const u32 sentinel = self + 0xCu;
-    u32 node = word(game, self + 0x14u);
+    const Ptr<Object_0896BF44> head = address_of(self->f8);
+    const Ptr<Object_08AA97D4_node> sentinel = self + 0xCu;
+    Ptr<Object_08AA97D4_node> node = pointer_cast<Object_08AA97D4_node>(self->f8.f4.f8.f0);
     if (node != sentinel) {
         do {
-            const u32 object = word(game, node + 0x14u);
-            if (object != 0u) (void)call_pointer(game, word(game, word(game, object) + 4u), {object});
-            node = func_08B5F100(game, node);
+            const Ptr<Object_08AA97D4_object> object = node->f14;
+            if (object != 0u) (void)call_pointer(game, object->f0->f4, {object});
+            node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
         } while (node != sentinel);
     }
-    func_08C3295C(game, head, word(game, self + 0x10u));
-    const u32 second = self + 0x20u;
-    put(game, self + 0x18u, sentinel);
-    put(game, self + 0x10u, 0u);
-    put(game, self + 0x1Cu, 0u);
-    put(game, self + 0x14u, sentinel);
-    func_08C32A04(game, second, word(game, second + 8u));
-    put(game, second + 0x10u, self + 0x24u);
-    put(game, second + 0x14u, 0u);
-    put(game, second + 0xCu, self + 0x24u);
-    put(game, second + 8u, 0u);
-    const u32 begin = word(game, self + 0x38u);
-    const u32 middle = word(game, self + 0x3Cu);
-    const u32 end = word(game, self + 0x40u);
-    put(game, self + 0x38u, 0u);
-    put(game, self + 0x40u, 0u);
-    put(game, self + 0x3Cu, 0u);
+    func_08C3295C(game, head, self->f8.f4.f4.f0);
+    const Ptr<Object_0896BF44> second = self + 0x20u;
+    self->f8.f4.fC.f0 = pointer_cast<Object_08B5F174>(sentinel);
+    self->f8.f4.f4.f0 = 0u;
+    self->f8.f4.f10.f0 = 0u;
+    self->f8.f4.f8.f0 = pointer_cast<Object_08B5F174>(sentinel);
+    func_08C32A04(game, second, second->f4.f4.f0);
+    second->f4.fC.f0 = self + 0x24u;
+    second->f4.f10.f0 = 0u;
+    second->f4.f8.f0 = self + 0x24u;
+    second->f4.f4.f0 = 0u;
+    const Ptr<Object_08808608> begin = pointer_cast<Object_08808608>(self->f38.f0);
+    const u32 middle = self->f38.f4;
+    const u32 end = self->f38.f8;
+    self->f38.f0 = 0u;
+    self->f38.f8 = 0u;
+    self->f38.f4 = 0u;
     put(game, frame.at(4u), begin);
     put(game, frame.at(0xCu), end);
     put(game, frame.at(8u), middle);
-    func_08C2FBF8(game, begin, middle);
+    func_08C2FBF8(game, address_of(begin->f0[0u]), middle);
     const u32 freed = word(game, frame.at(4u));
     if (freed != 0u) func_08A5BC54(game, freed);
 }
@@ -145,15 +148,15 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, u32 self)) {
 // `self` (argument 0), argument 1 (unused), argument 2 (object): takes the object at +0x1C or, when null, the one at
 // +0x18 (reporting a null one with 0x08CB32D4) and its +0xC word; 0x08A97A6C builds a value from its first byte != 0
 // on the stack, 0x08A76ABC(self, value) stores it and 0x08A5B9EC drops the temporary; returns self.
-GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, u32 self, u32, u32 object)) {
+GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<Object_08AAC6BC> self, u32, Ptr<Object_08AAC6BC_2> object)) {
     Frame frame(game, 0x20u);
-    u32 source = word(game, object + 0x1Cu);
+    Ptr<s8> source = object->f1C;
     if (source == 0u) {
-        const u32 fallback = word(game, object + 0x18u);
+        const Ptr<Object_08AAC6BC_fallback> fallback = object->f18;
         if (fallback == 0u) gt_core_null_object_check(game);
-        source = word(game, fallback + 0xCu);
+        source = fallback->fC;
     }
-    const s32 byte = s8_at(game, source);
+    const s32 byte = *source;
     adhoc_new_bool_object(game, frame.at(0u), byte != 0 ? 1u : 0u);
     func_08A76ABC(game, self, frame.at(0u));
     gt_core_holder_destroy(game, frame.at(0u));
@@ -162,12 +165,12 @@ GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, u32 self, u32, u32 ob
 
 // `self` (argument 0): 0x08AACE40(self, 0), 0x08B28DC4(self + 0x84) and 0x08C345A8(self + 0x68, word(self + 0x70));
 // when self is not null and not self + 0x68, calls 0x08A69D68 on 26 words before self + 0x68, from the last backwards.
-GT_FUNCTION(0x08AAD510u, func_08AAD510, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AAD510u, func_08AAD510, Void, (Game &game, Ptr<Object_08AACE40> self)) {
     Frame frame(game, 0x10u);
     func_08AACE40(game, self, 0u);
-    const u32 member = self + 0x68u;
+    const Ptr<Object_08C345A8> member = address_of(self->f68);
     func_08B28DC4(game, self + 0x84u);
-    func_08C345A8(game, member, word(game, member + 8u));
+    func_08C345A8(game, member, pointer_cast<Object_08B5F174>(member->f4.f4.f0));
     if (self == 0u || self == member) return;
     u32 cursor = member;
     for (u32 remaining = 0x1Au; remaining != 0u; --remaining) {

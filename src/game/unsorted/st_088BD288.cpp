@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088BD288 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088B.hpp"
+#include "gt/types/088C.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
@@ -55,44 +59,44 @@ using namespace st_088BD288;
 // (table object, +4 entries, +8/+0xC pair), `geometry` (+0x44/+0x48) and `density_record` (+4/+0x1A8) feed the 0x0894268C
 // lookups, 0x089468C0 scaling, 0x088DF13C, 0x088BB4B8 blend, 0x08B49CC8 wrap and the geometry term. `extra` goes to 0x088BB4B8.
 GT_FUNCTION(0x088BD288u, func_088BD288, Float,
-            (Game &game, u32 holder, u32 params, u32 geometry, u32 density_record, u32 extra, float a, float b)) {
+            (Game &game, Ptr<Object_088BD288> holder, Ptr<Object_088BC9A8> params, Ptr<Object_088BB664_1> geometry, Ptr<Object_088BB4B8_1> density_record, u32 extra, float a, float b)) {
     Frame frame(game, 0x40u);
     if (a <= b) {
         return 0.0f;
     }
-    const s32 index = s8_at(game, holder + 0x12u);
-    const u32 table = func_0894268C(game, word(game, params), 0u, static_cast<u32>(index));
-    const u32 object = word(game, params);
-    const float scaled = psp_mul(float_at(game, object + 0x13CCu), 0.5f) / float_at(game, object + 0x328u);
-    float total = float_at(game, table + 4u * static_cast<u32>(index) + 8u);
-    const u32 owner = func_0894268C(game, object, 0u, static_cast<u32>(index));
-    const float factor0 = func_089468C0(game, owner + 0x224u, scaled);
+    const s32 index = holder->f12;
+    const Ptr<Object_088BD288_table> table = func_0894268C(game, params->f0, 0u, static_cast<u32>(index));
+    const Ptr<CarRecord> object = params->f0;
+    const float scaled = psp_mul(object->f13CC, 0.5f) / object->f270.fB8[0u];
+    float total = table->f8[index];
+    const Ptr<Object_088BD288_owner> owner = func_0894268C(game, object, 0u, static_cast<u32>(index));
+    const float factor0 = func_089468C0(game, address_of(owner->f224), scaled);
     total = psp_mul(total, factor0);
-    const u32 entry = func_0894268C(game, word(game, params), 0u, static_cast<u32>(index));
-    total = psp_mul(total, float_at(game, entry + 0x16Cu));
-    const u32 table_owner = word(game, params);
-    total = psp_mul(total, float_at(game, table_owner + 0x137Cu));
-    total = psp_mul(total, float_at(game, table_owner + 0x1350u));
-    const u32 object2 = func_088DF13C(game, word(game, params + 8u), word(game, params + 0xCu));
+    const Ptr<Object_088BD288_entry> entry = func_0894268C(game, params->f0, 0u, static_cast<u32>(index));
+    total = psp_mul(total, entry->f16C);
+    const Ptr<CarRecord> table_owner = params->f0;
+    total = psp_mul(total, table_owner->f137C[0u]);
+    total = psp_mul(total, table_owner->f1350[0u]);
+    const Ptr<Object_088BD288_object2> object2 = func_088DF13C(game, params->f8, params->fC);
     float factor = total;
-    if (word(game, object2 + 0x54u) == 0u) {
-        const u32 elements = word(game, params + 4u);
+    if (object2->f54 == 0u) {
+        const Ptr<Object_088BC31C_scale_object> elements = params->f4;
         float sum = 0.0f;
         u32 counted = 0u;
         for (u32 attempt = 0u; attempt < 4u; ++attempt) {
             if (attempt < 2u) {
-                sum = sum + float_at(game, elements + 0x118u * attempt + 0xCCu);
+                sum = sum + elements->f70[attempt].f5C;
                 ++counted;
             }
         }
         if (counted != 0u) factor = psp_mul(total, sum) / static_cast<float>(counted);
     }
-    const u32 spec = word(game, params);  // read again after 0x088DF13C
-    const float density = float_at(game, density_record + 4u);
-    const float over = float_at(game, density_record + 0x1A8u);
+    const Ptr<CarRecord> spec = params->f0;  // read again after 0x088DF13C
+    const float density = density_record->f4;
+    const float over = density_record->f1A8;
     if (!(density <= 0.0f)) {
-        const float threshold = float_at(game, spec + 0x1360u);
-        if (!(threshold < float_of(0x425E38E4u)) && s16_at(game, spec + 0x13E0u) < 0x1F4) {
+        const float threshold = spec->f1360;
+        if (!(threshold < float_of(0x425E38E4u)) && spec->f13E0 < 0x1F4) {
             factor = psp_mul(factor, density);
         }
     }
@@ -103,50 +107,50 @@ GT_FUNCTION(0x088BD288u, func_088BD288, Float,
         if (combined < float_of(0x3DCCCCCDu)) combined = float_of(0x3DCCCCCDu);
         factor = psp_mul(factor, combined);
     }
-    float f2 = float_at(game, geometry + 0x48u);
-    const float g1 = float_at(game, geometry + 0x44u);
+    float f2 = geometry->f48;
+    const float g1 = geometry->f44;
     const float g0 = psp_mul(b, g1);
     const float g2 = psp_mul(a, g1);
     const float h0 = psp_mul(b, g0);
     const float h1 = psp_mul(a, g2);
     const float i0 = h0 + 1.0f;
     const float i1 = h1 + 1.0f;
-    if (u8_at(game, holder + 0x28u) == 1u) f2 = 0.0f;
+    if (holder->f28 == 1u) f2 = 0.0f;
     const float sum1 = f2 + i0;
     const float sum2 = f2 + i1;
     float speed = psp_mul(factor, float_of(0x411CCCCDu));
-    float ceiling = float_at(game, spec + 0x13ACu);
+    float ceiling = spec->f13AC;
     speed = psp_mul(speed, sum2 + sum1);
     speed = psp_mul(speed, 0.5f);
     speed = speed + speed;
     const float divisor = 1.0f / speed;
     if (ceiling < divisor) ceiling = divisor;
-    const float wrap = func_08B49CC8(game, float_at(game, holder + 0x1Cu));
+    const float wrap = func_08B49CC8(game, holder->f1C);
     return psp_mul(psp_mul(ceiling, 1.0f - wrap), psp_mul(a + b, a - b)) + 0.0f;
 }
 
 // Returns 0 when word(a0 + 0xC0) < word(a0 + 0x64) (signed); else the integer at a0 + 0xB8 converted to float times the result of
 // 0x088CF8B0(a0), truncated toward zero.
-GT_FUNCTION(0x088CF978u, func_088CF978, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088CF978u, func_088CF978, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     Frame frame(game, 0x20u);
-    if (s32_at(game, self + 0xC0u) < s32_at(game, self + 0x64u)) {
+    if (signed_of(self->fC0) < signed_of(self->f64)) {
         return 0u;
     }
-    const float scale = static_cast<float>(s32_at(game, self + 0xB8u));
+    const float scale = static_cast<float>(signed_of(self->fB8));
     const float value = func_088CF8B0(game, self);
     return static_cast<u32>(gt::trunc_word(scale * value));
 }
 
 // (holder, source): copies 0x60 bytes, then (after re-reading *holder) 0x20 bytes and two bytes from source to *holder,
 // then (after re-reading *holder) 0x90 bytes and four bytes; v0 = source + 0x088D47EC().
-GT_FUNCTION(0x088D5588u, func_088D5588, Void, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x088D5588u, func_088D5588, Void, (Game &game, Ptr<Object_088D5588> holder, Ptr<Object_088D5588_1> source)) {
     Frame frame(game, 0x10u);
-    copy_blocks_r479(game, word(game, holder), source, 0x60u);
-    u32 destination = word(game, holder);
+    copy_blocks_r479(game, holder->f0, source, 0x60u);
+    Ptr<Object_088D5588_destination> destination = holder->f0;
     copy_blocks_r479(game, destination + 0x60u, source + 0x60u, 0x20u);
-    put8(game, destination + 0x80u, u8_at(game, source + 0x80u));
-    put8(game, destination + 0x81u, u8_at(game, source + 0x81u));
-    destination = word(game, holder);
+    destination->f80 = source->f80;
+    destination->f81 = source->f81;
+    destination = holder->f0;
     copy_blocks_r479(game, destination + 0x82u, source + 0x82u, 0x90u);
     if ((((source + 0x82u) | (destination + 0x82u)) & 3u) == 0u) {
         put(game, destination + 0x112u, word(game, source + 0x112u));
@@ -158,16 +162,16 @@ GT_FUNCTION(0x088D5588u, func_088D5588, Void, (Game &game, u32 holder, u32 sourc
 
 // (object, a1, a2, a3): 0x089624FC(object + 0x6A4, a1, a2, a3); when it answers non-zero: 0x088D5ED0(object + 4, 0, a2, a3),
 // stores a2 at +0x6C0 and a3 at +0x6C4, 0x088FE2B4(word(object + 0x14)), 0x08B28C74(object + 0x6CC); v0 = 1 then, else 0.
-GT_FUNCTION(0x088D80D4u, func_088D80D4, Void, (Game &game, u32 object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x088D80D4u, func_088D80D4, Void, (Game &game, Ptr<Object_088D80D4> object, u32 first, u32 second, u32 third)) {
     Frame frame(game, 0x10u);
-    const u32 answer = func_089624FC(game, object + 0x6A4u);
+    const u32 answer = func_089624FC(game, address_of(object->f6A4));
     if (answer != 0u) {
-        func_088D5ED0(game, object + 4u, 0u, second, third, 0u);
-        const u32 field_14 = word(game, object + 0x14u);
-        put(game, object + 0x6C0u, second);
-        put(game, object + 0x6C4u, third);
+        func_088D5ED0(game, address_of(object->f4), 0u, second, third, 0u);
+        const u32 field_14 = object->f14;
+        object->f6C0 = second;
+        object->f6C4 = third;
         func_088FE2B4(game, field_14);
-        func_08B28C74(game, object + 0x6CCu);
+        func_08B28C74(game, address_of(object->f6CC));
     }
 }
 

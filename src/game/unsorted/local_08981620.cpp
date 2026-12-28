@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -46,7 +47,7 @@ u32 update_float_field_a1(Game &game, u32 out, u32 a1, u32 count, u32 source, u3
 
 } // namespace
 
-GT_FUNCTION(0x08981620u, func_08981620, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
+GT_FUNCTION(0x08981620u, func_08981620, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08981620_3> source)) {
     return update_float_field_a1(game, out, a1, count, source, 0x0897E844u, 0x1ACu, 0xBCu, 0x40u, 0x08CA3400u, 0x08CA3390u);
 }
 

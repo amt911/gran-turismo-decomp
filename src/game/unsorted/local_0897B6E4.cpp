@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -26,21 +28,21 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
 
 } // namespace
 
-GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, Ptr<Object_089771F4> self)) {
     Frame frame(game, 0x30u);
     const u32 ref = frame.at(0);
     func_08A76AB4(game, ref, 0x08CF6ED8u);
     while (func_0897B5C0(game, self, ref) != 0u) {
-        const u32 node = word(game, ref);
+        const Ptr<Object_0897B6E4_node> node = word(game, ref);
         if (node == 0u) gt_core_null_object_check(game);
-        const u32 table = word(game, node);
-        call_pointer(game, word(game, table + 0x108u), {node});
-        if (!last_bit_set(game, word(game, self + 0x7Cu), static_cast<s32>(word(game, self + 0x80u)))) break;
+        const Ptr<Object_0897B6E4_table> table = node->f0;
+        call_pointer(game, table->f108, {node});
+        if (!last_bit_set(game, self->f48.f2C.f8.f0, static_cast<s32>(self->f48.f2C.f8.f4))) break;
     }
-    const u32 owner = func_08977260(game, self);
+    const Ptr<Object_08809BB0_1> owner = func_08977260(game, pointer_cast<Object_08977260>(self));
     func_089ABF68(game, owner);
     func_089A9570(game, owner);
-    put8(game, self + 0x1B5u, 0u);
+    self->f1B5 = 0u;
     return gt_core_holder_destroy(game, ref);
 }
 

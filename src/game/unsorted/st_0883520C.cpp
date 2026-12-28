@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0883520C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -73,33 +74,33 @@ GT_FUNCTION(0x08837DA4u, func_08837DA4, Word, (Game &game)) {
 GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argument_word, u32 parameter)) {
     Frame frame(game, 0x90u);
     put(game, frame.at(0x50u), argument_word);
-    const u32 result = call_virtual(game, self, 0x10u, {self, parameter}).v0;
-    const u32 container = word(game, result + 4u);
+    const Ptr<Object_08837DB0_result> result = call_virtual(game, self, 0x10u, {self, parameter}).v0;
+    const Ptr<Object_08837DB0_container> container = result->f4;
     put(game, frame.at(0x4Cu), container);
-    u32 element = word(game, container);
-    if (element == word(game, container + 4u)) {
+    Ptr<Object_08837DB0_element> element = container->f0;
+    if (element == container->f4) {
         return;
     }
     put(game, frame.at(0x40u), element);
     for (;;) {
-        const u32 sub_range = element + 4u;
+        const Ptr<Object_08837DB0_sub_range> sub_range = address_of(element->f4);
         put(game, frame.at(0x48u), sub_range);
-        const u32 selector = u16_at(game, element);
-        const u32 holder = word(game, word(game, frame.at(0x50u)));
+        const u32 selector = element->f0;
+        const Ptr<Object_08837DB0_holder> holder = word(game, word(game, frame.at(0x50u)));
         if (holder == 0u) gt_core_null_object_check(game);
-        const u32 holder_table = word(game, holder);
-        const u32 holder_slot = word(game, holder_table + 0x9Cu);
+        const Ptr<Object_08837DB0_holder_table> holder_table = holder->f0;
+        const u32 holder_slot = holder_table->f9C;
         adhoc_new_integer_object(game, frame.at(0x28u), selector);
         call_pointer(game, holder_slot, {frame.at(0x2Cu), holder, frame.at(0x28u)});
         gt_core_holder_destroy(game, frame.at(0x28u));
-        u32 sub_holder = word(game, frame.at(0x2Cu));
-        u32 cursor = word(game, sub_range);
-        if (sub_holder != 0u && word(game, element + 8u) != cursor) {
+        Ptr<Object_08837DB0_sub_holder> sub_holder = word(game, frame.at(0x2Cu));
+        Ptr<Object_08837DB0_cursor> cursor = sub_range->f0;
+        if (sub_holder != 0u && element->f8 != cursor) {
             put(game, frame.at(0x44u), cursor);
             for (;;) {
-                const u32 name = word(game, cursor);
+                const u32 name = cursor->f0;
                 if (sub_holder == 0u) gt_core_null_object_check(game);
-                const u32 sub_slot = word(game, word(game, sub_holder) + 0x9Cu);
+                const u32 sub_slot = sub_holder->f0->f9C;
                 const u32 converted = func_088374A8(game, name);
                 func_08B85EB8(game, frame.at(0x20u), converted, frame.at(0x05u));
                 func_08A6D2D4(game, frame.at(0x24u), frame.at(0x20u));
@@ -112,12 +113,12 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
                         func_08B8542C(game, text - 0xCu);
                     }
                 }
-                const u32 first_holder = word(game, frame.at(0x30u));
+                const Ptr<Object_08837DB0_first_holder> first_holder = word(game, frame.at(0x30u));
                 if (first_holder == 0u) {
                     gt_core_holder_destroy(game, frame.at(0x30u));
                 } else {
-                    const u32 first_table = word(game, first_holder);
-                    const u32 first_slot = word(game, first_table + 0x9Cu);
+                    const Ptr<Object_08837DB0_first_table> first_table = first_holder->f0;
+                    const u32 first_slot = first_table->f9C;
                     func_08B85EB8(game, frame.at(0x18u), 0x08C9BB38u, frame.at(0x04u));
                     func_08A6D2D4(game, frame.at(0x1Cu), frame.at(0x18u));
                     call_pointer(game, first_slot, {frame.at(0x38u), first_holder, frame.at(0x1Cu)});
@@ -128,29 +129,29 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
                             func_08B8542C(game, first_text - 0xCu);
                         }
                     }
-                    u32 second_holder = word(game, frame.at(0x38u));
-                    if (second_holder != 0u && word(game, cursor + 4u) != word(game, cursor + 8u)) {
-                        for (u32 entry = word(game, cursor + 4u);;) {
+                    Ptr<Object_08837DB0_second_holder> second_holder = word(game, frame.at(0x38u));
+                    if (second_holder != 0u && cursor->f4 != cursor->f8) {
+                        for (Ptr<Object_08837DB0_entry> entry = cursor->f4;;) {
                             if (second_holder == 0u) gt_core_null_object_check(game);
-                            const u32 slot = word(game, word(game, second_holder) + 0x9Cu);
-                            adhoc_new_integer_object(game, frame.at(0x14u), u8_at(game, entry + 1u));
+                            const u32 slot = second_holder->f0->f9C;
+                            adhoc_new_integer_object(game, frame.at(0x14u), entry->f1);
                             call_pointer(game, slot, {frame.at(0x34u), second_holder, frame.at(0x14u)});
                             gt_core_holder_destroy(game, frame.at(0x14u));
                             const u32 writer = word(game, frame.at(0x34u));
                             if (writer != 0u) {
-                                put8(game, entry, call_virtual(game, writer, 0x3Cu, {writer}).v0);
+                                entry->f0 = call_virtual(game, writer, 0x3Cu, {writer}).v0;
                             }
                             gt_core_holder_destroy(game, frame.at(0x34u));
-                            entry += 2u;
-                            if (word(game, cursor + 8u) == entry) break;
+                            ++entry;
+                            if (cursor->f8 == entry) break;
                             second_holder = word(game, frame.at(0x38u));
                         }
                     }
                     gt_core_holder_destroy(game, frame.at(0x38u));
-                    const u32 again = word(game, frame.at(0x30u));
+                    const Ptr<Object_08837DB0_again> again = word(game, frame.at(0x30u));
                     if (again == 0u) gt_core_null_object_check(game);
-                    const u32 again_table = word(game, again);
-                    const u32 again_slot = word(game, again_table + 0x9Cu);
+                    const Ptr<Object_08837DB0_again_table> again_table = again->f0;
+                    const u32 again_slot = again_table->f9C;
                     func_08B85EB8(game, frame.at(0x0Cu), 0x08C9BB40u, frame.at(0x03u));
                     func_08A6D2D4(game, frame.at(0x10u), frame.at(0x0Cu));
                     call_pointer(game, again_slot, {frame.at(0x34u), again, frame.at(0x10u)});
@@ -161,21 +162,21 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
                             func_08B8542C(game, again_text - 0xCu);
                         }
                     }
-                    u32 last_holder = word(game, frame.at(0x34u));
-                    if (last_holder != 0u && word(game, cursor + 0x14u) != word(game, cursor + 0x10u)) {
-                        for (u32 entry = word(game, cursor + 0x10u);;) {
+                    Ptr<Object_08837DB0_last_holder> last_holder = word(game, frame.at(0x34u));
+                    if (last_holder != 0u && cursor->f14 != cursor->f10) {
+                        for (Ptr<Object_08837DB0_entry_v2> entry = cursor->f10;;) {
                             if (last_holder == 0u) gt_core_null_object_check(game);
-                            const u32 slot = word(game, word(game, last_holder) + 0x9Cu);
-                            adhoc_new_integer_object(game, frame.at(0x08u), u8_at(game, entry + 1u));
+                            const u32 slot = last_holder->f0->f9C;
+                            adhoc_new_integer_object(game, frame.at(0x08u), entry->f1);
                             call_pointer(game, slot, {frame.at(0x38u), last_holder, frame.at(0x08u)});
                             gt_core_holder_destroy(game, frame.at(0x08u));
                             const u32 writer = word(game, frame.at(0x38u));
                             if (writer != 0u) {
-                                put8(game, entry, call_virtual(game, writer, 0x3Cu, {writer}).v0);
+                                entry->f0 = call_virtual(game, writer, 0x3Cu, {writer}).v0;
                             }
                             gt_core_holder_destroy(game, frame.at(0x38u));
-                            entry += 2u;
-                            if (word(game, cursor + 0x14u) == entry) break;
+                            ++entry;
+                            if (cursor->f14 == entry) break;
                             last_holder = word(game, frame.at(0x34u));
                         }
                     }
@@ -183,7 +184,7 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
                     gt_core_holder_destroy(game, frame.at(0x30u));
                 }
                 const u32 range_end = word(game, word(game, frame.at(0x48u)) + 4u);
-                const u32 next = word(game, frame.at(0x44u)) + 0x1Cu;
+                const Ptr<Object_08837DB0_cursor> next = word(game, frame.at(0x44u)) + 0x1Cu;
                 put(game, frame.at(0x44u), next);
                 if (range_end == next) break;
                 sub_holder = word(game, frame.at(0x2Cu));
@@ -200,12 +201,12 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
 
 // a0 = value, a1 = pointer to a holder word. value = 0x08837498(a0, 0); the object *a1 (checked via 0x08A5BB7C with
 // 0x08C9BA2C) converts an empty string (0x08A85B1C) through slot 0x9C into sp + 4, then 0x08837DB0(value, sp + 4, 0).
-GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, Ptr<Object_08837438> self, Ptr<Object_088382DC_1> holder)) {
     Frame frame(game, 0x30u);
     const u32 value = func_08837498(game, self, 0u);
-    const u32 object = word(game, holder);
+    const Ptr<Object_088382DC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 slot = word(game, word(game, object) + 0x9Cu);
+    const u32 slot = object->f0->f9C;
     adhoc_new_integer_object(game, frame.at(0u), 0u);
     call_pointer(game, slot, {frame.at(4u), object, frame.at(0u)});
     gt_core_holder_destroy(game, frame.at(0u));
@@ -221,23 +222,23 @@ GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, u32 self, u32 holder)
 // 0x088374A8(name) equals the string at sp + 0xC, the byte vector (at +0x10 if the flag, else +4) gets a 2-byte element
 // {halfword from 0x08CDC610/0x08CDC614, wanted} appended when missing (inline or 0x08B8D028/0x08B8D1C8 when full).
 // 0x08A85B1C(sp + 4, appended) is assigned to target (0x08A5BAD8) and destroyed, then both strings are released.
-GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32 key, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32 key, u32 mode, Ptr<Object_08838990_3> holder)) {
     Frame frame(game, 0x50u);
     if (signed_of(mode) < 5) return;
-    const u32 object0 = word(game, holder);
+    const u32 object0 = holder->f0;
     if (object0 == 0u) gt_core_null_object_check(game);
     const u32 selector = call_virtual(game, object0, 0x3Cu, {object0}).v0;
-    const u32 object1 = word(game, holder + 4u);
+    const u32 object1 = holder->f4;
     if (object1 == 0u) gt_core_null_object_check(game);
     call_virtual(game, object1, 0xCu, {frame.at(0x0Cu), object1});
-    const u32 object2 = word(game, holder + 8u);
+    const u32 object2 = holder->f8;
     if (object2 == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, object2, 0x3Cu, {object2}).v0;
-    const u32 object3 = word(game, holder + 0x0Cu);
+    const u32 object3 = holder->fC;
     if (object3 == 0u) gt_core_null_object_check(game);
     call_virtual(game, object3, 0xCu, {frame.at(0x10u), object3});
     const u32 flag = gt_libc_strcmp(game, word(game, frame.at(0x10u)), 0x08C9BB38u);
-    const u32 object4 = word(game, holder + 0x10u);
+    const u32 object4 = holder->f10;
     if (object4 == 0u) gt_core_null_object_check(game);
     const u32 wanted = call_virtual(game, object4, 0x3Cu, {object4}).v0;
     func_088378F0(game, frame.at(0x08u), key);
@@ -245,47 +246,47 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
     if (built == 0u) gt_core_null_object_check(game);
     const u32 owner = func_08837498(game, built, 0u);
     gt_core_holder_destroy(game, frame.at(0x08u));
-    const u32 found = call_virtual(game, owner, 0x10u, {owner, second}).v0;
-    const u32 table = word(game, found + 4u);
-    const u32 entries = word(game, table);
-    u32 entries_end = word(game, table + 4u);
+    const Ptr<Object_08838990_found> found = call_virtual(game, owner, 0x10u, {owner, second}).v0;
+    const Ptr<Object_08838990_table> table = found->f4;
+    const Ptr<Object_08838990_entries> entries = table->f0;
+    u32 entries_end = table->f4;
     u32 appended = 0u;
     if (entries != entries_end) {
-        for (u32 entry = entries; entry != entries_end; entry += 0x10u) {
-            if (u16_at(game, entry) != selector) continue;
-            const u32 list = entry + 4u;
-            u32 records_end = word(game, entry + 8u);
-            for (u32 record = word(game, list); record != records_end; record += 0x1Cu) {
-                const u32 name = func_088374A8(game, word(game, record));
+        for (Ptr<Object_08838990_entries> entry = entries; entry != entries_end; ++entry) {
+            if (entry->f0 != selector) continue;
+            const Ptr<Object_08838990_list> list = address_of(entry->f4);
+            u32 records_end = entry->f8;
+            for (Ptr<Object_08838990_record> record = list->f0; record != records_end; ++record) {
+                const Ptr<u8> name = func_088374A8(game, record->f0);
                 if (gt_libc_strcmp(game, name, word(game, frame.at(0x0Cu))) != 0u) continue;
-                const u32 bytes = flag != 0u ? record + 0x10u : record + 4u;
-                const u32 source = flag != 0u ? 0x08CDC610u : 0x08CDC614u;
+                const Ptr<Object_08838990_bytes> bytes = flag != 0u ? address_of(record->f10) : address_of(record->f4);
+                const Ptr<u16> source = flag != 0u ? 0x08CDC610u : 0x08CDC614u;
                 const u32 grow = flag != 0u ? 0x08B8D028u : 0x08B8D1C8u;
                 bool found_byte = false;
-                for (u32 at = word(game, bytes); at != word(game, bytes + 4u); at += 2u) {
-                    if (u8_at(game, at + 1u) == wanted) {
+                for (Ptr<Object_08838990_at_> at = bytes->f0; at != bytes->f4; ++at) {
+                    if (at->f1 == wanted) {
                         found_byte = true;
                         break;
                     }
                 }
                 if (!found_byte) {
-                    put16(game, frame.at(0x02u), u16_at(game, source));
+                    put16(game, frame.at(0x02u), *source);
                     put8(game, frame.at(0x03u), wanted);
-                    u32 cursor = word(game, bytes + 4u);
-                    if (cursor != word(game, bytes + 8u)) {
+                    Ptr<Object_08838990_cursor> cursor = bytes->f4;
+                    if (cursor != bytes->f8) {
                         if (cursor != 0u) {
-                            put8(game, cursor, u8_at(game, frame.at(0x02u)));
-                            put8(game, cursor + 1u, u8_at(game, frame.at(0x03u)));
-                            cursor = word(game, bytes + 4u);
+                            cursor->f0 = u8_at(game, frame.at(0x02u));
+                            cursor->f1 = u8_at(game, frame.at(0x03u));
+                            cursor = bytes->f4;
                         }
-                        put(game, bytes + 4u, cursor + 2u);
+                        bytes->f4 = cursor + 2u;
                     } else {
                         call_address(game, grow, {bytes, cursor, frame.at(0x02u)});
                     }
                     appended = 1u;
                 }
             }
-            entries_end = word(game, table + 4u);
+            entries_end = table->f4;
         }
     }
     const u32 result = frame.at(4u);

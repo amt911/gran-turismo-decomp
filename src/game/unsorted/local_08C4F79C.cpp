@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -10,7 +11,11 @@ using namespace structured;
 namespace {
 
 struct VecAssign {
-    u32 bytes, shift, copy, destroy, destroy_tail;
+    u32 bytes;
+    u32 shift;
+    u32 copy;
+    u32 destroy;
+    u32 destroy_tail;
 };
 
 u32 vector_assign(Game &game, u32 self, u32 other, const VecAssign &k) {
@@ -23,14 +28,16 @@ u32 vector_assign(Game &game, u32 self, u32 other, const VecAssign &k) {
                 put8(game, to + 0x0u, u8_at(game, from + 0x0u));
                 put8(game, to + 0x1u, u8_at(game, from + 0x1u));
             } else {
-                const u32 lo = word(game, from + 0x0u), hi = word(game, from + 0x4u);
+                const u32 lo = word(game, from + 0x0u);
+                const u32 hi = word(game, from + 0x4u);
                 put(game, to + 0x0u, lo);
                 put(game, to + 0x4u, hi);
             }
         }
         return to;
     };
-    u32 begin = word(game, other + 0x0u), end = word(game, other + 0x4u);
+    u32 begin = word(game, other + 0x0u);
+    u32 end = word(game, other + 0x4u);
     const u32 count = static_cast<u32>(static_cast<s32>((end - begin)) >> (k.shift));
     u32 grown;
     if (static_cast<u32>(static_cast<s32>((word(game, self + 0x8u) - word(game, self + 0x0u))) >> (k.shift)) < count) {
@@ -44,7 +51,8 @@ u32 vector_assign(Game &game, u32 self, u32 other, const VecAssign &k) {
         put(game, self + 0x0u, storage);
         grown = bytes;
     } else {
-        const u32 first = word(game, self + 0x0u), last = word(game, self + 0x4u);
+        const u32 first = word(game, self + 0x0u);
+        const u32 last = word(game, self + 0x4u);
         const u32 size = static_cast<u32>(static_cast<s32>((last - first)) >> (k.shift));
         if (!(size < count)) {
             const u32 stop = static_cast<s32>(count) > 0 ? assign(begin, first, count) : first;
@@ -55,7 +63,8 @@ u32 vector_assign(Game &game, u32 self, u32 other, const VecAssign &k) {
                 begin = word(game, other + 0x0u);
                 end = word(game, other + 0x4u);
             }
-            const u32 now_first = word(game, self + 0x0u), now_last = word(game, self + 0x4u);
+            const u32 now_first = word(game, self + 0x0u);
+            const u32 now_last = word(game, self + 0x4u);
             call_address(game, k.copy, {begin + ((now_last - now_first) & ~(k.bytes - 1u)), end, now_last, frame.at(0x1u)});
         }
         grown = count << k.shift;
@@ -66,7 +75,7 @@ u32 vector_assign(Game &game, u32 self, u32 other, const VecAssign &k) {
 
 } // namespace
 
-GT_FUNCTION(0x08C4F79Cu, func_08C4F79C, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08C4F79Cu, func_08C4F79C, Word, (Game &game, Ptr<Object_08C4F79C> self, Ptr<Object_08C4F79C_1> other)) {
     return vector_assign(game, self, other, VecAssign{8u, 3u, 0x08C4F134u, 0x08C4F124u, 0x08C4F16Cu});
 }
 

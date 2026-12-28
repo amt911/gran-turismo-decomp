@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B00484 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -38,18 +39,18 @@ using namespace st_08B00484;
 
 // (owner, key, object, extra): follows the chain of 8-byte nodes (at owner +0x44) that starts at object +0xEC and calls
 // 0x08B03CE4(owner, key, object, node, extra) for every node whose half +2 equals key.
-GT_FUNCTION(0x08B03E1Cu, func_08B03E1C, Void, (Game &game, u32 owner, u32 key, u32 object, u32 extra)) {
+GT_FUNCTION(0x08B03E1Cu, func_08B03E1C, Void, (Game &game, Ptr<Object_08B03CE4> owner, u32 key, Ptr<Object_08B03CE4_2> object, u32 extra)) {
     Frame frame(game, 0x60u);
-    const s32 head = s16_at(game, object + 0xECu);
+    const s32 head = object->fEC;
     if (head < 0) return;
-    u32 node = word(game, owner + 0x44u) + static_cast<u32>(head) * 8u;
+    Ptr<Object_08B03CE4_3> node = owner->f44.f0 + static_cast<u32>(head) * 8u;
     while (node != 0u) {
-        if (static_cast<u32>(s16_at(game, node + 2u)) == key) func_08B03CE4(game, owner, key, object, node, extra);
-        const s32 next = s16_at(game, node + 6u);
+        if (static_cast<u32>(node->f2) == key) func_08B03CE4(game, owner, key, object, node, extra);
+        const s32 next = node->f6;
         if (next < 0) {
             break;
         }
-        const u32 nodes = word(game, owner + 0x44u);
+        const Ptr<Object_08B03CE4_3> nodes = pointer_cast<Object_08B03CE4_3>(owner->f44.f0);
         node = nodes + static_cast<u32>(next) * 8u;
     }
 }

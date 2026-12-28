@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088D.hpp"
+#include "gt/types/08C5.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -30,36 +32,36 @@ void release_flagged_members(Game &game, u32 self, u32 vtable) {
 // 0x088EFC00: bit a1 of the word at +0xE8 of the object at a0. The flag is the signed byte at (word(self + 0xD4) + a1). For a1 < 31
 // the bit 1 << (a1 & 31) is set when the flag is nonzero and cleared otherwise; for a1 >= 31 bit 31 is set when the flag is nonzero
 // and nothing is stored otherwise. v0 is the word stored (or, without a store, the byte's address); v1 is the address and 0x80000000.
-GT_FUNCTION(0x088EFC00u, func_088EFC00, Void, (Game &game, u32 self, u32 index)) {
-    const u32 address = word(game, self + 0xD4u) + index;
-    const bool flag = sext(u8_at(game, address), 8u) != 0u;
+GT_FUNCTION(0x088EFC00u, func_088EFC00, Void, (Game &game, Ptr<Object_088DB5CC_1> self, u32 index)) {
+    const Ptr<u8> address = word(game, self + 0xD4u) + index;
+    const bool flag = sext(*address, 8u) != 0u;
     if (static_cast<s32>(index) < 0x1F) {
         const u32 mask = 1u << (index & 31u);
-        const u32 bits = word(game, self + 0xE8u);
+        const u32 bits = self->fE8;
         const u32 value = flag ? (bits | mask) : (bits & ~mask);
-        put(game, self + 0xE8u, value);
+        self->fE8 = value;
         return;
     }
     if (flag) {
-        const u32 value = word(game, self + 0xE8u) | 0x80000000u;
-        put(game, self + 0xE8u, value);
+        const u32 value = self->fE8 | 0x80000000u;
+        self->fE8 = value;
     }
 }
 
-GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
         Frame frame(game, 0x10u);
         release_flagged_members(game, self, 0x08CDBAD8u);
     }
-    return func_08B5C280(game, self);
+    return func_08B5C280(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08C59630u, func_08C59630, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C59630u, func_08C59630, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
         Frame frame(game, 0x10u);
         release_flagged_members(game, self, 0x08CDBAD8u);
     }
-    return func_08B5C280(game, self);
+    return func_08B5C280(game, address_of(self->f0));
 }
 
 } // namespace gt::game

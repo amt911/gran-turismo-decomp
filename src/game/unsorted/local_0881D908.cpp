@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -24,10 +25,10 @@ GT_FUNCTION(0x0881D908u, MCarCollection_getAllCarTypeCount, Word, (Game &game, u
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x0881BD98u, frame.at(4u), 0x08C98F48u);
-        const u32 record = func_0881B068(game, object);
+        const Ptr<Object_0881B068> object = produce(game, 0x0881BD98u, frame.at(4u), 0x08C98F48u);
+        const Ptr<Object_0881D908_record> record = func_0881B068(game, object);
         gt_core_holder_destroy(game, frame.at(4u));
-        adhoc_new_integer_object(game, frame.at(0u), word(game, record + 0u));
+        adhoc_new_integer_object(game, frame.at(0u), record->f0);
         {
             u32 temporary = frame.at(0u);
             if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));

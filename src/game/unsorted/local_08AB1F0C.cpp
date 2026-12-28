@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08AB.hpp"
@@ -20,15 +21,15 @@ u32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x08AB1F0Cu, func_08AB1F0C, Word, (Game &game, u32 self, u32 out, u32, u32 argv)) {
+GT_FUNCTION(0x08AB1F0Cu, func_08AB1F0C, Word, (Game &game, Ptr<Object_08AB1F0C> self, u32 out, u32, Ptr<Object_08AB1F0C_3> argv)) {
     constexpr u32 kAnswerSlot = 0x44u;
     constexpr float kTwoPow31 = 2147483648.0f;
     Frame frame(game, 0x30u);
     const u32 text = frame.at(0u);
-    const float base = static_cast<float>(static_cast<s32>(u8_at(game, self + 0x14u)));
-    const u32 value = word(game, argv);
+    const float base = static_cast<float>(static_cast<s32>(self->f14));
+    const Ptr<Object_08AB1F0C_value> value = argv->f0;
     if (value == 0u) (void)gt_core_null_object_check(game);
-    const u32 answer = call_pointer(game, word(game, word(game, value) + kAnswerSlot), {value}).v0;
+    const u32 answer = call_pointer(game, value->f0->f44, {value}).v0;
     const float combined =
         func_08B67720(game, base, static_cast<float>(static_cast<s32>(answer)));
     u32 converted = trunc_w_s(combined);

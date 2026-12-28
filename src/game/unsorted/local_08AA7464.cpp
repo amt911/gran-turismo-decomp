@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A9.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AA.hpp"
@@ -109,8 +110,8 @@ void pack_bytes(Game &game, u32 reversed, u32 slot, u32 width, u32 out_string) {
 
 // Packs the elements of the container held at `holder` into a string as the format text at *format says, and stores it in `out`
 // as a value of type 0x10. A format token is [u|U] letter [* [count]].
-GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, u32 format, u32 holder)) {
-    u32 cursor = word(game, format);
+GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_08A984F8_2> format, Ptr<Object_08AA7464_2> holder)) {
+    u32 cursor = format->f0;
     Frame frame(game, 0x70u);
     const u32 out_string = frame.at(0x1Cu);  // the packed text
     const u32 scratch = frame.at(0x20u);     // the number being read
@@ -189,7 +190,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, u32 format, 
         if (pending != 0) {
             type_char = pending;
         } else {
-            s32 c = s8_at(game, cursor);
+            s32 c = *Ptr<s8>{cursor};
             if (c == 0) break;
             c = next_token(game, cursor, c);
             if (c == 0) break;
@@ -200,7 +201,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, u32 format, 
         s32 u_flag = 0;
         if (type_char == 0x75 || type_char == 0x55) {
             u_flag = type_char;
-            const s32 after = s8_at(game, cursor);
+            const s32 after = *Ptr<s8>{cursor};
             type_char = after == 0 ? 0 : next_token(game, cursor, after);
         }
         const u32 reversed = u_flag == 0x75 ? 1u : 0u;
@@ -220,7 +221,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, u32 format, 
                 continue;
             }
             // `<u-form>*`: every remaining element when no number follows, else that many of them.
-            s32 next = s8_at(game, cursor);
+            s32 next = *Ptr<s8>{cursor};
             if (next == 0) {
                 pending = pack_rest_bytes(reversed, 0);
                 continue;
@@ -237,7 +238,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, u32 format, 
         }
 
         // A type letter: the character behind it picks the form.
-        s32 next = s8_at(game, cursor);
+        s32 next = *Ptr<s8>{cursor};
         if (next == 0) {
             pack_one_typed(type_char);
             pending = 0;
@@ -250,7 +251,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, u32 format, 
             continue;
         }
         // `<type>*`: every remaining element, or the number of them read behind the `*`.
-        s32 count_char = s8_at(game, cursor);
+        s32 count_char = *Ptr<s8>{cursor};
         if (count_char == 0) {
             pending = pack_rest_typed(type_char, 0);
             continue;
@@ -266,7 +267,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, u32 format, 
     }
 
     // The packed text becomes a value of type 0x10, then its reference is dropped.
-    const u32 text = word(game, out_string);
+    const Ptr<u8> text = word(game, out_string);
     func_08A950D0(game, word(game, frame.at(0x3Cu)), text, word(game, text - 0xCu), 0x10u);
     release_text(game, word(game, out_string));
 }

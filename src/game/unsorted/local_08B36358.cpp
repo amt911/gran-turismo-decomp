@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B3.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C3.hpp"
@@ -524,18 +525,18 @@ bool float_field(Game &game, Frame &frame, u32 sink, u32 &va, const Spec &spec,
 
 // The printf engine: formats `format` with the arguments at `va` into `sink` (vtable +8 takes one character, +0x10 writes a run;
 // the parse state and the running count live in the sink). Gives the count written, or -1 when a write reported -1.
-GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format, u32 va)) {
+GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, Ptr<Object_08B36358> sink, u32 format, u32 va)) {
     Frame frame(game, 0x310u);
     put(game, frame.at(0x2C8), va);
-    put(game, sink + 8u, format);
-    put(game, sink + 4u, format);
-    put(game, sink + 0x1Cu, 0u);
+    sink->f8 = format;
+    sink->f4 = format;
+    sink->f1C = 0u;
 
     for (;;) {
         // 0x08B36398: the literal run up to the next '%' goes straight to the sink.
-        const u32 percent = static_cast<u32>(gt_libc_strchrnul(game, word(game, sink + 8u), 0x25u));
+        const u32 percent = static_cast<u32>(gt_libc_strchrnul(game, sink->f8, 0x25u));
         put(game, frame.at(0), percent);
-        const u32 segment = word(game, sink + 4u);
+        const u32 segment = sink->f4;
         const u32 run = percent - segment;
         if (run != 0u && !sink_write(game, sink, segment, run)) {
             return 0xFFFFFFFFu;
@@ -543,35 +544,35 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
 
         // 0x08B363E0: the end of the format, "%%", or a conversion.
         u32 cursor = word(game, frame.at(0));  // the original reads it back: the write may have changed it
-        const s32 first = s8_at(game, cursor);
+        const s32 first = *Ptr<s8>{cursor};
         ++cursor;
         put(game, frame.at(0), cursor);
         if (first != 0x25) {
             // 0x08B363F8: only the stack copy of the cursor is stored here, not sink+8.
-            return word(game, sink + 0x1Cu);
+            return sink->f1C;
         }
-        if (s8_at(game, cursor) == 0x25) {
+        if (*Ptr<s8>{cursor} == 0x25) {
             // The second '%' joins the literal run, which the next pass writes out.
-            put(game, sink + 4u, cursor);
+            sink->f4 = cursor;
             ++cursor;
-            put(game, sink + 8u, cursor);
+            sink->f8 = cursor;
             put(game, frame.at(0), cursor);
             continue;
         }
-        put(game, sink + 8u, cursor);  // 0x08B36404 (delay slot of the bnel): only when the next char is not '%'
+        sink->f8 = cursor;  // 0x08B36404 (delay slot of the bnel): only when the next char is not '%'
 
         // 0x08B3641C: the flags.
         u32 flags = 0u;
-        s32 character = s8_at(game, cursor);
+        s32 character = *Ptr<s8>{cursor};
         for (;;) {
             const u32 bit = flag_bit(character);
             if (bit == 0u) break;
             flags |= bit;
             ++cursor;
             put(game, frame.at(0), cursor);
-            character = s8_at(game, cursor);
+            character = *Ptr<s8>{cursor};
         }
-        put(game, sink + 0xCu, flags);
+        sink->fC = flags;
 
         // 0x08B36484: the width: digits, '*' (a negative one negates and sets the '+' bit, as the
         // original does), or none.
@@ -582,9 +583,9 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
             width = gt_libc_parse_decimal(game, frame.at(0));
             flags = word(game, frame.at(0x2D8));
             cursor = word(game, frame.at(0));
-            character = s8_at(game, cursor);
+            character = *Ptr<s8>{cursor};
         } else if (character == 0x2A) {
-            width = word(game, va);
+            width = *Ptr<u32>{va};
             va += 4u;
             if (static_cast<s32>(width) < 0) {
                 width = 0u - width;
@@ -593,9 +594,9 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
             ++cursor;
             put(game, frame.at(0), cursor);
             put(game, frame.at(0x2C8), va);
-            character = s8_at(game, cursor);
+            character = *Ptr<s8>{cursor};
         }
-        put(game, sink + 0x10u, width);
+        sink->f10 = width;
 
         // 0x08B364E8: the precision: digits, '*' (clamped at zero), or none (-1).
         va = word(game, frame.at(0x2C8));
@@ -603,27 +604,27 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
         if (character == 0x2E) {
             ++cursor;
             put(game, frame.at(0), cursor);
-            const s32 after = s8_at(game, cursor);
+            const s32 after = *Ptr<s8>{cursor};
             if (static_cast<u32>(after - 0x30) < 10u) {
                 put(game, frame.at(0x2D8), flags);
                 precision = static_cast<s32>(gt_libc_parse_decimal(game, frame.at(0)));
                 va = word(game, frame.at(0x2C8));
                 flags = word(game, frame.at(0x2D8));
                 cursor = word(game, frame.at(0));
-                character = s8_at(game, cursor);
+                character = *Ptr<s8>{cursor};
             } else if (after == 0x2A) {
                 ++cursor;
                 put(game, frame.at(0), cursor);
-                precision = static_cast<s32>(word(game, va));
+                precision = static_cast<s32>(*Ptr<u32>{va});
                 va += 4u;
-                character = s8_at(game, cursor);
+                character = *Ptr<s8>{cursor};
             } else {
                 precision = 0;
-                character = s8_at(game, cursor);
+                character = *Ptr<s8>{cursor};
             }
             if (precision < 0) precision = 0;
         }
-        put(game, sink + 0x14u, static_cast<u32>(precision));
+        sink->f14 = static_cast<u32>(precision);
 
         // 0x08B36568: the length modifier: 'L' and 'll' are 3 (64-bit), 'l' 2, 'h' 1.
         u32 length = 0u;
@@ -631,28 +632,28 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
             ++cursor;
             put(game, frame.at(0), cursor);
             length = 3u;
-            character = s8_at(game, cursor);
+            character = *Ptr<s8>{cursor};
         } else if (character == 0x68) {
             ++cursor;
             put(game, frame.at(0), cursor);
             length = 1u;
-            character = s8_at(game, cursor);
+            character = *Ptr<s8>{cursor};
         } else if (character == 0x6C) {
             ++cursor;
             put(game, frame.at(0), cursor);
-            character = s8_at(game, cursor);
+            character = *Ptr<s8>{cursor};
             if (character == 0x6C) {
                 ++cursor;
                 put(game, frame.at(0), cursor);
                 length = 3u;
-                character = s8_at(game, cursor);
+                character = *Ptr<s8>{cursor};
             } else {
                 length = 2u;
             }
         }
-        put(game, sink + 4u, cursor + 1u);
+        sink->f4 = cursor + 1u;
         put(game, frame.at(0), cursor + 1u);
-        put(game, sink + 0x18u, length);
+        sink->f18 = length;
 
         // 0x08B365E0: the conversion itself; anything the original's table does not name goes to the
         // sink's putc-like slot (+8) and keeps the count untouched, as there.
@@ -660,7 +661,7 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
         bool failed = false;
         switch (character) {
         case 0x63: {  // 'c': the argument's low byte as a one-character run
-            put8(game, frame.at(0x18), word(game, va));
+            put8(game, frame.at(0x18), *Ptr<u32>{va});
             va += 4u;
             put(game, frame.at(0x2C8), va);
             failed = !sink_write(game, sink, frame.at(0x18), 1u);
@@ -674,26 +675,22 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
             failed = !integer_field(game, frame, sink, va, spec, Base::Decimal, true, 0u, false, character);
             break;
         case 0x74:  // 't': decimal with the precision's implied decimal point (only with a precision)
-            failed = !integer_field(game, frame, sink, va, spec, Base::Decimal, true, 0u, precision > 0,
-                                    character);
+            failed = !integer_field(game, frame, sink, va, spec, Base::Decimal, true, 0u, precision > 0, character);
             break;
         case 0x75:  // 'u'
             failed = !integer_field(game, frame, sink, va, spec, Base::Decimal, false, 0u, false, character);
             break;
         case 0x6F:  // 'o': '#' adds the leading zero of the alternate form
-            failed = !integer_field(game, frame, sink, va, spec, Base::Octal, false,
-                                    (flags & 0x10u) != 0u ? 0x3001u : 0u, false, character);
+            failed = !integer_field(game, frame, sink, va, spec, Base::Octal, false, (flags & 0x10u) != 0u ? 0x3001u : 0u, false, character);
             break;
         case 0x78:  // 'x'
         case 0x58:  // 'X': '#' adds "0x" / "0X"
-            failed = !integer_field(game, frame, sink, va, spec, Base::Hex, false,
-                                    (flags & 0x10u) != 0u ? ((character << 16) | 0x3002u) : 0u, false, character);
+            failed = !integer_field(game, frame, sink, va, spec, Base::Hex, false, (flags & 0x10u) != 0u ? ((character << 16) | 0x3002u) : 0u, false, character);
             break;
         case 0x70: {  // 'p': always 32-bit, always the "0x" prefix, lowercase digits
             Spec pointer = spec;
             pointer.length = 0u;
-            failed = !integer_field(game, frame, sink, va, pointer, Base::Hex, false, (0x78u << 16) | 0x3002u,
-                                    false, 0x78u);
+            failed = !integer_field(game, frame, sink, va, pointer, Base::Hex, false, (0x78u << 16) | 0x3002u, false, 0x78u);
             break;
         }
         case 0x65:  // 'e'
@@ -704,7 +701,7 @@ GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, u32 sink, u32 format,
             failed = !float_field(game, frame, sink, va, spec, static_cast<u32>(character));
             break;
         default: {
-            const u32 slot = word(game, word(game, sink) + 8u);
+            const u32 slot = sink->f0->f8;
             // a2 still holds the address of the conversion character, and the callee sees it.
             failed = call_pointer(game, slot, {sink, static_cast<u32>(character), cursor}).v0 == 0xFFFFFFFFu;
             if (!failed) put(game, frame.at(0x2C8), va);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AD3C38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
@@ -13,8 +15,8 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards (context, x) to 0x08AD3A14 when the global context at 0x08D404CC is set, otherwise answers -1.
-GT_FUNCTION(0x08AD3C38u, func_08AD3C38, Word, (Game &game, u32 a0)) {
-    const u32 context = word(game, 0x08D404CCu);
+GT_FUNCTION(0x08AD3C38u, func_08AD3C38, Word, (Game &game, Ptr<u8> a0)) {
+    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
     if (context == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -22,8 +24,8 @@ GT_FUNCTION(0x08AD3C38u, func_08AD3C38, Word, (Game &game, u32 a0)) {
 }
 
 // Forwards x to 0x08AD3A14 with the global context at 0x08D404CC and passes the result to 0x08AD39E4; answers 0 without a context.
-GT_FUNCTION(0x08AD3C5Cu, func_08AD3C5C, Word, (Game &game, u32 x)) {
-    const u32 context = word(game, 0x08D404CCu);
+GT_FUNCTION(0x08AD3C5Cu, func_08AD3C5C, Word, (Game &game, Ptr<u8> x)) {
+    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
     if (context == 0u) {
         return 0u;
     }
@@ -50,15 +52,15 @@ GT_FUNCTION(0x08AD3E70u, func_08AD3E70, Void, (Game &game)) {
     func_08B10204(game, frame.at(0x440u), frame.at(0x40u), 1u);
     for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x440u + offset)));
     for (u32 offset = 0x30u; offset < 0x3Cu; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x440u + offset)));
-    const u32 value = word(game, frame.at(0x20u));
+    const Ptr<Object_08AD3D7C> value = word(game, frame.at(0x20u));
     put(game, 0x08D404CCu, value);
     func_08AD3D7C(game, value);
 }
 
 // Calls the callback's function pointer at +0xC with its argument at +0x10 and the callback itself, when the pointer is set.
-GT_FUNCTION(0x08AD4050u, func_08AD4050, Void, (Game &game, u32 callback)) {
-    const u32 function = word(game, callback + 0xCu);
-    if (function != 0u) call_address(game, function, {word(game, callback + 0x10u), callback});
+GT_FUNCTION(0x08AD4050u, func_08AD4050, Void, (Game &game, Ptr<Object_08AD4050> callback)) {
+    const u32 function = callback->fC;
+    if (function != 0u) call_address(game, function, {callback->f10, callback});
 }
 
 // Tail call to 0x08AD4FE8 with (1, 0xFFFF).
@@ -67,17 +69,17 @@ GT_FUNCTION(0x08AD508Cu, func_08AD508C, Word, (Game &game)) {
 }
 
 // If the flag byte at self+0x10C is set, clears it, calls 0x08B1FA64(0x08D40598, self+0x48) and tail calls 0x08AD8294(self).
-GT_FUNCTION(0x08AD5940u, func_08AD5940, Void, (Game &game, u32 self)) {
-    const u32 flag = u8_at(game, self + 0x10Cu);
+GT_FUNCTION(0x08AD5940u, func_08AD5940, Void, (Game &game, Ptr<Object_08AD5834> self)) {
+    const u32 flag = self->f10C;
     if (flag == 0u) {
         return;
     }
     {
         Frame frame(game, 0x10u);
-        put8(game, self + 0x10Cu, 0u);
-        func_08B1FA64(game, 0x08D40598u, self + 0x48u);
+        self->f10C = 0u;
+        func_08B1FA64(game, 0x08D40598u, address_of(self->f48));
     }
-    func_08AD8294(game, self);
+    func_08AD8294(game, pointer_cast<Object_08AD7CC0>(self));
 }
 
 // Tail call to 0x08AD5E4C with (0, 0xFFFF).
@@ -92,7 +94,7 @@ GT_FUNCTION(0x08AD5EA4u, func_08AD5EA4, Word, (Game &game)) {
 
 // Releases each child pointer at +0x94, +0x84, +0x74, +0x64, +0x54, +0x44 and +0x34 of the object through 0x08B64654 when set,
 // then tail calls 0x08AD690C with the object + 8.
-GT_FUNCTION(0x08AD6950u, func_08AD6950, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AD6950u, func_08AD6950, Void, (Game &game, Ptr<Object_08AD6950> object)) {
     {
         Frame frame(game, 0x10u);
         for (const u32 offset : {0x94u, 0x84u, 0x74u, 0x64u, 0x54u, 0x44u, 0x34u}) {
@@ -100,11 +102,11 @@ GT_FUNCTION(0x08AD6950u, func_08AD6950, Void, (Game &game, u32 object)) {
             if (child != 0u) func_08B64654(game, child);
         }
     }
-    func_08AD690C(game, object + 8u);
+    func_08AD690C(game, address_of(object->f8));
 }
 
 // Same as 0x08AD6950: releases the seven child pointers of the object through 0x08B64654 and tail calls 0x08AD690C with object + 8.
-GT_FUNCTION(0x08AD6A08u, func_08AD6A08, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AD6A08u, func_08AD6A08, Word, (Game &game, Ptr<Object_08AD6A08> object)) {
     {
         Frame frame(game, 0x10u);
         for (const u32 offset : {0x94u, 0x84u, 0x74u, 0x64u, 0x54u, 0x44u, 0x34u}) {
@@ -112,30 +114,30 @@ GT_FUNCTION(0x08AD6A08u, func_08AD6A08, Word, (Game &game, u32 object)) {
             if (child != 0u) func_08B64654(game, child);
         }
     }
-    return func_08AD690C(game, object + 8u);
+    return func_08AD690C(game, address_of(object->f8));
 }
 
 // Initialises the object: vtable 0x08CD6EE8 at +0, float 1.0 at +0x30, and zero at +4..+0x2C.
-GT_FUNCTION(0x08AD6BD4u, func_08AD6BD4, Word, (Game &game, u32 self)) {
-    put_float(game, self + 0x30u, 1.0f);
-    put(game, self, 0x08CD6EE8u);
+GT_FUNCTION(0x08AD6BD4u, func_08AD6BD4, Word, (Game &game, Ptr<Object_08AD5F18> self)) {
+    self->f30 = 1.0f;
+    self->f0 = 0x08CD6EE8u;
     for (u32 offset = 0x4u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     for (u32 offset = 0x1Cu; offset <= 0x23u; ++offset) put8(game, self + offset, 0u);
-    put16(game, self + 0x24u, 0u);
-    put(game, self + 0x28u, 0u);
-    put(game, self + 0x2Cu, 0u);
+    self->f24 = 0u;
+    self->f28 = 0u;
+    self->f2C = 0u;
     return 0x08CD6EE8u;
 }
 
 // Initialises the object: vtable 0x08CD6EE8 at +0, float 1.0 at +0x30, and zero at +4..+0x2C.
-GT_FUNCTION(0x08AD6C34u, func_08AD6C34, Void, (Game &game, u32 self)) {
-    put_float(game, self + 0x30u, 1.0f);
-    put(game, self, 0x08CD6EE8u);
+GT_FUNCTION(0x08AD6C34u, func_08AD6C34, Void, (Game &game, Ptr<Object_08AD5F18> self)) {
+    self->f30 = 1.0f;
+    self->f0 = 0x08CD6EE8u;
     for (u32 offset = 0x4u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     for (u32 offset = 0x1Cu; offset <= 0x23u; ++offset) put8(game, self + offset, 0u);
-    put16(game, self + 0x24u, 0u);
-    put(game, self + 0x28u, 0u);
-    put(game, self + 0x2Cu, 0u);
+    self->f24 = 0u;
+    self->f28 = 0u;
+    self->f2C = 0u;
 }
 
 } // namespace gt::game

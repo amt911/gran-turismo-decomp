@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AF.hpp"
+#include "gt/types/08C4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -17,41 +20,41 @@ void clear_mark(Runtime &rt, u32 base, u32 offset) {
 } // namespace
 
 // Resets the six sub-lists of the object *a0; the last reset is a tail call.
-GT_FUNCTION(0x08B043D8u, func_08B043D8, Void, (Game &game, u32 a0)) {
-    u32 object = 0u;
+GT_FUNCTION(0x08B043D8u, func_08B043D8, Void, (Game &game, Ptr<Object_0887ACD0_1> a0)) {
+    Ptr<Object_08AFD994_1> object = 0u;
     {
         Frame frame(game, 0x10u);
-        object = word(game, a0);
+        object = a0->f0;
         clear_mark(game, object, 0x98u);
         put16(game, object + 0x98u, 0xFFFFu);
         put16(game, object + 0x1Cu, 0xFFFFu);
         clear_mark(game, object, 0x1Cu);
-        u32 extra = word(game, object + 0x30u);
-        func_08C49930(game, object + 0x2Cu, word(game, object + 0x2Cu), extra);
+        Ptr<Object_08C46E38_1> extra = object->f0.f30;
+        func_08C49930(game, object + 0x2Cu, object->f0.f2C, pointer_cast<u8>(extra));
 
-        extra = word(game, object + 0x3Cu);
-        func_08C49DC0(game, object + 0x38u, word(game, object + 0x38u), extra);
+        extra = object->f0.f3C;
+        func_08C49DC0(game, object + 0x38u, object->f0.f38, pointer_cast<u8>(extra));
 
         clear_mark(game, object, 0x0Cu);
-        const u32 first = word(game, object);
-        extra = word(game, object + 4u);
+        const Ptr<Object_08AFD524> first = pointer_cast<Object_08AFD524>(object->f0.f0);
+        extra = pointer_cast<Object_08C46E38_1>(object->f0.f4);
         put16(game, object + 0x0Cu, 0xFFFFu);
         func_08C49A28(game, object, first, extra);
 
         clear_mark(game, object, 0x50u);
         put16(game, object + 0x50u, 0xFFFFu);
         extra = word(game, object + 0x48u);
-        func_08C49B00(game, object + 0x44u, word(game, object + 0x44u), extra);
+        func_08C49B00(game, object + 0x44u, bits(object->f0.f44), extra);
 
         clear_mark(game, object, 0x6Cu);
         put16(game, object + 0x6Cu, 0xFFFFu);
-        extra = word(game, object + 0x64u);
-        func_08C49C28(game, object + 0x60u, word(game, object + 0x60u), extra);
+        extra = pointer_cast<Object_08C46E38_1>(object->f60.f4);
+        func_08C49C28(game, address_of(object->f60), pointer_cast<Object_08C49C28_1>(object->f60.f0), extra);
 
         clear_mark(game, object, 0x88u);
         put16(game, object + 0x88u, 0xFFFFu);
     }
-    const u32 first = word(game, object + 0x7Cu);
+    const Ptr<Object_08C470A4> first = object->f60.f1C;
     const u32 extra = word(game, object + 0x80u);
     func_08C49D08(game, object + 0x7Cu, first, extra);
 }

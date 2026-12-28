@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B6.hpp"
@@ -62,7 +63,7 @@ void copy_record(Runtime &rt, u32 base, u32 record) {
 } // namespace
 
 // Stores the record that 0x08921AF0 fills (two vectors) at this + 0x220 (helper fill_record_at).
-GT_FUNCTION(0x08921CA0u, func_08921CA0, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08921CA0u, func_08921CA0, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
     Frame frame(game, 0x30u);
     const u32 record = frame.at(0u);
     func_08921AF0(game, record, self, source);
@@ -70,30 +71,30 @@ GT_FUNCTION(0x08921CA0u, func_08921CA0, Void, (Game &game, u32 self, u32 source)
 }
 
 // Stores the record that 0x08921AF0 fills (two vectors) at this + 0x200 (helper fill_record_at).
-GT_FUNCTION(0x08921DACu, func_08921DAC, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08921DACu, func_08921DAC, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
     Frame frame(game, 0x30u);
     const u32 record = frame.at(0u);
     func_08921AF0(game, record, self, source);
     copy_record(game, self + 0x200u, record);
 }
 
-GT_FUNCTION(0x08A66604u, func_08A66604, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A66604u, func_08A66604, Word, (Game &game, Ptr<Object_08A61740> self)) {
     return release_counted_buffer(game, self, 0x08CD2D18u, 8u, 0x08D74FD0u, 0x08B8542Cu, 0x08CD3638u);
 }
 
-GT_FUNCTION(0x08A6732Cu, func_08A6732C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A6732Cu, func_08A6732C, Word, (Game &game, Ptr<Object_08A61800> self)) {
     return release_counted_buffer(game, self, 0x08CD2EA8u, 8u, 0x08D74FD0u, 0x08B8542Cu, 0x08CD3638u);
 }
 
-GT_FUNCTION(0x08BBD66Cu, func_08BBD66C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BBD66Cu, func_08BBD66C, Void, (Game &game, Ptr<Object_08BBD5F8> self)) {
     call_member_then_reset(game, self, 0x08CC52D0u, 0x08CC52E0u);
 }
 
-GT_FUNCTION(0x08BC39C8u, func_08BC39C8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC39C8u, func_08BC39C8, Word, (Game &game, Ptr<Object_08BBE3D0> self)) {
     return release_counted_buffer(game, self, 0x08CC4F50u, 4u, 0x08D77498u, 0x08C74884u, 0x08CBFF70u);
 }
 
-GT_FUNCTION(0x08BC3B48u, func_08BC3B48, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC3B48u, func_08BC3B48, Word, (Game &game, Ptr<Object_08BBDC2C> self)) {
     return release_counted_buffer(game, self, 0x08CC4F08u, 4u, 0x08D75298u, 0x08B93554u, 0x08CBFF70u);
 }
 
@@ -101,7 +102,7 @@ GT_FUNCTION(0x08BCF8E0u, func_08BCF8E0, Void, (Game &game, u32 self)) {
     call_member_then_reset(game, self, 0x08CC53F8u, 0x08CC52E0u);
 }
 
-GT_FUNCTION(0x08BD60C8u, func_08BD60C8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD60C8u, func_08BD60C8, Void, (Game &game, Ptr<Object_08BD6054> self)) {
     call_member_then_reset(game, self, 0x08CC55F8u, 0x08CC52E0u);
 }
 

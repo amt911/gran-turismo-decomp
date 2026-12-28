@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/game/typed.hpp"
@@ -52,7 +53,7 @@ u32 compare_field(Game &game, u32 a0, u32 out, u32 a3, u32 slot, FieldKind kind,
 
 } // namespace
 
-GT_FUNCTION(0x08A73BD0u, func_08A73BD0, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
+GT_FUNCTION(0x08A73BD0u, func_08A73BD0, Word, (Game &game, u32 a0, u32 out, u32, Ptr<Object_08A73BD0_3> a3)) {
     return compare_field(game, a0, out, a3, 0x38u, FieldKind::SignedHalf, CompareOp::ResultAtLeast, 0x08CB0BA8u, 0x08A97A6Cu);
 }
 

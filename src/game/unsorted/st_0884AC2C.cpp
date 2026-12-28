@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0884AC2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08A5.hpp"
@@ -90,8 +91,10 @@ using namespace st_0884AC2C;
 
 // Allocates a 0x28-byte object, constructs it from a2, a3, t0, t1 and hands it to 0x08A76AB4 with a0.
 static u32 build_object_016(Game &game, u32 slot, u32 a2, u32 a3, u32 a4, u32 a5) {
-    const u32 first = a2, second = a3;
-    const u32 third = a4, fourth = a5;
+    const u32 first = a2;
+    const u32 second = a3;
+    const u32 third = a4;
+    const u32 fourth = a5;
     Frame frame(game, 0x30u);
     const u32 block = func_08A5BC20(game, 0x28u, 4u);
     func_0884C664(game, block, 4u, first, second, third, fourth);
@@ -111,7 +114,7 @@ GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 a2
 
 // The 8 bytes at +0x80 of a looked-up record: with a2 > 0 copies them from the string the value object in *a3 gives,
 // else builds a value from them and stores it in *a0.
-GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 a1, s32 mode, u32 source)) {
+GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884EFAC_3> source)) {
     Frame frame(game, 0x40u);
     const u32 holder = frame.at(0xCu);
     func_0884D660(game, holder, a1);
@@ -120,12 +123,12 @@ GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 outp
     const u32 converted = func_0884D3D8(game, object);
     gt_core_holder_destroy(game, holder);
     if (mode > 0) {
-        const u32 subject = word(game, source);
+        const u32 subject = source->f0;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x10u);
         call_virtual(game, subject, 0xCu, {text, subject});
-        const u32 record = func_08896FB0(game, converted);
-        func_08B7C830(game, record + 0x80u, word(game, text), 8u);
+        const Ptr<Object_0884EFAC_record> record = func_08896FB0(game, converted);
+        func_08B7C830(game, address_of(record->f80), word(game, text), 8u);
         release_string_016(game.rt, game.ctx, word(game, text), frame.at(1u));
     } else {
         const u32 record = func_08896FB0(game, converted);

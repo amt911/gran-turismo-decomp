@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/game/typed.hpp"
 
@@ -12,7 +13,12 @@ namespace {
 struct Stream {
     Game &game;
     u32 self;
-    u32 bits = 0, input = 0, input_end = 0, window = 0, output = 0, output_end = 0;
+    u32 bits = 0;
+    u32 input = 0;
+    u32 input_end = 0;
+    u32 window = 0;
+    u32 output = 0;
+    u32 output_end = 0;
     s32 count = 0;
     u32 position = 0;
 
@@ -73,11 +79,11 @@ struct Stream {
 } // namespace
 
 // Decodes a compressed block from the stream at `self` using the two Huffman tables, writing literals and copies to the output.
-GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, u32 self, u32 first_table, u32 second_table)) {
+GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, Ptr<Object_08B24DA4> self, Ptr<Object_08B24DF8> first_table, Ptr<Object_08B2531C_2> second_table)) {
     Frame frame(game, 0x40u);
     Stream stream{game, self};
-    const s32 root_bits_1 = s8_at(game, first_table + 2u);
-    const s32 root_bits_2 = s8_at(game, second_table + 2u);
+    const s32 root_bits_1 = first_table->f0[0u].f2;
+    const s32 root_bits_2 = second_table->f2;
     stream.load();
     const u32 mask_1 = (1u << (static_cast<u32>(root_bits_1) & 31u)) - 1u;
     const u32 mask_2 = (1u << (static_cast<u32>(root_bits_2) & 31u)) - 1u;
@@ -87,9 +93,9 @@ GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, u32 self, u32 first_t
     put(game, frame.at(0xCu), static_cast<u32>(root_bits_1));
     u32 result = 0u;
     for (;;) {
-        u32 entry = word(game, frame.at(0x0u)) + ((stream.bits & mask_1) << 2);
-        s32 e = s8_at(game, entry + 2u);
-        u32 value = u16_at(game, entry);
+        Ptr<Object_08B2531C_entry> entry = word(game, frame.at(0x0u)) + ((stream.bits & mask_1) << 2);
+        s32 e = entry->f2;
+        u32 value = entry->f0;
         if (e > 0) {
             u32 previous = word(game, frame.at(0xCu));
             for (;;) {
@@ -97,12 +103,12 @@ GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, u32 self, u32 first_t
                 const u32 sub_mask = (1u << (static_cast<u32>(e) & 31u)) - 1u;
                 entry = first_table + (value << 2) + ((stream.bits & sub_mask) << 2);
                 previous = static_cast<u32>(e);
-                e = s8_at(game, entry + 2u);
-                value = u16_at(game, entry);
+                e = entry->f2;
+                value = entry->f0;
                 if (!(e > 0)) break;
             }
         }
-        stream.drop(u8_at(game, entry + 3u));
+        stream.drop(entry->f3);
         if (e == 0) {
             if (value < 0x100u) {
                 const u32 literal = value & 0xFFu;
@@ -125,9 +131,9 @@ GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, u32 self, u32 first_t
         const u32 length = (((1u << (extra_bits & 31u)) - 1u) & stream.bits) + value;
         stream.drop(extra_bits);
         if (length == 0u) break;
-        entry = second_table + 4u + ((stream.bits & word(game, frame.at(0x4u))) << 2);
-        e = s8_at(game, entry + 2u);
-        value = u16_at(game, entry);
+        entry = address_of(second_table->f4[stream.bits & word(game, frame.at(0x4u))]);
+        e = entry->f2;
+        value = entry->f0;
         if (e > 0) {
             u32 previous = word(game, frame.at(0x8u));
             for (;;) {
@@ -135,27 +141,27 @@ GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, u32 self, u32 first_t
                 const u32 sub_mask = (1u << (static_cast<u32>(e) & 31u)) - 1u;
                 entry = second_table + (value << 2) + ((stream.bits & sub_mask) << 2);
                 previous = static_cast<u32>(e);
-                e = s8_at(game, entry + 2u);
-                value = u16_at(game, entry);
+                e = entry->f2;
+                value = entry->f0;
                 if (!(e > 0)) break;
             }
         }
-        stream.drop(u8_at(game, entry + 3u));
+        stream.drop(entry->f3);
         if (e >= 0) break;
         const u32 distance_bits = ~static_cast<u32>(e);
         const u32 distance = (((1u << (distance_bits & 31u)) - 1u) & stream.bits) + value;
         stream.drop(distance_bits);
         if (stream.window != 0u) {
-            u32 source = stream.window + ((stream.position - distance) & 0x7FFFu);
-            u32 target = stream.window + stream.position;
+            Ptr<u8> source = stream.window + ((stream.position - distance) & 0x7FFFu);
+            Ptr<Object_08B2531C_next_target> target = stream.window + stream.position;
             stream.position = (stream.position + length) & 0x7FFFu;
             const u32 wrap = stream.window + 0x8000u;
             const u32 stop = stream.window + stream.position;
             for (;;) {
-                const u32 byte = u8_at(game, source);
-                u32 next_source = source + 1u;
-                u32 next_target = target + 1u;
-                put8(game, target, byte);
+                const u32 byte = *source;
+                Ptr<u8> next_source = address_of(source[1u]);
+                Ptr<Object_08B2531C_next_target> next_target = target + 1u;
+                target->f0 = byte;
                 put8(game, stream.output, byte);
                 stream.output += 1u;
                 if (next_target == wrap) next_target = stream.window;
@@ -166,13 +172,13 @@ GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, u32 self, u32 first_t
                 if (target == stop) break;
             }
         } else {
-            u32 source = stream.output - distance;
+            Ptr<u8> source = stream.output - distance;
             const u32 end = source + length;
             do {
-                const u32 byte = u8_at(game, source);
+                const u32 byte = *source;
                 put8(game, stream.output, byte);
                 stream.output += 1u;
-                source += 1u;
+                ++source;
                 stream.flush_if_full();
             } while (source != end);
         }

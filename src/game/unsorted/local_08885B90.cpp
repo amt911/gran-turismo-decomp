@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/0888.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B6.hpp"
@@ -27,31 +31,31 @@ bool own_count_down(Game &game, u32 address) {
 } // namespace
 
 // 0x08885B90 (a0 = object): destructor; releases the two owned objects, two strings and a shared object.
-GT_FUNCTION(0x08885B90u, func_08885B90, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08885B90u, func_08885B90, Word, (Game &game, Ptr<Object_088737EC> self)) {
     constexpr u32 kEmptyRepOther = 0x08D75298u;
     Frame frame(game, 0x20u);
     for (const u32 offset : {0x190u, 0x194u}) {
-        const u32 owned = word(game, self + offset);
+        const Ptr<Object_08885B90_owned> owned = word(game, self + offset);
         if (owned != 0u) {
-            const u32 vtable = word(game, owned);
-            call_pointer(game, word(game, vtable + 0x2Cu), {owned});
+            const Ptr<Object_08885B90_vtable> vtable = owned->f0;
+            call_pointer(game, vtable->f2C, {owned});
             put(game, self + offset, 0u);
         }
     }
     func_08884B98(game, self);
-    release_string(game, word(game, self + 0x188u), kEmptyRepOther, 0x08B93554u, frame.at(1u));
+    release_string(game, self->f188.f0, kEmptyRepOther, 0x08B93554u, frame.at(1u));
     release_string(game, word(game, self + 0x184u), kEmptyRepOther, 0x08B93554u, frame.at(0u));
-    const u32 shared = word(game, self + 0x6Cu);
+    const Ptr<Object_08BA62CC> shared = bits(self->f60.fC);
     if (shared != 0u && own_count_down(game, shared + 4u)) {
-        const u32 vtable = word(game, shared);
-        call_pointer(game, word(game, vtable + 8u), {shared});
+        const Ptr<Object_08885B90_again> vtable = shared->f0;
+        call_pointer(game, vtable->f8, {shared});
         if (own_count_down(game, shared + 8u)) {
-            const u32 again = word(game, shared);
-            call_pointer(game, word(game, again + 0xCu), {shared});
+            const Ptr<Object_08885B90_again> again = shared->f0;
+            call_pointer(game, again->fC, {shared});
         }
     }
-    put(game, self + 0x50u, 0x08CC1798u);
-    return func_08AF86DC(game, self + 0x50u);
+    self->f48.f8[0u] = 0x08CC1798u;
+    return func_08AF86DC(game, address_of(self->f48.f8[0u]));
 }
 
 } // namespace gt::game

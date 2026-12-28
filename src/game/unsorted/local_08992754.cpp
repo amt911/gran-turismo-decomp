@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -42,7 +43,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 } // namespace
 
 // --- the conditional copy assignments, one per accessor ---
-GT_FUNCTION(0x08992754u, func_08992754, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08992754u, func_08992754, Word, (Game &game, u32 destination, Ptr<Object_08992754_1> source)) {
     return assign_from_holder(game, destination, source, 0x089922E8u);
 }
 

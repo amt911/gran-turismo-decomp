@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
@@ -48,7 +49,7 @@ void add_long_constant(Game &game, u32 holder, u32 value, u32 name, u32 high) {
 } // namespace
 
 // Makes the script class of MSpecDB in `holder`, adds two integer constants and its methods. Gives the holder.
-GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, Ptr<Object_0883A4D8> holder)) {
     static constexpr u32 kMethods[][2] = {
         {0x08C9BD9Cu, 0x0883BA58u}, {0x08C9BDACu, 0x0883BB48u}, {0x08C9BDB8u, 0x0883BAA0u},
         {0x08C9BDC8u, 0x0883B600u}, {0x08C9BDD4u, 0x0883A3D4u}, {0x08C9BDE0u, 0x0883BB54u},
@@ -89,7 +90,7 @@ GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, u32 holder)) {
 }
 
 // Registers on the class in *holder 11 methods, one integer constant (0x481907FF) and 7 more methods.
-GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> holder)) {
     static constexpr u32 kFirst[][2] = {
         {0x08CAA490u, 0x08A1EBE4u}, {0x08CAA4A4u, 0x08A1EBECu}, {0x08CAA4B8u, 0x08A1EBF4u},
         {0x08CAA4C8u, 0x08A1EBFCu}, {0x08CAA4E0u, 0x08A1EC04u}, {0x08CAA4F8u, 0x08A1FE40u},
@@ -103,7 +104,7 @@ GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, u32 holder)) {
     };
     Frame frame(game, 0x20u);
     register_methods(game, holder, kFirst);
-    const u32 object = word(game, holder);
+    const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, frame.at(0u), 0x481907FFu);
     func_08B86E98(game, object, 0x08CAA56Cu, frame.at(0u));

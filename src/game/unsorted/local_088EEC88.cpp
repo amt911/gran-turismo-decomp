@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088E.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -233,27 +236,27 @@ u32 copy_16_byte_blocks(Game &game, u32 source, u32 target, u32 end) {
 } // namespace
 
 // Copies the block at a1 into a0+0x48 (0x40 bytes) and again into a0+8 from a1; stores a1 at a0, the masked a2 at +0x88; returns a0+0x48.
-GT_FUNCTION(0x088EEC88u, func_088EEC88, Word, (Game &game, u32 self, u32 source, u32 a2)) {
+GT_FUNCTION(0x088EEC88u, func_088EEC88, Word, (Game &game, Ptr<Object_088EEC88> self, Ptr<Object_088EEC88_1> source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    const u32 inline_block = self + 0x48u;
+    const Ptr<Object_088EEC88_1> inline_block = address_of(self->f48);
     if (source != 0u) {
         copy_16_byte_blocks(game, source, inline_block, source + 0x40u);
         copy_16_byte_blocks(game, source, self + 8u, source + 0x40u);
     }
-    put(game, self, source);
-    put8(game, self + 0x88u, flag);
+    self->f0 = source;
+    self->f88 = flag;
     return inline_block;
 }
 
-GT_FUNCTION(0x0897DDBCu, MTransform_rotate, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
+GT_FUNCTION(0x0897DDBCu, MTransform_rotate, Word, (Game &game, u32, u32 key, u32 count, Ptr<Object_0897DDBC_3> list)) {
     return float_answer_into_handle(game, key, count, list, 0x08CA334Cu, 0x0897D7FCu);
 }
 
-GT_FUNCTION(0x0897DE4Cu, MTransform_skewX, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
+GT_FUNCTION(0x0897DE4Cu, MTransform_skewX, Word, (Game &game, u32, u32 key, u32 count, Ptr<Object_0897DDBC_3> list)) {
     return float_answer_into_handle(game, key, count, list, 0x08CA334Cu, 0x0897D804u);
 }
 
-GT_FUNCTION(0x0897DEDCu, MTransform_skewY, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
+GT_FUNCTION(0x0897DEDCu, MTransform_skewY, Word, (Game &game, u32, u32 key, u32 count, Ptr<Object_0897DDBC_3> list)) {
     return float_answer_into_handle(game, key, count, list, 0x08CA334Cu, 0x0897D80Cu);
 }
 
@@ -307,26 +310,26 @@ GT_FUNCTION(0x08A9AB10u, Array_erase, Word, (Game &game, u32, u32 key, u32 count
     return answer_into_handle(game, key, count, list, 0x08A98674u, 0x08CB23CCu, 0x08CB2328u, 0x3Cu, 0x08A9AAD4u);
 }
 
-GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     Frame frame(game, 0x20u);
-    const u32 buffer = word(game, self + 0x18u);
-    put(game, self, 0x08CD55E8u);
+    const u32 buffer = self->f10.f8;
+    self->f0 = 0x08CD55E8u;
     drop_buffer_reference(game, buffer, frame.at(0u));
-    func_08A69D68(game, self + 0x10u);
-    const u32 owned = word(game, self + 0xCu);
+    func_08A69D68(game, address_of(self->f10));
+    const Ptr<Object_08AAE5F0> owned = self->fC;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    return func_08A5BB5C(game, self);
+    return func_08A5BB5C(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08AAE904u, func_08AAE904, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AAE904u, func_08AAE904, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     Frame frame(game, 0x20u);
-    const u32 buffer = word(game, self + 0x18u);
-    put(game, self, 0x08CD55E8u);
+    const u32 buffer = self->f10.f8;
+    self->f0 = 0x08CD55E8u;
     drop_buffer_reference(game, buffer, frame.at(0u));
-    func_08A69D68(game, self + 0x10u);
-    const u32 owned = word(game, self + 0xCu);
+    func_08A69D68(game, address_of(self->f10));
+    const Ptr<Object_08AAE5F0> owned = self->fC;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    return func_08A5BB5C(game, self);
+    return func_08A5BB5C(game, address_of(self->f0));
 }
 
 GT_FUNCTION(0x08AB00E8u, func_08AB00E8, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
@@ -350,11 +353,11 @@ GT_FUNCTION(0x08AB621Cu, func_08AB621C, Word, (Game &game, u32, u32 key, u32 cou
 }
 
 // Builds sixteen words with 0x08B0EE34 (the shared copy_built_block shape) and copies them to a0; returns a0.
-GT_FUNCTION(0x08B0EF1Cu, func_08B0EF1C, Void, (Game &game, u32 out, u32 context, u32 low, u32 high)) {
+GT_FUNCTION(0x08B0EF1Cu, func_08B0EF1C, Void, (Game &game, Ptr<Object_08B0EF1C> out, u32 context, u32 low, u32 high)) {
     copy_built_block(game, out, context, low, high, 0x08B0EE34u);
 }
 
-GT_FUNCTION(0x08B0F6F0u, func_08B0F6F0, Void, (Game &game, u32 out, u32 context, u32 low, u32 high)) {
+GT_FUNCTION(0x08B0F6F0u, func_08B0F6F0, Void, (Game &game, Ptr<Object_08B0EF1C> out, u32 context, u32 low, u32 high)) {
     copy_built_block(game, out, context, low, high, 0x08B0F608u);
 }
 
@@ -366,11 +369,11 @@ GT_FUNCTION(0x08B4C4D0u, func_08B4C4D0, Void, (Game &game, u32 out, float f0, fl
     half_angle_products(game, out, f0, second_angle, 4u, 0u, 8u, 0xCu);
 }
 
-GT_FUNCTION(0x08C58F44u, func_08C58F44, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C58F44u, func_08C58F44, Void, (Game &game, Ptr<Object_08C58EBC> self)) {
     destroy_members_then_free(game, self, 0x08CDBAB8u);
 }
 
-GT_FUNCTION(0x08C590E4u, func_08C590E4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C590E4u, func_08C590E4, Void, (Game &game, Ptr<Object_08C5905C> self)) {
     destroy_members_then_free(game, self, 0x08CDBAC8u);
 }
 

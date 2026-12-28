@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -30,25 +32,25 @@ void release_vector(Game &game, u32 vec) {
 } // namespace
 
 // 0x0898D5A0 (a0 = this): the vtable pair, two list nodes and two vectors released, then the tail work on this + 0xF0 and this.
-GT_FUNCTION(0x0898D5A0u, func_0898D5A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0898D5A0u, func_0898D5A0, Word, (Game &game, Ptr<Object_08969B48> self)) {
     Frame frame(game, 0x30u);
     const u32 sentinel = 0x08D74FD0u;
     const u32 scratch = frame.at(0u) + 0x3u;
-    const u32 link = word(game, self + 0x1F4u);
-    put(game, self, 0x08CBC030u);
-    put(game, self + 0x38u, 0x08CBC26Cu);
+    const u32 link = self->f1F4.f0[0u];
+    self->f0 = 0x08CBC030u;
+    self->f38.f0 = 0x08CBC26Cu;
     release_list_node(game, link, sentinel, scratch);
-    gt_core_holder_destroy(game, self + 0x1E0u);
-    put(game, self + 0xF0u, 0x08CCE158u);
-    const u32 vec_a = self + 0x1D4u;
-    func_08BEEA84(game, word(game, vec_a), word(game, vec_a + 4u));
+    gt_core_holder_destroy(game, address_of(self->f1E0));
+    self->f38.fB8 = float_of(0x08CCE158u);
+    const Ptr<Object_0898D5A0_vec_a> vec_a = address_of(self->f1D4);
+    func_08BEEA84(game, vec_a->f0, vec_a->f4);
     release_vector(game, vec_a);
-    const u32 vec_b = self + 0x1BCu;
-    func_08BEEA84(game, word(game, vec_b), word(game, vec_b + 4u));
+    const Ptr<Object_0898D5A0_vec_b> vec_b = address_of(self->f1BC);
+    func_08BEEA84(game, vec_b->f0, vec_b->f4);
     release_vector(game, vec_b);
-    release_list_node(game, word(game, self + 0x120u), sentinel, frame.at(0u));
+    release_list_node(game, self->f38.fE4.f4, sentinel, frame.at(0u));
     func_0897D548(game, self + 0xF0u);
-    return func_0896BC0C(game, self);
+    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
 }
 
 } // namespace gt::game

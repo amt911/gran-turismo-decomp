@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B4B86C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -35,42 +37,42 @@ using namespace st_08B4B86C;
 
 // Writes to the three floats at `out` twice the product of the matrix built from the quaternion and the vector `input`.
 // The vector is read again for each row, after the store of the row before: the output may be the input.
-GT_FUNCTION(0x08B4B86Cu, func_08B4B86C, Void, (Game &game, u32 quaternion, u32 out, u32 input)) {
-    const float q1 = float_at(game, quaternion + 4u);
-    const float q0 = float_at(game, quaternion);
-    const float q2 = float_at(game, quaternion + 8u);
-    const float q3 = float_at(game, quaternion + 0xCu);
+GT_FUNCTION(0x08B4B86Cu, func_08B4B86C, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Vector3> out, Ptr<Vector3> input)) {
+    const float q1 = quaternion->y;
+    const float q0 = quaternion->x;
+    const float q2 = quaternion->z;
+    const float q3 = quaternion->w;
     const float half = 0.5f;
     const float q1q1 = mul_r535(q1, q1), q0q1 = mul_r535(q0, q1), q2q3 = mul_r535(q2, q3), q2q2 = mul_r535(q2, q2);
     const float q1q3 = mul_r535(q1, q3), q0q2 = mul_r535(q0, q2), q0q0 = mul_r535(q0, q0);
     const float q1q2 = mul_r535(q1, q2), q0q3 = mul_r535(q0, q3);
     {  // row 0
         const float m0 = (half - q1q1) - q2q2, m1 = q0q1 - q2q3, m2 = add_r535(q0q2, q1q3);
-        float sum = mul_r535(m0, float_at(game, input));
-        sum = add_r535(sum, mul_r535(m1, float_at(game, input + 4u)));
-        sum = add_r535(sum, mul_r535(m2, float_at(game, input + 8u)));
-        put_float(game, out, sum + sum);
+        float sum = mul_r535(m0, input->x);
+        sum = add_r535(sum, mul_r535(m1, input->y));
+        sum = add_r535(sum, mul_r535(m2, input->z));
+        out->x = sum + sum;
     }
     {  // row 1
         const float m0 = add_r535(q0q1, q2q3), m1 = (half - q2q2) - q0q0, m2 = q1q2 - q0q3;
-        float sum = mul_r535(m0, float_at(game, input));
-        sum = add_r535(sum, mul_r535(m1, float_at(game, input + 4u)));
-        sum = add_r535(sum, mul_r535(m2, float_at(game, input + 8u)));
-        put_float(game, out + 4u, sum + sum);
+        float sum = mul_r535(m0, input->x);
+        sum = add_r535(sum, mul_r535(m1, input->y));
+        sum = add_r535(sum, mul_r535(m2, input->z));
+        out->y = sum + sum;
     }
     {  // row 2
         const float m0 = q0q2 - q1q3, m1 = add_r535(q0q3, q1q2), m2 = (half - q0q0) - q1q1;
-        float sum = mul_r535(m0, float_at(game, input));
-        sum = add_r535(sum, mul_r535(m1, float_at(game, input + 4u)));
-        sum = add_r535(sum, mul_r535(m2, float_at(game, input + 8u)));
-        put_float(game, out + 8u, sum + sum);
+        float sum = mul_r535(m0, input->x);
+        sum = add_r535(sum, mul_r535(m1, input->y));
+        sum = add_r535(sum, mul_r535(m2, input->z));
+        out->z = sum + sum;
     }
 }
 
 // Inverts the 3x3 matrix given by f12-f19 (a..h) and the stack float at sp+4 (w) into the nine floats pointed to by
 // a0-a3, t0-t3 and the stack word at sp+0; f0 returns the determinant (0: nothing written).
 GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void,
-            (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, float a, float b, float c, float d, float e, float f, float g, float h)) {
+            (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5, Ptr<float> a6, Ptr<float> a7, float a, float b, float c, float d, float e, float f, float g, float h)) {
     Frame frame(game, 0x10u);
     const float w = float_at(game, frame.at(0x14u));
     const float minus_c = -c;
@@ -115,16 +117,16 @@ GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void,
     const float m9 = ea - bd2;
     if (determinant == 0.0f) return;
     const float inverse = 1.0f / determinant;
-    const u32 last = word(game, frame.at(0x10u));
-    put_float(game, a0, mul_r535(inverse, m2));
-    put_float(game, a1, mul_r535(inverse, m3));
-    put_float(game, a2, mul_r535(inverse, m4));
-    put_float(game, a3, mul_r535(inverse, m5));
-    put_float(game, a4, mul_r535(inverse, m6));
-    put_float(game, a5, mul_r535(inverse, m7));
-    put_float(game, a6, mul_r535(inverse, m8));
-    put_float(game, a7, mul_r535(inverse, m1));
-    put_float(game, last, mul_r535(inverse, m9));
+    const Ptr<float> last = word(game, frame.at(0x10u));
+    *a0 = mul_r535(inverse, m2);
+    *a1 = mul_r535(inverse, m3);
+    *a2 = mul_r535(inverse, m4);
+    *a3 = mul_r535(inverse, m5);
+    *a4 = mul_r535(inverse, m6);
+    *a5 = mul_r535(inverse, m7);
+    *a6 = mul_r535(inverse, m8);
+    *a7 = mul_r535(inverse, m1);
+    *last = mul_r535(inverse, m9);
 }
 
 // Float math wrapper around exp (f12 = x): reports overflow/underflow through matherr and errno and returns the result.
@@ -164,16 +166,17 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     }
     // Version 2 skips matherr; errno is set to ERANGE also when matherr answers 0.
     if (version == 2u || func_08B6E524(game) == 0u) {
-        const u32 errno_address = func_08B77D40(game);
-        put(game, errno_address, 0x22u);
+        const Ptr<u32> errno_address = func_08B77D40(game);
+        *errno_address = 0x22u;
     }
-    u32 value_low, value_high;
+    u32 value_low;
+    u32 value_high;
     if (word(game, frame.at(0x20u)) != 0u) {
-        const u32 errno_address = func_08B77D40(game);
+        const Ptr<Object_08B67100_errno_address_v2> errno_address = func_08B77D40(game);
         const u32 error = word(game, frame.at(0x20u));
         value_low = word(game, frame.at(0x18u));
         value_high = word(game, frame.at(0x1Cu));
-        put(game, errno_address, error);
+        errno_address->f0 = error;
     } else {
         value_low = word(game, frame.at(0x18u));
         value_high = word(game, frame.at(0x1Cu));

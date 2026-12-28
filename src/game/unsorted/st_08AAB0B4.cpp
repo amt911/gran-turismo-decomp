@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AAB0B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08AA.hpp"
@@ -112,23 +114,23 @@ GT_FUNCTION(0x08AAC938u, func_08AAC938, Word, (Game &, u32 slots, u32 index)) {
 
 // Evicts `key` from the 2048-entry cache at `table` (16 bytes: key, check = key+0x14, owner, holder) when the entry still
 // matches key, check and *owner: clears it, resets the owner field and assigns a fresh holder.
-GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, u32 key, u32 a2)) {
+GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, Ptr<Object_08AAD700_1> key, Ptr<Object_08AAD700_2> a2)) {
     Frame frame(game, 0x20u);
     if (key == 0u) return;
-    const u32 owner = word(game, a2);
+    const u32 owner = a2->f0;
     const u32 offset = ((static_cast<u32>(signed_of(key) >> 3) ^ (owner >> 4)) & 0x7FFu) * 16u;
-    const u32 entry = table + offset;
-    if (key != word(game, entry)) return;
-    const u32 check = word(game, key + 0x14u);
-    const u32 stored_check = word(game, entry + 4u);
+    const Ptr<Object_08AAD700_entry> entry = table + offset;
+    if (key != entry->f0) return;
+    const u32 check = key->f14;
+    const u32 stored_check = entry->f4;
     if (stored_check != check) return;
-    const u32 stored_owner = word(game, entry + 8u);
+    const u32 stored_owner = entry->f8.f0[0u];
     if (owner != stored_owner) return;
     const u32 holder = entry + 0xCu;
     const u32 fresh = frame.at(0u);
-    put(game, entry, 0u);
-    put(game, entry + 4u, 0u);
-    func_08A6A23C(game, entry + 8u, 0x08CF6FDCu);
+    entry->f0 = 0u;
+    entry->f4 = 0u;
+    func_08A6A23C(game, address_of(entry->f8), 0x08CF6FDCu);
     func_08A5D414(game, fresh, 0x08CF6ED8u);
     if (holder != fresh) gt_core_holder_reset(game, holder, word(game, fresh));
     gt_core_holder_destroy(game, fresh);

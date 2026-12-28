@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AD07B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B1.hpp"
@@ -13,12 +15,12 @@ namespace gt::game {
 using namespace structured;
 
 // Resets the object's transform at this+0x248, zeroes the two words at this+0x360, then tail-calls the rebuild at this+0x368.
-GT_FUNCTION(0x08AD07B8u, func_08AD07B8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AD07B8u, func_08AD07B8, Void, (Game &game, Ptr<Object_08AD07B8> self)) {
     {
         Frame frame(game, 0x10u);
-        func_08B0CC04(game, self + 0x248u);
-        put(game, self + 0x360u, 0u);
-        put(game, self + 0x364u, 0u);
+        func_08B0CC04(game, address_of(self->f248));
+        self->f248.f20.fF8.f0 = 0u;
+        self->f248.f20.fF8.f4 = 0u;
     }
     func_08B1A5B4(game, self + 0x368u);
 }
@@ -34,28 +36,28 @@ GT_FUNCTION(0x08AD35BCu, func_08AD35BC, Word, (Game &game)) {
 }
 
 // Looks up the table at self+0x1C (count at self+0x18) for index a1; returns the entry word or 0 when out of range.
-GT_FUNCTION(0x08AD39E4u, func_08AD39E4, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x08AD39E4u, func_08AD39E4, Word, (Game &game, Ptr<Object_08AD393C> self, u32 index)) {
     if (signed_of(index) < 0) {
         return 0u;
     }
-    if (index >= word(game, self + 0x18u)) {
+    if (index >= self->f18) {
         return 0u;
     }
-    const u32 table = word(game, self + 0x1Cu);
-    return word(game, table + index * 4u);
+    const Ptr<u32> table = self->f1C;
+    return table[index];
 }
 
 // Finds the first entry in self's list (count +0x18, entries +0x1C) whose string equals a1 per guest::strcmp; its index or -1.
-GT_FUNCTION(0x08AD3A14u, func_08AD3A14, Word, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x08AD3A14u, func_08AD3A14, Word, (Game &game, Ptr<Object_08AD393C> self, Ptr<u8> text)) {
     Frame frame(game, 0x20u);
-    const u32 count = word(game, self + 0x18u);
+    const u32 count = self->f18;
     if (count != 0u) {
-        u32 cursor = word(game, self + 0x1Cu);
+        Ptr<u32> cursor = self->f1C;
         u32 index = 0u;
         for (;;) {
-            const u32 entry = word(game, cursor);
-            cursor += 4u;
-            const u32 entry_text = word(game, entry);
+            const Ptr<Object_08AD3A14_entry> entry = *cursor;
+            ++cursor;
+            const Ptr<u8> entry_text = entry->f0;
             if (gt_libc_strcmp(game, entry_text, text) == 0u) {
                 return index;
             }
@@ -68,7 +70,7 @@ GT_FUNCTION(0x08AD3A14u, func_08AD3A14, Word, (Game &game, u32 self, u32 text)) 
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD393C(context, a0); returns 0 without a context.
 GT_FUNCTION(0x08AD3B5Cu, func_08AD3B5C, Word, (Game &game, u32 value)) {
-    const u32 context = word(game, 0x08D404CCu);
+    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
     if (context == 0u) {
         return 0u;
     }
@@ -76,8 +78,8 @@ GT_FUNCTION(0x08AD3B5Cu, func_08AD3B5C, Word, (Game &game, u32 value)) {
 }
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD3970(context, a0); returns -1 without a context.
-GT_FUNCTION(0x08AD3B80u, func_08AD3B80, Word, (Game &game, u32 value)) {
-    const u32 context = word(game, 0x08D404CCu);
+GT_FUNCTION(0x08AD3B80u, func_08AD3B80, Word, (Game &game, Ptr<u8> value)) {
+    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
     if (context == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -86,7 +88,7 @@ GT_FUNCTION(0x08AD3B80u, func_08AD3B80, Word, (Game &game, u32 value)) {
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD39E4(context, a0); returns 0 without a context.
 GT_FUNCTION(0x08AD3C14u, func_08AD3C14, Word, (Game &game, u32 value)) {
-    const u32 context = word(game, 0x08D404CCu);
+    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
     if (context == 0u) {
         return 0u;
     }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BE.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AC.hpp"
@@ -132,17 +133,17 @@ GT_FUNCTION(0x08AB1D90u, func_08AB1D90, Word, (Game &game, u32 self, u32 out, u3
     return divide_through(game, self, out, a3, 0x44u, 0x08CB3AF0u, Field::UnsignedByte, false, true, 0x08A85B1Cu);
 }
 
-GT_FUNCTION(0x08ACBDF0u, func_08ACBDF0, Word, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x08ACBDF0u, func_08ACBDF0, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {
     return copy_pair(game, self, text, 4u);
 }
 
-GT_FUNCTION(0x08ACBEB0u, func_08ACBEB0, Word, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x08ACBEB0u, func_08ACBEB0, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {
     return copy_pair(game, self, text, 2u);
 }
 
-GT_FUNCTION(0x08BEBBF8u, func_08BEBBF8, Word, (Game &game, u32 invoker, u32 a1, u32 value_argument)) {
+GT_FUNCTION(0x08BEBBF8u, func_08BEBBF8, Word, (Game &game, Ptr<Object_08BEBBF8> invoker, Ptr<Object_08BEBBF8_1> a1, Ptr<Object_08974C20_3> value_argument)) {
     Frame frame(game, 0x20u);
-    const u32 result = first_dispatch(game, invoker, word(game, a1));
+    const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     func_08BE9098(game, frame.at(0u), value_argument);
     return call_address(game, target.function, {target.pointer, frame.at(0u)}).v0;

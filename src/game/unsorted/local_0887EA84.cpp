@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/0888.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -68,37 +71,37 @@ u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guar
 } // namespace
 
 // 0x0887EA84: builds the sub-object at +0x70 of a0 from a fresh object, then the function-local static at 0x08D75DF0.
-GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> self, Ptr<u8> a1, u32 a2)) {
     {
         Frame frame(game, 0x20u);
-        func_0886AD04(game, self, a1, a2);
-        put(game, self, 0x08CC10C8u);
-        const u32 obj = static_cast<u32>(func_08B62344(game, 0x14u));
-        func_08881248(game, obj);
-        put(game, self + 0x70u, obj);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+        self->f0 = 0x08CC10C8u;
+        const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(func_08B62344(game, 0x14u));
+        func_08881248(game, pointer_cast<Object_08880468>(obj));
+        self->f70 = obj;
         build_static_once(game, 0x08D75DE8u, 0x08D75DF0u, 0x08CC1100u);
-        put(game, self + 0x74u, 0x08D75DF0u);
+        self->f74 = 0x08D75DF0u;
     }
-    func_0886AAA4(game, self, word(game, self + 0x70u));
+    func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f70);
 }
 
 // 0x088844E0: builds the sub-object at +0xC of a0, then the function-local static at 0x08D75E40; tail call with 0.
-GT_FUNCTION(0x088844E0u, func_088844E0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088844E0u, func_088844E0, Word, (Game &game, Ptr<Object_08881A4C> self)) {
     {
         Frame frame(game, 0x20u);
-        func_0887E1E0(game, self);
-        put(game, self, 0x08CC1460u);
-        const u32 obj = static_cast<u32>(func_08B62344(game, 0x1980u));
+        func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
+        self->f0 = 0x08CC1460u;
+        const Ptr<Object_088737EC> obj = static_cast<u32>(func_08B62344(game, 0x1980u));
         func_08884314(game, obj);
-        put(game, self + 0xCu, obj);
+        self->fC = obj;
         build_static_once(game, 0x08D75E38u, 0x08D75E40u, 0x08CC14C0u);
-        put(game, self + 0x10u, 0x08D75E40u);
+        self->f10 = 0x08D75E40u;
     }
-    return func_088824F8(game, self, 0u);
+    return func_088824F8(game, pointer_cast<Object_088824F8>(self), 0u);
 }
 
 // 0x08A5FE6C: unsigned word field over the virtual slot +0x4C; quotient to 0x08A5FA8C.
-GT_FUNCTION(0x08A5FE6Cu, func_08A5FE6C, Word, (Game &game, u32 self, u32 out, u32, u32 pointer)) {
+GT_FUNCTION(0x08A5FE6Cu, func_08A5FE6C, Word, (Game &game, Ptr<Object_08A5FE6C> self, u32 out, u32, Ptr<Object_08A5FE6C_3> pointer)) {
     return divide_field_by_virtual(game, self, out, pointer, 0x08CB00F8u, 0x4Cu, Field::Word, false, false, 0x08A5FA8Cu);
 }
 

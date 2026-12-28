@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BC.hpp"
@@ -50,7 +51,7 @@ GT_FUNCTION(0x08BD3A78u, func_08BD3A78, Void, (Game &game, u32 object)) {
 }
 
 // Stores vtable 0x08CC55A8 at +0 of the object, releases its child and owned objects, stores 0x08CC3000 and tail-calls 0x08B64654.
-GT_FUNCTION(0x08BD6BC0u, func_08BD6BC0, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD6BC0u, func_08BD6BC0, Void, (Game &game, Ptr<Object_08BAEC24> object)) {
     return destroy_with_held_members(game, object, 0x08CC55A8u);
 }
 

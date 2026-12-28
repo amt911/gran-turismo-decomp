@@ -5,6 +5,9 @@
 // Name evidence: the decompiled natives that return integers, floats, booleans and 64-bit codes
 // through these factories (MUnit getters, Math.sqrt, MSpecDB.isDirt, MSpecDB.getCarCode...), and the
 // stored width (word, float register, byte, doubleword).
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A8.hpp"
+#include "gt/types/08A9.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -44,42 +47,42 @@ void hand_out(Game &game, std::uint32_t out, std::uint32_t slot, std::uint32_t o
 } // namespace
 
 // Constructs an integer object at `object` holding `value`.
-GT_FUNCTION(0x08A854CCu, adhoc_construct_integer, Void, (Game &game, u32 object, u32 value)) {
+GT_FUNCTION(0x08A854CCu, adhoc_construct_integer, Void, (Game &game, Ptr<Object_08A854CC> object, u32 value)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, object);
-    put(game, object + kValue, value);
-    put(game, object, kIntegerVtable);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f14 = value;
+    object->f0 = kIntegerVtable;
 }
 
 // Constructs a float object at `object` holding `value`.
-GT_FUNCTION(0x08A87708u, adhoc_construct_float, Void, (Game &game, u32 object, float value)) {
+GT_FUNCTION(0x08A87708u, adhoc_construct_float, Void, (Game &game, Ptr<Object_08A87708> object, float value)) {
     Frame frame(game, 0x20u);
-    func_08A76ACC(game, object);
-    put(game, object + kValue, std::bit_cast<std::uint32_t>(value));
-    put(game, object, kFloatVtable);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f14 = std::bit_cast<std::uint32_t>(value);
+    object->f0 = kFloatVtable;
 }
 
 // Constructs a boolean object at `object` holding the low byte of `value`.
-GT_FUNCTION(0x08A973BCu, adhoc_construct_bool, Void, (Game &game, u32 object, u32 value)) {
+GT_FUNCTION(0x08A973BCu, adhoc_construct_bool, Void, (Game &game, Ptr<Object_08A973BC> object, u32 value)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, object);
-    put8(game, object + kValue, static_cast<std::uint8_t>(value));
-    put(game, object, kBoolVtable);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f14 = static_cast<std::uint8_t>(value);
+    object->f0 = kBoolVtable;
 }
 
 // Constructs a 64-bit integer object at `object` holding the low:high pair.
-GT_FUNCTION(0x08A5D7A0u, adhoc_construct_long, Void, (Game &game, u32 object, u32, u32 low, u32 high)) {
+GT_FUNCTION(0x08A5D7A0u, adhoc_construct_long, Void, (Game &game, Ptr<Object_08A5D7A0> object, u32, u32 low, u32 high)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, object);
-    put(game, object + kLongValue, low);
-    put(game, object + kLongValue + 4u, high);
-    put(game, object, kLongVtable);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f18 = low;
+    object->f1C = high;
+    object->f0 = kLongVtable;
 }
 
 // Allocates and constructs an integer object holding `value`, and hands it out through `out`.
 GT_FUNCTION(0x08A85B1Cu, adhoc_new_integer_object, Void, (Game &game, u32 out, u32 value)) {
     Frame frame(game, 0x20u);
-    const u32 object = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08A854CC> object = func_08A5BC20(game, 0x18u, 4u);
     adhoc_construct_integer(game, object, value);
     hand_out(game, out, frame.at(0u), object);
 }
@@ -87,7 +90,7 @@ GT_FUNCTION(0x08A85B1Cu, adhoc_new_integer_object, Void, (Game &game, u32 out, u
 // Allocates and constructs a float object holding `value`, and hands it out through `out`.
 GT_FUNCTION(0x08A87EECu, adhoc_new_float_object, Void, (Game &game, u32 out, float value)) {
     Frame frame(game, 0x30u);
-    const u32 object = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08A87708> object = func_08A5BC20(game, 0x18u, 4u);
     adhoc_construct_float(game, object, value);
     hand_out(game, out, frame.at(0u), object);
 }
@@ -95,15 +98,15 @@ GT_FUNCTION(0x08A87EECu, adhoc_new_float_object, Void, (Game &game, u32 out, flo
 // Allocates and constructs a boolean object holding `value`, and hands it out through `out`.
 GT_FUNCTION(0x08A97A6Cu, adhoc_new_bool_object, Void, (Game &game, u32 out, u32 value)) {
     Frame frame(game, 0x20u);
-    const u32 object = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08A973BC> object = func_08A5BC20(game, 0x18u, 4u);
     adhoc_construct_bool(game, object, value & 0xFFu);
     hand_out(game, out, frame.at(0u), object);
 }
 
 // Allocates and constructs a 64-bit integer object holding low:high, and hands it out through `out`.
-GT_FUNCTION(0x08A5DEE8u, adhoc_new_long_object, Void, (Game &game, u32 out, u32, u32 low, u32 high)) {
+GT_FUNCTION(0x08A5DEE8u, adhoc_new_long_object, Void, (Game &game, Ptr<Object_08808608> out, u32, u32 low, u32 high)) {
     Frame frame(game, 0x30u);
-    const u32 object = func_08A5BC20(game, 0x20u, 4u);
+    const Ptr<Object_08A5D7A0> object = func_08A5BC20(game, 0x20u, 4u);
     adhoc_construct_long(game, object, 0u, low, high);
     hand_out(game, out, frame.at(0u), object);
 }

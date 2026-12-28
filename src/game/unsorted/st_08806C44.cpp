@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08806C44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -16,27 +17,27 @@ using namespace structured;
 
 // First-use setup of the static table 0x08CE2918 (three functions built by the guard 0x08B6441C / 0x08B64494), then for each
 // non-zero entry of the table registers it on the object at *this, and finishes with 0x08809738, 0x08809730 and a tail call 0x08809980.
-GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, u32 self)) {
-    const u32 guard = 0x08CE2910u;
-    const u32 table = 0x08CE2918u;
+GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> self)) {
+    const Ptr<u8> guard = 0x08CE2910u;
+    const Ptr<Object_08809650_cursor> table = 0x08CE2918u;
     {
         Frame frame(game, 0x20u);
-        const u32 flag = u8_at(game, guard);
+        const u32 flag = *guard;
         if (flag == 0u) {
-            const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
+            const u32 acquired = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard)));
             if (acquired != 0u) {
-                put(game, table, func_0880DB48(game));
-                put(game, table + 4u, func_08809AEC(game));
-                put(game, table + 8u, func_0880B5CC(game));
-                func_08B64494(game, guard);
+                table->f0[0u] = func_0880DB48(game);
+                table->f0[1u] = func_08809AEC(game);
+                table->f8 = func_0880B5CC(game);
+                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
             }
         }
-        if (word(game, table) != 0u) {
+        if (table->f0[0u] != 0u) {
             u32 cursor = table;
             for (;;) {
-                const u32 object = word(game, self);
+                const Ptr<Object_08808D54> object = self->f0;
                 if (object == 0u) gt_core_null_object_check(game);
-                const u32 entry = word(game, cursor);
+                const Ptr<Object_08808D54> entry = word(game, cursor);
                 func_08A7CC30(game, object, entry);
                 if (word(game, cursor + 4u) == 0u) break;
                 cursor += 4u;
@@ -50,15 +51,15 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, u32 self)) {
 
 // With level > 0 builds the holder 0x0880B8F8 at sp+4, checks it (0x08C9848C) and calls 0x0880C0AC on its +0xE8 member with ref,
 // releases the holder and sets the flag to 1 (else 0); then 0x08A85B1C(out, flag), copies sp to out if out != sp (0x08A5BAD8) and releases sp.
-GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out, u32 a1, s32 level, u32 ref)) {
+GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<Object_0880C0AC_1> ref)) {
     Frame frame(game, 0x30u);
     u32 flag = 0u;
     if (level > 0) {
         const u32 holder = frame.at(4u);
         func_0880B8F8(game, holder, a1);
-        const u32 object = word(game, holder);
+        const Ptr<Object_0880C134_object> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        func_0880C0AC(game, word(game, object + 0xE8u), ref);
+        func_0880C0AC(game, object->fE8, ref);
         gt_core_holder_destroy(game, holder);
         flag = 1u;
     }
@@ -70,21 +71,21 @@ GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out
 // With level > 0 builds the holder 0x0880B8F8 at sp+4, calls *ref's virtual slots 0xD8 and 0xDC (0x08C98418 null check), then
 // 0x0880BA98 on the holder object's +0xE8 with the slot 0xDC result, releases the holder and flags 1 (else 0); then 0x08A85B1C(out, flag),
 // copies sp to out if out != sp and releases sp.
-GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game, u32 out, u32 a1, s32 level, u32 ref)) {
+GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<Object_0880C1DC_3> ref)) {
     Frame frame(game, 0x30u);
     u32 flag = 0u;
     if (level > 0) {
         const u32 holder = frame.at(4u);
         func_0880B8F8(game, holder, a1);
-        u32 object = word(game, ref);
+        u32 object = ref->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xD8u, {object});
-        object = word(game, ref);
+        object = ref->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 answer = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-        const u32 target = word(game, holder);
+        const Ptr<Object_0880C1DC_target> target = word(game, holder);
         if (target == 0u) gt_core_null_object_check(game);
-        func_0880BA98(game, word(game, target + 0xE8u), answer);
+        func_0880BA98(game, target->fE8, answer);
         gt_core_holder_destroy(game, holder);
         flag = 1u;
     }
@@ -97,25 +98,30 @@ GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game,
 // and sp+0x10, calls slot 0x54 of args[2] (float result), then 0x0880BB94 on the holder object's +0xE8 with the two strings and that
 // float, releases the strings and the holder and sets the flag 1 (else 0); then 0x08A85B1C(out, flag), copies sp+4 to out if out != sp+4
 // and releases sp+4.
-GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game, u32 out, u32 a1, s32 count, u32 args)) {
+GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880C9B8_3> args)) {
     Frame frame(game, 0x50u);
-    const u32 p0 = frame.at(0u), p1 = frame.at(1u), p4 = frame.at(4u), p8 = frame.at(8u), pC = frame.at(0xCu), p10 = frame.at(0x10u);
+    const u32 p0 = frame.at(0u);
+    const u32 p1 = frame.at(1u);
+    const u32 p4 = frame.at(4u);
+    const u32 p8 = frame.at(8u);
+    const u32 pC = frame.at(0xCu);
+    const u32 p10 = frame.at(0x10u);
     const u32 empty = 0x08D74FD0u;
     u32 flag = 0u;
     if (count > 0) {
         func_0880B8F8(game, p8, a1);
-        const u32 first = word(game, args);
+        const u32 first = args->f0;
         if (first == 0u) gt_core_null_object_check(game);
         call_virtual(game, first, 0xCu, {pC, first});
-        const u32 second = word(game, args + 4u);
+        const u32 second = args->f4;
         if (second == 0u) gt_core_null_object_check(game);
         call_virtual(game, second, 0xCu, {p10, second});
-        const u32 third = word(game, args + 8u);
+        const Ptr<Object_0880C9B8_third> third = args->f8;
         if (third == 0u) gt_core_null_object_check(game);
-        const float scale = call_pointer(game, word(game, word(game, third) + 0x54u), {third}).f0;
-        const u32 unit = word(game, p8);
+        const float scale = call_pointer(game, third->f0->f54, {third}).f0;
+        const Ptr<Object_0880C9B8_unit> unit = word(game, p8);
         if (unit == 0u) gt_core_null_object_check(game);
-        func_0880BB94(game, word(game, unit + 0xE8u), pC, p10, scale);
+        func_0880BB94(game, unit->fE8, pC, p10, scale);
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;
@@ -139,25 +145,30 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
 // sp+0xC and sp+0x10, calls slot 0x54 of objects[2] (float result), then 0x0880BAD8 on the holder object's +0xE8 with the two
 // strings and that float, releases the strings and the holder and sets the flag 1 (else 0); then 0x08A85B1C(out, flag), copies sp+4
 // to out if out != sp+4 and releases sp+4.
-GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out, u32 a1, s32 count, u32 objects)) {
+GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880CB68_3> objects)) {
     Frame frame(game, 0x50u);
-    const u32 p0 = frame.at(0u), p1 = frame.at(1u), p4 = frame.at(4u), p8 = frame.at(8u), pC = frame.at(0xCu), p10 = frame.at(0x10u);
+    const u32 p0 = frame.at(0u);
+    const u32 p1 = frame.at(1u);
+    const u32 p4 = frame.at(4u);
+    const u32 p8 = frame.at(8u);
+    const u32 pC = frame.at(0xCu);
+    const u32 p10 = frame.at(0x10u);
     const u32 empty = 0x08D74FD0u;
     u32 flag = 0u;
     if (count > 0) {
         func_0880B8F8(game, p8, a1);
-        const u32 object0 = word(game, objects);
+        const u32 object0 = objects->f0;
         if (object0 == 0u) gt_core_null_object_check(game);
         call_virtual(game, object0, 0xCu, {pC, object0});
-        const u32 object1 = word(game, objects + 4u);
+        const u32 object1 = objects->f4;
         if (object1 == 0u) gt_core_null_object_check(game);
         call_virtual(game, object1, 0xCu, {p10, object1});
-        const u32 object2 = word(game, objects + 8u);
+        const Ptr<Object_0880CB68_object2> object2 = objects->f8;
         if (object2 == 0u) gt_core_null_object_check(game);
-        const float scale = call_pointer(game, word(game, word(game, object2) + 0x54u), {object2}).f0;
-        const u32 buffer_object = word(game, p8);
+        const float scale = call_pointer(game, object2->f0->f54, {object2}).f0;
+        const Ptr<Object_0880CB68_buffer_object> buffer_object = word(game, p8);
         if (buffer_object == 0u) gt_core_null_object_check(game);
-        func_0880BAD8(game, word(game, buffer_object + 0xE8u), pC, p10, scale);
+        func_0880BAD8(game, buffer_object->fE8, pC, p10, scale);
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;

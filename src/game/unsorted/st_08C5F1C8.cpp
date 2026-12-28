@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C5F1C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -48,65 +52,65 @@ using namespace st_08C5F1C8;
 
 // Writes a padded number: a0 = stream state, a1 = fill char, a2 = destination, a3 = digits, t0 = total width, t1 = digit
 // count, t2 = adjust flag. With flags 0x20 the fill goes after the digits, else before; with 0x10 a sign or "0x" stays first.
-GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, u32 state, u32 a1, u32 destination, u32 source, u32 width, u32 length, u32 a6)) {
+GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> state, u32 a1, Ptr<u8> destination, Ptr<u8> source, u32 width, u32 length, u32 a6)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(a1));
     const u32 internal = a6 & 0xFFu;
     const u32 padding = width - length;
     Frame frame(game, 0x130u);
-    const u32 adjust = word(game, state + 0xCu) & 0xB0u;
+    const u32 adjust = state->fC & 0xB0u;
     if (adjust == 0x20u) {
-        gt_libc_memcpy(game, destination, source, length);
-        return gt_libc_memset(game, destination + length, fill, padding);
+        gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(destination), source, length);
+        return gt_libc_memset(game, address_of(destination[length]), fill, padding);
     }
     u32 prefix = 0u;  // characters of the source already written in front of the fill
     if (adjust == 0x10u && internal != 0u) {
-        const u32 facet = func_08B64C80(game, state + 0x6Cu);
+        const Ptr<Object_08C5F3E4_facet> facet = func_08B64C80(game, address_of(state->f6C));
         // The narrow character `code` in the facet's encoding, building the table first.
         const auto convert = [&](u32 code) -> s32 {
             build_code_table_450(game.rt, game.ctx, facet, frame.at(0u), frame.at(0x100u));
             return static_cast<s8>(call_virtual(game, facet, 0x18u, {facet, code}).v0);
         };
         bool sign = false;
-        const s32 minus = u8_at(game, facet + 0x1Cu) != 0u ? s8_at(game, facet + 0x4Au) : convert(0x2Du);
-        if (minus == s8_at(game, source)) {
+        const s32 minus = facet->f1C != 0u ? s32(facet->f4A) : convert(0x2Du);
+        if (minus == s8(*source)) {
             sign = true;
         } else {
-            const s32 plus = u8_at(game, facet + 0x1Cu) != 0u ? s8_at(game, facet + 0x48u) : convert(0x2Bu);
-            if (plus == s8_at(game, source)) sign = true;
+            const s32 plus = facet->f1C != 0u ? s32(facet->f48) : convert(0x2Bu);
+            if (plus == s8(*source)) sign = true;
         }
         bool hexadecimal = false;
-        const s32 zero = u8_at(game, facet + 0x1Cu) != 0u ? s8_at(game, facet + 0x4Du) : convert(0x30u);
-        if (zero == s8_at(game, source) && signed_of(length) >= 2) {
-            const s32 lower = s8_at(game, facet + 0x1Cu) != 0 ? s8_at(game, facet + 0x95u) : convert(0x78u);
-            if (lower == s8_at(game, source + 1u)) {
+        const s32 zero = facet->f1C != 0u ? s32(facet->f4D) : convert(0x30u);
+        if (zero == s8(*source) && signed_of(length) >= 2) {
+            const s32 lower = s8(facet->f1C) != 0 ? s32(facet->f95) : convert(0x78u);
+            if (lower == s8(source[1u])) {
                 hexadecimal = true;
             } else {
-                const s32 upper = s8_at(game, facet + 0x1Cu) != 0 ? s8_at(game, facet + 0x75u) : convert(0x58u);
-                hexadecimal = upper == s8_at(game, source + 1u);
+                const s32 upper = s8(facet->f1C) != 0 ? s32(facet->f75) : convert(0x58u);
+                hexadecimal = upper == s8(source[1u]);
             }
         }
         if (hexadecimal) {
-            put8(game, destination, u8_at(game, source));
-            put8(game, destination + 1u, u8_at(game, source + 1u));
+            *destination = *source;
+            destination[1u] = source[1u];
             destination += 2u;
             prefix = 2u;
         } else if (sign) {
-            put8(game, destination, u8_at(game, source));
-            destination += 1u;
+            *destination = *source;
+            ++destination;
             prefix = 1u;
         }
     }
     gt_libc_memset(game, destination, fill, padding);
-    return gt_libc_memcpy(game, destination + padding, source + prefix, length - prefix);
+    return gt_libc_memcpy(game, destination + padding, address_of(source[prefix]), length - prefix);
 }
 
 // Calls 0x08C6E08C(a0, copy of the pair at a1, copy of the pair at a2).
-GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, u32 object, u32 first, u32 second, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6EDBC_1> first, Ptr<Object_08C6EDBC_2> second, Ptr<Object_08C6E08C_3> a3, u32 a4, u32 a5)) {
     Frame frame(game, 0x40u);
-    const u32 second_low = word(game, second);
-    const u32 first_high = word(game, first + 4u);
-    const u32 first_low = word(game, first);
-    const u32 second_high = word(game, second + 4u);
+    const u32 second_low = second->f0;
+    const u32 first_high = first->f4;
+    const u32 first_low = first->f0;
+    const u32 second_high = second->f4;
     put(game, frame.at(0x14u), first_high);
     put(game, frame.at(0x10u), first_low);
     put(game, frame.at(0xCu), second_high);
@@ -115,30 +119,30 @@ GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, u32 object, u32 first
 }
 
 // Forwards to 0x08B79618(a1, 1, a2, the word at a0+0x20).
-GT_FUNCTION(0x08C6F4CCu, func_08C6F4CC, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 field_20 = word(game, a0 + 0x20u);
+GT_FUNCTION(0x08C6F4CCu, func_08C6F4CC, Word, (Game &game, Ptr<Object_08C6F458> a0, u32 a1, u32 a2)) {
+    const Ptr<Object_08B6197C_1> field_20 = a0->f20;
     return func_08B79618(game, a1, 1u, a2, field_20);
 }
 
 // Calls 0x08B79698 on the word at a0+0x20 and keeps the result at a0+0x24.
-GT_FUNCTION(0x08C6F530u, func_08C6F530, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08C6F530u, func_08C6F530, Word, (Game &game, Ptr<Object_08C6F458> object)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    put(game, object + 0x24u, (result = func_08B79698(game, word(game, object + 0x20u))));
+    object->f24 = (result = func_08B79698(game, object->f20));
     return result;
 }
 
 // a0 = result, a1 = object, a2 = 8-word input: the object's virtual +0x10 turns a copy of the input into an 8-word block,
 // which is copied to the result. Returns the result.
-GT_FUNCTION(0x08C6F564u, func_08C6F564, Word, (Game &game, u32 record, u32 object, u32 input, u32 extra)) {
+GT_FUNCTION(0x08C6F564u, func_08C6F564, Word, (Game &game, Ptr<Object_08C6F458> record, u32 object, Ptr<u32> input, u32 extra)) {
     Frame frame(game, 0x50u);
     u32 block[8];
-    for (u32 i = 0u; i < 8u; ++i) block[i] = word(game, input + i * 4u);
+    for (u32 i = 0u; i < 8u; ++i) block[i] = input[i];
     for (u32 i = 0u; i < 8u; ++i) put(game, frame.at(i * 4u), block[i]);
     const u32 output = frame.at(0x20u);
     call_virtual(game, object, 0x10u, {output, object, block[0], block[1], 0u, extra, block[4], block[5]});
     for (u32 i = 0u; i < 8u; ++i) block[i] = word(game, output + i * 4u);
-    for (u32 i = 0u; i < 8u; ++i) put(game, record + i * 4u, block[i]);
+    for (u32 i = 0u; i < 8u; ++i) record->f0[i] = block[i];
     return record;
 }
 
@@ -153,20 +157,20 @@ GT_FUNCTION(0x08C70238u, func_08C70238, Word, (Game &game, u32 stream)) {
 }
 
 // Constructor: a0 = object with a member at +4, a1 = argument of the member's set-up (0x08C54A7C).
-GT_FUNCTION(0x08C708E8u, func_08C708E8, Word, (Game &game, u32 object, u32 value)) {
-    const u32 member = object + 4u;
+GT_FUNCTION(0x08C708E8u, func_08C708E8, Word, (Game &game, Ptr<Object_08C6FF80> object, u32 value)) {
+    const Ptr<Object_08B6534C> member = address_of(object->f4);
     Frame frame(game, 0x10u);
     func_08B65660(game, member);
-    put(game, object + 4u, 0x08CDBDA8u);
-    put8(game, member + 0x74u, 0u);
-    put(game, object, 0x08CDBD94u);
-    put(game, member + 0x70u, 0u);
-    put8(game, member + 0x75u, 0u);
-    put(game, member + 0x78u, 0u);
-    put(game, member + 0x7Cu, 0u);
-    put(game, member + 0x80u, 0u);
-    put(game, member + 0x84u, 0u);
-    return func_08C54A7C(game, member, value);
+    object->f4.f0 = 0x08CDBDA8u;
+    member->f74 = 0u;
+    object->f0 = 0x08CDBD94u;
+    member->f70 = 0u;
+    member->f75 = 0u;
+    member->f78 = 0u;
+    member->f7C = 0u;
+    member->f80 = 0u;
+    member->f84 = 0u;
+    return func_08C54A7C(game, pointer_cast<Object_08B658FC>(member), value);
 }
 
 // Gets a 64-bit value from 0x08B70F28(a0) and hands it to 0x08C717C8(a0, value).

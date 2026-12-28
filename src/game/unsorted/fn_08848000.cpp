@@ -1,4 +1,9 @@
 // Functions from 08848000 on, in address order.
+#include "gt/types/0883.hpp"
+#include "gt/types/0884.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/088D.hpp"
@@ -19,39 +24,39 @@ namespace gt::game {
 using namespace structured;
 
 // When count > 0: picks the object matching the source's name, then copies six settings of the chosen entry into it.
-GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game &game, u32, u32 key, s32 count, u32 source)) {
+GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game &game, u32, u32 key, s32 count, Ptr<Object_08848398_3> source)) {
     Frame frame(game, 0x40);
     const u32 sp = frame.at(0);
     if (count <= 0) return;
     func_0883A2F4(game, sp + 0xC);
-    u32 object = word(game, source);
+    Ptr<Object_08848398_object> object = source->f0;
     if (object == 0) gt_core_null_object_check(game);
     u32 kind = func_08838D64(game);
     u32 entry;
     if (gt_game_isInstanceOf(game, object, kind) != 0) {
         func_08838FBC(game, sp + 8, source);
-        const u32 found = word(game, sp + 8);
+        const Ptr<Object_08838DC4> found = word(game, sp + 8);
         if (found == 0) gt_core_null_object_check(game);
         entry = func_08838DC4(game, found);
         gt_core_holder_destroy(game, sp + 8);
     } else {
-        object = word(game, source);
+        object = source->f0;
         if (object == 0) gt_core_null_object_check(game);
         kind = func_08A6BF34(game);
         if (gt_game_isInstanceOf(game, object, kind) == 0) {
-            const u32 holder = word(game, sp + 0xC);
+            const Ptr<Object_08838E68> holder = word(game, sp + 0xC);
             if (holder == 0) gt_core_null_object_check(game);
-            const u32 value = word(game, source);
+            const Ptr<Object_08848398_object> value = source->f0;
             if (value == 0) gt_core_null_object_check(game);
-            high_word_before(game, word(game, value));  // v1 = the vtable at the jalr: a method with no high word leaves it
-            const GuestResult wide = call_pointer(game, word(game, word(game, value) + 0x50), {value});
+            high_word_before(game, value->f0);  // v1 = the vtable at the jalr: a method with no high word leaves it
+            const GuestResult wide = call_pointer(game, value->f0->f50, {value});
             func_08838E68(game, holder, wide.a1, wide.v0, wide.v1);
         } else {
-            const u32 value = word(game, source);
+            const Ptr<Object_08848398_object> value = source->f0;
             if (value == 0) gt_core_null_object_check(game);
-            call_pointer(game, word(game, word(game, value) + 0xC), {sp + 0x10, value});
-            const u32 holder = word(game, sp + 0xC);
-            u32 text = word(game, sp + 0x10);
+            call_pointer(game, value->f0->fC, {sp + 0x10, value});
+            const Ptr<Object_08838DC4> holder = word(game, sp + 0xC);
+            Ptr<Object_08838DA8_1> text = word(game, sp + 0x10);
             if (holder == 0) {
                 gt_core_null_object_check(game);
                 text = word(game, sp + 0x10);
@@ -61,7 +66,7 @@ GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game 
             if (temporary - 0xC != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, temporary - 4, 0xFFFFFFFFu)) <= 0)
                 func_08B8542C(game, temporary - 0xC);
         }
-        const u32 holder = word(game, sp + 0xC);
+        const Ptr<Object_08838DC4> holder = word(game, sp + 0xC);
         if (holder == 0) gt_core_null_object_check(game);
         entry = func_08838DC4(game, holder);
     }
@@ -88,19 +93,19 @@ GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game 
 // 0x0884865C (object = a3, count = a2, track = a1): builds the per-track block of a scene object. count <= 0 returns
 // the entry v0; the rest picks the object at +0 of `object` through 0x08A76F20 and fills the block with the values the
 // 0x0893xxxx getters/0x088D5xxx setters move into it. Its own a0 is written before it is read.
-GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game, u32, u32 track, u32 a2, u32 object)) {
+GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game, u32, u32 track, u32 a2, Ptr<Object_0884865C_3> object)) {
     Frame frame(game, 0x40u);
     if (static_cast<s32>(a2) <= 0) return;
     const u32 holder = frame.at(0xCu);
     func_0883A2F4(game, holder);
 
     // The tail every path shares: the object at frame + 4, its member through 0x08846E50, then the value setters.
-    const auto fill_block = [&](u32 block) {
+    const auto fill_block = [&](Ptr<Object_089316D0> block) {
         const u32 track_holder = frame.at(4u);
         func_08847008(game, track_holder, track);
         const u32 inner = word(game, track_holder);
         if (inner == 0u) gt_core_null_object_check(game);
-        const u32 target = func_08846E50(game, inner);
+        const Ptr<Object_08861CB0_1> target = func_08846E50(game, inner);
         gt_core_holder_destroy(game, track_holder);
         RaceParameter_set_start_type(game, target, func_08931718(game, block));
         RaceParameter_set_complete_type(game, target, func_089316F4(game, block));
@@ -110,8 +115,8 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
         RaceParameter_set_race_limit_minute(game, target, func_089316D0(game, block));
         const u64 pair = func_08931970(game, block);  // a 64-bit answer, v0 and v1
         func_088D5ED0(game, target, 0u, static_cast<u32>(pair), static_cast<u32>(pair >> 32), 0u);
-        RaceParameter_set_over_entry_max(game, target, func_08931784(game, block));
-        RaceParameter_set_racers_max(game, target, func_08931784(game, block));
+        RaceParameter_set_over_entry_max(game, pointer_cast<Object_088D5A8C>(target), func_08931784(game, pointer_cast<Object_08931784>(block)));
+        RaceParameter_set_racers_max(game, target, func_08931784(game, pointer_cast<Object_08931784>(block)));
         RaceParameter_set_penalty_level(game, target, func_0893170C(game, block));
         for (u32 index = 0u; index != 4u; ++index) {
             const u32 first = func_08931ADC(game, block, index);
@@ -119,37 +124,37 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
             const u32 second = func_08931AFC(game, block, index);
             RaceParameter_set_launch_position(game, target, index, second);
         }
-        RaceParameter_set_boost_param_0(game, target, 0u, func_08931820(game, block));
-        RaceParameter_set_boost_param_1(game, target, 0u, func_0893182C(game, block));
-        RaceParameter_set_boost_param_2(game, target, 0u, func_08931838(game, block));
-        RaceParameter_set_boost_param_0(game, target, 1u, func_0893185C(game, block));
-        RaceParameter_set_boost_param_1(game, target, 1u, func_08931844(game, block));
-        RaceParameter_set_boost_param_2(game, target, 1u, func_08931850(game, block));
+        RaceParameter_set_boost_param_0(game, target, 0u, func_08931820(game, pointer_cast<Object_08931820>(block)));
+        RaceParameter_set_boost_param_1(game, target, 0u, func_0893182C(game, pointer_cast<Object_0893182C>(block)));
+        RaceParameter_set_boost_param_2(game, target, 0u, func_08931838(game, pointer_cast<Object_08931838>(block)));
+        RaceParameter_set_boost_param_0(game, target, 1u, func_0893185C(game, pointer_cast<Object_0893185C>(block)));
+        RaceParameter_set_boost_param_1(game, target, 1u, func_08931844(game, pointer_cast<Object_08931844>(block)));
+        RaceParameter_set_boost_param_2(game, target, 1u, func_08931850(game, pointer_cast<Object_08931850>(block)));
         gt_core_holder_destroy(game, holder);
     };
 
-    u32 node = word(game, object);
+    Ptr<Object_08838DC4> node = object->f0;
     if (node == 0u) gt_core_null_object_check(game);
     if (gt_game_isInstanceOf(game, node, func_08838D64(game)) != 0u) {
         const u32 local = frame.at(8u);
         func_08838FBC(game, local, object);
         node = word(game, local);
         if (node == 0u) gt_core_null_object_check(game);
-        const u32 block = func_08838DC4(game, node);
+        const Ptr<Object_089316D0> block = func_08838DC4(game, node);
         gt_core_holder_destroy(game, local);
         fill_block(block);
         return;
     }
-    node = word(game, object);
+    node = object->f0;
     if (node == 0u) gt_core_null_object_check(game);
     if (gt_game_isInstanceOf(game, node, func_08A6BF34(game)) != 0u) {
         // The virtual at vtable + 0x0C writes into frame + 0x10; the value at +0x0C of `object` is refcounted down.
         const u32 slot = frame.at(0x10u);
-        node = word(game, object);
+        node = object->f0;
         if (node == 0u) gt_core_null_object_check(game);
-        const u32 vtable = word(game, node);
-        call_pointer(game, word(game, vtable + 0xCu), {slot, node});
-        u32 block_source = word(game, holder);
+        const Ptr<Object_0884865C_vtable> vtable = node->f0;
+        call_pointer(game, vtable->fC, {slot, node});
+        Ptr<Object_08838DC4> block_source = word(game, holder);
         if (block_source == 0u) gt_core_null_object_check(game);
         func_08838E28(game, block_source, word(game, slot));
         const u32 pointer = word(game, slot);
@@ -162,80 +167,80 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
         return;
     }
     // The third variant: the block is the object at frame + 0x0C itself.
-    const u32 block = word(game, holder);
+    const Ptr<Object_08838E68> block = word(game, holder);
     if (block == 0u) gt_core_null_object_check(game);
-    node = word(game, object);
+    node = object->f0;
     if (node == 0u) gt_core_null_object_check(game);
-    const u32 vtable = word(game, node);
-    const GuestResult both = call_pointer(game, word(game, vtable + 0x50u), {node});
+    const Ptr<Object_0884865C_vtable> vtable = node->f0;
+    const GuestResult both = call_pointer(game, vtable->f50, {node});
     const u32 result = both.v0;
     func_08838E68(game, block, 0u, result, both.v1);
-    const u32 after = word(game, holder);
+    const Ptr<Object_08838DC4> after = word(game, holder);
     if (after == 0u) gt_core_null_object_check(game);
     fill_block(func_08838DC4(game, after));
 }
 
 // The same shape as func_08A1C8A8, with another flag (0x08D751C0), vtable and sub-object size 8.
-GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<Object_08846E60> self, u32 a1)) {
     u32 result = 0u;
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, self);
-    put(game, self, 0x08CBD568u);
-    const u32 sub = static_cast<u32>(func_08B62344(game, 8u));
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f0 = 0x08CBD568u;
+    const Ptr<Object_08861CB0_1> sub = static_cast<u32>(func_08B62344(game, 8u));
     func_088D671C(game, sub, a1);
-    put(game, self + 0x14u, sub);
+    self->f14.f0 = sub;
     const u32 flag = static_cast<u32>(s8_at(game, 0x08D751C0u));
-    const u32 slot = 0x08D751C8u;
+    const Ptr<Object_08B8DDF4> slot = 0x08D751C8u;
     result = kHi0x08D7;
     if (flag == 0u) {
         const u32 registered = static_cast<u32>(func_08B6441C(game, 0x08D751C0u)); result = registered;
         if (registered != 0u) {
-            put(game, slot, 0x08CBED98u);
+            slot->f0 = 0x08CBED98u;
             result = static_cast<u32>(func_08B64494(game, 0x08D751C0u));
         }
     }
-    put(game, self + 0x18u, slot);
+    self->f14.f4 = slot;
     return result;
 }
 
 // Constructor: vtable 0x08CBD568u at +0; a member of 0x8u bytes from 0x08B62344, built by 0x088D65DCu, at +0x14u.
 // Its function-local static at 0x08D751C8u (guard byte 0x08D751C0u; first use: 0x08B6441C takes the guard, then vtable 0x08CBED98u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08848B00u, func_08848B00, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08848B00u, func_08848B00, Void, (Game &game, Ptr<Object_08846E60> self)) {
     Frame frame(game, 0x10u);
     {
-        func_08A76ACC(game, self);
+        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     }
-    put(game, self, 0x08CBD568u);
-    const u32 member = static_cast<u32>(func_08B62344(game, 0x8u));
+    self->f0 = 0x08CBD568u;
+    const Ptr<Object_08861CB0_1> member = static_cast<u32>(func_08B62344(game, 0x8u));
     func_088D65DC(game, member);
-    put(game, self + 0x14u, member);
-    const u32 handle = self + 0x14u;
-    const u32 guard = 0x08D751C0u;
-    const u32 object = 0x08D751C8u;
-    const u32 flag = static_cast<u32>(s8_at(game, guard));
+    self->f14.f0 = member;
+    const Ptr<Object_08848B00_handle> handle = address_of(self->f14);
+    const Ptr<s8> guard = 0x08D751C0u;
+    const Ptr<Object_08B8DDF4> object = 0x08D751C8u;
+    const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
         if (acquired != 0u) {
-            put(game, object, 0x08CBED98u);
-            func_08B64494(game, guard);
+            object->f0 = 0x08CBED98u;
+            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
     }
-    put(game, handle + 4u, object);
+    handle->f4 = object;
 }
 
-GT_FUNCTION(0x08848BB0u, func_08848BB0, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x08848BB0u, func_08848BB0, Void, (Game &game, Ptr<Object_08808608> out)) {
     Frame frame(game, 0x20u);
-    const u32 object = func_08A5BC20(game, 0x1Cu, 0x4u);
+    const Ptr<Object_08846E60> object = func_08A5BC20(game, 0x1Cu, 0x4u);
     func_08848B00(game, object);
     put(game, frame.at(0u), object);
     func_08A76AB4(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x08848C00u, func_08848C00, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08848C00u, func_08848C00, Word, (Game &game, Ptr<Object_08808608> self)) {
     Frame frame(game, 0x20u);
-    const u32 block = func_08A5BC20(game, 0x1Cu, 4u);
+    const Ptr<Object_08846E60> block = func_08A5BC20(game, 0x1Cu, 4u);
     func_08848B00(game, block);
     put(game, frame.at(0u), block);
     return func_08A76AB4(game, self, frame.at(0u));
@@ -252,7 +257,7 @@ GT_FUNCTION(0x08848E78u, func_08848E78, Word, (Game &game, u32 out)) {
 // func_08849848(target, a1, count, holder): the script property of the object func_08846E50(w) finds (w as in
 // script_property): with count > 0, func_088D5A70(object, holder->+0's virtual slot 0x3C) and then
 // func_088D5A8C(object, func_088D5DA8(object)); otherwise func_08A85B1C(temp, func_088D5DF8(object)) goes to target.
-GT_FUNCTION(0x08849848u, MRaceParameter_entry_max, Word, (Game &game, u32 target, u32 a1, u32 a2, u32 holder)) {
+GT_FUNCTION(0x08849848u, MRaceParameter_entry_max, Word, (Game &game, u32 target, u32 a1, u32 a2, Ptr<Object_08849848_3> holder)) {
     const bool set = signed_of(a2) > 0;
     Frame frame(game, 0x30u);
     const u32 source = frame.at(set ? 8u : 4u);
@@ -262,7 +267,7 @@ GT_FUNCTION(0x08849848u, MRaceParameter_entry_max, Word, (Game &game, u32 target
     const u32 object = func_08846E50(game, value);
     gt_core_holder_destroy(game, source);
     if (set) {
-        const u32 argument = word(game, holder);
+        const u32 argument = holder->f0;
         if (argument == 0u) gt_core_null_object_check(game);
         RaceParameter_set_racers_max(game, object, call_virtual(game, argument, 0x3Cu, {argument}).v0);
         return RaceParameter_set_over_entry_max(game, object, RaceParameter_racers_max(game, object));
@@ -318,8 +323,8 @@ GT_FUNCTION(0x0884B9D0u, MRaceParameter_pack, Word, (Game &game, u32 factory, u3
     const u32 first = func_08846E50(game, holder);
     gt_core_holder_destroy(game, slot);
     const u32 size = func_088D47EC(game);
-    const u32 block = func_08B2B4D8(game, 0x10u, size);
-    func_088D51BC(game, first, block);
+    const Ptr<Object_0880D054_2> block = func_08B2B4D8(game, 0x10u, size);
+    func_088D51BC(game, first, address_of(block->f0[0u]));
     func_08A44D9C(game, frame.at(0u), block, size, 1u);
     if (factory != frame.at(0u)) gt_core_holder_reset(game, factory, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -327,16 +332,16 @@ GT_FUNCTION(0x0884B9D0u, MRaceParameter_pack, Word, (Game &game, u32 factory, u3
 
 // Script accessor of a race parameter's accumulation. mode > 0: sets it on the object made from `source` to the truth of *value;
 // otherwise reads it into a new integer object stored in the holder `out`.
-GT_FUNCTION(0x0884BBBCu, MRaceParameter_accumulation, Word, (Game &game, u32 out, u32 source, u32 mode, u32 value)) {
+GT_FUNCTION(0x0884BBBCu, MRaceParameter_accumulation, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0884BBBC_3> value)) {
     Frame frame(game, 0x30u);
     if (static_cast<s32>(mode) > 0) {
         const u32 holder = frame.at(8u);
         func_08847008(game, holder, source);
         const u32 object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 parameter = func_08846E50(game, object);
+        const Ptr<Object_088D4CF8> parameter = func_08846E50(game, object);
         gt_core_holder_destroy(game, holder);
-        const u32 argument_object = word(game, value);
+        const u32 argument_object = value->f0;
         if (argument_object == 0u) gt_core_null_object_check(game);
         const GuestResult answer = call_virtual(game, argument_object, 0x3Cu, {argument_object});
         return RaceParameter_set_accumulation(game, parameter, answer.v0 != 0u ? 1u : 0u);
@@ -345,7 +350,7 @@ GT_FUNCTION(0x0884BBBCu, MRaceParameter_accumulation, Word, (Game &game, u32 out
     func_08847008(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 parameter = func_08846E50(game, object);
+    const Ptr<Object_088D4CE8> parameter = func_08846E50(game, object);
     gt_core_holder_destroy(game, holder);
     const u32 accumulation = RaceParameter_accumulation(game, parameter);
     adhoc_new_integer_object(game, frame.at(0u), accumulation);

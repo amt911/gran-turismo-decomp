@@ -1,5 +1,7 @@
 // Structured rewrites of functions from 0894FE10 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
@@ -59,7 +61,7 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
 
     float sum = 0.0f;
     for (u32 i = 0u; i < 4u; ++i)
-        sum = sum + Ptr<Wheel>(func_08955300(game, self, i))->load;
+        sum = sum + Ptr<Object_0894FE10_given_v2>(func_08955300(game, self, i))->f54;
 
     float gain;
     if (sum == 0.0f || !(float_of(0x4031C71Du) < scale)) {
@@ -71,9 +73,9 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
         float total = 0.0f;
         const Ptr<CarRecord> record = self->record;
         for (u32 i = 0u; i < 4u; ++i) {
-            const Ptr<Wheel> slot = func_08955300(game, self, i);
+            const Ptr<Object_0894FE10_slot> slot = func_08955300(game, self, i);
             const u32 index = slot->fE9;
-            total = total + Ptr<Object_0894268C_result>(func_0894268C(game, record, i, index))->f0;
+            total = total + *Ptr<float>{func_0894268C(game, record, i, index)};
         }
 
         float current = data->f51C;

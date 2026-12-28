@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
@@ -31,13 +32,13 @@ void light_terms(Game &game, u32 first, u32 second, u32 into0, u32 into1) {
 
 // Lights added/4 groups of four packed normals at `data` in place against the two directions and colours kept at `self`, growing
 // the bounds there; flushes past 0x2274.
-GT_FUNCTION(0x08AD4890u, func_08AD4890, DoubleWord, (Game &game, u32 self, u32 data, u32 added)) {
-    u32 total = word(game, self + 0x30u);
+GT_FUNCTION(0x08AD4890u, func_08AD4890, DoubleWord, (Game &game, Ptr<Object_08AD47E4> self, u32 data, u32 added)) {
+    u32 total = self->f30;
     const s32 groups = static_cast<s32>(added) >> 2;
     vfpu::load_quad(game.rt, game.ctx, 0u, self + 0x40u);
     total += added;
     vfpu::load_quad(game.rt, game.ctx, 1u, self + 0x50u);
-    put(game, self + 0x30u, total);
+    self->f30 = total;
     vfpu::vector_init(game.ctx, 5u, 4u, false);
     vfpu::unary(game.ctx, 0u, 9u, 0u, 4u);
     vfpu::unary(game.ctx, 0u, 13u, 1u, 4u);
@@ -94,7 +95,7 @@ GT_FUNCTION(0x08AD4890u, func_08AD4890, DoubleWord, (Game &game, u32 self, u32 d
             vfpu::binary(game.ctx, vfpu::Binary::Add, 45u, 76u, 78u, 1u);
             cursor += 0x10u;
         } while (groups != done);
-        total = word(game, self + 0x30u);
+        total = self->f30;
     }
     vfpu::load_quad(game.rt, game.ctx, 2u, self + 0x20u);
     vfpu::load_quad(game.rt, game.ctx, 4u, self + 0x10u);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -53,9 +54,9 @@ GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u
     const s32 low = signed_of(member_number(game, frame.at(0x14), argv));
     const s32 high = signed_of(member_number(game, frame.at(0x10), argv + 4u));
     func_08A38038(game, frame.at(8), holder);  // the cast of self
-    const u32 self = word(game, frame.at(8));
+    const Ptr<Object_08A38540_self> self = word(game, frame.at(8));
     if (self == 0u) gt_core_null_object_check(game);
-    const float mixed = func_08B1EFBC(game, self + 0x14u, static_cast<float>(low), static_cast<float>(high));
+    const float mixed = func_08B1EFBC(game, address_of(self->f14), static_cast<float>(low), static_cast<float>(high));
     const u32 whole = truncated_word(mixed);
     float_before(game, float_of(whole));
     adhoc_new_integer_object(game, frame.at(0xC), whole);

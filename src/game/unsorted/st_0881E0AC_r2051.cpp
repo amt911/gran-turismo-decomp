@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0881E0AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0892.hpp"
@@ -18,18 +21,20 @@ using namespace structured;
 
 // Counts the cells of the table's rows (second argument: result array or 0) that pass the two name filters (third and
 // fourth arguments); with a result, an entry is made for each such cell and the array of them is assigned to it.
-GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, u32 table, u32 result, u32 a2, u32 a3)) {
+GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result, u32 a2, u32 a3)) {
     const u32 want_named = a2 & 0xFFu;
     const bool exclude_named = (a3 & 0xFFu) != 0u;
     Frame frame(game, 0x60u);
-    const u32 filler = frame.at(0u), array = frame.at(4u), entry = frame.at(8u);
+    const u32 filler = frame.at(0u);
+    const u32 array = frame.at(4u);
+    const u32 entry = frame.at(8u);
     const u32 saved_result = frame.at(0x20u);
-    const u32 capacity = word(game, table + 8u);
+    const u32 capacity = table->f8;
     put(game, saved_result, result);
     put(game, frame.at(0x1Cu), capacity);
     put(game, frame.at(0x24u), want_named);
     func_08A98C1C(game, array, capacity);
-    const u32 rows = word(game, table);
+    const u32 rows = table->f0;
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x14u), rows);
     if (signed_of(rows) > 0) {
@@ -37,10 +42,10 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, u32 table, u32 result
         u32 row_offset = 0u;
         while (true) {
             for (u32 column = 0u; column != 0x20u; ++column) {
-                const u32 row_at = word(game, table + 0x30u) + row_offset;
-                const u32 kind = u8_at(game, row_at + column + 2u) & 0xFu;
+                const Ptr<Object_0881F5CC_row_at_> row_at = table->f30 + row_offset;
+                const u32 kind = row_at->f2[column] & 0xFu;
                 if (kind == 0u) continue;
-                const u32 id = u16_at(game, row_at);
+                const u32 id = row_at->f0;
                 bool pass = true;
                 if (word(game, frame.at(0x24u)) != 0u) {
                     const u32 name = func_0892C7C8(game, id, 0u);
@@ -58,21 +63,21 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, u32 table, u32 result
                     func_0884CD28(game, entry, 0u, id, 0u, column, kind);
                     const s32 limit = s32_at(game, frame.at(0x1Cu));
                     const s32 count = s32_at(game, frame.at(0x18u));
-                    const u32 holder = word(game, array);
+                    const Ptr<Object_0881F5CC_holder> holder = word(game, array);
                     if (count < limit) {
                         const u32 slot = word(game, word(game, array) + 0x14u) + static_cast<u32>(count) * 4u;
                         if (slot != entry) gt_core_holder_reset(game, slot, word(game, entry));
                     } else {
                         if (holder == 0u) gt_core_null_object_check(game);
-                        const u32 entries = holder + 0x14u;
-                        const u32 finish = word(game, entries + 4u);
-                        if (finish == word(game, entries + 8u)) {
+                        const Ptr<Object_08B8A03C> entries = address_of(holder->f14);
+                        const Ptr<Object_08B859C4_1> finish = entries->f4;
+                        if (finish == entries->f8) {
                             func_08B8A03C(game, entries, finish, entry);
                         } else if (finish != 0u) {
                             func_08A76ABC(game, finish, entry);
-                            put(game, entries + 4u, word(game, entries + 4u) + 4u);
+                            entries->f4 = entries->f4 + 4u;
                         } else {
-                            put(game, entries + 4u, finish + 4u);
+                            entries->f4 = finish + 4u;
                         }
                     }
                     gt_core_holder_destroy(game, entry);
@@ -87,18 +92,18 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, u32 table, u32 result
         }
     }
     if (word(game, saved_result) != 0u) {
-        const u32 holder = word(game, array);
+        const Ptr<Object_0881F5CC_holder_v2> holder = word(game, array);
         if (holder == 0u) gt_core_null_object_check(game);
-        const u32 entries = holder + 0x14u;
+        const Ptr<Object_0881F5CC_entries> entries = address_of(holder->f14);
         func_08A76AA0(game, filler);
         const u32 begin = word(game, holder + 0x14u);
-        const u32 finish = word(game, entries + 4u);
+        const Ptr<u32> finish = entries->f4;
         const u32 size = static_cast<u32>(signed_of(finish - begin) >> 2);
         const u32 wanted = word(game, frame.at(0x18u));
         if (wanted < size) {
-            func_08B85798(game, entries, begin + wanted * 4u, finish);
+            func_08B85798(game, pointer_cast<Object_089E8408_current>(entries), begin + wanted * 4u, finish);
         } else {
-            func_08B85F30(game, entries, finish, wanted - size, filler);
+            func_08B85F30(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, filler);
         }
         gt_core_holder_destroy(game, filler);
         const u32 target = word(game, saved_result);

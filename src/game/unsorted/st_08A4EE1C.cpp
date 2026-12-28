@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A4EE1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A4.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B0.hpp"
@@ -16,39 +19,39 @@ namespace gt::game {
 using namespace structured;
 
 // Address of an element in the table at a0+8: index is the halfword at a1+2, element size the halfword at a0+0x12.
-GT_FUNCTION(0x08A4F750u, func_08A4F750, Word, (Game &game, u32 table, u32 key)) {
-    const u32 base = word(game, table + 8u);
-    const u32 index = u16_at(game, key + 2u);
-    const u32 size = u16_at(game, table + 0x12u);
+GT_FUNCTION(0x08A4F750u, func_08A4F750, Word, (Game &game, Ptr<Object_08A4F73C> table, Ptr<Object_08A4F750_1> key)) {
+    const u32 base = table->f8;
+    const u32 index = key->f2;
+    const u32 size = table->f12;
     return base + index * size;
 }
 
 // Passes a1, when it is not null, to 0x08C7AC80.
-GT_FUNCTION(0x08A4F76Cu, func_08A4F76C, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08A4F76Cu, func_08A4F76C, Void, (Game &game, Ptr<Object_08A4F76C>, u32 object)) {
     if (object != 0u) call_address(game, 0x08C7AC80u, {object});
 }
 
 // Sets up the object a0 from a1 (0x08B93CD8), clears its bytes +4..+7 and words +8, +0xC, and stores 0x08A4F580's result at +0x10.
-GT_FUNCTION(0x08A4FD08u, func_08A4FD08, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08A4FD08u, func_08A4FD08, Word, (Game &game, Ptr<Object_08A4F76C> self, Ptr<u8> source)) {
     Frame frame(game, 0x20u);
-    func_08B93CD8(game, self, source, frame.at(0u));
-    put8(game, self + 4u, 0u);
-    put8(game, self + 5u, 0u);
-    put8(game, self + 6u, 0u);
-    put8(game, self + 7u, 0u);
-    put(game, self + 8u, 0u);
-    put(game, self + 0xCu, 0u);
+    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), source, frame.at(0u));
+    self->f4 = 0u;
+    self->f5 = 0u;
+    self->f6 = 0u;
+    self->f7 = 0u;
+    self->f8 = 0u;
+    self->fC = 0u;
     const u32 value = func_08A4F580(game);
-    put16(game, self + 0x10u, value);
-    put16(game, self + 0x12u, 0u);
+    self->f10 = value;
+    self->f12 = 0u;
     return value;
 }
 
 // Destroys the holder a1: frees the block it points to, then passes the holder to 0x08B64654. Error 0x80460006 when a1 is null.
-GT_FUNCTION(0x08A4FFF8u, func_08A4FFF8, Word, (Game &game, u32, u32 holder)) {
+GT_FUNCTION(0x08A4FFF8u, func_08A4FFF8, Word, (Game &game, u32, Ptr<Object_08A4FFF8_1> holder)) {
     Frame frame(game, 0x10u);
     if (holder == 0u) return 0x80460006u;
-    gt_libc_free(game, word(game, holder));
+    gt_libc_free(game, holder->f0);
     func_08B64654(game, holder);
     return 0u;
 }
@@ -63,48 +66,48 @@ GT_FUNCTION(0x08A50198u, func_08A50198, Word, (Game &game, u32, u32 object)) {
 }
 
 // Forwards to 0x08A50FCC with the member at a0+0xC, if there is one.
-GT_FUNCTION(0x08A503C8u, func_08A503C8, Word, (Game &game, u32 a0)) {
-    const u32 member = word(game, a0 + 0xCu);
+GT_FUNCTION(0x08A503C8u, func_08A503C8, Word, (Game &game, Ptr<Object_08A503C8> a0)) {
+    const Ptr<Object_08A50FCC> member = a0->fC;
     if (member != 0u) return func_08A50FCC(game, member);
     return member;
 }
 
 // Forwards to 0x08A50F50 with the member at a0+0xC, if there is one.
-GT_FUNCTION(0x08A503E4u, func_08A503E4, Word, (Game &game, u32 a0)) {
-    const u32 member = word(game, a0 + 0xCu);
+GT_FUNCTION(0x08A503E4u, func_08A503E4, Word, (Game &game, Ptr<Object_08A503E4> a0)) {
+    const Ptr<Object_08A50F50> member = a0->fC;
     if (member != 0u) return func_08A50F50(game, member);
     return member;
 }
 
 // Writes the two size bytes of the font a0 to the words a2 and a3: from the link at +0xC (bytes +8, +9) when the halfword at a1+4
 // is set, else from the link at +0x10 (bytes +4, +5); a missing link falls back to bytes +4, +5 of the one at +8.
-GT_FUNCTION(0x08A50634u, func_08A50634, Void, (Game &game, u32 font, u32 key, u32 first_out, u32 second_out)) {
-    const bool wide = u16_at(game, key + 4u) != 0u;
-    const u32 slot = font + (wide ? 0xCu : 0x10u);
+GT_FUNCTION(0x08A50634u, func_08A50634, Void, (Game &game, Ptr<Object_08A50288> font, Ptr<Object_08A50634_1> key, Ptr<u32> first_out, Ptr<Object_08A50634_3> second_out)) {
+    const bool wide = key->f4 != 0u;
+    const Ptr<Object_08A50634_slot> slot = font + (wide ? 0xCu : 0x10u);
     const u32 offset = wide ? 8u : 4u;
-    const u32 link = word(game, slot);
+    const Ptr<u8> link = slot->f0;
     if (link != 0u) {
-        put(game, first_out, u8_at(game, link + offset));
-        const u32 second = u8_at(game, word(game, slot) + offset + 1u);
-        put(game, second_out, second);
+        *first_out = link[offset];
+        const u32 second = slot->f0[offset + 1u];
+        second_out->f0 = second;
         return;
     }
-    put(game, first_out, u8_at(game, word(game, font + 8u) + 4u));
-    const u32 fallback = word(game, font + 8u);
-    put(game, second_out, u8_at(game, fallback + 5u));
+    *first_out = font->f8->f4;
+    const Ptr<Object_08A4F73C> fallback = font->f8;
+    second_out->f0 = fallback->f5;
 }
 
 // Draws the sprite a0 over the quad (f12..f15) with the whole texture: coordinates (0, 0) to (1, 1) for 0x08A50CF4.
-GT_FUNCTION(0x08A50EA8u, func_08A50EA8, Void, (Game &game, u32 a0, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08A50EA8u, func_08A50EA8, Void, (Game &game, Ptr<Object_08A4CDD8> a0, float f0, float f1, float f2, float f3)) {
     func_08A50CF4(game, a0, f0, f1, f2, f3, 0.0f, 0.0f, 1.0f, 1.0f);
 }
 
 // Consumes the pending flag at a0+0x5D: when set, clears it and forwards to 0x08B28C74 with the member at +0x30.
-GT_FUNCTION(0x08A50F50u, func_08A50F50, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A50F50u, func_08A50F50, Word, (Game &game, Ptr<Object_08A50F50> self)) {
     const u32 pending = u8_at(game, self + 0x5Du);
     if (pending == 0u) return pending;
     put8(game, self + 0x5Du, 0u);
-    return func_08B28C74(game, self + 0x30u);
+    return func_08B28C74(game, address_of(self->f30));
 }
 
 // Calls 0x08A50F70 with the fixed arguments 1 and 0xFFFF.

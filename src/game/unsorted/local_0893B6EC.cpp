@@ -1,5 +1,8 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/08A4.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -19,9 +22,9 @@ using namespace structured;
 // Raises the level kept at state + 0x740 (state = word at owner + 8): owner, mode, byte stored with it, input.
 // Mode -1 does nothing. Modes 0 / 1 give input / 10000, mode 2 gives |input / 50| (at least 0.2), others 0.
 // The clamp keeps the level in [0, 1] (below 0.2 it becomes 0); in mode 0 the owner's first word through 0x0894D050 halves it.
-GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Object_0893B6EC> owner, u32 mode, u32 stored_byte, float input)) {
+GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Car> owner, u32 mode, u32 stored_byte, float input)) {
     Frame frame(game, 0x20u);
-    const Ptr<Object_0893B6EC_state> state = owner->f8;
+    const Ptr<CarState> state = owner->state;
     if (mode == 0xFFFFFFFFu) return;
     float level = 0.0f;
     bool clamp = true;
@@ -38,7 +41,7 @@ GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Object_0893B6EC> 
     if (clamp) {
         if (float_of(0x3F800000u) < level) level = float_of(0x3F800000u);
         else if (level < float_of(0x3E4CCCCDu)) level = 0.0f;
-        if (mode == 0u && func_0894D050(game, owner->f0) != 0u) level = psp_mul(level, 0.5f);
+        if (mode == 0u && func_0894D050(game, owner->world) != 0u) level = psp_mul(level, 0.5f);
     }
     if (state->f740 < level) {
         state->f749 = stored_byte;
@@ -80,24 +83,24 @@ GT_FUNCTION(0x0895B454u, func_0895B454, Void, (Game &game)) {
 
 // Builds a list from the text at 0x08CAE358 and the 12 name / integer entries at 0x08CDEF40, then hands it to the
 // object held by `holder`. Returns what the last holder destroy leaves.
-GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, Ptr<Object_08A4646C> holder)) {
     Frame frame(game, 0x40u);
     func_08A69B3C(game, frame.at(0u), 0x08CAE358u);
-    const u32 object = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, frame.at(0u));
     put(game, frame.at(4u), object);
     func_08A76AB4(game, frame.at(0xCu), frame.at(4u));
     func_08A69D68(game, frame.at(0u));
-    for (u32 entry = 0x08CDEF40u; entry != 0x08CDEFA0u; entry += 8u) {
-        const u32 list = word(game, frame.at(0xCu));
+    for (Ptr<Object_08A4646C_entry> entry = 0x08CDEF40u; entry != 0x08CDEFA0u; ++entry) {
+        const Ptr<Object_08808D54> list = word(game, frame.at(0xCu));
         if (list == 0u) gt_core_null_object_check(game);
-        const u32 name = word(game, entry);
-        const u32 value = word(game, entry + 4u);
+        const u32 name = entry->f0;
+        const u32 value = entry->f4;
         adhoc_new_integer_object(game, frame.at(8u), value);
         func_08B86E98(game, list, name, frame.at(8u));
         gt_core_holder_destroy(game, frame.at(8u));
     }
-    const u32 member = word(game, holder);
+    const Ptr<Object_08808D54> member = holder->f0;
     if (member == 0u) gt_core_null_object_check(game);
     func_08A7CE50(game, member, frame.at(0xCu));
     return gt_core_holder_destroy(game, frame.at(0xCu));

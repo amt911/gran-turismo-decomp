@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AC.hpp"
@@ -50,54 +58,54 @@ void assign_control(Game &game, u32 slot, u32 control) {
 // func_089624F4(+0x44), size, 0x80) at +0x144 / +0x148. The header is copied to the body, both parts are read
 // (func_08AC03E0), func_08AC0618 runs, and the request is handed on: func_0890AE00(+0x68, ...) when set (refusal ends
 // here), then func_08909FC8(+0x40, &body, &rest). The frame's own shared pair from func_08BD7468 is released last.
-GT_FUNCTION(0x08BD7974u, func_08BD7974, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD7974u, func_08BD7974, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
     Frame frame(game, 0x50u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     func_08BD7468(game, sp(0x10u), self);
     call_virtual(game, self, 0xCu, {self, 0u});
     const auto done = [&]() { release_control(game, word(game, sp(0x14u))); };
-    const u32 state = word(game, self + 4u);
+    const u32 state = self->f4;
     if (state == 0u) {
-        put(game, self + 4u, 0x6Au);
-        func_08AC0764(game, self, 0u, word(game, self + 0x54u), 1u, word(game, self + 0x64u), sp(0x10u));
+        self->f4 = 0x6Au;
+        func_08AC0764(game, self, 0u, self->f54, 1u, self->f58.fC, sp(0x10u));
         { done(); return; }
     }
     if (state != 0x6Au) { done(); return; }
-    const u32 transfer = word(game, self + 8u) + 0xA8u;
-    if (word(game, transfer) != 0u) { done(); return; }
-    put(game, self + 0x6Cu, word(game, transfer + 0x10u));
-    const u32 header = self + 0x78u;
+    const Ptr<Object_08B15CB8_from> transfer = self->f8 + 0xA8u;
+    if (transfer->f0[0u].f0 != 0u) { done(); return; }
+    self->f58.f14 = transfer->f10;
+    const Ptr<u32> header = address_of(self->f58.f20);
     if (func_08AC03E0(game, self, header, 0xC4u, 0u) == 0u) { done(); return; }
-    const u32 body_size = word(game, self + 0xE4u);
-    put(game, self + 0x70u, body_size);
-    if (body_size == 0u) put(game, self + 0x70u, word(game, self + 0x6Cu));
-    put(game, self + 0x74u, word(game, self + 0x6Cu) - word(game, self + 0x70u));
+    const u32 body_size = self->fE4;
+    self->f58.f18 = body_size;
+    if (body_size == 0u) self->f58.f18 = self->f58.f14;
+    self->f58.f1C = self->f58.f14 - self->f58.f18;
     const u32 stores = self + 0x44u;
-    const u32 store = func_089624EC(game, stores);
-    const u32 pool = word(game, store);
-    const u32 body = self + 0x13Cu;
+    const Ptr<Object_08BD7974_store> store = func_089624EC(game, stores);
+    const Ptr<Object_08BBD3B4> pool = store->f0;
+    const Ptr<Object_08909FC8_1> body = address_of(self->f13C);
     if (pool == 0u) {
         put(game, sp(8u), 0u);
         put(game, sp(0xCu), 0u);
     } else {
-        func_08B34888(game, pool + 0x6Cu);
-        const u32 buffer = func_08B2CB18(game, pool + 8u, word(game, self + 0x70u), 0x80u);
-        func_08B34B24(game, pool + 0x6Cu);
-        const u32 owner_control = word(game, store + 4u);
-        const u32 owner = word(game, store);
+        func_08B34888(game, address_of(pool->f6C));
+        const u32 buffer = func_08B2CB18(game, address_of(pool->f8), self->f58.f18, 0x80u);
+        func_08B34B24(game, address_of(pool->f6C));
+        const Ptr<Object_088AFBA4_owner_v2> owner_control = store->f4;
+        const Ptr<Object_08BBD3B4> owner = store->f0;
         if (owner_control != 0u) {  // a local copy and two for the control block's arguments
             own_count_up(game, owner_control);
             own_count_up(game, owner_control);
             own_count_up(game, owner_control);
         }
         put(game, sp(8u), buffer);
-        const u32 control = static_cast<u32>(func_08B62344(game, 0x18u));
-        put(game, control + 4u, 1u);
-        put(game, control, 0x08CC2F90u);
-        put(game, control + 8u, 1u);
-        put(game, control + 0xCu, buffer);
-        put(game, control + 0x10u, owner);
-        put(game, control + 0x14u, owner_control);
+        const Ptr<Object_08BAEEBC> control = static_cast<u32>(func_08B62344(game, 0x18u));
+        control->f4 = 1u;
+        control->f0 = 0x08CC2F90u;
+        control->f8 = 1u;
+        control->fC = buffer;
+        control->f10 = owner;
+        control->f14 = owner_control;
         if (owner_control != 0u) own_count_up(game, owner_control);
         put(game, sp(0xCu), control);
         release_control(game, owner_control);
@@ -107,30 +115,30 @@ GT_FUNCTION(0x08BD7974u, func_08BD7974, Void, (Game &game, u32 self)) {
         release_control(game, owner_control);
     }
     // body = the new pair (a counted copy, assigned, then the copy and the original released)
-    const u32 made = word(game, sp(0xCu));
+    const Ptr<Object_08909FC8> made = word(game, sp(0xCu));
     if (made != 0u) own_count_up(game, made);
-    put(game, body, word(game, sp(8u)));
+    body->f0 = word(game, sp(8u));
     assign_control(game, body + 4u, made);
     release_control(game, made);
     release_control(game, word(game, sp(0xCu)));
-    if (word(game, self + 0x74u) != 0u) {
-        const u32 source = func_089624F4(game, stores);
-        func_08BD75B4(game, sp(0u), source, word(game, self + 0x74u), 0x80u);
-        put(game, self + 0x144u, word(game, sp(0u)));
+    if (self->f58.f1C != 0u) {
+        const Ptr<Object_08BD75B4_1> source = func_089624F4(game, stores);
+        func_08BD75B4(game, sp(0u), source, self->f58.f1C, 0x80u);
+        self->f144.f0 = word(game, sp(0u));
         assign_control(game, self + 0x148u, word(game, sp(4u)));
         release_control(game, word(game, sp(4u)));
     }
-    const u32 target = word(game, self + 0x13Cu);
+    const Ptr<Object_08BD7974_target> target = pointer_cast<Object_08BD7974_target>(self->f13C.f0);
     for (u32 at = 0u; at < 0xC4u; at += 4u) put(game, target + at, word(game, header + at));
-    if (func_08AC03E0(game, self, word(game, self + 0x13Cu) + 0xC4u, word(game, self + 0x70u) - 0xC4u, 0u) == 0u) { done(); return; }
-    if (word(game, self + 0x74u) != 0u &&
-        func_08AC03E0(game, self, word(game, self + 0x144u), word(game, self + 0x74u), 1u) == 0u)
+    if (func_08AC03E0(game, self, self->f13C.f0 + 0xC4u, self->f58.f18 - 0xC4u, 0u) == 0u) { done(); return; }
+    if (self->f58.f1C != 0u &&
+        func_08AC03E0(game, self, pointer_cast<u32>(self->f144.f0), self->f58.f1C, 1u) == 0u)
         { done(); return; }
     func_08AC0618(game, self);
-    const u32 handler = word(game, self + 0x68u);
-    if (handler != 0u && func_0890AE00(game, handler, word(game, self + 0x13Cu), word(game, self + 0x70u), word(game, self + 0x144u), word(game, self + 0x74u)) == 0u)
+    const Ptr<Object_08AC04B4_4> handler = self->f58.f10;
+    if (handler != 0u && func_0890AE00(game, pointer_cast<Object_0890AE00>(handler), pointer_cast<u8>(self->f13C.f0), self->f58.f18, pointer_cast<u8>(self->f144.f0), self->f58.f1C) == 0u)
         { done(); return; }
-    func_08909FC8(game, word(game, self + 0x40u), body, self + 0x144u);
+    func_08909FC8(game, self->f40, body, address_of(self->f144));
     done();
 }
 

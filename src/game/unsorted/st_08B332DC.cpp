@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B332DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B3.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -13,17 +14,17 @@ using namespace structured;
 
 // Takes the lock 0x08D691D8 with 0x08B34D40, copies its words +0x10/+0x14 to the pair at `out` (a0), then tail-calls
 // 0x08B34D80 with the lock.
-GT_FUNCTION(0x08B332DCu, func_08B332DC, Void, (Game &game, u32 out)) {
-    constexpr u32 lock = 0x08D691D8u;
+GT_FUNCTION(0x08B332DCu, func_08B332DC, Void, (Game &game, Ptr<Object_08B332DC> out)) {
+    constexpr Ptr<Object_08B332DC_lock> lock = 0x08D691D8u;
     {
         Frame frame(game, 0x10u);
-        func_08B34D40(game, lock);
-        const u32 low = word(game, lock + 0x10u);
-        const u32 high = word(game, lock + 0x14u);
-        put(game, out, low);
-        put(game, out + 4u, high);
+        func_08B34D40(game, pointer_cast<Object_08B2C2C8>(lock));
+        const u32 low = lock->f10;
+        const u32 high = lock->f14;
+        out->f0 = low;
+        out->f4 = high;
     }
-    func_08B34D80(game, lock);
+    func_08B34D80(game, pointer_cast<Object_08B2C2C8>(lock));
 }
 
 // Sets the state at 0x08D69214 for `phase` (a0 = 0 or 1) when priority (a1) is 0xFFFF: tail-calls 0x08B34DA0 for phase 0
@@ -76,12 +77,12 @@ GT_FUNCTION(0x08B34270u, func_08B34270, Word, (Game &game, u32, u32 mode)) {
         } else if (mode == 2u || signed_of(mode) < 0) {
             func_08B34228(game);
         }
-        u32 node = word(game, 0x08D77404u);
+        Ptr<Object_08B34270_node> node = word(game, 0x08D77404u);
         while (node != 0u) {
-            const u32 entry = word(game, node + 4u);
-            const u32 handler = word(game, entry + 8u);
-            if (handler != 0u) call_pointer(game, handler, {mode, word(game, entry + 0xCu)});
-            node = word(game, node);
+            const Ptr<Object_08B34270_entry> entry = node->f4;
+            const u32 handler = entry->f8;
+            if (handler != 0u) call_pointer(game, handler, {mode, entry->fC});
+            node = node->f0;
         }
     }
     return 0u;
@@ -102,7 +103,7 @@ GT_FUNCTION(0x08B3553Cu, func_08B3553C, Word, (Game &game, u32 phase, u32 priori
 // Reads one character with 0x08B38A14 (-1 at end). If it is a digit, reads the digit run through 0x08B38938 into a
 // stack buffer, converts it with 0x08B77BFC and stores the word at `out` (a1). Then calls 0x08B388FC(self) (a0 = self).
 // Returns 1 when a character was read, 0 at the end.
-GT_FUNCTION(0x08B38A84u, func_08B38A84, Word, (Game &game, u32 self, u32 out)) {
+GT_FUNCTION(0x08B38A84u, func_08B38A84, Word, (Game &game, Ptr<Object_08B388FC> self, Ptr<Object_08B38A84_1> out)) {
     u32 result = 0u;
     {
         Frame frame(game, 0x40u);
@@ -113,14 +114,14 @@ GT_FUNCTION(0x08B38A84u, func_08B38A84, Word, (Game &game, u32 self, u32 out)) {
                 u32 cursor = buffer;
                 s32 digit = first;
                 for (;;) {
-                    put8(game, cursor, static_cast<u32>(digit));
+                    *Ptr<u8>{cursor} = static_cast<u32>(digit);
                     ++cursor;
                     digit = signed_of(func_08B38938(game, self));
                     if (digit == -1 || static_cast<u32>(digit - 0x30) >= 10u) break;
                 }
-                put8(game, cursor, 0u);
+                *Ptr<u8>{cursor} = 0u;
                 const u32 value = func_08B77BFC(game, buffer);
-                put(game, out, value);
+                out->f0 = value;
             }
             func_08B388FC(game, self);
             result = 1u;

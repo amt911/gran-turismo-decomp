@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089DBCE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/089D.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08C1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A1.hpp"
@@ -25,7 +30,8 @@ namespace {
 // later callee reads those dead stack words into guest memory.
 struct KeptRegisters_r343 {
     AllegrexContext &ctx;
-    const u32 before_first, before_second;
+    const u32 before_first;
+    const u32 before_second;
     KeptRegisters_r343(AllegrexContext &context, u32 first, u32 second)
         : ctx(context), before_first(context.gpr[16]), before_second(context.gpr[17]) {
         ctx.gpr[16] = first;
@@ -49,49 +55,49 @@ using namespace st_089DBCE8_r343;
 
 // Destructor of the object at a0: resets its two vtables, releases the string at +0x134, destroys the six member arrays
 // from +0x128 down to +0xEC (two of each kind per loop) and finishes with 0x0896BC0C.
-GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
     Frame frame(game, 0x30u);
-    put(game, self, 0x08CBC738u);
-    put(game, self + 0x38u, 0x08CBC970u);
+    self->f0 = 0x08CBC738u;
+    self->f38 = 0x08CBC970u;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 text = word(game, self + 0x134u);
+    const u32 text = self->f134.f0[0u];
     const u32 header = text - 0xCu;
     // The shared empty string is left alone.
     if (header != 0x08D74FD0u && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, header);
     }
     for (u32 cursor = self + 0x128u; cursor != self + 0x110u; cursor -= 0xCu) {
-        func_08C06684(game, word(game, cursor), word(game, cursor + 4u));
-        const u32 block = word(game, cursor);
+        func_08C06684(game, Ptr<Object_089E8408_current>(cursor)->f0[0u], Ptr<Object_089E8408_current>(cursor)->f0[1u]);
+        const u32 block = Ptr<Object_089E8408_current>(cursor)->f0[0u];
         if (block != 0u) gt_libc_free(game, block);
     }
     for (u32 cursor = self + 0x110u; cursor != self + 0xF8u; cursor -= 0xCu) {
-        func_08BF0BF0(game, word(game, cursor), word(game, cursor + 4u));
-        const u32 block = word(game, cursor);
+        func_08BF0BF0(game, Ptr<Object_089E8408_current>(cursor)->f0[0u], Ptr<Object_089E8408_current>(cursor)->f0[1u]);
+        const u32 block = Ptr<Object_089E8408_current>(cursor)->f0[0u];
         if (block != 0u) gt_libc_free(game, block);
     }
     for (u32 cursor = self + 0xF8u; cursor != self + 0xE0u; cursor -= 0xCu) {
-        func_08BF0BF0(game, word(game, cursor), word(game, cursor + 4u));
-        const u32 block = word(game, cursor);
+        func_08BF0BF0(game, Ptr<Object_089E8408_current>(cursor)->f0[0u], Ptr<Object_089E8408_current>(cursor)->f0[1u]);
+        const u32 block = Ptr<Object_089E8408_current>(cursor)->f0[0u];
         if (block != 0u) gt_libc_free(game, block);
     }
-    return func_0896BC0C(game, self);
+    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
 }
 
 // Resizes the active vector of 16-byte elements (bit 9 of +0x140 picks it) of a0 to a2 elements, then copies a2 elements
 // from the source array a1 into it.
-GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, u32 self, u32 source, u32 want)) {
+GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> self, u32 source, u32 want)) {
     Frame frame(game, 0x30u);
     const float one = 1.0f;
     put_float(game, frame.at(0u), one);
     put_float(game, frame.at(4u), one);
     put_float(game, frame.at(8u), one);
     put_float(game, frame.at(0xCu), one);
-    const u32 active = bit_field(word(game, self + 0x140u), 9u, 1u);
-    const u32 vector = self + 0x110u + 12u * active + 0xCu;
-    const u32 begin = word(game, vector);
-    const u32 end = word(game, vector + 4u);
+    const u32 active = bit_field(self->f140, 9u, 1u);
+    const Ptr<Object_089E8408_current> vector = address_of(self->f11C[active]);
+    const Ptr<Object_08BF0C9C_1> begin = vector->f0[0u];
+    const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 4);
     if (want < count) {
         func_08C06570(game, vector, begin + want * 0x10u, end);
@@ -99,60 +105,59 @@ GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, u32 self, u32 source,
         func_08C0729C(game, vector, end, want - count, frame.at(0u));
     }
     for (u32 index = 0u; index < want; ++index) {
-        const u32 active_now = bit_field(word(game, self + 0x140u), 9u, 1u);
+        const u32 active_now = bit_field(self->f140, 9u, 1u);
         const u32 element_offset = index * 0x10u;
-        const u32 holder = self + 12u * active_now;
-        const u32 data = word(game, holder + 0x11Cu);
+        const u32 data = self->f11C[active_now].f0[0u];
         func_089641C4(game, data + element_offset, source + index * 0x10u);
     }
 }
 
 // Appends a 16-byte float record to the vector at object (a0) + 0x3C. An empty vector takes the record at a1; otherwise the
 // new one combines it with the last (x, y = max; z, w = min; z = x, w = y when z <= x or w <= y). 0x08C16984 grows it.
-GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, u32 object, u32 record)) {
+GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, Ptr<Object_08A15534> object, Ptr<Vector4> record)) {
     Frame frame(game, 0x20u);
-    const u32 vector = object + 0x3Cu;
-    const u32 end = word(game, vector + 4u);
-    const u32 begin = word(game, vector);
+    const Ptr<Object_08C16984> vector = address_of(object->f3C);
+    const Ptr<Object_08C15F9C> end = vector->f4;
+    const Ptr<Object_08C15F9C> begin = vector->f0;
     if (signed_of(end - begin) >> 4 == 0) {
-        const u32 capacity = word(game, vector + 8u);
+        const u32 capacity = vector->f8;
         if (end == capacity) {
             func_08C16984(game, vector, end, record);
             return;
         }
-        u32 slot = end;
+        Ptr<Object_08C15F9C> slot = end;
         if (end != 0u) {
-            const float w = float_at(game, record + 0xCu);
-            const float x = float_at(game, record);
-            const float y = float_at(game, record + 4u);
-            const float z = float_at(game, record + 8u);
-            put_float(game, end + 0xCu, w);
-            put_float(game, end, x);
-            put_float(game, end + 4u, y);
-            put_float(game, end + 8u, z);
-            slot = word(game, vector + 4u);
+            const float w = record->w;
+            const float x = record->x;
+            const float y = record->y;
+            const float z = record->z;
+            end->fC = w;
+            end->f0[0u] = std::bit_cast<u32>(x);
+            end->f4 = y;
+            end->f8 = z;
+            slot = vector->f4;
         }
-        put(game, vector + 4u, slot + 0x10u);
+        vector->f4 = slot + 0x10u;
         return;
     }
-    const u32 last = end - 0x10u;
-    float x = float_at(game, last);
-    const float new_x = float_at(game, record);
+    const Ptr<Vector4> last = end - 0x10u;
+    float x = last->x;
+    const float new_x = record->x;
     if (x < new_x) x = new_x;
-    float y = float_at(game, last + 4u);
-    const float new_y = float_at(game, record + 4u);
+    float y = last->y;
+    const float new_y = record->y;
     if (y < new_y) y = new_y;
-    float z = float_at(game, last + 8u);
-    const float new_z = float_at(game, record + 8u);
+    float z = last->z;
+    const float new_z = record->z;
     if (!(z < new_z)) z = new_z;
-    float w = float_at(game, last + 0xCu);
-    const float new_w = float_at(game, record + 0xCu);
+    float w = last->w;
+    const float new_w = record->w;
     if (!(w < new_w)) w = new_w;
     if (z <= x || w <= y) {
         z = x;
         w = y;
     }
-    const u32 capacity = word(game, vector + 8u);
+    const u32 capacity = vector->f8;
     put_float(game, frame.at(0u), x);
     put_float(game, frame.at(4u), y);
     put_float(game, frame.at(8u), z);
@@ -161,15 +166,15 @@ GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, u32 object, u32 recor
         func_08C16984(game, vector, end, frame.at(0u));
         return;
     }
-    u32 slot = end;
+    Ptr<Object_08C15F9C> slot = end;
     if (end != 0u) {
-        put_float(game, end + 0xCu, w);
-        put_float(game, end, x);
-        put_float(game, end + 4u, y);
-        put_float(game, end + 8u, z);
-        slot = word(game, vector + 4u);
+        end->fC = w;
+        end->f0[0u] = std::bit_cast<u32>(x);
+        end->f4 = y;
+        end->f8 = z;
+        slot = vector->f4;
     }
-    put(game, vector + 4u, slot + 0x10u);
+    vector->f4 = slot + 0x10u;
 }
 
 } // namespace gt::game

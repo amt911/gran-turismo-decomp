@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -69,57 +70,57 @@ u32 store_pair_from_virtual(Game &game, u32 self, u32 holder, u32 message, u32 s
 } // namespace
 
 // Stores the pair from the holder object's vtable slot 0x50 at +0x18 / +0x1C.
-GT_FUNCTION(0x08A5DBF0u, func_08A5DBF0, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08A5DBF0u, func_08A5DBF0, Word, (Game &game, Ptr<Object_08A5D750> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, 0x08CB0080u, 0x50u);
 }
 
 // Constructor: builds the base at 0x08A725A0, sets vtable 0x08CD3A18, forwards a2 to the member at +0x14.
 GT_FUNCTION(0x08A74468u, func_08A74468, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, 0x08CD3A18u, func_08A725A0, func_08A76ABC, second);
+    return ctor_member_tail(game, self, first, 0x08CD3A18u, with_words<func_08A725A0>, with_words<func_08A76ABC>, second);
 }
 
 // Constructor: builds the base at 0x08A80214, sets vtable 0x08CD3A58, forwards a2 to the member at +0x14.
 GT_FUNCTION(0x08A749C4u, func_08A749C4, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, 0x08CD3A58u, func_08A80214, func_08A90480, second);
+    return ctor_member_tail(game, self, first, 0x08CD3A58u, with_words<func_08A80214>, with_words<func_08A90480>, second);
 }
 
 // Constructor: builds the base at 0x08A86BDC, sets vtable 0x08CD3AA0, forwards a2 to the member at +0x14.
 GT_FUNCTION(0x08A74F70u, func_08A74F70, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, 0x08CD3AA0u, func_08A86BDC, func_08A90480, second);
+    return ctor_member_tail(game, self, first, 0x08CD3AA0u, with_words<func_08A86BDC>, with_words<func_08A90480>, second);
 }
 
 // Constructor: builds the base at 0x08A5D5A0, sets vtable 0x08CD40C8, forwards a2 to the member at +0x14.
 GT_FUNCTION(0x08A7B4BCu, func_08A7B4BC, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, 0x08CD40C8u, func_08A5D5A0, func_08A7C0F0, second);
+    return ctor_member_tail(game, self, first, 0x08CD40C8u, with_words<func_08A5D5A0>, with_words<func_08A7C0F0>, second);
 }
 
 // Stores the pair from the holder object's vtable slot 0x40 at +0x18 / +0x1C.
-GT_FUNCTION(0x08A82E68u, func_08A82E68, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08A82E68u, func_08A82E68, Word, (Game &game, Ptr<Object_08A82AA0> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, 0x08CB168Cu, 0x40u);
 }
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CBEF70, forwards a1 to the member at +0x14.
 GT_FUNCTION(0x08A87084u, func_08A87084, Word, (Game &game, u32 self, u32 first)) {
-    return ctor_member_tail(game, self, 0x08CBEF70u, func_08A76ACC, func_08A86D10, first);
+    return ctor_member_tail(game, self, 0x08CBEF70u, with_words<func_08A76ACC>, with_words<func_08A86D10>, first);
 }
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CB7218, forwards a1 to the member at +0x14.
 GT_FUNCTION(0x08A89F10u, func_08A89F10, Word, (Game &game, u32 self, u32 first)) {
-    return ctor_member_tail(game, self, 0x08CB7218u, func_08A76ACC, func_08B88F44, first);
+    return ctor_member_tail(game, self, 0x08CB7218u, with_words<func_08A76ACC>, with_words<func_08B88F44>, first);
 }
 
 // Constructor: builds the base at 0x08A5D5A0, sets vtable 0x08CD43D8, forwards a2 to the member at +0x14.
 GT_FUNCTION(0x08A91AA8u, func_08A91AA8, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, 0x08CD43D8u, func_08A5D5A0, func_08A92500, second);
+    return ctor_member_tail(game, self, first, 0x08CD43D8u, with_words<func_08A5D5A0>, with_words<func_08A92500>, second);
 }
 
 // The object's vtable slot 0x50 gives two words for +0x18 / +0x1C.
-GT_FUNCTION(0x08B877D4u, func_08B877D4, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08B877D4u, func_08B877D4, Word, (Game &game, Ptr<Object_08A5D750> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, 0x08C97FCCu, 0x50u);
 }
 
 // The object's vtable slot 0x40 gives two words for +0x18 / +0x1C.
-GT_FUNCTION(0x08B8897Cu, func_08B8897C, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08B8897Cu, func_08B8897C, Word, (Game &game, Ptr<Object_08A82AA0> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, 0x08C9832Cu, 0x40u);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B6.hpp"
@@ -23,13 +24,13 @@ void release_text(Game &game, u32 text) {
 } // namespace
 
 // Calls the virtual at +0xA0 of *object_slot with a temporary holder built from the text `name` and with `extra`, then releases both.
-GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, u32 object_slot, u32 name, u32 extra)) {
+GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, Ptr<Object_08A6BCB0> object_slot, u32 name, u32 extra)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);
-    const u32 object = word(game, object_slot);
+    const Ptr<Object_08A6BCB0_object> object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = word(game, word(game, object) + 0xA0u);
+    const u32 method = object->f0->fA0;
     func_08B85EB8(game, text, name, frame.at(1u));
     func_08A6D2D4(game, holder, text);
     call_pointer(game, method, {object, holder, extra});
@@ -38,13 +39,13 @@ GT_FUNCTION(0x08A6BCB0u, func_08A6BCB0, Void, (Game &game, u32 object_slot, u32 
 }
 
 // Same shape through the virtual at +0x9C, which fills `out` from *object_slot and the holder of the text `name`; returns `out`.
-GT_FUNCTION(0x08A6BD88u, func_08A6BD88, Word, (Game &game, u32 out, u32 object_slot, u32 name)) {
+GT_FUNCTION(0x08A6BD88u, func_08A6BD88, Word, (Game &game, u32 out, Ptr<Object_08A6BD88_1> object_slot, u32 name)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     const u32 holder = frame.at(8u);
-    const u32 object = word(game, object_slot);
+    const Ptr<Object_08A6BD88_object> object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = word(game, word(game, object) + 0x9Cu);
+    const u32 method = object->f0->f9C;
     func_08B85EB8(game, text, name, frame.at(1u));
     func_08A6D2D4(game, holder, text);
     call_pointer(game, method, {out, object, holder});

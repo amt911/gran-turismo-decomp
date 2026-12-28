@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08C3.hpp"
@@ -89,15 +90,15 @@ u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind 
 
 } // namespace
 
-GT_FUNCTION(0x08A8B5D4u, func_08A8B5D4, Word, (Game &game, u32 a0, u32 destination, u32, u32 a3)) {
+GT_FUNCTION(0x08A8B5D4u, func_08A8B5D4, Word, (Game &game, Ptr<Object_08A8B5D4> a0, u32 destination, u32, Ptr<Object_08A8B5D4_3> a3)) {
     return predicate_from_member_call(game, a0, destination, a3, 0x08B6683Cu);
 }
 
-GT_FUNCTION(0x08C3216Cu, func_08C3216C, Word, (Game &game, u32, u32 tree, u32 holder)) {
+GT_FUNCTION(0x08C3216Cu, func_08C3216C, Word, (Game &game, Ptr<Object_08C313BC>, u32 tree, Ptr<Object_08C3216C_2> holder)) {
     return map_erase(game, tree, holder, 0x08C317CCu, 0x08C3141Cu);
 }
 
-GT_FUNCTION(0x08C32494u, func_08C32494, Word, (Game &game, u32, u32 tree, u32 holder)) {
+GT_FUNCTION(0x08C32494u, func_08C32494, Word, (Game &game, Ptr<Object_08C313DC>, u32 tree, Ptr<Object_08C32494_2> holder)) {
     return tree_insert(game, tree, holder, 0x08C31BE0u, 0x08C314D8u, KeyKind::UnsignedByte);
 }
 

@@ -1,5 +1,9 @@
 // Structured rewrites of functions from 08935640 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -74,7 +78,7 @@ GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, Ptr<Car> a0, u32 a1,
     const u32 scaled_index = index * 4u;
     const Ptr<Object_0893C80C_slot> slot = self->state + scaled_index;
     const float base = slot->f10;
-    const Ptr<Wheel> offset = func_08955300(game, self, a1);
+    const u32 offset = func_08955300(game, self, a1);
     const float sum = add_r387(base, float_at(game, scaled_index + offset));
     return add_r387(sum, mul_r387(slot->f34, scale));
 }
@@ -86,7 +90,7 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
     u32 answer_2 = 0u;
     const u32 flag = a7 & 0xFFu;
     Frame frame(game, 0x50u);
-    const Ptr<CarRecord> owner_c = owner->record;
+    const Ptr<u8> owner_c = pointer_cast<u8>(owner->record);
     const Ptr<CarState> block = owner->state;
     const Ptr<World> object = owner->world;
     put(game, frame.at(0x10u), flag);
@@ -95,7 +99,7 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
         func_08945E80(game, owner, arg6);
         answer_2 = 0x7Fu;
     } else {
-        const Ptr<Object_089582F8> answer = func_08945ECC(game, owner);
+        const u32 answer = func_08945ECC(game, owner);
         func_089582F8(game, answer);
         answer_2 = 0x7Fu;
     }
@@ -106,7 +110,7 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
     block->f3 = arg2;
     block->fE = 0u;
     func_08944484(game, owner);
-    func_08940328(game, owner, arg5, record);
+    func_08940328(game, owner, arg5, pointer_cast<Object_088A6068_1>(record));
     const u32 index = record->f1F0[15u];
     const u32 saved_byte = record->f1F0[5u];
     const u32 saved_b = record->f210.f64[index * 192u + 5u];

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08850854 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -67,14 +68,14 @@ static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 a2, u32 n
 
 // When the third argument is positive, feeds the block made from a1 and two values of the object held at a3 (virtual
 // +0xDC and +0xD8) to 0x088A6ABC, and stores the integer result in the holder at a0.
-GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 output, u32 source, s32 count, u32 object_holder)) {
+GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 output, u32 source, s32 count, Ptr<Object_08850854_3> object_holder)) {
     Frame frame(game, 0x30u);
     if (count <= 0) return;
-    const u32 converted = converted_value_017(game.rt, game.ctx, frame.at(4u), source);
-    const u32 first_object = word(game, object_holder);
+    const Ptr<Object_088A6ABC> converted = converted_value_017(game.rt, game.ctx, frame.at(4u), source);
+    const u32 first_object = object_holder->f0;
     if (first_object == 0u) gt_core_null_object_check(game);
-    const u32 first = call_virtual(game, first_object, 0xDCu, {first_object, 0u}).v0;
-    const u32 second_object = word(game, object_holder);
+    const Ptr<u32> first = call_virtual(game, first_object, 0xDCu, {first_object, 0u}).v0;
+    const u32 second_object = object_holder->f0;
     if (second_object == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, second_object, 0xD8u, {second_object}).v0;
     const u32 number = func_088A6ABC(game, converted, first, second);
@@ -88,8 +89,8 @@ GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 
 // Combines the blocks made from a1 and a3 with 0x088A78B4 and stores the integer result in the holder at a0.
 GT_FUNCTION(0x08851670u, adhoc_init_04B808_equalSettings, Word, (Game &game, u32 output, u32 first_source, u32, u32 second_source)) {
     Frame frame(game, 0x30u);
-    const u32 first = converted_value_017(game.rt, game.ctx, frame.at(8u), first_source);
-    const u32 second = converted_value_017(game.rt, game.ctx, frame.at(4u), second_source);
+    const Ptr<Object_088A78B4> first = converted_value_017(game.rt, game.ctx, frame.at(8u), first_source);
+    const Ptr<Object_088A78B4_1> second = converted_value_017(game.rt, game.ctx, frame.at(4u), second_source);
     const u32 combined = func_088A78B4(game, first, second);
     const u32 result = frame.at(0u);
     adhoc_new_integer_object(game, result, combined);

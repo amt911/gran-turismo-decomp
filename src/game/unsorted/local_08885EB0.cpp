@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -27,7 +28,7 @@ u32 destroy_held_object(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08885EB0u, func_08885EB0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08885EB0u, func_08885EB0, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
     return destroy_held_object(game, self);
 }
 

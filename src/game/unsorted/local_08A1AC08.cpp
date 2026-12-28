@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
@@ -53,18 +54,18 @@ void add_value(Game &game, u32 self, u32 temporary, Maker make) {
 
 // Registers the eight table words (table 0x08CF63E8, guard 0x08CF63E0) and eight value objects with the object held by self,
 // then runs five more steps on self.
-GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, Ptr<Object_08858E20> self)) {
     Frame frame(game, 0x40u);
     static constexpr u32 (*builders[8])(Game &) = {func_08A2A110, func_08A2379C, func_08A21E28, func_08A214C8,
                                                    func_08A20814, func_08A1CAD0, func_08A1C0B0, func_08A1B2DC};
     add_table_words(game, self, 0x08CF63E0u, 0x08CF63E8u, builders);
-    add_value(game, self, frame.at(0x1Cu), func_08A2982C);
-    add_value(game, self, frame.at(0x18u), func_08A29588);
-    add_value(game, self, frame.at(0x14u), func_08A1AEDC);
-    add_value(game, self, frame.at(0x10u), func_08A278B0);
+    add_value(game, self, frame.at(0x1Cu), with_words<func_08A2982C>);
+    add_value(game, self, frame.at(0x18u), with_words<func_08A29588>);
+    add_value(game, self, frame.at(0x14u), with_words<func_08A1AEDC>);
+    add_value(game, self, frame.at(0x10u), with_words<func_08A278B0>);
     add_value(game, self, frame.at(0xCu), func_08A270AC);
-    add_value(game, self, frame.at(0x8u), func_08A25498);
-    add_value(game, self, frame.at(0x4u), func_08A26B98);
+    add_value(game, self, frame.at(0x8u), with_words<func_08A25498>);
+    add_value(game, self, frame.at(0x4u), with_words<func_08A26B98>);
     add_value(game, self, frame.at(0x0u), func_08A20010);
     func_08A2A724(game, self);
     func_08A2A824(game, self);
@@ -75,7 +76,7 @@ GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, u32 self)) {
 
 // The same shape with 19 table words (table 0x08CF65B8, guard 0x08CF65A0) and four value objects, followed by the update
 // functions on self.
-GT_FUNCTION(0x08A2C2B4u, func_08A2C2B4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A2C2B4u, func_08A2C2B4, Word, (Game &game, Ptr<Object_08858E20> self)) {
     Frame frame(game, 0x30u);
     static constexpr u32 (*builders[19])(Game &) = {func_08A443E0, func_08A43C90, func_08A40AD0, func_08A40ADC, func_08A3E9A4,
                                                     func_08A3D6CC, func_08A3A2CC, func_08A398B0, func_08A38A2C, func_08A37D0C,
@@ -87,10 +88,10 @@ GT_FUNCTION(0x08A2C2B4u, func_08A2C2B4, Word, (Game &game, u32 self)) {
     func_08A4A3A0(game, self);
     func_08A47388(game, self);
     func_08A46DCC(game, self);
-    add_value(game, self, frame.at(0xCu), func_08A2C594);
-    add_value(game, self, frame.at(0x8u), func_08A3D394);
-    add_value(game, self, frame.at(0x4u), func_08A30AC8);
-    add_value(game, self, frame.at(0x0u), func_08A2D068);
+    add_value(game, self, frame.at(0xCu), with_words<func_08A2C594>);
+    add_value(game, self, frame.at(0x8u), with_words<func_08A3D394>);
+    add_value(game, self, frame.at(0x4u), with_words<func_08A30AC8>);
+    add_value(game, self, frame.at(0x0u), with_words<func_08A2D068>);
     func_08A46340(game, self);
     func_08A46B74(game, self);
     func_08A4691C(game, self);

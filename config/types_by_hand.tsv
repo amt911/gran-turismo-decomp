@@ -1,5 +1,7 @@
 # Names, joins and corrections for config/types.tsv (tools/types.py says how). The last column is the reason.
-block	08938000	0895F000	0f399104b5bcfbf8c24530695a8c9c291141bb77	the car physics, the pilot of the typed memory
+block	08804000	08C80000	7971faa9b3de00a2c14107506e662f37563aabc8	the whole game, before its types
+join	0893A6BC.0->0x4	0893A6BC.0->0x8	docs/FACTS.md "Car body state": both point to the same object in every car seen
+join	08955300.result	0893BCDC.0	it returns one of the four of 0x118 bytes in the state; that function takes each of them
 name	0893A6BC.0	Car	docs/FACTS.md "Car body state": every function of the physics step takes it as its car
 name	0893A6BC.0->0x0	World	docs/FACTS.md "The world and driver layout": the cars' slots at +4, their number at +8, the driver list behind +0x10
 name	0893A6BC.0->0x8	CarState	docs/FACTS.md "Car body state": position, orientation, speeds and forces of the body

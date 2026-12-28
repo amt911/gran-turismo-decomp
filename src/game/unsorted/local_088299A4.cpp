@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0899.hpp"
@@ -163,21 +164,21 @@ GT_FUNCTION(0x088299A4u, MOrganizer_dumpReplayHeaderInfo, Void, (Game &game, u32
     apply_object_field(game, a1, count, source);
 }
 
-GT_FUNCTION(0x0899AD34u, func_0899AD34, Void, (Game &game, u32 self, float f0, float f1)) {
+GT_FUNCTION(0x0899AD34u, func_0899AD34, Void, (Game &game, Ptr<Object_0899AD34> self, float f0, float f1)) {
     scale_rectangle_void(game, self, f0, f1, 0x0899A9E4u, 0x0899AC9Cu);
 }
 
 // 0x089DADCC: the table at +0xEC of the entry picked by bit 7 of self+0x140; see write_four_pairs.
-GT_FUNCTION(0x089DADCCu, func_089DADCC, Void, (Game &game, u32 self, u32 index, float x0, float y0, float f2, float f3)) {
+GT_FUNCTION(0x089DADCCu, func_089DADCC, Void, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float f2, float f3)) {
     write_four_pairs_void(game, self, index, x0, y0, f2, f3, 7u, 0xECu);
 }
 
 // 0x089DAFA4: the same with bit 8 and the table at +0x104.
-GT_FUNCTION(0x089DAFA4u, func_089DAFA4, Word, (Game &game, u32 self, u32 index, float x0, float y0, float f2, float f3)) {
+GT_FUNCTION(0x089DAFA4u, func_089DAFA4, Word, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float f2, float f3)) {
     return write_four_pairs(game, self, index, x0, y0, f2, f3, 8u, 0x104u);
 }
 
-GT_FUNCTION(0x08A0D584u, func_08A0D584, Word, (Game &game, u32 self, float f0, float f1)) {
+GT_FUNCTION(0x08A0D584u, func_08A0D584, Word, (Game &game, Ptr<Object_0899AD34> self, float f0, float f1)) {
     return scale_rectangle(game, self, f0, f1, 0x08A0D048u, 0x08A0D51Cu);
 }
 

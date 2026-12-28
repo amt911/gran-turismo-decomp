@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088C41AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088B.hpp"
+#include "gt/types/088C.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -60,24 +62,24 @@ using namespace st_088C41AC_zr445;
 // +0x44, byte +0x51). With |B.y - A.y| <= 5 and, with the flag clear, B in front of A along A's +0x40 direction,
 // clips the relative motion (B - A at +0x64 / +0x6C) on the x and z extents of both boxes; on a hit (t_enter <=
 // t_exit) raises result->+0x44 (and sets +0x51 = index unless -1) to 2, 1.5 / t_enter or 0. v0: 3 behind, -1 after.
-GT_FUNCTION(0x088C41ACu, func_088C41AC, Void, (Game &game, u32 box_a, u32 box_b, u32 index, u32 a3, u32 result)) {
+GT_FUNCTION(0x088C41ACu, func_088C41AC, Void, (Game &game, Ptr<Object_088B7F74_1> box_a, Ptr<Object_088B7F74_1> box_b, u32 index, u32 a3, Ptr<Object_088C38AC_2> result)) {
     const u32 flag = a3 & 0xFFu;
-    const u32 position_a = box_a + 0x28u;
-    const u32 position_b = box_b + 0x28u;
-    const float dy = float_at(game, position_b + 4u) - float_at(game, position_a + 4u);
+    const Ptr<Object_088B75D8_1> position_a = address_of(box_a->f28);
+    const Ptr<Object_088B75D8_1> position_b = address_of(box_b->f28);
+    const float dy = position_b->f4 - position_a->f4;
     if (5.0f < std::fabs(dy)) return;
     if (flag == 0u) {
-        const float dx = float_at(game, position_b) - float_at(game, position_a);
-        const float dz = float_at(game, position_b + 8u) - float_at(game, position_a + 8u);
-        const float dot = psp_mul(dx, float_at(game, box_a + 0x40u)) + psp_mul(dy, float_at(game, box_a + 0x44u)) +
-                          psp_mul(dz, float_at(game, box_a + 0x48u));
+        const float dx = position_b->f0 - position_a->f0;
+        const float dz = position_b->f8 - position_a->f8;
+        const float dot = psp_mul(dx, box_a->f28.fC.fC) + psp_mul(dy, box_a->f28.fC.f10) +
+                          psp_mul(dz, box_a->f28.fC.f14);
         if (dot <= 0.0f) {
             return;
         }
     }
       // the two counting loops run out at -1
-    const Bounds_zr445 a = ground_bounds_zr445(game, box_a, float_at(game, position_a), float_at(game, position_a + 8u));
-    const Bounds_zr445 b = ground_bounds_zr445(game, box_b, float_at(game, position_b), float_at(game, position_b + 8u));
+    const Bounds_zr445 a = ground_bounds_zr445(game, box_a, position_a->f0, position_a->f8);
+    const Bounds_zr445 b = ground_bounds_zr445(game, box_b, position_b->f0, position_b->f8);
     const float dv = float_at(game, box_b + 0x64u) - float_at(game, box_a + 0x64u);
     const float dw = float_at(game, box_b + 0x6Cu) - float_at(game, box_a + 0x6Cu);
     constexpr float kMax = std::bit_cast<float>(0x7F7FFFFFu);
@@ -133,9 +135,9 @@ GT_FUNCTION(0x088C41ACu, func_088C41AC, Void, (Game &game, u32 box_a, u32 box_b,
         weight = 2.0f;
         if (!(t_enter < 1.5f)) weight = 1.5f / t_enter;
     }
-    if (!(float_at(game, result + 0x44u) < weight)) return;
-    if (index != 0xFFFFFFFFu) put8(game, result + 0x51u, index);
-    put_float(game, result + 0x44u, weight);
+    if (!(result->f44 < weight)) return;
+    if (index != 0xFFFFFFFFu) result->f51 = index;
+    result->f44 = weight;
 }
 
 } // namespace gt::game

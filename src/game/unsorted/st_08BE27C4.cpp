@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BE27C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BE.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
@@ -34,20 +35,20 @@ GT_FUNCTION(0x08BE9510u, func_08BE9510, Void, (Game &game, u32 self, float f0)) 
 }
 
 // Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, 0, 0, &first, &second).
-GT_FUNCTION(0x08BE953Cu, func_08BE953C, Void, (Game &game, u32 self, u32 pair)) {
+GT_FUNCTION(0x08BE953Cu, func_08BE953C, Void, (Game &game, u32 self, Ptr<Object_08BE953C_1> pair)) {
     Frame frame(game, 0x20u);
-    const float first = float_at(game, pair);
-    const float second = float_at(game, pair + 4u);
+    const float first = pair->f0;
+    const float second = pair->f4;
     put_float(game, frame.at(4u), first);
     put_float(game, frame.at(0u), second);
     func_0896A9C4(game, self, 0u, 0u, frame.at(4u), frame.at(0u));
 }
 
 // Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, &first, &second, 0, 0).
-GT_FUNCTION(0x08BE9574u, func_08BE9574, Void, (Game &game, u32 self, u32 pair)) {
+GT_FUNCTION(0x08BE9574u, func_08BE9574, Void, (Game &game, u32 self, Ptr<Object_08BE9574_1> pair)) {
     Frame frame(game, 0x20u);
-    const float first = float_at(game, pair);
-    const float second = float_at(game, pair + 4u);
+    const float first = pair->f0;
+    const float second = pair->f4;
     put_float(game, frame.at(4u), first);
     put_float(game, frame.at(0u), second);
     func_0896A9C4(game, self, frame.at(4u), frame.at(0u), 0u, 0u);

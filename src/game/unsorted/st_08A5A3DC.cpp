@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A5A3DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/game/typed.hpp"
@@ -27,8 +29,8 @@ GT_FUNCTION(0x08A5B8E0u, func_08A5B8E0, Word, (Game &game)) {
 }
 
 // Drops a strong reference of the control block that the pointer at argument 0 holds, if there is one.
-GT_FUNCTION(0x08A5B9D0u, func_08A5B9D0, Word, (Game &game, u32 a0)) {
-    const u32 block = word(game, a0);
+GT_FUNCTION(0x08A5B9D0u, func_08A5B9D0, Word, (Game &game, Ptr<Object_08A5B9D0> a0)) {
+    const u32 block = a0->f0;
     if (block == 0u) return block;
     return gt_core_object_release(game, block);
 }
@@ -55,20 +57,20 @@ GT_FUNCTION(0x08A5D184u, func_08A5D184, Word, (Game &game)) {
 }
 
 // Tells whether the field at +0xC of the object (argument 0) differs from the global at 0x08CF6FDC.
-GT_FUNCTION(0x08A5D4F4u, func_08A5D4F4, Word, (Game &game, u32 object)) {
-    return word(game, object + 0xCu) != word(game, 0x08CF6FDCu) ? 1u : 0u;
+GT_FUNCTION(0x08A5D4F4u, func_08A5D4F4, Word, (Game &game, Ptr<Object_08838DA8_1> object)) {
+    return object->fC != word(game, 0x08CF6FDCu) ? 1u : 0u;
 }
 
 // Destructor of the object (argument 0): sets its vtable, drops the weak reference at +0x10, clears +0xC and runs 0x08A5BB5C.
-GT_FUNCTION(0x08A5D684u, func_08A5D684, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A5D684u, func_08A5D684, Word, (Game &game, Ptr<Object_08A5D544> object)) {
     {
         Frame frame(game, 0x10u);
-        const u32 block = word(game, object + 0x10u);
-        put(game, object, 0x08CD2578u);
+        const u32 block = object->fC.f0[1u];
+        object->f0 = 0x08CD2578u;
         if (block != 0u) gt_core_object_release_weak(game, block);
-        func_08A69D68(game, object + 0xCu);
+        func_08A69D68(game, address_of(object->fC));
     }
-    return func_08A5BB5C(game, object);
+    return func_08A5BB5C(game, address_of(object->f0));
 }
 
 // Calls 0x08A5DB74 with the fixed arguments (1, 0xFFFF).

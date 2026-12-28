@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089B.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A5.hpp"
@@ -35,10 +37,12 @@ void resize_words(Game &game, u32 vector, u32 wanted, u32 zero) {
 
 // Starts a page: collects the arguments into a temporary word vector and hands it to the object made from `handle`.
 // `holder` points to an object that lists them itself, or else to an array of `count` sources.
-GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 handle, u32 count, u32 holder)) {
+GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 handle, u32 count, Ptr<Object_0880B184_2> holder)) {
     Frame frame(game, 0x60u);
     if (signed_of(count) <= 0) return;
-    const u32 vector = frame.at(0x1Cu), vector_end = frame.at(0x20u), vector_capacity = frame.at(0x24u);
+    const u32 vector = frame.at(0x1Cu);
+    const u32 vector_end = frame.at(0x20u);
+    const u32 vector_capacity = frame.at(0x24u);
     put(game, vector, 0u);
     put(game, vector_end, 0u);
     put(game, vector_capacity, 0u);
@@ -50,28 +54,28 @@ GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 h
         const u32 wanted = call_virtual(game, second, 0x7Cu, {second}).v0;
         resize_words(game, vector, wanted, frame.at(8u));
         for (u32 index = 0u; index != wanted; ++index) {
-            const u32 slot = word(game, vector) + (index << 2);
-            const u32 current = held_object(game, holder);
-            const u32 method = word(game, word(game, current) + 0x84u);
+            const Ptr<u32> slot = word(game, vector) + (index << 2);
+            const Ptr<Object_089B2324_current> current = held_object(game, holder);
+            const u32 method = current->f0->f84;
             call_pointer(game, method, {frame.at(0x14u), current, index});
             func_089A354C(game, frame.at(0x18u), frame.at(0x14u));
-            put(game, slot, word(game, frame.at(0x18u)));
+            *slot = word(game, frame.at(0x18u));
             gt_core_holder_destroy(game, frame.at(0x18u));
             gt_core_holder_destroy(game, frame.at(0x14u));
         }
     } else {
         resize_words(game, vector, count, frame.at(4u));
-        u32 source = holder;
+        Ptr<Object_0880B184_2> source = holder;
         for (u32 index = 0u; index != count; ++index) {
-            const u32 slot = word(game, vector) + (index << 2);
+            const Ptr<u32> slot = word(game, vector) + (index << 2);
             func_089A354C(game, frame.at(0x10u), source);
-            put(game, slot, word(game, frame.at(0x10u)));
+            *slot = word(game, frame.at(0x10u));
             gt_core_holder_destroy(game, frame.at(0x10u));
-            source += 4u;
+            ++source;
         }
     }
     func_089AB370(game, cell, handle);
-    const u32 target = word(game, cell);
+    const Ptr<Object_08809BB0_1> target = word(game, cell);
     if (target == 0u) gt_core_null_object_check(game);
     func_089B22A4(game, target, vector);
     gt_core_holder_destroy(game, cell);

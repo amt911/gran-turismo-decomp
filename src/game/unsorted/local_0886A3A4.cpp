@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/08AD.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B6.hpp"
@@ -11,14 +13,14 @@ namespace gt::game {
 using namespace structured;
 
 // (self, source): passes a retained copy of the counted pair at *source to func_0886BB40(base + 0x4238, ...) and releases it.
-GT_FUNCTION(0x0886A3A4u, func_0886A3A4, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x0886A3A4u, func_0886A3A4, Word, (Game &game, Ptr<Object_0886A3A4> self, Ptr<Object_0886A3A4_1> source)) {
     Frame frame(game, 0x20u);
-    const u32 base = word(game, self + 4u);
-    const u32 control = word(game, source + 4u);
+    const Ptr<Object_0886A3A4_base> base = self->f4;
+    const u32 control = source->f4;
     put(game, frame.at(4u), control);
-    put(game, frame.at(0u), word(game, source));
+    put(game, frame.at(0u), source->f0);
     retain_block(game, control);
-    const u32 result = func_0886BB40(game, base + 0x4238u, frame.at(0u));
+    const u32 result = func_0886BB40(game, address_of(base->f4238), frame.at(0u));
     const u32 held = word(game, frame.at(4u));
     if (held == 0u) return result;
     if (!count_down(game, held + 4u)) return 1u;
@@ -32,9 +34,9 @@ GT_FUNCTION(0x0886A3A4u, func_0886A3A4, Word, (Game &game, u32 self, u32 source)
 // func_08B71CE0 and combines the pairs with func_08B71720, answering that pair.
 GT_FUNCTION(0x08ADD1ECu, func_08ADD1EC, DoubleWord, (Game &game, u32 obj, u32 name, u32 lo_in, u32 hi_in, u32 map, u32 flags, u32, u32)) {
     Frame frame(game, 0x20u);
-    const u32 found = func_08ADBE98(game, obj, name, 0u);
+    const Ptr<Object_08ADCF48> found = func_08ADBE98(game, obj, name, 0u);
     if (found == 0u) return pair(word(game, 0x08CB65D0u), word(game, 0x08CB65D4u));
-    const u32 field = word(game, found + 0xCu);
+    const u32 field = found->fC;
     u32 lo = lo_in;
     u32 hi = hi_in;
     if (map != 0u) {
@@ -44,8 +46,7 @@ GT_FUNCTION(0x08ADD1ECu, func_08ADD1EC, DoubleWord, (Game &game, u32 obj, u32 na
     }
     const u64 widened = func_08B6EE80(game, lo, hi);
     const u64 converted = func_08B71CE0(game, field);
-    return func_08B71720(game, static_cast<u32>(widened), static_cast<u32>(widened >> 32),
-                          static_cast<u32>(converted), static_cast<u32>(converted >> 32));
+    return func_08B71720(game, static_cast<u32>(widened), static_cast<u32>(widened >> 32), static_cast<u32>(converted), static_cast<u32>(converted >> 32));
 }
 
 } // namespace gt::game

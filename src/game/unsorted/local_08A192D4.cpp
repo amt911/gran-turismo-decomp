@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -39,12 +41,12 @@ void release_string(Game &game, u32 data, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, u32 self, u32 out)) {
+GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> self, Ptr<Object_08A192D4_1> out)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     Frame frame(game, 0x90u);
     const u32 name = frame.at(0x0Cu);
     const u32 name_vector = frame.at(0x34u);
-    u32 klass = word(game, self + 0x14u);
+    Ptr<Object_08808D54> klass = self->f14.f0[0u];
     if (klass == 0u) gt_core_null_object_check(game);
     func_08A7F8E8(game, name, klass, 0u, 0x08CA9CCCu);
     func_08A76724(game, name_vector, name);
@@ -53,7 +55,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, u32 self, u32 out)) {
 
     const u32 tree = frame.at(0x40u);
     const u32 header = frame.at(0x44u);
-    klass = word(game, self + 0x14u);
+    klass = self->f14.f0[0u];
     put(game, frame.at(0x54u), 0u);
     put(game, header, 0u);
     put(game, frame.at(0x48u), 0u);
@@ -69,39 +71,39 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, u32 self, u32 out)) {
     const u32 wrapper = frame.at(4u);
     const u32 entry_name = frame.at(0x1Cu);
     const u32 lookup_name = frame.at(0x28u);
-    u32 node = word(game, frame.at(0x4Cu));
+    Ptr<Object_08A192D4_node> node = word(game, frame.at(0x4Cu));
     while (node != header) {
-        u32 member = member_of(game, node);
+        Ptr<Object_08A192D4_member> member = member_of(game, node);
         const u32 first_owner = owner_of(game, member);
-        const u32 own_class = word(game, self + 0x14u);
-        member = word(game, node + 0x14u);
+        const Ptr<Object_08808D54> own_class = self->f14.f0[0u];
+        member = node->f14;
         if (first_owner == own_class) {
             member = member_of(game, node);
-            const u32 table = word(game, member);
-            const u32 method = word(game, table + 0x28u);
+            const Ptr<Object_08A192D4_table> table = member->f0;
+            const u32 method = table->f28;
             call_pointer(game, method, {member, out});
         } else {
             if (member == 0u) gt_core_null_object_check(game);
-            const u32 owner_pointer = word(game, member + 0x10u);
-            if (owner_pointer != 0u && word(game, owner_pointer + 4u) != 0u) {
+            const Ptr<Object_08A192D4_owner_pointer> owner_pointer = member->f10;
+            if (owner_pointer != 0u && owner_pointer->f4 != 0u) {
                 member = member_of(game, node);
                 put(game, owner_slot, owner_of(game, member));
                 func_08A7C0E0(game, owner_ref, owner_slot);
-                const u32 owner = word(game, owner_ref);
+                const Ptr<Object_08808D54> owner = word(game, owner_ref);
                 if (owner == 0u) gt_core_null_object_check(game);
                 func_08A7F8E8(game, text, owner, 0u, 0x08CA9CCCu);
                 func_08A76724(game, lookup_name, text);
                 func_08A8CE2C(game, found, out, lookup_name);
                 func_08A75A88(game, lookup_name);
                 if (word(game, found) == 0u) {
-                    const u32 registered = word(game, owner_ref);
+                    const Ptr<Object_08808D54> registered = word(game, owner_ref);
                     if (registered == 0u) gt_core_null_object_check(game);
                     const u32 owner_name = func_08A7BCC0(game, registered);
                     func_08A7B544(game, wrapper, owner_name, owner_ref);
-                    const u32 object = word(game, wrapper);
+                    const Ptr<Object_08A192D4_object> object = word(game, wrapper);
                     if (object == 0u) gt_core_null_object_check(game);
-                    const u32 table = word(game, object);
-                    const u32 method = word(game, table + 0x28u);
+                    const Ptr<Object_08A192D4_table_v2> table = object->f0;
+                    const u32 method = table->f28;
                     call_pointer(game, method, {object, out});
                     gt_core_holder_destroy(game, wrapper);
                 }
@@ -119,7 +121,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, u32 self, u32 out)) {
                 gt_core_holder_destroy(game, owner_ref);
             }
         }
-        node = func_08B5F100(game, node);
+        node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
     }
     func_08A8C1C4(game, out);
     func_08C00860(game, tree, word(game, frame.at(0x48u)));

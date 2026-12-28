@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
@@ -82,7 +83,7 @@ GT_FUNCTION(0x088B8234u, func_088B8234, Void, (Game &game)) {
 // Builds a look-at matrix at m from eye, target and up (the third up component is the caller's stack argument).
 // Normalises target-eye and the side vector, writes the axes and zeros/ones, then calls func_08B4E9D4(m, tmp) with a
 // translation-only temporary matrix at sp. Void; arguments are m and the eight float registers f12..f19.
-GT_FUNCTION(0x08B509ECu, func_08B509EC, Void, (Game &game, u32 m, float eye_x, float eye_y, float eye_z,
+GT_FUNCTION(0x08B509ECu, func_08B509EC, Void, (Game &game, Ptr<Object_0886CBE8_1> m, float eye_x, float eye_y, float eye_z,
                                                 float target_x, float target_y, float target_z, float up_x, float up_y)) {
     Frame frame(game, 0x50u);
     const u32 t = frame.at(0u);
@@ -98,15 +99,15 @@ GT_FUNCTION(0x08B509ECu, func_08B509EC, Void, (Game &game, u32 m, float eye_x, f
     const float neg_x = float_neg(eye_x);
     const float neg_y = float_neg(eye_y);
     len_sq = add_pick(len_sq, dz_sq, true);
-    put_float(game, m + 0x3Cu, one);
+    m->f3C = one;
     const float neg_z = float_neg(eye_z);
     len_sq = std::sqrt(len_sq);
-    put(game, m + 0x30u, 0u);
-    put(game, m + 0x34u, 0u);
-    put(game, m + 0x38u, 0u);
-    put(game, m + 0xCu, 0u);
-    put(game, m + 0x1Cu, 0u);
-    put(game, m + 0x2Cu, 0u);
+    m->f30.f0[0u] = 0.0f;
+    m->f30.f0[1u] = 0.0f;
+    m->f30.f0[2u] = 0.0f;
+    m->fC = 0.0f;
+    m->f1C = 0.0f;
+    m->f2C = 0.0f;
     put_float(game, t + 0x3Cu, one);
     put_float(game, t, one);
     put_float(game, t + 0x14u, one);
@@ -140,11 +141,11 @@ GT_FUNCTION(0x08B509ECu, func_08B509EC, Void, (Game &game, u32 m, float eye_x, f
     const float neg_dy = float_neg(dy);
     const float neg_dz = float_neg(dz);
     side_sq = add_pick(side_sq, side_sq_y, false);
-    put_float(game, m + 8u, neg_dx);
+    m->f8 = neg_dx;
     side_sq = add_pick(side_sq, side_sq_z, true);
-    put_float(game, m + 0x18u, neg_dy);
+    m->f10.f8 = neg_dy;
     side_sq = std::sqrt(side_sq);
-    put_float(game, m + 0x28u, neg_dz);
+    m->f28 = neg_dz;
     put(game, t + 0xCu, 0u);
     put(game, t + 0x1Cu, 0u);
     put(game, t + 0x2Cu, 0u);
@@ -158,15 +159,15 @@ GT_FUNCTION(0x08B509ECu, func_08B509EC, Void, (Game &game, u32 m, float eye_x, f
     dx = mul_pick(dx, d, true);
     dy = mul_pick(dy, up_y, true);
     dz = mul_pick(dz, b, true);
-    put_float(game, m, b);
+    m->f0 = b;
     h = sub_pick(h, dx, true);
     g = sub_pick(g, dy, true);
     e = sub_pick(e, dz, true);
-    put_float(game, m + 0x10u, d);
-    put_float(game, m + 0x24u, h);
-    put_float(game, m + 4u, g);
-    put_float(game, m + 0x14u, e);
-    put_float(game, m + 0x20u, up_y);
+    m->f10.f0 = d;
+    m->f24 = h;
+    m->f4 = g;
+    m->f10.f4 = e;
+    m->f20 = up_y;
     func_08B4E9D4(game, m, t);
 }
 

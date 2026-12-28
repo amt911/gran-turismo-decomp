@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B945C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B9.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
@@ -21,14 +22,14 @@ using namespace st_08B945C4;
 
 // Allocates a 0x400-byte object (0x08B62344) with vtable 0x08CBFF58 and copies the 0x3FC bytes at `source` (a2) to
 // its +4; stores it at *slot (a1) and, when an old object was there, tail-calls its vtable +4 with it.
-GT_FUNCTION(0x08B9C078u, func_08B9C078, Word, (Game &game, u32, u32 slot, u32 source)) {
-    u32 old = 0u;
+GT_FUNCTION(0x08B9C078u, func_08B9C078, Word, (Game &game, u32, Ptr<Object_08B9C078_1> slot, Ptr<Object_08B9C078_2> source)) {
+    Ptr<Object_08B9C770> old = 0u;
     u32 method = 0u;
     {
         Frame frame(game, 0x10u);
-        const u32 block = static_cast<u32>(func_08B62344(game, 0x400u));
-        put(game, block, 0x08CBFF58u);
-        const u32 copy = block + 4u;
+        const Ptr<Object_08B9C770> block = static_cast<u32>(func_08B62344(game, 0x400u));
+        block->f0 = 0x08CBFF58u;
+        const Ptr<Object_08B9C078_copy> copy = address_of(block->f4);
         for (u32 offset = 0u; offset < 0x3F0u; offset += 16u) {
             // Four words are read before any is written: the two ranges may overlap.
             const u32 first = word(game, source + offset);
@@ -40,20 +41,20 @@ GT_FUNCTION(0x08B9C078u, func_08B9C078, Word, (Game &game, u32, u32 slot, u32 so
             put(game, copy + offset + 8u, third);
             put(game, copy + offset + 0xCu, fourth);
         }
-        const u32 middle = word(game, source + 0x3F4u);
-        const u32 last = word(game, source + 0x3F8u);
-        const u32 head = word(game, source + 0x3F0u);
-        put(game, copy + 0x3F4u, middle);
-        put(game, copy + 0x3F8u, last);
-        put(game, copy + 0x3F0u, head);
-        old = word(game, slot);
-        put(game, slot, block);
+        const u32 middle = source->f3F4;
+        const u32 last = source->f3F8;
+        const u32 head = source->f3F0;
+        copy->f3F4 = middle;
+        copy->f3F8 = last;
+        copy->f3F0 = head;
+        old = slot->f0;
+        slot->f0 = block;
         if (old == 0u) {
             return last;
         }
-        const u32 table = word(game, old);
+        const Ptr<Object_08B9C078_table> table = old->f0;
         low_word_before(game, table);
-        method = word(game, table + 4u);
+        method = table->f4;
     }
     return call_address(game, method, {old}).v0;
 }

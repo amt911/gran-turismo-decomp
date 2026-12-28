@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0894.hpp"
@@ -37,58 +38,58 @@ u32 virtual_call(Game &game, u32 object, u32 slot, u32 second, u32 third) {
 // 0x08B6441C / 0x08B64494); +0x50 gets its virtual +0xC then +4 (and +0x24 .. +0x30 cleared); the blocks at +0x10, +0xC, +0x20 are
 // freed (0x08B61FC0), the array of 0x430-byte objects at +8 destroyed from the end (virtual +0) and freed, then +0x4C, and the array of
 // 0x14-byte records at +0x60 (0x0892C0B8 each) freed, with +0x14 cleared.
-GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> a0)) {
     u32 answer = 0u;
-    const u32 self = a0;  // s2
+    const Ptr<Object_088A322C> self = a0;  // s2
     Frame frame(game, 0x20u);
-    u32 current = word(game, self + 0x54u);  // a0
-    put(game, self + 0x1Cu, 0u);
+    u32 current = self->f54;  // a0
+    self->f1C = 0u;
     if (current != 0u) {
         func_0894CE2C(game, current);
-        current = word(game, self + 0x54u);
+        current = self->f54;
         if (current != 0u) virtual_call(game, current, 4u);
-        put(game, self + 0x54u, 0u);
+        self->f54 = 0u;
     }
-    current = word(game, self + 0x3Cu);
+    current = self->f3C;
     if (current != 0u) {
         virtual_call(game, current, 4u);
-        put(game, self + 0x3Cu, 0u);
+        self->f3C = 0u;
     }
-    current = word(game, self + 0x44u);
+    current = self->f44;
     if (current != 0u) {
         virtual_call(game, current, 4u);
-        put(game, self + 0x44u, 0u);
-        put8(game, self + 0x40u, 0u);
+        self->f44 = 0u;
+        self->f40 = 0u;
     }
-    u32 other = word(game, self + 0x58u);  // a1
+    u32 other = self->f58;  // a1
     if (other != 0u) {
-        const u32 shared = 0x08D75F20u;  // s3
-        const u32 guard = 0x08D75F18u;   // s1
-        current = word(game, self + 0x5Cu);
+        const Ptr<u32> shared = 0x08D75F20u;  // s3
+        const Ptr<s8> guard = 0x08D75F18u;   // s1
+        current = self->f5C;
         if (current != 0u) {
             virtual_call(game, current, 0u);
-            put(game, self + 0x5Cu, 0u);
-            put(game, self + 0x58u, 0u);
+            self->f5C = 0u;
+            self->f58 = 0u;
         }
-        put(game, self + 0x58u, 0u);
-        answer = static_cast<u32>(s8_at(game, guard));
+        self->f58 = 0u;
+        answer = static_cast<u32>(*guard);
         if (answer != 0u) {
         } else if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            put(game, shared, 0x08CC28B0u);
-            func_08B64494(game, guard);
+            *shared = 0x08CC28B0u;
+            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
-        put(game, self + 0x5Cu, shared);
+        self->f5C = shared;
     }
-    current = word(game, self + 0x50u);
+    current = self->f50;
     if (current != 0u) {
         virtual_call(game, current, 0xCu);
-        current = word(game, self + 0x50u);
+        current = self->f50;
         if (current != 0u) virtual_call(game, current, 4u);
-        put(game, self + 0x50u, 0u);
-        put(game, self + 0x24u, 0u);
-        put(game, self + 0x28u, 0u);
-        put(game, self + 0x2Cu, 0u);
-        put(game, self + 0x30u, 0u);
+        self->f50 = 0u;
+        self->f24 = 0u;
+        self->f28 = 0u;
+        self->f2C = 0u;
+        self->f30 = 0u;
     }
     for (const u32 offset : {0x10u, 0xCu, 0x20u}) {
         current = word(game, self + offset);
@@ -97,46 +98,46 @@ GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, u32 a0)) {
             put(game, self + offset, 0u);
         }
     }
-    u32 array = word(game, self + 8u);  // a1
+    u32 array = self->f8;  // a1
     if (array != 0u) {
         const u32 count = word(game, array - 4u);
         u32 end = array + count * 0x430u;  // s0
-        u32 last = end - 0x430u;           // v1
+        Ptr<Object_088A322C_array> last = end - 0x430u;           // v1
         if (array != end) {
             u32 cursor = last;  // s1
             for (;;) {
-                const u32 vtable = word(game, cursor);
+                const Ptr<Object_088A322C_vtable> vtable = Ptr<Object_088A322C_array>(cursor)->f0;
                 end = last;
-                const u32 function = word(game, vtable);
+                const u32 function = vtable->f0;
                 cursor -= 0x430u;
                 call_address(game, function, {last});
-                const u32 start = word(game, self + 8u);
+                const Ptr<Object_088A322C_array> start = self->f8;
                 last = end - 0x430u;
                 if (end == start) break;
             }
         }
         func_08B61FC0(game, end - 0x10u);
-        put(game, self + 8u, 0u);
+        self->f8 = 0u;
     }
-    current = word(game, self + 0x4Cu);
+    current = self->f4C;
     if (current != 0u) {
         func_08B61FC0(game, current);
-        put(game, self + 0x4Cu, 0u);
+        self->f4C = 0u;
     }
-    array = word(game, self + 0x60u);  // a1
+    array = self->f60;  // a1
     if (array != 0u) {
         const u32 count = word(game, array - 4u);
         u32 end = array + count * 0x14u;  // s0
         if (array != end) {
             do {
                 end -= 0x14u;
-                func_0892C0B8(game, end);
-            } while (end != word(game, self + 0x60u));
+                func_0892C0B8(game, address_of(Ptr<Object_088A322C_array_v2>(end)->f0));
+            } while (end != self->f60);
         }
         func_08B61FC0(game, end - 4u);
-        put(game, self + 0x60u, 0u);
+        self->f60 = 0u;
     }
-    put(game, self + 0x14u, 0u);
+    self->f14 = 0u;
 }
 
 } // namespace gt::game

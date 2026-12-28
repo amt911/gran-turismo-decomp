@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0880CD18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0881.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08A0.hpp"
@@ -82,7 +84,7 @@ GT_FUNCTION(0x0880CF40u, MSceneFace_loadCommandFile, Word, (Game &game, u32 out,
 
 // (self, index): for index below 10, unless the first widget of the index's triple answers its method +0x1A4, turns on its two
 // widgets through method +0x1A8 (argument 1), passing each to 0x08A0F0CC afterwards.
-GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> self, u32 index)) {
     u32 last_widget;
     {
         Frame frame(game, 0x10u);
@@ -90,45 +92,45 @@ GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, u32 self, u32 index))
             return;
         }
         const u32 triple = signed_of(index) < 0 ? 0u : index * 3u;
-        const u32 first_slot = self + 0x180u + (triple + 5u) * 4u;
-        const u32 widget = word(game, first_slot);
+        const Ptr<Object_0880DBCC_first_slot> first_slot = address_of(self->f180[triple + 5u]);
+        const Ptr<Object_089D83F4> widget = first_slot->f0;
         if (call_virtual(game, widget, 0x1A4u, {widget, index}).v0 != 0u) return;
-        const u32 shown = word(game, first_slot);
+        const Ptr<Object_089D83F4> shown = first_slot->f0;
         call_virtual(game, shown, 0x1A8u, {shown, 1u});
-        func_08A0F0CC(game, word(game, first_slot));
-        const u32 second_slot = self + 0x180u + (triple + 6u) * 4u;
-        const u32 second = word(game, second_slot);
+        func_08A0F0CC(game, first_slot->f0);
+        const Ptr<Object_0880DBCC_first_slot> second_slot = address_of(self->f180[triple + 6u]);
+        const Ptr<Object_089D83F4> second = second_slot->f0;
         call_virtual(game, second, 0x1A8u, {second, 1u});
-        last_widget = word(game, second_slot);
+        last_widget = second_slot->f0;
     }
     func_08A0F0CC(game, last_widget);
 }
 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,
 // otherwise it stores it in `out` as a float object.
-GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 count, u32 args)) {
+GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880F470_3> args)) {
     Frame frame(game, 0x20u);
     if (count > 0) {
         const u32 object_holder = frame.at(8u);
         func_0880F0C0(game, object_holder, a1);
-        const u32 object = word(game, object_holder);
+        const Ptr<Object_0880F470_object> object = word(game, object_holder);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 value = word(game, args);
-        const u32 member = word(game, object + 0xE8u);
+        const Ptr<Object_0880F470_value> value = args->f0;
+        const Ptr<Object_0880F470_member> member = object->fE8;
         if (value == 0u) gt_core_null_object_check(game);
-        const u32 to_float = word(game, word(game, value) + 0x54u);
+        const u32 to_float = value->f0->f54;
         low_word_before(game, to_float);
         const float number = call_pointer(game, to_float, {value}).f0;
-        put_float(game, member + 0x2D4u, number);
+        member->f2D4 = number;
         return gt_core_holder_destroy(game, object_holder);
     }
     const u32 object_holder = frame.at(0u);
     func_0880F0C0(game, object_holder, a1);
-    const u32 object = word(game, object_holder);
+    const Ptr<Object_0880F470_object_v2> object = word(game, object_holder);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 member = word(game, object + 0xE8u);
+    const Ptr<Object_0880F470_member_v2> member = object->fE8;
     const u32 result = frame.at(4u);
-    adhoc_new_float_object(game, result, float_at(game, member + 0x2D4u));
+    adhoc_new_float_object(game, result, member->f2D4);
     const u32 made = word(game, result);
     if (out != result) gt_core_holder_reset(game, out, made);
     gt_core_holder_destroy(game, result);
@@ -137,16 +139,16 @@ GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 
 
 // (source, destination): unrolls a ring of 100 records of 0x94 bytes (first index at +0xC, count at +0x10) into a flat list
 // behind the two header words; the destination may be unaligned. Returns the end of the 100-record area.
-GT_FUNCTION(0x08817B10u, func_08817B10, Void, (Game &game, u32 source, u32 destination)) {
-    put_unaligned(game, destination, word(game, source));
-    const u32 count = word(game, source + 0x10u);
+GT_FUNCTION(0x08817B10u, func_08817B10, Void, (Game &game, Ptr<Object_08817B10> source, u32 destination)) {
+    put_unaligned(game, destination, source->f0);
+    const u32 count = source->f10;
     put_unaligned(game, destination + 4u, count);
     u32 output = destination + 8u;
     for (s32 i = 0; i != 100; ++i, output += 0x94u) {
         if (i >= signed_of(count)) continue;
-        u32 index = static_cast<u32>(i) + word(game, source + 0xCu);
+        u32 index = static_cast<u32>(i) + source->fC;
         if (index >= 100u) index -= 100u;
-        const u32 record = source + 0x14u + index * 0x94u;
+        const Ptr<Object_08817B10_record> record = source + 0x14u + index * 0x94u;
         // Four words are read before the four are written.
         for (u32 offset = 0u; offset < 0x90u; offset += 0x10u) {
             const u32 first = word(game, record + offset);
@@ -158,7 +160,7 @@ GT_FUNCTION(0x08817B10u, func_08817B10, Void, (Game &game, u32 source, u32 desti
             put_unaligned(game, output + offset + 8u, third);
             put_unaligned(game, output + offset + 0xCu, fourth);
         }
-        put_unaligned(game, output + 0x90u, word(game, record + 0x90u));
+        put_unaligned(game, output + 0x90u, record->f90);
     }
 }
 

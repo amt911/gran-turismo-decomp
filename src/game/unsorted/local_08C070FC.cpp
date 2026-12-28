@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08BF.hpp"
@@ -80,13 +81,13 @@ void vector_assign(Game &game, u32 self, u32 other) {
 } // namespace
 
 // Assigns a vector of 16-byte elements from `other` into `self`.
-GT_FUNCTION(0x08C070FCu, func_08C070FC, Void, (Game &game, u32 self, u32 other)) {
-    vector_assign<16u, func_08C0672C, func_08C06684, func_08C06560, true>(game, self, other);
+GT_FUNCTION(0x08C070FCu, func_08C070FC, Void, (Game &game, Ptr<Object_08808608> self, u32 other)) {
+    vector_assign<16u, func_08C0672C, func_08C06684, with_words<func_08C06560>, true>(game, self, other);
 }
 
 // Assigns a vector of 8-byte elements from `other` into `self`.
 GT_FUNCTION(0x08C07E24u, func_08C07E24, Void, (Game &game, u32 self, u32 other)) {
-    vector_assign<8u, func_08C066F4, func_08BF0BF0, func_08BF1070, false>(game, self, other);
+    vector_assign<8u, with_words<func_08C066F4>, func_08BF0BF0, with_words<func_08BF1070>, false>(game, self, other);
 }
 
 } // namespace gt::game

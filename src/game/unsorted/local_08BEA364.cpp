@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/functions/08C0.hpp"
@@ -88,15 +89,15 @@ GT_FUNCTION(0x08C04C00u, func_08C04C00, Void, (Game &game, u32 a0, u32 a1, u32 s
     pair_call_b(game, a0, a1, second, third, 0x08C8D1E8u, 0x08C04AE0u);
 }
 
-GT_FUNCTION(0x08C4176Cu, func_08C4176C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4176Cu, func_08C4176C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C4183Cu, func_08C4183C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C4183Cu, func_08C4183C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C45D0Cu, func_08C45D0C, Void, (Game &game, u32 limits, u32 p)) {
+GT_FUNCTION(0x08C45D0Cu, func_08C45D0C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08AFD45C> p)) {
     clamp_step_void(game, limits, p);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B6300C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -12,35 +13,35 @@ using namespace structured;
 
 // __pbase_type_info::__do_catch-like: a0 = this type, a1 = the thrown type, a2 = the thrown object pointer (in/out). Dereferences the
 // pointer when the thrown type answers slot 8, asks this type through slot 0x10, and on success stores the adjusted pointer; returns 1 or 0.
-GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_type, u32 object_slot)) {
+GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_type, Ptr<Object_08B639D8_2> object_slot)) {
     Frame frame(game, 0x20u);
     const u32 local = frame.at(0u);
-    const u32 value = word(game, object_slot);
+    const u32 value = object_slot->f0;
     put(game, local, value);
     if (call_virtual(game, thrown_type, 8u, {thrown_type, value, object_slot}).v0 != 0u) put(game, local, word(game, word(game, local)));
     if (call_virtual(game, self, 0x10u, {self, thrown_type, local, 1u}).v0 == 0u) {
         return 0u;
     }
-    put(game, object_slot, word(game, local));
+    object_slot->f0 = word(game, local);
     return 1u;
 }
 
 // One-time initialisation guarded by the byte at 0x08D721C4 (+1 counts the threads that entered): the first one runs 0x08B641D0, the others
 // wait for the flag. Then tail-calls 0x08C7AAC8(handle at 0x08D721B8, 1, 0). No arguments.
 GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
-    constexpr u32 flag = 0x08D721C4u;
+    constexpr Ptr<Object_08B64260_flag> flag = 0x08D721C4u;
     {
         Frame frame(game, 0x10u);
-        if (s8_at(game, flag) == 0) {
+        if (flag->f0 == 0) {
             const u32 caller = call_address(game, 0x08C7A888u, {}).v0;
-            const s32 entered = static_cast<s8>(u8_at(game, flag + 1u) + 1u);
-            put8(game, flag + 1u, static_cast<u32>(entered));
+            const s32 entered = static_cast<s8>(flag->f1 + 1u);
+            flag->f1 = static_cast<u32>(entered);
             call_address(game, 0x08C7A8A8u, {caller});
             if (entered == 1) {
                 func_08B641D0(game);
-                put8(game, flag, static_cast<u32>(entered));
+                flag->f0 = static_cast<u32>(entered);
             } else {
-                while (s8_at(game, flag) == 0) {
+                while (flag->f0 == 0) {
                     call_address(game, 0x08C7A988u, {100u});
                 }
             }
@@ -75,7 +76,8 @@ GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 
     const s32 mode = s32_at(game, 0x08C96698u);
     if (mode != -1 && func_08B6E4FC(game, first, second) == 0u) {
         const u64 next = func_08B6E268(game, first, second);
-        const u32 limit_low = word(game, 0x08CB65D8u), limit_high = word(game, 0x08CB65DCu);
+        const u32 limit_low = word(game, 0x08CB65D8u);
+        const u32 limit_high = word(game, 0x08CB65DCu);
         const u32 compared = func_08B71A90(game, static_cast<u32>(next), static_cast<u32>(next >> 32), limit_low, limit_high);
         if (signed_of(compared) > 0) {
             put(game, frame.at(0u), 1u);
@@ -88,12 +90,12 @@ GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 
             put(game, frame.at(0x18u), 0u);
             put(game, frame.at(0x1Cu), 0u);
             if (mode == 2 || func_08B6E524(game) == 0u) {
-                const u32 error_slot = func_08B77D40(game);
-                put(game, error_slot, 0x21u);
+                const Ptr<u32> error_slot = func_08B77D40(game);
+                *error_slot = 0x21u;
             }
             if (word(game, frame.at(0x20u)) != 0u) {
-                const u32 error_slot = func_08B77D40(game);
-                put(game, error_slot, word(game, frame.at(0x20u)));
+                const Ptr<u32> error_slot = func_08B77D40(game);
+                *error_slot = word(game, frame.at(0x20u));
             }
             low = word(game, frame.at(0x18u));
             high = word(game, frame.at(0x1Cu));

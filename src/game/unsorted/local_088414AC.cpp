@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0884.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0893.hpp"
@@ -37,10 +38,10 @@ void release_wide_string(Game &game, u32 data, u32 empty_cell, u32 flag_slot, u3
 // (0x08B60804 then 0x08B8542C, the empty cell 0x08D74FD0). After the loop the vector is resized to the number
 // appended (0x08B85798 / 0x08B85F30 through the spare at frame+4) and the copy at frame+0x14 gets `out` (or is
 // released). v0 is the last call's answer.
-GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 out, s32 count, u32 holder)) {
+GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 out, s32 count, Ptr<Object_088414AC_2> holder)) {
     Frame frame(game, 0x90u);
     if (count <= 0) return;
-    u32 object = word(game, holder);
+    u32 object = holder->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     call_virtual(game, object, 0x0Cu, {frame.at(0x10u), object});
     const u32 list = frame.at(0x14u);
@@ -60,14 +61,14 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
             }
             const u64 key = func_08930170(game, name);
             adhoc_new_long_object(game, key_string, name, static_cast<u32>(key), static_cast<u32>(key >> 32));
-            const u32 mapped = func_0883B7F8(game, 1u, key_string);
+            const Ptr<u8> mapped = func_0883B7F8(game, 1u, key_string);
             const u32 found = gt_libc_strcmp(game, word(game, frame.at(0x10u)), mapped);
             object = word(game, frame.at(0x14u));
             if (found == 0u) {
                 if (object == 0u) (void)gt_core_null_object_check(game);
                 func_08B85EB8(game, frame.at(8u), name, frame.at(2u));
                 func_08A6D2D4(game, element, frame.at(8u));
-                const u32 destination = word(game, object + 0x14u) + used * 4u;
+                const u32 destination = Ptr<Object_088414AC_object>(object)->f14 + used * 4u;
                 if (destination != element) (void)gt_core_holder_reset(game, destination, word(game, frame.at(0xCu)));
                 gt_core_holder_destroy(game, element);
                 release_wide_string(game, word(game, frame.at(8u)), 0x08D74FD0u, frame.at(1u), 0x08B8542Cu);
@@ -80,14 +81,14 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
     object = word(game, frame.at(0x14u));
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 spare = frame.at(4u);
-    const u32 vector = object + 0x14u;
+    const Ptr<Object_088414AC_vector> vector = address_of(Ptr<Object_088414AC_object_v2>(object)->f14);
     func_08A76AA0(game, spare);
-    const u32 size = static_cast<u32>(signed_of(word(game, vector + 4u) - word(game, object + 0x14u)) >> 2);
-    const u32 first = word(game, object + 0x14u);
+    const u32 size = static_cast<u32>(signed_of(vector->f4 - Ptr<Object_088414AC_object_v2>(object)->f14.f0) >> 2);
+    const u32 first = Ptr<Object_088414AC_object_v2>(object)->f14.f0;
     if (used < size) {
-        func_08B85798(game, vector, first + (used << 2), word(game, object + 0x18u));
+        func_08B85798(game, pointer_cast<Object_089E8408_current>(vector), first + (used << 2), Ptr<Object_088414AC_object_v2>(object)->f14.f4);
     } else {
-        func_08B85F30(game, vector, word(game, object + 0x18u), used - size, spare);
+        func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.f4, used - size, spare);
     }
     gt_core_holder_destroy(game, spare);
     if (out != list) (void)gt_core_holder_reset(game, out, word(game, frame.at(0x14u)));

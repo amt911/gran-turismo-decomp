@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AB9E18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -40,15 +41,15 @@ GT_FUNCTION(0x08ABA750u, func_08ABA750, Word, (Game &game)) {
 }
 
 // holder: if *holder is an object, tail-calls its vtable slot +0x34 with the object; otherwise returns 0.
-GT_FUNCTION(0x08ABB550u, func_08ABB550, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08ABB550u, func_08ABB550, Word, (Game &game, Ptr<Object_08ABB550> holder)) {
     if (holder == 0u) {
         return 0u;
     }
-    const u32 object = word(game, holder);
+    const Ptr<Object_08ABB550_object> object = holder->f0;
     if (object == 0u) {
         return 0u;
     }
-    const u32 vtable = word(game, object);
+    const u32 vtable = object->f0;
     return call_table(game, vtable, 0x34u, {object}).v0;
 }
 
@@ -58,22 +59,22 @@ GT_FUNCTION(0x08ABB5E4u, func_08ABB5E4, Void, (Game &game)) {
 }
 
 // holder: if *holder is an object, tail-calls its vtable slot +0x44 with (object, holder); otherwise returns untouched.
-GT_FUNCTION(0x08ABB678u, func_08ABB678, Void, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08ABB678u, func_08ABB678, Void, (Game &game, Ptr<Object_08ABB678> holder)) {
     if (holder == 0u) return;
-    const u32 object = word(game, holder);
+    const Ptr<Object_08ABB678_object> object = holder->f0;
     if (object == 0u) return;
-    const u32 vtable = word(game, object);
-    call_address(game, word(game, vtable + 0x44u), {object, holder});
+    const Ptr<Object_08ABB678_vtable> vtable = object->f0;
+    call_address(game, vtable->f44, {object, holder});
 }
 
 // (holder, value): if *holder is an object, tail-calls its vtable slot +0x78 with (object, holder, value & 0xFF); otherwise returns untouched.
-GT_FUNCTION(0x08ABBEF8u, func_08ABBEF8, Void, (Game &game, u32 holder, u32 a1)) {
+GT_FUNCTION(0x08ABBEF8u, func_08ABBEF8, Void, (Game &game, Ptr<Object_08ABBEF8> holder, u32 a1)) {
     const u32 value = a1 & 0xFFu;
     if (holder == 0u) return;
-    const u32 object = word(game, holder);
+    const Ptr<Object_08ABBEF8_object> object = holder->f0;
     if (object == 0u) return;
-    const u32 vtable = word(game, object);
-    call_address(game, word(game, vtable + 0x78u), {object, holder, value});
+    const Ptr<Object_08ABBEF8_vtable> vtable = object->f0;
+    call_address(game, vtable->f78, {object, holder, value});
 }
 
 } // namespace gt::game

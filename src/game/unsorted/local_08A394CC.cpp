@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -31,26 +32,26 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 
 // With a positive flag (a2) stores the number the source object (*a3) reports through virtual +0x54 in the float at +0x1C
 // of the current object; otherwise makes a new float object from that field and puts it in the holder a0.
-GT_FUNCTION(0x08A394CCu, func_08A394CC, Void, (Game &game, u32 out, u32 holder_source, u32 flag, u32 source)) {
+GT_FUNCTION(0x08A394CCu, func_08A394CC, Void, (Game &game, u32 out, u32 holder_source, u32 flag, Ptr<Object_08A394CC_3> source)) {
     const s32 set = signed_of(flag);
     Frame frame(game, 0x20u);
     if (set > 0) {
         const u32 holder = frame.at(8u);
         func_08A391F0(game, holder, holder_source);
-        const u32 object = word(game, holder);
+        const Ptr<Object_08A394CC_object> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 node = word(game, source);
+        const Ptr<Object_08A394CC_node> node = source->f0;
         if (node == 0u) gt_core_null_object_check(game);
-        const u32 getter = word(game, word(game, node) + 0x54u);
-        put_float(game, object + 0x1Cu, call_pointer(game, getter, {node}).f0);
+        const u32 getter = node->f0->f54;
+        object->f1C = call_pointer(game, getter, {node}).f0;
         gt_core_holder_destroy(game, holder);
     } else {
         const u32 holder = frame.at(0u);
         const u32 result = frame.at(4u);
         func_08A391F0(game, holder, holder_source);
-        const u32 object = word(game, holder);
+        const Ptr<Object_08A394CC_object_v2> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        adhoc_new_float_object(game, result, float_at(game, object + 0x1Cu));
+        adhoc_new_float_object(game, result, object->f1C);
         const u32 formatted = word(game, result);
         if (out != result) gt_core_holder_reset(game, out, formatted);
         gt_core_holder_destroy(game, result);
@@ -71,7 +72,7 @@ GT_FUNCTION(0x08B34430u, func_08B34430, DoubleWord, (Game &game)) {
 // func_08B498AC(f12 = angle, s_out, c_out): sine and cosine of the angle by a polynomial (coefficients at 0x08CB69B0) on
 // the VFPU, the angle first reduced against pi/2, pi, 1/pi and 2pi (vcst). One VFPU instruction a line, prefixes
 // (vpfxt) included, as the asm runs them; S000 is stored to s_out and S001 to c_out.
-GT_FUNCTION(0x08B498ACu, func_08B498AC, Word, (Game &game, u32 sin_out, u32 cos_out, float angle)) {
+GT_FUNCTION(0x08B498ACu, func_08B498AC, Word, (Game &game, u32 sin_out, Ptr<float> cos_out, float angle)) {
     gt::vfpu::constant(game.ctx, 0x01u, 1u, 8u);
     gt::vfpu::load_half(game.ctx, 0x40u, 0x3800u);
     gt::vfpu::constant(game.ctx, 0x21u, 1u, 9u);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
@@ -51,12 +52,12 @@ void assign_holder(Game &game, u32 holder, u32 source) {
 } // namespace
 
 // Copy-assigns the holder at +0x65C of the object from source.
-GT_FUNCTION(0x088D8F8Cu, func_088D8F8C, Void, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x088D8F8Cu, func_088D8F8C, Void, (Game &game, Ptr<Object_08865F04_2> object, Ptr<Object_088D8F8C_1> source)) {
     assign_holder(game, object + 0x65Cu, source);
 }
 
 // Copy-assigns the holder from source.
-GT_FUNCTION(0x08B9A958u, func_08B9A958, Void, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08B9A958u, func_08B9A958, Void, (Game &game, Ptr<Object_08B9A958> holder, Ptr<Object_088D8F8C_1> source)) {
     assign_holder(game, holder, source);
 }
 

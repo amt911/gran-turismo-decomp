@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B840F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0882.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -52,8 +55,12 @@ using namespace st_08B840F8;
 
 // Forwards to 0x08C7B020(0x08D74100, a0, a1, a2, a3, t0, t1, 0x80420000) when the module at 0x08D740F8 is up, else returns 0x80420100.
 GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 arg0 = a0, arg1 = a1, arg2 = a2, arg3 = a3;
-    const u32 arg4 = a4, arg5 = a5;
+    const u32 arg0 = a0;
+    const u32 arg1 = a1;
+    const u32 arg2 = a2;
+    const u32 arg3 = a3;
+    const u32 arg4 = a4;
+    const u32 arg5 = a5;
     Frame frame(game, 0x10u);
     if (word(game, 0x08D740F8u) == 0u) {
         return 0x80420100u;
@@ -63,7 +70,7 @@ GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a
 
 // Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that
 // sorts before its top, and heap-sorts it.
-GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, u32 first, u32 middle, u32 last)) {
+GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, Ptr<Object_08B8B33C_1> first, Ptr<Object_08B8B4A4_1> middle, Ptr<Object_08B8B4A4_1> last)) {
     Frame frame(game, 0x90u);
     // Exact division by 24 (shift, then the inverse of 3): a span that is no multiple wraps, it does not round.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 3) * 0xAAAAAAABu);
@@ -76,35 +83,39 @@ GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, u32 first, u32 middle
     if (count >= 2) {
         const s32 parent = (count - 2) / 2;
         for (s32 index = parent;; --index) {
-            const u32 record = first + static_cast<u32>(index) * 24u;
-            const u32 high = word(game, record + 4u), low = word(game, record);
+            const Ptr<Object_08B8B33C_1> record = first + static_cast<u32>(index) * 24u;
+            const u32 high = record->f4;
+            const u32 low = record->f0;
             put(game, frame.at(0x24u), high);
             put(game, frame.at(0x20u), low);
             last_capacity = copy_vector_r309(game.rt, game.ctx, frame.at(0x28u), record + 8u, frame.at(5u));
-            func_08B8B7B4(game, first, static_cast<u32>(index), static_cast<u32>(count), frame.at(0x20u));
+            func_08B8B7B4(game, pointer_cast<Object_08B8B630>(first), static_cast<u32>(index), static_cast<u32>(count), frame.at(0x20u));
             drop_vector_r309(game.rt, game.ctx, frame.at(0x28u), frame.at(4u));
             if (index == 0) break;
         }
     }
     // The bounds are read back from their frame slots, as the original does after every call.
-    for (u32 record = word(game, frame.at(0x50u)); record < word(game, frame.at(0x54u)); record += 0x18u) {
-        if (func_08B8A72C(game, word(game, record + 8u), word(game, record + 0xCu), word(game, first + 8u), word(game, first + 0xCu)) == 0u) {
+    for (Ptr<Object_08B8BC08_record> record = word(game, frame.at(0x50u)); record < word(game, frame.at(0x54u)); ++record) {
+        if (func_08B8A72C(game, pointer_cast<u16>(record->f8.f0), record->f8.f4, pointer_cast<u16>(first->f8.f0), first->f8.f4) == 0u) {
             continue;
         }
         // Keep the record, move the top of the heap into its place and sift the kept one in from the top.
-        const u32 high = word(game, record + 4u), low = word(game, record);
+        const u32 high = record->f4;
+        const u32 low = record->f0;
         put(game, frame.at(0x3Cu), high);
         put(game, frame.at(0x38u), low);
         copy_vector_r309(game.rt, game.ctx, frame.at(0x40u), record + 8u, frame.at(3u));
-        const u32 top_low = word(game, first), top_high = word(game, first + 4u);
-        put(game, record, top_low);
-        put(game, record + 4u, top_high);
-        if (record != first) func_08B8AD88(game, record + 8u, first + 8u);
-        const u32 kept_high = word(game, frame.at(0x3Cu)), kept_low = word(game, frame.at(0x38u));
+        const u32 top_low = first->f0;
+        const u32 top_high = first->f4;
+        record->f0 = top_low;
+        record->f4 = top_high;
+        if (record != first) func_08B8AD88(game, address_of(record->f8), address_of(first->f8));
+        const u32 kept_high = word(game, frame.at(0x3Cu));
+        const u32 kept_low = word(game, frame.at(0x38u));
         put(game, frame.at(0xCu), kept_high);
         put(game, frame.at(8u), kept_low);
         last_capacity = copy_vector_r309(game.rt, game.ctx, frame.at(0x10u), frame.at(0x40u), frame.at(2u));
-        func_08B8B7B4(game, first, 0u, static_cast<u32>(count), frame.at(8u));
+        func_08B8B7B4(game, pointer_cast<Object_08B8B630>(first), 0u, static_cast<u32>(count), frame.at(8u));
         drop_vector_r309(game.rt, game.ctx, frame.at(0x10u), frame.at(1u));
         drop_vector_r309(game.rt, game.ctx, frame.at(0x40u), frame.at(0u));
     }

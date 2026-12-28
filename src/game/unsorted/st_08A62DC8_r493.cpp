@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A62DC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A8.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/game/typed.hpp"
@@ -12,14 +13,14 @@ using namespace structured;
 
 // With a2 == 1: 0x08A82F70 fills the frame slot with a handle; the object *a3 gets its vtable +0x40 method called and
 // 0x08A82C24(handle, -, its 64-bit result) follows; the slot is released. Otherwise v0 = 1.
-GT_FUNCTION(0x08A82FB0u, func_08A82FB0, Word, (Game &game, u32, u32 a1, u32 mode, u32 cell)) {
+GT_FUNCTION(0x08A82FB0u, func_08A82FB0, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A82FB0_3> cell)) {
     Frame frame(game, 0x20u);
     const u32 scratch = frame.at(0u);
     if (mode == 1u) {
         func_08A82F70(game, scratch, a1);
-        const u32 handle = word(game, scratch);
+        const Ptr<Object_08A82C24> handle = word(game, scratch);
         if (handle == 0u) gt_core_null_object_check(game);
-        const u32 object = word(game, cell);
+        const u32 object = cell->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const GuestResult both = call_virtual(game, object, 0x40u, {object});
         const u32 low = both.v0;

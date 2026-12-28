@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0890703C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0890.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -65,12 +66,12 @@ using namespace st_0890703C;
 
 // Finds the first 0x40-byte entry of the table (count +0x10, entries +0x14) for which 0x08909348(entry, key) is not
 // negative. Returns the entry (or 0) in v0 and that float (or -1) in v1 and f0.
-GT_FUNCTION(0x08909468u, func_08909468, DoubleWord, (Game &game, u32 table, u32 key)) {
+GT_FUNCTION(0x08909468u, func_08909468, DoubleWord, (Game &game, Ptr<Object_08909468> table, Ptr<Vector3> key)) {
     Frame frame(game, 0x40u);
-    u32 found = 0u;
+    Ptr<Object_08908F70> found = 0u;
     float score = -1.0f;
-    for (s32 index = 0; index < s32_at(game, table + 0x10u); ++index) {
-        const u32 entry = word(game, table + 0x14u) + static_cast<u32>(index) * 0x40u;
+    for (s32 index = 0; index < signed_of(table->f10); ++index) {
+        const Ptr<Object_08908F70> entry = table->f14 + static_cast<u32>(index) * 0x40u;
         const float result = func_08909348(game, entry, key);
         if (0.0f <= result) {
             found = entry;

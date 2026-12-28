@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088D0B0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/088C.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B0.hpp"
@@ -41,21 +45,21 @@ using namespace st_088D0B0C;
 
 // (holder, f12 = scale): asks 0x088DB5C4(word(holder)); when that is zero returns f0 = scale, otherwise asks again and
 // tail-calls 0x088FB0C8(answer, scale), with the answer still in v0.
-GT_FUNCTION(0x088D2BC8u, func_088D2BC8, Float, (Game &game, u32 holder, float scale)) {
+GT_FUNCTION(0x088D2BC8u, func_088D2BC8, Float, (Game &game, Ptr<Object_088C9544_1> holder, float scale)) {
     Frame frame(game, 0x20u);
-    if (func_088DB5C4(game, word(game, holder)) == 0u) {
+    if (func_088DB5C4(game, holder->f0) == 0u) {
         return scale;
     }
-    const u32 answer = func_088DB5C4(game, word(game, holder));
+    const u32 answer = func_088DB5C4(game, holder->f0);
     frame.close();
     return func_088FB0C8(game, answer, scale);
 }
 
 // (self, value): lets the object at self->vtable[0x14C] answer virtual slot 0x2C(self, value); when that answer is
 // non-null its virtual slot 0x18(answer, value) is the result, otherwise 0.
-GT_FUNCTION(0x088D2C30u, func_088D2C30, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x088D2C30u, func_088D2C30, Word, (Game &game, Ptr<Object_088C9544_1> self, u32 value)) {
     Frame frame(game, 0x10u);
-    const u32 helper = word(game, word(game, self) + 0x14Cu);
+    const Ptr<Object_08865F04_2> helper = word(game, self->f0 + 0x14Cu);
     const u32 answer = call_virtual(game, helper, 0x2Cu, {helper, value}).v0;
     u32 result = 0u;
     if (answer != 0u) result = call_virtual(game, answer, 0x18u, {answer, value}).v0;
@@ -64,12 +68,12 @@ GT_FUNCTION(0x088D2C30u, func_088D2C30, Word, (Game &game, u32 self, u32 value))
 
 // (self, value, f12 = scale): f0 = 0 when 0x088DB5C4(word(self)) is zero; otherwise 0x088FAC80(&pair, second answer, value)
 // with the scale, and f0 is the pair's word +4 clamped at zero from below.
-GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, u32 self, u32 value, float scale)) {
+GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, Ptr<Object_088D2C8C> self, u32 value, float scale)) {
     Frame frame(game, 0x30u);
-    if (func_088DB5C4(game, word(game, self)) == 0u) {
+    if (func_088DB5C4(game, self->f0) == 0u) {
         return 0.0f;
     }
-    const u32 second = func_088DB5C4(game, word(game, self));
+    const Ptr<Object_08898918_1> second = func_088DB5C4(game, self->f0);
     func_088FAC80(game, frame.at(0u), second, value, scale);
     const float raw = float_at(game, frame.at(4u));
     return raw < 0.0f ? 0.0f : raw;
@@ -77,19 +81,19 @@ GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, u32 self, u32 value,
 
 // (self): calls 0x08B09298(self + slot * 40) for slot = s8(self + 0x79) (wrapping to 0 and clearing it when it is 3 or
 // more), then advances byte +0x79 and, while byte +0x78 is below 3, byte +0x78; v0 = the new +0x79.
-GT_FUNCTION(0x088D45D8u, func_088D45D8, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x088D45D8u, func_088D45D8, Void, (Game &game, Ptr<Object_088D45D8> self, Ptr<Object_088D45D8_1> a1)) {
     Frame frame(game, 0x10u);
-    const s32 pick = s8_at(game, self + 0x79u);
+    const s32 pick = s8(self->f79);
     u32 index = static_cast<u32>(pick);
     if (pick >= 3) {
-        put8(game, self + 0x79u, 0u);
+        self->f79 = 0u;
         index = 0u;
     }
     func_08B09298(game, self + index * 40u, a1);
-    const s32 count = s8_at(game, self + 0x78u);
-    const u32 next = u8_at(game, self + 0x79u) + 1u;
-    put8(game, self + 0x79u, next);
-    if (count < 3) put8(game, self + 0x78u, static_cast<u32>(count + 1));
+    const s32 count = self->f78;
+    const u32 next = self->f79 + 1u;
+    self->f79 = next;
+    if (count < 3) self->f78 = static_cast<u32>(count + 1);
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089C1E34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A5.hpp"
@@ -15,17 +17,17 @@ using namespace structured;
 // Destructor: stores the vtable 0x08CCD338, releases the member at this+0x240 through its first virtual unless it is the
 // inline object at this+0x4D0, destroys this+0x208, calls 0x08978B04(this), then tail-calls
 // 0x08A5BC54(this, 0x4D0, 4).
-GT_FUNCTION(0x089C6AB4u, func_089C6AB4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089C6AB4u, func_089C6AB4, Void, (Game &game, Ptr<Object_089771F4> self)) {
     const u32 inline_member = self + 0x4D0u;
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CCD338u);
-        const u32 member = self + 0x240u;
+        self->f0 = 0x08CCD338u;
+        const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != inline_member) {
             call_virtual(game, member, 0u, {member});
         }
-        func_08B22AF0(game, self + 0x208u);
-        func_08978B04(game, self);
+        func_08B22AF0(game, address_of(self->f208));
+        func_08978B04(game, pointer_cast<Object_08977674>(self));
     }
     func_08A5BC54(game, self);
 }

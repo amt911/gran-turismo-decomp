@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08A5.hpp"
@@ -80,22 +81,22 @@ GT_FUNCTION(0x0890B158u, func_0890B158, Void, (Game &game, u32 self)) {
 }
 
 // 0x08A5F4C0: copy the word at +0x14 of a1 to a0; v0 = a0.
-GT_FUNCTION(0x08A5F4C0u, func_08A5F4C0, Word, (Game &game, u32 dst, u32 src)) {
+GT_FUNCTION(0x08A5F4C0u, func_08A5F4C0, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::Word);
 }
 
 // 0x08A72E00: copy the halfword at +0x14 of a1 to a0; v0 = a0.
-GT_FUNCTION(0x08A72E00u, func_08A72E00, Word, (Game &game, u32 dst, u32 src)) {
+GT_FUNCTION(0x08A72E00u, func_08A72E00, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::Half);
 }
 
 // 0x08A97484: copy the byte at +0x14 of a1 to a0 (a0 != a1 after 0x08A781D4); v0 = a0.
-GT_FUNCTION(0x08A97484u, func_08A97484, Word, (Game &game, u32 dst, u32 src)) {
+GT_FUNCTION(0x08A97484u, func_08A97484, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::UnsignedByte);
 }
 
 // 0x08AAFCC0: copy the halfword at +0x14 of a1 to a0; v0 = a0.
-GT_FUNCTION(0x08AAFCC0u, func_08AAFCC0, Word, (Game &game, u32 dst, u32 src)) {
+GT_FUNCTION(0x08AAFCC0u, func_08AAFCC0, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::Half);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -31,41 +32,41 @@ u32 hand_over_018(Game &game, u32 output, u32 holder) {
 
 // (output, key, count, object_pointer): with count > 0 stores the object's virtual +0x3C result in byte +0x162 of the
 // key's selected block; otherwise gives `output` an integer object holding that byte.
-GT_FUNCTION(0x08853DF8u, func_08853DF8, Word, (Game &game, u32 output, u32 key, u32 count_arg, u32 object_pointer)) {
+GT_FUNCTION(0x08853DF8u, func_08853DF8, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853DF8_3> object_pointer)) {
     const s32 count = signed_of(count_arg);
     Frame frame(game, 0x20u);
     if (count > 0) {
         const u32 entry = looked_up_018(game, frame.at(8u), key);
-        const u32 block = CarParameter_selected_block_address(game, entry);
-        const u32 source = word(game, object_pointer);
+        const Ptr<Object_08853DF8_block> block = CarParameter_selected_block_address(game, entry);
+        const u32 source = object_pointer->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const GuestResult result = call_virtual(game, source, 0x3Cu, {source});
-        put8(game, block + 0x162u, result.v0);
+        block->f162 = result.v0;
         return result.v0;
     }
     const u32 entry = looked_up_018(game, frame.at(4u), key);
-    const u32 block = func_088A65E8(game, entry);
-    adhoc_new_integer_object(game, frame.at(0u), u8_at(game, block + 0x162u));
+    const Ptr<Object_08853DF8_block_v2> block = func_088A65E8(game, entry);
+    adhoc_new_integer_object(game, frame.at(0u), block->f162);
     return hand_over_018(game, output, frame.at(0u));
 }
 
 // (output, key, count, object_pointer): with count > 0 stores the object's virtual +0x3C result in byte +0x163 of the
 // key's selected block; otherwise gives `output` an integer object holding that byte.
-GT_FUNCTION(0x08853EFCu, func_08853EFC, Word, (Game &game, u32 output, u32 key, u32 count_arg, u32 object_pointer)) {
+GT_FUNCTION(0x08853EFCu, func_08853EFC, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853EFC_3> object_pointer)) {
     const s32 count = signed_of(count_arg);
     Frame frame(game, 0x20u);
     if (count > 0) {
         const u32 entry = looked_up_018(game, frame.at(8u), key);
-        const u32 block = CarParameter_selected_block_address(game, entry);
-        const u32 source = word(game, object_pointer);
+        const Ptr<Object_08853EFC_block> block = CarParameter_selected_block_address(game, entry);
+        const u32 source = object_pointer->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const GuestResult result = call_virtual(game, source, 0x3Cu, {source});
-        put8(game, block + 0x163u, result.v0);
+        block->f163 = result.v0;
         return result.v0;
     }
     const u32 entry = looked_up_018(game, frame.at(4u), key);
-    const u32 block = func_088A65E8(game, entry);
-    adhoc_new_integer_object(game, frame.at(0u), u8_at(game, block + 0x163u));
+    const Ptr<Object_08853EFC_block_v2> block = func_088A65E8(game, entry);
+    adhoc_new_integer_object(game, frame.at(0u), block->f163);
     return hand_over_018(game, output, frame.at(0u));
 }
 

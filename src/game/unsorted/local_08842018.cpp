@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0884.hpp"
+#include "gt/types/08A7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08A5.hpp"
@@ -38,28 +41,28 @@ GT_FUNCTION(0x08842018u, func_08842018, Word, (Game &game, u32 target, u32 sourc
     Frame frame(game, 0x20u);
     func_088418B4(game, frame.at(4u), source);
     const u32 object = unwrap_707(game, frame.at(4u));
-    const u32 record = func_0888EB9C(game, object);
-    adhoc_new_integer_object(game, frame.at(0u), reverse_bytes_707(word(game, record + 0xE0u)));
+    const Ptr<Object_08842018_record> record = func_0888EB9C(game, object);
+    adhoc_new_integer_object(game, frame.at(0u), reverse_bytes_707(record->fE0));
     return move_to_holder_707(game, target, frame.at(0u));
 }
 
 // (self, -, source): when word(source) is zero, resets the slot self+0x14 with 0 unless source is that slot. Otherwise,
 // if the child at self+0x14 exists and its virtual +0x28 is non-zero, tail-calls the child's virtual +0x64(child, source);
 // else resets the slot with word(source) unless source is that slot.
-GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, u32 self, u32, u32 source)) {
+GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, Ptr<Object_08A74418> self, u32, Ptr<Object_08A74758_2> source)) {
     Frame frame(game, 0x10u);
-    const u32 slot = self + 0x14u;
-    const u32 value = word(game, source);
+    const Ptr<Object_08808608> slot = address_of(self->f14);
+    const u32 value = source->f0;
     if (value == 0u) {
         if (source == slot) return 0u;
         frame.close();
-        return gt_core_holder_reset(game, slot, 0u);
+        return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), 0u);
     }
-    const u32 child = word(game, slot);
+    const Ptr<Object_0881B068> child = slot->f0[0u];
     if (child != 0u) {
         const u32 result = call_virtual(game, child, 0x28u, {child}).v0;
         if (result != 0u) {
-            const u32 receiver = word(game, slot);
+            const Ptr<Object_0881B068> receiver = slot->f0[0u];
             if (receiver == 0u) gt_core_null_object_check(game);
             frame.close();
             return call_slot(game, receiver, 0x64u, {receiver, source}).v0;
@@ -69,7 +72,7 @@ GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, u32 self, u32, u32 so
         return value;
     }
     frame.close();
-    return gt_core_holder_reset(game, slot, word(game, source));
+    return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), source->f0);
 }
 
 // Can any of `count` points (x y z each, at any alignment) be inside the view? 0 when all of them are outside
@@ -80,9 +83,12 @@ GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)
     for (u32 column = 0u; column < 4u; ++column)
         vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + column * 0x10u);
     // One sign bit for each axis: every point so far is outside of that plane.
-    u32 all_below = 0x00808080u, all_above = 0x00808080u;
+    u32 all_below = 0x00808080u;
+    u32 all_above = 0x00808080u;
     do {
-        const u32 x = unaligned_word(game, point), y = unaligned_word(game, point + 4u), z = unaligned_word(game, point + 8u);
+        const u32 x = unaligned_word(game, point);
+        const u32 y = unaligned_word(game, point + 4u);
+        const u32 z = unaligned_word(game, point + 8u);
         vfpu::move_to(game.ctx, x, 0x00u);
         vfpu::move_to(game.ctx, y, 0x20u);
         vfpu::move_to(game.ctx, z, 0x40u);

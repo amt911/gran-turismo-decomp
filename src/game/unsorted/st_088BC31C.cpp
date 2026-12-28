@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088BC31C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088B.hpp"
+#include "gt/types/088C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/0894.hpp"
@@ -36,31 +39,31 @@ using namespace st_088BC31C;
 // +4 inner), `scaling` (+0x1AC) and `term_argument`: blends the 0x0894268C(…, 0 or 2, direction) lookups with the record's
 // blend (halved when the inner +0x578 or table +0x13E2 byte is set), tilts it with 0x08B498AC, and with a positive +0x1AC
 // blends in 0x088BB4B8(direction, scaling, term_argument, f12 = sqrt).
-GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, u32 object, u32 record, u32 holder, u32 scaling, u32 term_argument)) {
+GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, Ptr<Object_088BB664> object, Ptr<Object_088BB664_1> record, Ptr<Object_088BC9A8> holder, Ptr<Object_088BB4B8_1> scaling, u32 term_argument)) {
     Frame frame(game, 0x40u);
-    const u32 inner = word(game, holder + 4u);
-    float weight = float_at(game, record + 0x2Cu);
-    const bool halve = inner != 0u && s8_at(game, inner + 0x578u) != 0;
-    const u32 table_object = word(game, holder);
-    if (s8_at(game, table_object + 0x13E2u) != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
-    const u32 direction = static_cast<u32>(s8_at(game, object + 0x12u));
-    const u32 mode0 = func_0894268C(game, table_object, 0u, direction);
-    const float mode0_head = float_at(game, mode0);
-    const float mode0_element = float_at(game, mode0 + 4u * direction + 8u);
-    const u32 mode2 = func_0894268C(game, word(game, holder), 2u, direction);
-    const float mode2_head = float_at(game, mode2);
-    const float mode2_element = float_at(game, mode2 + 4u * direction + 8u);
+    const Ptr<Object_088BC31C_scale_object> inner = holder->f4;
+    float weight = record->f2C;
+    const bool halve = inner != 0u && inner->f578 != 0;
+    const Ptr<CarRecord> table_object = holder->f0;
+    if (table_object->f13E2 != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
+    const u32 direction = static_cast<u32>(object->f12);
+    const Ptr<float> mode0 = func_0894268C(game, table_object, 0u, direction);
+    const float mode0_head = *mode0;
+    const float mode0_element = mode0[direction + 2u];
+    const Ptr<float> mode2 = func_0894268C(game, holder->f0, 2u, direction);
+    const float mode2_head = *mode2;
+    const float mode2_element = mode2[direction + 2u];
     const float first = psp_mul(mode0_element, mode0_head);
     const float second = psp_mul(mode2_element, mode2_head);
     const float inverse = 1.0f - weight;
     const float blended = psp_mul(weight, first);
     const float other = psp_mul(inverse, second);
-    const u32 table_after = word(game, holder);
-    const float scale = float_at(game, table_after + 0x1350u);
+    const Ptr<CarRecord> table_after = holder->f0;
+    const float scale = table_after->f1350[0u];
     float result = psp_mul(blended, scale) + psp_mul(other, scale);
     if (halve) result = psp_mul(result, float_of(0x3F666666u));
-    const float tilt = float_at(game, object + 0x18u);
-    const float bound = float_at(game, object + 0x20u);
+    const float tilt = object->f18;
+    const float bound = object->f20;
     if (0.0f <= tilt) {
         if (bound < 0.0f) {
             func_08B498AC(game, frame.at(4u), frame.at(0u), bound);
@@ -78,7 +81,7 @@ GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, u32 object, u32 reco
         }
         result = psp_mul(result, -tilt);
     }
-    const float object_scale = float_at(game, scaling + 0x1ACu);
+    const float object_scale = scaling->f1AC;
     if (0.0f < object_scale) {
         const float root = func_08B49D7C(game, result);
         const float term = func_088BB4B8(game, direction, scaling, term_argument, root);
@@ -93,7 +96,7 @@ GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, u32 object, u32 reco
 // calls method +8 of `object` (a0) with it; when the probe hits (byte +0x44) writes zeros to the outputs and answers 0, else
 // writes height, flag, kind and type to a1, t2, t0, t1, the two slopes to a2 and t3, and answers 1.
 GT_FUNCTION(0x088C58F0u, func_088C58F0, Word,
-            (Game &game, u32 object, u32 height_out, u32 slope_out, u32 third_out, u32 kind_out, u32 type_out, u32 flag_out, float x, float y, float z, float angle)) {
+            (Game &game, Ptr<Object_088C5834> object, Ptr<float> height_out, Ptr<float> slope_out, u32 third_out, Ptr<Object_088C58F0_4> kind_out, Ptr<Object_088C58F0_5> type_out, Ptr<Object_088C58F0_6> flag_out, float x, float y, float z, float angle)) {
     Frame frame(game, 0xC0u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{31u, 0x84u}, {30u, 0x80u}, {23u, 0x7Cu}, {22u, 0x78u}, {21u, 0x74u}, {20u, 0x70u},
@@ -118,23 +121,23 @@ GT_FUNCTION(0x088C58F0u, func_088C58F0, Word,
     put(game, word(game, frame.at(0x50u)), 0u);
     put(game, pair, probe_low);
     put(game, frame.at(0x14u), probe_high);
-    put(game, slope_out, 0u);
+    *slope_out = 0.0f;
     if (hit_flag != 0u) {
-        put(game, height_out, 0u);
-        put(game, flag_out, 0u);
-        put(game, kind_out, 0u);
-        put(game, type_out, 0u);
+        *height_out = 0.0f;
+        flag_out->f0 = 0u;
+        kind_out->f0 = 0u;
+        type_out->f0 = 0u;
         return 0u;
     }
     const u32 low_bit = u8_at(game, frame.at(0x47u)) & 1u;
     const float centre = float_at(game, frame.at(0x24u));
-    put_float(game, height_out, centre);
+    *height_out = centre;
     constexpr float kHalf = 0.5f;
-    put(game, flag_out, low_bit);
+    flag_out->f0 = low_bit;
     const u32 kind = func_08954618(game, record);
     const u32 type_byte = u8_at(game, frame.at(0x46u));
-    put(game, kind_out, kind);
-    put(game, type_out, type_byte);
+    kind_out->f0 = kind;
+    type_out->f0 = type_byte;
     const float sine = func_08B49CC8(game, angle);
     const float cosine = func_08B499B8(game, angle);
     const float sin_half = psp_mul(sine, kHalf);
@@ -157,7 +160,7 @@ GT_FUNCTION(0x088C58F0u, func_088C58F0, Word,
     if (flag1 != 0u) first = func_08B4A430(game, centre - corner2, kHalf);
     else if (flag2 != 0u) first = func_08B4A430(game, corner1 - centre, kHalf);
     else first = func_08B4A430(game, corner1 - corner2, 1.0f);
-    put_float(game, slope_out, first);
+    *slope_out = first;
     float second;
     if (word(game, frame.at(8u)) != 0u) second = func_08B4A430(game, centre - corner4, kHalf);
     else if (word(game, frame.at(0xCu)) != 0u) second = func_08B4A430(game, corner3 - centre, kHalf);

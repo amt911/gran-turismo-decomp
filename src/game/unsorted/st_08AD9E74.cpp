@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AD9E74 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -23,25 +24,25 @@ using namespace st_08AD9E74;
 // (field +0x3C + a1) modulo its size (+0x2C); 0 when there is no object.
 GT_FUNCTION(0x08ADAA34u, func_08ADAA34, Word, (Game &game, u32 a0, u32 offset)) {
     Frame frame(game, 0x10u);
-    const u32 object = func_08AD9E74(game, a0, 0x08C90CA0u);
+    const Ptr<Object_08ADAA34_object> object = func_08AD9E74(game, a0, 0x08C90CA0u);
     if (object == 0u) {
         return 0u;
     }
-    const s32 position = signed_of(word(game, object + 0x3Cu) + offset);
-    const s32 size = signed_of(word(game, object + 0x2Cu));
-    return word(game, object + 0x28u) + static_cast<u32>(remainder(position, size));
+    const s32 position = signed_of(object->f3C + offset);
+    const s32 size = signed_of(object->f2C);
+    return object->f28 + static_cast<u32>(remainder(position, size));
 }
 
 // Same lookup (0x08C90CCC) answering the smaller of (size - position modulo size) and (field +0x40 - a1); 0 when absent.
 GT_FUNCTION(0x08ADAB7Cu, func_08ADAB7C, Word, (Game &game, u32 a0, u32 offset)) {
     Frame frame(game, 0x10u);
-    const u32 object = func_08AD9E74(game, a0, 0x08C90CCCu);
+    const Ptr<Object_08ADB03C> object = func_08AD9E74(game, a0, 0x08C90CCCu);
     if (object == 0u) {
         return 0u;
     }
-    const s32 position = signed_of(word(game, object + 0x3Cu) + offset);
-    const s32 size = signed_of(word(game, object + 0x2Cu));
-    const u32 until = word(game, object + 0x40u) - offset;
+    const s32 position = signed_of(object->f3C + offset);
+    const s32 size = signed_of(object->f2C);
+    const u32 until = object->f40 - offset;
     const u32 room = static_cast<u32>(size) - static_cast<u32>(remainder(position, size));
     return room < until ? room : until;
 }

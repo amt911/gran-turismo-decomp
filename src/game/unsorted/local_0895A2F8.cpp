@@ -1,5 +1,9 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -48,7 +52,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     // 0x0895A340: the first record and the two fields the state machine compares.
     Ptr<CarState> state = object->state;
     Ptr<Object_089593B8> record = func_08959180(game, object->world, state->f0[0u]);
-    const Ptr<Object_08959704_2> record4 = address_of(record->f4);
+    const Ptr<Object_0895A0D8_1> record4 = address_of(record->f4);
     const Ptr<Object_08959704_2> record3c = address_of(record->f3C);
 
     if (record->fA0 == 2u && record->fA4 != 0u) {
@@ -80,8 +84,8 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
                 return;
             }
             state->f6F8 = 0.0f;
-            state->velocity[0u] = 0.0f;
-            state->velocity[1u] = 0.0f;
+            state->velocity.f0[0u] = 0.0f;
+            state->velocity.f0[1u] = 0.0f;
             return;
         }
     }
@@ -89,7 +93,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     // 0x0895A440: sample the pose track at the first record and clamp the distance to the second record.
     s32 range;
     {
-        func_08959704(game, state, frame.at(kPoseA), record4, now - record4->f0);
+        func_08959704(game, state, frame.at(kPoseA), pointer_cast<Object_08959704_2>(record4), now - record4->f0);
         const u32 lane_count = u8_at(game, kTable + 2u);
         const u32 kind = u8_at(game, kTable + 4u);
         const s32 elapsed = static_cast<s32>(now - record->f38);
@@ -178,7 +182,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             const u32 first = state->f690;
             const u32 second = state->f694;
             func_0894106C(game, object, next_state, first, second, 0u, float_at(game, frame.at(kPoseA + 8u)), float_at(game, frame.at(kPoseA + 0xCu)), step, float_at(game, frame.at(kPoseA + 0x10u)));
-            const Ptr<WheelContact> entry = func_0893C780(game, object, 0u);
+            const Ptr<Object_0895A2F8_entry> entry = func_0893C780(game, object, 0u);
             const float angle = float_at(game, frame.at(kPoseA + 8u));
             if (entry->f2C != 0u) {
                 // a1 is what 0x0893C780 (a1 = 0 in, a1 << 3 out) left: 0.
@@ -186,12 +190,12 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             }
             // 0x0895A744: the pose lanes and their spring derivative.
             const float spring = state->f64.f0[2u];
-            state->velocity[0u] = float_at(game, frame.at(kPoseA + 0x14u));
-            state->velocity[1u] = float_at(game, frame.at(kPoseA + 0x18u));
-            const float pull = state->f64.f0[0u] * state->velocity[0u] +
-                               state->f64.f0[1u] * state->velocity[1u];
+            state->velocity.f0[0u] = float_at(game, frame.at(kPoseA + 0x14u));
+            state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
+            const float pull = state->f64.f0[0u] * state->velocity.f0[0u] +
+                               state->f64.f0[1u] * state->velocity.f0[1u];
             const float value = spring * pull;
-            if (0.5f <= spring) state->velocity[2u] = -value / (spring * spring);
+            if (0.5f <= spring) state->velocity.f0[2u] = -value / (spring * spring);
             // 0x0895A7A4: the new spring value is the blended float at frame +0x44.
             flag_9c = 1u;
             pose_valid = true;
@@ -235,14 +239,14 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         const float squared = state->speed;
         f20 = squared * squared;
         for (u32 i = 0; i < 4u; ++i) {
-            const Ptr<Wheel> lane = func_08955300(game, object, i);
+            const Ptr<Object_0895A2F8_lane> lane = func_08955300(game, object, i);
             const u32 column = lane->fE9;
-            const Ptr<Object_0894268C_result> entry = func_0894268C(game, car, i, column);
+            const Ptr<float> entry = func_0894268C(game, car, i, column);
             const u32 offset = (i >> 1) << 2;
             const Ptr<Object_0895A2F8_base> base = offset + car;
             const float rate = base->f1404;
             const float target = base->f13D8;
-            const float weight = entry->f0;
+            const float weight = *entry;
             const u32 slot = frame.at(0x10u) + offset;
             put_float(game, slot, float_at(game, slot) + weight * (target + f20 * rate));
         }
@@ -315,7 +319,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         const float dx = f22 - height;
         const float dy = f21 - lateral;
         const float near_distance = func_08B49D7C(game, dx * dx + dy * dy);
-        const Ptr<Object_08959704_2> pair_value = address_of(record->f4);
+        const Ptr<Object_0895A0D8_1> pair_value = address_of(record->f4);
         const float ex = f21 - pair_value->f8[1u];
         const float ey = f22 - pair_value->f8[0u];
         const float far_distance = func_08B49D7C(game, ey * ey + ex * ex);
@@ -332,19 +336,19 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             put(game, frame.at(0x90u), first);
             put(game, frame.at(0x94u), second);
             func_0894106C(game, object, selector, first, second, 0u, pair_value->f8[0u], pair_value->f8[1u], step, pair_value->f10);
-            const Ptr<WheelContact> entry = func_0893C780(game, object, 0u);
+            const Ptr<Object_0895A2F8_entry_v3> entry = func_0893C780(game, object, 0u);
             if (entry->f2C != 0u) {
                 func_0894106C(game, object, 0u, first, second, 0u, pair_value->f8[0u], pair_value->f8[1u], 100.0f + step, pair_value->f10);
             }
             // 0x0895ABC0: the same lane/spring update as 0x0895A744, with the pair_value's own float +0x1C.
             const float spring = state->f64.f0[2u];
-            state->velocity[0u] = float_at(game, frame.at(kPoseA + 0x14u));
-            state->velocity[1u] = float_at(game, frame.at(kPoseA + 0x18u));
-            const float pull = state->f64.f0[0u] * state->velocity[0u] +
-                               state->f64.f0[1u] * state->velocity[1u];
+            state->velocity.f0[0u] = float_at(game, frame.at(kPoseA + 0x14u));
+            state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
+            const float pull = state->f64.f0[0u] * state->velocity.f0[0u] +
+                               state->f64.f0[1u] * state->velocity.f0[1u];
             const float value = spring * pull;
             state->f6F8 = pair_value->f1C;
-            if (0.5f <= spring) state->velocity[2u] = -value / (spring * spring);
+            if (0.5f <= spring) state->velocity.f0[2u] = -value / (spring * spring);
             func_089567C0(game, object);
             func_08956B20(game, object);
         }
@@ -354,7 +358,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             pose_valid = false;
         } else {
             pose_valid = false;
-            const Ptr<Object_0894DD9C_active> holder = object->world->f10;
+            const Ptr<Object_08898FF8> holder = object->world->f10;
             if (holder == 0u || state->fD != 0u) {
                 // 0x0895AD54: no correction, the state's own angle is the offset.
                 pose_valid = true;
@@ -388,8 +392,8 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     // drives the state's own velocity lanes.
     if (flag_9c != 0) {
         state->f6F8 = float_at(game, frame.at(kPoseA + 0x1Cu));
-        state->velocity[0u] = float_at(game, frame.at(kPoseA + 0x14u));
-        state->velocity[1u] = float_at(game, frame.at(kPoseA + 0x18u));
+        state->velocity.f0[0u] = float_at(game, frame.at(kPoseA + 0x14u));
+        state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
     } else {
         const float angle = func_0893C60C(game, frame.at(4u), address_of(state->euler[2u]));
         const float gain = float_at(game, kGain1 + 0x14u);
@@ -410,8 +414,8 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         const float spring_step = spring_now + drift * kRate;
         state->f6F8 = spring_step;
         func_08B498AC(game, frame.at(8u), frame.at(0xCu), state->euler[2u]);
-        const float lane_x = state->velocity[0u];
-        const float lane_y = state->velocity[1u];
+        const float lane_x = state->velocity.f0[0u];
+        const float lane_y = state->velocity.f0[1u];
         const float sine = float_at(game, frame.at(0xCu));
         const float cosine = float_at(game, frame.at(8u));
         float dx = f22 - state->position[0u];
@@ -493,11 +497,11 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             // 0x0895B0C8: integrate the two lanes and the spring derivative.
             const float ahead = f23 + f3 * kRate;
             const float lane_out = f5 * float_at(game, frame.at(0xCu)) - float_at(game, frame.at(8u)) * ahead;
-            state->velocity[0u] = lane_out;
+            state->velocity.f0[0u] = lane_out;
             f6 = f6 + f3 * state->f4C.z;
-            state->velocity[1u] = ahead * float_at(game, frame.at(0xCu)) + f5 * float_at(game, frame.at(8u));
+            state->velocity.f0[1u] = ahead * float_at(game, frame.at(0xCu)) + f5 * float_at(game, frame.at(8u));
             if (f6 <= 0.0f) {
-                state->velocity[2u] += f6 * kRate;
+                state->velocity.f0[2u] += f6 * kRate;
             }
             state->speed = ahead;
             state->f6C8 = f5;
@@ -507,8 +511,8 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     // 0x0895B144: the height block of the second sample goes to the state, then the wheels.
     float height = float_at(game, frame.at(kPoseA + 0x20u));
     if (pose_valid && state->fD != 0u) {
-        state->velocity[0u] = 0.0f;
-        state->velocity[1u] = 0.0f;
+        state->velocity.f0[0u] = 0.0f;
+        state->velocity.f0[1u] = 0.0f;
         state->f6F8 = 0.0f;
     }
     const Ptr<Object_0893EB08> wheels = address_of(car->f270);
@@ -553,12 +557,12 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     const float wheel_speed =
         car->f68 * float_at(game, frame.at(kPoseA + 0x24u)) * 0.5f * 0.5f;
     for (u32 i = 0; i < 4u; ++i) {
-        const Ptr<Wheel> wheel = func_08955300(game, object, i);
+        const u32 wheel = func_08955300(game, object, i);
         const u32 slot = frame.at(0x20u) + ((i >> 1) << 2);
-        wheel->f8C = 0.0f;
-        wheel->f80 = wheel_speed;
-        wheel->f88 = float_at(game, slot) * 0.5f;
-        if (pose_valid) wheel->f53 = 0u;
+        Ptr<Object_0895A2F8_wheel>(wheel)->f8C = 0u;
+        Ptr<Object_0895A2F8_wheel>(wheel)->f80 = wheel_speed;
+        Ptr<Object_0895A2F8_wheel>(wheel)->f88 = float_at(game, slot) * 0.5f;
+        if (pose_valid) Ptr<Object_0895A2F8_wheel>(wheel)->f53 = 0u;
     }
     // 0x0895B3A4: the last loop iteration leaves the slot address in v0.
 }

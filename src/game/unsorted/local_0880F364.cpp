@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0897.hpp"
+#include "gt/types/08AB.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
@@ -18,36 +21,36 @@ using namespace structured;
 
 // Script native: with arguments, stores a new handle in the object's member at +0xE8, records which of its nodes carry the
 // two known names (+0xCC, +0xC8), sets its flag at +0xE and stamps the 64-bit result of 0x08C7AFF8 at +0x18.
-GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 count, u32 args)) {
+GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0880B184_2> args)) {
     if (signed_of(count) <= 0) return;
     Frame frame(game, 0x30u);
     const u32 object_holder = frame.at(4u);
     func_0880F0C0(game, object_holder, source);
-    const u32 object = word(game, object_holder);
+    const Ptr<Object_0880F364_object> object = word(game, object_holder);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 member = word(game, object + 0xE8u);
+    const Ptr<Object_0880F364_member> member = object->fE8;
     const u32 handle_holder = frame.at(0u);
     func_08969244(game, handle_holder, args);
-    const u32 handle = word(game, handle_holder);
-    put(game, member + 0xC4u, handle);
+    const Ptr<Object_08808D54> handle = word(game, handle_holder);
+    member->fC4 = handle;
     low_word_before(game, handle);
     gt_core_holder_destroy(game, handle_holder);
-    u32 node = func_08968A38(game, word(game, member + 0xC4u));
+    Ptr<Object_08808D54> node = func_08968A38(game, member->fC4);
     while (node != 0u) {
-        const u32 name = func_08A7BDB0(game, node);
+        const Ptr<u8> name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
         if (static_cast<u32>(gt_libc_strcmp(game, name, 0x08C98714u)) == 0u) {
-            put(game, member + 0xCCu, node);
+            member->fCC = node;
         } else {
-            const u32 other_name = func_08A7BDB0(game, node);
-            if (static_cast<u32>(gt_libc_strcmp(game, other_name, 0x08C9871Cu)) == 0u) put(game, member + 0xC8u, node);
+            const Ptr<u8> other_name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
+            if (static_cast<u32>(gt_libc_strcmp(game, other_name, 0x08C9871Cu)) == 0u) member->fC8 = node;
         }
         node = func_08968A38(game, node);
     }
-    put8(game, member + 0xEu, 1u);
+    member->fE = 1u;
     low_word_before(game, 1u);
     const GuestResult stamp = call_address(game, 0x08C7AFF8u, {});
-    put(game, member + 0x18u, stamp.v0);
-    put(game, member + 0x1Cu, stamp.v1);
+    member->f18 = stamp.v0;
+    member->f1C = stamp.v1;
     gt_core_holder_destroy(game, object_holder);
 }
 
@@ -60,10 +63,10 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
     func_08978000(game, local, source);
     if (static_cast<s32>(count) > 0) {
         func_08A5D2D4(game, second_local, argument);
-        const u32 holder = word(game, second_local);
+        const Ptr<Object_0897BFEC_holder> holder = word(game, second_local);
         if (holder == 0u) gt_core_null_object_check(game);
-        const u32 target = word(game, word(game, holder) + 0xC4u);
-        const u32 inner = word(game, local);
+        const u32 target = holder->f0->fC4;
+        const Ptr<Object_089788A8> inner = word(game, local);
         if (inner == 0u) gt_core_null_object_check(game);
         const u32 text = func_089788A8(game, inner);
         const GuestResult created = call_address(game, 0x08A85B1Cu, {frame.at(0u), text});
@@ -74,7 +77,7 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
         gt_core_holder_destroy(game, frame.at(0u));
         gt_core_holder_destroy(game, second_local);
     }
-    const u32 inner = word(game, local);
+    const Ptr<Object_089771F4> inner = word(game, local);
     if (inner == 0u) gt_core_null_object_check(game);
     func_0897BC08(game, inner);
     return gt_core_holder_destroy(game, local);
@@ -82,9 +85,9 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
 
 // Adhoc init GetFileSize: source->vtable[3](sp+4, source) fills sp+4, 0x08AB6A50 turns it into the result at sp+8,
 // assigned to self when self is not sp+8; both temporaries drop their counts; returns nothing.
-GT_FUNCTION(0x08AB6E80u, adhoc_init_2B2AD0_GetFileSize, Void, (Game &game, u32 self, u32, u32 source_pointer)) {
+GT_FUNCTION(0x08AB6E80u, adhoc_init_2B2AD0_GetFileSize, Void, (Game &game, u32 self, u32, Ptr<Object_08AB6E80_2> source_pointer)) {
     Frame frame(game, 0x30u);
-    const u32 source = word(game, source_pointer);
+    const u32 source = source_pointer->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const GuestResult inner = call_virtual(game, source, 0xCu, {frame.at(4u), source});
     const GuestResult middle = call_address(game, 0x08AB6A50u, {frame.at(4u), inner.a1});

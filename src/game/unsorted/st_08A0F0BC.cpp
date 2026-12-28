@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A0F0BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089D.hpp"
+#include "gt/types/08A0.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A7.hpp"
@@ -41,14 +45,14 @@ using namespace structured;
 using namespace st_08A0F0BC;
 
 // Runs the virtual +0x1A4 of `self`, then tail-calls its virtual +0x1A8 (read before the call) with (self, answer ^ 1).
-GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     u32 tail;
     u32 tail_argument;
     {
         Frame frame(game, 0x10u);
-        const u32 table = word(game, self);
-        const u32 method = word(game, table + 0x1A4u);
-        tail = word(game, table + 0x1A8u);
+        const Ptr<Object_089D842C_table> table = self->f0;
+        const u32 method = table->f1A4;
+        tail = table->f1A8;
         const u32 answer = call_pointer(game, method, {self}).v0 ^ 1u;
         low_word_before(game, answer);
         tail_argument = answer & 0xFFu;
@@ -58,8 +62,8 @@ GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, u32 self)) {
 
 // (self): walks the nodes from word(self + 0x4C); the first whose virtual +0x174 answers 0 is tail-called through its
 // virtual +0x168 with (node), else the chain continues through the node's +0x4C and 0 is returned when it runs out.
-GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, u32 self)) {
-    u32 node = word(game, self + 0x4Cu);
+GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> self)) {
+    Ptr<Object_08A0F858_node> node = self->f4C;
     if (node == 0u) {
         return 0u;
     }
@@ -67,13 +71,13 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, u32 self)) {
     {
         Frame frame(game, 0x10u);
         for (;;) {
-            const u32 table = word(game, node);
-            const u32 method = word(game, table + 0x174u);
+            const Ptr<Object_08A0F858_table> table = node->f0;
+            const u32 method = table->f174;
             if (call_pointer(game, method, {node}).v0 == 0u) {
-                target = word(game, word(game, node) + 0x168u);
+                target = node->f0->f168;
                 break;
             }
-            node = word(game, node + 0x4Cu);
+            node = node->f4C;
             if (node == 0u) break;
         }
     }
@@ -84,7 +88,7 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, u32 self)) {
 }
 
 // (out, source): resets the holder `out` to the empty holder 0x08CF6ED8, then tail-calls the cast 0x08A120A4(out, source).
-GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
     {
         Frame frame(game, 0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
@@ -94,8 +98,8 @@ GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, u32 out, u32 source))
 
 // (self): locks the mutex at self + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before it),
 // unlocks and returns it.
-GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, u32 self)) {
-    const u32 mutex = self + 0x10u;
+GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
+    const Ptr<Object_08ACD404_1> mutex = address_of(self->f10);
     Frame frame(game, 0x10u);
     func_08B34888(game, mutex);
     const u32 value = word(game, self + 0x1C0u);
@@ -104,7 +108,7 @@ GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, u32 self)) {
 }
 
 // (self): runs 0x08B2E924(self), then tail-calls 0x08A14B14(self).
-GT_FUNCTION(0x08A14D6Cu, func_08A14D6C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A14D6Cu, func_08A14D6C, Word, (Game &game, Ptr<Object_08A14B14> self)) {
     {
         Frame frame(game, 0x10u);
         func_08B2E924(game);
@@ -116,30 +120,30 @@ GT_FUNCTION(0x08A14D6Cu, func_08A14D6C, Word, (Game &game, u32 self)) {
 // (min x, min y) / (max x, max y) by the angle in `holder` (word +0 clear: cosine at +4, negated sine at +8; else
 // identity) and grows the box around the rotated points. The box floats are stored at the five output pointers.
 // v0 is the frame's end address.
-GT_FUNCTION(0x08A153C4u, func_08A153C4, Void, (Game &game, u32 holder, u32 min_x, u32 min_y, u32 max_x, u32 max_y)) {
+GT_FUNCTION(0x08A153C4u, func_08A153C4, Void, (Game &game, Ptr<Vector3> holder, Ptr<float> min_x, Ptr<float> min_y, Ptr<float> max_x, Ptr<float> max_y)) {
     Frame frame(game, 0x20u);
     float cosine = 1.0f;
     float sine = 0.0f;
-    if (word(game, holder) == 0u) {
-        cosine = float_at(game, holder + 0x4u);
-        sine = neg_s_578(float_at(game, holder + 0x8u));
+    if (bits(holder->x) == 0u) {
+        cosine = holder->y;
+        sine = neg_s_578(holder->z);
     }
-    const float x0 = float_at(game, min_x);
-    const float x1 = float_at(game, max_x);
-    const float y0 = float_at(game, min_y);
-    const float y1 = float_at(game, max_y);
+    const float x0 = *min_x;
+    const float x1 = *max_x;
+    const float y0 = *min_y;
+    const float y1 = *max_y;
     const float mid_x = psp_mul(x0 + x1, 0.5f);
     const float mid_y = psp_mul(y0 + y1, 0.5f);
-    put_float(game, min_x, 999999.0f);
-    put_float(game, max_x, -999999.0f);
+    *min_x = 999999.0f;
+    *max_x = -999999.0f;
     put_float(game, frame.at(0x8u), x1);
-    put_float(game, min_y, 999999.0f);
+    *min_y = 999999.0f;
     put_float(game, frame.at(0x10u), mid_x);
     put_float(game, frame.at(0x14u), y1);
     put_float(game, frame.at(0x18u), x0);
     put_float(game, frame.at(0x1Cu), mid_y);
     put_float(game, frame.at(0x0u), mid_x);
-    put_float(game, max_y, -999999.0f);
+    *max_y = -999999.0f;
     put_float(game, frame.at(0x4u), y0);
     put_float(game, frame.at(0xCu), mid_y);
     const u32 end = frame.at(0x20u);
@@ -147,7 +151,7 @@ GT_FUNCTION(0x08A153C4u, func_08A153C4, Void, (Game &game, u32 holder, u32 min_x
     do {
         const float point_x = float_at(game, cursor);
         const float point_y = float_at(game, cursor + 0x4u);
-        const float current_min_x = float_at(game, min_x);
+        const float current_min_x = *min_x;
         float rotated_x = psp_mul(cosine, point_x);
         const float sine_y = psp_mul(sine, point_y);
         float rotated_y = psp_mul(sine, point_x);
@@ -155,22 +159,22 @@ GT_FUNCTION(0x08A153C4u, func_08A153C4, Void, (Game &game, u32 holder, u32 min_x
         rotated_x = rotated_x - sine_y;
         const bool below = rotated_x < current_min_x;
         rotated_y = rotated_y + cosine_y;
-        if (below) put_float(game, min_x, rotated_x);
-        if (float_at(game, max_x) < rotated_x) put_float(game, max_x, rotated_x);
-        if (rotated_y < float_at(game, min_y)) put_float(game, min_y, rotated_y);
-        if (float_at(game, max_y) < rotated_y) put_float(game, max_y, rotated_y);
+        if (below) *min_x = rotated_x;
+        if (*max_x < rotated_x) *max_x = rotated_x;
+        if (rotated_y < *min_y) *min_y = rotated_y;
+        if (*max_y < rotated_y) *max_y = rotated_y;
         cursor += 0x8u;
     } while (cursor != end);
 }
 
 // (holder, first, second): runs 0x08A153C4(holder, first, first+4, first+8, first+0xC), then tail-calls it with the four
 // words at `second`.
-GT_FUNCTION(0x08A154E4u, func_08A154E4, Void, (Game &game, u32 holder, u32 first, u32 second)) {
+GT_FUNCTION(0x08A154E4u, func_08A154E4, Void, (Game &game, Ptr<Vector3> holder, Ptr<Vector4> first, Ptr<Vector4> second)) {
     {
         Frame frame(game, 0x10u);
-        func_08A153C4(game, holder, first, first + 4u, first + 8u, first + 0xCu);
+        func_08A153C4(game, holder, address_of(first->x), address_of(first->y), address_of(first->z), address_of(first->w));
     }
-    func_08A153C4(game, holder, second, second + 4u, second + 8u, second + 0xCu);
+    func_08A153C4(game, holder, address_of(second->x), address_of(second->y), address_of(second->z), address_of(second->w));
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -35,12 +36,12 @@ void destroy_node_owner(Game &game, u32 object) {
 } // namespace
 
 // Destructor of `object`: empties its node list and destroys its members.
-GT_FUNCTION(0x08B1A3F4u, func_08B1A3F4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B1A3F4u, func_08B1A3F4, Void, (Game &game, Ptr<Object_08B19F60> object)) {
     destroy_node_owner(game, object);
 }
 
 // Same as func_08B1A3F4.
-GT_FUNCTION(0x08B1A644u, func_08B1A644, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B1A644u, func_08B1A644, Void, (Game &game, Ptr<Object_08B19F60> object)) {
     destroy_node_owner(game, object);
 }
 

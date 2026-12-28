@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089AC618 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0898.hpp"
+#include "gt/types/089A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089E.hpp"
@@ -21,12 +25,12 @@ using namespace structured;
 // float arrays (begin at +0, end at +4). Each row (y * rows[r], then a closing row at y) runs over each column (x * columns[j],
 // then a closing column at x), updating the record on the stack before each call.
 GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
-            (Game &game, u32 emitter, u32 columns, u32 rows, u32 vertices, u32 descriptor, float x, float y)) {
+            (Game &game, Ptr<Object_08809BB0_1> emitter, Ptr<Object_089ACCA0_1> columns, Ptr<Object_089ACCA0_1> rows, Ptr<Object_089ACCA0_3> vertices, u32 descriptor, float x, float y)) {
     Frame frame(game, 0x60u);
     const u32 record = frame.at(0u);
     put(game, frame.at(0x18u), rows);
-    const s32 column_count = signed_of(word(game, columns + 4u) - word(game, columns)) >> 2;
-    const s32 row_count = signed_of(word(game, rows + 4u) - word(game, rows)) >> 2;
+    const s32 column_count = signed_of(columns->f4 - columns->f0) >> 2;
+    const s32 row_count = signed_of(rows->f4 - rows->f0) >> 2;
     put(game, frame.at(0x14u), static_cast<u32>(row_count));
     put(game, record, 0u);
     put(game, frame.at(0x10u), static_cast<u32>(column_count + 1));
@@ -37,22 +41,22 @@ GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
         u32 column = 0u;
         if (column_count > 0) {
             for (; column != static_cast<u32>(column_count); ++column) {
-                const u32 values = word(game, columns);
-                const u32 base = word(game, vertices);
-                put_float(game, record + 8u, psp_mul(x, float_at(game, values + column * 4u)));
+                const Ptr<Object_08984824_answer> values = columns->f0;
+                const u32 base = vertices->f0;
+                put_float(game, record + 8u, psp_mul(x, values->f0[column]));
                 func_089AC2A8(game, emitter, record, base + (first_vertex + column) * 16u, descriptor, x, y);
                 put_float(game, record, float_at(game, record + 8u));
             }
         }
-        const u32 base = word(game, vertices);
+        const u32 base = vertices->f0;
         put_float(game, record + 8u, x);
         func_089AC2A8(game, emitter, record, base + (column + first_vertex) * 16u, descriptor, x, y);
     };
     u32 row = 0u;
     if (row_count > 0) {
         do {
-            const u32 values = word(game, word(game, frame.at(0x18u)));
-            const float value = float_at(game, values + row * 4u);
+            const Ptr<float> values = word(game, word(game, frame.at(0x18u)));
+            const float value = values[row];
             put(game, record, 0u);
             put_float(game, record + 0xCu, psp_mul(y, value));
             emit_row(row * word(game, frame.at(0x10u)));
@@ -68,7 +72,7 @@ GT_FUNCTION(0x089ACCA0u, func_089ACCA0, Void,
 
 // Builds and installs self's fields +0xB8, +0xBC and +0xC0 from guest factories, then calls 0x089AF5E8(self, 1) and
 // 0x08BFA998(self + 0x12C, 10); the temporaries are destroyed in turn. v0 is the last destroy's.
-GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     Frame frame(game, 0x40u);
     const u32 a = frame.at(0x14u);
     const u32 t = frame.at(0xCu);
@@ -80,7 +84,7 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, u32 self)) {
     const u32 field_b8 = self + 0xB8u;
 
     func_089C9C34(game, a);
-    const u32 handle = word(game, a);
+    const Ptr<Object_089C5D04_1> handle = word(game, a);
     if (handle == 0u) gt_core_null_object_check(game);
     func_08B85EB8(game, t, 0x08CA51DCu, frame.at(1u));
     func_089C5D04(game, r, handle, t);
@@ -95,13 +99,13 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, u32 self)) {
     }
 
     func_089A5CF0(game, b);
-    const u32 owner = word(game, self + 0xB8u);
+    const u32 owner = self->fB8;
     if (owner == 0u) gt_core_null_object_check(game);
     func_08A69B3C(game, n1, 0x08CA51ECu);
     func_08A7BFD0(game, owner, b, n1);
     func_08A69D68(game, n1);
 
-    put(game, self + 0xBCu, word(game, b));
+    self->fBC = word(game, b);
     func_089E2350(game, c);
     const u32 target = word(game, b);
     if (target == 0u) gt_core_null_object_check(game);
@@ -109,17 +113,17 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, u32 self)) {
     func_08A7BFD0(game, target, c, n2);
     func_08A69D68(game, n2);
 
-    const u32 holder = word(game, c);
+    const Ptr<Object_08808D54> holder = word(game, c);
     if (holder != 0u) {
-        put(game, self + 0xC0u, holder);
+        self->fC0 = holder;
     } else {
-        const u32 source = word(game, b);
+        const Ptr<Object_089AF6A0_source> source = word(game, b);
         if (source == 0u) gt_core_null_object_check(game);
-        put(game, self + 0xC0u, word(game, source + 0xF4u));
+        self->fC0 = source->fF4;
     }
 
     func_089AF5E8(game, self, 1u);
-    func_08BFA998(game, self + 0x12Cu, 0xAu);
+    func_08BFA998(game, address_of(self->f12C), 0xAu);
     gt_core_holder_destroy(game, c);
     gt_core_holder_destroy(game, b);
     return gt_core_holder_destroy(game, a);

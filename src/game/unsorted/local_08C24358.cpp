@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -35,7 +36,7 @@ void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first
 
 } // namespace
 
-GT_FUNCTION(0x08C24358u, func_08C24358, Void, (Game &game, u32 holder, u32 argument_value, u32 first_pair, u32 second_pair)) {
+GT_FUNCTION(0x08C24358u, func_08C24358, Void, (Game &game, Ptr<Object_08808D54> holder, u32 argument_value, Ptr<Object_08C24358_2> first_pair, Ptr<Object_08C24358_3> second_pair)) {
     new_registered_object(game, holder, argument_value, first_pair, second_pair, 0x08CD36E0u);
 }
 

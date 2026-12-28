@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0885F938 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B6.hpp"
@@ -37,15 +39,15 @@ using namespace st_0885F938;
 // Destructor of the object at a0: sets vtable 0x08CC27E8, frees the byte array at +0xC (0x08B61FC0), destroys the object at
 // +8 through virtual slot 4, destroys the items at +4 from the last to the first through virtual slot 0, frees the item
 // block (0x08B61FC0), and sets vtable 0x08CC2990 (returned in v0).
-GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> self)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
-    put(game, self, 0x08CC27E8u);
-    const u32 bytes = word(game, self + 0xCu);
+    self->f0 = 0x08CC27E8u;
+    const u32 bytes = self->fC;
     if (bytes != 0u) func_08B61FC0(game, bytes);
-    const u32 member = word(game, self + 8u);
+    const u32 member = self->f8;
     if (member != 0u) call_virtual(game, member, 4u, {member});
-    const u32 head = word(game, self + 4u);
+    const u32 head = self->f4;
     if (head != 0u) {
         const u32 count = word(game, head - 4u);
         u32 item = head + count * 0x7Cu;
@@ -53,20 +55,20 @@ GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, u32 self)) {
             do {
                 item -= 0x7Cu;
                 call_virtual(game, item, 0u, {item});
-            } while (word(game, self + 4u) != item);
+            } while (self->f4 != item);
         }
         func_08B61FC0(game, item - 4u);
     }
-    put(game, self, 0x08CC2990u);
+    self->f0 = 0x08CC2990u;
     return 0x08CC2990u;
 }
 
 // `holder` (a0) points to the owner word; takes the level record owner+0x38+384*(s8)(owner+8) through 0x08932558 and
 // tail-calls 0x08930A9C(level id, v1 as 0x08932558 leaves it (the owner if untouched), a1, a2).
-GT_FUNCTION(0x088A60E8u, func_088A60E8, Void, (Game &game, u32 holder, u32 first, u32 second)) {
-    const u32 owner = word(game, holder);
-    const s32 level = s8_at(game, owner + 8u);
-    const u32 record = owner + static_cast<u32>(level) * 384u + 0x38u;
+GT_FUNCTION(0x088A60E8u, func_088A60E8, Void, (Game &game, Ptr<Object_0881AFA0_1> holder, Ptr<u8> first, u32 second)) {
+    const Ptr<Object_088A5450> owner = holder->f0[0u].f0;
+    const s32 level = s8(owner->f4.f4[0u]);
+    const Ptr<Object_0892C9F0> record = owner + static_cast<u32>(level) * 384u + 0x38u;
     u64 result = 0u;
     {
         Frame frame(game, 0x10u);

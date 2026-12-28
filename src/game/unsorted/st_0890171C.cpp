@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890171C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0890.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -11,33 +13,33 @@ using namespace structured;
 
 // a0 = mesh, a1 = hit (output), a2/a3 = segment ends, t0 = grid cell: tests the segment against the cell's triangles
 // (nearest hit wins) and fills the hit record (+0x0..+0x34). v0 = 1 on a hit, 0 otherwise.
-GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u32 from, u32 to, u32 cell)) {
+GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, Ptr<Object_08900DE8> mesh, Ptr<Object_088D2D10_1> hit, Ptr<Vector3> from, Ptr<Vector3> to, u32 cell)) {
     Frame frame(game, 0x60u);
 
-    const u32 grid = word(game, mesh + 0x90u) + cell * 12u;
-    const float from_x = float_at(game, from), from_y = float_at(game, from + 4u), from_z = float_at(game, from + 8u);
-    const float to_x = float_at(game, to), to_y = float_at(game, to + 4u), to_z = float_at(game, to + 8u);
+    const Ptr<Object_0890171C_grid> grid = mesh->f90 + cell * 12u;
+    const float from_x = from->x, from_y = from->y, from_z = from->z;
+    const float to_x = to->x, to_y = to->y, to_z = to->z;
     const float dx = to_x - from_x, dy = to_y - from_y, dz = to_z - from_z;
-    const s32 count = s32_at(game, grid);
+    const s32 count = grid->f0;
     if (count <= 0) {
         return 0u;
     }
 
-    const u32 triangles = word(game, mesh + 0x88u);
-    const u32 vertices = word(game, mesh + 0x80u);
-    u32 list = word(game, grid + 4u);
+    const Ptr<Object_089012D4_node> triangles = mesh->f88;
+    const Ptr<Object_0890171C_a> vertices = mesh->f80;
+    Ptr<u32> list = grid->f4;
     u32 best = 0xFFFFFFFFu;
     float best_t = float_of(0x7F7FFFFFu);
     float best_edge_ab = 0.0f, best_edge_bc = 0.0f, best_edge_ca = 0.0f;
     float best_normal_x = 0.0f, best_normal_y = 0.0f, best_normal_z = 0.0f;
 
-    for (s32 tested = 0; tested != count; ++tested, list += 4u) {
-        const u32 index = word(game, list);
-        const u32 triangle = triangles + index * 20u;
-        const u32 a = vertices + word(game, triangle) * 16u;
-        const u32 b = vertices + word(game, triangle + 4u) * 16u;
-        const float pax = float_at(game, a) - from_x, pay = float_at(game, a + 4u) - from_y, paz = float_at(game, a + 8u) - from_z;
-        const float pbx = float_at(game, b) - from_x, pby = float_at(game, b + 4u) - from_y, pbz = float_at(game, b + 8u) - from_z;
+    for (s32 tested = 0; tested != count; ++tested, ++list) {
+        const u32 index = *list;
+        const Ptr<Object_089012D4_node> triangle = triangles + index * 20u;
+        const Ptr<Object_0890171C_a> a = vertices + triangle->f0 * 16u;
+        const Ptr<Object_0890171C_a> b = vertices + triangle->f4 * 16u;
+        const float pax = a->f0 - from_x, pay = a->f4 - from_y, paz = a->f8 - from_z;
+        const float pbx = b->f0 - from_x, pby = b->f4 - from_y, pbz = b->f8 - from_z;
 
         // Which side of each edge the segment passes.
         const float ab_x = psp_mul(pay, pbz) - psp_mul(paz, pby);
@@ -46,8 +48,8 @@ GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u3
         const float edge_ab = psp_mul(dx, ab_x) + psp_mul(dy, ab_y) + psp_mul(dz, ab_z);
         if (0.0f < edge_ab) continue;
 
-        const u32 c = vertices + word(game, triangle + 8u) * 16u;
-        const float pcx = float_at(game, c) - from_x, pcy = float_at(game, c + 4u) - from_y, pcz = float_at(game, c + 8u) - from_z;
+        const Ptr<Object_0890171C_a> c = vertices + triangle->f8 * 16u;
+        const float pcx = c->f0 - from_x, pcy = c->f4 - from_y, pcz = c->f8 - from_z;
         const float ca_x = psp_mul(paz, pcy) - psp_mul(pay, pcz);
         const float ca_y = psp_mul(pax, pcz) - psp_mul(paz, pcx);
         const float ca_z = psp_mul(pay, pcx) - psp_mul(pax, pcy);
@@ -60,9 +62,9 @@ GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u3
         const float edge_bc = psp_mul(dx, bc_x) + psp_mul(dy, bc_y) + psp_mul(dz, bc_z);
         if (0.0f < edge_bc) continue;
 
-        const float ax = float_at(game, a), ay = float_at(game, a + 4u), az = float_at(game, a + 8u);
-        const float abx = float_at(game, b) - ax, aby = float_at(game, b + 4u) - ay, abz = float_at(game, b + 8u) - az;
-        const float acx = float_at(game, c) - ax, acy = float_at(game, c + 4u) - ay, acz = float_at(game, c + 8u) - az;
+        const float ax = a->f0, ay = a->f4, az = a->f8;
+        const float abx = b->f0 - ax, aby = b->f4 - ay, abz = b->f8 - az;
+        const float acx = c->f0 - ax, acy = c->f4 - ay, acz = c->f8 - az;
         const float normal_x = psp_mul(aby, acz) - psp_mul(abz, acy);
         const float normal_y = psp_mul(abz, acx) - psp_mul(abx, acz);
         const float normal_z = psp_mul(abx, acy) - psp_mul(aby, acx);
@@ -88,17 +90,17 @@ GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u3
     }
 
     // Hit point, cell and triangle.
-    put_float(game, hit, from_x + dx * best_t);
-    put_float(game, hit + 4u, float_at(game, from + 4u) + best_t * (float_at(game, to + 4u) - float_at(game, from + 4u)));
-    put(game, hit + 0x34u, cell);
-    put(game, hit + 0x30u, best);
-    put_float(game, hit + 8u, float_at(game, from + 8u) + best_t * (float_at(game, to + 8u) - float_at(game, from + 8u)));
+    hit->f0 = from_x + dx * best_t;
+    hit->f4 = from->y + best_t * (to->y - from->y);
+    hit->f34 = cell;
+    hit->f30 = best;
+    hit->f8 = from->z + best_t * (to->z - from->z);
 
-    const u32 triangle = word(game, mesh + 0x88u) + best * 20u;
-    const u32 vertex_base = word(game, mesh + 0x80u);
-    const u32 a = vertex_base + word(game, triangle) * 16u;
-    const u32 c = vertex_base + word(game, triangle + 8u) * 16u;
-    const u32 b = vertex_base + word(game, triangle + 4u) * 16u;
+    const Ptr<Object_089012D4_node> triangle = mesh->f88 + best * 20u;
+    const Ptr<Object_0890171C_a> vertex_base = mesh->f80;
+    const Ptr<Object_0890171C_a> a = vertex_base + triangle->f0 * 16u;
+    const Ptr<Object_0890171C_a> c = vertex_base + triangle->f8 * 16u;
+    const Ptr<Object_0890171C_a> b = vertex_base + triangle->f4 * 16u;
 
     // Keep the hit point inside the triangle's bounding box, axis by axis.
     for (u32 offset = 0u; offset != 12u; offset += 4u) {
@@ -118,8 +120,8 @@ GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u3
     }
 
     // Attribute bytes, then two vertex attributes interpolated with the edge weights.
-    put(game, hit + 0xCu, u8_at(game, triangle + 0xCu) & 0x1Fu);
-    put(game, hit + 0x10u, u8_at(game, triangle + 0xDu));
+    hit->fC = triangle->fC & 0x1Fu;
+    hit->f10 = triangle->fD;
     const float weight_sum = best_edge_ab + best_edge_bc + best_edge_ca;
     {
         const float scale = float_of(0x3B808081u);
@@ -128,7 +130,7 @@ GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u3
         const float at_c = psp_mul(static_cast<float>(s32_at(game, c + 0xEu) & 0xFF), scale);
         const float mix = psp_mul(at_b - at_a, best_edge_ca) + psp_mul(at_c - at_a, best_edge_ab);
         const float value = at_a + mix / weight_sum;
-        put_float(game, hit + 0x14u, value < 0.0f ? 0.0f : value < 1.0f ? value : 1.0f);
+        hit->f14 = value < 0.0f ? 0.0f : value < 1.0f ? value : 1.0f;
     }
     {
         const float scale = float_of(0x3C010204u);
@@ -137,7 +139,7 @@ GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u3
         const float at_c = psp_mul(static_cast<float>(s32_at(game, c + 0xFu) & 0x7F), scale);
         const float mix = psp_mul(at_b - at_a, best_edge_ca) + psp_mul(at_c - at_a, best_edge_ab);
         const float value = at_a + mix / weight_sum;
-        put_float(game, hit + 0x18u, value < 0.0f ? 0.0f : value < 1.0f ? value : 1.0f);
+        hit->f18 = value < 0.0f ? 0.0f : value < 1.0f ? value : 1.0f;
     }
 
     // Unit normal and plane distance.
@@ -146,13 +148,13 @@ GT_FUNCTION(0x0890171Cu, func_0890171C, Word, (Game &game, u32 mesh, u32 hit, u3
     const float inverse = 1.0f / length;
     const float unit_x = psp_mul(best_normal_x, inverse), unit_y = psp_mul(best_normal_y, inverse);
     const float unit_z = psp_mul(best_normal_z, inverse);
-    put_float(game, hit + 0x24u, unit_z);
-    put_float(game, hit + 0x1Cu, unit_x);
-    put_float(game, hit + 0x20u, unit_y);
-    const float dot = psp_mul(unit_x, float_at(game, a)) + psp_mul(unit_y, float_at(game, a + 4u)) +
-                      psp_mul(unit_z, float_at(game, a + 8u));
-    put_float(game, hit + 0x2Cu, best_t);
-    put_float(game, hit + 0x28u, -dot);
+    hit->f24 = unit_z;
+    hit->f1C = unit_x;
+    hit->f20 = unit_y;
+    const float dot = psp_mul(unit_x, a->f0) + psp_mul(unit_y, a->f4) +
+                      psp_mul(unit_z, a->f8);
+    hit->f2C = best_t;
+    hit->f28 = -dot;
     return 1u;
 }
 

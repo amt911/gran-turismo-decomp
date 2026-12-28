@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08934238 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08BD.hpp"
@@ -28,65 +31,65 @@ using namespace structured;
 using namespace st_08934238;
 
 // Multiplies the 3x3 matrix at a1 (stored by columns) by the vector at a2 and writes the vector to a0.
-GT_FUNCTION(0x08B4AB04u, func_08B4AB04, Void, (Game &game, u32 result, u32 matrix, u32 vector)) {
+GT_FUNCTION(0x08B4AB04u, func_08B4AB04, Void, (Game &game, u32 result, u32 matrix, Ptr<Vector3> vector)) {
     for (u32 row = 0u; row < 3u; ++row) {
         const u32 offset = row * 4u;
-        const u32 row_address = matrix + offset;
-        const float sum = psp_mul(float_at(game, row_address), float_at(game, vector)) +
-                          psp_mul(float_at(game, row_address + 0xCu), float_at(game, vector + 4u)) +
-                          psp_mul(float_at(game, row_address + 0x18u), float_at(game, vector + 8u));
+        const Ptr<Object_08B4AB04_row_address> row_address = matrix + offset;
+        const float sum = psp_mul(row_address->f0, vector->x) +
+                          psp_mul(row_address->fC, vector->y) +
+                          psp_mul(row_address->f18, vector->z);
         put_float(game, result + offset, sum);
     }
 }
 
 // Constructs `count` (a1) records of 0x1C bytes at a0 as copies of the record at a2 (a word and two vectors of 2-byte elements).
 // The count is kept at frame+0x10 before the first copy and checked again at the end of each record; it is left in v0.
-GT_FUNCTION(0x08BDE5B0u, func_08BDE5B0, Void, (Game &game, u32 records, u32 count, u32 source)) {
+GT_FUNCTION(0x08BDE5B0u, func_08BDE5B0, Void, (Game &game, Ptr<Object_08BDE5B0> records, u32 count, Ptr<Object_08BDE5B0_2> source)) {
     Frame frame(game, 0x50u);
     if (count == 0u) return;
     put(game, frame.at(0x10u), count);
-    u32 record = records;
+    Ptr<Object_08BDE5B0> record = records;
     u32 index = 0u;
     do {
         ++index;
         if (record != 0u) {
-            put(game, record, word(game, source));
-            const u32 source_end = word(game, source + 8u);
-            const u32 source_begin = word(game, source + 4u);
-            put(game, record + 8u, 0u);
+            record->f0 = source->f0;
+            const u32 source_end = source->f8;
+            const Ptr<Object_08BDD8D8> source_begin = source->f4;
+            record->f8 = 0u;
             const s32 elements = signed_of(source_end - source_begin) >> 1;
-            put(game, record + 4u, 0u);
-            put(game, record + 0xCu, 0u);
+            record->f4 = 0u;
+            record->fC = 0u;
             u32 bytes = 0u;
-            u32 buffer = 0u;
+            Ptr<Object_08BDD8D8_2> buffer = 0u;
             if (elements != 0) {
                 bytes = static_cast<u32>(elements) * 2u;
                 buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
             }
-            put(game, record + 8u, buffer);
-            put(game, record + 4u, buffer);
-            put(game, record + 0xCu, buffer + bytes);
-            const u32 end = func_08BDD8D8(game, word(game, source + 4u), word(game, source + 8u), buffer);
-            put(game, record + 8u, end);
-            const u32 second_source_end = word(game, source + 0x14u);
-            const u32 second_source_begin = word(game, source + 0x10u);
-            put(game, record + 0x14u, 0u);
+            record->f8 = buffer;
+            record->f4 = buffer;
+            record->fC = buffer + bytes;
+            const u32 end = func_08BDD8D8(game, source->f4, source->f8, buffer);
+            record->f8 = end;
+            const u32 second_source_end = source->f14;
+            const Ptr<Object_08BDD910> second_source_begin = source->f10;
+            record->f14 = 0u;
             const s32 second_elements = signed_of(second_source_end - second_source_begin) >> 1;
-            put(game, record + 0x10u, 0u);
-            put(game, record + 0x18u, 0u);
+            record->f10 = 0u;
+            record->f18 = 0u;
             u32 second_bytes = 0u;
-            u32 second_buffer = 0u;
+            Ptr<Object_08BDD910_2> second_buffer = 0u;
             if (second_elements != 0) {
                 second_bytes = static_cast<u32>(second_elements) * 2u;
                 second_buffer = static_cast<u32>(gt_libc_malloc(game, second_bytes));
             }
-            put(game, record + 0x14u, second_buffer);
-            put(game, record + 0x10u, second_buffer);
-            put(game, record + 0x18u, second_buffer + second_bytes);
-            const u32 second_end = func_08BDD910(game, word(game, source + 0x10u), word(game, source + 0x14u), second_buffer);
-            put(game, record + 0x14u, second_end);
+            record->f14 = second_buffer;
+            record->f10 = second_buffer;
+            record->f18 = second_buffer + second_bytes;
+            const u32 second_end = func_08BDD910(game, source->f10, source->f14, second_buffer);
+            record->f14 = second_end;
         }
-        record += 0x1Cu;
+        ++record;
     } while (word(game, frame.at(0x10u)) != index);
 }
 

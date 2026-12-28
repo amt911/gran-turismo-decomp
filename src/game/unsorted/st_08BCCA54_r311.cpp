@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BCCA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BE.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
@@ -48,10 +49,10 @@ using namespace structured;
 using namespace st_08BCCA54_r311;
 
 // Calls 0x0896A35C with the second argument, zeros, self as its fourth and self+4 as its fifth argument, then returns self.
-GT_FUNCTION(0x08BE93ECu, func_08BE93EC, Word, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BE93ECu, func_08BE93EC, Word, (Game &game, Ptr<Object_08BE93EC> self, u32 value)) {
     {
         Frame frame(game, 0x10u);
-        func_0896A35C(game, value, 0u, 0u, self, self + 4u);
+        func_0896A35C(game, value, 0u, 0u, address_of(self->f0), address_of(self->f4));
     }
     return self;
 }

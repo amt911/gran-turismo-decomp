@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BC207C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0890.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -47,24 +51,24 @@ static u32 cast_handle_144(Game &game, u32 handle, u32 guard, u32 wanted) {
 
 // Tears down the holder at this + 0xC (its buffer at +0x118 and shared block at +0x114), then removes it from the record
 // at this + 0x10 under the record's lock at +0x6C and passes the record on to 0x08BBEA18. a0 = this.
-GT_FUNCTION(0x08BC207Cu, func_08BC207C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC207Cu, func_08BC207C, Void, (Game &game, Ptr<Object_08BC207C> self)) {
     Frame frame(game, 0x30u);
-    const u32 holder = word(game, self + 0xCu);
-    const u32 flag = word(game, holder + 0x110u);
+    const Ptr<Object_089059D4> holder = self->fC;
+    const u32 flag = holder->fC8[4u].f8;
     if (flag != 0u) func_08905A94(game, holder, 0u);
-    func_08BC0750(game, word(game, holder + 0x118u), word(game, holder + 0x11Cu), frame.at(0u));
-    const u32 buffer = word(game, holder + 0x118u);
+    func_08BC0750(game, holder->f118, holder->f11C, frame.at(0u));
+    const u32 buffer = holder->f118;
     if (buffer != 0u) gt_libc_free(game, buffer);
-    release_block(game, word(game, holder + 0x114u));
-    const u32 record = word(game, self + 0x10u);
-    const u32 lock = record + 0x6Cu;
-    const u32 list = record + 8u;
+    release_block(game, holder->fC8[4u].fC);
+    const Ptr<Object_08BBD3B4> record = self->f10;
+    const Ptr<Object_08ACD404_1> lock = address_of(record->f6C);
+    const Ptr<Object_08B2C2E0> list = address_of(record->f8);
     func_08B34888(game, lock);
     func_08B2CE7C(game, list, holder);
     const u32 probe = func_08B2D1A8(game, list);
-    if (probe == word(game, record + 0x68u)) func_08B34CA0(game, lock);
+    if (probe == record->f68) func_08B34CA0(game, lock);
     func_08B34B24(game, lock);
-    func_08BBEA18(game, word(game, self + 0x10u) + 0x98u);
+    func_08BBEA18(game, self->f10 + 0x98u);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763D0, else 0.

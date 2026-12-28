@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C37078 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/functions/08C3.hpp"
@@ -69,24 +70,24 @@ static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u3
 
 // Chains two member functions of the object (+0x14/+0x18 on *a2, then +0x1C/+0x20 on its result), builds a temporary
 // from the value with 0x08BF3BD0, assigns it to a1 and destroys it. a0 = object, a1 = destination, a2 = holder.
-GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, u32 object, u32 destination, u32 holder)) {
+GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, Ptr<Object_08C36BAC> object, u32 destination, Ptr<Object_08C37078_2> holder)) {
     Frame frame(game, 0x20u);
-    const u32 adjust = word(game, object + 0x18u);
-    const u32 base = word(game, holder);
-    const u32 function = word(game, object + 0x14u);
-    const u32 receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
+    const u32 adjust = object->f18;
+    const u32 base = holder->f0;
+    const u32 function = object->f14;
+    const Ptr<Object_08C37078_receiver> receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 method = function;
-    if ((adjust & 1u) != 0u) method = word(game, word(game, receiver) + function);
+    if ((adjust & 1u) != 0u) method = word(game, receiver->f0 + function);
     const u32 result = call_pointer(game, method, {receiver, function, base, adjust}).v0;
 
-    const u32 next_adjust = word(game, object + 0x20u);
-    const u32 self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
+    const u32 next_adjust = object->f20;
+    const Ptr<Object_08C37078_self> self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_method = 0u;
     if ((next_adjust & 1u) != 0u) {
-        const u32 offset = word(game, object + 0x1Cu);
-        next_method = word(game, word(game, self) + offset);
+        const u32 offset = object->f1C;
+        next_method = word(game, self->f0 + offset);
     } else {
-        next_method = word(game, object + 0x1Cu);
+        next_method = object->f1C;
     }
     const u32 value = call_pointer(game, next_method, {self, result}).v0;
 
@@ -97,12 +98,12 @@ GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, u32 object, u32 desti
 }
 
 // Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA2920(t0) returned.
-GT_FUNCTION(0x08C38290u, func_08C38290, Word, (Game &game, u32 object, u32 a1, u32 holder, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08C38290u, func_08C38290, Word, (Game &game, Ptr<Object_08C38290> object, u32 a1, u32 holder, u32 a3, u32 a4)) {
     return member_chain_tail_r519(game, object, a1, holder, a3, a4, 0x08AA2920u);
 }
 
 // Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA29A8(t0) returned.
-GT_FUNCTION(0x08C38400u, func_08C38400, Word, (Game &game, u32 object, u32 a1, u32 holder, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08C38400u, func_08C38400, Word, (Game &game, Ptr<Object_08C38290> object, u32 a1, u32 holder, u32 a3, u32 a4)) {
     return member_chain_tail_r519(game, object, a1, holder, a3, a4, 0x08AA29A8u);
 }
 

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089D.hpp"
+#include "gt/types/089E.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/089F.hpp"
@@ -48,17 +50,17 @@ void path_property(Game &game, u32 visitor, Apply apply) {
 } // namespace
 
 // Path property of `self`: reads it through `visitor` and stores the path into the string at +0x134.
-GT_FUNCTION(0x089DF688u, func_089DF688, Void, (Game &game, u32 self, u32 visitor)) {
-    path_property(game, visitor, [&](u32 path) { func_08B855E0(game, self + 0x134u, path); });
+GT_FUNCTION(0x089DF688u, func_089DF688, Void, (Game &game, Ptr<Object_089DF688> self, u32 visitor)) {
+    path_property(game, visitor, [&](u32 path) { func_08B855E0(game, address_of(self->f134), path); });
 }
 
 // Path property of `self`: reads it through `visitor` and stores the path into the string at +0x1A4.
-GT_FUNCTION(0x089E3D58u, func_089E3D58, Void, (Game &game, u32 self, u32 visitor)) {
-    path_property(game, visitor, [&](u32 path) { func_08B855E0(game, self + 0x1A4u, path); });
+GT_FUNCTION(0x089E3D58u, func_089E3D58, Void, (Game &game, Ptr<Object_089E3D58> self, u32 visitor)) {
+    path_property(game, visitor, [&](u32 path) { func_08B855E0(game, address_of(self->f1A4), path); });
 }
 
 // Path property of `self`: reads it through `visitor` and hands the path to func_089F2F00.
-GT_FUNCTION(0x089F4CB4u, func_089F4CB4, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F4CB4u, func_089F4CB4, Void, (Game &game, Ptr<Object_089F2F00> self, u32 visitor)) {
     path_property(game, visitor, [&](u32 path) { func_089F2F00(game, self, path); });
 }
 

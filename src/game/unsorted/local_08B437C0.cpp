@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -26,38 +28,38 @@ u32 call_virtual_v0(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // Branches the compared cases will not take (checked against the asm by hand): the `bltz` arm at 0x08B4384C is dead (the counter
 // only counts up from 0, and the index is copied into a3 in the `bgez` delay slot on both arms); a null item slot skips the slot
 // work; `count` 0 makes the flag scan read the first byte and stop.
-GT_FUNCTION(0x08B437C0u, func_08B437C0, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B437C0u, func_08B437C0, Void, (Game &game, Ptr<Object_08B08450> object)) {
     Frame frame(game, 0x30u);
-    const u32 registration = object + 0x8DCu;
+    const Ptr<Object_08B3EBF4> registration = address_of(object->f8DC);
     const u32 handle = call_virtual_v0(game, object, 0x90u, {object});
-    const u32 table = func_08B3EE8C(game, registration, handle);
+    const Ptr<Object_08B437C0_table> table = func_08B3EE8C(game, registration, handle);
     if (table == 0u) {
         call_virtual(game, object, 0x40u, {object});
         return;
     }
-    put8(game, table + 4u, 1u);
-    const u32 base = object + 0x454u;
-    const u32 count = word(game, base + 0x480u);
+    table->f4 = 1u;
+    const Ptr<Object_08B437C0_base> base = object + 0x454u;
+    const u32 count = base->f480;
     u32 index = 0u;
     bool located = false;
     for (u32 i = 0u; i != count; ++i) {  // count 0 skips the scan (bnel at 0x08B4382C)
-        if (u8_at(game, base + 0x400u + i) != 0u) {
+        if (base->f400[i] != 0u) {
             index = i;
             located = true;
             break;
         }
     }
     if (located) {
-        u32 entry = word(game, base + index * 4u);
+        Ptr<Object_08B437C0_entry> entry = base->f0[index];
         while (entry != 0u) {
-            const u32 item = word(game, entry);
-            if (item != 0u && u8_at(game, item + 8u) != 0u) {
-                const u32 previous = static_cast<u32>(s16_at(game, item + 0x16u));  // the delay slot, so before the call
+            const Ptr<Object_08B437C0_item> item = entry->f0;
+            if (item != 0u && item->f8 != 0u) {
+                const u32 previous = static_cast<u32>(item->f16);  // the delay slot, so before the call
                 if (previous != call_virtual_v0(game, object, 0x90u, {object})) {
-                    put16(game, item + 0x16u, static_cast<u16>(call_virtual_v0(game, object, 0x90u, {object})));
+                    item->f16 = static_cast<u16>(call_virtual_v0(game, object, 0x90u, {object}));
                 }
             }
-            entry = word(game, entry + 8u);  // the original reads it again after the calls unless the item slot was null
+            entry = entry->f8;  // the original reads it again after the calls unless the item slot was null
         }
     }
     put(game, frame.at(8u), 0u);
@@ -68,17 +70,17 @@ GT_FUNCTION(0x08B437C0u, func_08B437C0, Void, (Game &game, u32 object)) {
     put16(game, frame.at(0xAu), static_cast<u16>(identifier));
     if (func_08B42A90(game, object, 0x4E23u, frame.at(0u), 0xCu, 1u, 1u, 0u, 0u) == 0u) return;  // v0 = 0
     const GuestResult low_high = call_virtual(game, object, 0x8Cu, {object, 0u});
-    const u32 list = func_08B3F3C8(game, registration);
+    const Ptr<Object_08B437C0_cursor> list = func_08B3F3C8(game, registration);
     if (list != 0u) {
-        u32 cursor = list;
-        u32 node = word(game, cursor);
+        Ptr<Object_08B437C0_cursor> cursor = list;
+        Ptr<Object_08B437C0_node> node = cursor->f0;
         while (cursor != 0u) {
             if (node != 0u) {
-                put(game, node + 0x30u, low_high.v0);
-                put(game, node + 0x34u, low_high.v1);
+                node->f30 = low_high.v0;
+                node->f34 = low_high.v1;
             }
-            cursor = word(game, cursor + 8u);
-            if (cursor != 0u) node = word(game, cursor);
+            cursor = cursor->f8;
+            if (cursor != 0u) node = cursor->f0;
         }
     }
 }

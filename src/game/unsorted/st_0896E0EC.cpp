@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0896E0EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
@@ -121,9 +124,9 @@ using namespace st_0896E0EC;
 
 // Sends the event named at 0x08CA2B20 to the object (a0) with the values a1 and a2, when its two enable bits are set.
 // Returns the handler's result, or 1.
-GT_FUNCTION(0x0896F5ACu, func_0896F5AC, Word, (Game &game, u32 object, u32 first, u32 second)) {
+GT_FUNCTION(0x0896F5ACu, func_0896F5AC, Word, (Game &game, Ptr<Object_0896F5AC> object, u32 first, u32 second)) {
     Frame frame(game, 0x50u);
-    if ((word(game, object + 0x60u) & 4u) == 0u || (word(game, object + 0xE0u) & 0x04000000u) == 0u) {
+    if ((object->f60 & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
         return 1u;
     }
     return dispatch_event_r508(game.rt, game.ctx, frame, object, first, second, 0x08CA2B20u, 0x04000000u, 1u);
@@ -131,14 +134,14 @@ GT_FUNCTION(0x0896F5ACu, func_0896F5AC, Word, (Game &game, u32 object, u32 first
 
 // Notifies the object (a0) about `sender` (a2) and `child` (a1), then sends it the event named at 0x08CA2B54 when its two
 // enable bits are set. Returns the handler's result, or 0.
-GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, u32 object, u32 child, u32 sender)) {
+GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08809BB0_1> child, u32 sender)) {
     Frame frame(game, 0x50u);
     if (call_virtual(game, sender, 0x118u, {sender}).v0 == object && child != 0u) {
-        const u32 found = func_089AAC8C(game, child);
+        const Ptr<Object_08968668> found = func_089AAC8C(game, child);
         if (found != 0u) func_089A4CBC(game, found);
         func_08968B9C(game, child, object);
     }
-    if ((word(game, object + 0x60u) & 4u) == 0u || (word(game, object + 0xE0u) & 0x10000000u) == 0u) {
+    if ((object->f58.f8 & 4u) == 0u || (object->fE0 & 0x10000000u) == 0u) {
         return 0u;
     }
     return dispatch_event_r508(game.rt, game.ctx, frame, object, child, sender, 0x08CA2B54u, 0x10000000u, 0u);

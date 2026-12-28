@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AF.hpp"
+#include "gt/types/08C4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08C4.hpp"
@@ -17,15 +20,15 @@ void copy_element(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-GT_FUNCTION(0x08C48488u, func_08C48488, Void, (Game &game, u32 container, u32 position, u32 source)) {
+GT_FUNCTION(0x08C48488u, func_08C48488, Void, (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08C46E38_1> position, Ptr<Object_08B02938_1> source)) {
     constexpr u32 kElementBytes = 0xF0u;
     Frame frame(game, 0x140u);
     put(game, frame.at(0x100u), position);
-    const u32 end = word(game, container + 4u);
+    const Ptr<Object_08C46E38_1> end = pointer_cast<Object_08C46E38_1>(container->f0.f4);
 
-    if (end != word(game, container + 8u)) {  // room left: in-place insert
+    if (end != container->f0.f8) {  // room left: in-place insert
         if (end != 0u) copy_element(game, end, end - kElementBytes);
-        put(game, container + 4u, word(game, container + 4u) + kElementBytes);
+        container->f0.f4 = container->f0.f4 + kElementBytes;
         copy_element(game, frame.at(4u), source);
         const u32 last = end - kElementBytes;
         const u32 moved = static_cast<u32>(static_cast<u64>((static_cast<u32>(static_cast<s32>(last - position) >> 4))) * static_cast<u64>(0xEEEEEEEFu));
@@ -44,7 +47,7 @@ GT_FUNCTION(0x08C48488u, func_08C48488, Void, (Game &game, u32 container, u32 po
     }
 
     // end == capacity: grow to twice the element count, copy both halves around the new element.
-    const u32 begin = word(game, container);
+    const Ptr<Object_08AFD524> begin = pointer_cast<Object_08AFD524>(container->f0.f0);
     const u32 count = static_cast<u32>(static_cast<u64>((static_cast<u32>(static_cast<s32>(end - begin) >> 4))) * static_cast<u64>(0xEEEEEEEFu));
     u32 scaled = count;
     if (count == 0x11111111u) scaled = static_cast<u32>(func_08B5ADDC(game, 0x08CB4AD4u));
@@ -85,17 +88,17 @@ GT_FUNCTION(0x08C48488u, func_08C48488, Void, (Game &game, u32 container, u32 po
         }
     }
 
-    const u32 inserted = func_08C481C8(game, word(game, container), position, buffer);
+    const Ptr<Object_08C48488_inserted> inserted = func_08C481C8(game, container->f0.f0, position, buffer);
     if (inserted != 0u) copy_element(game, inserted, source);
     const u32 new_end =
-        func_08C481C8(game, position, word(game, container + 4u), inserted + kElementBytes);
-    func_08C47014(game, word(game, container), word(game, container + 4u));
-    if (word(game, container) != 0u) (void)gt_libc_free(game, word(game, container));
+        func_08C481C8(game, position, pointer_cast<Object_08C46E38_1>(container->f0.f4), address_of(inserted->fF0));
+    func_08C47014(game, pointer_cast<Object_08AFD524>(container->f0.f0), pointer_cast<Object_08C46E38_1>(container->f0.f4));
+    if (container->f0.f0 != 0u) (void)gt_libc_free(game, container->f0.f0);
 
     const u32 capacity_end = buffer + (extent_256 - extent_16);
-    put(game, container + 4u, new_end);
-    put(game, container + 8u, capacity_end);
-    put(game, container, buffer);
+    container->f0.f4 = new_end;
+    container->f0.f8 = capacity_end;
+    container->f0.f0 = pointer_cast<Object_08B014BC_1>(Ptr<Object_08AFD524>(buffer));
 }
 
 } // namespace gt::game

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B388D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -28,32 +31,32 @@ GT_FUNCTION(0x08B388D4u, func_08B388D4, Word, (Game &game, u32 value)) {
 
 // Aligns the range {start, length} at a1 to multiples of step a2 into out a0: a step below 2 copies the range; otherwise
 // out = {start rounded up, remaining length rounded down to step}. Returns out.
-GT_FUNCTION(0x08B3A410u, func_08B3A410, Void, (Game &game, u32 out, u32 range, u32 step)) {
+GT_FUNCTION(0x08B3A410u, func_08B3A410, Void, (Game &game, Ptr<Object_08B3A410> out, Ptr<Object_08B2B918_1> range, u32 step)) {
     if (step < 2u) {
-        const u32 length = word(game, range + 4u);
-        const u32 start = word(game, range);
-        put(game, out + 4u, length);
-        put(game, out, start);
+        const u32 length = range->f4;
+        const u32 start = range->f0;
+        out->f4 = length;
+        out->f0 = start;
     } else {
-        const u32 start = word(game, range);
-        const u32 length = word(game, range + 4u);
+        const u32 start = range->f0;
+        const u32 length = range->f4;
         const u32 aligned = step * ((step + start - 1u) / step);
         const u32 skipped = aligned - start;
         u32 left = length - skipped;
         if (length < skipped) left = 0u;
-        put(game, out, aligned);
+        out->f0 = aligned;
         left = step * (left / step);
-        put(game, out + 4u, left);
+        out->f4 = left;
     }
 }
 
 // If self+0x28 holds a pointer, calls 0x08B7E89C(word(self+0x2C), word(self+0x20), pointer) and clears the slot. Returns 0.
-GT_FUNCTION(0x08B3E06Cu, func_08B3E06C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B3E06Cu, func_08B3E06C, Word, (Game &game, Ptr<Object_08B3DF88> self)) {
     Frame frame(game, 0x10u);
-    const u32 pointer = word(game, self + 0x28u);
+    const u32 pointer = self->f28;
     if (pointer != 0u) {
-        func_08B7E89C(game, word(game, self + 0x2Cu), word(game, self + 0x20u), pointer);
-        put(game, self + 0x28u, 0u);
+        func_08B7E89C(game, self->f2C, self->f20, pointer);
+        self->f28 = 0u;
     }
     return 0u;
 }
@@ -61,7 +64,7 @@ GT_FUNCTION(0x08B3E06Cu, func_08B3E06C, Word, (Game &game, u32 self)) {
 // Hands out a0's buffer in chunks: copies a2 bytes through 0x08B79A88 from the list at self+0x20 (offset self+0x28,
 // length self+0x24), advancing the buffer; when a chunk fills the list, calls self->vtable[0x14] and stops on a negative
 // answer. Returns a2 when done.
-GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, u32 self, u32 cursor, u32 total)) {
+GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, Ptr<Object_08B3E1A8> self, Ptr<u8> cursor, u32 total)) {
     u32 result = 0u;
     Frame frame(game, 0x20u);
     if (total == 0u) {
@@ -69,8 +72,8 @@ GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, u32 self, u32 cursor,
     }
     u32 remaining = total;
     for (;;) {
-        const u32 offset = word(game, self + 0x28u);
-        const u32 room = word(game, self + 0x24u) - offset;
+        const u32 offset = self->f28;
+        const u32 room = self->f24 - offset;
         u32 amount = remaining;
         if (static_cast<s32>(room) < static_cast<s32>(remaining)) {
             amount = room;
@@ -78,11 +81,11 @@ GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, u32 self, u32 cursor,
         } else {
             remaining = 0u;
         }
-        gt_libc_memcpy(game, word(game, self + 0x20u) + offset, cursor, amount);
-        const u32 advanced = word(game, self + 0x28u) + amount;
-        const u32 length = word(game, self + 0x24u);
+        gt_libc_memcpy(game, self->f20 + offset, cursor, amount);
+        const u32 advanced = self->f28 + amount;
+        const u32 length = self->f24;
         cursor += amount;
-        put(game, self + 0x28u, advanced);
+        self->f28 = advanced;
         if (advanced == length) {
             if (static_cast<s32>((result = call_virtual(game, self, 0x14u, {self}).v0)) < 0) return result;
         }
@@ -92,11 +95,11 @@ GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, u32 self, u32 cursor,
 }
 
 // True when a0+4 and a0+0xC are both non-zero.
-GT_FUNCTION(0x08B3E6E8u, func_08B3E6E8, Word, (Game &game, u32 self)) {
-    if (word(game, self + 4u) == 0u) {
+GT_FUNCTION(0x08B3E6E8u, func_08B3E6E8, Word, (Game &game, Ptr<Object_08B3E65C> self)) {
+    if (self->f4 == 0u) {
         return 0u;
     }
-    return word(game, self + 0xCu) != 0u ? 1u : 0u;
+    return self->fC != 0u ? 1u : 0u;
 }
 
 // Pointer to element a1 (of 0x18-byte stride) of the array at a0, or null when a1 >= 0x20.
@@ -106,43 +109,43 @@ GT_FUNCTION(0x08B3EBD0u, func_08B3EBD0, Word, (Game &, u32 base, u32 index)) {
 
 // Clears the record at a0 in the asm's order, sets a0+0x24 = 4 and a0+0x2C = a1, then tail-calls 0x08B3EBFC(a0, a1,
 // a0+0x10, a0+0x20).
-GT_FUNCTION(0x08B3F710u, func_08B3F710, Word, (Game &game, u32 object, u32 second)) {
-    put(game, object + 0x10u, 0u);
-    put8(game, object + 0x20u, 0u);
-    put(game, object + 0x1Cu, 0u);
-    put8(game, object + 0x23u, 0u);
-    put(game, object + 0x14u, 0u);
-    put(game, object + 0x18u, 0u);
-    put8(game, object + 0x21u, 0u);
-    put8(game, object + 0x22u, 0u);
-    put(game, object + 0x24u, 4u);
-    put(game, object + 0x2Cu, second);
-    put(game, object, 0u);
-    put(game, object + 4u, 0u);
-    put(game, object + 8u, 0u);
-    put(game, object + 0xCu, 0u);
-    put(game, object + 0x28u, 0u);
-    return func_08B3EBFC(game, object);
+GT_FUNCTION(0x08B3F710u, func_08B3F710, Word, (Game &game, Ptr<Object_08B3F710> object, u32 second)) {
+    object->f10 = 0u;
+    object->f20 = 0u;
+    object->f1C = 0u;
+    object->f23 = 0u;
+    object->f14 = 0u;
+    object->f18 = 0u;
+    object->f21 = 0u;
+    object->f22 = 0u;
+    object->f24 = 4u;
+    object->f2C = second;
+    object->f0 = 0u;
+    object->f4 = 0u;
+    object->f8 = 0u;
+    object->fC = 0u;
+    object->f28 = 0u;
+    return func_08B3EBFC(game, pointer_cast<Object_08B3EBF4>(object));
 }
 
 // Clears the record at a0 in the asm's order, sets a0+0x24 = 4 and a0+0x2C = a1, then tail-calls 0x08B3EBFC(a0, a1,
 // a0+0x10, a0+0x20).
-GT_FUNCTION(0x08B3F75Cu, func_08B3F75C, Void, (Game &game, u32 object, u32 second)) {
-    put(game, object + 0x10u, 0u);
-    put8(game, object + 0x20u, 0u);
-    put(game, object + 0x1Cu, 0u);
-    put8(game, object + 0x23u, 0u);
-    put(game, object + 0x14u, 0u);
-    put(game, object + 0x18u, 0u);
-    put8(game, object + 0x21u, 0u);
-    put8(game, object + 0x22u, 0u);
-    put(game, object + 0x24u, 4u);
-    put(game, object + 0x2Cu, second);
-    put(game, object, 0u);
-    put(game, object + 4u, 0u);
-    put(game, object + 8u, 0u);
-    put(game, object + 0xCu, 0u);
-    put(game, object + 0x28u, 0u);
+GT_FUNCTION(0x08B3F75Cu, func_08B3F75C, Void, (Game &game, Ptr<Object_08B3EBF4> object, u32 second)) {
+    object->f10.f0[0u] = 0u;
+    object->f20.f0[0u] = 0u;
+    object->f10.fC = 0u;
+    object->f20.f3 = 0u;
+    object->f10.f0[1u] = 0u;
+    object->f10.f8 = 0u;
+    object->f20.f0[1u] = 0u;
+    object->f20.f2 = 0u;
+    object->f24 = 4u;
+    object->f2C = second;
+    object->f0[0u].f0 = 0u;
+    object->f4 = 0u;
+    object->f8 = 0u;
+    object->fC = 0u;
+    object->f28 = 0u;
     func_08B3EBFC(game, object);
 }
 

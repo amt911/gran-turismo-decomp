@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08ADE5A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AD.hpp"
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -74,53 +76,53 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
     func_08AEB82C(game);
 
     for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(game, entries + static_cast<u32>(i) * 4u);
-        if (float_at(game, entry + 0x34u) <= 0.0f) continue;
-        if (s8_at(game, entry + 0xE9u) <= 0 && (u8_at(game, entry + 0x8Fu) & 4u) != 0u) continue;
+        const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
+        if (entry->f34 <= 0.0f) continue;
+        if (entry->fE9 <= 0 && (entry->f8A[2u].f1 & 4u) != 0u) continue;
         func_08AEB808(game);
-        const float elapsed = float_at(game, entry + 0x30u) + dt;
-        const float duration = float_at(game, entry + 0x34u);
-        put_float(game, entry + 0x30u, elapsed);
+        const float elapsed = entry->f30 + dt;
+        const float duration = entry->f34;
+        entry->f30 = elapsed;
         float ratio = elapsed / duration;
         if (duration <= elapsed) {
-            put(game, entry + 0x30u, 0u);
-            put(game, entry + 0x34u, 0u);
+            entry->f30 = 0.0f;
+            entry->f34 = 0.0f;
             ratio = float_at(game, 0x08CB6074u);
         }
-        const u32 start = u16_at(game, entry + 0x2Eu);
-        const s32 span = s16_at(game, entry + 0x2Cu) - static_cast<s16>(start);
+        const u32 start = entry->f2E;
+        const s32 span = entry->f2C - static_cast<s16>(start);
         const float progress = psp_mul(ratio, static_cast<float>(span));
         const u32 step = static_cast<u32>(gt::trunc_word(progress));
-        put16(game, entry + 0x2Au, start + step);
+        entry->f2A = start + step;
         func_08ADDF88(game, entry, 0u);
         func_08AEB82C(game);
     }
 
     func_08AEB808(game);
     for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(game, entries + static_cast<u32>(i) * 4u);
-        func_08AD8DB4(game, entry + 0x70u, entry + 0x56u);
-        const u32 state = u8_at(game, entry + 0x8Cu);
-        const u32 field_F8 = word(game, entry + 0xF8u);
-        const u32 flags = u8_at(game, entry + 0x8Du);
-        put8(game, entry + 0x8Eu, state);
-        put8(game, entry + 0x8Fu, flags);
-        put(game, entry + 0xFCu, field_F8);
-        put(game, entry + 0xF8u, 0u);
-        put16(game, entry + 0x56u, 0u);
-        put8(game, entry + 0x8Cu, 0u);
+        const Ptr<Object_08ADE5A4_entry> entry = word(game, entries + static_cast<u32>(i) * 4u);
+        func_08AD8DB4(game, address_of(entry->f70), address_of(entry->f56));
+        const u32 state = entry->f8C;
+        const u32 field_F8 = entry->fF8;
+        const u32 flags = entry->f8D;
+        entry->f8E = state;
+        entry->f8F = flags;
+        entry->fFC = field_F8;
+        entry->fF8 = 0u;
+        entry->f56 = 0u;
+        entry->f8C = 0u;
     }
     func_08AEB82C(game);
 
     for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(game, entries + static_cast<u32>(i) * 4u);
-        const u32 flags = static_cast<u32>(s8_at(game, entry + 0x8Fu));
-        const u32 state = static_cast<u32>(s8_at(game, entry + 0x8Eu));
+        const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
+        const u32 flags = static_cast<u32>(s8(entry->f8A[2u].f1));
+        const u32 state = static_cast<u32>(entry->f8A[2u].f0);
         if ((flags & 1u) == 0u) {
             continue;
         }
         if ((state & 1u) != 0u) {
-            const u32 callback = word(game, word(game, entry + 0x90u));
+            const u32 callback = entry->f90->f0;
             if (callback != 0u) call_pointer(game, callback, {entry});
         }
         if ((state & 2u) != 0u) {
@@ -128,26 +130,26 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
             continue;
         }
         if ((state & 8u) != 0u) {
-            const u32 callback = word(game, word(game, entry + 0x90u) + 0x18u);
+            const Ptr<Object_08ADDF88> callback = entry->f90->f18;
             if (callback != 0u) call_pointer(game, callback, {entry, 0u});
         }
         if ((state & 4u) != 0u) {
-            const u32 callback = word(game, word(game, entry + 0x90u) + 0x10u);
+            const u32 callback = entry->f90->f10;
             if (callback != 0u) call_pointer(game, callback, {entry, bit_field(flags, 2, 1)});
         }
-        const s32 field_EA = s16_at(game, entry + 0xEAu);
+        const s32 field_EA = entry->fEA;
         if (field_EA >= 0 && func_08ADE52C(game, entry, dt) != 0u) {
-            const u32 callback = word(game, word(game, entry + 0x90u) + 0x14u);
-            if (callback != 0u) call_pointer(game, callback, {entry, static_cast<u32>(s8_at(game, entry + 0xE8u))});
+            const u32 callback = entry->f90->f14;
+            if (callback != 0u) call_pointer(game, callback, {entry, static_cast<u32>(entry->fE8)});
             func_08AEB808(game);
-            const s32 field_E8 = s8_at(game, entry + 0xE8u);
+            const s32 field_E8 = entry->fE8;
             if (field_E8 != 0) {
-                const u32 cleared = word(game, entry + 0xCu) & ~0x42u;
-                put(game, entry + 0xCu, cleared);
+                const u32 cleared = entry->fC & ~0x42u;
+                entry->fC = cleared;
             }
             func_08AEB82C(game);
         }
-        const u32 update = word(game, word(game, entry + 0x90u) + 8u);
+        const u32 update = entry->f90->f8;
         if (update != 0u) {
             call_pointer(game, update, {entry}, {dt});
         }
@@ -162,54 +164,54 @@ GT_FUNCTION(0x08ADE8C4u, func_08ADE8C4, Void, (Game &game, float dt)) {
                                     {{30u, 0x20u}, {31u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {19u, 0x1Cu}, {18u, 0x18u}},
                                     {{20u, 0x30u}});
     func_08AEB808(game);
-    constexpr u32 table = 0x08D40674u;
-    Frame list(game, (word(game, table + 0x28u) * 4u + 0xFu) & ~0xFu);
+    constexpr Ptr<Object_08ADE8C4_table> table = 0x08D40674u;
+    Frame list(game, (table->f28 * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const s32 count = signed_of(func_08ADE268(game, entries));
     func_08AEB82C(game);
 
     for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(game, entries + static_cast<u32>(i) * 4u);
-        if ((s8_at(game, entry + 0x8Fu) & 1) == 0) {
+        const Ptr<Object_08ADDF88> entry = word(game, entries + static_cast<u32>(i) * 4u);
+        if ((s8(entry->f8A[2u].f1) & 1) == 0) {
             continue;
         }
-        const u32 callback = word(game, word(game, entry + 0x90u) + 0xCu);
+        const u32 callback = entry->f90->fC;
         if (callback != 0u) call_pointer(game, callback, {entry}, {dt});
-        const u32 flags = word(game, entry + 0xCu);
+        const u32 flags = entry->fC;
         if ((flags & 0x100u) != 0u) {
-            const u32 ticks = word(game, entry + 0xECu);
-            put(game, entry + 0xF0u, 0u);
-            put(game, entry + 0xECu, ticks + 1u);
+            const u32 ticks = entry->fEC;
+            entry->fF0 = 0.0f;
+            entry->fEC = ticks + 1u;
         }
-        const s32 kind = s16_at(game, entry + 0xEAu);
+        const s32 kind = entry->fEA;
         if (kind >= 0) {
-            const u32 kinds = word(game, table + 0x24u);
-            const s32 ticks = s32_at(game, entry + 0xECu);
-            const s32 limit = s32_at(game, kinds + static_cast<u32>(kind) * 0x100u + 0xECu);
-            if (ticks < limit) put_float(game, entry + 0xF0u, float_at(game, entry + 0xF0u) + dt);
+            const Ptr<Object_08ADE8C4_kinds> kinds = table->f24;
+            const s32 ticks = signed_of(entry->fEC);
+            const s32 limit = kinds[kind].fEC;
+            if (ticks < limit) entry->fF0 += dt;
         }
-        if ((flags & 0x10u) != 0u && (u8_at(game, entry + 0x11u) & 1u) == 0u) {
+        if ((flags & 0x10u) != 0u && (entry->f11 & 1u) == 0u) {
             func_08ADE0E4(game, entry, 0u);
             continue;
         }
-        const u32 stage = u8_at(game, entry + 0xE9u);
+        const u32 stage = u8(entry->fE9);
         const s32 signed_stage = static_cast<s8>(stage);
-        if (signed_stage <= 0 || !(float_at(game, entry + 0x34u) <= float_at(game, entry + 0x30u))) {
-            put(game, entry + 0xFCu, 0u);
+        if (signed_stage <= 0 || !(entry->f34 <= entry->f30)) {
+            entry->fFC = 0.0f;
         } else if (signed_stage < 2) {
-            put8(game, entry + 0xE9u, stage + 1u);
-            put(game, entry + 0xFCu, 0u);
+            entry->fE9 = stage + 1u;
+            entry->fFC = 0.0f;
         } else {
             func_08ADE0E4(game, entry, 0u);
             continue;
         }
-        put16(game, entry + 0x70u, 0u);
-        put8(game, entry + 0x8Eu, 0u);
+        entry->f3C[2u].f0 = 0u;
+        entry->f8A[2u].f0 = 0u;
     }
 }
 
 // Lists the entries matching a0 through 0x08ADE3A8 into a stack array and passes it to 0x08ADFD8C with a1.
-GT_FUNCTION(0x08ADFEA0u, func_08ADFEA0, Void, (Game &game, u32 key, u32 value)) {
+GT_FUNCTION(0x08ADFEA0u, func_08ADFEA0, Void, (Game &game, Ptr<s8> key, u32 value)) {
     Frame frame(game, 0x20u);
     const FrameRegisters_r496 saved(game.rt, game.ctx, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     func_08AEB808(game);
@@ -224,19 +226,19 @@ GT_FUNCTION(0x08ADFEA0u, func_08ADFEA0, Void, (Game &game, u32 key, u32 value)) 
 // to -0x1000..0x1000 and stores them at +0x40 (x) and +0x42 (y).
 GT_FUNCTION(0x08AEDB60u, func_08AEDB60, Void, (Game &game, u32 object, u32 input_x, u32 input_y)) {
     Frame frame(game, 0x10u);
-    const u32 record = func_08AEDA20(game, object, 0x08C92358u);
+    const Ptr<Object_08AEDA20_result> record = func_08AEDA20(game, object, 0x08C92358u);
     if (record == 0u) return;
     s32 x = signed_of(input_x);
     s32 y = signed_of(input_y);
-    const u32 flags = word(game, record + 0xCu) & 0x80u;
+    const u32 flags = record->fC & 0x80u;
     if (flags != 0u) {
         x = static_cast<s32>(input_x * 0x16A2u) >> 12;
         y = static_cast<s32>(input_y * 0x16A2u) >> 12;
     }
     x = std::clamp(x, -0x1000, 0x1000);
     y = std::clamp(y, -0x1000, 0x1000);
-    put16(game, record + 0x42u, static_cast<u32>(y));
-    put16(game, record + 0x40u, static_cast<u32>(x));
+    record->f42 = static_cast<u32>(y);
+    record->f40 = static_cast<u32>(x);
       // v0 is left from the lower-bound test of x
 }
 

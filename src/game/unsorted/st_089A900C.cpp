@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089A900C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -64,7 +65,8 @@ void draw_points_h00(Runtime &rt, AllegrexContext &ctx, u32 primitive, u32 matri
     if (signed_of(count) > 0) {
         u32 vertex = vertices;
         for (u32 i = 0u; i < count; ++i, vertex += vertex_size) {
-            const u32 point = points + i * 8u, color = colors + i * 8u;
+            const u32 point = points + i * 8u;
+            const u32 color = colors + i * 8u;
             const u32 first_color = colors != 0u ? word(rt, color) : 0u;
             v::unary(ctx, 0u, C000, C030, 4u);
             v::load_scalar(rt, ctx, lane_h00(C000, 0u), point);
@@ -104,7 +106,7 @@ using namespace structured;
 using namespace st_089A900C;
 
 // Draws `count` (a2) 2D points (a3) through the 3x3 matrix a1 as the primitive a0, with 8 bytes of color each when t0 is not 0.
-GT_FUNCTION(0x08B53D2Cu, func_08B53D2C, Void, (Game &game, u32 a0, u32 a1, u32 count, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08B53D2Cu, func_08B53D2C, Void, (Game &game, u32 a0, Ptr<Object_08B53D2C_1> a1, u32 count, u32 a3, u32 a4)) {
     if (count != 0u) draw_points_h00(game.rt, game.ctx, a0, a1, count, a3, a4);
 }
 

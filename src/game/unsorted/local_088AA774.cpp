@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08BA.hpp"
@@ -20,98 +23,97 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 } // namespace
 
 GT_FUNCTION(0x088AA774u, func_088AA774, Void,
-            (Game &game, u32 object, u32 a1, float scale_x, float scale_y, float scale_z, float scale_w)) {
+            (Game &game, Ptr<Object_0889C2C0_2> object, u32 a1, float scale_x, float scale_y, float scale_z, float scale_w)) {
     Frame frame(game, 0x70u);
     const u32 position_slot = frame.at(0x10u);
     put(game, position_slot, a1);
-    const u32 record = word(game, object + 0x4Cu);
-    const u32 data = record != 0u ? word(game, record + 0x14u) : 0u;
+    const Ptr<Object_088AA6D8_member> record = object->f4C;
+    const Ptr<Object_088AA774_data> data = record != 0u ? Ptr<Object_088AA774_data>(record->f14) : nullptr;
     if (record == 0u || data == 0u) {
         return;
     }
-    const u32 block = object + 0x5Cu;
-    gt_libc_memset(game, block, 0u, 0x280u);
-    const u32 base = object + 0xDCu;
-    const u32 position = word(game, position_slot);
-    s32 count = s8_at(game, data);
+    const Ptr<Object_088AA774_block> block = address_of(object->f5C);
+    gt_libc_memset(game, pointer_cast<u8>(block), 0u, 0x280u);
+    const Ptr<Object_088AA774_base> base = address_of(object->fDC);
+    const Ptr<Vector3> position = word(game, position_slot);
+    s32 count = data->f0[0u].f0;
     for (s32 index = 0; index < count; ++index) {
-        const u32 source = data + 0x18u * static_cast<u32>(index);
-        const u32 into = base + 0x10u * static_cast<u32>(index);
-        put_float(game, into, float_at(game, source + 4u) - float_at(game, position));
-        put_float(game, into + 4u, float_at(game, source + 8u) - float_at(game, position + 4u));
-        put_float(game, into + 0xCu, 1.0f);
-        put_float(game, into + 8u, float_at(game, source + 0xCu) - float_at(game, position + 8u));
-        count = s8_at(game, data);
+        const Ptr<Object_088AA774_source> source = address_of(data->f0[index]);
+        const Ptr<Vector4> into = address_of(base->f0[index]);
+        into->x = source->f4 - position->x;
+        into->y = source->f8 - position->y;
+        into->w = 1.0f;
+        into->z = source->fC - position->z;
+        count = data->f0[0u].f0;
     }
-    u32 flags = word(game, base + 0x1FCu);
+    u32 flags = base->f1FC;
     flags = insert_bits(flags, static_cast<u32>(count), 0u, 4u);
-    put(game, base + 0x1FCu, flags);
-    flags = insert_bits(flags, static_cast<u32>(s8_at(game, data)), 4u, 4u);
-    put(game, base + 0x1FCu, flags);
-    flags = insert_bits(flags, static_cast<u32>(s8_at(game, data)), 8u, 4u);
-    put(game, base + 0x1FCu, flags);
-    s32 rows = s8_at(game, data + 1u);
+    base->f1FC = flags;
+    flags = insert_bits(flags, static_cast<u32>(data->f0[0u].f0), 4u, 4u);
+    base->f1FC = flags;
+    flags = insert_bits(flags, static_cast<u32>(data->f0[0u].f0), 8u, 4u);
+    base->f1FC = flags;
+    s32 rows = data->f0[0u].f1;
     flags = insert_bits(flags, static_cast<u32>(rows), 12u, 4u);
     if (rows > 0) {
         for (s32 index = 0; index < rows; ++index) {
-            const u32 source = data + 0x10u * static_cast<u32>(index);
             const u32 into = base + 0x10u * static_cast<u32>(index);
-            put(game, into + 0xE0u, word(game, source + 0x184u));
-            put(game, into + 0xE4u, word(game, source + 0x188u));
-            put(game, into + 0xE8u, word(game, source + 0x18Cu));
-            const float extra = float_at(game, source + 0x190u);
+            bits(base->fE0[index].x) = data->f184[index].f0;
+            bits(base->fE0[index].y) = data->f184[index].f4;
+            bits(base->fE0[index].z) = data->f184[index].f8;
+            const float extra = data->f184[index].fC;
             const float answer = func_08BAE7C8(game, into + 0xE0u, position_slot);
             put_float(game, into + 0xECu, extra + answer);
-            rows = s8_at(game, data + 1u);
+            rows = data->f0[0u].f1;
         }
-        flags = insert_bits(word(game, base + 0x1FCu), static_cast<u32>(rows), 12u, 4u);
+        flags = insert_bits(base->f1FC, static_cast<u32>(rows), 12u, 4u);
     }
-    put(game, base + 0x1FCu, flags);
-    flags = insert_bits(flags, static_cast<u32>(s8_at(game, data + 1u)), 16u, 4u);
-    put(game, base + 0x1FCu, flags);
-    s32 pairs = s8_at(game, data + 2u);
+    base->f1FC = flags;
+    flags = insert_bits(flags, static_cast<u32>(data->f0[0u].f1), 16u, 4u);
+    base->f1FC = flags;
+    s32 pairs = data->f0[0u].f2;
     if (pairs > 0) {
         for (s32 index = 0; index < pairs; ++index) {
             const u32 offset = 2u * static_cast<u32>(index);
-            put8(game, base + 0x1C0u + offset, u8_at(game, data + 0x244u + offset));
-            put8(game, base + 0x1C1u + offset, u8_at(game, data + 0x245u + offset));
-            pairs = s8_at(game, data + 2u);
+            base->f1C0[offset] = data->f244[offset];
+            base->f1C0[offset + 1u] = data->f244[offset + 1u];
+            pairs = data->f0[0u].f2;
         }
-        flags = word(game, base + 0x1FCu);
+        flags = base->f1FC;
     }
     flags = insert_bits(flags, static_cast<u32>(pairs), 20u, 5u);
-    put(game, base + 0x1FCu, flags);
-    flags = insert_bits(flags, static_cast<u32>(s8_at(game, data + 2u)), 25u, 5u);
-    put(game, base + 0x1FCu, flags);
-    put(game, base + 0x1F8u, word(game, data + 0x294u));
-    put_float(game, base + 0x1A0u, float_at(game, data + 0x27Cu) - float_at(game, position));
-    put_float(game, base + 0x1A4u, float_at(game, data + 0x280u) - float_at(game, position + 4u));
-    put_float(game, base + 0x1ACu, 1.0f);
-    put_float(game, base + 0x1A8u, float_at(game, data + 0x284u) - float_at(game, position + 8u));
-    put_float(game, base + 0x1B0u, float_at(game, data + 0x288u) - float_at(game, position));
-    put_float(game, base + 0x1B4u, float_at(game, data + 0x28Cu) - float_at(game, position + 4u));
-    put_float(game, base + 0x1BCu, 1.0f);
-    put_float(game, base + 0x1B8u, float_at(game, data + 0x290u) - float_at(game, position + 8u));
-    func_08BAE824(game, block, base + 0x1A0u);
-    func_08BAE824(game, object + 0x6Cu, base + 0x1B0u);
-    put(game, object + 0x7Cu, word(game, base + 0x1F8u));
+    base->f1FC = flags;
+    flags = insert_bits(flags, static_cast<u32>(data->f0[0u].f2), 25u, 5u);
+    base->f1FC = flags;
+    base->f1F8 = data->f294;
+    base->f1A0 = data->f27C - position->x;
+    base->f1A4 = data->f280 - position->y;
+    base->f1AC = 1.0f;
+    base->f1A8 = data->f284 - position->z;
+    base->f1B0 = data->f288 - position->x;
+    base->f1B4 = data->f28C - position->y;
+    base->f1BC = 1.0f;
+    base->f1B8 = data->f290 - position->z;
+    func_08BAE824(game, address_of(block->f0), base + 0x1A0u);
+    func_08BAE824(game, address_of(object->f6C), base + 0x1B0u);
+    object->f7C = base->f1F8;
     put(game, frame.at(8u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(0u), 0u);
-    func_08BAE7A0(game, object + 0x80u, frame.at(8u), frame.at(4u), frame.at(0u));
-    const u32 vectors = word(game, position_slot);
-    put_float(game, object + 0xC4u, 0.5f);
-    put_float(game, object + 0xC8u, std::bit_cast<float>(0x3D4CCCCDu));  // 0.05
-    put_float(game, object + 0xC0u, 0.5f);
-    put16(game, object + 0xDAu, 1u);
-    put_float(game, object + 0xB4u, 1.0f / scale_w);
-    put_float(game, object + 0xBCu, 1.0f / scale_x);
-    put_float(game, object + 0x8Cu, 1.0f / scale_y);
-    put_float(game, object + 0xA0u, 1.0f / scale_z);
-    put(game, object + 0x80u, word(game, vectors));
-    put(game, object + 0x84u, word(game, vectors + 4u));
-    put8(game, object + 0x2DCu, 1u);
-    put(game, object + 0x88u, word(game, vectors + 8u));
+    func_08BAE7A0(game, address_of(object->f80), frame.at(8u), frame.at(4u), frame.at(0u));
+    const Ptr<Object_088AA774_vectors> vectors = word(game, position_slot);
+    object->fC4 = 0.5f;
+    object->fC8 = std::bit_cast<float>(0x3D4CCCCDu);  // 0.05
+    object->fC0 = 0.5f;
+    object->fDA = 1u;
+    object->fB4 = 1.0f / scale_w;
+    object->fBC = 1.0f / scale_x;
+    object->f8C = 1.0f / scale_y;
+    object->fA0 = 1.0f / scale_z;
+    bits(object->f80.x) = vectors->f0;
+    bits(object->f80.y) = vectors->f4;
+    object->f2DC = 1u;
+    bits(object->f80.z) = vectors->f8;
 }
 
 } // namespace gt::game

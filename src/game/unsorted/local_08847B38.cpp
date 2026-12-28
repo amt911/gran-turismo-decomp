@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -43,7 +44,7 @@ u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, u32 comparator) {
 
 // If count > 0: builds on the stack a table of 16-bit ids from the list the constructor makes of `object` (each element's virtual
 // +0x3C, bytes swapped), packs `collection` and hands both to func_088D4D48.
-GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32 collection, u32 count, u32 object)) {
+GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32 collection, u32 count, Ptr<Object_0881E0AC_3> object)) {
     VariableFrame frame(game, 0x50u);
     Frame fixed(game, 0u);  // the fixed frame, for the prologue's stores; closed before the alloca
     const SavedAndReloaded saved(game, fixed, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u}, {21u, 0x34u},
@@ -54,29 +55,29 @@ GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32
     visible.set(8u, base);
     visible.set(6u, collection);
     if (signed_of(count) <= 0) return;
-    const u32 holder = base + 4u;
+    const Ptr<Object_08808608> holder = base + 4u;
     visible.set(7u, holder);
     func_08A98674(game, holder, object);
-    const u32 list = word(game, base + 4u);
+    const Ptr<Object_08847B38_list> list = word(game, base + 4u);
     if (list == 0u) gt_core_null_object_check(game);
-    const s32 entries = signed_of(word(game, list + 0x18u) - word(game, list + 0x14u)) >> 2;
+    const s32 entries = signed_of(list->f18 - list->f14) >> 2;
     visible.set(3u, static_cast<u32>(entries));
-    const u32 table = frame.alloca_bytes(static_cast<u32>(entries), 0x1Eu, 4u);
+    const Ptr<u16> table = frame.alloca_bytes(static_cast<u32>(entries), 0x1Eu, 4u);
     visible.set(5u, table);
-    u32 slot = table;
+    Ptr<u16> slot = table;
     for (s32 index = 0; index < entries; ++index) {
         visible.set(1u, slot);
         visible.set(2u, static_cast<u32>(index));
         const u32 item = word(game, word(game, word(game, base + 4u) + 0x14u) + static_cast<u32>(index) * 4u);
         if (item == 0u) gt_core_null_object_check(game);
         const u32 id = call_virtual(game, item, 0x3Cu, {item}).v0;
-        put16(game, slot, ((id & 0x00FF00FFu) << 8u) | ((id & 0xFF00FF00u) >> 8u));
-        slot += 2u;
+        *slot = ((id & 0x00FF00FFu) << 8u) | ((id & 0xFF00FF00u) >> 8u);
+        ++slot;
     }
     func_08847008(game, base, collection);
     const u32 built = word(game, base);
     if (built == 0u) gt_core_null_object_check(game);
-    const u32 packed = func_08846E50(game, built);
+    const Ptr<Object_08861CB0_1> packed = func_08846E50(game, built);
     visible.set(0u, packed);
     gt_core_holder_destroy(game, base);
     func_088D4D48(game, packed, table);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0891.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B6.hpp"
@@ -22,18 +23,18 @@ u32 call_vtable_in_v0(Game &game, u32 object, u32 slot, std::initializer_list<u3
 
 // func_0891FE68(self), a destructor: the 13 slots +0x250 .. +0x280 each release their object through its second virtual
 // slot and are cleared; then func_08925FF8(self) and a tail jump to func_08B64654(self).
-GT_FUNCTION(0x0891FE68u, func_0891FE68, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0891FE68u, func_0891FE68, Void, (Game &game, Ptr<Object_0891FC34_3> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CC5DC8u);
+    self->f0 = 0x08CC5DC8u;
     u32 slot = self;
     for (u32 i = 0u; i != 13u; ++i, slot += 4u) {
-        const u32 object = word(game, slot + 0x250u);
+        const Ptr<Object_0891FE68_object> object = word(game, slot + 0x250u);
         if (object != 0u) {
             call_vtable_in_v0(game, object, 4u, {object});
             put(game, slot + 0x250u, 0u);
         }
     }
-    func_08925FF8(game, self);
+    func_08925FF8(game, pointer_cast<u32>(self));
     frame.close();
     func_08B64654(game, self);
 }

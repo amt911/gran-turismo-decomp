@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B046C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
@@ -49,22 +51,22 @@ using namespace st_08B046C0;
 
 // Walks a chain of 84-byte elements in the table at owner +0x60, from the index in record +4 until a negative link (+0x52).
 // Each element whose kind (+0x50) is below 3 is given to the visitor object (a3, virtual +0xC) with a1 and three of its floats.
-GT_FUNCTION(0x08B046C0u, func_08B046C0, Word, (Game &game, u32 owner, u32 passed, u32 record, u32 visitor)) {
-    const s32 first = s16_at(game, record + 4u);
+GT_FUNCTION(0x08B046C0u, func_08B046C0, Word, (Game &game, Ptr<Object_08B03CE4> owner, u32 passed, Ptr<Object_08B046C0_2> record, u32 visitor)) {
+    const s32 first = record->f4;
     if (first < 0) {
         return static_cast<u32>(first);
     }
     Frame frame(game, 0x60u);
-    u32 result = static_cast<u32>(first) * 84u;
-    u32 element = word(game, owner + 0x60u) + result;
+    Ptr<Object_08B046C0_result> result = static_cast<u32>(first) * 84u;
+    Ptr<Object_08B046C0_result> element = owner->f60 + result;
     while (element != 0u) {
-        if (u8_at(game, element + 0x50u) < 3u) {
-            call_virtual(game, visitor, 0xCu, {visitor, passed, element + 0xCu, element}, {float_at(game, element + 0x34u), float_at(game, element + 0x24u), float_at(game, element + 0x2Cu)});
+        if (element->f50 < 3u) {
+            call_virtual(game, visitor, 0xCu, {visitor, passed, element + 0xCu, element}, {element->f34, element->f24, element->f2C});
         }
-        const s32 next = s16_at(game, element + 0x52u);
+        const s32 next = element->f52;
         result = static_cast<u32>(next) * 12u;
         if (next < 0) break;
-        result = word(game, owner + 0x60u);
+        result = owner->f60;
         element = result + static_cast<u32>(next) * 84u;
     }
     return result;
@@ -72,10 +74,10 @@ GT_FUNCTION(0x08B046C0u, func_08B046C0, Word, (Game &game, u32 owner, u32 passed
 
 // Sums two 0x08BBBEC4 products (vectors a0 +0 / +0xC against a2 +0x38 / +0x50) and adds the floored, record-scaled total.
 // a1 is the record with the factors; f12 scales the floor, f13 caps the record's limit.
-GT_FUNCTION(0x08B0603Cu, func_08B0603C, Float, (Game &game, u32 vectors, u32 record, u32 block, float scale, float cap)) {
+GT_FUNCTION(0x08B0603Cu, func_08B0603C, Float, (Game &game, Ptr<Object_08B057F0_1> vectors, Ptr<Object_08B014BC_1> record, Ptr<Object_08AFD524> block, float scale, float cap)) {
     Frame frame(game, 0x20u);
-    const float along_first = func_08BBBEC4(game, vectors, block + 0x38u);
-    const float along_second = func_08BBBEC4(game, vectors + 0xCu, block + 0x50u);
+    const float along_first = func_08BBBEC4(game, address_of(vectors->f0), address_of(block->f38));
+    const float along_second = func_08BBBEC4(game, address_of(vectors->fC), address_of(block->f50));
     return floored_total_117(game, record, along_first + along_second, scale, cap);
 }
 

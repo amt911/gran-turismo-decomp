@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08C11A30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089D.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/08C2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -36,71 +41,73 @@ using namespace st_08C11A30;
 
 // Inserts the 0x60-byte value a2 at position a1 of the vector a0 (appending in place when there is room, else through
 // 0x08C11600); gives back where it ended up.
-GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, u32 vector, u32 position, u32 value)) {
+GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
     Frame frame(game, 0x20u);
-    u32 begin = word(game, vector);
-    u32 end = word(game, vector + 4u);
-    const u32 capacity = word(game, vector + 8u);
+    Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
+    Ptr<Object_089D76A8> end = pointer_cast<Object_089D76A8>(vector->f4);
+    const Ptr<Object_08C10EE8_2> capacity = vector->f8;
     // The compiler's exact division by 0x60: shift by 5, then multiply by the inverse of 3 (kept modulo 2^32).
     const u32 index = static_cast<u32>(signed_of(position - begin) >> 5) * 0xAAAAAAABu;
     if (end == capacity || end != position) {
         func_08C11600(game, vector, position, value);
-        begin = word(game, vector);
+        begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
     } else {
         if (end != 0u) {
-            const u32 field_4 = word(game, value + 4u);
-            const float x = float_at(game, value + 0xCu);
-            const float y = float_at(game, value + 0x10u);
-            const float z = float_at(game, value + 0x14u);
-            const float w = float_at(game, value + 0x18u);
-            const float extra = float_at(game, value + 0x1Cu);
-            const u32 field_8 = word(game, value + 8u);
-            put(game, end, 0x08CCFF88u);
-            put(game, end + 4u, field_4);
-            put(game, end + 8u, field_8);
-            put_float(game, end + 0xCu, x);
-            put_float(game, end + 0x10u, y);
-            put_float(game, end + 0x14u, z);
-            put_float(game, end + 0x18u, w);
-            put_float(game, end + 0x1Cu, extra);
+            const u32 field_4 = value->f4[0u];
+            const float x = value->fC;
+            const float y = value->f10;
+            const float z = value->f14;
+            const float w = value->f18;
+            const float extra = value->f1C;
+            const u32 field_8 = value->f4[1u];
+            end->f0[0u].f0 = 0x08CCFF88u;
+            end->f0[0u].f4[0u] = field_4;
+            end->f0[0u].f4[1u] = field_8;
+            end->f0[0u].fC = x;
+            end->f0[0u].f10 = y;
+            end->f0[0u].f14 = z;
+            end->f0[0u].f18 = w;
+            end->f0[0u].f1C = extra;
             func_0896418C(game, end + 0x20u, value + 0x20u);
-            put(game, end + 0x30u, word(game, value + 0x30u));
+            end->f0[0u].f30 = value->f30;
             func_0896418C(game, end + 0x40u, value + 0x40u);
-            put(game, end + 0x50u, word(game, value + 0x50u));
-            end = word(game, vector + 4u);
-            begin = word(game, vector);
+            end->f0[0u].f50 = value->f50;
+            end = pointer_cast<Object_089D76A8>(vector->f4);
+            begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
         }
-        put(game, vector + 4u, end + 0x60u);
+        vector->f4 = end + 0x60u;
     }
     return begin + index * 0x60u;
 }
 
 // Erases the nodes [first, last) of a tree (tree, first, last): the whole tree at once when the range covers it,
 // otherwise node by node (unlink, release the string at +0x1C and the member at +0x10, free 0x24 bytes, count down).
-GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 tree = a0, first = a1, last = a2;
+GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, Ptr<Object_08C2B064> a0, Ptr<Object_08B5F174> a1, Ptr<Object_08B5F174> a2)) {
+    const Ptr<Object_08C2B064> tree = a0;
+    const Ptr<Object_08B5F174> first = a1;
+    const Ptr<Object_08B5F174> last = a2;
     Frame frame(game, 0x40u);
-    const u32 header = tree + 4u;
-    const u32 leftmost = word(game, tree + 0xCu);
+    const Ptr<Object_08B5F174> header = address_of(tree->f4);
+    const Ptr<Object_08B5F174> leftmost = tree->f4.f8.f0;
     if (leftmost == first && last == header) {
           // the clear below may leave v0 untouched
-        func_08C2BA70(game, tree, word(game, tree + 8u));
-        put(game, tree + 0x10u, header);
-        put(game, tree + 0x14u, 0u);
-        put(game, tree + 0xCu, header);
-        put(game, tree + 8u, 0u);
+        func_08C2BA70(game, tree, pointer_cast<Object_08B5F174>(tree->f4.f4.f0));
+        tree->f4.fC.f0 = header;
+        tree->f4.f10.f0 = 0u;
+        tree->f4.f8.f0 = header;
+        tree->f4.f4.f0 = 0u;
         return;
     }
       // the upper half of the empty string's address, loaded before the loop test
-    for (u32 current = first; current != last;) {
-        const u32 next = func_08B5F100(game, current);
-        const u32 node = func_08B5F444(game, current, header);
+    for (Ptr<Object_08B5F174> current = first; current != last;) {
+        const Ptr<Object_08B5F174> next = func_08B5F100(game, pointer_cast<Object_08B5F100>(current));
+        const Ptr<Object_08C2BD64_node> node = func_08B5F444(game, current, header);
         current = next;
         release_text_r14(game.rt, game.ctx, word(game, node + 0x1Cu), frame.at(0u));
-        func_08A69D68(game, node + 0x10u);
+        func_08A69D68(game, address_of(node->f10));
         func_08A5BC54(game, node);
-        const u32 count = word(game, tree + 0x14u) - 1u;
-        put(game, tree + 0x14u, count);
+        const u32 count = tree->f4.f10.f0 - 1u;
+        tree->f4.f10.f0 = count;
     }
 }
 

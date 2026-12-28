@@ -1,5 +1,9 @@
 // Functions from 08958000 on, in address order.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B3.hpp"
@@ -14,17 +18,17 @@ using namespace structured;
 
 GT_FUNCTION(0x089582F8u, func_089582F8, Word, (Game &game, Ptr<Object_089582F8> self)) {
     self->f14 = 0u;
-    self->f0[0u] = 0u;
+    self->f0 = 0u;
     put8(game, self + 0x14u, 1u);
     for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu}) put(game, self + offset, 0u);
     return 1u;
 }
 
-GT_FUNCTION(0x08958324u, func_08958324, Void, (Game &game, Ptr<Object_089582F8> a0)) {
+GT_FUNCTION(0x08958324u, func_08958324, Void, (Game &game, u32 a0)) {
     func_089582F8(game, a0);
 }
 
-GT_FUNCTION(0x0895832Cu, func_0895832C, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0895832Cu, func_0895832C, Word, (Game &game, Ptr<Object_08838DA8_1> a0, Ptr<Object_08838DA8_1> a1)) {
     Frame frame(game, 0x10u);
     {
         const u32 result = gt_libc_memcmp(game, a0, a1, 0x20u);
@@ -32,7 +36,7 @@ GT_FUNCTION(0x0895832Cu, func_0895832C, Word, (Game &game, u32 a0, u32 a1)) {
     }
 }
 
-GT_FUNCTION(0x0895834Cu, func_0895834C, Word, (Game &game, Ptr<Object_089582F8> a0)) {
+GT_FUNCTION(0x0895834Cu, func_0895834C, Word, (Game &game, u32 a0)) {
     return func_089582F8(game, a0);
 }
 
@@ -104,7 +108,7 @@ GT_FUNCTION(0x0895861Cu, func_0895861C, Void, (Game &game, Ptr<Car> self)) {
         float sum = 0.0f;
         for (u32 i = 0u; i < 4u; ++i) {
             const float load = func_08958410(game, self, i);
-            const Ptr<Wheel> wheel = func_08955300(game, self, i);
+            const Ptr<Object_0895861C_wheel> wheel = func_08955300(game, self, i);
             wheel->fCC -= load;
             const float factor = setup->f20[1u - static_cast<u32>(static_cast<s32>(i) >> 1)];
             sum = sum - hot::psp_mul(load, factor);
@@ -126,7 +130,7 @@ GT_FUNCTION(0x08958904u, func_08958904, Word, (Game &game, Ptr<Car> self)) {
     Frame frame(game, 0x10u);
     u32 result = 0u;
     if (func_089588F0(game, self) != 0u)
-        result = self->state->f778.f8 != 0u ? 1u : 0u;
+        result = u8_at(game, self->state + 0x780u) != 0u ? 1u : 0u;
     return result;
 }
 
@@ -174,7 +178,7 @@ GT_FUNCTION(0x08958B94u, func_08958B94, Void, (Game &game, Ptr<Car> self, u32 a1
         Frame frame(game, 0x10u);
         if (func_089588F0(game, self) == 0u) return;
     }
-    const Ptr<Object_0893EEC4_record> record = address_of(self->state->f778);
+    const Ptr<Object_08958B94_record> record = self->state + 1912u;
     record->f8 = 0u;
     if (on != 0u) record->f8 = 1u;
 }
@@ -200,10 +204,10 @@ GT_FUNCTION(0x08958D48u, func_08958D48, Void, (Game &game, Ptr<World> a0, u32 a1
 // a1 = the value and a2 = a 0x34-byte stack block (-1 then zeros). Then func_089593DC(a0, a1) answers.
 GT_FUNCTION(0x08958D50u, func_08958D50, Void, (Game &game, Ptr<World> self, u32 value)) {
     Frame frame(game, 0x50u);
-    const Ptr<Car> record = func_0894CFF8(game, self, value);
-    const u32 kind = static_cast<u32>(static_cast<s32>(static_cast<s8>((u8(record->state->f3)))));
+    const Ptr<Object_08958D50_record> record = func_0894CFF8(game, self, value);
+    const u32 kind = static_cast<u32>(static_cast<s32>(static_cast<s8>((record->f8->f3))));
     if (kind != 4u) {
-        const Ptr<Object_08958D50_object> object = self->f1C;
+        const Ptr<Object_088A11F8> object = self->f1C;
         if (object != 0u) {
             put(game, frame.at(0u), 0xFFFFFFFFu);
             for (u32 offset = 4u; offset <= 0x30u; offset += 4u) put(game, frame.at(offset), 0u);
@@ -222,7 +226,7 @@ GT_FUNCTION(0x0895900Cu, func_0895900C, Void, (Game &game, Ptr<World> self, u32 
     if (static_cast<s8>(u8(car->state->f3)) == 4) return;
     if (self->f1C == 0u) return;
     (void)func_0895A0D8(game, car, frame.at(0u), func_08958D40(game, self));
-    const Ptr<Object_08958D50_object> listener = self->f1C;
+    const Ptr<Object_088A11F8> listener = self->f1C;
     call_pointer(game, listener->f0->f8, {listener, i, frame.at(0u)});
 }
 
@@ -270,7 +274,7 @@ GT_FUNCTION(0x089593DCu, func_089593DC, Void, (Game &game, Ptr<World> self, s32 
     for (;;) {
         const Ptr<Object_089593B8> record = func_08959180(game, self, static_cast<u32>(first));
         ++first;
-        if (only == -1) (void)gt_libc_memset(game, record, 0u, 0xD4u);
+        if (only == -1) (void)gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0xD4u);
         record->f74 = 1u;
         record->f9C = 0xFFFFFFFFu;
         record->f0 = 0xFFFFFFFFu;
@@ -337,11 +341,11 @@ GT_FUNCTION(0x089596A8u, func_089596A8, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x089596B0u, func_089596B0, Void, (Game &game, Ptr<World> a0, u32 a1)) {
-    Ptr<Object_089593B8> answer = 0u;
+    Ptr<Object_089596B0_answer> answer = 0u;
     {
       Frame frame(game, 0x10u);
       {
-          const Ptr<Object_089593B8> result = func_08959180(game, a0, a1);
+          const Ptr<Object_089596B0_answer> result = func_08959180(game, a0, a1);
           answer = result;
       }
   }
@@ -351,7 +355,7 @@ GT_FUNCTION(0x089596B0u, func_089596B0, Void, (Game &game, Ptr<World> a0, u32 a1
 // func_089596D4(this): decrements the countdown byte at +0x78 of func_08959180(this), if not 0.
 GT_FUNCTION(0x089596D4u, func_089596D4, Void, (Game &game, Ptr<World> a0, u32 a1)) {
     Frame frame(game, 0x10u);
-    const Ptr<Object_089593B8> owner = func_08959180(game, a0, a1);
+    const Ptr<Object_089596D4_owner> owner = func_08959180(game, a0, a1);
     const u32 count = owner->f78;
     if (count != 0u) owner->f78 = static_cast<u8>(count - 1u);
 }
@@ -390,7 +394,7 @@ GT_FUNCTION(0x08959B58u, func_08959B58, Void, (Game &game, Ptr<Car> object)) {
 
 // func_08959EE4(this, i): for a valid index, sets +0xA0 of record func_08959180(this, i).
 GT_FUNCTION(0x08959EE4u, func_08959EE4, Void, (Game &game, Ptr<World> a0, u32 a1)) {
-    Ptr<Object_089593B8> answer_2 = 0u;
+    Ptr<Object_08959EE4_answer_2> answer_2 = 0u;
     u32 answer = 0u;
     const auto i = static_cast<s32>(a1);
     if (i < 0) return;
@@ -404,14 +408,14 @@ GT_FUNCTION(0x08959EE4u, func_08959EE4, Void, (Game &game, Ptr<World> a0, u32 a1
 }
 
 GT_FUNCTION(0x08959F1Cu, func_08959F1C, Void, (Game &game, Ptr<World> a0, u32 a1)) {
-    Ptr<Object_089593B8> answer_2 = 0u;
+    Ptr<Object_08959F1C_answer_2> answer_2 = 0u;
     u32 answer = 0u;
     Frame frame(game, 0x10u);
     if (static_cast<s32>(a1) < 0) return;
     answer = static_cast<s32>(a1) < static_cast<s32>(a0->f8) ? 1u : 0u;
     if (answer == 0u) return;
     {
-                                                                                                                                                                                                                const Ptr<Object_089593B8> result = func_08959180(game, a0, a1);
+                                                                                                                                                                                                                const Ptr<Object_08959F1C_answer_2> result = func_08959180(game, a0, a1);
                                                                                                                                                                                                                 answer_2 = result;
                                                                                                                                                                                                             }
     answer_2->fA0 = 3u;
@@ -419,7 +423,7 @@ GT_FUNCTION(0x08959F1Cu, func_08959F1C, Void, (Game &game, Ptr<World> a0, u32 a1
 
 // func_08959F54(this, i): for i == -1 (and i below the count +0x8): the 13 words +0xA0..+0xD0 of every record func_08959180(this, k) cleared.
 GT_FUNCTION(0x08959F54u, func_08959F54, Void, (Game &game, Ptr<World> self, u32 index)) {
-    const Ptr<Car> count = self->f8;
+    const u32 count = self->f8;
     if (!(static_cast<s32>(index) < static_cast<s32>(count))) return;
     if (static_cast<s32>(index) < -1) return;
     if (index != 0xFFFFFFFFu) return;
@@ -428,7 +432,7 @@ GT_FUNCTION(0x08959F54u, func_08959F54, Void, (Game &game, Ptr<World> self, u32 
     Frame frame(game, 0x10u);
     s32 k = 0;
     do {
-        const Ptr<Object_089593B8> record = func_08959180(game, self, static_cast<u32>(k));
+        const u32 record = func_08959180(game, self, static_cast<u32>(k));
         ++k;
         for (const u32 offset : {208u, 160u, 164u, 168u, 172u, 176u, 180u, 184u, 188u, 192u, 196u, 200u, 204u})
             put(game, record + offset, 0u);
@@ -440,18 +444,18 @@ GT_FUNCTION(0x0895A004u, func_0895A004, Void, (Game &game, Ptr<World> self, u32 
     const auto i = static_cast<s32>(a1);
     if (i < 0 || !(i < static_cast<s32>(self->f8))) return;
     Frame frame(game, 0x10u);
-    const Ptr<Object_089593B8> car = func_08959180(game, self, a1);
+    const Ptr<Object_0895A004_car> car = func_08959180(game, self, a1);
     const u32 next = car->f76 + 1u;
     car->f76 = static_cast<s32>(next) < 5 ? static_cast<u8>(static_cast<u8>(next)) : 1u;
 }
 
 // Fills `record` from the object's state (+8) and its animation: `header` at +0, flag byte, packed angles, positions and two
 // clamped halfwords at +0x2C built from the floats of the four entries given by func_08955300.
-GT_FUNCTION(0x0895A0D8u, func_0895A0D8, Void, (Game &game, Ptr<Car> object, Ptr<Object_08959704_2> record, u32 header)) {
+GT_FUNCTION(0x0895A0D8u, func_0895A0D8, Void, (Game &game, Ptr<Car> object, Ptr<Object_0895A0D8_1> record, u32 header)) {
     Frame frame(game, 0x30u);
-    const Ptr<CarState> state = object->state;
+    const Ptr<Object_0895A0D8_state> state = pointer_cast<Object_0895A0D8_state>(object->state);
     record->f0 = header;
-    const Ptr<Object_089593B8> animation = func_08959180(game, object->world, state->f0[0u]);
+    const Ptr<Object_0895A0D8_animation> animation = func_08959180(game, object->world, state->f0);
     record->f4 = 0u;
     record->f7 = animation->f76;
     const u32 level = state->f5F8;
@@ -464,27 +468,27 @@ GT_FUNCTION(0x0895A0D8u, func_0895A0D8, Void, (Game &game, Ptr<Car> object, Ptr<
     }
     flags = (u32(state->f5F9) << 5) | flags;
     record->f4 = flags;
-    put16(game, record + 0x30u, u16(state->f58E));
+    record->f30 = state->f58E;
     const float fifteen = 15.0f;
     const float half_degree = float_of(0x3C0EFA35u);  // in radians
     const u32 first_angle = truncated_word(psp_mul(state->f534, fifteen));
-    const u32 second_angle = truncated_word(psp_mul(state->brake, fifteen));
+    const u32 second_angle = truncated_word(psp_mul(state->f538, fifteen));
     record->f5 = (first_angle << 4) | second_angle;
     const float divided = state->f520 / half_degree;
     record->f6 = truncated_word(divided);
     for (u32 i = 0u; i != 2u; ++i) {
-        record->f8[i] = state->position[i];
-        record->f14[i] = state->velocity[i];
+        record->f8[i] = state->f10[i];
+        record->f14[i] = state->f6CC[i];
     }
-    record->f10 = state->euler[2u];
+    record->f10 = state->f704;
     record->f1C = state->f6F8;
-    record->f20 = animation->f7C[0u];
-    record->f24 = animation->f7C[1u];
-    record->f28 = animation->f7C[2u];
+    record->f20 = animation->f7C;
+    record->f24 = animation->f80;
+    record->f28 = animation->f84;
     put(game, frame.at(4u), 0u);
     put(game, frame.at(0u), 0u);
     for (u32 i = 0u; i != 4u; ++i) {
-        const Ptr<Wheel> entry = func_08955300(game, object, i);
+        const Ptr<Object_0895A0D8_entry> entry = func_08955300(game, object, i);
         const float second = entry->f8C;
         const float first = entry->f88;
         const u32 total = frame.at((i >> 1) * 4u);
@@ -508,7 +512,7 @@ GT_FUNCTION(0x0895A0D8u, func_0895A0D8, Void, (Game &game, Ptr<Car> object, Ptr<
 }
 
 // func_0895B58C(this) -> whether the byte at +0x1 is 7.
-GT_FUNCTION(0x0895B58Cu, func_0895B58C, Word, (Game &game, Ptr<Object_0893C2C0> a0)) {
+GT_FUNCTION(0x0895B58Cu, func_0895B58C, Word, (Game &game, Ptr<Object_088A6068_1> a0)) {
     return a0->f1 == 7u ? 1u : 0u;
 }
 
@@ -531,25 +535,25 @@ GT_FUNCTION(0x0895B744u, func_0895B744, Word, (Game &game, Ptr<Car> self, Ptr<fl
     const Ptr<CarState> record = self->state;
     if (record->f3 == 2) return 0u;
     if (record->fE != 0u) return 0u;
-    const Ptr<Object_0893EEC4_record> target = address_of(record->f778);
+    const Ptr<Object_089481B8_record> target = record + 1912u;
     const u32 present = bits(record->f778.f0);
-    target->fC[0u] = 0.0f;
-    target->fC[1u] = 0.0f;
+    target->fC = 0.0f;
+    target->f10 = 0.0f;
     if (present == 0u) return 0u;
     const float slip = record->f564;
     float out_a = 0.0f, out_b;
     if (1.0f < slip) {
         float over = slip - 1.0f;
         if (1.0f < over) over = 1.0f;
-        target->fC[1u] = word(game, kSettings + 4u) != 0u ? hot::psp_mul(over, over) : over;
-        target->fC[1u] = hot::psp_mul(target->fC[1u], float_at(game, kSettings + 8u));
+        target->f10 = word(game, kSettings + 4u) != 0u ? hot::psp_mul(over, over) : over;
+        target->f10 = hot::psp_mul(target->f10, float_at(game, kSettings + 8u));
         float rest = over - float_at(game, kSettings + 12u);
         if (rest < 0.0f) rest = 0.0f;
         out_b = hot::psp_mul(rest, float_at(game, kSettings + 16u));
     } else {
         const float under = 1.0f - slip;
-        target->fC[0u] = word(game, kSettings + 20u) != 0u ? hot::psp_mul(under, under) : under;
-        target->fC[0u] = hot::psp_mul(target->fC[0u], float_at(game, kSettings + 24u));
+        target->fC = word(game, kSettings + 20u) != 0u ? hot::psp_mul(under, under) : under;
+        target->fC = hot::psp_mul(target->fC, float_at(game, kSettings + 24u));
         float rest = under - float_at(game, kSettings + 28u);
         if (rest < 0.0f) rest = 0.0f;
         out_b = 0.0f;
@@ -574,9 +578,9 @@ GT_FUNCTION(0x0895B8C4u, func_0895B8C4, Void, (Game &game, Ptr<Car> self, float 
         return;
     }
     const Ptr<CarState> settings = self->state;
-    const Ptr<Object_0893EEC4_record> weights = address_of(settings->f778);
+    const Ptr<Object_08954B78_state_at_> weights = settings + 0x778u;
     weights->f4 = 0.0f;
-    put(game, weights + 8u, 0u);
+    weights->f8 = 0.0f;
     const Ptr<CarRecord> block = self->record;
     func_08B498AC(game, frame.at(4u), frame.at(0u), settings->f51C);
     const Ptr<Object_0895B8C4_table> table = 0x08CF35A0u;
@@ -599,15 +603,15 @@ GT_FUNCTION(0x0895B8C4u, func_0895B8C4, Void, (Game &game, Ptr<Car> self, float 
     if (table->f3C != 0u) {
         const float scale = table->f40 != 0u ? input : float(settings->f6F8);
         float spread = hot::psp_mul(scale + scale, block->f28[1u]);
-        const Ptr<Wheel> first = func_08955300(game, self, 2u);
+        const Ptr<Object_0895B8C4_first> first = func_08955300(game, self, 2u);
         const float before = first->f34;
-        const Ptr<Wheel> second = func_08955300(game, self, 3u);
+        const Ptr<Object_0895B8C4_second> second = func_08955300(game, self, 3u);
         float difference = second->f34 - before;
         if (spread < 0.0f) {
             spread = -spread;
             difference = -difference;
         }
-        put_float(game, weights + 8u, band_weight(difference - spread, table->f48, table->f44));
+        weights->f8 = band_weight(difference - spread, table->f48, table->f44);
     }
 }
 
@@ -620,7 +624,7 @@ GT_FUNCTION(0x0895BABCu, func_0895BABC, Void, (Game &game, Ptr<Car> self)) {
             return;
         }
     }
-    const Ptr<Object_0893EEC4_record> record = address_of(self->state->f778);
+    const Ptr<Object_089481B8_record> record = self->state + 1912u;
     for (const u32 at : {16u, 4u, 8u, 12u}) put(game, record + at, 0u);
 }
 
@@ -776,9 +780,9 @@ GT_FUNCTION(0x0895BD2Cu, func_0895BD2C, Float, (Game &game, Ptr<Car> a0)) {
 GT_FUNCTION(0x0895BFC4u, func_0895BFC4, Void, (Game &game, Ptr<Car> self)) {
     Frame frame(game, 0x30u);
     const Ptr<Object_0893EB08> table = address_of(self->record->f270);
-    Ptr<Object_089554A8_result> entry_w = 0u;
+    Ptr<Object_0895BFC4_entry_w> entry_w = 0u;
     for (u32 i = 0; i != 4u; ++i) {
-        const Ptr<Wheel> s0 = func_08955300(game, self, i);
+        const Ptr<Object_0895BFC4_s0> s0 = func_08955300(game, self, i);
         entry_w = func_089554A8(game, self, i);
         const float t = table->fA8[i >> 1];
         const float sum = s0->f94 + s0->f98;

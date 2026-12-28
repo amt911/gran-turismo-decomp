@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A724A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -24,12 +25,12 @@ GT_FUNCTION(0x08A73040u, func_08A73040, Word, (Game &game)) {
 
 // Stores into the smart pointer `target` a new integer object made from the holder's (a0) halfword at +0x14 scaled by
 // the object at *a3 (virtual slot 0x38) through 0x08B67720; f20 (the number) is spilled at sp+0x20 and restored into f0 at the end.
-GT_FUNCTION(0x08A738A8u, func_08A738A8, Word, (Game &game, u32 holder, u32 target, u32, u32 other)) {
+GT_FUNCTION(0x08A738A8u, func_08A738A8, Word, (Game &game, Ptr<Object_08A738A8> holder, u32 target, u32, Ptr<Object_08A738A8_3> other)) {
     u32 result = 0u;
     Frame frame(game, 0x30u);
-    const float number = static_cast<float>(s16_at(game, holder + 0x14u));
+    const float number = static_cast<float>(holder->f14);
     put_float(game, frame.at(0x20u), number);
-    const u32 object = word(game, other);
+    const u32 object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = call_virtual(game, object, 0x38u, {object}).v0;
     const float scaled = static_cast<float>(signed_of(method));

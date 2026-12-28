@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -38,9 +42,9 @@ u32 move_holder_359(Game &game, u32 target, u32 holder) {
 
 // Looks up an object with 0x08AC32A4, asks it for a flag through 0x08AC3360(object, key) (0 without an object) and stores a
 // new boolean object holding it into the holder at target.
-GT_FUNCTION(0x08A202F0u, func_08A202F0, Word, (Game &game, u32 target, u32, u32, u32 key)) {
+GT_FUNCTION(0x08A202F0u, func_08A202F0, Word, (Game &game, u32 target, Ptr<Object_08A202F0_1>, Ptr<Object_08A202F0_1>, u32 key)) {
     Frame frame(game, 0x20u);
-    const u32 found = func_08AC32A4(game);
+    const Ptr<Object_08AC3360> found = func_08AC32A4(game);
     u32 flag = 0u;
     if (found != 0u) flag = func_08AC3360(game, found, key);
     adhoc_new_bool_object(game, frame.at(0u), flag);
@@ -50,7 +54,7 @@ GT_FUNCTION(0x08A202F0u, func_08A202F0, Word, (Game &game, u32 target, u32, u32,
 // Stores into the holder at target a new boolean object made from 0x08AC3308 of the object 0x08AC32A4 finds.
 GT_FUNCTION(0x08A2055Cu, MSystemBGM_initialize, Word, (Game &game, u32 target)) {
     Frame frame(game, 0x20u);
-    const u32 found = func_08AC32A4(game);
+    const Ptr<Object_08AC3308> found = func_08AC32A4(game);
     const u32 flag = func_08AC3308(game, found);
     adhoc_new_bool_object(game, frame.at(0u), flag);
     return move_holder_359(game, target, frame.at(0u));
@@ -64,46 +68,46 @@ GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 
 }
 
 // Deletes a script value with members at +0x18, +0xC and +0x8.
-GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> object)) {
     delete_value28(game, object, 0x08CD29A8u, [&] {
-        gt_core_holder_destroy(game, object + 0x18u);
+        gt_core_holder_destroy(game, address_of(object->f18));
         func_08A75A88(game, object + 0xCu);
-        func_08A69D68(game, object + 0x8u);
+        func_08A69D68(game, address_of(object->f8));
     });
 }
 
 // Deletes a script value with members at +0x18, +0x14 and +0x8.
-GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, Ptr<Object_08A625E8> object)) {
     delete_value28(game, object, 0x08CD2A48u, [&] {
         func_08A69D68(game, object + 0x18u);
         func_08A69D68(game, object + 0x14u);
-        func_08A75A88(game, object + 0x8u);
+        func_08A75A88(game, address_of(object->f8));
     });
 }
 
 // Stream read into a buffer: copies the readable part of the stream's window (fill pointer +0x14, end +0x18), then passes one
 // byte to the stream's vtable slot +0x34; a result of -1 ends it. Returns the number of bytes delivered.
-GT_FUNCTION(0x08C73160u, func_08C73160, Word, (Game &game, u32 stream, u32 buffer, u32 count)) {
+GT_FUNCTION(0x08C73160u, func_08C73160, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
     Frame frame(game, 0x30u);
     u32 total = 0u;
     if (static_cast<s32>(count) <= 0) return total;
     for (;;) {
-        const u32 position = word(game, stream + 0x14u);
-        const u32 available = word(game, stream + 0x18u) - position;
+        const Ptr<Object_0880D054_2> position = stream->f14;
+        const u32 available = stream->f18 - position;
         const u32 remaining = count - total;
-        const u32 smaller = remaining < available ? frame.at(4u) : frame.at(0u);
+        const Ptr<Object_08C73160_smaller> smaller = remaining < available ? frame.at(4u) : frame.at(0u);
         put(game, frame.at(0u), available);
         if (available != 0u) {
             put(game, frame.at(4u), remaining);
-            const u32 chunk = word(game, smaller);
+            const u32 chunk = smaller->f0;
             gt_libc_memcpy(game, position, buffer, chunk);
             total += chunk;
-            put(game, stream + 0x14u, word(game, stream + 0x14u) + chunk);
+            stream->f14 = stream->f14 + chunk;
             buffer += chunk;
             if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
         }
-        const u32 byte = u8_at(game, buffer);
-        buffer += 1u;
+        const u32 byte = *buffer;
+        ++buffer;
         if (call_virtual(game, stream, 0x34u, {stream, byte}).v0 == 0xFFFFFFFFu) break;
         total += 1u;
         if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
@@ -113,30 +117,30 @@ GT_FUNCTION(0x08C73160u, func_08C73160, Word, (Game &game, u32 stream, u32 buffe
 
 // Stream write from a buffer, the mirror of 0x08C73160: copies into the stream's window (fill pointer +0x08, end +0x0C), then
 // takes one byte from the vtable slot +0x28; a result of -1 ends it. Returns the number of bytes written.
-GT_FUNCTION(0x08C7327Cu, func_08C7327C, Word, (Game &game, u32 stream, u32 buffer, u32 count)) {
+GT_FUNCTION(0x08C7327Cu, func_08C7327C, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
     Frame frame(game, 0x30u);
     u32 total = 0u;
     if (static_cast<s32>(count) <= 0) return total;
     for (;;) {
-        const u32 position = word(game, stream + 0x08u);
-        const u32 available = word(game, stream + 0x0Cu) - position;
+        const Ptr<Object_0880D054_2> position = stream->f8;
+        const u32 available = stream->fC - position;
         const u32 remaining = count - total;
-        const u32 smaller = remaining < available ? frame.at(4u) : frame.at(0u);
+        const Ptr<Object_08C7327C_smaller> smaller = remaining < available ? frame.at(4u) : frame.at(0u);
         put(game, frame.at(0u), available);
         if (available != 0u) {
             put(game, frame.at(4u), remaining);
-            const u32 chunk = word(game, smaller);
-            gt_libc_memcpy(game, buffer, position, chunk);
+            const u32 chunk = smaller->f0;
+            gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(position->f0[0u]), chunk);
             total += chunk;
-            put(game, stream + 0x08u, word(game, stream + 0x08u) + chunk);
+            stream->f8 = stream->f8 + chunk;
             buffer += chunk;
             if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
         }
         const u32 result = call_virtual(game, stream, 0x28u, {stream}).v0;
         if (result == 0xFFFFFFFFu) break;
-        put8(game, buffer, result);
+        *buffer = result;
         total += 1u;
-        buffer += 1u;
+        ++buffer;
         if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
     }
     return total;

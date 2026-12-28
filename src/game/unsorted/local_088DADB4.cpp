@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -30,13 +31,13 @@ u32 owner_target(Game &game, u32 owner, u32 text) {
 } // namespace
 
 // (count at +0x40 minus start at +0x38) / 59.94 as a float, truncated toward zero; -1 when the count is 0.
-GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     float answer = 0.0f;
     float kept_f1 = 0.0f;
-    const u32 count = word(game, self + 0x40u);
+    const Ptr<Object_0889867C_1> count = word(game, self + 0x40u);
     Frame frame(game, 0x10u);
     if (count == 0u) return 0xFFFFFFFFu;
-    const u32 start = word(game, self + 0x38u);
+    const Ptr<Object_088C4D5C> start = word(game, self + 0x38u);
     const u32 span = count - start;
     kept_f1 = static_cast<float>(static_cast<s32>(span));
     const float next_f0 = kept_f1 / std::bit_cast<float>(0x426FC28Fu);
@@ -48,12 +49,12 @@ GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, u32 self)) {
     return whole;
 }
 
-GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, Ptr<Object_08A58DEC>, Ptr<Object_08A54104_1> a1)) {
     Frame frame(game, 0x10u);
-    put(game, owner_target(game, a1, 0x08CAF864u), 0u);
+    *Ptr<u32>{owner_target(game, a1, 0x08CAF864u)} = 0u;
 }
 
-GT_FUNCTION(0x08B86C5Cu, func_08B86C5C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B86C5Cu, func_08B86C5C, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
     Frame frame(game, 0x10u);
     return owner_target(game, a0, 0x08C97DBCu);
 }

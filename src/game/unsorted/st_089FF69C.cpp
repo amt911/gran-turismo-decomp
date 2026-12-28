@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089FF69C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089F.hpp"
+#include "gt/types/08A0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089F.hpp"
@@ -46,7 +49,9 @@ using namespace st_089FF69C;
 static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 make_target, u32 convert, u32 slot, u32 class_name) {
     Frame frame(game, 0x30u);
     if (count == 2u) {
-        const u32 target = frame.at(8u), first = frame.at(4u), second = frame.at(0u);
+        const u32 target = frame.at(8u);
+        const u32 first = frame.at(4u);
+        const u32 second = frame.at(0u);
         low_word_before(game, 2u);
         call_address(game, make_target, {target, script, count, values});
         call_address(game, convert, {first, values});
@@ -62,7 +67,10 @@ static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 ma
         return gt_core_holder_destroy(game, target);
     }
     if (count != 3u) return 3u;
-    const u32 target = frame.at(0u), first = frame.at(4u), second = frame.at(8u), third = frame.at(0xCu);
+    const u32 target = frame.at(0u);
+    const u32 first = frame.at(4u);
+    const u32 second = frame.at(8u);
+    const u32 third = frame.at(0xCu);
     call_address(game, make_target, {target, script, count, values});
     func_089AB370(game, first, values);
     call_address(game, convert, {second, values + 4u});
@@ -102,12 +110,13 @@ GT_FUNCTION(0x089FF69Cu, MCompositeActor_replaceChild, Word, (Game &game, u32, u
 }
 
 // Script binding: sets one or two values (a3, count a2) on the object of script a1 through virtual slot 0x1CC.
-GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u32 script, u32 count, u32 values)) {
+GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u32 script, u32 count, Ptr<Object_089FF904_3> values)) {
     Frame frame(game, 0x20u);
     if (count == 1u) {
-        const u32 target = frame.at(4u), value = frame.at(0u);
+        const u32 target = frame.at(4u);
+        const u32 value = frame.at(0u);
         func_089FF65C(game, target, script);
-        func_08A0FD80(game, value, values);
+        func_08A0FD80(game, value, address_of(values->f0));
         const u32 object = word(game, target);
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0x1CCu, {object, 0u, word(game, value)});
@@ -115,10 +124,12 @@ GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u3
         return gt_core_holder_destroy(game, target);
     }
     if (count != 2u) return 2u;
-    const u32 target = frame.at(0u), first = frame.at(4u), second = frame.at(8u);
+    const u32 target = frame.at(0u);
+    const u32 first = frame.at(4u);
+    const u32 second = frame.at(8u);
     func_089FF65C(game, target, script);
-    func_089AB370(game, first, values);
-    func_08A0FD80(game, second, values + 4u);
+    func_089AB370(game, first, pointer_cast<Object_089AB2C4_1>(values));
+    func_08A0FD80(game, second, address_of(values->f4));
     const u32 object = word(game, target);
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x1CCu, {object, word(game, first), word(game, second)});
@@ -133,13 +144,14 @@ GT_FUNCTION(0x089FFA1Cu, MCompositeActor_insertChild, Word, (Game &game, u32, u3
 }
 
 // Script binding: when a2 > 0, passes the value at a3 to 0x08A003F8 on the object of script a1.
-GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 script, s32 count, u32 values)) {
+GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 script, s32 count, Ptr<Object_0880B184_2> values)) {
     Frame frame(game, 0x20u);
     if (count <= 0) return;
-    const u32 target = frame.at(0u), value = frame.at(4u);
+    const u32 target = frame.at(0u);
+    const u32 value = frame.at(4u);
     func_08A01338(game, target, script);
     func_08969244(game, value, values);
-    const u32 object = word(game, target);
+    const Ptr<Object_08A003F8> object = word(game, target);
     if (object == 0u) gt_core_null_object_check(game);
     func_08A003F8(game, object, word(game, value));
     gt_core_holder_destroy(game, value);
@@ -164,9 +176,11 @@ GT_FUNCTION(0x08A01FFCu, MComposite_arrangeColAuto, Void, (Game &game, u32, u32 
 // Stores into the string at a0 the text that 0x08A76AAC makes from the value of the object of script a1.
 GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 a1)) {
     Frame frame(game, 0x30u);
-    const u32 target = frame.at(8u), text = frame.at(4u), value = frame.at(0u);
+    const u32 target = frame.at(8u);
+    const u32 text = frame.at(4u);
+    const u32 value = frame.at(0u);
     func_08A01338(game, target, a1);
-    const u32 object = word(game, target);
+    const Ptr<Object_08A00B0C> object = word(game, target);
     if (object == 0u) gt_core_null_object_check(game);
     put(game, value, func_08A00B0C(game, object));
     func_08A76AAC(game, text, value);
@@ -177,22 +191,22 @@ GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 a1)) 
 
 // Assigns the string a1 points to (length at text - 0xC) to the one at a0 + 0x104, then calls 0x08A02110(a0, 1). An equal
 // string is skipped if it is empty or the word at a0 + 0x108 is set; an empty new string releases the old block instead.
-GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, u32 self, u32 source, u32, u32, u32, u32, u32, u32)) {
-    const u32 string = self + 0x104u;
+GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<Object_08808608> source, u32, u32, u32, u32, u32, u32)) {
+    const Ptr<Object_08808608> string = address_of(self->f104);
     Frame frame(game, 0x30u);
-    const u32 incoming = word(game, source);
-    const u32 current = word(game, string);
+    const Ptr<Object_08838DA8_1> incoming = source->f0[0u];
+    const Ptr<Object_08838DA8_1> current = string->f0[0u];
     const u32 incoming_length = word(game, incoming - 0xCu);
     put(game, frame.at(8u), incoming_length);
     const u32 current_length = word(game, current - 0xCu);
-    const u32 shorter = current_length < incoming_length ? frame.at(0xCu) : frame.at(8u);
+    const Ptr<Object_08A0268C_shorter> shorter = current_length < incoming_length ? frame.at(0xCu) : frame.at(8u);
     put(game, frame.at(0xCu), current_length);
-    const u32 difference = gt_libc_memcmp(game, incoming, current, word(game, shorter));
+    const u32 difference = gt_libc_memcmp(game, incoming, current, shorter->f0);
     if (difference == 0u && incoming_length == current_length) {
         if (word(game, current - 0xCu) == 0u) {
             return 0u;
         }
-        const u32 field_108 = word(game, self + 0x108u);
+        const u32 field_108 = self->f104.f0[1u];
         if (field_108 != 0u) {
             return field_108;
         }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088107A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/game/typed.hpp"
@@ -36,16 +37,16 @@ using namespace st_088107A4;
 
 // Calls 0x08B1B420(word(a0)) and writes its packed result as three words: the signed low halfword at a1, the byte at
 // bits 16-23 at a2 and the byte at bits 24-31 at a3. Returns the halfword.
-GT_FUNCTION(0x0881799Cu, func_0881799C, Void, (Game &game, u32 source, u32 out_half, u32 out_byte1, u32 out_byte2)) {
+GT_FUNCTION(0x0881799Cu, func_0881799C, Void, (Game &game, Ptr<Object_0881799C> source, Ptr<Object_0881799C_1> out_half, Ptr<Object_0881799C_2> out_byte1, Ptr<Object_0881799C_3> out_byte2)) {
     Frame frame(game, 0x30u);
-    const u32 packed = func_08B1B420(game, word(game, source));
+    const u32 packed = func_08B1B420(game, source->f0);
     put(game, frame.at(0u), packed);
     const u32 half = static_cast<u32>(s16_at(game, frame.at(0u)));
     const u32 byte1 = u8_at(game, frame.at(2u));
     const u32 byte2 = u8_at(game, frame.at(3u));
-    put(game, out_half, half);
-    put(game, out_byte1, byte1);
-    put(game, out_byte2, byte2);
+    out_half->f0 = half;
+    out_byte1->f0 = byte1;
+    out_byte2->f0 = byte2;
 }
 
 } // namespace gt::game

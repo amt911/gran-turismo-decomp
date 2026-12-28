@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/088F.hpp"
+#include "gt/types/0892.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -84,85 +89,85 @@ void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
 
 // 0x0887F600 (a0 = this): the vtables at +0 and +0x70, a 0x54-byte object at +0x74 built by four calls, the one-time entry
 // 0x08D75E00 (vtable 0x08CC1198 on the first init) at +0x78; then two calls on this and the object, and a tail call.
-GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1> self, Ptr<u8> a1, u32 a2)) {
     Frame frame(game, 0x20u);
-    func_0886AD04(game, self, a1, a2);
-    put(game, self, 0x08CC1130u);
-    put(game, self + 0x70u, 0x08CC116Cu);
-    const u32 node = static_cast<u32>(func_08B62344(game, 0x54u));
+    func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+    self->f0 = 0x08CC1130u;
+    self->f70 = 0x08CC116Cu;
+    const Ptr<Object_0887E1B0> node = static_cast<u32>(func_08B62344(game, 0x54u));
     func_08884420(game, node);
     func_0886FC04(game, node + 0x14u);
     func_088710DC(game, node + 0x28u);
     func_08884AC8(game, node + 0x3Cu);
-    put(game, self + 0x74u, node);
-    const u32 obj = 0x08D75E00u;
+    self->f74.f0 = node;
+    const Ptr<Object_08BA46C4> obj = 0x08D75E00u;
     if (once_begin(game, 0x08D75DF8u)) {
-        put(game, obj, 0x08CC1198u);
+        obj->f0 = 0x08CC1198u;
         func_08B64494(game, 0x08D75DF8u);
     }
-    put(game, self + 0x74u + 0x4u, obj);
-    func_0886AAA4(game, self, word(game, self + 0x74u) + 0x3Cu);
-    func_0886AAA4(game, self, word(game, self + 0x74u));
+    self->f74.f4 = pointer_cast<Object_0887F458_inner>(obj);
+    func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x3Cu);
+    func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0);
     frame.close();
-    func_0886AAA4(game, self, word(game, self + 0x74u) + 0x28u);
+    func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x28u);
 }
 
 // 0x088FF120 (a0 = out): a 0x64-byte object (vtable at its +0 from the one-time entry 0x08D76988 / 0x08D76990) is cleared
 // (memset 0x08B36018 on its +0x44, 0x20 bytes), stored at *out, and the object's flags are set; then a tail call 0x08B28DCC.
-GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> self)) {
     Frame frame(game, 0x10u);
-    const u32 node = static_cast<u32>(func_08B62344(game, 0x64u));
-    put(game, node + 0x30u, 0xFFFFFFFFu);
+    const Ptr<Object_088FF120_node> node = static_cast<u32>(func_08B62344(game, 0x64u));
+    node->f30 = 0xFFFFFFFFu;
     for (u32 offset = 0; offset <= 0x2Cu; offset += 4u) put(game, node + offset, 0u);
-    put(game, node + 0x34u, 0u);
-    put(game, node + 0x38u, 0u);
-    put(game, node + 0x3Cu, 0u);
-    put(game, node + 0x40u, 0u);
-    gt_libc_memset(game, node + 0x44u, 0u, 0x20u);
-    put(game, self, node);
-    const u32 obj = 0x08D76990u;
+    node->f34 = 0u;
+    node->f38 = 0u;
+    node->f3C = 0u;
+    node->f40 = 0u;
+    gt_libc_memset(game, address_of(node->f44), 0u, 0x20u);
+    self->f0 = node;
+    const Ptr<u32> obj = 0x08D76990u;
     if (once_begin(game, 0x08D76988u)) {
-        put(game, obj, 0x08CC5370u);
+        *obj = 0x08CC5370u;
         func_08B64494(game, 0x08D76988u);
     }
-    put(game, self + 0x4u, obj);
-    put8(game, self + 0x9u, 1u);
-    put8(game, self + 0x8u, 0u);
-    put8(game, self + 0xAu, 0u);
-    put8(game, self + 0xBu, 0u);
-    put8(game, self + 0xCu, 0u);
+    self->f4 = obj;
+    self->f9 = 1u;
+    self->f8 = 0u;
+    self->fA = 0u;
+    self->fB = 0u;
+    self->fC = 0u;
     frame.close();
-    return func_08B28DCC(game, self + 0x10u);
+    return func_08B28DCC(game, address_of(self->f10));
 }
 
 // 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20
 // gets its vtable on the first init; the record's word 0x98 becomes -1 and v0 = -1.
-GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> self)) {
     Frame frame(game, 0x20u);
-    func_08B225FC(game, self);
-    put(game, self, 0x08CC6740u);
-    const u32 node = static_cast<u32>(func_08B62344(game, 0x9Cu));
-    func_0892991C(game, node + 0x4u);
-    func_0892B758(game, node + 0x78u);
-    put(game, node + 0x90u, 0u);
-    put(game, node + 0x94u, 0u);
-    const u32 obj = 0x08D76A20u;
-    put(game, self + 0x260u, node);
+    func_08B225FC(game, pointer_cast<Object_08B21A98>(self));
+    self->f0 = 0x08CC6740u;
+    const Ptr<Object_0892BB9C_record> node = static_cast<u32>(func_08B62344(game, 0x9Cu));
+    func_0892991C(game, address_of(node->f4));
+    func_0892B758(game, address_of(node->f78));
+    node->f90.f0 = 0u;
+    node->f90.f4 = 0u;
+    const Ptr<u32> obj = 0x08D76A20u;
+    self->f260.f0 = node;
     if (once_begin(game, 0x08D76A18u)) {
-        put(game, obj, 0x08CC6768u);
+        *obj = 0x08CC6768u;
         func_08B64494(game, 0x08D76A18u);
     }
-    const u32 head = word(game, self + 0x260u);
-    put(game, self + 0x260u + 0x4u, obj);
-    put(game, head, 0u);
-    func_08929980(game, head + 0x4u);
-    func_08B20BA0(game, head + 0x40u);
-    func_08B20BA0(game, head + 0x5Cu);
-    put(game, head + 0x98u, 0xFFFFFFFFu);
+    const Ptr<Object_0892BB9C_record> head = self->f260.f0;
+    self->f260.f4 = obj;
+    head->f0 = 0u;
+    func_08929980(game, address_of(head->f4));
+    func_08B20BA0(game, address_of(head->f40));
+    func_08B20BA0(game, address_of(head->f5C));
+    head->f98 = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 
-GT_FUNCTION(0x08A8C828u, func_08A8C828, Void, (Game &game, u32 self, u32 arg)) {
+GT_FUNCTION(0x08A8C828u, func_08A8C828, Void, (Game &game, Ptr<Object_08A8C5D0> self, u32 arg)) {
     walk_list(game, self, arg, 0x3Cu);
 }
 

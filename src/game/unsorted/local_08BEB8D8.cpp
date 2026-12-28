@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
@@ -48,16 +49,16 @@ void adjusted_member_call(Game &game, u32 self, u32 a1, u32 out) {
 
 } // namespace
 
-GT_FUNCTION(0x08BEB8D8u, func_08BEB8D8, Void, (Game &game, u32 self, u32 a1, u32 out)) {
+GT_FUNCTION(0x08BEB8D8u, func_08BEB8D8, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 a1, u32 out)) {
     adjusted_member_call(game, self, a1, out);
 }
 
 // func_08BEB8D8 with other constants:
-GT_FUNCTION(0x08BFF6ACu, func_08BFF6AC, Void, (Game &game, u32 self, u32 a1, u32 out)) {
+GT_FUNCTION(0x08BFF6ACu, func_08BFF6AC, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 a1, u32 out)) {
     adjusted_member_call(game, self, a1, out);
 }
 
-GT_FUNCTION(0x08C0FB78u, func_08C0FB78, Void, (Game &game, u32 self, u32 a1, u32 out)) {
+GT_FUNCTION(0x08C0FB78u, func_08C0FB78, Void, (Game &game, Ptr<Object_08BEB8D8> self, u32 a1, u32 out)) {
     adjusted_member_call(game, self, a1, out);
 }
 

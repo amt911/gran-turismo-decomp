@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B0FD48 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -39,12 +40,12 @@ using namespace st_08B0FD48;
 
 // Calls 0x08B0F448(record, value1, value2, &block, flag) with block {0, 0, pair.lo, pair.hi} from the pair at a3,
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
-GT_FUNCTION(0x08B0FD48u, func_08B0FD48, Word, (Game &game, u32 dst, u32 value1, u32 value2, u32 pair, u32 a4)) {
+GT_FUNCTION(0x08B0FD48u, func_08B0FD48, Word, (Game &game, u32 dst, u32 value1, Ptr<Object_08AC04B4_4> value2, Ptr<Object_08B0FD48_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = word(game, pair + 4u);
-    const u32 low = word(game, pair);
+    const u32 high = pair->f4;
+    const u32 low = pair->f0;
     put(game, frame.at(0xCu), high);
     put(game, frame.at(8u), low);
     put(game, frame.at(0u), 0u);
@@ -56,12 +57,12 @@ GT_FUNCTION(0x08B0FD48u, func_08B0FD48, Word, (Game &game, u32 dst, u32 value1, 
 
 // Calls 0x08B0F4E0(record, value1, value2, &block, flag) with block {pair.lo, pair.hi, 0, 0} from the pair at a3,
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
-GT_FUNCTION(0x08B0FF00u, func_08B0FF00, Word, (Game &game, u32 dst, u32 value1, u32 value2, u32 pair, u32 a4)) {
+GT_FUNCTION(0x08B0FF00u, func_08B0FF00, Word, (Game &game, u32 dst, u32 value1, u32 value2, Ptr<Object_08B0FF00_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = word(game, pair + 4u);
-    const u32 low = word(game, pair);
+    const u32 high = pair->f4;
+    const u32 low = pair->f0;
     put(game, frame.at(4u), high);
     put(game, frame.at(0u), low);
     put(game, frame.at(8u), 0u);
@@ -73,12 +74,12 @@ GT_FUNCTION(0x08B0FF00u, func_08B0FF00, Word, (Game &game, u32 dst, u32 value1, 
 
 // Calls 0x08B0F448(record, value1, value2, &block, flag) with block {pair.lo, pair.hi, 0, 0} from the pair at a3,
 // then copies the 0x3C-byte record (built at frame+0x10) to dst and returns dst.
-GT_FUNCTION(0x08B0FFA4u, func_08B0FFA4, Word, (Game &game, u32 dst, u32 value1, u32 value2, u32 pair, u32 a4)) {
+GT_FUNCTION(0x08B0FFA4u, func_08B0FFA4, Word, (Game &game, u32 dst, u32 value1, Ptr<Object_08AC04B4_4> value2, Ptr<Object_08B0FFA4_3> pair, u32 a4)) {
     const u32 flag = a4 & 0xFFu;
     Frame frame(game, 0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = word(game, pair + 4u);
-    const u32 low = word(game, pair);
+    const u32 high = pair->f4;
+    const u32 low = pair->f0;
     put(game, frame.at(4u), high);
     put(game, frame.at(0u), low);
     put(game, frame.at(8u), 0u);

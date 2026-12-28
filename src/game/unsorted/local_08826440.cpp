@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/08A5.hpp"
@@ -38,14 +39,14 @@ void convert_field_value(Game &game, u32 target, u32 source, u32 count, u32 argu
 // Stores in target the account's slot ID for the given index.
 // target receives the result, source gives the operator, count is the argument count, argument_holder holds the index.
 GT_FUNCTION(0x08826440u, MRaceOperator_getAccountSlotID, Void, (Game &game, u32 target, u32 source, u32 count, u32 argument_holder)) {
-    const auto convert = [&game](u32 object, u32 index) { return func_0885CB60(game, object, static_cast<s32>(index)); };
+    const auto convert = [&game](Ptr<Object_0885CB60> object, u32 index) { return func_0885CB60(game, object, static_cast<s32>(index)); };
     convert_field_value(game, target, source, count, argument_holder, convert);
 }
 
 // Stores in target the account's points for the given index.
 // target receives the result, source gives the operator, count is the argument count, argument_holder holds the index.
 GT_FUNCTION(0x088267D0u, MRaceOperator_getAccountPoint, Void, (Game &game, u32 target, u32 source, u32 count, u32 argument_holder)) {
-    const auto convert = [&game](u32 object, u32 index) { return RaceOperator_get_account_point(game, object, index); };
+    const auto convert = [&game](Ptr<Object_0885C110> object, u32 index) { return RaceOperator_get_account_point(game, object, index); };
     convert_field_value(game, target, source, count, argument_holder, convert);
 }
 
@@ -62,14 +63,14 @@ GT_FUNCTION(0x08826D9Cu, MRaceOperator_restoreAccountCarParameter, Void, (Game &
 // Stores in target the number of drivers of the other slot.
 // target receives the result, source gives the operator, count is the argument count, argument_holder holds the index.
 GT_FUNCTION(0x088274C0u, MRaceOperator_getOtherSlotDriverNum, Void, (Game &game, u32 target, u32 source, u32 count, u32 argument_holder)) {
-    const auto convert = [&game](u32 object, u32 index) { return func_0885C290(game, object, index); };
+    const auto convert = [&game](Ptr<Object_0885C290> object, u32 index) { return func_0885C290(game, object, index); };
     convert_field_value(game, target, source, count, argument_holder, convert);
 }
 
 // Stores an account's driver parameter; stores integer 0 in target.
 // target receives the result, source gives the operator, count is the argument count, argument_holder holds the index.
 GT_FUNCTION(0x0882758Cu, MRaceOperator_storeAccountDriverParameter, Void, (Game &game, u32 target, u32 source, u32 count, u32 argument_holder)) {
-    const auto convert = [&game](u32 object, u32 index) {
+    const auto convert = [&game](Ptr<Object_0885CA48> object, u32 index) {
         func_0885CA48(game, object, index);
         return 0u;
     };

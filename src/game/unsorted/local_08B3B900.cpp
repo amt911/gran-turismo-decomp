@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -262,7 +265,7 @@ void split_pass(Game &game, u32 pending_old, u32 old_pieces, u32 new_pieces, u32
 // A finished old range's pieces are appended to `finished` when its pass ends, a new range's pieces replace the pending
 // ones, and the leftovers of the whole walk are appended last (so `list` ends up with the old ranges and, after them,
 // what is left of the new one).
-GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, u32 list, u32 value)) {
+GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_08B3B900_1> value)) {
     Frame frame(game, 0x80u);
     const u32 pending_new = frame.at(0x00u);
     const u32 finished = frame.at(0x08u);
@@ -275,7 +278,7 @@ GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, u32 list, u32 value))
     {
         u32 node = copy_node(game, value, false); func_08B5C078(game, node, pending_new);
     }
-    if (word(game, list) == list) {  // no old range at all: the answer is the new range alone
+    if (list->f0 == list) {  // no old range at all: the answer is the new range alone
         {
             if (word(game, pending_new) != pending_new) {
                 func_08B5C018(game, list, word(game, pending_new), pending_new);
@@ -286,7 +289,7 @@ GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, u32 list, u32 value))
     }
     put(game, finished, finished);
     put(game, finished + 4u, finished);
-    u32 old_node = word(game, list);
+    Ptr<Object_08B3B900_next_old> old_node = pointer_cast<Object_08B3B900_next_old>(list->f0);
     for (;;) {
         put(game, pending_old, pending_old);
         put(game, pending_old + 4u, pending_old);
@@ -295,7 +298,7 @@ GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, u32 list, u32 value))
         }
         put(game, new_pieces, new_pieces);
         put(game, new_pieces + 4u, new_pieces);
-        for (u32 new_node = word(game, pending_new); new_node != pending_new; new_node = word(game, new_node)) {
+        for (Ptr<Object_08B3B900_new_node> new_node = word(game, pending_new); new_node != pending_new; new_node = new_node->f0) {
             put(game, old_pieces, old_pieces);
             put(game, old_pieces + 4u, old_pieces);
             split_pass(game, pending_old, old_pieces, new_pieces, finished, new_node);
@@ -308,7 +311,7 @@ GT_FUNCTION(0x08B3B900u, func_08B3B900, Void, (Game &game, u32 list, u32 value))
         }
         func_08C52288(game, new_pieces);
         func_08C52288(game, pending_old);
-        const u32 next_old = word(game, old_node);
+        const Ptr<Object_08B3B900_next_old> next_old = old_node->f0;
         if (next_old == list) break;
         old_node = next_old;
     }

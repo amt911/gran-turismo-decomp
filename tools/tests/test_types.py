@@ -1,12 +1,13 @@
 import struct
 import subprocess
+import tracemalloc
 
 import pytest
 
 import tools.types as types_tool
 from tools.equiv.tables import Rodata
 from tools.progress import LOAD_BASE
-from tools.types import Hand, load_types, method_tables, one_declaration_each, parse_hand, solve, write_table, with_methods
+from tools.types import Hand, load_types, method_tables, one_declaration_each, parse_hand, read_functions, solve, write_table, with_methods
 
 
 def function(address, parameters, body, kind="Void", name=None):
@@ -120,9 +121,41 @@ def test_a_parameter_that_takes_any_object_does_not_join_them():
 
 
 def test_objects_that_share_fields_are_one_although_they_only_meet_in_a_small_function():
-    callers = "".join(function(0x08941000 + 16 * i, ["self"], f"put_float(game, self + 0x20u, 1.0f); put(game, self + {0x24 + 4 * i}u, 1u); func_08940100(game, self);") for i in range(4))
-    t = types(callers, function(B, ["out"], "put(game, out + 4u, 0u);"))
+    callers = "".join(function(0x08941000 + 16 * i, ["self"], f"put_float(game, self + 0x20u, 1.0f); put(game, self + 0x24u, 1u); put8(game, self + 0x28u, 1u); put(game, self + {0x2C + 4 * i}u, 1u); func_08940100(game, self);")
+                      for i in range(4))
+    small = function(B, ["out"], "put(game, out + 4u, 0u);")
+    t = types(callers, small)
     assert not t.generic and len({t.parameter(0x08941000 + 16 * i, 0) for i in range(4)}) == 1
+    t = types(callers.replace("put8(game, self + 0x28u, 1u); ", ""), small)  # two fields are not enough
+    assert t.generic == {(B, 0)} and len({t.parameter(0x08941000 + 16 * i, 0) for i in range(4)}) == 4
+
+
+def test_a_function_that_knows_enough_of_its_object_takes_that_class():
+    callers = "".join(function(0x08941000 + 16 * i, ["self"], f"put(game, self + {0x2C + 4 * i}u, 1u); func_08940100(game, self);") for i in range(4))
+    t = types(callers, function(B, ["out"], "put(game, out + 0x10u, 0u);"))
+    assert not t.generic and len({t.parameter(0x08941000 + 16 * i, 0) for i in range(4)}) == 1
+
+
+def test_what_an_allocator_gives_is_not_one_class():
+    make = function(B, ["size"], "return word(game, 0x08D00000u + size);", kind="Word")
+    users = "".join(function(0x08941000 + 16 * i, [], f"const u32 made = func_08940100(game, 0x40u); put(game, made + {8 + 4 * i}u, 1u); func_{0x08942000 + 16 * i:08X}(game, made);") +
+                    function(0x08942000 + 16 * i, ["self"], f"put_float(game, self + {0x20 + 4 * i}u, 1.0f);") for i in range(3))
+    t = types(make, users)
+    assert [kinds(t, t.parameter(0x08942000 + 16 * i, 0)) for i in range(3)] == [{8 + 4 * i: "u32", 0x20 + 4 * i: "float"} for i in range(3)]
+
+
+def test_objects_of_two_tables_are_never_joined():
+    code = [function(A, ["self"], f"put(game, self, 0x{TABLE:08X}u); put(game, self + 4u, 1u); func_{C:08X}(game, self);"),
+            function(B, ["self"], f"put(game, self, 0x{TABLE + 0x40:08X}u); put(game, self + 4u, 1u); func_{C:08X}(game, self);"),
+            function(C, ["self"], "put(game, self + 0x20u, 1u); put(game, self + 0x24u, 1u); put(game, self + 0x28u, 1u);")]
+    t = types(*code, tables={TABLE: [D], TABLE + 0x40: [D + 0x100]})
+    assert len({t.parameter(A, 0), t.parameter(B, 0), t.parameter(C, 0)}) == 3
+    assert t.report == [f"{C:08X}.0 takes any object: it gets objects of 2 tables"]
+
+
+def test_two_structs_never_share_a_name():
+    t = types(function(A, [], "u32 one = word(game, 0x08D00000u); put(game, one + 4u, 1u); one = word(game, 0x08D00004u); put_float(game, one + 0x20u, 1.0f);"))
+    assert sorted(tuple(c.fields) for c in t.classes.values()) == [(4,), (0x20,)]
 
 
 def test_three_floats_are_a_vector_and_so_is_the_part_that_goes_to_it():
@@ -483,10 +516,11 @@ def test_the_running_game_joins_functions_that_get_the_same_objects():
 
 def test_the_running_game_keeps_apart_what_a_shared_helper_would_join():
     helper = "void clear(Game &game, u32 self) {\n    put(game, self + 4u, 0u);\n}\n"
-    code = [function(A, ["self"], "put(game, self + 8u, 1u);\nclear(game, self);"), function(B, ["self"], "put(game, self + 8u, 1u); put_float(game, self + 0xCu, 1.0f);\nclear(game, self);")]
+    code = [function(A, ["self"], "put(game, self + 8u, 1u); put(game, self + 0x10u, 1u); put(game, self + 0x14u, 1u);\nclear(game, self);"),
+            function(B, ["self"], "put(game, self + 8u, 1u); put(game, self + 0x10u, 1u); put(game, self + 0x14u, 1u); put_float(game, self + 0xCu, 1.0f);\nclear(game, self);")]
     assert (t := types(helper, *code)).parameter(A, 0) == t.parameter(B, 0)
     t = types(helper, *code, seen={(A, 0): {TABLE: 3}, (B, 0): {TABLE + 0x40: 2}})
-    assert t.parameter(A, 0) != t.parameter(B, 0) and kinds(t, t.parameter(A, 0)) == {8: "u32"}
+    assert t.parameter(A, 0) != t.parameter(B, 0) and kinds(t, t.parameter(A, 0)) == {8: "u32", 0x10: "u32", 0x14: "u32"}
     assert t.report == ["src/a.cpp:clear.0 takes any object: it gets objects of 2 tables"]
 
 
@@ -522,20 +556,20 @@ def test_only_a_table_of_code_is_a_method_table():
     assert with_methods(seen, rodata) == {(A, 0): {methods: 3}, (B, 0): {second: 2}}
 
 
-def test_two_objects_joined_only_by_one_helper_are_reported():
+def test_two_objects_that_only_share_a_helper_stay_apart():
     helper = function(C, ["self"], "put(game, self + 4u, 0u);")
     car = function(A, ["self"], f"put(game, self + 8u, 1u);\nfunc_{C:08X}(game, self);")
     hud = function(B, ["self"], f"put_float(game, self + 0xCu, 1.0f);\nfunc_{C:08X}(game, self);")
-    assert types(helper, car, hud).report == [f"{C:08X}.0 joins 2 objects that share no other field: {A:08X}.0 and {B:08X}.0"]
-    same = hud.replace("put_float(game, self + 0xCu, 1.0f)", "put(game, self + 8u, 1u); put_float(game, self + 0xCu, 1.0f)")
-    assert types(helper, car, same).report == []
+    assert types(helper, car, hud).report == [f"{C:08X}.0 takes any object: it gets 2 different ones"]
+    both = "put(game, self + 8u, 1u);", "put(game, self + 8u, 1u); put(game, self + 0x10u, 1u); put(game, self + 0x14u, 1u);"
+    assert types(helper, car.replace(*both), hud.replace("put_float", both[1] + " put_float")).report == []
 
 
 def test_the_running_game_does_not_agree_with_a_struct():
     code = [function(A, ["self"], f"put(game, self, 0x{TABLE:08X}u); put(game, self + 4u, 1u);"), function(B, ["self"], f"put(game, self, 0x{TABLE + 0x40:08X}u); put(game, self + 8u, 1u);")]
     t = types(*code, tables={TABLE: [C], TABLE + 0x40: [D]}, seen={(B, 0): {TABLE: 2}})
     assert t.parameter(A, 0) != t.parameter(B, 0)
-    assert t.report == [f"{B:08X}.0 is Object_{B:08X}, but it gets objects of table {TABLE:08X}, which is Object_{A:08X}"]
+    assert t.report == [f"{B:08X}.0 puts the table {TABLE + 0x40:08X} in its object, but it gets objects of table {TABLE:08X}: one derives from the other"]
 
 
 def pointer_section(at: int, *words: int) -> Rodata:
@@ -584,3 +618,74 @@ def test_the_table_of_this_repository_is_up_to_date():
     if not (types_tool.ROOT / "extracted/EBOOT.elf").exists():
         pytest.skip("needs extracted/EBOOT.elf (tools.extract)")
     assert types_tool.main(["--check"]) == 0
+
+
+def test_a_whole_game_of_functions_fits_in_memory():
+    """Each function had a copy of the names of all the others: 36,000 functions asked for 100 GB."""
+    source = "".join(f"GT_FUNCTION(0x{0x08804000 + 16 * n:08X}u, f{n}, Word, (Game &game, u32 self)) {{\n    return word(game, self + 4u);\n}}\n" for n in range(3000))
+    tracemalloc.start()
+    functions = read_functions({"a.cpp": source})
+    _, most = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    assert len(functions) == 3000 and functions[0].calls["f2999"] == "0880FB70"
+    assert most < 60e6
+
+
+def test_a_field_that_is_not_aligned_is_left_out():
+    t = types(function(A, ["self"], "put(game, self, 1u); put(game, self + 6u, 1u); put(game, self + 0xCu, 1u);"))
+    assert kinds(t, t.parameter(A, 0)) == {0: "u32", 0xC: "u32"}
+    assert t.report == ["Object_08940000 +0x6 is left out: u32 not aligned"]
+
+
+def test_a_name_does_not_end_as_those_of_the_header():
+    t = types(function(A, [], "const u32 at = word(game, 0x08D00000u); put(game, at + 4u, 1u);"))
+    assert list(t.classes) == ["Object_08940000_at_"]
+
+
+def test_a_function_that_knows_what_a_field_points_to_does_not_take_any_object():
+    getter = function(C, ["a0"], "put(game, word(game, a0 + 8u) + 0x70u, 1u);")
+    car = function(A, ["self"], f"put(game, self + 0x10u, 1u); func_{C:08X}(game, self);")
+    hud = function(B, ["self"], f"put(game, self + 0x14u, 1u); func_{C:08X}(game, self);")
+    t = types(getter, car, hud)
+    assert t.report == []
+    assert t.parameter(A, 0) == t.parameter(B, 0) == t.parameter(C, 0)
+    near = types(getter.replace("0x70u", "0x10u"), car, hud)
+    assert near.report == [f"{C:08X}.0 takes any object: it gets 2 different ones"]
+
+
+def test_what_a_function_returns_when_it_has_nothing_is_not_what_it_returns():
+    vector = function(C, ["a0"], "const u32 v = word(game, a0 + 0x20u); put_float(game, v + 4u, 1.0f); return v;", "Word")
+    passes = function(B, ["a0", "a1"], f"const u32 owner = word(game, a0 + 0xCu); if (owner != 0u) return func_{C:08X}(game, owner); return owner;", "Word")
+    t = types(vector, passes)
+    assert kinds(t, t.parameter(C, 0)) == {0x20: "*Object_08940200_result"}
+    assert kinds(t, "Object_08940200_result") == {4: "float"}
+
+
+def test_an_element_that_is_bigger_than_a_vector_does_not_change_the_vectors():
+    body = "for (u32 i = 0u; i < 4u; ++i) {\nconst u32 row = self + 0x40u + i * 0x24u;\nput_float(game, row, 0.0f); put_float(game, row + 4u, 0.0f); put_float(game, row + 8u, 0.0f);\n}"
+    t = types(function(A, ["self"], body), function(B, ["v"], "put_float(game, v, 0.0f); put_float(game, v + 4u, 0.0f); put_float(game, v + 8u, 0.0f);"))
+    assert kinds(t, t.parameter(A, 0)) == {0x40: "Object_08940000_40[4]"}
+    assert t.classes["Object_08940000_40"].bytes == 0x24
+    assert types_tool.VECTORS["Vector3"].bytes == 12
+
+
+def test_two_variables_of_one_name_in_their_blocks():
+    body = "const u32 at = word(game, self + 4u);\nif (n != 0u) {\nconst u32 at = word(game, self + 8u);\nput(game, at + 0x10u, 1u);\n}\nput(game, at + 0x20u, 1u);\n{\nconst s32 at = 5;\ncount(game, at);\n}"
+    t = types(function(A, ["self", "n"], body))
+    first, second = (t.classes[A_AT] for A_AT in (kinds(t, t.parameter(A, 0))[4][1:], kinds(t, t.parameter(A, 0))[8][1:]))
+    assert (list(first.fields), list(second.fields)) == ([0x20], [0x10])
+
+
+def test_a_variable_declared_before_it_has_a_value():
+    body = "u32 one;\nif (n != 0u) {\none = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\n}\n{\nconst u32 one = word(game, self + 8u);\nput(game, one + 0x20u, 1u);\n}"
+    t = types(function(A, ["self", "n"], body))
+    first, second = (t.classes[kinds(t, t.parameter(A, 0))[at][1:]] for at in (4, 8))
+    assert (list(first.fields), list(second.fields)) == ([0x10], [0x20])
+
+
+def test_a_variable_of_an_if_is_known_in_its_else_too():
+    body = ("{\nconst u32 one = word(game, self + 8u);\nput(game, one + 0x20u, 1u);\n}\n"
+            "if (const u32 one = word(game, self + 4u); n != 0u) {\nput(game, one + 0x10u, 1u);\n} else if (n == 2u) {\nput(game, one + 0x14u, 1u);\n} else {\nput(game, one + 0x18u, 1u);\n}")
+    t = types(function(A, ["self", "n"], body))
+    first, second = (t.classes[kinds(t, t.parameter(A, 0))[at][1:]] for at in (4, 8))
+    assert (list(first.fields), list(second.fields)) == ([0x10, 0x14, 0x18], [0x20])

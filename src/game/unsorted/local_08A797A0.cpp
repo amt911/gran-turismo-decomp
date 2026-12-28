@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
+#include "gt/types/08A8.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -30,13 +32,13 @@ u32 move_holder_r512(Game &game, u32 out, u32 temporary) {
 
 // Text substring into the holder `out`. Mode 0 copies the whole text of the object in `source`; mode 1 drops as many
 // characters as virtual +0x3C of the object in `skip_source` says (empty text if that is all of them). Else returns 1.
-GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, u32 source, u32 mode, u32 skip_source)) {
+GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Object_08A797A0_1> source, u32 mode, Ptr<Object_08A797A0_3> skip_source)) {
     Frame frame(game, 0x30u);
     if (mode == 0u) {
-        u32 object = word(game, source);
+        u32 object = source->f0;
         require_object_r512(game, object);
-        const u32 characters = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-        object = word(game, source);
+        const Ptr<u8> characters = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+        object = source->f0;
         require_object_r512(game, object);
         const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
         const u32 temporary = frame.at(8u);
@@ -44,16 +46,16 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, u32 sou
         return move_holder_r512(game, out, temporary);
     }
     if (mode != 1u) return 1u;
-    u32 object = word(game, skip_source);
+    u32 object = skip_source->f0;
     require_object_r512(game, object);
     const u32 skip = call_virtual(game, object, 0x3Cu, {object}).v0;
-    object = word(game, source);
+    object = source->f0;
     require_object_r512(game, object);
     if (skip < call_virtual(game, object, 0xD8u, {object}).v0) {
-        object = word(game, source);
+        object = source->f0;
         require_object_r512(game, object);
-        const u32 characters = call_virtual(game, object, 0xDCu, {object, skip}).v0;
-        object = word(game, source);
+        const Ptr<u8> characters = call_virtual(game, object, 0xDCu, {object, skip}).v0;
+        object = source->f0;
         require_object_r512(game, object);
         const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
         const u32 temporary = frame.at(4u);
@@ -67,14 +69,14 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, u32 sou
 
 // Into the holder `out`: 0x08B712B0 applied to the 64-bit value at self+0x18 and the one virtual +0x58 of the object in
 // `operand` returns, wrapped by 0x08A8B098.
-GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, u32 self, u32 out, u32, u32 operand)) {
+GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, Ptr<Object_08A8B2C8> self, u32 out, u32, Ptr<Object_08A8B2C8_3> operand)) {
     Frame frame(game, 0x30u);
-    const u32 object = word(game, operand);
-    const u32 own_low = word(game, self + 0x18u);
-    const u32 own_high = word(game, self + 0x1Cu);
+    const Ptr<Object_08A8B2C8_object> object = operand->f0;
+    const u32 own_low = self->f18;
+    const u32 own_high = self->f1C;
     require_object_r512(game, object);
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x58u);
+    const Ptr<Object_08A8B2C8_table> table = object->f0;
+    const u32 method = table->f58;
     low_word_before(game, table);
     const GuestResult other = call_address(game, method, {object, method});
     const u64 outcome = func_08B712B0(game, own_low, own_high, other.v0, other.v1);

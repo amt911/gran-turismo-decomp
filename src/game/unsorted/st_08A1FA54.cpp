@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A1FA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A1.hpp"
+#include "gt/types/08A2.hpp"
+#include "gt/types/08A3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
@@ -43,17 +47,18 @@ using namespace st_08A1FA54;
 
 // Script native (result, argc, argv): stores into `result` the text of argv[0], taken as a 64-bit value (virtual +0x40) when
 // 0x08A76F20 accepts its type, else as a sign-extended 32-bit one (virtual +0x3C).
-GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &game, u32 result, s32 argc, u32 argv)) {
+GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &game, u32 result, s32 argc, Ptr<Object_08A1FA54_2> argv)) {
     GuestResult both{};
     Frame frame(game, 0xA0u);
     if (argc <= 0) return;
-    const u32 first = word(game, argv);
+    const u32 first = argv->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 type = func_08A82A5C(game);
     const u32 is_long = gt_game_isInstanceOf(game, first, type);
-    const u32 object = word(game, argv);
+    const u32 object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    u32 low = 0u, high = 0u;
+    u32 low = 0u;
+    u32 high = 0u;
     if (is_long != 0u) {
         low = (both = call_virtual(game, object, 0x40u, {object})).v0;
         high = both.v1;
@@ -71,12 +76,12 @@ GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &ga
 
 // Script native (result, argc, argv): stores into `result` the float of argv[0] (virtual +0x54), passed through 0x08B48F54
 // and rounded to an integer value.
-GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 destination, s32 count, u32 list)) {
+GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A25C7C_2> list)) {
     Frame frame(game, 0x20u);
     if (count <= 0) return;
-    const u32 object = word(game, list);
+    const Ptr<Object_08A25C7C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const float value = call_pointer(game, word(game, word(game, object) + 0x54u), {object}).f0;
+    const float value = call_pointer(game, object->f0->f54, {object}).f0;
     const float scaled = UnitSystem_get_torque_for_display(game, 0x08D6950Cu, value);
     const u32 whole = static_cast<u32>(gt::trunc_word(scaled + 0.5f));
     adhoc_new_integer_object(game, frame.at(0u), whole);
@@ -86,10 +91,10 @@ GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 desti
 
 // Script native (result, argc, argv): formats the float of argv[0] (virtual +0x54), converted by the unit object 0x08D6950C
 // when set, in tenths with that unit's suffix, and stores the string into `result`.
-GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destination, s32 count, u32 handle_slot)) {
+GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A265F8_2> handle_slot)) {
     Frame frame(game, 0xC0u);
     if (count <= 0) return;
-    const u32 object = word(game, handle_slot);
+    const u32 object = handle_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     float value = call_slot(game, object, 0x54u, {object}).f0;
     constexpr u32 kUnit = 0x08D6950Cu;
@@ -109,11 +114,11 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
 }
 
 // Tail call to 0x08A3A4CC with the member at +0x1C of `self` and a float of 0, after checking the member is not null.
-GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, u32 self)) {
-    u32 member = 0u;
+GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, Ptr<Object_08A34DBC> self)) {
+    Ptr<Object_08A3A480> member = 0u;
     {
         Frame frame(game, 0x10u);
-        member = word(game, self + 0x1Cu);
+        member = self->f14.f8;
         if (member == 0u) gt_core_null_object_check(game);
     }
     func_08A3A4CC(game, member, 0.0f);
@@ -121,15 +126,15 @@ GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, u32 self)) {
 
 // (-, name, count, holder): looks `name` up into a temporary; with a positive count passes the value found and the text of the
 // object in *holder (virtual +0xC) to 0x08A35160, else passes the value found with the string 0x08CAD024.
-GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 count, u32 holder)) {
+GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 count, Ptr<Object_08A3676C_3> holder)) {
     Frame frame(game, 0x40u);
     func_08A354EC(game, frame.at(0xCu), name);
     if (count > 0) {
-        const u32 object = word(game, holder);
+        const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x10u), object});
         func_08A354EC(game, frame.at(8u), name);
-        const u32 found = word(game, frame.at(8u));
+        const Ptr<Object_08A34DBC> found = word(game, frame.at(8u));
         u32 text = word(game, frame.at(0x10u));
         if (found == 0u) {
             gt_core_null_object_check(game);
@@ -140,7 +145,7 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
         release_text_r344(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0u));
     } else {
         func_08A354EC(game, frame.at(4u), name);
-        const u32 found = word(game, frame.at(4u));
+        const Ptr<Object_08A34DBC> found = word(game, frame.at(4u));
         if (found == 0u) gt_core_null_object_check(game);
         func_08A35160(game, found, 0x08CAD024u);
         gt_core_holder_destroy(game, frame.at(4u));
@@ -155,7 +160,7 @@ GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 a0)) {
     if (flag != 0u) {
         put(game, 0x08CF6750u, 0u);
     } else if (word(game, 0x08CF6750u) == 0u) {
-        const u32 object = func_08A5BC20(game, 0x9DCu, 4u);
+        const Ptr<Object_08A37D58> object = func_08A5BC20(game, 0x9DCu, 4u);
         func_08A37D94(game, object);
         put(game, 0x08CF6750u, object);
     }

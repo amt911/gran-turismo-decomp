@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089D.hpp"
@@ -72,7 +73,7 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
 } // namespace
 
 // 0x089757A4: component registration (see register_component); its literal pairs are at frame + 0x20 .. + 0x8.
-GT_FUNCTION(0x089757A4u, func_089757A4, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089757A4u, func_089757A4, Word, (Game &game, Ptr<Object_08808D54> a0)) {
     Frame frame(game, 0x40u);
     return register_component(game, a0, frame, {0x08CA2D44u, 0x08975B80u, 0x08CA2CC0u, 0x08974C20u, 0x08CA2CCCu, 0x08974D24u,
                                         {{0x20u, 0x08C8BD84u, 0x08CA2D70u, 0x08BECD5Cu}, {0x18u, 0x08C8BD7Cu, 0x08CA2D80u, 0x08BED2FCu},
@@ -80,7 +81,7 @@ GT_FUNCTION(0x089757A4u, func_089757A4, Word, (Game &game, u32 a0)) {
 }
 
 // 0x089A1AFC: component registration (see register_component).
-GT_FUNCTION(0x089A1AFCu, func_089A1AFC, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089A1AFCu, func_089A1AFC, Word, (Game &game, Ptr<Object_08808D54> a0)) {
     Frame frame(game, 0x40u);
     return register_component(game, a0, frame, {0x08CA4AE0u, 0x089A1EC8u, 0x08CA4A5Cu, 0x089A0F88u, 0x08CA4A68u, 0x089A1084u,
                                         {{0x20u, 0x08C8C550u, 0x08CA4B0Cu, 0x08BF4B20u}, {0x18u, 0x08C8C548u, 0x08CA4B1Cu, 0x08BF508Cu},
@@ -88,7 +89,7 @@ GT_FUNCTION(0x089A1AFCu, func_089A1AFC, Word, (Game &game, u32 a0)) {
 }
 
 // 0x089F8F9C: component registration (see register_component).
-GT_FUNCTION(0x089F8F9Cu, func_089F8F9C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089F8F9Cu, func_089F8F9C, Word, (Game &game, Ptr<Object_08808D54> a0)) {
     Frame frame(game, 0x40u);
     return register_component(game, a0, frame, {0x08CA8554u, 0x089F97D0u, 0x08CA84CCu, 0x089F83A8u, 0x08CA84D8u, 0x089F84C4u,
                                         {{0x20u, 0x08C8DAD8u, 0x08CA8584u, 0x08C0C758u}, {0x18u, 0x08C8DAD0u, 0x08CA8594u, 0x08C0C9FCu},

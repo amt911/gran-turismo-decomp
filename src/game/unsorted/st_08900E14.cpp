@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08900E14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
@@ -12,27 +15,27 @@ using namespace structured;
 
 // Float at index a2 of the table at word(a0 + 0x48) (entries 8 bytes, the second word points at floats indexed by a1 * 4).
 // f0 = 0.0 unless a2 < the count at +0x44 (signed). v0 = 1 when in range, else 0 (and 0 is returned).
-GT_FUNCTION(0x08900E14u, func_08900E14, Float, (Game &game, u32 self, u32 column, u32 index)) {
-    const u32 count = word(game, self + 0x44u);
+GT_FUNCTION(0x08900E14u, func_08900E14, Float, (Game &game, Ptr<Object_08900DE8> self, u32 column, u32 index)) {
+    const u32 count = self->f44;
     const bool in_range = signed_of(index) < signed_of(count);
     if (!in_range) return 0.0f;
-    const u32 entry = word(game, self + 0x48u) + index * 8u;
-    return float_at(game, word(game, entry + 4u) + column * 4u);
+    const Ptr<Object_08900E14_entry> entry = self->f48 + index * 8u;
+    return entry->f4[column];
 }
 
 // Float at index a2 of the table at word(a0 + 0x14) (entries 8 bytes, the second word points at floats indexed by a1 * 4).
 // f0 = 0.0 unless a2 < the count at +0x10 (signed). v0 = 1 when in range, else 0 (and 0 is returned).
-GT_FUNCTION(0x08900F20u, func_08900F20, Float, (Game &game, u32 self, u32 column, u32 index)) {
-    const u32 count = word(game, self + 0x10u);
+GT_FUNCTION(0x08900F20u, func_08900F20, Float, (Game &game, Ptr<Object_08900F20> self, u32 column, u32 index)) {
+    const u32 count = self->f10;
     const bool in_range = signed_of(index) < signed_of(count);
     if (!in_range) return 0.0f;
-    const u32 entry = word(game, self + 0x14u) + index * 8u;
-    return float_at(game, word(game, entry + 4u) + column * 4u);
+    const Ptr<Object_08900F20_entry> entry = self->f14 + index * 8u;
+    return entry->f4[column];
 }
 
 // Reduces the angle f12 modulo the period at self + 0x14 into (-period, period]; returns the remainder in f0.
-GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, u32 a0, float angle)) {
-    const float period = float_at(game, a0 + 0x14u);
+GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, Ptr<Object_08900DE8> a0, float angle)) {
+    const float period = a0->f14;
     if (period < angle) {
         const float steps = static_cast<float>(trunc_word(angle / period));
         angle -= period * steps;
@@ -45,35 +48,35 @@ GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, u32 a0, float angle)
 
 // Fills out[0..2] from entry *index of the 12-byte table at obj + 0x78: out[0] = obj->+0x84,
 // out[1] = obj->+0x8C + (packed & 0xFFFFFF) * 2, out[2] = out[1] + (packed >> 24) * 2. Returns out.
-GT_FUNCTION(0x089032FCu, func_089032FC, Void, (Game &game, u32 out, u32 obj, u32 a2)) {
-    const u32 index = word(game, a2);
-    const u32 entry = word(game, obj + 0x78u) + index * 12u;
-    const u32 first_value = word(game, obj + 0x84u);
-    const u32 packed = word(game, entry + 8u);
-    const u32 first = word(game, obj + 0x8Cu) + (packed & 0x00FFFFFFu) * 2u;
+GT_FUNCTION(0x089032FCu, func_089032FC, Void, (Game &game, Ptr<Object_089032FC> out, Ptr<Object_089032FC_1> obj, Ptr<Object_088FAD1C_2> a2)) {
+    const u32 index = a2->f0;
+    const Ptr<Object_089032FC_entry> entry = obj->f78 + index * 12u;
+    const u32 first_value = obj->f84;
+    const u32 packed = entry->f8;
+    const u32 first = obj->f8C + (packed & 0x00FFFFFFu) * 2u;
     const u32 second = first + (packed >> 24) * 2u;
-    put(game, out, first_value);
-    put(game, out + 4u, first);
-    put(game, out + 8u, second);
+    out->f0 = first_value;
+    out->f4 = first;
+    out->f8 = second;
 }
 
 // Float i of row j (rows of 8 bytes at +0x58, the float array at +4 of each); 0.0 unless j < the u16 count at +0x38.
-GT_FUNCTION(0x0890337Cu, func_0890337C, Float, (Game &game, u32 self, u32 column, u32 row_index)) {
-    const u32 count = u16_at(game, self + 0x38u);
+GT_FUNCTION(0x0890337Cu, func_0890337C, Float, (Game &game, Ptr<Object_08903350> self, u32 column, u32 row_index)) {
+    const u32 count = self->f38;
     if (!(signed_of(row_index) < signed_of(count))) return 0.0f;
-    const u32 row = word(game, self + 0x58u) + row_index * 8u;
-    const u32 element = word(game, row + 4u) + column * 4u;
-    return float_at(game, element);
+    const Ptr<Object_0890337C_row> row = self->f58 + row_index * 8u;
+    const Ptr<float> element = address_of(row->f4[column]);
+    return *element;
 }
 
 // Calls 08905FB4(word(block + 4..0x10), argument) for each of the four words, then tail-calls it with word(block + 0x14).
-GT_FUNCTION(0x08905FD8u, func_08905FD8, Void, (Game &game, u32 block, u32 value)) {
+GT_FUNCTION(0x08905FD8u, func_08905FD8, Void, (Game &game, Ptr<Object_08905EB4> block, u32 value)) {
     Frame frame(game, 0x10u);
     for (u32 offset = 4u; offset <= 0x10u; offset += 4u) {
         func_08905FB4(game, word(game, block + offset), value);
     }
     frame.close();
-    func_08905FB4(game, word(game, block + 0x14u), value);
+    func_08905FB4(game, block->f14, value);
 }
 
 // Tail-calls 089062A8(1, 0xFFFF).
@@ -88,52 +91,52 @@ GT_FUNCTION(0x08906730u, func_08906730, Word, (Game &game)) {
 
 // Builds the block *holder from the table at word(source) + 0x48: sets up its sub-objects with 08BD3400 / 089099B8 / 08BD31D4,
 // stores 3 and 0x7F7FFFFF at +0x3C/+0x44, sets flag 0x20000 on two sub-objects, then copies source[0] to +0x14 and its counted pointer to +0x18.
-GT_FUNCTION(0x0890673Cu, func_0890673C, Void, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x0890673Cu, func_0890673C, Void, (Game &game, Ptr<Object_0890673C> holder, Ptr<Object_0890673C_1> source)) {
     constexpr u32 kFlag = 0x20000u;
     Frame frame(game, 0x20u);
-    auto table = [&]() { return word(game, word(game, source) + 0x48u); };
-    auto block = [&]() { return word(game, holder); };
-    func_08BD3400(game, block() + 0x1Cu, word(game, table() + 4u));
-    func_089099B8(game, block() + 0x28u, word(game, table() + 0x28u));
-    put(game, block() + 0x3Cu, 3u);
-    put_float(game, block() + 0x44u, float_of(0x7F7FFFFFu));
+    auto table = [&]() { return u32(source->f0->f48); };
+    auto block = [&]() { return u32(holder->f0); };
+    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->f1C), Ptr<Object_0890673C_t>(table())->f4);
+    func_089099B8(game, block() + 0x28u, Ptr<Object_0890673C_t>(table())->f28);
+    Ptr<Object_0890673C_base>(block())->f1C.f20 = 3u;
+    Ptr<Object_0890673C_base>(block())->f44 = float_of(0x7F7FFFFFu);
     {
-        const u32 base = block() + 0x1Cu;
-        put(game, base + 0x24u, word(game, base + 0x24u) | kFlag);
+        const Ptr<Object_08BD31AC> base = address_of(Ptr<Object_0890673C_base>(block())->f1C);
+        base->f24 |= kFlag;
     }
-    func_08BD31D4(game, block() + 0x48u, word(game, table() + 4u));
+    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->f48), Ptr<Object_0890673C_t>(table())->f4);
     {
-        const u32 base = block() + 0x48u;
-        put(game, base + 0x14u, word(game, base + 0x14u) | kFlag);
+        const Ptr<Object_08BD31C0> base = address_of(Ptr<Object_0890673C_base>(block())->f48);
+        base->f14 |= kFlag;
     }
-    func_08BD31D4(game, block() + 0x64u, word(game, table() + 0xCu));
-    func_08BD31D4(game, block() + 0x80u, word(game, table() + 8u));
-    func_08BD3400(game, block() + 0x9Cu, word(game, table() + 0x10u));
-    func_089099B8(game, block() + 0xA8u, word(game, table() + 0x2Cu));
-    func_08BD31D4(game, block() + 0xC8u, word(game, table() + 0x14u));
-    func_08BD3400(game, block() + 0xE4u, word(game, table() + 4u));
+    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->f64), Ptr<Object_0890673C_t>(table())->fC);
+    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->f80), Ptr<Object_0890673C_t>(table())->f8);
+    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->f9C), Ptr<Object_0890673C_t>(table())->f10);
+    func_089099B8(game, block() + 0xA8u, Ptr<Object_0890673C_t>(table())->f2C);
+    func_08BD31D4(game, address_of(Ptr<Object_0890673C_base>(block())->fC8), Ptr<Object_0890673C_t>(table())->f14);
+    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->fE4), Ptr<Object_0890673C_t>(table())->f4);
     {
-        const u32 t = table();
-        const u32 target = block() + 0xF0u;
-        const u32 value = func_08BD2D68(game, word(game, t + 0x34u), word(game, t + 0x28u));
+        const Ptr<Object_0890673C_t> t = table();
+        const Ptr<Object_089099B8> target = block() + 0xF0u;
+        const u32 value = func_08BD2D68(game, t->f34, t->f28);
         func_089099B8(game, target, value);
     }
-    func_08BD3400(game, block() + 0x110u, word(game, table() + 0x10u));
+    func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->f110), Ptr<Object_0890673C_t>(table())->f10);
     {
-        const u32 t = table();
-        const u32 target = block() + 0x11Cu;
-        const u32 value = func_08BD2D68(game, word(game, t + 0x3Cu), word(game, t + 0x2Cu));
+        const Ptr<Object_0890673C_t> t = table();
+        const Ptr<Object_089099B8> target = block() + 0x11Cu;
+        const u32 value = func_08BD2D68(game, t->f3C, t->f2C);
         func_089099B8(game, target, value);
     }
-    const u32 base = block();
-    const u32 previous = word(game, base + 0x18u);
-    const u32 object = word(game, source);
-    const u32 counted = word(game, source + 4u);
-    put(game, base + 0x14u, object);
+    const Ptr<Object_0890673C_base> base = block();
+    const u32 previous = base->f18;
+    const Ptr<Object_0890673C_object> object = source->f0;
+    const u32 counted = source->f4;
+    base->f14 = object;
     if (counted != previous) {
         retain_block(game, counted);
         release_block(game, previous);
-        put(game, base + 0x18u, counted);
+        base->f18 = counted;
     }
 }
 

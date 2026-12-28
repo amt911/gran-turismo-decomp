@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
@@ -24,7 +25,12 @@ u32 member_function(Runtime &rt, u32 target, u32 function_field, u32 tagged) {
 }
 
 struct TargetSetting {
-    u32 make, target_message, convert, held_message, set, get;
+    u32 make;
+    u32 target_message;
+    u32 convert;
+    u32 held_message;
+    u32 set;
+    u32 get;
     bool as_bool;
     u32 slot;
 };
@@ -68,7 +74,10 @@ u32 getter_then_setter_value(Game &game, u32 self, u32 a1, u32 third, u32 setter
     const u32 getter_field = word(game, self + 20u);
     const u32 getter_object = base + static_cast<u32>(static_cast<s32>(getter_tagged) >> 1);
     const u32 getter = ((getter_tagged & 1u) != 0u ? word(game, word(game, getter_object) + getter_field) : getter_field);
-    u32 result, converted, setter_object, setter;
+    u32 result;
+    u32 converted;
+    u32 setter_object;
+    u32 setter;
     {
         Frame frame(game, 0x10u);
         result = call_address(game, getter, {getter_object, base, getter_field, getter_tagged}).v0;
@@ -123,7 +132,8 @@ u32 map_find(Game &game, u32 self, u32 key) {
         const u32 key_string = word(game, key);
         do {
             const u32 node_string = word(game, node + 16u);
-            const u32 node_length = word(game, node_string - 12u), key_length = word(game, key_string - 12u);
+            const u32 node_length = word(game, node_string - 12u);
+            const u32 key_length = word(game, key_string - 12u);
             const u32 common = key_length < node_length ? key_length : node_length;
             u32 order = node_length - key_length;
             const u32 compared = gt_libc_memcmp(game, node_string, key_string, common);
@@ -221,20 +231,20 @@ GT_FUNCTION(0x08BC3FE4u, func_08BC3FE4, Word, (Game &game)) {
 }
 
 // func_XXXXXXXX (getter, then setter with the value): see getter_then_setter_value.
-GT_FUNCTION(0x08BF23A8u, func_08BF23A8, Word, (Game &game, u32 self, u32 a1, u32 third)) {
+GT_FUNCTION(0x08BF23A8u, func_08BF23A8, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 a1, u32 third)) {
     return getter_then_setter_value(game, self, a1, third, 40u, 0x08BE9068u);
 }
 
 // func_XXXXXXXX (map find): see map_find.
-GT_FUNCTION(0x08C00DB4u, func_08C00DB4, Word, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x08C00DB4u, func_08C00DB4, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08C03E9Cu, func_08C03E9C, Word, (Game &game, u32 self, u32 a1, u32 third)) {
+GT_FUNCTION(0x08C03E9Cu, func_08C03E9C, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 a1, u32 third)) {
     return getter_then_setter_value(game, self, a1, third, 40u, 0x08B8C590u);
 }
 
-GT_FUNCTION(0x08C0A70Cu, func_08C0A70C, Word, (Game &game, u32 self, u32 a1, u32 third)) {
+GT_FUNCTION(0x08C0A70Cu, func_08C0A70C, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 a1, u32 third)) {
     return getter_then_setter_value(game, self, a1, third, 40u, 0x08BE9068u);
 }
 
@@ -243,11 +253,11 @@ GT_FUNCTION(0x08C1B954u, func_08C1B954, Word, (Game &game, u32 self, u32 key)) {
 }
 
 // func_XXXXXXXX (getter, then setter with arguments): see getter_then_setter_args.
-GT_FUNCTION(0x08C29904u, func_08C29904, Word, (Game &game, u32 self, u32 first, u32 a2, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C29904u, func_08C29904, Word, (Game &game, Ptr<Object_08C29904> self, u32 first, Ptr<Object_08C29904_2> a2, u32 third, u32 fourth)) {
     return getter_then_setter_args(game, self, first, a2, third, fourth);
 }
 
-GT_FUNCTION(0x08C2CF48u, func_08C2CF48, Word, (Game &game, u32 self, u32 a1, u32 third)) {
+GT_FUNCTION(0x08C2CF48u, func_08C2CF48, Word, (Game &game, Ptr<Object_08BF23A8> self, u32 a1, u32 third)) {
     return getter_then_setter_value(game, self, a1, third, 40u, 0x08BF3BF8u);
 }
 

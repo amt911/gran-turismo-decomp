@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0881F3D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0882.hpp"
+#include "gt/types/0885.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0884.hpp"
@@ -70,22 +72,22 @@ GT_FUNCTION(0x0881F4D0u, func_0881F4D0, Word, (Game &game, u32 result, u32 self,
 
 // (result, key, count, arguments): with at least 3 arguments, passes their values and the owner found by key to
 // 0x0885C250 and stores its answer in *result as a new bool object.
-GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game &game, u32 result, u32 key, s32 count, u32 arguments)) {
+GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game &game, u32 result, u32 key, s32 count, Ptr<Object_0882736C_3> arguments)) {
     Frame frame(game, 0x30u);
     if (count < 3) return;
 
     const u32 record_holder = frame.at(8u);
     func_088248E4(game, record_holder, key);
-    const u32 record = word(game, record_holder);
+    const Ptr<Object_0882736C_record> record = word(game, record_holder);
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 owner = word(game, record + 0x14u);
+    const Ptr<Object_0885C250> owner = record->f14;
     gt_core_holder_destroy(game, record_holder);
 
-    const u32 first_object = word(game, arguments);
+    const u32 first_object = arguments->f0;
     if (first_object == 0u) gt_core_null_object_check(game);
     const u32 first = call_virtual(game, first_object, 0x3Cu, {first_object}).v0;
 
-    const u32 second_object = word(game, arguments + 4u);
+    const u32 second_object = arguments->f4;
     if (second_object == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, second_object, 0x3Cu, {second_object}).v0;
 
@@ -93,7 +95,7 @@ GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game 
     func_0884D660(game, third_holder, arguments + 8u);
     const u32 third_object = word(game, third_holder);
     if (third_object == 0u) gt_core_null_object_check(game);
-    const u32 third = func_0884D3D8(game, third_object);
+    const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, third_object);
     gt_core_holder_destroy(game, third_holder);
 
     const u32 answer = func_0885C250(game, owner, first, second, third);
@@ -106,25 +108,25 @@ GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game 
 
 // (result, key, count, arguments): with at least 3 arguments, looks the first one up with 0x0885C2C0; unless that gives
 // -1, calls 0x0885C1D0 with it and the other two. *result becomes a bool object: the lookup succeeded.
-GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game, u32 result, u32 key, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game, u32 result, u32 key, s32 count, Ptr<Object_08827B98_3> arguments)) {
     Frame frame(game, 0x30u);
     if (count < 3) return;
 
     const u32 record_holder = frame.at(8u);
     func_088248E4(game, record_holder, key);
-    const u32 record = word(game, record_holder);
+    const Ptr<Object_08827B98_record> record = word(game, record_holder);
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 owner = word(game, record + 0x14u);
+    const Ptr<Object_0885C2C0> owner = record->f14;
     gt_core_holder_destroy(game, record_holder);
 
-    const u32 first_object = word(game, arguments);
+    const u32 first_object = arguments->f0;
     if (first_object == 0u) gt_core_null_object_check(game);
     const u32 first = call_virtual(game, first_object, 0x3Cu, {first_object}).v0;
     const u32 found = func_0885C2C0(game, owner, first);
       // the "not found" value it is compared with
 
     if (found != 0xFFFFFFFFu) {
-        const u32 second_object = word(game, arguments + 4u);
+        const u32 second_object = arguments->f4;
         if (second_object == 0u) gt_core_null_object_check(game);
         const u32 second = call_virtual(game, second_object, 0x3Cu, {second_object}).v0;
 
@@ -132,9 +134,9 @@ GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game
         func_0884D660(game, third_holder, arguments + 8u);
         const u32 third_object = word(game, third_holder);
         if (third_object == 0u) gt_core_null_object_check(game);
-        const u32 third = func_0884D3D8(game, third_object);
+        const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, third_object);
         gt_core_holder_destroy(game, third_holder);
-        func_0885C1D0(game, owner, found, second, third);
+        func_0885C1D0(game, pointer_cast<Object_0885C1D0>(owner), found, second, third);
     }
 
     const u32 made = frame.at(0u);

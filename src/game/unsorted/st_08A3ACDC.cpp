@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A3ACDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -16,11 +17,11 @@ using namespace structured;
 
 // If mode (a2) is 1: takes the low byte of holder (a3)->+0's virtual slot 0x30, fills a value object from a1 with
 // 0x08A3A9D0, stores that byte in it through 0x08A3A4A0 and destroys it. Returns 1.
-GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_08A3ACDC_3> holder)) {
     if (mode != 1u) return 1u;
     Frame frame(game, 0x20u);
     const u32 temporary = frame.at(0u);
-    u32 object = word(game, holder);
+    u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 flag = call_virtual(game, object, 0x30u, {object}).v0;
     func_08A3A9D0(game, temporary, second);

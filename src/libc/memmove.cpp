@@ -9,6 +9,7 @@
 // The forward path returns a0.
 // A count of -3..-1 between differently aligned pointers copies nothing: the unaligned path divides it by 4 (signed)
 // and tests the remainder with `blez`. Backwards that leaves a0 + a2 in v0.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
@@ -28,15 +29,15 @@ using namespace structured;
 // The forward path returns dest.
 // A count of -3..-1 between differently aligned pointers copies nothing: the unaligned path divides it by 4 (signed)
 // and tests the remainder with `blez`. Backwards that leaves dest + count in v0.
-GT_FUNCTION(0x08B79BACu, gt_libc_memmove, Word, (Game &game, u32 dest, u32 source, u32 count)) {
+GT_FUNCTION(0x08B79BACu, gt_libc_memmove, Word, (Game &game, Ptr<u8> dest, Ptr<u8> source, u32 count)) {
     const bool nothing = count >= 0xFFFFFFFDu && ((source ^ dest) & 3u) != 0u;
     if (source < dest && dest < source + count) {
         if (nothing) return dest + count;
-        for (u32 i = count; i-- > 0u;) put8(game, dest + i, u8_at(game, source + i));
+        for (u32 i = count; i-- > 0u;) dest[i] = source[i];
         return dest + count;
     }
     if (nothing) return dest;
-    for (u32 i = 0u; i < count; ++i) put8(game, dest + i, u8_at(game, source + i));
+    for (u32 i = 0u; i < count; ++i) dest[i] = source[i];
     return dest;
 }
 

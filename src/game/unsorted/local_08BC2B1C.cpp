@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -97,7 +98,7 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08BC2B1Cu, func_08BC2B1C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC2B1Cu, func_08BC2B1C, Void, (Game &game, Ptr<Object_088FC794> self)) {
     destroy_then_delete_2b1c(game, self);
 }
 

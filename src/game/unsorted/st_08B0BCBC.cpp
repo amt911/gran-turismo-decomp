@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B0BCBC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
+#include "gt/types/08B0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
@@ -51,37 +54,37 @@ GT_FUNCTION(0x08B0C454u, func_08B0C454, Word, (Game &game, u32 handle, u32 value
         if (object == 0u) {
             return 0u;
         }
-        method = word(game, word(game, object) + 0x98u);
+        method = Ptr<Object_08B0C454_object>(object)->f0->f98;
     }
     return call_pointer(game, method, {object, handle, value}).v0;
 }
 
 // Looks up the object for a0 and hands (object, a0) to its method at vtable +0x94; -1 when there is none.
-GT_FUNCTION(0x08B0C4B8u, func_08B0C4B8, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08B0C4B8u, func_08B0C4B8, Word, (Game &game, Ptr<Object_08AC0290_1> handle)) {
     u32 object;
     u32 method;
     {
         Frame frame(game, 0x10u);
-        object = func_08B0C43C(game, handle);
+        object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
         if (object == 0u) {
             return 0xFFFFFFFFu;
         }
-        method = word(game, word(game, object) + 0x94u);
+        method = Ptr<Object_08B0C4B8_object>(object)->f0->f94;
     }
     return call_pointer(game, method, {object, handle}).v0;
 }
 
 // Looks up the object for a0 and hands (object, a0, a1) to its method at vtable +0x90; -1 when there is none.
-GT_FUNCTION(0x08B0C508u, func_08B0C508, Word, (Game &game, u32 handle, u32 value)) {
+GT_FUNCTION(0x08B0C508u, func_08B0C508, Word, (Game &game, Ptr<Object_08AC0290_1> handle, u32 value)) {
     u32 object;
     u32 method;
     {
         Frame frame(game, 0x10u);
-        object = func_08B0C43C(game, handle);
+        object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
         if (object == 0u) {
             return 0xFFFFFFFFu;
         }
-        method = word(game, word(game, object) + 0x90u);
+        method = Ptr<Object_08B0C508_object>(object)->f0->f90;
     }
     return call_pointer(game, method, {object, handle, value}).v0;
 }
@@ -96,89 +99,89 @@ GT_FUNCTION(0x08B0C650u, func_08B0C650, Word, (Game &game, u32 handle, u32 value
         if (object == 0u) {
             return 0xFFFFFFFFu;
         }
-        method = word(game, word(game, object) + 0x84u);
+        method = Ptr<Object_08B0C650_object>(object)->f0->f84;
     }
     return call_pointer(game, method, {object, handle, value, 1u}).v0;
 }
 
 // Looks up the object for a0 and hands (object, a0, a1) to its method at vtable +0x80; -1 when there is none.
-GT_FUNCTION(0x08B0C6B8u, func_08B0C6B8, Word, (Game &game, u32 handle, u32 value)) {
+GT_FUNCTION(0x08B0C6B8u, func_08B0C6B8, Word, (Game &game, Ptr<Object_08B0C6B8> handle, u32 value)) {
     u32 object;
     u32 method;
     {
         Frame frame(game, 0x10u);
-        object = func_08B0C43C(game, handle);
+        object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
         if (object == 0u) {
             return 0xFFFFFFFFu;
         }
-        method = word(game, word(game, object) + 0x80u);
+        method = Ptr<Object_08B0C6B8_object>(object)->f0->f80;
     }
     return call_pointer(game, method, {object, handle, value}).v0;
 }
 
 // Destructor of the object at a0: installs its vtable, closes it, destroys the member at +0x20 and the base parts.
-GT_FUNCTION(0x08B0C7C4u, func_08B0C7C4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B0C7C4u, func_08B0C7C4, Void, (Game &game, Ptr<Object_08AC0290_1> object)) {
     {
         Frame frame(game, 0x10u);
-        put(game, object, 0x08CD7B80u);
+        object->f0 = 0x08CD7B80u;
         func_08B0C778(game, object);
-        func_08B0DDF0(game, object + 0x20u);
-        func_08B0C1D8(game, object);
+        func_08B0DDF0(game, address_of(object->f20));
+        func_08B0C1D8(game, pointer_cast<Object_08B0C1D8>(object));
     }
     func_08B64654(game, object);
 }
 
 // Opens the object at a0 on a block taken from its pool at +0x20 (a1), with settings a2, a3 and t0.
 // v0 = the status of 0x08B0C880, or -1 when no block was given.
-GT_FUNCTION(0x08B0C8D8u, func_08B0C8D8, Word, (Game &game, u32 object, u32 name, u32 mode, u32 field_7c, u32 field_94)) {
+GT_FUNCTION(0x08B0C8D8u, func_08B0C8D8, Word, (Game &game, Ptr<Object_08AC0290_1> object, u32 name, Ptr<Object_08AC04B4_4> mode, u32 field_7c, u32 field_94)) {
     Frame frame(game, 0x20u);
     func_08B0C778(game, object);
-    const u32 block = func_08B0EA48(game, object + 0x20u, name);
-    put(game, object + 8u, block);
+    const Ptr<Object_08AC0248_1> block = func_08B0EA48(game, object + 0x20u, name);
+    object->f8 = block;
     if (block == 0u) {
-        put(game, object + 4u, 2u);
+        object->f4 = 2u;
         return 0xFFFFFFFFu;
     }
     put(game, block + 0x54u, object);
-    func_08B0DE84(game, word(game, object + 8u), mode);
-    put(game, word(game, object + 8u) + 0x7Cu, field_7c);
-    put(game, word(game, object + 8u) + 0x94u, field_94);
-    func_08B0DF0C(game, word(game, object + 8u));
+    func_08B0DE84(game, object->f8, mode);
+    put(game, object->f8 + 0x7Cu, field_7c);
+    put(game, object->f8 + 0x94u, field_94);
+    func_08B0DF0C(game, object->f8);
     const u32 status = func_08B0C880(game, object);
     if (signed_of(status) < 0) func_08B0C358(game, object);
     return status;
 }
 
 // 0x08B0C8D8 with mode 0: (a0, a1, 0, a2, a3).
-GT_FUNCTION(0x08B0C99Cu, func_08B0C99C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B0C99Cu, func_08B0C99C, Word, (Game &game, Ptr<Object_08AC0290_1> a0, u32 a1, u32 a2, u32 a3)) {
     static_cast<void>(game.rt);
     return func_08B0C8D8(game, a0, a1, 0u, a2, a3);
 }
 
 // Constructor of the object at a0: the base one (0x08B0CBCC), then its vtable, the function at +0x18 and empty fields.
-GT_FUNCTION(0x08B0CD6Cu, func_08B0CD6C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B0CD6Cu, func_08B0CD6C, Void, (Game &game, Ptr<Object_08B0C23C> object)) {
     Frame frame(game, 0x10u);
-    func_08B0CBCC(game, object);
-    put(game, object + 0x18u, 0x08B0C9B8u);
-    put(game, object + 0x20u, 0u);
-    put(game, object + 0x24u, 0u);
-    put(game, object, 0x08CD7B68u);
-    put(game, object + 0x28u, 0u);
-    put(game, object + 0x2Cu, 0u);
-    put8(game, object + 0x30u, 0u);
-    put(game, object + 0x1Cu, 0u);
+    func_08B0CBCC(game, pointer_cast<Object_08B0CBCC>(object));
+    object->f18 = 0x08B0C9B8u;
+    object->f20 = 0u;
+    object->f24 = 0u;
+    object->f0 = 0x08CD7B68u;
+    object->f28 = 0u;
+    object->f2C = 0u;
+    object->f30 = 0u;
+    object->f1C = 0u;
 }
 
 // Calls the method at vtable +0x3C of the object at a0; a zero answer falls through to the method at +0x60.
-GT_FUNCTION(0x08B0D01Cu, func_08B0D01C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B0D01Cu, func_08B0D01C, Word, (Game &game, Ptr<Object_08B0CE8C> object)) {
     u32 result = 0u;
     u32 table;
     u32 method;
     {
         Frame frame(game, 0x10u);
         if ((result = call_virtual(game, object, 0x3Cu, {object}).v0) != 0u) return result;
-        table = word(game, object);
-        method = word(game, table + 0x60u);
+        table = object->f0;
+        method = Ptr<Object_08B0D01C_table>(table)->f60;
     }
     low_word_before(game, table);
     return call_address(game, method, {object}).v0;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ADC4E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08C4.hpp"
@@ -64,7 +65,7 @@ using namespace st_08ADC4E0;
 // Forwards to 0x08B01D1C with eight register and four stack arguments; when group (a3) >= other group (t3) the two ends
 // are passed swapped, with the side flipped (unless it is 2) and a vector built from the fourth stack word.
 GT_FUNCTION(0x08B01F0Cu, func_08B01F0C, Word,
-            (Game &game, u32 container, u32 out, u32 side, u32 group, u32 first_word, u32 second_word, u32 position, u32 other_group)) {
+            (Game &game, Ptr<Object_08AFD994_1> container, u32 out, u32 side, u32 group, u32 first_word, u32 second_word, u32 position, u32 other_group)) {
     Frame frame(game, 0x50u);
     // The epilogue reloads the saved registers from the frame, so what a callee writes over these slots is what comes back.
     const SavedSlots_r2067 saved(game.rt, game.ctx, frame,
@@ -80,7 +81,7 @@ GT_FUNCTION(0x08B01F0Cu, func_08B01F0C, Word,
         put(game, frame.at(8u), other_position);
         return func_08B01D1C(game, container, out, side, group, first_word, second_word, position, other_group);
     } else {
-        const u32 converted = func_08C46D64(game, source);
+        const Ptr<float> converted = func_08C46D64(game, source);
         put(game, frame.at(0x10u), converted);
         func_08BAE364(game, frame.at(0x14u), converted);
         const u32 other_second_word = word(game, frame.at(0x54u));

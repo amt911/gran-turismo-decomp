@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
@@ -24,85 +26,85 @@ void release_shared(Game &game, u32 block) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA86F4u, func_08BA86F4, Void, (Game &game, u32 vector, u32 position, u32 count, u32 value)) {
+GT_FUNCTION(0x08BA86F4u, func_08BA86F4, Void, (Game &game, Ptr<Object_08BA7D2C> vector, Ptr<Object_08BA76B8_1> position, u32 count, Ptr<Object_08BA7F34_2> value)) {
     Frame frame(game, 0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;  // v0 is untouched, as the original leaves it
-    const u32 end = word(game, vector + 4u);
-    const u32 capacity = word(game, vector + 8u);
+    const Ptr<Object_08BA76B8_1> end = vector->f4;
+    const u32 capacity = vector->f8;
     const u32 room = capacity - end;
     if (static_cast<u32>(signed_of(room) >> 3) < count) {
-        u32 begin = word(game, vector);
+        Ptr<Object_08BA76B8> begin = vector->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
         put(game, frame.at(8u), size);
         if (0x1FFFFFFFu - size < count) func_08B5ADDC(game, 0x08CA0718u);
         const u32 grow = word(game, size < count ? frame.at(0x20u) : frame.at(8u));
         const u32 total = size + grow;
         u32 bytes = 0xFFFFFFF8u;
-        u32 block = 0u;
+        Ptr<Object_08BA76B8> block = 0u;
         if (total < size) {
             block = static_cast<u32>(gt_libc_malloc(game, bytes));
         } else {
             bytes = total << 3;
             if (total != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        if (total != 0u) begin = word(game, vector);  // read again after the allocation
-        const u32 front = func_08BA7F84(game, begin, position, block);
+        if (total != 0u) begin = vector->f0;  // read again after the allocation
+        const Ptr<Object_08BA76B8> front = func_08BA7F84(game, begin, position, block);
         // The copies go on after the inserted ones: from `front`, which the fill (void) does not return.
         func_08BA7F34(game, front, word(game, frame.at(0x20u)), value);
-        const u32 back = func_08BA7F84(game, position, word(game, vector + 4u), front + (word(game, frame.at(0x20u)) << 3));
-        func_08BA76B8(game, word(game, vector), word(game, vector + 4u), frame.at(0u));
-        const u32 old_begin = word(game, vector);
+        const Ptr<Object_08BA76B8_1> back = func_08BA7F84(game, position, vector->f4, front + (word(game, frame.at(0x20u)) << 3));
+        func_08BA76B8(game, vector->f0, vector->f4, frame.at(0u));
+        const Ptr<Object_08BA76B8> old_begin = vector->f0;
         if (old_begin != 0u) gt_libc_free(game, old_begin);
-        put(game, vector + 8u, block + bytes);
-        put(game, vector + 4u, back);
-        put(game, vector, block);
+        vector->f8 = block + bytes;
+        vector->f4 = back;
+        vector->f0 = block;
         return;
     }
     // With room: the value goes to the frame element first, holding one use of its control block.
     const u32 element = frame.at(0xCu);
-    const u32 block = word(game, value + 4u);
+    const Ptr<Object_08BA86F4_block> block = value->f4;
     put(game, element + 4u, block);
-    put(game, element, word(game, value));
+    put(game, element, value->f0);
     if (block != 0u) {
-                         u32 address = block + 4u;
-                         put(game, address, word(game, address) + 1u);
+                         Ptr<Object_08BA86F4_address> address = address_of(block->f4);
+                         address->f0 += 1u;
                      }
-    const u32 after = static_cast<u32>(signed_of(word(game, vector + 4u) - position) >> 3);
+    const u32 after = static_cast<u32>(signed_of(vector->f4 - position) >> 3);
     if (count < after) {
-        const u32 old_end = word(game, vector + 4u);
+        const Ptr<Object_08BA76B8_1> old_end = vector->f4;
         func_08BA7FD4(game, old_end - (count << 3), old_end, old_end);
-        const u32 source_end = old_end - (word(game, frame.at(0x20u)) << 3);
+        const Ptr<Object_08BA86F4_source> source_end = old_end - (word(game, frame.at(0x20u)) << 3);
         const u32 middle = static_cast<u32>(signed_of(source_end - position) >> 3);
-        put(game, vector + 4u, word(game, vector + 4u) + (word(game, frame.at(0x20u)) << 3));
+        vector->f4 = vector->f4 + (word(game, frame.at(0x20u)) << 3);
         if (signed_of(middle) > 0) {
             u32 source = source_end;
             u32 destination = old_end;
             for (u32 index = 0u; index != middle; ++index) {
                 source -= 8u;
                 destination -= 8u;
-                const u32 moved = word(game, source);
-                const u32 old_block = word(game, destination + 4u);
-                put(game, destination, moved);
-                const u32 new_block = word(game, source + 4u);
-                const u32 slot = destination + 4u;
+                const u32 moved = Ptr<Object_08BA86F4_source>(source)->f0;
+                const u32 old_block = Ptr<Object_08BA76B8_1>(destination)->f4.f0;
+                Ptr<Object_08BA76B8_1>(destination)->f0 = moved;
+                const Ptr<Object_08BA86F4_new_block> new_block = Ptr<Object_08BA86F4_source>(source)->f4;
+                const Ptr<Object_08BA86F4_slot> slot = address_of(Ptr<Object_08BA76B8_1>(destination)->f4);
                 if (new_block == old_block) continue;
                 if (new_block != 0u) {
-                                         u32 address = new_block + 4u;
-                                         put(game, address, word(game, address) + 1u);
+                                         Ptr<Object_08BA86F4_address_v2> address = address_of(new_block->f4);
+                                         address->f0 += 1u;
                                      }
-                const u32 previous = word(game, slot);
+                const Ptr<Object_08BA86F4_new_block> previous = slot->f0;
                 if (previous != 0u) release_shared(game, previous);
-                put(game, slot, new_block);
+                slot->f0 = new_block;
             }
         }
         func_08BA7880(game, position, position + (word(game, frame.at(0x20u)) << 3), element);
     } else {
         func_08BA7E94(game, end, count - after, element);
-        const u32 new_end = word(game, vector + 4u) + ((word(game, frame.at(0x20u)) - after) << 3);
-        put(game, vector + 4u, new_end);
-        func_08BA7EE4(game, position, end, new_end);
-        put(game, vector + 4u, word(game, vector + 4u) + (after << 3));
+        const Ptr<Object_08BA76B8_1> new_end = vector->f4 + ((word(game, frame.at(0x20u)) - after) << 3);
+        vector->f4 = new_end;
+        func_08BA7EE4(game, position, end, pointer_cast<Object_08BA7EE4_2>(new_end));
+        vector->f4 = vector->f4 + (after << 3);
           // what the fill of an empty range leaves
         func_08BA7880(game, position, end, element);
     }

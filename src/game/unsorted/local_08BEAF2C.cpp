@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08BE.hpp"
@@ -59,27 +60,27 @@ u32 call_member_then_tail(Game &game, u32 self, u32 object_pointer) {
 
 // Calls the member selected by `self`'s +0x14/+0x18 pair on the object at `object_pointer`, then tail-calls the second
 // member selected by +0x1C/+0x20.
-GT_FUNCTION(0x08BEAF2Cu, func_08BEAF2C, Word, (Game &game, u32 self, u32, u32 object_pointer)) {
+GT_FUNCTION(0x08BEAF2Cu, func_08BEAF2C, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
     return call_member_then_tail(game, self, object_pointer);
 }
 
 // Calls the member selected by `self`'s +0x14/+0x18 pair on the object at `object_pointer`, then tail-calls the second
 // member selected by +0x1C/+0x20.
-GT_FUNCTION(0x08C0F7E8u, func_08C0F7E8, Word, (Game &game, u32 self, u32, u32 object_pointer)) {
+GT_FUNCTION(0x08C0F7E8u, func_08C0F7E8, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
     return call_member_then_tail(game, self, object_pointer);
 }
 
 // Calls the member selected by `self`'s +0x14/+0x18 pair on the object at `object_pointer`, then tail-calls the second
 // member selected by +0x1C/+0x20.
-GT_FUNCTION(0x08C2DCF8u, func_08C2DCF8, Word, (Game &game, u32 self, u32, u32 object_pointer)) {
+GT_FUNCTION(0x08C2DCF8u, func_08C2DCF8, Word, (Game &game, Ptr<Object_08BEAF2C> self, u32, u32 object_pointer)) {
     return call_member_then_tail(game, self, object_pointer);
 }
 
 // Copies `length` bytes from `source` into the buffer owned by `self` when needed, then returns `self` or tail-calls the
 // buffer replace helper with the old length.
-GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, u32 self, u32 source, u32 length)) {
+GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<Object_08808608> self, Ptr<u8> source, u32 length)) {
     Frame frame(game, 0x10u);
-    u32 buffer = word(game, self);
+    Ptr<Object_0880D054_2> buffer = self->f0[0u];
     const u32 old_length = word(game, buffer - 0xCu);
     if (length > 0x3FFFFFFCu) {
         return static_cast<u32>(func_08B5ADDC(game, 0x08CB58A0u));
@@ -88,21 +89,21 @@ GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, u32 self, u32 source,
         const u32 offset = source - buffer;
         if (offset >= length || offset != 0u) {
             if (length == 1u) {
-                put8(game, buffer, u8_at(game, source));
+                buffer->f0[0u] = *source;
             } else if (offset < length) {
-                gt_libc_memmove(game, buffer, source, length);
+                gt_libc_memmove(game, address_of(buffer->f0[0u]), source, length);
             } else {
                 gt_libc_memcpy(game, buffer, source, length);
             }
-            buffer = word(game, self);
+            buffer = self->f0[0u];
         }
         put(game, buffer - 0x4u, 0u);
         put(game, buffer - 0xCu, length);
-        put8(game, buffer + length, u8_at(game, 0x08CDBE28u));
+        buffer->f0[length] = u8_at(game, 0x08CDBE28u);
         return self;
     }
     frame.close();
-    return func_08C74D38(game, self, 0u, old_length, source, length);
+    return func_08C74D38(game, pointer_cast<Object_08C74D38>(self), 0u, old_length, source, length);
 }
 
 } // namespace gt::game

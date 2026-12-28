@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088C.hpp"
+#include "gt/types/0897.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/0897.hpp"
@@ -43,42 +45,42 @@ static float add_single_r479(float a, float b) {
 
 // Calls 0x08A2A218 on the object, then returns 0x088296FC(object, source).
 GT_FUNCTION(0x0882A690u, func_0882A690, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_08A2A218, func_088296FC);
+    return call_then_tail(game, object, source, with_words<func_08A2A218>, with_words<func_088296FC>);
 }
 
 // Updates the object: saves the float at +0x13C to +0xE8, classifies 0x088CEF88's result over it into a mode at +0xE0,
 // stores 0x088CEF98's float at +0xEC + 4 * 0x088CF6D0(), and adds +0xD4 into +0xD0.
-GT_FUNCTION(0x088CF6D8u, func_088CF6D8, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x088CF6D8u, func_088CF6D8, Void, (Game &game, Ptr<Object_088CEA34> object)) {
     Frame frame(game, 0x20u);
-    const float saved_value = float_at(game, object + 0x13Cu);
+    const float saved_value = object->f13C;
     const float ratio = func_088CEF88(game, object) / saved_value;
-    put_float(game, object + 0xE8u, saved_value);
+    object->fE8 = saved_value;
     if (ratio < float_of(0x3D4CCCCDu)) {
-        put(game, object + 0xE0u, 0u);
+        object->fE0 = 0u;
     } else {
         u32 mode = 4u;
         if (ratio < float_of(0x3DCCCCCDu)) mode = 1u;
         else if (ratio < float_of(0x3E19999Au)) mode = 2u;
         else if (ratio < float_of(0x3E4CCCCDu)) mode = 3u;
-        put(game, object + 0xE0u, mode);
+        object->fE0 = mode;
     }
     const u32 index = func_088CF6D0(game, object);
     const float value = func_088CEF98(game, object);
-    const float first = float_at(game, object + 0xD0u);
-    const float second = float_at(game, object + 0xD4u);
-    put_float(game, object + 0xECu + index * 4u, value);
-    put(game, object + 0xD4u, 0u);
-    put_float(game, object + 0xD0u, add_single_r479(first, second));
+    const float first = object->fD0;
+    const float second = object->fD4;
+    object->fEC[index] = value;
+    object->fD4 = 0.0f;
+    object->fD0 = add_single_r479(first, second);
 }
 
 // A temporary at sp+8 comes from 0x0897E844(source_value), the virtual +0xC of *source fills sp+4, 0x0897F34C combines them,
 // the head at sp+4 drops its count and the temporary is destroyed.
-GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value, u32, u32 source)) {
+GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value, u32, Ptr<Object_0897F474_3> source)) {
     Frame frame(game, 0x30u);
     func_0897E844(game, frame.at(8u), source_value);
-    const u32 first = word(game, frame.at(8u));
+    const Ptr<Object_0897E2E0> first = word(game, frame.at(8u));
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 object = word(game, source);
+    const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(4u), object});
     func_0897F34C(game, first, frame.at(4u));
@@ -93,22 +95,22 @@ GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value
 
 // Calls 0x089948F4 on the object, then returns 0x089953B4(object, source).
 GT_FUNCTION(0x08995594u, func_08995594, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_089948F4, func_089953B4);
+    return call_then_tail(game, object, source, func_089948F4, with_words<func_089953B4>);
 }
 
 // Calls 0x089A274C on the object, then returns 0x089A34A0(object, source).
 GT_FUNCTION(0x089A3704u, func_089A3704, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_089A274C, func_089A34A0);
+    return call_then_tail(game, object, source, func_089A274C, with_words<func_089A34A0>);
 }
 
 // Calls 0x08A76AB4 on the object, then returns 0x089AB2C4(object, source).
 GT_FUNCTION(0x089AB62Cu, func_089AB62C, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_08A76AB4, func_089AB2C4);
+    return call_then_tail(game, object, source, with_words<func_08A76AB4>, with_words<func_089AB2C4>);
 }
 
 // Calls 0x089E119C on the object, then returns 0x089BEDA0(object, source).
 GT_FUNCTION(0x089BEF20u, func_089BEF20, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_089E119C, func_089BEDA0);
+    return call_then_tail(game, object, source, func_089E119C, with_words<func_089BEDA0>);
 }
 
 // Calls 0x08A0D868 on the object, then returns 0x089CACF4(object, source).
@@ -118,7 +120,7 @@ GT_FUNCTION(0x089CAE00u, func_089CAE00, Word, (Game &game, u32 object, u32 sourc
 
 // Calls 0x0899537C on the object, then returns 0x089CD580(object, source).
 GT_FUNCTION(0x089CD66Cu, func_089CD66C, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, func_0899537C, func_089CD580);
+    return call_then_tail(game, object, source, func_0899537C, with_words<func_089CD580>);
 }
 
 } // namespace gt::game

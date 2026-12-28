@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089D842C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/089D.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089D.hpp"
@@ -43,37 +48,37 @@ using namespace structured;
 using namespace st_089D842C;
 
 // Stores the float in +0x88 when the byte at +0x8C is set, else in +0x84, then tail-calls the object's virtual +0x198.
-GT_FUNCTION(0x089D842Cu, func_089D842C, Word, (Game &game, u32 object, float f0)) {
-    const u32 offset = u8_at(game, object + 0x8Cu) == 0u ? 0x84u : 0x88u;
+GT_FUNCTION(0x089D842Cu, func_089D842C, Word, (Game &game, Ptr<Object_089D83F4> object, float f0)) {
+    const u32 offset = object->f8C == 0u ? 0x84u : 0x88u;
     put_float(game, object + offset, f0);
-    const u32 table = word(game, object);
+    const Ptr<Object_089D842C_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0x198u), {object}).v0;
+    return call_address(game, table->f198, {object}).v0;
 }
 
 // Stores the float in +0x84 when the byte at +0x8C is set, else in +0x88, then tail-calls the object's virtual +0x198.
-GT_FUNCTION(0x089D844Cu, func_089D844C, Word, (Game &game, u32 object, float f0)) {
-    const u32 offset = u8_at(game, object + 0x8Cu) == 0u ? 0x88u : 0x84u;
+GT_FUNCTION(0x089D844Cu, func_089D844C, Word, (Game &game, Ptr<Object_089D83F4> object, float f0)) {
+    const u32 offset = object->f8C == 0u ? 0x88u : 0x84u;
     put_float(game, object + offset, f0);
-    const u32 table = word(game, object);
+    const Ptr<Object_089D842C_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0x198u), {object}).v0;
+    return call_address(game, table->f198, {object}).v0;
 }
 
 // A float of the object's current record. With the byte at +0x8C set, the record is picked by (virtual +0x1C8) - value - 1
 // and its float at +0xC is returned; otherwise virtual +0x1D0 gives the record and its float at +0x10 is returned.
-GT_FUNCTION(0x089DA4E0u, func_089DA4E0, Float, (Game &game, u32 object, u32 value)) {
+GT_FUNCTION(0x089DA4E0u, func_089DA4E0, Float, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> value)) {
     Frame frame(game, 0x10u);
-    if (u8_at(game, object + 0x8Cu) != 0u) {
-        const u32 table = word(game, object);
-        const u32 lookup = word(game, table + 0x1D0u);
+    if (object->f8C != 0u) {
+        const Ptr<Object_089D842C_table> table = object->f0;
+        const u32 lookup = table->f1D0;
         const u32 position = call_virtual(game, object, 0x1C8u, {object}).v0 - value;
         low_word_before(game, position);
-        const u32 record = call_address(game, lookup, {object, position - 1u}).v0;
-        return float_at(game, record + 0xCu);
+        const Ptr<Object_089DA4E0_record> record = call_address(game, lookup, {object, position - 1u}).v0;
+        return record->fC;
     }
-    const u32 record = call_virtual(game, object, 0x1D0u, {object}).v0;
-    return float_at(game, record + 0x10u);
+    const Ptr<Object_089DA4E0_record_v2> record = call_virtual(game, object, 0x1D0u, {object}).v0;
+    return record->f10;
 }
 
 // Static constructor / destructor of this unit: (selector, id). Only id 0xFFFF does anything; selector 1 builds the statics
@@ -94,7 +99,9 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
             result = func_0897D534(game, 0x08CF530Cu, 0x08CA7434u, 0x089DC0ECu, 0x089DB78Cu);
 
             struct Registration {
-                u32 name, text, pair;
+                u32 name;
+                u32 text;
+                u32 pair;
             };
             static constexpr Registration kRegistrations[] = {
                 {0x08CF53E8u, 0x08CA7440u, 0x08C8D364u}, {0x08CF53D8u, 0x08CA744Cu, 0x08C8D35Cu},
@@ -108,7 +115,8 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
             u32 offset = 0x58u;
             for (const Registration &entry : kRegistrations) {
                 const u32 copy = frame.at(offset);
-                const u32 first = word(game, entry.pair), second = word(game, entry.pair + 4u);
+                const u32 first = word(game, entry.pair);
+                const u32 second = word(game, entry.pair + 4u);
                 put(game, copy, first);
                 put(game, copy + 4u, second);
                 result = func_08C0645C(game, entry.name, entry.text, copy);
@@ -124,19 +132,19 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
 
 // Constructor of the object: base class, vtables, six empty 12-byte entries, an empty string, two members, the flag word at
 // +0x140 and three default 16-byte records. Returns the flag word.
-GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<Object_0880E024_1> object)) {
     Frame frame(game, 0x10u);
-    func_0896BDF8(game, object);
-    put(game, object, 0x08CBC738u);
-    put(game, object + 0x38u, 0x08CBC970u);
-    put(game, object + 0xE8u, word(game, 0x08C8CC04u));
-    for (u32 entry = object + 0xECu; entry != object + 0x134u; entry += 0xCu) {
-        put(game, entry, 0u);
-        put(game, entry + 4u, 0u);
-        put(game, entry + 8u, 0u);
+    func_0896BDF8(game, pointer_cast<Object_0896BABC>(object));
+    object->f0 = 0x08CBC738u;
+    object->f38 = 0x08CBC970u;
+    object->fE8 = word(game, 0x08C8CC04u);
+    for (Ptr<Object_089E8408_current> entry = object + 0xECu; entry != object + 0x134u; ++entry) {
+        entry->f0[0u] = 0u;
+        entry->f0[1u] = 0u;
+        entry->f8[0u] = 0u;
     }
     constexpr u32 kEmptyString = 0x08D74FD0u + 0xCu;
-    put(game, object + 0x134u, kEmptyString);
+    object->f134.f0[0u] = kEmptyString;
     func_089E4BB8(game, object + 0x138u);
     func_089E4BB8(game, object + 0x13Cu);
 
@@ -144,51 +152,53 @@ GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, u32 object)) {
     const u32 flags = with_bit_field(word(game, object + 0x140u) | 3u, 0u, 2u, 11u);
     put(game, object + 0x140u, flags);
     put(game, object + 0x144u, 0u);
-    const u32 first = object + 0x150u, second = object + 0x170u, third = object + 0x190u;
-    put_float(game, first, 1.0f);
-    put(game, first + 0x10u, 0xFFFFFFFFu);
-    put_float(game, first + 4u, 1.0f);
-    put_float(game, first + 8u, 1.0f);
-    put_float(game, first + 0xCu, 1.0f);
-    put(game, second, 0u);
-    put(game, second + 0x10u, 0xFFFFFFFFu);
-    put(game, second + 4u, 0u);
-    put(game, second + 8u, 0u);
-    put_float(game, second + 0xCu, 1.0f);
-    put(game, third, 0u);
-    put(game, third + 0x10u, 0xFFFFFFFFu);
-    put_float(game, third + 0xCu, 1.0f);
-    put(game, third + 4u, 0u);
-    put(game, third + 8u, 0u);
-    put(game, object + 0x1B8u, 0u);
-    put(game, object + 0x1B0u, 0u);
-    put(game, object + 0x1BCu, 0u);
-    put(game, object + 0x1B4u, 0u);
+    const Ptr<Object_08A0B050> first = address_of(object->f150);
+    const Ptr<Object_089DE7D4_second> second = object + 0x170u;
+    const Ptr<Object_089DE7D4_third> third = address_of(object->f190);
+    first->f0 = 1.0f;
+    first->f10 = 0xFFFFFFFFu;
+    first->f4 = 1.0f;
+    first->f8 = 1.0f;
+    first->fC = 1.0f;
+    second->f0 = 0u;
+    second->f10 = 0xFFFFFFFFu;
+    second->f4 = 0u;
+    second->f8 = 0u;
+    second->fC = 1.0f;
+    third->f0 = 0u;
+    third->f10 = 0xFFFFFFFFu;
+    third->fC = 1.0f;
+    third->f4 = 0u;
+    third->f8 = 0u;
+    object->f1B8 = 0u;
+    object->f1B0 = 0.0f;
+    object->f1BC = 0u;
+    object->f1B4 = 0.0f;
 }
 
 // Texture-cell rectangle of a sprite sheet: clamps the column (+0x20A, count +0x208) and row (+0x20B, count +0x209), writes
 // the four corner coordinates from +0x1E8 and tail-calls 0x089E00E4.
-GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, u32 object)) {
-    const u32 columns = u8_at(game, object + 0x208u);
-    u32 column = u8_at(game, object + 0x20Au);
+GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<Object_08966878> object)) {
+    const u32 columns = object->f208;
+    u32 column = object->f20A;
     const s32 last_column = signed_of(columns) - 1;
     if (last_column < signed_of(column)) {
-        put8(game, object + 0x20Au, static_cast<u32>(last_column));
+        object->f20A = static_cast<u32>(last_column);
         column = static_cast<u32>(last_column);
     }
     column &= 0xFFu;
-    const u32 rows = u8_at(game, object + 0x209u);
+    const u32 rows = object->f209;
     const float cell_width = 1.0f / static_cast<float>(columns);
-    u32 row = u8_at(game, object + 0x20Bu);
+    u32 row = object->f20B;
     const float left_column = static_cast<float>(column);
     const s32 last_row = signed_of(rows) - 1;
     if (last_row < signed_of(row)) {
-        put8(game, object + 0x20Bu, static_cast<u32>(last_row));
+        object->f20B = static_cast<u32>(last_row);
         row = static_cast<u32>(last_row);
     }
     const float cell_height = 1.0f / static_cast<float>(rows);
-    const u32 stored_column = u8_at(game, object + 0x20Au);
-    const u32 stored_row = u8_at(game, object + 0x20Bu);
+    const u32 stored_column = object->f20A;
+    const u32 stored_row = object->f20B;
     row &= 0xFFu;
 
     const float left = cell_width * left_column;
@@ -197,49 +207,49 @@ GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, u32 object)) {
     const float bottom = cell_height * static_cast<float>(stored_row + 1u);
     const float top = cell_height * static_cast<float>(row);
     const float top_again = cell_height * static_cast<float>(stored_row);
-    put_float(game, object + 0x1E8u, left);
-    put_float(game, object + 0x1F0u, right);
-    put_float(game, object + 0x1F8u, right);
-    put_float(game, object + 0x200u, left_again);
-    put_float(game, object + 0x204u, bottom);
-    put_float(game, object + 0x1ECu, top);
-    put_float(game, object + 0x1F4u, top_again);
-    put_float(game, object + 0x1FCu, bottom);
+    object->f1E8[0u].f0 = left;
+    object->f1F0 = right;
+    object->f1F8 = right;
+    object->f200 = left_again;
+    object->f204 = bottom;
+    object->f1E8[0u].f4 = top;
+    object->f1F4 = top_again;
+    object->f1FC = bottom;
 
     return func_089E00E4(game, object);
 }
 
 // Destructor: restores the vtables, destroys the six holders from +0x220 down to +0x20C, releases the strings at +0x1AC,
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
-GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<Object_08966878> object)) {
     Frame frame(game, 0x20u);
-    put(game, object, 0x08CBC4E0u);
-    put(game, object + 0x38u, 0x08CBC71Cu);
+    object->f0 = 0x08CBC4E0u;
+    object->f38 = 0x08CBC71Cu;
     for (u32 offset = 0x220u; offset >= 0x20Cu; offset -= 4u) gt_core_holder_destroy(game, object + offset);
     release_string_574(game.rt, game.ctx, object + 0x1ACu, frame.at(2u));
     release_string_574(game.rt, game.ctx, object + 0x1A8u, frame.at(1u));
     release_string_574(game.rt, game.ctx, object + 0x1A4u, frame.at(0u));
-    return func_08A08B2C(game, object);
+    return func_08A08B2C(game, pointer_cast<Object_089E1F4C>(object));
 }
 
 // Constructor over base 0x089FE2F8 (object, argument): vtable, both scales at +0x18 / +0x1C to 1.0, size halfwords to zero.
-GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, Ptr<Object_089E4B34> object, u32 a1)) {
     Frame frame(game, 0x10u);
     func_089FE2F8(game, object, a1);
     constexpr u32 kVtable = 0x08CCF8B0u;
-    put_float(game, object + 0x1Cu, 1.0f);
-    put(game, object, kVtable);
-    put16(game, object + 0x12u, 0u);
-    put16(game, object + 0x14u, 0u);
-    put_float(game, object + 0x18u, 1.0f);
+    object->f1C = 1.0f;
+    object->f0 = kVtable;
+    object->f12 = 0u;
+    object->f14 = 0u;
+    object->f18 = 1.0f;
     return kVtable;
 }
 
 // The float 0x0896A35C(object, 0, 0, 0, &out) produces, minus the sum of the signed halves at +0x124 and +0x126.
-GT_FUNCTION(0x089E4E3Cu, func_089E4E3C, Float, (Game &game, u32 object)) {
+GT_FUNCTION(0x089E4E3Cu, func_089E4E3C, Float, (Game &game, Ptr<Object_089E4E3C> object)) {
     Frame frame(game, 0x20u);
-    func_0896A35C(game, object, 0u, 0u, 0u, frame.at(0u));
-    const s32 sum = s16_at(game, object + 0x124u) + s16_at(game, object + 0x126u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, frame.at(0u));
+    const s32 sum = object->f124 + object->f126;
     return float_at(game, frame.at(0u)) - static_cast<float>(sum);
 }
 

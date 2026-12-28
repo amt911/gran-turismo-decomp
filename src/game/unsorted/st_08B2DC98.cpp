@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B2DC98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
+#include "gt/types/08B4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -22,25 +25,25 @@ GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
     put(game, 0x08D68D5Cu, mask);
     if ((mask & 0xF0000u) != 0u) put(game, 0x08D68D60u, word(game, 0x08D68D60u) + 1u);
     call_address(game, 0x08C7A8A8u, {result});
-    for (u32 entry = word(game, 0x08D773F8u); entry != 0u; entry = word(game, entry)) {
-        const u32 object = word(game, entry + 4u);
-        const u32 callback = word(game, object + 8u);
-        if (callback != 0u) call_pointer(game, callback, {mask, word(game, object + 0xCu)});
+    for (Ptr<Object_08B2DC98_entry> entry = word(game, 0x08D773F8u); entry != 0u; entry = entry->f0) {
+        const Ptr<Object_08B2DC98_object> object = entry->f4;
+        const u32 callback = object->f8;
+        if (callback != 0u) call_pointer(game, callback, {mask, object->fC});
     }
     return 0u;
 }
 
 // Packs the six halfwords of the record at a0 into an 8-byte stack buffer (a halfword, five bytes, a zero byte) and
 // calls 0x08B1B668(buffer, ...), whose result it returns.
-GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, u32 record)) {
+GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2DE94> record)) {
     Frame frame(game, 0x20u);
     const u32 buffer = frame.at(0u);
-    const u32 last = u16_at(game, record + 0xAu);
-    const u32 first = u16_at(game, record);
-    const u32 second = u16_at(game, record + 2u);
-    const u32 third = u16_at(game, record + 4u);
-    const u32 fourth = u16_at(game, record + 6u);
-    const u32 fifth = u16_at(game, record + 8u);
+    const u32 last = record->fA;
+    const u32 first = record->f0;
+    const u32 second = record->f2;
+    const u32 third = record->f4;
+    const u32 fourth = record->f6;
+    const u32 fifth = record->f8;
     put16(game, buffer, first);
     put8(game, buffer + 2u, second);
     put8(game, buffer + 3u, third);
@@ -53,28 +56,28 @@ GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, u32 record)) {
 
 // Sends a 0x2400-byte buffer over the socket at [packet]: builds a header, asks 0x08C7AE30 to send, skips on
 // would-block/error/flag, else fills the buffer and dispatches complete messages through vtable +0xB0.
-GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, u32 self, u32 packet, u32 a2)) {
+GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x40u);
     const u32 header = frame.at(8u);
     const u32 size_word = frame.at(4u);
-    const u32 buffer = self + 0x8Du;
+    const Ptr<Object_0880D054_2> buffer = self + 0x8Du;
     func_08B3FA98(game, header);
-    const u32 socket = word(game, packet);
+    const u32 socket = packet->f0;
     put(game, size_word, 0x2400u);
     const u32 answer = call_address(game, 0x08C7AE30u, {socket, buffer, size_word, 0u, 1u, 0x2400u}).v0;
     if (answer == 0x80410709u || signed_of(answer) < 0 || flag != 0u) {
         return;
     }
-    func_08B3F7CC(game, header, packet + 0x1Au);
-    const u32 listening = word(game, self + 4u);
+    func_08B3F7CC(game, header, address_of(packet->f1A));
+    const u32 listening = self->f4;
     if (listening == 0u) return;
 
     const u32 carried = word(game, packet + 0x34u);
     if (carried != 0u) {
-        gt_libc_memmove(game, buffer + carried, buffer, word(game, size_word));
-        const u32 kept = word(game, packet + 0x40u);
-        gt_libc_memcpy(game, buffer, kept, word(game, packet + 0x34u));
+        gt_libc_memmove(game, address_of(buffer->f0[carried]), address_of(buffer->f0[0u]), word(game, size_word));
+        const Ptr<Object_0880D054_2> kept = word(game, packet + 0x40u);
+        gt_libc_memcpy(game, buffer, address_of(kept->f0[0u]), word(game, packet + 0x34u));
         const u32 added = word(game, packet + 0x34u);
         const u32 kept_size = word(game, size_word);
         put(game, packet + 0x34u, 0u);
@@ -84,22 +87,22 @@ GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, u32 self, u32 packet,
     u32 length = word(game, size_word);
     u32 position = 0u;
     do {
-        const u32 message = buffer + position;
-        put8(game, frame.at(0u), u8_at(game, message));
-        put8(game, frame.at(1u), u8_at(game, message + 1u));
+        const Ptr<Object_08B4665C_message> message = buffer + position;
+        put8(game, frame.at(0u), message->f0);
+        put8(game, frame.at(1u), message->f1);
         const u32 size = (u16_at(game, frame.at(0u)) + 0x1Cu) & 0xFFFFu;
         const u32 remaining = length - position;
         position += size;
         if (signed_of(remaining) < signed_of(size)) {
             const u32 pending = word(game, packet + 0x34u);
             if (pending != 0u) return;
-            const u32 kept = word(game, packet + 0x40u);
+            const Ptr<Object_0880D054_2> kept = word(game, packet + 0x40u);
             put(game, packet + 0x34u, remaining);
-            gt_libc_memcpy(game, kept, message, remaining);
+            gt_libc_memcpy(game, kept, address_of(message->f0), remaining);
             return;
         }
-        const u32 vtable = word(game, self);
-        const u32 handler = word(game, vtable + 0xB0u);
+        const Ptr<Object_08B400F0_table> vtable = self->f0;
+        const u32 handler = vtable->fB0;
         low_word_before(game, vtable);
         call_address(game, handler, {self, header, message, size, message, remaining});
         length = word(game, size_word);
@@ -107,9 +110,9 @@ GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, u32 self, u32 packet,
 }
 
 // Stores value (a1) in the halfword at self (a0), limited to at most 0x514 (unsigned).
-GT_FUNCTION(0x08B47AD4u, func_08B47AD4, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08B47AD4u, func_08B47AD4, Void, (Game &game, Ptr<u16> self, u32 value)) {
     if (value >= 0x515u) value = 0x514u;
-    put16(game, self, value);
+    *self = value;
 }
 
 } // namespace gt::game

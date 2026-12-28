@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -26,7 +27,7 @@ u32 find_check_apply(Game &game, u32 self, u32 slot, u32 find) {
 
 } // namespace
 
-GT_FUNCTION(0x08996438u, func_08996438, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x08996438u, func_08996438, Word, (Game &game, u32 self, Ptr<Object_08996438_1> slot)) {
     return find_check_apply(game, self, slot, 0x08995C78u);
 }
 

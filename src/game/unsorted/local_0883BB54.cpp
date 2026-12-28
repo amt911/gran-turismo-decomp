@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
@@ -45,7 +46,7 @@ GT_FUNCTION(0x0883DC54u, MSpecDB_getIndexByCourseCode, Void, (Game &game, u32 ou
 }
 
 // Reads three floats from `source` and applies them to `object`: one reader and writer below 0.9 of its progress, another from there on.
-GT_FUNCTION(0x08B4F548u, func_08B4F548, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08B4F548u, func_08B4F548, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
     Frame frame(game, 0x20u);
     const float progress = func_08C524CC(game, source);
     if (progress < float_of(0x3F666666u)) {
@@ -57,7 +58,7 @@ GT_FUNCTION(0x08B4F548u, func_08B4F548, Word, (Game &game, u32 object, u32 sourc
 }
 
 // As 0x08B4F548, with the three floats read from the record at `source` by the readers of 0x08C52718 / 0x08C52670.
-GT_FUNCTION(0x08B4F82Cu, func_08B4F82C, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08B4F82Cu, func_08B4F82C, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
     Frame frame(game, 0x20u);
     const float progress = func_08C524CC(game, source);
     if (progress < float_of(0x3F666666u)) {

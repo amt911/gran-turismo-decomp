@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A1.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A1.hpp"
@@ -67,7 +68,7 @@ GT_FUNCTION(0x089FF260u, func_089FF260, Word, (Game &game, u32 initialize, u32 p
 // out = holder to assign, which = selector 1 or 2, source = array of object pointers. Selector 1 builds one value from
 // source[0], selector 2 from source[0] and source[1] (virtual slot 0xC into temporaries, 0x08A4D2D4, 0x08A97A6C,
 // assigned to out), then releases the temporaries; v0 = last release answer (2 for other selectors).
-GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 out, u32 which, u32 source)) {
+GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 out, u32 which, Ptr<Object_08A1F5D4_2> source)) {
     Frame frame(game, 0x30u);
     const auto fetch = [&](u32 pointer, u32 slot) {
         if (pointer == 0u) {
@@ -78,7 +79,7 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
         return true;
     };
     if (which == 1u) {
-        if (!fetch(word(game, source), frame.at(0xCu))) return;
+        if (!fetch(source->f0, frame.at(0xCu))) return;
         const u32 built = func_08A4D2D4(game, word(game, 0x08CF68E8u), word(game, frame.at(0xCu)), 0u);
         adhoc_new_bool_object(game, frame.at(8u), built);
         const u32 held = word(game, frame.at(8u));
@@ -93,8 +94,8 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
         return;
     }
     if (which != 2u) return;
-    if (!fetch(word(game, source), frame.at(0xCu))) return;
-    if (!fetch(word(game, source + 4u), frame.at(0x10u))) return;
+    if (!fetch(source->f0, frame.at(0xCu))) return;
+    if (!fetch(source->f4, frame.at(0x10u))) return;
     const u32 built = func_08A4D2D4(game, word(game, 0x08CF68E8u), word(game, frame.at(0xCu)), word(game, frame.at(0x10u)));
     adhoc_new_bool_object(game, frame.at(4u), built);
     const u32 held = word(game, frame.at(4u));

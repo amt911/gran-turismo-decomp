@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
@@ -73,7 +74,7 @@ static void draw_layout_entry(Game &game, u32 self, u32 uv, u32 slots, float x0,
 
 // The sprite-list update of the layout object at self: scroll / draw are masked flag bytes, +0x58's 0x300 field picks the
 // scroll handling, and the entries at +0x98 (count at +0x9C) are drawn with a scroll offset carried in +0x28 / +0x2C.
-GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, u32 self, u32 scroll, u32 draw)) {
+GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> self, u32 scroll, u32 draw)) {
     constexpr float texel_scale = 0.6363636f;
     const u32 scroll_flag = scroll & 0xFFu;
     const u32 draw_flag = draw & 0xFFu;
@@ -81,37 +82,37 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, u32 self, u32 scroll,
 
     float shift_x = 0.0f;
     float shift_y = 0.0f;
-    if ((word(game, self + 0x58u) & 0x300u) == 0x200u) {
+    if ((self->f58 & 0x300u) == 0x200u) {
         if (scroll_flag == 0u) {
-            put_float(game, self + 0xA0u, float_at(game, self + 0x28u));
+            self->fA0 = self->f28;
         } else {
-            const float pending = float_at(game, self + 0xA0u);
+            const float pending = self->fA0;
             if (0.0f < pending) {
                 shift_x = -pending;
-                shift_y = psp_mul(float_at(game, self + 0x68u) + 14.0f, float_at(game, self + 0x24u));
-                put_float(game, self + 0xA0u, 0.0f);
+                shift_y = psp_mul(self->f68 + 14.0f, self->f24);
+                self->fA0 = 0.0f;
             } else {
-                const float line = float_at(game, self + 0x68u) + 14.0f;
-                const float scale_y = float_at(game, self + 0x24u);
-                put_float(game, self + 0x28u, 0.0f);
+                const float line = self->f68 + 14.0f;
+                const float scale_y = self->f24;
+                self->f28 = 0.0f;
                 func_08A4CF24(game, self, psp_mul(line, scale_y));
             }
         }
     } else {
-        put_float(game, self + 0xA0u, 0.0f);
+        self->fA0 = 0.0f;
     }
 
     if (draw_flag != 0u) {
-        const float view_top = float_at(game, self + 0x4Cu);
-        const s32 count = s32_at(game, self + 0x9Cu);
-        const float base_y = float_at(game, self + 0x48u);
+        const float view_top = self->f4C;
+        const s32 count = signed_of(self->f9C);
+        const float base_y = self->f48;
         put_float(game, frame.at(0x28u), view_top);
-        const float view_y = float_at(game, self + 0x04u);
-        const float origin_x = float_at(game, self + 0x00u);
-        const float right = float_at(game, self + 0x08u);
+        const float view_y = self->f4;
+        const float origin_x = self->f0;
+        const float right = self->f8;
         put_float(game, frame.at(0x24u), view_y);
-        put_float(game, frame.at(0x20u), float_at(game, self + 0x0Cu));
-        const u32 sprite_table = word(game, self + 0x78u);
+        put_float(game, frame.at(0x20u), self->fC);
+        const Ptr<Object_08A50288> sprite_table = self->f78;
         if (count > 0) {
             // the sum of two NaN keeps the left one, as add.s does; the compiler may swap a plain addition
             put_float(game, frame.at(0x4Cu), std::isnan(origin_x) ? origin_x + origin_x : origin_x + right);
@@ -124,29 +125,29 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, u32 self, u32 scroll,
             s32 index = 0;
             do {
                 const u32 offset = static_cast<u32>(index) * 16u;
-                const u32 entry = word(game, self + 0x98u) + offset;
-                put(game, frame.at(0x8u), word(game, entry + 8u));
-                const u32 kind = u16_at(game, entry + 0xCu);
+                const Ptr<Object_08A4E6F4_entry> entry = self->f98 + offset;
+                put(game, frame.at(0x8u), entry->f8);
+                const u32 kind = entry->fC;
                 put16(game, frame.at(0xCu), kind);
-                if (kind == 2u && word(game, self + 0xA4u) != 0u) {
-                    const u32 info = func_08A4DC8C(game, word(game, self + 0xA4u), u16_at(game, frame.at(0x8u)));
-                    const u32 placed = word(game, self + 0x98u) + offset;  // read again after the call
-                    const float centre_x = shift_x + float_at(game, placed);
-                    const float centre_y = shift_y + float_at(game, placed + 4u);
-                    const float half_x = static_cast<float>(s16_at(game, info + 6u)) * texel_scale;
-                    const float half_y = static_cast<float>(s16_at(game, info + 8u)) * texel_scale;
-                    const float far_x = centre_x + half_x * float_at(game, self + 0x20u);
-                    const float far_y = centre_y + half_y * float_at(game, self + 0x24u);
+                if (kind == 2u && self->fA4 != 0u) {
+                    const Ptr<Object_08A4E6F4_info> info = func_08A4DC8C(game, self->fA4, u16_at(game, frame.at(0x8u)));
+                    const Ptr<Object_08A4E6F4_placed> placed = self->f98 + offset;  // read again after the call
+                    const float centre_x = shift_x + placed->f0;
+                    const float centre_y = shift_y + placed->f4;
+                    const float half_x = static_cast<float>(info->f6) * texel_scale;
+                    const float half_y = static_cast<float>(info->f8) * texel_scale;
+                    const float far_x = centre_x + half_x * self->f20;
+                    const float far_y = centre_y + half_y * self->f24;
                     if (in_view(centre_x, centre_y, far_x, far_y)) {
-                        const float width = func_08A4DD0C(game, word(game, self + 0xA4u));
-                        const float height = func_08A4DD24(game, word(game, self + 0xA4u));
-                        const float u_start = static_cast<float>(s16_at(game, info + 2u)) / width;
-                        const float v_start = static_cast<float>(s16_at(game, info + 4u)) / height;
-                        const float u_end = u_start + static_cast<float>(s16_at(game, info + 6u)) / width;
-                        const float v_end = v_start + static_cast<float>(s16_at(game, info + 8u)) / height;
+                        const float width = func_08A4DD0C(game, self->fA4);
+                        const float height = func_08A4DD24(game, self->fA4);
+                        const float u_start = static_cast<float>(info->f2) / width;
+                        const float v_start = static_cast<float>(info->f4) / height;
+                        const float u_end = u_start + static_cast<float>(info->f6) / width;
+                        const float v_end = v_start + static_cast<float>(info->f8) / height;
                         put_float(game, frame.at(0x1Cu), u_start);
                         put_float(game, frame.at(0x18u), v_start);
-                        const u32 texture = word(game, self + 0xA4u);
+                        const Ptr<Object_08A4DC8C> texture = self->fA4;
                         put_float(game, frame.at(0x14u), u_end);
                         put_float(game, frame.at(0x10u), v_end);
                         func_08A4DD3C(game, texture);
@@ -154,29 +155,29 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, u32 self, u32 scroll,
                     }
                 } else {
                     func_08A50634(game, sprite_table, frame.at(0x8u), frame.at(0u), frame.at(0x4u));
-                    const u32 placed = word(game, self + 0x98u) + offset;
-                    const float centre_x = shift_x + float_at(game, placed);
-                    const float centre_y = shift_y + float_at(game, placed + 4u);
+                    const Ptr<Object_08A4E6F4_placed_v2> placed = self->f98 + offset;
+                    const float centre_x = shift_x + placed->f0;
+                    const float centre_y = shift_y + placed->f4;
                     const float ratio = 14.0f / static_cast<float>(s32_at(game, frame.at(0x4u)));
                     const float extent_x =
-                        psp_mul(psp_mul(ratio, static_cast<float>(s32_at(game, frame.at(0u)))), float_at(game, self + 0x20u));
+                        psp_mul(psp_mul(ratio, static_cast<float>(s32_at(game, frame.at(0u)))), self->f20);
                     const float far_x = centre_x + extent_x;
-                    const float far_y = centre_y + psp_mul(float_at(game, self + 0x24u), 14.0f);
+                    const float far_y = centre_y + psp_mul(self->f24, 14.0f);
                     if (in_view(centre_x, centre_y, far_x, far_y)) {
                         func_08A50AC0(game, self, sprite_table, frame.at(0x8u));
                         draw_layout_entry(game, self, 0u, frame.at(0x38u), centre_x, centre_y, far_x, far_y);
                     }
                 }
                 ++index;
-            } while (index < s32_at(game, self + 0x9Cu));
+            } while (index < signed_of(self->f9C));
         }
     }
 
-    const float next_x = shift_x + float_at(game, self + 0x28u);
-    const float next_y = shift_y + float_at(game, self + 0x2Cu);
-    put(game, self + 0x9Cu, 0u);
-    put_float(game, self + 0x28u, next_x);
-    put_float(game, self + 0x2Cu, next_y);
+    const float next_x = shift_x + self->f28;
+    const float next_y = shift_y + self->f2C;
+    self->f9C = 0u;
+    self->f28 = next_x;
+    self->f2C = next_y;
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088DF790 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088E.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B3.hpp"
@@ -37,18 +38,18 @@ using namespace st_088DF790_r2299;
 
 // self = object, value = a1: when +0x5D0 or +0x5D4 is zero, locks and unlocks +0x5E8 and re-reads +0x5D4; then
 // tail-calls 0x088F9E38(word at +0x5D4, value) with that word also in v0.
-GT_FUNCTION(0x088E0B78u, func_088E0B78, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x088E0B78u, func_088E0B78, Void, (Game &game, Ptr<Object_088E0B78> self, u32 value)) {
     const u32 member = self + 0x5E8u;
-    u32 target = 0u;
+    Ptr<Object_088F9E38> target = 0u;
     {
         Frame frame(game, 0x10u);
         // The caller's s2, s1, s0 and ra: the callees find them in the dead stack.
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-        if (word(game, self + 0x5D0u) == 0u || word(game, self + 0x5D4u) == 0u) {
+        if (self->f5D0 == 0u || self->f5D4 == 0u) {
             gt_libc_page_heap_heap_lock(game, member);
             gt_libc_page_heap_heap_unlock(game, member);
         }
-        target = word(game, self + 0x5D4u);
+        target = self->f5D4;
     }
     func_088F9E38(game, target, value);
 }

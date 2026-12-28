@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08BA.hpp"
@@ -40,17 +41,17 @@ u32 float_vector_chain(Game &game, u32 self, u32 target, u32 offset) {
 } // namespace
 
 // float_vector_chain on the vectors at +0x10.
-GT_FUNCTION(0x088A8854u, func_088A8854, Word, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x088A8854u, func_088A8854, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
     return float_vector_chain(game, self, target, 0x10u);
 }
 
 // float_vector_chain on the vectors at +0x1C.
-GT_FUNCTION(0x088A8924u, func_088A8924, Word, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x088A8924u, func_088A8924, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
     return float_vector_chain(game, self, target, 0x1Cu);
 }
 
 // float_vector_chain on the vectors at +0x28.
-GT_FUNCTION(0x088A89F4u, func_088A89F4, Word, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x088A89F4u, func_088A89F4, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
     return float_vector_chain(game, self, target, 0x28u);
 }
 

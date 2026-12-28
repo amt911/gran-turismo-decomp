@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -49,7 +50,7 @@ void destroy_with_vtable(Game &game, u32 self, u32 vtable) {
 
 } // namespace
 
-GT_FUNCTION(0x088390FCu, func_088390FC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088390FCu, func_088390FC, Void, (Game &game, Ptr<Object_0883909C> self)) {
     destroy_with_vtable(game, self, 0x08CBDAB8u);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -26,23 +27,23 @@ void fill_halves(Game &game, u32 dest, u32 n, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x08B8A684u, func_08B8A684, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08B8A684u, func_08B8A684, Void, (Game &game, Ptr<u16> dest, u32 n, Ptr<u16> source)) {
     fill_halves(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08B8A7D0u, func_08B8A7D0, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08B8A7D0u, func_08B8A7D0, Void, (Game &game, Ptr<u16> dest, u32 n, Ptr<u16> source)) {
     fill_halves(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08C4AE20u, func_08C4AE20, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08C4AE20u, func_08C4AE20, Void, (Game &game, Ptr<u16> dest, u32 n, Ptr<u16> source)) {
     fill_halves(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08C4B13Cu, func_08C4B13C, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08C4B13Cu, func_08C4B13C, Void, (Game &game, Ptr<u16> dest, u32 n, Ptr<u16> source)) {
     fill_halves(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08C4FD44u, func_08C4FD44, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08C4FD44u, func_08C4FD44, Void, (Game &game, Ptr<u16> dest, u32 n, Ptr<u16> source)) {
     fill_halves(game, dest, n, source);
 }
 

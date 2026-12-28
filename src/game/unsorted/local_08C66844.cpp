@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -176,12 +177,12 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
 } // namespace
 
 // Formats a float argument through the locale facet using func_08C6F354 as the conversion routine.
-GT_FUNCTION(0x08C66844u, func_08C66844, DoubleWord, (Game &game, u32 self, u32 iter, u32 ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
+GT_FUNCTION(0x08C66844u, func_08C66844, DoubleWord, (Game &game, u32 self, u32 iter, Ptr<Object_08B659B4> ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
     return format_float(game, self, iter, ios, fill, mod, lo, hi, 0x08C6F354u);
 }
 
 // Formats a float argument through the locale facet using func_08C6F250 as the conversion routine.
-GT_FUNCTION(0x08C67F3Cu, func_08C67F3C, DoubleWord, (Game &game, u32 self, u32 iter, u32 ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
+GT_FUNCTION(0x08C67F3Cu, func_08C67F3C, DoubleWord, (Game &game, u32 self, u32 iter, Ptr<Object_08B659B4> ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
     return format_float(game, self, iter, ios, fill, mod, lo, hi, 0x08C6F250u);
 }
 

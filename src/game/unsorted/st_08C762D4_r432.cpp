@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C762D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C7.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
@@ -48,41 +49,42 @@ using namespace st_08C762D4_r432;
 
 // Fills the pair a0 and the object a1 for the source t1 (six words, copied to the stack) using 0x08C76B7C(a1, a1, a2, a3, t0, ...);
 // when that fails the pair holds -1 and 0s, otherwise 0x08B618AC links the two and the words go to the object and the pair. Returns the pair.
-GT_FUNCTION(0x08C77B74u, func_08C77B74, Word, (Game &game, u32 pair, u32 object, u32 argument2, u32 argument3, u32 argument4, u32 source)) {
+GT_FUNCTION(0x08C77B74u, func_08C77B74, Word, (Game &game, Ptr<Object_08C77B74> pair, Ptr<Object_08C76AFC> object, u32 argument2, u32 argument3, u32 argument4, Ptr<u32> source)) {
     Frame frame(game, 0x90u);
     const Saved callers(game.rt, game.ctx, frame, {{20u, 0x80u}, {19u, 0x7Cu}, {18u, 0x78u}, {17u, 0x74u}, {16u, 0x70u}, {31u, 0x84u}});
     u32 words[6];
-    for (unsigned i = 0u; i < 6u; ++i) words[i] = word(game, source + i * 4u);
-    put(game, pair, 0xFFFFFFFFu);
-    for (unsigned i = 0u; i < 6u; ++i) put(game, pair + 8u + i * 4u, 0u);
-    put(game, pair + 4u, 0xFFFFFFFFu);
+    for (unsigned i = 0u; i < 6u; ++i) words[i] = source[i];
+    pair->f0 = 0xFFFFFFFFu;
+    for (unsigned i = 0u; i < 6u; ++i) pair->f8[i] = 0u;
+    pair->f4 = 0xFFFFFFFFu;
     for (unsigned i = 0u; i < 6u; ++i) put(game, frame.at(0x18u + i * 4u), words[i]);
     if (func_08C76B7C(game, object) == 0u) {
         return pair;
     }
-    const u64 both = func_08B618AC(game, object + 0x24u, 0u, argument2, argument3, argument4);
-    const u32 low = static_cast<u32>(both), high = static_cast<u32>(both >> 32);
+    const u64 both = func_08B618AC(game, address_of(object->f24), 0u, argument2, argument3, argument4);
+    const u32 low = static_cast<u32>(both);
+    const u32 high = static_cast<u32>(both >> 32);
     put(game, frame.at(0x48u), low);
     put(game, frame.at(0x4Cu), high);
     u32 copied[6];
     for (unsigned i = 0u; i < 6u; ++i) copied[i] = word(game, frame.at(0x18u + i * 4u));
-    const u32 field = word(game, object + 0x78u);
-    const u32 linked = word(game, object + 0x94u);
-    put(game, pair, low);
-    put(game, pair + 4u, high);
-    put(game, object + 0x9Cu, linked);
+    const u32 field = object->f78;
+    const Ptr<u8> linked = object->f94;
+    pair->f0 = low;
+    pair->f4 = high;
+    object->f9C = linked;
     for (unsigned i = 0u; i < 6u; ++i) put(game, frame.at(0x50u + i * 4u), 0u);
-    put(game, object + 0xCu, field);
-    put8(game, object + 0x81u, 0u);
-    put8(game, object + 0x82u, 0u);
-    put(game, object + 0xA0u, linked);
-    put(game, object + 4u, field);
-    put(game, object + 8u, field);
-    put(game, object + 0x14u, 0u);
-    put(game, object + 0x10u, 0u);
-    put(game, object + 0x18u, 0u);
-    for (unsigned i = 0u; i < 6u; ++i) put(game, object + 0x48u + i * 4u, copied[i]);
-    for (unsigned i = 0u; i < 6u; ++i) put(game, pair + 8u + i * 4u, copied[i]);
+    object->fC = field;
+    object->f81 = 0u;
+    object->f82 = 0u;
+    object->fA0 = linked;
+    object->f4 = field;
+    object->f8 = field;
+    object->f14 = 0u;
+    object->f10 = 0u;
+    object->f18 = 0u;
+    for (unsigned i = 0u; i < 6u; ++i) object->f48[i] = copied[i];
+    for (unsigned i = 0u; i < 6u; ++i) pair->f8[i] = copied[i];
     for (unsigned i = 0u; i < 6u; ++i) put(game, frame.at(0x30u + i * 4u), copied[i]);
     for (unsigned i = 0u; i < 6u; ++i) put(game, frame.at(i * 4u), copied[i]);
     return pair;

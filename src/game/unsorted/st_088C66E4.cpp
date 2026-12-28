@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088C66E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08AF.hpp"
@@ -45,32 +47,32 @@ static void rescale_vector_036(Game &game, u32 source, u32 out, float scale) {
 
 // Advances a 0..1 position by the shortest angle difference divided by `rate`. a0 = the object, a1 = the record,
 // a2 = a pointer, f12 = angle, f13 = position, f14 = rate; returns the position unchanged when out of range or no node.
-GT_FUNCTION(0x088C66E4u, func_088C66E4, Float, (Game &game, u32 object, u32 record, u32 pointer, float angle, float position, float rate)) {
+GT_FUNCTION(0x088C66E4u, func_088C66E4, Float, (Game &game, Ptr<Object_088C66E4> object, Ptr<Object_088C64AC> record, Ptr<Object_088C64AC> pointer, float angle, float position, float rate)) {
     Frame frame(game, 0x50u);
-    const float height = float_at(game, record + 0x18u);
+    const float height = record->f18;
     if (500.0f < height || height < -500.0f) {
         return position;
     }
     func_088C64AC(game, record, pointer, frame.at(0x4u), 0u, position);
-    const u32 node = call_virtual(game, object, 0x20u, {object}).v0;
+    const Ptr<Object_088C66E4_node> node = call_virtual(game, object, 0x20u, {object}).v0;
     const float middle = float_at(game, frame.at(0x8u));
     if (node == 0u) {
         return position;
     }
     const float first = float_at(game, frame.at(0x4u));
-    const u32 extra_low = word(game, record + 0x38u);
-    const u32 extra_high = word(game, record + 0x3Cu);
+    const u32 extra_low = record->f38;
+    const u32 extra_high = record->f3C;
     put_float(game, frame.at(0x18u), first);
     const float last = float_at(game, frame.at(0xCu));
     put_float(game, frame.at(0x20u), -middle);
     put(game, frame.at(0x10u), extra_low);
     put(game, frame.at(0x14u), extra_high);
     put_float(game, frame.at(0x1Cu), last);
-    const u32 node_method = word(game, word(game, node) + 0xCu);
-    low_word_before(game, word(game, node));
+    const u32 node_method = node->f0->fC;
+    low_word_before(game, node->f0);
     const float heading = call_address(game, node_method, {node, frame.at(0x18u), frame.at(0x0u), 0u, extra_low, extra_high}, {angle}).f0;
-    const u32 table = word(game, object);
-    const u32 step_method = word(game, table + 0x14u);
+    const Ptr<Object_088C66E4_table> table = object->f0;
+    const u32 step_method = table->f14;
     float difference = angle - heading;
     low_word_before(game, step_method);
     const float step = call_pointer(game, step_method, {object, table}).f0;
@@ -90,20 +92,20 @@ GT_FUNCTION(0x088C66E4u, func_088C66E4, Float, (Game &game, u32 object, u32 reco
 
 // Finds the key interval around f12 in table a0, searching outwards from index a1; writes the upper index to a2 and the
 // lower one to a3. Returns 1 below the first key, 2 at or above the last, 3 when found, 0 otherwise.
-GT_FUNCTION(0x088C6B34u, func_088C6B34, Word, (Game &game, u32 table, u32 start, u32 upper_out, u32 lower_out, float value)) {
+GT_FUNCTION(0x088C6B34u, func_088C6B34, Word, (Game &game, Ptr<Object_088C6B34> table, u32 start, Ptr<Object_088C6B34_2> upper_out, Ptr<Object_088C6B34_3> lower_out, float value)) {
     Frame frame(game, 0x40u);
-    const u32 count = word(game, table);
-    const u32 first_record = func_088C50C4(game, table, 0u);
-    if (value < float_at(game, first_record + 0x14u)) {
-        put(game, lower_out, count - 1u);
-        put(game, upper_out, 0u);
+    const u32 count = table->f0;
+    const Ptr<Object_088C6B34_first_record> first_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), 0u);
+    if (value < first_record->f14) {
+        lower_out->f0 = count - 1u;
+        upper_out->f0 = 0u;
         return 1u;
     }
     const u32 final_index = count - 1u;
-    const u32 final_record = func_088C50C4(game, table, final_index);
-    if (float_at(game, final_record + 0x14u) <= value) {
-        put(game, lower_out, final_index);
-        put(game, upper_out, 0u);
+    const Ptr<Object_088C6B34_final_record> final_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), final_index);
+    if (final_record->f14 <= value) {
+        lower_out->f0 = final_index;
+        upper_out->f0 = 0u;
         return 2u;
     }
     if (signed_of(count) >= 0) {
@@ -121,12 +123,12 @@ GT_FUNCTION(0x088C6B34u, func_088C6B34, Word, (Game &game, u32 table, u32 start,
             if (upper != 0u) {
                 u32 lower = upper - 1u;
                 if (signed_of(lower) < 0) lower += count;
-                const u32 lower_record = func_088C50C4(game, table, lower);
-                if (!(value < float_at(game, lower_record + 0x14u))) {
-                    const u32 upper_record = func_088C50C4(game, table, upper);
-                    if (!(float_at(game, upper_record + 0x14u) <= value)) {
-                        put(game, lower_out, lower);
-                        put(game, upper_out, upper);
+                const Ptr<Object_088C6B34_lower_record> lower_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), lower);
+                if (!(value < lower_record->f14)) {
+                    const Ptr<Object_088C6B34_upper_record> upper_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), upper);
+                    if (!(upper_record->f14 <= value)) {
+                        lower_out->f0 = lower;
+                        upper_out->f0 = upper;
                         return 3u;
                     }
                 }
@@ -138,46 +140,46 @@ GT_FUNCTION(0x088C6B34u, func_088C6B34, Word, (Game &game, u32 table, u32 start,
 
 // Relocates the block table of object a0 by amount a1, once. Each nonzero slot points at a counted list of 0x40-byte
 // records, whose floats at +4 and +8 are negated and +0x24 gets pi added.
-GT_FUNCTION(0x088C75C4u, func_088C75C4, Void, (Game &game, u32 object, u32 amount)) {
-    const u32 applied = word(game, object + 0x4u);
+GT_FUNCTION(0x088C75C4u, func_088C75C4, Void, (Game &game, Ptr<Object_088C5BF0_1> object, Ptr<Object_088C5BF0_1> amount)) {
+    const Ptr<Object_088C5BF0_1> applied = object->f4;
     if (applied != 0u) {
         return;
     }
-    const u32 base = word(game, object + 0x18u);
-    u32 count = word(game, object + 0x14u);
-    put(game, object + 0x4u, amount);
-    u32 slot = base + amount;
-    put(game, object + 0x18u, slot);
+    const Ptr<u32> base = object->f18;
+    u32 count = object->f14;
+    object->f4 = amount;
+    Ptr<u32> slot = base + amount;
+    object->f18 = slot;
     if (count == 0u) {
         return;
     }
     u32 index = 0u;
     do {
-        const u32 offset = word(game, slot);
+        const u32 offset = *slot;
         if (offset != 0u) {
-            const u32 block = offset + word(game, object + 0x4u);
-            put(game, slot, block);
-            const u32 records = word(game, block);
+            const Ptr<Object_088C75C4_block> block = offset + object->f4;
+            *slot = block;
+            const u32 records = block->f0;
             if (records == 0u) {
-                put(game, slot, 0u);
+                *slot = 0u;
             } else if (signed_of(records) > 0) {
-                u32 record = block + 0x40u;
+                Ptr<Object_088C75C4_record> record = address_of(block->f40);
                 u32 done = 0u;
                 do {
-                    const float x = float_at(game, record + 0x4u);
-                    const float y = float_at(game, record + 0x8u);
-                    const float heading = float_at(game, record + 0x24u);
+                    const float x = record->f4;
+                    const float y = record->f8;
+                    const float heading = record->f24;
                     ++done;
-                    put_float(game, record + 0x4u, -x);
-                    put_float(game, record + 0x8u, -y);
-                    put_float(game, record + 0x24u, heading + float_of(0x40490FDBu));
-                    record += 0x40u;
+                    record->f4 = -x;
+                    record->f8 = -y;
+                    record->f24 = heading + float_of(0x40490FDBu);
+                    ++record;
                 } while (records != done);
             }
-            count = word(game, object + 0x14u);
+            count = object->f14;
         }
         ++index;
-        slot += 4u;
+        ++slot;
     } while (index < count);
 }
 
@@ -186,19 +188,19 @@ GT_FUNCTION(0x088C75C4u, func_088C75C4, Void, (Game &game, u32 object, u32 amoun
 GT_FUNCTION(0x088C7C40u, func_088C7C40, Word, (Game &game, u32 mode, u32 selector)) {
     if (mode == 1u && selector == 0xFFFFu) {
         Frame frame(game, 0x10u);
-        const u32 table = 0x08CE30D4u;
-        put(game, table + 0x10u, 0xFFFFFFFFu);
-        put(game, table + 0x18u, 0u);
-        put(game, table + 0x4u, 0u);
-        put8(game, table + 0x8u, 0u);
-        put(game, table + 0xCu, 0xFFFFFFFFu);
-        put(game, table + 0x14u, 0u);
-        put(game, table, 0u);
+        const Ptr<Object_088C7C40_table> table = 0x08CE30D4u;
+        table->f10 = 0xFFFFFFFFu;
+        table->f18 = 0u;
+        table->f4 = 0u;
+        table->f8 = 0u;
+        table->fC = 0xFFFFFFFFu;
+        table->f14 = 0u;
+        table->f0 = 0u;
         func_08B28DCC(game, 0x08CE30F0u);
         // The original spins in empty delay loops here.
-        put(game, table + 0xAC8u, 1u);
-        put(game, table + 0xACCu, 0u);
-        put(game, table + 0xAC4u, 1u);
+        table->fAC8 = 1u;
+        table->fACC = 0u;
+        table->fAC4 = 1u;
         return table;
     }
     if (mode == 0u && selector == 0xFFFFu) return func_08B28DC4(game, 0x08CE30F0u);
@@ -206,13 +208,13 @@ GT_FUNCTION(0x088C7C40u, func_088C7C40, Word, (Game &game, u32 mode, u32 selecto
 }
 
 // Normalizes the vector at a0 and applies it with factor 0.3 to the object at a1.
-GT_FUNCTION(0x088C8070u, func_088C8070, Void, (Game &game, u32 source, u32 out)) {
+GT_FUNCTION(0x088C8070u, func_088C8070, Void, (Game &game, Ptr<Vector4> source, Ptr<float> out)) {
     rescale_vector_036(game, source, out, float_of(0x3E99999Au));
 }
 
 // Builds and draws a strip of 0x13 vertex pairs from the points of object a0, relative to the point of key a1; pairs
 // 0 to 0x11 get alpha 127, the first (counter -1) and the last (0x12) alpha 0.
-GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, u32 object, u32 key)) {
+GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> object, u32 key)) {
     Frame frame(game, 0x70u);
     const u32 origin = frame.at(0x0u);
     const u32 scratch = frame.at(0x10u);
@@ -220,10 +222,10 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, u32 object, u32 key))
     const u32 total_slot = frame.at(0x30u);
     const u32 pair_slot = frame.at(0x34u);
     const u32 block_slot = frame.at(0x38u);
-    const u32 point = func_08AF26F0(game, key);
-    const float x = float_at(game, point);
-    const float y = float_at(game, point + 0x4u);
-    const float z = float_at(game, point + 0x8u);
+    const Ptr<Vector3> point = func_08AF26F0(game, key);
+    const float x = point->x;
+    const float y = point->y;
+    const float z = point->z;
     put_float(game, origin, x);
     put_float(game, origin + 0x4u, y);
     put_float(game, origin + 0x8u, z);
@@ -241,19 +243,19 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, u32 object, u32 key))
         vertices = word(game, total_slot);
         const u32 alpha = word(game, pair_slot) < 0x12u ? 127u : 0u;
         const u32 colour = alpha << 24 | 0x00FFFFFFu;
-        u32 source = group + 0x8E4u;
-        u32 out = vertex;
+        Ptr<Vector3> source = group + 0x8E4u;
+        Ptr<Vector4> out = vertex;
         for (u32 side = 0u; side != 2u; ++side) {
             func_088C7920(game, source, scratch);
             func_088C8070(game, origin, scratch);
             func_08B5A7F0(game, projected, scratch);
-            put(game, out, colour);
+            bits(out->x) = colour;
             ++vertices;
-            source += 0xCu;
-            put_float(game, out + 0x4u, float_at(game, projected));
-            put_float(game, out + 0x8u, float_at(game, projected + 0x4u));
-            put_float(game, out + 0xCu, float_at(game, projected + 0x8u));
-            out += 0x10u;
+            ++source;
+            out->y = float_at(game, projected);
+            out->z = float_at(game, projected + 0x4u);
+            out->w = float_at(game, projected + 0x8u);
+            ++out;
         }
         const u32 next_pair = word(game, pair_slot) + 1u;
         const u32 next_total = word(game, total_slot) + 2u;
@@ -271,25 +273,25 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, u32 object, u32 key))
 }
 
 // Normalizes the vector at a0 and applies it with factor 0.05 to the object at a1.
-GT_FUNCTION(0x088CA680u, func_088CA680, Void, (Game &game, u32 source, u32 out)) {
+GT_FUNCTION(0x088CA680u, func_088CA680, Void, (Game &game, Ptr<Vector4> source, Ptr<float> out)) {
     rescale_vector_036(game, source, out, float_of(0x3D4CCCCDu));
 }
 
 // Asks holder a1 for a placement and writes a 3-float position to a3, scaled by f12; a2, when not null, may adjust it
 // (clearing the flag byte selects its own height). a0 = this.
-GT_FUNCTION(0x088CB668u, func_088CB668, Void, (Game &game, u32 self, u32 holder, u32 adjuster, u32 output, float scale)) {
+GT_FUNCTION(0x088CB668u, func_088CB668, Void, (Game &game, Ptr<Object_088CB668> self, Ptr<Object_088CB668_1> holder, Ptr<Object_088C4D5C> adjuster, Ptr<Vector3> output, float scale)) {
     Frame frame(game, 0xD0u);
     const u32 matrix = frame.at(0x10u);
     const u32 request = frame.at(0x48u);
-    const u32 holder_table = word(game, holder);
-    const u32 field_5F0 = word(game, self + 0x5F0u);
-    const u32 field_5F4 = word(game, self + 0x5F4u);
-    const u32 lookup = word(game, holder_table + 0x1Cu);
-    const u32 object = call_pointer(game, lookup, {holder, word(game, self + 0x2Cu)}).v0;
+    const Ptr<Object_088CB668_holder_table> holder_table = holder->f0;
+    const u32 field_5F0 = self->f5F0;
+    const u32 field_5F4 = self->f5F4;
+    const u32 lookup = holder_table->f1C;
+    const u32 object = call_pointer(game, lookup, {holder, self->f2C}).v0;
     if (object == 0u) return;
     call_virtual(game, object, 0x10u, {object, frame.at(0x0u)});
-    const u32 kind = word(game, self + 0x30u);
-    const u32 state = word(game, self + 0x63Cu);
+    const u32 kind = self->f30;
+    const Ptr<Object_088CB668_state> state = self->f63C;
     const u32 variant = kind == 4u ? 2u : 0u;
     put(game, request + 0x4u, variant);
     put(game, request + 0x8u, kind);
@@ -297,10 +299,10 @@ GT_FUNCTION(0x088CB668u, func_088CB668, Void, (Game &game, u32 self, u32 holder,
     put(game, request, 3u);
     put(game, request + 0xCu, 0u);
     put(game, request + 0x14u, 0u);
-    const u32 state_method = word(game, word(game, state) + 0x1Cu);
+    const u32 state_method = state->f0->f1C;
     const float lift = float_at(game, frame.at(0x4u));
     const u32 inner = call_pointer(game, state_method, {state, variant, kind, state}).v0;
-    call_virtual(game, inner, 0x8u, {inner, word(game, self + 0x63Cu), request});
+    call_virtual(game, inner, 0x8u, {inner, self->f63C, request});
     const float depth = float_at(game, request + 0x2Cu);
     const float across = float_at(game, request + 0x28u);
     const float height = float_at(game, request + 0x30u);
@@ -308,8 +310,8 @@ GT_FUNCTION(0x088CB668u, func_088CB668, Void, (Game &game, u32 self, u32 holder,
     const float mirrored = -depth;
     const float raised = lift + 1.0f;
     put8(game, frame.at(0x3Cu), 1u);
-    put_float(game, output, across);
-    put_float(game, output + 0x8u, mirrored);
+    output->x = across;
+    output->z = mirrored;
     put_float(game, matrix + 0x4u, raised);
     put(game, frame.at(0x40u), field_5F0);
     put(game, frame.at(0x44u), field_5F4);
@@ -318,9 +320,9 @@ GT_FUNCTION(0x088CB668u, func_088CB668, Void, (Game &game, u32 self, u32 holder,
     if (adjuster != 0u) call_virtual(game, adjuster, 0x18u, {adjuster, matrix});
     const u32 flag = u8_at(game, frame.at(0x3Cu));
     if (flag != 0u) {
-        put_float(game, output + 0x4u, height);
+        output->y = height;
     } else {
-        put_float(game, output + 0x4u, float_at(game, matrix + 0xCu));
+        output->y = float_at(game, matrix + 0xCu);
     }
 }
 

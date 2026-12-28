@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BC3CE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BD.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
@@ -11,28 +12,28 @@ namespace gt::game {
 using namespace structured;
 
 // Allocates 12 bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC54C8, +4 = a0, +8 = the word at a1. Returns the block (0 if none).
-GT_FUNCTION(0x08BD2EB4u, func_08BD2EB4, Word, (Game &game, u32 owner, u32 source)) {
+GT_FUNCTION(0x08BD2EB4u, func_08BD2EB4, Word, (Game &game, Ptr<Object_08BD2DF4> owner, Ptr<Object_08BD2EB4_1> source)) {
     Frame frame(game, 0x10u);
-    const u32 block = func_08AF1060(game, 0xCu);
+    const Ptr<Object_08BD2F48> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
-        const u32 value = word(game, source);
-        put(game, block, 0x08CC54C8u);
-        put(game, block + 8u, value);
-        put(game, block + 4u, owner);
+        const u32 value = source->f0;
+        block->f0 = 0x08CC54C8u;
+        block->f8 = value;
+        block->f4 = owner;
     }
     return block;
 }
 
 // Allocates 12 bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC5500, +4 = a0, halfword +8 = the halfword at a1.
 // Returns the block (0 if none).
-GT_FUNCTION(0x08BD32A8u, func_08BD32A8, Word, (Game &game, u32 owner, u32 source)) {
+GT_FUNCTION(0x08BD32A8u, func_08BD32A8, Word, (Game &game, Ptr<Object_08BD2DF4> owner, Ptr<u16> source)) {
     Frame frame(game, 0x10u);
-    const u32 block = func_08AF1060(game, 0xCu);
+    const Ptr<Object_08BD2F04> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
-        const u32 value = u16_at(game, source);
-        put(game, block, 0x08CC5500u);
-        put16(game, block + 8u, value);
-        put(game, block + 4u, owner);
+        const u32 value = *source;
+        block->f0 = 0x08CC5500u;
+        block->f8 = value;
+        block->f4 = owner;
     }
     return block;
 }

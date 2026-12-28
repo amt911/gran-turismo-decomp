@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BF.hpp"
+#include "gt/types/08C0.hpp"
+#include "gt/types/08C1.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
@@ -43,25 +46,25 @@ Dispatch second_dispatch(Runtime &rt, u32 invoker, u32 pointer) {
 } // namespace
 
 // func_08C08D5C with other constants:
-GT_FUNCTION(0x08BF04B0u, func_08BF04B0, Word, (Game &game, u32 invoker, u32 a1, u32 value_argument)) {
+GT_FUNCTION(0x08BF04B0u, func_08BF04B0, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08BF04B0_1> a1, u32 value_argument)) {
     Frame frame(game, 0x30u);
-    const u32 result = first_dispatch(game, invoker, word(game, a1));
+    const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     func_08BEFE08(game, frame.at(0u), value_argument);
     return call_address(game, target.function, {target.pointer, frame.at(0u)}).v0;
 }
 
-GT_FUNCTION(0x08C08D5Cu, func_08C08D5C, Word, (Game &game, u32 invoker, u32 a1, u32 value_argument)) {
+GT_FUNCTION(0x08C08D5Cu, func_08C08D5C, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08C08D5C_1> a1, u32 value_argument)) {
     Frame frame(game, 0x30u);
-    const u32 result = first_dispatch(game, invoker, word(game, a1));
+    const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     func_08BEFE08(game, frame.at(0u), value_argument);
     return call_address(game, target.function, {target.pointer, frame.at(0u)}).v0;
 }
 
-GT_FUNCTION(0x08C10644u, func_08C10644, Word, (Game &game, u32 invoker, u32 a1, u32 value_argument)) {
+GT_FUNCTION(0x08C10644u, func_08C10644, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08C10644_1> a1, u32 value_argument)) {
     Frame frame(game, 0x10u);
-    const u32 result = first_dispatch(game, invoker, word(game, a1));
+    const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const float value = func_08B8C5D4(game, value_argument);
     const float next_f0 = value;

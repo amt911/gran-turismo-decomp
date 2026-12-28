@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088F.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -27,30 +31,30 @@ u32 release_counted(Game &game, u32 control) {
 // func_088FD0F0(self, first, second): builds a 0x548-byte record and a 0x10-byte counted holder, swaps them into
 // self+0x10/+0x14 (releasing the old holder), resolves the member at 0x08C8A4E0 on the new object, and either calls it
 // directly or queues a 0x14-byte node on the owner; finally unlocks the owner and releases the holder twice.
-GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, u32 self, u32 first, u32 second)) {
+GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088D8B20_1> first, u32 second)) {
     Frame frame(game, 0x50u);
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x548u));
-    func_088FCA30(game, block, first, second, 1u);
-    put(game, block, 0x08CC51A8u);
+    const Ptr<Object_08BCCDE4> block = static_cast<u32>(func_08B62344(game, 0x548u));
+    func_088FCA30(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
+    block->f0 = 0x08CC51A8u;
     put(game, frame.at(0u), block);
-    const u32 counter = static_cast<u32>(func_08B62344(game, 0x10u));
-    put(game, counter + 4u, 1u);
-    put(game, counter, 0x08CC51B8u);
-    put(game, counter + 8u, 1u);
-    put(game, counter + 0xCu, block);
+    const Ptr<Object_08BBD564> counter = static_cast<u32>(func_08B62344(game, 0x10u));
+    counter->f4 = 1u;
+    counter->f0 = 0x08CC51B8u;
+    counter->f8 = 1u;
+    counter->fC = block;
     put(game, frame.at(4u), counter);
     func_08B8E380(game, frame.at(4u), block, block, 1u);
 
-    const u32 old_object = word(game, self + 0x10u);
-    const u32 new_object = word(game, frame.at(0u));
-    const u32 old_block = word(game, self + 0x14u);
-    const u32 new_block = word(game, frame.at(4u));
+    const Ptr<Object_088FBC1C_result> old_object = self->f10;
+    const Ptr<Object_088FBC1C_result> new_object = word(game, frame.at(0u));
+    const Ptr<Object_088FC630_counted> old_block = self->f14;
+    const Ptr<Object_088FC630_counted> new_block = word(game, frame.at(4u));
     put(game, frame.at(0u), old_object);
-    put(game, self + 0x14u, new_block);
-    put(game, self + 0x10u, new_object);
+    self->f14 = new_block;
+    self->f10 = new_object;
     put(game, frame.at(4u), old_block);
     if (old_block != 0u) release_counted(game, old_block);
-    const u32 object = word(game, self + 0x10u);
+    const Ptr<Object_088FBC1C_result> object = self->f10;
 
     const u32 pair_high = word(game, 0x08C8A4E4u);
     const u32 pair_low = word(game, 0x08C8A4E0u);
@@ -59,43 +63,43 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, u32 self, u32 first, 
     const u64 member = func_08BBC08C(game, frame.at(8u));
     const u32 member_low = static_cast<u32>(member);
     const u32 member_high = static_cast<u32>(member >> 32);
-    const u32 shared = word(game, self + 0x14u);
+    const Ptr<Object_088FC630_counted> shared = self->f14;
     put(game, frame.at(0x10u), member_low);
     put(game, frame.at(0x14u), member_high);
     put(game, frame.at(0x20u), member_low);
     put(game, frame.at(0x24u), member_high);
-    const u32 target = word(game, self + 0x10u);
+    const Ptr<Object_088FBC1C_result> target = self->f10;
     if (shared != 0u) count_up(game, shared + 4u);
-    const u32 owner = word(game, object + 4u);
+    const Ptr<Object_088FD0F0_owner> owner = pointer_cast<Object_088FD0F0_owner>(object->f4.f0);
     const u32 adjustment = word(game, frame.at(0x14u));
     const u32 function = word(game, frame.at(0x10u));
     if (shared != 0u) count_up(game, shared + 4u);
-    func_08B34888(game, owner);
+    func_08B34888(game, address_of(owner->f0));
 
-    if (word(game, owner + 0x2Cu) == 0u) {
-        const u32 receiver = target + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
+    if (owner->f0.f2C.f0 == 0u) {
+        const Ptr<Object_088FD0F0_receiver> receiver = target + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
         u32 function_address = function;
-        if ((adjustment & 1u) != 0u) function_address = word(game, word(game, receiver) + function);
+        if ((adjustment & 1u) != 0u) function_address = word(game, receiver->f0 + function);
         call_pointer(game, function_address, {receiver});
     } else {
-        const u32 slot = owner + 0x34u;
+        const Ptr<Object_088FD0F0_slot> slot = owner + 0x34u;
         if (shared != 0u) count_up(game, shared + 4u);
-        const u32 node = static_cast<u32>(func_08B62344(game, 0x14u));
-        put(game, node, 0x08CC51D0u);
-        put(game, node + 4u, target);
-        put(game, node + 8u, shared);
+        const Ptr<Object_08BBD154> node = static_cast<u32>(func_08B62344(game, 0x14u));
+        node->f0 = 0x08CC51D0u;
+        node->f4 = target;
+        node->f8 = shared;
         if (shared != 0u) count_up(game, shared + 4u);
-        put(game, node + 0x10u, adjustment);
-        put(game, node + 0xCu, function);
-        if (word(game, slot) != node) {
-            const u32 previous = word(game, slot + 4u);
+        node->f10 = adjustment;
+        node->fC = function;
+        if (slot->f0 != node) {
+            const u32 previous = slot->f4;
             if (previous == 0u) {
-                put(game, slot, node);
+                slot->f0 = node;
             } else {
                 call_virtual(game, previous, 0u, {previous});
-                put(game, slot + 4u, 0u);
-                put(game, slot, 0u);
-                put(game, slot, node);
+                slot->f4 = 0u;
+                slot->f0 = 0u;
+                slot->f0 = node;
             }
             if (u8_at(game, 0x08D761B8u) == 0u) {
                 if (static_cast<u32>(func_08B6441C(game, 0x08D761B8u)) != 0u) {
@@ -103,12 +107,12 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, u32 self, u32 first, 
                     func_08B64494(game, 0x08D761B8u);
                 }
             }
-            put(game, slot + 4u, 0x08D76498u);
+            slot->f4 = 0x08D76498u;
         }
         if (shared != 0u) release_counted(game, shared);
     }
 
-    const u32 unlocked = static_cast<u32>(func_08B34B24(game, owner));
+    const u32 unlocked = static_cast<u32>(func_08B34B24(game, address_of(owner->f0)));
     if (shared != 0u) {
         release_counted(game, shared);
         return release_counted(game, shared);

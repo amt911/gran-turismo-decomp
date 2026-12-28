@@ -467,6 +467,11 @@ def test_a_function_that_gets_a_pointer_to_a_struct(typed):
     assert "gt::detail::memory = &rt.memory();" in (equiv.INCLUDE_DIR / "direct_call.hpp").read_text()
 
 
+def test_what_sources_take_from_the_direct_calls_is_in_the_replacement_too():
+    """`with_words<func_…>` stands in the tables and helpers of the game: a unit that uses it must compile against the replacement."""
+    assert "with_words = " in (equiv.INCLUDE_DIR / "direct_call.hpp").read_text()
+
+
 def test_reduce_without_the_headers_keeps_the_includes(tmp_path):
     assert '#include "gt/functions/0B00.hpp"' in reduce_source(TYPED, "func_0B00A000_entry", tmp_path)
 

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BC9A34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B9.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AC.hpp"
@@ -125,7 +129,7 @@ using namespace st_08BC9A34;
 
 // Builds a shared 0xA4-byte object with two names formatted from (name_a, name_b) and returns out, which receives
 // {object, control block}. a0 = out, a1 = word for +0x38, a2/a3 = the name sources, t0 = pointer to the holder.
-GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, u32 owner_word, u32 name_a, u32 name_b, u32 holder_slot)) {
+GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, Ptr<Object_088FC794> owner_word, u32 name_a, u32 name_b, Ptr<u32> holder_slot)) {
     Frame frame(game, 0x30u);
     const u32 object = static_cast<u32>(func_08B62344(game, 0xA4u));
     func_08AC0640(game, object);
@@ -134,14 +138,14 @@ GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, u32 owner_wo
     gt_libc_snprintf(game, object + 0x3Cu, 0x20u, 0x08CA0F38u, first_name);
     const u32 second_name = func_089312DC(game, name_a, name_b);
     gt_libc_snprintf(game, object + 0x5Cu, 0x20u, 0x08CA0F40u, second_name);
-    share_object_658(game.rt, game.ctx, out, object, word(game, holder_slot), 0x08CC5240u, 0x08BBD79Cu);
+    share_object_658(game.rt, game.ctx, out, object, *holder_slot, 0x08CC5240u, 0x08BBD79Cu);
 }
 
 // Constructor: the object (a0) gets a new 0x2C-byte block of ten parts with their default factors, is bound to it by
 // 0x08BC5E74 and is flagged ready at +8. Returns the object.
-GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     Frame frame(game, 0x10u);
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_08BCBDF4_block> block = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_08BCBD68(game);
     func_08BCBCDC(game);
     func_08BCBBEC(game);
@@ -152,31 +156,31 @@ GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, u32 object)) {
     func_08BCB73C(game);
     func_08BCB64C(game);
     func_08BCB55C(game);
-    put_float(game, block, 1.0f);
-    put_float(game, block + 0x20u, 0.5f);
-    put_float(game, block + 0x24u, 0.1f);
-    put_float(game, block + 0x4u, 0.5f);
-    put_float(game, block + 0x8u, 0.5f);
-    put_float(game, block + 0xCu, 0.1f);
-    put_float(game, block + 0x10u, 0.5f);
-    put_float(game, block + 0x14u, 0.1f);
-    put_float(game, block + 0x18u, 0.5f);
-    put_float(game, block + 0x1Cu, 0.1f);
-    put(game, block + 0x28u, 0u);
-    put(game, object, 0u);
-    put(game, object + 0x4u, 0u);
-    put8(game, object + 0x8u, 0u);
+    block->f0 = 1.0f;
+    block->f20 = 0.5f;
+    block->f24 = 0.1f;
+    block->f4 = 0.5f;
+    block->f8 = 0.5f;
+    block->fC = 0.1f;
+    block->f10 = 0.5f;
+    block->f14 = 0.1f;
+    block->f18 = 0.5f;
+    block->f1C = 0.1f;
+    block->f28 = 0u;
+    object->f0 = 0u;
+    object->f4 = 0u;
+    object->f8 = 0u;
     func_08BC5E74(game, object, block, 0u);
-    put8(game, object + 0x8u, 1u);
+    object->f8 = 1u;
     return object;
 }
 
 // Calls 0x08961928 with a copy of the shared pair pointed to by t1 (a0-a3 and t0 are passed on, reordered), holding a
 // reference for the duration of the call.
-GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 pair)) {
+GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
     Frame frame(game, 0x20u);
-    const u32 block = word(game, pair + 4u);
-    const u32 value = word(game, pair);
+    const u32 block = pair->f4;
+    const u32 value = pair->f0;
     put(game, frame.at(4u), block);
     put(game, frame.at(0u), value);
     retain_block(game, block);
@@ -186,39 +190,39 @@ GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, u32 second
 
 // Constructor: a0 = object, a1 = word for +4, a2 = byte for +0x14, t0/t1 = words for +0xC and +0x10. Sets bit 16 and
 // clears bit 17 of the flags word at +0x14.
-GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, u32 object, u32 a1, u32 a2, u32, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, Ptr<Object_08BD2DF4> object, Ptr<Object_08AF7FF8_1> a1, u32 a2, u32, u32 a4, u32 a5)) {
     put8(game, object + 0x14u, a2);
     put8(game, object + 0x15u, 0u);
-    const u32 flags = word(game, object + 0x14u);
-    put(game, object, 0x08CC54A8u);
-    put(game, object + 0x4u, a1);
-    put(game, object + 0xCu, a4);
-    put(game, object + 0x10u, a5);
-    put(game, object + 0x14u, with_bit_field(flags | 0x10000u, 0u, 17u, 1u));
-    put(game, object + 0x18u, 0u);
+    const u32 flags = object->f14;
+    object->f0 = 0x08CC54A8u;
+    object->f4 = a1;
+    object->fC = a4;
+    object->f10 = a5;
+    object->f14 = with_bit_field(flags | 0x10000u, 0u, 17u, 1u);
+    object->f18 = 0.0f;
 }
 
 // Constructor: a0 = object, a1 = word for +4, a2 = byte for +0x24, t0 = five words copied to +0xC, t1 = word for +0x20.
 // Sets bit 16 and clears bit 17 of the flags word at +0x24.
-GT_FUNCTION(0x08BD3F30u, func_08BD3F30, Void, (Game &game, u32 object, u32 a1, u32 a2, u32, u32 source, u32 a5)) {
-    put(game, object, 0x08CC54E0u);
-    put(game, object + 0x4u, a1);
-    const u32 word_4 = word(game, source + 0x10u);
-    const u32 word_0 = word(game, source);
-    const u32 word_1 = word(game, source + 0x4u);
-    const u32 word_2 = word(game, source + 0x8u);
-    const u32 word_3 = word(game, source + 0xCu);
+GT_FUNCTION(0x08BD3F30u, func_08BD3F30, Void, (Game &game, Ptr<Object_08BD343C> object, Ptr<Object_08AF7FF8_1> a1, u32 a2, u32, Ptr<Object_08BD3F30_4> source, u32 a5)) {
+    object->f0 = 0x08CC54E0u;
+    object->f4 = a1;
+    const u32 word_4 = source->f10;
+    const u32 word_0 = source->f0;
+    const u32 word_1 = source->f4;
+    const u32 word_2 = source->f8;
+    const u32 word_3 = source->fC;
     put8(game, object + 0x24u, a2);
     put8(game, object + 0x25u, 0u);
-    const u32 flags = word(game, object + 0x24u);
-    put(game, object + 0xCu, word_0);
-    put(game, object + 0x10u, word_1);
-    put(game, object + 0x14u, word_2);
-    put(game, object + 0x18u, word_3);
-    put(game, object + 0x1Cu, word_4);
-    put(game, object + 0x20u, a5);
-    put(game, object + 0x24u, with_bit_field(flags | 0x10000u, 0u, 17u, 1u));
-    put(game, object + 0x28u, 0u);
+    const u32 flags = object->f24;
+    object->fC.f0 = word_0;
+    bits(object->fC.f4) = word_1;
+    bits(object->fC.f8) = word_2;
+    bits(object->fC.fC) = word_3;
+    object->fC.f10 = word_4;
+    object->f20 = a5;
+    object->f24 = with_bit_field(flags | 0x10000u, 0u, 17u, 1u);
+    object->f28 = 0.0f;
 }
 
 } // namespace gt::game

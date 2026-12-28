@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A1E4B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A1.hpp"
+#include "gt/types/08A2.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -60,37 +62,37 @@ using namespace st_08A1E4B4;
 // Splits a buffer (buffer, length, out head, out head size, out tail, out tail size) into two new copies; the word at +0x20 of
 // the buffer, when set, is the head's length. Returns 0 when 0x08AF6CE8 refuses, else 1.
 GT_FUNCTION(0x08A1EC18u, func_08A1EC18, Void,
-            (Game &game, u32 buffer, u32 length, u32 head_out, u32 head_size_out, u32 tail_out, u32 tail_size_out)) {
+            (Game &game, Ptr<Object_08A1EC18> buffer, u32 length, Ptr<Object_08A1EC18_2> head_out, Ptr<Object_08A1EC18_3> head_size_out, Ptr<Object_08A1EC18_4> tail_out, Ptr<Object_08A1EC18_5> tail_size_out)) {
     Frame frame(game, 0x20u);
-    put(game, head_out, 0u);
-    put(game, head_size_out, 0u);
-    put(game, tail_out, 0u);
-    put(game, tail_size_out, 0u);
-    if (func_08AF6CE8(game, buffer) == 0u) {
+    head_out->f0 = 0u;
+    head_size_out->f0 = 0u;
+    tail_out->f0 = 0u;
+    tail_size_out->f0 = 0u;
+    if (func_08AF6CE8(game, pointer_cast<Object_08AF6CE8>(buffer)) == 0u) {
         return;
     }
-    const u32 split = word(game, buffer + 0x20u);
+    const u32 split = buffer->f20;
     const u32 tail_size = split != 0u ? length - split : 0u;
     const u32 head_size = length - tail_size;
-    put(game, head_size_out, head_size);
-    const u32 head = func_08B2B5E0(game, head_size);
-    put(game, head_out, head);
-    gt_libc_memcpy(game, head, buffer, word(game, head_size_out));
+    head_size_out->f0 = head_size;
+    const Ptr<Object_0880D054_2> head = func_08B2B5E0(game, head_size);
+    head_out->f0 = head;
+    gt_libc_memcpy(game, head, address_of(buffer->f0[0u]), head_size_out->f0);
     if (tail_size != 0u) {
-        put(game, tail_out, func_08B59AC8(game, tail_size));
-        put(game, tail_size_out, tail_size);
-        gt_libc_memcpy(game, word(game, tail_out), buffer + head_size, tail_size);
+        tail_out->f0 = func_08B59AC8(game, tail_size);
+        tail_size_out->f0 = tail_size;
+        gt_libc_memcpy(game, tail_out->f0, address_of(buffer->f0[head_size]), tail_size);
     }
 }
 
 // (unused, count, object slot): when count is positive, the object's virtual +0x30 chooses which of 0x08A4CD0C (non-zero) and
 // 0x08A4CD14 (zero) is tail called.
-GT_FUNCTION(0x08A1ED00u, MAX_LAPTIME1000_UseLogoFont, Void, (Game &game, u32, u32 count, u32 slot)) {
+GT_FUNCTION(0x08A1ED00u, MAX_LAPTIME1000_UseLogoFont, Void, (Game &game, u32, u32 count, Ptr<Object_08A1ED00_2> slot)) {
     u32 next = 0u;
     {
         Frame frame(game, 0x10u);
         if (signed_of(count) <= 0) return;
-        const u32 object = word(game, slot);
+        const u32 object = slot->f0;
         if (object == 0u) gt_core_null_object_check(game);
         next = call_virtual(game, object, 0x30u, {object, count, slot}).v0 != 0u ? 0x08A4CD0Cu : 0x08A4CD14u;
     }
@@ -99,54 +101,54 @@ GT_FUNCTION(0x08A1ED00u, MAX_LAPTIME1000_UseLogoFont, Void, (Game &game, u32, u3
 
 // Detaches the object (+0x14) and count (+0x18) of `self`; with a count, calls the object's virtual +0x34 (with 0.0f) and then
 // tail calls its virtual +0x38, both with (object, count).
-GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, u32 self)) {
-    u32 object = 0u;
+GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<Object_08A20858> self)) {
+    Ptr<Object_08A20858_object> object = 0u;
     u32 count = 0u;
     u32 next = 0u;
     {
         Frame frame(game, 0x10u);
-        count = word(game, self + 0x18u);
-        object = word(game, self + 0x14u);
-        put(game, self + 0x18u, 0u);
-        put(game, self + 0x14u, 0u);
+        count = self->f18;
+        object = self->f14;
+        self->f18 = 0u;
+        self->f14 = 0u;
         if (count == 0u) return;
         call_virtual(game, object, 0x34u, {object, count}, {0.0f});
-        next = word(game, word(game, object) + 0x38u);
+        next = object->f0->f38;
     }
     call_address(game, next, {object, count});
 }
 
 // (self, which, flag byte, two floats): first ends what self holds at +0x18 (virtuals +0x34 / +0x38 of the object at +0x14), then
 // starts anew through virtual +0x2C, keeps its handle at +0x18 and returns whether there is one.
-GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, u32 self, u32 which, u32 a2, float first, float second)) {
+GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> self, u32 which, u32 a2, float first, float second)) {
     const u32 flags = a2 & 0xFFu;
     Frame frame(game, 0x30u);
-    const u32 handle = word(game, self + 0x18u);
-    const u32 player = word(game, self + 0x14u);
+    const u32 handle = self->f18;
+    const u32 player = self->f14;
     if (handle != 0u) {
         call_virtual(game, player, 0x34u, {player, handle}, {0.0f});
         call_virtual(game, player, 0x38u, {player, handle});
     } else if (player == 0u) {
         return 0u;
     }
-    const u32 started = call_virtual(game, player, 0x2Cu, {player, which, flags, 0u}, {first, second, float_at(game, self + 0x1Cu)}).v0;
-    put(game, self + 0x18u, started);
+    const u32 started = call_virtual(game, player, 0x2Cu, {player, which, flags, 0u}, {first, second, self->f1C}).v0;
+    self->f18 = started;
     return started != 0u ? 1u : 0u;
 }
 
 // Constructor of `self`: base 0x08A76ACC, its vtable, 1.0f at +0x1C and nothing held at +0x14 / +0x18.
-GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> self)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, self);
-    put_float(game, self + 0x1Cu, 1.0f);
-    put(game, self, 0x08CD0808u);
-    put(game, self + 0x14u, 0u);
-    put(game, self + 0x18u, 0u);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f1C = 1.0f;
+    self->f0 = 0x08CD0808u;
+    self->f14 = 0u;
+    self->f18 = 0u;
     return 0x08CD0808u;
 }
 
 // (out, source): 0x08A76AB4 prepares `out` with the class at 0x08CF6ED8, then 0x08A2176C fills it from `source`.
-GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
     {
         Frame frame(game, 0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
@@ -169,7 +171,7 @@ GT_FUNCTION(0x08A21EE4u, func_08A21EE4, Void, (Game &game, u32 mode, u32 priorit
 }
 
 // Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, Ptr<Object_0881C378> self)) {
     {
         Frame frame(game, 0x10u);
         release_helper_581(game.rt, game.ctx, self);
@@ -178,20 +180,20 @@ GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, u32 self)) {
 }
 
 // Destructor of `self` (same code as 0x08A23E9C): releases its helper, then tail calls 0x08A780B0.
-GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<Object_08A23F00> self)) {
     {
         Frame frame(game, 0x10u);
         release_helper_581(game.rt, game.ctx, self);
     }
-    return func_08A780B0(game, self);
+    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Deleting destructor of `self`: releases its helper, runs 0x08A780B0 and frees the 0x1C bytes through 0x08A5BC54.
-GT_FUNCTION(0x08A23F64u, func_08A23F64, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A23F64u, func_08A23F64, Void, (Game &game, Ptr<Object_08A23F00> self)) {
     {
         Frame frame(game, 0x10u);
         release_helper_581(game.rt, game.ctx, self);
-        func_08A780B0(game, self);
+        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     }
     func_08A5BC54(game, self);
 }

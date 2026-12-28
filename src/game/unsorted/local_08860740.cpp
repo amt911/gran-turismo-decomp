@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0889.hpp"
@@ -33,30 +36,30 @@ void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply
 
 // Gives `value` to the record of entry `index` (unless the entry's byte +0x18 is set). When the record's word +0x28 changes,
 // rebuilds the entry's outputs in a local workspace and tells the owner the new value.
-GT_FUNCTION(0x08860740u, func_08860740, Void, (Game &game, u32 self, u32 index, u32 value)) {
+GT_FUNCTION(0x08860740u, func_08860740, Void, (Game &game, Ptr<Object_0885DD70> self, u32 index, u32 value)) {
     Frame frame(game, 0xC0u);
-    const u32 entry = self + index * 0x50u + 0x4120u;
-    if (u8_at(game, entry + 0x18u) != 0u) return;
-    const u32 record = word(game, word(game, self + 0x3F50u)) + static_cast<u32>(s16_at(game, entry + 0x1Eu)) * 0x188u;
-    const u32 before = word(game, record + 0x28u);
+    const Ptr<Object_08860740_entry> entry = address_of(self->f4120[index]);
+    if (entry->f18 != 0u) return;
+    const Ptr<Object_0885D478> record = self->f3F50->f0 + static_cast<u32>(entry->f1E) * 0x188u;
+    const u32 before = record->f28;
     func_0885D478(game, record, value);
-    const u32 after = word(game, record + 0x28u);
+    const u32 after = record->f28;
     if (before == after) return;
     const u32 workspace = frame.at(0x0u);
     const u32 outcome = frame.at(0x8u);
     const u32 first = frame.at(0x40u);
     const u32 end = frame.at(0xA0u);
     func_088A79AC(game, workspace, 0u);
-    for (u32 part = first; part != end; part += 0x30u) func_08897B8C(game, part);
-    func_08866510(game, word(game, entry + 0x44u), word(game, entry + 0x48u), outcome, workspace, first);
-    const u32 size = word(game, entry + 0x48u);
+    for (Ptr<Object_08866510_4> part = first; part != end; ++part) func_08897B8C(game, part);
+    func_08866510(game, entry->f44, entry->f48, outcome, workspace, first);
+    const u32 size = entry->f48;
     const s32 count = s8_at(game, frame.at(0x12u));
-    const u32 out = word(game, entry + 0x44u);
+    const Ptr<Object_08866510> out = entry->f44;
     put8(game, frame.at(0x13u), after);
-    func_088661B8(game, out, size, outcome, workspace, count, first);
+    func_088661B8(game, address_of(out->f0), size, outcome, workspace, count, first);
     func_08860664(game, self, index, after);
     func_0885DFE4(game, self, index);
-    for (u32 part = end - 0x30u;; part -= 0x30u) {
+    for (Ptr<Object_08866510_4> part = end - 0x30u;; --part) {
         func_088978B4(game, part);
         if (part == first) break;
     }

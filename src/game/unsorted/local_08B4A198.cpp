@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BC.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
@@ -115,29 +116,29 @@ GT_FUNCTION(0x08B4A198u, func_08B4A198, Float, (Game &, float x)) {
     return result;
 }
 
-GT_FUNCTION(0x08BC1538u, func_08BC1538, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BC1538u, func_08BC1538, Void, (Game &game, Ptr<Object_08BC12AC> self)) {
     destroy_members_then_tail(game, self, 0x08CC5200u, 0x08CC5220u, 0x08CC3000u, 0x08B64654u);
 }
 
-GT_FUNCTION(0x08BD045Cu, func_08BD045C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD045Cu, func_08BD045C, Word, (Game &game, Ptr<Object_08BCF958_2> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CC53A0u);
-    release_object(game, word(game, self + 0xA0u));
-    release_object(game, word(game, self + 0x98u));
-    release_object(game, word(game, self + 0x8Cu));
-    release_object(game, word(game, self + 0x84u));
-    put(game, self, 0x08CC53C0u);
-    release_object(game, word(game, self + 0x2Cu));
-    release_object_second_count(game, word(game, self + 0x24u));
-    put(game, self, 0x08CC3000u);
+    self->f0 = 0x08CC53A0u;
+    release_object(game, self->fA0);
+    release_object(game, self->f98);
+    release_object(game, self->f8C);
+    release_object(game, self->f84);
+    self->f0 = 0x08CC53C0u;
+    release_object(game, self->f2C);
+    release_object_second_count(game, self->f20.f4.f0);
+    self->f0 = 0x08CC3000u;
     return 0x08CC3000u;
 }
 
-GT_FUNCTION(0x08BD06E8u, func_08BD06E8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD06E8u, func_08BD06E8, Void, (Game &game, Ptr<Object_08BCF958_2> self)) {
     destroy_members_then_tail(game, self, 0x08CC53A0u, 0x08CC53C0u, 0x08CC3000u, 0x08B64654u);
 }
 
-GT_FUNCTION(0x08BD99B4u, func_08BD99B4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD99B4u, func_08BD99B4, Void, (Game &game, Ptr<Object_08BD668C_2> self)) {
     destroy_members_bd_void(game, self, true);
 }
 

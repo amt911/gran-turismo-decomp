@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BA3EEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0887.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
@@ -12,19 +15,19 @@ using namespace structured;
 
 // Allocates 0x1C bytes (0x08AF1060); on success fills them with vtable 0x08CC1710, the pointer at *owner (a0) at
 // +4/+8/+0xC, its words +0x40/+0x44 at +0x10/+0x14 and the count 1 at +0x18. Returns the block (or 0).
-GT_FUNCTION(0x08BA6614u, func_08BA6614, Word, (Game &game, u32 owner)) {
+GT_FUNCTION(0x08BA6614u, func_08BA6614, Word, (Game &game, Ptr<Object_08BA6614> owner)) {
     Frame frame(game, 0x10u);
-    const u32 block = func_08AF1060(game, 0x1Cu);
+    const Ptr<Object_08BA61DC> block = func_08AF1060(game, 0x1Cu);
     if (block != 0u) {
-        const u32 source = word(game, owner);
-        put(game, block, 0x08CC1710u);
-        put(game, block + 4u, source);
-        put(game, block + 8u, source);
-        put(game, block + 0xCu, source);
-        put(game, block + 0x10u, word(game, source + 0x40u));
-        const u32 field_44 = word(game, source + 0x44u);
-        put(game, block + 0x18u, 1u);
-        put(game, block + 0x14u, field_44);
+        const Ptr<Object_088737EC> source = owner->f0;
+        block->f0 = 0x08CC1710u;
+        block->f4 = source;
+        block->f8.f0 = source;
+        block->f8.f4.f0 = source;
+        block->f8.f4.f4 = source->f38.f8[0u];
+        const Ptr<Object_08AF7FF8_1> field_44 = bits(source->f38.fC);
+        block->f8.f4.fC = 1u;
+        block->f8.f4.f8 = field_44;
     }
     return block;
 }

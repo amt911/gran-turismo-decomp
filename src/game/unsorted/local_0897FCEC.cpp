@@ -52,12 +52,12 @@ void read_string_then(Game &game, u32 self, u32 visitor, Apply apply) {
 
 // Reads a string from the visitor and hands it to func_0897E6A4 of the object.
 GT_FUNCTION(0x0897FCECu, func_0897FCEC, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_0897E6A4);
+    read_string_then(game, object, visitor, with_words<func_0897E6A4>);
 }
 
 // Reads a string from the visitor and hands it to func_089962B8 of the object.
 GT_FUNCTION(0x089994E0u, func_089994E0, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_089962B8);
+    read_string_then(game, object, visitor, with_words<func_089962B8>);
 }
 
 // Reads a string from the visitor and hands it to func_089CD344 of the object.
@@ -67,12 +67,12 @@ GT_FUNCTION(0x089D3DFCu, func_089D3DFC, Void, (Game &game, u32 object, u32 visit
 
 // Reads a string from the visitor and hands it to func_089D7580 of the object.
 GT_FUNCTION(0x089D80D8u, func_089D80D8, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_089D7580);
+    read_string_then(game, object, visitor, with_words<func_089D7580>);
 }
 
 // Reads a string from the visitor and hands it to func_089D7530 of the object.
 GT_FUNCTION(0x089D81CCu, func_089D81CC, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_089D7530);
+    read_string_then(game, object, visitor, with_words<func_089D7530>);
 }
 
 // Reads a string from the visitor and hands it to func_089E04F8 of the object.
@@ -97,12 +97,12 @@ GT_FUNCTION(0x089E39CCu, func_089E39CC, Void, (Game &game, u32 object, u32 visit
 
 // Reads a string from the visitor and hands it to func_089E008C of the object.
 GT_FUNCTION(0x089E46C0u, func_089E46C0, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_089E008C);
+    read_string_then(game, object, visitor, with_words<func_089E008C>);
 }
 
 // Reads a string from the visitor and hands it to func_089FCA70 of the object.
 GT_FUNCTION(0x089FD498u, func_089FD498, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_089FCA70);
+    read_string_then(game, object, visitor, with_words<func_089FCA70>);
 }
 
 // Reads a string from the visitor and hands it to func_08A07468 of the object.
@@ -112,12 +112,12 @@ GT_FUNCTION(0x08A0AB1Cu, func_08A0AB1C, Void, (Game &game, u32 object, u32 visit
 
 // Reads a string from the visitor and hands it to func_08A0F800 of the object.
 GT_FUNCTION(0x08A10CA8u, func_08A10CA8, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_08A0F800);
+    read_string_then(game, object, visitor, with_words<func_08A0F800>);
 }
 
 // Reads a string from the visitor and hands it to func_08A0F938 of the object.
 GT_FUNCTION(0x08A10D9Cu, func_08A10D9C, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, func_08A0F938);
+    read_string_then(game, object, visitor, with_words<func_08A0F938>);
 }
 
 } // namespace gt::game

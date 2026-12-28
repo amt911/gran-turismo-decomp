@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/functions/08C0.hpp"
@@ -43,7 +44,7 @@ GT_FUNCTION(0x08BB1CACu, func_08BB1CAC, Word, (Game &game, u32 from, u32 last, u
     return copy_words(game, from, last, out);
 }
 
-GT_FUNCTION(0x08BB1CDCu, func_08BB1CDC, Word, (Game &game, u32 from, u32 last, u32 out)) {
+GT_FUNCTION(0x08BB1CDCu, func_08BB1CDC, Word, (Game &game, u32 from, Ptr<Object_08BB1CDC_1> last, Ptr<Object_08BB1B8C> out)) {
     return copy_words(game, from, last, out);
 }
 
@@ -55,7 +56,7 @@ GT_FUNCTION(0x08BF91E8u, func_08BF91E8, Word, (Game &game, u32 from, u32 last, u
     return copy_words(game, from, last, out);
 }
 
-GT_FUNCTION(0x08C0A870u, func_08C0A870, Word, (Game &game, u32 from, u32 last, u32 out)) {
+GT_FUNCTION(0x08C0A870u, func_08C0A870, Word, (Game &game, u32 from, Ptr<Object_08C0A860_1> last, u32 out)) {
     return copy_words(game, from, last, out);
 }
 

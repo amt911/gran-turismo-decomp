@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08B826A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B8.hpp"
@@ -17,10 +22,10 @@ GT_FUNCTION(0x08B82FFCu, func_08B82FFC, Void, (Game &game)) {
     Frame frame(game, 0x10u);
     if (word(game, 0x08D72E4Cu) == 1u) {
         call_address(game, 0x08C7ABB8u, {word(game, 0x08D740D8u), 1u});
-        const u32 table = 0x08D740ECu;
-        call_address(game, 0x08C7ABB8u, {word(game, table), 1u});
-        call_address(game, 0x08C7ABB8u, {word(game, table + 4u), 1u});
-        call_address(game, 0x08C7ABB8u, {word(game, table + 8u), 1u});
+        const Ptr<Object_08B82FFC_table> table = 0x08D740ECu;
+        call_address(game, 0x08C7ABB8u, {table->f0, 1u});
+        call_address(game, 0x08C7ABB8u, {table->f4, 1u});
+        call_address(game, 0x08C7ABB8u, {table->f8, 1u});
         put(game, 0x08D740E4u, 0u);
         put(game, 0x08D72E4Cu, 0u);
         put(game, 0x08D740E0u, 0u);
@@ -42,39 +47,39 @@ GT_FUNCTION(0x08B83C84u, func_08B83C84, Word, (Game &game, u32 address, u32 size
 
 // Deleting destructor of `object`: installs the vtable 0x08CB6FE0, releases the 26 pointers object+0xA0..+0x3C and the one at
 // +0x38 with 0x08A5B930 when non-zero, calls 0x08A7D4E4(object), then tail-calls 0x08A5BC54(object, 0xA4, 4).
-GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, Ptr<Object_089675A0> object)) {
     {
         Frame frame(game, 0x10u);
-        put(game, object, 0x08CB6FE0u);
+        object->f0 = 0x08CB6FE0u;
         if (object + 0x3Cu != 0u && object + 0x3Cu != object + 0xA4u) {
             for (u32 i = 0u, cursor = object + 0xA0u; i < 0x1Au; ++i, cursor -= 4u) {
                 const u32 pointer = word(game, cursor);
                 if (pointer != 0u) gt_core_object_release_weak(game, pointer);
             }
         }
-        const u32 last = word(game, object + 0x38u);
+        const Ptr<Object_08808D54> last = word(game, object + 0x38u);
         if (last != 0u) gt_core_object_release_weak(game, last);
-        func_08A7D4E4(game, object);
+        func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(object));
     }
     func_08A5BC54(game, object);
 }
 
 // Resizes the string embedded at self+0x14 to `size` with fill byte 0 (tail call to 0x08B86674).
-GT_FUNCTION(0x08B866FCu, func_08B866FC, Word, (Game &game, u32 a0, u32 size)) {
-    return func_08B86674(game, a0 + 0x14u, size, 0u);
+GT_FUNCTION(0x08B866FCu, func_08B866FC, Word, (Game &game, Ptr<Object_08A6BF88> a0, u32 size)) {
+    return func_08B86674(game, address_of(a0->f14.f0[0u]), size, 0u);
 }
 
 // Calls virtual slot 0x160 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).
-GT_FUNCTION(0x08B86CECu, func_08B86CEC, Word, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0x14u);
+GT_FUNCTION(0x08B86CECu, func_08B86CEC, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
+    const Ptr<Object_08A56358_result> object = a0->f14.f0[0u];
     Frame frame(game, 0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x160u, {object}).v0;
 }
 
 // Calls virtual slot 0x164 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).
-GT_FUNCTION(0x08B86D30u, func_08B86D30, Word, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0x14u);
+GT_FUNCTION(0x08B86D30u, func_08B86D30, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
+    const Ptr<Object_08A56358_result> object = a0->f14.f0[0u];
     Frame frame(game, 0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x164u, {object}).v0;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BA.hpp"
@@ -46,22 +47,22 @@ void destroy_object(Game &game, u32 self, u32 first_vtable, u32 release, bool cl
 } // namespace
 
 // Destroys the object with the first vtable and releases its handler, tail-calling the final member's destroy.
-GT_FUNCTION(0x08B98B8Cu, func_08B98B8C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B98B8Cu, func_08B98B8C, Void, (Game &game, Ptr<Object_08B975B8> self)) {
     destroy_object(game, self, 0x08CBFBC8u, 0x08AF75A0u, false, true);
 }
 
 // Destroys the object with the first vtable and releases its handler, then tail-calls the base cleanup.
-GT_FUNCTION(0x08B98D98u, func_08B98D98, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B98D98u, func_08B98D98, Void, (Game &game, Ptr<Object_08B975B8> self)) {
     destroy_object(game, self, 0x08CBFBC8u, 0x08AF75A0u, false, false);
 }
 
 // Destroys the object with the second vtable, clearing the handler argument, and tail-calls the final member's destroy.
-GT_FUNCTION(0x08BA6C60u, func_08BA6C60, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BA6C60u, func_08BA6C60, Void, (Game &game, Ptr<Object_08BA616C> self)) {
     destroy_object(game, self, 0x08CC1768u, 0x08AF8AB0u, true, true);
 }
 
 // Destroys the object with the second vtable, clearing the handler argument, then tail-calls the base cleanup.
-GT_FUNCTION(0x08BA6E6Cu, func_08BA6E6C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BA6E6Cu, func_08BA6E6C, Void, (Game &game, Ptr<Object_08BA616C> self)) {
     destroy_object(game, self, 0x08CC1768u, 0x08AF8AB0u, true, false);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -60,7 +61,7 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
 
 } // namespace
 
-GT_FUNCTION(0x08A6FDF0u, func_08A6FDF0, Word, (Game &game, u32 out, u32 object)) {
+GT_FUNCTION(0x08A6FDF0u, func_08A6FDF0, Word, (Game &game, Ptr<Object_08A6BF88> out, u32 object)) {
     return escape_string(game, out, object, {0x08CB08BCu, {0x08CB08C0u, 0x08CB08C4u, 0x08CB08D4u, 0x08CB08CCu, 0x08CB08D8u, 0x08CB08C8u, 0x08CB08D0u}, 0x08CB08DCu});
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0883.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0885.hpp"
@@ -40,14 +41,14 @@ u32 move_holder_010(Game &game, u32 destination, u32 holder) {
 GT_FUNCTION(0x088330DCu, MOrganizer_getCarBestOrderList, Word, (Game &game, u32 destination, u32 source)) {
     Frame frame(game, 0x30u);
     const u32 context = script_context_010(game, frame.at(4u), source);
-    const u32 member = func_0885EE58(game, context);
-    const u32 table = func_08893768(game, member);
-    const s32 count = s16_at(game, table + 6u);
+    const Ptr<Object_088936D4> member = func_0885EE58(game, context);
+    const Ptr<Object_088330DC_table> table = func_08893768(game, member);
+    const s32 count = table->f6;
     func_08A98C1C(game, frame.at(8u), static_cast<u32>(count));
     for (s32 index = 0; index < count; ++index) {
-        const u32 array = word(game, frame.at(8u));
-        const u32 value = static_cast<u32>(s16_at(game, table + static_cast<u32>(index) * 2u + 0x560u));
-        const u32 element = word(game, array + 0x14u) + static_cast<u32>(index) * 4u;
+        const Ptr<Object_088330DC_array> array = word(game, frame.at(8u));
+        const u32 value = static_cast<u32>(table->f560[index]);
+        const u32 element = array->f14 + static_cast<u32>(index) * 4u;
         adhoc_new_integer_object(game, frame.at(0u), value);
         move_holder_010(game, element, frame.at(0u));
     }
@@ -57,7 +58,7 @@ GT_FUNCTION(0x088330DCu, MOrganizer_getCarBestOrderList, Word, (Game &game, u32 
 // Stores in `destination` an integer object with what 0x088D698C reads for the context of `source`.
 GT_FUNCTION(0x08833FCCu, MOrganizer_getDriverDebugFlag, Word, (Game &game, u32 destination, u32 source)) {
     Frame frame(game, 0x20u);
-    const u32 context = script_context_010(game, frame.at(4u), source);
+    const Ptr<Object_0881B068> context = script_context_010(game, frame.at(4u), source);
     func_0885EDF8(game, context);
     const u32 value = func_088D698C(game);
     adhoc_new_integer_object(game, frame.at(0u), value);
@@ -67,10 +68,10 @@ GT_FUNCTION(0x08833FCCu, MOrganizer_getDriverDebugFlag, Word, (Game &game, u32 d
 // Reads a range (offset, length, position) of `file` that must lie in [lower, lower + span] and copies it from `stream`
 // (virtual slots 0x1C size, 0x14 seek, 0x10 read). `flag` (optional) is set to 1 on a short read.
 // Gives the bytes read, 0 for nothing to read, -1 for a failure.
-GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream, u32 lower, u32 span, u32 flag)) {
+GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream, u32 lower, u32 span, Ptr<u8> flag)) {
     constexpr u32 failure = 0xFFFFFFFFu;
     Frame frame(game, 0x30u);
-    if (flag != 0u) put8(game, flag, 0u);
+    if (flag != 0u) *flag = 0u;
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
@@ -96,7 +97,7 @@ GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream,
     const u32 got = call_virtual(game, stream, 0x10u, {stream, wanted_offset, wanted_length}).v0;
     const s32 count = static_cast<s32>(got);
     if (count < 0) return failure;
-    if (flag != 0u && count < s32_at(game, frame.at(4u))) put8(game, flag, 1u);
+    if (flag != 0u && count < s32_at(game, frame.at(4u))) *flag = 1u;
     if (count > 0 && static_cast<s32>(call_address(game, 0x08C7ACC8u, {file, got}).v0) < 0) return failure;
     return got;
 }

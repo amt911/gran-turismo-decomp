@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0888.hpp"
@@ -26,88 +31,91 @@ void copy_block_h00(Game &game, u32 to, u32 from) {
 
 // Commits the four records of the owner at *self into the unused one of its two blocks and makes that block current.
 // Takes the object pointer self; returns the value the last helper leaves in v0.
-GT_FUNCTION(0x08861FD0u, func_08861FD0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08861FD0u, func_08861FD0, Word, (Game &game, Ptr<Object_0885E41C> self)) {
     Frame frame(game, 0x20u);
-    const u32 owner = word(game, self);
+    const Ptr<Object_0885DDD8> owner = self->f0;
     u32 carried = 0u;
-    if (u8_at(game, owner + 0x3FDBu) != 0u) {
-        carried = u8_at(game, owner + 0x3FD9u);
-        func_08861CB0(game, self, word(game, owner + 0x5ACu) + 4u, u8_at(game, owner + 0x3FD8u), carried,
-                      u8_at(game, owner + 0x3FDAu), 1u);
+    if (owner->f3FDB != 0u) {
+        carried = owner->f3FD9;
+        func_08861CB0(game, self, address_of(owner->f5AC->f4[0u]), owner->f3FD8, carried, owner->f3FDA, 1u);
     }
-    for (u32 i = 0u; i < 8u; ++i) put8(game, owner + 0x3E98u + i * 0x18u, 0xFFu);
-    const u32 side = word(game, owner + 0x3E78u) ^ 1u;
-    const u32 settings = word(game, owner + 0x5ACu);
-    put(game, owner + 0x3E78u, side);
-    const u32 base = owner + side * 7224u + 0x600u;
-    const u32 block = base + 8u;
+    for (u32 i = 0u; i < 8u; ++i) owner->f3E98[i].f0 = 0xFFu;
+    const u32 side = owner->f3E78 ^ 1u;
+    const Ptr<Object_08865F04_2> settings = owner->f5AC;
+    owner->f3E78 = side;
+    const Ptr<Object_0889365C> base = owner + side * 7224u + 0x600u;
+    const Ptr<Object_0888A9B8> block = address_of(base->f8);
     call_address(game, 0x0888AB4Cu, {block, u8_at(game, settings + 0x27u) ^ 1u, settings});
-    put(game, word(game, owner + 0x5B8u) + 0x34u, block);
+    owner->f5B8->f34 = block;
     for (u32 i = 0u; i < 4u; ++i) {
-        const u32 record = owner + 0x4120u + i * 0x50u;
-        const u32 target = base + 0x1578u + i * 0x1B0u;
-        if (u8_at(game, record + 0x17u) == 0u) continue;
+        const Ptr<Object_0885F938_entry> record = address_of(owner->f4120[i]);
+        const Ptr<Object_08861FD0_target> target = base + 0x1578u + i * 0x1B0u;
+        if (record->f17 == 0u) continue;
         u32 key_low = 0xFFFFFFFFu;
         u32 key_high = 0xFFFFFFFFu;
-        if (u8_at(game, record + 0x1Au) != 0u) {
-            key_low = word(game, record + 0x30u);
-            key_high = word(game, record + 0x34u);
+        if (record->f1A != 0u) {
+            key_low = record->f30;
+            key_high = record->f34;
         }
-        func_0888A9B8(game, block, i, record + 6u, carried, key_low, key_high, 1u);
+        func_0888A9B8(game, block, i, address_of(record->f6), carried, key_low, key_high, 1u);
         put_unaligned(game, target + 8u, unaligned_word(game, record));
-        const u32 first = word(game, record + 0x38u);
-        const u32 second = word(game, record + 0x3Cu);
-        put(game, target, first);
-        put(game, target + 4u, second);
-        const u32 object = func_0885E41C(game, self, i, first, second);
-        put16(game, object + 0xAu, 0u);
-        put8(game, object + 8u, i);
+        const u32 first = record->f38;
+        const u32 second = record->f3C;
+        target->f0 = first;
+        target->f4 = second;
+        const Ptr<Object_08861FD0_object> object = func_0885E41C(game, self, i, first, second);
+        object->fA = 0u;
+        object->f8 = i;
     }
     const u32 value = func_0885E4B8(game, self);
-    put16(game, block + 0x1C32u, value);
+    block->f1C32 = value;
     return value;
 }
 
 // The address at which the display list a1 is to be called: a copy of it from the cache a0, or the list itself when the cache is off or
 // full. List: +0 commands, +4 table of the addresses inside it (8 bytes each), +8 size, +0xC entries of the table, +0x10 its cache entry.
 // Cache entry: +0 its list, +4 the copy, +0xC the frame of its last use. Cache: +4 in use, +8 the current frame.
-GT_FUNCTION(0x08B54D28u, func_08B54D28, Word, (Game &game, u32 cache, u32 list)) {
+GT_FUNCTION(0x08B54D28u, func_08B54D28, Word, (Game &game, Ptr<Object_08B54810> cache, Ptr<Object_08B53258> list)) {
     Frame frame(game, 0x20u);
-    const u32 commands = word(game, list), size = word(game, list + 8u);
-    if (word(game, cache + 4u) == 0u || word(game, cache + 8u) < 2u) {
-        put(game, list + 0x10u, 0u);
+    const u32 commands = list->f0;
+    const u32 size = list->f8;
+    if (cache->f4 == 0u || cache->f8 < 2u) {
+        list->f10 = 0u;
         return commands;
     }
-    if (const u32 known = word(game, list + 0x10u); known != 0u) {
-        if (word(game, known) == list) {
-            const u32 copy = word(game, known + 4u);
-            put(game, known + 0xCu, word(game, cache + 8u));
+    if (const Ptr<Object_08B54858_1> known = list->f10; known != 0u) {
+        if (known->f0 == list) {
+            const u32 copy = known->f4;
+            known->fC = cache->f8;
             return copy;
         }
-        put(game, list + 0x10u, 0u);
+        list->f10 = 0u;
     }
     if (word(game, 0x08D6CDE8u) >= 500u) return commands;
-    const u32 entry = func_08B54984(game, cache, list, size);
+    const Ptr<Object_08B54858_1> entry = func_08B54984(game, cache, list, size);
     if (entry == 0u) return commands;
 
-    const u32 current_frame = word(game, cache + 8u), copy = word(game, entry + 4u);
-    put(game, entry + 0xCu, current_frame);
-    put(game, list + 0x10u, entry);
-    u32 to = copy, from = commands;
+    const u32 current_frame = cache->f8;
+    const u32 copy = entry->f4;
+    entry->fC = current_frame;
+    list->f10 = entry;
+    u32 to = copy;
+    u32 from = commands;
     for (s32 left = signed_of(size); left > 0; left -= 0x40, to += 0x40u, from += 0x40u)
         copy_block_h00(game, to, from);
 
     // An entry of kind 0 names a BASE + VADDR pair of commands: they must point into the copy.
-    u32 entries = u16_at(game, list + 0xCu), address = word(game, list + 4u);
-    for (u32 i = 0u; i < entries; ++i, address += 8u) {
+    u32 entries = list->fC;
+    Ptr<Object_08B53258_entry> address = list->f4.f0;
+    for (u32 i = 0u; i < entries; ++i, ++address) {
         if (u8_at(game, address) != 0u) continue;
-        const u32 target = word(game, address + 4u) + copy;
-        const u32 command = (word(game, address) >> 8) + copy;
-        put(game, command + 4u, 0x01000000u | (target & 0x00FFFFFFu));
-        put(game, command, 0x10000000u | (target >> 24) << 16);
-        entries = u16_at(game, list + 0xCu);
+        const u32 target = address->f4 + copy;
+        const Ptr<Object_08B54D28_command> command = (address->f0 >> 8) + copy;
+        command->f4 = 0x01000000u | (target & 0x00FFFFFFu);
+        command->f0 = 0x10000000u | (target >> 24) << 16;
+        entries = list->fC;
     }
-    return word(game, entry + 4u);
+    return entry->f4;
 }
 
 } // namespace gt::game

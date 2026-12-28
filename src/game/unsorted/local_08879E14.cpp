@@ -50,7 +50,7 @@ void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u3
 
 // Reads a record from `data` for `owner`; the new object is attached with func_0887F7C8.
 GT_FUNCTION(0x08879E14u, func_08879E14, Void, (Game &game, u32 owner, u32 data)) {
-    read_record(game, owner, data, func_0887F7C8);
+    read_record(game, owner, data, with_words<func_0887F7C8>);
 }
 
 // Reads a record from `data` for `owner`; func_0887F870 takes only the new object.

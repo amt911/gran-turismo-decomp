@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -31,10 +32,10 @@ static void add_with_pairs(Game &game, void (*add)(Game &, u32, u32, u32, u32), 
 
 // Sets up the object: runs its virtual at +0x108, replaces the weak reference at +0x38, then registers its named
 // entries (value pairs, handler pairs and single handlers) one by one.
-GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x1D0u);
     const u32 text = frame.at(4u);
-    const u32 setup = word(game, word(game, object) + 0x108u);
+    const u32 setup = object->f0->f108;
     func_08B85EB8(game, text, 0x08CA69B8u, frame.at(1u));
     call_pointer(game, setup, {object, text});
     const u32 characters = word(game, text);
@@ -43,9 +44,9 @@ GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, u32 object)) {
         if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
     }
 
-    const u32 linked = func_08994F90(game);
+    const Ptr<Object_08808D54> linked = func_08994F90(game);
     if (linked != 0u) gt_core_object_retain_weak(game, linked);
-    const u32 previous = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, linked);
     func_08B8850C(game, object, 0x08CF6F14u, 0x089D0BA0u);

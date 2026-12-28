@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C72194 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C7.hpp"
@@ -21,64 +22,64 @@ using namespace structured;
 using namespace st_08C72194;
 
 // Copies the 8 words a1's vtable +0x10 method writes to a stack buffer into the output a0 (8 words). v0 = a0.
-GT_FUNCTION(0x08C72C84u, func_08C72C84, Word, (Game &game, u32 out, u32 object)) {
+GT_FUNCTION(0x08C72C84u, func_08C72C84, Word, (Game &game, Ptr<u32> out, u32 object)) {
     Frame frame(game, 0x30u);
     call_virtual(game, object, 0x10u, {frame.at(0u), object});
-    for (u32 i = 0; i < 8u; ++i) put(game, out + 4u * i, word(game, frame.at(4u * i)));
+    for (u32 i = 0; i < 8u; ++i) out[i] = word(game, frame.at(4u * i));
     return out;
 }
 
 // Bytes left in the buffer (+0xC minus +8); when none, tail-calls the virtual +0x1C.
-GT_FUNCTION(0x08C73010u, func_08C73010, Word, (Game &game, u32 self)) {
-    const u32 end = word(game, self + 0xCu);
-    const u32 left = end - word(game, self + 8u);
+GT_FUNCTION(0x08C73010u, func_08C73010, Word, (Game &game, Ptr<Object_08C73010> self)) {
+    const u32 end = self->fC;
+    const u32 left = end - self->f8;
     if (left != 0u) {
         return left;
     }
-    const u32 table = word(game, self);
-    const u32 method = word(game, table + 0x1Cu);
+    const Ptr<Object_08C73010_table> table = self->f0;
+    const u32 method = table->f1C;
     return call_pointer(game, method, {self}).v0;
 }
 
 // Next byte of the buffer at +8 when below the end +0xC; otherwise tail-calls the virtual +0x24.
-GT_FUNCTION(0x08C73070u, func_08C73070, Word, (Game &game, u32 self)) {
-    const u32 cursor = word(game, self + 8u);
-    if (cursor < word(game, self + 0xCu)) {
-        return u8_at(game, cursor);
+GT_FUNCTION(0x08C73070u, func_08C73070, Word, (Game &game, Ptr<Object_08C73070> self)) {
+    const Ptr<u8> cursor = self->f8;
+    if (cursor < self->fC) {
+        return *cursor;
     }
-    const u32 table = word(game, self);
-    const u32 method = word(game, table + 0x24u);
+    const Ptr<Object_08C73070_table> table = self->f0;
+    const u32 method = table->f24;
     return call_pointer(game, method, {self, cursor}).v0;
 }
 
 // Pops the last byte if it equals a1; otherwise tail-calls the virtual +0x2C with (a1 & 0xFF, end, a1).
-GT_FUNCTION(0x08C7309Cu, func_08C7309C, Word, (Game &game, u32 self, u32 a1)) {
-    const u32 end = word(game, self + 8u);
-    const u32 begin = word(game, self + 4u);
+GT_FUNCTION(0x08C7309Cu, func_08C7309C, Word, (Game &game, Ptr<Object_08C7309C> self, u32 a1)) {
+    const u32 end = self->f8;
+    const u32 begin = self->f4;
     const s32 wanted = static_cast<s8>(a1);
     if (begin < end && s8_at(game, end - 1u) == wanted) {
-        put(game, self + 8u, end - 1u);
+        self->f8 = end - 1u;
         return u8_at(game, end - 1u);
     }
-    const u32 table = word(game, self);
-    const u32 method = word(game, table + 0x2Cu);
+    const Ptr<Object_08C7309C_table> table = self->f0;
+    const u32 method = table->f2C;
     return call_pointer(game, method, {self, static_cast<u32>(wanted) & 0xFFu, end, static_cast<u32>(wanted)}).v0;
 }
 
 // Stores the sign-extended byte a2 at a0 when a1 == 1; otherwise tail-calls memset(a0, value, a1). v0 = 1 when stored.
-GT_FUNCTION(0x08C73790u, func_08C73790, Void, (Game &game, u32 target, u32 kind, u32 a2)) {
+GT_FUNCTION(0x08C73790u, func_08C73790, Void, (Game &game, Ptr<u8> target, u32 kind, u32 a2)) {
     const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));
     if (kind == 1u) {
-        put8(game, target, value);
+        *target = value;
         return;
     }
     gt_libc_memset(game, target, value, kind);
 }
 
 // Finds the byte a1 in the buffer (word at holder) from offset a2 on; returns the index or -1.
-GT_FUNCTION(0x08C73A28u, func_08C73A28, Word, (Game &game, u32 holder, u32 character, u32 offset)) {
+GT_FUNCTION(0x08C73A28u, func_08C73A28, Word, (Game &game, Ptr<Object_08C73A28> holder, u32 character, u32 offset)) {
     Frame frame(game, 0x10u);
-    const u32 buffer = word(game, holder);
+    const u32 buffer = holder->f0;
     const u32 length = word(game, buffer - 0xCu);
     if (offset < length) {
         const u32 found = func_08B79998(game, buffer + offset, static_cast<u32>(static_cast<s8>(character)), length - offset);

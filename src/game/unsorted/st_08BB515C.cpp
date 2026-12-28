@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BB515C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -30,7 +31,9 @@ static u32 slab_bytes_zr914(Runtime &rt, u32 bytes, u32 slot) { return slot != 0
 // First-fit allocation of `bytes` from the shared heap at 0x08D75F5C (a circular free list of 8-byte units, built on first
 // use). When nothing fits it takes another block from the system, noted through `block_slot`. Returns 0 when that fails.
 static u32 heap_allocate_zr914(Runtime &rt, AllegrexContext &ctx, u32 bytes, u32 bytes_slot, u32 block_slot) {
-    constexpr u32 guard = 0x08D75F50u, heap = 0x08D75F5Cu, base = 0x08D75F68u;
+    constexpr u32 guard = 0x08D75F50u;
+    constexpr u32 heap = 0x08D75F5Cu;
+    constexpr u32 base = 0x08D75F68u;
     if (s8_at(rt, guard) == 0 && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
         put(rt, heap + 0x18u, 0x1001u);
         put(rt, heap + 0xCu, base);
@@ -178,72 +181,72 @@ using namespace st_08BB515C;
 
 // Takes a 0x14 byte record from the pool of its class (finding or creating that pool in the holder's map), stores `value` at
 // +0xC with a use count of 1 at +0x10, and writes it to *out. Arguments: out, value. Returns out.
-GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, u32 out, u32 value)) {
+GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, Ptr<Object_08BB515C> out, u32 value)) {
     Frame frame(game, 0x50u);
-    const u32 holder = func_08BB1F48(game);
+    const Ptr<Object_08BB3B64> holder = func_08BB1F48(game);
     put(game, frame.at(0x0u), 0x14u);
-    u32 pool = word(game, holder + 0x30u);
-    u32 record = 0u;
-    if (pool != 0u && word(game, pool + 0x10u) == 0x14u) {
-        if (word(game, pool + 0xCu) == 0u) {
-            const u32 bytes = word(game, pool + 0x14u) * 0x14u;
+    Ptr<Object_08BB3B64> pool = holder->f30;
+    Ptr<Object_08BB515C_record> record = 0u;
+    if (pool != 0u && pool->f10 == 0x14u) {
+        if (pool->fC == 0u) {
+            const u32 bytes = pool->f14 * 0x14u;
             pool_grow_zr914(game.rt, game.ctx, pool, 0x14u, bytes, 0u, frame.at(0x4u), frame.at(0xCu));
         }
         record = pool_pop_zr914(game, pool);
     } else {
-        const u32 map = holder + 0x24u;
-        const u32 found = func_08BB1D0C(game, word(game, holder + 0x24u), word(game, holder + 0x28u), frame.at(0x0u), 0x08BB1B40u);
+        const Ptr<Object_08BB35FC> map = address_of(holder->f24);
+        const Ptr<Object_08BB515C_found> found = func_08BB1D0C(game, pointer_cast<u32>(holder->f24.f0), holder->f24.f4, frame.at(0x0u), 0x08BB1B40u);
         bool have_pool = false;
-        if (word(game, holder + 0x28u) != found) {
-            pool = word(game, found);
-            if (word(game, pool + 0x10u) == word(game, frame.at(0x0u))) {
-                put(game, holder + 0x30u, pool);
+        if (holder->f24.f4 != found) {
+            pool = found->f0;
+            if (pool->f10 == word(game, frame.at(0x0u))) {
+                holder->f30 = pool;
                 have_pool = true;
             }
         }
         if (!have_pool) {
             // No pool of this size yet: the holder's own chunks hold the new pool object.
-            if (word(game, holder + 0xCu) == 0u) {
-                const u32 unit = ((word(game, holder + 0x10u) - 1u) & ~3u) + 4u;
-                const u32 bytes = unit * word(game, holder + 0x14u);
+            if (holder->fC == 0u) {
+                const u32 unit = ((holder->f10 - 1u) & ~3u) + 4u;
+                const u32 bytes = unit * holder->f14;
                 put(game, frame.at(0x10u), bytes);
                 pool_grow_zr914(game.rt, game.ctx, holder, unit, bytes, frame.at(0x10u), frame.at(0x8u), frame.at(0xCu));
             }
-            const u32 created = pool_pop_zr914(game, holder);
+            const Ptr<Object_08BB515C_created> created = pool_pop_zr914(game, holder);
             put(game, frame.at(0x4u), created);
             if (created != 0u) {
-                put(game, created + 0x14u, word(game, holder + 0x38u));
-                put(game, created + 0x20u, 0u);
-                put(game, created + 0x10u, word(game, frame.at(0x0u)));
-                put(game, created, 0u);
-                put(game, created + 0x4u, 0u);
-                put(game, created + 0x8u, 0u);
-                put(game, created + 0xCu, 0u);
-                put(game, created + 0x18u, 0u);
-                put(game, created + 0x1Cu, 0u);
-                const u32 slot = func_08BB3AE4(game, map, found, frame.at(0x4u));
-                put(game, holder + 0x34u, word(game, word(game, map)));
-                pool = word(game, slot);
-                put(game, holder + 0x30u, pool);
+                created->f14 = holder->f38;
+                created->f20 = 0u;
+                created->f10 = word(game, frame.at(0x0u));
+                created->f0 = 0u;
+                created->f4 = 0u;
+                created->f8 = 0u;
+                created->fC = 0u;
+                created->f18 = 0u;
+                created->f1C = 0u;
+                const Ptr<Object_08BB515C_slot> slot = func_08BB3AE4(game, map, pointer_cast<Object_08BB35FC_1>(found), frame.at(0x4u));
+                holder->f34 = map->f0->f0;
+                pool = slot->f0;
+                holder->f30 = pool;
                 have_pool = true;
             }
         }
         if (have_pool) {
-            if (word(game, pool + 0xCu) == 0u) {
-                const u32 unit = ((word(game, pool + 0x10u) - 1u) & ~3u) + 4u;
-                const u32 bytes = unit * word(game, pool + 0x14u);
+            if (pool->fC == 0u) {
+                const u32 unit = ((pool->f10 - 1u) & ~3u) + 4u;
+                const u32 bytes = unit * pool->f14;
                 pool_grow_zr914(game.rt, game.ctx, pool, unit, bytes, 0u, frame.at(0xCu), frame.at(0x8u));
             }
             record = pool_pop_zr914(game, pool);
         }
     }
-    put(game, record + 0x10u, 0u);
-    put(game, record + 0xCu, value);
-    put(game, record, 0u);
-    put(game, record + 0x4u, 0u);
-    put(game, record + 0x8u, 0u);
-    put(game, out, record);
-    put(game, record + 0x10u, word(game, record + 0x10u) + 1u);
+    record->f10 = 0u;
+    record->fC = value;
+    record->f0 = 0u;
+    record->f4 = 0u;
+    record->f8 = 0u;
+    out->f0 = record;
+    record->f10 += 1u;
 }
 
 } // namespace gt::game

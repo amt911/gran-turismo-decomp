@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08852AAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0893.hpp"
@@ -24,7 +25,8 @@ namespace {
 // The script accessor of a byte or halfword field of the selected block: with a2 > 0 it stores the integer of the value
 // object *a3 (virtual +0x3C), otherwise it puts a new integer object with the field into the holder a0.
 static void field_accessor_710(Runtime &rt, AllegrexContext &ctx, u32 offset, bool halfword) {
-    const u32 result = argument(ctx, 0), script = argument(ctx, 1);
+    const u32 result = argument(ctx, 0);
+    const u32 script = argument(ctx, 1);
     const s32 count = signed_of(argument(ctx, 2));
     const u32 value_holder = argument(ctx, 3);
     GuestFrame frame(ctx, 0x20u);
@@ -95,15 +97,20 @@ GT_FUNCTION(0x088554CCu, func_088554CC, Word, (Game &game)) {
 
 // Puts into the holder a0 the text of the spec's power ("value unit", and with a true option in *a3 when a2 > 0 also the
 // half value and the rpm unit). a1 is the script context.
-GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0, u32 a1, s32 count, u32 option_holder)) {
-    const u32 result = a0, script = a1;
+GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0, Ptr<Object_0881BF5C_2> a1, s32 count, Ptr<Object_088567F4_3> option_holder)) {
+    const u32 result = a0;
+    const Ptr<Object_0881BF5C_2> script = a1;
     Frame frame(game, 0xD0u);
-    const u32 text = frame.at(4u), handle = frame.at(8u), spec_slot = frame.at(0xCu);
-    const u32 power_slot = frame.at(0x10u), half_slot = frame.at(0x14u), buffer = frame.at(0x18u);
-    const u32 unit_system = 0x08D6950Cu;
+    const u32 text = frame.at(4u);
+    const u32 handle = frame.at(8u);
+    const u32 spec_slot = frame.at(0xCu);
+    const u32 power_slot = frame.at(0x10u);
+    const u32 half_slot = frame.at(0x14u);
+    const u32 buffer = frame.at(0x18u);
+    const Ptr<Object_08B48C30> unit_system = 0x08D6950Cu;
 
     func_088547C4(game, spec_slot, script);
-    const u32 owner = word(game, spec_slot);
+    const Ptr<Object_0881B068> owner = word(game, spec_slot);
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 record = func_08854678(game, owner);
     CarParameter_power(game, record, power_slot, half_slot);
@@ -112,7 +119,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
 
     bool detailed = false;
     if (count > 0) {
-        const u32 option = word(game, option_holder);
+        const u32 option = option_holder->f0;
         if (option == 0u) gt_core_null_object_check(game);
         detailed = call_virtual(game, option, 0x3Cu, {option}, {power}).v0 != 0u;
         power = float_at(game, power_slot);
@@ -150,15 +157,17 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
 }
 
 // Puts into the holder a0 a new bool object with what 0x08932598 says about the selected block; a1 is the script context.
-GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 result = a0, script = a1;
+GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 a0, Ptr<Object_0881BF5C_2> a1)) {
+    const u32 result = a0;
+    const Ptr<Object_0881BF5C_2> script = a1;
     Frame frame(game, 0x20u);
-    const u32 made_slot = frame.at(0u), spec_slot = frame.at(4u);
+    const u32 made_slot = frame.at(0u);
+    const u32 spec_slot = frame.at(4u);
     func_088547C4(game, spec_slot, script);
-    const u32 owner = word(game, spec_slot);
+    const Ptr<Object_0881B068> owner = word(game, spec_slot);
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
-    const u32 block = CarParameter_selected_block_address(game, container);
+    const Ptr<Object_08932598> block = CarParameter_selected_block_address(game, container);
     gt_core_holder_destroy(game, spec_slot);
     const u32 flag = func_08932598(game, block);
     adhoc_new_bool_object(game, made_slot, flag);

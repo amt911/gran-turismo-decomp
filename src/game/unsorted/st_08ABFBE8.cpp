@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08ABFBE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08AB.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B0.hpp"
@@ -24,47 +29,47 @@ using namespace structured;
 using namespace st_08ABFBE8;
 
 // Virtual call through slot 0x2C of the object at a0; v0 holds the object's vtable word when the callee starts.
-GT_FUNCTION(0x08ABFBE8u, func_08ABFBE8, Word, (Game &game, u32 object)) {
-    low_word_before(game, word(game, object));
-    return call_address(game, word(game, word(game, object) + 0x2Cu), {object}).v0;
+GT_FUNCTION(0x08ABFBE8u, func_08ABFBE8, Word, (Game &game, Ptr<Object_08ABFBE8> object)) {
+    low_word_before(game, object->f0);
+    return call_address(game, object->f0->f2C, {object}).v0;
 }
 
 // Virtual call through slot 0x30 of the object at a0; v0 holds the object's vtable word when the callee starts.
-GT_FUNCTION(0x08ABFBF8u, func_08ABFBF8, Word, (Game &game, u32 object)) {
-    low_word_before(game, word(game, object));
-    return call_address(game, word(game, word(game, object) + 0x30u), {object}).v0;
+GT_FUNCTION(0x08ABFBF8u, func_08ABFBF8, Word, (Game &game, Ptr<Object_08ABFBF8> object)) {
+    low_word_before(game, object->f0);
+    return call_address(game, object->f0->f30, {object}).v0;
 }
 
 // Virtual call through slot 0x3C of the object at a0; v0 holds the object's vtable word when the callee starts.
-GT_FUNCTION(0x08ABFC08u, func_08ABFC08, Word, (Game &game, u32 object)) {
-    low_word_before(game, word(game, object));
-    return call_address(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
+GT_FUNCTION(0x08ABFC08u, func_08ABFC08, Word, (Game &game, Ptr<Object_08ABFC08> object)) {
+    low_word_before(game, object->f0);
+    return call_address(game, object->f0->f3C, {object}).v0;
 }
 
 // Virtual call through slot 0x40 of the object at a0; v0 holds the object's vtable word when the callee starts.
-GT_FUNCTION(0x08ABFC18u, func_08ABFC18, Word, (Game &game, u32 object)) {
-    low_word_before(game, word(game, object));
-    return call_address(game, word(game, word(game, object) + 0x40u), {object}).v0;
+GT_FUNCTION(0x08ABFC18u, func_08ABFC18, Word, (Game &game, Ptr<Object_08ABFC18> object)) {
+    low_word_before(game, object->f0);
+    return call_address(game, object->f0->f40, {object}).v0;
 }
 
 // Virtual call through slot 0x10 of the object at a0; v0 holds the object's vtable word when the callee starts.
-GT_FUNCTION(0x08ABFC28u, func_08ABFC28, Word, (Game &game, u32 object)) {
-    low_word_before(game, word(game, object));
-    return call_address(game, word(game, word(game, object) + 0x10u), {object}).v0;
+GT_FUNCTION(0x08ABFC28u, func_08ABFC28, Word, (Game &game, Ptr<Object_08ABFC28> object)) {
+    low_word_before(game, object->f0);
+    return call_address(game, object->f0->f10, {object}).v0;
 }
 
 // Virtual call through slot 0x38 of the object at a0; v0 holds the object's vtable word when the callee starts.
-GT_FUNCTION(0x08ABFC38u, func_08ABFC38, Word, (Game &game, u32 object)) {
-    low_word_before(game, word(game, object));
-    return call_address(game, word(game, word(game, object) + 0x38u), {object}).v0;
+GT_FUNCTION(0x08ABFC38u, func_08ABFC38, Word, (Game &game, Ptr<Object_08ABFC38> object)) {
+    low_word_before(game, object->f0);
+    return call_address(game, object->f0->f38, {object}).v0;
 }
 
 // Constructor chain: stores the vtable word at self, runs 0x08AC00D8(self, a1, a2, a3) and 0x08B28BE0(self + 4), then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08AC0124u, func_08AC0124, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC0124u, func_08AC0124, Void, (Game &game, Ptr<Object_08A1AA24> self)) {
     {
         Frame frame(game, 0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
-        put(game, self, 0x08CD6450u);
+        self->f0 = 0x08CD6450u;
         func_08AC00D8(game, self);
         func_08B28BE0(game);
     }
@@ -72,22 +77,22 @@ GT_FUNCTION(0x08AC0124u, func_08AC0124, Void, (Game &game, u32 self)) {
 }
 
 // Constructor: stores the vtable word at self, runs 0x08AC00D8(self), then tail-calls 0x08B28BE0(self + 4).
-GT_FUNCTION(0x08AC0160u, func_08AC0160, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC0160u, func_08AC0160, Void, (Game &game, Ptr<Object_08A1AA24> self)) {
     {
         Frame frame(game, 0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
-        put(game, self, 0x08CD6450u);
+        self->f0 = 0x08CD6450u;
         func_08AC00D8(game, self);
     }
     func_08B28BE0(game);
 }
 
 // Constructor: stores the vtable word at self, runs 0x08AC00D8(self), then tail-calls 0x08B28BE0(self + 4).
-GT_FUNCTION(0x08AC0194u, func_08AC0194, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC0194u, func_08AC0194, Void, (Game &game, Ptr<Object_08A1AA24> self)) {
     {
         Frame frame(game, 0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {31u, 4u}});
-        put(game, self, 0x08CD6450u);
+        self->f0 = 0x08CD6450u;
         func_08AC00D8(game, self);
     }
     func_08B28BE0(game);
@@ -95,17 +100,17 @@ GT_FUNCTION(0x08AC0194u, func_08AC0194, Void, (Game &game, u32 self)) {
 
 // Checks `holder` with 0x08B0C880; on success runs the table callback at +0x130 with the context at +0x134 (or returns -1),
 // releases the holder and returns the result.
-GT_FUNCTION(0x08AC0290u, func_08AC0290, Word, (Game &game, u32, u32 holder)) {
+GT_FUNCTION(0x08AC0290u, func_08AC0290, Word, (Game &game, u32, Ptr<Object_08AC0290_1> holder)) {
     Frame frame(game, 0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 12u}});
-    const u32 table = word(game, holder + 8u);
+    const Ptr<Object_08AC0248_1> table = holder->f8;
     const u32 status = func_08B0C880(game, holder);
     u32 result = status;
     if (static_cast<s32>(status) >= 0) {
-        const u32 callback = word(game, table + 0x130u);
+        const u32 callback = table->f130;
         result = 0xFFFFFFFFu;
         if (callback != 0u) {
-            const u32 context = word(game, table + 0x134u);
+            const Ptr<Object_088AFBA4> context = table->f134;
             result = call_pointer(game, callback, {context}).v0;
         }
         func_08B0C71C(game, holder);
@@ -115,21 +120,21 @@ GT_FUNCTION(0x08AC0290u, func_08AC0290, Word, (Game &game, u32, u32 holder)) {
 
 // Sends (first, second) through 0x08B1554C with the flag byte, or as a two-word stack record through 0x08B0C650 without it;
 // stores the answer at self+0x1C and returns 1 when it is >= 0.
-GT_FUNCTION(0x08AC03E0u, func_08AC03E0, Word, (Game &game, u32 self, u32 first, u32 second, u32 a3)) {
+GT_FUNCTION(0x08AC03E0u, func_08AC03E0, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<u32> first, u32 second, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
     Frame frame(game, 0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const u32 object = word(game, word(game, self + 8u) + 0x54u);
+    const Ptr<Object_08C3C65C> object = word(game, self->f8 + 0x54u);
     if (flag != 0u) {
         const u32 result = func_08B1554C(game, object, first, second);
-        put(game, self + 0x1Cu, result);
+        self->f1C = result;
     } else {
         put(game, frame.at(0u), first);
         put(game, frame.at(4u), second);
         const u32 result = func_08B0C650(game, object, frame.at(0u));
-        put(game, self + 0x1Cu, result);
+        self->f1C = result;
     }
-    return static_cast<s32>(word(game, self + 0x1Cu)) >= 0 ? 1u : 0u;
+    return static_cast<s32>(self->f1C) >= 0 ? 1u : 0u;
 }
 
 } // namespace gt::game

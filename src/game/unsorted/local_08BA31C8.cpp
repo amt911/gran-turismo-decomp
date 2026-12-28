@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BB.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
@@ -73,10 +74,10 @@ GT_FUNCTION(0x08BA3678u, func_08BA3678, Void, (Game &game)) {
 // 16 bytes), then the 1-3 elements left over (a remainder count of 0 or above 3 after the blocks returns `last`).
 // Branches the routes do not take (checked against the asm by hand): every range with one or more elements (the compared
 // ranges were empty): the four-element blocks and the 1-3 leftover tests.
-GT_FUNCTION(0x08BB1D9Cu, func_08BB1D9C, Word, (Game &game, u32 first, u32 last, u32 key)) {
+GT_FUNCTION(0x08BB1D9Cu, func_08BB1D9C, Word, (Game &game, u32 first, u32 last, Ptr<u16> key)) {
     Frame frame(game, 0x40u);
-    const auto found_at = [&](u32 slot) {
-        return func_088B5D6C(game, word(game, word(game, slot) + 0xCu), key) != 0u;
+    const auto found_at = [&](Ptr<Object_08BB1D9C_slot_found_at_> slot) {
+        return func_088B5D6C(game, slot->f0->fC, key) != 0u;
     };
     u32 current = first;
     const s32 blocks = signed_of(last - first) >> 4;

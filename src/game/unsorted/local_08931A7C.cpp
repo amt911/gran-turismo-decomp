@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B3.hpp"
@@ -41,27 +42,27 @@ u32 query_pair(Game &game, u32 object, bool byte_result) {
 } // namespace
 
 // The first word of the record found for the code of `object`, or -1.
-GT_FUNCTION(0x08931A7Cu, func_08931A7C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08931A7Cu, func_08931A7C, Word, (Game &game, Ptr<Object_08931A7C> object)) {
     return query_pair(game, object, false);
 }
 
 // The byte at +0x14 of the record found for the code of `object`, or -1.
-GT_FUNCTION(0x089321E8u, func_089321E8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089321E8u, func_089321E8, Word, (Game &game, Ptr<Object_08931A7C> object)) {
     return query_pair(game, object, true);
 }
 
 // Clears the entry table at `table`.
-GT_FUNCTION(0x08AB7924u, func_08AB7924, Word, (Game &game, u32 table)) {
+GT_FUNCTION(0x08AB7924u, func_08AB7924, Word, (Game &game, Ptr<Object_08AB7924> table)) {
     return clear_entries(game, table);
 }
 
 // Clears the entry table at `table`.
-GT_FUNCTION(0x08AB7D88u, func_08AB7D88, Word, (Game &game, u32 table)) {
+GT_FUNCTION(0x08AB7D88u, func_08AB7D88, Word, (Game &game, Ptr<Object_08AB7924> table)) {
     return clear_entries(game, table);
 }
 
 // Clears the entry table at `table`.
-GT_FUNCTION(0x08AB7DECu, func_08AB7DEC, Word, (Game &game, u32 table)) {
+GT_FUNCTION(0x08AB7DECu, func_08AB7DEC, Word, (Game &game, Ptr<Object_08AB7924> table)) {
     return clear_entries(game, table);
 }
 

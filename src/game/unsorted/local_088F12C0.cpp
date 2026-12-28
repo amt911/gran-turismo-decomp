@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0893.hpp"
@@ -26,14 +27,14 @@ u32 record_query(Game &game, u32 self, u32 key_a, u32 key_b, u32 half_offset) {
 } // namespace
 
 // Calls func_088F1288(object) and returns 0.
-GT_FUNCTION(0x088F12C0u, func_088F12C0, Word, (Game &game, u32 object, u32, u32, u32, u32)) {
+GT_FUNCTION(0x088F12C0u, func_088F12C0, Word, (Game &game, u32 object, Ptr<Object_088F024C_1>, Ptr<Object_088F024C_1>, Ptr<Object_088F024C_1>, Ptr<Object_088F024C_1>)) {
     Frame frame(game, 0x10u);
     func_088F1288(game, object);
     return 0u;
 }
 
 // (a0 = this, a1 = source): 0x08927A0C(source, this) copies the source in, then 0x08B507B8(this) finishes.
-GT_FUNCTION(0x08927A88u, func_08927A88, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08927A88u, func_08927A88, Void, (Game &game, Ptr<Object_0886CBE8_1> self, Ptr<Object_0891FC34_3> source)) {
     Frame frame(game, 0x10u);
     func_08927A0C(game, source, self);
     func_08B507B8(game, self);

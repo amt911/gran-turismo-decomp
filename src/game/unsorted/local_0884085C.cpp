@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0892.hpp"
@@ -43,7 +44,7 @@ u32 checked_object(Game &game, u32 holder) {
 
 // Nothing when count < 2. The name is the string of args[0], the value is read from args[1] (as 64 bits when it is of one of two
 // kinds); a new value object made from the lookup goes to target.
-GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target, u32 count, u32 args)) {
+GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target, u32 count, Ptr<Object_0884085C_2> args)) {
     if (static_cast<s32>(count) < 2) return;
     Frame frame(game, 0x30u);
     const u32 text = frame.at(8u);
@@ -55,8 +56,8 @@ GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target
         object = checked_object(game, args + 4u);
         wide = gt_game_isInstanceOf(game, object, func_08A82A5C(game)) != 0u;
     }
-    object = word(game, args + 4u);
-    const u32 characters = word(game, text);
+    object = args->f4;
+    const Ptr<u8> characters = word(game, text);
     if (object == 0u) gt_core_null_object_check(game);
     u32 value;
     if (wide) {
@@ -80,7 +81,7 @@ GT_FUNCTION(0x08849B8Cu, func_08849B8C, Void, (Game &game, u32 target, u32 sourc
     func_08847008(game, slot, source);
     const u32 value = word(game, slot);
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 object = func_08846E50(game, value);
+    const Ptr<Object_08861CB0_1> object = func_08846E50(game, value);
     gt_core_holder_destroy(game, slot);
     if (!set) {
         const u64 number = func_088D5E80(game, object);

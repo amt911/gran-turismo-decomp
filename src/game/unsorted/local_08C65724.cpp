@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
@@ -245,8 +246,8 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
 } // namespace
 
 // Formats the source value into the output object with the fixed formatter and returns the source word and flag.
-GT_FUNCTION(0x08C65724u, func_08C65724, DoubleWord, (Game &game, u32, u32 source, u32 out, u32 separator,
-                                                      u32 cursor_source)) {
+GT_FUNCTION(0x08C65724u, func_08C65724, DoubleWord, (Game &game, Ptr<Object_08C593D8>, Ptr<Object_08C65724_1> source, Ptr<Object_08C6500C_2> out, u32 separator,
+                                                      Ptr<Object_08C6500C_4> cursor_source)) {
     return format_value(game, source, out, separator, cursor_source);
 }
 

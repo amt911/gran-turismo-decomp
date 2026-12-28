@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BC.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -55,28 +56,28 @@ void release_text(Game &game, u32 slot, u32 empty, void (*destroy)(Game &, u32))
 
 // Reads one value of `type` from the little-endian byte stream *stream (advancing it) into `value`, a {type token, object} pair.
 // Types 0x10000 + n are records of `types` (their fields read one by one); below 16 they are scalars, strings and objects.
-GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, u32 types, u32 stream, u32 value, u32 type)) {
+GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> types, Ptr<Object_08BC65F4_1> stream, Ptr<Object_08BC65F4_2> value, u32 type)) {
     Frame frame(game, 0x80u);
     if (signed_of(type) > 0xFFFF) {
-        const u32 record = type_record(game, types, type - 0x10000u);
+        const Ptr<Object_08BC65F4_record> record = type_record(game, types, type - 0x10000u);
         if (record == 0u) return;
-        const u32 fields = record + 4u;
+        const Ptr<Object_08BC65F4_fields> fields = address_of(record->f4);
         const u32 slot = frame.at(0x3Cu);
-        for (u32 field = word(game, fields); field != word(game, fields + 4u); field += 0x10u) {
-            if (word(game, field + 4u) != 2u) {
-                func_08B19590(game, slot, value, word(game, field), 0u);
-                func_08BC65F4(game, types, stream, slot, word(game, field + 4u));
+        for (Ptr<Object_08BC65F4_field> field = fields->f0; field != fields->f4; ++field) {
+            if (field->f4 != 2u) {
+                func_08B19590(game, slot, value, field->f0, 0u);
+                func_08BC65F4(game, types, stream, slot, field->f4);
                 func_08B18A98(game, slot);
                 continue;
             }
-            u32 items = word(game, field + 0xCu);
+            u32 items = field->fC;
             if (items == 0u) {
                 items = static_cast<u32>(read_bytes(game, stream, 4u));
-                if (word(game, value) != 0u) func_08B19390(game, value, word(game, field), items);
+                if (value->f0 != 0u) func_08B19390(game, pointer_cast<Object_08B18BCC>(value), field->f0, items);
             }
             for (u32 item = 0u; signed_of(items) > 0 && item != items; ++item) {
-                func_08B19590(game, slot, value, word(game, field), item);
-                func_08BC65F4(game, types, stream, slot, word(game, field + 8u));
+                func_08B19590(game, slot, value, field->f0, item);
+                func_08BC65F4(game, types, stream, slot, field->f8);
                 func_08B18A98(game, slot);
             }
         }
@@ -91,15 +92,15 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, u32 types, u32 stream
         if (kind == 0u) return;
         u32 found = 0u;
         if (signed_of(kind) > 0xFFFF) {
-            const u32 record = type_record(game, types, kind - 0x10000u);
-            if (record != 0u) found = word(game, record);
+            const Ptr<Object_08BC65F4_record_v2> record = type_record(game, types, kind - 0x10000u);
+            if (record != 0u) found = record->f0;
         } else if (kind < 16u) {
             found = func_08BBC044(game, kind);
         }
         const u32 made = func_08B19030(game, found);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         u32 holder = 0u;
-        if (token == func_08BC4EB4(game)) holder = word(game, value + 4u);
+        if (token == func_08BC4EB4(game)) holder = value->f4;
         const u32 object_slot = frame.at(0x3Cu);
         if (made != 0u && holder != 0u) {
             const u32 handle = frame.at(0x30u);
@@ -122,20 +123,20 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, u32 types, u32 stream
         func_08BBD380(game, text, length, 0u, frame.at(2u));
         for (u32 index = 0u; signed_of(length) > 0 && index != length; ++index) {
             if (signed_of(word(game, word(game, text) - 4u)) >= 0) func_08BAFF30(game, text);
-            const u32 data = word(game, text);
+            const Ptr<u8> data = word(game, text);
             put8(game, data + index, static_cast<u32>(read_bytes(game, stream, 1u)));
         }
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         if (token == func_08BC4D2C(game)) {
-            const u32 object = word(game, value);
-            call_virtual(game, object, 0x20u, {object, word(game, value + 4u), text});
+            const u32 object = value->f0;
+            call_virtual(game, object, 0x20u, {object, value->f4, text});
         } else {
             const u32 wide = frame.at(0x1Cu);
             func_08C74A68(game, wide, word(game, text), frame.at(6u));
-            const u32 again = word(game, value);
+            const u32 again = value->f0;
             if (again == func_08BC4BA4(game)) {
-                const u32 object = word(game, value);
-                call_virtual(game, object, 0x20u, {object, word(game, value + 4u), wide});
+                const u32 object = value->f0;
+                call_virtual(game, object, 0x20u, {object, value->f4, wide});
             }
             release_text(game, wide, 0x08D77498u, func_08C74884);
         }
@@ -144,21 +145,21 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, u32 types, u32 stream
     }
     case 4u: {
         const u64 read = read_bytes(game, stream, 1u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put8(game, frame.at(5u), static_cast<u32>(read));
         store_scalar(game, value, token, func_08BC4A2C(game), frame.at(5u));
         return;
     }
     case 5u: {
         const u64 read = read_bytes(game, stream, 1u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put8(game, frame.at(4u), static_cast<u32>(read));
         store_scalar(game, value, token, func_08BC48B4(game), frame.at(4u));
         return;
     }
     case 6u: {
         const u64 read = read_bytes(game, stream, 1u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put8(game, frame.at(3u), static_cast<u32>(read));
         store_scalar(game, value, token, func_08BC473C(game), frame.at(3u));
         return;
@@ -170,35 +171,35 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, u32 types, u32 stream
     }
     case 8u: {
         const u64 read = read_bytes(game, stream, 2u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put16(game, frame.at(0xAu), static_cast<u32>(read));
         store_scalar(game, value, token, func_08BC45C4(game), frame.at(0xAu));
         return;
     }
     case 9u: {
         const u64 read = read_bytes(game, stream, 2u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put16(game, frame.at(8u), static_cast<u32>(read));
         store_scalar(game, value, token, func_08BC444C(game), frame.at(8u));
         return;
     }
     case 10u: {
         const u64 read = read_bytes(game, stream, 4u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put(game, frame.at(0x18u), static_cast<u32>(read));
         store_scalar(game, value, token, func_08BC42D4(game), frame.at(0x18u));
         return;
     }
     case 11u: {
         const u64 read = read_bytes(game, stream, 4u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put(game, frame.at(0x14u), static_cast<u32>(read));
         store_scalar(game, value, token, static_cast<u32>(func_08B9E8D4(game)), frame.at(0x14u));
         return;
     }
     case 12u: {
         const u64 read = read_bytes(game, stream, 4u);
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put(game, frame.at(0x10u), static_cast<u32>(read));
         store_scalar(game, value, token, static_cast<u32>(func_08B9DDB0(game)), frame.at(0x10u));
         return;
@@ -206,10 +207,10 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, u32 types, u32 stream
     case 13u:
     case 14u: {
         const u64 wide = read_bytes(game, stream, 8u);
-        const u32 at = type == 13u ? frame.at(0x28u) : frame.at(0x20u);
-        const u32 token = word(game, value);
-        put(game, at, static_cast<u32>(wide));
-        put(game, at + 4u, static_cast<u32>(wide >> 32));
+        const Ptr<Object_08BC65F4_at_> at = type == 13u ? frame.at(0x28u) : frame.at(0x20u);
+        const u32 token = value->f0;
+        at->f0 = static_cast<u32>(wide);
+        at->f4 = static_cast<u32>(wide >> 32);
         const u32 expected = type == 13u ? func_08BC415C(game) : func_08BC3FE4(game);
         store_scalar(game, value, token, expected, at);
         return;
@@ -217,7 +218,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, u32 types, u32 stream
     default: {  // 15
         const u64 wide = read_bytes(game, stream, 8u);
         const float converted = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
-        const u32 token = word(game, value);
+        const u32 token = value->f0;
         put_float(game, frame.at(0xCu), converted);
         store_scalar(game, value, token, static_cast<u32>(func_08B9DDB0(game)), frame.at(0xCu));
         return;

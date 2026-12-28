@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
@@ -111,60 +114,60 @@ void add_reference(Runtime &rt, u32 block) {
 
 } // namespace
 
-GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, Ptr<Object_08AC7E5C> self)) {
     Frame frame(game, 0x60u);
     const u32 source = self + 0x34u;
     const u32 buffer = self + 0x640u;
-    const u32 mutex = self + 8u;
+    const Ptr<Object_08ACD404_1> mutex = address_of(self->f8);
     const u32 file = self + 0x438u;
-    const u32 decoder = self + 0x5BCu;
+    const Ptr<Object_08AC6FE0> decoder = address_of(self->f5BC);
     for (;;) {
         const u32 opened = func_08B0C99C(game, file, source, 0u, 0u);
         if (static_cast<s32>(opened) < 0) break;
         put(game, frame.at(0x14u), buffer);
         put(game, frame.at(0x18u), 0x20000u);  // the read size; the asm sets it in the delay slot of the test of `opened`
         u32 position = func_08B0C650(game, file, frame.at(0x14u));
-        if (static_cast<s32>(position) < 0) put8(game, self + 0x566u, 0u);
+        if (static_cast<s32>(position) < 0) self->f566 = 0u;
         u32 blocks = 0u;
-        if (u8_at(game, self + 0x566u) != 0u) {
+        if (self->f566 != 0u) {
             if (func_08AC6FE0(game, decoder, buffer, 0x20000u) != 0u) {
-                blocks = word(game, decoder + 0x30u);
-                const u32 a = word(game, decoder + 0x3Cu);
-                const u32 b = word(game, decoder + 0x40u);
-                const u32 c = word(game, decoder + 0x44u);
-                put(game, self + 0x5ACu, a);
-                put(game, self + 0x5B0u, b);
-                put(game, self + 0x5B4u, c);
-                put(game, self + 0x5A8u, 0u);
-                put(game, self + 0x5B8u, 0u);
+                blocks = decoder->f30;
+                const u32 a = decoder->f3C;
+                const u32 b = decoder->f40;
+                const u32 c = decoder->f44;
+                self->f5AC = a;
+                self->f5B0 = b;
+                self->f5B4 = c;
+                self->f5A8 = 0u;
+                self->f5B8 = 0u;
             } else {
-                put8(game, self + 0x566u, 0u);
+                self->f566 = 0u;
             }
         }
-        if (static_cast<s32>(word(game, self + 0x598u)) < 0 && u8_at(game, self + 0x566u) != 0u) {
+        if (static_cast<s32>(self->f598) < 0 && self->f566 != 0u) {
             func_08B34888(game, mutex);
-            put(game, self + 0x5A0u, blocks << 11);
+            self->f5A0 = blocks << 11;
             const u32 handle = func_08AF0508(game, 0xFFFFFFFFu, blocks, self + 0x26680u, blocks << 11);
-            put(game, self + 0x598u, handle);
-            put8(game, self + 0x568u, 1u);
+            self->f598 = handle;
+            self->f568 = 1u;
             const u32 thread = start_thread(game, frame.at(0x24u), 0x08AC7E54u, self);
-            put(game, self + 0x574u, thread);
+            self->f574 = thread;
             func_08B34B24(game, mutex);
         }
         u32 finished = 0u;
-        if (u8_at(game, self + 0x566u) != 0u) {
-            put8(game, self + 0x567u, 1u);
+        if (self->f566 != 0u) {
+            self->f567 = 1u;
             const u32 thread = start_thread(game, frame.at(0x1Cu), 0x08AC7D2Cu, self);
-            put(game, self + 0x570u, thread);
+            self->f570 = thread;
         }
-        while (u8_at(game, self + 0x566u) != 0u && finished == 0u) {
+        while (self->f566 != 0u && finished == 0u) {
             finished = func_08AC7508(game, decoder);
             if (func_08AC7488(game, decoder) == 0u) {
                 func_08B2E2B8(game, 0x4E20u);
                 continue;
             }
             if (func_08AC7384(game, decoder, frame.at(0u), frame.at(4u), frame.at(8u)) == 0u) {
-                put8(game, self + 0x566u, 0u);
+                self->f566 = 0u;
                 break;
             }
             u32 length = word(game, frame.at(4u));
@@ -172,8 +175,8 @@ GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, u32 self)) {
             const u32 offset = word(game, frame.at(8u));
             if (position != offset) {
                 const u64 seek = func_08B0C5C0(game, file, 0u, offset, 0u);
-                if (static_cast<s32>(static_cast<u32>(seek >> 32)) < 0) put8(game, self + 0x566u, 0u);
-                if (u8_at(game, self + 0x566u) == 0u) break;
+                if (static_cast<s32>(static_cast<u32>(seek >> 32)) < 0) self->f566 = 0u;
+                if (self->f566 == 0u) break;
                 length = word(game, frame.at(4u));
                 position = offset;
             }
@@ -181,82 +184,82 @@ GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, u32 self)) {
             put(game, frame.at(0x10u), length);
             const u32 read = func_08B0C650(game, file, frame.at(0xCu));
             position += read;
-            if (read != word(game, frame.at(4u))) put8(game, self + 0x566u, 0u);
-            if (u8_at(game, self + 0x566u) == 0u) break;
-            if (func_08AC7428(game, decoder, read) == 0u) put8(game, self + 0x566u, 0u);
-            if (u8_at(game, self + 0x566u) == 0u) break;
+            if (read != word(game, frame.at(4u))) self->f566 = 0u;
+            if (self->f566 == 0u) break;
+            if (func_08AC7428(game, decoder, read) == 0u) self->f566 = 0u;
+            if (self->f566 == 0u) break;
         }
-        const u32 reader = word(game, self + 0x570u);
-        put8(game, self + 0x567u, 0u);
+        const u32 reader = self->f570;
+        self->f567 = 0u;
         if (reader != 0u) {
             func_08AC69C0(game, reader);
-            put(game, self + 0x570u, 0u);
+            self->f570 = 0u;
         }
         func_08AC7140(game, decoder);
         func_08B0C778(game, file);
         func_08B34888(game, mutex);
         u32 again = 0u;
-        if (u8_at(game, self + 0x566u) != 0u) again = u8_at(game, self + 0x564u);
+        if (self->f566 != 0u) again = self->f564;
         func_08B34B24(game, mutex);
         if (again == 0u) break;
     }
     func_08AC7E5C(game, self);
     func_08B34888(game, mutex);
-    const u32 player_thread = word(game, self + 0x574u);
-    put8(game, self + 0x568u, 0u);
-    put(game, self + 0x574u, 0u);
+    const u32 player_thread = self->f574;
+    self->f568 = 0u;
+    self->f574 = 0u;
     func_08B34B24(game, mutex);
     if (player_thread != 0u) (void)func_08AC69C0(game, player_thread);
-    func_08AF07C8(game, word(game, self + 0x598u), 1u);
-    put8(game, self + 0x569u, 1u);
+    func_08AF07C8(game, self->f598, 1u);
+    self->f569 = 1u;
     return 1u;
 }
 
-GT_FUNCTION(0x08B3EE94u, func_08B3EE94, Void, (Game &game, u32 table, u32 item)) {
+GT_FUNCTION(0x08B3EE94u, func_08B3EE94, Void, (Game &game, Ptr<Object_08B3EBF4> table, Ptr<u16> item)) {
     Frame frame(game, 0x10u);
-    const u32 pool = word(game, table + 0x2Cu);
-    const u32 key = u16_at(game, item);
-    const u32 node = new_node(game, pool, item);
+    const u32 pool = table->f2C;
+    const u32 key = *item;
+    const Ptr<Object_08B3EE94_node> node = new_node(game, pool, item);
     (void)(insert_node(game, table, 4u, key, node).v0);
 }
 
-GT_FUNCTION(0x08BE476Cu, func_08BE476C, Void, (Game &game, u32 out, u32 pair_value, u32 size, u32 alignment)) {
+GT_FUNCTION(0x08BE476Cu, func_08BE476C, Void, (Game &game, Ptr<Object_08BE476C> out, Ptr<Object_08BE476C_1> pair_value, u32 size, u32 alignment)) {
     constexpr u32 kBlockVtable = 0x08CC2F90u;
     constexpr u32 kObjectHolderVtable = 0x08CC6928u;
     Frame frame(game, 0x30u);
-    u32 owner = word(game, pair_value);
+    Ptr<Object_08BE476C_owner> owner = pair_value->f0;
     if (owner == 0u) {
         put(game, frame.at(8u), 0u);
         put(game, frame.at(0xCu), 0u);
     } else {
-        const u32 owner_mutex = owner + 0x6Cu;
+        const Ptr<Object_08ACD404_1> owner_mutex = address_of(owner->f6C);
         func_08B34888(game, owner_mutex);
-        const u32 memory = func_08B2CB18(game, owner + 8u, size, alignment);
+        const u32 memory = func_08B2CB18(game, address_of(owner->f8), size, alignment);
         func_08B34B24(game, owner_mutex);
-        const u32 counted = word(game, pair_value + 4u);
-        const u32 pool_owner = word(game, pair_value);
+        const Ptr<Object_08BE476C_counted> counted = pair_value->f4;
+        const Ptr<Object_08BE476C_owner> pool_owner = pair_value->f0;
         if (counted != 0u) add_reference(game, counted);
         put(game, frame.at(8u), memory);
         if (counted != 0u) {
             add_reference(game, counted);
             add_reference(game, counted);
         }
-        const u32 block = static_cast<u32>(func_08B62344(game, 0x18u));
-        put(game, block + 4u, 1u);
-        put(game, block, kBlockVtable);
-        put(game, block + 8u, 1u);
-        put(game, block + 0xCu, memory);
-        put(game, block + 0x10u, pool_owner);
-        put(game, block + 0x14u, counted);
+        const Ptr<Object_08BE476C_block> block = static_cast<u32>(func_08B62344(game, 0x18u));
+        block->f4 = 1u;
+        block->f0 = kBlockVtable;
+        block->f8 = 1u;
+        block->fC = memory;
+        block->f10 = pool_owner;
+        block->f14 = counted;
         if (counted != 0u) add_reference(game, counted);
         put(game, frame.at(0xCu), block);
         if (counted != 0u) release(game, counted);
         if (word(game, frame.at(0xCu)) == 0u) {
-            const u32 mutex = pool_owner + 0x6Cu;
-            const u32 pool = pool_owner + 8u;
+            const Ptr<Object_08ACD404_1> mutex = address_of(pool_owner->f6C);
+            const Ptr<Object_08B2C2E0> pool = address_of(pool_owner->f8);
             func_08B34888(game, mutex);
             func_08B2CE7C(game, pool, memory);
-            if (func_08B2D1A8(game, pool) == word(game, pool_owner + 0x68u)) {
+            if (func_08B2D1A8(game, pool) == pool_owner->f68) {
                 func_08B34CA0(game, mutex);
             }
             func_08B34B24(game, mutex);
@@ -266,27 +269,27 @@ GT_FUNCTION(0x08BE476Cu, func_08BE476C, Void, (Game &game, u32 out, u32 pair_val
         if (counted != 0u) release(game, counted);
     }
     func_08BE43B0(game, frame.at(0u), frame.at(8u));
-    const u32 object = static_cast<u32>(func_08B62344(game, 0xA0u));
+    const Ptr<Object_08BE45C4> object = static_cast<u32>(func_08B62344(game, 0xA0u));
     func_08BE45C4(game, object, frame.at(0u), size);
-    put(game, out, object);
-    const u32 holder = static_cast<u32>(func_08B62344(game, 0x10u));
-    put(game, holder + 4u, 1u);
-    put(game, holder, kObjectHolderVtable);
-    put(game, holder + 8u, 1u);
-    put(game, holder + 0xCu, object);
-    put(game, out + 4u, holder);
+    out->f0 = object;
+    const Ptr<Object_08BE476C_holder> holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder->f4 = 1u;
+    holder->f0 = kObjectHolderVtable;
+    holder->f8 = 1u;
+    holder->fC = object;
+    out->f4 = holder;
     if (holder == 0u && object != 0u) {
         func_08BE427C(game, object + 0x98u);
         func_08B28BE0(game);
-        func_08B2C3BC(game, object + 8u);
-        const u32 counted = word(game, object + 4u);
+        func_08B2C3BC(game, address_of(object->f8));
+        const Ptr<Object_08BE476C_counted> counted = object->f4;
         if (counted != 0u) release(game, counted);
         func_08B64654(game, object);
     }
     func_08B8E380(game, out + 4u, object, object);
-    const u32 first = word(game, frame.at(4u));
+    const Ptr<Object_08BE476C_counted> first = word(game, frame.at(4u));
     if (first != 0u) release(game, first);
-    const u32 second = word(game, frame.at(0xCu));
+    const Ptr<Object_08BE476C_counted> second = word(game, frame.at(0xCu));
     if (second != 0u) release(game, second);
 }
 

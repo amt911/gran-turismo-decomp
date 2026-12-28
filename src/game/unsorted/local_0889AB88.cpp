@@ -1,5 +1,5 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088B.hpp"
@@ -526,23 +526,23 @@ void run_object_with_strings(Game &game, u32 self, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x0889AB88u, func_0889AB88, Void, (Game &game, u32 object, u32 index, u32 table)) {
+GT_FUNCTION(0x0889AB88u, func_0889AB88, Void, (Game &game, Ptr<Object_08899D84> object, u32 index, u32 table)) {
     aim_through_virtuals(game, object, index, table);
 }
 
-GT_FUNCTION(0x0889B1FCu, func_0889B1FC, Void, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x0889B1FCu, func_0889B1FC, Void, (Game &game, Ptr<Object_0889B1FC> self, Ptr<Object_08899D84> argument_value)) {
     emit_record_groups(game, self, argument_value);
 }
 
-GT_FUNCTION(0x088AA504u, func_088AA504, Void, (Game &game, u32 self, u32 flag)) {
+GT_FUNCTION(0x088AA504u, func_088AA504, Void, (Game &game, Ptr<Object_08899D84> self, Ptr<Car> flag)) {
     reset_entry_tables(game, self, flag);
 }
 
-GT_FUNCTION(0x088B723Cu, func_088B723C, Word, (Game &game, u32 self, float value)) {
+GT_FUNCTION(0x088B723Cu, func_088B723C, Word, (Game &game, Ptr<Object_088B723C> self, float value)) {
     return push_value_into_heap(game, self, value);
 }
 
-GT_FUNCTION(0x088BB780u, func_088BB780, Float, (Game &game, u32 curve, float x)) {
+GT_FUNCTION(0x088BB780u, func_088BB780, Float, (Game &game, Ptr<Object_088BB664_1> curve, float x)) {
     return ramp_between_values(game, curve, x);
 }
 
@@ -550,7 +550,7 @@ GT_FUNCTION(0x0893CA3Cu, func_0893CA3C, Void, (Game &game, Ptr<Car> object)) {
     update_slot_records(game, object);
 }
 
-GT_FUNCTION(0x089A7C80u, func_089A7C80, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x089A7C80u, func_089A7C80, Void, (Game &game, Ptr<Object_089A6C20> self, Ptr<Object_08809BB0_1> value)) {
     run_object_with_strings(game, self, value);
 }
 
@@ -558,15 +558,15 @@ GT_FUNCTION(0x089C5E4Cu, func_089C5E4C, Void, (Game &game, u32 self)) {
     rebuild_name_members(game, self);
 }
 
-GT_FUNCTION(0x089CE23Cu, func_089CE23C, Word, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x089CE23Cu, func_089CE23C, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
     return apply_record_to_target(game, self, key);
 }
 
-GT_FUNCTION(0x08A04570u, func_08A04570, Word, (Game &game, u32 destination, u32 a1, u32 mode, u32 indirect)) {
+GT_FUNCTION(0x08A04570u, func_08A04570, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08A04570_3> indirect)) {
     return convert_with_handle(game, destination, a1, mode, indirect);
 }
 
-GT_FUNCTION(0x08B5358Cu, func_08B5358C, Word, (Game &game, u32 a0, u32, u32, u32, float)) {
+GT_FUNCTION(0x08B5358Cu, func_08B5358C, Word, (Game &game, Ptr<Object_08B53258> a0, u32, u32, u32, float)) {
     write_record_state(game, a0);
     return func_08B57138(game, 0xFFFFu);
 }

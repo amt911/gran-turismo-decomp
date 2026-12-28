@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
@@ -20,7 +24,7 @@ u32 node_of(Game &game, u32 slot) {
 
 } // namespace
 
-GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, u32 self, u32 key, u32 value, u32 holder)) {
+GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key, Ptr<Object_08809BB0_1> value, Ptr<Object_08808608> holder)) {
     constexpr u32 kMutex = 0x08CF5134u;
     Frame frame(game, 0x30u);
     const u32 result = frame.at(0u);
@@ -30,15 +34,15 @@ GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, u32 self, u32 key, u3
         return;
     }
     gt_libc_page_heap_heap_lock(game, kMutex);
-    const u32 found = func_089CE1F4(game, self, key);
-    if (word(game, holder) == word(game, found + 0xCu)) {
+    const Ptr<Object_089CF330_found> found = func_089CE1F4(game, self, key);
+    if (holder->f0[0u] == found->fC) {
         gt_libc_page_heap_heap_unlock(game, kMutex);
         return;
     }
     gt_libc_page_heap_heap_unlock(game, kMutex);
-    if (word(game, holder) != 0u) {
+    if (holder->f0[0u] != 0u) {
         func_08969178(game, temporary, holder);
-        u32 node = node_of(game, temporary);
+        Ptr<Object_08808D54> node = node_of(game, temporary);
         func_089BA6CC(game, node, self + 0xE8u);
         node = node_of(game, temporary);
         const u32 first = func_089CF134(game, self, key);
@@ -47,7 +51,7 @@ GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, u32 self, u32 key, u3
         const u32 second = func_089CF084(game, self, key);
         func_08968850(game, node, second);
         node = node_of(game, temporary);
-        put(game, node + 0x60u, word(game, node + 0x60u) | 8u);
+        node->f58.f8 |= 8u;
         if (value != 0u) {
             node = node_of(game, temporary);
             func_089BAA60(game, node, value);
@@ -57,12 +61,12 @@ GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, u32 self, u32 key, u3
 
     func_08969188(game, result, 0x08CF6ED8u);
     gt_libc_page_heap_heap_lock(game, kMutex);
-    const u32 element = func_089CE1F4(game, self, key) + 0xCu;
-    if (result != element) gt_core_holder_reset(game, result, word(game, element));
-    if (holder != element) gt_core_holder_reset(game, element, word(game, holder));
-    if (key == word(game, self + 0x198u)) put(game, self + 0x1C0u, 1u);
+    const Ptr<Object_089CF330_element> element = address_of(Ptr<Object_089CF330_given>(func_089CE1F4(game, self, key))->fC);
+    if (result != element) gt_core_holder_reset(game, result, element->f0);
+    if (holder != element) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(element), holder->f0[0u]);
+    if (key == self->fF0.fA8) self->fF0.fCC.f4 = 1u;
     gt_libc_page_heap_heap_unlock(game, kMutex);
-    u32 node = word(game, result);
+    Ptr<Object_08808D54> node = word(game, result);
     if (node != 0u) {
         if (value != 0u) {
             func_089BA4D8(game, node, value);

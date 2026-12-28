@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
@@ -46,7 +48,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // record's four floats like the single vector above. The record loop's temporary is destroyed after each record. Then
 // func_089FA398(self, frame + 0x60), func_08BE5888(area begin, area end, frame + 0), and the area freed
 // (func_08B35254) when non-zero.
-GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, Ptr<Object_089F9D80> self, Ptr<Object_089FA424_1> holder)) {
     Frame frame(game, 0xC0u);
     const auto check = [&](u32 object) {
         if (object == 0u) gt_core_null_object_check(game);
@@ -58,11 +60,11 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, u32 self, u32 holder)
         return psp_div(scaled, 255.0f);
     };
     // The element of the source at `index`, through the temporary at `slot`: slot 0x84, its word checked.
-    const auto element_at = [&](u32 slot, u32 index) {
-        const u32 source = word(game, holder);
+    const auto element_at = [&](Ptr<Object_089FA424_slot_element_at_> slot, u32 index) {
+        const u32 source = holder->f0;
         check(source);
         call_virtual(game, source, 0x84u, {slot, source, index});
-        const u32 element = word(game, slot);
+        const u32 element = slot->f0;
         check(element);
         return element;
     };
@@ -86,7 +88,7 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, u32 self, u32 holder)
     put(game, frame.at(0x60u), 0u);
     put(game, frame.at(0x64u), 0u);
     put(game, frame.at(0x68u), 0u);
-    const u32 area = static_cast<u32>(gt_libc_memalign(game, 0x10u, 0x80u));
+    const Ptr<Object_08BE6028> area = static_cast<u32>(gt_libc_memalign(game, 0x10u, 0x80u));
     put(game, frame.at(0x68u), area + 0x80u);
     put(game, frame.at(0x60u), area);
     put(game, frame.at(0x64u), area);
@@ -103,7 +105,7 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, u32 self, u32 holder)
         const u32 kind = call_virtual(game, element, 0x7Cu, {element}).v0;
         if (kind == 1u) {
             const u32 reloaded = word(game, frame.at(0x18u));  // s0, read again after the 0x7C answer
-            const u32 record = word(game, frame.at(0x60u)) + offset;
+            const Ptr<Object_089FA424_record> record = word(game, frame.at(0x60u)) + offset;
             check(reloaded);
             call_virtual(game, reloaded, 0x84u, {frame.at(8u), reloaded, 0u});
             const u32 text = word(game, frame.at(8u));
@@ -112,7 +114,7 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, u32 self, u32 holder)
             func_08A0B0CC(game, frame.at(0x40u), frame.at(0xCu));
             if (record != frame.at(0x40u)) {
                 func_089641C4(game, record, frame.at(0x40u));
-                put(game, record + 0x10u, word(game, frame.at(0x50u)));
+                record->f10 = word(game, frame.at(0x50u));
             }
             release_string(game, frame.at(0xCu), 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
             gt_core_holder_destroy(game, frame.at(8u));
@@ -122,13 +124,13 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, u32 self, u32 holder)
             check(again);
             if (call_virtual(game, again, 0x7Cu, {again}).v0 == 4u) {
                 for (u32 i = 0; i != 4u; ++i) {
-                    const u32 destination = word(game, frame.at(0x60u)) + offset + i * 4u;
+                    const Ptr<float> destination = word(game, frame.at(0x60u)) + offset + i * 4u;
                     const u32 owner = word(game, frame.at(0x18u));
                     check(owner);
                     call_virtual(game, owner, 0x84u, {frame.at(4u), owner, i});
                     const u32 value = word(game, frame.at(4u));
                     check(value);
-                    put_float(game, destination, factor_of(value));
+                    *destination = factor_of(value);
                     gt_core_holder_destroy(game, frame.at(4u));
                 }
             }

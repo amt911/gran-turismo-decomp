@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -13,10 +14,10 @@ namespace gt::game {
 using namespace structured;
 
 // Registers the script methods and properties of another object class; self is the object.
-GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     const u32 name_string = frame.at(4u);
-    const u32 base_setup = word(game, word(game, self) + 0x108u);
+    const u32 base_setup = self->f0->f108;
     func_08B85EB8(game, name_string, 0x08C9B7B8u, frame.at(1u));
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);
@@ -24,9 +25,9 @@ GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, u32 self)) {
     if (rep != 0x08D74FD0u) {
         if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
     }
-    const u32 held = func_08A76A94(game);
+    const Ptr<Object_08808D54> held = func_08A76A94(game);
     if (held != 0u) gt_core_object_retain_weak(game, held);
-    const u32 previous = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
     func_08B8850C(game, self, 0x08CF6F14u, 0x08835DDCu);
@@ -55,10 +56,10 @@ GT_FUNCTION(0x08836544u, func_08836544, Word, (Game &game, u32 self)) {
 }
 
 // Registers the script methods and properties of one object class after building its base name; self is the object.
-GT_FUNCTION(0x08A22E38u, func_08A22E38, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A22E38u, func_08A22E38, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     const u32 name_string = frame.at(4u);
-    const u32 base_setup = word(game, word(game, self) + 0x108u);
+    const u32 base_setup = self->f0->f108;
     func_08B85EB8(game, name_string, 0x08CAAA84u, frame.at(1u));
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);
@@ -66,9 +67,9 @@ GT_FUNCTION(0x08A22E38u, func_08A22E38, Word, (Game &game, u32 self)) {
     if (rep != 0x08D74FD0u) {
         if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
     }
-    const u32 held = func_08A76A94(game);
+    const Ptr<Object_08808D54> held = func_08A76A94(game);
     if (held != 0u) gt_core_object_retain_weak(game, held);
-    const u32 previous = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
     func_08B8850C(game, self, 0x08CF6F14u, 0x08A2240Cu);

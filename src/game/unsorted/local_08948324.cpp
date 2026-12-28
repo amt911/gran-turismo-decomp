@@ -1,5 +1,7 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/game/typed.hpp"
@@ -107,11 +109,11 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     const float dead_zone = std::bit_cast<float>(0x3E8E38E4u);
     bool inside[2] = {false, false};
     for (u32 i = 0u; i < 2u; ++i) {
-        const Ptr<Wheel> side_state = func_08955300(game, object, i);
+        const Ptr<Object_08948324_side_state> side_state = func_08955300(game, object, i);
         float sideways = side_state->f34;
         if (sideways < 0.0f) sideways = -sideways;
         inside[i] = sideways < dead_zone;  // a NaN is not inside
-        const Ptr<Wheel> same = func_08955300(game, object, i);
+        const Ptr<Object_08948324_same> same = func_08955300(game, object, i);
         const float limit = float_at(game, 0x08CF2EECu);
         float slip = same->f98;
         if (slip < 0.0f) slip = -slip;
@@ -143,7 +145,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
         // 0x089486C8: the lower clamp is -bound, the upper one bound (`f23` = bound).
         for (u32 i = 0u; i < 2u; ++i) {
             if (!inside[i]) {
-                const Ptr<Wheel> side_state = func_08955300(game, object, i);
+                const Ptr<Object_08948324_side_state_v2> side_state = func_08955300(game, object, i);
                 const float ratio = side_state->f34;
                 const float factor = hot::psp_mul(distance, float_at(game, 0x08CF2EA8u)) / ratio;
                 float scaled = hot::psp_mul(sides.value[i], factor);
@@ -176,10 +178,10 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
             sides.value[0] = -sides.value[0];
             sides.value[1] = -sides.value[1];
         }
-        const Ptr<Wheel> first = func_08955300(game, object, 0u);
+        const Ptr<Object_08948324_first> first = func_08955300(game, object, 0u);
         const float first_sum = first->f9C + sides.value[0];
         first->f9C = first_sum;  // before the second call
-        const Ptr<Wheel> second = func_08955300(game, object, 1u);
+        const Ptr<Object_08948324_second> second = func_08955300(game, object, 1u);
         second->f9C += sides.value[1];
         return;  // v0 = `second`
     }
@@ -202,7 +204,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     for (u32 i = 0u; i < 2u; ++i) {
         float value = sides.value[i];
         if (!inside[i]) {
-            const Ptr<Wheel> side_state = func_08955300(game, object, i);
+            const Ptr<Object_08948324_side_state_v3> side_state = func_08955300(game, object, i);
             const float ratio = side_state->f34;
             float scaled = hot::psp_mul(value, hot::psp_mul(distance, float_at(game, 0x08CF2EA8u)) / ratio);
             if (ratio < 0.0f) scaled = -scaled;
@@ -215,7 +217,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
             }
         }
         if (static_cast<u8>(static_cast<u8>(state->f5F8)) == 0u) value = -value;
-        const Ptr<Wheel> side_state = func_08955300(game, object, i);
+        const Ptr<Object_08948324_side_state_v4> side_state = func_08955300(game, object, i);
         side_state->f9C = value + side_state->f9C;
     }
 }

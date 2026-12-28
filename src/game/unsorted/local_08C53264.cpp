@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
@@ -45,12 +46,12 @@ float fmul_o(float a, float b) {
 // solves the system on a frame copy — pivots by swapping the matrix's columns and the vector's entries (the pivot is the
 // largest magnitude found in the step's column), eliminates below it with 0x08B4D650, then substitutes back into the
 // answer. v0 = 1 when it solved, 0 when a pivot was exactly zero.
-GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, u32 matrix, u32 answer, u32 rhs)) {
+GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, Ptr<float> matrix, u32 answer, Ptr<float> rhs)) {
     Frame frame(game, 0x90u);
     const u32 copy = frame.at(0x0Cu);
     const u32 vector = frame.at(0x00u);
-    for (u32 i = 0; i < 9u; ++i) put_float(game, copy + 4u * i, float_at(game, matrix + 4u * i));
-    for (u32 i = 0; i < 3u; ++i) put_float(game, vector + 4u * i, float_at(game, rhs + 4u * i));
+    for (u32 i = 0; i < 9u; ++i) put_float(game, copy + 4u * i, matrix[i]);
+    for (u32 i = 0; i < 3u; ++i) put_float(game, vector + 4u * i, rhs[i]);
     put(game, frame.at(0x30u), answer);
     u32 t6 = 4u;
     for (u32 step = 0; step < 3u; ++step) {
@@ -80,30 +81,29 @@ GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, u32 matrix, u32 answe
                 // $a3 still holds the last column loop's `copy + 4 * step` when the original calls; the callee reads it.
                 func_08B4D650(game, copy, row, step, factor);
                 t6 = word(game, frame.at(0x40u));  // ... and reloads it in the loop's last delay slot
-                put_float(game, vector + 4u * row,
-                          fadd_o(float_at(game, vector + 4u * row), fmul_o(factor, float_at(game, vector + 4u * step))));
+                put_float(game, vector + 4u * row, fadd_o(float_at(game, vector + 4u * row), fmul_o(factor, float_at(game, vector + 4u * step))));
             }
         }
         t6 += 4u;
     }
-    const u32 answer_out = word(game, frame.at(0x30u));
+    const Ptr<float> answer_out = word(game, frame.at(0x30u));
     for (u32 i = 0; i < 3u; ++i) {
         const u32 index = 2u - i;      // t0: 2, 1, 0
         const u32 base = index + 1u;   // a3: 3, 2, 1
-        const u32 dst = answer_out + 4u * index;
+        const Ptr<float> dst = address_of(answer_out[index]);
         float value = float_at(game, vector + 4u * index);
-        put_float(game, dst, value);
+        *dst = value;
         if (base < 3u) {
-            u32 from = answer_out + 4u * base;
+            Ptr<float> from = address_of(answer_out[base]);
             u32 factor_at = frame.at(0x38u - 0x10u * i);
             for (u32 k = base; k != 3u; ++k) {
-                value = fsub_o(value, fmul_o(float_at(game, from), float_at(game, factor_at)));
-                from += 4u;
+                value = fsub_o(value, fmul_o(*from, float_at(game, factor_at)));
+                ++from;
                 factor_at += 0xCu;
-                put_float(game, dst, value);
+                *dst = value;
             }
         }
-        put_float(game, dst, value / float_at(game, frame.at(0x2Cu - 0x10u * i)));
+        *dst = value / float_at(game, frame.at(0x2Cu - 0x10u * i));
     }
     return 1u;
 }

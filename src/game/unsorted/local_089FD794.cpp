@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -20,22 +22,22 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // 0x089FD794(self): destructor of a list holder at self + 4. Stores the vtable 0x08CCFD88 at +0; from the first node
 // self->+0x10 it runs each node's virtual slot 4 (a node at +0x14 of the previous one) and steps with func_08B5F100
 // until self + 8; then func_08BF913C(self + 4, word(self + 0xC)) and a tail jump to func_08B64654(self).
-GT_FUNCTION(0x089FD794u, func_089FD794, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089FD794u, func_089FD794, Void, (Game &game, Ptr<Object_089FD794> self)) {
     {
         Frame frame(game, 0x20u);
-        put(game, self, 0x08CCFD88u);
+        self->f0 = 0x08CCFD88u;
         const u32 end = self + 8u;
-        u32 node = word(game, self + 0x10u);
+        Ptr<Object_089FD794_node> node = pointer_cast<Object_089FD794_node>(self->f4.fC);
         if (node != end) {
-            u32 extra = word(game, node + 0x14u);
+            u32 extra = node->f14;
             for (;;) {
                 if (extra != 0u) call_virtual_at(game, extra, 4u, {extra});
-                node = func_08B5F100(game, node);
+                node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
                 if (node == end) break;
-                extra = word(game, node + 0x14u);
+                extra = node->f14;
             }
         }
-        func_08BF913C(game, self + 4u, word(game, self + 0xCu));
+        func_08BF913C(game, address_of(self->f4), self->f4.f8);
     }
     func_08B64654(game, self);
 }

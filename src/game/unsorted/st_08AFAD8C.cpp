@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AFAD8C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -12,8 +14,11 @@ using namespace structured;
 
 // The body of the constructors at 0x08AFB8E4 and 0x08AFB9A4, which are the same code.
 static u32 construct_and_init_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5) {
-    const u32 first = a1, second = a2, third = a3;
-    const u32 fourth = a4, fifth = a5;
+    const u32 first = a1;
+    const u32 second = a2;
+    const u32 third = a3;
+    const u32 fourth = a4;
+    const u32 fifth = a5;
     {
         Frame frame(game, 0x20u);
         put(game, object, 0x08CD7738u);
@@ -27,7 +32,10 @@ static u32 construct_and_init_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3
 
 // The body of 0x08AFD0EC and 0x08AFD2A4, which are the same code.
 static u32 set_transform_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3, float f4, float f5) {
-    const u32 first = a1, second = a2, third = a3, fourth = a4;
+    const u32 first = a1;
+    const u32 second = a2;
+    const u32 third = a3;
+    const u32 fourth = a4;
     const float x = f0, y = f1;
     const float scale_x = f2, scale_y = f3;
     const float factor_x = f4, factor_y = f5;
@@ -53,93 +61,100 @@ static u32 set_transform_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32
 
 // Init of `object` (width, height, c, d, e): virtual +0x14, then 0x08B52B70 on object+0x2C; on success stores the size and calls
 // virtual +0x34(0, 0, width, height). Returns whether it succeeded.
-GT_FUNCTION(0x08AFAD8Cu, func_08AFAD8C, Word, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 width = a1, height = a2, field_0C = a3;
-    const u32 field_28 = a4, extra = a5;
+GT_FUNCTION(0x08AFAD8Cu, func_08AFAD8C, Word, (Game &game, Ptr<Object_08AFA5C0> object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+    const u32 width = a1;
+    const u32 height = a2;
+    const u32 field_0C = a3;
+    const u32 field_28 = a4;
+    const u32 extra = a5;
     Frame frame(game, 0x30u);
     call_virtual(game, object, 0x14u, {object, width, height, field_0C, field_28, extra});
-    put(game, object + 0x28u, signed_of(field_28) < 2 ? 0u : field_28);
-    put(game, object + 0xCu, field_0C);
+    object->f0[0u].f28 = signed_of(field_28) < 2 ? 0u : field_28;
+    object->f0[0u].fC = field_0C;
     put(game, frame.at(0u), extra);
     const u32 ok = func_08B52B70(game, object + 0x2Cu, width, height, 0u, field_0C, field_28, 0u, 0u) != 0u ? 1u : 0u;
     if (ok != 0u) {
-        put(game, object + 4u, width);
-        put(game, object + 8u, height);
+        object->f0[0u].f4 = width;
+        object->f0[0u].f8 = height;
         call_virtual(game, object, 0x34u, {object, 0u, 0u, width, height});
     }
     return ok;
 }
 
 // Constructor: base constructor 0x08AFB4E8, vtable 0x08CD78A0, clears +0xD4, then tail-calls 0x08AFAF44 with the original arguments.
-GT_FUNCTION(0x08AFB51Cu, func_08AFB51C, Word, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)) {
-    const u32 first = a1, second = a2, third = a3;
-    const u32 fourth = a4, fifth = a5, sixth = a6;
+GT_FUNCTION(0x08AFB51Cu, func_08AFB51C, Word, (Game &game, Ptr<Object_08AFA874> object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)) {
+    const u32 first = a1;
+    const u32 second = a2;
+    const u32 third = a3;
+    const u32 fourth = a4;
+    const u32 fifth = a5;
+    const u32 sixth = a6;
     {
         Frame frame(game, 0x20u);
-        func_08AFB4E8(game, object);
-        put(game, object, 0x08CD78A0u);
-        put(game, object + 0xD4u, 0u);
+        func_08AFB4E8(game, pointer_cast<Object_08AFA5C0>(object));
+        object->f0 = 0x08CD78A0u;
+        object->f2C.f20.f88 = 0u;
     }
     return func_08AFAF44(game, object, first, second, third, fourth, fifth, sixth);
 }
 
 // Constructor: vtables at +0 and +0x28, 1.0f at +0x24, clears +4..+0x20, 0x08B5284C(object+0x2C), then tail call 0x08AFACCC.
-GT_FUNCTION(0x08AFB8E4u, func_08AFB8E4, Word, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08AFB8E4u, func_08AFB8E4, Word, (Game &game, Ptr<Object_08AFA3F0> object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
     return construct_and_init_623(game, object, a1, a2, a3, a4, a5);
 }
 
 // Constructor: vtables at +0 and +0x28, 1.0f at +0x24, clears +4..+0x20, 0x08B5284C(object+0x2C), then tail call 0x08AFACCC.
-GT_FUNCTION(0x08AFB9A4u, func_08AFB9A4, Word, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08AFB9A4u, func_08AFB9A4, Word, (Game &game, Ptr<Object_08AFA3F0> object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
     return construct_and_init_623(game, object, a1, a2, a3, a4, a5);
 }
 
 // If the record holds an object, calls its virtual +0x34 with the record's integer rectangle transformed by f12..f15:
 // (x + width * f12, y + height * f13, width * f14, height * f15), truncated.
-GT_FUNCTION(0x08AFCED4u, func_08AFCED4, Void, (Game &game, u32 record, float f0, float f1, float f2, float f3)) {
-    const u32 object = word(game, record);
+GT_FUNCTION(0x08AFCED4u, func_08AFCED4, Void, (Game &game, Ptr<Object_08AFCE94> record, float f0, float f1, float f2, float f3)) {
+    const Ptr<Object_08AFCE94_1> object = record->f0;
     if (object == 0u) {
         return;
     }
-    const float width = static_cast<float>(s32_at(game, record + 0x14u));
-    const float height = static_cast<float>(s32_at(game, record + 0x18u));
-    const float left = static_cast<float>(s32_at(game, record + 0xCu));
-    const float top = static_cast<float>(s32_at(game, record + 0x10u));
+    const float width = static_cast<float>(signed_of(bits(record->f14)));
+    const float height = static_cast<float>(signed_of(bits(record->f18)));
+    const float left = static_cast<float>(signed_of(record->fC));
+    const float top = static_cast<float>(signed_of(record->f10));
     const float new_left = left + psp_mul(width, f0);
     const float new_top = top + psp_mul(height, f1);
     const float new_width = psp_mul(width, f2);
     const float new_height = psp_mul(height, f3);
-    const u32 table = word(game, object);
-    call_address(game, word(game, table + 0x34u), {object, static_cast<u32>(gt::trunc_word(new_left)), static_cast<u32>(gt::trunc_word(new_top)), static_cast<u32>(gt::trunc_word(new_width)), static_cast<u32>(gt::trunc_word(new_height))});
+    const Ptr<Object_08AFCED4_table> table = object->f0;
+    call_address(game, table->f34, {object, static_cast<u32>(gt::trunc_word(new_left)), static_cast<u32>(gt::trunc_word(new_top)), static_cast<u32>(gt::trunc_word(new_width)), static_cast<u32>(gt::trunc_word(new_height))});
 }
 
 // If the holder has an object, stores the pair at holder+4/+8 in it and calls its virtual +0x34 twice: (0, 0, pair) and then
 // (holder +0xC, +0x10, +0x14, +0x18).
-GT_FUNCTION(0x08AFCFECu, func_08AFCFEC, Word, (Game &game, u32 holder)) {
-    const u32 first_object = word(game, holder);
+GT_FUNCTION(0x08AFCFECu, func_08AFCFEC, Word, (Game &game, Ptr<Object_08AFCFEC> holder)) {
+    const Ptr<Object_08AFCFEC_first_object> first_object = holder->f0;
     if (first_object == 0u) {
         return 0u;
     }
     {
         Frame frame(game, 0x10u);
-        const u32 width = word(game, holder + 4u);
-        const u32 height = word(game, holder + 8u);
-        put(game, first_object + 4u, width);
-        put(game, first_object + 8u, height);
+        const u32 width = holder->f4;
+        const u32 height = holder->f8;
+        first_object->f4 = width;
+        first_object->f8 = height;
         call_virtual(game, first_object, 0x34u, {first_object, 0u, 0u, width, height});
     }
-    const u32 object = word(game, holder);
-    const u32 field_18 = word(game, holder + 0x18u);
-    const u32 field_0C = word(game, holder + 0xCu);
-    const u32 table = word(game, object);
-    const u32 field_10 = word(game, holder + 0x10u);
-    const u32 field_14 = word(game, holder + 0x14u);
+    const Ptr<Object_08AFCFEC_first_object> object = holder->f0;
+    const u32 field_18 = holder->f18;
+    const u32 field_0C = holder->fC;
+    const Ptr<Object_08AFCFEC_table> table = object->f0;
+    const u32 field_10 = holder->f10;
+    const u32 field_14 = holder->f14;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 0x34u), {object, field_0C, field_10, field_14, field_18}).v0;
+    return call_address(game, table->f34, {object, field_0C, field_10, field_14, field_18}).v0;
 }
 
 // (object, four blocks; f12..f17 = x, y, scale x/y, factor x/y): object[0] = not the identity; hands the blocks (or 0) to
 // 0x08AFCE94 for the four slots, then applies the offset and scales to them.
-GT_FUNCTION(0x08AFD2A4u, func_08AFD2A4, Word, (Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3, float f4, float f5)) {
+GT_FUNCTION(0x08AFD2A4u, func_08AFD2A4, Word, (Game &game, Ptr<Object_08AFD2A4> object, u32 a1, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3, float f4, float f5)) {
     return set_transform_623(game, object, a1, a2, a3, a4, f0, f1, f2, f3, f4, f5);
 }
 

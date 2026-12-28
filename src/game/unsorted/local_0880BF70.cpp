@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/089B.hpp"
@@ -46,26 +50,26 @@ u64 forward_on_record_copy(Game &game, u32 object, u32 record, u32 third, u32 mo
 } // namespace
 
 // Binds `self` to `source`: sets up the members at +0x28 and +0x30, records the source at +0x204 and resets +0x200.
-GT_FUNCTION(0x0880BF70u, func_0880BF70, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x0880BF70u, func_0880BF70, Void, (Game &game, Ptr<Object_0880B5E8> self, u32 source)) {
     {
         Frame frame(game, 0x10u);
         // A callee stores the caller's saved registers, so s0 and s1 hold what the original keeps there.
         VisibleRegisters visible(game);
         visible.set(0u, self);
         visible.set(1u, source);
-        func_08B28DCC(game, self);
-        const u32 value = func_089BD4DC(game, source);
+        func_08B28DCC(game, address_of(self->f0));
+        const Ptr<Object_0880BEB0_1> value = func_089BD4DC(game, source);
         func_0880BEC4(game, self + 0x28u, value);
         func_08869988(game, self + 0x30u);
-        put(game, self + 0x204u, source);
-        put(game, self + 0x200u, 0u);
+        self->f204 = source;
+        self->f200 = 0u;
     }
     func_08A76AA0(game, self + 0x208u);
 }
 
 // Mode switch: mode 0 calls 0x08B77D5C(0) and then tests the a1 that call leaves; mode 1 takes the object at
 // *object_pointer (reporting a null one), calls its virtual +0x3C and passes the answer to 0x08B77D5C. Otherwise gives 1.
-GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mode, u32 object_pointer)) {
+GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mode, Ptr<Object_08AA0CAC_2> object_pointer)) {
     VisibleRegisters visible(game);
     Frame frame(game, 0x10u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -75,7 +79,7 @@ GT_FUNCTION(0x08AA0CACu, adhoc_init_29CDAC_exit, Word, (Game &game, u32, u32 mod
         object_pointer = later_argument(game, 2u);
     }
     if (mode != 1u) return 1u;
-    const u32 object = word(game, object_pointer);
+    const u32 object = object_pointer->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 left = func_08B77D5C(game, answer);
@@ -96,7 +100,7 @@ GT_FUNCTION(0x08AD8464u, func_08AD8464, Word, (Game &game, u32 format)) {
 }
 
 // Hands the 16-bit value to 0x08B41E58 as signed, then tail-calls 0x08B3F4D0 on the sub-object at +0x8DC with it unsigned.
-GT_FUNCTION(0x08B41F70u, func_08B41F70, Void, (Game &game, u32 self, u32 raw_value)) {
+GT_FUNCTION(0x08B41F70u, func_08B41F70, Void, (Game &game, Ptr<Object_08B08450> self, u32 raw_value)) {
     const u32 value = raw_value & 0xFFFFu;
     {
         Frame frame(game, 0x10u);
@@ -106,18 +110,18 @@ GT_FUNCTION(0x08B41F70u, func_08B41F70, Void, (Game &game, u32 self, u32 raw_val
         visible.set(0u, self);
         func_08B41E58(game, self, static_cast<u32>(static_cast<s16>(value)));
     }
-    func_08B3F4D0(game, self + 0x8DCu, value);
+    func_08B3F4D0(game, address_of(self->f8DC), value);
 }
 
 // Stores the arguments a2 to t3 where the callee 0x08BC4D2C reads its stack arguments, calls it, and keeps its answer
 // at +0 of self, value at +4 and a zero byte at +8.
-GT_FUNCTION(0x08BC4DDCu, func_08BC4DDC, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x08BC4DDCu, func_08BC4DDC, Void, (Game &game, Ptr<Object_08BC4DDC> self, u32 value)) {
     Frame frame(game, 0x30u);
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
-    const u32 answer = func_08BC4D2C(game);
-    put(game, self, answer);
-    put(game, self + 4u, value);
-    put8(game, self + 8u, 0u);
+    const Ptr<Object_08BC415C_result> answer = func_08BC4D2C(game);
+    self->f0 = answer;
+    self->f4 = value;
+    self->f8 = 0u;
 }
 
 // Calls virtual +0x1C of the object on a copy of the record; third, the signed byte mode and two more arguments go on.

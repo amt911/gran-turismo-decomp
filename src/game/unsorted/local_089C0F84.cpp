@@ -54,12 +54,12 @@ void walk_names(Game &game, u32 tree, void (*base)(Game &, u32), u32 (*first)(Ga
 
 // Fills the tree `tree` with the named nodes of the list from func_08BFFAD0.
 GT_FUNCTION(0x089C0F84u, func_089C0F84, Void, (Game &game, u32 tree)) {
-    walk_names(game, tree, func_089E2DB0, func_08BFFAD0);
+    walk_names(game, tree, with_words<func_089E2DB0>, with_words<func_08BFFAD0>);
 }
 
 // Fills the tree `tree` with the named nodes of the list from func_08C10974.
 GT_FUNCTION(0x08A0598Cu, func_08A0598C, Void, (Game &game, u32 tree)) {
-    walk_names(game, tree, func_089D8F3C, func_08C10974);
+    walk_names(game, tree, with_words<func_089D8F3C>, with_words<func_08C10974>);
 }
 
 } // namespace gt::game

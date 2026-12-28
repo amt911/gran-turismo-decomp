@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B18534 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -34,14 +35,14 @@ using namespace st_08B18534;
 
 // Reads the console's MAC address into the 6-byte buffer `out` (a1) when `length` (a2) is at least 6: calls
 // sceWlanGetEtherAddr (0x08C7B1F0) into a stack buffer and copies the six bytes on success. Returns 1 on success, 0 otherwise.
-GT_FUNCTION(0x08B31C14u, func_08B31C14, Word, (Game &game, u32, u32 out, u32 length)) {
+GT_FUNCTION(0x08B31C14u, func_08B31C14, Word, (Game &game, Ptr<Object_08B31950>, Ptr<Object_08838DA8_1> out, u32 length)) {
     Frame frame(game, 0x20u);
     u32 result = 0u;
     if (length >= 6u) {
         if (call_address(game, 0x08C7B1F0u, {frame.at(0u)}).v0 == 0u) {
             put_unaligned(game, out, unaligned_word(game, frame.at(0u)));
-            put8(game, out + 4u, u8_at(game, frame.at(4u)));
-            put8(game, out + 5u, u8_at(game, frame.at(5u)));
+            out->f4 = u8_at(game, frame.at(4u));
+            out->f5 = u8_at(game, frame.at(5u));
             result = 1u;
         }
     }

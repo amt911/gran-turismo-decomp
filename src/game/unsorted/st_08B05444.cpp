@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B05444 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08C4.hpp"
@@ -22,25 +23,27 @@ using namespace st_08B05444;
 
 // Converts the input record at `input` (float argument f12 is the scale) into two 64-bit values, through 0x08C45EA8 and
 // the scratch record built by 0x08BBBECC, and writes them with 0x08C46508 to `out` and `out+0xC`; v0 is that last call's result.
-GT_FUNCTION(0x08B057F0u, func_08B057F0, Void, (Game &game, u32 out, u32 input, float scale)) {
+GT_FUNCTION(0x08B057F0u, func_08B057F0, Void, (Game &game, Ptr<Object_08AFEC54_1> out, Ptr<Object_08B057F0_1> input, float scale)) {
     Frame frame(game, 0x50u);
     const u32 record = frame.at(0x10u);
     const u64 first = func_08C45EA8(game, input, scale);
-    const u32 first_low = static_cast<u32>(first), first_high = static_cast<u32>(first >> 32);
+    const Ptr<Vector3> first_low = static_cast<u32>(first);
+    const u32 first_high = static_cast<u32>(first >> 32);
     put(game, frame.at(0xCu), first_high);
     put(game, frame.at(0x20u), first_low);
     put(game, frame.at(0x24u), first_high);
     put(game, frame.at(8u), first_low);
     func_08BBBECC(game, record, first_low, frame.at(0xCu));
-    func_08C46508(game, out, record);
+    func_08C46508(game, address_of(out->f0), record);
     const u64 second = func_08C45EA8(game, input + 0xCu, scale);
-    const u32 second_low = static_cast<u32>(second), second_high = static_cast<u32>(second >> 32);
+    const Ptr<Vector3> second_low = static_cast<u32>(second);
+    const u32 second_high = static_cast<u32>(second >> 32);
     put(game, frame.at(4u), second_high);
     put(game, frame.at(0x20u), second_low);
     put(game, frame.at(0x24u), second_high);
     put(game, frame.at(0u), second_low);
     func_08BBBECC(game, record, second_low, frame.at(4u));
-    func_08C46508(game, out + 0xCu, record);
+    func_08C46508(game, address_of(out->fC), record);
 }
 
 } // namespace gt::game

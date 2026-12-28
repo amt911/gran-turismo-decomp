@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0892.hpp"
+#include "gt/types/08A9.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/08AB.hpp"
+#include "gt/types/08AE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0892.hpp"
@@ -40,10 +46,10 @@ GT_FUNCTION(0x0881AA18u, func_0881AA18, Word, (Game &game)) {
 }
 
 // Looks up the object through func_08927120(source, x, y), then tail-calls its virtual +0x38 with the object and both floats.
-GT_FUNCTION(0x08927B84u, func_08927B84, Word, (Game &game, u32 source, float x, float y)) {
+GT_FUNCTION(0x08927B84u, func_08927B84, Word, (Game &game, Ptr<Object_0891FC34_3> source, float x, float y)) {
     Frame frame(game, 0x20u);
-    const u32 object = func_08927120(game, source);
-    const u32 target = word(game, word(game, object) + 0x38u);
+    const Ptr<Object_08927B84_object> object = func_08927120(game, source);
+    const u32 target = object->f0->f38;
     frame.close();
     low_word_before(game, object);
     return call_address(game, target, {object}, {x, y}).v0;
@@ -70,10 +76,10 @@ GT_FUNCTION(0x089C3DA8u, func_089C3DA8, Void, (Game &game, u32 matrix, float x, 
 
 // Variadic forwarder: spills the six trailing argument registers, records that va_list at self + 0x24 and calls the virtual
 // function at +0x20 with the arguments unchanged.
-GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth,
+GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, Ptr<Object_08A9E224> self, u32 first, u32 second, u32 third, u32 fourth,
                                                u32 fifth, u32 sixth, u32 seventh)) {
     Frame frame(game, 0x30u);
-    const u32 table = word(game, self);
+    const Ptr<Object_08A9E224_table> table = self->f0;
     const u32 variadic = frame.at(0x18u);
     put(game, variadic, second);
     put(game, variadic + 4u, third);
@@ -81,18 +87,17 @@ GT_FUNCTION(0x08A9E224u, func_08A9E224, Word, (Game &game, u32 self, u32 first, 
     put(game, variadic + 12u, fifth);
     put(game, variadic + 16u, sixth);
     put(game, variadic + 20u, seventh);
-    put(game, self + 0x24u, variadic);
-    return call_pointer(game, word(game, table + 0x20u),
-                        {self, first, second, third, fourth, fifth, sixth, seventh}).v0;
+    self->f24 = variadic;
+    return call_pointer(game, table->f20, {self, first, second, third, fourth, fifth, sixth, seventh}).v0;
 }
 
 // Tail-calls the virtual +0x58 of the object held at *holder, passing the object and the method address; v0 starts as the table.
-GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, Ptr<Object_08AA2854> holder)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, holder);
+    const Ptr<Object_08AA2854_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x58u);
+    const Ptr<Object_08AA2854_table> table = object->f0;
+    const u32 method = table->f58;
     frame.close();
     low_word_before(game, table);
     const GuestResult result = call_address(game, method, {object, method});
@@ -100,12 +105,12 @@ GT_FUNCTION(0x08AA2854u, func_08AA2854, DoubleWord, (Game &game, u32 holder)) {
 }
 
 // Tail-calls the virtual +0x50 of the object held at *holder with the object; v1 starts as the table.
-GT_FUNCTION(0x08AA28DCu, func_08AA28DC, DoubleWord, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08AA28DCu, func_08AA28DC, DoubleWord, (Game &game, Ptr<Object_08AA28DC> holder)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, holder);
+    const Ptr<Object_08AA28DC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x50u);
+    const Ptr<Object_08AA28DC_table> table = object->f0;
+    const u32 method = table->f50;
     frame.close();
     high_word_before(game, table);
     const GuestResult result = call_pointer(game, method, {object});
@@ -113,12 +118,12 @@ GT_FUNCTION(0x08AA28DCu, func_08AA28DC, DoubleWord, (Game &game, u32 holder)) {
 }
 
 // Tail-calls the virtual +0x40 of the object held at *holder with the object; v1 starts as the table.
-GT_FUNCTION(0x08AA29ECu, func_08AA29EC, DoubleWord, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08AA29ECu, func_08AA29EC, DoubleWord, (Game &game, Ptr<Object_08AA29EC> holder)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, holder);
+    const Ptr<Object_08AA29EC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x40u);
+    const Ptr<Object_08AA29EC_table> table = object->f0;
+    const u32 method = table->f40;
     frame.close();
     high_word_before(game, table);
     const GuestResult result = call_pointer(game, method, {object});
@@ -126,30 +131,30 @@ GT_FUNCTION(0x08AA29ECu, func_08AA29EC, DoubleWord, (Game &game, u32 holder)) {
 }
 
 // Converts the signed halfword at self+0x14 to a soft double and, when it is negative, multiplies it by 7.5.
-GT_FUNCTION(0x08AAFD80u, func_08AAFD80, DoubleWord, (Game &game, u32 self)) {
-    return convert_scaled(game, s16_at(game, self + 0x14u), 0x40F00000u);
+GT_FUNCTION(0x08AAFD80u, func_08AAFD80, DoubleWord, (Game &game, Ptr<Object_08AAFBB8> self)) {
+    return convert_scaled(game, s16(self->f14), 0x40F00000u);
 }
 
 // Converts the signed byte at self+0x14 to a soft double and, when it is negative, multiplies it by 3.75.
-GT_FUNCTION(0x08AB1504u, func_08AB1504, DoubleWord, (Game &game, u32 self)) {
-    return convert_scaled(game, s8_at(game, self + 0x14u), 0x40700000u);
+GT_FUNCTION(0x08AB1504u, func_08AB1504, DoubleWord, (Game &game, Ptr<Object_08AB133C> self)) {
+    return convert_scaled(game, s8(self->f14), 0x40700000u);
 }
 
 // Constructor: sets up self with 0x08C3C654(self, base), then stores second at +0xC and third at +0x10.
-GT_FUNCTION(0x08ABFD8Cu, func_08ABFD8C, Void, (Game &game, u32 self, u32 base, u32 second, u32 third)) {
+GT_FUNCTION(0x08ABFD8Cu, func_08ABFD8C, Void, (Game &game, Ptr<Object_0886B5A4> self, u32 base, u32 second, u32 third)) {
     Frame frame(game, 0x10u);
     func_08C3C654(game, self, base);
-    put(game, self + 0x10u, third);
-    put(game, self + 0xCu, second);
+    self->fC[1u] = third;
+    self->fC[0u] = second;
 }
 
 // (word(a0 + 0x2094) + a1) / word(a0 + 0x2098), with the remainder subtracted from the divisor and the result clamped to
 // word(a0 + 0x209C) - a1; 0 when the divisor is 0.
-GT_FUNCTION(0x08AECFA4u, func_08AECFA4, Word, (Game &game, u32 self, u32 offset)) {
-    const u32 divisor = word(game, self + 0x2098u);
+GT_FUNCTION(0x08AECFA4u, func_08AECFA4, Word, (Game &game, Ptr<Object_08AECF9C> self, u32 offset)) {
+    const u32 divisor = self->f2098;
     if (divisor == 0u) return 0u;
-    const u32 numerator = word(game, self + 0x2094u) + offset;
-    const s32 span = signed_of(word(game, self + 0x209Cu) - offset);
+    const u32 numerator = self->f2094 + offset;
+    const s32 span = signed_of(self->f209C - offset);
     const s32 rem = remainder(signed_of(numerator), signed_of(divisor));
     const s32 available = signed_of(divisor - static_cast<u32>(rem));
     return static_cast<u32>(span < available ? span : available);

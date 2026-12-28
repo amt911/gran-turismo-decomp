@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B5293C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
@@ -37,20 +39,20 @@ using namespace st_08B5293C;
 
 // Stores a rectangle in the object a0: the origin (a1, a2) at +0x10/+0x14 and the far corner origin + (a3, t0) at
 // +0x18/+0x1C.
-GT_FUNCTION(0x08B5293Cu, func_08B5293C, Void, (Game &game, u32 object, u32 x, u32 y, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08B5293Cu, func_08B5293C, Void, (Game &game, Ptr<Object_08B5284C> object, u32 x, u32 y, u32 a3, u32 a4)) {
     const u32 right = x + a3;
     const u32 bottom = y + a4;
-    put(game, object + 0x1Cu, bottom);
-    put(game, object + 0x18u, right);
-    put(game, object + 0x10u, x);
-    put(game, object + 0x14u, y);
+    object->f1C = bottom;
+    object->f18 = right;
+    object->f10 = x;
+    object->f14 = y;
 }
 
 // Uploads a texture for the graphics object a0 (a1 = size, a2 = data, t0 = kind, t3 = flags, ninth argument on the stack).
 // Returns 0 when 0x08B52870 refuses, else 1.
-GT_FUNCTION(0x08B52B70u, func_08B52B70, Word, (Game &game, u32 object, u32 size, u32 data, u32, u32 kind, u32, u32, u32 flags)) {
+GT_FUNCTION(0x08B52B70u, func_08B52B70, Word, (Game &game, Ptr<Object_08B5284C> object, u32 size, u32 data, u32, u32 kind, u32, u32, u32 flags)) {
     Frame frame(game, 0x20u);
-    const u32 library = object + 0x20u;
+    const Ptr<Object_08AF6D2C_1> library = address_of(object->f20);
     const u32 rounded_size = (size + 0x3Fu) & ~0x3Fu;
     const u32 accepted = func_08B52870(game, object, size, data, kind);
     if (accepted == 0u) {
@@ -60,19 +62,19 @@ GT_FUNCTION(0x08B52B70u, func_08B52B70, Word, (Game &game, u32 object, u32 size,
     const u32 scale = kind == 3u ? 4u : 2u;
     const u32 bytes = scale * rounded_size;
     const u32 format = kind != 0xBu ? kind : 0u;
-    func_08B5236C(game, library, word(game, object), format, 0u, size, data, 0u, bytes);
+    func_08B5236C(game, pointer_cast<Object_08B52308>(library), object->f0, format, 0u, size, data, 0u, bytes);
     for (u32 setting = 3u; setting <= 6u; ++setting) func_08B52560(game, library, setting, 1u);
     return 1u;
 }
 
 // Render state a0: pushes the words a1, a2, a3, t0 and the state's two words at +0x2C0 as vertex data below the pointer
 // at +0x60, then appends the draw commands for them. Returns the address of the commands.
-GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, u32 state, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const u32 end = word(game, state + 0x60u);
-    const u32 vertices = end - 0x20u;
-    const u32 first_color = word(game, state + 0x2C0u);
-    const u32 second_color = word(game, state + 0x2C4u);
-    put(game, state + 0x60u, vertices);
+GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<Object_08B552EC> state, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const Ptr<Object_08B552EC_end> end = state->f60;
+    const Ptr<Object_08B552EC_end> vertices = end - 0x20u;
+    const u32 first_color = state->f2C0;
+    const u32 second_color = state->f2C4;
+    state->f60 = vertices;
     put(game, end - 0x20u, a3);
     put(game, end - 0x18u, a1);
     put(game, end - 4u, first_color);
@@ -86,25 +88,25 @@ GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, u32 state, u32 a1, u3
 
 // Draws the line from the 3-float point a0 to the point a1 with the current colour: two vertices below the pointer at
 // state+0x60 and their draw commands. Returns the address of the commands.
-GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, u32 from, u32 to)) {
-    const u32 state = 0x08D6CE00u;
+GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Ptr<Vector3> to)) {
+    const Ptr<Object_08B552EC> state = 0x08D6CE00u;
     Frame frame(game, 0x10u);
-    const u32 dirty = word(game, state + 0x6Cu);
+    const u32 dirty = state->f6C;
     if (dirty != 0u) func_08B59118(game, state, dirty);
-    const u32 end = word(game, state + 0x60u);
-    const u32 color = word(game, state + 0x2C4u);
-    const u32 first = end - 0x20u;
-    const u32 second = end - 0x10u;
-    put(game, state + 0x60u, first);
-    put(game, first, color);
-    put_float(game, first + 4u, float_at(game, from));
-    put_float(game, first + 8u, float_at(game, from + 4u));
-    const float from_z = float_at(game, from + 8u);
-    put(game, second, color);
-    put_float(game, first + 0xCu, from_z);
-    put_float(game, second + 4u, float_at(game, to));
-    put_float(game, second + 8u, float_at(game, to + 4u));
-    put_float(game, second + 0xCu, float_at(game, to + 8u));
+    const Ptr<Object_08B552EC_end> end = state->f60;
+    const u32 color = state->f2C4;
+    const Ptr<Object_08B552EC_end> first = end - 0x20u;
+    const Ptr<Object_08B556C0_second> second = end - 0x10u;
+    state->f60 = first;
+    first->f0 = color;
+    first->f4 = from->x;
+    first->f8 = from->y;
+    const float from_z = from->z;
+    second->f0 = color;
+    first->fC = from_z;
+    second->f4 = to->x;
+    second->f8 = to->y;
+    second->fC = to->z;
     (void)(append_draw_644(game, state, first, 0x1200019Cu, 0x04010002u));
 }
 
@@ -117,16 +119,16 @@ GT_FUNCTION(0x08B56790u, func_08B56790, Void, (Game &game, u32 value, u32 a1, u3
 
 // Returns the 0x40-byte item a1 of the object a0 (item 15 is the one at +0x8C0). When the item's bit is pending in the
 // mask at +0xD1C, clears it and refreshes the item first.
-GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, u32 object, u32 index)) {
+GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, Ptr<Object_08B55BC0> object, u32 index)) {
     Frame frame(game, 0x10u);
     const u32 item = object + index * 0x40u + 0x900u;
     const u32 bit = 1u << ((index + 0x10u) & 31u);
     if (index == 0xFu) {
         return object + 0x8C0u;
     }
-    const u32 pending = word(game, object + 0xD1Cu);
+    const u32 pending = object->fD1C;
     if ((bit & pending) != 0u) {
-        put(game, object + 0xD1Cu, pending & ~bit);
+        object->fD1C = pending & ~bit;
         const u32 source = func_08B56E20(game, object, index);
         func_08B57F2C(game, item, source);
     }
@@ -138,24 +140,24 @@ GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, u32 object, u32 index
 GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float value)) {
     const u32 command = a1 - 6u;
     const u32 index = a0 - 0x65u;
-    const u32 state = 0x08D6CE00u;
+    const Ptr<Object_08B577F8> state = 0x08D6CE00u;
     {
         Frame frame(game, 0x10u);
         if (command >= 5u) {
             return;
         }
         if (command == 1u) {
-            const u32 enabled = state + index * 0x28u + 0x1C1u;
+            const Ptr<u8> enabled = state + index * 0x28u + 0x1C1u;
             if (value == float_at(game, 0x08CB61C4u)) {
-                put8(game, enabled, 0u);
+                *enabled = 0u;
             } else {
-                put8(game, enabled, 1u);
+                *enabled = 1u;
                 // a0 still holds this case's own address, taken from the jump table.
                 const float scaled = func_08B58178(game, value);
                 func_08B577F8(game, state, 0x8Bu, index, scaled);
             }
-            const u32 dirty = word(game, state + 0x6Cu) | 0x400u;
-            put(game, state + 0x6Cu, dirty);
+            const u32 dirty = state->f6C | 0x400u;
+            state->f6C = dirty;
             return;
         }
     }
@@ -173,26 +175,26 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
 
 // Restarts the display list for the object a0 (or, when a0 is null, the one the graphics state keeps at +0x2D4) and
 // stores what 0x08C7AC40 answers at state+0x34.
-GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, u32 a0)) {
-    u32 object = a0;
-    const u32 state = 0x08D6CE00u;
+GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<Object_08B58E84> a0)) {
+    Ptr<Object_08B58E84> object = a0;
+    const Ptr<Object_08B58E84_state> state = 0x08D6CE00u;
     Frame frame(game, 0x10u);
-    if (object == 0u) object = word(game, state + 0x2D4u);
+    if (object == 0u) object = state->f2D4;
     call_address(game, 0x08C7AAD8u, {a0});
     call_address(game, 0x08C7AC48u, {0u});
-    const u32 list_id = call_address(game, 0x08C7AC40u, {word(game, object + 8u), 0u, word(game, state + 0x30u), 0u}).v0;
-    put(game, state + 0x34u, list_id);
+    const u32 list_id = call_address(game, 0x08C7AC40u, {object->f8, 0u, state->f30, 0u}).v0;
+    state->f34 = list_id;
 }
 
 // Looks up the slot of value a1 in the table a0; unless it is 0xFF, prepares that record and returns its word at
 // table + slot * 16 + 8. Returns 0 for slot 0xFF.
-GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, u32 table, u32 a1)) {
+GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<Object_08B59B38> table, u32 a1)) {
     Frame frame(game, 0x10u);
     const u32 slot = func_08B5A018(game, table, a1);
     u32 result = 0u;
     if (slot != 0xFFu) {
         func_08B59B38(game, table, table + 0x202u, 2u, slot);
-        result = word(game, table + slot * 16u + 8u);
+        result = table->f0[slot].f8;
     }
     return result;
 }
@@ -200,37 +202,37 @@ GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, u32 table, u32 a1)) {
 // Shuts down the graphics library (state block 0x08D6CE00) and clears the byte at 0x08D6E0F0.
 GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
     u32 result = 0u;
-    const u32 state = 0x08D6CE00u;
+    const Ptr<Object_08B5A4FC_state> state = 0x08D6CE00u;
     Frame frame(game, 0x10u);
     call_address(game, 0x08C7AA38u, {state});
-    call_address(game, 0x08C7AC28u, {word(game, state + 0x30u)});
-    result = func_08B84B5C(game, word(game, state + 0x24u), 0u, 0u);
+    call_address(game, 0x08C7AC28u, {state->f30});
+    result = func_08B84B5C(game, state->f24, 0u, 0u);
     put8(game, 0x08D6E0F0u, 0u);
     return result;
 }
 
 // Draws with the current colour between the 2D points a0 and a1 (two floats each, z = 0): two vertices below the pointer
 // at state+0x60 and their draw commands. Returns the address of the commands.
-GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, u32 from, u32 to)) {
-    const u32 state = 0x08D6CE00u;
+GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> from, Ptr<Object_08B5A878_1> to)) {
+    const Ptr<Object_08B552EC> state = 0x08D6CE00u;
     Frame frame(game, 0x10u);
-    const u32 dirty = word(game, state + 0x6Cu);
+    const u32 dirty = state->f6C;
     if (dirty != 0u) func_08B59118(game, state, dirty);
-    const u32 end = word(game, state + 0x60u);
-    const u32 color = word(game, state + 0x2C4u);
-    const u32 first = end - 0x20u;
-    const u32 second = end - 0x10u;
-    put(game, state + 0x60u, first);
-    put(game, first, color);
-    put_float(game, first + 4u, float_at(game, from));
-    const float from_y = float_at(game, from + 4u);
-    put(game, first + 0xCu, 0u);
-    put_float(game, first + 8u, from_y);
-    put(game, second, color);
-    put_float(game, second + 4u, float_at(game, to));
-    const float to_y = float_at(game, to + 4u);
-    put(game, second + 0xCu, 0u);
-    put_float(game, second + 8u, to_y);
+    const Ptr<Object_08B552EC_end> end = state->f60;
+    const u32 color = state->f2C4;
+    const Ptr<Object_08B552EC_end> first = end - 0x20u;
+    const Ptr<Object_08B5A878_second> second = end - 0x10u;
+    state->f60 = first;
+    first->f0 = color;
+    first->f4 = from->f0;
+    const float from_y = from->f4;
+    first->fC = 0.0f;
+    first->f8 = from_y;
+    second->f0 = color;
+    second->f4 = to->f0;
+    const float to_y = to->f4;
+    second->fC = 0u;
+    second->f8 = to_y;
     return append_draw_644(game, state, first, 0x1200019Cu, 0x04060002u);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0885BCA8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/088A.hpp"
@@ -22,39 +23,39 @@ using namespace structured;
 using namespace st_0885BCA8;
 
 // Reads the 8-byte entry `index` (a1) of the table whose base word is at *table (a0), starting at +0x38: v0:v1.
-GT_FUNCTION(0x0885BCA8u, RaceOperator_get_series_course_code, DoubleWord, (Game &game, u32 table, u32 a1)) {
-    const u32 entry = word(game, table) + a1 * 8u;
+GT_FUNCTION(0x0885BCA8u, RaceOperator_get_series_course_code, DoubleWord, (Game &game, Ptr<Object_0885BCA8> table, u32 a1)) {
+    const u32 entry = table->f0 + a1 * 8u;
     return pair(word(game, entry + 0x38u), word(game, entry + 0x3Cu));
 }
 
 // Clears the +0x78 word of *object (a0) and writes the byte flag (a1 & 0xFF) to +0x16; a nonzero flag clears +0x15 and
 // sets +0x17 to 1, a zero flag clears +0x17. Returns the object pointer.
-GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, Ptr<Object_0885BE34> a0, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    const u32 object = word(game, a0);
-    put(game, object + 0x78u, 0u);
-    put8(game, object + 0x16u, flag);
+    const Ptr<Object_0885BE34_object> object = a0->f0;
+    object->f78 = 0u;
+    object->f16 = flag;
     if (flag != 0u) {
-        put8(game, object + 0x17u, 1u);
-        put8(game, object + 0x15u, 0u);
+        object->f17 = 1u;
+        object->f15 = 0u;
     } else {
-        put8(game, object + 0x17u, 0u);
+        object->f17 = 0u;
     }
 }
 
 // Initializes the operator at self (a0): calls 0x088627F4(self->4), 0x08B2E2B8(300000), sets the vtable +0x10 word to -1,
 // then scans indices below the limit from 0x0885EC1C(self->4) with 0x0885E4DC(self->4, index) until one answers nonzero, and
 // stores that index at vtable +0x10. Returns 1.
-GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
     Frame frame(game, 0x10u);
-    func_088627F4(game, word(game, self + 4u));
+    func_088627F4(game, self->f4);
     func_08B2E2B8(game, 0x000493E0u);
-    put(game, word(game, self) + 0x10u, 0xFFFFFFFFu);
+    self->f0->f10 = 0xFFFFFFFFu;
     u32 index = 0u;
-    while (static_cast<s32>(index) < static_cast<s32>(func_0885EC1C(game, word(game, self + 4u)))) {
-        const u32 found = func_0885E4DC(game, word(game, self + 4u), index);
+    while (static_cast<s32>(index) < static_cast<s32>(func_0885EC1C(game, self->f4))) {
+        const u32 found = func_0885E4DC(game, self->f4, index);
         if (found != 0u) {
-            put(game, word(game, self) + 0x10u, index);
+            self->f0->f10 = index;
             return 1u;
         }
         index += 1u;
@@ -64,40 +65,40 @@ GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, u32 self)) {
 
 // Walks the records (0x188 bytes each) of the table at *(*owner (a0)); for each with a nonzero byte at +0x16 and a word at
 // +0x1C other than -1, calls 0x0885EC98(owner->4, field). Returns 0 when there were records, the count otherwise.
-GT_FUNCTION(0x0885C2C8u, func_0885C2C8, Word, (Game &game, u32 owner)) {
+GT_FUNCTION(0x0885C2C8u, func_0885C2C8, Word, (Game &game, Ptr<Object_0885C2C8> owner)) {
     Frame frame(game, 0x20u);
-    const u32 table = word(game, owner);
-    const s32 count = static_cast<s32>(word(game, table + 4u));
+    const Ptr<Object_0885C2C8_table> table = owner->f0;
+    const s32 count = static_cast<s32>(table->f4);
     if (count <= 0) {
         return static_cast<u32>(count);
     }
     u32 offset = 0u;
-    for (s32 index = 0; index < static_cast<s32>(word(game, word(game, owner) + 4u)); ++index, offset += 0x188u) {
-        const u32 record = word(game, word(game, owner)) + offset;
-        if (u8_at(game, record + 0x16u) == 0u) continue;
-        const u32 field = word(game, record + 0x1Cu);
+    for (s32 index = 0; index < static_cast<s32>(owner->f0->f4); ++index, offset += 0x188u) {
+        const Ptr<Object_0885C2C8_record> record = owner->f0->f0 + offset;
+        if (record->f16 == 0u) continue;
+        const u32 field = record->f1C;
         if (field == 0xFFFFFFFFu) continue;
-        func_0885EC98(game, word(game, owner + 4u), field);
+        func_0885EC98(game, owner->f4, field);
     }
     return 0u;
 }
 
 // Decrements the +0x30 word of *object (a0) when it is positive; returns the old value.
-GT_FUNCTION(0x0885C88Cu, func_0885C88C, Word, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0);
-    const u32 value = word(game, object + 0x30u);
-    if (static_cast<s32>(value) > 0) put(game, object + 0x30u, value - 1u);
+GT_FUNCTION(0x0885C88Cu, func_0885C88C, Word, (Game &game, Ptr<Object_0885C88C> a0)) {
+    const Ptr<Object_0885C88C_object> object = a0->f0;
+    const u32 value = object->f30;
+    if (static_cast<s32>(value) > 0) object->f30 = value - 1u;
     return value;
 }
 
 // When the byte at +0x16 of self (a0) is set, tail-calls guest::deep_copy(self + 0x120, self + 0x50); returns the byte
 // (+0x16, a1 = self + 0x50) when it is clear.
-GT_FUNCTION(0x0885D52Cu, func_0885D52C, Void, (Game &game, u32 self)) {
-    const u32 flag = u8_at(game, self + 0x16u);
+GT_FUNCTION(0x0885D52Cu, func_0885D52C, Void, (Game &game, Ptr<Object_0885D52C> self)) {
+    const u32 flag = self->f16;
     if (flag == 0u) {
         return;
     }
-    CarParameter_deep_copy(game, self + 0x120u, self + 0x50u);
+    CarParameter_deep_copy(game, address_of(self->f120), address_of(self->f50));
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
@@ -60,14 +62,14 @@ u64 call_with_record(Game &game, u32 object, u32 record, u32 slot, u32 count, u3
 
 // 0x08AA6664 (self = argument 0, key = argument 1): looks the key up through func_08C0DA48; on the header's branch it inserts
 // through func_08C0DEF8 and releases the string, otherwise it reads the found node's +0x14; then func_08AA5E90 runs. Returns self.
-GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, u32 self, u32 key, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<Object_08808608> key, u32, u32, u32, u32, u32, u32)) {
     Frame frame(game, 0x50u);
-    const u32 member = self + 4u;
+    const Ptr<Object_0896BF44> member = address_of(self->f4);
     const u32 slot = frame.at(0xCu);
-    const u32 found = func_08C0DA48(game, member, key);
+    const Ptr<Object_08AA6664_found> found = func_08C0DA48(game, member, key);
     u32 value;
     if (self + 8u == found) {
-        value = word(game, member + 0x14u);
+        value = member->f4.f10.f0;
         func_08B88F44(game, slot, key);
         put(game, frame.at(0x10u), value);
         const u64 inserted = func_08C0DEF8(game, member, slot);
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, u32 self, u32 key, u3
             if (static_cast<s32>(answer) <= 0) func_08B8542C(game, rep);
         }
     } else {
-        value = word(game, found + 0x14u);
+        value = found->f14;
     }
     func_08AA5E90(game, self, value);
     return self;
@@ -92,13 +94,13 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, u32 self, u32 key, u3
 
 // Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with func_08B28DCC
 // and clears +0x2C, +0x30 and +0x34; returns what that call left in v0.
-GT_FUNCTION(0x08B1CEF0u, func_08B1CEF0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B1CEF0u, func_08B1CEF0, Word, (Game &game, Ptr<Object_08B1CEF0> self)) {
     return init_object(game, self);
 }
 
 // Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with func_08B28DCC
 // and clears +0x2C, +0x30 and +0x34; returns what that call left in v0.
-GT_FUNCTION(0x08B1CF30u, func_08B1CF30, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B1CF30u, func_08B1CF30, Word, (Game &game, Ptr<Object_08B1CEF0> self)) {
     return init_object(game, self);
 }
 

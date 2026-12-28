@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089C.hpp"
+#include "gt/types/08A7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089B.hpp"
@@ -107,14 +110,14 @@ GT_FUNCTION(0x089C9238u, MManager_unloadGpb, Void, (Game &game, u32, u32 a1, u32
 // The fallback: a default is made at sp + 4 (0x089BAC3C(sp + 4, 0x08CF6ED8)), assigned to the out-parameter
 // (0x08A5BAD8(a1, word(sp + 4)) unless a1 IS sp + 4) and destroyed, and the result becomes 0. At the end the iterator at sp + 0xC
 // is destroyed (the delay slot of the jump to the epilogue sets s0 = sp + 4, unused afterwards) and v0 is the result.
-GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, u32 container, u32 out)) {
+GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<Object_08808608> container, Ptr<Object_089C9CE4_1> out)) {
     Frame frame(game, 0x1090u);
     const u32 iterator = frame.at(0xCu);
     const u32 record = frame.at(0x20u);
     u32 result = 0u;   // s1
     u32 settled = 0u;  // s3: the fallback is skipped when this is set
     func_08A894C8(game, iterator, frame.at(0x58u));
-    const u32 it = word(game, iterator);
+    const Ptr<Object_08A8917C> it = word(game, iterator);
     if (it == 0u) (void)gt_core_null_object_check(game);
     if (func_08A8917C(game, it, container, 1u) != 0u) {
         func_08985F2C(game, record, iterator);
@@ -122,33 +125,33 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, u32 container, u32 ou
         put(game, frame.at(0x10u), 0x08CCED90u);
         put(game, frame.at(0x14u), 0x08D74FD0u + 0xCu);  // `addiu v1, s7, 0xC`
         put(game, frame.at(0x1Cu), out);
-        const u32 object = word(game, record);
-        call_pointer(game, word(game, object + 8u), {record, frame.at(0x10u)});
+        const Ptr<Object_089C9CE4_object> object = word(game, record);
+        call_pointer(game, object->f8, {record, frame.at(0x10u)});
         put(game, frame.at(0x10u), 0x08CCD990u);  // the delay slot of the release's first test
         release_string(game, frame.at(0x14u), frame.at(1u));
-        if (word(game, out) != 0u) {
+        if (out->f0 != 0u) {
             if (u8_at(game, frame.at(0x4Cu)) != 0u) {
                 func_08AA46C4(game, frame.at(0x10u), container);
                 const u32 key = frame.at(8u);
                 func_089C9C34(game, key);
-                const u32 made = word(game, key);
+                const Ptr<Object_089C8680> made = word(game, key);
                 if (made == 0u) (void)gt_core_null_object_check(game);
-                func_089C8680(game, made, word(game, out), frame.at(0x10u));
+                func_089C8680(game, made, out->f0, frame.at(0x10u));
                 gt_core_holder_destroy(game, key);
                 release_string(game, frame.at(0x10u), frame.at(0u));
             }
             result = 1u;
             settled = 1u;
         }
-        const u32 lock = word(game, iterator);
+        const Ptr<Object_089C9CE4_lock> lock = word(game, iterator);
         if (lock == 0u) (void)gt_core_null_object_check(game);
-        call_pointer(game, word(game, word(game, lock) + 0x11Cu), {lock});
+        call_pointer(game, lock->f0->f11C, {lock});
         func_08985FE4(game, record);
     }
     if (settled == 0u) {
         const u32 fallback = frame.at(4u);
         func_089BAC3C(game, fallback, 0x08CF6ED8u);
-        if (out != fallback) (void)gt_core_holder_reset(game, out, word(game, fallback));
+        if (out != fallback) (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, fallback));
         gt_core_holder_destroy(game, fallback);
         result = 0u;
     }
@@ -171,9 +174,9 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, u32 container, u32 ou
 // 0xC-byte block (0x08A5BC20) whose +8 is a copy of the key (0x08B88F44) and whose head goes to 0x08B5C078(block, word(a3)). The
 // hint holder is destroyed and the temporary too, and the key holder at sp + 8 is released at the end.
 // v0 is the last callee's on every path (call_keep keeps it), which is why the registration below asks for Word.
-GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, u32 self, u32 value_argument, u32 second_argument, u32 node_pointer)) {
+GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, Ptr<Object_08808D54> self, u32 value_argument, Ptr<Object_089BA6E8_2> second_argument, Ptr<Object_08A7ED20_3> node_pointer)) {
     Frame frame(game, 0x50u);
-    const u32 node = word(game, node_pointer);
+    const Ptr<Object_089613A8> node = node_pointer->f0;
     if (node == node_pointer) {  // the empty map's node is the pointer itself
         func_08A7D1F8(game, self, second_argument);
         return;
@@ -181,7 +184,7 @@ GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, u32 self, u32 value_a
     const u32 key = frame.at(8u);
     const u32 temporary = frame.at(0xCu);
     const u32 pair_value = frame.at(4u);
-    func_08B88F44(game, key, node + 8u);
+    func_08B88F44(game, key, address_of(node->f8));
     func_08A5D438(game, temporary);
     func_08A69654(game, pair_value, key);
     func_08A7D5FC(game, self, temporary, pair_value);
@@ -189,19 +192,19 @@ GT_FUNCTION(0x08A7ED20u, func_08A7ED20, Void, (Game &game, u32 self, u32 value_a
     if (word(game, temporary) != 0u) {
         const u32 holder = frame.at(0x10u);
         func_08A76AA0(game, holder);
-        const u32 object = word(game, temporary);
+        const Ptr<Object_08A7ED20_object> object = word(game, temporary);
         if (object == 0u) (void)gt_core_null_object_check(game);
-        call_pointer(game, word(game, word(game, object) + 0x1Cu), {object, holder, value_argument});
+        call_pointer(game, object->f0->f1C, {object, holder, value_argument});
         if (word(game, holder) != 0u) {
             if (value_argument != holder) (void)gt_core_holder_reset(game, value_argument, word(game, holder));
-            const u32 node = word(game, node_pointer);
-            func_08B5C094(game, node);
+            const Ptr<Object_089613A8> node = node_pointer->f0;
+            func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
             release_string(game, node + 8u, frame.at(1u));
             func_08A5BC54(game, node);
-            const u32 inserted = word(game, holder);
+            const Ptr<Object_08A7ED20_inserted> inserted = word(game, holder);
             if (inserted == 0u) (void)gt_core_null_object_check(game);
-            call_pointer(game, word(game, word(game, inserted) + 0x100u), {inserted, value_argument, second_argument, node_pointer});
-            const u32 payload = word(game, node_pointer);
+            call_pointer(game, inserted->f0->f100, {inserted, value_argument, second_argument, node_pointer});
+            const Ptr<Object_089613A8> payload = node_pointer->f0;
             const u32 block = func_08A5BC20(game, 0xCu, 4u);
             if (block + 8u != 0u) (void)func_08B88F44(game, block + 8u, key);
             func_08B5C078(game, block, payload);

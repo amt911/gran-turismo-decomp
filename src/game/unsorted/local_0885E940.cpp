@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
+#include "gt/types/0887.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/089E.hpp"
+#include "gt/types/08A8.hpp"
+#include "gt/types/08AA.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -23,9 +29,9 @@ namespace gt::game {
 using namespace structured;
 
 // Ten steps on word(self)[0x5AC], then ends in 0x08866FA8.
-GT_FUNCTION(0x0885E940u, func_0885E940, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0885E940u, func_0885E940, Void, (Game &game, Ptr<Object_0885E940> self)) {
     Frame frame(game, 0x10u);
-    func_088D6E9C(game, word(game, word(game, self) + 0x5ACu));
+    func_088D6E9C(game, self->f0->f5AC);
     func_088CBFD4(game);
     func_088CBE6C(game);
     func_088CA548(game);
@@ -41,35 +47,35 @@ GT_FUNCTION(0x0885E940u, func_0885E940, Void, (Game &game, u32 self)) {
 
 // Stores `angle` at +0x94 of the object self[0xC], then writes to its +0x90 the second float of a vector from 0x08A517B4 after 0x08B4A6A0
 // (factor 57.2958).
-GT_FUNCTION(0x08870870u, func_08870870, Void, (Game &game, u32 self, float angle)) {
+GT_FUNCTION(0x08870870u, func_08870870, Void, (Game &game, Ptr<Object_08870870> self, float angle)) {
     Frame frame(game, 0x30u);
-    put_float(game, word(game, self + 0xCu) + 0x94u, angle);
-    func_08A517B4(game, frame.at(0x10u), word(game, self + 0xCu), 3u);
+    self->fC->f94 = angle;
+    func_08A517B4(game, frame.at(0x10u), address_of(self->fC->f0), 3u);
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x10u + offset)));
     func_08B4A6A0(game, frame.at(0u), float_of(0x42652EE0u));
-    const u32 object = word(game, self + 0xCu);
-    put(game, object + 0x90u, word(game, frame.at(4u)));
+    const Ptr<Object_08870870_object> object = self->fC;
+    object->f90 = word(game, frame.at(4u));
 }
 
 // When flag 0x200 of the word at self+0x60 is set: stores the result of 0x08A0F8C8(self) at self+0x78, then runs 0x089C1A1C with
 // (self+0x80, 1.0f) if the byte at self+0xC8 is set, else with (self+0x90, the float at self+0xA0). Returns 0 when the flag is clear.
-GT_FUNCTION(0x089C1E34u, func_089C1E34, Word, (Game &game, u32 self)) {
-    const u32 flags = word(game, self + 0x60u) & 0x200u;
+GT_FUNCTION(0x089C1E34u, func_089C1E34, Word, (Game &game, Ptr<Object_089C172C> self)) {
+    const u32 flags = self->f60 & 0x200u;
     if (flags == 0u) return flags;
     Frame frame(game, 0x10u);
-    const u32 value = func_08A0F8C8(game, self);
-    const bool from_offset = u8_at(game, self + 0xC8u) != 0u;
-    put(game, self + 0x78u, value);
-    const u32 source = from_offset ? self + 0x80u : self + 0x90u;
-    const float amount = from_offset ? 1.0f : float_at(game, self + 0xA0u);
+    const u32 value = func_08A0F8C8(game, pointer_cast<Object_08A0F8C8>(self));
+    const bool from_offset = self->fC8 != 0u;
+    self->f78 = value;
+    const Ptr<Object_089C1A1C_1> source = from_offset ? address_of(self->f80) : address_of(self->f90);
+    const float amount = from_offset ? 1.0f : float(self->fA0);
     frame.close();
     return func_089C1A1C(game, self, source, amount);
 }
 
 // Base step, then scales the pair at self+0x26C by the factors and adds 0.5. Returns what the base step returned.
-GT_FUNCTION(0x089F17ECu, func_089F17EC, Word, (Game &game, u32 self, float scale_x, float scale_y)) {
+GT_FUNCTION(0x089F17ECu, func_089F17EC, Word, (Game &game, Ptr<Object_089E1C90> self, float scale_x, float scale_y)) {
     Frame frame(game, 0x20u);
-    const u32 left = func_0896ABF4(game, self, scale_x, scale_y);
+    const u32 left = func_0896ABF4(game, pointer_cast<Object_08808D54>(self), scale_x, scale_y);
     const float x = float_at(game, self + 0x26Cu);
     const float y = float_at(game, self + 0x270u);
     put_float(game, self + 0x26Cu, psp_mul(scale_x, x) + 0.5f);
@@ -79,12 +85,12 @@ GT_FUNCTION(0x089F17ECu, func_089F17EC, Word, (Game &game, u32 self, float scale
 
 // Calls virtual +0x58 of the object *holder (assert when null), builds a temporary holder from its 64-bit result, assigns it to
 // `self` and destroys the temporary.
-GT_FUNCTION(0x08AA2244u, func_08AA2244, Void, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08AA2244u, func_08AA2244, Void, (Game &game, u32 self, Ptr<Object_08A8ADC0_1> holder)) {
     Frame frame(game, 0x20u);
-    const u32 object = word(game, holder);
+    const Ptr<Object_08A8ADC0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x58u);
+    const Ptr<Object_08AA2244_table> table = object->f0;
+    const u32 method = table->f58;
     low_word_before(game, table);  // an empty method hands this back as its result
     const GuestResult result = call_address(game, method, {object, method});
     const u32 slot = frame.at(0u);

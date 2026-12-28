@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BBA268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B9.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
@@ -68,21 +71,21 @@ using namespace st_08BBA268;
 
 // Constructs `object`: allocates an 8-byte item, initialises it, attaches it through 0x08BB992C and sets the flag at
 // +8. Returns the object.
-GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     Frame frame(game, 0x10u);
-    const u32 item = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_08BBA268_item> item = static_cast<u32>(func_08B62344(game, 8u));
     func_08BBA1DC(game);
-    put(game, item + 4u, 0u);
-    put(game, object, 0u);
-    put(game, object + 4u, 0u);
-    put8(game, object + 8u, 0u);
+    item->f4 = 0u;
+    object->f0 = 0u;
+    object->f4 = 0u;
+    object->f8 = 0u;
     func_08BB992C(game, object, item, 0u);
-    put8(game, object + 8u, 1u);
+    object->f8 = 1u;
     return object;
 }
 
 // Destructor of a node with vtable 0x08CC3F38: destroys the next node of its link, then continues in 0x08B64654(self).
-GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> self)) {
     {
         Frame frame(game, 0x10u);
         unlink_next_434(game.rt, game.ctx, self, 0x08CC3F38u);
@@ -91,7 +94,7 @@ GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, u32 self)) {
 }
 
 // Destructor of a node with vtable 0x08CC3F08: destroys the next node of its link, then continues in 0x08B64654(self).
-GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, Ptr<Object_088F95A8> self)) {
     {
         Frame frame(game, 0x10u);
         unlink_next_434(game.rt, game.ctx, self, 0x08CC3F08u);
@@ -100,7 +103,7 @@ GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, u32 self)) {
 }
 
 // Deleting destructor of the object `self`: releases its two members, then passes it to 0x08B64654.
-GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, Ptr<Object_08BBB988> self)) {
     Frame frame(game, 0x20u);
     destroy_members_434(game.rt, game.ctx, self, frame.at(0u));
     func_08B64654(game, self);
@@ -108,35 +111,35 @@ GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, u32 self)) {
 
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
 // is released (empty rep 0x08D77498) and the object goes to 0x08B64654.
-GT_FUNCTION(0x08BBD8CCu, func_08BBD8CC, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08BBD8CCu, func_08BBD8CC, Void, (Game &game, u32, Ptr<Object_08BBD8CC_1> object)) {
     Frame frame(game, 0x20u);
-    const u32 references = word(game, object + 4u) - 1u;
-    put(game, object + 4u, references);
+    const u32 references = object->f4 - 1u;
+    object->f4 = references;
     if (references != 0xFFFFFFFFu) {
         return;
     }
-    const u32 text = word(game, object);
+    const u32 text = object->f0;
     release_string_434(game.rt, game.ctx, text, 0x08D77498u, 0x08C74884u, frame.at(0u));
     func_08B64654(game, object);
 }
 
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
 // is released (empty rep 0x08D75298) and the object goes to 0x08B64654.
-GT_FUNCTION(0x08BBEB68u, func_08BBEB68, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08BBEB68u, func_08BBEB68, Void, (Game &game, u32, Ptr<Object_08BBEB68_1> object)) {
     Frame frame(game, 0x20u);
-    const u32 references = word(game, object + 4u) - 1u;
-    put(game, object + 4u, references);
+    const u32 references = object->f4 - 1u;
+    object->f4 = references;
     if (references != 0xFFFFFFFFu) {
         return;
     }
-    const u32 text = word(game, object);
+    const u32 text = object->f0;
     release_string_434(game.rt, game.ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
     func_08B64654(game, object);
 }
 
 // Copies the 16-byte records [begin, end) to `out` (0x08B9432C, then the words +0xC, +4, +8); a null destination is
 // skipped but still counted. Returns the end of the destination.
-GT_FUNCTION(0x08BBEC68u, func_08BBEC68, Word, (Game &game, u32 begin, u32 end, u32 out)) {
+GT_FUNCTION(0x08BBEC68u, func_08BBEC68, Word, (Game &game, Ptr<Object_088B0AA0> begin, u32 end, u32 out)) {
     Frame frame(game, 0x20u);
     for (u32 source = begin; source != end; source += 0x10u, out += 0x10u) {
         if (out == 0u) continue;
@@ -153,32 +156,32 @@ GT_FUNCTION(0x08BBEC68u, func_08BBEC68, Word, (Game &game, u32 begin, u32 end, u
 
 // Destroys the 20-byte elements [first, last): the list at +4/+8 is emptied, its buffer freed, and the string at +0
 // released.
-GT_FUNCTION(0x08BBF734u, func_08BBF734, Void, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08BBF734u, func_08BBF734, Void, (Game &game, Ptr<Object_08BBF734> first, u32 last)) {
     Frame frame(game, 0x30u);
-    for (u32 element = first; element != last; element += 0x14u) {
-        func_08BBEBE4(game, word(game, element + 4u), word(game, element + 8u));
-        const u32 buffer = word(game, element + 4u);
+    for (Ptr<Object_08BBF734> element = first; element != last; ++element) {
+        func_08BBEBE4(game, element->f4, element->f8);
+        const u32 buffer = element->f4;
         if (buffer != 0u) gt_libc_free(game, buffer);
-        const u32 text = word(game, element);
+        const u32 text = element->f0;
         release_string_434(game.rt, game.ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
     }
 }
 
 // Fills `count` 20-byte elements from `source`: 0x08B9432C on the element, a fresh copy of the source's 16-byte
 // records at +4 (begin), +8 (end), +0xC (capacity end), and the word at +0x10.
-GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 count, u32 source)) {
+GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 count, Ptr<Object_08BBF8CC_2> source)) {
     Frame frame(game, 0x30u);
     for (u32 index = 0u; index != count; ++index, element += 0x14u) {
         if (element == 0u) continue;
-        func_08B9432C(game, element, source);
-        const u32 source_end = word(game, source + 8u);
-        const u32 source_begin = word(game, source + 4u);
+        func_08B9432C(game, element, address_of(source->f0));
+        const u32 source_end = source->f0.f8;
+        const Ptr<Object_088B0AA0> source_begin = source->f0.f4;
         put(game, element + 8u, 0u);
         const s32 records = signed_of(source_end - source_begin) >> 4;
         put(game, element + 4u, 0u);
         put(game, element + 0xCu, 0u);
         u32 bytes = 0u;
-        u32 buffer = 0u;
+        Ptr<Object_088B0AA0> buffer = 0u;
         if (records != 0) {
             bytes = static_cast<u32>(records) << 4;
             buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
@@ -187,9 +190,9 @@ GT_FUNCTION(0x08BBF8CCu, func_08BBF8CC, Void, (Game &game, u32 element, u32 coun
         put(game, element + 4u, buffer);
         put(game, element + 0xCu, buffer + bytes);
         const u32 copied_end =
-            func_08BBEC68(game, word(game, source + 4u), word(game, source + 8u), buffer);
+            func_08BBEC68(game, source->f0.f4, source->f0.f8, buffer);
         put(game, element + 8u, copied_end);
-        const u32 field_10 = word(game, source + 0x10u);
+        const u32 field_10 = source->f0.f10;
         put(game, element + 0x10u, field_10);
     }
 }

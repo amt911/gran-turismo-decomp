@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088A693C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -49,42 +51,42 @@ using namespace st_088A693C;
 
 // `record` (a0), `buffer` (a1): clears `size` bytes of buffer (0x088A5740 gives the size, 0x08B36018 the memset), copies
 // 0x30 bytes of record+4 and the 0x180-byte block record+0x38+384*(s8)(record+8) after it; returns buffer+size.
-GT_FUNCTION(0x088A693Cu, func_088A693C, Word, (Game &game, u32 record, u32 buffer)) {
+GT_FUNCTION(0x088A693Cu, func_088A693C, Word, (Game &game, Ptr<Object_088A693C> record, Ptr<u8> buffer)) {
     Frame frame(game, 0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const u32 size = func_088A5740(game);
     gt_libc_memset(game, buffer, 0u, size);
     copy_chunks_r273(game, buffer, record + 4u, 0x30u);
-    const s32 level = s8_at(game, record + 8u);
+    const s32 level = record->f8;
     const u32 block = record + static_cast<u32>(level) * 384u + 0x30u;
     copy_chunks_r273(game, buffer + 0x30u, block + 8u, 0x180u);
     return buffer + size;
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F70u, func_088A8F70, Float, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0xCu);
+GT_FUNCTION(0x088A8F70u, func_088A8F70, Float, (Game &game, Ptr<Object_08899D84> a0)) {
+    const Ptr<Car> object = a0->fC;
     if (object == 0u) return 0.0f;
     return func_0895596C(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F90u, func_088A8F90, Float, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0xCu);
+GT_FUNCTION(0x088A8F90u, func_088A8F90, Float, (Game &game, Ptr<Object_08899D84> a0)) {
+    const Ptr<Car> object = a0->fC;
     if (object == 0u) return 0.0f;
     return func_08955960(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A902Cu, func_088A902C, Float, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0xCu);
+GT_FUNCTION(0x088A902Cu, func_088A902C, Float, (Game &game, Ptr<Object_08899D84> a0)) {
+    const Ptr<Car> object = a0->fC;
     if (object == 0u) return 0.0f;
     return func_08955334(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A93F0u, func_088A93F0, Float, (Game &game, u32 a0)) {
-    const u32 object = word(game, a0 + 0xCu);
+GT_FUNCTION(0x088A93F0u, func_088A93F0, Float, (Game &game, Ptr<Object_08899D84> a0)) {
+    const Ptr<Car> object = a0->fC;
     if (object == 0u) return 0.0f;
     return func_08946688(game);
 }

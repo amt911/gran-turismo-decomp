@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B07630 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -11,11 +12,11 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08B31AB4 with 0x08D69170 and stores whether it answered non-zero as the byte at self (a0)+0x11D; v0 is 0 or 1.
-GT_FUNCTION(0x08B09360u, func_08B09360, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B09360u, func_08B09360, Void, (Game &game, Ptr<Object_08B09360> self)) {
     Frame frame(game, 0x10u);
     const u32 result = func_08B31AB4(game, 0x08D69170u);
     const u32 found = result != 0u ? 1u : 0u;
-    put8(game, self + 0x11Du, found);
+    self->f11D = found;
 }
 
 } // namespace gt::game

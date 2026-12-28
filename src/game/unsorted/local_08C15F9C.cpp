@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
 
@@ -28,11 +29,11 @@ u32 copy_blocks(Game &game, u32 cur, u32 end, u32 dst) {
 
 } // namespace
 
-GT_FUNCTION(0x08C15F9Cu, func_08C15F9C, Word, (Game &game, u32 cur, u32 end, u32 dst)) {
+GT_FUNCTION(0x08C15F9Cu, func_08C15F9C, Word, (Game &game, Ptr<Object_08C15F9C> cur, u32 end, u32 dst)) {
     return copy_blocks(game, cur, end, dst);
 }
 
-GT_FUNCTION(0x08C16084u, func_08C16084, Word, (Game &game, u32 cur, u32 end, u32 dst)) {
+GT_FUNCTION(0x08C16084u, func_08C16084, Word, (Game &game, Ptr<Object_08C15F9C> cur, Ptr<Object_08C15F9C> end, Ptr<Object_08C15F9C> dst)) {
     return copy_blocks(game, cur, end, dst);
 }
 

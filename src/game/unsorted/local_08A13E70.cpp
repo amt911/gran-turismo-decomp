@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08AC.hpp"
@@ -42,7 +43,7 @@ u32 construct_with_shared_registry(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08A13E70u, func_08A13E70, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A13E70u, func_08A13E70, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     return construct_with_shared_registry(game, self);
 }
 

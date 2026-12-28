@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C59D38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -82,35 +84,35 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 a3, u3
 }
 
 // Calls 0x08C5942C(t1, signed byte a3, a1, a2, t2, *t3 + t2), then stores its result minus t1 at *t3 and returns it.
-GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32, u32 base, u32 step, u32 slot)) {
-    const u32 value = word(game, slot);
+GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, Ptr<Object_08B659B4>, u32 a1, u32 a2, u32 a3, Ptr<Object_08B659B4>, u32 base, Ptr<u8> step, Ptr<Object_08C59E34_7> slot)) {
+    const u32 value = slot->f0;
     const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(a3)));
     Frame frame(game, 0x10u);
     const u32 end = func_08C5942C(game, base, mode, a1, a2, step, value + step);
     const u32 length = end - base;
-    put(game, slot, length);
+    slot->f0 = length;
     return length;
 }
 
 // Calls 0x08C5F3E4(a3, signed byte a1, t0, t1, a2, *t2, 1) and then stores a2 at t2.
-GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 a1, u32 value, u32 a3, u32 a4, u32 a5, u32 slot)) {
+GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 a1, u32 value, Ptr<Object_08B659B4> a3, Ptr<u8> a4, Ptr<u8> a5, Ptr<Object_08C5F858_6> slot)) {
     u32 result = 0u;
     const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
     Frame frame(game, 0x10u);
-    result = func_08C5F3E4(game, a3, mode, a4, a5, value, word(game, slot), 1u);
-    put(game, slot, value);
+    result = func_08C5F3E4(game, a3, mode, a4, a5, value, slot->f0, 1u);
+    slot->f0 = value;
     return result;
 }
 
 // Locale-aware comparison (-1, 0, 1) of the ranges [a1, a2) and [a3, t0) with the collator in a0: both are copied into
 // strings and compared one NUL-terminated piece at a time.
-GT_FUNCTION(0x08C6EE0Cu, func_08C6EE0C, Word, (Game &game, u32 collator, u32 a1, u32 a2, u32 second_begin, u32 second_end)) {
+GT_FUNCTION(0x08C6EE0Cu, func_08C6EE0C, Word, (Game &game, u32 collator, Ptr<u8> a1, u32 a2, Ptr<u8> second_begin, u32 second_end)) {
     Frame frame(game, 0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     func_08C74968(game, frame.at(4u), a1, a2, frame.at(3u));
     func_08C74968(game, frame.at(8u), second_begin, second_end, frame.at(2u));
-    u32 left = word(game, frame.at(4u));
-    u32 right = word(game, frame.at(8u));
+    Ptr<u8> left = word(game, frame.at(4u));
+    Ptr<u8> right = word(game, frame.at(8u));
     const u32 left_end = left + word(game, left - 0xCu);
     const u32 right_end = right + word(game, right - 0xCu);
     u32 order;
@@ -118,7 +120,7 @@ GT_FUNCTION(0x08C6EE0Cu, func_08C6EE0C, Word, (Game &game, u32 collator, u32 a1,
         order = func_08B60864(game, collator, left, right);
         if (order != 0u) break;
         left += gt_libc_strlen(game, left);
-        const u32 right_stop = right + gt_libc_strlen(game, right);
+        const Ptr<Object_08C6EE0C_right_stop> right_stop = right + gt_libc_strlen(game, right);
         if (left == left_end) {
             if (right_stop != right_end) order = 0xFFFFFFFFu;
             break;
@@ -127,8 +129,8 @@ GT_FUNCTION(0x08C6EE0Cu, func_08C6EE0C, Word, (Game &game, u32 collator, u32 a1,
             order = 1u;
             break;
         }
-        left += 1u;
-        right = right_stop + 1u;
+        ++left;
+        right = address_of(right_stop->f1);
     }
     release_string_210(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(1u));
     release_string_210(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));

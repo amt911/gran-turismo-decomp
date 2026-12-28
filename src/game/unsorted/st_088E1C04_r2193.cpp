@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088E1C04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -12,21 +14,21 @@ using namespace structured;
 
 // Draws particle a1 of system a0 as a rotated quad: colour from 0x088F3084, corners from the rotation 0x08B580F0 gives
 // for the record's angle, texture coordinates chosen by the top bits of the record's byte +2.
-GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, u32 system, u32 particle)) {
+GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Vector4> particle)) {
     Frame frame(game, 0x60u);
-    const u32 record = word(game, system + 4u) + (word(game, particle + 0xCu) << 6);
-    const u32 colour = func_088F3084(game, system, particle);
-    const float angle = float_at(game, record + 0x14u);
+    const Ptr<Object_088F2D38_row> record = address_of(system->f4->f0[bits(particle->w)]);
+    const u32 colour = func_088F3084(game, system, pointer_cast<Object_088F3084_1>(particle));
+    const float angle = record->f14;
     const u32 frame_index = u8_at(game, record + 2u) >> 6;
     const u32 low_slot = frame.at(0u);
     const u32 high_slot = frame.at(4u);
     func_08B580F0(game, low_slot, high_slot, angle);
     const float low = float_at(game, low_slot);
     const float high = float_at(game, high_slot);
-    const float size = float_at(game, record + 8u);
-    const float x = float_at(game, particle);
-    const float y = float_at(game, particle + 4u);
-    const float z = float_at(game, particle + 8u);
+    const float size = record->f8;
+    const float x = particle->x;
+    const float y = particle->y;
+    const float z = particle->z;
     const float sum = size * (high + low);
     const float difference = (high - low) * size;
     const u32 corners = frame.at(8u);

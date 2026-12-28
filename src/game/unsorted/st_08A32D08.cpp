@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A32D08 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A3.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B2.hpp"
@@ -26,8 +29,8 @@ GT_FUNCTION(0x08A32D08u, func_08A32D08, Word, (Game &game)) {
 }
 
 // The entry of the word table at 0x08CDECFC for the object's byte at +0x16, counted from 1 and taken mod 12 (entry 0 when below 1).
-GT_FUNCTION(0x08A331D4u, func_08A331D4, Word, (Game &game, u32 a0)) {
-    const s32 slot = static_cast<s32>(u8_at(game, a0 + 0x16u)) - 1;
+GT_FUNCTION(0x08A331D4u, func_08A331D4, Word, (Game &game, Ptr<Object_08A331D4> a0)) {
+    const s32 slot = static_cast<s32>(a0->f14.f2) - 1;
     const u32 index = slot < 0 ? 0u : static_cast<u32>(slot % 12);
     return word(game, 0x08CDECFCu + index * 4u);
 }
@@ -43,8 +46,8 @@ GT_FUNCTION(0x08A33FA0u, func_08A33FA0, Word, (Game &game)) {
 }
 
 // Passes the member at +0x14 of the object to 0x08B2E224, if there is one.
-GT_FUNCTION(0x08A3412Cu, func_08A3412C, Void, (Game &game, u32 a0)) {
-    const u32 member = word(game, a0 + 0x14u);
+GT_FUNCTION(0x08A3412Cu, func_08A3412C, Void, (Game &game, Ptr<Object_08A3412C> a0)) {
+    const Ptr<u32> member = a0->f14;
     if (member != 0u) func_08B2E224(game, member);
 }
 
@@ -54,17 +57,17 @@ GT_FUNCTION(0x08A34198u, func_08A34198, Word, (Game &game)) {
 }
 
 // Passes the member at +0x14 of the object to 0x08B2E214; 0x08A341A4 runs on the object first when the member is null.
-GT_FUNCTION(0x08A3420Cu, func_08A3420C, Void, (Game &game, u32 object)) {
-    u32 member = 0u;
+GT_FUNCTION(0x08A3420Cu, func_08A3420C, Void, (Game &game, Ptr<Object_08A341A4> object)) {
+    Ptr<Object_08B1BA0C> member = 0u;
     {
         Frame frame(game, 0x10u);
-        member = word(game, object + 0x14u);
+        member = object->f14;
         if (member == 0u) {
             func_08A341A4(game, object);
-            member = word(game, object + 0x14u);
+            member = object->f14;
         }
     }
-    func_08B2E214(game, member);
+    func_08B2E214(game, address_of(member->f0));
 }
 
 // Forwards the word at 0x08CF66D8 to 0x08A34BAC.
@@ -83,7 +86,7 @@ GT_FUNCTION(0x08A34D98u, func_08A34D98, Void, (Game &game, u32 a0, u32 a1, float
 }
 
 // Runs 0x08A34DBC with the float at +0x24 of the object (a0), followed by 0 and 1.
-GT_FUNCTION(0x08A34E98u, func_08A34E98, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08A34E98u, func_08A34E98, Void, (Game &game, Ptr<Object_08A34DBC> object, u32 a1)) {
     func_08A34DBC(game, object, a1, float_at(game, object + 0x24u), 0.0f, 1.0f);
 }
 

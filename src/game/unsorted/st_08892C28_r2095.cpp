@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08892C28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0889.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/game/typed.hpp"
@@ -12,7 +13,7 @@ using namespace structured;
 
 // Initializes the table object (a0) with a1 rows and a2 columns: fills the per-index cells (+0x988 / +0xA08, 0x20 bytes each) through
 // 0x08ABE178 and copies the indexed rows (+0x18 / +0x28 words, relative to the first) and the text blocks through 0x08ABE090.
-GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, u32 self, u32 rows, u32 columns)) {
+GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> self, u32 rows, u32 columns)) {
     constexpr u32 kFill = 0x481907FFu;
     Frame frame(game, 0x50u);
     const Saved saved(game.rt, game.ctx, frame,
@@ -21,7 +22,7 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, u32 self, u32 rows, u
     put(game, frame.at(4u), rows);
     put(game, frame.at(8u), columns);
 
-    if (s16_at(game, self + 4u) > 0) {
+    if (self->f4 > 0) {
         s32 index = 0;
         u32 low = self + 0x988u;
         u32 high = self + 0xA08u;
@@ -31,40 +32,40 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, u32 self, u32 rows, u
             ++index;
             low += 0x20u;
             high += 0x20u;
-        } while (index < s16_at(game, self + 4u));
+        } while (index < self->f4);
     }
-    if (s16_at(game, self + 6u) > 0) {
-        const u32 first_slot = static_cast<u32>(s16_at(game, self + 0x560u));
-        const u32 base = word(game, self + first_slot * 4u + 0x28u);
+    if (self->f6 > 0) {
+        const u32 first_slot = static_cast<u32>(self->f560);
+        const u32 base = self->f28[first_slot];
         func_08ABE178(game, kFill, first_slot * 0x20u + self + 0xA08u, 0x20u);
-        if (s16_at(game, self + 6u) >= 2) {
+        if (self->f6 >= 2) {
             s32 index = 1;
             u32 cursor = self;
             do {
                 const u32 slot = static_cast<u32>(s16_at(game, cursor + 0x562u));
-                u32 value = word(game, self + slot * 4u + 0x28u);
+                u32 value = self->f28[slot];
                 if (value != kFill) value -= base;
                 func_08ABE178(game, value, slot * 0x20u + self + 0xA08u, 0x20u);
                 ++index;
                 cursor += 2u;
-            } while (index < s16_at(game, self + 6u));
+            } while (index < self->f6);
         }
     }
-    if (s16_at(game, self + 4u) > 0) {
-        const u32 first_slot = static_cast<u32>(s16_at(game, self + 0x558u));
-        const u32 base = word(game, self + first_slot * 4u + 0x18u);
+    if (self->f4 > 0) {
+        const u32 first_slot = static_cast<u32>(self->f558);
+        const u32 base = self->f18[first_slot];
         func_08ABE178(game, kFill, first_slot * 0x20u + self + 0x988u, 0x20u);
-        if (s16_at(game, self + 4u) >= 2) {
+        if (self->f4 >= 2) {
             s32 index = 1;
             u32 cursor = self;
             do {
                 const u32 slot = static_cast<u32>(s16_at(game, cursor + 0x55Au));
-                u32 value = word(game, self + slot * 4u + 0x18u);
+                u32 value = self->f18[slot];
                 if (value != kFill) value -= base;
                 func_08ABE178(game, value, slot * 0x20u + self + 0x988u, 0x20u);
                 ++index;
                 cursor += 2u;
-            } while (index < s16_at(game, self + 4u));
+            } while (index < self->f4);
         }
     }
     const u32 stored_rows = word(game, frame.at(4u));
@@ -84,9 +85,9 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, u32 self, u32 rows, u
         const u32 cell = row * 0x20u;
         const u32 head = word(game, row_word + 0x18u);
         if (head == kFill) {
-            put8(game, self + cell + 0x788u, 0u);
+            self->f788[cell] = 0u;
         } else {
-            func_08ABE090(game, head, cell + self + 0x788u, 0x20u);
+            func_08ABE090(game, head, address_of(self->f788[cell]), 0x20u);
         }
         func_08ABE090(game, word(game, row_word + 0x28u), cell + self + 0x808u, 0x20u);
         func_08ABE090(game, word(game, row_word + 0x38u), cell + self + 0x888u, 0x20u);

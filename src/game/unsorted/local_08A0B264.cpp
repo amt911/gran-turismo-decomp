@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A0.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089F.hpp"
@@ -79,13 +81,12 @@ void copy_colour(Game &game, u32 colour, u32 parsed) {
 // Reads one colour attribute of a style (self+4 its name, self+0xC the colour {r, g, b, a, mode +0x10}) from `lexer`:
 // four integers (0..255, scaled by 1/255), four floats, a named colour (token 0x102) or a palette index (token 0x101),
 // chosen by the name. The lexer is closed afterwards, except when token 0x7D ended a list of values.
-GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, u32 self, u32 lexer)) {
+GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> self, Ptr<Object_08970758_1> lexer)) {
     Frame frame(game, 0xD0u);
     constexpr u32 kEmptyText = 0x08D74FD0u + 0xCu;
     const u32 token = frame.at(0x40u);
     const u32 values = frame.at(0x44u);
-    if (attribute_is(game, self + 4u, 0x08CA924Cu, frame.at(0x34u), frame.at(0x20u), frame.at(0x10u),
-                     frame.at(0x3Cu), frame.at(0x38u))) {
+    if (attribute_is(game, self + 4u, 0x08CA924Cu, frame.at(0x34u), frame.at(0x20u), frame.at(0x10u), frame.at(0x3Cu), frame.at(0x38u))) {
         put(game, token, kEmptyText);
         read_values(game, lexer, token, values, 0x08C8DF1Cu, [&](u32 slot) {
             put(game, slot, func_08B77BFC(game, word(game, token)));
@@ -96,12 +97,11 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, u32 self, u32 lexer))
             const float level = value < 0 ? 0.0f : (value < 0x100 ? static_cast<float>(value) : 255.0f);
             channel[index] = level / 255.0f;
         }
-        set_colour(game, word(game, self + 0xCu), channel);
+        set_colour(game, self->f4.f8, channel);
         release_characters(game, word(game, token));
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA9254u, frame.at(0x30u), frame.at(0x1Cu), frame.at(0xCu),
-                     frame.at(0x38u), frame.at(0x3Cu))) {
+    if (attribute_is(game, self + 4u, 0x08CA9254u, frame.at(0x30u), frame.at(0x1Cu), frame.at(0xCu), frame.at(0x38u), frame.at(0x3Cu))) {
         put(game, token, kEmptyText);
         read_values(game, lexer, token, values, 0x08C8DF0Cu, [&](u32 slot) {
             const u64 parsed = func_08B77BF4(game, word(game, token));
@@ -109,16 +109,15 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, u32 self, u32 lexer))
         });
         float channel[4];
         for (u32 index = 0u; index < 4u; ++index) channel[index] = float_at(game, values + index * 4u);
-        set_colour(game, word(game, self + 0xCu), channel);
+        set_colour(game, self->f4.f8, channel);
         release_characters(game, word(game, token));
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA925Cu, frame.at(0x2Cu), frame.at(0x18u), frame.at(8u),
-                     frame.at(0x3Cu), frame.at(0x38u))) {
+    if (attribute_is(game, self + 4u, 0x08CA925Cu, frame.at(0x2Cu), frame.at(0x18u), frame.at(8u), frame.at(0x3Cu), frame.at(0x38u))) {
         put(game, token, kEmptyText);
         func_08987A74(game, lexer, token);
         if (func_08987A74(game, lexer, token) == 0x102u) {
-            const u32 colour = word(game, self + 0xCu);
+            const Ptr<Object_08A0B264_colour> colour = self->f4.f8;
             const u32 parsed = frame.at(0x80u);
             func_08A0B0CC(game, parsed, token);
             copy_colour(game, colour, parsed);
@@ -127,12 +126,11 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, u32 self, u32 lexer))
         release_characters(game, word(game, token));
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA9268u, frame.at(0x28u), frame.at(0x14u), frame.at(4u),
-                     frame.at(0x38u), frame.at(0x3Cu))) {
+    if (attribute_is(game, self + 4u, 0x08CA9268u, frame.at(0x28u), frame.at(0x14u), frame.at(4u), frame.at(0x38u), frame.at(0x3Cu))) {
         put(game, token, kEmptyText);
         func_08987A74(game, lexer, token);
         if (func_08987A74(game, lexer, token) == 0x101u) {
-            const u32 colour = word(game, self + 0xCu);
+            const Ptr<Object_08A0B264_colour> colour = self->f4.f8;
             const u32 index = func_08B77BFC(game, word(game, token));
             const u32 name = frame.at(0x24u);
             func_089F9ED4(game, name, index);

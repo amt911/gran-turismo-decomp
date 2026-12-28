@@ -11,6 +11,8 @@
 // Modding: the driver aids and the AI level a car gets are decided here; a mod that wants, say, every
 // driver to have the traction-control aid, or a different AI range, changes the setters (set_assist_tcs,
 // set_ai_level). Keep the original behaviour for the differential gate and make such changes opt-in.
+#include "gt/types/0889.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/0894.hpp"
@@ -119,7 +121,7 @@ GT_FUNCTION(0x08897574u, CarDriverParameter_set_type, Word, (Game &game, u32 sel
 }
 
 // type(): the driver type.
-GT_FUNCTION(0x088977D4u, CarDriverParameter_type, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088977D4u, CarDriverParameter_type, Word, (Game &game, Ptr<Object_0885C1D0_3> self)) {
     return data_of(game, self).type();
 }
 
@@ -153,22 +155,22 @@ GT_FUNCTION(0x0889779Cu, CarDriverParameter_get_controller_port, Word, (Game &ga
 
 // set_default: clears the driver's settings (140 bytes), marks it as having no player (type -1), resets the AI
 // bytes, then hands the data to func_08896D94.
-GT_FUNCTION(0x0889793Cu, CarDriverParameter_set_default, Word, (Game &game, u32 self)) {
-    const u32 block = word(game, self);
+GT_FUNCTION(0x0889793Cu, CarDriverParameter_set_default, Word, (Game &game, Ptr<Object_0889793C> self)) {
+    const Ptr<Object_0889793C_block> block = self->f0;
     Frame frame(game, 0x10u);
-    (void)gt_libc_memset(game, block, 0u, 140u);
-    (void)func_0894BEFC(game, block + 140u);
+    (void)gt_libc_memset(game, address_of(block->f0[0u]), 0u, 140u);
+    (void)func_0894BEFC(game, address_of(block->f8C));
     const View<CarDriverParameterData> data(game.rt.memory(), block);
     data.type() = 0xFFFFFFFFu;
     data.unk_B0() = 0;
     data.unk_A0() = 0u;
-    put8(game, block + 0xB7u, 0u);
-    put(game, block + 0xACu, 0u);
-    put(game, block + 0xA4u, 0u);
-    put(game, block + 0xA8u, 0u);
-    for (u32 at = 0xB1u; at <= 0xB6u; ++at) put8(game, block + at, 0u);
+    block->fB7 = 0u;
+    block->fAC = 0u;
+    block->fA4 = 0u;
+    block->fA8 = 0u;
+    for (u32 at = 0xB1u; at <= 0xB6u; ++at) block->f0[at] = 0u;
     frame.close();
-    return func_08896D94(game, self + 0x8u);
+    return func_08896D94(game, address_of(self->f8));
 }
 
 // isHuman() -> boolean.
@@ -180,7 +182,7 @@ GT_FUNCTION(0x0884D81Cu, MCarDriverParameter_isHuman, Void, (Game &game, u32 res
 }
 
 // setAILevel(level), with at least one argument.
-GT_FUNCTION(0x0884D77Cu, MCarDriverParameter_setAILevel, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
+GT_FUNCTION(0x0884D77Cu, MCarDriverParameter_setAILevel, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
     if (static_cast<s32>(argc) <= 0) return;
     Frame frame(game, 0x20u);
     const u32 core = core_of_self(game, self, frame.at(0x0u));
@@ -189,7 +191,7 @@ GT_FUNCTION(0x0884D77Cu, MCarDriverParameter_setAILevel, Void, (Game &game, u32,
 }
 
 // setPlayer(number), with at least one argument.
-GT_FUNCTION(0x0884D950u, MCarDriverParameter_setPlayer, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
+GT_FUNCTION(0x0884D950u, MCarDriverParameter_setPlayer, Void, (Game &game, u32, u32 self, u32 argc, Ptr<u32> argv)) {
     if (static_cast<s32>(argc) <= 0) return;
     Frame frame(game, 0x20u);
     const u32 core = core_of_self(game, self, frame.at(0x0u));
@@ -200,7 +202,7 @@ GT_FUNCTION(0x0884D950u, MCarDriverParameter_setPlayer, Void, (Game &game, u32, 
 // setDefault().
 GT_FUNCTION(0x0884D9F0u, MCarDriverParameter_setDefault, Void, (Game &game, u32, u32 self)) {
     Frame frame(game, 0x20u);
-    const u32 core = core_of_self(game, self, frame.at(0x0u));
+    const Ptr<Object_0889793C> core = core_of_self(game, self, frame.at(0x0u));
     CarDriverParameter_set_default(game, core);
 }
 

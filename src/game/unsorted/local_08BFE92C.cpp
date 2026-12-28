@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B5.hpp"
@@ -37,17 +38,17 @@ u32 append_with_member(Game &game, u32 self, u32 condition, u32 other, u32 sourc
 } // namespace
 
 // Appends an element to the list using func_089FCC10 to copy the member; self, condition, other and source as in append_with_member.
-GT_FUNCTION(0x08BFE92Cu, func_08BFE92C, Word, (Game &game, u32 self, u32 condition, u32 other, u32 source)) {
+GT_FUNCTION(0x08BFE92Cu, func_08BFE92C, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
     return append_with_member(game, self, condition, other, source, 0x089FCC10u);
 }
 
 // Appends an element to the list using func_08A590CC to copy the member; self, condition, other and source as in append_with_member.
-GT_FUNCTION(0x08C1D2DCu, func_08C1D2DC, Word, (Game &game, u32 self, u32 condition, u32 other, u32 source)) {
+GT_FUNCTION(0x08C1D2DCu, func_08C1D2DC, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
     return append_with_member(game, self, condition, other, source, 0x08A590CCu);
 }
 
 // Appends an element to the list using func_08AAE214 to copy the member; self, condition, other and source as in append_with_member.
-GT_FUNCTION(0x08C35280u, func_08C35280, Word, (Game &game, u32 self, u32 condition, u32 other, u32 source)) {
+GT_FUNCTION(0x08C35280u, func_08C35280, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
     return append_with_member(game, self, condition, other, source, 0x08AAE214u);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
 
@@ -32,12 +33,12 @@ void construct_element_array(Game &game, u32 first, u32 count, u32 source) {
 } // namespace
 
 // Copies count elements (0xAC bytes each) from source to first, skipping null destinations.
-GT_FUNCTION(0x08BAACA0u, func_08BAACA0, Void, (Game &game, u32 first, u32 count, u32 source)) {
+GT_FUNCTION(0x08BAACA0u, func_08BAACA0, Void, (Game &game, Ptr<Object_08BAA4E0_1> first, u32 count, Ptr<Object_08BAACA0_2> source)) {
     construct_element_array(game, first, count, source);
 }
 
 // Copies count elements (0xAC bytes each) from source to first, skipping null destinations.
-GT_FUNCTION(0x08BAAEF0u, func_08BAAEF0, Void, (Game &game, u32 first, u32 count, u32 source)) {
+GT_FUNCTION(0x08BAAEF0u, func_08BAAEF0, Void, (Game &game, Ptr<Object_08BAA4E0> first, u32 count, Ptr<Object_08BAACA0_2> source)) {
     construct_element_array(game, first, count, source);
 }
 

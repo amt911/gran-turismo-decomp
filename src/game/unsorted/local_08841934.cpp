@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089D.hpp"
@@ -116,7 +117,7 @@ GT_FUNCTION(0x08A9BA28u, func_08A9BA28, Word, (Game &game, u32 a0, u32 a1)) {
     return finder_check_apply(game, a0, a1, 0x08A9B7A4u);
 }
 
-GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<Object_08B59B38> a0, u32 a1, u32 a2)) {
     return indexed_entry(game, a0, a1, a2, 0x08B5A018u);
 }
 

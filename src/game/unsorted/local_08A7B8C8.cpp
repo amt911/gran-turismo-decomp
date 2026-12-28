@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A8.hpp"
@@ -117,7 +118,7 @@ void walk_children(Game &game, u32 self, u32 visitor, const Frame &frame, const 
 
 // 0x08A192D4 — the walk of the children of a0->+0x14 for the visitor a1.
 // 0x08A7B8C8 — the same body with its own constants (and its own frame slots).
-GT_FUNCTION(0x08A7B8C8u, func_08A7B8C8, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08A7B8C8u, func_08A7B8C8, Void, (Game &game, Ptr<Object_08A7B42C> a0, Ptr<Object_08A192D4_1> a1)) {
     Frame frame(game, 0x90u);
     walk_children(game, a0, a1, frame, {0x08CB12B8u, 0x08CB1304u, 0x08CB12B8u, 0x08CB130Cu, 0x08CB1300u, 8u, 0xCu, 0x10u, 0x14u, 0x1Cu, 0x18u, 4u});
 }

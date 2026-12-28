@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B6.hpp"
+#include "gt/types/08B7.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
@@ -40,34 +42,34 @@ struct StackBlocks {
 // Bytecode interpreter: runs the code in [position, end) into the state block `state` while its clock (+0x9AC) is below
 // the limit at limits+0x4D0. Opcodes fill the 8-byte {value, type} entries at the start of the block; 10 / 11 push and pop
 // the whole block.
-GT_FUNCTION(0x08B73410u, func_08B73410, Void, (Game &game, u32 position, u32 end, u32 limits, u32 state)) {
+GT_FUNCTION(0x08B73410u, func_08B73410, Void, (Game &game, Ptr<Object_08B73410> position, u32 end, Ptr<Object_08B63574_1> limits, Ptr<Object_08B73410_3> state)) {
     Frame frame(game, 0x40u);
     const u32 locals = frame.at(0u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu},
                                                {20u, 0x30u}, {21u, 0x34u}, {30u, 0x38u}, {31u, 0x3Cu}});
     StackBlocks stack_blocks;
-    put(game, state + 0x998u, 0u);
+    state->f998 = 0u;
     if (!(position < end)) return;
-    u32 clock = word(game, state + 0x9ACu);
-    if (!(clock < word(game, limits + 0x4D0u))) return;
-    u32 spare_block = 0u;
+    u32 clock = state->f9AC;
+    if (!(clock < limits->f4D0)) return;
+    Ptr<Object_08B73410_block> spare_block = 0u;
     for (;;) {
-        const u32 opcode = u8_at(game, position);
+        const u32 opcode = position->f0;
         const u32 family = opcode & 0xC0u;
-        u32 next = position + 1u;
+        Ptr<Object_08B73410> next = position + 1u;
         if (family == 0x40u) {
-            put(game, state + 0x9ACu, clock + (opcode & 0x3Fu) * word(game, state + 0x9B8u));
+            state->f9AC = clock + (opcode & 0x3Fu) * state->f9B8;
         } else if (family == 0x80u) {
             const u32 slot = opcode & 0x3Fu;
             put(game, locals, slot);
-            next = func_08B727A4(game, next, locals + 4u);
-            const u32 value = word(game, state + 0x9B4u) * word(game, locals + 4u);
-            const u32 entry = state + word(game, locals) * 8u;
-            put(game, entry + 4u, 1u);
-            put(game, entry, value);
+            next = func_08B727A4(game, address_of(next->f0), locals + 4u);
+            const Ptr<u8> value = state->f9B4.f0 * word(game, locals + 4u);
+            const Ptr<Object_08B73410_entry> entry = address_of(state->f0[word(game, locals)]);
+            entry->f4 = 1u;
+            entry->f0 = value;
         } else if (family == 0xC0u) {
             const u32 slot = opcode & 0x3Fu;
-            put(game, state + slot * 8u + 4u, 0u);
+            state->f0[slot].f4 = 0u;
             put(game, locals, slot);
         } else if (opcode >= 0x30u) {
             (void)func_08B77B04(game);
@@ -77,129 +79,129 @@ GT_FUNCTION(0x08B73410u, func_08B73410, Void, (Game &game, u32 position, u32 end
             case 0u:
                 break;
             case 1u: {
-                const u32 mode = u8_at(game, state + 0x9C0u);
+                const u32 mode = state->f9C0;
                 const u32 found = func_08B72704(game, mode, limits);
-                next = func_08B72830(game, mode, found, next, state + 0x9ACu);
+                next = func_08B72830(game, mode, found, address_of(next->f0), state + 0x9ACu);
                 break;
             }
             case 2u:
-                put(game, state + 0x9ACu, clock + u8_at(game, next) * word(game, state + 0x9B8u));
+                state->f9AC = clock + next->f0 * state->f9B8;
                 next = position + 2u;
                 break;
             case 3u: {
-                const u32 delta = u8_at(game, next) | (u8_at(game, next + 1u) << 8);
-                put(game, state + 0x9ACu, clock + delta * word(game, state + 0x9B8u));
+                const u32 delta = u32(next->f0) | (u32(next->f1) << 8);
+                state->f9AC = clock + delta * state->f9B8;
                 next = position + 3u;
                 break;
             }
             case 4u: {
-                const u32 scale = word(game, state + 0x9B8u);
-                put(game, state + 0x9ACu, clock + unaligned_word(game, next) * scale);
+                const u32 scale = state->f9B8;
+                state->f9AC = clock + unaligned_word(game, next) * scale;
                 next = position + 5u;
                 break;
             }
             case 5u:
             case 47u: {
-                const u32 after_slot = func_08B727A4(game, next, locals);
+                const Ptr<u8> after_slot = func_08B727A4(game, address_of(next->f0), locals);
                 next = func_08B727A4(game, after_slot, locals + 4u);
-                const u32 product = word(game, state + 0x9B4u) * word(game, locals + 4u);
-                const u32 entry = state + word(game, locals) * 8u;
-                put(game, entry + 4u, 1u);
-                put(game, entry, opcode == 47u ? 0u - product : product);
+                const u32 product = state->f9B4.f0 * word(game, locals + 4u);
+                const Ptr<Object_08B73410_entry> entry = address_of(state->f0[word(game, locals)]);
+                entry->f4 = 1u;
+                entry->f0 = opcode == 47u ? 0u - product : product;
                 break;
             }
             case 6u:
             case 7u:
             case 8u:
-                next = func_08B727A4(game, next, locals);
-                put(game, state + word(game, locals) * 8u + 4u, 0u);
+                next = func_08B727A4(game, address_of(next->f0), locals);
+                state->f0[word(game, locals)].f4 = 0u;
                 break;
             case 9u: {
-                const u32 after_slot = func_08B727A4(game, next, locals);
+                const Ptr<u8> after_slot = func_08B727A4(game, address_of(next->f0), locals);
                 next = func_08B727A4(game, after_slot, locals + 0xCu);
-                const u32 entry = state + word(game, locals) * 8u;
-                put(game, entry, word(game, locals + 0xCu));
-                put(game, entry + 4u, 2u);
+                const Ptr<Object_08B73410_entry> entry = address_of(state->f0[word(game, locals)]);
+                entry->f0 = word(game, locals + 0xCu);
+                entry->f4 = 2u;
                 break;
             }
             case 10u: {
-                u32 block = spare_block;
+                Ptr<Object_08B73410_block> block = spare_block;
                 if (block != 0u) {
-                    spare_block = word(game, block + 0x998u);
+                    spare_block = block->f998;
                 } else {
                     block = stack_blocks.push(game, 0x9B0u);
                 }
                 copy_state_200(game, block, state);
-                put(game, state + 0x998u, block);
+                state->f998 = block;
                 break;
             }
             case 11u: {
-                const u32 block = word(game, state + 0x998u);
+                const Ptr<Object_08B73410_block> block = state->f998;
                 copy_state_200(game, state, block);
-                put(game, block + 0x998u, spare_block);
+                block->f998 = spare_block;
                 spare_block = block;
                 break;
             }
             case 12u: {
-                const u32 after_first = func_08B727A4(game, next, state + 0x9A0u);
+                const Ptr<u8> after_first = func_08B727A4(game, address_of(next->f0), state + 0x9A0u);
                 next = func_08B727A4(game, after_first, locals + 4u);
                 const u32 value = word(game, locals + 4u);
-                put(game, state + 0x9A8u, 1u);
-                put(game, state + 0x99Cu, value);
+                state->f9A8 = 1u;
+                state->f99C.f0 = value;
                 break;
             }
             case 13u:
-                next = func_08B727A4(game, next, state + 0x9A0u);
-                put(game, state + 0x9A8u, 1u);
+                next = func_08B727A4(game, address_of(next->f0), state + 0x9A0u);
+                state->f9A8 = 1u;
                 break;
             case 14u:
-                next = func_08B727A4(game, next, locals + 4u);
-                put(game, state + 0x99Cu, word(game, locals + 4u));
+                next = func_08B727A4(game, address_of(next->f0), locals + 4u);
+                state->f99C.f0 = word(game, locals + 4u);
                 break;
             case 15u: {
-                put(game, state + 0x9A4u, next);
-                put(game, state + 0x9A8u, 2u);
-                const u32 after = func_08B727A4(game, next, locals + 4u);
+                state->f9A4 = next;
+                state->f9A8 = 2u;
+                const u32 after = func_08B727A4(game, address_of(next->f0), locals + 4u);
                 next = after + word(game, locals + 4u);
                 break;
             }
             case 16u: {
-                const u32 data = func_08B727A4(game, next, locals);
-                const u32 entry = state + word(game, locals) * 8u;
-                put(game, entry + 4u, 3u);
-                put(game, entry, data);
+                const Ptr<u8> data = func_08B727A4(game, address_of(next->f0), locals);
+                const Ptr<Object_08B73410_entry> entry = address_of(state->f0[word(game, locals)]);
+                entry->f4 = 3u;
+                entry->f0 = data;
                 const u32 after = func_08B727A4(game, data, locals + 4u);
                 next = after + word(game, locals + 4u);
                 break;
             }
             case 17u: {
-                const u32 after_slot = func_08B727A4(game, next, locals);
+                const Ptr<u8> after_slot = func_08B727A4(game, address_of(next->f0), locals);
                 next = func_08B727D8(game, after_slot, locals + 8u);
-                const u32 value = word(game, state + 0x9B4u) * word(game, locals + 8u);
-                const u32 entry = state + word(game, locals) * 8u;
-                put(game, entry + 4u, 1u);
-                put(game, entry, value);
+                const Ptr<u8> value = state->f9B4.f0 * word(game, locals + 8u);
+                const Ptr<Object_08B73410_entry> entry = address_of(state->f0[word(game, locals)]);
+                entry->f4 = 1u;
+                entry->f0 = value;
                 break;
             }
             case 18u: {
-                const u32 after_first = func_08B727A4(game, next, state + 0x9A0u);
-                next = func_08B727D8(game, after_first, state + 0x99Cu);
-                put(game, state + 0x9A8u, 1u);
+                const Ptr<u8> after_first = func_08B727A4(game, address_of(next->f0), state + 0x9A0u);
+                next = func_08B727D8(game, after_first, address_of(state->f99C));
+                state->f9A8 = 1u;
                 break;
             }
             case 19u:
-                next = func_08B727D8(game, next, state + 0x99Cu);
+                next = func_08B727D8(game, next, address_of(state->f99C));
                 break;
             case 45u:
                 // Entries 0x10..0x1F become 0, 4, 8, ... of type 1.
                 for (u32 index = 0x10u; index < 0x20u; ++index) {
-                    put(game, state + index * 8u, (index - 0x10u) * 4u);
-                    put(game, state + index * 8u + 4u, 1u);
+                    state->f0[index].f0 = (index - 0x10u) * 4u;
+                    state->f0[index].f4 = 1u;
                     put(game, locals, index + 1u);
                 }
                 break;
             case 46u:
-                next = func_08B727A4(game, next, limits + 0x4E4u);
+                next = func_08B727A4(game, address_of(next->f0), limits + 0x4E4u);
                 break;
             default:
                 (void)func_08B77B04(game);
@@ -207,8 +209,8 @@ GT_FUNCTION(0x08B73410u, func_08B73410, Void, (Game &game, u32 position, u32 end
             }
         }
         if (!(next < end)) break;
-        clock = word(game, state + 0x9ACu);
-        if (!(clock < word(game, limits + 0x4D0u))) break;
+        clock = state->f9AC;
+        if (!(clock < limits->f4D0)) break;
         position = next;
     }
 }

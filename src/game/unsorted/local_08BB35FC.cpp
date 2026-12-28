@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -239,7 +240,7 @@ void insert_at(Game &game, u32 self, u32 at, u32 value_at, u32 copy_words, u32 w
 } // namespace
 
 // 0x08BB35FC (a0 = vector, a1 = position, a2 = value): the pool-allocator insert.
-GT_FUNCTION(0x08BB35FCu, func_08BB35FC, Void, (Game &game, u32 self, u32 at, u32 value_at)) {
+GT_FUNCTION(0x08BB35FCu, func_08BB35FC, Void, (Game &game, Ptr<Object_08BB35FC> self, Ptr<Object_08BB35FC_1> at, Ptr<Object_08BB35FC_2> value_at)) {
     insert_at(game, self, at, value_at, 0x08BB1CACu, 0x08BB1C1Cu, 0x08CB6058u);
 }
 

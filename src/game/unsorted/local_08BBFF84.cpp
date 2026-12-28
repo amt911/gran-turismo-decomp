@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08BE.hpp"
@@ -53,12 +54,12 @@ u32 run_callback_r515(Game &game, u32 object) {
 } // namespace
 
 // Runs the member-function callback of `object` under a hold of its shared block, then finishes it unless +0xE is set.
-GT_FUNCTION(0x08BBFF84u, func_08BBFF84, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BBFF84u, func_08BBFF84, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_callback_r515(game, object);
 }
 
 // Runs the member-function callback of `object` under a hold of its shared block, then finishes it unless +0xE is set.
-GT_FUNCTION(0x08BE0EB8u, func_08BE0EB8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BE0EB8u, func_08BE0EB8, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_callback_r515(game, object);
 }
 

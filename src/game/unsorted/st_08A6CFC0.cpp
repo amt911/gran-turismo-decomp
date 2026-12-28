@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A6CFC0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -129,14 +133,16 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
 
 // Appends `count` words of `items` to one object's vector, then stores in `out` what 0x08AB37F0 builds from another.
 // Arguments: out, unused, count, items.
-GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, Ptr<Object_08808608> a1, u32 count, Ptr<u32> items)) {
     Frame frame(game, 0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 result = frame.at(0u), target = frame.at(4u), list = frame.at(8u);
+    const u32 result = frame.at(0u);
+    const u32 target = frame.at(4u);
+    const u32 list = frame.at(8u);
     func_08A6C410(game, target, a1);
     func_08A98A70(game, list);
     append_words_097(game.rt, game.ctx, list, count, items);
-    const u32 object = word(game, target);
+    const Ptr<Object_08A6BF88> object = word(game, target);
     if (object == 0u) gt_core_null_object_check(game);
     func_08AB37F0(game, result, object, count, items);
     if (out != result) gt_core_holder_reset(game, out, word(game, result));
@@ -146,14 +152,16 @@ GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, u
 }
 
 // Like 0x08A6CFC0, but the result comes from 0x08AB398C, which takes the list itself. Arguments: out, unused, count, items.
-GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Ptr<Object_08808608> a1, u32 count, u32 items)) {
     Frame frame(game, 0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 result = frame.at(0u), target = frame.at(4u), list = frame.at(8u);
+    const u32 result = frame.at(0u);
+    const u32 target = frame.at(4u);
+    const u32 list = frame.at(8u);
     func_08A6C410(game, target, a1);
     func_08A98A70(game, list);
     append_words_097(game.rt, game.ctx, list, count, items);
-    const u32 object = word(game, target);
+    const Ptr<Object_08A6BFFC> object = word(game, target);
     if (object == 0u) gt_core_null_object_check(game);
     func_08AB398C(game, result, object, list);
     if (out != result) gt_core_holder_reset(game, out, word(game, result));
@@ -164,13 +172,13 @@ GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, u3
 
 // Character access (out, text holder, mode, args): in mode 1, stores the character of the text at the index given by
 // args[0] as an integer object; an index out of range or another mode stores what 0x08A76AA0 builds.
-GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, u32 text_holder, u32 mode, u32 args)) {
+GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<Object_08A6DF48_1> text_holder, u32 mode, Ptr<Object_08A6DF48_3> args)) {
     Frame frame(game, 0x30u);
     if (mode == 1u) {
-        const u32 index_object = word(game, args);
+        const u32 index_object = args->f0;
         if (index_object == 0u) gt_core_null_object_check(game);
         const u32 index = call_virtual(game, index_object, 0x3Cu, {index_object}).v0;
-        const u32 source = word(game, text_holder);
+        const u32 source = text_holder->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0xCu);
         call_virtual(game, source, 0xCu, {text, source});
@@ -200,38 +208,39 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, u32 t
 
 // (out, item, mode, args): mode 1 stores in `out` what 0x08A6F4D8 builds from args[0]; any other mode appends `item` to
 // the vector at +0x14 of a new list object and stores that object in `out`.
-GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, u32 item, u32 mode, u32 args)) {
+GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Ptr<Object_08808608> item, u32 mode, Ptr<Object_08A6F704_3> args)) {
     Frame frame(game, 0x30u);
     const u32 holder = frame.at(0xCu);
     if (mode == 1u) {
         func_08A6C410(game, holder, item);
-        const u32 unit = word(game, holder);
+        const Ptr<Object_08A6BFFC> unit = word(game, holder);
         if (unit == 0u) gt_core_null_object_check(game);
-        const u32 object = word(game, args);
+        const Ptr<Object_08A6F704_object> object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 table = word(game, object);
-        const u32 text = frame.at(4u), result = frame.at(8u);
+        const Ptr<Object_08A6F704_table> table = object->f0;
+        const u32 text = frame.at(4u);
+        const u32 result = frame.at(8u);
         low_word_before(game, table);
-        call_address(game, word(game, table + 0xCu), {text, object});
+        call_address(game, table->fC, {text, object});
         func_08A6F4D8(game, result, unit, text);
         if (out != result) gt_core_holder_reset(game, out, word(game, result));
         gt_core_holder_destroy(game, result);
         release_string_097(game.rt, game.ctx, word(game, text), frame.at(0u));
     } else {
         func_08A98A70(game, holder);
-        const u32 object = word(game, holder);
+        const Ptr<Object_08A6F704_object_v2> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 vector = object + 0x14u;
-        u32 end = word(game, vector + 4u);
-        const u32 capacity = word(game, vector + 8u);
+        const Ptr<Object_08B8A03C> vector = address_of(object->f14);
+        Ptr<Object_08B859C4_1> end = vector->f4;
+        const u32 capacity = vector->f8;
         if (end == capacity) {
             func_08B8A03C(game, vector, end, item);
         } else {
             if (end != 0u) {
                 func_08A76ABC(game, end, item);
-                end = word(game, vector + 4u);
+                end = vector->f4;
             }
-            put(game, vector + 4u, end + 4u);
+            vector->f4 = end + 4u;
         }
         if (out != holder) gt_core_holder_reset(game, out, word(game, holder));
     }
@@ -239,17 +248,17 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, u3
 }
 
 // Initialises the object `self`: takes a new object for +0x38 (weak reference) and registers three named entries.
-GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    const u32 table = word(game, self);
+    const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 name = frame.at(4u);
-    const u32 method = word(game, table + 0x108u);
+    const u32 method = table->f108;
     func_08B85EB8(game, name, 0x08CB0964u, frame.at(1u));
     call_address(game, method, {self, name});
     release_string_097(game.rt, game.ctx, word(game, name), frame.at(0u));
-    const u32 created = func_08A76A94(game);
+    const Ptr<Object_08808D54> created = func_08A76A94(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
-    const u32 old = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
     func_08B87108(game, self, 0x08CB0974u, 0x08A705F8u);
@@ -258,12 +267,12 @@ GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, u32 self)) {
 }
 
 // Script method (out, value, mode, args), mode 3 only: see invoke_with_text_097.
-GT_FUNCTION(0x08A71370u, adhoc_init_26D844_read, Word, (Game &game, u32 out, u32 value, u32 mode, u32 args)) {
+GT_FUNCTION(0x08A71370u, adhoc_init_26D844_read, Word, (Game &game, u32 out, u32 value, u32 mode, Ptr<Object_08A71370_3> args)) {
     return invoke_with_text_097(game, out, value, mode, args, 0x08CB098Cu, 0x08CB09F4u);
 }
 
 // The same method as 0x08A71370 for another class (other class names for the null checks).
-GT_FUNCTION(0x08A71F70u, adhoc_init_26E364_read, Word, (Game &game, u32 out, u32 value, u32 mode, u32 args)) {
+GT_FUNCTION(0x08A71F70u, adhoc_init_26E364_read, Word, (Game &game, u32 out, u32 value, u32 mode, Ptr<Object_08A71370_3> args)) {
     return invoke_with_text_097(game, out, value, mode, args, 0x08CB0A60u, 0x08CB0A94u);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881D450 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -21,16 +22,16 @@ GT_FUNCTION(0x0881D450u, MCarCollection_getRidingCar, Word, (Game &game, u32 out
     const u32 record = frame.at(8u);
     const u32 local = frame.at(0u);
     func_0881BD98(game, holder, a1);
-    const u32 object = word(game, holder);
+    const Ptr<Object_0881B068> object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 found = func_0881B068(game, object);
+    const Ptr<Object_0881A774> found = func_0881B068(game, object);
     gt_core_holder_destroy(game, holder);
     func_088A79AC(game, record, 0u);
-    const u32 low = word(game, found + 0x10u);
-    const u32 high = word(game, found + 0x14u);
+    const u32 low = found->f10;
+    const u32 high = found->f14;
     if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
         func_088A58A4(game, record, 0xFFFFFFFFu, low, high);
-        CarParameter_set_color(game, record, word(game, found + 0xCu));
+        CarParameter_set_color(game, record, found->f0[0u].fC);
     }
     func_08857EE4(game, local, record, 0u);
     if (out != local) gt_core_holder_reset(game, out, word(game, local));

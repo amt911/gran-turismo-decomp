@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BA.hpp"
@@ -54,19 +55,19 @@ u32 copy_range_u32(Game &game, u32 at, u32 last, u32 dest, u32 stride, u32 const
 
 } // namespace
 
-GT_FUNCTION(0x08B859C4u, func_08B859C4, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08B859C4u, func_08B859C4, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<Object_08808608> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08A76ABCu);
 }
 
-GT_FUNCTION(0x08B96910u, func_08B96910, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08B96910u, func_08B96910, Word, (Game &game, Ptr<Object_088B0AA0> at, Ptr<Object_088B0AA0> last, Ptr<Object_088B0AA0> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08B9432Cu);
 }
 
-GT_FUNCTION(0x08BA7E94u, func_08BA7E94, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08BA7E94u, func_08BA7E94, Void, (Game &game, Ptr<Object_08BA76B8_1> dest, u32 n, u32 source)) {
     fill_handles(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08BA7F34u, func_08BA7F34, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08BA7F34u, func_08BA7F34, Void, (Game &game, Ptr<Object_08BA76B8> dest, u32 n, Ptr<Object_08BA7F34_2> source)) {
     fill_handles(game, dest, n, source);
 }
 
@@ -78,11 +79,11 @@ GT_FUNCTION(0x08BA80C4u, func_08BA80C4, Void, (Game &game, u32 dest, u32 n, u32 
     fill_handles(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08BA9068u, func_08BA9068, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08BA9068u, func_08BA9068, Void, (Game &game, Ptr<Object_08BA8D90_1> dest, u32 n, u32 source)) {
     fill_handles(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08BA9108u, func_08BA9108, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08BA9108u, func_08BA9108, Void, (Game &game, Ptr<Object_08BA8D90> dest, u32 n, Ptr<Object_08BA9108_2> source)) {
     fill_handles(game, dest, n, source);
 }
 
@@ -110,7 +111,7 @@ GT_FUNCTION(0x08C1238Cu, func_08C1238C, Word, (Game &game, u32 at, u32 last, u32
     return copy_range_u32(game, at, last, dest, 16u, 0x089FA280u);
 }
 
-GT_FUNCTION(0x08C1AB7Cu, func_08C1AB7C, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C1AB7Cu, func_08C1AB7C, Word, (Game &game, u32 at, u32 last, Ptr<Object_08808608> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08A40C24u);
 }
 
@@ -122,7 +123,7 @@ GT_FUNCTION(0x08C35428u, func_08C35428, Word, (Game &game, u32 at, u32 last, u32
     return copy_range_u32(game, at, last, dest, 4u, 0x08AAE214u);
 }
 
-GT_FUNCTION(0x08C3BB54u, func_08C3BB54, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C3BB54u, func_08C3BB54, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<Object_08808608> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08AB6F6Cu);
 }
 

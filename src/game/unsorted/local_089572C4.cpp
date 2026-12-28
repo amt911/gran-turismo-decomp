@@ -1,5 +1,10 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B3.hpp"
@@ -30,9 +35,9 @@ GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
         const Ptr<CarRecord> table = object->record;
         const Ptr<Object_089572C4_params> params = base + 0x37Cu;
         func_0895549C(game, object);
-        const float x_part = ordered_mul(state->velocity[0u], state->up.x);
-        const float y_part = ordered_mul(state->velocity[1u], state->up.y);
-        const float z_factor = state->velocity[2u];
+        const float x_part = ordered_mul(state->velocity.f0[0u], state->up.x);
+        const float y_part = ordered_mul(state->velocity.f0[1u], state->up.y);
+        const float z_factor = state->velocity.f0[2u];
         const float z_value = state->up.z;
         const float speed = state->speed;
         const float ratio = state->f67C;
@@ -71,25 +76,25 @@ GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
 
 // When the flag at +0x48 is set: replaces the reference at +0x44 by the one at +0x10, clears the flag, asks the virtual at slot +8 and,
 // if it answers zero, drops the reference at +0x10. All under the lock at self + 0x18. Returns the unlock's result, or 0 with no flag.
-GT_FUNCTION(0x08961784u, func_08961784, Word, (Game &game, u32 self)) {
-    if (u8_at(game, self + 0x48u) == 0u) return 0u;
+GT_FUNCTION(0x08961784u, func_08961784, Word, (Game &game, Ptr<Object_08961784> self)) {
+    if (self->f48 == 0u) return 0u;
     const u32 lock = self + 0x18u;
     {
         Frame frame(game, 0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
-        put(game, self + 0x40u, word(game, self + 0x0Cu));
-        const u32 next = word(game, self + 0x10u);
-        const u32 slot = self + 0x44u;
-        if (next != word(game, slot)) {
+        self->f40 = self->fC;
+        const u32 next = self->f10;
+        const Ptr<Object_08961784_slot> slot = address_of(self->f44);
+        if (next != slot->f0) {
             retain_block(game, next);
-            release_block(game, word(game, slot));
-            put(game, slot, next);
+            release_block(game, slot->f0);
+            slot->f0 = next;
         }
-        put8(game, self + 0x48u, 0u);
+        self->f48 = 0u;
         if (call_virtual(game, self, 8u, {self}).v0 == 0u) {
-            const u32 held = word(game, self + 0x10u);
-            put(game, self + 0x0Cu, 0u);
-            put(game, self + 0x10u, 0u);
+            const u32 held = self->f10;
+            self->fC = 0u;
+            self->f10 = 0u;
             release_block(game, held);
         }
     }

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088ED1EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088E.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/088F.hpp"
@@ -26,22 +30,22 @@ using namespace st_088ED1EC;
 
 // Resets self's vtable to 0x08CC3970 and drops what it owns: the buffers at +0x120 and +0x544, the objects at +0x118 and
 // +0xAC (destroy then free), the listener at +0x114 (virtual slot 4), and the three containers at +0x1C8, +0xEC and +0xC4.
-GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, Ptr<Object_088ED078> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CC3970u);
-        const u32 buffer = word(game, self + 0x120u);
+        self->f0 = 0x08CC3970u;
+        const Ptr<Object_088EEF20> buffer = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
         if (buffer != 0u) func_08B61FC0(game, buffer);
-        const u32 other_buffer = word(game, self + 0x544u);
+        const Ptr<Object_088EEF20> other_buffer = self->f544;
         if (other_buffer != 0u) func_08B61FC0(game, other_buffer);
-        const u32 first_owned = word(game, self + 0x118u);
+        const Ptr<Object_088EEF20> first_owned = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
         if (first_owned != 0u) {
             func_088EF034(game, first_owned);
             func_08B64654(game, first_owned);
         }
-        const u32 listener = word(game, self + 0x114u);
+        const Ptr<Object_088EEF20> listener = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);
         if (listener != 0u) call_virtual(game, listener, 4u, {listener});
-        const u32 second_owned = word(game, self + 0xACu);
+        const Ptr<Object_088EEF20> second_owned = self->f28[3u].fC;
         if (second_owned != 0u) {
             func_088EF428(game);
             func_08B64654(game, second_owned);
@@ -54,7 +58,7 @@ GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, u32 self)) {
 
 // Counts the elements of source (0x088D46B8) that 0x088D4768 finds into a scratch slot and that 0x08B09C78 rejects;
 // returns 1 when every element found passes, 0 otherwise. The walk stops at the first element not found.
-GT_FUNCTION(0x088ED3F4u, func_088ED3F4, Void, (Game &game, u32, u32 source)) {
+GT_FUNCTION(0x088ED3F4u, func_088ED3F4, Void, (Game &game, u32, Ptr<Object_088D46B8> source)) {
     Frame frame(game, 0x50u);
     const u32 scratch = frame.at(0u);
     const s32 count = static_cast<s32>(func_088D46B8(game, source));
@@ -63,7 +67,7 @@ GT_FUNCTION(0x088ED3F4u, func_088ED3F4, Void, (Game &game, u32, u32 source)) {
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
             if (func_088D4768(game, source, scratch, 0xFFFFFFFFu) == 0u) break;
-            const u32 unit = func_08B0979C(game);
+            const Ptr<Object_08B09C78> unit = func_08B0979C(game);
             const u32 checked = func_08B09C78(game, unit, scratch);
             rejected += checked < 1u ? 1u : 0u;
         }
@@ -72,45 +76,45 @@ GT_FUNCTION(0x088ED3F4u, func_088ED3F4, Void, (Game &game, u32, u32 source)) {
 }
 
 // Address of entry index in the table at self+4: the entries are 0x90 bytes each (index << 7 plus index << 4).
-GT_FUNCTION(0x088EEE98u, func_088EEE98, Word, (Game &game, u32 self, u32 index)) {
-    return word(game, self + 4u) + ((index << 4) + (index << 7));
+GT_FUNCTION(0x088EEE98u, func_088EEE98, Word, (Game &game, Ptr<Object_088EEE98> self, u32 index)) {
+    return self->f4 + ((index << 4) + (index << 7));
 }
 
 // Builds the owner's object: a 0x3C block from 0x08B62344 initialised by 0x08B083E4 with vtable 0x08CC3A20, owner at +0x38
 // and linked at owner+0; a 0x240 block from 0x08B6461C holds four 0x90 entries cleared (+0, byte +0x88, 0x40 bytes at +0x48 via
 // memset), linked at owner+4; then tail-calls 0x08B28DCC(owner+8).
-GT_FUNCTION(0x088EEF20u, func_088EEF20, Void, (Game &game, u32 owner)) {
+GT_FUNCTION(0x088EEF20u, func_088EEF20, Void, (Game &game, Ptr<Object_088EEF20> owner)) {
     {
         Frame frame(game, 0x20u);
-        const u32 object = static_cast<u32>(func_08B62344(game, 0x3Cu));
-        func_08B083E4(game, object);
-        put(game, object, 0x08CC3A20u);
-        put(game, object + 0x38u, owner);
-        put(game, owner, object);
-        const u32 block = static_cast<u32>(func_08B6461C(game, 0x240u));
-        u32 entry = block;
+        const Ptr<Object_08BB86E4> object = static_cast<u32>(func_08B62344(game, 0x3Cu));
+        func_08B083E4(game, pointer_cast<Object_088A10B4>(object));
+        object->f0 = 0x08CC3A20u;
+        object->f38 = owner;
+        owner->f0 = object;
+        const Ptr<Object_088EEF20_block> block = static_cast<u32>(func_08B6461C(game, 0x240u));
+        Ptr<Object_088EEF20_block> entry = block;
         for (u32 remaining = 4u; remaining != 0u; --remaining) {
-            put(game, entry, 0u);
-            put8(game, entry + 0x88u, 0u);
-            gt_libc_memset(game, entry + 0x48u, 0u, 0x40u);
-            entry += 0x90u;
+            entry->f0 = 0u;
+            entry->f88 = 0u;
+            gt_libc_memset(game, address_of(entry->f48), 0u, 0x40u);
+            ++entry;
         }
-        put(game, owner + 4u, block);
+        owner->f4 = block;
     }
-    func_08B28DCC(game, owner + 8u);
+    func_08B28DCC(game, address_of(owner->f8));
 }
 
 // Tears down self: locks self+8, frees the pointer at +4 (0x08B61FC0), clears +4, calls the virtual slot 4 of the object at
 // self, unlocks, then tail-calls 0x08B28DC4(self+8).
-GT_FUNCTION(0x088EEFC0u, func_088EEFC0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088EEFC0u, func_088EEFC0, Word, (Game &game, Ptr<Object_088EEFC0> self)) {
     const u32 mutex = self + 8u;
     {
         Frame frame(game, 0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
-        const u32 buffer = word(game, self + 4u);
+        const u32 buffer = self->f4;
         if (buffer != 0u) func_08B61FC0(game, buffer);
-        const u32 owned = word(game, self);
-        put(game, self + 4u, 0u);
+        const u32 owned = self->f0;
+        self->f4 = 0u;
         if (owned != 0u) call_virtual(game, owned, 4u, {owned});
         gt_libc_page_heap_heap_unlock(game, mutex);
     }
@@ -119,7 +123,7 @@ GT_FUNCTION(0x088EEFC0u, func_088EEFC0, Word, (Game &game, u32 self)) {
 
 // Copies the 0x120 bytes at source into self+0x160 while holding the lock at self+4 (0x08B344E0), sets the byte flag at
 // self+0x280, returns 1, and tail-calls the unlock 0x08B3457C.
-GT_FUNCTION(0x088EF2C4u, func_088EF2C4, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x088EF2C4u, func_088EF2C4, Void, (Game &game, Ptr<Object_088EF2C4> self, Ptr<Object_088DC180> source)) {
     {
         Frame frame(game, 0x10u);
         gt_libc_page_heap_heap_lock(game, self + 4u);
@@ -133,13 +137,13 @@ GT_FUNCTION(0x088EF2C4u, func_088EF2C4, Void, (Game &game, u32 self, u32 source)
             from += 0x10u;
             to += 0x10u;
         } while (from != source + 0x120u);
-        put8(game, self + 0x280u, 1u);
+        self->f280 = 1u;
     }
     gt_libc_page_heap_heap_unlock(game, self + 4u);
 }
 
 // Forwards to 0x088EF8C4 with the field at +4 of the object at self+0xCC.
-GT_FUNCTION(0x088EFD48u, func_088EFD48, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088EFD48u, func_088EFD48, Word, (Game &game, Ptr<Object_088DB5CC_1> self)) {
     return func_088EF8C4(game);
 }
 
@@ -149,8 +153,8 @@ GT_FUNCTION(0x088F085Cu, func_088F085C, Word, (Game &game)) {
 }
 
 // Halfword tick count at the pointer given, in seconds (60 ticks per second).
-GT_FUNCTION(0x088F0F4Cu, func_088F0F4C, Float, (Game &game, u32 a0)) {
-    const u32 ticks = u16_at(game, a0);
+GT_FUNCTION(0x088F0F4Cu, func_088F0F4C, Float, (Game &game, Ptr<u16> a0)) {
+    const u32 ticks = *a0;
     return static_cast<float>(static_cast<s32>(ticks)) / 60.0f;
 }
 

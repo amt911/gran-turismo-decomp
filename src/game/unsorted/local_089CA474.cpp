@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089C.hpp"
+#include "gt/types/08A2.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A2.hpp"
@@ -109,17 +113,17 @@ void release_cell(Game &game, u32 data, u32 flag_address) {
 // sp+0xC holds a non-empty string (word at cell - 0xC): builds two temporaries (089C5850, 089BAC14), a third from
 // the source's virtual +0xC, joins them with 089CA288 into the output cell and releases everything. v0 is the last
 // release's answer.
-GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 name, u32 kind, u32 source)) {
+GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 name, u32 kind, Ptr<Object_089CA474_3> source)) {
     Frame frame(game, 0x50u);
     const u32 empty = 0x08D74FD0u;
     put(game, frame.at(0xCu), empty + 0xCu);
     if (kind == 1u) {
         func_08B8A4C0(game, frame.at(0xCu), 0x08CA668Cu, 8u);
     } else if (kind == 2u) {
-        const u32 inner = word(game, source + 4u);
+        const Ptr<Object_089CA474_inner> inner = source->f4;
         if (inner == 0u) gt_core_null_object_check(game);
-        const u32 vtable = word(game, inner);
-        const u32 target = word(game, vtable + 0xCu);
+        const Ptr<Object_089CA474_vtable> vtable = inner->f0;
+        const u32 target = vtable->fC;
         call_through(game, vtable, target, {frame.at(8u), inner});
         func_08B855E0(game, frame.at(0xCu), frame.at(8u));
         release_cell(game, word(game, frame.at(8u)), frame.at(2u));
@@ -131,12 +135,12 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
         const u32 value = frame.at(0x14u);
         func_089C5850(game, text, name);
         func_089BAC14(game, value);
-        const u32 first = word(game, text);
+        const Ptr<Object_089C4FD4> first = word(game, text);
         if (first == 0u) gt_core_null_object_check(game);
-        const u32 inner = word(game, source);
+        const Ptr<Object_089CA474_inner_v2> inner = source->f0;
         if (inner == 0u) gt_core_null_object_check(game);
-        const u32 vtable = word(game, inner);
-        const u32 target = word(game, vtable + 0xCu);
+        const Ptr<Object_089CA474_vtable_v2> vtable = inner->f0;
+        const u32 target = vtable->fC;
         call_through(game, vtable, target, {frame.at(4u), inner});
         func_089CA288(game, first, value, frame.at(4u), frame.at(0xCu));
         release_cell(game, word(game, frame.at(4u)), frame.at(1u));
@@ -152,20 +156,20 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
 // (08A23838, 08ABBB60, 08B85EB8 into the frame) and assigns it to the two string cells at +0x64 and +0x68
 // (08B89124, 08B855E0), giving each copy to a two-base temporary over +0x10 / +0x34 (08AC08D4, 08AC0B68), then
 // releases the temporaries and the three frame cells from the last one back.
-GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> self)) {
     Frame frame(game, 0x60u);
-    if (word(game, self + 0x58u) == 0u) {
+    if (self->f58 == 0u) {
         return;
     }
     func_08A23838(game, self);
-    const u32 stream = word(game, self + 0x58u);
+    const Ptr<Object_08ABBB60> stream = self->f58;
     const u32 empty = 0x08D74FD0u;
     put(game, frame.at(0x14u), empty + 0xCu);
     put(game, frame.at(0x10u), empty + 0xCu);
     const u32 text = frame.at(0x18u);
     const u32 name = func_08ABBB60(game, stream);
     func_08B85EB8(game, text, name, frame.at(5u));
-    func_08B89124(game, frame.at(0xCu), self + 0x64u, text);
+    func_08B89124(game, frame.at(0xCu), address_of(self->f64), text);
     func_08B855E0(game, frame.at(0x10u), frame.at(0xCu));
     release_cell(game, word(game, frame.at(0xCu)), frame.at(4u));
     func_08B89124(game, frame.at(8u), self + 0x68u, text);
@@ -188,7 +192,7 @@ GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, u32 self)) {
     release_cell(game, word(game, frame.at(0x10u)), frame.at(0u));
 }
 
-GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, u32 self, u32 value, u32 tag)) {
+GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 value, u32 tag)) {
     constexpr u32 kRecordValueMask = 0x7FFFu;
     constexpr u32 kHalfWordMask = 0xFFFFu;
     constexpr u32 kRecordSentinel = 0xFFFFu;
@@ -205,7 +209,7 @@ GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, u32 self, u32 value, 
     return member_record(game, member, base, base);
 }
 
-GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, Ptr<Object_08AFD994_1> self)) {
     Frame frame(game, 0x80u);
     const u32 base = frame.at(0u);
     // The record is the constant sentinel {0xFFFF, 0x0000, 0xFFFF}; the second argument register is reused as its first
@@ -221,17 +225,17 @@ GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, u32 self)) {
 // peeked and its characters copied to the output until the delimiter, end of buffer or the limit; each copy bumps the
 // counter at self + 4. The end sets (self + word(self[0] - 0xC)) + 0x14 to its old value OR-ed with 2 (end of buffer),
 // 4 (nothing copied) or 0. v0 = self on every exit, as the asm leaves it.
-GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, u32 self, u32 output, s32 limit, u32 a3)) {
+GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, Ptr<Object_08C57080> self, Ptr<u8> output, s32 limit, u32 a3)) {
     Frame frame(game, 0x30u);
     const u32 delimiter = a3 & 0xFFu;
-    put(game, self + 4u, 0u);
-    func_08C55FDC(game, frame.at(0u), self, 1u);
+    self->f4 = 0u;
+    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);
     u32 state = 0u;
     if (u8_at(game, frame.at(0u)) != 0u) {
-        const u32 buffer = word(game, self + word(game, word(game, self) - 0xCu) + 0x78u);
+        const Ptr<Object_08C57080_buffer> buffer = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);
         u32 character = stream_peek(game, buffer);
         for (;;) {
-            if (!(static_cast<s32>(word(game, self + 4u) + 1u) < limit)) {
+            if (!(static_cast<s32>(self->f4 + 1u) < limit)) {
                 state = character != 0xFFFFFFFFu ? 0u : 2u;
                 break;
             }
@@ -240,18 +244,18 @@ GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, u32 self, u32 output,
                 break;
             }
             if (character == delimiter) break;
-            put8(game, output, character);
-            output += 1u;
-            put(game, self + 4u, word(game, self + 4u) + 1u);
+            *output = character;
+            ++output;
+            self->f4 += 1u;
             character = stream_take(game, buffer);
             if (character != 0xFFFFFFFFu) character = stream_peek(game, buffer);
         }
     }
-    if (limit > 0) put8(game, output, 0u);
-    if (word(game, self + 4u) == 0u) state |= 4u;
+    if (limit > 0) *output = 0u;
+    if (self->f4 == 0u) state |= 4u;
     if (state != 0u) {
-        const u32 derived = self + word(game, word(game, self) - 0xCu);
-        func_08C54CFC(game, derived, word(game, derived + 0x14u) | state);
+        const Ptr<Object_08C57080_derived> derived = self + word(game, self->f0 - 0xCu);
+        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(derived), derived->f14 | state);
     }
     return self;
 }

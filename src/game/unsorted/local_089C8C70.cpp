@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
@@ -81,7 +82,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
 
 } // namespace
 
-GT_FUNCTION(0x089C8C70u, func_089C8C70, Void, (Game &game, u32 self, u32 first, u32 third)) {
+GT_FUNCTION(0x089C8C70u, func_089C8C70, Void, (Game &game, Ptr<Object_089C8C70> self, Ptr<u32> first, Ptr<u32> third)) {
     lookup_or_create(game, self, first, third);
 }
 

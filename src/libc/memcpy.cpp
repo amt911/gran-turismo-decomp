@@ -8,6 +8,7 @@
 //     words, then single bytes;
 //   - otherwise: unaligned words (lwl/lwr then swl/swr), then single bytes. The count is signed in
 //     this path (count / 4 words, count % 4 bytes).
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
@@ -23,7 +24,7 @@ using namespace structured;
 //     words, then single bytes;
 //   - otherwise: unaligned words (lwl/lwr then swl/swr), then single bytes. The count is signed in
 //     this path (count / 4 words, count % 4 bytes).
-GT_FUNCTION(0x08B79A88u, gt_libc_memcpy, Word, (Game &game, u32 dest, u32 from, u32 count)) {
+GT_FUNCTION(0x08B79A88u, gt_libc_memcpy, Word, (Game &game, Ptr<Object_0880D054_2> dest, Ptr<u8> from, u32 count)) {
     u32 to = dest;
     if (((to | from) & 3u) == 0u) {
         for (u32 block = 0; block < (count >> 4u); ++block, to += 16u, from += 16u) {
@@ -32,16 +33,16 @@ GT_FUNCTION(0x08B79A88u, gt_libc_memcpy, Word, (Game &game, u32 dest, u32 from, 
         }
         for (u32 index = 0; index < ((count & 0xFu) >> 2u); ++index, to += 4u, from += 4u)
             put(game, to, word(game, from));
-        for (u32 i = 0; i < (count & 3u); ++i) put8(game, to + i, u8_at(game, from + i));
+        for (u32 i = 0; i < (count & 3u); ++i) put8(game, to + i, from[i]);
     } else {
         const s32 signed_count = static_cast<s32>(count);
         for (s32 index = 0; index < signed_count / 4; ++index, to += 4u, from += 4u) {
             u8 bytes[4];
-            for (u32 i = 0; i < 4u; ++i) bytes[i] = static_cast<u8>(u8_at(game, from + i));
+            for (u32 i = 0; i < 4u; ++i) bytes[i] = static_cast<u8>(from[i]);
             for (u32 i = 0; i < 4u; ++i) put8(game, to + i, bytes[i]);
         }
         for (s32 i = 0; i < signed_count % 4; ++i)
-            put8(game, to + static_cast<u32>(i), u8_at(game, from + static_cast<u32>(i)));
+            put8(game, to + static_cast<u32>(i), from[i]);
     }
     return dest;
 }

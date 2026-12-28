@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
+#include "gt/types/08B9.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08A3.hpp"
@@ -114,11 +116,11 @@ u32 release_string(Game &game, u32 text, u32 empty, u32 release, u32 block) {
 
 } // namespace
 
-GT_FUNCTION(0x088BA534u, func_088BA534, Void, (Game &game, u32 cursor, u32 destination, u32 size)) {
+GT_FUNCTION(0x088BA534u, func_088BA534, Void, (Game &game, u32 cursor, Ptr<Object_088BA534_1> destination, u32 size)) {
     read_and_advance(game, cursor, destination, size);
 }
 
-GT_FUNCTION(0x088F19DCu, func_088F19DC, Void, (Game &game, u32 cursor, u32 destination, u32 size)) {
+GT_FUNCTION(0x088F19DCu, func_088F19DC, Void, (Game &game, u32 cursor, Ptr<Object_088BA534_1> destination, u32 size)) {
     read_and_advance(game, cursor, destination, size);
 }
 
@@ -132,9 +134,9 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 a1, u32 count,
     const u32 scope = frame.at(8);
     const u32 text = frame.at(4);
     func_08A36FD0(game, scope, a1);
-    const u32 scoped = word(game, frame.at(8));
+    const Ptr<Object_08A36E44> scoped = word(game, frame.at(8));
     if (scoped == 0u) gt_core_null_object_check(game);
-    holder = word(game, holder);
+    holder = Ptr<Object_08A37510_3>(holder)->f0;
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {text, holder});
     func_08A36E44(game, scoped, text);
@@ -145,25 +147,25 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 a1, u32 count,
 // 0x08B9355C (a0 = the owner, a1 = a tree node): like 0x08B95120 but each node also releases a shared holder (+0x18): the weak count
 // (+8) goes down and at the last one its virtual slot 0xC runs; then the string at +0x10 (empty rep 0x08D75298, freed by 0x08B93554) and
 // the node (0x08B35254); the left child (+8) goes on, the right child (+0xC) by recursion first.
-GT_FUNCTION(0x08B9355Cu, func_08B9355C, Void, (Game &game, u32 owner, u32 node)) {
+GT_FUNCTION(0x08B9355Cu, func_08B9355C, Void, (Game &game, Ptr<Object_08B9355C> owner, Ptr<Object_08B9355C_1> node)) {
     Frame frame(game, 0x30u);
     while (node != 0u) {
-        func_08B9355C(game, owner, word(game, node + 0xCu));
-        const u32 shared = word(game, node + 0x18u);
-        const u32 left = word(game, node + 8u);
+        func_08B9355C(game, owner, node->fC);
+        const u32 shared = node->f18;
+        const Ptr<Object_08B9355C_1> left = node->f8;
         if (shared != 0u && own_count_down(game, shared + 8u)) call_virtual(game, shared, 0xCu, {shared});
-        release_string(game, word(game, node + 0x10u), 0x08D75298u, 0x08B93554u, frame.at(0));
+        release_string(game, node->f10, 0x08D75298u, 0x08B93554u, frame.at(0));
         gt_libc_free(game, node);
         node = left;
     }
 }
 
 // The two tree-to-vector walks, the two scope-flag lookups, the two tree inserts, the two member pairs, the two readers, the three float attributes.
-GT_FUNCTION(0x08BFE808u, func_08BFE808, Word, (Game &game, u32 tree, u32 force, u32 parent, u32 key)) {
+GT_FUNCTION(0x08BFE808u, func_08BFE808, Word, (Game &game, Ptr<Object_08BFE808> tree, u32 force, Ptr<Object_08BFE808_2> parent, u32 key)) {
     return tree_insert(game, tree, force, parent, key, 0x08A5D424u);
 }
 
-GT_FUNCTION(0x08C25B2Cu, func_08C25B2C, Word, (Game &game, u32 tree, u32 force, u32 parent, u32 key)) {
+GT_FUNCTION(0x08C25B2Cu, func_08C25B2C, Word, (Game &game, Ptr<Object_08BFE808> tree, u32 force, Ptr<Object_08BFE808_2> parent, u32 key)) {
     return tree_insert(game, tree, force, parent, key, 0x08A76ABCu);
 }
 

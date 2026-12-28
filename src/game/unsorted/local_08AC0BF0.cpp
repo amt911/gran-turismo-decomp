@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/game/typed.hpp"
 
@@ -27,7 +28,7 @@ GT_FUNCTION(0x08AC0BF0u, func_08AC0BF0, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 // 0x08AC0C70 (72 B): copies the pair at a2 to sp+0x10, calls 0x08AC0A14(a0, a1, sp, sp+8, a3 & 0xFF).
-GT_FUNCTION(0x08AC0C70u, func_08AC0C70, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08AC0C70u, func_08AC0C70, Word, (Game &game, u32 a0, Ptr<Object_08AC04B4_4> a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x30u);
     const u32 flag = a3 & 0xFFu;
     fill_block(game, frame, a2, 0x10u);
@@ -43,7 +44,7 @@ GT_FUNCTION(0x08AC0CB8u, func_08AC0CB8, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 // 0x08AC0D38 (72 B): copies the pair at a2 to sp+8, calls 0x08AC0A14(a0, a1, sp, sp+8, a3 & 0xFF).
-GT_FUNCTION(0x08AC0D38u, func_08AC0D38, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08AC0D38u, func_08AC0D38, Word, (Game &game, u32 a0, Ptr<Object_08AC04B4_4> a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x30u);
     const u32 flag = a3 & 0xFFu;
     fill_block(game, frame, a2, 0x08u);
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08AC0D38u, func_08AC0D38, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 // 0x08AC119C (72 B): copies the pair at a2 to sp+0x10, calls 0x08AC1060(a0, a1, sp, sp+8, a3 & 0xFF).
-GT_FUNCTION(0x08AC119Cu, func_08AC119C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08AC119Cu, func_08AC119C, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, u32 a2, u32 a3)) {
     Frame frame(game, 0x30u);
     const u32 flag = a3 & 0xFFu;
     fill_block(game, frame, a2, 0x10u);

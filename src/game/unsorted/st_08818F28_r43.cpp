@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08818F28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -13,21 +14,21 @@ using namespace structured;
 // Inserts (key = a2 & 0xFFFF, tag = t0) into the table at a1 (4-byte entries: key halfword, tag byte, up to 100, a zero key
 // ends it): the last entry with that key and tag is replaced, or the entry is appended at the first zero key (or slot 100),
 // shifting the entries after the replaced one down. Returns 1. With no match before a non-zero key at slot 99, slot 0 is dropped.
-GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, u32 table, u32 a2, u32, u32 a4)) {
+GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, Ptr<Object_0881AA94_1> table, u32 a2, u32, u32 a4)) {
     const u32 key = a2 & 0xFFFFu;
     const u32 tag = a4 & 0xFFu;
-    u32 destination = 0u;
+    Ptr<Object_0881AA94_1> destination = 0u;
     s32 best = -1;
     u32 index = 0u;
     u32 cursor = table;
-    u32 previous = table;
+    Ptr<Object_0881AA94_1> previous = table;
     u32 last = 0u;
     for (;;) {
         const u32 entry_key = u16_at(game, cursor);
         previous = cursor;
         cursor += 4u;
         if (entry_key == key) {
-            if (u8_at(game, previous + 2u) == tag) best = static_cast<s32>(index);
+            if (previous->f2 == tag) best = static_cast<s32>(index);
         }
         if (entry_key == 0u) {
             last = index - 1u;
@@ -56,24 +57,26 @@ GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, u32 table, u32 a
         }
     }
     if (best >= 0) destination = table + (last * 4u);
-    put8(game, destination + 2u, a4);
-    put16(game, destination, key);
+    destination->f2 = a4;
+    destination->f0 = key;
 }
 
 // Sets destination (a0) up with 0x0881A774 and 0x0881A7AC(destination, word(source)) (a1), copies the first 0x30 bytes of
 // source into it, then 0x08B79A88 copies word(destination) * 0x22 bytes from source + 0x30 to word(destination + 0x30).
 // Returns source + 0x30 + word(destination) * 0x22.
-GT_FUNCTION(0x0881B660u, func_0881B660, Void, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x0881B660u, func_0881B660, Void, (Game &game, Ptr<Object_0881A774> destination, Ptr<Object_0881B660_1> source)) {
     Frame frame(game, 0x10u);
     func_0881A774(game, destination);
-    func_0881A7AC(game, destination, word(game, source));
-    const u32 source_end = source + 0x30u;
+    func_0881A7AC(game, destination, source->f0[0u].f0);
+    const Ptr<u8> source_end = address_of(source->f30);
     u32 from = source;
     u32 to = destination;
     if (((from | to) & 0x3u) == 0u) {
         do {
-            const u32 word0 = word(game, from), word1 = word(game, from + 4u);
-            const u32 word2 = word(game, from + 8u), word3 = word(game, from + 0xCu);
+            const u32 word0 = word(game, from);
+            const u32 word1 = word(game, from + 4u);
+            const u32 word2 = word(game, from + 8u);
+            const u32 word3 = word(game, from + 0xCu);
             put(game, to, word0);
             put(game, to + 4u, word1);
             put(game, to + 8u, word2);
@@ -83,8 +86,10 @@ GT_FUNCTION(0x0881B660u, func_0881B660, Void, (Game &game, u32 destination, u32 
         } while (from != source_end);
     } else {
         do {
-            const u32 word0 = unaligned_word(game, from), word1 = unaligned_word(game, from + 4u);
-            const u32 word2 = unaligned_word(game, from + 8u), word3 = unaligned_word(game, from + 0xCu);
+            const u32 word0 = unaligned_word(game, from);
+            const u32 word1 = unaligned_word(game, from + 4u);
+            const u32 word2 = unaligned_word(game, from + 8u);
+            const u32 word3 = unaligned_word(game, from + 0xCu);
             put(game, to, word0);
             put(game, to + 4u, word1);
             put(game, to + 8u, word2);
@@ -93,8 +98,8 @@ GT_FUNCTION(0x0881B660u, func_0881B660, Void, (Game &game, u32 destination, u32 
             to += 0x10u;
         } while (from != source_end);
     }
-    const u32 count = word(game, destination);
-    gt_libc_memcpy(game, word(game, destination + 0x30u), source_end, count * 0x22u);
+    const u32 count = destination->f0[0u].f0;
+    gt_libc_memcpy(game, destination->f30, source_end, count * 0x22u);
 }
 
 } // namespace gt::game

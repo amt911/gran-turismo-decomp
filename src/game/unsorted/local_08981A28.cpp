@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
@@ -87,68 +88,57 @@ u32 property_accessor(Game &game, u32 out, u32 source, u32 mode, u32 holder, con
 
 // Reads or writes the float property at offset 0x14C, storing it at record offset 0x140.
 GT_FUNCTION(0x08981A28u, func_08981A28, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x0897E844u, 0x08CA3400u, 0x08CA3390u, 0x08A87EECu, FieldKind::Float, 0x14Cu, 0x54u, StoreKind::Float, 0x140u});
+    return property_accessor(game, out, source, mode, holder, {0x0897E844u, 0x08CA3400u, 0x08CA3390u, 0x08A87EECu, FieldKind::Float, 0x14Cu, 0x54u, StoreKind::Float, 0x140u});
 }
 
 // Reads or writes the float property at offset 0x190, storing a byte and float at record offset 0xF0.
 GT_FUNCTION(0x08981D40u, func_08981D40, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x0897E844u, 0x08CA3400u, 0x08CA3390u, 0x08A87EECu, FieldKind::Float, 0x190u, 0x54u, StoreKind::ByteAndFloat, 0xF0u});
+    return property_accessor(game, out, source, mode, holder, {0x0897E844u, 0x08CA3400u, 0x08CA3390u, 0x08A87EECu, FieldKind::Float, 0x190u, 0x54u, StoreKind::ByteAndFloat, 0xF0u});
 }
 
 // Reads or writes the float property at offset 0x14C, storing it at record offset 0x140.
 GT_FUNCTION(0x0898C848u, func_0898C848, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x089896CCu, 0x08CA39F0u, 0x08CA39E8u, 0x08A87EECu, FieldKind::Float, 0x14Cu, 0x54u, StoreKind::Float, 0x140u});
+    return property_accessor(game, out, source, mode, holder, {0x089896CCu, 0x08CA39F0u, 0x08CA39E8u, 0x08A87EECu, FieldKind::Float, 0x14Cu, 0x54u, StoreKind::Float, 0x140u});
 }
 
 // Reads or writes the float property at offset 0x190, storing a byte and float at record offset 0xF0.
 GT_FUNCTION(0x0898CB60u, func_0898CB60, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x089896CCu, 0x08CA39F0u, 0x08CA39E8u, 0x08A87EECu, FieldKind::Float, 0x190u, 0x54u, StoreKind::ByteAndFloat, 0xF0u});
+    return property_accessor(game, out, source, mode, holder, {0x089896CCu, 0x08CA39F0u, 0x08CA39E8u, 0x08A87EECu, FieldKind::Float, 0x190u, 0x54u, StoreKind::ByteAndFloat, 0xF0u});
 }
 
 // Reads or writes the float property at offset 0x18C, storing it at record offset 0x180.
 GT_FUNCTION(0x0898F85Cu, func_0898F85C, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x08A87EECu, FieldKind::Float, 0x18Cu, 0x54u, StoreKind::Float, 0x180u});
+    return property_accessor(game, out, source, mode, holder, {0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x08A87EECu, FieldKind::Float, 0x18Cu, 0x54u, StoreKind::Float, 0x180u});
 }
 
 // Reads or writes the float property at offset 0x1D0, storing a byte and float at record offset 0x130.
 GT_FUNCTION(0x0898FB74u, func_0898FB74, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x08A87EECu, FieldKind::Float, 0x1D0u, 0x54u, StoreKind::ByteAndFloat, 0x130u});
+    return property_accessor(game, out, source, mode, holder, {0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x08A87EECu, FieldKind::Float, 0x1D0u, 0x54u, StoreKind::ByteAndFloat, 0x130u});
 }
 
 // Reads or writes the word property at offset 0x18, storing it at field offset 0x18.
 GT_FUNCTION(0x089FDD0Cu, func_089FDD0C, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x089FDB7Cu, 0x08CA8818u, 0x08CA87B8u, 0x08A85B1Cu, FieldKind::Word, 0x18u, 0x3Cu, StoreKind::Word, 0x18u});
+    return property_accessor(game, out, source, mode, holder, {0x089FDB7Cu, 0x08CA8818u, 0x08CA87B8u, 0x08A85B1Cu, FieldKind::Word, 0x18u, 0x3Cu, StoreKind::Word, 0x18u});
 }
 
 // func_08A0DA4C with other constants: signed 16-bit property at 0x11E, setter 08A0D024.
 GT_FUNCTION(0x08A0D870u, func_08A0D870, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x11Eu, 0x3Cu, StoreKind::Call, 0x08A0D024u});
+    return property_accessor(game, out, source, mode, holder, {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x11Eu, 0x3Cu, StoreKind::Call, 0x08A0D024u});
 }
 
 // Reads or writes the signed 16-bit property at offset 0x118 through setter 08A0D4B0.
 GT_FUNCTION(0x08A0DA4Cu, func_08A0DA4C, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x118u, 0x3Cu, StoreKind::Call, 0x08A0D4B0u});
+    return property_accessor(game, out, source, mode, holder, {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x118u, 0x3Cu, StoreKind::Call, 0x08A0D4B0u});
 }
 
 // Reads or writes the signed 16-bit property at offset 0x11A through setter 08A0D4D4.
 GT_FUNCTION(0x08A0DB48u, func_08A0DB48, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x11Au, 0x3Cu, StoreKind::Call, 0x08A0D4D4u});
+    return property_accessor(game, out, source, mode, holder, {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x11Au, 0x3Cu, StoreKind::Call, 0x08A0D4D4u});
 }
 
 // Reads or writes the signed 16-bit property at offset 0x11C through setter 08A0D4F8.
 GT_FUNCTION(0x08A0DC44u, func_08A0DC44, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return property_accessor(game, out, source, mode, holder,
-        {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x11Cu, 0x3Cu, StoreKind::Call, 0x08A0D4F8u});
+    return property_accessor(game, out, source, mode, holder, {0x08A0D7D0u, 0x08CA9574u, 0x08CA9484u, 0x08A85B1Cu, FieldKind::Signed16, 0x11Cu, 0x3Cu, StoreKind::Call, 0x08A0D4F8u});
 }
 
 } // namespace gt::game

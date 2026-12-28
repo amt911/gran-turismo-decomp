@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B44F40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -11,22 +12,24 @@ using namespace structured;
 
 // Dispatches the record at word(object + 0x10) for self: unless the entry from 0x08B47B28 belongs to another owner (virtual +0x90),
 // calls the handler for the record's id +0x14. Then, with virtual +0xA0 nonzero and the entry live, finishes through 0x08B42A90 or 0x08B411D4.
-GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, u32 self, u32 object)) {
+GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B456D0_1> object)) {
     u32 result = 0u;
-    u32 record = 0u, entry = 0u, next = 0u;
+    Ptr<Object_08B47B28> record = 0u;
+    Ptr<Object_08B456D0_entry> entry = 0u;
+    u32 next = 0u;
     {
         Frame frame(game, 0x20u);
-        record = word(game, object + 0x10u);
+        record = object->f10;
         entry = func_08B47B28(game, record, 0u);
         bool dispatch = true;
-        if (u8_at(game, entry) != 0u) {
-            const u32 handle = word(game, entry + 4u);
+        if (entry->f0 != 0u) {
+            const u32 handle = entry->f4;
             if (handle != 0xFFFFFFFFu) dispatch = handle == call_virtual(game, self, 0x90u, {self}).v0;
         }
         if (dispatch) {
             u32 handler = 0u;
             bool lookup_only = false;
-            switch (word(game, record + 0x14u)) {
+            switch (record->f14) {
             case 1u: handler = 0x08B4135Cu; break;
             case 2u: handler = 0x08B42850u; break;
             case 3u: handler = 0x08B43FC8u; break;
@@ -57,30 +60,30 @@ GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, u32 self, u32 object)
             default: break;
             }
             if (handler != 0u) {
-                const u32 context = word(game, object + 0xCu);
+                const u32 context = object->fC;
                 const u32 found = func_08B47B28(game, record, 0u);
                 // t1 is not set: it is passed on as it stands
-                call_pointer(game, handler, {self, object, context, found, u16_at(game, record)});
+                call_pointer(game, handler, {self, object, context, found, record->f0});
             } else if (lookup_only) {
                 func_08B47B28(game, record, 0u);
             }
         }
         if ((result = call_virtual(game, self, 0xA0u, {self}).v0) == 0u) return result;
-        if (u8_at(game, entry) == 0u) return 0xFFFFFFFFu;
-        next = word(game, entry + 4u);
-        put8(game, entry, 0u);
+        if (entry->f0 == 0u) return 0xFFFFFFFFu;
+        next = entry->f4;
+        entry->f0 = 0u;
     }
     if (next != 0xFFFFFFFFu) {
-        return func_08B411D4(game, self, next, word(game, record + 0x14u), entry, u16_at(game, record), 1u);
+        return func_08B411D4(game, self, next, record->f14, entry, record->f0, 1u);
     }
-    return func_08B42A90(game, self, word(game, record + 0x14u), entry, u16_at(game, record), 0u, 1u, word(game, record + 8u), word(game, record + 0xCu));
+    return func_08B42A90(game, self, record->f14, address_of(entry->f0), record->f0, 0u, 1u, record->f8, record->fC);
 }
 
 // owner holds a function at +4 and its value at +8; a1/a2/a3 fill a block in the frame (a3 as a halfword at +8). With a function and a
 // non-zero halfword: builds a buffer (0x08B47AB8, 0x08B47C00), calls the function with the block and the value, then 0x08B47ACC.
-GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, u32 owner, u32 argument1, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, Ptr<Object_08B47F3C> owner, u32 argument1, u32 argument2, u32 argument3)) {
     Frame frame(game, 0x560u);
-    const u32 function = word(game, owner + 4u);
+    const u32 function = owner->f4;
     if (function == 0u) return;
     const u32 buffer = frame.at(0x18u);
     put(game, frame.at(0xCu), argument1);
@@ -92,8 +95,8 @@ GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, u32 owner, u32 argume
     func_08B47AB8(game, buffer);
     const u32 length = u16_at(game, frame.at(8u));
     if (func_08B47C00(game, buffer, word(game, frame.at(4u)), length) != 0u) {
-        const u32 value = word(game, owner + 8u);
-        const u32 target = word(game, owner + 4u);
+        const u32 value = owner->f8;
+        const u32 target = owner->f4;
         put(game, frame.at(0x10u), buffer);
         call_pointer(game, target, {frame.at(0u), value});
     }

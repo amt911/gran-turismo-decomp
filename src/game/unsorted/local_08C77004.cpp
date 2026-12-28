@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C7.hpp"
@@ -58,11 +59,11 @@ u32 construct_with_lookup(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08C77004u, func_08C77004, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C77004u, func_08C77004, Word, (Game &game, Ptr<Object_08C53F94> self)) {
     return construct_with_lookup(game, self);
 }
 
-GT_FUNCTION(0x08C771D4u, func_08C771D4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C771D4u, func_08C771D4, Word, (Game &game, Ptr<Object_08C53F94> self)) {
     return construct_with_lookup(game, self);
 }
 

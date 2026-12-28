@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C74A68 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
@@ -11,113 +12,114 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08C7488C(text, end of text, third argument, text) and stores the result in *a0. a1 = C string; when it is null the end is -1.
-GT_FUNCTION(0x08C74A68u, func_08C74A68, Word, (Game &game, u32 result_slot, u32 text, u32 third)) {
+GT_FUNCTION(0x08C74A68u, func_08C74A68, Word, (Game &game, Ptr<u32> result_slot, Ptr<u8> text, u32 third)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
     u32 end = 0xFFFFFFFFu;
     if (text != 0u) end = text + gt_libc_strlen(game, text);
-    put(game, result_slot, (result = func_08C7488C(game, text, end)));
+    *result_slot = (result = func_08C7488C(game, text, end));
     return result;
 }
 
 // Calls 0x08C7488C with the second to fourth arguments (the fourth passed twice) and stores the result in *a0.
-GT_FUNCTION(0x08C74ACCu, func_08C74ACC, Word, (Game &game, u32 result_slot, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C74ACCu, func_08C74ACC, Word, (Game &game, Ptr<u32> result_slot, Ptr<u8> first, u32 second, u32 third)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    put(game, result_slot, (result = func_08C7488C(game, first, second)));
+    *result_slot = (result = func_08C7488C(game, first, second));
     return result;
 }
 
 // Tail call of 0x08C74B68(string, 0, length, 0): a0 = string object (data pointer at +0, length at data - 0xC).
-GT_FUNCTION(0x08C75510u, func_08C75510, Word, (Game &game, u32 self)) {
-    const u32 data = word(game, self);
-    return func_08C74B68(game, self, 0u, word(game, data - 0xCu), 0u);
+GT_FUNCTION(0x08C75510u, func_08C75510, Word, (Game &game, Ptr<Object_08C75510> self)) {
+    const u32 data = self->f0;
+    return func_08C74B68(game, pointer_cast<Object_08C74B68>(self), 0u, word(game, data - 0xCu), 0u);
 }
 
 // Address of the character at offset a1 of the string at a0; when the count at data - 4 is not negative, 0x08C75524 is called first.
-GT_FUNCTION(0x08C756C4u, func_08C756C4, Word, (Game &game, u32 self, u32 offset)) {
-    u32 data = word(game, self);
+GT_FUNCTION(0x08C756C4u, func_08C756C4, Word, (Game &game, Ptr<Object_08C756C4> self, u32 offset)) {
+    u32 data = self->f0;
     Frame frame(game, 0x10u);
     const s32 references = s32_at(game, data - 4u);
     if (references >= 0) {
-        func_08C75524(game, self);
-        data = word(game, self);
+        func_08C75524(game, pointer_cast<Object_08C75524>(self));
+        data = self->f0;
     }
     return data + offset;
 }
 
 // Appends the character in a1 to the string at a0 (length at data - 0xC, capacity at data - 8, reference count at data - 4),
 // making room with 0x08C75840 when it is too small or shared. Returns the string.
-GT_FUNCTION(0x08C75E68u, func_08C75E68, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08C75E68u, func_08C75E68, Word, (Game &game, Ptr<Object_08C75E68> self, u32 a1)) {
     const u32 character = static_cast<u32>(static_cast<s8>(a1));
     Frame frame(game, 0x10u);
-    u32 data = word(game, self);
+    Ptr<u8> data = self->f0;
     u32 length = word(game, data - 0xCu);
     const u32 capacity = word(game, data - 8u);
     const u32 new_length = length + 1u;
     if (capacity < new_length || s32_at(game, data - 4u) > 0) {
-        func_08C75840(game, self, new_length);
-        data = word(game, self);
+        func_08C75840(game, pointer_cast<Object_08C75840>(self), new_length);
+        data = self->f0;
         length = word(game, data - 0xCu);
     }
-    put8(game, data + length, character);
-    const u32 buffer = word(game, self);
+    data[length] = character;
+    const Ptr<u8> buffer = self->f0;
     put(game, buffer - 4u, 0u);
     put(game, buffer - 0xCu, new_length);
-    put8(game, buffer + new_length, u8_at(game, 0x08CDBE28u));
+    buffer[new_length] = u8_at(game, 0x08CDBE28u);
     return self;
 }
 
 // a0 = string object, [a1, a2) = a range of it, a3 = C string: tail call of 0x08C75FF8(string, offset of a1, range length, a3,
 // strlen(a3)).
-GT_FUNCTION(0x08C76340u, func_08C76340, Word, (Game &game, u32 self, u32 first, u32 last, u32 text)) {
-    u32 offset, text_length;
+GT_FUNCTION(0x08C76340u, func_08C76340, Word, (Game &game, Ptr<u32> self, u32 first, u32 last, u32 text)) {
+    u32 offset;
+    u32 text_length;
     {
         Frame frame(game, 0x20u);
-        offset = first - word(game, self);
+        offset = first - *self;
         text_length = gt_libc_strlen(game, text);
     }
-    return func_08C75FF8(game, self, offset, last - first, text, text_length);
+    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), offset, last - first, text, text_length);
 }
 
 // Constructor at a0 from a C string (a1) followed by the string object a2: sets the vtable, makes room for both lengths with
 // 0x08C75840, then 0x08C75AF8 takes the C string and 0x08C75D90 the object. Returns a0.
-GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, u32 self, u32 text, u32 suffix)) {
+GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, Ptr<u32> self, u32 text, Ptr<u32> suffix)) {
     Frame frame(game, 0x30u);
     const u32 text_length = gt_libc_strlen(game, text);
-    put(game, self, 0x08D77498u + 0xCu);
-    const u32 suffix_length = word(game, word(game, suffix) - 0xCu);
-    func_08C75840(game, self, text_length + suffix_length);
+    *self = 0x08D77498u + 0xCu;
+    const u32 suffix_length = word(game, *suffix - 0xCu);
+    func_08C75840(game, pointer_cast<Object_08C75840>(self), text_length + suffix_length);
     func_08C75AF8(game, self, text, text_length);
-    func_08C75D90(game, self, suffix);
+    func_08C75D90(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));
     return self;
 }
 
 // Constructor at a0 from the character a1 followed by the string object a2: sets the vtable, makes room with 0x08C75840, then
 // 0x08C7598C adds the one character and 0x08C75D90 the object. Returns a0.
-GT_FUNCTION(0x08C76488u, func_08C76488, Word, (Game &game, u32 self, u32 a1, u32 suffix)) {
+GT_FUNCTION(0x08C76488u, func_08C76488, Word, (Game &game, Ptr<u32> self, u32 a1, Ptr<u32> suffix)) {
     const u32 character = static_cast<u32>(static_cast<s8>(a1));
     Frame frame(game, 0x30u);
-    put(game, self, 0x08D77498u + 0xCu);
-    func_08C75840(game, self, word(game, word(game, suffix) - 0xCu) + 1u);
+    *self = 0x08D77498u + 0xCu;
+    func_08C75840(game, pointer_cast<Object_08C75840>(self), word(game, *suffix - 0xCu) + 1u);
     func_08C7598C(game, self, 1u, character);
-    func_08C75D90(game, self, suffix);
+    func_08C75D90(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));
     return self;
 }
 
 // Calls 0x08C765E8 with the second to fourth arguments (the fourth passed twice) and stores the result in *a0.
-GT_FUNCTION(0x08C7671Cu, func_08C7671C, Word, (Game &game, u32 result_slot, u32 first, u32 second, u32 third)) {
-    u32 result = 0u;
+GT_FUNCTION(0x08C7671Cu, func_08C7671C, Word, (Game &game, Ptr<u32> result_slot, Ptr<u8> first, u32 second, u32 third)) {
+    Ptr<Object_0880D054_2> result = 0u;
     Frame frame(game, 0x10u);
     put(game, result_slot, (result = func_08C765E8(game, first, second)));
     return result;
 }
 
 // Calls 0x08C76750 with the second to fourth arguments (the fourth passed twice) and stores the result in *a0.
-GT_FUNCTION(0x08C7682Cu, func_08C7682C, Word, (Game &game, u32 result_slot, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C7682Cu, func_08C7682C, Word, (Game &game, Ptr<u32> result_slot, Ptr<u8> first, u32 second, u32 third)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    put(game, result_slot, (result = func_08C76750(game, first, second)));
+    *result_slot = (result = func_08C76750(game, first, second));
     return result;
 }
 

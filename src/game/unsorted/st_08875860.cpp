@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08875860 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08AB.hpp"
@@ -35,34 +36,34 @@ using namespace structured;
 using namespace st_08875860;
 
 // Forwards to 0x088756F0 with the first argument and 0x08C9FF6C in place of the second; the original second argument moves to a2.
-GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, Ptr<Object_088756F0> a0, Ptr<u8> a1)) {
     return func_088756F0(game, a0, 0x08C9FF6Cu, a1);
 }
 
 // Looks up the object held at *self through 0x0886B010 and, when found, tail-calls 0x0886B060 on it.
-GT_FUNCTION(0x08875878u, func_08875878, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08875878u, func_08875878, Word, (Game &game, Ptr<Object_08875878> self)) {
     u32 result = 0u;
     u32 target = 0u;
     {
         Frame frame(game, 0x10u);
-        target = (result = func_0886B010(game, word(game, self), 0u));
+        target = (result = func_0886B010(game, self->f0, 0u));
     }
     if (target == 0u) return result;
-    return func_0886B060(game, word(game, self), 0u);
+    return func_0886B060(game, self->f0, 0u);
 }
 
 // Copies the extent (start at +8, length at +4) of the entry selected by byte +0x25 into self+0x28 / self+0x2C; v0 is the end, 0 if no entry.
-GT_FUNCTION(0x088758C0u, func_088758C0, Void, (Game &game, u32 self)) {
-    const u32 slot = self + 0x10u + u8_at(game, self + 0x25u) * 8u;
-    const u32 entry = word(game, slot + 4u);
+GT_FUNCTION(0x088758C0u, func_088758C0, Void, (Game &game, Ptr<Object_088758C0> self)) {
+    const Ptr<Object_088758C0_slot> slot = address_of(self->f10[u8_at(game, self + 0x25u)]);
+    const Ptr<Object_088758C0_entry> entry = slot->f4;
     if (entry == 0u) {
         return;
     }
-    const u32 start = word(game, entry + 8u);
-    const u32 length = word(game, entry + 4u);
-    put(game, self + 0x28u, start);
+    const Ptr<Object_088758C0_start> start = entry->f8;
+    const u32 length = entry->f4;
+    self->f28 = start;
     const u32 end = start + length;
-    put(game, self + 0x2Cu, end);
+    self->f2C = end;
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (1, 0).
@@ -82,14 +83,14 @@ GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 a0, u32 a1)) {
 
 // Builds a text and its number through 0x08B77BFC; when the count at frame+0xC is positive passes it to owner->[0] through
 // 0x0886D3AC, then releases the text.
-GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 a1)) {
     Frame frame(game, 0x30u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
-    const u32 first = func_08AB856C(game, text);
-    const u32 second = func_08AB856C(game, text);
+    const Ptr<Object_08838DA8_1> first = func_08AB856C(game, text);
+    const Ptr<s8> second = func_08AB856C(game, text);
     const u32 number = func_08B77BFC(game, second);
-    if (s32_at(game, frame.at(0xCu)) > 0) func_0886D3AC(game, word(game, owner), number, first);
+    if (s32_at(game, frame.at(0xCu)) > 0) func_0886D3AC(game, owner->f0, number, first);
     release_string_717(game.rt, game.ctx, word(game, text), frame.at(0u));
 }
 

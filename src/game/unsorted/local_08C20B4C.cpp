@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -108,19 +109,19 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
 } // namespace
 
 // Finds or builds the node for the key of `self`, calls its virtual slot 0xC0 with a temporary and registers the temporary with `owner`.
-GT_FUNCTION(0x08C20B4Cu, func_08C20B4C, Word, (Game &game, u32 self, u32 owner)) {
+GT_FUNCTION(0x08C20B4Cu, func_08C20B4C, Word, (Game &game, Ptr<Object_08A67074> self, Ptr<Object_08A61584> owner)) {
     Frame frame(game, 0x80u);
-    const u32 node = find_or_build_node(game, frame, self, owner, 0x2Cu);
+    const Ptr<Object_08C20B4C_node> node = find_or_build_node(game, frame, self, owner, 0x2Cu);
     const u32 temporary = frame.at(0x28u);
     func_08A76AA0(game, temporary);
-    const u32 object = word(game, node);
+    const u32 object = node->f0;
     if (object != 0u) call_virtual(game, object, 0xC0u, {object, temporary});
     func_08A61584(game, owner, temporary);
     return gt_core_holder_destroy(game, temporary);
 }
 
 // Finds or builds the node for the key of `self` and registers it with `owner`.
-GT_FUNCTION(0x08C23E60u, func_08C23E60, Word, (Game &game, u32 self, u32 owner)) {
+GT_FUNCTION(0x08C23E60u, func_08C23E60, Word, (Game &game, Ptr<Object_08A66D6C> self, Ptr<Object_08A61584> owner)) {
     Frame frame(game, 0x80u);
     const u32 node = find_or_build_node(game, frame, self, owner, 0x28u);
     return func_08A61584(game, owner, node);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
@@ -420,35 +421,35 @@ u32 pool_allocate_block(Game &game, u32 pool, u32 tag, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x088D2594u, func_088D2594, Void, (Game &game, u32 self, u32 argument_value, u32 values)) {
+GT_FUNCTION(0x088D2594u, func_088D2594, Void, (Game &game, Ptr<Object_088D1858_2> self, u32 argument_value, Ptr<Object_088D2594_2> values)) {
     init_entry_table(game, self, argument_value, values);
 }
 
-GT_FUNCTION(0x089C4EFCu, func_089C4EFC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089C4EFCu, func_089C4EFC, Void, (Game &game, Ptr<Object_089B3448> self)) {
     validate_tree(game, self);
 }
 
-GT_FUNCTION(0x089EFB10u, func_089EFB10, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089EFB10u, func_089EFB10, Void, (Game &game, Ptr<Object_089EDA30> self)) {
     construct_with_limits(game, self);
 }
 
-GT_FUNCTION(0x08AD9F10u, func_08AD9F10, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AD9F10u, func_08AD9F10, Word, (Game &game, Ptr<s8> a0)) {
     return init_pool_record(game, a0);
 }
 
-GT_FUNCTION(0x08B275A4u, func_08B275A4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B275A4u, func_08B275A4, Void, (Game &game, Ptr<Object_08B272A0> self)) {
     drain_bit_count(game, self);
 }
 
-GT_FUNCTION(0x08B38938u, func_08B38938, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B38938u, func_08B38938, Word, (Game &game, Ptr<Object_08B388FC> self)) {
     return next_escaped_char(game, self);
 }
 
-GT_FUNCTION(0x08B4C94Cu, func_08B4C94C, Void, (Game &game, u32 out, float f0_given, float f1_given, float f2_given)) {
+GT_FUNCTION(0x08B4C94Cu, func_08B4C94C, Void, (Game &game, Ptr<Vector4> out, float f0_given, float f1_given, float f2_given)) {
     compose_angles_b(game, out, f0_given, f1_given, f2_given);
 }
 
-GT_FUNCTION(0x08B54984u, func_08B54984, Word, (Game &game, u32 pool, u32 tag, u32 a2)) {
+GT_FUNCTION(0x08B54984u, func_08B54984, Word, (Game &game, Ptr<Object_08B54810> pool, Ptr<Object_08B53258> tag, u32 a2)) {
     return pool_allocate_block(game, pool, tag, a2);
 }
 
@@ -456,11 +457,11 @@ GT_FUNCTION(0x08B5DE48u, func_08B5DE48, Void, (Game &game)) {
     run_once_guard(game);
 }
 
-GT_FUNCTION(0x08C3E8DCu, func_08C3E8DC, Void, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08C3E8DCu, func_08C3E8DC, Void, (Game &game, Ptr<Object_08C3E8DC> first, Ptr<Object_08C3E840_1> last)) {
     sort_float_records(game, first, last);
 }
 
-GT_FUNCTION(0x08C75EFCu, func_08C75EFC, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08C75EFCu, func_08C75EFC, Word, (Game &game, Ptr<Object_08C75EFC> self, Ptr<Object_08C75EFC_1> a1)) {
     return assign_string(game, self, a1);
 }
 

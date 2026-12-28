@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
@@ -52,7 +53,7 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08C05EC0u, func_08C05EC0, Void, (Game &game, u32 self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C05EC0u, func_08C05EC0, Void, (Game &game, Ptr<Object_08C04620> self, Ptr<Object_08C05EC0_1> holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 

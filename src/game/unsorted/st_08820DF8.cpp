@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08820DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0882.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0885.hpp"
@@ -47,7 +49,7 @@ using namespace st_08820DF8;
 
 // Debug dump of the record in a0: builds an object at sp + 0x28 and fills it according to the record's first word
 // (2, 3: a member's value; 4, 5: the +4 word; 0x20: the sub-record's name, +8/+0xC, optional data and +4).
-GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
+GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> record)) {
     u32 result = 0u;
     Frame frame(game, 0x60u);
     if ((result = func_08820B14(game)) == 0u) return result;
@@ -55,15 +57,15 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
     const u32 dump = frame.at(0x28u);
     func_08A98C1C(game, dump, 8u);
 
-    const u32 kind = word(game, record);
+    const u32 kind = record->f0;
     if (kind >= 0x21u) {
     } else {
         switch (kind) {
         case 2u: {
-            const u32 member = word(game, record + 0x14u);
-            const u32 object = word(game, dump);
-            const u32 value = word(game, member);
-            const u32 target = word(game, object + 0x14u);
+            const Ptr<Object_088D45D8_1> member = record->f14;
+            const Ptr<Object_08820DF8_object> object = word(game, dump);
+            const u32 value = member->f0[0u].f0;
+            const u32 target = object->f14;
             const u32 holder = frame.at(0x24u);
             adhoc_new_integer_object(game, holder, value);
             if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
@@ -72,9 +74,9 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
             break;
         }
         case 3u: {
-            const u32 object = word(game, dump);
-            const u32 value = word(game, record + 0x14u);
-            const u32 target = word(game, object + 0x14u);
+            const Ptr<Object_08820DF8_object_v2> object = word(game, dump);
+            const Ptr<Object_088D45D8_1> value = record->f14;
+            const u32 target = object->f14;
             const u32 holder = frame.at(0x20u);
             func_08A2DCE0(game, holder, value);
             if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
@@ -83,9 +85,9 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
             break;
         }
         case 4u: {
-            const u32 object = word(game, dump);
-            const u32 value = word(game, record + 4u);
-            const u32 target = word(game, object + 0x14u);
+            const Ptr<Object_08820DF8_object_v3> object = word(game, dump);
+            const u32 value = record->f4;
+            const u32 target = object->f14;
             const u32 text = frame.at(0x10u);
             const u32 holder = frame.at(0x14u);
             func_08B85EB8(game, text, value, frame.at(0x04u));
@@ -98,9 +100,9 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
             break;
         }
         case 5u: {
-            const u32 object = word(game, dump);
-            const u32 value = word(game, record + 4u);
-            const u32 target = word(game, object + 0x14u);
+            const Ptr<Object_08820DF8_object_v4> object = word(game, dump);
+            const u32 value = record->f4;
+            const u32 target = object->f14;
             const u32 text = frame.at(0x08u);
             const u32 holder = frame.at(0x0Cu);
             func_08B85EB8(game, text, value, frame.at(0x03u));
@@ -113,11 +115,11 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
             break;
         }
         case 0x20u: {
-            const u32 sub = word(game, record + 0x14u);
+            const Ptr<Object_088D45D8_1> sub = record->f14;
             const u32 name = frame.at(0x2Cu);
             put(game, name, 0x08D74FD0u + 0xCu);
-            const u32 sub_kind = word(game, sub);
-            u32 literal = 0u;
+            const u32 sub_kind = sub->f0[0u].f0;
+            Ptr<u8> literal = 0u;
             u32 length = 0u;
             switch (sub_kind) {
             case 1u: literal = 0x08C9943Cu; length = 0x14u; break;
@@ -137,29 +139,30 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
             if (literal == 0u) break;
             func_08B8A4C0(game, name, literal, length);
 
-            u32 object = word(game, dump);
-            const u32 low = word(game, sub + 8u), high = word(game, sub + 0xCu);
-            u32 target = word(game, object + 0x14u);
+            Ptr<Object_08820DF8_object_v5> object = word(game, dump);
+            const u32 low = sub->f0[0u].f8;
+            const u32 high = sub->f0[0u].fC;
+            u32 target = object->f14;
             const u32 long_holder = frame.at(0x1Cu);
             adhoc_new_long_object(game, long_holder, 0u, low, high);
             if (target != long_holder) gt_core_holder_reset(game, target, word(game, long_holder));
             gt_core_holder_destroy(game, long_holder);
 
-            const s32 size = s32_at(game, sub + 0x10u);
+            const s32 size = signed_of(sub->f10);
             if (size > 0) {
-                const u32 data = func_08B2B5E0(game, static_cast<u32>(size));
-                gt_libc_memcpy(game, data, word(game, sub + 0x14u), word(game, sub + 0x10u));
+                const Ptr<Object_0880D054_2> data = func_08B2B5E0(game, static_cast<u32>(size));
+                gt_libc_memcpy(game, data, sub->f14, sub->f10);
                 const u32 data_holder = frame.at(0x30u);
-                func_08A44D9C(game, data_holder, data, word(game, sub + 0x10u), 1u);
+                func_08A44D9C(game, data_holder, data, sub->f10, 1u);
                 object = word(game, dump);
-                target = word(game, object + 0x14u) + 4u;
+                target = object->f14 + 4u;
                 if (target != data_holder) gt_core_holder_reset(game, target, word(game, data_holder));
                 gt_core_holder_destroy(game, data_holder);
             }
 
             object = word(game, dump);
-            const u32 value = word(game, sub + 4u);
-            target = word(game, object + 0x14u) + 8u;
+            const u32 value = sub->f0[0u].f4;
+            target = object->f14 + 8u;
             const u32 holder = frame.at(0x18u);
             adhoc_new_integer_object(game, holder, value);
             if (target != holder) gt_core_holder_reset(game, target, word(game, holder));
@@ -175,9 +178,9 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, u32 record)) {
 }
 
 // Length of the zero-terminated 16-bit string at a0.
-GT_FUNCTION(0x088212D0u, func_088212D0, Word, (Game &game, u32 text)) {
+GT_FUNCTION(0x088212D0u, func_088212D0, Word, (Game &game, Ptr<u16> text)) {
     u32 length = 0u;
-    while (u16_at(game, text + length * 2u) != 0u) ++length;
+    while (text[length] != 0u) ++length;
     return length;
 }
 
@@ -209,11 +212,11 @@ GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u3
     Frame frame(game, 0x20u);
     const u32 holder = frame.at(0u);
     func_088297A8(game, holder, a1);
-    const u32 object = word(game, holder);
+    const Ptr<Object_0881B068> object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);
     gt_core_holder_destroy(game, holder);
-    const u32 next = func_0885EE58(game, converted);
+    const Ptr<Object_088936D4> next = func_0885EE58(game, converted);
     return func_088936D4(game, next);
 }
 
@@ -224,7 +227,7 @@ GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, 
     func_08829604(game, 0u);
     const u32 holder = frame.at(0u);
     func_088297A8(game, holder, key);
-    const u32 object = word(game, holder);
+    const Ptr<Object_0881B068> object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);
     gt_core_holder_destroy(game, holder);
@@ -238,11 +241,11 @@ GT_FUNCTION(0x0882D3D8u, func_0882D3D8, Word, (Game &game)) {
 
 // Formats the text in a1 with the values of the six objects held in the array at a3 (only when a2 >= 6), then replaces
 // the holder in a0 with a new integer object of value 1.
-GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 destination, u32 text, s32 count, u32 holders)) {
+GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 destination, u32 text, s32 count, Ptr<u32> holders)) {
     Frame frame(game, 0x30u);
     if (count < 6) return;
     const auto value_of = [&](u32 index) {
-        const u32 object = word(game, holders + index * 4u);
+        const u32 object = holders[index];
         if (object == 0u) gt_core_null_object_check(game);
         return call_virtual(game, object, 0x3Cu, {object}).v0;
     };
@@ -256,9 +259,9 @@ GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 
 
     const u32 pattern = frame.at(4u);
     func_088297A8(game, pattern, text);
-    const u32 object = word(game, pattern);
+    const Ptr<Object_0881B068> object = word(game, pattern);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 converted = func_088294D0(game, object);
+    const Ptr<Object_08860AD0> converted = func_088294D0(game, object);
     func_08860AD8(game, converted, first, values);
     gt_core_holder_destroy(game, pattern);
 
@@ -273,9 +276,9 @@ GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &gam
     Frame frame(game, 0x20u);
     const u32 source = frame.at(4u);
     func_088297A8(game, source, a1);
-    const u32 object = word(game, source);
+    const Ptr<Object_0881B068> object = word(game, source);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 converted = func_088294D0(game, object);
+    const Ptr<Object_08862A90> converted = func_088294D0(game, object);
     gt_core_holder_destroy(game, source);
     const u32 flag = func_08862BF8(game, converted);
     const u32 result = frame.at(0u);
@@ -291,10 +294,10 @@ GT_FUNCTION(0x08833CACu, MOrganizer_isOnline, Word, (Game &game, u32 destination
     const u32 source = frame.at(0u);
     const u32 result = frame.at(4u);
     func_088297A8(game, source, a1);
-    const u32 object = word(game, source);
+    const Ptr<Object_0881B068> object = word(game, source);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 converted = func_088294D0(game, object);
-    const u32 subject = func_0885EDF8(game, converted);
+    const Ptr<Object_0881B068> converted = func_088294D0(game, object);
+    const Ptr<Object_08865F04_2> subject = func_0885EDF8(game, converted);
     const u32 flag = func_088DE9CC(game, subject);
     adhoc_new_bool_object(game, result, flag);
     if (destination != result) gt_core_holder_reset(game, destination, word(game, result));

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AD.hpp"
+#include "gt/types/08C7.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
@@ -57,19 +59,17 @@ void keep_lowered(Kept &frame) {
 
 // MListBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089CDD40u, MListBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, 0x08CA69B8u,
-                      [](Game &inner, u32 out, u32) { func_089CD62C(inner, out, later_argument(inner, 1u)); }, func_089CDC0C);
+    set_item_template(game, source, count, arguments, 0x08CA69B8u, [](Game &inner, u32 out, u32) { func_089CD62C(inner, out, later_argument(inner, 1u)); }, with_words<func_089CDC0C>);
 }
 
 // MIconBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089E6160u, MIconBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, 0x08CA7A10u,
-                      [](Game &inner, u32 out, u32) { func_089E5E50(inner, out, later_argument(inner, 1u)); }, func_089E6050);
+    set_item_template(game, source, count, arguments, 0x08CA7A10u, [](Game &inner, u32 out, u32) { func_089E5E50(inner, out, later_argument(inner, 1u)); }, with_words<func_089E6050>);
 }
 
 // Logs a message: (buffer, path, four format values). Formats the header with the text after the path's first '/' (the whole path
 // if there is none), expands it with the values at sp+0x820 and hands the result to 0x08AD8464.
-GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, u32 path, u32 first, u32 second)) {
+GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> path, u32 first, u32 second)) {
     const u32 value_a = later_argument(game, 4u);
     const u32 value_b = later_argument(game, 5u);
     const u32 extra_a = later_argument(game, 6u);
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, u32 path,
     put(game, frame.at(0x824u), value_b);
     put(game, frame.at(0x828u), extra_a);
     put(game, frame.at(0x82Cu), extra_b);
-    const u32 slash = func_08B7C9E4(game, path, 0x2Fu);
-    const u32 name = slash != 0u ? slash + 1u : path;
+    const Ptr<Object_08AD83B8_slash> slash = func_08B7C9E4(game, path, 0x2Fu);
+    const Ptr<u8> name = slash != 0u ? address_of(slash->f1) : path;
     gt_libc_sprintf(game, frame.at(0u), 0x08C9084Cu, buffer, name, first, second);
     gt_libc_vsprintf(game, frame.at(0x400u), frame.at(0u), frame.at(0x820u));
     // The logger is variadic and saves these registers: what the earlier calls left in them is passed on.
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, u32 path,
 
 // Lists the entries of `object` in a stack buffer (0x08ADE3A8) and hands them to 0x08AE0F64 with the amount, clamped to
 // [-0x80, 0x80] and converted, and the float scale.
-GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, u32 object, u32 amount, float scale)) {
+GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, Ptr<s8> object, u32 amount, float scale)) {
     Frame frame(game, 0x40u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {31u, 0x20u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x30u, 1u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, u32 object, u32 amoun
     visible.set(0u, object);
     func_08AEB808(game);
     VariableFrame room(game, 0u);
-    const u32 entries = room.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = room.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4u);
     const u32 count = func_08ADE3A8(game, entries, object, 0u);
     visible.set(2u, count);
     func_08AEB82C(game);
@@ -113,8 +113,8 @@ GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, u32 object, u32 amoun
 // Compares a substring of the string `lstr` points to (from lpos, at most lmax bytes) with one of the string
 // `rstr` points to: memcmp of the common part, else the difference of the two lengths. An offset past the end calls
 // 0x08B5AEDC and runs on into 0x08C74110 with sp still lowered, as the original does.
-GT_FUNCTION(0x08C74068u, func_08C74068, Word, (Game &game, u32 lstr, u32 lpos, u32 lmax, u32 rstr, u32 rpos, u32 rmax)) {
-    const u32 left = word(game, lstr);
+GT_FUNCTION(0x08C74068u, func_08C74068, Word, (Game &game, Ptr<Object_08C74068> lstr, u32 lpos, u32 lmax, Ptr<Object_08C74068_3> rstr, u32 rpos, u32 rmax)) {
+    const u32 left = lstr->f0;
     Frame frame(game, 0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     put(game, frame.at(0x0u), lmax);
@@ -124,15 +124,14 @@ GT_FUNCTION(0x08C74068u, func_08C74068, Word, (Game &game, u32 lstr, u32 lpos, u
     u32 right_length = 0u;
     bool in_range = left_length >= lpos;
     if (in_range) {
-        right = word(game, rstr);
+        right = rstr->f0;
         right_length = word(game, right - 0xCu);
         in_range = right_length >= rpos;
     }
     if (!in_range) {
         low_word_before(game, 1u);
         func_08B5AEDC(game, 0x08CB5830u);
-        const u32 result = func_08C74110(game, later_argument(game, 0u), later_argument(game, 1u), later_argument(game, 2u),
-                                         later_argument(game, 3u));
+        const u32 result = func_08C74110(game, later_argument(game, 0u), later_argument(game, 1u), later_argument(game, 2u), later_argument(game, 3u));
         keep_lowered(frame);
         return result;
     }

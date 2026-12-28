@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089B.hpp"
@@ -72,17 +73,17 @@ void parse_floats(Game &game, u32 self, u32 stream, u32 count, u32 literal, u32 
 } // namespace
 
 // Parses two floats from the stream into self, using the given literal and defaults.
-GT_FUNCTION(0x089765C0u, func_089765C0, Void, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089765C0u, func_089765C0, Void, (Game &game, Ptr<Object_089765C0> self, Ptr<Object_08970758_1> stream)) {
     parse_floats(game, self, stream, 2u, 0x08CA2E50u, 0x08C8BD9Cu);
 }
 
 // Parses four floats from the stream into self, using the given literal and defaults.
-GT_FUNCTION(0x089B2E94u, func_089B2E94, Void, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089B2E94u, func_089B2E94, Void, (Game &game, Ptr<Object_089B2E94> self, Ptr<Object_08970758_1> stream)) {
     parse_floats(game, self, stream, 4u, 0x08CA55C0u, 0x08C8C8E4u);
 }
 
 // Parses four floats from the stream into self, using another literal and defaults.
-GT_FUNCTION(0x089B31F0u, func_089B31F0, Void, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089B31F0u, func_089B31F0, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
     parse_floats(game, self, stream, 4u, 0x08CA5618u, 0x08C8C8F8u);
 }
 

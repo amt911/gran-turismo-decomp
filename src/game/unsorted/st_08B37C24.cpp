@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08B37C24 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/08BC.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
@@ -14,15 +20,15 @@ using namespace structured;
 
 // Depth-first walk of a graph: marks node `index` (argument 2) in the bit set (argument 1) and recurses into each unmarked
 // target of its edge list (table at argument 0 + 4) whose type is, or converts to, the one at 0x08D694D8.
-GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, u32 graph, u32 visited, s32 index)) {
+GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, Ptr<Object_08B37B34> graph, Ptr<Object_08B37C24_1> visited, s32 index)) {
     Frame frame(game, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {31u, 0x14u}, {18u, 8u}, {17u, 4u}, {16u, 0u}});
-    const u32 mark = word(game, visited) + static_cast<u32>(index / 8);
-    put8(game, mark, (1u << (static_cast<u32>(index % 8) & 31u)) | u8_at(game, mark));
-    const u32 table = word(game, graph + 4u);
-    u32 edge = word(game, table + static_cast<u32>(index) * 4u);
-    for (; edge != 0u; edge = word(game, edge + 0xCu)) {
-        const u32 type = word(game, edge + 4u);
+    const Ptr<u8> mark = visited->f0 + static_cast<u32>(index / 8);
+    *mark = (1u << (static_cast<u32>(index % 8) & 31u)) | *mark;
+    const Ptr<Object_08B37C24_table> table = graph->f4;
+    Ptr<Object_08B37C24_edge> edge = pointer_cast<Object_08B37C24_edge>(table[index].f0);
+    for (; edge != 0u; edge = edge->fC) {
+        const u32 type = edge->f4;
         const u32 wanted = word(game, 0x08D694D8u);
         if (type != wanted) {
             if (type == 0u || wanted == 0u) {
@@ -31,11 +37,11 @@ GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, u32 graph, u32 visite
             const u32 type_id = call_virtual(game, type, 8u, {type}).v0;
             const u32 wanted_type = word(game, 0x08D694D8u);
             if (type_id != call_virtual(game, wanted_type, 8u, {wanted_type}).v0) continue;
-            const u32 source = word(game, edge + 4u);
+            const u32 source = edge->f4;
             if (call_virtual(game, source, 0xCu, {source, word(game, 0x08D694D8u)}).v0 == 0u) continue;
         }
-        const s32 target = s32_at(game, edge + 8u);
-        const u32 byte = u8_at(game, word(game, visited) + static_cast<u32>(target / 8));
+        const s32 target = edge->f8;
+        const u32 byte = u8_at(game, visited->f0 + static_cast<u32>(target / 8));
         const s32 bit = target % 8;
         if (((byte >> (static_cast<u32>(bit) & 31u)) & 1u) == 0u) {
             func_08B37C24(game, graph, visited, static_cast<u32>(target));
@@ -45,7 +51,7 @@ GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, u32 graph, u32 visite
 
 // out (a0), angles a = f12 and b = f13: takes the sine and cosine of half of each (0x08B498AC) and stores
 // (sin a cos b, cos a sin b, sin a sin b, cos a cos b) at out+0/+4/+8/+0xC.
-GT_FUNCTION(0x08B4C1F0u, func_08B4C1F0, Void, (Game &game, u32 out, float angle_a, float angle_b)) {
+GT_FUNCTION(0x08B4C1F0u, func_08B4C1F0, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
     Frame frame(game, 0x30u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
@@ -54,15 +60,15 @@ GT_FUNCTION(0x08B4C1F0u, func_08B4C1F0, Void, (Game &game, u32 out, float angle_
     const float cosine_b = float_at(game, frame.at(0xCu));
     const float cosine_a = float_at(game, frame.at(4u));
     const float sine_b = float_at(game, frame.at(8u));
-    put_float(game, out + 0u, psp_mul(sine_a, cosine_b));
-    put_float(game, out + 0xCu, psp_mul(cosine_b, cosine_a));
-    put_float(game, out + 4u, psp_mul(cosine_a, sine_b));
-    put_float(game, out + 8u, psp_mul(sine_a, sine_b));
+    out->x = psp_mul(sine_a, cosine_b);
+    out->w = psp_mul(cosine_b, cosine_a);
+    out->y = psp_mul(cosine_a, sine_b);
+    out->z = psp_mul(sine_a, sine_b);
 }
 
 // out (a0), angles a = f12 and b = f13: takes the sine and cosine of half of each (0x08B498AC) and stores
 // (sin a sin b, sin a cos b, sin b cos a, cos b cos a) at out+0/+4/+8/+0xC.
-GT_FUNCTION(0x08B4C3DCu, func_08B4C3DC, Void, (Game &game, u32 out, float angle_a, float angle_b)) {
+GT_FUNCTION(0x08B4C3DCu, func_08B4C3DC, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
     Frame frame(game, 0x30u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
@@ -71,15 +77,15 @@ GT_FUNCTION(0x08B4C3DCu, func_08B4C3DC, Void, (Game &game, u32 out, float angle_
     const float sine_b = float_at(game, frame.at(8u));
     const float cosine_b = float_at(game, frame.at(0xCu));
     const float cosine_a = float_at(game, frame.at(4u));
-    put_float(game, out + 0u, psp_mul(sine_a, sine_b));
-    put_float(game, out + 0xCu, psp_mul(cosine_b, cosine_a));
-    put_float(game, out + 4u, psp_mul(sine_a, cosine_b));
-    put_float(game, out + 8u, psp_mul(sine_b, cosine_a));
+    out->x = psp_mul(sine_a, sine_b);
+    out->w = psp_mul(cosine_b, cosine_a);
+    out->y = psp_mul(sine_a, cosine_b);
+    out->z = psp_mul(sine_b, cosine_a);
 }
 
 // out (a0), angles a = f12 and b = f13: takes the sine and cosine of half of each (0x08B498AC) and stores
 // (sin a cos b, sin a sin b, sin b cos a, cos b cos a) at out+0/+4/+8/+0xC.
-GT_FUNCTION(0x08B4C5C8u, func_08B4C5C8, Void, (Game &game, u32 out, float angle_a, float angle_b)) {
+GT_FUNCTION(0x08B4C5C8u, func_08B4C5C8, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
     Frame frame(game, 0x30u);
     func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
@@ -88,52 +94,52 @@ GT_FUNCTION(0x08B4C5C8u, func_08B4C5C8, Void, (Game &game, u32 out, float angle_
     const float cosine_b = float_at(game, frame.at(0xCu));
     const float sine_b = float_at(game, frame.at(8u));
     const float cosine_a = float_at(game, frame.at(4u));
-    put_float(game, out + 0u, psp_mul(sine_a, cosine_b));
-    put_float(game, out + 0xCu, psp_mul(cosine_b, cosine_a));
-    put_float(game, out + 4u, psp_mul(sine_a, sine_b));
-    put_float(game, out + 8u, psp_mul(sine_b, cosine_a));
+    out->x = psp_mul(sine_a, cosine_b);
+    out->w = psp_mul(cosine_b, cosine_a);
+    out->y = psp_mul(sine_a, sine_b);
+    out->z = psp_mul(sine_b, cosine_a);
 }
 
 // Fires the callback of the object at a0 while holding a reference; unless its flags (or a1's +0xA8 state) say to keep it,
 // releases the object at +8.
-GT_FUNCTION(0x08BCFFF8u, func_08BCFFF8, Void, (Game &game, u32 self, u32 state)) {
+GT_FUNCTION(0x08BCFFF8u, func_08BCFFF8, Void, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BCFFF8_1> state)) {
     u32 block;
     {
         Frame frame(game, 0x10u);
-        block = word(game, self + 0x2Cu);
+        block = self->f2C;
         retain_block(game, block);
-        const u32 selector = word(game, self + 0x34u);
-        put8(game, self + 0xCu, 1u);
-        put8(game, self + 0xEu, 0u);
-        const u32 base = word(game, self + 0x28u);
-        const u32 target = base + static_cast<u32>(signed_of(selector) >> 1);
+        const u32 selector = self->f34;
+        self->fC = 1u;
+        self->fE = 0u;
+        const u32 base = self->f28;
+        const Ptr<Object_08BCFFF8_target> target = base + static_cast<u32>(signed_of(selector) >> 1);
         u32 function;
         if ((selector & 1u) != 0u) {
-            function = word(game, word(game, target) + word(game, self + 0x30u));
+            function = word(game, target->f0 + self->f30);
         } else {
-            function = word(game, self + 0x30u);
+            function = self->f30;
         }
         call_pointer(game, function, {target, selector, base});
 
         u32 keep;
-        if (word(game, state + 0xA8u) != 0u) {
-            keep = u8_at(game, self + 0xEu);
+        if (state->fA8 != 0u) {
+            keep = self->fE;
         } else {
-            keep = u8_at(game, self + 0xDu);
-            if (keep == 0u) keep = u8_at(game, self + 0xEu);
+            keep = self->fD;
+            if (keep == 0u) keep = self->fE;
         }
         if (keep == 0u) {
-            const u32 object = word(game, self + 8u);
+            const Ptr<Object_08AC0248_1> object = self->f8;
             call_virtual(game, object, 0xCu, {object, 0u});
             func_08AC05F4(game, self);
-            put(game, self + 8u, 0u);
+            self->f8 = 0u;
         }
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const u32 table = word(game, block);
-    call_address(game, word(game, table + 0xCu), {block});
+    const Ptr<Object_08BC0190_vtable> table = Ptr<Object_08BAF064_block>(block)->f0;
+    call_address(game, table->fC, {block});
 }
 
 } // namespace gt::game

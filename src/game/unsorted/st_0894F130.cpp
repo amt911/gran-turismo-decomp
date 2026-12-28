@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 0894F130 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/game/typed.hpp"
@@ -47,7 +50,7 @@ GT_FUNCTION(0x0894F1A0u, func_0894F1A0, Float, (Game &game, u32 a0)) {
 
 // Unpacks the byte record a1 into the float record a0. When 0x08945628 agrees and the low byte of a2 is zero, the floats
 // at +0x24 and +0x28 are computed again from source bytes 0 and 1.
-GT_FUNCTION(0x0894F1C8u, func_0894F1C8, Void, (Game &game, Ptr<Object_0894F1C8> record, Ptr<u8> source, u32 a2)) {
+GT_FUNCTION(0x0894F1C8u, func_0894F1C8, Void, (Game &game, Ptr<Object_08945630> record, Ptr<u8> source, u32 a2)) {
     const u32 keep = a2 & 0xFFu;
     Frame frame(game, 0x10u);
     const float hundredth = float_of(0x3C23D70Au);
@@ -135,29 +138,29 @@ GT_FUNCTION(0x08954AB8u, func_08954AB8, Float, (Game &game, Ptr<Car> a0)) {
 GT_FUNCTION(0x08954AECu, func_08954AEC, Void, (Game &game, Ptr<Car> a0)) {
     const Ptr<Object_08954AEC_table> table = 0x08CF334Cu;
     const Ptr<CarState> object = a0->state;
-    const Ptr<Object_0893EEC4_record> record = address_of(object->f778);
+    const Ptr<Object_08954AEC_record> record = object + 0x778u;
     const float upper_threshold = table->f70;
     const float value = object->speed;
     if (upper_threshold <= value) {
-        put8(game, record, 4u);
+        record->f0 = 4u;
     } else if (table->f38 <= value) {
-        put8(game, record, 2u);
+        record->f0 = 2u;
     } else {
-        put8(game, record, 0u);
+        record->f0 = 0u;
     }
-    const u32 state = u8_at(game, record);
-    put8(game, record + 1u, 0u);
+    const u32 state = record->f0;
+    record->f1 = 0u;
     const Ptr<Object_08954AEC_row> row = address_of(table->f0[state]);
-    bits(record->f4) = row->f8;
-    put(game, record + 8u, row->fC);
-    bits(record->fC[0u]) = row->f14;
-    bits(record->fC[1u]) = row->f18;
+    record->f4 = row->f8;
+    record->f8 = row->fC;
+    record->fC = row->f14;
+    record->f10 = row->f18;
 }
 
 // Float a1 of the array at +0x784 of the object at a0+8.
 GT_FUNCTION(0x08954F18u, func_08954F18, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
     const Ptr<CarState> object = a0->state;
-    return object->f778.fC[a1];
+    return float_at(game, object + 0x784u + a1 * 4u);
 }
 
 // The two words at +0x690 and +0x694 of the object at a0+8.
@@ -168,8 +171,8 @@ GT_FUNCTION(0x08955324u, func_08955324, DoubleWord, (Game &game, Ptr<Object_0895
 
 // Input value of the owner at a0+8: with mode byte +3 equal to 2 or byte +0xE set, the float +0x758 scaled and clamped
 // to +-1, else the signed halfword +0x508 / 8192. A non-null a1 receives the owner's byte +0x50C.
-GT_FUNCTION(0x089558C8u, func_089558C8, Float, (Game &game, Ptr<Object_089558C8> a0, Ptr<u8> gear)) {
-    const Ptr<Object_089558C8_owner> owner = a0->f8;
+GT_FUNCTION(0x089558C8u, func_089558C8, Float, (Game &game, Ptr<Car> a0, Ptr<u8> gear)) {
+    const Ptr<CarState> owner = a0->state;
     if (gear != 0u) *gear = owner->f50C;
     if (owner->f3 == 2 || owner->fE != 0u) {
         float value = owner->f758 * float_of(0x3F12AD5Du);
@@ -190,10 +193,10 @@ GT_FUNCTION(0x08956088u, func_08956088, Float, (Game &game, Ptr<Car> a0)) {
 }
 
 // Float a1 / 2 of the array at +0x330 of the table at a0+0xC.
-GT_FUNCTION(0x08956740u, func_08956740, Float, (Game &game, Ptr<Object_08956740> a0, u32 a1)) {
-    const Ptr<Object_08956740_table> table = a0->fC;
+GT_FUNCTION(0x08956740u, func_08956740, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
+    const Ptr<CarRecord> table = a0->record;
     const u32 index = static_cast<u32>(signed_of(a1) >> 1);
-    return table->f330[index];
+    return table->f270.fC0[index];
 }
 
 } // namespace gt::game

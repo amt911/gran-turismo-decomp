@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -23,7 +24,7 @@ GT_FUNCTION(0x08A3B0D8u, func_08A3B0D8, Word, (Game &game, u32 a0, u32)) {
     Frame frame(game, 0x20u);
     {
         const u32 out = a0;
-        const u32 object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);
+        const Ptr<Object_08A3A310> object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);
         const u32 value = func_08A3A310(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
         {

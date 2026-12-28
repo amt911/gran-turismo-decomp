@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A82014 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A8.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08AA.hpp"
@@ -25,10 +26,10 @@ GT_FUNCTION(0x08A82E3Cu, func_08A82E3C, Word, (Game &game)) {
 
 // Adds the virtual slot 0x40 of the object in `holder` (+0, checked) to the 64-bit field at self+0x18, builds a value object
 // from the sum through 0x08A83160 and assigns it to `target` (a1) with holder_reset, then destroys the temporary.
-GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, u32 self, u32 target, u32, u32 a3)) {
-    const u32 object = word(game, a3);
-    const u32 low = word(game, self + 0x18u);
-    const u32 high = word(game, self + 0x1Cu);
+GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> self, u32 target, u32, Ptr<Object_08A833DC_3> a3)) {
+    const u32 object = a3->f0;
+    const u32 low = self->f18;
+    const u32 high = self->f1C;
     Frame frame(game, 0x30u);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x40u, {object});
@@ -48,13 +49,13 @@ GT_FUNCTION(0x08A84394u, func_08A84394, Word, (Game &game)) {
 
 // Formats the 64-bit value at source+0x18 through a string stream on the stack, assigns the text to `result` (a0), releases
 // the stream buffer and returns `result`.
-GT_FUNCTION(0x08A843A0u, func_08A843A0, Word, (Game &game, u32 result, u32 source)) {
+GT_FUNCTION(0x08A843A0u, func_08A843A0, Word, (Game &game, Ptr<Object_08A82AA0> result, Ptr<Object_08A843A0_1> source)) {
     Frame frame(game, 0x20u);
     const u32 stream = frame.at(4u);
     func_08AAB5DC(game, stream);
-    func_08AAB940(game, stream, 0u, word(game, source + 0x18u), word(game, source + 0x1Cu));
-    const u32 text = func_08AAB540(game, stream);
-    func_08B88F44(game, result, text);
+    func_08AAB940(game, stream, 0u, source->f18, source->f1C);
+    const Ptr<Object_08808608> text = func_08AAB540(game, stream);
+    func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = word(game, frame.at(4u));
     const u32 header = data - 0xCu;
     if (header != 0x08D74FD0u) {

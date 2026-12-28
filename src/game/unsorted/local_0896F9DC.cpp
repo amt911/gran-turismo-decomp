@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -17,8 +18,10 @@ namespace {
 u32 object_call(Game &game, u32 self, u32 item, u32 value, u32 literal) {
     Frame frame(game, 0x60u);
     if ((word(game, self + 0x60u) & 4u) == 0u) return 0u;
-    const u32 first = frame.at(0x1Cu), second = frame.at(0x20u);
-    const u32 array = frame.at(0x24u), array_end = frame.at(0x30u);
+    const u32 first = frame.at(0x1Cu);
+    const u32 second = frame.at(0x20u);
+    const u32 array = frame.at(0x24u);
+    const u32 array_end = frame.at(0x30u);
     (void)func_08A76AA0(game, first);
     func_08A69B3C(game, frame.at(0x18u), literal);
     (void)func_08A7BFD0(game, self, first, frame.at(0x18u));
@@ -61,12 +64,12 @@ u32 object_call(Game &game, u32 self, u32 item, u32 value, u32 literal) {
 } // namespace
 
 // Builds the object from the holder at self+0x60 with the given literal and invokes its 0xCC slot; returns child result.
-GT_FUNCTION(0x0896F9DCu, func_0896F9DC, Word, (Game &game, u32 self, u32 item, u32 value)) {
+GT_FUNCTION(0x0896F9DCu, func_0896F9DC, Word, (Game &game, Ptr<Object_0896F9DC> self, u32 item, u32 value)) {
     return object_call(game, self, item, value, 0x08CA2B30u);
 }
 
 // Builds the object from the holder at self+0x60 with the given literal and invokes its 0xCC slot; returns child result.
-GT_FUNCTION(0x0896FE3Cu, func_0896FE3C, Word, (Game &game, u32 self, u32 item, u32 value)) {
+GT_FUNCTION(0x0896FE3Cu, func_0896FE3C, Word, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_08809BB0_1> item, u32 value)) {
     return object_call(game, self, item, value, 0x08CA2B48u);
 }
 

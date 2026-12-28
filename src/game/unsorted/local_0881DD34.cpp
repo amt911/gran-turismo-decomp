@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0885.hpp"
@@ -34,7 +35,7 @@ u32 push_back(Game &game, u32 vector, u32 element) {
 } // namespace
 
 // Adds up to 30 entries from the object at +0x354 into the owner's list; flag selects text or plain records.
-GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, u32 owner, u32 object, u32 flag)) {
+GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<Object_08808608> owner, u32 object, u32 flag)) {
     const u32 masked_flag = flag & 0xFFu;
     Frame frame(game, 0x50u);
     const u32 text = frame.at(4u);
@@ -43,8 +44,8 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, u32 owner, u32 object
     put(game, object_slot, object);
 
     (void)func_08A98A70(game, owner);
-    u32 entry = word(game, object_slot) + 0x354u;
-    for (u32 done = 0u; done != 0x1Eu; ++done, entry += 8u) {
+    Ptr<Object_08857B24_1> entry = word(game, object_slot) + 0x354u;
+    for (u32 done = 0u; done != 0x1Eu; ++done, ++entry) {
         const u64 key = CarParameter_car_code(game, entry);
         if (key == 0xFFFFFFFFFFFFFFFFull) break;
         if (masked_flag != 0u) {
@@ -53,16 +54,15 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, u32 owner, u32 object
             const u32 low_code = static_cast<u32>(again);
             const u32 high_code = static_cast<u32>(again >> 32);
             const u32 code = func_0881A8C0(game, word(game, object_slot), color.a1, low_code, high_code, color.v0);
-            const u32 holder = word(game, owner);
+            const Ptr<Object_08A8220C> holder = owner->f0[0u];
             if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {0x08C99264u});
             const u64 low = CarParameter_car_code(game, entry);
             const GuestResult high_color = call_address(game, 0x088A6164u, {entry});
-            func_0884CD28(game, text, high_color.a1, static_cast<u32>(low), static_cast<u32>(low >> 32),
-                          high_color.v0, code);
+            func_0884CD28(game, text, high_color.a1, static_cast<u32>(low), static_cast<u32>(low >> 32), high_color.v0, code);
             const u32 after_push = push_back(game, holder + 0x14u, text);
             (void)call_address(game, 0x08A5B9ECu, {text, after_push});
         } else {
-            const u32 holder = word(game, owner);
+            const Ptr<Object_08A8220C> holder = owner->f0[0u];
             if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {0x08C99264u});
             func_08857EE4(game, plain, entry, 0u);
             const u32 after_push = push_back(game, holder + 0x14u, plain);

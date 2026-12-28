@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C0.hpp"
@@ -38,17 +39,17 @@ u32 copy_entry_range(Game &game, u32 source, u32 end, u32 destination) {
 } // namespace
 
 // Copies the 0x40-byte entries [source, end) to destination (see copy_entry_range).
-GT_FUNCTION(0x08BE8408u, func_08BE8408, Void, (Game &game, u32 source, u32 end, u32 destination)) {
+GT_FUNCTION(0x08BE8408u, func_08BE8408, Void, (Game &game, Ptr<Object_08BE7828> source, Ptr<Object_08BE7828_1> end, Ptr<Object_08BE7828_1> destination)) {
     copy_entry_range(game, source, end, destination);
 }
 
 // The same copy of 0x40-byte entries as 0x08BE8408, returning the destination after the last one.
-GT_FUNCTION(0x08BE8588u, func_08BE8588, Word, (Game &game, u32 source, u32 end, u32 destination)) {
+GT_FUNCTION(0x08BE8588u, func_08BE8588, Word, (Game &game, Ptr<Object_08BE7828> source, u32 end, Ptr<Object_08BE5988> destination)) {
     return copy_entry_range(game, source, end, destination);
 }
 
 // Copies the 0x40-byte entries [source, end) to destination (see copy_entry_range above).
-GT_FUNCTION(0x08C0CE08u, func_08C0CE08, Void, (Game &game, u32 source, u32 end, u32 destination)) {
+GT_FUNCTION(0x08C0CE08u, func_08C0CE08, Void, (Game &game, Ptr<Object_08C0CE08> source, Ptr<Object_089F7908> end, Ptr<Object_08C0CE08_2> destination)) {
     copy_entry_range(game, source, end, destination);
 }
 

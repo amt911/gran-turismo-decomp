@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
@@ -43,7 +44,7 @@ u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind 
 
 } // namespace
 
-GT_FUNCTION(0x08C3267Cu, func_08C3267C, Word, (Game &game, u32, u32 tree, u32 holder)) {
+GT_FUNCTION(0x08C3267Cu, func_08C3267C, Word, (Game &game, Ptr<Object_08C31404>, u32 tree, Ptr<Object_08C3267C_2> holder)) {
     return tree_insert(game, tree, holder, 0x08C31B5Cu, 0x08C31550u, KeyKind::SignedHalf);
 }
 

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0890A78C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0889.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
@@ -70,86 +74,86 @@ using namespace st_0890A78C_r2171;
 // allocates and fills the object from a0 (+0x40), a1 (four words at +0x44, counted ones at +4/+0xC retained),
 // a2 (builds +0x54 through 0x08B93CD8), flag a3 (+0x64 through 0x0890AD68) and t0 (holder whose word is the control
 // block), then builds a 0x14-byte holder for the object and releases the block's extra counts; v0: last call.
-GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, u32 source, u32 built_from, u32 a3, u32 holder_slot, u32 pair)) {
+GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object_0889C2C0_2> source, u32 built_from, u32 a3, Ptr<Object_0889C2C0_5> holder_slot, Ptr<Object_0890A78C_5> pair)) {
     const u32 flag = a3 & 0xFFu;
     Frame frame(game, 0x40u);
     Saved saved(game.rt, game.ctx, frame, {{19u, 0x1Cu}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
                                  {17u, 0x14u}, {16u, 0x10u}, {31u, 0x30u}, {18u, 0x18u}});
 
-    const u32 body = word(game, pair + 4u);
-    const u32 pair_block = word(game, pair);
+    const u32 body = pair->f4;
+    const u32 pair_block = pair->f0;
     retain_block(game, body);
 
-    const u32 object = static_cast<u32>(func_08B62344(game, 0x14Cu));
-    func_08AC0640(game, object);
-    put(game, object + 0x30u, 0x08BD7974u);
-    put(game, object + 0x00u, 0x08CC5608u);
-    put(game, object + 0x38u, pair_block);
-    put(game, object + 0x20u, 0u);
-    put(game, object + 0x24u, 0u);
-    put(game, object + 0x28u, 0u);
-    put(game, object + 0x2Cu, 0u);
-    put(game, object + 0x34u, 0u);
-    put(game, object + 0x3Cu, body);
+    const Ptr<Object_08BD668C_2> object = static_cast<u32>(func_08B62344(game, 0x14Cu));
+    func_08AC0640(game, pointer_cast<Object_08AC0640>(object));
+    object->f30 = 0x08BD7974u;
+    object->f0 = 0x08CC5608u;
+    object->f38 = pair_block;
+    object->f20 = 0u;
+    object->f24 = 0u;
+    object->f28 = 0u;
+    object->f2C = 0u;
+    object->f34 = 0u;
+    object->f3C = body;
     retain_block(game, body);
-    put(game, object + 0x40u, at_40);
-    const u32 fields = object + 0x44u;
-    put(game, fields, word(game, source));
-    const u32 first_counted = word(game, source + 4u);
-    put(game, fields + 4u, first_counted);
+    object->f40 = at_40;
+    const Ptr<Object_0890A78C_fields> fields = address_of(object->f44);
+    fields->f0 = source->f0;
+    const Ptr<Object_08873ADC_node> first_counted = source->f4;
+    fields->f4 = first_counted;
     retain_block(game, first_counted);
-    put(game, fields + 8u, word(game, source + 8u));
-    const u32 second_counted = word(game, source + 0xCu);
-    put(game, fields + 0xCu, second_counted);
+    fields->f8 = source->f8;
+    const Ptr<Object_08873ADC_node> second_counted = source->fC;
+    fields->fC = second_counted;
     retain_block(game, second_counted);
-    func_08B93CD8(game, object + 0x54u, built_from, frame.at(0u));
-    put(game, object + 0x64u, 0u);
-    put(game, object + 0x68u, 0u);
-    put(game, object + 0x13Cu, 0u);
-    put(game, object + 0x140u, 0u);
-    put(game, object + 0x144u, 0u);
-    put(game, object + 0x148u, 0u);
+    func_08B93CD8(game, address_of(object->f54), built_from, frame.at(0u));
+    object->f64 = 0u;
+    object->f68.f0 = 0u;
+    object->f13C = 0u;
+    object->f140 = 0u;
+    object->f144 = 0u;
+    object->f148 = 0u;
     if (flag != 0u) {
-        const u32 built = func_0890AD68(game, object + 0x58u, object + 0x68u, word(game, object + 0x54u));
-        put(game, object + 0x64u, built);
+        const Ptr<Object_0890AD68> built = func_0890AD68(game, address_of(object->f58), address_of(object->f68), object->f54.f0);
+        object->f64 = built;
     }
 
     // The block is taken from the holder slot; each temporary is held in the frame slots 0 and 4.
-    const u32 block = word(game, holder_slot);
-    func_08B34888(game, block);
-    put(game, block + 0x2Cu, word(game, block + 0x2Cu) + 1u);
-    func_08B34B24(game, block);
+    const Ptr<Object_0890A188_user> block = holder_slot->f0;
+    func_08B34888(game, address_of(block->f0));
+    block->f0.f2C.f0 += 1u;
+    func_08B34B24(game, address_of(block->f0));
     put(game, frame.at(4u), object);
-    func_08B34888(game, block);
-    put(game, block + 0x2Cu, word(game, block + 0x2Cu) + 1u);
-    func_08B34B24(game, block);
-    func_08B34888(game, block);
-    put(game, block + 0x2Cu, word(game, block + 0x2Cu) + 1u);
-    func_08B34B24(game, block);
-    const u32 holder = static_cast<u32>(func_08B62344(game, 0x14u));
-    put(game, holder + 4u, 1u);
-    put(game, holder + 8u, 1u);
-    put(game, holder + 0u, 0x08CC5648u);
-    put(game, holder + 0xCu, object);
-    put(game, holder + 0x10u, block);
-    func_08B34888(game, block);
-    put(game, block + 0x2Cu, word(game, block + 0x2Cu) + 1u);
-    func_08B34B24(game, block);
+    func_08B34888(game, address_of(block->f0));
+    block->f0.f2C.f0 += 1u;
+    func_08B34B24(game, address_of(block->f0));
+    func_08B34888(game, address_of(block->f0));
+    block->f0.f2C.f0 += 1u;
+    func_08B34B24(game, address_of(block->f0));
+    const Ptr<Object_08BD5ED8> holder = static_cast<u32>(func_08B62344(game, 0x14u));
+    holder->f4 = 1u;
+    holder->f8 = 1u;
+    holder->f0 = 0x08CC5648u;
+    holder->fC = object;
+    holder->f10 = block;
+    func_08B34888(game, address_of(block->f0));
+    block->f0.f2C.f0 += 1u;
+    func_08B34B24(game, address_of(block->f0));
     put(game, frame.at(8u), holder);
-    func_08B34888(game, block);
+    func_08B34888(game, address_of(block->f0));
 
     // Three times the block's extra count is released and the block unlocked.
     drop_extra_r2171(game.rt, game.ctx, block);
     if (word(game, frame.at(8u)) == 0u) call_virtual(game, object, 4u, {object});
 
-    func_08B34888(game, block);
+    func_08B34888(game, address_of(block->f0));
     drop_extra_r2171(game.rt, game.ctx, block);
 
     func_08BD668C(game, frame.at(8u), object + 0x20u, object);
     func_08BD7974(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(8u)));
 
-    func_08B34888(game, block);
+    func_08B34888(game, address_of(block->f0));
     drop_extra_r2171(game.rt, game.ctx, block);
 
     release_block(game, body);

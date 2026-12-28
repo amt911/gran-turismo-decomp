@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089AAB80 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08B4.hpp"
@@ -48,39 +51,39 @@ using namespace st_089AAB80;
 
 // Builds a transform (0x089A8B20(self, a1, count)), dropping its offset path unless it is the identity. Fills a block of count 0x1C-byte
 // records from the pairs at t0 and a3 (a3's moved by the transform), submits it and returns 0x08B55588(a1, count).
-GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, u32 self, u32 argument1, u32 count_in, u32 first_pairs, u32 second_pairs)) {
+GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 argument1, u32 count_in, Ptr<Object_089C5148_3> first_pairs, Ptr<Object_089C5148_4> second_pairs)) {
     Frame frame(game, 0x70u);
     put(game, frame.at(0x1Cu), argument1);
     put(game, frame.at(0x20u), count_in);
-    const u32 transform = func_089A8B20(game, self);
+    const Ptr<Object_089C5148_transform> transform = func_089A8B20(game, self);
     put(game, frame.at(0x14u), transform);
     put(game, frame.at(0x18u), transform);
     const float one = 1.0f;
-    if (!(float_at(game, transform) == one && float_at(game, transform + 4u) == 0.0f
-          && float_at(game, transform + 8u) == 0.0f && float_at(game, transform + 0xCu) == 0.0f
-          && float_at(game, transform + 0x10u) == one && float_at(game, transform + 0x14u) == 0.0f
-          && float_at(game, transform + 0x20u) == one)) {
+    if (!(transform->f0 == one && transform->f4 == 0.0f
+          && transform->f8 == 0.0f && transform->fC == 0.0f
+          && transform->f10 == one && transform->f14 == 0.0f
+          && transform->f20 == one)) {
         put(game, frame.at(0x18u), 0u);
     }
     func_089A8BF4(game, self);
-    const u32 records = func_08B550E0(game, word(game, frame.at(0x20u)) * 0x1Cu);
-    u32 block = records;
+    const Ptr<Object_089C5148_block> records = func_08B550E0(game, word(game, frame.at(0x20u)) * 0x1Cu);
+    Ptr<Object_089C5148_block> block = records;
     if (s32_at(game, frame.at(0x20u)) > 0) {
         put(game, frame.at(0x10u), 0u);
         for (u32 index = 0u;; ++index) {
-            const u32 input = second_pairs + 8u * index;
-            const u32 record = records + 0x1Cu * index;
-            put_float(game, record, float_at(game, input));
-            put_float(game, record + 4u, float_at(game, input + 4u));
-            put(game, record + 8u, 0xFFFFFFFFu);
-            put8(game, record + 0xCu, 0u);
-            put8(game, record + 0xDu, 0u);
-            put8(game, record + 0xEu, 0x7Fu);
-            put8(game, record + 0xFu, 0u);
-            const u32 offset_source = word(game, frame.at(0x18u));
+            const Ptr<Object_089C5148_4> input = second_pairs + 8u * index;
+            const Ptr<Object_089C5148_block> record = records + 0x1Cu * index;
+            record->f0 = input->f0;
+            record->f4 = input->f4;
+            record->f8 = 0xFFFFFFFFu;
+            record->fC = 0u;
+            record->fD = 0u;
+            record->fE = 0x7Fu;
+            record->fF = 0u;
+            const Ptr<Object_089C5148_offset_source> offset_source = word(game, frame.at(0x18u));
             if (offset_source != 0u) {
-                put_float(game, frame.at(0u), add_r2064(float_at(game, first_pairs + 8u * index), float_at(game, offset_source + 0x18u)));
-                put_float(game, frame.at(4u), add_r2064(float_at(game, first_pairs + 8u * index + 4u), float_at(game, offset_source + 0x1Cu)));
+                put_float(game, frame.at(0u), add_r2064(first_pairs[index].f0, offset_source->f18));
+                put_float(game, frame.at(4u), add_r2064(first_pairs[index].f4, offset_source->f1C));
             } else {
                 put(game, frame.at(0x30u), block);
                 func_08B4AD64(game, frame.at(0u), word(game, frame.at(0x14u)), first_pairs + 8u * index);
@@ -88,9 +91,9 @@ GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, u32 self, u32 argumen
             }
             const u32 next = word(game, frame.at(0x10u)) + 1u;
             put(game, frame.at(0x10u), next);
-            put_float(game, record + 0x10u, float_at(game, frame.at(0u)));
-            put_float(game, record + 0x14u, float_at(game, frame.at(4u)));
-            put(game, record + 0x18u, 0u);
+            record->f10 = float_at(game, frame.at(0u));
+            record->f14 = float_at(game, frame.at(4u));
+            record->f18 = 0u;
             if (word(game, frame.at(0x20u)) == next) break;
         }
     }
@@ -101,9 +104,9 @@ GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, u32 self, u32 argumen
 
 // Eases from f13 towards f12: when bit 0x20 at object+0x14C is set and the gap is within |f14|, by |f14| * f15, snapping to f12 once
 // that close. Otherwise by the gap times f15, returning f12 when that step is under 0x3C23D70A.
-GT_FUNCTION(0x089CD7ECu, func_089CD7EC, Float, (Game &game, u32 object, float target, float previous, float f2, float factor)) {
+GT_FUNCTION(0x089CD7ECu, func_089CD7EC, Float, (Game &game, Ptr<Object_0896E9F4_1> object, float target, float previous, float f2, float factor)) {
     const float limit = std::fabs(f2);
-    const u32 flag = word(game, object + 0x14Cu) & 0x20u;
+    const u32 flag = object->fF0.f5C & 0x20u;
     const float gap = target - previous;
     float value;
     if (flag != 0u && !(limit < std::fabs(gap))) {

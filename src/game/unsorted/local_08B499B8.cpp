@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08C1.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -75,15 +77,15 @@ GT_FUNCTION(0x08B49CC8u, func_08B49CC8, Float, (Game &, float f0)) {
 // func_08C137D4(out, descriptor, object): r1 = the pointer to member function {descriptor[5], descriptor[6]} called on `object` (a0 = object + adjust >> 1, a1 = the function word); r2 = the pointer to member function
 // {descriptor[7], descriptor[8]} called on r1 (a0 = r1 + adjust >> 1, a1 = r1); func_089FA280(out, r2). v0 = out.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the vtable loads, *(*receiver + word)).
-GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, u32 out, u32 descriptor, u32 object)) {
+GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, Ptr<Object_089F9B34> out, Ptr<Object_08C137D4_1> descriptor, u32 object)) {
     Frame frame(game, 0x10u);
-    const u32 adjust = word(game, descriptor + 0x18u);
-    const u32 receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
-    const u32 pointer = word(game, descriptor + 0x14u);
-    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, word(game, receiver) + pointer) : pointer), {receiver, pointer}).v0;
-    const u32 adjust2 = word(game, descriptor + 0x20u);
+    const u32 adjust = descriptor->f18;
+    const Ptr<Object_08C137D4_receiver> receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
+    const u32 pointer = descriptor->f14;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, receiver->f0 + pointer) : pointer), {receiver, pointer}).v0;
+    const u32 adjust2 = descriptor->f20;
     const u32 receiver2 = first + static_cast<u32>((static_cast<s32>(adjust2) >> 1));
-    const u32 second = call_pointer(game, ptmf_function(game, receiver2, word(game, descriptor + 0x1Cu), adjust2), {receiver2, first}).v0;
+    const Ptr<Object_089F9B34> second = call_pointer(game, ptmf_function(game, receiver2, descriptor->f1C, adjust2), {receiver2, first}).v0;
     func_089FA280(game, out, second);
     return out;
 }
@@ -91,13 +93,13 @@ GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, u32 out, u32 descript
 // func_08C21118(this, object): s = a string built from object[5] (the C string at that pointer; a null pointer uses the string at 0x08CB02B4) by func_08B85EB8(&s, text, &frame + 1); a holder h is filled by
 // func_08AAF890(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in func_08C2273C). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null text pointer (the default string) and the shared empty string.
-GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
     constexpr u32 kStringEmpty = 0x08D74FD0u;
     Frame frame(game, 0x20u);
-    u32 text = word(game, object + 0x14u);
+    u32 text = object->f14;
     if (text == 0u) text = 0x08CB02B4u;
     func_08B85EB8(game, frame.at(4u), text, frame.at(1u));
-    func_08AAF890(game, frame.at(8u), frame.at(4u), word(game, object + 0x18u));
+    func_08AAF890(game, frame.at(8u), frame.at(4u), object->f18);
     func_08A61584(game, object, frame.at(8u));
     gt_core_holder_destroy(game, frame.at(8u));
     release_string(game, word(game, frame.at(4u)), frame.at(0u), kStringEmpty);
@@ -106,12 +108,12 @@ GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, u32 object)) {
 // func_08C2273C(this): this[0] = vtable; the strings at this[7] and this[6] are released (a representation other than the shared empty one loses a reference, func_08B60804(data - 4, -1),
 // and is freed with func_08B8542C(rep, &frame + 1 / &frame) when the count is not positive); this[0] = the base vtable and the block is freed with func_08A5BC54(this, 0x24, 4). v0 = the free's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty strings (the `beq` lands on the next step).
-GT_FUNCTION(0x08C2273Cu, func_08C2273C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C2273Cu, func_08C2273C, Void, (Game &game, Ptr<Object_08C1F654> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CD36C0u);
-    release_string(game, word(game, self + 0x1Cu), frame.at(1u), 0x08CD36C0u);
-    release_string(game, word(game, self + 0x18u), frame.at(0u), word(game, self + 0x18u));
-    put(game, self, 0x08CD3680u);
+    self->f0 = 0x08CD36C0u;
+    release_string(game, self->f1C, frame.at(1u), 0x08CD36C0u);
+    release_string(game, self->f18, frame.at(0u), self->f18);
+    self->f0 = 0x08CD3680u;
     func_08A5BC54(game, self);
 }
 

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08920064 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/0892.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B2.hpp"
@@ -32,7 +36,7 @@ using namespace st_08920064;
 
 // Arguments: a1 = an object, a2 = an index. When the index is not negative and 0x088DC90C(object, index) answers 1, goes on
 // into 0x088DCD90(object, index); otherwise returns 0.
-GT_FUNCTION(0x08920064u, func_08920064, Word, (Game &game, u32, u32 object, u32 index)) {
+GT_FUNCTION(0x08920064u, func_08920064, Word, (Game &game, Ptr<Object_0891FC34_3>, Ptr<Object_08865F04_2> object, u32 index)) {
     bool forward = false;
     {
         Frame frame(game, 0x10u);
@@ -47,9 +51,9 @@ GT_FUNCTION(0x08920064u, func_08920064, Word, (Game &game, u32, u32 object, u32 
 
 // Arguments: a0 = the owner, a1 = a kind. Without an object at owner+0x244 returns 0. Kinds 0x1A-0x1D, 0x1F and 0x20 ask that
 // object (virtual +0xC0) and return whether the answer is nonzero; every other kind returns 1.
-GT_FUNCTION(0x089200F4u, func_089200F4, Word, (Game &game, u32 owner, u32 kind)) {
+GT_FUNCTION(0x089200F4u, func_089200F4, Word, (Game &game, Ptr<Object_0891FC34_3> owner, u32 kind)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, owner + 0x244u);
+    const Ptr<Object_08920064_result> object = owner->f244;
     if (object == 0u) {
         return 0u;
     }
@@ -81,18 +85,18 @@ GT_FUNCTION(0x089219DCu, func_089219DC, Word, (Game &game)) {
 
 // Fills the record a0 for the owner a1 and the kind a2, and returns the record. +0..+0x14 are six floats, +0x18 a scale,
 // +0x1C a flags word; they come from the owner's object at +0x244 (virtual +0xC8) or from defaults.
-GT_FUNCTION(0x08921AF0u, func_08921AF0, Void, (Game &game, u32 record, u32 owner, u32 kind)) {
+GT_FUNCTION(0x08921AF0u, func_08921AF0, Void, (Game &game, Ptr<Object_08921AF0> record, Ptr<Object_0891FC34_3> owner, u32 kind)) {
     Frame frame(game, 0x40u);
     const u32 default_flags = word(game, 0x08C8A87Cu);
     for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, record + offset, 0u);
-    put_float(game, record + 0x18u, 50.0f);
-    put(game, record + 0x1Cu, default_flags);
-    put(game, record + 0x18u, word(game, owner + 0x1F8u));
+    record->f18 = 50.0f;
+    record->f1C = default_flags;
+    bits(record->f18) = bits(owner->f1F8);
     const u32 state = func_0892074C(game, owner, kind);
     const bool known_kind = signed_of(kind) < 30;
     if (state == 1u) {
         if (known_kind) {
-            const u32 object = word(game, owner + 0x244u);
+            const Ptr<Object_08920064_result> object = owner->f244;
             const u32 shape = frame.at(0u);
             call_virtual(game, object, 0xC8u, {shape, object, kind});
             const u32 scale = word(game, shape + 0x18u);
@@ -102,62 +106,62 @@ GT_FUNCTION(0x08921AF0u, func_08921AF0, Void, (Game &game, u32 record, u32 owner
             const u32 sixth = word(game, shape + 0x14u);
             const u32 first = word(game, shape);
             const u32 second = word(game, shape + 4u);
-            put(game, record + 8u, third);
-            put(game, record + 4u, second);
-            put(game, record + 0xCu, fourth);
-            put(game, record, first);
-            put(game, record + 0x14u, sixth);
-            put(game, record + 0x10u, fifth);
-            put(game, record + 0x18u, scale);
+            bits(record->f8) = third;
+            bits(record->f4) = second;
+            bits(record->fC) = fourth;
+            record->f0 = first;
+            record->f14 = sixth;
+            record->f10 = fifth;
+            bits(record->f18) = scale;
             if (kind == 6u) {
-                const float height = float_at(game, record + 8u);
-                const float side = float_at(game, record + 4u);
-                put_float(game, record + 0xCu, -0.1f);
-                put_float(game, record + 8u, height + 3.4f);
-                put_float(game, record + 4u, side + 0.8f);
+                const float height = record->f8;
+                const float side = record->f4;
+                record->fC = -0.1f;
+                record->f8 = height + 3.4f;
+                record->f4 = side + 0.8f;
             }
-            if (float_at(game, record + 0x18u) <= 0.0f) put(game, record + 0x18u, word(game, owner + 0x1F8u));
+            if (record->f18 <= 0.0f) bits(record->f18) = bits(owner->f1F8);
         }
     } else if (known_kind) {
         if (func_089200F4(game, owner, kind) == 1u) {
-            put_float(game, record + 4u, 1.0f);
-            put(game, record + 0x1Cu, (default_flags & ~1u) | 0x14u);
-            put(game, record, 0u);
-            put(game, record + 8u, 0u);
+            record->f4 = 1.0f;
+            record->f1C = (default_flags & ~1u) | 0x14u;
+            record->f0 = 0u;
+            record->f8 = 0.0f;
         }
     }
 }
 
 // Forwards to 0x08922DF4 with the member at a0+0x200 as the second argument.
-GT_FUNCTION(0x08922EB0u, func_08922EB0, Word, (Game &game, u32 object)) {
-    return func_08922DF4(game, object, object + 0x200u);
+GT_FUNCTION(0x08922EB0u, func_08922EB0, Word, (Game &game, Ptr<Object_08922DF4> object)) {
+    return func_08922DF4(game, object, address_of(object->f200));
 }
 
 // Clears the bits of the mask a1 in the words +0x30 and +0x38 of the object a0; returns the new +0x30.
-GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, Ptr<Object_08925BCC> object, u32 a1)) {
     const u32 kept = ~a1;
-    const u32 low = word(game, object + 0x30u) & kept;
-    const u32 high = word(game, object + 0x38u) & kept;
-    put(game, object + 0x38u, high);
-    put(game, object + 0x30u, low);
+    const u32 low = object->f30 & kept;
+    const u32 high = object->f38 & kept;
+    object->f38 = high;
+    object->f30 = low;
 }
 
 // Calls 0x08B2213C(element, a1, index) for the current element (0x268 bytes each, array at a0+4, index at a0+0xC).
-GT_FUNCTION(0x08925CA0u, func_08925CA0, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08925CA0u, func_08925CA0, Word, (Game &game, Ptr<Object_08925A90> self, u32 a1)) {
     Frame frame(game, 0x10u);
-    const u32 base = word(game, self + 4u);
-    const u32 index = word(game, self + 0xCu);
+    const Ptr<Object_08865F04_1> base = self->f4;
+    const u32 index = self->fC;
     return func_08B2213C(game, base + index * 0x268u, a1);
 }
 
 // Returns the low byte of 0x08B21410(part+0xF4, a1, part, index), where part is at +0x60 of the current element (0x268 bytes
 // each, array at a0+4, index at a0+0xC).
-GT_FUNCTION(0x08925CD4u, func_08925CD4, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08925CD4u, func_08925CD4, Word, (Game &game, Ptr<Object_08925A90> self, u32 a1)) {
     Frame frame(game, 0x10u);
-    const u32 base = word(game, self + 4u);
-    const u32 index = word(game, self + 0xCu);
-    const u32 part = word(game, base + index * 0x268u + 0x60u);
-    const u32 result = func_08B21410(game, word(game, part + 0xF4u), a1);
+    const Ptr<Object_08865F04_1> base = self->f4;
+    const u32 index = self->fC;
+    const Ptr<Object_08925CD4_part> part = pointer_cast<Object_08925CD4_part>(base[index].f60);
+    const u32 result = func_08B21410(game, part->fF4, a1);
     return result & 0xFFu;
 }
 

@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/08A1.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/08C1.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08A1.hpp"
@@ -39,43 +44,43 @@ void release_global(Game &game, u32 slot, u32 field, u32 size) {
 
 // Releases the record mapped at `index` (16-bit table at self+0x10, -1 = none); if the byte self+0x18 is set, goes on to
 // 0x088A2364(self[0x3C], index).
-GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2> self, u32 index)) {
     Frame frame(game, 0x20u);
-    const s32 slot = s16_at(game, word(game, self + 0x10u) + index * 2u);
+    const s32 slot = self->f10[index];
     if (slot < 0) return;
-    func_088A3978(game, word(game, self + 8u) + static_cast<u32>(slot) * 0x430u);
-    put16(game, word(game, self + 0x10u) + index * 2u, 0xFFFFu);
-    put8(game, word(game, self + 0xCu) + static_cast<u32>(slot), 0u);
-    const u32 used = word(game, self + 0x1Cu) - 1u;
-    const u32 area = word(game, self + 0x60u) + static_cast<u32>(slot) * 20u;
-    put(game, self + 0x1Cu, used);
-    func_0892C034(game, area);
-    if (u8_at(game, self + 0x18u) == 0u) return;
-    const u32 listener = word(game, self + 0x3Cu);
+    func_088A3978(game, self->f8 + static_cast<u32>(slot) * 0x430u);
+    self->f10[index] = 0xFFFFu;
+    self->fC[slot] = 0u;
+    const u32 used = self->f1C - 1u;
+    const Ptr<Object_088A3710_1> area = self->f60 + static_cast<u32>(slot) * 20u;
+    self->f1C = used;
+    func_0892C034(game, pointer_cast<u8>(area));
+    if (self->f18 == 0u) return;
+    const Ptr<Object_088A11F8> listener = self->f3C;
     frame.close();
     func_088A2364(game, listener, index);
 }
 
 // Constructor of the object with vtable 0x08CD0A28 (same code as 0x08A1EA50).
-GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> object)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, object);
-    put(game, object, 0x08CD0A28u);
-    const u32 member = static_cast<u32>(func_08B62344(game, 0x60Cu));
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f0 = 0x08CD0A28u;
+    const Ptr<Object_08ACB6A0> member = static_cast<u32>(func_08B62344(game, 0x60Cu));
     func_08ACB6A0(game, member);
-    put(game, member + 0x608u, 0u);
-    put(game, object + 0x14u, member);
-    const u32 guard = 0x08D77128u;
-    const u32 descriptor = 0x08D77130u;
-    u32 result = static_cast<u32>(s8_at(game, guard));
+    member->f608 = 0u;
+    object->f14 = member;
+    const Ptr<s8> guard = 0x08D77128u;
+    const Ptr<Object_08C1926C> descriptor = 0x08D77130u;
+    u32 result = static_cast<u32>(*guard);
     if (result == 0u) {
         result = static_cast<u32>(func_08B6441C(game, guard));
         if (result != 0u) {
-            put(game, descriptor, 0x08CD0DB8u);
-            result = static_cast<u32>(func_08B64494(game, guard));
+            descriptor->f0 = 0x08CD0DB8u;
+            result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
-    put(game, object + 0x18u, descriptor);
+    object->f18 = descriptor;
     return result;
 }
 
@@ -101,10 +106,18 @@ GT_FUNCTION(0x08AE94DCu, func_08AE94DC, Void, (Game &game)) {
 // graphics state, the last four the texture coordinates of the corners. Both go on as pairs of 16-bit integers.
 GT_FUNCTION(0x08B55218u, func_08B55218, Void, (Game &game, float left, float top, float right, float bottom,
                                              float start_u, float start_v, float end_u, float end_v)) {
-    constexpr u32 state = 0x08D6CE00u;
+    constexpr Ptr<Object_08B552EC> state = 0x08D6CE00u;
     // VFPU registers; a lane is its column plus 0x20 per row.
-    constexpr u32 c000 = 0x00u, c010 = 0x01u, c400 = 0x10u, c410 = 0x11u, c420 = 0x12u, c430 = 0x13u;
-    u32 first_corner, second_corner, first_texture, second_texture;
+    constexpr u32 c000 = 0x00u;
+    constexpr u32 c010 = 0x01u;
+    constexpr u32 c400 = 0x10u;
+    constexpr u32 c410 = 0x11u;
+    constexpr u32 c420 = 0x12u;
+    constexpr u32 c430 = 0x13u;
+    u32 first_corner;
+    u32 second_corner;
+    u32 first_texture;
+    u32 second_texture;
     {
         Frame frame(game, 0x50u);
         vfpu::move_to(game.ctx, bits_of(left), c010);

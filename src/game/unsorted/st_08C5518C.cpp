@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C5518C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
@@ -43,110 +45,110 @@ using namespace st_08C5518C;
 
 // Constructor with virtual bases: copies the pointers of the source record (argument 1) into the object (argument 0) through the
 // offsets at -0xC of its tables, then finishes with 0x08C54A7C on a base, passing argument 2.
-GT_FUNCTION(0x08C5518Cu, func_08C5518C, Word, (Game &game, u32 self, u32 source, u32 option)) {
+GT_FUNCTION(0x08C5518Cu, func_08C5518C, Word, (Game &game, Ptr<Object_08C5518C> self, Ptr<Object_08C5518C_1> source, u32 option)) {
     Frame frame(game, 0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     // Every source word is read before the first store through an offset (the objects may overlap).
-    const u32 second_table = word(game, source + 4u);
-    const u32 first_table = word(game, source);
-    const u32 third_table = word(game, source + 0xCu);
+    const u32 second_table = source->f4;
+    const u32 first_table = source->f0;
+    const u32 third_table = source->fC;
     const u32 second_offset = word(game, second_table - 0xCu);
-    put(game, self + 4u, 0u);
+    self->f4 = 0u;
     const u32 third_offset = word(game, third_table - 0xCu);
     const u32 first_offset = word(game, first_table - 0xCu);
-    const u32 second_value = word(game, source + 8u);
-    const u32 third_value = word(game, source + 0x10u);
-    const u32 first_value = word(game, source + 0x14u);
+    const u32 second_value = source->f8;
+    const u32 third_value = source->f10;
+    const u32 first_value = source->f14;
     put(game, self + second_offset, second_value);
     put(game, self + 8u + third_offset, third_value);
-    put(game, self, first_table);
+    self->f0 = first_table;
     put(game, self + first_offset, first_value);
 
-    const u32 table = word(game, self);
-    const u32 last_value = word(game, source + 0x18u);
+    const u32 table = self->f0;
+    const u32 last_value = source->f18;
     const u32 base_offset = word(game, table - 0xCu);
-    put(game, self + 8u, last_value);
+    self->f8 = last_value;
 
     return func_08C54A7C(game, self + base_offset, option);
 }
 
 // Constructor of the object in argument 0: fills it from the table of tables at 0x08CDB0E0, builds the member at +0xC with
 // 0x08B6543C and goes on in 0x08B64654.
-GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> self)) {
     {
-        const u32 layout = 0x08CDB0E0u;
-        const u32 member_table = word(game, layout + 0xCu);
-        const u32 main_table = word(game, layout + 4u);
+        const Ptr<Object_08C55490_layout> layout = 0x08CDB0E0u;
+        const u32 member_table = layout->fC;
+        const u32 main_table = layout->f4;
         Frame frame(game, 0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const u32 member_offset = word(game, member_table - 0xCu);
         const u32 main_offset = word(game, main_table - 0xCu);
-        const u32 main_value = word(game, layout + 8u);
-        const u32 member_value = word(game, layout + 0x10u);
-        const u32 member_base = self + member_offset;
-        const u32 main_base = self + main_offset;
-        put(game, self + 8u, member_table);
-        put(game, member_base + 8u, member_value);
-        put(game, self + 4u, 0u);
-        put(game, self, main_table);
-        put(game, main_base, main_value);
-        put(game, self + 0xCu, 0x08CDB088u);
-        func_08B6543C(game, self + 0xCu);
+        const u32 main_value = layout->f8;
+        const u32 member_value = layout->f10;
+        const Ptr<Object_08C55490_member_base> member_base = self + member_offset;
+        const Ptr<Object_08C55490_main_base> main_base = self + main_offset;
+        self->f8 = member_table;
+        member_base->f8 = member_value;
+        self->f4 = 0u;
+        self->f0 = main_table;
+        main_base->f0 = main_value;
+        self->fC.f0 = 0x08CDB088u;
+        func_08B6543C(game, address_of(self->fC));
     }
     func_08B64654(game, self);
 }
 
 // Guarded call on the object in argument 0: the method at +0x18 of its base's member at +0x78. Returns 0 when it answers
 // something other than -1; -1 otherwise, setting bit 0 of the base's state when the method itself answered -1.
-GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
     Frame frame(game, 0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    func_08C55FDC(game, frame.at(0u), object, 1u);
+    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (u8_at(game, frame.at(0u)) == 0u) {
         return 0xFFFFFFFFu;
     }
-    const u32 base = object + word(game, word(game, object) - 0xCu);
-    const u32 member = word(game, base + 0x78u);
+    const Ptr<Object_08C565F4_base> base = object + word(game, *object - 0xCu);
+    const u32 member = base->f78;
     if (member == 0u) {
         return 0xFFFFFFFFu;
     }
     if (call_virtual(game, member, 0x18u, {member, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) {
         return 0u;
     }
-    const u32 state_base = object + word(game, word(game, object) - 0xCu);
-    func_08C54CFC(game, state_base, word(game, state_base + 0x14u) | 1u);
+    const Ptr<Object_08C565F4_state_base> state_base = object + word(game, *object - 0xCu);
+    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 1u);
     return 0xFFFFFFFFu;
 }
 
 // Passes argument 1 to 0x08B6065C on the member at +0x78 of the base of the object in argument 0, when its guard allows it.
 // On failure (no argument 1, or the call answers 0) sets bit 2 of the base's state. Returns the object.
-GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<Object_08B6065C_1> source)) {
     Frame frame(game, 0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    func_08C55FDC(game, frame.at(0u), object, 0u);
+    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 0u);
     bool failed = source == 0u;
     if (u8_at(game, frame.at(0u)) != 0u && source != 0u) {
-        const u32 base = object + word(game, word(game, object) - 0xCu);
-        failed = func_08B6065C(game, word(game, base + 0x78u), source) == 0u;
+        const Ptr<Object_08C575B8_base> base = object + word(game, *object - 0xCu);
+        failed = func_08B6065C(game, base->f78, source) == 0u;
     }
     if (failed) {
-        const u32 state_base = word(game, word(game, object) - 0xCu) + object;
-        func_08C54CFC(game, state_base, word(game, state_base + 0x14u) | 4u);
+        const Ptr<Object_08C575B8_state_base> state_base = word(game, *object - 0xCu) + object;
+        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 4u);
     }
     return object;
 }
 
 // Calls the virtual at +0xC of the object in argument 0 with stack copies of the word pairs at arguments 1 and 2 and the low
 // byte of argument 3. Returns what it returns.
-GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, u32 object, u32 first_pair, u32 second_pair, u32 a3)) {
+GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> object, Ptr<Object_08C59278_1> first_pair, Ptr<Object_08C59278_2> second_pair, u32 a3)) {
     const u32 mode = a3 & 0xFFu;
     Frame frame(game, 0x40u);
-    const u32 table = word(game, object);
-    const u32 second_low = word(game, second_pair);
-    const u32 first_high = word(game, first_pair + 4u);
-    const u32 first_low = word(game, first_pair);
-    const u32 second_high = word(game, second_pair + 4u);
-    const u32 method = word(game, table + 0xCu);
+    const Ptr<Object_08C59278_table> table = object->f0;
+    const u32 second_low = second_pair->f0;
+    const u32 first_high = first_pair->f4;
+    const u32 first_low = first_pair->f0;
+    const u32 second_high = second_pair->f4;
+    const u32 method = table->fC;
     put(game, frame.at(0x14u), first_high);
     put(game, frame.at(0x10u), first_low);
     put(game, frame.at(0xCu), second_high);

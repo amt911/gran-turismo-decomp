@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -26,16 +28,16 @@ void destroy_range(Game &game, u32 first, u32 last, u32 destroy, u32 marker) {
 
 } // namespace
 
-GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kDestroyFirst = 0x08C06684u;
     constexpr u32 kDestroyOther = 0x08BF0BF0u;
     Frame frame(game, 0x30u);
-    put(game, self, 0x08CBC738u);
-    put(game, self + 0x38u, 0x08CBC970u);
+    self->f0 = 0x08CBC738u;
+    self->f38 = 0x08CBC970u;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 chars = word(game, self + 0x134u);
+    const u32 chars = self->f134.f0[0u];
     const u32 rep = chars - 0xCu;
     if (rep != kEmptyStringRep) {
         if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
@@ -44,7 +46,7 @@ GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, u32 self)) {
     destroy_range(game, self + 0x11Cu, self + 0x134u, kDestroyFirst, frame.at(2u));
     destroy_range(game, self + 0x104u, self + 0x11Cu, kDestroyOther, frame.at(1u));
     destroy_range(game, self + 0xECu, self + 0x104u, kDestroyOther, frame.at(0u));
-    return func_0896BC0C(game, self);
+    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
 }
 
 } // namespace gt::game

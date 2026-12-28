@@ -15,7 +15,8 @@
 //
 // The declaration has two forms. Checked (the default): each access goes through GuestMemory, like `word(game, address)`; the gate and the
 // comparisons use it. Plain (GT_PLAIN_MEMORY): a C++ struct laid over the memory, with one check for each pointer followed. It needs
-// -fno-strict-aliasing (untyped code reads the same bytes), and stores do not reach the write watch of the comparisons.
+// -fno-strict-aliasing (untyped code reads the same bytes), and stores do not reach the write watch of the comparisons. A pointer to no
+// memory stops the program when it is read or written, not before, as in the checked form.
 //
 // In the checked form a field is a reference to memory, not its value: `auto x = p->load;` does not compile, write the type.
 #pragma once
@@ -46,7 +47,7 @@ struct Ptr;
 namespace detail {
 
 template <typename V>
-constexpr V swapped(V value) {
+constexpr V other_endian(V value) {
     return static_cast<V>(sizeof(V) == 2u ? __builtin_bswap16(static_cast<u16>(value)) : __builtin_bswap32(value));
 }
 
@@ -54,9 +55,9 @@ constexpr V swapped(V value) {
 template <typename V>
 struct BigEndian {
     V stored;
-    operator V() const { return swapped(stored); }
+    operator V() const { return other_endian(stored); }
     BigEndian &operator=(V value) {
-        stored = swapped(value);
+        stored = other_endian(value);
         return *this;
     }
 };
@@ -157,9 +158,9 @@ struct Field<BigEndian<V>, Offset> : Access<Field<BigEndian<V>, Offset>, V> {
     u32 object;
     explicit constexpr Field(u32 at) : object(at) {}
     Field(const Field &) = delete;
-    V get() const { return swapped(load<V>(object + Offset)); }
+    V get() const { return other_endian(load<V>(object + Offset)); }
     const Field &set(V value) const {
-        store<V>(object + Offset, swapped(value));
+        store<V>(object + Offset, other_endian(value));
         return *this;
     }
     const Field &operator=(V value) const { return set(value); }
@@ -212,6 +213,7 @@ struct Ptr {
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
     template <u32 Offset>
     Ptr(const detail::Field<u32, Offset> &at) : address(at) {}
+    constexpr Ptr(std::nullptr_t) : address(0u) {}
     constexpr operator u32() const { return address; }
 
     auto operator->() const {
@@ -225,6 +227,23 @@ struct Ptr {
     auto operator[](u32 index) const { return typename detail::Member<T, 0u>::type{address + index * bytes_of<T>}; }
     Ptr &operator++() {  // the next object
         address += bytes_of<T>;
+        return *this;
+    }
+    Ptr &operator--() {
+        address -= bytes_of<T>;
+        return *this;
+    }
+    Ptr operator++(int) {
+        const Ptr before = *this;
+        ++*this;
+        return before;
+    }
+    Ptr &operator+=(u32 bytes) requires(bytes_of<T> == 1u) {  // for others it could be read as a number of objects
+        address += bytes;
+        return *this;
+    }
+    Ptr &operator-=(u32 bytes) requires(bytes_of<T> == 1u) {
+        address -= bytes;
         return *this;
     }
 };
@@ -244,10 +263,7 @@ detail::Field<u32, Offset> bits(const detail::Field<float, Offset> &field) {
     return detail::Field<u32, Offset>{field.object};
 }
 
-#define GT_STRUCT_DECLARE(Name)  \
-    template <::gt::u32 GtOffset> \
-    union Name##_at;             \
-    struct Name
+#define GT_STRUCT_DECLARE(Name) struct Name
 #define GT_STRUCT(Name, bytes)                          \
     template <::gt::u32 GtOffset>                       \
     union Name##_at;                                    \
@@ -277,10 +293,23 @@ inline constexpr u32 kRamAt = 0x08000000u;
 inline u8 *ram = nullptr;
 inline u32 ram_bytes = 0u;
 
-// The host address of an object of `bytes` bytes. Everything outside the main memory is rare: video memory, or a wrong pointer.
+// Where an address without memory lands: `nowhere + address`, in a space of 4 GB that is reserved and has no memory. The game works out
+// such addresses (`address_of(list->first)` of an empty list is 0) without reading them; a read or a write there stops the program.
+inline constexpr std::uint64_t kNowhereBytes = 0x100000000u + 0x1000000u;  // every address, and a field after the last one
+inline u8 *nowhere = nullptr;
+u8 *reserve_nowhere();  // host/typed_memory.cpp
+
+// The host address of an object of `bytes` bytes. Everything outside the main memory is rare: video memory, or no memory at all.
 [[gnu::noinline, gnu::cold]] inline u8 *host_elsewhere(u32 address, u32 bytes) {
     if (u8 *found = memory->raw_pointer(address, bytes)) return found;
-    throw std::runtime_error("the game followed a pointer to nowhere: " + std::to_string(address));
+    if (u8 *found = memory->raw_pointer(address, 1u)) return found;  // near the end of the memory, and smaller than its struct
+    return nowhere + address;
+}
+[[gnu::noinline, gnu::cold]] inline u32 address_elsewhere(const u8 *at) {
+    if (at >= nowhere && at < nowhere + kNowhereBytes) return static_cast<u32>(at - nowhere);
+    const auto &video = memory->vram_bytes();
+    if (at >= video.data() && at < video.data() + video.size()) return 0x04000000u + static_cast<u32>(at - video.data());
+    return kRamAt + static_cast<u32>(at - ram);  // after the end of the memory
 }
 template <typename T>
 T *host(u32 address) {
@@ -317,6 +346,7 @@ inline void use_memory(psprecomp::GuestMemory &memory) {
     detail::memory = &memory;
     detail::ram_bytes = static_cast<u32>(memory.bytes().size());
     detail::ram = memory.raw_pointer(detail::kRamAt, 1u);
+    if (detail::nowhere == nullptr) detail::nowhere = detail::reserve_nowhere();
 }
 
 template <typename T>
@@ -326,6 +356,8 @@ struct Ptr {
     Ptr() = default;
     template <std::integral V>
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
+    constexpr Ptr(std::nullptr_t) : address(0u) {}
+    Ptr(const detail::Bits &at) : address(at) {}
     constexpr operator u32() const { return address; }
 
     T *operator->() const { return detail::host<T>(address); }
@@ -335,13 +367,30 @@ struct Ptr {
         address += bytes_of<T>;
         return *this;
     }
+    Ptr &operator--() {
+        address -= bytes_of<T>;
+        return *this;
+    }
+    Ptr operator++(int) {
+        const Ptr before = *this;
+        ++*this;
+        return before;
+    }
+    Ptr &operator+=(u32 bytes) requires(bytes_of<T> == 1u) {  // for others it could be read as a number of objects
+        address += bytes;
+        return *this;
+    }
+    Ptr &operator-=(u32 bytes) requires(bytes_of<T> == 1u) {
+        address -= bytes;
+        return *this;
+    }
 };
 
 template <typename T>
 Ptr<T> address_of(const T &object) {
     const u8 *at = reinterpret_cast<const u8 *>(&object);
-    if (at >= detail::ram && at < detail::ram + detail::ram_bytes) return detail::kRamAt + static_cast<u32>(at - detail::ram);
-    return 0x04000000u + static_cast<u32>(at - detail::memory->vram_bytes().data());
+    if (at >= detail::ram && at < detail::ram + detail::ram_bytes) [[likely]] return detail::kRamAt + static_cast<u32>(at - detail::ram);
+    return detail::address_elsewhere(at);
 }
 
 inline detail::Bits bits(float &field) { return detail::Bits{&field}; }
@@ -371,9 +420,17 @@ template <typename T>
 struct Stored<Ptr<T>> {
     using type = Link<T>;
 };
+// An array inside a struct. An index is a number of 32 bits, like the address it is added to: with 0xFFFFFFFF the game reads the element before
+// the first one.
+template <typename T, std::size_t N>
+struct Row {
+    T first[N];
+    T &operator[](u32 index) { return *reinterpret_cast<T *>(reinterpret_cast<u8 *>(this) + static_cast<s32>(index * static_cast<u32>(sizeof(T)))); }
+    const T &operator[](u32 index) const { return const_cast<Row &>(*this)[index]; }
+};
 template <typename T, std::size_t N>
 struct Stored<T[N]> {
-    using type = typename Stored<T>::type[N];
+    using type = Row<typename Stored<T>::type, N>;
 };
 
 }  // namespace detail
@@ -400,8 +457,9 @@ Ptr<Ptr<T>> address_of(const detail::Link<T> &field) {
 
 // The same address seen as a pointer to another struct.
 template <typename To, typename From>
-Ptr<To> pointer_cast(Ptr<From> pointer) {
-    return pointer.address;
+    requires(!std::integral<From>)  // a pointer, or a field that is one
+Ptr<To> pointer_cast(const From &pointer) {
+    return static_cast<u32>(pointer);
 }
 
 }  // namespace gt

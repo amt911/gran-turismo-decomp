@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
@@ -37,28 +39,28 @@ u32 set_open_state_213(Game &game, u32 object, bool opened) {
 } // namespace
 
 // Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xAC, buffer at +8, opened with mode | 8.
-GT_FUNCTION(0x08C79610u, func_08C79610, Word, (Game &game, u32 object, u32 name, u32 mode)) {
+GT_FUNCTION(0x08C79610u, func_08C79610, Word, (Game &game, Ptr<Object_08C79610> object, u32 name, u32 mode)) {
     Frame frame(game, 0x20u);
-    const u32 part = object + 0xACu;
+    const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
     func_08B65660(game, part);
     construct_stream_tables_213(game, object, part, 0x08CDC2F8u, 0x08CDC314u, 0x08CDC328u);
-    put(game, object + 4u, 0u);
+    object->f4 = 0u;
     func_08C771D4(game, buffer);
-    func_08C54A7C(game, part, buffer);
+    func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);
     const bool opened = func_08C7835C(game, buffer, name, mode | 8u) != 0u;
     return set_open_state_213(game, object, opened);
 }
 
 // Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xA8, buffer at +4, opened with mode | 0x10.
-GT_FUNCTION(0x08C79CD0u, func_08C79CD0, Word, (Game &game, u32 object, u32 name, u32 mode)) {
+GT_FUNCTION(0x08C79CD0u, func_08C79CD0, Word, (Game &game, Ptr<Object_08C79CD0> object, u32 name, u32 mode)) {
     Frame frame(game, 0x20u);
-    const u32 part = object + 0xA8u;
+    const Ptr<Object_08B6534C> part = address_of(object->fA8);
     const u32 buffer = object + 4u;
     func_08B65660(game, part);
     construct_stream_tables_213(game, object, part, 0x08CDC358u, 0x08CDC374u, 0x08CDC388u);
     func_08C771D4(game, buffer);
-    func_08C54A7C(game, part, buffer);
+    func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);
     const bool opened = func_08C7835C(game, buffer, name, mode | 0x10u) != 0u;
     return set_open_state_213(game, object, opened);
 }

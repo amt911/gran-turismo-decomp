@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B49628 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -51,31 +53,33 @@ GT_FUNCTION(0x08B49628u, func_08B49628, Word, (Game &game)) {
 }
 
 // 0x08B4B7B4(object, other, object): multiplies `object` in place by `other` on its left.
-GT_FUNCTION(0x08B4B864u, func_08B4B864, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08B4B864u, func_08B4B864, Void, (Game &game, Ptr<Vector4> object, Ptr<Vector4> a1)) {
     func_08B4B7B4(game, object, a1, object);
 }
 
 // 0x08B4BA68(object, source, source).
-GT_FUNCTION(0x08B4BAA8u, func_08B4BAA8, Void, (Game &game, u32 a0, u32 source)) {
-    func_08B4BA68(game, a0, source, source);
+GT_FUNCTION(0x08B4BAA8u, func_08B4BAA8, Void, (Game &game, Ptr<Vector4> a0, Ptr<Object_08B4BA68_1> source)) {
+    func_08B4BA68(game, a0, source, address_of(source->f0));
 }
 
 // 0x08B4BAB0(object, source, source).
-GT_FUNCTION(0x08B4BAF8u, func_08B4BAF8, Void, (Game &game, u32 a0, u32 source)) {
-    func_08B4BAB0(game, a0, source, source);
+GT_FUNCTION(0x08B4BAF8u, func_08B4BAF8, Void, (Game &game, Ptr<Vector4> a0, Ptr<Object_08B4BAB0_1> source)) {
+    func_08B4BAB0(game, a0, source, address_of(source->f0));
 }
 
 // Copies to `out` the four words that 0x08B4D05C builds from `source` in a local.
-GT_FUNCTION(0x08B4D080u, func_08B4D080, Void, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x08B4D080u, func_08B4D080, Void, (Game &game, Ptr<Object_08B4D080> out, Ptr<Vector4> a1)) {
     Frame frame(game, 0x20u);
     const u32 local = frame.at(0u);
     func_08B4D05C(game, local, a1);
-    const u32 field_8 = word(game, local + 8u), field_4 = word(game, local + 4u);
-    const u32 field_C = word(game, local + 0xCu), field_0 = word(game, local);
-    put(game, out + 8u, field_8);
-    put(game, out, field_0);
-    put(game, out + 0xCu, field_C);
-    put(game, out + 4u, field_4);
+    const u32 field_8 = word(game, local + 8u);
+    const u32 field_4 = word(game, local + 4u);
+    const u32 field_C = word(game, local + 0xCu);
+    const u32 field_0 = word(game, local);
+    out->f8 = field_8;
+    out->f0 = field_0;
+    out->fC = field_C;
+    out->f4 = field_4;
 }
 
 // 0x08B4E700(object, object).
@@ -84,31 +88,31 @@ GT_FUNCTION(0x08B4E72Cu, func_08B4E72C, Void, (Game &game, u32 object)) {
 }
 
 // Returns the length of `vector` (0x08B4A744); unless it is 0, negates the vector and passes it to 0x08B4A6A0 with 1 / length.
-GT_FUNCTION(0x08B4F71Cu, func_08B4F71C, Void, (Game &game, u32 vector)) {
+GT_FUNCTION(0x08B4F71Cu, func_08B4F71C, Void, (Game &game, Ptr<Vector4> vector)) {
     Frame frame(game, 0x20u);
     const float length = func_08B4A744(game, vector);
     if (!(length == 0.0f)) {
         const float scale = 1.0f / length;
-        const float x = -float_at(game, vector);
-        const float y = -float_at(game, vector + 4u);
-        const float z = -float_at(game, vector + 8u);
-        put_float(game, vector, x);
-        put_float(game, vector + 4u, y);
-        put_float(game, vector + 8u, z);
-        func_08B4A6A0(game, vector, scale);
+        const float x = -vector->x;
+        const float y = -vector->y;
+        const float z = -vector->z;
+        vector->x = x;
+        vector->y = y;
+        vector->z = z;
+        func_08B4A6A0(game, address_of(vector->x), scale);
     }
 }
 
 // Writes to `out` the quaternion that turns the vector `from` into `to`: identity when they are all but equal, else an axis
 // and an angle given to 0x08B4BB00.
-GT_FUNCTION(0x08B4FE74u, func_08B4FE74, Void, (Game &game, u32 out, u32 from, u32 to)) {
+GT_FUNCTION(0x08B4FE74u, func_08B4FE74, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector3> from, Ptr<Vector3> to)) {
     Frame frame(game, 0x60u);
     const float cosine_plus_one = func_08B4A9A0(game, from, to) + 1.0f;
     if (float_of(0x3FFFFCB9u) < cosine_plus_one) {
-        put_float(game, out + 0xCu, 1.0f);
-        put(game, out, 0u);
-        put(game, out + 4u, 0u);
-        put(game, out + 8u, 0u);
+        out->w = 1.0f;
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
         return;
     }
     const u32 axis = frame.at(0xCu);
@@ -116,7 +120,8 @@ GT_FUNCTION(0x08B4FE74u, func_08B4FE74, Void, (Game &game, u32 out, u32 from, u3
     if (0.0f < cosine_plus_one) {
         const u32 cross = frame.at(0x18u);
         func_08B4A9D0(game, cross, from, to);
-        const u32 x = word(game, cross), y = word(game, cross + 4u);
+        const u32 x = word(game, cross);
+        const u32 y = word(game, cross + 4u);
         put(game, axis, x);
         const u32 z = word(game, cross + 8u);
         put(game, axis + 4u, y);

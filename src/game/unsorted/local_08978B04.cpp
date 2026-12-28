@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -40,11 +41,11 @@ u32 release_reference_destructor(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08978B04u, func_08978B04, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08978B04u, func_08978B04, Word, (Game &game, Ptr<Object_08977674> self)) {
     return release_reference_destructor(game, self);
 }
 
-GT_FUNCTION(0x08978BBCu, func_08978BBC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08978BBCu, func_08978BBC, Word, (Game &game, Ptr<Object_08977674> self)) {
     return release_reference_destructor(game, self);
 }
 

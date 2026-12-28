@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/08AD.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B6.hpp"
@@ -19,16 +21,16 @@ constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
 
 // (result, output, text, count): builds a string in `result` from `text`: an empty one from 0x08C8913C, "/x" from "x", "name:..."
 // from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
-GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, u32 result, u32 output, u32 text)) {
+GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
     Frame frame(game, 0x30u);
     u32 count = 0u;
     if (text == 0u) {
-        func_08B93CD8(game, result, 0x08C8913Cu, frame.at(0x4u));
+        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), 0x08C8913Cu, frame.at(0x4u));
         return;
     }
-    s32 character = s8_at(game, text);
+    s32 character = *text;
     if (character == '/') {
-        func_08B93CD8(game, result, text + 1u, frame.at(0x3u));
+        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), text + 1u, frame.at(0x3u));
         return;
     }
     if (character != 0) {
@@ -40,17 +42,17 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, u32 result, u32 outpu
             ++count;
             if (!alphanumeric) break;
             ++cursor;
-            character = s8_at(game, cursor);  // read even when the eight characters are used up
+            character = *Ptr<s8>{cursor};  // read even when the eight characters are used up
             if (signed_of(count) >= 8 || character == 0) break;
             if (character == ':') {
-                func_08B93CD8(game, result, text, frame.at(0x2u));
+                func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), pointer_cast<u8>(text), frame.at(0x2u));
                 return;
             }
         }
     }
     const u32 value = func_0886B31C(game, output);
     const u32 buffer = frame.at(0x8u);
-    func_08B93CD8(game, buffer, text, frame.at(0x1u));
+    func_08B93CD8(game, buffer, pointer_cast<u8>(text), frame.at(0x1u));
     func_08B95484(game, result, value, buffer);
     const u32 characters = word(game, buffer);
     const u32 header = characters - 0xCu;
@@ -63,13 +65,24 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, u32 result, u32 outpu
 // Filters `added` (a2) 16-bit samples at a1 in place, four at a time (two pairs of channels), through the one-pole filter of the meter a0,
 // and adds them to its measures; at 0x2274 samples the meter is read out by 0x08AD47E4.
 // Meter: +0 the filter's memory, +0x10 the peaks, +0x20 the sums of squares, +0x30 the samples so far, +0x34 feedback, +0x38 gain.
-GT_FUNCTION(0x08AD49E8u, func_08AD49E8, DoubleWord, (Game &game, u32 meter, u32 data, u32 added)) {
+GT_FUNCTION(0x08AD49E8u, func_08AD49E8, DoubleWord, (Game &game, Ptr<Object_08AD47E4> meter, u32 data, u32 added)) {
     using vfpu::Binary;
     // The vectors, by what they hold between the steps of the loop.
-    constexpr u32 scratch = 0u, memory = 1u, output = 2u, input = 3u;                          // C000 C010 C020 C030
-    constexpr u32 samples = 4u, squares = 5u, filtered = 6u, feedback = 7u;                    // C100 C110 C120 C130
-    constexpr u32 peaks = 8u, sums = 9u, gain = 10u;                                           // C200 C210 C220
-    constexpr u32 later_scratch = 64u, later_memory = 65u, later_output = 66u, later_samples = 68u;  // their second pair of lanes
+    constexpr u32 scratch = 0u;
+    constexpr u32 memory = 1u;
+    constexpr u32 output = 2u;
+    constexpr u32 input = 3u;                          // C000 C010 C020 C030
+    constexpr u32 samples = 4u;
+    constexpr u32 squares = 5u;
+    constexpr u32 filtered = 6u;
+    constexpr u32 feedback = 7u;                    // C100 C110 C120 C130
+    constexpr u32 peaks = 8u;
+    constexpr u32 sums = 9u;
+    constexpr u32 gain = 10u;                                           // C200 C210 C220
+    constexpr u32 later_scratch = 64u;
+    constexpr u32 later_memory = 65u;
+    constexpr u32 later_output = 66u;
+    constexpr u32 later_samples = 68u;  // their second pair of lanes
     const auto load_pair = [&](u32 vector, u32 address) {
         vfpu::load_scalar(game.rt, game.ctx, lane_h01(vector, 0u), address);
         vfpu::load_scalar(game.rt, game.ctx, lane_h01(vector, 1u), address + 4u);
@@ -80,10 +93,10 @@ GT_FUNCTION(0x08AD49E8u, func_08AD49E8, DoubleWord, (Game &game, u32 meter, u32 
         vfpu::min_max(game.ctx, to, values, against, 4u, true);
     };
 
-    const u32 before = word(game, meter + 0x30u);
+    const u32 before = meter->f30;
     vfpu::vector_init(game.ctx, sums, 4u, false);
     vfpu::load_quad(game.rt, game.ctx, input, meter);
-    put(game, meter + 0x30u, before + added);
+    meter->f30 = before + added;
     copy(scratch, sums);
     copy(memory, sums);
     load_pair(scratch, data);
@@ -155,7 +168,7 @@ GT_FUNCTION(0x08AD49E8u, func_08AD49E8, DoubleWord, (Game &game, u32 meter, u32 
 
     vfpu::load_quad(game.rt, game.ctx, output, meter + 0x20u);
     vfpu::load_quad(game.rt, game.ctx, scratch, meter + 0x10u);
-    const s32 total = s32_at(game, meter + 0x30u);
+    const s32 total = signed_of(meter->f30);
     vfpu::binary(game.ctx, Binary::Add, input, input, output, 4u);
     vfpu::store_quad(game.rt, game.ctx, samples, meter);
     vfpu::min_max(game.ctx, memory, memory, scratch, 4u, true);

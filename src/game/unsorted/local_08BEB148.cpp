@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/functions/08C0.hpp"
@@ -79,7 +80,7 @@ GT_FUNCTION(0x08BF3738u, func_08BF3738, Word, (Game &game, u32 self, u32 base)) 
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF3E1Cu, func_08BF3E1C, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BF3E1Cu, func_08BF3E1C, Word, (Game &game, Ptr<Object_08BF3AF8> self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
@@ -194,7 +195,7 @@ GT_FUNCTION(0x08C2D004u, func_08C2D004, Word, (Game &game, u32 self, u32 base)) 
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C37200u, func_08C37200, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C37200u, func_08C37200, Word, (Game &game, Ptr<Object_08C36BAC> self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 

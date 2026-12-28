@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 08940328 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/game/typed.hpp"
@@ -22,7 +25,7 @@ using namespace st_08940328;
 
 // Configures the record writer (argument 0) from the source bytes (argument 1) and the owner (argument 2): six fields
 // through 0x089448AC, then, when the target's byte +3 is zero, rebuilds its flags byte +7.
-GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<Object_08940218_1> source, Ptr<Object_0893C2C0> owner)) {
+GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<Object_08940218_1> source, Ptr<Object_088A6068_1> owner)) {
     Frame frame(game, 0x30u);
     s32 byte6 = source->f6;
     const Ptr<CarState> target = writer->state;
@@ -65,7 +68,7 @@ GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<
         set_bit = true;
         break;
     case 4u:
-        result = func_089499F8(game, owner);
+        result = func_089499F8(game, pointer_cast<Object_0893C2C0>(owner));
         set_bit = result != 0u;
         break;
     default:
@@ -94,14 +97,14 @@ GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<
 // sets +0xB4, +0xB9, +0x5C and +0xB0 from the block at word(object) + 0x64 as 0x0895EA38 / 0x0895EA44 say.
 GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 a1)) {
     Frame frame(game, 0x10u);
-    const Ptr<Wheel> record = func_08955300(game, object, a1);
+    const Ptr<Object_08940A98_record> record = func_08955300(game, object, a1);
     record->f5C = 1.0f;
-    record->fA4 = 0.0f;
+    record->fA4 = 0u;
     record->fA8 = 1.0f;
     record->fB4 = 0.0f;
     record->fB9 = 0u;
     record->fB8 = 0u;
-    record->fAC = 0.0f;
+    record->fAC = 0u;
     record->fB0 = 0.0f;
     const Ptr<World> block = object->world;
     const Ptr<Object_0895E63C> source = address_of(block->f64);

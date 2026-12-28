@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08821A98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
+#include "gt/types/0885.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0885.hpp"
@@ -24,11 +26,11 @@ using namespace structured;
 // If the first byte of the text at a1 is not NUL, copies at most 0x80 bytes of it into a stack buffer (0x08B1AEAC) and passes
 // the buffer to 0x088219F8(this, buffer). The text is 16-bit: 0x80 units fill 0x100 bytes, and without a NUL the callee
 // reads on into the saved registers above the buffer.
-GT_FUNCTION(0x08821A98u, func_08821A98, Void, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x08821A98u, func_08821A98, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<s8> text)) {
     Frame frame(game, 0x110u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x100u}, {31u, 0x104u}});
     const u32 buffer = frame.at(0x0u);
-    const s32 first = s8_at(game, text);
+    const s32 first = *text;
     if (first == 0) return;
     func_08B1AEAC(game, buffer, text, 0x80u);
     func_088219F8(game, self, buffer);
@@ -37,12 +39,12 @@ GT_FUNCTION(0x08821A98u, func_08821A98, Void, (Game &game, u32 self, u32 text)) 
 // slot (a0) is a holder slot, count (a1) a count, holder (a2) a pointer to an object pointer; only when count > 0: builds
 // a temporary (0x08931B74), fills it with a virtual call on *holder, 0x08931E54 decides whether 0x0883F508 converts it
 // into the slot, the holder is released, 0x08B60804 / 0x08B8542C run on the object taken from sp+8, and 0x08931C38 closes.
-GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, s32 count, u32 holder)) {
+GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, s32 count, Ptr<Object_0883F654_2> holder)) {
     Frame frame(game, 0x40u);
     if (count <= 0) return;
     const u32 buffer = frame.at(0x10u);
     func_08931B74(game, buffer);
-    const u32 object = word(game, holder);
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(8u), object});
     const u32 converted = func_08931E54(game, buffer, word(game, frame.at(8u)));
@@ -67,27 +69,27 @@ GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, 
 // Picks one of the sub-structures of word(self) by the flag bytes at +0x14..+0x18 (offsets 0x90, 0x100, 0xE4, 0xC8 or 0xAC),
 // then submits its fields to 0x08865A04 when flag +0x17 is set, or clamps the racers_max count over +0x7C to the structure's
 // first word and submits it to 0x08865B98. Returns 0.
-GT_FUNCTION(0x0885BFE0u, func_0885BFE0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0885BFE0u, func_0885BFE0, Word, (Game &game, Ptr<Object_0885BFE0> self)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, self);
-    const u32 flag_14 = u8_at(game, object + 0x14u);
-    const u32 flag_15 = u8_at(game, object + 0x15u);
-    const u32 flag_17 = u8_at(game, object + 0x17u);
-    u32 selected = u8_at(game, object + 0x18u) != 0u ? object + 0x100u : object + 0x90u;
+    const Ptr<Object_0885BFE0_object> object = self->f0;
+    const u32 flag_14 = object->f14;
+    const u32 flag_15 = object->f15;
+    const u32 flag_17 = object->f17;
+    Ptr<Object_0885BFE0_selected> selected = object->f18 != 0u ? address_of(object->f100) : address_of(object->f90);
     if (flag_14 != 0u) {
-        if (flag_17 != 0u) selected = object + 0xE4u;
-        else selected = flag_15 != 0u ? object + 0xC8u : object + 0xACu;
+        if (flag_17 != 0u) selected = address_of(object->fE4);
+        else selected = flag_15 != 0u ? address_of(object->fC8) : address_of(object->fAC);
     }
-    const u32 limit = flag_15 != 0u ? 0xFFFFFFFFu : word(game, selected + 0x14u);
+    const u32 limit = flag_15 != 0u ? 0xFFFFFFFFu : u32(selected->f14);
     if (flag_17 != 0u) {
-        func_08865A04(game, word(game, self + 4u), word(game, selected + 4u), word(game, selected + 8u), word(game, selected + 0xCu), word(game, selected + 0x10u), word(game, selected + 0x18u));
+        func_08865A04(game, self->f4, selected->f4, selected->f8, selected->fC, selected->f10, selected->f18);
     } else {
-        const u32 count = RaceParameter_racers_max(game, word(game, object + 0x7Cu));
-        const u32 structure_limit = word(game, selected);
-        const u32 next_word = word(game, selected + 0x18u);
+        const u32 count = RaceParameter_racers_max(game, object->f7C);
+        const u32 structure_limit = selected->f0;
+        const u32 next_word = selected->f18;
         const u32 smaller = signed_of(count) < signed_of(structure_limit) ? count : structure_limit;
         const u32 chosen = structure_limit != 0u ? smaller : count;
-        func_08865B98(game, word(game, self + 4u), chosen, word(game, selected + 4u), word(game, selected + 8u), word(game, selected + 0xCu), word(game, selected + 0x10u), next_word, limit);
+        func_08865B98(game, self->f4, chosen, selected->f4, selected->f8, selected->fC, selected->f10, next_word, limit);
     }
     return 0u;
 }
@@ -95,23 +97,23 @@ GT_FUNCTION(0x0885BFE0u, func_0885BFE0, Word, (Game &game, u32 self)) {
 // Registers the slot at table + 0x1C + 4*index under a mutex, creates a record if the slot is free, waits for the pending
 // record to finish, submits a new one built from (source, third) and waits for it to finish. t0 is the extra finish
 // argument. Returns 1 on success, 0 on failure or timeout.
-GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, u32 owner, u32 index, u32 source, u32 third, u32 a4)) {
+GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> owner, u32 index, Ptr<Object_0885CCDC_2> source, u32 third, u32 a4)) {
     Frame frame(game, 0x40u);
     put(game, frame.at(0u), a4);  // sw t0, 0(sp): the last call reads it back
     const u32 lock = owner + 8u;
     const u32 slot_offset = index * 4u;
     gt_libc_page_heap_heap_lock(game, lock);
-    u32 table = word(game, owner);
+    Ptr<Object_0885CCDC_table> table = owner->f0;
     u32 number = word(game, table + slot_offset + 0x1Cu);
     if (number == 0xFFFFFFFFu) {
-        const u32 used = word(game, table + 4u);
+        const u32 used = table->f4;
         if (signed_of(used) < 4) {
-            const u32 record = word(game, table) + used * 0x188u;
+            const Ptr<Object_0885D480> record = table->f0 + used * 0x188u;
             func_0885D480(game, record, 0x08C9F574u);
             func_0885DB04(game, record);
-            put(game, word(game, owner) + 4u, used + 1u);
+            owner->f0->f4 = used + 1u;
             number = used;
-            table = word(game, owner);
+            table = owner->f0;
         }
     }
     put(game, table + slot_offset + 0x1Cu, number);
@@ -119,12 +121,12 @@ GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, u32 owner, u32 index,
     if (number == 0xFFFFFFFFu) {
         return 0u;
     }
-    const u32 record = word(game, word(game, owner)) + number * 0x188u;
-    const u32 pending = word(game, record + 0x1Cu);
+    const Ptr<Object_0885D480> record = owner->f0->f0 + number * 0x188u;
+    const u32 pending = record->f1C;
     if (pending != 0xFFFFFFFFu) {
-        func_08861C2C(game, word(game, owner + 4u), pending, 0u);
+        func_08861C2C(game, owner->f4, pending, 0u);
         u32 tries = 0u;
-        while (func_0885E4C4(game, word(game, owner + 4u), pending) != 3u) {
+        while (func_0885E4C4(game, owner->f4, pending) != 3u) {
             func_08B2E2B8(game, 0x2710u);
             if (tries == 0x15u) {
                 return 0u;
@@ -132,8 +134,8 @@ GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, u32 owner, u32 index,
             ++tries;
         }
     }
-    const u32 first = func_0888EBE0(game, source, 0u);
-    const u32 made = func_0888EBF4(game, source, 0u, 0u);
+    const Ptr<Object_0881AFA0_1> first = func_0888EBE0(game, source, 0u);
+    const Ptr<Object_0885C1D0_3> made = func_0888EBF4(game, source, 0u, 0u);
     if (first == 0u) {
         return 0u;
     }
@@ -141,21 +143,21 @@ GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, u32 owner, u32 index,
         return 0u;
     }
     func_0885DB58(game, record, first, made);
-    if (func_08862150(game, word(game, owner + 4u), number) == 0u) {
+    if (func_08862150(game, owner->f4, number) == 0u) {
         return 0u;
     }
     u32 tries = 0u;
     u32 current;
     for (;;) {
-        current = word(game, record + 0x1Cu);
-        if (current != 0xFFFFFFFFu && func_0885E4C4(game, word(game, owner + 4u), current) != 3u) break;
+        current = record->f1C;
+        if (current != 0xFFFFFFFFu && func_0885E4C4(game, owner->f4, current) != 3u) break;
         func_08B2E2B8(game, 0x2710u);
         if (tries == 0x3E9u) {
             return 0u;
         }
         ++tries;
     }
-    func_0885E68C(game, word(game, owner + 4u), current, third, word(game, frame.at(0u)));
+    func_0885E68C(game, owner->f4, current, third, word(game, frame.at(0u)));
     return 1u;
 }
 

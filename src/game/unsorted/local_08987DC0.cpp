@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -54,12 +55,12 @@ void parse_member(Game &game, u32 self, u32 source, Parse parse) {
 } // namespace
 
 // Parses a byte member: `self` describes the member (name at +4, destination pointer at +0xC), `source` is the input.
-GT_FUNCTION(0x08987DC0u, func_08987DC0, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08987DC0u, func_08987DC0, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
     parse_member(game, self, source, [&game](u32 target, u32 text) { put8(game, target, func_08985D14(game, text)); });
 }
 
 // Parses a 64-bit member (converter 08985DBC); `self` and `source` as for the byte member.
-GT_FUNCTION(0x08988708u, func_08988708, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08988708u, func_08988708, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
     parse_member(game, self, source, [&game](u32 target, u32 text) {
         const u64 value = func_08985DBC(game, text);
         put(game, target, static_cast<u32>(value));
@@ -68,7 +69,7 @@ GT_FUNCTION(0x08988708u, func_08988708, Void, (Game &game, u32 self, u32 source)
 }
 
 // Parses a 64-bit member (converter 08985DC8); `self` and `source` as for the byte member.
-GT_FUNCTION(0x08988898u, func_08988898, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08988898u, func_08988898, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
     parse_member(game, self, source, [&game](u32 target, u32 text) {
         const u64 value = func_08985DC8(game, text);
         put(game, target, static_cast<u32>(value));

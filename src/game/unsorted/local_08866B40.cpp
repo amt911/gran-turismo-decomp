@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0885.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0890.hpp"
@@ -17,27 +21,27 @@ using namespace structured;
 
 // Sets up the screen of `self` from the two words at `words`: restarts the object at self+0x98, builds a record on the
 // stack for 0x0888A0F4 (and 0x08917060), then tells the listener at self+0x94 through its virtuals +0x30 and +0x14.
-GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, u32 self, u32 words)) {
+GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Object_08866B40_1> words)) {
     Frame frame(game, 0x70u);
-    const u32 name = self + 0x4524u;
-    const u32 slot = self + 0x45D4u;
+    const Ptr<Object_08AF1274_1> name = address_of(self->f4524);
+    const Ptr<Object_08867D0C_1> slot = address_of(self->f45D4);
     const u32 record = frame.at(0x14u);
-    const u32 first = word(game, words);
-    const u32 second = word(game, words + 4u);
-    func_0890B3D8(game, word(game, self + 0x98u));
-    func_0890B56C(game, word(game, self + 0x98u));
-    func_0890B3E0(game, word(game, self + 0x98u), second, 0u, 1.0f);
-    func_08AF2640(game, name);
-    const u32 answer = func_08916C58(game, self + 0x45DCu, first);
-    const u32 count = answer == 0u ? 0u : answer + 4u;
-    put(game, word(game, self + 0x98u) + 0x30u, count);
-    const u32 object = word(game, self + 0x98u);
-    const u32 field_28 = word(game, object + 0x28u);
-    const u32 field_e0 = word(game, object + 0xE0u);
-    const u32 field_20 = word(game, object + 0x20u);
-    const u32 field_8 = word(game, object + 8u);
-    const u32 field_10 = word(game, object + 0x10u);
-    const u32 field_18 = word(game, object + 0x18u);
+    const Ptr<Object_08916AC0_1> first = words->f0;
+    const u32 second = words->f4;
+    func_0890B3D8(game, self->f98);
+    func_0890B56C(game, self->f98);
+    func_0890B3E0(game, self->f98, second, 0u, 1.0f);
+    func_08AF2640(game, pointer_cast<Object_08AF2640>(name));
+    const Ptr<Object_08916AC0> answer = func_08916C58(game, self + 0x45DCu, first);
+    const Ptr<Object_0890B014> count = answer == 0u ? nullptr : address_of(answer->f4);
+    self->f98->f30 = count;
+    const Ptr<Object_08869D04_1> object = self->f98;
+    const Ptr<Object_08AF11A0> field_28 = object->f28;
+    const u32 field_e0 = object->fE0;
+    const Ptr<Object_08AF11A0> field_20 = object->f20.f0;
+    const u32 field_8 = object->f8;
+    const Ptr<Object_08AF11A0> field_10 = object->f10;
+    const u32 field_18 = object->f18;
     put(game, frame.at(0x18u), field_20);
     put(game, frame.at(0x1Cu), field_8);
     put(game, frame.at(0x20u), field_10);
@@ -50,32 +54,32 @@ GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, u32 self, u32 words))
     put(game, frame.at(0x34u), 0u);
     put8(game, frame.at(0x3Cu), 0u);
     put(game, frame.at(0x40u), 0u);
-    func_0888A0F4(game, self + 0x4584u, record, slot, first);
+    func_0888A0F4(game, address_of(self->f4584), record, slot, first);
     if (answer != 0u) func_08917060(game, answer, record, slot, first);
-    put(game, word(game, self + 0x98u) + 0x34u, name);
-    const u32 head = word(game, self + 0x3F98u);
-    const u32 current = word(game, self + 0x98u);
-    const u32 listener = word(game, self + 0x94u);
+    self->f98->f34 = name;
+    const Ptr<Object_0890F664_1> head = self->f3F98;
+    const Ptr<Object_08869D04_1> current = self->f98;
+    const Ptr<Object_08866B40_listener> listener = self->f94;
     put(game, frame.at(0u), head);
     put(game, frame.at(8u), current);
     put(game, frame.at(4u), 0u);
-    const u32 notify = word(game, word(game, listener) + 0x30u);
+    const u32 notify = listener->f0->f30;
     // The fourth argument register still reaches the first virtual: `first`, or what 0x08917060 left there.
     const GuestResult notified = answer == 0u ? call_pointer(game, notify, {listener, frame.at(0u), listener, first})
                                               : call_pointer(game, notify, {listener, frame.at(0u), listener});
-    const u32 other = word(game, self + 0x94u);
+    const Ptr<Object_08866B40_listener> other = self->f94;
     call_virtual(game, other, 0x14u, {other, notified.a1});
 }
 
 // (object, key): when the key's tag is 0x52455346 and 0x08B7B8C4 gives zero for its cell, copies the record named by the
 // key and passes it to 0x0886DF08 with `object`, then frees it if its header is not 0x08D75298 and its count went to zero.
-GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, u32 object, u32 key)) {
+GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> object, u32 key)) {
     Frame frame(game, 0x40u);
     func_08AC26D4(game, frame.at(0x10u), 0u);
     const u32 tag = func_08AC2690(game, key);
     if (tag == 0x52455346u) {
         func_08AC2730(game, frame.at(0xCu), key, 0u);
-        const u32 cell = func_08AC2900(game, frame.at(0xCu));
+        const Ptr<u8> cell = func_08AC2900(game, frame.at(0xCu));
         func_08AC26DC(game);
         if (static_cast<u32>(func_08B7B8C4(game, cell, 0x08C9F788u)) == 0u) {
             func_08AC2730(game, frame.at(8u), key, 2u);
@@ -83,7 +87,7 @@ GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, u32 object, u32 key))
             func_08AC26DC(game);
             const u32 length = word(game, frame.at(0x14u));
             if (length != 0u) {
-                func_0886C798(game, frame.at(0x18u), word(game, object + 0x1Cu), length);
+                func_0886C798(game, frame.at(0x18u), object->f1C, length);
                 const u32 record = word(game, frame.at(0x18u));
                 func_08AC2730(game, frame.at(4u), key, 1u);
                 const u32 value = func_08AC28B8(game, frame.at(4u));

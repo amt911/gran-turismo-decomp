@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -19,43 +21,43 @@ static float mul_ordered_r2007(float a, float b) { return std::isnan(a) ? float_
 // Builds a frame at `self` from an origin and two points: first axis = normalize(first - origin), third = normalize(cross of it with
 // second - origin) through 088996D8, middle = cross(third, first); translation = origin, w = 1.
 // Differs from the original only in the bits of a NaN, as the old C does (same arithmetic).
-GT_FUNCTION(0x0889B0B0u, func_0889B0B0, Void, (Game &game, u32 self, u32 origin, u32 first_point, u32 second_point)) {
+GT_FUNCTION(0x0889B0B0u, func_0889B0B0, Void, (Game &game, Ptr<Object_0889B0B0> self, Ptr<Vector3> origin, Ptr<Vector3> first_point, Ptr<Vector3> second_point)) {
     Frame frame(game, 0x30u);
     const Saved saved(game, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     save_floats(game, frame, 0x20u, 1u);
     const float one = 1.0f;
-    const float ox = float_at(game, origin), oy = float_at(game, origin + 4u), oz = float_at(game, origin + 8u);
-    const float ax = float_at(game, first_point) - ox;
-    const float ay = float_at(game, first_point + 4u) - oy;
-    const float az = float_at(game, first_point + 8u) - oz;
-    const float bx = float_at(game, second_point) - ox;
-    const float by = float_at(game, second_point + 4u) - oy;
-    const float bz = float_at(game, second_point + 8u) - oz;
+    const float ox = origin->x, oy = origin->y, oz = origin->z;
+    const float ax = first_point->x - ox;
+    const float ay = first_point->y - oy;
+    const float az = first_point->z - oz;
+    const float bx = second_point->x - ox;
+    const float by = second_point->y - oy;
+    const float bz = second_point->z - oz;
     put_float(game, frame.at(8u), bz);
     put_float(game, frame.at(0u), bx);
     put_float(game, frame.at(4u), by);
     const float length = add_ordered_r2007(add_ordered_r2007(psp_mul(ax, ax), psp_mul(ay, ay)), psp_mul(az, az));
     const float scale = one / std::sqrt(length);
-    put_float(game, self + 8u, mul_ordered_r2007(az, scale));
-    put_float(game, self, mul_ordered_r2007(ax, scale));
-    put_float(game, self + 4u, mul_ordered_r2007(ay, scale));
-    const u32 third = self + 0x20u;
-    func_088996D8(game, third, self, frame.at(0u));
-    const float tx = float_at(game, third), ty = float_at(game, third + 4u), tz = float_at(game, third + 8u);
+    self->f0.z = mul_ordered_r2007(az, scale);
+    self->f0.x = mul_ordered_r2007(ax, scale);
+    self->f0.y = mul_ordered_r2007(ay, scale);
+    const Ptr<Vector3> third = address_of(self->f20);
+    func_088996D8(game, third, address_of(self->f0), frame.at(0u));
+    const float tx = third->x, ty = third->y, tz = third->z;
     const float third_length = add_ordered_r2007(add_ordered_r2007(psp_mul(tx, tx), psp_mul(ty, ty)), psp_mul(tz, tz));
     const float third_scale = one / std::sqrt(third_length);
-    put_float(game, third + 8u, mul_ordered_r2007(third_scale, tz));
-    put_float(game, third + 4u, mul_ordered_r2007(third_scale, ty));
-    put_float(game, third, mul_ordered_r2007(third_scale, tx));
-    func_088996D8(game, self + 0x10u, third, self);
-    put(game, self + 0xCu, 0u);
-    put(game, self + 0x1Cu, 0u);
-    put(game, self + 0x2Cu, 0u);
-    put_float(game, self + 0x30u, float_at(game, origin));
-    put_float(game, self + 0x34u, float_at(game, origin + 4u));
-    const float origin_z = float_at(game, origin + 8u);
-    put_float(game, self + 0x3Cu, one);
-    put_float(game, self + 0x38u, origin_z);
+    third->z = mul_ordered_r2007(third_scale, tz);
+    third->y = mul_ordered_r2007(third_scale, ty);
+    third->x = mul_ordered_r2007(third_scale, tx);
+    func_088996D8(game, address_of(self->f10), third, address_of(self->f0));
+    self->fC = 0u;
+    self->f1C = 0u;
+    self->f2C = 0u;
+    self->f30 = origin->x;
+    self->f34 = origin->y;
+    const float origin_z = origin->z;
+    self->f3C = one;
+    self->f38 = origin_z;
 }
 
 // Runs a pass over the state block in its frame: calls 08B7470C once, then loops 08B7394C; a status other than 0/5 or a non-zero

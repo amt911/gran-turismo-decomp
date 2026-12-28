@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089DD648 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089F.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
@@ -31,12 +33,12 @@ using namespace structured;
 using namespace st_089DD648;
 
 // Resets the shared pointer at self->+0x20[index] to the one at `source`, unless they are the same slot; tail-calls 0x08A5BAD8.
-GT_FUNCTION(0x089F107Cu, func_089F107C, Void, (Game &game, u32 self, u32 index, u32 source)) {
-    const u32 slot = word(game, self + 0x20u) + index * 4u;
+GT_FUNCTION(0x089F107Cu, func_089F107C, Void, (Game &game, Ptr<Object_089F107C> self, u32 index, Ptr<Object_08808608> source)) {
+    const u32 slot = self->f20 + index * 4u;
     if (slot == source) {
         return;
     }
-    gt_core_holder_reset(game, slot, word(game, source));
+    gt_core_holder_reset(game, slot, source->f0[0u]);
 }
 
 } // namespace gt::game

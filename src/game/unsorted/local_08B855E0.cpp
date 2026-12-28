@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -56,7 +57,8 @@ u32 string_assign(Game &game, u32 self, u32 a1, u32 empty, u32 clone, u32 releas
 void vector_erase_pointers(Game &game, u32 self, u32 destination, u32 from, u32 destroy) {
     Frame frame(game, 0x40u);
     const s32 count = static_cast<s32>(word(game, self + 4u) - from) >> 2;
-    u32 source = from, target = destination;
+    u32 source = from;
+    u32 target = destination;
     for (s32 i = 0; i < count; ++i) {
         if (source != target) (void)gt_core_holder_reset(game, target, word(game, source));
         source += 4u;
@@ -95,24 +97,24 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
 } // namespace
 
 // func_XXXXXXXX (string_assign): see string_assign (empty representation, clone, release).
-GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08808608> a1)) {
     return string_assign(game, self, a1, 0x08D74FD0u, 0x08B854DCu, 0x08B8542Cu);
 }
 
 // func_XXXXXXXX (vector_erase_pointers): see vector_erase_pointers (destroy).
-GT_FUNCTION(0x08B85798u, func_08B85798, Void, (Game &game, u32 self, u32 destination, u32 from)) {
+GT_FUNCTION(0x08B85798u, func_08B85798, Void, (Game &game, Ptr<Object_089E8408_current> self, u32 destination, Ptr<u32> from)) {
     vector_erase_pointers(game, self, destination, from, 0x08B85754u);
 }
 
-GT_FUNCTION(0x08B957D8u, func_08B957D8, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08B957D8u, func_08B957D8, Word, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> a1)) {
     return string_assign(game, self, a1, 0x08D75298u, 0x08B94288u, 0x08B93554u);
 }
 
-GT_FUNCTION(0x08C012FCu, func_08C012FC, Void, (Game &game, u32 owner, u32 node)) {
+GT_FUNCTION(0x08C012FCu, func_08C012FC, Void, (Game &game, Ptr<Object_0896BF44> owner, Ptr<Object_08B5F174> node)) {
     erase_release(game, owner, node, 0x08C012FCu, 24u, 28u);
 }
 
-GT_FUNCTION(0x08C028F0u, func_08C028F0, Void, (Game &game, u32 self, u32 destination, u32 from)) {
+GT_FUNCTION(0x08C028F0u, func_08C028F0, Void, (Game &game, Ptr<Object_089E8408_current> self, u32 destination, Ptr<u32> from)) {
     vector_erase_pointers(game, self, destination, from, 0x08C026B8u);
 }
 

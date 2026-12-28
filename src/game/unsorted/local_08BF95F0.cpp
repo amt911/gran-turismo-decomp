@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BF.hpp"
+#include "gt/types/08C4.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08BF.hpp"
@@ -20,7 +22,7 @@ s32 sar(s32 value, unsigned bits) { return value >> bits; }
 // sizes) ends in a tail call to 0x08BF95B0; otherwise 0x08BF8BD4 answers the number of chunks and each pass copies
 // the elements of one side over the other (forward when the left side is smaller, backward otherwise) while the
 // saved element goes in at the seam. v0 is not part of the answer (the original leaves whatever the calls left).
-GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, u32 first, u32 middle, u32 last)) {
+GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, Ptr<Object_08BF95B0> first, Ptr<Object_08BF95B0_1> middle, u32 last)) {
     Frame frame(game, 0x20u);
     if (middle == first || middle == last) return;  // nothing to rotate
     const s32 total = sar(static_cast<s32>(last - first), 3);
@@ -36,37 +38,37 @@ GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, u32 first, u32 middle
         const u32 right_bytes = static_cast<u32>(rest) << 3;
         const u32 guard2 = last - left_bytes;
         const bool forward = left < rest;
-        u32 source = first;
+        Ptr<Object_08BF95B0> source = first;
         u32 guard1 = right_bytes + first;
         u32 passed = 0;
         for (;;) {
-            const u32 saved_low = word(game, source);
-            const u32 saved_high = word(game, source + 4u);
-            u32 seam = source;
+            const u32 saved_low = source->f0;
+            const u32 saved_high = source->f4;
+            Ptr<Object_08BF95B0> seam = source;
             const s32 count = forward ? rest / chunks : left / chunks - 1;
             if (count > 0) {
-                u32 at = source;
+                Ptr<Object_08BF95B0> at = source;
                 for (s32 step = 0;;) {
                     const bool skip = forward ? (guard1 < at) : (at < guard2);
-                    const u32 other = forward ? (at - right_bytes) : (left_bytes + at);
+                    const Ptr<Object_08BF95B0> other = forward ? (at - right_bytes) : (left_bytes + at);
                     ++step;
                     if (skip) {
-                        put(game, at, word(game, other));
-                        put(game, at + 4u, word(game, other + 4u));
+                        at->f0 = other->f0;
+                        at->f4 = other->f4;
                         at = other;
                     }
-                    const u32 from = forward ? (left_bytes + at) : (at - right_bytes);
+                    const Ptr<Object_08BF95B0> from = forward ? (left_bytes + at) : (at - right_bytes);
                     seam = from;
-                    put(game, at, word(game, from));
-                    put(game, at + 4u, word(game, from + 4u));
+                    at->f0 = from->f0;
+                    at->f4 = from->f4;
                     if (step == count) break;
                     at = from;
                 }
             }
-            put(game, seam, saved_low);
-            source += 8u;
+            seam->f0 = saved_low;
+            ++source;
             guard1 += 8u;
-            put(game, seam + 4u, saved_high);
+            seam->f4 = saved_high;
             ++passed;
             if (static_cast<u32>(chunks) == passed) break;
         }
@@ -77,17 +79,17 @@ GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, u32 first, u32 middle
 // shifting the elements from the end down to the position; when the buffer is full it grows through 0x08B35DA0 and
 // rebuilds it through 0x08C47104 / 0x08C470F4 (0x08B5ADDC raises a length error past 0x1FFFFFFF elements).
 // v0 = the value's first word, or the new capacity after a grow.
-GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, u32 container, u32 position, u32 value)) {
+GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> container, Ptr<Object_08C470F4> position, u32 value)) {
     Frame frame(game, 0x30u);
-    const u32 end = word(game, container + 0x4u);
-    if (end != word(game, container + 0x8u)) {
+    const u32 end = container->f4;
+    if (end != container->f8) {
         if (end != 0u) {
             for (u32 offset = 0u; offset < 8u; offset += 2u) {
                 put16(game, end + offset, u16_at(game, end - 0x8u + offset));
             }
         }
-        const u32 slot = word(game, container + 0x4u);
-        put(game, container + 0x4u, slot + 0x8u);
+        const u32 slot = container->f4;
+        container->f4 = slot + 0x8u;
         const u32 gap = slot - 0x8u - position;
         put(game, frame.at(0x04u), unaligned_word(game, value));
         put(game, frame.at(0x08u), unaligned_word(game, value + 0x4u));
@@ -109,10 +111,10 @@ GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, u32 container, u32 po
         put_unaligned(game, position + 4u, word(game, frame.at(0x08u)));
         return;
     }
-    const u32 begin = word(game, container);
+    const Ptr<Object_08C470F4> begin = container->f0;
     const u32 used = static_cast<u32>(sar(static_cast<s32>(end - begin), 3));
     if (used == 0x1FFFFFFFu) func_08B5ADDC(game, 0x08CB4AD4u);
-    u32 allocated = 0u;
+    Ptr<Object_08C470F4> allocated = 0u;
     u32 bytes = 0u;
     if (used == 0u) {
         bytes = 8u;
@@ -127,20 +129,20 @@ GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, u32 container, u32 po
             allocated = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
     }
-    const u32 first_slot = func_08C47104(game, word(game, container), position, allocated);
+    const Ptr<Object_08C47C08_first_slot> first_slot = func_08C47104(game, container->f0, position, allocated);
     if (first_slot != 0u) {
         for (u32 offset = 0u; offset < 8u; offset += 2u) {
             put16(game, first_slot + offset, u16_at(game, value + offset));
         }
     }
-    const u32 new_end = func_08C47104(game, position, word(game, container + 0x4u), first_slot + 0x8u);
-    func_08C470F4(game, word(game, container), word(game, container + 0x4u));
-    const u32 old_begin = word(game, container);
+    const u32 new_end = func_08C47104(game, position, container->f4, address_of(first_slot->f8));
+    func_08C470F4(game, container->f0, container->f4);
+    const Ptr<Object_08C470F4> old_begin = container->f0;
     const u32 new_capacity = allocated + bytes;
     if (old_begin != 0u) gt_libc_free(game, old_begin);
-    put(game, container + 0x8u, new_capacity);
-    put(game, container + 0x4u, new_end);
-    put(game, container, allocated);
+    container->f8 = new_capacity;
+    container->f4 = new_end;
+    container->f0 = allocated;
 }
 
 } // namespace gt::game

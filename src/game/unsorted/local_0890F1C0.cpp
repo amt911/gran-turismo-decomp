@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/0890.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AC.hpp"
@@ -41,8 +46,8 @@ void release_counted(Game &game, u32 object) {
 // +0x14} like a shared pointer (a changed block counts up, the old one is released); frame +0x14 is released again. When out's
 // first word is non-zero a closure {0x0890EF6C, out, pointer, record word +0x10} is registered with
 // 0x08AC0C38(owner, closure pointer, closure, 1), 0x08AC0B50() runs and the answer is 1, else 0.
-GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 out = a0;    // s5
+GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> a0, u32 a1, u32 a2)) {
+    const Ptr<Object_0890F1C0> out = a0;    // s5
     const u32 owner = a1;  // s6
     const u32 key = a2;    // s1
     Frame frame(game, 0xD0u);
@@ -62,53 +67,53 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, u32 a0, u32 a1, u32 a
     if (word(game, frame.at(0x18u)) != 0u) {         // the record's first word says "already done"
         return;
     }
-    const u32 pair_value = func_089624EC(game, key);  // answers its a0: the pair_value is the key itself
-    const u32 shared = word(game, pair_value);                   // s1
+    const Ptr<Object_0890F1C0_pair_value> pair_value = func_089624EC(game, key);  // answers its a0: the pair_value is the key itself
+    const Ptr<Object_08BBD3B4> shared = pair_value->f0;                   // s1
     if (shared == 0u) {
         put(game, frame.at(0x10u), 0u);
         put(game, frame.at(0x14u), 0u);
     } else {
-        const u32 lock = shared + 0x6Cu;
+        const Ptr<Object_08ACD404_1> lock = address_of(shared->f6C);
         func_08B34888(game, lock);
-        const u32 handle = func_08B2CB18(game, shared + 8u, record, 0x80u);  // s2
+        const u32 handle = func_08B2CB18(game, address_of(shared->f8), record, 0x80u);  // s2
         func_08B34B24(game, lock);
-        const u32 block = word(game, pair_value + 4u);  // s1
-        const u32 object = word(game, pair_value);      // s3
+        const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;  // s1
+        const Ptr<Object_08BBD3B4> object = pair_value->f0;      // s3
         if (block != 0u) {
-                             u32 address = block + 4u;
-                             put(game, address, word(game, address) + 1u);
+                             Ptr<Object_0890F1C0_address> address = address_of(block->f4);
+                             address->f0 += 1u;
                          }
         put(game, frame.at(0x10u), handle);
         if (block != 0u) {
             {
-                u32 address = block + 4u;
-                put(game, address, word(game, address) + 1u);
+                Ptr<Object_0890F1C0_address> address = address_of(block->f4);
+                address->f0 += 1u;
             }
             {
-                u32 address = block + 4u;
-                put(game, address, word(game, address) + 1u);
+                Ptr<Object_0890F1C0_address> address = address_of(block->f4);
+                address->f0 += 1u;
             }
         }
-        const u32 control = static_cast<u32>(func_08B62344(game, 0x18u));
-        put(game, control + 4u, 1u);
-        put(game, control, 0x08CC2F90u);
-        put(game, control + 8u, 1u);
-        put(game, control + 0xCu, handle);
-        put(game, control + 0x10u, object);
-        put(game, control + 0x14u, block);
+        const Ptr<Object_08BAEEBC> control = static_cast<u32>(func_08B62344(game, 0x18u));
+        control->f4 = 1u;
+        control->f0 = 0x08CC2F90u;
+        control->f8 = 1u;
+        control->fC = handle;
+        control->f10 = object;
+        control->f14 = block;
         if (block != 0u) {
-                             u32 address = block + 4u;
-                             put(game, address, word(game, address) + 1u);
+                             Ptr<Object_0890F1C0_address> address = address_of(block->f4);
+                             address->f0 += 1u;
                          }
         put(game, frame.at(0x14u), control);
         if (block != 0u) release_counted(game, block);
         if (word(game, frame.at(0x14u)) == 0u) {
             // the allocation failed: the object gives the handle back
-            const u32 inner_lock = object + 0x6Cu;  // s4
+            const Ptr<Object_08ACD404_1> inner_lock = address_of(object->f6C);  // s4
             func_08B34888(game, inner_lock);
-            func_08B2CE7C(game, object + 8u, handle);
-            const u32 count = func_08B2D1A8(game, object + 8u);
-            if (count == word(game, object + 0x68u)) (void)func_08B34CA0(game, inner_lock);
+            func_08B2CE7C(game, address_of(object->f8), handle);
+            const u32 count = func_08B2D1A8(game, address_of(object->f8));
+            if (count == object->f68) (void)func_08B34CA0(game, inner_lock);
             func_08B34B24(game, inner_lock);
         }
         if (block != 0u) release_counted(game, block);
@@ -116,21 +121,21 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, u32 a0, u32 a1, u32 a
         if (block != 0u) release_counted(game, block);
     }
     // out = {frame +0x10, frame +0x14}, a shared-pointer assignment
-    u32 control = word(game, frame.at(0x14u));  // s0
-    const u32 previous = word(game, out + 4u);
-    put(game, out, word(game, frame.at(0x10u)));
+    Ptr<Object_088AFBA4_owner_v2> control = word(game, frame.at(0x14u));  // s0
+    const Ptr<Object_088AFBA4_owner_v2> previous = out->f4;
+    out->f0 = word(game, frame.at(0x10u));
     if (control != previous) {
         if (control != 0u) {
-                               u32 address = control + 4u;
-                               put(game, address, word(game, address) + 1u);
+                               Ptr<Object_0890F1C0_address> address = address_of(control->f4);
+                               address->f0 += 1u;
                            }
-        const u32 old = word(game, out + 4u);
+        const Ptr<Object_088AFBA4_owner_v2> old = out->f4;
         if (old != 0u) release_counted(game, old);
-        put(game, out + 4u, control);
+        out->f4 = control;
         control = word(game, frame.at(0x14u));
     }
     if (control != 0u) release_counted(game, control);
-    const u32 pointer = word(game, out);  // s1's slot: the result
+    const u32 pointer = out->f0;  // s1's slot: the result
     if (pointer == 0u) {
         return;
     }

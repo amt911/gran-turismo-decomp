@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/game/typed.hpp"
 
@@ -41,23 +42,23 @@ void release_string(Game &game, u32 slot, u32 flag) {
 
 } // namespace
 
-GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 result_slot, s32 argc, u32 argv)) {
+GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 result_slot, s32 argc, Ptr<Object_0883ED54_2> argv)) {
     constexpr u32 kNullText = 0x08C9BD48u;
     Frame frame(game, 0x60u);
     if (argc < 2) return;
 
     const u32 picks_ref = frame.at(0x08u);
-    const u32 pick_count = call_checked_slot(game, word(game, argv + 4u), 0x3Cu, {word(game, argv + 4u)}).low;
+    const u32 pick_count = call_checked_slot(game, argv->f4, 0x3Cu, {argv->f4}).low;
     call_keep(game, 0x08A98C1Cu, {picks_ref, pick_count});
-    const u32 source = word(game, argv);
+    const u32 source = argv->f0;
     const s32 size = static_cast<s32>(call_checked_slot(game, source, 0x7Cu, {source}).low);
-    const u32 pairs = call_keep(game, 0x08B6461Cu, {static_cast<u32>(size) << 3});
+    const Ptr<Object_0883ED54_cursor> pairs = call_keep(game, 0x08B6461Cu, {static_cast<u32>(size) << 3});
     u32 kept = 0u;
 
-    u32 cursor = pairs;
+    Ptr<Object_0883ED54_cursor> cursor = pairs;
     for (s32 index = 0; index < size; ++index) {
         const u32 element_ref = frame.at(0x0Cu);
-        const u32 list = word(game, argv);
+        const u32 list = argv->f0;
         call_checked_slot(game, list, 0x84u, {element_ref, list, static_cast<u32>(index)});
         u32 element = word(game, element_ref);
         if (element == 0u) call_keep(game, 0x08A5BB7Cu, {kNullText});
@@ -72,7 +73,7 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
             call_checked_slot(game, element, 0x0Cu, {text_ref, element});
             key = {0xFFFFFFFFu, 0xFFFFFFFFu};
             if (word(game, word(game, text_ref) - 0xCu) != 0u) {
-                const u32 owner = word(game, argv);
+                const u32 owner = argv->f0;
                 const u32 owner_text_ref = frame.at(0x14u);
                 call_checked_slot(game, owner, 0x0Cu, {owner_text_ref, owner});
                 key = call_pair(game, 0x08930170u, {word(game, owner_text_ref)});
@@ -81,26 +82,25 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
             release_string(game, text_ref, frame.at(0u));
         }
         if (key.low != 0xFFFFFFFFu || key.high != 0xFFFFFFFFu) {
-            put(game, cursor, key.low);
-            put(game, cursor + 4u, key.high);
-            cursor += 8u;
+            cursor->f0 = key.low;
+            cursor->f4 = key.high;
+            ++cursor;
             ++kept;
         }
         call_keep(game, 0x08A5B9ECu, {element_ref});
     }
 
     const u32 count = static_cast<u32>(pick_count);
-    const u32 chosen = call_keep(game, 0x08B6461Cu, {count << 3});
-    const u32 weights = call_keep(game, 0x08B6461Cu, {count << 2});
+    const Ptr<Object_0883ED54_chosen> chosen = call_keep(game, 0x08B6461Cu, {count << 3});
+    const Ptr<u32> weights = call_keep(game, 0x08B6461Cu, {count << 2});
     const u32 drawn = call_keep(game, 0x0893156Cu, {pairs, kept, chosen, weights, count, 0u});
     if (drawn != 0u) {
         for (s32 index = 0; index < static_cast<s32>(count); ++index) {
-            const u32 array = word(game, picks_ref);
-            const u32 slot = word(game, array + 0x14u) + 4u * static_cast<u32>(index);
+            const Ptr<Object_0883ED54_array> array = word(game, picks_ref);
+            const u32 slot = array->f14 + 4u * static_cast<u32>(index);
             const u32 object_ref = frame.at(0x04u);
-            call_keep(game, 0x0884CC18u,
-                      {object_ref, 0u, word(game, chosen + 8u * static_cast<u32>(index)),
-                       word(game, chosen + 8u * static_cast<u32>(index) + 4u), word(game, weights + 4u * static_cast<u32>(index))});
+            call_keep(game, 0x0884CC18u, {object_ref, 0u, chosen[index].f0,
+                       chosen[index].f4, weights[index]});
             if (slot != object_ref) call_keep(game, 0x08A5BAD8u, {slot, word(game, object_ref)});
             call_keep(game, 0x08A5B9ECu, {object_ref});
         }

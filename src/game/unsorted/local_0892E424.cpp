@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/0892.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B5.hpp"
@@ -44,14 +46,14 @@ float ordered_mul(float first, float second) {
 
 // Four floats of the section (+4, +8, +0xC, +0x10) to the halfwords out+0x16, +0x18, +0x12, +0x14 as unsigned integers, the float
 // +0x14 times 10000 truncated to out+0x40, the halfwords +0x30 / +0x32 copied to out+0x34 / +0x36.
-GT_FUNCTION(0x0892E424u, func_0892E424, Void, (Game &game, u32, u32 out, u32 buffer)) {
-    put16(game, out + 0x16u, float_to_unsigned(float_at(game, buffer + 4u)));
-    put16(game, out + 0x18u, float_to_unsigned(float_at(game, buffer + 8u)));
-    put16(game, out + 0x12u, float_to_unsigned(float_at(game, buffer + 0xCu)));
-    put16(game, out + 0x14u, float_to_unsigned(float_at(game, buffer + 0x10u)));
-    put16(game, out + 0x40u, truncated_word(psp_mul(float_at(game, buffer + 0x14u), float_of(0x461C4000u))));
-    put16(game, out + 0x34u, u16_at(game, buffer + 0x30u));
-    put16(game, out + 0x36u, u16_at(game, buffer + 0x32u));
+GT_FUNCTION(0x0892E424u, func_0892E424, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> out, Ptr<Object_0892E424_2> buffer)) {
+    out->f16 = float_to_unsigned(buffer->f4);
+    out->f18 = float_to_unsigned(buffer->f8);
+    out->f12 = float_to_unsigned(buffer->fC);
+    out->f14 = float_to_unsigned(buffer->f10);
+    out->f40 = truncated_word(psp_mul(buffer->f14, float_of(0x461C4000u)));
+    out->f34 = buffer->f30;
+    out->f36 = buffer->f32;
 }
 
 // Calls method 0x14 of every object of the list at 0x08CFFA28 (next pointer at +4).

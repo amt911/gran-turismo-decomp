@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -51,7 +52,7 @@ void construct_pair_holder(Game &game, u32 self, u32 a1, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x0887FFBCu, func_0887FFBC, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0887FFBCu, func_0887FFBC, Void, (Game &game, Ptr<Object_0887F704> self, Ptr<u8> a1, Ptr<Object_0886AF24> a2)) {
     construct_pair_holder(game, self, a1, a2);
 }
 

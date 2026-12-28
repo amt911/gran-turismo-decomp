@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BC.hpp"
+#include "gt/types/08BD.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -41,13 +43,13 @@ GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination))
 
 // Replaces the reference stored at `destination` with the one at `source_slot`: calls its virtual +0xC to take a new one,
 // then releases the previous object through virtual +4.
-GT_FUNCTION(0x08BC1170u, func_08BC1170, Word, (Game &game, u32, u32 destination, u32 source_slot)) {
+GT_FUNCTION(0x08BC1170u, func_08BC1170, Word, (Game &game, u32, Ptr<Object_08BC1170_1> destination, Ptr<Object_08BC1170_2> source_slot)) {
     Frame frame(game, 0x10u);
-    const u32 source = word(game, source_slot);
+    const u32 source = source_slot->f0;
     u32 value = 0u;
     if (source != 0u) value = call_virtual(game, source, 0xCu, {source, 0u}).v0;
-    const u32 previous = word(game, destination);
-    put(game, destination, value);
+    const u32 previous = destination->f0;
+    destination->f0 = value;
     if (previous == 0u) return 0u;
     frame.close();
     return call_slot(game, previous, 4u, {previous}).v0;
@@ -55,11 +57,11 @@ GT_FUNCTION(0x08BC1170u, func_08BC1170, Word, (Game &game, u32, u32 destination,
 
 // Destroys a counted object (a0 = this): installs the vtable 0x08CC55E0, releases the shared pointer at +0x14,
 // then calls 0x08BAEF88(this) and tail-calls 0x08B64654(this).
-GT_FUNCTION(0x08BD67B8u, func_08BD67B8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD67B8u, func_08BD67B8, Void, (Game &game, Ptr<Object_08BD6718> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CC55E0u);
-    release_block(game, word(game, self + 0x14u));
-    func_08BAEF88(game, self);
+    self->f0 = 0x08CC55E0u;
+    release_block(game, self->f14);
+    func_08BAEF88(game, pointer_cast<Object_08B8E338>(self));
     frame.close();
     func_08B64654(game, self);
 }

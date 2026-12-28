@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089E8CF4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A5.hpp"
@@ -20,8 +21,10 @@ namespace {
 // Hands a script binding two member descriptors (8-byte pairs), each copied to the stack first.
 static void bind_property_zr907(Runtime &rt, AllegrexContext &ctx, u32 registrar, u32 object, u32 name, u32 getter_copy, u32 getter,
                                 u32 setter_copy, u32 setter) {
-    const u32 getter_low = word(rt, getter), getter_high = word(rt, getter + 4u);
-    const u32 setter_low = word(rt, setter), setter_high = word(rt, setter + 4u);
+    const u32 getter_low = word(rt, getter);
+    const u32 getter_high = word(rt, getter + 4u);
+    const u32 setter_low = word(rt, setter);
+    const u32 setter_high = word(rt, setter + 4u);
     put(rt, getter_copy, getter_low);
     put(rt, getter_copy + 4u, getter_high);
     put(rt, setter_copy, setter_low);
@@ -41,13 +44,13 @@ using namespace st_089E8CF4;
 
 // Script-binding setup of an object (a0): registers its class, replaces the weak reference at +0x38, then binds its
 // properties and methods by name.
-GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x120u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x100u}, {17u, 0x104u}, {18u, 0x108u}, {19u, 0x10Cu}, {31u, 0x110u}});
 
     // The object's virtual +0x108 fills a string at frame+4, which is released right away.
     const u32 name_string = frame.at(4u);
-    const u32 describe = word(game, word(game, self) + 0x108u);
+    const u32 describe = self->f0->f108;
     func_08B85EB8(game, name_string, 0x08CA7A10u, frame.at(1u));
     call_address(game, describe, {self, name_string});
     const u32 characters = word(game, name_string);
@@ -58,9 +61,9 @@ GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, u32 self)) {
         }
     }
 
-    const u32 listener = func_0899A8EC(game);
+    const Ptr<Object_08808D54> listener = func_0899A8EC(game);
     if (listener != 0u) gt_core_object_retain_weak(game, listener);
-    const u32 previous = word(game, self + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, listener);
 
@@ -108,7 +111,8 @@ GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, u32 self)) {
     func_08B87108(game, self, 0x08CA7BF8u, 0x089E6BB0u);
     func_08B87108(game, self, 0x08CA7C0Cu, 0x089E6460u);
     func_08B87108(game, self, 0x08CA7C1Cu, 0x089E6FA0u);
-    const u32 method_low = word(game, 0x08C8D6C8u), method_high = word(game, 0x08C8D6CCu);
+    const u32 method_low = word(game, 0x08C8D6C8u);
+    const u32 method_high = word(game, 0x08C8D6CCu);
     put(game, frame.at(0xCu), method_high);
     put(game, frame.at(0x8u), method_low);
     func_08C0A010(game, self, 0x08CA7C2Cu, frame.at(0x8u));

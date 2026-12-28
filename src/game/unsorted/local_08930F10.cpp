@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AD.hpp"
+#include "gt/types/08AF.hpp"
+#include "gt/types/08C3.hpp"
+#include "gt/types/08C7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AF.hpp"
@@ -16,7 +21,7 @@ namespace gt::game {
 using namespace structured;
 
 // Passes the 64-bit entry of object (0x08930170, else 0x08930110) and field to 0x08930338; 0 when both give -1.
-GT_FUNCTION(0x08930F10u, func_08930F10, Word, (Game &game, u32 object, u32 field)) {
+GT_FUNCTION(0x08930F10u, func_08930F10, Word, (Game &game, Ptr<Object_08838DA8_1> object, Ptr<Object_08930338_2> field)) {
     Frame frame(game, 0x10u);
     u64 entry = func_08930170(game, object);
     u32 low = static_cast<u32>(entry);
@@ -32,11 +37,11 @@ GT_FUNCTION(0x08930F10u, func_08930F10, Word, (Game &game, u32 object, u32 field
 
 // a0 = object, a1 = record: sets the record's byte +0x5B, and when its signed halfword at +0xA is zero, locks the mutex
 // at object + 0x40B0 (heap_lock), calls 0x08C3DBEC(object + 0x2A4, record) and tail-calls heap_unlock; v0 = 1.
-GT_FUNCTION(0x08AD1E98u, func_08AD1E98, Word, (Game &game, u32 self, u32 record)) {
+GT_FUNCTION(0x08AD1E98u, func_08AD1E98, Word, (Game &game, Ptr<Object_08AD1518> self, Ptr<Object_08AD1BE4> record)) {
     const u32 mutex = self + 0x40B0u;
     Frame frame(game, 0x10u);
-    const s32 count = s16_at(game, record + 0xAu);
-    put8(game, record + 0x5Bu, 1u);
+    const s32 count = record->fA;
+    record->f5B = 1u;
     if (count != 0) return 1u;
     gt_libc_page_heap_heap_lock(game, mutex);
     func_08C3DBEC(game, self + 0x2A4u, record);
@@ -46,10 +51,10 @@ GT_FUNCTION(0x08AD1E98u, func_08AD1E98, Word, (Game &game, u32 self, u32 record)
 
 // (range): the [begin, end) pair at *range is halved to one element: twice the number of halvings goes to 0x08C3EEE0 and
 // 0x08C3E9B0 with (begin, end); an empty range returns immediately (v0 = 0).
-GT_FUNCTION(0x08AF1124u, func_08AF1124, Void, (Game &game, u32 range)) {
+GT_FUNCTION(0x08AF1124u, func_08AF1124, Void, (Game &game, Ptr<Object_08AF10C4> range)) {
     Frame frame(game, 0x10u);
-    const u32 begin = word(game, range);
-    const u32 end = word(game, range + 4u);
+    const Ptr<Object_08C3E8DC> begin = range->f0;
+    const Ptr<Object_08C3E840_1> end = range->f4;
     if (begin == end) return;
     s32 count = static_cast<s32>(end - begin) >> 3;
     u32 halvings = 0u;
@@ -58,7 +63,7 @@ GT_FUNCTION(0x08AF1124u, func_08AF1124, Void, (Game &game, u32 range)) {
         ++halvings;
     }
     const u32 twice = halvings << 1u;
-    func_08C3EEE0(game, begin, end, twice);
+    func_08C3EEE0(game, pointer_cast<Object_08C3E840>(begin), end, twice);
     frame.close();
     return func_08C3E9B0(game, begin, end);
 }
@@ -93,14 +98,14 @@ GT_FUNCTION(0x08B81D1Cu, func_08B81D1C, DoubleWord, (Game &game, u32, u32 high_b
 
 // Locks the guard at self + 8 when its flag word is non-negative: tail-calls 0x08C74458(self, a1, 0) when the flag is
 // negative; otherwise increments the guard (unless self is the sentinel 0x08D77498) and returns self + 0xC.
-GT_FUNCTION(0x08C7452Cu, func_08C7452C, Word, (Game &game, u32 self, u32 selector)) {
-    const u32 flag = word(game, self + 8u);
+GT_FUNCTION(0x08C7452Cu, func_08C7452C, Word, (Game &game, Ptr<Object_08C74458> self, u32 selector)) {
+    const u32 flag = self->f8.f0;
     Frame frame(game, 0x10u);
     if (static_cast<s32>(flag) < 0) {
         frame.close();
         return func_08C74458(game, self, selector, 0u);
     }
-    if (self != 0x08D77498u) func_08B6085C(game, self + 8u, 1u);
+    if (self != 0x08D77498u) func_08B6085C(game, address_of(self->f8), 1u);
     return self + 0xCu;
 }
 

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C637BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B6.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C6.hpp"
@@ -51,8 +55,10 @@ struct MoneyRead_r2188 {
     u32 facet;   // the punctuation data of the locale
     u32 groups;  // string: how many digits each thousands group had
     u32 digits;  // string: the number read
-    u32 buffer, next;          // the input iterator
-    u32 end_buffer, end_next;  // the end iterator
+    u32 buffer;
+    u32 next;          // the input iterator
+    u32 end_buffer;
+    u32 end_next;  // the end iterator
 };
 
 static u32 slot_r2188(Runtime &rt, const MoneyRead_r2188 &read, u32 offset) { return word(rt, read.slots + offset); }
@@ -390,57 +396,57 @@ using namespace st_08C637BC;
 
 // money_get's extraction: a1 = &{input buffer, char}, a2 = &{end buffer, char}, a3 = the stream, t0 = &iostate,
 // t1 = the output string. Reads a monetary amount by the locale's pattern; returns the input iterator {buffer, char}.
-GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, u32, u32 input, u32 end, u32 stream, u32 state, u32 output)) {
+GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C592D4>, Ptr<Object_08C637BC_1> input, Ptr<Object_08C637BC_2> end, Ptr<Object_08C61C54_3> stream, u32 state, u32 output)) {
     Frame frame(game, 0xA0u);
     MoneyRead_r2188 read{};
     read.slots = frame.at(0u);
     read.groups = frame.at(0x00u);
     read.digits = frame.at(0x04u);
     set_slot_r2188(game, read, kStream_r2188, stream);
-    read.end_buffer = word(game, end);
-    read.end_next = word(game, end + 4u);
+    read.end_buffer = end->f0;
+    read.end_next = end->f4;
     set_slot_r2188(game, read, kState_r2188, state);
     set_slot_r2188(game, read, kOutput_r2188, output);
-    read.buffer = word(game, input);
-    const u32 locale = stream + 0x6Cu;
-    read.next = word(game, input + 4u);
+    read.buffer = input->f0;
+    const Ptr<Object_08B64C80> locale = address_of(stream->f6C);
+    read.next = input->f4;
 
     const u32 ctype = func_08B64C80(game, locale);
     set_slot_r2188(game, read, kCtype_r2188, ctype);
     const u32 id = func_08B5C2B0(game, 0x08D77490u);
-    const u32 locale_body = word(game, slot_r2188(game, read, kStream_r2188) + 0x6Cu);
+    const Ptr<Object_08C637BC_locale_body> locale_body = word(game, slot_r2188(game, read, kStream_r2188) + 0x6Cu);
     put(game, frame.at(0x68u), 0u);
-    const u32 facets = word(game, locale_body + 0xCu);
+    const Ptr<u32> facets = locale_body->fC;
     put(game, frame.at(0x6Cu), 0u);
-    const u32 facet_slot = facets + id * 4u;
-    read.facet = word(game, facet_slot);
+    const Ptr<u32> facet_slot = address_of(facets[id]);
+    read.facet = *facet_slot;
     if (read.facet == 0u) {  // first use: build the cache and install it in the locale
-        const u32 cache = func_08B62344(game, 0x44u);
-        put(game, cache, 0x08CDBAC8u);
-        put(game, cache + 4u, 0u);
-        put(game, cache + 8u, 0u);
-        put(game, cache + 0xCu, 0u);
-        put8(game, cache + 0x10u, 0u);
-        put8(game, cache + 0x11u, 0u);
-        put8(game, cache + 0x12u, 0u);
+        const Ptr<Object_08C5905C> cache = func_08B62344(game, 0x44u);
+        cache->f0 = 0x08CDBAC8u;
+        cache->f4 = 0u;
+        cache->f8 = 0u;
+        cache->fC = 0u;
+        cache->f10 = 0u;
+        cache->f11 = 0u;
+        cache->f12 = 0u;
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, cache + offset, 0u);
-        put8(game, cache + 0x43u, 0u);
+        cache->f43 = 0u;
         func_08C6304C(game, cache, locale);
-        func_08B5C2F8(game, word(game, locale), cache, id);
-        read.facet = word(game, facet_slot);
+        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(cache), id);
+        read.facet = *facet_slot;
     }
-    const u32 facet = read.facet;
+    const Ptr<Object_08C637BC_facet> facet = read.facet;
     set_slot_r2188(game, read, kAtoms_r2188, facet + 0x38u);
 
-    const bool both_signs = word(game, facet + 0x20u) != 0u && word(game, facet + 0x28u) != 0u;
+    const bool both_signs = facet->f20 != 0u && facet->f28 != 0u;
     set_slot_r2188(game, read, kBothSigns_r2188, both_signs ? 1u : 0u);
-    const bool grouping = u8_at(game, facet + 0x10u) != 0u;
+    const bool grouping = facet->f10 != 0u;
     put(game, read.groups, 0x08D774A4u);  // the empty string
     if (grouping) func_08C75840(game, read.groups, 0x20u);  // reserve
     put(game, read.digits, 0x08D774A4u);
     func_08C75840(game, read.digits, 0x20u);
 
-    const u32 pattern = word(game, facet + 0x34u);
+    const u32 pattern = facet->f34;
     set_slot_r2188(game, read, kSignLength_r2188, 0u);
     set_slot_r2188(game, read, kPattern_r2188, pattern);
     const u32 atoms = slot_r2188(game, read, kAtoms_r2188);
@@ -495,13 +501,13 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, u32, u32 input,
     if (good) {
         good = finish_value_r2188(game.rt, game.ctx, read);
         if (good) {
-            (void)(slot_r2188(game, read, kSeenPoint_r2188) != 0u ? word(game, facet + 0x2Cu) : 0u);
+            (void)(slot_r2188(game, read, kSeenPoint_r2188) != 0u ? u32(facet->f2C) : 0u);
             func_08C766E8(game, slot_r2188(game, read, kOutput_r2188), read.digits);  // assign
         }
     }
     if (!good) {
-        const u32 flags = slot_r2188(game, read, kState_r2188);
-        put(game, flags, word(game, flags) | 4u);  // failbit
+        const Ptr<u32> flags = slot_r2188(game, read, kState_r2188);
+        *flags |= 4u;  // failbit
     }
 
     u32 next = read.next;
@@ -513,9 +519,9 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, u32, u32 input,
     u32 end_next = read.end_next;
     fill_r2188(game.rt, game.ctx, read.end_buffer, end_next);
     if (at_end_r2188(seen, read.end_buffer, end_next)) {
-        const u32 state_word = slot_r2188(game, read, kState_r2188);
-        const u32 flags = word(game, state_word) | 2u;  // eofbit
-        put(game, state_word, flags);
+        const Ptr<Object_08C637BC_state_word> state_word = slot_r2188(game, read, kState_r2188);
+        const u32 flags = state_word->f0 | 2u;  // eofbit
+        state_word->f0 = flags;
     }
 
     put(game, frame.at(0x0Cu), read.buffer);

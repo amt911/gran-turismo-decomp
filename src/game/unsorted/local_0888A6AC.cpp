@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B6.hpp"
@@ -45,11 +46,11 @@ u32 make_block_120(Game &game, u32 out) {
 
 } // namespace
 
-GT_FUNCTION(0x0888A6ACu, func_0888A6AC, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x0888A6ACu, func_0888A6AC, Word, (Game &game, Ptr<Object_0888A6AC> out)) {
     return make_block_120(game, out);
 }
 
-GT_FUNCTION(0x0888A78Cu, func_0888A78C, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x0888A78Cu, func_0888A78C, Word, (Game &game, Ptr<Object_0888A6AC> out)) {
     return make_block_120(game, out);
 }
 

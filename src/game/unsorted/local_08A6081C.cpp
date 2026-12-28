@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
+#include "gt/types/08A9.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -34,37 +37,37 @@ u32 value_signed_below(u32 field, u32 value) { return static_cast<s32>(value) < 
 } // namespace
 
 // Operator: the word member at +0x14 of self shifted right by the boxed argument, as an integer object in `holder`.
-GT_FUNCTION(0x08A6081Cu, func_08A6081C, Word, (Game &game, u32 self, u32 holder, u32, u32 argument)) {
-    return boxed_binary(game, holder, word(game, self + 0x14u), argument, 0x4Cu, shift_right, func_08A5FA8C);
+GT_FUNCTION(0x08A6081Cu, func_08A6081C, Word, (Game &game, Ptr<Object_08A6081C> self, u32 holder, u32, u32 argument)) {
+    return boxed_binary(game, holder, self->f14, argument, 0x4Cu, shift_right, with_words<func_08A5FA8C>);
 }
 
 // Operator: the signed half member at +0x14 of self minus the boxed argument, as an integer object in `holder`.
-GT_FUNCTION(0x08A73628u, func_08A73628, Word, (Game &game, u32 self, u32 holder, u32, u32 argument)) {
-    const u32 field = static_cast<u32>(s16_at(game, self + 0x14u));
+GT_FUNCTION(0x08A73628u, func_08A73628, Word, (Game &game, Ptr<Object_08A73628> self, u32 holder, u32, u32 argument)) {
+    const u32 field = static_cast<u32>(self->f14);
     return boxed_binary(game, holder, field, argument, 0x38u, subtract, adhoc_new_integer_object);
 }
 
 // Operator: whether the boxed argument is below the signed half member at +0x14 of self (signed), as a bool object in `holder`.
-GT_FUNCTION(0x08A73A4Cu, func_08A73A4C, Word, (Game &game, u32 self, u32 holder, u32, u32 argument)) {
-    const u32 field = static_cast<u32>(s16_at(game, self + 0x14u));
+GT_FUNCTION(0x08A73A4Cu, func_08A73A4C, Word, (Game &game, Ptr<Object_08A73A4C> self, u32 holder, u32, u32 argument)) {
+    const u32 field = static_cast<u32>(self->f14);
     return boxed_binary(game, holder, field, argument, 0x38u, value_signed_below, adhoc_new_bool_object);
 }
 
 // Operator: the signed half member at +0x14 of self shifted right (arithmetic) by the boxed argument, as an integer object.
-GT_FUNCTION(0x08A74084u, func_08A74084, Word, (Game &game, u32 self, u32 holder, u32, u32 argument)) {
-    const u32 field = static_cast<u32>(s16_at(game, self + 0x14u));
+GT_FUNCTION(0x08A74084u, func_08A74084, Word, (Game &game, Ptr<Object_08A74084> self, u32 holder, u32, u32 argument)) {
+    const u32 field = static_cast<u32>(self->f14);
     return boxed_binary(game, holder, field, argument, 0x4Cu, shift_right_arithmetic, adhoc_new_integer_object);
 }
 
 // Operator: whether the boxed argument is below the signed byte member at +0x14 of self (signed), as a bool object in `holder`.
-GT_FUNCTION(0x08A967C0u, func_08A967C0, Word, (Game &game, u32 self, u32 holder, u32, u32 argument)) {
-    const u32 field = static_cast<u32>(s8_at(game, self + 0x14u));
+GT_FUNCTION(0x08A967C0u, func_08A967C0, Word, (Game &game, Ptr<Object_08A967C0> self, u32 holder, u32, u32 argument)) {
+    const u32 field = static_cast<u32>(self->f14);
     return boxed_binary(game, holder, field, argument, 0x34u, value_signed_below, adhoc_new_bool_object);
 }
 
 // Operator: the signed byte member at +0x14 of self shifted right (arithmetic) by the boxed argument, as an integer object.
-GT_FUNCTION(0x08A96DF8u, func_08A96DF8, Word, (Game &game, u32 self, u32 holder, u32, u32 argument)) {
-    const u32 field = static_cast<u32>(s8_at(game, self + 0x14u));
+GT_FUNCTION(0x08A96DF8u, func_08A96DF8, Word, (Game &game, Ptr<Object_08A96DF8> self, u32 holder, u32, u32 argument)) {
+    const u32 field = static_cast<u32>(self->f14);
     return boxed_binary(game, holder, field, argument, 0x4Cu, shift_right_arithmetic, adhoc_new_integer_object);
 }
 

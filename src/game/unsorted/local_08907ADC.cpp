@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0890.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/game/typed.hpp"
 
@@ -17,10 +18,10 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 // Wraps x into one period of the object's length (asks 08907A60 for the period when x is past the end).
-GT_FUNCTION(0x08907ADCu, func_08907ADC, Float, (Game &game, u32 self, float x)) {
+GT_FUNCTION(0x08907ADCu, func_08907ADC, Float, (Game &game, Ptr<Object_08907A60> self, float x)) {
     Frame frame(game, 0x20u);
     float wrapped = x;
-    if (!(x < 0.0f) && !(x < float_at(game, self + 0x18u))) {
+    if (!(x < 0.0f) && !(x < self->f18)) {
         const float period = func_08907A60(game, self);
         const float turns = static_cast<float>(trunc_w_s(period / x));
         wrapped = x - hot::psp_mul(period, turns);

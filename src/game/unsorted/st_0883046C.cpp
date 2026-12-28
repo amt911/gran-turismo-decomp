@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0883046C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0883.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
@@ -87,8 +90,8 @@ static void combine_getters_010(Game &game, u32 destination, u32 source, s32 cou
 GT_FUNCTION(0x0883046Cu, MOrganizer_getGhostSlotID, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
     Frame frame(game, 0x30u);
     if (count <= 0) return;
-    const u32 context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
-    const u32 converted = func_0885EDEC(game, context);
+    const Ptr<Object_0885EDEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
+    const Ptr<Object_08865F04_2> converted = func_0885EDEC(game, context);
     const u32 object = checked_object_010(game.rt, game.ctx, pointer);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 result = func_088DA9E0(game, converted, value);
@@ -103,12 +106,13 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
     GuestResult both{};
     Frame frame(game, 0x30u);
     if (count <= 0) return;
-    const u32 context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
+    const Ptr<Object_0885E9B8> context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
     const u32 probe = checked_object_010(game.rt, game.ctx, pointer);
     const u32 string_class = func_08A6BF34(game);
     const bool is_string = gt_game_isInstanceOf(game, probe, string_class) != 0u;
     const u32 object = checked_object_010(game.rt, game.ctx, pointer);
-    u32 low = 0u, high = 0u;
+    u32 low = 0u;
+    u32 high = 0u;
     if (is_string) {
         call_virtual(game, object, 0xCu, {frame.at(0xCu), object});
         const u64 parsed = func_08931014(game, word(game, frame.at(0xCu)));
@@ -132,8 +136,8 @@ GT_FUNCTION(0x088312C0u, MOrganizer_getGadgetIDFromName, Void, (Game &game, u32 
     if (count <= 0) return;
     const u32 object = checked_object_010(game.rt, game.ctx, pointer);
     call_virtual(game, object, 0xCu, {frame.at(0xCu), object});
-    const u32 context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
-    const u32 target = func_0885EDF8(game, context);
+    const Ptr<Object_0881B068> context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
+    const Ptr<Object_08865F04_2> target = func_0885EDF8(game, context);
     const u32 result = func_088DAF90(game, target, word(game, frame.at(0xCu)));
     adhoc_new_integer_object(game, frame.at(4u), result);
     move_holder_010(game.rt, game.ctx, destination, frame.at(4u));
@@ -145,8 +149,8 @@ GT_FUNCTION(0x088312C0u, MOrganizer_getGadgetIDFromName, Void, (Game &game, u32 
 GT_FUNCTION(0x08833454u, MOrganizer_extractRaceParameterFromGameWorld, Void, (Game &game, u32 destination)) {
     Frame frame(game, 0x20u);
     func_088D65DC(game, frame.at(4u));
-    const u32 root = func_08B0979C(game);
-    const u32 node = func_08B0980C(game, root);
+    const Ptr<Object_08B0980C> root = func_08B0979C(game);
+    const Ptr<Object_08B089DC> node = func_08B0980C(game, root);
     const u32 data = func_08B08AC0(game, node);
     func_088D5108(game, frame.at(4u), data);
     func_08848DB8(game, frame.at(0u), frame.at(4u));
@@ -170,7 +174,7 @@ GT_FUNCTION(0x088339F8u, MOrganizer_beginExternalReplayBuffer, Void, (Game &game
 // Otherwise a getter: stores in the destination (a0) an integer object with what 0x0885EEEC reads.
 GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
     Frame frame(game, 0x30u);
-    const u32 context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
+    const Ptr<Object_0885EEEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
     if (count <= 0) {
         const u32 value = func_0885EEEC(game, context);
         adhoc_new_integer_object(game, frame.at(0u), value);
@@ -187,12 +191,12 @@ GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32
 
 // When count (a2) > 0, hands the string made from the first argument of the list (a3) to 0x088350E4 of the current
 // record; when there is a second one of the class 0x088292D0 gives, it is assigned to the record's +0x7C.
-GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 count, u32 list)) {
+GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_088355B4_3> list)) {
     Frame frame(game, 0x30u);
     if (count <= 0) return;
     func_088354AC(game, frame.at(0u), a1);
-    func_08969244(game, frame.at(4u), list);
-    const u32 record = word(game, frame.at(0u));
+    func_08969244(game, frame.at(4u), address_of(list->f0));
+    const Ptr<Object_088350E4> record = word(game, frame.at(0u));
     u32 name = word(game, frame.at(4u));
     if (record == 0u) {
         gt_core_null_object_check(game);
@@ -200,11 +204,11 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 coun
     }
     func_088350E4(game, record, name);
     if (count >= 2) {
-        const u32 second = word(game, list + 4u);
+        const u32 second = list->f4.f0;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 wanted_class = func_088292D0(game);
         if (gt_game_isInstanceOf(game, second, wanted_class) != 0u) {
-            func_088297A8(game, frame.at(8u), list + 4u);
+            func_088297A8(game, frame.at(8u), address_of(list->f4));
             const u32 current = word(game, frame.at(0u));
             if (current == 0u) gt_core_null_object_check(game);
             move_holder_010(game.rt, game.ctx, current + 0x7Cu, frame.at(8u));
@@ -216,32 +220,36 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 coun
 
 // Sets up the object (a0): passes a temporary string to its virtual +0x108, replaces the weak reference at +0x38 and
 // registers its handlers and two attribute pairs of member-function descriptors.
-GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x40u);
-    const u32 method = word(game, word(game, object) + 0x108u);
+    const u32 method = object->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08C9B5DCu, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     release_string_010(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
 
-    const u32 found = func_08A0F03C(game);
+    const Ptr<Object_08808D54> found = func_08A0F03C(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
-    const u32 previous = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, found);
 
     func_08B8850C(game, object, 0x08CF6F14u, 0x08835760u);
     func_08B8A004(game, object, 0x08CF6F24u, 0x088355B4u);
 
-    const u32 first_low = word(game, 0x08C880D4u), first_high = word(game, 0x08C880D8u);
-    const u32 second_low = word(game, 0x08C880CCu), second_high = word(game, 0x08C880D0u);
+    const u32 first_low = word(game, 0x08C880D4u);
+    const u32 first_high = word(game, 0x08C880D8u);
+    const u32 second_low = word(game, 0x08C880CCu);
+    const u32 second_high = word(game, 0x08C880D0u);
     put(game, frame.at(0x20u), first_low);
     put(game, frame.at(0x24u), first_high);
     put(game, frame.at(0x18u), second_low);
     put(game, frame.at(0x1Cu), second_high);
     func_08B8C958(game, object, 0x08C9B5ECu, frame.at(0x20u), frame.at(0x18u));
 
-    const u32 third_low = word(game, 0x08C880C4u), third_high = word(game, 0x08C880C8u);
-    const u32 fourth_low = word(game, 0x08C880BCu), fourth_high = word(game, 0x08C880C0u);
+    const u32 third_low = word(game, 0x08C880C4u);
+    const u32 third_high = word(game, 0x08C880C8u);
+    const u32 fourth_low = word(game, 0x08C880BCu);
+    const u32 fourth_high = word(game, 0x08C880C0u);
     put(game, frame.at(0x10u), third_low);
     put(game, frame.at(0x14u), third_high);
     put(game, frame.at(8u), fourth_low);

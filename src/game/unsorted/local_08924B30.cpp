@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0892.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/game/typed.hpp"
 
@@ -22,56 +24,56 @@ GuestResult call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_l
 // by 0x089263EC (offsets 0x10, 0x3C, 0x68, 0x94, 0xC0, 0xEC, 0x118, 0x144, 0x174, 0x1A0) each followed by its vtable word, six
 // records of 0x2C at +0x1E0 and +0x264 by 0x08926398, a2 / a3 at +8 / +0xC, 0x08926488 on four of the members, 0x08926514 on
 // +0x118 / +0x174 with a table chosen by a3 == 2, then a virtual call (slot 8) on the six records; ends with +0x1D0..+0x1DC zeroed, v0 = this + 0x1D0.
-GT_FUNCTION(0x08924B30u, func_08924B30, Void, (Game &game, u32 self, u32 a1, u32 arg_c, u32 arg_d)) {
+GT_FUNCTION(0x08924B30u, func_08924B30, Void, (Game &game, Ptr<Object_08920E78_1> self, u32 a1, Ptr<Object_0891FC34_3> arg_c, u32 arg_d)) {
     Frame frame(game, 0x40u);
-    func_08925FE4(game, self, a1);
-    put(game, self, 0x08CC5FC0u);
+    func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
+    self->f0 = 0x08CC5FC0u;
     constexpr u32 kPlain = 0x08CC61C0u;
     constexpr u32 kAlt = 0x08CC6150u;
     constexpr u32 kBase = 0x08CC6198u;
     func_089263EC(game, self + 0x10u);
-    put(game, self + 0x10u, kPlain);
+    self->f10.f0 = kPlain;
     func_089263EC(game, self + 0x3Cu);
-    put(game, self + 0x3Cu, kPlain);
-    func_089263EC(game, self + 0x68u);
-    put(game, self + 0x68u, kPlain);
-    func_089263EC(game, self + 0x94u);
-    put(game, self + 0x94u, kPlain);
+    self->f3C.f0 = kPlain;
+    func_089263EC(game, address_of(self->f68));
+    self->f68.f0 = kPlain;
+    func_089263EC(game, address_of(self->f94));
+    self->f94.f0 = kPlain;
     func_089263EC(game, self + 0xC0u);
-    put(game, self + 0xC0u, kPlain);
+    self->fC0.f0 = kPlain;
     func_089263EC(game, self + 0xECu);
-    put(game, self + 0xECu, kPlain);
+    self->fEC.f0 = kPlain;
     func_089263EC(game, self + 0x118u);
-    put(game, self + 0x118u, kBase);
+    self->f118.f0 = kBase;
     func_089263EC(game, self + 0x144u);
-    put(game, self + 0x144u, kAlt);
+    self->f118.f2C.f0 = kAlt;
     func_089263EC(game, self + 0x174u);
-    put(game, self + 0x174u, kBase);
+    self->f174.f0 = kBase;
     func_089263EC(game, self + 0x1A0u);
-    put(game, self + 0x1A0u, kAlt);
-    for (u32 record = 0; record < 3u; ++record) func_08926398(game, self + 0x1E0u + 0x2Cu * record);
-    for (u32 record = 0; record < 3u; ++record) func_08926398(game, self + 0x264u + 0x2Cu * record);
-    put(game, self + 8u, arg_c);
-    put(game, self + 0xCu, arg_d);
+    self->f174.f2C.f0 = kAlt;
+    for (u32 record = 0; record < 3u; ++record) func_08926398(game, address_of(self->f1E0[record]));
+    for (u32 record = 0; record < 3u; ++record) func_08926398(game, address_of(self->f1E0[record + 3u]));
+    self->f8 = arg_c;
+    self->fC = arg_d;
     constexpr u32 kText = 0x08CDDC60u;
     func_08926488(game, self + 0x10u, kText, 1u);
     func_08926488(game, self + 0x3Cu, kText, 1u);
     func_08926488(game, self + 0xC0u, kText, 1u);
     func_08926488(game, self + 0xECu, kText, 1u);
-    const u32 text_b = arg_d == 2u ? 0x08CDDC18u : 0x08CDDC30u;
-    func_08926514(game, self + 0x118u, text_b, 1u);
-    func_08926514(game, self + 0x174u, text_b, 1u);
+    const Ptr<Object_08926488_1> text_b = arg_d == 2u ? 0x08CDDC18u : 0x08CDDC30u;
+    func_08926514(game, address_of(self->f118), text_b, 1u);
+    func_08926514(game, address_of(self->f174), text_b, 1u);
     for (u32 record = 0; record < 3u; ++record) {
-        const u32 first = self + 0x1E0u + 0x2Cu * record;
+        const Ptr<Object_08926398> first = address_of(self->f1E0[record]);
         call_virtual_v1(game, first, 8u, {first, 0x08CDDC00u, 1u});
-        const u32 second = self + 0x264u + 0x2Cu * record;
+        const Ptr<Object_08926398> second = address_of(self->f1E0[record + 3u]);
         call_virtual_v1(game, second, 8u, {second, 0x08CDDBE8u, 1u});
     }
-    const u32 block = self + 0x1D0u;
-    put(game, block, 0u);
-    put(game, block + 0xCu, 0u);
-    put(game, block + 4u, 0u);
-    put(game, block + 8u, 0u);
+    const Ptr<Object_089248A8_result> block = address_of(self->f1D0);
+    block->f0 = 0u;
+    block->fC = 0u;
+    block->f4 = 0u;
+    block->f8 = 0u;
 }
 
 } // namespace gt::game

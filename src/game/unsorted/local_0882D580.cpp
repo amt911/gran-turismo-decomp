@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
@@ -284,19 +285,19 @@ GT_FUNCTION(0x088476BCu, MRaceParameter_setPenaltyTime, Void, (Game &game, u32, 
     apply_two_member_values(game, argument_value, count, holder, 0x088D4FE4u);
 }
 
-GT_FUNCTION(0x088A5580u, func_088A5580, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x088A5580u, func_088A5580, Word, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450> source)) {
     return copy_record(game, destination, source);
 }
 
-GT_FUNCTION(0x088A5660u, func_088A5660, Void, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x088A5660u, func_088A5660, Void, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450> source)) {
     copy_record_void(game, destination, source);
 }
 
-GT_FUNCTION(0x088EAFA8u, func_088EAFA8, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x088EAFA8u, func_088EAFA8, Void, (Game &game, Ptr<Object_088EAA34> object, u32 a1)) {
     construct_slot_object(game, object, a1);
 }
 
-GT_FUNCTION(0x088EB088u, func_088EB088, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x088EB088u, func_088EB088, Void, (Game &game, Ptr<Object_088EB088> object, u32 a1)) {
     construct_slot_object(game, object, a1);
 }
 
@@ -316,7 +317,7 @@ GT_FUNCTION(0x08AA8D20u, adhoc_init_2A2D68_Unpack, Void, (Game &game, u32 out, u
     bind_member_pair(game, out, kind, holder, 0x08AA8168u);
 }
 
-GT_FUNCTION(0x08BBF554u, func_08BBF554, Void, (Game &game, u32 first, u32 count, u32 source)) {
+GT_FUNCTION(0x08BBF554u, func_08BBF554, Void, (Game &game, Ptr<Object_088B0AA0> first, u32 count, Ptr<Object_08BBF554_2> source)) {
     construct_vector_array(game, first, count, source);
 }
 

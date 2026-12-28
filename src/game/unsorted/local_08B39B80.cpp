@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B3.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
@@ -45,24 +46,27 @@ void empty_handle(Runtime &rt, u32 object) {
 
 // 0x08B39B80 (a0 = result object, a1 = parser state, a2 = pointer to a status word): builds a handle for the status in *a2 (6, 7, 8 or 4 choose how),
 // updates *a2 and returns the result object holding the handle. v0 = a0.
-GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, u32 result, u32 state, u32 status)) {
+GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> state, Ptr<Object_08B396D4_2> status)) {
     constexpr u32 kEmptyHandle = 0x08CDA908u;
     constexpr u32 kHandleOwner = 0x08CDA8F8u;
     Frame frame(game, 0xF0u);
     const u32 current = frame.at(0xA8u);  // the handle being built
     func_08B398CC(game, current, state, status);
     if (word(game, current + 4u) != 0u) {
-        const u32 code = word(game, status);
+        const u32 code = status->f0;
         if (code == 6u) {
-            const u32 piece = frame.at(0xA0u), empty = frame.at(0x98u);
+            const u32 piece = frame.at(0xA0u);
+            const u32 empty = frame.at(0x98u);
             empty_handle(game, empty);
             func_08C50DA8(game, piece, 3u, current, empty);
             assign_handle(game, current, piece);
             func_08C50CCC(game, piece);
             func_08C50CCC(game, empty);
-            put(game, status, func_08B39148(game, state));
+            status->f0 = func_08B39148(game, state);
         } else if (code == 7u) {
-            const u32 empty = frame.at(0x80u), outer = frame.at(0x88u), piece = frame.at(0x90u);
+            const u32 empty = frame.at(0x80u);
+            const u32 outer = frame.at(0x88u);
+            const u32 piece = frame.at(0x90u);
             empty_handle(game, empty);
             func_08C50DA8(game, outer, 3u, current, empty);
             func_08B395AC(game, piece, state, current, outer);
@@ -70,9 +74,12 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, u32 result, u32 state
             func_08C50CCC(game, piece);
             func_08C50CCC(game, outer);
             func_08C50CCC(game, empty);
-            put(game, status, func_08B39148(game, state));
+            status->f0 = func_08B39148(game, state);
         } else if (code == 8u) {
-            const u32 first = frame.at(0x60u), second = frame.at(0x68u), outer = frame.at(0x70u), piece = frame.at(0x78u);
+            const u32 first = frame.at(0x60u);
+            const u32 second = frame.at(0x68u);
+            const u32 outer = frame.at(0x70u);
+            const u32 piece = frame.at(0x78u);
             empty_handle(game, first);
             empty_handle(game, second);
             func_08C50DA8(game, outer, 5u, second, first);
@@ -82,15 +89,17 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, u32 result, u32 state
             func_08C50CCC(game, outer);
             func_08C50CCC(game, first);
             func_08C50CCC(game, second);
-            put(game, status, func_08B39148(game, state));
+            status->f0 = func_08B39148(game, state);
         } else if (code == 4u) {
-            const u32 first = frame.at(0), count = frame.at(4u), held = frame.at(0xB0u);
+            const u32 first = frame.at(0);
+            const u32 count = frame.at(4u);
+            const u32 held = frame.at(0xB0u);
             const u32 found = func_08B38B40(game, state, first, count);
-            put(game, status, found);
+            status->f0 = found;
             if (found != 5u) {
-                put(game, status, func_08B388D4(game, 0x08CB5620u));
-                put(game, result, kEmptyHandle);
-                put(game, result + 4u, 0u);
+                status->f0 = func_08B388D4(game, 0x08CB5620u);
+                result->f0 = kEmptyHandle;
+                result->f4 = 0u;
                 func_08C50CCC(game, current);
                 return;
             }
@@ -107,7 +116,10 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, u32 result, u32 state
             if (index < static_cast<s32>(word(game, count))) {
                 do {
                     if (word(game, held + 4u) == 0u) {
-                        const u32 empty_a = frame.at(0x38u), empty_b = frame.at(0x40u), five = frame.at(0x48u), two = frame.at(0x50u);
+                        const u32 empty_a = frame.at(0x38u);
+                        const u32 empty_b = frame.at(0x40u);
+                        const u32 five = frame.at(0x48u);
+                        const u32 two = frame.at(0x50u);
                         put(game, frame.at(0x44u), 0u);
                         put(game, empty_b, kEmptyHandle);
                         put(game, frame.at(0x3Cu), 0u);
@@ -120,7 +132,11 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, u32 result, u32 state
                         func_08C50CCC(game, empty_a);
                         func_08C50CCC(game, empty_b);
                     } else {
-                        const u32 empty_a = frame.at(0x10u), empty_b = frame.at(0x18u), five = frame.at(0x20u), two = frame.at(0x28u), one = frame.at(0x30u);
+                        const u32 empty_a = frame.at(0x10u);
+                        const u32 empty_b = frame.at(0x18u);
+                        const u32 five = frame.at(0x20u);
+                        const u32 two = frame.at(0x28u);
+                        const u32 one = frame.at(0x30u);
                         put(game, frame.at(0x1Cu), 0u);
                         put(game, empty_b, kEmptyHandle);
                         put(game, frame.at(0x14u), 0u);
@@ -148,10 +164,10 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, u32 result, u32 state
                         assign_handle(game, held, one);
                         func_08C50CCC(game, one);
                     } else if (held != current) {
-                        const u32 block = word(game, current + 4u);
+                        const Ptr<Object_08B39B80_block> block = word(game, current + 4u);
                         if (block != 0u) {
                             put(game, held + 4u, block);
-                            put(game, block + 4u, word(game, block + 4u) + 1u);
+                            block->f4 += 1u;
                         } else {
                             put(game, held + 4u, block);
                         }
@@ -160,17 +176,17 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, u32 result, u32 state
                 } while (step < static_cast<s32>(word(game, first)));
             }
             assign_handle(game, current, held);
-            put(game, status, func_08B39148(game, state));
+            status->f0 = func_08B39148(game, state);
             func_08C50CCC(game, held);
         }
     }
     // The common ending: the result object takes the block of `current`.
     {
-        const u32 block = word(game, current + 4u);
-        put(game, result, kHandleOwner);
-        put(game, result + 4u, block);
+        const Ptr<Object_08B395AC_held> block = word(game, current + 4u);
+        result->f0 = kHandleOwner;
+        result->f4 = block;
         own_retain_block(game, block);
-        put(game, result, kEmptyHandle);
+        result->f0 = kEmptyHandle;
     }
     func_08C50CCC(game, current);
 }

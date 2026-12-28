@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -53,13 +54,13 @@ u32 clone_nodes(Game &game, u32 owner, u32 node, u32 parent, u32 (*recurse)(Game
 } // namespace
 
 // Copies the node list at `node` (and its subtrees) under `parent`; returns the first copy.
-GT_FUNCTION(0x08C2605Cu, func_08C2605C, Word, (Game &game, u32 owner, u32 node, u32 parent)) {
-    return clone_nodes(game, owner, node, parent, func_08C2605C, func_08A76ABC);
+GT_FUNCTION(0x08C2605Cu, func_08C2605C, Word, (Game &game, Ptr<Object_089BA6E8_2> owner, u32 node, Ptr<Object_08B5F174> parent)) {
+    return clone_nodes(game, owner, node, parent, with_words<func_08C2605C>, with_words<func_08A76ABC>);
 }
 
 // Copies the node list at `node` (and its subtrees) under `parent`; returns the first copy.
-GT_FUNCTION(0x08C27F70u, func_08C27F70, Word, (Game &game, u32 owner, u32 node, u32 parent)) {
-    return clone_nodes(game, owner, node, parent, func_08C27F70, func_08A5D424);
+GT_FUNCTION(0x08C27F70u, func_08C27F70, Word, (Game &game, Ptr<Object_08C00860> owner, u32 node, Ptr<Object_08B5F174> parent)) {
+    return clone_nodes(game, owner, node, parent, with_words<func_08C27F70>, with_words<func_08A5D424>);
 }
 
 } // namespace gt::game

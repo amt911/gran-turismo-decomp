@@ -48,12 +48,12 @@ static void update_container(Game &game, u32 out, u32 source, u32 count, u32 ent
 
 // Leaves an entry: the shared container update ending in func_08861C2C.
 GT_FUNCTION(0x0882D9F8u, MOrganizer_leaveEntry, Void, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
-    update_container(game, out, source, count, entries, func_08861C2C);
+    update_container(game, out, source, count, entries, with_words<func_08861C2C>);
 }
 
 // Leaves a race: the shared container update ending in func_0885FF1C.
 GT_FUNCTION(0x0882E25Cu, MOrganizer_leaveRace, Void, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
-    update_container(game, out, source, count, entries, func_0885FF1C);
+    update_container(game, out, source, count, entries, with_words<func_0885FF1C>);
 }
 
 } // namespace gt::game

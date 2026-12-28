@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -212,39 +213,39 @@ void construct_range(Game &game, u32 self, u32 vec, u32 count, u32 prepare, u32 
 } // namespace
 
 // func_XXXXXXXX (holder apply): see holder_apply.
-GT_FUNCTION(0x08A224C8u, func_08A224C8, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A224C8u, func_08A224C8, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB8784u, 0x08AB8790u);
 }
 
-GT_FUNCTION(0x08A225B0u, func_08A225B0, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A225B0u, func_08A225B0, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB879Cu, 0x08AB87A8u);
 }
 
-GT_FUNCTION(0x08A22698u, func_08A22698, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A22698u, func_08A22698, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB8738u, 0x08AB8744u);
 }
 
-GT_FUNCTION(0x08A22780u, func_08A22780, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A22780u, func_08A22780, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB87D0u, 0x08AB87D8u);
 }
 
-GT_FUNCTION(0x08A22868u, func_08A22868, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A22868u, func_08A22868, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB87E0u, 0x08AB87ECu);
 }
 
-GT_FUNCTION(0x08A22950u, func_08A22950, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A22950u, func_08A22950, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB87F8u, 0x08AB8804u);
 }
 
-GT_FUNCTION(0x08A22A38u, func_08A22A38, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A22A38u, func_08A22A38, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB8810u, 0x08AB881Cu);
 }
 
-GT_FUNCTION(0x08A22B20u, func_08A22B20, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A22B20u, func_08A22B20, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB8828u, 0x08AB8834u);
 }
 
-GT_FUNCTION(0x08A22C08u, func_08A22C08, Word, (Game &game, u32 out, u32 a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A22C08u, func_08A22C08, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08A224C8_3> items)) {
     return holder_apply(game, out, a1, count, items, 0x08AB8840u, 0x08AB884Cu);
 }
 
@@ -262,15 +263,15 @@ GT_FUNCTION(0x08BA1704u, func_08BA1704, Void, (Game &game)) {
 }
 
 // func_XXXXXXXX (for each element, call a member function pointer): see for_each_ptmf.
-GT_FUNCTION(0x08BB8784u, func_08BB8784, DoubleWord, (Game &game, u32 first, u32 last, u32 pointer)) {
+GT_FUNCTION(0x08BB8784u, func_08BB8784, DoubleWord, (Game &game, Ptr<Object_088F1268> first, u32 last, u32 pointer)) {
     return for_each_ptmf(game, first, last, pointer, 84u);
 }
 
-GT_FUNCTION(0x08BB8838u, func_08BB8838, DoubleWord, (Game &game, u32 first, u32 last, u32 pointer)) {
+GT_FUNCTION(0x08BB8838u, func_08BB8838, DoubleWord, (Game &game, Ptr<Object_088F0EF4> first, u32 last, u32 pointer)) {
     return for_each_ptmf(game, first, last, pointer, 8u);
 }
 
-GT_FUNCTION(0x08BB8D60u, func_08BB8D60, Void, (Game &game, u32 first, u32 last, u32 pointer)) {
+GT_FUNCTION(0x08BB8D60u, func_08BB8D60, Void, (Game &game, u32 first, u32 last, Ptr<Object_08BB8D60_2> pointer)) {
     for_each_ptmf_void(game, first, last, pointer, 8u);
 }
 
@@ -290,36 +291,36 @@ GT_FUNCTION(0x08BD368Cu, func_08BD368C, Void, (Game &game, u32 source, u32 dest,
     counted_assign(game, source, dest, value);
 }
 
-GT_FUNCTION(0x08BD6600u, func_08BD6600, Void, (Game &game, u32 source, u32 dest, u32 value)) {
+GT_FUNCTION(0x08BD6600u, func_08BD6600, Void, (Game &game, u32 source, u32 dest, Ptr<Object_08BD0B30> value)) {
     counted_assign(game, source, dest, value);
 }
 
-GT_FUNCTION(0x08BE0828u, func_08BE0828, Void, (Game &game, u32 source, u32 dest, u32 value)) {
+GT_FUNCTION(0x08BE0828u, func_08BE0828, Void, (Game &game, u32 source, u32 dest, Ptr<Object_08BE0828_2> value)) {
     counted_assign(game, source, dest, value);
 }
 
 // func_XXXXXXXX (tree lower bound): see tree_lower_bound.
-GT_FUNCTION(0x08BF6164u, func_08BF6164, Word, (Game &game, u32 tree, u32 key_slot)) {
+GT_FUNCTION(0x08BF6164u, func_08BF6164, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08BF6308u, func_08BF6308, Word, (Game &game, u32 tree, u32 key_slot)) {
+GT_FUNCTION(0x08BF6308u, func_08BF6308, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C00D14u, func_08C00D14, Word, (Game &game, u32 tree, u32 key_slot)) {
+GT_FUNCTION(0x08C00D14u, func_08C00D14, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C2FB58u, func_08C2FB58, Word, (Game &game, u32 tree, u32 key_slot)) {
+GT_FUNCTION(0x08C2FB58u, func_08C2FB58, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C31D6Cu, func_08C31D6C, Word, (Game &game, u32 tree, u32 key_slot)) {
+GT_FUNCTION(0x08C31D6Cu, func_08C31D6C, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C31F14u, func_08C31F14, Word, (Game &game, u32 tree, u32 key_slot)) {
+GT_FUNCTION(0x08C31F14u, func_08C31F14, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08808608> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
@@ -327,12 +328,12 @@ GT_FUNCTION(0x08C3FF20u, func_08C3FF20, DoubleWord, (Game &game, u32 first, u32 
     return for_each_ptmf(game, first, last, pointer, 32u);
 }
 
-GT_FUNCTION(0x08C3FFD4u, func_08C3FFD4, DoubleWord, (Game &game, u32 first, u32 last, u32 pointer)) {
+GT_FUNCTION(0x08C3FFD4u, func_08C3FFD4, DoubleWord, (Game &game, Ptr<Object_08AF7148_1> first, u32 last, u32 pointer)) {
     return for_each_ptmf(game, first, last, pointer, 12u);
 }
 
 // func_XXXXXXXX (construct each element): see construct_range.
-GT_FUNCTION(0x08C406A4u, func_08C406A4, Void, (Game &game, u32 self, u32 vec, u32 count)) {
+GT_FUNCTION(0x08C406A4u, func_08C406A4, Void, (Game &game, Ptr<Object_08AF7460_1> self, u32 vec, u32 count)) {
     construct_range(game, self, vec, count, 0x08C405D4u, 0x08AF76E8u);
 }
 

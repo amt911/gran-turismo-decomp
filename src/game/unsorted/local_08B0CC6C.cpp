@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
 
@@ -29,11 +30,11 @@ u32 build_object(Game &game, u32 self, u32 source, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x08B0CC6Cu, func_08B0CC6C, Word, (Game &game, u32 self, u32 source, u32 a2)) {
+GT_FUNCTION(0x08B0CC6Cu, func_08B0CC6C, Word, (Game &game, Ptr<Object_08B0C23C> self, u32 source, u32 a2)) {
     return build_object(game, self, source, a2);
 }
 
-GT_FUNCTION(0x08B0CCECu, func_08B0CCEC, Word, (Game &game, u32 self, u32 source, u32 a2)) {
+GT_FUNCTION(0x08B0CCECu, func_08B0CCEC, Word, (Game &game, Ptr<Object_08B0C23C> self, u32 source, u32 a2)) {
     return build_object(game, self, source, a2);
 }
 

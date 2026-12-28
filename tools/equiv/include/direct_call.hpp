@@ -135,6 +135,20 @@ void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, 
     Reader<Parameters...>::run(function, game, registers);
 }
 
+// A function with plain addresses where it takes pointers to objects (host/direct_call.hpp).
+template <typename T>
+struct InRegister { using type = T; };
+template <typename T>
+struct InRegister<Ptr<T>> { using type = std::uint32_t; };
+template <auto Function>
+struct WithWords;
+template <typename Returned, typename... Parameters, Returned (*Function)(Game &, Parameters...)>
+struct WithWords<Function> {
+    static Returned call(Game &game, typename InRegister<Parameters>::type... arguments) { return Function(game, arguments...); }
+};
+template <auto Function>
+inline constexpr auto with_words = &WithWords<Function>::call;
+
 }  // namespace gt
 
 #define GT_DECLARE(address, name, kind, parameters, arguments)                     \

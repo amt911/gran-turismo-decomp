@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
@@ -49,14 +50,14 @@ u32 append_fill(Game &game, u32 self, u32 count, u32 fill, u32 length_error, voi
 GT_FUNCTION(0x08B86598u, func_08B86598, Word, (Game &game, u32 self, u32 count, u32 fill)) {
     Frame frame(game, 0x20u);
     const u32 byte = static_cast<u32>(static_cast<s8>(fill));
-    return append_fill(game, self, count, byte, 0x08C97C00u, func_08B864EC, 0x08CB7430u);
+    return append_fill(game, self, count, byte, 0x08C97C00u, with_words<func_08B864EC>, 0x08CB7430u);
 }
 
 // Appends `count` copies of the byte `fill` to the string `self`.
-GT_FUNCTION(0x08B99D6Cu, func_08B99D6C, Void, (Game &game, u32 self, u32 count, u32 fill)) {
+GT_FUNCTION(0x08B99D6Cu, func_08B99D6C, Void, (Game &game, Ptr<u32> self, u32 count, u32 fill)) {
     Frame frame(game, 0x20u);
     const u32 byte = static_cast<u32>(static_cast<s8>(fill));
-    append_fill(game, self, count, byte, 0x08C9FFB4u, func_08B951FC, 0x08CBF760u);
+    append_fill(game, self, count, byte, 0x08C9FFB4u, with_words<func_08B951FC>, 0x08CBF760u);
 }
 
 } // namespace gt::game

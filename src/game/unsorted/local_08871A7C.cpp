@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/0892.hpp"
+#include "gt/types/08B2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0890.hpp"
@@ -72,45 +77,45 @@ void copy_record(Runtime &rt, u32 to, u32 from) {
 // the scene object func_0886F8D4 of func_0886A9A0(self+4, 5) exists and state 4 is off, it reads the object's lens
 // values (slots 0xB4 / 0xB8 / 0xBC) into the target (func_0887CA78 .. func_0887C914, six of them by 0x08C8918C).
 // Then the target gets the distance (+4 + +0x1C, three lanes), and the angles +0x28 + +0x40 and +0x4C + +0x64.
-GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, u32 self, u32 clock)) {
+GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> self, u32 clock)) {
     Frame frame(game, 0x50u);
     const u32 scratch = frame.at(0u);
-    const u32 rig_slot = self + 0xCu;
-    const u32 owner = func_0886AFA8(game, word(game, self + 8u));
+    const Ptr<Object_08871A7C_rig_slot> rig_slot = address_of(self->fC);
+    const u32 owner = func_0886AFA8(game, self->f8);
     const u32 target = owner + 4u;
-    const u32 camera = func_0886B060(game, word(game, self + 8u), 0u);
-    if (func_0886B444(game, word(game, self + 8u), 4u) != 0u) tween_restart(game, word(game, rig_slot) + 4u, 0u);
-    u32 first = word(game, rig_slot) + 4u;
-    if (!(float_at(game, first + 0x1Cu) < float_at(game, first + 0x14u)) &&
-        float_at(game, first + 0x18u) == float_at(game, 0x08D75378u)) {
+    const u32 camera = func_0886B060(game, self->f8, 0u);
+    if (func_0886B444(game, self->f8, 4u) != 0u) tween_restart(game, rig_slot->f0 + 4u, 0u);
+    Ptr<Object_08871A7C_first> first = address_of(rig_slot->f0->f4);
+    if (!(first->f1C < first->f14) &&
+        first->f18 == float_at(game, 0x08D75378u)) {
         func_0890AF20(game, camera, scratch);
-        put(game, word(game, rig_slot) + 4u, word(game, scratch));
+        put(game, rig_slot->f0 + 4u, word(game, scratch));
     }
-    u32 rig = word(game, rig_slot);
-    if (((word(game, rig + 0x48u) >> 1) & 1u) == 0u) {
+    Ptr<Object_08871A7C_rig> rig = rig_slot->f0;
+    if (((rig->f48 >> 1) & 1u) == 0u) {
         const float answer = func_0887C9D0(game);
         const float value = answer;
         tween_restart(game, rig + 0x28u, std::bit_cast<u32>(value));
-        rig = word(game, rig_slot);
+        rig = rig_slot->f0;
     }
-    if (((word(game, rig + 0x6Cu) >> 1) & 1u) == 0u) {
+    if (((rig->f6C >> 1) & 1u) == 0u) {
         const float answer_2 = func_0887C9E0(game);
         tween_restart(game, rig + 0x4Cu, std::bit_cast<u32>(answer_2));
     }
     const float answer_3 = call_virtual(game, clock, 0x1Cu, {clock}).f0;
     const float tick = answer_3;
-    const float answer_4 = func_0886B0F8(game, word(game, self + 8u));
+    const float answer_4 = func_0886B0F8(game, self->f8);
     const float rate = answer_4;
-    rig = word(game, rig_slot);
+    rig = rig_slot->f0;
     const float step = hot::psp_mul(hot::psp_mul(tick, rate), 60.0f);
     for (const u32 offset : {4u, 0x28u, 0x4Cu}) tween_step(game, rig + offset, step);
-    u32 scene = func_0886A9A0(game, word(game, self + 4u), 5u);
+    u32 scene = func_0886A9A0(game, self->f4, 5u);
     if (scene != 0u) {
         func_0886F8CC(game);
         func_0886F8E4(game);
         scene = func_0886F8D4(game);
     }
-    if (scene != 0u && func_0886B444(game, word(game, self + 8u), 4u) == 0u) {
+    if (scene != 0u && func_0886B444(game, self->f8, 4u) == 0u) {
         put(game, frame.at(0xCu), 0u);
         call_virtual(game, scene, 0xB4u, {scene, scratch});
         func_0887CA78(game, target, scratch);
@@ -126,19 +131,19 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, u32 self, u32 clock))
         }
         const float answer_5 = call_slot(game, scene, 0xBCu, {scene}).f0;
         const float lens = answer_5;
-        if (0.0f <= lens) put_float(game, word(game, rig_slot) + 4u, lens);
+        if (0.0f <= lens) put_float(game, rig_slot->f0 + 4u, lens);
     }
-    rig = word(game, rig_slot);
-    const float distance = float_at(game, rig + 4u) + float_at(game, rig + 0x1Cu);
+    rig = rig_slot->f0;
+    const float distance = float_at(game, rig + 4u) + rig->f4.f18;
     put_float(game, scratch, distance);
     put_float(game, scratch + 8u, distance);
     put_float(game, scratch + 4u, distance);
     func_0890AEF8(game);
     func_0887C9F8(game);
-    rig = word(game, rig_slot);
+    rig = rig_slot->f0;
       // the float-only setters keep v0 = the rig the original loads before each
     func_0887C998(game);
-    rig = word(game, rig_slot);
+    rig = rig_slot->f0;
     func_0887C9C8(game);
 }
 
@@ -150,21 +155,21 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, u32 self, u32 clock))
 // row clears them (byte self+0x1D0). Unless the view object (func_089260EC(self+0xC))->slot 8 accepts 2 or 4, the
 // matrix gets offset / pitch / yaw / roll through the filters at +0x148 / +0x1A0 / +0x174 (mode self+8 == 1), or
 // pitch / yaw through the filters at +0x40 / +0x98.
-GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, u32 self, u32 matrix)) {
+GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> self, Ptr<Object_0886CBE8_1> matrix)) {
     Frame frame(game, 0x150u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const auto copy = [&](u32 to, u32 from) {
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
     };
     constexpr u32 kScale = 0x08CDDD68u;
-    const u32 owner = word(game, word(game, self + 0xCu) + 0x244u);
+    const Ptr<Object_08920064_result> owner = self->fC->f244;
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
-    func_08B4A8D4(game, at(0x3Cu), at(0x3Cu), self + 0x10u);
+    func_08B4A8D4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));
     copy(at(0x4Cu), at(0x3Cu));
     func_08B4A6D4(game, at(0x4Cu), float_at(game, kScale));
     copy(at(0x1Cu), at(0x4Cu));
     copy(at(0x5Cu), at(0x4Cu));
-    func_08B4A8D4(game, at(0x1Cu), at(0x1Cu), self + 0x20u);
+    func_08B4A8D4(game, at(0x1Cu), at(0x1Cu), address_of(self->f20));
     copy(at(0x2Cu), at(0x1Cu));
     func_08B4A6D4(game, at(0x2Cu), float_at(game, kScale));
     copy(at(0xCu), at(0x2Cu));
@@ -172,38 +177,38 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, u32 self, u32 matrix)
     for (u32 i = 0u; i < 4u; ++i) third[i] = word(game, at(0x2Cu + i * 4u));
     func_08B4A8D4(game, at(0xCu), at(0xCu), self + 0x30u);
     copy(at(0x6Cu), at(0xCu));
-    const u32 countdown = word(game, self + 0x1CCu);
+    const u32 countdown = self->f1CC;
     if (signed_of(countdown) > 0) {
-        put(game, self + 0x1CCu, countdown - 1u);
+        self->f1CC = countdown - 1u;
         for (u32 i = 0u; i < 16u; i += 4u) put(game, at(0x6Cu + i), 0u);
     }
     copy(self + 0x10u, call_virtual(game, owner, 0x38u, {owner}).v0);
     copy(self + 0x20u, at(0x5Cu));
-    for (u32 i = 0u; i < 4u; ++i) put(game, self + 0x30u + i * 4u, third[i]);
+    for (u32 i = 0u; i < 4u; ++i) self->f30[i] = third[i];
     const u32 turn = at(0x90u);
     func_08B4E648(game, turn);
-    func_08B4F47C(game, turn, float_at(game, matrix + 0x58u));
-    func_08B4F2E4(game, turn, -float_at(game, matrix + 0x50u));
-    func_08B4F3B0(game, turn, -float_at(game, matrix + 0x54u));
-    const u32 lanes = at(0x7Cu);
+    func_08B4F47C(game, turn, matrix->f58);
+    func_08B4F2E4(game, turn, -matrix->f50);
+    func_08B4F3B0(game, turn, -matrix->f54);
+    const Ptr<float> lanes = at(0x7Cu);
     func_08B4A774(game, lanes, turn, at(0x6Cu));
     const float low = -float_at(game, 0x08C8A638u);
     bool flagged = false;
     for (u32 i = 0u; i < 3u; ++i) {
         put(game, at(i * 4u), 0u);
-        float x = float_at(game, lanes + i * 4u);
+        float x = lanes[i];
         if (!(200.0f < std::fabs(x))) continue;
         flagged = true;
         if (x < low) {
             x = low;
-            put_float(game, lanes + i * 4u, low);
+            lanes[i] = low;
         }
         if (500.0f < x) {
             x = 500.0f;
-            put_float(game, lanes + i * 4u, 500.0f);
+            lanes[i] = 500.0f;
         }
         const float ratio = x / 500.0f;
-        put_float(game, lanes + i * 4u, ratio);
+        lanes[i] = ratio;
         put_float(game, at(i * 4u), ratio);
     }
     const float answer = func_08B4A744(game, at(0x5Cu));
@@ -215,17 +220,17 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, u32 self, u32 matrix)
         put_float(game, at(4u), hot::psp_mul(fade, float_at(game, at(4u))));
     }
     if (!flagged) {
-        put8(game, self + 0x1D0u, 0u);
-    } else if (u8_at(game, self + 0x1D0u) != 1u) {
-        put8(game, self + 0x1D0u, 1u);
+        self->f1D0 = 0u;
+    } else if (self->f1D0 != 1u) {
+        self->f1D0 = 1u;
     } else {
         for (u32 i = 0u; i < 12u; i += 4u) put(game, at(i), 0u);
-        put8(game, self + 0x1D0u, 0u);
+        self->f1D0 = 0u;
     }
-    const u32 view = func_089260EC(game, word(game, self + 0xCu));
+    const u32 view = func_089260EC(game, pointer_cast<Object_089260EC>(self->fC));
     if (call_virtual(game, view, 8u, {view, 2u}).v0 != 0u) return;
     if (call_virtual(game, view, 8u, {view, 4u}).v0 != 0u) return;
-    if (word(game, self + 8u) != 1u) {
+    if (self->f8 != 1u) {
         const float lateral = float_at(game, at(8u));
         const float pitch_in = hot::psp_mul(lateral, std::bit_cast<float>(0xC0060A92u));
         float yaw_in = 0.0f;
@@ -263,22 +268,22 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, u32 self, u32 matrix)
 // the flags of func_08B20A78's record listed at 0x08CE0A34 (key, flag pairs to 0xFFFF; func_08B21410 / func_08B21758)
 // and set 0xA when 0x17 and 0x18 are on, 0xC when 8 and 0x1A-0x1C are on; kinds 9 (8 + 1) and 23-29 ((kind - 16) / 7 ==
 // 1) set 6 / 5 from flags 0x10 / 0x15 of func_08B3A480's record. Returns result.
-GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, u32 result, u32 source)) {
+GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, Ptr<Object_08B20D10> result, Ptr<Object_08B20DB0_1> source)) {
     Frame frame(game, 0x6C0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
-    u32 reader = word(game, source + 4u);
+    u32 reader = source->f4;
     if (reader == 0u) {
-        reader = func_08B20C48(game, word(game, source + 0xCu));
-        put(game, source + 4u, reader);
+        reader = func_08B20C48(game, source->fC);
+        source->f4 = reader;
     }
     call_virtual(game, reader, 8u, {at(0x2D0u), reader});
-    const u32 base = at(0xEEu);
+    const Ptr<Object_08B218A4> base = at(0xEEu);
     copy_record(game, base, at(0x2D0u));
-    func_08B22E94(game, at(0x3C0u), base, word(game, source + 8u));
+    func_08B22E94(game, at(0x3C0u), base, source->f8);
     copy_record(game, at(0u), at(0x3C0u));
     copy_record(game, result, at(0u));
     const u32 kind = u16_at(game, at(0xF0u));
-    const u32 flags = func_08B21C64(game, result);
+    const u32 flags = func_08B21C64(game, pointer_cast<Object_08B21C64>(result));
     const bool listed = (kind - 1u < 7u) ? kind - 1u != 0u : (kind - 16u < 0x38u && (kind - 16u) % 7u != 0u);
     const auto flag_set = [&](u32 make, u32 record_at) {
         call_address(game, make, {record_at, base});
@@ -288,9 +293,9 @@ GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, u32 result, u32 sourc
     const auto has = [&](u32 set, u32 flag) { return func_08B21410(game, set, flag) != 0u; };
     if (listed) {
         const u32 other = flag_set(0x08B20A78u, at(0x4B0u));
-        for (u32 entry = 0x08CE0A34u; u16_at(game, entry) != 0xFFFFu; entry += 4u) {
-            const u32 key = u16_at(game, entry);
-            func_08B21758(game, flags, key, func_08B21410(game, other, u16_at(game, entry + 2u)));
+        for (Ptr<Object_08B20DB0_entry> entry = 0x08CE0A34u; u32(entry->f0) != 0xFFFFu; ++entry) {
+            const u32 key = entry->f0;
+            func_08B21758(game, flags, key, func_08B21410(game, other, entry->f2));
         }
         if (has(other, 0x17u) && has(other, 0x18u)) func_08B21758(game, flags, 0xAu, 1u);
         if (has(other, 8u) && has(other, 0x1Au) && has(other, 0x1Bu) && has(other, 0x1Cu))

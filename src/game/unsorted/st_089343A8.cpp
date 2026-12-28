@@ -1,5 +1,7 @@
 // Structured rewrites of functions from 089343A8 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/game/typed.hpp"
@@ -36,7 +38,7 @@ GT_FUNCTION(0x0893B160u, func_0893B160, Void, (Game &game, Ptr<Car> self, s32 ke
     constexpr Ptr<Object_0893B160_curve> curve = 0x08CF2990u;
     Frame frame(game, 0x20u);
     const Ptr<CarRecord> inputs = self->record;
-    const Ptr<Wheel> entry = func_08955300(game, self, static_cast<u32>(key));
+    const Ptr<Object_0893B160_entry> entry = func_08955300(game, self, static_cast<u32>(key));
     if (entry->f10C == 0u) {
         bits(*out_value) = word(game, 0x08CF29D8u);
         *out_scale = 0.0f;

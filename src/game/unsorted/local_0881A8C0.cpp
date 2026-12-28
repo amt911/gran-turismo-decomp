@@ -1,5 +1,14 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0881.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/088B.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0898.hpp"
+#include "gt/types/0899.hpp"
+#include "gt/types/08AE.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088B.hpp"
@@ -52,44 +61,44 @@ void build_slot_table(Game &game, u32 self, u32 first, u32 slots, u32 count_word
 // The low nibble of byte (offset + 2) of the record 0x0881A840 returns for the arguments it passes on.
 GT_FUNCTION(0x0881A8C0u, func_0881A8C0, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 offset)) {
     Frame frame(game, 0x10u);
-    const u32 record = func_0881A840(game, first, second, third, fourth);
-    return u8_at(game, record + offset + 0x2u) & 0xFu;
+    const Ptr<Object_0881A8C0_record> record = func_0881A840(game, first, second, third, fourth);
+    return record->f2[offset] & 0xFu;
 }
 
 // With a child at this + 0x18, tail-calls 0x0893AD80(child) with the same output pointers; without one, writes zero
 // to the word and four floats given.
-GT_FUNCTION(0x088A3D88u, func_088A3D88, Float, (Game &game, u32 self, u32 out_word, u32 out_f1, u32 out_f2, u32 out_f3,
-                                                u32 out_f4)) {
-    const u32 child = word(game, self + 0x18u);
-    if (child != 0u) return func_0893AD80(game, child, out_word, out_f1, out_f2, out_f3, out_f4);
-    put(game, out_word, 0u);
-    put_float(game, out_f1, 0.0f);
-    put_float(game, out_f2, 0.0f);
-    put_float(game, out_f3, 0.0f);
-    put_float(game, out_f4, 0.0f);
+GT_FUNCTION(0x088A3D88u, func_088A3D88, Float, (Game &game, Ptr<Object_088A3D88> self, Ptr<float> out_word, Ptr<float> out_f1, Ptr<float> out_f2, Ptr<float> out_f3,
+                                                Ptr<float> out_f4)) {
+    const Ptr<Object_0893AD80> child = self->f18;
+    if (child != 0u) return func_0893AD80(game, child, out_word, pointer_cast<Object_0893AD80_2>(out_f1), pointer_cast<Object_0893AD80_3>(out_f2), out_f3, out_f4);
+    *out_word = 0.0f;
+    *out_f1 = 0.0f;
+    *out_f2 = 0.0f;
+    *out_f3 = 0.0f;
+    *out_f4 = 0.0f;
     return 0.0f;
 }
 
 // Runs 0x0896275C on *self and then tail-calls 0x0896275C on *self + 0x10.
-GT_FUNCTION(0x088AA698u, func_088AA698, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088AA698u, func_088AA698, Void, (Game &game, Ptr<Object_088AA698> self)) {
     Frame frame(game, 0x10u);
-    func_0896275C(game, word(game, self));
-    const u32 second = word(game, self) + 0x10u;
+    func_0896275C(game, pointer_cast<Object_088D8B20_1>(self->f0));
+    const u32 second = self->f0 + 0x10u;
     frame.close();
     func_0896275C(game, second);
 }
 
 // Sets up a list head in self (a null pair at +0/+4, empty links at +0xC..+0x1C, the loop head at +0x14) and
 // tail-calls 0x08B28D34 on self + 0x20.
-GT_FUNCTION(0x088B07B8u, func_088B07B8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x088B07B8u, func_088B07B8, Void, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
-    func_08B28D34(game, self + 0x20u);
+    func_08B28D34(game, address_of(self->f20));
 }
 
 // Same list-head setup as 0x088B07B8 and the same tail call on self + 0x20.
-GT_FUNCTION(0x088B07E8u, func_088B07E8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088B07E8u, func_088B07E8, Word, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
-    return func_08B28D34(game, self + 0x20u);
+    return func_08B28D34(game, address_of(self->f20));
 }
 
 // Bounds-checks index against the signed +8 count and index >= 0, then returns the low word of the accumulator
@@ -115,53 +124,53 @@ GT_FUNCTION(0x0895EDD8u, func_0895EDD8, Void, (Game &game, Ptr<float> out_ratio,
 }
 
 // func_08961058 with other constants:
-GT_FUNCTION(0x08961024u, func_08961024, Void, (Game &game, u32 self, u32 first, u32 slots, u32 count_word)) {
+GT_FUNCTION(0x08961024u, func_08961024, Void, (Game &game, Ptr<Object_08961024> self, u32 first, Ptr<u32> slots, u32 count_word)) {
     build_slot_table(game, self, first, slots, count_word);
 }
 
 // func_08961058(this, first, slots, count): a table of `count` slots pointing at 48-byte records.
-GT_FUNCTION(0x08961058u, func_08961058, Void, (Game &game, u32 self, u32 first, u32 slots, u32 count_word)) {
+GT_FUNCTION(0x08961058u, func_08961058, Void, (Game &game, Ptr<Object_08961024> self, u32 first, Ptr<u32> slots, u32 count_word)) {
     build_slot_table(game, self, first, slots, count_word);
 }
 
 // Walks the circular list from the header's first word (a node equal to the header ends it) comparing wanted with
 // each node's word +8; a match is tail-called in 0x08BDFFD0 with the node as its second argument.
-GT_FUNCTION(0x08961374u, func_08961374, Void, (Game &game, u32 header, u32 wanted)) {
-    u32 node = word(game, header);
+GT_FUNCTION(0x08961374u, func_08961374, Void, (Game &game, Ptr<Object_08961374> header, u32 wanted)) {
+    Ptr<Object_08BDFFD0_1> node = header->f0;
     while (node != header) {
-        const u32 value = word(game, node + 8u);
+        const u32 value = node->f8;
         if (wanted == value) {
             func_08BDFFD0(game, header, node);
             return;
         }
-        node = word(game, node);
+        node = node->f0;
     }
 }
 
 // Tail-calls 0x08995064 on the object with floats built from its integer and float fields at +0x4A8, +0x4B8 and +0x4AC.
-GT_FUNCTION(0x0898D9C0u, func_0898D9C0, Void, (Game &game, u32 self)) {
-    const float first = static_cast<float>(s32_at(game, self + 0x4A8u));
-    const float third = float_at(game, self + 0x4B8u);
-    const float second = static_cast<float>(s32_at(game, self + 0x4ACu));
+GT_FUNCTION(0x0898D9C0u, func_0898D9C0, Void, (Game &game, Ptr<Object_0898D9C0> self)) {
+    const float first = static_cast<float>(self->f4A8);
+    const float third = self->f4B8;
+    const float second = static_cast<float>(self->f4AC);
     func_08995064(game, self, first - third - second, second, first, 0.0f);
 }
 
 // Bounds-checks index against the signed +0x154 field and low against the +0x158 field, then returns the low
 // word of the accumulator (hi:lo) + index * word(object+0x158) with lo seeded from low; -1 when either fails.
-GT_FUNCTION(0x089E4DE0u, func_089E4DE0, Word, (Game &game, u32 object, u32 index_word, u32 low)) {
+GT_FUNCTION(0x089E4DE0u, func_089E4DE0, Word, (Game &game, Ptr<Object_0899AFCC> object, u32 index_word, u32 low)) {
     const s32 index = static_cast<s32>(index_word);
-    if (index < static_cast<s32>(word(game, object + 0x154u))) {
-        const u32 stride = word(game, object + 0x158u);
+    if (index < static_cast<s32>(object->f154)) {
+        const u32 stride = object->f158;
         if (static_cast<s32>(low) < static_cast<s32>(stride)) return low + static_cast<u32>(index) * stride;
     }
     return 0xFFFFFFFFu;
 }
 
 // Returns the object address plus 0x20A0 plus (word at +0x2094 + addend) / (word at +0x2098), the unsigned remainder.
-GT_FUNCTION(0x08AECFE4u, func_08AECFE4, Word, (Game &game, u32 object, u32 addend)) {
-    const u32 divisor = word(game, object + 0x2098u);
+GT_FUNCTION(0x08AECFE4u, func_08AECFE4, Word, (Game &game, Ptr<Object_08AECF9C> object, u32 addend)) {
+    const u32 divisor = object->f2098;
     if (divisor == 0u) return 0u;
-    const u32 offset = word(game, object + 0x2094u) + addend;
+    const u32 offset = object->f2094 + addend;
     return object + static_cast<u32>(remainder(signed_of(offset), signed_of(divisor))) + 0x20A0u;
 }
 

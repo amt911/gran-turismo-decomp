@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -236,29 +237,29 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
 
 // A strftime: writes `format` for the broken-down `time` into `buffer` of `size` bytes. Returns the length written (the terminator
 // is stored at that index), or 0 when the buffer fills (nothing terminated). Unknown specifiers are skipped.
-GT_FUNCTION(0x08B7BC8Cu, func_08B7BC8C, Word, (Game &game, u32 buffer, u32 size, u32 format, u32 time)) {
+GT_FUNCTION(0x08B7BC8Cu, func_08B7BC8C, Word, (Game &game, Ptr<u8> buffer, u32 size, Ptr<s8> format, Ptr<Object_08B61010_4> time)) {
     Frame frame(game, 0x20u);
     u32 length = 0u;
-    u32 cursor = format;
+    Ptr<s8> cursor = format;
     for (;;) {
-        const s32 character = s8_at(game, cursor);
+        const s32 character = *cursor;
         if (character == 0) break;
         if (character != 0x25) {
             if (!(length < size - 1u)) return 0u;
-            put8(game, buffer + length, static_cast<u32>(character));
+            buffer[length] = static_cast<u32>(character);
             ++cursor;
             ++length;
             continue;
         }
-        const u32 specifier = static_cast<u32>(s8_at(game, cursor + 1u));
+        const u32 specifier = static_cast<u32>(cursor[1u]);
         if (specifier - 0x25u < 0x55u) {
             const u32 handler = word(game, 0x08C96F38u + ((specifier - 0x25u) << 2));
             if (!convert_specifier(game, buffer, size, time, specifier, handler, length)) return 0u;
         }
-        if (s8_at(game, cursor + 1u) == 0) break;
+        if (cursor[1u] == 0) break;
         cursor += 2u;
     }
-    put8(game, buffer + length, 0u);
+    buffer[length] = 0u;
     return length;
 }
 

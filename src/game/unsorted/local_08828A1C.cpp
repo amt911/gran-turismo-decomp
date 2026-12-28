@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0882.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088D.hpp"
@@ -20,9 +25,9 @@ GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 t
     Frame frame(game, 0x30u);
     const u32 temporary = frame.at(4u);
     func_088248E4(game, temporary, source);
-    const u32 value = word(game, temporary);
+    const Ptr<Object_08828A1C_value> value = word(game, temporary);
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 handle = word(game, value + 0x14u);
+    const Ptr<Object_0885D248> handle = value->f14;
     const u32 destroyed = gt_core_holder_destroy(game, temporary);
     if (static_cast<s32>(guard) > 0) return destroyed;
     const u32 exists = RaceOperator_exist_spectator(game, handle);
@@ -34,21 +39,21 @@ GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 t
 
 // Runs a request: while 0x088DC8C0 knows its id in the object, calls the handler at request+0x24 outside the lock and clears the
 // request. If the id is then gone, records the answer of 0x088D9C24 in the holder, else finishes through 0x088E7F1C / 0x088E8688.
-GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, u32 request)) {
+GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, Ptr<Object_088DCFD0> request)) {
     Frame frame(game, 0x20u);
-    const u32 object = word(game, request + 0x28u);
-    const u32 id = word(game, request + 0x20u);
-    const u32 holder = word(game, request + 0x1Cu);
-    const u32 lock = object + 0xC8u;
+    const Ptr<Object_08865F04_2> object = request->f28;
+    const u32 id = request->f20;
+    const Ptr<Object_088E7E94> holder = request->f1C;
+    const Ptr<Object_08ACD7F4_1> lock = address_of(object->fC8);
     gt_libc_page_heap_heap_lock(game, lock);
     if (func_088DC8C0(game, object, id) != 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
-        call_pointer(game, word(game, request + 0x24u), {id, request});
+        call_pointer(game, request->f24, {id, request});
         gt_libc_page_heap_heap_lock(game, lock);
-        put(game, request + 0x20u, 0xFFFFFFFFu);
-        put(game, request + 0x30u, 0xFFFFFFFFu);
-        put(game, request + 0x34u, 0xFFFFFFFFu);
-        put8(game, request + 0x2Cu, 0u);
+        request->f20 = 0xFFFFFFFFu;
+        request->f30 = 0xFFFFFFFFu;
+        request->f34 = 0xFFFFFFFFu;
+        request->f2C = 0u;
         // Called by address: the a1 that the lookup leaves is passed on to 0x088D9C24.
         const GuestResult lookup = call_address(game, 0x088DC8C0u, {object, id});
         if (lookup.v0 != 0u) {
@@ -57,11 +62,11 @@ GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, u32 request)) {
             frame.close();
             return func_088E8688(game, holder);
         }
-        put(game, holder + 0x2C8u, 3u);
-        const u64 answer = func_088D9C24(game, object, lookup.a1, word(game, object + 0x90u), word(game, object + 0x94u));
-        put(game, holder + 0x2D0u, static_cast<u32>(answer));
-        put(game, holder + 0x2D4u, static_cast<u32>(answer >> 32));
-        put8(game, holder + 0x2B4u, 0u);
+        holder->f2C8 = 3u;
+        const u64 answer = func_088D9C24(game, object, lookup.a1, object->f90, object->f94);
+        holder->f2D0 = static_cast<u32>(answer);
+        holder->f2D4 = static_cast<u32>(answer >> 32);
+        holder->f2B4 = 0u;
     }
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
@@ -69,17 +74,17 @@ GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, u32 request)) {
 
 // For each word of the array [begin, end), runs the pointer to member function {pair[0], pair[1]} on element + (adjust >> 1); bit 0 of the
 // adjust makes it virtual (pair[0] is then an offset into the vtable). Returns the two words of the pointer to member.
-GT_FUNCTION(0x08BB0C98u, func_08BB0C98, DoubleWord, (Game &game, u32 begin, u32 end, u32 member)) {
+GT_FUNCTION(0x08BB0C98u, func_08BB0C98, DoubleWord, (Game &game, Ptr<u32> begin, Ptr<Object_08BB0C98_1> end, Ptr<Object_08BB0C98_2> member)) {
     Frame frame(game, 0x40u);
-    const u32 function_word = word(game, member);
-    const u32 adjust = word(game, member + 4u);
+    const u32 function_word = member->f0;
+    const u32 adjust = member->f4;
     if (begin != end) {
-        u32 cursor = begin;
+        Ptr<u32> cursor = begin;
         do {
-            const u32 element = word(game, cursor);
-            cursor += 4u;
-            const u32 receiver = element + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-            const u32 function = (adjust & 1u) != 0u ? word(game, word(game, receiver) + function_word) : function_word;
+            const u32 element = *cursor;
+            ++cursor;
+            const Ptr<Object_08BB0C98_receiver> receiver = element + static_cast<u32>(static_cast<s32>(adjust) >> 1);
+            const u32 function = (adjust & 1u) != 0u ? word(game, receiver->f0 + function_word) : function_word;
             high_word_before(game, element);
             call_pointer(game, function, {receiver});
         } while (end != cursor);

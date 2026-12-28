@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08C6.hpp"
@@ -52,7 +53,7 @@ GT_FUNCTION(0x08989764u, MTextFace_Reflect, Word, (Game &game, u32, u32 a1, u32 
     return construct_through_holder(game, a1, first, second, 0x089896CCu, 0x08CA39F0u, 0x08983A18u, 0xF0u, false);
 }
 
-GT_FUNCTION(0x08C6843Cu, func_08C6843C, DoubleWord, (Game &game, u32 self, u32 record, u32 third, u32 a3, u32 a4, u32 sixth)) {
+GT_FUNCTION(0x08C6843Cu, func_08C6843C, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C6843C_1> record, u32 third, u32 a3, u32 a4, u32 sixth)) {
     return struct_copy_call(game, self, record, third, a3, a4, sixth, 0x08C67F3Cu, 0u);
 }
 

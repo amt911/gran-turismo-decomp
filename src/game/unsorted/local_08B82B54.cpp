@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
@@ -24,32 +25,32 @@ GT_FUNCTION(0x08B82B54u, func_08B82B54, Word, (Game &game, u32 index, u32 x, u32
     if (index >= 8u) { return (0x8044u << 16) | 5u;  }
     if (x >= 0x80u) { return (0x8044u << 16) | 0xAu;  }
     if (y >= 0x80u) { return (0x8044u << 16) | 0xAu;  }
-    const u32 cell = 0x08D73CD4u + (index << 6);
-    if (word(game, cell) == 0u && (word(game, cell + 0x18u) & 0x400u) == 0u) {
+    const Ptr<Object_08B82B54_cell> cell = 0x08D73CD4u + (index << 6);
+    if (cell->f0 == 0u && (cell->f18 & 0x400u) == 0u) {
         return (0x8044u << 16) | 6u;
     }
-    if (word(game, cell + 0x1Cu) != 0u) {
-        const u32 twin = 0x08D73ED4u + (index << 6);
-        put(game, twin + 0x1Cu, 1u);
-        put(game, twin + 0x2Cu, 0u);
-        put(game, twin + 0x20u, 0u);
-        put16(game, twin + 0x30u, 0u);
-        put16(game, twin + 0x32u, 0u);
-        put(game, cell + 0x18u, word(game, cell + 0x18u) | 0x00110000u);
-        put(game, twin + 0x8u, static_cast<u32>(scaled_coord(x)));
-        put(game, twin + 0xCu, static_cast<u32>(scaled_coord(y)));
-        put(game, twin + 0x28u, 0u);
+    if (cell->f1C != 0u) {
+        const Ptr<Object_08B82B54_twin> twin = 0x08D73ED4u + (index << 6);
+        twin->f1C = 1u;
+        twin->f2C = 0u;
+        twin->f20 = 0u;
+        twin->f30 = 0u;
+        twin->f32 = 0u;
+        cell->f18 |= 0x00110000u;
+        twin->f8 = static_cast<u32>(scaled_coord(x));
+        twin->fC = static_cast<u32>(scaled_coord(y));
+        twin->f28 = 0u;
         return 0u;
     }
     const u32 owner = word(game, 0x08D740E8u);
-    put16(game, cell + 0x30u, 0u);
-    put(game, cell + 0x1Cu, 1u);
-    put(game, cell + 0x2Cu, 0u);
-    put(game, cell + 0x20u, 0u);
-    put16(game, cell + 0x32u, 0u);
-    put(game, cell + 0x8u, static_cast<u32>(scaled_coord(x)));
-    put(game, cell + 0xCu, static_cast<u32>(scaled_coord(y)));
-    put(game, cell + 0x28u, 0u);
+    cell->f30 = 0u;
+    cell->f1C = 1u;
+    cell->f2C = 0u;
+    cell->f20 = 0u;
+    cell->f32 = 0u;
+    cell->f8 = static_cast<u32>(scaled_coord(x));
+    cell->fC = static_cast<u32>(scaled_coord(y));
+    cell->f28 = 0u;
     call_address(game, 0x08C7A9A0u, {owner, 1u});
     return 0u;
 }

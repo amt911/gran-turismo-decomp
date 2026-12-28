@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089F84C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089F.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
@@ -22,7 +25,8 @@ namespace {
 // Copies the 8-byte constant at `constant` to `copy` and hands it to `function` with the object, its name and its parent.
 static void register_constant_080(Runtime &rt, AllegrexContext &ctx, u32 function, u32 object, u32 name, u32 copy, u32 parent,
                                   u32 constant) {
-    const u32 low = word(rt, constant), high = word(rt, constant + 4u);
+    const u32 low = word(rt, constant);
+    const u32 high = word(rt, constant + 4u);
     put(rt, copy, low);
     put(rt, copy + 4u, high);
     give(ctx, constant);
@@ -43,16 +47,18 @@ using namespace st_089F84C4;
 // mode 1 applies the point to the resolved object. Other modes do nothing and return 1.
 GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
     Frame frame(game, 0x50u);
-    const auto resolve = [&](u32 handle) {
+    const auto resolve = [&](Ptr<Object_089F7E5C> handle) {
         func_089F7E5C(game, handle, object);
-        const u32 target = word(game, handle);
+        const u32 target = handle->f0;
         if (target == 0u) gt_core_null_object_check(game);
         return target;
     };
     if (mode == 0u) {
-        const u32 handle = frame.at(4u), holder = frame.at(8u), built = frame.at(0xCu);
-        const u32 target = resolve(handle);
-        const u32 source = func_089F7D30(game, target, 0u);
+        const u32 handle = frame.at(4u);
+        const u32 holder = frame.at(8u);
+        const u32 built = frame.at(0xCu);
+        const Ptr<Object_089F7D30> target = resolve(handle);
+        const Ptr<Object_089F9B34> source = func_089F7D30(game, target, 0u);
         func_089FA280(game, built, source);
         func_08C0C384(game, holder, built);
         const u32 held = word(game, holder);
@@ -63,9 +69,10 @@ GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object,
     } else {
           // the `mode == 1` constant
         if (mode != 1u) return;
-        const u32 handle = frame.at(0u), converted = frame.at(0x1Cu);
+        const u32 handle = frame.at(0u);
+        const u32 converted = frame.at(0x1Cu);
         func_08C0C3C4(game, converted, point);
-        const u32 target = resolve(handle);
+        const Ptr<Object_089F7C44> target = resolve(handle);
         func_089F7C44(game, target, converted);
         gt_core_holder_destroy(game, handle);
         func_089F9B74(game, converted);
@@ -74,19 +81,21 @@ GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object,
 
 // (object): constructor. Sets the vtables, makes one block for the three pointers at +0xA8..+0xB0, initialises it from
 // temporaries and returns it.
-GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> object)) {
     Frame frame(game, 0x70u);
-    const u32 source = frame.at(4u), first = frame.at(0x24u), second = frame.at(0x34u);
-    func_089D8E2C(game, object);
-    put(game, object, 0x08CC7C38u);
-    put(game, object + 0x38u, 0x08CC7E24u);
-    put(game, object + 0xA8u, 0u);
-    put(game, object + 0xACu, 0u);
-    put(game, object + 0xB0u, 0u);
-    const u32 block = func_08A5BC20(game, 0u, 4u);
-    put(game, object + 0xA8u, block);
-    put(game, object + 0xACu, block);
-    put(game, object + 0xB0u, block);
+    const u32 source = frame.at(4u);
+    const u32 first = frame.at(0x24u);
+    const u32 second = frame.at(0x34u);
+    func_089D8E2C(game, pointer_cast<Object_089D83B8>(object));
+    object->f0 = 0x08CC7C38u;
+    object->f38 = 0x08CC7E24u;
+    object->fA8.f0 = 0u;
+    object->fA8.f4 = 0u;
+    object->fA8.f8 = 0u;
+    const Ptr<Object_08BE834C> block = func_08A5BC20(game, 0u, 4u);
+    object->fA8.f0 = pointer_cast<Object_089A0774>(block);
+    object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(block);
+    object->fA8.f8 = pointer_cast<Object_0897434C>(block);
     func_089D76A8(game, source);
     put(game, source, 0x08CCFC90u);
     func_089FA09C(game, first);
@@ -96,43 +105,45 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, u32 object)) {
     func_089F9B74(game, second);
     func_089F9B74(game, first);
     func_089D6684(game, source);
-    const u32 begin = word(game, object + 0xA8u);
-    put(game, object + 0xACu, begin);
-    put(game, object + 0xB4u, 0u);
+    const Ptr<Object_08BE834C> begin = pointer_cast<Object_08BE834C>(object->fA8.f0);
+    object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(begin);
+    object->fB4 = 0u;
 }
 
 // (object, key): sets the object's vtable, then walks the registry's tree until the node whose key (+0x14) is `key`,
 // which is handled by 0x08B855E0 with the object. Returns the object.
-GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, u32 object, u32 key)) {
+GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<Object_08808608> object, u32 key)) {
     Frame frame(game, 0x20u);
-    put(game, object, 0x08D74FDCu);
-    u32 node = word(game, func_089F9E54(game) + 0xCu);
-    const u32 end = func_089F9E54(game) + 4u;
+    object->f0[0u] = 0x08D74FDCu;
+    Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(func_089F9E54(game))->f4.f8.f0;
+    const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(func_089F9E54(game))->f4);
     while (node != end) {
-        if (key == word(game, node + 0x14u)) {
+        if (key == node->f10.f4) {
             func_08B855E0(game, object, node + 0x10u);
             break;
         }
-        node = func_08B5F100(game, node);
+        node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
     }
 }
 
 // (vector, value): stores the value at +0xC. A value >= 0 selects a source vector to copy and, if one 32-byte entry
 // results, applies the value to it and resets it to -1 (returns -1, else 1). A negative value resizes to one white entry.
-GT_FUNCTION(0x089FB25Cu, func_089FB25C, Void, (Game &game, u32 vector, u32 value)) {
+GT_FUNCTION(0x089FB25Cu, func_089FB25C, Void, (Game &game, Ptr<Object_089FB25C> vector, u32 value)) {
     Frame frame(game, 0x30u);
-    put(game, vector + 0xCu, value);
+    vector->fC = value;
     if (signed_of(value) >= 0) {
         const u32 found = func_089F9CA8(game, value);
-        if (vector != found) func_08C0E654(game, vector, found);
-        const u32 begin = word(game, vector), end = word(game, vector + 4u);
+        if (vector != found) func_08C0E654(game, pointer_cast<Object_08C0DCF0>(vector), found);
+        const Ptr<Object_08A0B050> begin = vector->f0;
+        const Ptr<Object_08BE6028> end = vector->f4;
         if (signed_of(end - begin) >> 5 != 1) {
             return;
         }
-        func_08A0B050(game, begin, word(game, vector + 0xCu));
-        put(game, vector + 0xCu, 0xFFFFFFFFu);
+        func_08A0B050(game, begin, vector->fC);
+        vector->fC = 0xFFFFFFFFu;
     } else {
-        const u32 end = word(game, vector + 4u), begin = word(game, vector);
+        const Ptr<Object_08BE6028> end = vector->f4;
+        const Ptr<Object_08A0B050> begin = vector->f0;
         const u32 filler = frame.at(0u);
         const u32 count = static_cast<u32>(signed_of(end - begin) >> 5);
         put_float(game, filler, 1.0f);
@@ -141,11 +152,11 @@ GT_FUNCTION(0x089FB25Cu, func_089FB25C, Void, (Game &game, u32 vector, u32 value
         put_float(game, filler + 8u, 1.0f);
         put_float(game, filler + 4u, 1.0f);
         if (count >= 2u) {
-            func_08C0DBBC(game, vector, begin + 0x20u, end);
+            func_08C0DBBC(game, pointer_cast<Object_08C0DBBC>(vector), address_of(begin->f20), end);
         } else {
-            func_08C0E3B8(game, vector, end, 1u - count, filler);
+            func_08C0E3B8(game, pointer_cast<Object_089E8408_current>(vector), end, 1u - count, filler);
         }
-        func_08A0B050(game, word(game, vector), word(game, vector + 0xCu));
+        func_08A0B050(game, vector->f0, vector->fC);
     }
 }
 

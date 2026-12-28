@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0899.hpp"
+#include "gt/types/08BE.hpp"
+#include "gt/types/08BF.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A5.hpp"
@@ -18,11 +22,11 @@ using namespace structured;
 
 // Under the global lock, takes over the pending index of `self` (+0x19C into +0x1A0), then, for a non-negative index, updates its entry
 // and notifies the listeners at +0x188 (code 2) and, if the index changed, +0x18C (code 3). `value` is the word handed to them.
-GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, u32 self, u32 value)) {
+GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> self, u32 value)) {
     constexpr u32 kLock = 0x08CF575Cu;
     Frame frame(game, 0x70u);
     const u32 base = frame.at(0u);
-    const u32 key = base + 0x20u;
+    const Ptr<Object_08808608> key = base + 0x20u;
     gt_libc_page_heap_heap_lock(game, kLock);
     const u32 index = word(game, self + 0x19Cu);
     u32 previous = word(game, self + 0x1A0u);
@@ -34,26 +38,26 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, u32 self, u32 value))
     gt_libc_page_heap_heap_unlock(game, kLock);
     if (static_cast<s32>(index) < 0) return;
     func_08A983D8(game, key, 0x08CF6ED8u);
-    if (func_089E7700(game, self, index) == 0u) {
-        func_089E75AC(game, self, index, 1u);
-        func_089E7020(game, self, index, 0u);
-        if (func_089E7520(game, self, index) != 0u && func_089E7340(game, self, index) != 0u) {
+    if (func_089E7700(game, pointer_cast<Object_089699D8>(self), index) == 0u) {
+        func_089E75AC(game, pointer_cast<Object_089699D8>(self), index, 1u);
+        func_089E7020(game, pointer_cast<Object_089699D8>(self), index, 0u);
+        if (func_089E7520(game, pointer_cast<Object_089699D8>(self), index) != 0u && func_089E7340(game, pointer_cast<Object_089699D8>(self), index) != 0u) {
             func_08A98C1C(game, base + 0x1Cu, 1u);
-            gt_core_holder_reset(game, key, word(game, base + 0x1Cu));
+            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(key), word(game, base + 0x1Cu));
             gt_core_holder_destroy(game, base + 0x1Cu);
-            const u32 member = word(game, word(game, key) + 0x14u);
+            const Ptr<Object_0881AFA0_1> member = word(game, key->f0[0u] + 0x14u);
             adhoc_new_integer_object(game, base + 0x18u, index);
-            if (member != base + 0x18u) gt_core_holder_reset(game, member, word(game, base + 0x18u));
+            if (member != base + 0x18u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), word(game, base + 0x18u));
             gt_core_holder_destroy(game, base + 0x18u);
         }
     }
-    if (word(game, self + 0x188u) != 0u && word(game, key) != 0u) {
+    if (word(game, self + 0x188u) != 0u && key->f0[0u] != 0u) {
         for (u32 slot = base + 0x28u; slot < base + 0x30u; slot += 4u) func_08A76AA0(game, slot);
         put(game, base + 0x10u, value);
         func_08A76AAC(game, base + 0x14u, base + 0x10u);
         gt_core_holder_reset(game, base + 0x28u, word(game, base + 0x14u));
         gt_core_holder_destroy(game, base + 0x14u);
-        gt_core_holder_reset(game, base + 0x2Cu, word(game, key));
+        gt_core_holder_reset(game, base + 0x2Cu, key->f0[0u]);
         func_08A76AA0(game, base + 0x24u);
         const u32 listener = word(game, self + 0x188u);
         if (listener == 0u) gt_core_null_object_check(game);
@@ -61,7 +65,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, u32 self, u32 value))
         gt_core_holder_destroy(game, base + 0x24u);
         for (u32 slot = base + 0x2Cu; slot >= base + 0x28u; slot -= 4u) gt_core_holder_destroy(game, slot);
     }
-    if (word(game, self + 0x18Cu) != 0u && previous != index) {
+    if (self->f18C.f0[0u] != 0u && previous != index) {
         for (u32 slot = base + 0x28u; slot < base + 0x34u; slot += 4u) func_08A76AA0(game, slot);
         put(game, base + 8u, value);
         func_08A76AAC(game, base + 0xCu, base + 8u);
@@ -74,7 +78,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, u32 self, u32 value))
         gt_core_holder_reset(game, base + 0x30u, word(game, base));
         gt_core_holder_destroy(game, base);
         func_08A76AA0(game, base + 0x24u);
-        const u32 listener = word(game, self + 0x18Cu);
+        const u32 listener = self->f18C.f0[0u];
         if (listener == 0u) gt_core_null_object_check(game);
         call_virtual(game, listener, 0xCCu, {listener, base + 0x24u, 3u, base + 0x28u});
         gt_core_holder_destroy(game, base + 0x24u);
@@ -85,20 +89,20 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, u32 self, u32 value))
 
 // Vector insert of one 0x28-byte element: `container` holds begin, end and capacity end; the element at `source` goes in at `position`.
 // With room the later elements slide up one place; without it the elements move to a larger buffer.
-GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, u32 container, u32 position, u32 source)) {
+GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
     constexpr u32 kElement = 0x28u;
     constexpr u32 kVtable = 0x08CCE6E0u;
     Frame frame(game, 0x50u);
     const u32 base = frame.at(0u);
     // The words at +4 to +0x1C of an element, all read before the first is written.
-    const auto copy_head = [&game](u32 to, u32 from) {
+    const auto copy_head = [&game](Ptr<Object_08BF5120_to_copy_head> to, Ptr<Object_08BF5120_from_copy_head> from) {
         u32 fields[7];
-        for (u32 field = 0u; field < 7u; ++field) fields[field] = word(game, from + 4u + 4u * field);
-        for (u32 field = 0u; field < 7u; ++field) put(game, to + 4u + 4u * field, fields[field]);
+        for (u32 field = 0u; field < 7u; ++field) fields[field] = from->f4[field];
+        for (u32 field = 0u; field < 7u; ++field) to->f4[field] = fields[field];
     };
-    u32 end = word(game, container + 4u);
-    if (end == word(game, container + 8u)) {
-        u32 count = static_cast<u32>(static_cast<s32>(end - word(game, container)) >> 3) * 0xCCCCCCCDu;
+    Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->f4);
+    if (end == container->f8) {
+        u32 count = static_cast<u32>(static_cast<s32>(end - container->f0) >> 3) * 0xCCCCCCCDu;
         // The test below reads what the length error leaves, should it return.
         if (count == 0x06666666u) count = static_cast<u32>(func_08B5ADDC(game, 0x08CA4B44u));
         u32 capacity = 0xFFFFFFF0u;
@@ -108,41 +112,41 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, u32 container, u32 po
             const u32 doubled = count << 1;
             if (doubled >= count) capacity = (doubled << 3) + (doubled << 5);
         }
-        const u32 buffer = func_08A5BC20(game, capacity, 4u);
-        const u32 created = func_08BE6BD4(game, word(game, container), position, buffer);
+        const Ptr<Object_089A0774> buffer = func_08A5BC20(game, capacity, 4u);
+        const Ptr<Object_08BF5120_created> created = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(container->f0), position, pointer_cast<Object_08BE6BD4_2>(buffer));
         if (created != 0u) {
-            copy_head(created, source);
-            const u32 last_field = word(game, source + 0x24u);
-            const u32 other_field = word(game, source + 0x20u);
-            put(game, created, kVtable);
-            put(game, created + 0x20u, other_field);
-            put(game, created + 0x24u, last_field);
+            copy_head(pointer_cast<Object_08BF5120_to_copy_head>(created), pointer_cast<Object_08BF5120_from_copy_head>(source));
+            const u32 last_field = bits(source->f24);
+            const u32 other_field = bits(source->f20);
+            created->f0 = kVtable;
+            created->f20 = other_field;
+            created->f24 = last_field;
         }
-        const u32 tail = func_08BE6BD4(game, position, word(game, container + 4u), created + kElement);
-        func_08BE593C(game, word(game, container), word(game, container + 4u), base);
-        const u32 old_begin = word(game, container);
+        const Ptr<Object_089A0774> tail = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(position), container->f4, address_of(created->f28));
+        func_08BE593C(game, container->f0, container->f4, base);
+        const Ptr<Object_089A0774> old_begin = container->f0;
         if (old_begin != 0u) func_08A5BC54(game, old_begin);
-        put(game, container + 8u, buffer + capacity);
-        put(game, container + 4u, tail);
-        put(game, container, buffer);
+        container->f8 = buffer + capacity;
+        container->f4 = pointer_cast<Object_08BECEAC_2>(tail);
+        container->f0 = buffer;
         return;
     }
-    u32 last = end - kElement;
+    Ptr<Object_08BF5120_last> last = end - kElement;
     if (end != 0u) {
-        copy_head(end, last);
-        const u32 last_field = word(game, last + 0x24u);
-        const u32 other_field = word(game, last + 0x20u);
-        put(game, end, kVtable);
-        put(game, end + 0x24u, last_field);
-        put(game, end + 0x20u, other_field);
-        end = word(game, container + 4u);
+        copy_head(pointer_cast<Object_08BF5120_to_copy_head>(end), pointer_cast<Object_08BF5120_from_copy_head>(last));
+        const u32 last_field = last->f24;
+        const u32 other_field = last->f20;
+        end->f0 = kVtable;
+        bits(end->f24) = last_field;
+        bits(end->f20) = other_field;
+        end = pointer_cast<Object_089A0774>(container->f4);
         last = end - kElement;
     }
     const u32 count = static_cast<u32>(static_cast<s32>(last - position) >> 3) * 0xCCCCCCCDu;
-    put(game, container + 4u, end + kElement);
+    container->f4 = end + kElement;
     // A copy of the source element on the frame, from +4 on.
     u32 fields[9];
-    for (u32 field = 0u; field < 9u; ++field) fields[field] = word(game, source + 4u + 4u * field);
+    for (u32 field = 0u; field < 9u; ++field) fields[field] = source->f4[field];
     for (u32 field = 0u; field < 7u; ++field) put(game, base + 8u + 4u * field, fields[field]);
     put(game, base + 4u, kVtable);
     put(game, base + 0x24u, fields[7]);
@@ -170,22 +174,22 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, u32 container, u32 po
     const u32 at_10 = word(game, base + 0x10u);
     const u32 at_8 = word(game, base + 8u);
     const u32 at_14 = word(game, base + 0x14u);
-    put(game, position + 0xCu, at_10);
+    bits(position->fC) = at_10;
     const u32 at_18 = word(game, base + 0x18u);
-    put(game, position + 4u, at_8);
-    put(game, position + 0x10u, at_14);
-    put(game, position + 0x14u, at_18);
+    position->f4[0u] = at_8;
+    bits(position->f10) = at_14;
+    bits(position->f14) = at_18;
     const u32 at_1c = word(game, base + 0x1Cu);
     const u32 at_20 = word(game, base + 0x20u);
     const u32 at_c = word(game, base + 0xCu);
-    put(game, position + 0x18u, at_1c);
-    put(game, position + 8u, at_c);
-    put(game, position + 0x1Cu, at_20);
+    bits(position->f18) = at_1c;
+    position->f4[1u] = at_c;
+    bits(position->f1C) = at_20;
     const u32 at_28 = word(game, base + 0x28u);
     const u32 at_24 = word(game, base + 0x24u);
     put(game, base + 4u, kVtable);
-    put(game, position + 0x24u, at_28);
-    put(game, position + 0x20u, at_24);
+    bits(position->f24) = at_28;
+    bits(position->f20) = at_24;
     func_089D6684(game, base + 4u);
 }
 

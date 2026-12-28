@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
@@ -51,26 +54,26 @@ void move_elements(Game &game, u32 vector, u32 destination, u32 source, u32 elem
 // a0 = an allocator: rebuilds the free list from its bucket array (+0x44, count at +0x48, eight bytes per bucket),
 // coalescing adjacent blocks whose payload word has bit 0 set, and leaves the tail at +0x38 and the break at +0x3C.
 // v0 keeps the last (block size & ~3) the walk computed, or (count << 3) when no bucket had an entry.
-GT_FUNCTION(0x08B2BB74u, func_08B2BB74, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B2BB74u, func_08B2BB74, Void, (Game &game, Ptr<Object_08B2B918> self)) {
     Frame frame(game, 0x20u);
     own_call(game, 0x08B2BB10u, {self});
-    const u32 count = word(game, self + 0x48u);
-    u32 bucket = word(game, self + 0x44u);
-    u32 cursor = word(game, self + 0x2Cu);
-    const u32 end = bucket + (count << 3);
-    u32 previous = 0u;
+    const u32 count = self->f0.f28.f20;
+    u32 bucket = self->f0.f28.f1C;
+    Ptr<Object_08B2BEE0_1> cursor = pointer_cast<Object_08B2BEE0_1>(self->f0.f28.f4);
+    const Ptr<Object_08B2BA34_1> end = bucket + (count << 3);
+    Ptr<Object_08B2BEE0_1> previous = 0u;
     u32 result = count << 3;
-    put(game, self + 0x38u, 0u);
-    u32 entry = word(game, bucket + 4u);
+    self->f0.f28.f10 = 0u;
+    Ptr<Object_08B2BEE0_1> entry = word(game, bucket + 4u);
     for (;;) {
         if (entry != 0u) {
             if (cursor != entry) {
-                const u32 payload = word(game, entry);
+                const u32 payload = entry->f0;
                 if ((payload & 1u) != 0u) {
-                    put(game, cursor, entry - cursor - 4u);
-                    put(game, cursor + 4u, 0u);
-                    if (previous == 0u) put(game, self + 0x38u, cursor);
-                    else put(game, previous + 4u, cursor);
+                    cursor->f0 = entry - cursor - 4u;
+                    cursor->f4 = 0u;
+                    if (previous == 0u) self->f0.f28.f10 = pointer_cast<Object_08B34748_answer>(cursor);
+                    else previous->f4 = cursor;
                     previous = cursor;
                     cursor = entry;
                 } else {
@@ -78,17 +81,17 @@ GT_FUNCTION(0x08B2BB74u, func_08B2BB74, Void, (Game &game, u32 self)) {
                     put(game, bucket + 4u, cursor);
                 }
             }
-            result = word(game, cursor) & ~3u;
+            result = cursor->f0 & ~3u;
             cursor = cursor + 4u + result;
         }
         bucket += 8u;
         if (bucket == end) break;
         entry = word(game, bucket + 4u);
     }
-    put(game, self + 0x3Cu, cursor);
+    self->f0.f28.f14 = pointer_cast<Object_08B34748_answer>(cursor);
 }
 
-GT_FUNCTION(0x08BDEE7Cu, func_08BDEE7C, Void, (Game &game, u32 vector, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BDEE7Cu, func_08BDEE7C, Void, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_08BDE18C_2> destination, u32 source)) {
     move_elements(game, vector, destination, source, 0x1Cu, -1227133513, 0x08BDDCC8u);
 }
 

@@ -1,5 +1,7 @@
 // Structured rewrites of functions from 08937918 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B3.hpp"
@@ -24,19 +26,19 @@ using namespace st_08937918;
 
 // Address of string `index` in the table at this+4 (count at +4, offsets from +0x10, each string after a 2-byte header), or 0 when
 // the index is out of range.
-GT_FUNCTION(0x08937D90u, func_08937D90, Word, (Game &game, u32 a0, u32 index)) {
-    const u32 table = word(game, a0 + 4u);
-    const u32 count = word(game, table + 4u);
+GT_FUNCTION(0x08937D90u, func_08937D90, Word, (Game &game, Ptr<Object_08937B28> a0, u32 index)) {
+    const Ptr<Object_08937B60_member> table = a0->f4;
+    const u32 count = table->f4;
     const u32 strings = table + 0x10u + count * 4u;
     u32 result = 0u;
-    if (index < count) result = strings + word(game, table + index * 4u + 0x10u) + 2u;
+    if (index < count) result = strings + table->f10[index] + 2u;
     return result;
 }
 
 // Looks `key` up in the table at this+4 (count at +4, 8-byte entries {offset, key} from +0x10) and gives the address of its string
 // (after the entries, past a 2-byte header), or 0 when the key is not there.
-GT_FUNCTION(0x08938018u, func_08938018, Word, (Game &game, Ptr<Object_08938018> a0, u32 key)) {
-    const Ptr<Object_08938018_table> table = a0->f4;
+GT_FUNCTION(0x08938018u, func_08938018, Word, (Game &game, Ptr<Object_08937DE8> a0, u32 key)) {
+    const Ptr<Object_08937E20_member> table = a0->f4;
     const s32 count = signed_of(table->f4);
     for (s32 index = 0; index < count; ++index) {
         if (table->f10[index].f4 == key) {
@@ -49,7 +51,7 @@ GT_FUNCTION(0x08938018u, func_08938018, Word, (Game &game, Ptr<Object_08938018> 
 
 // Loads the resource `key` of this (a1) into `destination` (a2) under the lock at this+0x3C, using the cache at this+0x28: a cached
 // entry gives the cache's +4 word; otherwise the element is copied or unpacked, recorded in the cache, and its table's +0xC given.
-GT_FUNCTION(0x08938CB4u, func_08938CB4, Word, (Game &game, Ptr<Object_089382B0> self, u32 key, Ptr<u8> destination)) {
+GT_FUNCTION(0x08938CB4u, func_08938CB4, Word, (Game &game, Ptr<Object_089382B0> self, u32 key, Ptr<Object_0880D054_2> destination)) {
     Frame frame(game, 0x20u);
     const u32 lock = self + 0x3Cu;
     const Ptr<Object_08939F4C> cache = address_of(self->f28);
@@ -63,14 +65,14 @@ GT_FUNCTION(0x08938CB4u, func_08938CB4, Word, (Game &game, Ptr<Object_089382B0> 
         if (index < table->f8) {
             const u32 offset = table->f10[index].f4;
             const u32 flags = table->f4;
-            const Ptr<Object_08938428_1> source = self->f24 + offset;
+            const Ptr<u8> source = self->f24 + offset;
             size = table->fC;
             if ((flags & 1u) != 0u) {
                 func_08938940(game, self, source, destination);
             } else {
                 gt_libc_memcpy(game, destination, source, size);
             }
-            func_0893A4AC(game, cache, key, index, destination);
+            func_0893A4AC(game, cache, key, index, address_of(destination->f0[0u]));
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -99,7 +101,7 @@ GT_FUNCTION(0x08939A50u, func_08939A50, Word, (Game &game, Ptr<Object_08938E50> 
 GT_FUNCTION(0x08939D50u, func_08939D50, Void, (Game &game, Ptr<Object_08938E50> self, u32 a1)) {
     Frame frame(game, 0x10u);
     if (self->f4 == 0u) {
-        const Ptr<Object_08939044_2> block = func_08939178(game, self, a1);
+        const Ptr<Object_08938F18_member> block = func_08939178(game, self, a1);
         self->f4 = block;
         if (block != 0u && block->f0 == 0x54535447u) {
             func_08939AE8(game, self);
@@ -111,29 +113,29 @@ GT_FUNCTION(0x08939D50u, func_08939D50, Void, (Game &game, Ptr<Object_08938E50> 
 
 // Loads entry `index` (a1) of this into `destination` (a2): kind 1 (low nibble of header+0xC) goes through 0x08939828 and the cache
 // at this+0xA0, the others are copied. Gives the size loaded, or 0 when the index is out of range.
-GT_FUNCTION(0x08939DB8u, func_08939DB8, Word, (Game &game, Ptr<Object_08938E50> self, u32 index, Ptr<u8> destination)) {
+GT_FUNCTION(0x08939DB8u, func_08939DB8, Word, (Game &game, Ptr<Object_089382B0> self, u32 index, Ptr<Object_0880D054_2> destination)) {
     Frame frame(game, 0x30u);
-    const Ptr<Object_08939044_2> header = self->f4;
-    if (!(index < header->f14)) {
+    const Ptr<Object_08938AA4_1> header = self->f4;
+    if (!(index < header->f10[0u].f4)) {
         return 0u;
     }
     const u32 offset = func_08939898(game, self, index);
     const u32 kind = header->fC & 0xFu;
-    const Ptr<Object_08938428_1> source = self->f1C + offset;
-    u32 size = header->f18;
+    const Ptr<u8> source = self->f1C + offset;
+    u32 size = word(game, header + 0x18u);
     if (kind == 1u) {
-        const u32 key = func_089398DC(game, self, index);
+        const u32 key = func_089398DC(game, pointer_cast<Object_08938E50>(self), index);
         const bool cached = header->f8 == 1u &&
-                            func_0893A61C(game, address_of(self->fA0), key, index, destination) != 0u;
+                            func_0893A61C(game, self + 0xA0u, key, index, destination) != 0u;
         if (!cached) {
             func_08939828(game, self, source, destination);
-            const Ptr<Object_08939044_2> current = self->f4;
+            const Ptr<Object_08938AA4_1> current = self->f4;
             if (current->f8 == 1u && (current->fC & 0xFu) == 1u) {
-                func_0893A4AC(game, address_of(self->fA0), key, index, destination);
+                func_0893A4AC(game, self + 0xA0u, key, index, address_of(destination->f0[0u]));
             }
         }
     } else {
-        if (header->f8 == 2u) size = Ptr<Object_08938EF0_result>(func_08938EF0(game, self, index))->f8;
+        if (header->f8 == 2u) size = Ptr<Object_08939DB8_given>(func_08938EF0(game, pointer_cast<Object_08938E50>(self), index))->f8;
         gt_libc_memcpy(game, destination, source, size);
     }
     return size;
@@ -149,8 +151,8 @@ GT_FUNCTION(0x0893A2ACu, func_0893A2AC, Void, (Game &game, Ptr<Object_08939F4C> 
         count = signed_of(self->f8);
         if (count > 0) {
             do {
-                const Ptr<Object_0893A104_result> entry = func_0893A104(game, self, index);
-                entry->f0 = 0xFFFFFFFFu;
+                const Ptr<u32> entry = func_0893A104(game, self, index);
+                *entry = 0xFFFFFFFFu;
                 ++index;
             } while (signed_of(index) < signed_of(self->f8));
         }
@@ -195,7 +197,7 @@ GT_FUNCTION(0x0893C870u, func_0893C870, Word, (Game &game, Ptr<Car> self, u32 ma
     Frame frame(game, 0x20u);
     const Ptr<CarRecord> table = self->record;
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Wheel> part = func_08955300(game, self, index);
+        const Ptr<Object_0893C870_part> part = func_08955300(game, self, index);
         if (part->fC8 < table->f360[index / 2u].f0[1u]) mask |= 1u << index;
     }
     return mask;

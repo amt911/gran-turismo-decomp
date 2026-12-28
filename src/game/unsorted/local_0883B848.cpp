@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0883.hpp"
+#include "gt/types/08A9.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08A5.hpp"
@@ -31,13 +34,13 @@ void forward_member_call(Game &game, u32 out, u32 source, u32 extra, u32 slot) {
 
 // A 64-bit id of the object held at `holder`: of its name (virtual +0xC, func_08930170) when the object is of the class
 // func_08A6BF34 names, else what its virtual +0x50 gives.
-GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, u32 holder)) {
+GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, Ptr<Object_0883B848> holder)) {
     Frame frame(game, 0x20u);
-    const u32 object = word(game, holder);
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 wanted = func_08A6BF34(game);
     const bool named = gt_game_isInstanceOf(game, object, wanted) != 0u;
-    const u32 held = word(game, holder);
+    const u32 held = holder->f0;
     if (held == 0u) gt_core_null_object_check(game);
     if (!named) {
         const GuestResult result = call_virtual(game, held, 0x50u, {held});
@@ -52,21 +55,21 @@ GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, u32 holder)) {
 }
 
 // Forwards to slot 0x138 of the member of `source` and returns `out`.
-GT_FUNCTION(0x08A56504u, func_08A56504, Word, (Game &game, u32 out, u32 source, u32 extra)) {
+GT_FUNCTION(0x08A56504u, func_08A56504, Word, (Game &game, Ptr<Object_08A54104_1> out, Ptr<Object_08A56504_1> source, u32 extra)) {
     forward_member_call(game, out, source, extra, 0x138u);
     return out;
 }
 
 // Forwards to slot 0x130 of the member of `source` with (out, member, source, extra).
-GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, u32 out, u32 source, u32 extra)) {
+GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, Ptr<Object_08A54104_1> out, Ptr<Object_08A56504_1> source, u32 extra)) {
     forward_member_call(game, out, source, extra, 0x130u);
 }
 
 // Destructor of `self`: stores its table word, releases the members and the two shared texts at +0x48 and +0x44, then finishes
 // with func_08A5BB5C and returns its result.
-GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     Frame frame(game, 0x20u);
-    put(game, self, 0x08CD48C0u);
+    self->f0 = 0x08CD48C0u;
     func_08A9DCB0(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);
     gt_core_holder_destroy(game, self + 0x74u);
@@ -79,11 +82,11 @@ GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, u32 self)) {
     gt_core_holder_destroy(game, self + 0x40u);
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, self + 0x38u);
-    gt_core_holder_destroy(game, self + 0x34u);
+    gt_core_holder_destroy(game, address_of(self->f34));
     func_08C2F9F0(game, self + 0x2Cu);
-    func_08C2F9A4(game, self + 0x24u);
-    func_08C301B0(game, self + 0xCu, word(game, self + 0x14u));
-    return func_08A5BB5C(game, self);
+    func_08C2F9A4(game, address_of(self->f24));
+    func_08C301B0(game, address_of(self->fC), self->fC.f8);
+    return func_08A5BB5C(game, address_of(self->f0));
 }
 
 } // namespace gt::game

@@ -8,6 +8,7 @@
 // The result is a new Adhoc integer object. Fewer than two arguments: the result is left alone.
 // Integer -> float and float -> integer conversions are the FPU's (cvt.s.w, trunc.w.s).
 // Harness: 10/10 cases to the menu, all two-argument draws; the seeded path has no case yet.
+#include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -49,7 +50,7 @@ u32 integer_argument(Game &game, u32 holder, u32 argument) {
 } // namespace
 
 // MRandom::GetValue: see above.
-GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 argc, u32 argv)) {  // today: GetValue
+GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08A38170_2> argv)) {  // today: GetValue
     if (signed_of(argc) <= 1) return;
     Frame frame(game, 0x40u);
     const u32 lo = integer_argument(game, frame.at(0x10u), argv);
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 ar
         return_integer(game, result, frame.at(0x8u), truncated_word(drawn));
         return;
     }
-    const u32 seed = word(game, argv + 8u);
+    const u32 seed = argv->f8;
     if (seed == 0u) gt_core_null_object_check(game);
     const u32 state = frame.at(0x4u);
     put(game, state, to_int(game, seed));

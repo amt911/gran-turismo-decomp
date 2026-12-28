@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B3.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C4.hpp"
@@ -54,17 +55,17 @@ void container_step(Game &game, u32 self, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x088BBD58u, func_088BBD58, Float, (Game &game, u32, u32 object, u32 out)) {
+GT_FUNCTION(0x088BBD58u, func_088BBD58, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> object, Ptr<float> out)) {
     return float_field_copy(game, object, out, 0u, 0x18u);
 }
 
 // 0x08B3EA88 (a0 = object, a1 = a value): index = trunc(100 * a1 / word(a0 + 0x644)) clamped to [.., count - 1], 1 when not
 // positive; v0 / v1 = the pair at a0 + 0x320 + index * 8 (the arithmetic is the FPU's: divide, multiply, truncate toward zero).
-GT_FUNCTION(0x08B3EA88u, func_08B3EA88, DoubleWord, (Game &game, u32 self, s32 value)) {
+GT_FUNCTION(0x08B3EA88u, func_08B3EA88, DoubleWord, (Game &game, Ptr<Object_08B3E908> self, s32 value)) {
     float kept_f0 = 0.0f;
     float kept_f2 = 0.0f;
     float kept_f1 = 0.0f;
-    const s32 count = static_cast<s32>(word(game, self + 0x644u));
+    const s32 count = static_cast<s32>(self->f644);
     kept_f1 = static_cast<float>(value);
     kept_f0 = static_cast<float>(value);
     kept_f2 = static_cast<float>(count);
@@ -78,15 +79,14 @@ GT_FUNCTION(0x08B3EA88u, func_08B3EA88, DoubleWord, (Game &game, u32 self, s32 v
     } else {
         index = 1;
     }
-    const u32 element = self + static_cast<u32>(index) * 8u;
-    return pair(word(game, element + 0x320u), word(game, element + 0x324u));
+    return pair(self->f320[index].f0, self->f320[index].f4);
 }
 
-GT_FUNCTION(0x08C4B800u, func_08C4B800, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C4B800u, func_08C4B800, Void, (Game &game, Ptr<Object_089E8408_current> self)) {
     container_step(game, self, 0x08C498D4u);
 }
 
-GT_FUNCTION(0x08C4B860u, func_08C4B860, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C4B860u, func_08C4B860, Void, (Game &game, Ptr<Object_089AFA10_2> self)) {
     container_step(game, self, 0x08C499B0u);
 }
 

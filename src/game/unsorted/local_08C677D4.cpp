@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
@@ -167,12 +168,12 @@ u64 put_number(Game &game, u32 self, u32 iterator, u32 ios, u32 fill_byte, u32 l
 } // namespace
 
 // num_put of a signed 64-bit integer (low:high): self = locale facet, iterator = {stream buffer, failed}, ios, fill character.
-GT_FUNCTION(0x08C677D4u, func_08C677D4, DoubleWord, (Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 low, u32 high)) {
+GT_FUNCTION(0x08C677D4u, func_08C677D4, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 iterator, Ptr<Object_08B659B4> ios, u32 fill, u32 low, u32 high)) {
     return put_number(game, self, iterator, ios, fill, low, high, true);
 }
 
 // num_put of an unsigned 64-bit integer (low:high): self = locale facet, iterator = {stream buffer, failed}, ios, fill character.
-GT_FUNCTION(0x08C67BD8u, func_08C67BD8, DoubleWord, (Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 low, u32 high)) {
+GT_FUNCTION(0x08C67BD8u, func_08C67BD8, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 iterator, Ptr<Object_08B659B4> ios, u32 fill, u32 low, u32 high)) {
     return put_number(game, self, iterator, ios, fill, low, high, false);
 }
 

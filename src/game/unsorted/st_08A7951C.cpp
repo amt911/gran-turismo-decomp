@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A7951C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B8.hpp"
@@ -45,12 +46,12 @@ using namespace st_08A7951C;
 // Copies the element array of `holder`'s object (virtual +0x7C count, +0x84 get) into a fresh array and passes it to
 // `table`'s object virtual +0xCC(owner, count, begin) after a 0x08B856B0 pass; frees the array. Mode 0 (or a count of 0)
 // only calls +0xCC(owner, 0, 0); any other mode returns 1.
-GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, u32 table, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_08A7951C_1> table, u32 mode, Ptr<Object_08A7951C_3> holder)) {
     Frame frame(game, 0x50u);
     const u32 array = frame.at(4u);
     const u32 spare = frame.at(8u);
     if (mode == 0u) {
-        u32 object = word(game, table);
+        u32 object = table->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCCu, {object, owner, 0u, 0u});
         return;
@@ -58,11 +59,11 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, u32 table, u
     if (mode != 1u) {
         return;
     }
-    const u32 source = word(game, holder);
+    const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, source, 0x7Cu, {source}).v0;
     if (count == 0u) {
-        u32 object = word(game, table);
+        u32 object = table->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCCu, {object, owner, 0u, 0u});
         return;
@@ -82,16 +83,16 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, u32 table, u
     put(game, frame.at(0x10u), begin + bytes);
     for (u32 index = 0u; index != count; ++index) {
         const u32 element = begin + index * 4u;
-        u32 current = word(game, holder);
+        u32 current = holder->f0;
         if (current == 0u) {
             gt_core_null_object_check(game);
-            current = word(game, holder);
+            current = holder->f0;
         }
         call_virtual(game, current, 0x84u, {spare, current, index});
         if (element != spare) gt_core_holder_reset(game, element, word(game, spare));
         gt_core_holder_destroy(game, spare);
     }
-    u32 target = word(game, table);
+    u32 target = table->f0;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xCCu, {target, owner, count, begin});
     func_08B856B0(game, word(game, frame.at(0xCu)), word(game, frame.at(0x10u)), frame.at(0u));

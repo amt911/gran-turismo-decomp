@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BB9044 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
+#include "gt/types/08C0.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/functions/08B6.hpp"
@@ -77,41 +79,43 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
 }
 
 // Tail-calls the virtual method at slot 8 of the object in a1, if not null; otherwise returns with v0 untouched.
-GT_FUNCTION(0x08BB9044u, func_08BB9044, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08BB9044u, func_08BB9044, Void, (Game &game, u32, Ptr<Object_08BB9044_1> object)) {
     if (object == 0u) return;
-    const u32 table = word(game, object);
-    call_address(game, word(game, table + 8u), {object});
+    const Ptr<Object_08BB9044_table> table = object->f0;
+    call_address(game, table->f8, {object});
 }
 
 // Calls the member at self+0x14/+0x18 on holder[0], then the member at self+0x1C/+0x20 on its answer to fill a temporary,
 // builds a string from it (0x08BE9EEC) and assigns that to `out`. a0 = self, a1 = out, a2 = holder.
-GT_FUNCTION(0x08BFC1A0u, func_08BFC1A0, Void, (Game &game, u32 self, u32 output, u32 holder)) {
+GT_FUNCTION(0x08BFC1A0u, func_08BFC1A0, Void, (Game &game, Ptr<Object_08BFC1A0> self, u32 output, u32 holder)) {
     assign_member_string_r268(game, self, output, holder);
 }
 
 // Calls 0x08AA2A30(arg) and 0x08AA2898(arg+4) (float), then the member at binding+0x14/+0x18 on holder[0], and ends with
 // the member at binding+0x1C/+0x20 on its answer with (receiver, first_result, float). a0 = binding, a2 = holder, t0 = arg.
-GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, u32 binding, u32, u32 holder, u32, u32 arg)) {
+GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, Ptr<Object_08C053E8> binding, u32, Ptr<Object_08C053E8_2> holder, u32, u32 arg)) {
     float value;
-    u32 first_result, second_receiver, second_target;
+    u32 first_result;
+    u32 second_receiver;
+    u32 second_target;
     {
         Frame frame(game, 0x30u);
         first_result = func_08AA2A30(game, arg);
         value = func_08AA2898(game, arg + 4u);
-        const u32 adjust = word(game, binding + 0x18u);
-        const u32 object = word(game, holder);
-        const u32 function = word(game, binding + 0x14u);
-        const u32 receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
+        const u32 adjust = binding->f18;
+        const u32 object = holder->f0;
+        const u32 function = binding->f14;
+        const Ptr<Object_08C053E8_receiver> receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
         u32 target = function;
         if ((adjust & 1u) != 0u) {
-            const u32 slot = word(game, receiver) + function;
-            target = word(game, slot);
+            const Ptr<Object_08C053E8_slot> slot = receiver->f0 + function;
+            target = slot->f0;
         }
         const u32 answer = call_address(game, target, {receiver, adjust, function, target}).v0;
 
-        const u32 second_adjust = word(game, binding + 0x20u);
+        const u32 second_adjust = binding->f20;
         second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-        second_target = member_target_r268(game, second_receiver, second_adjust, word(game, binding + 0x1Cu));
+        second_target = member_target_r268(game, second_receiver, second_adjust, binding->f1C);
         // v0 at the jump: 0, or the address of the table slot of a virtual member.
     }
     // A tail jump in the original; a call here, so that the float argument reaches f12.
@@ -120,7 +124,7 @@ GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, u32 binding, u32, u32
 
 // Same as 08BFC1A0: two chained member calls from self on holder[0], the resulting string assigned to `out`.
 // a0 = self, a1 = out, a2 = holder.
-GT_FUNCTION(0x08C157C4u, func_08C157C4, Void, (Game &game, u32 self, u32 output, u32 holder)) {
+GT_FUNCTION(0x08C157C4u, func_08C157C4, Void, (Game &game, Ptr<Object_08BFC1A0> self, u32 output, u32 holder)) {
     assign_member_string_r268(game, self, output, holder);
 }
 

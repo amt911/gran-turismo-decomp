@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08924690 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0893.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -41,21 +42,21 @@ using namespace st_08924690;
 // Returns the value paired with the key in argument 1 in the table of (key, value) pairs at 0x08CDDDAC (key -1 ends it);
 // when the key is not there, the first pair's value.
 GT_FUNCTION(0x0893641Cu, func_0893641C, Word, (Game &game, u32, u32 key)) {
-    const u32 table = 0x08CDDDACu;
-    const u32 first_key = word(game, table);
-    const u32 fallback = word(game, table + 4u);
+    const Ptr<Object_0893641C_table> table = 0x08CDDDACu;
+    const u32 first_key = table->f0;
+    const u32 fallback = table->f4;
     if (first_key == 0xFFFFFFFFu) {
         return fallback;
     }
     u32 index = 0u;
     for (u32 entry_key = first_key; entry_key != key;) {
         ++index;
-        entry_key = word(game, table + index * 8u);
+        entry_key = table[index].f0;
         if (entry_key == 0xFFFFFFFFu) {
             return fallback;
         }
     }
-    return word(game, table + index * 8u + 4u);
+    return table[index].f4;
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -53,17 +54,17 @@ void keyword_property(Game &game, u32 self, u32 parser, Apply apply) {
 } // namespace
 
 // Property setter (self, parser): for the keyword, a number becomes the target's word through func_08985DA4.
-GT_FUNCTION(0x089883F0u, func_089883F0, Void, (Game &game, u32 self, u32 parser)) {
+GT_FUNCTION(0x089883F0u, func_089883F0, Void, (Game &game, Ptr<Object_089883F0> self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, [&](u32 target, u32 text) { put(game, target, func_08985DA4(game, word(game, text))); });
 }
 
 // Property setter (self, parser): for the keyword, a number becomes the target's word through func_08985DB0.
-GT_FUNCTION(0x0898857Cu, func_0898857C, Void, (Game &game, u32 self, u32 parser)) {
+GT_FUNCTION(0x0898857Cu, func_0898857C, Void, (Game &game, u32 self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, [&](u32 target, u32 text) { put(game, target, func_08985DB0(game, word(game, text))); });
 }
 
 // Property setter (self, parser): for the keyword, a number sets the target's flag byte (func_08B77BFC != 0).
-GT_FUNCTION(0x08988A28u, func_08988A28, Void, (Game &game, u32 self, u32 parser)) {
+GT_FUNCTION(0x08988A28u, func_08988A28, Void, (Game &game, Ptr<Object_08988A28> self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, [&](u32 target, u32 text) {
         put8(game, target, func_08B77BFC(game, word(game, text)) != 0u ? 1u : 0u);
     });

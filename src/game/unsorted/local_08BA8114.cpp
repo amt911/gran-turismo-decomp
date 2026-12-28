@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
 
@@ -28,7 +29,7 @@ u32 copy_counted_pairs(Game &game, u32 source, u32 last, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA8114u, func_08BA8114, Word, (Game &game, u32 source, u32 last, u32 target)) {
+GT_FUNCTION(0x08BA8114u, func_08BA8114, Word, (Game &game, Ptr<Object_08BA8114> source, u32 last, Ptr<Object_08BA8114_2> target)) {
     return copy_counted_pairs(game, source, last, target);
 }
 

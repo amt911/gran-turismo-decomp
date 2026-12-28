@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A0F7F4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/08A1.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A1.hpp"
@@ -20,26 +22,26 @@ GT_FUNCTION(0x08A0F7F4u, func_08A0F7F4, Word, (Game &game)) {
 }
 
 // Calls 0x08C149AC on object; unless the result has a non-zero word at +0x14, tail-calls 0x089BCC58 with object.
-GT_FUNCTION(0x08A10154u, func_08A10154, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A10154u, func_08A10154, Word, (Game &game, Ptr<Object_0896BA38> object)) {
     {
         Frame frame(game, 0x10u);
-        const u32 found = func_08C149AC(game);
-        if (word(game, found + 0x14u) != 0u) return found;
+        const Ptr<Object_08A10154_found> found = func_08C149AC(game);
+        if (found->f14 != 0u) return found;
     }
     return func_089BCC58(game, object);
 }
 
 // Sets bit 19 of the flags at object+0x60; if bit 18 was set, clears it and tail-calls 0x08A10A88 with object and the
 // child at +0x74 (0 unless the child has a non-zero word at +4).
-GT_FUNCTION(0x08A10C54u, func_08A10C54, Word, (Game &game, u32 object)) {
-    const u32 flags = word(game, object + 0x60u) | 0x80000u;
+GT_FUNCTION(0x08A10C54u, func_08A10C54, Word, (Game &game, Ptr<Object_08A10A88> object)) {
+    const u32 flags = object->f60 | 0x80000u;
     const u32 cleared = flags & ~0x40000u;
-    put(game, object + 0x60u, flags);
+    object->f60 = flags;
     if ((flags & 0x40000u) == 0u) return flags;
-    u32 child = word(game, object + 0x74u);
-    put(game, object + 0x60u, cleared);
+    Ptr<Object_08809BB0_1> child = object->f74;
+    object->f60 = cleared;
     if (child != 0u) {
-        const u32 state = word(game, child + 4u);
+        const u32 state = child->f4;
         if (state == 0u) child = 0u;
     }
     return func_08A10A88(game, object, child);
@@ -71,22 +73,22 @@ GT_FUNCTION(0x08A124F0u, func_08A124F0, Word, (Game &game)) {
 }
 
 // Calls 0x08B6F518 with the 64-bit unsigned product record.field_0C * 1000000 (low, high), record.field_10 and 0.
-GT_FUNCTION(0x08A12944u, func_08A12944, Word, (Game &game, u32 record)) {
+GT_FUNCTION(0x08A12944u, func_08A12944, Word, (Game &game, Ptr<Object_08A12944> record)) {
     Frame frame(game, 0x10u);
-    const u32 field_0C = word(game, record + 0xCu);
+    const u32 field_0C = record->fC;
     const u64 product = static_cast<u64>(field_0C) * 1000000u;
-    const u32 field_10 = word(game, record + 0x10u);
+    const u32 field_10 = record->f10;
     return static_cast<u32>(func_08B6F518(game, static_cast<u32>(product), static_cast<u32>(product >> 32), field_10, 0u));
 }
 
 // Forwards to 0x08ACCC80 with the member at object+0x240 and 0.
-GT_FUNCTION(0x08A12C28u, func_08A12C28, DoubleWord, (Game &game, u32 a0)) {
-    return func_08ACCC80(game, a0 + 0x240u);
+GT_FUNCTION(0x08A12C28u, func_08A12C28, DoubleWord, (Game &game, Ptr<Object_08A12AE0> a0)) {
+    return func_08ACCC80(game, address_of(a0->f240));
 }
 
 // Forwards to 0x08ACCC8C with the member at object+0x240 and 0.
-GT_FUNCTION(0x08A12C34u, func_08A12C34, DoubleWord, (Game &game, u32 a0)) {
-    return func_08ACCC8C(game, a0 + 0x240u);
+GT_FUNCTION(0x08A12C34u, func_08A12C34, DoubleWord, (Game &game, Ptr<Object_08A12AE0> a0)) {
+    return func_08ACCC8C(game, address_of(a0->f240));
 }
 
 // Forwards to 0x08A1425C with the constants (1, 0xFFFF).

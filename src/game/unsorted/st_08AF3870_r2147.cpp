@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AF3870 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
@@ -46,7 +48,7 @@ using namespace st_08AF3870_r2147;
 // Camera fitting for a point cloud (self, camera, count, points, transform): computes the camera matrix and projection,
 // then four passes aim the view at the points' centre and solve a shift and a scale per axis. Writes view at self+0x60,
 // projection at self+0x20.
-GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, u32 self, u32 camera, s32 count, u32 points, u32 transform)) {
+GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, s32 count, u32 points, u32 transform)) {
     Frame frame(game, 0x240u);
     const u32 stack = frame.at(0x0u);
     const u32 centre = frame.at(0x58u);
@@ -105,17 +107,17 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, u32 self, u32 camera,
             func_08B4ACE0(game, frame.at(0xA0u), view_transform, frame.at(0x94u));
             // Track the points with the lowest and highest projected coordinate per axis; the records at extents+0x10.. and
             // extents+0x28.. walk in steps of 12 bytes, one record per axis updated.
-            u32 low_record = extents + 0x10u;
+            Ptr<Vector3> low_record = extents + 0x10u;
             u32 high_record = extents + 0x20u;
             for (u32 axis = 0u; axis < 2u; ++axis) {
                 const float scaled = float_at(game, frame.at(0xA0u) + axis * 4u) / -float_at(game, frame.at(0xA8u));
                 if (scaled < float_at(game, extents + axis * 4u)) {
                     put_float(game, extents + axis * 4u, scaled);
-                    put_float(game, low_record, float_at(game, frame.at(0xA0u)));
-                    put_float(game, low_record + 4u, float_at(game, frame.at(0xA4u)));
-                    put_float(game, low_record + 8u, float_at(game, frame.at(0xA8u)));
+                    low_record->x = float_at(game, frame.at(0xA0u));
+                    low_record->y = float_at(game, frame.at(0xA4u));
+                    low_record->z = float_at(game, frame.at(0xA8u));
                 }
-                low_record += 0xCu;
+                ++low_record;
                 if (float_at(game, extents + 8u + axis * 4u) < scaled) {
                     put_float(game, extents + 8u + axis * 4u, scaled);
                     put_float(game, high_record + 8u, float_at(game, frame.at(0xA0u)));
@@ -129,8 +131,8 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, u32 self, u32 camera,
         for (u32 axis = 0u; axis < 2u; ++axis) {
             const float upper = float_at(game, extents + 8u + axis * 4u);
             const float lower = float_at(game, extents + axis * 4u);
-            const float window_low = float_at(game, self + 4u + axis * 4u);
-            const float window_high = float_at(game, self + 0xCu + axis * 4u);
+            const float window_low = self->f4[axis];
+            const float window_high = self->fC[axis];
             const float low_lower = psp_mul(window_low, lower);
             const float high_lower = psp_mul(window_high, lower);
             const float high_upper = psp_mul(window_high, upper);
@@ -138,17 +140,17 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, u32 self, u32 camera,
             const float constant = psp_mul(psp_mul(psp_mul(window_low, upper) - high_lower, -4.0f), high_upper - low_lower);
             const float leading = low_lower - high_upper;
             const float root = std::sqrt(psp_mul(middle, middle) + constant);
-            const u32 shift_slot = shifts + axis * 4u;
+            const Ptr<float> shift_slot = shifts + axis * 4u;
             if (leading == 0.0f) {
-                put_float(game, shift_slot, (lower + upper) / (psp_mul(lower, upper) - 1.0f));
+                *shift_slot = (lower + upper) / (psp_mul(lower, upper) - 1.0f);
             } else {
                 const float half = 0.5f / leading;
                 float shift = psp_mul(half, middle + root);
                 const float alternate = psp_mul(half, middle - root);
                 if (1.0f <= psp_mul(lower, shift) || 1.0f <= psp_mul(upper, shift)) shift = alternate;
-                put_float(game, shift_slot, shift);
+                *shift_slot = shift;
             }
-            const float shift = float_at(game, shift_slot);
+            const float shift = *shift_slot;
             const float span = window_high - window_low;
             const float lower_ratio = (lower + shift) / (1.0f - psp_mul(lower, shift));
             const float upper_ratio = (upper + shift) / (1.0f - psp_mul(upper, shift));
@@ -161,8 +163,8 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, u32 self, u32 camera,
         if (fitted_x < scale_x) {
             const float fitted_y = scale_x / aspect;
             const float inverse_x = 1.0f / scale_x;
-            const float window_low = float_at(game, self + 8u);
-            const float window_high = float_at(game, self + 0x10u);
+            const float window_low = self->f4[1u];
+            const float window_high = self->fC[1u];
             const float lower = float_at(game, extents + 4u);
             const float upper = float_at(game, extents + 0xCu);
             const float inverse_y = 1.0f / fitted_y;
@@ -173,8 +175,8 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, u32 self, u32 camera,
         } else {
             const float inverse_y = 1.0f / scale_y;
             const float inverse_x = 1.0f / fitted_x;
-            const float window_low = float_at(game, self + 4u);
-            const float window_high = float_at(game, self + 0xCu);
+            const float window_low = self->f4[0u];
+            const float window_high = self->fC[0u];
             const float lower = float_at(game, extents);
             const float upper = float_at(game, extents + 8u);
             put_float(game, projection + 0x14u, inverse_y);

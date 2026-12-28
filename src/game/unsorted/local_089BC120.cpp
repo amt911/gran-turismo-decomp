@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
+#include "gt/types/089B.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08A5.hpp"
@@ -16,8 +18,12 @@ namespace {
 // Runs the script handler `name` of a widget, if it has one, with x as its argument; `pair` picks the function that wraps x.
 // The result is what releasing the handler leaves.
 u32 fire_widget_event(Game &game, u32 self, u32 x, u32 name, bool pair_wrap, u32 value_count, const Frame &frame) {
-    const u32 argument_slot = frame.at(0u), made = frame.at(4u), key = frame.at(8u), handler = frame.at(12u);
-    const u32 result = frame.at(16u), values = frame.at(20u);
+    const u32 argument_slot = frame.at(0u);
+    const u32 made = frame.at(4u);
+    const u32 key = frame.at(8u);
+    const u32 handler = frame.at(12u);
+    const u32 result = frame.at(16u);
+    const u32 values = frame.at(20u);
     func_08A76AA0(game, handler);
     func_08A69B3C(game, key, name);
     func_08A7BFD0(game, self, handler, key);
@@ -77,36 +83,36 @@ u32 leave_widget_state(Game &game, u32 self, u32 x, u32 bit, u32 own, u32 items,
 } // namespace
 
 // The widget is destroyed: "onDestroy", virtuals +0x154 on the items and +0x13C on itself, flag 0x20.
-GT_FUNCTION(0x089BC120u, func_089BC120, Void, (Game &game, u32 self, u32 x)) {
+GT_FUNCTION(0x089BC120u, func_089BC120, Void, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x40u);
     leave_widget_state(game, self, x, 5u, 316u, 340u, 0x08CA5D00u, true, 1u, frame);
 }
 
 // The widget loads: flag 0x40, virtuals +0x140 on itself and +0x158 on the items, then the script event "onLoad" (when flag 4 is set).
-GT_FUNCTION(0x089BC2CCu, func_089BC2CC, Void, (Game &game, u32 self, u32 x)) {
+GT_FUNCTION(0x089BC2CCu, func_089BC2CC, Void, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x40u);
-    const u32 flags = word(game, self + 96u);
+    const u32 flags = self->f60;
     const bool set = ((flags >> 6u) & 1u) != 0u;
     if (!set) {
-        const u32 table = word(game, self);
-        put(game, self + 96u, flags | 0x40u);
-        const u32 method = word(game, table + 320u);
+        const Ptr<Object_089BC2CC_table> table = self->f0;
+        self->f60 = flags | 0x40u;
+        const u32 method = table->f140;
         low_word_before(game, table);
         high_word_before(game, flags | 0x40u);
         call_address(game, method, {self, x});
     }
     call_widget_items(game, self, x, 344u, 0u);
-    if (!set && (word(game, self + 96u) & 4u) != 0u) fire_widget_event(game, self, x, 0x08CA5D0Cu, false, 1u, frame);
+    if (!set && (self->f60 & 4u) != 0u) fire_widget_event(game, self, x, 0x08CA5D0Cu, false, 1u, frame);
 }
 
 // The widget unloads: "onUnload", virtuals +0x15C on the items and +0x144 on itself, flag 0x40.
-GT_FUNCTION(0x089BC460u, func_089BC460, Void, (Game &game, u32 self, u32 x)) {
+GT_FUNCTION(0x089BC460u, func_089BC460, Void, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x40u);
     leave_widget_state(game, self, x, 6u, 324u, 348u, 0x08CA5D14u, false, 1u, frame);
 }
 
 // The widget is finalized: "onFinalize" (two values), virtuals +0x164 on the items and +0x14C on itself, flag 0x80.
-GT_FUNCTION(0x089BC60Cu, func_089BC60C, Word, (Game &game, u32 self, u32 x)) {
+GT_FUNCTION(0x089BC60Cu, func_089BC60C, Word, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x50u);
     return leave_widget_state(game, self, x, 7u, 332u, 356u, 0x08CA5D20u, true, 2u, frame);
 }

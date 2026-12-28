@@ -1,4 +1,7 @@
 // Functions from 0883C000 on, in address order.
+#include "gt/types/0883.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08A5.hpp"
@@ -25,13 +28,13 @@ GT_FUNCTION(0x0883D8C8u, MSpecDB_getCarYear, Void, (Game &game, u32 destination,
     }
 }
 
-GT_FUNCTION(0x0883DA48u, MSpecDB_CarCode32ToCarCode64, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0883DA48u, MSpecDB_CarCode32ToCarCode64, Void, (Game &game, u32 self, u32 a1, Ptr<Object_0883DA48_2> a2)) {
     if (static_cast<s32>(a1) <= 0) return;
     Frame frame(game, 0x20u);
-    const u32 object = word(game, a2);
+    const Ptr<Object_0883DA48_object> object = a2->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 raw = call_pointer(game, word(game, table + 0x3Cu), {object}).v0;
+    const Ptr<Object_0883DA48_table> table = object->f0;
+    const u32 raw = call_pointer(game, table->f3C, {object}).v0;
     const u64 value = SpecDB_car_code_32_to_64(game, raw);
     adhoc_new_long_object(game, frame.at(0u), a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
     if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
@@ -47,17 +50,20 @@ GT_FUNCTION(0x0883DA48u, MSpecDB_CarCode32ToCarCode64, Void, (Game &game, u32 se
 // the object's handle (0x08A5BAD8 unless it is the +0xC one) and +0xC are released.
 GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 object)) {
     Frame frame(game, 0x80u);
-    const u32 handle = frame.at(0xCu), item = frame.at(0x4u), entries = frame.at(0x8u), buffer = frame.at(0x10u);
+    const u32 handle = frame.at(0xCu);
+    const u32 item = frame.at(0x4u);
+    const u32 entries = frame.at(0x8u);
+    const u32 buffer = frame.at(0x10u);
     const u32 count = func_08931098(game);
     func_08A98C1C(game, handle, count);
     if (static_cast<s32>(count) > 0) {
         for (u32 index = 0u;; ++index) {
             if (static_cast<s32>(func_089311B4(game, index, buffer, 0x40u)) >= 0) {
-                const u32 target = word(game, handle);
+                const Ptr<Object_0883E3E0_target> target = word(game, handle);
                 if (target == 0u) gt_core_null_object_check(game);
                 func_08B85EB8(game, item, buffer, frame.at(0x1u));
                 func_08A6D2D4(game, entries, item);
-                const u32 entry = word(game, target + 0x14u) + (index << 2);
+                const u32 entry = target->f14 + (index << 2);
                 if (entry != entries) gt_core_holder_reset(game, entry, word(game, entries));
                 gt_core_holder_destroy(game, entries);
                 const u32 block = word(game, item);
@@ -72,13 +78,13 @@ GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 obje
     return gt_core_holder_destroy(game, handle);
 }
 
-GT_FUNCTION(0x0883E924u, MSpecDB_CourseCode32ToCourseCode64, Void, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0883E924u, MSpecDB_CourseCode32ToCourseCode64, Void, (Game &game, u32 self, u32 a1, Ptr<Object_0883E924_2> a2)) {
     if (static_cast<s32>(a1) <= 0) return;
     Frame frame(game, 0x20u);
-    const u32 object = word(game, a2);
+    const Ptr<Object_0883E924_object> object = a2->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 raw = call_pointer(game, word(game, table + 0x3Cu), {object}).v0;
+    const Ptr<Object_0883E924_table> table = object->f0;
+    const u32 raw = call_pointer(game, table->f3C, {object}).v0;
     const u64 value = SpecDB_course_code_32_to_64(game, raw);
     adhoc_new_long_object(game, frame.at(0u), a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
     if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
@@ -112,22 +118,22 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
         u32 index = 0u;
         do {
             const u32 result = func_0893119C(game, index, cell16, 0x40u);
-            const u32 entry = word(game, cell12);
+            const Ptr<Object_0883F9A8_entry> entry = word(game, cell12);
             if (static_cast<s32>(result) >= 0) {
                 if (entry == 0u) gt_core_null_object_check(game);
                 func_08B85EB8(game, cell4, cell16, cell1);
-                const u32 slot = entry + 0x14u;
+                const Ptr<Object_08B8A03C> slot = address_of(entry->f14);
                 func_08A6D2D4(game, cell8, cell4);
-                const u32 cur = word(game, slot + 4u);
-                if (cur == word(game, slot + 8u)) {
-                    func_08B8A03C(game, slot, word(game, entry + 0x18u), cell8);
+                const Ptr<Object_08B859C4_1> cur = slot->f4;
+                if (cur == slot->f8) {
+                    func_08B8A03C(game, slot, entry->f14.f4, cell8);
                 } else {
-                    u32 next = cur;
+                    Ptr<Object_08B859C4_1> next = cur;
                     if (cur != 0u) {
                         func_08A76ABC(game, cur, cell8);
-                        next = word(game, slot + 4u);
+                        next = slot->f4;
                     }
-                    put(game, slot + 4u, next + 4u);
+                    slot->f4 = next + 4u;
                 }
                 gt_core_holder_destroy(game, cell8);
                 const u32 value = word(game, cell4);

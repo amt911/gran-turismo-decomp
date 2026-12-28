@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0896B750 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/0897.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089D.hpp"
@@ -50,22 +53,22 @@ using namespace structured;
 using namespace st_0896B750;
 
 // Calls 0x0896A35C(object, 0, 0, 0, &out) and stores out times the float argument at object+0xC0; sets flag bit 20 at +0xE0.
-GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, u32 object, float factor)) {
+GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, Ptr<Object_0896B750> object, float factor)) {
     Frame frame(game, 0x30u);
-    func_0896A35C(game, object, 0u, 0u, 0u, frame.at(0u));
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, frame.at(0u));
     const float scaled = psp_mul(float_at(game, frame.at(0u)), factor);
-    put(game, object + 0xE0u, word(game, object + 0xE0u) | 0x00100000u);
-    put_float(game, object + 0xC0u, scaled);
+    object->fE0 |= 0x00100000u;
+    object->fC0 = scaled;
     return 0x00100000u;
 }
 
 // Gets a total from 0x0896A35C(object, 0, 0, &total, 0) and returns object+0xBC divided by it, or 0 unless it is positive.
-GT_FUNCTION(0x0896B97Cu, func_0896B97C, Float, (Game &game, u32 object)) {
+GT_FUNCTION(0x0896B97Cu, func_0896B97C, Float, (Game &game, Ptr<Object_0896B97C> object)) {
     Frame frame(game, 0x20u);
-    func_0896A35C(game, object, 0u, 0u, frame.at(0u), 0u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, frame.at(0u), 0u);
     const float total = float_at(game, frame.at(0u));
     float ratio = 0.0f;
-    if (0.0f < total) ratio = float_at(game, object + 0xBCu) / total;
+    if (0.0f < total) ratio = object->fBC / total;
     return ratio;
 }
 
@@ -77,69 +80,69 @@ GT_FUNCTION(0x08972420u, func_08972420, Void, (Game &game, u32 object, u32 strea
 }
 
 // Reads a byte from the stream (argument 1) and hands it to 0x08965DDC for the object (argument 0).
-GT_FUNCTION(0x08972AB0u, func_08972AB0, Word, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x08972AB0u, func_08972AB0, Word, (Game &game, Ptr<Object_08808D54> object, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_stream_byte_563(game.rt, game.ctx, frame, stream);
     return func_08965DDC(game, object, value);
 }
 
 // Constructor: runs the base 0x08A76ACC on the object, sets its vtable, clears +0x18/+0x20/+0x24 and sets the byte +0x14.
-GT_FUNCTION(0x08973BE0u, func_08973BE0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08973BE0u, func_08973BE0, Word, (Game &game, Ptr<Object_08973B94> object)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, object);
-    put(game, object, 0x08CBA718u);
-    put(game, object + 0x20u, 0u);
-    put(game, object + 0x24u, 0u);
-    put8(game, object + 0x14u, 1u);
-    put(game, object + 0x18u, 0u);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f0 = 0x08CBA718u;
+    object->f20 = 0u;
+    object->f24 = 0u;
+    object->f14 = 1u;
+    object->f18 = 0u;
     return 1u;
 }
 
 // Address of +0x28 in a 48-byte entry of the table at object+0xA8: entry +0xA4, counted from the end (virtual +0x1C8
 // gives the count) when the byte +0x8C is set.
-GT_FUNCTION(0x08974718u, func_08974718, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08974718u, func_08974718, Word, (Game &game, Ptr<Object_089742E8> object)) {
     Frame frame(game, 0x10u);
     u32 index;
-    if (u8_at(game, object + 0x8Cu) != 0u) {
+    if (object->f8C != 0u) {
         const u32 count = call_virtual(game, object, 0x1C8u, {object}).v0;
-        index = count - word(game, object + 0xA4u) - 1u;
+        index = count - object->fA4 - 1u;
     } else {
-        index = word(game, object + 0xA4u);
+        index = object->fA4;
     }
-    return word(game, object + 0xA8u) + index * 48u + 0x28u;
+    return object->fA8.f0 + index * 48u + 0x28u;
 }
 
 // Address of +0x20 in a 48-byte entry of the table at object+0xA8: entry +0xA4, counted from the end (virtual +0x1C8
 // gives the count) when the byte +0x8C is set.
-GT_FUNCTION(0x089749A4u, func_089749A4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089749A4u, func_089749A4, Word, (Game &game, Ptr<Object_089742E8> object)) {
     Frame frame(game, 0x10u);
     u32 index;
-    if (u8_at(game, object + 0x8Cu) != 0u) {
+    if (object->f8C != 0u) {
         const u32 count = call_virtual(game, object, 0x1C8u, {object}).v0;
-        index = count - word(game, object + 0xA4u) - 1u;
+        index = count - object->fA4 - 1u;
     } else {
-        index = word(game, object + 0xA4u);
+        index = object->fA4;
     }
-    return word(game, object + 0xA8u) + index * 48u + 0x20u;
+    return object->fA8.f0 + index * 48u + 0x20u;
 }
 
 // Destructor: restores the two vtables (+0, +0x38), runs 0x08BE5BC0 on the words +0xA8/+0xAC, frees the block +0xA8
 // and finishes with the base 0x089D8D30.
-GT_FUNCTION(0x08974E9Cu, func_08974E9C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08974E9Cu, func_08974E9C, Word, (Game &game, Ptr<Object_089742E8> object)) {
     Frame frame(game, 0x20u);
-    const u32 first = word(game, object + 0xA8u);
-    const u32 second = word(game, object + 0xACu);
-    put(game, object, 0x08CCCF88u);
-    put(game, object + 0x38u, 0x08CCD174u);
-    func_08BE5BC0(game, first, second, frame.at(0u));
-    const u32 block = word(game, object + 0xA8u);
+    const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
+    const u32 second = object->fA8.f4;
+    object->f0 = 0x08CCCF88u;
+    object->f38 = 0x08CCD174u;
+    func_08BE5BC0(game, pointer_cast<Object_08BE5BC0>(first), second, frame.at(0u));
+    const Ptr<Object_08BE5A78_1> block = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
     if (block != 0u) gt_libc_free(game, block);
-    return func_089D8D30(game, object);
+    return func_089D8D30(game, pointer_cast<Object_089D83B8>(object));
 }
 
 // Passes the second argument on to the callback at object+0x1AC, when one is set.
-GT_FUNCTION(0x08977658u, func_08977658, Void, (Game &game, u32 object, u32 value)) {
-    const u32 callback = word(game, object + 0x1ACu);
+GT_FUNCTION(0x08977658u, func_08977658, Void, (Game &game, Ptr<Object_089771F4> object, u32 value)) {
+    const u32 callback = object->f1AC;
     if (callback != 0u) call_address(game, callback, {value});
 }
 

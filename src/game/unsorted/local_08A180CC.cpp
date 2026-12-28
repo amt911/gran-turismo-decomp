@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A1.hpp"
+#include "gt/types/08BD.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08BD.hpp"
@@ -14,20 +16,20 @@ using namespace structured;
 // width, both widths are scaled by width / (w0 + w1) (truncated); the heights likewise with height. self->+8 = w0,
 // +0xC = width - w1, +0x10 = h0, +0x14 = height - h1 (floats); func_08A17C80(self, a1, &x, &y), and self->+4 =
 // (width - x) / self->+0->+0xC when that count is positive, else 0.
-GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, u32 self, u32 second)) {
+GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> second)) {
     Frame frame(game, 0x30u);
-    func_08A17EBC(game, self, second, frame.at(8u), frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
+    func_08A17EBC(game, pointer_cast<Object_08A17EBC>(self), second, frame.at(8u), frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
     func_08A18088(game, self, second, frame.at(0u), frame.at(4u));
-    const auto fit = [&](u32 first_slot, u32 second_slot, float limit, u32 &first, u32 &other) {
-        first = word(game, first_slot);
-        other = word(game, second_slot);
+    const auto fit = [&](Ptr<u32> first_slot, Ptr<u32> second_slot, float limit, u32 &first, u32 &other) {
+        first = *first_slot;
+        other = *second_slot;
         const float total = static_cast<float>(signed_of(first + other));
         if (!(0.0f < total) || !(limit < total)) return;
         const float ratio = limit / total;
         other = truncated_word(psp_mul(ratio, static_cast<float>(signed_of(other))));
         first = truncated_word(psp_mul(ratio, static_cast<float>(signed_of(first))));
-        put(game, second_slot, other);
-        put(game, first_slot, first);
+        *second_slot = other;
+        *first_slot = first;
     };
     const float width = float_at(game, frame.at(0u));
     u32 w0;
@@ -37,23 +39,23 @@ GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, u32 self, u32 second)
     u32 h0;
     u32 h1;
     fit(frame.at(0x10u), frame.at(0x14u), height, h0, h1);
-    put_float(game, self + 8u, static_cast<float>(signed_of(w0)));
-    put_float(game, self + 0xCu, width - static_cast<float>(signed_of(w1)));
-    put_float(game, self + 0x10u, static_cast<float>(signed_of(h0)));
-    put_float(game, self + 0x14u, height - static_cast<float>(signed_of(h1)));
+    self->f8 = static_cast<float>(signed_of(w0));
+    self->fC = width - static_cast<float>(signed_of(w1));
+    self->f10 = static_cast<float>(signed_of(h0));
+    self->f14 = height - static_cast<float>(signed_of(h1));
     func_08A17C80(game, self, second, frame.at(0x18u), frame.at(0x1Cu));
-    const u32 count = word(game, word(game, self) + 0xCu);
+    const u32 count = self->f0->fC;
     float step = 0.0f;
     if (signed_of(count) > 0) {
         step = (float_at(game, frame.at(0u)) - float_at(game, frame.at(0x18u))) / static_cast<float>(signed_of(count));
     }
-    put_float(game, self + 4u, step);
+    self->f4 = step;
 }
 
 // Introsort loop over 8-byte records [first, last) with depth limit `limit`: under 0x88 bytes returns; a zero limit or
 // the limit reached tail-calls 0x08BDAA80; each round picks a median pivot by key, splits with 0x08BDA6D8, recurses on
 // the upper part and continues on the lower.
-GT_FUNCTION(0x08BDABCCu, func_08BDABCC, Void, (Game &game, u32 first, u32 last, u32 limit)) {
+GT_FUNCTION(0x08BDABCCu, func_08BDABCC, Void, (Game &game, Ptr<Object_08BDABCC> first, Ptr<Object_08BDA4F0> last, u32 limit)) {
     Frame frame(game, 0x50u);
     if (signed_of(last - first) < 0x88) return;
     if (limit == 0u) {
@@ -65,13 +67,13 @@ GT_FUNCTION(0x08BDABCCu, func_08BDABCC, Void, (Game &game, u32 first, u32 last, 
     put(game, frame.at(0x14u), 0u);
     for (;;) {
         const s32 count = signed_of(last - first) >> 3;
-        const u32 middle = first + static_cast<u32>(count / 2) * 8u;
-        const u32 middle_key = word(game, middle);
-        const u32 first_key = word(game, first);
+        const Ptr<Object_08BDABCC> middle = first + static_cast<u32>(count / 2) * 8u;
+        const Ptr<u8> middle_key = middle->f0;
+        const Ptr<u8> first_key = first->f0;
         put(game, frame.at(0x10u), last - 8u);
         const s32 first_middle = signed_of(static_cast<u32>(gt_libc_strcmp(game, first_key, middle_key)));
         depth -= 1u;
-        u32 pivot = first;
+        Ptr<Object_08BDABCC> pivot = first;
         u32 last_key;
         if (first_middle < 0) {
             last_key = word(game, last - 8u);
@@ -90,19 +92,19 @@ GT_FUNCTION(0x08BDABCCu, func_08BDABCC, Void, (Game &game, u32 first, u32 last, 
                 }
             }
         }
-        const u32 low = word(game, pivot);
-        const u32 high = word(game, pivot + 4u);
+        const Ptr<u8> low = pivot->f0;
+        const u32 high = pivot->f4;
         put(game, frame.at(0u), low);
         const u32 rounds = word(game, frame.at(0x14u));
         put(game, frame.at(4u), high);
         put(game, frame.at(0x14u), rounds + 1u);
-        const u32 split = func_08BDA6D8(game, first, last, frame.at(0u), last_key);
-        func_08BDABCC(game, split, last, depth);
+        const Ptr<Object_08BDA4F0> split = func_08BDA6D8(game, pointer_cast<Object_08BDA6D8>(first), last, frame.at(0u), last_key);
+        func_08BDABCC(game, pointer_cast<Object_08BDABCC>(split), last, depth);
         if (signed_of(split - first) < 0x88) return;
         last = split;
         if (word(game, frame.at(0x14u)) == limit) {
             frame.close();
-            return func_08BDAA80(game, first, last, last, split);
+            return func_08BDAA80(game, pointer_cast<Object_08BDA784>(first), last, last, split);
         }
     }
 }

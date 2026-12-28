@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
+#include "gt/types/088F.hpp"
+#include "gt/types/08C7.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0897.hpp"
@@ -109,37 +112,37 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
 // 0x088771CC: reads a value pair into a frame slot (0x08AB85F0, 0x08AB856C, 0x08B77BF4, 0x08B71EC8) and, when the pair's
 // second word is positive, hands the float it came with to the object 0x088757B0 finds for 0x08CA0074 (0x08AF4470); the string
 // it read is dropped.
-GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     constexpr u32 kEmptyNotifierText = 0x08D75298u;
     {
         Frame frame(game, 0x40u);
         const u32 text = frame.at(4u);
         func_08AB85F0(game, text, a1);
-        const u32 answer = func_08AB856C(game, text);
+        const Ptr<u8> answer = func_08AB856C(game, text);
         const u64 both = func_08B77BF4(game, answer);
         const u32 low = static_cast<u32>(both);
         const float answer_2 = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
         const float scale = answer_2;
         if (static_cast<s32>(word(game, frame.at(0xCu))) > 0) {
-            const u32 found = func_088757B0(game, self, 0x08CA0074u);
-            if (found != 0u) func_08AF4470(game, found + 0xCu, scale);
+            const Ptr<Object_088771CC_found> found = func_088757B0(game, self, 0x08CA0074u);
+            if (found != 0u) func_08AF4470(game, address_of(found->fC), scale);
         }
         drop_string_reference(game, frame, word(game, frame.at(4u)), kEmptyNotifierText, 0x08B93554u);
     }
 }
 
-GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, u32 object, u32 source, u32 a2, float f0)) {
+GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 a2, float f0)) {
     const u32 flags = a2 & 0xFFu;
-    const u32 kind = u8_at(game, object + 0xFDu);
+    const u32 kind = object->fFD;
     const float scaled = f0 * 4096.0f;
     if (kind >= 6u) {
         return;
     }
     // Index = (kind + the byte at +0xFC) mod 6 by the multiply-high trick of the original (`mult` by 0x2AAAAAAB, then x - 6 * hi).
-    const u32 base_index = kind + u8_at(game, object + 0xFCu);
+    const u32 base_index = kind + object->fFC;
     const s32 quotient = static_cast<s32>((static_cast<s64>(static_cast<s32>(base_index)) * 0x2AAAAAABLL) >> 32);
     const u32 index = base_index - 6u * static_cast<u32>(quotient);
-    const u32 record = object + 0x74u + index * 20u;
+    const Ptr<Object_088F6F04_record> record = address_of(object->f74[index]);
     u32 last_word = 0u;
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
         last_word = word(game, source + offset);
@@ -149,10 +152,10 @@ GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, u32 object, u32 sourc
     const u32 truncated = (2147483648.0f <= scaled)
         ? (static_cast<u32>(trunc_w_s(scaled - 2147483648.0f)) | 0x80000000u)
         : static_cast<u32>(trunc_w_s(scaled));
-    put16(game, record + 0x12u, flags);
-    put16(game, record + 0x10u, truncated);
-    const u32 count = u8_at(game, object + 0xFDu) + 1u;
-    put8(game, object + 0xFDu, count);
+    record->f12 = flags;
+    record->f10 = truncated;
+    const u32 count = object->fFD + 1u;
+    object->fFD = count;
 }
 
 GT_FUNCTION(0x089714C0u, func_089714C0, Word, (Game &game, u32 self, u32 stream)) {
@@ -172,45 +175,45 @@ GT_FUNCTION(0x0897170Cu, func_0897170C, Word, (Game &game, u32 self, u32 stream)
 }
 
 // func_08C1C680 with other constants:
-GT_FUNCTION(0x08C1C790u, func_08C1C790, Word, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C1C790u, func_08C1C790, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     return construct_node_u32(game, owner, name, first, second, 0x08CD1EB0u);
 }
 
 // 0x08C1F1D4: allocates a 0x24-byte node initialised from a1 with the table 0x08CD25B8 (see construct_node above).
-GT_FUNCTION(0x08C1F1D4u, func_08C1F1D4, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C1F1D4u, func_08C1F1D4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, 0x08CD25B8u);
 }
 
 // 0x08C1F404: allocates a 0x24-byte node initialised from a1 with the table 0x08CD2600 (see construct_node above).
-GT_FUNCTION(0x08C1F404u, func_08C1F404, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C1F404u, func_08C1F404, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, 0x08CD2600u);
 }
 
-GT_FUNCTION(0x08C24DA8u, func_08C24DA8, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C24DA8u, func_08C24DA8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, 0x08CD39D0u);
 }
 
 // 0x08C29A14: allocates a 0x24-byte node initialised from a1 with the table 0x08CD41E0 (see construct_node above).
-GT_FUNCTION(0x08C29A14u, func_08C29A14, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C29A14u, func_08C29A14, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, 0x08CD41E0u);
 }
 
 // 0x08C2A1D0: allocates a 0x24-byte node initialised from a1 with the table 0x08CD4270 (see construct_node above).
-GT_FUNCTION(0x08C2A1D0u, func_08C2A1D0, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C2A1D0u, func_08C2A1D0, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, 0x08CD4270u);
 }
 
 // 0x08C2A924: allocates a 0x24-byte node initialised from a1 with the table 0x08CD4390 (see construct_node above).
-GT_FUNCTION(0x08C2A924u, func_08C2A924, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C2A924u, func_08C2A924, Void, (Game &game, Ptr<Object_08808D54> owner, Ptr<u32> name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, 0x08CD4390u);
 }
 
-GT_FUNCTION(0x08C2D124u, func_08C2D124, Word, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C2D124u, func_08C2D124, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     return construct_node_u32(game, owner, name, first, second, 0x08CD44F0u);
 }
 
 // 0x08C2F54C: allocates a 0x24-byte node initialised from a1 with the table 0x08CD4800 (see construct_node above).
-GT_FUNCTION(0x08C2F54Cu, func_08C2F54C, Void, (Game &game, u32 owner, u32 name, u32 first, u32 second)) {
+GT_FUNCTION(0x08C2F54Cu, func_08C2F54C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 first, u32 second)) {
     construct_node_void(game, owner, name, first, second, 0x08CD4800u);
 }
 
@@ -225,13 +228,13 @@ GT_FUNCTION(0x08C746F0u, func_08C746F0, Word, (Game &game, u32 count, u32 a1)) {
     if (count == 0u) {
         return empty_text;
     }
-    const u32 block = func_08C74398(game, count, 0u);
-    const u32 chars = block + 0xCu;
-    if (count == 1u) put8(game, chars, character);
+    const Ptr<Object_08C746F0_block> block = func_08C74398(game, count, 0u);
+    const Ptr<u8> chars = address_of(block->fC);
+    if (count == 1u) *chars = character;
     else (void)gt_libc_memset(game, chars, character, count);
-    put(game, block, count);
-    put(game, block + 8u, 0u);
-    put8(game, chars + count, u8_at(game, 0x08CDBE28u));
+    block->f0 = count;
+    block->f8 = 0u;
+    chars[count] = u8_at(game, 0x08CDBE28u);
     return chars;
 }
 

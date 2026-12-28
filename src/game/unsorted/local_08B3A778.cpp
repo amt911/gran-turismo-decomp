@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -150,7 +153,7 @@ void merge_node(Game &game, u32 dest_node, u32 source, u32 h8, u32 h18, u32 h20)
 // 0x08B3A778 (a0 = destination list header, a1 = a node's +8 view): merges a1's range into a0's sorted list while
 // coalescing overlaps, accumulating the split parts in the scratch list at the frame's +8 and merging that into a0 at the
 // end.
-GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, u32 destination, u32 entry)) {
+GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, Ptr<Object_089613A8> destination, Ptr<Object_08B3A778_1> entry)) {
     Frame frame(game, 0x90u);
 
     const u32 list_a = frame.at(0x00u);    // the accumulator: copies of the merged ranges (header is its own marker)
@@ -165,14 +168,14 @@ GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, u32 destination, u32 
     put(game, list_a + 4u, list_a);
     push_node_fields(game, list_a, entry);
 
-    if (word(game, destination) == destination) {  // 0x08B3A84C: an empty destination still releases the copy
+    if (destination->f0 == destination) {  // 0x08B3A84C: an empty destination still releases the copy
         func_08C52288(game, list_a);
         return;
     }
     put(game, result, result);
     put(game, result + 4u, result);
 
-    u32 dest_node = word(game, destination);
+    Ptr<Object_0897F6A4_first> dest_node = destination->f0;
     put(game, dest_slot, dest_node);
     while (true) {
         // --- 0x08B3A864: copy the destination node into list_b.
@@ -181,7 +184,7 @@ GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, u32 destination, u32 
         push_node_fields(game, list_b, dest_node + 8u);
 
         // --- 0x08B3A918: walk the accumulator (0x30) from its head.
-        u32 source = word(game, list_a);
+        Ptr<Object_08B3A778_node> source = word(game, list_a);
         put(game, temp_a, temp_a);
         put(game, temp_a + 4u, temp_a);
         put(game, cursor_slot, source);
@@ -189,27 +192,27 @@ GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, u32 destination, u32 
             // --- 0x08B3A930: merge every node of list_b against this accumulator node.
             put(game, temp_b, temp_b);
             put(game, temp_b + 4u, temp_b);
-            for (u32 node = word(game, list_b); node != list_b; node = word(game, node))
+            for (Ptr<Object_08B3A778_node> node = word(game, list_b); node != list_b; node = node->f0)
                 merge_node(game, node, source, result, temp_a, temp_b);
 
             // --- 0x08B3B83C: the accumulator advances (`lw v1,0x0(v1)` of the cursor, stored back at 0x30($sp)).
             func_08C52070(game, list_b, temp_b);
             func_08C52288(game, temp_b);
-            source = word(game, source);
+            source = source->f0;
             put(game, cursor_slot, source);
         }
 
         // --- 0x08B3B84C: the accumulator is exhausted; temp_a's nodes go back into it and list_b's into the result.
         func_08C52070(game, list_a, temp_a);
         if (word(game, list_b) != list_b) {
-                                            u32 first = word(game, list_b);
+                                            Ptr<Object_089613A8> first = word(game, list_b);
                                             func_08B5C018(game, result, first, list_b);
                                         }
         func_08C52288(game, temp_a);
         func_08C52288(game, list_b);
 
         // --- 0x08B3B880: the next destination node (`lw v1,0x0(v1)` of 0x34($sp), compared with the header).
-        dest_node = word(game, dest_node);
+        dest_node = dest_node->f0.f0;
         put(game, dest_slot, dest_node);
         if (dest_node == destination) break;
     }

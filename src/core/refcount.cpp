@@ -15,6 +15,9 @@
 // holder reset call dispose and then carry on, which works because decompiled code runs on fibers
 // (host/fiber.hpp). Where the original ends in a tail call (weak release -> delete, holder destroy ->
 // strong release), the decompiled code does the same with gt::tail_call.
+#include "gt/types/0881.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
 
@@ -69,7 +72,7 @@ GT_FUNCTION(0x08A5BA28u, gt_core_object_retain, Word, (Game &game, u32 object)) 
 }
 
 // Strong release: the last reference disposes of the object (vtable slot 2), then drops the weak reference.
-GT_FUNCTION(0x08A5B970u, gt_core_object_release, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A5B970u, gt_core_object_release, Word, (Game &game, Ptr<Object_08A5B970> object)) {
     Frame frame(game, 0x10u);
     put(game, frame.at(0u), object);
     if (bump(game, object, kStrong, ~0u) != 1u) return 1u;
@@ -86,52 +89,52 @@ GT_FUNCTION(0x08A5B930u, gt_core_object_release_weak, Word, (Game &game, u32 obj
 }
 
 // holder_copy(holder *to, const holder *from): *to = *from, retaining the object.
-GT_FUNCTION(0x08A5BA78u, gt_core_holder_copy, Word, (Game &game, u32 target, u32 source)) {
-    const u32 object = word(game, source);
-    put(game, target, object);
+GT_FUNCTION(0x08A5BA78u, gt_core_holder_copy, Word, (Game &game, Ptr<Object_08A5BA78> target, Ptr<Object_08A5BA78_1> source)) {
+    const u32 object = source->f0;
+    target->f0 = object;
     if (object == 0u) return 0u;
     return gt_core_object_retain(game, object);
 }
 
 // holder_copy_2(holder *to, const holder *from): identical instantiation of holder_copy.
-GT_FUNCTION(0x08A5BAB8u, gt_core_holder_copy_2, Word, (Game &game, u32 target, u32 source)) {
-    const u32 object = word(game, source);
-    put(game, target, object);
+GT_FUNCTION(0x08A5BAB8u, gt_core_holder_copy_2, Word, (Game &game, Ptr<Object_08A5BAB8> target, Ptr<Object_08A5BAB8_1> source)) {
+    const u32 object = source->f0;
+    target->f0 = object;
     if (object == 0u) return 0u;
     return gt_core_object_retain(game, object);
 }
 
 // holder copy with other constants: *to = *from, retaining the object.
-GT_FUNCTION(0x08A5BA58u, func_08A5BA58, Void, (Game &game, u32 target, u32 source)) {
-    const u32 object = word(game, source);
-    put(game, target, object);
+GT_FUNCTION(0x08A5BA58u, func_08A5BA58, Void, (Game &game, Ptr<Object_08A5BA58> target, Ptr<Object_08A5BA58_1> source)) {
+    const u32 object = source->f0;
+    target->f0 = object;
     if (object != 0u) (void)gt_core_object_retain(game, object);
 }
 
 // holder copy with other constants: *to = *from, retaining the object.
-GT_FUNCTION(0x08A5BA98u, func_08A5BA98, Void, (Game &game, u32 target, u32 source)) {
-    const u32 object = word(game, source);
-    put(game, target, object);
+GT_FUNCTION(0x08A5BA98u, func_08A5BA98, Void, (Game &game, Ptr<Object_08A5BA98> target, Ptr<Object_08A5BA98_1> source)) {
+    const u32 object = source->f0;
+    target->f0 = object;
     if (object != 0u) (void)gt_core_object_retain(game, object);
 }
 
 // holder_reset(holder *h, object *p): retains p, releases the previous object, stores p.
-GT_FUNCTION(0x08A5BAD8u, gt_core_holder_reset, Word, (Game &game, u32 holder, u32 object)) {
+GT_FUNCTION(0x08A5BAD8u, gt_core_holder_reset, Word, (Game &game, Ptr<Object_08A5BAD8> holder, u32 object)) {
     Frame frame(game, 0x10u);
     put(game, frame.at(4u), holder);
     put(game, frame.at(0u), object);
     if (object != 0u) (void)gt_core_object_retain(game, object);
-    const u32 previous = word(game, holder);
+    const u32 previous = holder->f0;
     u32 result = previous;
     if (previous != 0u) result = gt_core_object_release(game, previous);
-    put(game, holder, object);
+    holder->f0 = object;
     return result;
 }
 
 // holder_destroy(holder *h): releases the held object, if any (the word itself is left as is).
-GT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, u32 holder)) {
-    const u32 object = word(game, holder);
-    if (object != 0u) return gt_core_object_release(game, object);
+GT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, Ptr<Object_08808608> holder)) {
+    const Ptr<Object_0881B068> object = holder->f0[0u];
+    if (object != 0u) return gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
     return object;
 }
 

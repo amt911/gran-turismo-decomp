@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -21,16 +22,16 @@ namespace {
 // Walks 16 steps over a ring of 8 records (0x44 bytes each, at body + 0x64) and tests the segment from each free record's point
 // (+0x18) to its neighbour's against the 2D point of `probe`; a hit adds a correction to body + 0x1C, the last case also marking
 // the record. Returns 0.
-GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, u32 probe, u32 body)) {
+GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4> probe, Ptr<Object_088AB42C> body)) {
     Frame frame(game, 0x60u);
     u32 entry = probe + 0x10u;
-    const s32 shift = s16_at(game, probe + 0xCu);
+    const s32 shift = probe->fC;
     if (shift < 0) entry += static_cast<u32>(shift) << 4;
-    const u32 ring = body + 0x64u;
-    const u32 total = body + 0x1Cu;
-    const float point_x = float_at(game, probe);
+    const Ptr<Object_088AB6C4_entry> ring = address_of(body->f64);
+    const Ptr<Object_088AC1D4_total> total = body + 0x1Cu;
+    const float point_x = probe->f0;
     // Volatile: the negations stay separate steps, which keeps the sign of a NaN as the original has it.
-    const volatile float negated_point = -float_at(game, probe + 8u);
+    const volatile float negated_point = -probe->f8;
     const float point_y = negated_point;
     const volatile float negated_end = -float_at(game, entry + 8u);
     const float end_y = negated_end;
@@ -42,18 +43,18 @@ GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, u32 probe, u32 body)
     const float ray_squared = fpu_add(fpu_mul(ray_x, ray_x), fpu_mul(ray_y, ray_y));
     u32 step = 0u;
     do {
-        const u32 record = ring + (step & 7u) * 0x44u;
-        if (word(game, record + 0x20u) != 0u) {
+        const Ptr<Object_088AB6C4_entry> record = ring + (step & 7u) * 0x44u;
+        if (record->f20 != 0u) {
             ++step;
             continue;
         }
         const u32 next = step + 1u;
         const u32 beside = (step & 8u) != 0u ? next : step - 1u;
-        const u32 neighbour = ring + (beside & 7u) * 0x44u + 0x18u;
-        const float record_x = float_at(game, record + 0x18u);
-        const float record_y = float_at(game, record + 0x1Cu);
-        const float other_x = float_at(game, neighbour);
-        const float other_y = float_at(game, neighbour + 4u);
+        const Ptr<Object_088AC1D4_neighbour> neighbour = address_of(ring[beside & 7u].f18);
+        const float record_x = record->f18.f0;
+        const float record_y = record->f18.f4;
+        const float other_x = neighbour->f0;
+        const float other_y = neighbour->f4;
         const float from_record_y = fpu_sub(record_y, point_y);
         const float from_record_x = fpu_sub(record_x, point_x);
         const float from_other_x = fpu_sub(other_x, point_x);
@@ -80,8 +81,8 @@ GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, u32 probe, u32 body)
             const float out_x = fpu_add(x, fpu_mul(ratio, edge_x));
             put_float(game, frame.at(0xCu), out_y);
             put_float(game, frame.at(8u), out_x);
-            func_08B4AC30(game, total, total, frame.at(8u));
-            func_088AB798(game, body, body + 0x18u, 0u);
+            func_08B4AC30(game, address_of(total->f0), address_of(total->f0), frame.at(8u));
+            func_088AB798(game, body, address_of(body->f18), 0u);
         };
         if (along < zero) {
             push_to_edge(from_other_x, from_other_y, fpu_mul(from_other_y, edge_y));
@@ -111,21 +112,21 @@ GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, u32 probe, u32 body)
             const float scaled_x = signed_of(step) < 8 ? fpu_mul(scale, ray_x) : fpu_mul(ray_x, scale);
             put_float(game, frame.at(4u), scaled_y);
             put_float(game, frame.at(0u), scaled_x);
-            func_08B4AC0C(game, total, total, frame.at(0u));
-            func_088AB798(game, body, body + 0x18u, 0u);
+            func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), frame.at(0u));
+            func_088AB798(game, body, address_of(body->f18), 0u);
             step = next;
             continue;
         }
-        func_08B4AC0C(game, total, total, frame.at(0u));
-        func_088AB798(game, body, body + 0x18u, 0u);
-        const u32 flags = word(game, record + 0x20u);
+        func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), frame.at(0u));
+        func_088AB798(game, body, address_of(body->f18), 0u);
+        const u32 flags = record->f20;
         const float direction_y = fpu_mul(ray_y, inverse_length);
         const float direction_x = fpu_mul(ray_x, inverse_length);
         step = next;
-        put_float(game, record + 0x30u, direction_y);
-        put(game, record + 0x20u, flags | 1u);
-        put_float(game, record + 0x2Cu, direction_x);
-        put(game, record + 0x34u, probe);
+        record->f30 = direction_y;
+        record->f20 = flags | 1u;
+        record->f2C = direction_x;
+        record->f34 = probe;
     } while (signed_of(step) < 16);
     return zero;
 }

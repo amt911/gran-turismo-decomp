@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08BA.hpp"
@@ -35,12 +36,12 @@ u32 vector_pair_op(Game &game, u32 self, u32 out, u32 offset) {
 } // namespace
 
 // Vector pair op at offset 0x1C of the two sub-objects of self (see vector_pair_op).
-GT_FUNCTION(0x088A083Cu, func_088A083C, Word, (Game &game, u32 self, u32 out)) {
+GT_FUNCTION(0x088A083Cu, func_088A083C, Word, (Game &game, Ptr<Object_0889FC80> self, u32 out)) {
     return vector_pair_op(game, self, out, 0x1Cu);
 }
 
 // Vector pair op at offset 0x28 of the two sub-objects of self (see vector_pair_op).
-GT_FUNCTION(0x088A090Cu, func_088A090C, Word, (Game &game, u32 self, u32 out)) {
+GT_FUNCTION(0x088A090Cu, func_088A090C, Word, (Game &game, Ptr<Object_0889FC80> self, u32 out)) {
     return vector_pair_op(game, self, out, 0x28u);
 }
 

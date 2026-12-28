@@ -1,5 +1,7 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B4.hpp"
@@ -51,14 +53,14 @@ GT_FUNCTION(0x0894AE54u, func_0894AE54, Void, (Game &game, Ptr<Car> self, u32 a1
     const float step_time = func_0895549C(game, self);
     if (reset) {
         state->f6B8 = 0.0f;
-        for (u32 wheel = 0u; wheel != 4u; ++wheel) Ptr<Wheel>(func_08955300(game, self, wheel))->f80 = 0.0f;
+        for (u32 wheel = 0u; wheel != 4u; ++wheel) Ptr<Object_0894AE54_given>(func_08955300(game, self, wheel))->f80 = 0u;
         return;
     }
     float sum_x = 0.0f;
     float sum_y = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Wheel> record = func_08955300(game, self, wheel);
-        const Ptr<Object_089554A8_result> contact = func_089554A8(game, self, wheel);
+        const Ptr<Object_0894AE54_record> record = func_08955300(game, self, wheel);
+        const Ptr<Object_0894AE54_contact> contact = func_089554A8(game, self, wheel);
         const float dir_y = contact->f10;
         const float dir_x = contact->fC;
         const float neg_y = -dir_y;

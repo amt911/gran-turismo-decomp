@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AF2AEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AF.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -66,33 +67,32 @@ using namespace st_08AF2AEC;
 
 // Pushes a 16-byte entry (a1, a2, a3, t0) on the stack of the object a0 points to (count at +0xA4, entries from +0x64).
 // Returns the entry's address minus 4.
-GT_FUNCTION(0x08AF2AECu, func_08AF2AEC, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const u32 stack = word(game, a0);
-    const u32 count = word(game, stack + 0xA4u);
+GT_FUNCTION(0x08AF2AECu, func_08AF2AEC, Word, (Game &game, Ptr<Object_08AF2AEC> a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const Ptr<Object_08AF2AEC_stack> stack = a0->f0;
+    const u32 count = stack->fA4;
     const u32 slot = stack + count * 16u + 0x60u;
-    put(game, stack + 0xA4u, count + 1u);
-    put(game, slot + 4u, a1);
-    put(game, slot + 0x10u, a4);
-    put(game, slot + 8u, a2);
-    put(game, slot + 0xCu, a3);
+    stack->fA4 = count + 1u;
+    stack->f60[count].f4 = a1;
+    stack->f70[count].f0 = a4;
+    stack->f60[count].f8 = a2;
+    stack->f60[count].fC = a3;
     return slot;
 }
 
 // Pops the top 16-byte entry of the stack a0 points to into the four words at a1, a2, a3 and t0.
-GT_FUNCTION(0x08AF2B20u, func_08AF2B20, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const u32 stack = word(game, a0);
-    const u32 count = word(game, stack + 0xA4u) - 1u;
-    put(game, stack + 0xA4u, count);
-    const u32 slot = stack + count * 16u + 0x60u;
-    put(game, a1, word(game, slot + 4u));
-    put(game, a2, word(game, slot + 8u));
-    put(game, a3, word(game, slot + 0xCu));
-    const u32 last = word(game, slot + 0x10u);
-    put(game, a4, last);
+GT_FUNCTION(0x08AF2B20u, func_08AF2B20, Void, (Game &game, Ptr<Object_08AF2B20> a0, Ptr<u32> a1, Ptr<u32> a2, Ptr<u32> a3, Ptr<Object_08AF2B20_4> a4)) {
+    const Ptr<Object_08AF2B20_stack> stack = a0->f0;
+    const u32 count = stack->fA4 - 1u;
+    stack->fA4 = count;
+    *a1 = stack->f64[count].f0;
+    *a2 = stack->f64[count].f4;
+    *a3 = stack->f64[count].f8;
+    const u32 last = stack->f64[count].fC;
+    a4->f0 = last;
 }
 
 // Jumps to 0x08AF3300 when the low byte of the sixth argument (t1) is set, else to 0x08AF3870; same arguments.
-GT_FUNCTION(0x08AF3E2Cu, func_08AF3E2C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08AF3E2Cu, func_08AF3E2C, Void, (Game &game, Ptr<Object_08AF3300> a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
     static_cast<void>(game.rt);
     if ((a5 & 0xFFu) != 0u) {
         func_08AF3300(game, a0, a1, a2, a3, a4);
@@ -102,28 +102,28 @@ GT_FUNCTION(0x08AF3E2Cu, func_08AF3E2C, Void, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 // Passes a1 to the virtual +0x30 of the object at a0+8; without an object, keeps a1 at a0+4.
-GT_FUNCTION(0x08AF4060u, func_08AF4060, Word, (Game &game, u32 self, u32 value)) {
-    const u32 object = word(game, self + 8u);
+GT_FUNCTION(0x08AF4060u, func_08AF4060, Word, (Game &game, Ptr<Object_08AF4060> self, u32 value)) {
+    const Ptr<Object_08AF4060_object> object = self->f8;
     if (object == 0u) {
-        put(game, self + 4u, value);
+        self->f4 = value;
         return 0u;
     }
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x30u);
+    const Ptr<Object_08AF4060_table> table = object->f0;
+    const u32 method = table->f30;
     low_word_before(game, table);
     return call_address(game, method, {object, value}).v0;
 }
 
 // Calls the virtual +0x14 of a1's object (+4, else +8) with (a0, object); with neither, zeroes the three words at a0.
 // Returns a0.
-GT_FUNCTION(0x08AF4130u, func_08AF4130, Word, (Game &game, u32 result, u32 owner)) {
+GT_FUNCTION(0x08AF4130u, func_08AF4130, Word, (Game &game, Ptr<Object_08AF4130> result, Ptr<Object_08AF4130_1> owner)) {
     Frame frame(game, 0x10u);
-    u32 object = word(game, owner + 4u);
-    if (object == 0u) object = word(game, owner + 8u);
+    u32 object = owner->f4;
+    if (object == 0u) object = owner->f8;
     if (object == 0u) {
-        put(game, result, 0u);
-        put(game, result + 4u, 0u);
-        put(game, result + 8u, 0u);
+        result->f0 = 0u;
+        result->f4 = 0u;
+        result->f8 = 0u;
     } else {
         call_virtual(game, object, 0x14u, {result, object});
     }

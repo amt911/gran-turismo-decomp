@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C2F9F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AA.hpp"
+#include "gt/types/08C3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B7.hpp"
@@ -51,35 +54,35 @@ using namespace structured;
 using namespace st_08C2F9F0;
 
 // Destroys every node of the list whose sentinel is the argument.
-GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, Ptr<Object_08C2F9F0> a0)) {
     destroy_nodes_445(game.rt, game.ctx, a0);
 }
 
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
 // empty text.
-GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, u32 begin, u32 end)) {
+GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     const u32 length = end - begin;
     Frame frame(game, 0x20u);
-    u32 text = 0x08D74FDCu;
+    Ptr<Object_0880D054_2> text = 0x08D74FDCu;
     if (begin != end) {
-        const u32 block = func_08B8543C(game, length, 0u);
-        text = block + 0xCu;
+        const Ptr<Object_08C308D4_block> block = func_08B8543C(game, length, 0u);
+        text = address_of(block->fC);
         if (length == 1u) {
-            put8(game, text, u8_at(game, begin));
+            text->f0[0u] = *begin;
         } else {
             gt_libc_memcpy(game, text, begin, length);
         }
         const u32 terminator = u8_at(game, 0x08CB7430u);
-        put(game, block, length);
-        put(game, block + 8u, 0u);
-        put8(game, text + length, terminator);
+        block->f0 = length;
+        block->f8 = 0u;
+        text->f0[length] = terminator;
     }
     return text;
 }
 
 // Calls 0x08B88F44(destination, source) for each word in [first, end), skipping the call while destination is null; returns
 // the destination after the last word.
-GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, u32 first, u32 end, u32 destination)) {
+GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<Object_08808608> first, Ptr<Object_08808608> end, u32 destination)) {
     Frame frame(game, 0x10u);
     for (u32 source = first; source != end; source += 4u) {
         if (destination != 0u) func_08B88F44(game, destination, source);
@@ -88,13 +91,13 @@ GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, u32 first, u32 end, u
 }
 
 // Calls 0x08B855E0(element, extra) for each 4-byte element in [begin, end).
-GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, u32 begin, u32 end, u32 extra)) {
+GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, Ptr<Object_08808608> begin, Ptr<Object_08808608> end, Ptr<Object_08808608> extra)) {
     Frame frame(game, 0x10u);
     for (u32 element = begin; element != end; element += 4u) func_08B855E0(game, element, extra);
 }
 
 // Turns `source` into a pair with 0x08C31444 and passes it on to 0x08C318F8 for `object` (the second argument).
-GT_FUNCTION(0x08C31920u, func_08C31920, Word, (Game &game, u32, u32 object, u32 source)) {
+GT_FUNCTION(0x08C31920u, func_08C31920, Word, (Game &game, Ptr<Object_08C313C4>, Ptr<Object_08AA9100> object, Ptr<Object_08AA28DC> source)) {
     u64 pair = 0u;
     {
         Frame frame(game, 0x10u);
@@ -106,9 +109,9 @@ GT_FUNCTION(0x08C31920u, func_08C31920, Word, (Game &game, u32, u32 object, u32 
 
 // Passes `holder` to 0x08C32AD4(target, ...). When the held object's virtual slot 0xEC answers the word at 0x08CDF7C4, an
 // empty string is passed instead, the object's slot 0xF4 then gets that string, and the string is destroyed.
-GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, u32, u32 target, u32 holder)) {
+GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, Ptr<Object_08C32FCC>, Ptr<Object_08AA8F38> target, Ptr<Object_08AA9B68_1> holder)) {
     Frame frame(game, 0x20u);
-    u32 object = word(game, holder);
+    u32 object = holder->f0;
     if (object == 0u) {
         return func_08C32AD4(game, target, holder);
     }
@@ -119,7 +122,7 @@ GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, u32, u32 target, u32 
     }
     func_08A76AA0(game, frame.at(0u));
     func_08C32AD4(game, target, frame.at(0u));
-    object = word(game, holder);
+    object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xF4u, {object, frame.at(0u)});
     return gt_core_holder_destroy(game, frame.at(0u));

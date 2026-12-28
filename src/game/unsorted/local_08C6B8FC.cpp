@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -231,12 +232,12 @@ u64 extract_unsigned_number(Game &game, u32 first, u32 last, u32 io, u32 error, 
 } // namespace
 
 // Parses an unsigned number from the iterator range [first, last) into *value; returns the iterator where it stopped.
-GT_FUNCTION(0x08C6B8FCu, func_08C6B8FC, DoubleWord, (Game &game, u32, u32 first, u32 last, u32 io, u32 error, u32 value)) {
+GT_FUNCTION(0x08C6B8FCu, func_08C6B8FC, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, u32 first, u32 last, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     return extract_unsigned_number(game, first, last, io, error, value);
 }
 
 // The same as 08C6B8FC: a second instance of the number extraction.
-GT_FUNCTION(0x08C6C56Cu, func_08C6C56C, DoubleWord, (Game &game, u32, u32 first, u32 last, u32 io, u32 error, u32 value)) {
+GT_FUNCTION(0x08C6C56Cu, func_08C6C56C, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, u32 first, u32 last, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     return extract_unsigned_number(game, first, last, io, error, value);
 }
 

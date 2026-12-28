@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -49,7 +50,7 @@ u32 release_holder(Game &game, u32 self, u32 vtable) {
 
 } // namespace
 
-GT_FUNCTION(0x08BC97C8u, func_08BC97C8, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08BC97C8u, func_08BC97C8, Word, (Game &game, Ptr<Object_08B8E338> a0)) {
     Frame frame(game, 0x20u);
     return release_holder(game, a0, 0x08CC5240u);
 }

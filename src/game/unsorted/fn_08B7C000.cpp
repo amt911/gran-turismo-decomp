@@ -1,4 +1,7 @@
 // Functions from 08B7C000 on, in address order.
+#include "gt/types/08B6.hpp"
+#include "gt/types/08B7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -34,11 +37,11 @@ GT_FUNCTION(0x08B7C598u, func_08B7C598, Word, (Game &game, u32 first, u32 second
 // func_08B7C6BC(a = a0, b = a1, count = a2): strncmp. The first position where the bytes differ gives the difference of the unsigned bytes (a - b); two equal zero bytes, or `count` equal bytes, give 0. (The original compares a word at a time when both pointers are aligned and falls back to this byte loop at the first word that differs;
 // a word that holds a zero byte and is equal in both returns 0 as well.) Reads stay inside `count`.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (x == 0u) break;`.
-GT_FUNCTION(0x08B7C6BCu, func_08B7C6BC, Word, (Game &game, u32 a, u32 b, u32 count)) {
+GT_FUNCTION(0x08B7C6BCu, func_08B7C6BC, Word, (Game &game, Ptr<u8> a, Ptr<u8> b, u32 count)) {
     u32 result = 0u;
     for (u32 i = 0u; i != count; ++i) {
-        const u32 x = u8_at(game, a + i);
-        const u32 y = u8_at(game, b + i);
+        const u32 x = a[i];
+        const u32 y = b[i];
         if (x != y) {
             result = x - y;
             break;
@@ -50,36 +53,35 @@ GT_FUNCTION(0x08B7C6BCu, func_08B7C6BC, Word, (Game &game, u32 a, u32 b, u32 cou
 
 // func_08B7CA4C(hay, needle) -> the first place of hay where the string needle occurs (strstr): hay itself for an empty needle, 0 for none.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): an empty needle, and a needle of two or more characters (the comparison loop after the first character; its mismatch resumes the scan).
-GT_FUNCTION(0x08B7CA4Cu, func_08B7CA4C, Word, (Game &game, u32 hay, u32 needle)) {
-    const auto at = [&](u32 p) { return s8_at(game, p); };
-    const s8 first = at(needle);
+GT_FUNCTION(0x08B7CA4Cu, func_08B7CA4C, Word, (Game &game, Ptr<s8> hay, Ptr<s8> needle)) {
+    const s8 first = *needle;
     if (first == 0) {
         return hay;
     }
-    for (u32 p = hay; u8_at(game, p) != 0u; ++p) {
-        if (at(p) != first) continue;
+    for (u32 p = hay; u32(u8(*Ptr<s8>{p})) != 0u; ++p) {
+        if (*Ptr<s8>{p} != first) continue;
         for (u32 k = 1u;; ++k) {
-            const s8 wanted = at(needle + k);
+            const s8 wanted = needle[k];
             if (wanted == 0) {
                 return p;
             }
-            if (at(p + k) != wanted) break;
+            if (Ptr<s8>{p}[k] != wanted) break;
         }
     }
     return 0u;
 }
 
-GT_FUNCTION(0x08B7DC1Cu, func_08B7DC1C, DoubleWord, (Game &game, u32 a, u32 b)) {
+GT_FUNCTION(0x08B7DC1Cu, func_08B7DC1C, DoubleWord, (Game &game, Ptr<u8> a, u32 b)) {
     u32 thread;
     { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
     return func_08B7CABC(game, thread, a, b);
 }
 
 // 0x08B7DC58 (a0, a1): 0x08B796C4(a0, a1), then 0x08B7CABC(value, a0, a1), whose v0 and v1 are handed to 0x08B71EC8.
-GT_FUNCTION(0x08B7DC58u, func_08B7DC58, Float, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x08B7DC58u, func_08B7DC58, Float, (Game &game, Ptr<u8> self, u32 argument_value)) {
     {
         Frame frame(game, 0x10u);
-        const u32 answer = func_08B796C4(game);
+        const Ptr<Object_08B35E30> answer = func_08B796C4(game);
         const u64 both = func_08B7CABC(game, answer, self, argument_value);
         return func_08B71EC8(game, static_cast<u32>(both), static_cast<u32>(both >> 32));
     }
@@ -87,7 +89,7 @@ GT_FUNCTION(0x08B7DC58u, func_08B7DC58, Float, (Game &game, u32 self, u32 argume
 
 // func_08B7DF7C(a, b, c) / func_08B7DC1C(a, b) / func_08B7E4CC(a, b, c): func_08B796C4() (it looks like the current thread record) is put in front and
 // func_08B7DD9C / func_08B7CABC / func_08B7E314 is called with it (tail call).
-GT_FUNCTION(0x08B7DF7Cu, func_08B7DF7C, Word, (Game &game, u32 a, u32 b, u32 c)) {
+GT_FUNCTION(0x08B7DF7Cu, func_08B7DF7C, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
     u32 thread;
     { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
     return func_08B7DD9C(game, thread, a, b, c);
@@ -95,7 +97,7 @@ GT_FUNCTION(0x08B7DF7Cu, func_08B7DF7C, Word, (Game &game, u32 a, u32 b, u32 c))
 
 // 0x08B7DFC8 (a0, a1, a2): the same shape as 0x08B78E7C, with 0x08B796C4(a0, a1, a2) feeding the tail call to
 // 0x08B7E014(value, a0, a1, a2).
-GT_FUNCTION(0x08B7DFC8u, func_08B7DFC8, DoubleWord, (Game &game, u32 self, u32 second, u32 third)) {
+GT_FUNCTION(0x08B7DFC8u, func_08B7DFC8, DoubleWord, (Game &game, Ptr<s8> self, u32 second, u32 third)) {
     u32 value = 0u;
     {
         Frame frame(game, 0x10u);
@@ -104,7 +106,7 @@ GT_FUNCTION(0x08B7DFC8u, func_08B7DFC8, DoubleWord, (Game &game, u32 self, u32 s
     return func_08B7E014(game, value, self, second, third);
 }
 
-GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, u32 a, u32 b, u32 c)) {
+GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
     u32 thread;
     { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
     return func_08B7E314(game, thread, a, b, c);
@@ -112,7 +114,7 @@ GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, u32 a, u32 b, u32 c))
 
 // func_08B7E518(a0, a1, a2): a tail call of func_08B7E564(func_08B796C4(a0, a1, a2), a0, a1, a2).
 // Branches the routes do not take: none (a straight line).
-GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, Ptr<s8> a0, Ptr<u32> a1, u32 a2)) {
     u32 result;
     {
         Frame frame(game, 0x10u);
@@ -123,30 +125,30 @@ GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, u32 a0, u32 a1,
 
 // strtoull(errno_out, text, end_out, base): the number, negated after a '-'; on overflow it is all ones and
 // *errno_out = 0x22. end_out (if not null) gets the position after the last digit, or text when there was none.
-GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, u32 text, u32 end_out, u32 base)) {
+GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
     Frame frame(game, 0x40u);
     // The errno pointer and the sign stay in the frame and are read back after the calls.
     put(game, frame.at(4u), errno_out);
-    constexpr u32 character_classes = 0x08C96BD9u;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
+    constexpr Ptr<u8> character_classes = 0x08C96BD9u;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
 
     u32 cursor = text;
-    s32 character = s8_at(game, cursor);
-    while ((u8_at(game, character_classes + static_cast<u32>(character)) & 8u) != 0u) {
+    s32 character = *Ptr<s8>{cursor};
+    while ((character_classes[character] & 8u) != 0u) {
         ++cursor;
-        character = s8_at(game, cursor);
+        character = *Ptr<s8>{cursor};
     }
-    u32 next = cursor + 1u;
+    Ptr<s8> next = address_of(Ptr<s8>{cursor}[1u]);
     u32 negative = 0u;
     if (character == '-') negative = 1u;
     const bool signed_number = character == '-' || character == '+';
     put(game, frame.at(0u), negative);
     if (signed_number) {
-        character = s8_at(game, next);
-        next = cursor + 2u;
+        character = *next;
+        next = address_of(Ptr<s8>{cursor}[2u]);
     }
 
-    if ((base == 0u || base == 16u) && character == '0' && (s8_at(game, next) == 'x' || s8_at(game, next) == 'X')) {
-        character = s8_at(game, next + 1u);
+    if ((base == 0u || base == 16u) && character == '0' && (*next == 'x' || *next == 'X')) {
+        character = next[1u];
         base = 16u;
         next += 2u;
     } else if (base == 0u) {
@@ -156,23 +158,25 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
 
     // The largest number that can still take another digit, and the largest digit it can take.
     const u64 cutoff = func_08B702B4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high);
-    const u32 cutoff_low = static_cast<u32>(cutoff), cutoff_high = static_cast<u32>(cutoff >> 32);
+    const u32 cutoff_low = static_cast<u32>(cutoff);
+    const u32 cutoff_high = static_cast<u32>(cutoff >> 32);
     const u32 last_digit = static_cast<u32>(func_08B708C4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, base_high));
 
     u64 number = 0u;
     s32 status = 0;  // 0: no digit, 1: a number, -1: overflow
     for (;;) {
-        const u32 classes = u8_at(game, character_classes + static_cast<u32>(character));
+        const u32 classes = character_classes[character];
         s32 digit = character - '0';
         if ((classes & 4u) == 0u) {
             if ((classes & 3u) == 0u) break;
             digit = character - ((classes & 1u) != 0u ? 'A' - 10 : 'a' - 10);
         }
         if (digit >= signed_of(base)) break;
-        const u32 low = static_cast<u32>(number), high = static_cast<u32>(number >> 32);
+        const u32 low = static_cast<u32>(number);
+        const u32 high = static_cast<u32>(number >> 32);
         const bool overflow = status < 0 || cutoff_high < high || (cutoff_high == high && cutoff_low < low) ||
                               (low == cutoff_low && high == cutoff_high && signed_of(last_digit) < digit);
-        character = s8_at(game, next);
+        character = *next;
         ++next;
         if (overflow) {
             status = -1;
@@ -189,7 +193,7 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     } else if (word(game, frame.at(0u)) != 0u) {
         number = 0u - number;
     }
-    if (end_out != 0u) put(game, end_out, status != 0 ? next - 1u : text);
+    if (end_out != 0u) *end_out = status != 0 ? next - 1u : text.address;
     return number;
 }
 
@@ -224,30 +228,30 @@ GT_FUNCTION(0x08B7E8D0u, func_08B7E8D0, Void, (Game &)) {
 // of 2 x count bytes (count = self[0x34]): func_08B796C4 gives the base, func_08B35EB8 allocates, func_08B79A88 copies count bytes to buffer + count,
 // and self gets the new buffer, its start and its size. Otherwise a 0x400-byte buffer comes from func_08B35DAC and the three bytes at self + 0x40..0x42
 // are copied to its 0x3FD..0x3FF, last first. Answers 0, or -1 when the allocation fails.
-GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, Ptr<Object_08B6197C_1> self)) {
     Frame frame(game, 0x20u);
-    if (word(game, self + 0x30u) != self + 0x40u) {
-        const u32 count = word(game, self + 0x34u);
+    if (self->f30 != self + 0x40u) {
+        const u32 count = self->f34;
         const u32 first = func_08B796C4(game);
-        const u32 buffer = func_08B35EB8(game, first, word(game, self + 0x30u), count * 2u);
+        const Ptr<Object_08B789A4_base_release_ungetc> buffer = func_08B35EB8(game, first, address_of(self->f30->f0[0u]), count * 2u);
         if (buffer == 0u) {
             return 0xFFFFFFFFu;
         }
-        gt_libc_memcpy(game, buffer + count, buffer, count);
-        put(game, self + 0x34u, count * 2u);
-        put(game, self, buffer + count);
-        put(game, self + 0x30u, buffer);
+        gt_libc_memcpy(game, buffer + count, address_of(buffer->f0[0u]), count);
+        self->f34 = count * 2u;
+        self->f0 = buffer + count;
+        self->f30 = buffer;
         return 0u;
     }
     const u32 first = func_08B796C4(game);
-    const u32 buffer = gt_libc_malloc_r(game, first, 0x400u);
+    const Ptr<Object_08B789A4_base_release_ungetc> buffer = gt_libc_malloc_r(game, first, 0x400u);
     if (buffer == 0u) {
         return 0xFFFFFFFFu;
     }
-    put(game, self + 0x34u, 0x400u);
-    put(game, self + 0x30u, buffer);
-    for (s32 k = 2; k != -1; --k) put8(game, buffer + 0x3FDu + static_cast<u32>(k), u8_at(game, self + 0x40u + static_cast<u32>(k)));
-    put(game, self, buffer + 0x3FDu);
+    self->f34 = 0x400u;
+    self->f30 = buffer;
+    for (s32 k = 2; k != -1; --k) buffer->f3FD.f0[k] = self->f40.f0[k];
+    self->f0 = address_of(buffer->f3FD);
     return 0u;
 }
 
@@ -264,9 +268,9 @@ GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, u32 self)) {
 // resource helper on the +0x70 block returns a negative handle; otherwise it takes a node from the object's
 // virtual allocator at vtable + 0xA0, stores the handle at its head, initialises the node's +4 block with the
 // handle and the 16-bit value, sets the node's +0x30/+0x32 flags, registers it and answers its +0 link.
-GT_FUNCTION(0x08B7F148u, func_08B7F148, Word, (Game &game, u32 table, u32 pattern)) {
-    u32 current = static_cast<u32>(s8_at(game, pattern));
-    u32 cursor = pattern + 1u;
+GT_FUNCTION(0x08B7F148u, func_08B7F148, Word, (Game &game, Ptr<u8> table, Ptr<Object_08B7F148_1> pattern)) {
+    u32 current = static_cast<u32>(pattern->f0);
+    Ptr<Object_08B7F148_result> cursor = pattern + 1u;
     u32 inverted = 0u;
     u32 fill = 0u;
     if (current == 0x5Eu) {  // '^'
@@ -275,7 +279,7 @@ GT_FUNCTION(0x08B7F148u, func_08B7F148, Word, (Game &game, u32 table, u32 patter
         inverted = 1u;
         fill = 1u;
     }
-    for (u32 i = 0u; i != 0x100u; ++i) put8(game, table + i, fill);
+    for (u32 i = 0u; i != 0x100u; ++i) table[i] = fill;
     if (current == 0u) {
         return cursor - 1u;
     }
@@ -283,24 +287,24 @@ GT_FUNCTION(0x08B7F148u, func_08B7F148, Word, (Game &game, u32 table, u32 patter
     bool store_member = true;
     for (;;) {
         if (store_member) {
-            put8(game, table + current, fill);
+            table[current] = fill;
             store_member = false;
         }
         // the byte after the member and the position after it
-        const u32 next = static_cast<u32>(s8_at(game, cursor));
-        const u32 advanced = cursor + 1u;
+        const u32 next = static_cast<u32>(s8(cursor->f0));
+        const Ptr<Object_08B7F148_result> advanced = cursor + 1u;
         if (next == 0x2Du) {  // '-'
-            const u32 last = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (cursor + 1u)))));
+            const u32 last = static_cast<u32>(static_cast<s32>(static_cast<s8>(cursor->f1)));
             if (last == 0x5Du || static_cast<s32>(last) < static_cast<s32>(current)) {
                 current = 0x2Du;  // a malformed range: '-' itself, then the scan continues
                 cursor = advanced;
                 store_member = true;
                 continue;
             }
-            cursor += 2u;
+            ++cursor;
             do {
                 current += 1u;
-                put8(game, table + current, fill);
+                table[current] = fill;
             } while (static_cast<s32>(current) < static_cast<s32>(last));
             continue;  // the byte at the new position decides, without a member store
         }

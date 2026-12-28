@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C6A6C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
+#include "gt/types/08C7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -80,19 +83,21 @@ using namespace st_08C6A6C0_r2071;
 
 // Reads a bool from stream A {node, character} (B = end): as 0/1, or with format bit 0 by the item's two names (+0x1C false, +0x14
 // true). *out gets the value, flags gets 4 on failure (name path also 2 at a boundary). Returns A's {node, character}.
-GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 format, u32 a4, u32 a5)) {
-    const u32 context = a0, stream_a = a1, stream_b = a2;
+GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C59B3C> a0, Ptr<Object_08C6A6C0_1> a1, Ptr<Object_08C6A6C0_2> a2, Ptr<Object_08C699FC_3> format, u32 a4, u32 a5)) {
+    const Ptr<Object_08C59B3C> context = a0;
+    const Ptr<Object_08C6A6C0_1> stream_a = a1;
+    const Ptr<Object_08C6A6C0_2> stream_b = a2;
     Frame frame(game, 0x80u);
     // The flag word pointer, the output pointer, b's node and the second name's state live in the frame and are read back from it.
     const auto flags = [&] { return word(game, frame.at(0x38u)); };
     const auto out = [&] { return word(game, frame.at(0x3Cu)); };
     const auto b_node = [&] { return word(game, frame.at(0x30u)); };
     const auto name_18 = [&] { return word(game, frame.at(0x34u)) != 0u; };
-    const u32 format_flags = word(game, format + 0xCu);
-    u32 a_node = word(game, stream_a);
-    const u32 b_start = word(game, stream_b);
-    u32 a_value = word(game, stream_a + 4u);
-    u32 b_value = word(game, stream_b + 4u);
+    const u32 format_flags = format->fC;
+    Ptr<Object_08C6A6C0_a_node> a_node = stream_a->f0;
+    const u32 b_start = stream_b->f0;
+    u32 a_value = stream_a->f4;
+    u32 b_value = stream_b->f4;
     put(game, frame.at(0x3Cu), a5);
     put(game, frame.at(0x40u), 0u);
     put(game, frame.at(0x44u), 0u);
@@ -100,7 +105,9 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1,
 
     if ((format_flags & 1u) == 0u) {
         // Without the flag the value is parsed as a number: only 0 and 1 are valid.
-        const u32 a_copy = frame.at(0x14u), b_copy = frame.at(0x0Cu), number = frame.at(0x00u);
+        const u32 a_copy = frame.at(0x14u);
+        const u32 b_copy = frame.at(0x0Cu);
+        const u32 number = frame.at(0x00u);
         put(game, a_copy + 4u, a_value);
         put(game, number, 0xFFFFFFFFu);
         put(game, a_copy, a_node);
@@ -119,30 +126,30 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1,
 
     // The item with the two names is cached per key in the holder at format + 0x6C.
     const u32 key = func_08B5C2B0(game, 0x08D77484u);
-    const u32 entry = word(game, word(game, format + 0x6Cu) + 0xCu) + key * 4u;
-    u32 item = word(game, entry);
+    const Ptr<Object_08C699FC_cache_slot> entry = format->f6C->fC + key * 4u;
+    Ptr<Object_08C699FC_cache> item = entry->f0;
     if (item == 0u) {
-        const u32 fresh = func_08B62344(game, 0x68u);
-        put(game, fresh, 0x08CDBAD8u);
-        put(game, fresh + 4u, 0u);
-        put(game, fresh + 8u, 0u);
-        put(game, fresh + 0xCu, 0u);
-        put8(game, fresh + 0x10u, 0u);
-        put(game, fresh + 0x14u, 0u);
-        put(game, fresh + 0x18u, 0u);
-        put(game, fresh + 0x1Cu, 0u);
-        put(game, fresh + 0x20u, 0u);
-        put8(game, fresh + 0x24u, 0u);
-        put8(game, fresh + 0x25u, 0u);
-        put8(game, fresh + 0x64u, 0u);
+        const Ptr<Object_08C595BC> fresh = func_08B62344(game, 0x68u);
+        fresh->f0 = 0x08CDBAD8u;
+        fresh->f4 = 0u;
+        fresh->f8 = 0u;
+        fresh->fC = 0u;
+        fresh->f10 = 0u;
+        fresh->f14 = 0u;
+        fresh->f18 = 0u;
+        fresh->f1C = 0u;
+        fresh->f20 = 0u;
+        fresh->f24 = 0u;
+        fresh->f25 = 0u;
+        fresh->f64 = 0u;
         func_08C661C4(game, fresh, format + 0x6Cu);
-        func_08B5C2F8(game, word(game, format + 0x6Cu), fresh, key);
-        item = word(game, entry);
+        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(format->f6C), pointer_cast<Object_08B5C2F8_1>(fresh), key);
+        item = entry->f0;
     }
 
     // Fetch the current character of each stream; a node that has none left is dropped.
     u32 a_current = 0xFFFFFFFFu;
-    u32 node = 0u;
+    Ptr<Object_08C6A6C0_a_node> node = 0u;
     if (a_node != 0u) {
         node = a_node;
         if (a_value == 0xFFFFFFFFu) {
@@ -168,9 +175,9 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1,
     bool name_20 = true;  // the name at +0x1C (length +0x20) still matches
     put(game, frame.at(0x34u), 1u);  // the name at +0x14 (length +0x18) still matches
     if ((a_current == 0xFFFFFFFFu) == (b_current == 0xFFFFFFFFu)) {
-        if (word(game, item + 0x20u) == 0u) {
+        if (item->f20 == 0u) {
             put8(game, out(), 0u);
-        } else if (word(game, item + 0x18u) != 0u) {
+        } else if (item->f18 != 0u) {
             put(game, flags(), word(game, flags()) | 4u);
         } else {
             put8(game, out(), 1u);
@@ -192,19 +199,19 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1,
                 }
             }
             if (name_20) {
-                if (index >= word(game, item + 0x20u)) {
+                if (index >= item->f20) {
                     check_lengths = true;
                     break;
                 }
-                name_20 = s8_at(game, word(game, item + 0x1Cu) + index) == signed_of(character);
+                name_20 = s8_at(game, item->f1C + index) == signed_of(character);
             }
             if (name_18()) {
-                if (index >= word(game, item + 0x18u)) {
+                if (index >= item->f18) {
                     put(game, frame.at(0x34u), 1u);
                     check_lengths = true;
                     break;
                 }
-                put(game, frame.at(0x34u), s8_at(game, word(game, item + 0x14u) + index) == signed_of(character) ? 1u : 0u);
+                put(game, frame.at(0x34u), s8_at(game, item->f14 + index) == signed_of(character) ? 1u : 0u);
             }
             if (!name_20 && !name_18()) {
                 put(game, flags(), word(game, flags()) | 4u);
@@ -214,9 +221,9 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1,
             // Step stream A and look at what follows.
             u32 next = 0xFFFFFFFFu;
             if (node != 0u) {
-                const u32 cursor = word(game, node + 8u);
-                if (cursor < word(game, node + 0xCu)) {
-                    put(game, node + 8u, cursor + 1u);
+                const u32 cursor = node->f8;
+                if (cursor < node->fC) {
+                    node->f8 = cursor + 1u;
                 } else {
                     call_virtual(game, node, 0x28u, {node});
                 }
@@ -241,9 +248,9 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1,
         }
     }
     if (check_lengths) {
-        if (name_20 && word(game, item + 0x20u) == index) {
+        if (name_20 && item->f20 == index) {
             put8(game, out(), 0u);
-        } else if (name_18() && word(game, item + 0x18u) == index) {
+        } else if (name_18() && item->f18 == index) {
             put8(game, out(), 1u);
         } else {
             put(game, flags(), word(game, flags()) | 4u);
@@ -254,10 +261,10 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, u32 a0, u32 a1,
 }
 
 // Compares the string *a0 (length at -0xC) with the C string a1: memcmp of the shorter length, else the difference of the lengths.
-GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, u32 a0, u32 text)) {
+GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, Ptr<Object_08C73E84> a0, Ptr<Object_08838DA8_1> text)) {
     Frame frame(game, 0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const u32 data = word(game, a0);
+    const Ptr<Object_08838DA8_1> data = a0->f0;
     const u32 length = word(game, data - 0xCu);
     put(game, frame.at(0u), length);
     const u32 text_length = gt_libc_strlen(game, text);

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089264E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0891.hpp"
+#include "gt/types/0892.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
 #include "gt/functions/0892.hpp"
@@ -14,83 +17,83 @@ namespace gt::game {
 using namespace structured;
 
 // Runs 0x08926488 on the object (argument 1 passed on, third argument 1) and then clears its field +0x2C.
-GT_FUNCTION(0x089264E8u, func_089264E8, Word, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x089264E8u, func_089264E8, Word, (Game &game, Ptr<Object_089264E8> object, Ptr<Object_08926488_1> a1)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    result = func_08926488(game, object, a1, 1u);
-    put(game, object + 0x2Cu, 0u);
+    result = func_08926488(game, pointer_cast<Object_08926488>(object), a1, 1u);
+    object->f2C = 0u;
     return result;
 }
 
 // Makes entry `index` of the table at +0x1F70 current while the flag byte +0x1FCF is clear: the old one is kept at +0x1FB4, the
 // objects of 0x08927120 get their +0x14 method and, for index 0, their +0x18 method run. Returns 1 when it did so.
-GT_FUNCTION(0x08927148u, func_08927148, Word, (Game &game, u32 self, u32 index)) {
+GT_FUNCTION(0x08927148u, func_08927148, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> index)) {
     Frame frame(game, 0x10u);
-    if (u8_at(game, self + 0x1FCFu) != 0u) {
+    if (self->f1FCF != 0u) {
         return self + index * 4u;
     }
-    const u32 previous = word(game, self + 0x1FA4u);
-    const u32 next = word(game, self + index * 4u + 0x1F70u);
-    put(game, self + 0x1FB4u, previous);
-    put(game, self + 0x1FA4u, next);
+    const Ptr<Object_0891FC34_3> previous = self->f1FA4;
+    const Ptr<Object_0891FC34_3> next = self->f1F70[index];
+    self->f1FB4 = previous;
+    self->f1FA4 = next;
     const u32 object = func_08927120(game, self);
     call_virtual(game, object, 0x14u, {object});
-    put(game, self + 0x1FACu, 0u);
-    put(game, self + 0x1FA8u, index);
+    self->f1FAC = 0u;
+    self->f1FA8 = index;
     if (index == 0u) {
         const u32 second = func_08927120(game, self);
         call_virtual(game, second, 0x18u, {second, 0u});
     }
-    put(game, self + 0x1FB8u, index);
-    put(game, self + 0x1FC8u, 0u);
-    put8(game, self + 0x1FC5u, 1u);
+    self->f1FB8 = index;
+    self->f1FC8 = 0u;
+    self->f1FC5 = 1u;
     return 1u;
 }
 
 // Runs the +0x10 method of the 13 objects in the table at +0x1F70, then makes the first one current and sets +0x1FB0 to -1.
-GT_FUNCTION(0x08927278u, func_08927278, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08927278u, func_08927278, Void, (Game &game, Ptr<Object_08927278> self)) {
     Frame frame(game, 0x20u);
     for (u32 index = 0u; index != 13u; ++index) {
-        const u32 object = word(game, self + 0x1F70u + index * 4u);
+        const u32 object = self->f1F70[index];
         call_virtual(game, object, 0x10u, {object});
     }
-    const u32 first = word(game, self + 0x1F70u);
-    put(game, self + 0x1FB0u, 0xFFFFFFFFu);
-    put(game, self + 0x1FA4u, first);
+    const u32 first = self->f1F70[0u];
+    self->f1FB0 = 0xFFFFFFFFu;
+    self->f1FA4 = first;
 }
 
 // Forwards `value` to the +0x20 method of the object 0x08927120 answers for `self`.
-GT_FUNCTION(0x08927758u, func_08927758, Word, (Game &game, u32 self, u32 value)) {
-    u32 object = 0u;
+GT_FUNCTION(0x08927758u, func_08927758, Word, (Game &game, Ptr<Object_0891FC34_3> self, u32 value)) {
+    Ptr<Object_08927758_object> object = 0u;
     u32 method = 0u;
     {
         Frame frame(game, 0x10u);
         object = func_08927120(game, self);
-        method = word(game, word(game, object) + 0x20u);
+        method = object->f0->f20;
     }
     return call_address(game, method, {object, value}).v0;
 }
 
 // Revalidates the selection at +0x1FB0 (argument 1 is what it indexes into) unless 0x089273B4 answers nonzero: an accepted, changed
 // value goes to 0x08927440; otherwise it is clamped to the count and, outside modes 4, 12, 10 and states 2, 8, 9, entry 4 is chosen.
-GT_FUNCTION(0x089277E8u, func_089277E8, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089277E8u, func_089277E8, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> source)) {
     u32 next_function = 0x08927148u;
     u32 next_argument = 4u;
     {
         Frame frame(game, 0x10u);
-        const s32 index = s32_at(game, self + 0x1FB0u);
+        const s32 index = signed_of(self->f1FB0);
         if (func_089273B4(game, self) != 0u) return;
         if (index >= 0 && func_088E1ADC(game, source, static_cast<u32>(index)) == 0u) {
-            const u32 current = word(game, self + 0x1FB0u);
+            const u32 current = self->f1FB0;
             if (static_cast<u32>(index) == current) return;
             next_function = 0x08927440u;
             next_argument = current;
         } else {
             if (index >= signed_of(func_088DA168(game, source))) {
                 const u32 count = func_088DA168(game, source);
-                put(game, self + 0x1FB0u, count - 1u);
+                self->f1FB0 = count - 1u;
             }
-            const u32 mode = word(game, self + 0x1FB8u);
+            const Ptr<Object_08927148_1> mode = self->f1FB8;
             if (mode == 4u) {
                 return;
             }
@@ -106,14 +109,14 @@ GT_FUNCTION(0x089277E8u, func_089277E8, Void, (Game &game, u32 self, u32 source)
 }
 
 // When 0x089277BC answers 5 for the object, goes on to 0x08920018; otherwise to the +0x30 method of the object from 0x089277B4.
-GT_FUNCTION(0x08927904u, func_08927904, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08927904u, func_08927904, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     u32 next_function = 0x08920018u;
-    u32 receiver = self;
+    Ptr<Object_0891FC34_3> receiver = self;
     {
         Frame frame(game, 0x10u);
         if (func_089277BC(game, self) != 5u) {
             receiver = func_089277B4(game, self);
-            next_function = word(game, word(game, receiver) + 0x30u);
+            next_function = receiver->f0->f30;
             low_word_before(game, next_function);
         }
     }
@@ -121,8 +124,8 @@ GT_FUNCTION(0x08927904u, func_08927904, Word, (Game &game, u32 self)) {
 }
 
 // Forwards `value` to 0x08926AB8 on the object 0x089277B4 answers for `self`.
-GT_FUNCTION(0x089279B4u, func_089279B4, Void, (Game &game, u32 self, u32 value)) {
-    u32 object = 0u;
+GT_FUNCTION(0x089279B4u, func_089279B4, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08926AB8_1> value)) {
+    Ptr<Object_08926AB8> object = 0u;
     {
         Frame frame(game, 0x10u);
         object = func_089277B4(game, self);
@@ -132,7 +135,7 @@ GT_FUNCTION(0x089279B4u, func_089279B4, Void, (Game &game, u32 self, u32 value))
 
 // If the screen's +0x2C query allows, walks `list` and toggles byte +0x1FCE when an entry qualifies (or the start type is 7 and
 // 0x089273B4 agrees). Then, when the +0xC query for 0x80 answers, advances the 0..2 counter at +0x1FC0 and returns it.
-GT_FUNCTION(0x08927F9Cu, func_08927F9C, Void, (Game &game, u32 self, u32 list)) {
+GT_FUNCTION(0x08927F9Cu, func_08927F9C, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> list)) {
     Frame frame(game, 0x20u);
     const u32 screen = func_089273D8(game, self);
     if (call_virtual(game, screen, 0x2Cu, {screen, 2u}).v0 != 0u) {
@@ -150,27 +153,27 @@ GT_FUNCTION(0x08927F9Cu, func_08927F9C, Void, (Game &game, u32 self, u32 list)) 
         }
         const bool start_agrees =
             RaceParameter_start_type(game, list + 4u) == 7u && func_089273B4(game, self) != 0u;
-        if (start_agrees || found) put8(game, self + 0x1FCEu, u8_at(game, self + 0x1FCEu) ^ 1u);
+        if (start_agrees || found) self->f1FCE = self->f1FCE ^ 1u;
     }
     const u32 object = func_089273D8(game, self);
     if (call_virtual(game, object, 0xCu, {object, 0x80u}).v0 == 0u) return;
-    const u32 counter = word(game, self + 0x1FC0u) + 1u;
-    put(game, self + 0x1FC0u, counter);
-    if (signed_of(counter) >= 3) put(game, self + 0x1FC0u, 0u);
+    const u32 counter = self->f1FC0 + 1u;
+    self->f1FC0 = counter;
+    if (signed_of(counter) >= 3) self->f1FC0 = 0u;
 }
 
 // Sets the mode (+0x1FB8) to argument 1 and applies it. Modes 0 and 3 depend on 0x089273B4; other modes go to 0x08927148,
 // except mode 5 with a zero answer, which selects entry 3 and records mode 3.
-GT_FUNCTION(0x089281E4u, func_089281E4, Word, (Game &game, u32 self, u32 mode)) {
+GT_FUNCTION(0x089281E4u, func_089281E4, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> mode)) {
     u32 result = 0u;
     u32 next_function = 0x08927148u;
-    u32 next_argument = mode;
+    Ptr<Object_08927148_1> next_argument = mode;
     {
         Frame frame(game, 0x10u);
-        put(game, self + 0x1FB8u, mode);
+        self->f1FB8 = mode;
         if (mode == 0u || mode == 3u) {
             if (func_089273B4(game, self) != 0u) {
-                const u32 pair = self + 0x2184u;
+                const Ptr<Object_08927148_1> pair = address_of(self->f2184[0u]);
                 func_089274C8(game, self, pair);
                 next_function = 0x08927BE4u;
                 next_argument = pair;
@@ -178,13 +181,13 @@ GT_FUNCTION(0x089281E4u, func_089281E4, Word, (Game &game, u32 self, u32 mode)) 
                 next_argument = 3u;
             } else {
                 next_function = 0x089274C8u;
-                next_argument = self + 0x2194u;
+                next_argument = address_of(self->f2184[1u]);
             }
         } else {
             const u32 answer = func_089273B4(game, self);
             if (answer == 0u && mode == 5u) {
                 result = func_08927148(game, self, 3u);
-                put(game, self + 0x1FB8u, 3u);
+                self->f1FB8 = 3u;
                 return result;
             }
         }
@@ -197,10 +200,10 @@ GT_FUNCTION(0x089281E4u, func_089281E4, Word, (Game &game, u32 self, u32 mode)) 
 }
 
 // Returns the value at +4 of the entry when the name at +0 equals argument 1, else 0.
-GT_FUNCTION(0x08929D98u, func_08929D98, Word, (Game &game, u32 entry, u32 a1)) {
+GT_FUNCTION(0x08929D98u, func_08929D98, Word, (Game &game, Ptr<Object_08929D98> entry, Ptr<u8> a1)) {
     Frame frame(game, 0x10u);
     u32 value = 0u;
-    if (gt_libc_strcmp(game, word(game, entry), a1) == 0u) value = word(game, entry + 4u);
+    if (gt_libc_strcmp(game, entry->f0, a1) == 0u) value = entry->f4;
     return value;
 }
 
@@ -227,20 +230,20 @@ GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priorit
 
 // Looks the name (argument 0, or the default at 0x08CA1AB4) up in the list at 0x08D76A14 (next +0, entry +4). Without a match, a
 // list of exactly one node answers its entry's value; otherwise 0.
-GT_FUNCTION(0x08929FD8u, func_08929FD8, Word, (Game &game, u32 name)) {
+GT_FUNCTION(0x08929FD8u, func_08929FD8, Word, (Game &game, Ptr<u8> name)) {
     Frame frame(game, 0x20u);
     if (name == 0u) name = 0x08CA1AB4u;
-    u32 first = 0u;
+    Ptr<Object_08929FD8_first> first = 0u;
     u32 visited = 0u;
-    for (u32 node = word(game, 0x08D76A14u); node != 0u; node = word(game, node)) {
+    for (Ptr<Object_08929FD8_first> node = word(game, 0x08D76A14u); node != 0u; node = node->f0) {
         ++visited;
-        const u32 value = func_08929D98(game, word(game, node + 4u), name);
+        const u32 value = func_08929D98(game, node->f4, name);
         if (visited == 1u) first = node;
         if (value != 0u) {
             return value;
         }
     }
-    return visited == 1u ? word(game, word(game, first + 4u) + 4u) : 0u;
+    return visited == 1u ? u32(first->f4->f4) : 0u;
 }
 
 } // namespace gt::game

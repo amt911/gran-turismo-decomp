@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B1C45C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B1.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -38,16 +39,16 @@ GT_FUNCTION(0x08B1D5C0u, func_08B1D5C0, DoubleWord, (Game &game, u32 key, u32, u
     u64 both_2 = 0u;
     u64 both = 0u;
     Frame frame(game, 0x10u);
-    const u32 slot = func_08B1DEB4(game, 0x08D68A94u, key);
-    const u32 node = slot != 0u ? word(game, slot) : 0u;
+    const Ptr<Object_08B1D5C0_slot> slot = func_08B1DEB4(game, 0x08D68A94u, key);
+    const Ptr<Object_08B1D5C0_node> node = slot != 0u ? Ptr<Object_08B1D5C0_node>(slot->f0) : nullptr;
     if (node != 0u) {
-        switch (word(game, node)) {
+        switch (node->f0) {
         case 0u:
-            low = static_cast<u32>(both = func_08B71CE0(game, word(game, node + 8u)));
+            low = static_cast<u32>(both = func_08B71CE0(game, bits(node->f8)));
             high = static_cast<u32>(both >> 32);
             break;
         case 1u: {
-            const u32 number = word(game, node + 8u);
+            const u32 number = bits(node->f8);
             low = static_cast<u32>(both_2 = func_08B71CE0(game, number));
             high = static_cast<u32>(both_2 >> 32);
             if (static_cast<s32>(number) < 0) {
@@ -57,12 +58,12 @@ GT_FUNCTION(0x08B1D5C0u, func_08B1D5C0, DoubleWord, (Game &game, u32 key, u32, u
             break;
         }
         case 2u:
-            low = static_cast<u32>(both_4 = func_08B6EE80(game, word(game, node + 8u), word(game, node + 0xCu)));
+            low = static_cast<u32>(both_4 = func_08B6EE80(game, bits(node->f8), node->fC));
             high = static_cast<u32>(both_4 >> 32);
             break;
         case 3u: {
-            const u32 value_low = word(game, node + 8u);
-            const u32 value_high = word(game, node + 0xCu);
+            const u32 value_low = bits(node->f8);
+            const u32 value_high = node->fC;
             if (static_cast<s32>(func_08B6EE4C(game, value_low, value_high, 0u, 0u)) > 0) {
                 low = static_cast<u32>(both_5 = func_08B6EE80(game, value_low, value_high));
                 high = static_cast<u32>(both_5 >> 32);
@@ -79,12 +80,12 @@ GT_FUNCTION(0x08B1D5C0u, func_08B1D5C0, DoubleWord, (Game &game, u32 key, u32, u
             break;
         }
         case 4u:
-            low = static_cast<u32>(both_8 = func_08B70F28(game, float_at(game, node + 8u)));
+            low = static_cast<u32>(both_8 = func_08B70F28(game, node->f8));
             high = static_cast<u32>(both_8 >> 32);
             break;
         case 5u:
-            low = word(game, node + 8u);
-            high = word(game, node + 0xCu);
+            low = bits(node->f8);
+            high = node->fC;
             break;
         default:
             break;
@@ -106,8 +107,8 @@ GT_FUNCTION(0x08B1D7B0u, func_08B1D7B0, Void, (Game &game)) {
 // True when the table 0x08D68A94 has an entry for key = a0 whose first word is nonzero.
 GT_FUNCTION(0x08B1D7BCu, func_08B1D7BC, Word, (Game &game, u32 key)) {
     Frame frame(game, 0x10u);
-    const u32 slot = static_cast<u32>(func_08B1DEB4(game, 0x08D68A94u, key));
-    const u32 node = slot != 0u ? word(game, slot) : 0u;
+    const Ptr<Object_08B1D7BC_slot> slot = static_cast<u32>(func_08B1DEB4(game, 0x08D68A94u, key));
+    const u32 node = slot != 0u ? u32(slot->f0) : 0u;
     return node != 0u ? 1u : 0u;
 }
 
@@ -133,12 +134,12 @@ GT_FUNCTION(0x08B1E03Cu, func_08B1E03C, Word, (Game &game)) {
 
 // Walks the list at [0x08D773E4] (next at +0, object at +4); for each object whose inner pointer (+0xC) is set it calls
 // strcmp(inner, a0) and keeps the last object whose answer is zero. Returns that object, or 0.
-GT_FUNCTION(0x08B1E048u, func_08B1E048, Word, (Game &game, u32 name)) {
+GT_FUNCTION(0x08B1E048u, func_08B1E048, Word, (Game &game, Ptr<u8> name)) {
     Frame frame(game, 0x20u);
-    u32 found = 0u;
-    for (u32 node = word(game, 0x08D773E4u); node != 0u; node = word(game, node)) {
-        const u32 object = word(game, node + 4u);
-        const u32 inner = word(game, object + 0xCu);
+    Ptr<Object_08B1E048_result> found = 0u;
+    for (Ptr<Object_08B1E048_node> node = word(game, 0x08D773E4u); node != 0u; node = node->f0) {
+        const Ptr<Object_08B1E048_result> object = node->f4;
+        const Ptr<u8> inner = object->fC;
         if (inner != 0u && gt_libc_strcmp(game, inner, name) == 0u) found = object;
     }
     return found;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0890.hpp"
@@ -58,14 +59,14 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
 } // namespace
 
 // Destroys the object at self and, when it has a subobject, frees that subobject too.
-GT_FUNCTION(0x0886D5A0u, func_0886D5A0, Void, (Game &game, u32 self)) {
-    const u32 inner = destroy_body(game, self, false);
+GT_FUNCTION(0x0886D5A0u, func_0886D5A0, Void, (Game &game, Ptr<Object_0886AF24> self)) {
+    const Ptr<Object_08B93A2C> inner = destroy_body(game, self, false);
     if (inner != 0u) return func_08B64654(game, inner);
 }
 
 // Destroys the object at self and, when it has a subobject, frees that subobject too.
-GT_FUNCTION(0x0886D88Cu, func_0886D88C, Void, (Game &game, u32 self)) {
-    const u32 inner = destroy_body(game, self, false);
+GT_FUNCTION(0x0886D88Cu, func_0886D88C, Void, (Game &game, Ptr<Object_0886AF24> self)) {
+    const Ptr<Object_08B93A2C> inner = destroy_body(game, self, false);
     if (inner != 0u) return func_08B64654(game, inner);
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A24DAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08AA.hpp"
@@ -60,75 +62,75 @@ static u32 destroy_with_singleton_582(Game &game, u32 object) {
 
 // Constructor of the object: builds the members at +0, +0x10 and +0x34, sets the defaults, puts the result of
 // 0x08ABB9E8(0) at +0x58 and points both list members back at the object.
-GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, Ptr<Object_08A24D04> object)) {
     Frame frame(game, 0x10u);
     func_08AB9270(game, object);
-    func_08AB9284(game, object + 0x10u);
-    func_08AB9284(game, object + 0x34u);
-    put(game, object + 0x68u, 0x08D74FDCu);
-    put_float(game, object + 0x88u, 1.0f);
-    put(game, object + 0x58u, 0u);
-    put(game, object + 0x5Cu, 0u);
-    put(game, object + 0x60u, 0u);
-    put(game, object + 0x64u, 0x08D74FDCu);
-    put(game, object + 0x6Cu, 0u);
-    put(game, object + 0x70u, 0u);
-    put_float(game, object + 0x74u, 1.0f);
-    put(game, object + 0x78u, 0u);
-    put_float(game, object + 0x7Cu, 1.0f);
-    put_float(game, object + 0x80u, 1.0f);
-    put(game, object + 0x84u, 0u);
+    func_08AB9284(game, address_of(object->f10));
+    func_08AB9284(game, address_of(object->f34));
+    object->f68 = 0x08D74FDCu;
+    object->f88 = 1.0f;
+    object->f58 = 0u;
+    object->f5C = 0u;
+    object->f60 = 0u;
+    object->f64 = 0x08D74FDCu;
+    object->f6C = 0u;
+    object->f70 = 0u;
+    object->f74 = 1.0f;
+    object->f78 = 0u;
+    object->f7C = 1.0f;
+    object->f80 = 1.0f;
+    object->f84 = 0u;
     const u32 member = func_08ABB9E8(game, 0u);
-    put(game, object + 0x58u, member);
-    put(game, object + 0x20u, object);
-    put(game, object + 0x44u, object);
+    object->f58 = member;
+    object->f10.f10 = object;
+    object->f34.f10 = object;
     return member;
 }
 
 // Constructor: runs the base 0x08B28DCC(object) and clears the fields from +0x28 to +0x34.
-GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, Ptr<Object_08A26D30> object)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    result = func_08B28DCC(game, object);
-    put(game, object + 0x34u, 0u);
-    put(game, object + 0x28u, 0u);
+    result = func_08B28DCC(game, address_of(object->f0));
+    object->f0.f28.fC = 0u;
+    object->f0.f28.f0 = 0u;
     put8(game, object + 0x2Cu, 0u);
     put8(game, object + 0x2Du, 0u);
-    put(game, object + 0x30u, 0u);
+    object->f0.f28.f8 = 0u;
     return result;
 }
 
 // Runs the callback at object+0x30 (if any), then under the object's lock records its answer at +0x2D, arms the
 // time at +0x34 when the answer is nonzero and marks +0x2C.
-GT_FUNCTION(0x08A2703Cu, func_08A2703C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A2703Cu, func_08A2703C, Word, (Game &game, Ptr<Object_08A2703C> object)) {
     {
         Frame frame(game, 0x10u);
-        const u32 callback = word(game, object + 0x30u);
+        const u32 callback = object->f30;
         u32 answer = 0u;
         if (callback != 0u) answer = call_pointer(game, callback, {object}).v0;
         gt_libc_page_heap_heap_lock(game, object);
-        put8(game, object + 0x2Du, answer);
-        if (answer != 0u) put(game, object + 0x34u, 0x000F4240u);
-        put8(game, object + 0x2Cu, 1u);
+        object->f2D = answer;
+        if (answer != 0u) object->f34 = 0x000F4240u;
+        object->f2C = 1u;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, object));
 }
 
 // One-time setup of the static entry at 0x08CF65B0, guarded by the byte at 0x08CF65A8; returns the entry.
 GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
-    const u32 guard = 0x08CF65A8u;
+    const Ptr<s8> guard = 0x08CF65A8u;
     const u32 entry = 0x08CF65B0u;
     Frame frame(game, 0x10u);
-    if (s8_at(game, guard) == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         func_08AA3034(game, entry);
-        func_08B64494(game, guard);
+        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         func_08B77B1C(game, 0x08A2C240u);
     }
     return entry;
 }
 
 // Copies the static data at 0x08CF6ED8 into `out` with 0x08A76AB4, then goes on in 0x08A2D22C(out, source).
-GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
     {
         Frame frame(game, 0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
@@ -137,13 +139,13 @@ GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, u32 out, u32 source))
 }
 
 // Constructor of the object (vtable 0x08CBE590) that also creates the singleton at 0x08CF6648 the first time.
-GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
     Frame frame(game, 0x10u);
-    func_08A76ACC(game, object);
-    put(game, object, 0x08CBE590u);
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    object->f0 = 0x08CBE590u;
     const u32 existing = word(game, 0x08CF6648u);
     if (existing == 0u) {
-        const u32 singleton = static_cast<u32>(func_08B62344(game, 8u));
+        const Ptr<Object_08B0ACDC> singleton = static_cast<u32>(func_08B62344(game, 8u));
         func_08B0ACDC(game, singleton);
         put(game, 0x08CF6648u, singleton);
         put8(game, 0x08CF664Cu, 1u);
@@ -153,12 +155,12 @@ GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, u32 object)) {
 }
 
 // Destructor of the object: drops the singleton if it was created, then 0x08A780B0(object).
-GT_FUNCTION(0x08A2E748u, func_08A2E748, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A2E748u, func_08A2E748, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
     return destroy_with_singleton_582(game, object);
 }
 
 // Destructor of the object, the same code as 0x08A2E748: drops the singleton, then 0x08A780B0(object).
-GT_FUNCTION(0x08A2E7C4u, func_08A2E7C4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A2E7C4u, func_08A2E7C4, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
     return destroy_with_singleton_582(game, object);
 }
 

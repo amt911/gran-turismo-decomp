@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08980F94 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
+#include "gt/types/0898.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A5.hpp"
@@ -89,27 +92,27 @@ static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
 
 // Script accessor of a record's optional integer (flag byte +0x128, value +0x12C). Mode (a2) 0 returns it to the holder a0 (-1 when unset);
 // mode 1 sets it from the object held at a3, a negative number clearing it.
-GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 source_holder)) {
+GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08980F94_3> source_holder)) {
     Frame frame(game, 0x30u);
     const u32 record_holder = frame.at(8u);
     if (mode == 0u) {
         func_0897E844(game, record_holder, a1);
-        u32 record = word(game, record_holder);
+        Ptr<Object_08980F94_record> record = word(game, record_holder);
         if (record == 0u) gt_core_null_object_check(game);
-        const u32 flag = u8_at(game, record + 0x128u);
+        const u32 flag = record->f128;
         record = word(game, record_holder);
         u32 boxed;
         u32 number;
         if (flag != 0u) {
             if (record == 0u) gt_core_null_object_check(game);
-            number = word(game, record + 0x12Cu);
+            number = record->f12C;
             boxed = frame.at(4u);
         } else {
             number = 0xFFFFFFFFu;
             boxed = frame.at(0u);
         }
         adhoc_new_integer_object(game, boxed, number);
-        if (result != boxed) gt_core_holder_reset(game, result, word(game, boxed));
+        if (result != boxed) gt_core_holder_reset(game, result, Ptr<Object_08808608>(boxed)->f0[0u]);
         gt_core_holder_destroy(game, boxed);
         return gt_core_holder_destroy(game, record_holder);
     }
@@ -117,54 +120,54 @@ GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u
         return 1u;
     }
     func_0897E844(game, record_holder, a1);
-    const u32 source = word(game, source_holder);
+    const u32 source = source_holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, source, 0x3Cu, {source}).v0;
     if (signed_of(number) < 0) {
-        const u32 record = word(game, record_holder);
+        const Ptr<Object_08980F94_record_v2> record = word(game, record_holder);
         if (record == 0u) gt_core_null_object_check(game);
-        put8(game, record + 0x128u, 0u);
+        record->f128 = 0u;
     } else {
-        u32 record = word(game, record_holder);
+        Ptr<Object_08980F94_record_v3> record = word(game, record_holder);
         if (record == 0u) gt_core_null_object_check(game);
-        put8(game, record + 0x128u, mode);
+        record->f128 = mode;
         record = word(game, record_holder);
         if (record == 0u) gt_core_null_object_check(game);
-        put(game, record + 0x12Cu, number);
+        record->f12C = number;
     }
     return gt_core_holder_destroy(game, record_holder);
 }
 
 // Script accessor of the float at +0x1AC of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981438u, func_08981438, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 source_holder)) {
+GT_FUNCTION(0x08981438u, func_08981438, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, a1, mode, source_holder, 0x1ACu);
 }
 
 // Script accessor of the float at +0x1B0 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x0898152Cu, func_0898152C, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 source_holder)) {
+GT_FUNCTION(0x0898152Cu, func_0898152C, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, a1, mode, source_holder, 0x1B0u);
 }
 
 // Script accessor of the float at +0x138 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981810u, func_08981810, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 source_holder)) {
+GT_FUNCTION(0x08981810u, func_08981810, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, a1, mode, source_holder, 0x138u);
 }
 
 // Script accessor of the float at +0x160 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981B28u, func_08981B28, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 source_holder)) {
+GT_FUNCTION(0x08981B28u, func_08981B28, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
     return float_attribute_058(game, result, a1, mode, source_holder, 0x160u);
 }
 
 // Script accessor computed from a record's +0xF0: a2 = 0 returns 0x089833AC of it as a float object in the holder a0; a2 = 1 only calls
 // virtual +0x54 of the object held at a3.
-GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 a1, u32 mode, u32 source_holder)) {
+GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981E40_3> source_holder)) {
     Frame frame(game, 0x20u);
     if (mode == 0u) {
         const u32 record_holder = frame.at(4u);
         func_0897E844(game, record_holder, a1);
-        const u32 record = word(game, record_holder);
+        const Ptr<Object_08981E40_record> record = word(game, record_holder);
         if (record == 0u) gt_core_null_object_check(game);
-        const float value = func_089833AC(game, record + 0xF0u);
+        const float value = func_089833AC(game, address_of(record->fF0));
         const u32 boxed = frame.at(8u);
         adhoc_new_float_object(game, boxed, value);
         if (result != boxed) gt_core_holder_reset(game, result, word(game, boxed));
@@ -176,30 +179,30 @@ GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 a1, u
     func_0897E844(game, record_holder, a1);
     const u32 record = word(game, record_holder);
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 source = word(game, source_holder);
+    const u32 source = source_holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0x54u, {source});
     return gt_core_holder_destroy(game, record_holder);
 }
 
 // Has the stream a1 deserialize one byte through its virtual +8, stores it at a0 + 0x34 and + 0x35 and sets the byte at +0xC4.
-GT_FUNCTION(0x08984AFCu, func_08984AFC, Word, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x08984AFCu, func_08984AFC, Word, (Game &game, Ptr<Object_08984AFC> object, Ptr<Object_08984AFC_1> stream)) {
     Frame frame(game, 0x30u);
     const u32 value = frame.at(1u);
     const u32 descriptor = frame.at(4u);
-    const u32 table = word(game, stream);
+    const Ptr<Object_08984AFC_table> table = stream->f0;
     put(game, frame.at(8u), 0x08D74FD0u + 0xCu);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), value);
     put(game, descriptor, 0x08CCD9C0u);
-    call_pointer(game, word(game, table + 8u), {stream, descriptor, table});
+    call_pointer(game, table->f8, {stream, descriptor, table});
     const u32 text = word(game, frame.at(8u));
     put(game, descriptor, 0x08CCD990u);
     release_string_058(game.rt, game.ctx, text, frame.at(0u));
     const u32 loaded = u8_at(game, value);
-    put8(game, object + 0xC4u, 1u);
-    put8(game, object + 0x35u, loaded);
-    put8(game, object + 0x34u, loaded);
+    object->fC4 = 1u;
+    object->f35 = loaded;
+    object->f34 = loaded;
     return 1u;
 }
 
@@ -215,18 +218,18 @@ GT_FUNCTION(0x08985C60u, func_08985C60, Word, (Game &game, u32 object, u32 strea
 
 // Compares the string held at a1 with the object's string (built from a0 + 0x30); when equal calls the object's virtual +8 with a2 and
 // returns 1, else 0.
-GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, u32 object, u32 wanted_holder, u32 extra)) {
+GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1> object, Ptr<Object_089860D4_1> wanted_holder, u32 extra)) {
     Frame frame(game, 0x30u);
-    func_08B88F44(game, frame.at(4u), object + 0x30u);
-    const u32 wanted = word(game, wanted_holder);
-    const u32 current = word(game, frame.at(4u));
+    func_08B88F44(game, frame.at(4u), address_of(object->f30));
+    const Ptr<Object_08838DA8_1> wanted = wanted_holder->f0;
+    const Ptr<Object_08838DA8_1> current = word(game, frame.at(4u));
     const u32 wanted_length = word(game, wanted - 0xCu);
     put(game, frame.at(8u), wanted_length);
     const u32 current_length = word(game, current - 0xCu);
-    const u32 shorter_at = current_length < wanted_length ? frame.at(0xCu) : frame.at(8u);
+    const Ptr<Object_089860D4_shorter_at_> shorter_at = current_length < wanted_length ? frame.at(0xCu) : frame.at(8u);
     put(game, frame.at(0xCu), current_length);
     s32 difference = signed_of(wanted_length - current_length);
-    const s32 order = signed_of(gt_libc_memcmp(game, wanted, current, word(game, shorter_at)));
+    const s32 order = signed_of(gt_libc_memcmp(game, wanted, current, shorter_at->f0));
     if (order != 0) difference = order;
     release_string_058(game.rt, game.ctx, current, frame.at(0u));
     if (difference != 0) {
@@ -238,19 +241,19 @@ GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, u32 object, u32 wante
 
 // When the string at a0 + 4 equals the one at 0x08CA3960, reads from the parser a1: two tokens, and for kind 0x101 the number's float goes
 // to the address held at a0 + 0xC.
-GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, u32 object, u32 parser)) {
+GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> object, Ptr<Object_08970758_1> parser)) {
     Frame frame(game, 0x40u);
-    func_08B88F44(game, frame.at(8u), object + 4u);
+    func_08B88F44(game, frame.at(8u), address_of(object->f4));
     func_08B85EB8(game, frame.at(4u), 0x08CA3960u, frame.at(3u));
-    u32 name = word(game, frame.at(8u));
-    const u32 keyword = word(game, frame.at(4u));
+    Ptr<Object_08838DA8_1> name = word(game, frame.at(8u));
+    const Ptr<Object_08838DA8_1> keyword = word(game, frame.at(4u));
     const u32 name_length = word(game, name - 0xCu);
     put(game, frame.at(0xCu), name_length);
     const u32 keyword_length = word(game, keyword - 0xCu);
     put(game, frame.at(0x10u), keyword_length);
-    const u32 shorter_at = keyword_length < name_length ? frame.at(0x10u) : frame.at(0xCu);
+    const Ptr<Object_08988BB8_shorter_at_> shorter_at = keyword_length < name_length ? frame.at(0x10u) : frame.at(0xCu);
     s32 difference = signed_of(name_length - keyword_length);
-    const s32 order = signed_of(gt_libc_memcmp(game, name, keyword, word(game, shorter_at)));
+    const s32 order = signed_of(gt_libc_memcmp(game, name, keyword, shorter_at->f0));
     if (order != 0) difference = order;
     release_string_058(game.rt, game.ctx, keyword, frame.at(2u));
     name = word(game, frame.at(8u));
@@ -261,11 +264,11 @@ GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, u32 object, u32 parse
     func_08987A74(game, parser, token);
     const u32 kind = func_08987A74(game, parser, token);
     if (kind == 0x101u) {
-        const u32 text = word(game, token);
-        const u32 destination = word(game, object + 0xCu);
+        const Ptr<u8> text = word(game, token);
+        const Ptr<float> destination = object->f4.f8;
         const u64 parsed = func_08B77BF4(game, text);
         const float number = func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
-        put_float(game, destination, number);
+        *destination = number;
     }
     func_0898682C(game, parser, 1u);
     release_string_058(game.rt, game.ctx, word(game, token), frame.at(0u));

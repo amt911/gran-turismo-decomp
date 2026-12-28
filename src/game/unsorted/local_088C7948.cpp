@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088C.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -38,71 +39,71 @@ u32 sprite_colour(float raw, float limit) {
 
 // 0x088C7948 (a0 ignored, a1 = four vertices, a2 = flag): the sprite quad with alpha from raw / 8, the second vertex variant
 // when the low byte of a2 is set.
-GT_FUNCTION(0x088C7948u, func_088C7948, Void, (Game &game, u32, u32 vertices, u32 a2)) {
+GT_FUNCTION(0x088C7948u, func_088C7948, Void, (Game &game, Ptr<Object_088C7948>, Ptr<Object_088C7948_1> vertices, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     Frame frame(game, 0x90u);
-    put_float(game, vertices + 0xCu, 1.0f);
+    vertices->fC = 1.0f;
     func_08B5A668(game, 0u, frame.at(0u), vertices, 0u, 0u);
     func_08B5A668(game, 1u, frame.at(0x10u), frame.at(0u), 0u, 0u);
     const u32 colour = sprite_colour(float_at(game, frame.at(0x18u)), 8.0f);
-    const u32 out = func_08B550E0(game, 0x60u);
+    const Ptr<Object_088C7948_out> out = func_08B550E0(game, 0x60u);
     func_08B56A00(game, 0u);
     const u32 projected = frame.at(0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
-        put_float(game, vertices + index * 0x10u + 0xCu, 1.0f);
+        vertices[index].fC = 1.0f;
         func_08B5A7F0(game, projected + index * 0x10u, vertices + index * 0x10u);
     }
     // Four 0x18-byte vertices (u, v, colour, x, y, z). `out` may be any address, so loads and stores keep the original order.
     const auto copy = [&](u32 to, u32 from) { put(game, out + to, word(game, frame.at(from))); };
-    put(game, out + 0x8u, colour);
+    out->f8 = colour;
     if (flag == 0u) {
-        put_float(game, out, 1.0f);
-        put_float(game, out + 0x4u, 1.0f);
+        out->f0 = 1.0f;
+        out->f4 = 1.0f;
         copy(0xCu, 0x20u);
         copy(0x10u, 0x24u);
         const u32 z0 = word(game, frame.at(0x28u));
-        put(game, out + 0x18u, 0u);
-        put(game, out + 0x14u, z0);
-        put_float(game, out + 0x1Cu, 1.0f);
-        put(game, out + 0x20u, colour);
+        out->f18 = 0.0f;
+        out->f14 = z0;
+        out->f1C = 1.0f;
+        out->f20 = colour;
         copy(0x24u, 0x30u);
         copy(0x28u, 0x34u);
         const u32 z1 = word(game, frame.at(0x38u));
-        put_float(game, out + 0x30u, 1.0f);
-        put(game, out + 0x2Cu, z1);
-        put(game, out + 0x34u, 0u);
-        put(game, out + 0x38u, colour);
+        out->f30 = 1.0f;
+        out->f2C = z1;
+        out->f34 = 0.0f;
+        out->f38 = colour;
         copy(0x3Cu, 0x50u);
         copy(0x40u, 0x54u);
         const u32 z2 = word(game, frame.at(0x58u));
-        put(game, out + 0x50u, colour);
-        put(game, out + 0x44u, z2);
-        put(game, out + 0x48u, 0u);
+        out->f50 = colour;
+        out->f44 = z2;
+        out->f48 = 0.0f;
     } else {
-        put(game, out, 0u);
-        put_float(game, out + 0x4u, 1.0f);
+        out->f0 = 0.0f;
+        out->f4 = 1.0f;
         copy(0xCu, 0x20u);
         copy(0x10u, 0x24u);
         const u32 z0 = word(game, frame.at(0x28u));
-        put_float(game, out + 0x18u, 1.0f);
-        put(game, out + 0x14u, z0);
-        put_float(game, out + 0x1Cu, 1.0f);
-        put(game, out + 0x20u, colour);
+        out->f18 = 1.0f;
+        out->f14 = z0;
+        out->f1C = 1.0f;
+        out->f20 = colour;
         copy(0x24u, 0x30u);
         copy(0x28u, 0x34u);
         const u32 z1 = word(game, frame.at(0x38u));
-        put(game, out + 0x30u, 0u);
-        put(game, out + 0x2Cu, z1);
-        put(game, out + 0x34u, 0u);
-        put(game, out + 0x38u, colour);
+        out->f30 = 0.0f;
+        out->f2C = z1;
+        out->f34 = 0.0f;
+        out->f38 = colour;
         copy(0x3Cu, 0x50u);
         copy(0x40u, 0x54u);
         const u32 z2 = word(game, frame.at(0x58u));
-        put_float(game, out + 0x48u, 1.0f);
-        put(game, out + 0x44u, z2);
-        put(game, out + 0x50u, colour);
+        out->f48 = 1.0f;
+        out->f44 = z2;
+        out->f50 = colour;
     }
-    put(game, out + 0x4Cu, 0u);
+    out->f4C = 0.0f;
     copy(0x54u, 0x40u);
     copy(0x58u, 0x44u);
     copy(0x5Cu, 0x48u);

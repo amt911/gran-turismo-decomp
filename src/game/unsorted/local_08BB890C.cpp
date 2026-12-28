@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -27,12 +28,12 @@ u32 find_halfword(Game &game, u32 first, u32 last, u32 a2) {
 } // namespace
 
 // func_08BB890C(first = a0, last = a1, value_ref = a2): the same search as func_08C46E38 (a second instance of the template).
-GT_FUNCTION(0x08BB890Cu, func_08BB890C, Word, (Game &game, u32 first, u32 last, u32 a2)) {
+GT_FUNCTION(0x08BB890Cu, func_08BB890C, Word, (Game &game, Ptr<u16> first, Ptr<u16> last, u32 a2)) {
     return find_halfword(game, first, last, a2);
 }
 
 // func_08C46E38(first = a0, last = a1, value_ref = a2): find_halfword.
-GT_FUNCTION(0x08C46E38u, func_08C46E38, Word, (Game &game, u32 first, u32 last, u32 a2)) {
+GT_FUNCTION(0x08C46E38u, func_08C46E38, Word, (Game &game, Ptr<u16> first, Ptr<Object_08C46E38_1> last, u32 a2)) {
     return find_halfword(game, first, last, a2);
 }
 

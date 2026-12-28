@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089F.hpp"
@@ -33,14 +36,14 @@ void release_string(Game &game, u32 holder, u32 scratch) {
 } // namespace
 
 // Formats a message from the object's two strings and a counter, reloads the resource at self+0x150 and passes it on.
-GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, Ptr<Object_08968668> self)) {
     Frame frame(game, 0xB0u);
     const u32 buffer = frame.at(0x10u);
     const u32 first_text = frame.at(0x0Cu);
     const u32 second_text = frame.at(8u);
 
     const u32 number = func_08B49634(game, word(game, 0x08D69524u));
-    const u32 source = func_089BD608(game, self);
+    const Ptr<Object_089B3560_1> source = func_089BD608(game, self);
     func_089B3560(game, first_text, source);
     const u32 first = word(game, first_text);
     func_08B88F44(game, second_text, self + 0x130u);
@@ -50,31 +53,31 @@ GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, u32 self)) {
     release_string(game, first_text, frame.at(0u));
 
     const u32 loaded = frame.at(4u);
-    const u32 member = self + 0x150u;
+    const Ptr<Object_08808608> member = address_of(self->f150);
     func_089F0AA4(game, loaded);
-    if (member != loaded) gt_core_holder_reset(game, member, word(game, loaded));
+    if (member != loaded) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), word(game, loaded));
     gt_core_holder_destroy(game, loaded);
-    const u32 resource = word(game, self + 0x150u);
+    const Ptr<Object_089F0AF4> resource = self->f150.f0[0u];
     if (resource == 0u) gt_core_null_object_check(game);
     func_089F0AF4(game, resource, buffer);
 }
 
 // Destructor: sets the two vtables, destroys the members and three strings, then the base.
-GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, Ptr<Object_08968668> self)) {
     Frame frame(game, 0x20u);
 
-    put(game, self, 0x08CBAD20u);
-    put(game, self + 0x38u, 0x08CBAF78u);
-    func_08BF7980(game, self + 0x16Cu, word(game, self + 0x174u));
+    self->f0 = 0x08CBAD20u;
+    self->f38 = 0x08CBAF78u;
+    func_08BF7980(game, address_of(self->f16C), self->f16C.f8);
     func_08BF738C(game, self + 0x154u, word(game, self + 0x15Cu));
-    gt_core_holder_destroy(game, self + 0x150u);
-    const u32 owned = word(game, self + 0x144u);
+    gt_core_holder_destroy(game, address_of(self->f150));
+    const Ptr<Object_08808D54> owned = self->f144;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    func_08BF5ADC(game, self + 0x13Cu);
+    func_08BF5ADC(game, address_of(self->f13C));
     release_string(game, self + 0x130u, frame.at(2u));
     release_string(game, self + 0x12Cu, frame.at(1u));
     release_string(game, self + 0x128u, frame.at(0u));
-    return func_089A29E4(game, self);
+    return func_089A29E4(game, pointer_cast<Object_089A2564>(self));
 }
 
 // Looks a name up and, if it is registered, hands the found object to `self`; v0 = whether one was handed over.
@@ -94,14 +97,14 @@ GT_FUNCTION(0x08AA03E8u, func_08AA03E8, Word, (Game &game, u32 self, u32 key)) {
         func_08A85C88(game, result);
         const u32 instance = word(game, module);
         if (instance == 0u) gt_core_null_object_check(game);
-        const u32 slot = func_08A9BD30(game, instance);
-        const u32 loader = word(game, slot);
+        const Ptr<Object_08AA03E8_slot> slot = func_08A9BD30(game, instance);
+        const u32 loader = slot->f0;
         if (loader == 0u) gt_core_null_object_check(game);
         const u32 name = frame.at(4u);
         func_08A69B3C(game, name, key);
         func_08A7BFD0(game, loader, result, name);
         func_08A69D68(game, name);
-        const u32 object = word(game, result);
+        const Ptr<Object_08A855D8> object = word(game, result);
         if (object != 0u) {
             func_08A855D8(game, object, self);
             handed = 1u;

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08B2.hpp"
@@ -41,13 +44,13 @@ void release_shared_string(Game &game, u32 text, u32 frame_base) {
 // 0x0886F450 (a0 = object): two shared strings (the +0x130 and +0x134 members of the object at +0x70) are released:
 // func_08B958A8 fills a slot with each rep, then the copy-on-write release runs (rep compared with the empty rep
 // 0x08D75298, func_08B60804 steps the count, func_08B93554 frees).
-GT_FUNCTION(0x0886F450u, func_0886F450, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0886F450u, func_0886F450, Void, (Game &game, Ptr<Object_0886F450> self)) {
     Frame frame(game, 0x30u);
     put(game, frame.at(8u), 0x08D75298u + 0xCu);
-    func_08B958A8(game, frame.at(8u), word(game, self + 0x70u) + 0x130u);
+    func_08B958A8(game, frame.at(8u), address_of(self->f70->f130));
     release_shared_string(game, word(game, frame.at(8u)), frame.at(1u));
     put(game, frame.at(4u), 0x08D75298u + 0xCu);
-    func_08B958A8(game, frame.at(4u), word(game, self + 0x70u) + 0x134u);
+    func_08B958A8(game, frame.at(4u), self->f70 + 0x134u);
     release_shared_string(game, word(game, frame.at(4u)), frame.at(0u));
 }
 
@@ -55,24 +58,24 @@ GT_FUNCTION(0x0886F450u, func_0886F450, Void, (Game &game, u32 self)) {
 // +0x28 and +0x30, then under the object's own lock (func_08B344E0 / func_08B3457C) the count * 8 bytes are allocated by
 // func_08B6461C into +0x28; the object goes to *out and the +0x4 slot gets the function-local static (guard 0x08D75EF8,
 // storage 0x08D75F00, vtable 0x08CC23F0).
-GT_FUNCTION(0x0889D984u, func_0889D984, Word, (Game &game, u32 out, u32 count)) {
+GT_FUNCTION(0x0889D984u, func_0889D984, Word, (Game &game, Ptr<Object_0889D984> out, u32 count)) {
     u32 result = 0u;
     Frame frame(game, 0x10u);
-    const u32 object = static_cast<u32>(func_08B62344(game, 0x34u));
-    func_08B28DCC(game, object);
-    put(game, object + 0x2Cu, count);
-    put(game, object + 0x28u, 0u);
-    put(game, object + 0x30u, 0u);  // the lock call's delay slot: before the lock
+    const Ptr<Object_0889D984_object> object = static_cast<u32>(func_08B62344(game, 0x34u));
+    func_08B28DCC(game, address_of(object->f0));
+    object->f0.f28.f4 = count;
+    object->f0.f28.f0 = 0u;
+    object->f0.f28.f8 = 0u;  // the lock call's delay slot: before the lock
     gt_libc_page_heap_heap_lock(game, object);
-    const u32 entries = word(game, object + 0x2Cu);
+    const u32 entries = object->f0.f28.f4;
     if (entries != 0u) {
         const u32 allocated = static_cast<u32>(func_08B6461C(game, entries << 3u));
-        put(game, object + 0x28u, allocated);
+        object->f0.f28.f0 = allocated;
     }
     gt_libc_page_heap_heap_unlock(game, object);
-    put(game, out, object);
+    out->f0 = object;
     (void)(result = singleton_once(game, 0x08D75EF8u, 0x08D75F00u, 0x08CC23F0u));
-    put(game, out + 4u, 0x08D75F00u);
+    out->f4 = 0x08D75F00u;
     return result;
 }
 

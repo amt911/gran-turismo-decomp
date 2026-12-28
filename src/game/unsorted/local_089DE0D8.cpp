@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -39,12 +40,12 @@ void assign_points(Game &game, u32 self, u32 source, u32 count, u32 base, u32 bi
 } // namespace
 
 // Sets the points of the vector at self + 0xEC + 12 * bit7(self+0x140) to `count` float pairs from `source`.
-GT_FUNCTION(0x089DE0D8u, func_089DE0D8, Void, (Game &game, u32 self, u32 source, u32 count)) {
+GT_FUNCTION(0x089DE0D8u, func_089DE0D8, Void, (Game &game, Ptr<Object_089DE0D8> self, u32 source, u32 count)) {
     assign_points(game, self, source, count, 0xECu, 7u);
 }
 
 // Sets the points of the vector at self + 0x104 + 12 * bit8(self+0x140) to `count` float pairs from `source`.
-GT_FUNCTION(0x089DE240u, func_089DE240, Void, (Game &game, u32 self, u32 source, u32 count)) {
+GT_FUNCTION(0x089DE240u, func_089DE240, Void, (Game &game, Ptr<Object_089DE0D8> self, u32 source, u32 count)) {
     assign_points(game, self, source, count, 0x104u, 8u);
 }
 
@@ -53,12 +54,12 @@ GT_FUNCTION(0x08A33AA8u, MTime_toGMT, Word, (Game &game, u32 out, u32 source)) {
     Frame frame(game, 0x40u);
     const u64 offset = func_08B2DFB4(game);
     func_08A33604(game, frame.at(0u), source);
-    const u32 holder = word(game, frame.at(0u));
+    const Ptr<Object_08A33AA8_holder> holder = word(game, frame.at(0u));
     if (holder == 0u) gt_core_null_object_check(game);
-    const u64 local = func_08B1B668(game, holder + 0x14u);
+    const u64 local = func_08B1B668(game, address_of(holder->f14));
     gt_core_holder_destroy(game, frame.at(0u));
     func_08A337A8(game, frame.at(4u));
-    const u32 target = word(game, frame.at(4u));
+    const Ptr<Object_08A33AA8_target> target = word(game, frame.at(4u));
     if (target == 0u) gt_core_null_object_check(game);
     const u64 difference = local - offset;
     const u64 answer = func_08B1B740(game, static_cast<u32>(difference), static_cast<u32>(difference >> 32));
@@ -68,8 +69,8 @@ GT_FUNCTION(0x08A33AA8u, MTime_toGMT, Word, (Game &game, u32 out, u32 source)) {
     put(game, frame.at(0x14u), high);
     put(game, frame.at(8u), low);
     put(game, frame.at(0xCu), high);
-    put(game, target + 0x18u, high);
-    put(game, target + 0x14u, low);
+    target->f18 = high;
+    target->f14 = low;
     if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
     return gt_core_holder_destroy(game, frame.at(4u));
 }

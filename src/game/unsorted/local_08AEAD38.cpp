@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
@@ -30,7 +31,7 @@ u32 teardown_block(Game &game) {
 
 } // namespace
 
-GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     constexpr u32 kBlock = 0x08D41AD0u;
     constexpr u32 kDebugFlags = 0x08CDFB3Cu;
     constexpr u32 kDebugContext = 0x08CDFB40u;
@@ -58,7 +59,7 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, u32 handle)) {
     put(game, kBlock + 0x4BCu, 1u);
     put(game, kBlock + 0xCu, 0xFFFFFFFFu);
 
-    const auto setting = [&](u32 name, u32 destination, u32 fallback) {
+    const auto setting = [&](Ptr<u8> name, Ptr<Object_08AD8960_2> destination, u32 fallback) {
         func_08AD8960(game, handle, name, destination, fallback);
     };
     setting(0x08C91DECu, kBlock + 0x4u, 1u);
@@ -137,8 +138,8 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, u32 handle)) {
     put(game, kBlock + 0x9Cu, func_08AE9528(game));
     put(game, kBlock + 0xA0u, func_08AE9534(game));
     for (s32 index = 0; index < static_cast<s32>(word(game, list_count)); ++index) {
-        const u32 entry = static_cast<u32>(index) * 0x38u + word(game, kBlock + 0x9Cu);
-        put(game, entry + 0x1Cu, static_cast<u32>(index));
+        const Ptr<Object_08AEAD38_entry> entry = static_cast<u32>(index) * 0x38u + word(game, kBlock + 0x9Cu);
+        entry->f1C = static_cast<u32>(index);
     }
     put(game, kBlock + 0x90u, 1u);
 

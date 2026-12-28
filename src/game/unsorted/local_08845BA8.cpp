@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0889.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
@@ -51,13 +52,13 @@ GT_FUNCTION(0x08845BA8u, func_08845BA8, Word, (Game &game, u32 output, u32 self_
     Frame frame(game, 0x20u);
     const u32 temporary = frame.at(count == 0u ? 8u : 0u);
     func_088458D0(game, temporary, self_handle);
-    const u32 object = word(game, temporary);
+    const Ptr<Object_08845798> object = word(game, temporary);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 self = func_08845798(game, object);
+    const Ptr<Object_088940E4> self = func_08845798(game, object);
     gt_core_holder_destroy(game, temporary);
     if (count == 0u) {
-        const u32 attribute = func_088940E4(game, self);
-        return give_integer(game, output, frame.at(4u), word(game, attribute));
+        const Ptr<Object_088940E4_result> attribute = func_088940E4(game, self);
+        return give_integer(game, output, frame.at(4u), attribute->f0);
     }
     const u32 value = held_value(game, holder);
     return func_088940F4(game, self, value);
@@ -65,38 +66,38 @@ GT_FUNCTION(0x08845BA8u, func_08845BA8, Word, (Game &game, u32 output, u32 self_
 
 // Attribute race_limit_minute: with `count` > 0 sets it on the object of `self_handle` from `holder`, otherwise gives it to `output`.
 GT_FUNCTION(0x08849408u, MRaceParameter_race_limit_minute, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
-    return race_attribute(game, output, self_handle, count, holder, RaceParameter_race_limit_minute, RaceParameter_set_race_limit_minute);
+    return race_attribute(game, output, self_handle, count, holder, RaceParameter_race_limit_minute, with_words<RaceParameter_set_race_limit_minute>);
 }
 
 // Attribute time_to_finish: with `count` > 0 sets it on the object of `self_handle` from `holder`, otherwise gives it to `output`.
 GT_FUNCTION(0x08849628u, MRaceParameter_time_to_finish, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
-    return race_attribute(game, output, self_handle, count, holder, RaceParameter_time_to_finish, RaceParameter_set_time_to_finish);
+    return race_attribute(game, output, self_handle, count, holder, with_words<RaceParameter_time_to_finish>, with_words<RaceParameter_set_time_to_finish>);
 }
 
 // Attribute over_entry_max: with `count` > 0 sets it on the object of `self_handle` from `holder`, otherwise gives it to `output`.
 GT_FUNCTION(0x08849738u, MRaceParameter_over_entry_max, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
-    return race_attribute(game, output, self_handle, count, holder, RaceParameter_over_entry_max, RaceParameter_set_over_entry_max);
+    return race_attribute(game, output, self_handle, count, holder, RaceParameter_over_entry_max, with_words<RaceParameter_set_over_entry_max>);
 }
 
 // Attribute class_id: with `count` > 0 sets it on the object of `self_handle` from `holder`, otherwise gives it to `output`.
 GT_FUNCTION(0x08849A7Cu, MRaceParameter_class_id, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
-    return race_attribute(game, output, self_handle, count, holder, RaceParameter_class_id, RaceParameter_set_class_id);
+    return race_attribute(game, output, self_handle, count, holder, with_words<RaceParameter_class_id>, with_words<RaceParameter_set_class_id>);
 }
 
 // Attribute lucky_slot_id: with `count` > 0 sets it on the object of `self_handle` from `holder`, otherwise gives it to `output`.
 GT_FUNCTION(0x08849E5Cu, MRaceParameter_lucky_slot_id, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
-    return race_attribute(game, output, self_handle, count, holder, RaceParameter_lucky_slot_id, RaceParameter_set_lucky_slot_id);
+    return race_attribute(game, output, self_handle, count, holder, with_words<RaceParameter_lucky_slot_id>, with_words<RaceParameter_set_lucky_slot_id>);
 }
 
 // Attribute auto_start_with_session: with `count` > 0 sets it on the object of `self_handle` from `holder`, otherwise gives it to `output`.
 GT_FUNCTION(0x08849F6Cu, MRaceParameter_auto_start_with_session, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
     const auto set_flag = [](Game &g, u32 self, u32 value) { return RaceParameter_set_auto_start_with_session(g, self, value != 0u ? 1u : 0u); };
-    return race_attribute(game, output, self_handle, count, holder, RaceParameter_auto_start_with_session, set_flag);
+    return race_attribute(game, output, self_handle, count, holder, with_words<RaceParameter_auto_start_with_session>, set_flag);
 }
 
 // Attribute complete_laps: with `count` > 0 sets it on the object of `self_handle` from `holder`, otherwise gives it to `output`.
 GT_FUNCTION(0x0884AB1Cu, MRaceParameter_complete_laps, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
-    return race_attribute(game, output, self_handle, count, holder, RaceParameter_complete_laps, RaceParameter_set_complete_laps);
+    return race_attribute(game, output, self_handle, count, holder, RaceParameter_complete_laps, with_words<RaceParameter_set_complete_laps>);
 }
 
 } // namespace gt::game

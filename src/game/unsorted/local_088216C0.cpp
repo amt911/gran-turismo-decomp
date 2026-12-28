@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0882.hpp"
+#include "gt/types/08AE.hpp"
+#include "gt/types/08B2.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -58,15 +63,15 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
     func_08A98A70(game, frame.at(0x10u));
     func_08A98674(game, frame.at(0x14u), word(game, frame.at(0x30u)));
     for (u32 index = 0;; ++index) {
-        u32 list = word(game, frame.at(0x14u));
+        Ptr<Object_088216C0_list> list = word(game, frame.at(0x14u));
         if (list == 0u) gt_core_null_object_check(game);
-        const u32 begin = word(game, list + 0x14u);
-        const u32 end = word(game, list + 0x18u);
+        const u32 begin = list->f14;
+        const u32 end = list->f18;
         if (!(index < static_cast<u32>(static_cast<s32>(end - begin) >> 2))) break;
         list = word(game, frame.at(0x14u));
         if (list == 0u) gt_core_null_object_check(game);
         call_virtual(game, list, 0x84u, {frame.at(0xCu), list, index});
-        u32 entry = word(game, frame.at(0xCu));
+        Ptr<Object_0881B068> entry = word(game, frame.at(0xCu));
         if (entry == 0u) gt_core_null_object_check(game);
         const GuestResult size = call_virtual(game, entry, 0x50u, {entry});
         const u32 size_low = size.v0;
@@ -76,22 +81,22 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
         func_08857EE4(game, frame.at(0x18u), frame.at(0x1Cu), 0u);
         entry = word(game, frame.at(0x18u));
         if (entry == 0u) gt_core_null_object_check(game);
-        const u32 resolved = func_08854678(game, entry);
+        const Ptr<Object_088A61A4> resolved = func_08854678(game, entry);
         func_088A58A4(game, resolved, 0u, size_low, size_high);
         func_088A6FB4(game, resolved);
-        u32 results = word(game, frame.at(0x10u));
+        Ptr<Object_08B8A03C> results = word(game, frame.at(0x10u));
         if (results == 0u) gt_core_null_object_check(game);
-        results += 0x14u;
-        const u32 write = word(game, results + 4u);
-        const u32 limit = word(game, results + 8u);
+        ++results;
+        const Ptr<Object_08B859C4_1> write = results->f4;
+        const u32 limit = results->f8;
         if (write == limit) {
             func_08B8A03C(game, results, write, frame.at(0x18u));
         } else {
             if (write != 0u) {
                 func_08A76ABC(game, write, frame.at(0x18u));
-                put(game, results + 4u, word(game, results + 4u) + 4u);
+                results->f4 = results->f4 + 4u;
             } else {
-                put(game, results + 4u, 4u);
+                results->f4 = 4u;
             }
         }
         gt_core_holder_destroy(game, frame.at(0x18u));
@@ -108,25 +113,25 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
     func_08821558(game, view, 0x088212F8u, flag);
     gt_core_holder_destroy(game, view);
     for (u32 index = 0;; ++index) {
-        u32 list = word(game, frame.at(0x10u));
+        Ptr<Object_088216C0_list_v2> list = word(game, frame.at(0x10u));
         if (list == 0u) gt_core_null_object_check(game);
-        const u32 begin = word(game, list + 0x14u);
-        const u32 end = word(game, list + 0x18u);
+        const u32 begin = list->f14;
+        const u32 end = list->f18;
         if (!(index < static_cast<u32>(static_cast<s32>(end - begin) >> 2))) break;
         list = word(game, frame.at(0x10u));
         if (list == 0u) gt_core_null_object_check(game);
         const u32 slot = index << 2;
-        func_088547C4(game, frame.at(4u), word(game, list + 0x14u) + slot);
-        const u32 target = word(game, frame.at(4u));
+        func_088547C4(game, frame.at(4u), list->f14 + slot);
+        const Ptr<Object_0881B068> target = word(game, frame.at(4u));
         if (target == 0u) gt_core_null_object_check(game);
         const u32 resolved = func_08854678(game, target);
         const u32 resolved_2 = gt_core_holder_destroy(game, frame.at(4u)); // s1 takes the result of 0x08854678 in the delay slot
         (void)resolved_2;
-        const u32 owner = word(game, frame.at(0x14u));
+        const Ptr<Object_088216C0_owner> owner = word(game, frame.at(0x14u));
         if (owner == 0u) gt_core_null_object_check(game);
         const u64 pair = CarParameter_car_code(game, resolved);
         adhoc_new_long_object(game, frame.at(0u), 0u, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
-        const u32 destination = word(game, owner + 0x14u) + slot;
+        const u32 destination = owner->f14 + slot;
         if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
         gt_core_holder_destroy(game, frame.at(0u));
     }
@@ -134,28 +139,27 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
     gt_core_holder_destroy(game, frame.at(0x10u));
 }
 
-GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, u32 object, u32 params)) {
+GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> object, Ptr<Object_08AE8A1C_1> params)) {
     Frame frame(game, 0x50u);
     s32 t2 = 0;
-    const s32 flags = s16_at(game, params + 2u);
-    const u32 table = word(game, object + 0x10u); // t0
-    s32 scale = s16_at(game, object + 0x40u); // a3
-    const u32 extra = word(game, table + 0x10u);   // t1
-    if ((flags & 0x10) != 0) scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(s16_at(game, params + 8u))) >> 12);
-    if (word(game, table + 0x14u) == 1u) {
-        t2 = s8_at(game, object + 0xBu);
-        const u32 row = table + static_cast<u32>(t2) * 6u;
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(u8_at(game, row + 0x3Au))))) >> 7);
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(u8_at(game, row + 0x3Bu))))) >> 7);
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(u8_at(game, extra + static_cast<u32>(t2) + 0xD4u))))) >> 7);
+    const s32 flags = params->f2;
+    const Ptr<Object_08AE8A1C_table> table = object->f10; // t0
+    s32 scale = object->f40; // a3
+    const Ptr<Object_08AE8A1C_extra> extra = table->f10;   // t1
+    if ((flags & 0x10) != 0) scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f8)) >> 12);
+    if (table->f14 == 1u) {
+        t2 = object->fB;
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[t2].f0)))) >> 7);
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[t2].f1)))) >> 7);
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(extra->fD4[t2])))) >> 7);
     }
     s32 x = scale;
-    if ((flags & 4) != 0) x = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(s16_at(game, params + 4u))) >> 12);
+    if ((flags & 4) != 0) x = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f4)) >> 12);
     s32 y = scale;
-    if ((flags & 8) != 0) y = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(s16_at(game, params + 6u))) >> 12);
-    const s32 half_x = s16_at(game, object + 0x48u);
-    const s32 half_y = s16_at(game, object + 0x4Au);
-    const s32 mode = s8_at(game, object + 0x50u);
+    if ((flags & 8) != 0) y = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f6)) >> 12);
+    const s32 half_x = object->f48;
+    const s32 half_y = object->f4A;
+    const s32 mode = object->f50;
     x = (static_cast<s32>(static_cast<u32>(x) * static_cast<u32>(half_x)) >> 12);
     y = (static_cast<s32>(static_cast<u32>(y) * static_cast<u32>(half_y)) >> 12);
     s32 first = x;
@@ -164,15 +168,14 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, u32 object, u32 param
     s32 second = y;
     if (mode == 1) second = signed_square12(y);
     put(game, frame.at(8u), static_cast<u32>(second));
-    s32 position = s16_at(game, object + 0x42u); // s0
-    if ((flags & 0x20) != 0) position += s16_at(game, params + 0xAu);
-    if (word(game, table + 0x14u) == 1u) {
-        const u32 row = table + static_cast<u32>(t2) * 6u;
-        position += (static_cast<s32>(u8_at(game, row + 0x3Cu)) - 0x40) << 4;
+    s32 position = object->f42; // s0
+    if ((flags & 0x20) != 0) position += params->fA;
+    if (table->f14 == 1u) {
+        position += (static_cast<s32>(table->f3A[t2].f2) - 0x40) << 4;
     }
-    const u32 byte_flags = u8_at(game, extra + 0x11u); // s4 / s1
+    const u32 byte_flags = extra->f11; // s4 / s1
     if ((byte_flags & 0xCu) != 0u) {
-        const s32 base = static_cast<s32>(func_08AE69A0(game, extra + 0x70u, 5u));
+        const s32 base = static_cast<s32>(func_08AE69A0(game, address_of(extra->f70), 5u));
         position -= base;
         if ((byte_flags & 4u) != 0u) position = 0x2000 - position;
         if ((byte_flags & 8u) != 0u) position = 0;
@@ -181,15 +184,15 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, u32 object, u32 param
     put(game, frame.at(0u), byte_flags);
     put(game, frame.at(0xCu), static_cast<u32>(position));
     s32 limit = 0x1000;
-    if ((flags & 0x1000) != 0) limit = s16_at(game, params + 0x18u);
-    const u32 count_byte = u8_at(game, object + 0x36u); // t0 / a3
+    if ((flags & 0x1000) != 0) limit = params->f18;
+    const u32 count_byte = object->f30.f6; // t0 / a3
     put(game, frame.at(0x10u), static_cast<u32>(limit));
     put(game, frame.at(0x24u), static_cast<u32>(static_cast<s32>(static_cast<s8>(count_byte))));
     put(game, frame.at(0x20u), 0u);
-    s32 a0 = s16_at(game, object + 0x44u);
-    s32 a1 = s16_at(game, object + 0x46u);
-    if ((flags & 0x40) != 0) a0 = (static_cast<s32>(static_cast<u32>(a0) * static_cast<u32>(s16_at(game, params + 0xCu))) >> 12);
-    if ((flags & 0x80) != 0) a1 = (static_cast<s32>(static_cast<u32>(a1) * static_cast<u32>(s16_at(game, params + 0xEu))) >> 12);
+    s32 a0 = object->f44;
+    s32 a1 = object->f46;
+    if ((flags & 0x40) != 0) a0 = (static_cast<s32>(static_cast<u32>(a0) * static_cast<u32>(params->fC)) >> 12);
+    if ((flags & 0x80) != 0) a1 = (static_cast<s32>(static_cast<u32>(a1) * static_cast<u32>(params->fE)) >> 12);
     s32 a2 = a0;
     if (mode == 1) a2 = signed_square12(a0);
     put(game, frame.at(0x14u), static_cast<u32>(a2));
@@ -205,7 +208,7 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, u32 object, u32 param
         if (id >= 0) {
             put(game, frame.at(0x1Cu), static_cast<u32>(i));
             func_08AEF874(game, static_cast<u32>(id), 4u, frame.at(0u), 0u);
-            count = static_cast<s8>(u8_at(game, object + 0x36u));
+            count = static_cast<s8>(object->f30.f6);
         }
         ++i;
         if (!(i < count)) break;
@@ -215,14 +218,14 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, u32 object, u32 param
 // 0x08B23454 (a0 = destination block of 0xED bytes, a1 = source {+4 = provider, +8 = flag}): asks the provider (virtual +8) for a block
 // (a null provider: the empty block 0x08B215B8), passes it through 0x08B22E94 when the flag is set, and copies the result to a0.
 // v0 = a0.
-GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, Ptr<Object_08B22C04> destination, Ptr<Object_08B23454_1> source)) {
     Frame frame(game, 0x4C0u);
-    const u32 provider = word(game, source + 4u);
+    const u32 provider = source->f4;
     const u32 shaped = frame.at(0xEEu); // s1
     if (provider != 0u) {
         own_call_virtual(game, provider, 8u, {frame.at(0x2D0u), provider});
         copy_block(game, frame.at(0x1DCu), frame.at(0x2D0u));
-        const u32 flag = word(game, source + 8u);
+        const Ptr<Object_08B22E94_2> flag = source->f8;
         if (flag == 0u) {
             copy_block(game, destination, frame.at(0x1DCu));
             return destination;
@@ -239,7 +242,7 @@ GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, u32 destination, u32 
 
 // 0x08BCFAC0 (a1 = object): releases the seven shared members at +0x40, +0x38, +0x2C, +0x24, +0x1C, +0x14, +0xC (in that order), then a tail
 // call of 0x08B64654(a1). A null a1 returns at once.
-GT_FUNCTION(0x08BCFAC0u, func_08BCFAC0, Void, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08BCFAC0u, func_08BCFAC0, Void, (Game &game, Ptr<u32>, u32 object)) {
     if (object == 0u) return;
     {
         Frame frame(game, 0x10u);

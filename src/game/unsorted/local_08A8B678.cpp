@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
@@ -50,7 +51,7 @@ u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 me
 } // namespace
 
 // The pair predicates through the comparison helpers at the given addresses.
-GT_FUNCTION(0x08A8B678u, func_08A8B678, Word, (Game &game, u32 self, u32 destination, u32, u32 a3)) {
+GT_FUNCTION(0x08A8B678u, func_08A8B678, Word, (Game &game, Ptr<Object_08A8B678> self, u32 destination, u32, Ptr<Object_08A8B678_3> a3)) {
     return predicate_pair_compare(game, self, destination, a3, 0x08CB1BE8u, 0x08B71980u, Order::LessThanOneUnsigned);
 }
 

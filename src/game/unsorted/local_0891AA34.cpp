@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0891.hpp"
+#include "gt/types/08BB.hpp"
+#include "gt/types/08BD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/0896.hpp"
@@ -35,25 +39,25 @@ u32 copy_scoped_float_pair(Game &game, void (*make_scope)(Game &, u32, u32), u32
 
 // Resets the camera `camera`: near 3, far 25, smoothing 0.08, vectors and the three filters (+0x2C, +0x58, +0x84) cleared,
 // +0xD4 identity-like, +0x28 = 1. Gives camera + 0xB0.
-GT_FUNCTION(0x0891AA34u, func_0891AA34, Word, (Game &game, u32 camera)) {
+GT_FUNCTION(0x0891AA34u, func_0891AA34, Word, (Game &game, Ptr<Object_0891A698> camera)) {
     Frame frame(game, 0x20u);
-    put_float(game, camera + 0x14u, 3.0f);
-    put_float(game, camera + 0x18u, 25.0f);
-    put(game, camera + 0xC0u, 0x3DA3D70Au);
+    camera->f14 = 3.0f;
+    camera->f18 = 25.0f;
+    camera->fC0 = float_of(0x3DA3D70Au);
     for (const u32 offset : {0xCu, 0x10u, 0x1Cu, 0x20u, 0x24u, 0xC4u}) put(game, camera + offset, 0u);
-    put8(game, camera + 0x29u, 0u);
+    camera->f29 = 0u;
     for (const u32 offset : {0xD0u, 0xC8u, 0xCCu, 0xD4u, 0xD8u, 0xDCu}) put(game, camera + offset, 0u);
-    put_float(game, camera + 0xE0u, 1.0f);
+    camera->fE0 = 1.0f;
     for (const u32 offset : {0xE4u, 0xECu, 0xE8u}) put(game, camera + offset, 0u);
     for (const u32 filter : {0x2Cu, 0x58u, 0x84u}) func_08926384(game, camera + filter, 0.0f);
     for (const u32 offset : {0xB0u, 0xBCu, 0xB4u, 0xB8u}) put(game, camera + offset, 0u);
-    put8(game, camera + 0x28u, 1u);
+    camera->f28 = 1u;
     return camera + 0xB0u;
 }
 
 // Applies preset `selector` (0-4) to `object`: 0 calls 0x089665BC with 0; 1-3 call it with 1 and then go to 0x08966204 with
 // 0.5, 0.0 or 1.0; 4 goes to 0x089663BC. Any other selector does nothing and gives 0.
-GT_FUNCTION(0x08966610u, func_08966610, Word, (Game &game, u32 object, u32 selector)) {
+GT_FUNCTION(0x08966610u, func_08966610, Word, (Game &game, Ptr<Object_08808D54> object, u32 selector)) {
     if (selector >= 5u) return 0u;
     float amount = 0.0f;
     if (selector >= 1u && selector <= 3u) {
@@ -84,21 +88,21 @@ GT_FUNCTION(0x0898970Cu, MTextFace_resetScale, Word, (Game &game, u32, u32 sourc
 
 // Walks the list of `map` (sentinel at +0x98) comparing each node's string (+8) with the key's over the shorter length.
 // Stops at a node that compares equal and has the key's length. Gives the node reached (the sentinel when none).
-GT_FUNCTION(0x08BD5D54u, func_08BD5D54, Word, (Game &game, u32 map, u32 key_holder)) {
+GT_FUNCTION(0x08BD5D54u, func_08BD5D54, Word, (Game &game, Ptr<Object_08BBD3B4> map, Ptr<Object_08BD5D54_1> key_holder)) {
     Frame frame(game, 0x30u);
-    const u32 sentinel = map + 0x98u;
-    u32 node = word(game, map + 0x98u);
+    const Ptr<Object_08BBEA18> sentinel = map + 0x98u;
+    Ptr<Object_08BBEA18> node = map->f6C.f2C.f0;
     if (node != sentinel) {
-        const u32 key = word(game, key_holder);
+        const Ptr<Object_08838DA8_1> key = key_holder->f0;
         do {
-            const u32 value_length = word(game, word(game, node + 8u) - 0xCu);
+            const u32 value_length = word(game, node->f8 - 0xCu);
             put(game, frame.at(0u), value_length);
             const u32 key_length = word(game, key - 0xCu);
             put(game, frame.at(4u), key_length);
             const u32 shortest = word(game, frame.at(key_length < value_length ? 4u : 0u));
-            const u32 compared = gt_libc_memcmp(game, word(game, node + 8u), key, shortest);
+            const u32 compared = gt_libc_memcmp(game, node->f8, key, shortest);
             if (compared == 0u && value_length == key_length) break;
-            node = word(game, node);
+            node = node->f0;
         } while (node != sentinel);
     }
     return node;

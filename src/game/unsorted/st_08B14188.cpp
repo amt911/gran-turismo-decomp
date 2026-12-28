@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B14188 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
+#include "gt/types/08B1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -14,8 +17,8 @@ using namespace structured;
 // Looks up the slot of the object at self+0x1E0 under 0x08B344E0 / 0x08B3457C. With 0xB0000 set in 0x08B2DDF4's answer
 // the record at self+0x258..0x260 is reset to -1; otherwise 0x08B3412C gives the slot and, when it differs from the stored
 // one, the record is rewritten through 0x08B11E3C and (for a positive slot) 0x08B144F0. Returns the slot.
-GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, u32 self)) {
-    const u32 object = self + 0x1E0u;
+GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
+    const Ptr<Object_08ACD7F4_1> object = self + 0x1E0u;
     Frame frame(game, 0x10u);
     gt_libc_page_heap_heap_lock(game, object);
     const u32 flags = func_08B2DDF4(game);
@@ -45,32 +48,32 @@ GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, u32 self)) {
 
 // Calls virtual +0xA0 of self, passes the result to 0x08B17A98, then calls virtual +0xB8 when record+0x7C is 8 else
 // virtual +0xBC (with that result as a1 and a2), stores its answer at record+0xA8 and tail-calls 0x08B17AA8 on the +0xA0 result.
-GT_FUNCTION(0x08B16B1Cu, func_08B16B1C, Word, (Game &game, u32 self, u32 record)) {
+GT_FUNCTION(0x08B16B1Cu, func_08B16B1C, Word, (Game &game, u32 self, Ptr<Object_08B16B1C_1> record)) {
     u32 handle;
     {
         Frame frame(game, 0x10u);
         handle = call_virtual(game, self, 0xA0u, {self}).v0;
         const u32 second = func_08B17A98(game, handle);
-        const u32 kind = word(game, record + 0x7Cu);
+        const u32 kind = record->f7C;
         u32 answer;
         if (kind == 8u) {
             answer = call_virtual(game, self, 0xB8u, {self, second, second}).v0;
         } else {
             answer = call_virtual(game, self, 0xBCu, {self, second, second}).v0;
         }
-        put(game, record + 0xA8u, answer);
+        record->fA8 = answer;
     }
     return func_08B17AA8(game, handle);
 }
 
 // Compares the two lists `first` (a0) and `second` (a1): 0x08B1F4E8/0x08B1F6D8 prepare the second, then the loop walks
 // both through 0x08B1F67C and 0x08B1F4F4, and 0x08B1F5DC reports; returns the last 0x08B1F5DC result.
-GT_FUNCTION(0x08B1F1C4u, func_08B1F1C4, Void, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B1F1C4u, func_08B1F1C4, Void, (Game &game, Ptr<Object_08B1F1C4> first, Ptr<Object_08B19FF4> second)) {
     Frame frame(game, 0x30u);
     const u32 size = func_08B1F4E8(game, second);
     func_08B1F6D8(game, second, 0u, size);
     for (;;) {
-        const u32 p = func_08B1F67C(game, first, frame.at(0u));
+        const Ptr<Object_08B1F1C4> p = func_08B1F67C(game, first, frame.at(0u));
         const u32 q = func_08B1F67C(game, p, frame.at(4u));
         const u32 slot = word(game, frame.at(0u));
         if ((func_08B1F4F4(game, first, p, slot) & 0xFFu) == 0u) continue;

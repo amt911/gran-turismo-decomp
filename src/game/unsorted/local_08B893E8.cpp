@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
@@ -41,13 +42,13 @@ void vector_reserve(Game &game, u32 self, u32 count, u32 maximum, u32 shift, voi
 } // namespace
 
 // Reserves room for `count` 32-byte elements in the vector at `self`.
-GT_FUNCTION(0x08B893E8u, func_08B893E8, Void, (Game &game, u32 self, u32 count)) {
-    vector_reserve(game, self, count, 0x07FFFFFFu, 5u, func_08B89238, func_08B891AC);
+GT_FUNCTION(0x08B893E8u, func_08B893E8, Void, (Game &game, Ptr<Object_08B893E8> self, u32 count)) {
+    vector_reserve(game, self, count, 0x07FFFFFFu, 5u, with_words<func_08B89238>, func_08B891AC);
 }
 
 // Reserves room for `count` 16-byte elements in the vector at `self`.
-GT_FUNCTION(0x08B894E4u, func_08B894E4, Void, (Game &game, u32 self, u32 count)) {
-    vector_reserve(game, self, count, 0x0FFFFFFFu, 4u, func_08B891EC, func_08B891BC);
+GT_FUNCTION(0x08B894E4u, func_08B894E4, Void, (Game &game, Ptr<Object_08B89338> self, u32 count)) {
+    vector_reserve(game, self, count, 0x0FFFFFFFu, 4u, with_words<func_08B891EC>, func_08B891BC);
 }
 
 } // namespace gt::game

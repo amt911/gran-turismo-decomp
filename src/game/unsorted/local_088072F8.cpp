@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -46,13 +47,13 @@ void register_entry(Game &game, const Frame &frame, u32 manager_slot, u32 name_s
 
 } // namespace
 
-GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> a0)) {
     Frame frame(game, 0x1C0u);
     put(game, frame.at(0x180u), a0);
 
     // descriptor 0x168: built from (0x08C97E60, 0x488) and handed to the target's setup call
     func_08B86F3C(game, frame.at(0x168u), 0x08C97E60u, 0x10488u);
-    const u32 object = target_object(game, frame);
+    const Ptr<Object_08808D54> object = target_object(game, frame);
     func_08A7CE50(game, object, frame.at(0x168u));
     // descriptors 0x16C and 0x17C hold the managers used by the entry blocks below
     func_08B86F3C(game, frame.at(0x16Cu), 0x08C97E70u, 0xF0u);
@@ -69,9 +70,9 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
     // a copied entry into the 0x16C manager, then its method binding
     {
         u32 source = frame.at(0x17Cu);
-        const u32 manager = manager_at(game, frame, 0x16Cu);
+        const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x16Cu);
         const u32 pointer_slot = 0x12Cu - 0xB4u;
-        const u32 entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0x12Cu), frame.at(pointer_slot));
@@ -97,9 +98,9 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
     // copied entries into the 0x170 manager (priorities 0 and 0xF0), then its method binding
     {
         u32 source = frame.at(0x17Cu);
-        const u32 manager = manager_at(game, frame, 0x170u);
+        const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x170u);
         const u32 pointer_slot = 0xF0u - 0xB4u;
-        const u32 entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xF0u), frame.at(pointer_slot));
@@ -108,9 +109,9 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
     }
     {
         u32 source = frame.at(0x17Cu);
-        const u32 manager = manager_at(game, frame, 0x170u);
+        const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x170u);
         const u32 pointer_slot = 0xECu - 0xB4u;
-        const u32 entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xECu), frame.at(pointer_slot));
@@ -136,9 +137,9 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
     // the last group goes through the manager in 0x168, copying from the other descriptors
     {
         u32 source = frame.at(0x16Cu);
-        const u32 manager = manager_at(game, frame, 0x168u);
+        const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xC0u - 0xB4u;
-        const u32 entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xC0u), frame.at(pointer_slot));
@@ -147,9 +148,9 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
     }
     {
         u32 source = frame.at(0x170u);
-        const u32 manager = manager_at(game, frame, 0x168u);
+        const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xBCu - 0xB4u;
-        const u32 entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xBCu), frame.at(pointer_slot));
@@ -158,9 +159,9 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
     }
     {
         u32 source = frame.at(0x174u);
-        const u32 manager = manager_at(game, frame, 0x168u);
+        const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xB8u - 0xB4u;
-        const u32 entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x66u);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xB8u), frame.at(pointer_slot));
@@ -169,9 +170,9 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, u32 a0)) {
     }
     {
         u32 source = frame.at(0x178u);
-        const u32 manager = manager_at(game, frame, 0x168u);
+        const Ptr<Object_0881B068> manager = manager_at(game, frame, 0x168u);
         const u32 pointer_slot = 0xB4u - 0xB4u;
-        const u32 entry = func_08A5BC20(game, 0x44u, 4u);
+        const Ptr<Object_08A56884> entry = func_08A5BC20(game, 0x44u, 4u);
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xB4u), frame.at(pointer_slot));

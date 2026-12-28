@@ -250,3 +250,193 @@ def test_comments_and_other_functions_stay_as_they_are():
 @pytest.mark.skipif(not (ROOT / ELF).exists(), reason="needs the user's EBOOT")
 def test_the_structs_are_the_ones_of_the_table():
     assert write_table(structs()[1].types) == (ROOT / TABLE).read_text()
+
+
+def test_a_source_includes_the_headers_of_the_structs_it_uses():
+    source = '#include "gt/game/typed.hpp"\n' + function(A, ["self"], "put(game, self + 4u, 1u); put_float(game, word(game, self + 8u) + 0x10u, 1.0f);")
+    builder = analyse_sources({"src/a.cpp": source})
+    page_of = {name: f"{n:04X}.hpp" for n, name in enumerate(sorted(builder.types.classes))}
+    assert len(page_of) == 2
+    assert rewrite(source, "src/a.cpp", builder, page_of).text.startswith('#include "gt/types/0000.hpp"\n#include "gt/types/0001.hpp"\n#include "gt/game/typed.hpp"\n')
+
+
+def test_a_character_stays_a_character():
+    source = function(A, ["self"], "put8(game, self + 4u, '0'); u32 digit = u8_at(game, self + 5u) - '0', other = 1u; put8(game, self + 6u, ';'); put8(game, self + 7u, '\\n'); // '1' and \"2\"")
+    result = rewrite(source, "src/a.cpp", analyse_sources({"src/a.cpp": source}))
+    for part in ("self->f4 = '0';", "u32(self->f5) - '0', other", "self->f6 = ';';", "self->f7 = '\\n';", "// '1' and \"2\""):
+        assert part in result.text
+
+
+HELPED = function(B, ["wheel"], "put_float(game, wheel + 0x14u, 1.0f);", "Word")  # it takes a wheel
+
+
+@pytest.mark.parametrize("lines, expected", [
+    # an assignment inside a call: one edit, not two over each other
+    (f"u32 state = 0u;\nif (i != 0u) put(game, self + 8u, (state = word(game, self + 8u)));\nput(game, state + 0x10u, 1u);",
+     ["Ptr<State> state = 0u;", "if (i != 0u) self->state = (state = self->state);", "state->f10 = 1u;"]),
+    # the body of a lambda that is passed on
+    ("walk(game, self, [&](u32 kind) {\nconst u32 state = word(game, self + 8u);\nput(game, state + 0x10u, kind);\n});",
+     ["walk(game, self, [&](u32 kind) {", "const Ptr<State> state = self->state;", "state->f10 = kind;", "});"]),
+    # `cond ? pointer : 0u`
+    ("const u32 state = i != 0u ? word(game, self + 8u) : 0u;\nput(game, state + 0x10u, 1u);", ["const Ptr<State> state = i != 0u ? Ptr<State>(self->state) : nullptr;", "state->f10 = 1u;"]),
+    ("const u32 state = word(game, self + 8u);\nput(game, state + 0x10u, 1u);\ncount(game, i != 0u ? state : 0u);", ["const Ptr<State> state = self->state;", "state->f10 = 1u;", "count(game, i != 0u ? state.address : 0u);"]),
+    # a variable that is also a number stays one
+    ("u32 state = word(game, self + 8u);\nput(game, state + 0x10u, 1u);\nstate = u8_at(game, self + 0x1Cu);", ["u32 state = self->state;", "Ptr<State>(state)->f10 = 1u;", "state = self->f1C;"]),
+    ("u32 state = word(game, self + 8u);\nput(game, state + 0x10u, 1u);\nstate &= ~3u;", ["u32 state = self->state;", "Ptr<State>(state)->f10 = 1u;", "state &= ~3u;"]),
+    # a template gets the number, not the reference
+    ("const u32 x = in_register(word(game, self));", ["const u32 x = in_register(u32(self->f0));"]),
+    ("const float x = std::bit_cast<float>(word(game, self));", ["const float x = float_of(self->f0);"]),
+    ("const auto get = [&](u32 n) {\nif (n == 0u) return 0u;\nreturn word(game, self);\n};", ["const auto get = [&](u32 n) {", "if (n == 0u) return 0u;", "return u32(self->f0);", "};"]),
+])
+def test_a_statement_that_compiles(lines, expected):
+    before = "put(game, self, 1u);\nput(game, word(game, self + 8u) + 0x10u, 1u);\nput8(game, self + 0x1Cu, 1u);\n"
+    assert one(lines, before)[0] == expected
+
+
+@pytest.mark.parametrize("lines, expected", [
+    ("at += 0x20u;\nat -= 0x20u;", ["++at;", "--at;"]),
+])
+def test_from_object_to_object(lines, expected):
+    text = rewritten(function(A, ["self"], WHEEL + "u32 at = word(game, self + 8u) + 0x70u;\nput_float(game, at + 0x14u, 1.0f);\n" + lines), hand=NAMES).text
+    assert body(text, A).splitlines()[4:] == ["Ptr<Wheel> at = address_of(self->state->wheels[0u]);", "at->f14 = 1.0f;", *expected]
+
+
+def test_a_pointer_to_bytes_moves_as_far_as_the_code_says():
+    text = rewritten(function(A, ["cursor", "n"], "put8(game, cursor, 1u);\ncursor += n;\ncursor += (n >> 5) << 2;\ncursor += static_cast<u32>(n);\ncursor += 1u;\ncursor -= n;")).text
+    assert body(text, A).splitlines() == ["*cursor = 1u;", "cursor += n;", "cursor += (n >> 5) << 2;", "cursor += static_cast<u32>(n);", "++cursor;", "cursor -= n;"]
+
+
+def test_a_function_passed_on_keeps_plain_addresses():
+    text = rewritten(HELPED, function(A, ["self"], f"each(game, self, func_{B:08X});\nfunc_{B:08X}(game, self);\nput_float(game, self + 0x14u, 1.0f);\neach(game, self, func_{C:08X});"), function(C, ["n"], "count(game, n);")).text
+    assert body(text, A).splitlines() == [f"each(game, self, with_words<func_{B:08X}>);", f"func_{B:08X}(game, self);", "self->f14 = 1.0f;", f"each(game, self, func_{C:08X});"]
+    table = rewritten(HELPED, f"constexpr Row kRows[] = {{{{1u, func_{B:08X}}}, {{2u, &func_{B:08X}}}}};\n").text
+    assert table.endswith(f"{{{{1u, with_words<func_{B:08X}>}}, {{2u, with_words<func_{B:08X}>}}}};\n")
+
+
+def test_a_variable_that_a_helper_changes_stays_a_number():
+    helper = "u32 next(Game &game, u32 &at) {\nat += 4u;\nreturn at;\n}\n"
+    text = rewritten(helper, function(A, ["self"], "u32 at = word(game, self + 8u);\nput_float(game, at + 0x14u, 1.0f);\nnext(game, at);")).text
+    assert body(text, A).splitlines()[0].startswith("u32 at = ")
+
+
+def test_a_template_of_the_file_gets_the_number():
+    helper = "template <typename T>\nT swapped(T value) {\nreturn value;\n}\n"
+    text = rewritten(helper, function(A, ["self"], "const u32 x = swapped(word(game, self));")).text
+    assert body(text, A) == "const u32 x = swapped(u32(*self));"
+
+
+def test_a_parameter_of_a_lambda_that_moves_stays_a_number():
+    loop = "const auto clear = [&](u32 to) {\nput(game, to, 0u);\nto += 0x10u;\nput(game, to + 4u, 0u);\nto += n;\n};"
+    text = rewritten(function(A, ["self"], loop + "\nclear(self);")).text
+    assert body(text, A).splitlines()[0] == "const auto clear = [&](u32 to) {" and "to += 0x10u;" in text
+
+
+def test_the_definition_of_a_function_is_not_a_function_passed_on():
+    text = rewritten(HELPED.replace("Word, (", "Word,\n            ("), "constexpr u32 kOne = 1u;\n").text
+    assert f"GT_FUNCTION(0x{B:08X}u, func_{B:08X}, Word,\n" in text
+
+
+def test_an_argument_beyond_the_named_ones_gets_the_number():
+    log = function(C, ["path"], "count(game, path);")
+    text = rewritten(log, function(A, ["self"], f"put(game, self + 4u, 1u);\nfunc_{C:08X}(game, word(game, self + 4u), word(game, self + 4u));")).text
+    assert body(text, A).splitlines()[1] == f"func_{C:08X}(game, self->f4, u32(self->f4));"
+
+
+@pytest.mark.parametrize("lines, expected", [
+    ("const float x = std::bit_cast<float>(word(game, self + 0x14u));", ["const float x = float(self->f14);"]),
+    ("const u32 x = std::bit_cast<u32>(result.f0);", ["const u32 x = std::bit_cast<u32>(result.f0);"]),
+    ("const u32 state = i != 0u ? func_08940300(game, 1u) : word(game, self + 8u);\nput(game, state + 0x10u, 1u);",
+     ["const Ptr<State> state = i != 0u ? Ptr<State>(func_08940300(game, 1u)) : Ptr<State>(self->state);", "state->f10 = 1u;"]),
+])
+def test_both_sides_and_casts(lines, expected):
+    before = "put_float(game, self + 0x14u, 1.0f);\nput(game, word(game, self + 8u) + 0x10u, 1u);\n"
+    assert one(lines, before)[0] == expected
+
+
+def test_a_choice_inside_a_lambda_and_with_a_number():
+    lines = ("const auto alive = [&](u32 object) { return object != 0u && word(game, object + 4u) != 0u ? object : 0u; };\nalive(word(game, self + 8u));\n"
+             "const u32 state = i != 0u ? word(game, self + 8u) : 0x08C89158u;\nput(game, state + 0x10u, 1u);")
+    out = one(lines, "put(game, word(game, self + 8u) + 0x10u, 1u);\n")[0]
+    assert out[0].endswith("? object.address : 0u; };")
+    assert out[2] == "const Ptr<State> state = i != 0u ? Ptr<State>(self->state) : Ptr<State>(0x08C89158u);"
+
+
+def test_a_lambda_that_gives_an_object_of_another_class():
+    lines = "const auto item_of = [&] {\nconst u32 item = word(game, self + 4u);\nput(game, item + 0x10u, 1u);\nreturn item;\n};\nconst u32 other = item_of();\nput(game, other + 0x20u, 1u);"
+    text = rewritten(function(A, ["self"], lines)).text
+    assert body(text, A).splitlines()[-2:] == ["const Ptr<Object_08940000_other> other = pointer_cast<Object_08940000_other>(item_of());", "other->f20 = 1u;"]
+
+
+def test_a_variable_after_the_block_of_another_with_its_name():
+    lines = "const u32 one = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\nif (n != 0u) {\nconst u32 one = word(game, self + 8u);\nput(game, one + 0x20u, 1u);\n}\nput(game, one + 0x14u, 1u);"
+    out = body(rewritten(function(A, ["self", "n"], lines)).text, A).splitlines()
+    assert out[0] == "const Ptr<Object_08940000_one> one = self->f4;" and out[3] == "const Ptr<Object_08940000_one_v2> one = self->f8;" and out[-1] == "one->f14 = 1u;"
+
+
+def test_a_helper_of_another_form_that_changes_its_argument():
+    helper = "static u32 look(Runtime &rt, AllegrexContext &ctx, u32 &buffer, u32 &cached) {\nbuffer = 0u;\nreturn cached;\n}\n"
+    lines = "u32 one = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\nlook(game.rt, game.ctx, one, n);"
+    text = rewritten(helper + function(A, ["self", "n"], lines)).text
+    assert body(text, A).splitlines()[0] == "u32 one = self->f4;"
+
+
+def test_a_choice_in_a_choice_is_of_numbers_when_one_of_them_is():
+    lines = ("const u32 one = word(game, self + 4u);\nput(game, one + 0x10u, 1u);\nconst u32 other = word(game, self + 4u);\nput(game, other + 0x14u, 1u);\n"
+             "u32 best;\nbest = n == 1u ? one : (n == 2u ? other : one);\ncount(game, best & 3u);\nbest &= 1u;")
+    out = body(rewritten(function(A, ["self", "n"], lines)).text, A).splitlines()
+    assert out[5] == "best = n == 1u ? one.address : (n == 2u ? other.address : one.address);"
+
+
+def test_a_place_in_what_a_lambda_gives():
+    lines = "const auto item_of = [&] {\nconst u32 item = word(game, self + 4u);\nput(game, item + 0x10u, 1u);\nreturn item;\n};\nput(game, item_of() + 0x28u, 1u);\nfunc_08944000(game, item_of() + 0x28u);"
+    callee = function(B, ["self"], "put(game, self, 1u);\nput(game, self + 4u, 1u);\nput(game, self + 8u, 1u);").replace(f"{B:08X}", "08944000")
+    out = body(rewritten(callee + function(A, ["self"], lines)).text, A).splitlines()
+    assert "pointer_cast" not in out[-1]
+
+
+@pytest.mark.parametrize("place", ["self + 0x1A0u - n * 0x2Cu", "self + (n - 0x10u * 4u)", "self + (n & 3u * 0x2Cu)", "self + (0x2Cu * n - 4u)"])
+def test_an_index_ends_where_a_looser_operator_starts(place):
+    """`a - n * 0x2C` takes n elements from a: it is not element a - n."""
+    text = rewritten(function(A, ["self", "n"], f"put_float(game, self + 0x14u, 1.0f);\nput(game, {place}, 1u);")).text
+    assert body(text, A).splitlines()[-1] == f"put(game, {place}, 1u);"
+
+
+def test_an_index_in_parentheses_is_one():
+    text = rewritten(function(A, ["self", "n"], "put_float(game, self + 0x14u + (1u - n) * 0x2Cu, 1.0f);")).text
+    assert body(text, A) == "self[1u - n].f14 = 1.0f;"
+
+
+GIVES_A_TABLE = function(B, [], "return 0x08CDD114u;", kind="Word").replace(f"{B:08X}", "08944000")
+READ_AT = "put8(game, 0x08D00000u, u8_at(game, {}));"
+
+
+@pytest.mark.parametrize("place", ["mode + table + 0x20u", "table + mode + 0x20u"])
+def test_the_pointer_of_two_names_is_the_one_that_is_known_to_be_one(place):
+    """`mode + table` is element `mode` of the table, not element `table` of what `mode` points to: `mode` is 1, and nothing is there."""
+    lines = f"const u32 table = func_08944000(game);\n{READ_AT.format(place)}\nif (mode == 3u) put8(game, 0x08D00001u, 1u);"
+    assert "table->f20[mode]" in body(rewritten(GIVES_A_TABLE + function(A, ["mode"], lines)).text, A)
+
+
+@pytest.mark.parametrize("number", ["for (u32 n = 0u; n < 4u; ++n) {}", "put(game, 0x08D00000u, n * 12u);", "put(game, 0x08D00000u, n >> 2);", "if (n < 9u) {}", "n = u8_at(game, 0x08D00000u);", "n = 5u;", "n = static_cast<u32>(k * 4);", "n = (k + 7u) >> 3;"])
+def test_the_pointer_of_two_names_is_the_one_that_is_not_a_number(number):
+    lines = f"u32 n = word(game, 0x08D00008u);\n{number}\n{READ_AT.format('n + a + 6u')}" if "for" not in number else f"for (u32 n = 0u; n < 4u; ++n) {READ_AT.format('n + a + 6u')}"
+    assert "a->f6[n]" in body(rewritten(function(A, ["a", "k"], lines)).text, A)
+
+
+def test_what_is_passed_says_which_of_two_names_is_the_pointer():
+    callee = function(B, ["n", "a"], READ_AT.format("n + a")).replace(f"{B:08X}", "08944000")
+    text = rewritten(callee + function(A, ["self"], "put(game, self + 8u, 1u);\nfunc_08944000(game, 3u, self);")).text
+    assert "a[n]" in body(text, 0x08944000)
+    callee = function(B, ["a"], "put(game, a, 1u);\nput(game, a + 8u, 1u);").replace(f"{B:08X}", "08944000")
+    text = rewritten(callee + function(A, ["n", "a"], f"{READ_AT.format('n + a + 0x10u')}\nfunc_08944000(game, a);")).text
+    assert "a->f10[n]" in body(text, A)
+
+
+def test_two_names_of_which_nothing_is_known_stay_as_they_are():
+    line = READ_AT.format("a + b + 4u")
+    assert body(rewritten(function(A, ["a", "b"], line)).text, A) == line
+
+
+def test_two_pointers_are_not_an_object_and_an_index():
+    lines = f"put(game, a + 8u, 1u);\nput(game, b + 8u, 1u);\n{READ_AT.format('a + b + 4u')}"
+    assert body(rewritten(function(A, ["a", "b"], lines)).text, A).splitlines()[-1] == READ_AT.format("a + b + 4u")

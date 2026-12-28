@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089D31C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089D.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
@@ -20,7 +21,8 @@ static void release_text_073(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sc
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 static void copy_pair_073(Runtime &rt, u32 to, u32 from) {
-    const u32 low = word(rt, from), high = word(rt, from + 4u);
+    const u32 low = word(rt, from);
+    const u32 high = word(rt, from + 4u);
     put(rt, to, low);
     put(rt, to + 4u, high);
 }
@@ -43,22 +45,22 @@ using namespace st_089D31C0;
 
 // Has the source (a1) write a text into a stack buffer through its virtual at +8, hands that text to 0x08B855E0 for the
 // object (a0) at +0x150, and releases the temporaries.
-GT_FUNCTION(0x089D43F8u, func_089D43F8, Void, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x089D43F8u, func_089D43F8, Void, (Game &game, Ptr<Object_089D43F8> object, Ptr<Object_089D43F8_1> source)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(4u);
     const u32 stream = frame.at(8u);
     const u32 empty = 0x08D74FD0u + 0xCu;
-    const u32 table = word(game, source);
+    const Ptr<Object_089D43F8_table> table = source->f0;
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0xCu), empty);
     put(game, text, empty);
     put(game, stream, 0x08CCD9D8u);
     put(game, frame.at(0x14u), text);
-    call_pointer(game, word(game, table + 8u), {source, stream, table});
+    call_pointer(game, table->f8, {source, stream, table});
     const u32 written = word(game, frame.at(0xCu));
     put(game, stream, 0x08CCD990u);
     release_text_073(game.rt, game.ctx, written, frame.at(1u));
-    func_08B855E0(game, object + 0x150u, text);
+    func_08B855E0(game, address_of(object->f150), text);
     release_text_073(game.rt, game.ctx, word(game, text), frame.at(0u));
 }
 

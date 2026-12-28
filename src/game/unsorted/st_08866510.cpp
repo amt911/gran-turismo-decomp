@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08866510 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0886.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/088E.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -38,21 +42,21 @@ using namespace st_08866510;
 
 // (a, -, record, source, outputs): under the lock 0x08CE2DCC resolves `a` in `record`; with the flag +8 the source's value is
 // refined into both outputs (48 bytes apart) when +9 is set; with only +9 a fresh local resolves it, and each output takes the chained result.
-GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, u32 a, u32, u32 record, u32 source, u32 outputs)) {
+GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> a, u32, Ptr<Object_08866510_2> record, Ptr<Object_08866510_3> source, Ptr<Object_08866510_4> outputs)) {
     constexpr u32 kLock = 0x08CE2DCCu;
     Frame frame(game, 0x30u);
     gt_libc_page_heap_heap_lock(game, kLock);
     func_088666E8(game);
     const u32 resolved = func_088666F0(game, record, a);
-    if (s8_at(game, record + 8u) != 0) {
-        u32 value = func_088A7308(game, source, resolved);
-        if (s8_at(game, record + 9u) != 0) {
+    if (s8(record->f8[0u]) != 0) {
+        Ptr<Object_08897F60_1> value = func_088A7308(game, source, resolved);
+        if (record->f9 != 0) {
             CarParameter_car_code(game, source);
             for (u32 i = 0u; i < 2u; ++i) {
                 value = func_08897F60(game, outputs + i * 0x30u, value);
             }
         }
-    } else if (s8_at(game, record + 9u) != 0) {
+    } else if (record->f9 != 0) {
         func_088A79AC(game, frame.at(0u), 0u);
         u32 value = func_088A7308(game, frame.at(0u), resolved);
         for (u32 i = 0u; i < 2u; ++i) {
@@ -65,19 +69,19 @@ GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, u32 a, u32, u32 recor
 
 // Builds a temporary text, converts it to a float and a string, and when the frame count at +0xC is positive looks up an
 // entry (0x088756F0 with 0x08CA0088), takes its part 2 and calls 0x08881A5C with the float; then releases the text.
-GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     Frame frame(game, 0x40u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
-    const u32 value = func_08AB856C(game, text);
+    const Ptr<u8> value = func_08AB856C(game, text);
     const u64 both = func_08B77BF4(game, value);
     const u32 low = static_cast<u32>(both);
     const float number = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
-    const u32 string = func_08AB856C(game, text);
+    const Ptr<u8> string = func_08AB856C(game, text);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 entry = func_088756F0(game, self, 0x08CA0088u, string);
         if (entry != 0u) {
-            const u32 part = func_0886A9A0(game, entry, 2u);
+            const Ptr<Object_0887E1B0> part = func_0886A9A0(game, entry, 2u);
             if (part != 0u) func_08881A5C(game, part, number);
         }
     }
@@ -93,21 +97,21 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, u32 self, u32 a1)) {
 
 // Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object a0 points to (value in a2), releasing the
 // previous handle through 08B35254 and acquiring the new one through 08B2B5E0.
-GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, u32 a0, u32, u32 value)) {
-    const u32 record = word(game, a0) + 0x4C0u;
+GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32, u32 value)) {
+    const Ptr<Object_088ED494> record = address_of(a0->f0->f4C0);
     Frame frame(game, 0x10u);
-    const u32 current = word(game, record + 0x10u);
+    const u32 current = record->f10;
     if (current == value) return;
-    const u32 old = word(game, record + 0xCu);
+    const Ptr<Object_08861538_2> old = record->fC;
     if (old != 0u) {
         gt_libc_free(game, old);
-        put(game, record + 0xCu, 0u);
-        put(game, record + 0x10u, 0u);
+        record->fC = 0u;
+        record->f10 = 0u;
     }
     if (value == 0u) return;
-    const u32 handle = func_08B2B5E0(game, value);
-    put(game, record + 0xCu, handle);
-    put(game, record + 0x10u, value);
+    const Ptr<Object_08861538_2> handle = func_08B2B5E0(game, value);
+    record->fC = handle;
+    record->f10 = value;
 }
 
 } // namespace gt::game

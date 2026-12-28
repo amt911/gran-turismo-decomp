@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B904D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B9.hpp"
+#include "gt/types/08BB.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BB.hpp"
@@ -32,52 +34,52 @@ using namespace st_08B904D8_r548;
 
 // Clones the 0x20-byte object at `source` into a new block from 0x08B62344(0x20) with vtable 0x08CC0308; fields +4..+0x1C
 // are copied and the new block is returned in v0.
-GT_FUNCTION(0x08B9ED9Cu, func_08B9ED9C, Word, (Game &game, u32 source)) {
+GT_FUNCTION(0x08B9ED9Cu, func_08B9ED9C, Word, (Game &game, Ptr<Object_08B9C2C0> source)) {
     Frame frame(game, 0x10u);
-    const u32 copy = static_cast<u32>(func_08B62344(game, 0x20u));
-    put(game, copy, 0x08CC0308u);
+    const Ptr<Object_08B9C2C0> copy = static_cast<u32>(func_08B62344(game, 0x20u));
+    copy->f0 = 0x08CC0308u;
     // All fields are read before the first is written: the two objects may overlap.
-    const u32 field_1C = word(game, source + 0x1Cu);
-    const u32 field_4 = word(game, source + 4u);
-    const u32 field_8 = word(game, source + 8u);
-    const u32 field_C = word(game, source + 0xCu);
-    const u32 field_10 = word(game, source + 0x10u);
-    const u32 field_14 = word(game, source + 0x14u);
-    const u32 field_18 = word(game, source + 0x18u);
-    put(game, copy + 0x1Cu, field_1C);
-    put(game, copy + 4u, field_4);
-    put(game, copy + 8u, field_8);
-    put(game, copy + 0xCu, field_C);
-    put(game, copy + 0x10u, field_10);
-    put(game, copy + 0x14u, field_14);
-    put(game, copy + 0x18u, field_18);
+    const u32 field_1C = source->f1C;
+    const u32 field_4 = source->f4;
+    const u32 field_8 = source->f8;
+    const u32 field_C = source->fC;
+    const u32 field_10 = source->f10;
+    const u32 field_14 = source->f14;
+    const u32 field_18 = source->f18;
+    copy->f1C = field_1C;
+    copy->f4 = field_4;
+    copy->f8 = field_8;
+    copy->fC = field_C;
+    copy->f10 = field_10;
+    copy->f14 = field_14;
+    copy->f18 = field_18;
     return copy;
 }
 
 // Allocates a 0x14-byte holder (0x08B62344) with vtable 0x08CC3D88 and the four words of source, swaps it into *slot and
 // destroys the old holder through its virtual at +4 (tail call). Returns the new holder when the old one was null.
-GT_FUNCTION(0x08BB9B04u, func_08BB9B04, Word, (Game &game, u32, u32 slot, u32 source)) {
+GT_FUNCTION(0x08BB9B04u, func_08BB9B04, Word, (Game &game, u32, Ptr<Object_08BB9B04_1> slot, Ptr<Object_08BB9B04_2> source)) {
     u32 old;
     {
         Frame frame(game, 0x10u);
-        const u32 object = static_cast<u32>(func_08B62344(game, 0x14u));
-        put(game, object, 0x08CC3D88u);
+        const Ptr<Object_08BB9A54> object = static_cast<u32>(func_08B62344(game, 0x14u));
+        object->f0 = 0x08CC3D88u;
         // All words are read before the first is written: the two may overlap.
-        const u32 first = word(game, source);
-        const u32 second = word(game, source + 4u);
-        const u32 fourth = word(game, source + 0xCu);
-        const u32 third = word(game, source + 8u);
-        put(game, object + 8u, second);
-        put(game, object + 4u, first);
-        put(game, object + 0xCu, third);
-        put(game, object + 0x10u, fourth);
-        old = word(game, slot);
-        put(game, slot, object);
+        const u32 first = source->f0;
+        const u32 second = source->f4;
+        const u32 fourth = source->fC;
+        const u32 third = source->f8;
+        object->f8 = second;
+        object->f4 = first;
+        object->fC = third;
+        object->f10 = fourth;
+        old = slot->f0;
+        slot->f0 = object;
         if (old == 0u) return object;
     }
-    const u32 table = word(game, old);
+    const Ptr<Object_08BB9B04_table> table = Ptr<Object_08BB9A54>(old)->f0;
     low_word_before(game, table);
-    return call_address(game, word(game, table + 4u), {old}).v0;
+    return call_address(game, table->f4, {old}).v0;
 }
 
 } // namespace gt::game

@@ -5,10 +5,14 @@
 #include "psprecomp/runtime.hpp"
 
 #include <bit>
+#include <csignal>
 #include <cstdio>
 #include <exception>
 #include <string>
 #include <type_traits>
+
+#include <sys/wait.h>
+#include <unistd.h>
 
 namespace {
 
@@ -85,6 +89,25 @@ std::string thrown(F &&f) {
         return e.what();
     }
     return "";
+}
+
+// Whether `what` ends the program: the checked form throws; the plain one touches memory that is not there.
+template <typename F>
+bool stops(F what) {
+    std::fflush(nullptr);
+    const pid_t child = fork();
+    if (child == 0) {
+        std::signal(SIGSEGV, SIG_DFL);
+        try {
+            what();
+        } catch (const std::exception &) {
+            _exit(1);
+        }
+        _exit(0);
+    }
+    int status = 0;
+    waitpid(child, &status, 0);
+    return WIFSIGNALED(status) ? WTERMSIG(status) == SIGSEGV : WEXITSTATUS(status) == 1;
 }
 
 } // namespace
@@ -184,6 +207,23 @@ int main() {
     const Ptr<Node> cast = gt::pointer_cast<Node>(body);
     check(cast == base, "a cast that is written");
 
+    Ptr<Vector> walk = gt::address_of(body->corners[0u]);
+    ++walk;
+    check(walk == base + 0x30u && walk++ == base + 0x30u && walk == base + 0x3Cu, "the next element, before and after");
+    --walk;
+    check(walk == base + 0x30u && (--walk)->x == body->corners[0u].x, "and the one before");
+    Ptr<gt::u8> cursor = base + 0x3Cu;
+    cursor += which;
+    check(*cursor == 7 && *cursor++ == 7, "a pointer to bytes moves by bytes");
+    cursor -= 2u;
+    check(cursor == base + 0x3Eu, "and back");
+    const Ptr<Node> nothing = nullptr;
+    check(nothing == 0u && !nothing, "nullptr is address 0");
+    gt::bits(body->ratio) = base + 0x200u;
+    const Ptr<Node> from_a_float = gt::bits(body->ratio);
+    check(from_a_float->id == 9, "a word of two uses: a float for some, a pointer for others");
+    body->ratio = 2.0f;
+
     const Ptr<Body> uncached = base | 0x40000000u;
     check(uncached->flag == 200, "the uncached mirror of an address");
     const Ptr<Body> video = 0x04000100u;
@@ -191,13 +231,27 @@ int main() {
     check(memory.load32(0x04000104u) == 77u && video->count == 77u, "video memory");
 
     const Ptr<Body> null = 0u;
-    const std::string expected = thrown([&] { (void)memory.load32(0u); });
-    const std::string got = thrown([&] { (void)static_cast<u32>(null->count); });
-    check(!expected.empty() && !got.empty(), "a null pointer throws");
+    volatile u32 seen = 0u;  // a value that nobody uses is not read at all
+    check(stops([&] { seen = null->count; }) && stops([&] { null->count = 1u; }), "a read or a write through a null pointer stops the game");
+    check(!stops([&] { body->count = 1u; }), "and one through a good pointer does not");
 #ifndef GT_PLAIN_MEMORY
     check(thrown([&] { (void)static_cast<gt::u8>(null->flag); }) == thrown([&] { (void)memory.load8(0u); }), "the same error as the access by address");
 #endif
-    check(!thrown([&] { null->count = 1u; }).empty(), "and so does a store");
+    // An index is a number of 32 bits, like the address it is added to: 0xFFFFFFFF is the element before the first one.
+    volatile u32 before = 0xFFFFFFFFu;
+    memory.store32(base + 0x20u, 55u);
+    check(static_cast<u32>(body->pointers[before]) == memory.load32(base + 0x54u) && gt::bits(body->corners[before].z) == 55u, "the element before the first of an array");
+    body->bytes[before - 1u] = 9;
+    check(memory.load8(base + 0x3Au) == 9u && gt::address_of(body->corners[before]) == base + 0x18u, "and what is written there");
+    const Ptr<Body> last = 0x0A000000u - 0x10u;  // the pointer can be to something smaller than the struct says
+    last->count = 78u;
+    check(memory.load32(0x0A000000u - 0xCu) == 78u && last->count == 78u, "a struct that would end after the memory");
+
+    // An empty list is a null pointer, and the game works out where its elements would be without reading them.
+    const Ptr<Vector> none = 0u, past = 0x0A000000u, high = 0xFFFFFF00u;
+    check(gt::address_of(none->x) == 0u && gt::address_of(none->z) == 8u && gt::address_of(none[3u].y) == 0x28u, "the address of a field of nothing");
+    check(gt::address_of(past->x) == 0x0A000000u && gt::address_of(past->z) == 0x0A000008u, "and of one after the end of the memory");
+    check(gt::address_of(high->z) == 0xFFFFFF08u, "and of one that is no address");
 
     const Ptr<Table> table = 0x08800100u;
     table->first.entries[1u].key = 5u;

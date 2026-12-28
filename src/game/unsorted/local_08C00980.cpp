@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08C0.hpp"
 #include "gt/functions/08C2.hpp"
@@ -29,7 +30,7 @@ void clear_circular_list(Game &game, u32 sentinel) {
 } // namespace
 
 // 0x08C00980 (a0 = a circular list's sentinel): releases every node (0x08A5BC54(node, 0xC, 4)) until the sentinel.
-GT_FUNCTION(0x08C00980u, func_08C00980, Void, (Game &game, u32 sentinel)) {
+GT_FUNCTION(0x08C00980u, func_08C00980, Void, (Game &game, Ptr<Object_08C00980> sentinel)) {
     clear_circular_list(game, sentinel);
 }
 

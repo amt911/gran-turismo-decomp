@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/game/typed.hpp"
 
@@ -29,7 +30,7 @@ u32 release_held_then_base(Game &game, u32 self, u32 first_vtable, u32 offset, u
 
 } // namespace
 
-GT_FUNCTION(0x08809FDCu, func_08809FDC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08809FDCu, func_08809FDC, Word, (Game &game, Ptr<Object_08809FDC> self)) {
     return release_held_then_base(game, self, 0x08CB9C78u, 0x118u, 0x08CB9ED0u, 0x08A0298Cu);
 }
 

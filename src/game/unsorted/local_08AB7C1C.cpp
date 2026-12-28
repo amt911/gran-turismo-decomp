@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
+#include "gt/types/08AD.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -32,53 +35,53 @@ void store_unaligned(Runtime &rt, u32 address, u32 value) {
 } // namespace
 
 // Copies a 0x1484-byte record from a0 to a1.
-GT_FUNCTION(0x08AB7C1Cu, func_08AB7C1C, Word, (Game &game, u32 from, u32 to)) {
+GT_FUNCTION(0x08AB7C1Cu, func_08AB7C1C, Word, (Game &game, Ptr<Object_08AB7C1C> from, Ptr<Object_08AB7C1C_1> to)) {
     const bool unaligned = ((from | to) & 3u) != 0;
     u32 source = from;
-    u32 destination = to;
+    Ptr<Object_08AB7C1C_1> destination = to;
     do {
         u32 block[4];
         for (u32 i = 0; i < 4; ++i)
             block[i] = unaligned ? load_unaligned(game, source + i * 4u) : word(game, source + i * 4u);
         for (u32 i = 0; i < 4; ++i) {
             if (unaligned) store_unaligned(game, destination + i * 4u, block[i]);
-            else put(game, destination + i * 4u, block[i]);
+            else destination->f0[i] = block[i];
         }
         source += 0x10u;
-        destination += 0x10u;
+        ++destination;
     } while (source != from + 0x1480u);
-    const u32 last = word(game, from + 0x1480u);
+    const u32 last = from->f1480;
     store_unaligned(game, to + 0x1480u, last);
     return to + 0x1484u;
 }
 
 // Copies a 0x1484-byte record from a1 to a0.
-GT_FUNCTION(0x08AB7CD4u, func_08AB7CD4, Word, (Game &game, u32 to, u32 from)) {
+GT_FUNCTION(0x08AB7CD4u, func_08AB7CD4, Word, (Game &game, Ptr<Object_08AB7CD4> to, Ptr<Object_08AB7CD4_1> from)) {
     const bool unaligned = ((from | to) & 3u) != 0;
-    u32 source = from;
+    Ptr<Object_08AB7CD4_1> source = from;
     u32 destination = to;
     do {
         u32 block[4];
         for (u32 i = 0; i < 4; ++i)
-            block[i] = unaligned ? load_unaligned(game, source + i * 4u) : word(game, source + i * 4u);
+            block[i] = unaligned ? load_unaligned(game, source + i * 4u) : u32(source->f0[i]);
         for (u32 i = 0; i < 4; ++i) {
             if (unaligned) store_unaligned(game, destination + i * 4u, block[i]);
             else put(game, destination + i * 4u, block[i]);
         }
-        source += 0x10u;
+        ++source;
         destination += 0x10u;
     } while (source != from + 0x1480u);
     const u32 last = load_unaligned(game, from + 0x1480u);
-    put(game, to + 0x1480u, last);
+    to->f1480 = last;
     return from + 0x1484u;
 }
 
 // Packs a direction into three signed bytes, the largest component scaled to 127.
-GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, u32 out, u32 vector)) {
-    const float x = float_at(game, vector + 0x0u), y = float_at(game, vector + 0x4u);
+GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> out, Ptr<Vector3> vector)) {
+    const float x = vector->x, y = vector->y;
     const float ax = std::fabs(x), ay = std::fabs(y);
     Frame frame(game, 0x30u);
-    const float z = float_at(game, vector + 0x8u);
+    const float z = vector->z;
     const float az = std::fabs(z);
     put_float(game, frame.at(0xCu), ax);
     put_float(game, frame.at(0x10u), ay);
@@ -92,10 +95,10 @@ GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, u32 out, u32 vector))
     func_08B4A5E8(game, frame.at(0u), scale);
     const u32 first = truncate_word(float_at(game, frame.at(0x0u)));
     const u32 second = truncate_word(float_at(game, frame.at(0x4u)));
-    put8(game, out + 0x0u, static_cast<u8>(first));
+    out->f0 = static_cast<u8>(first);
     const u32 third = truncate_word(float_at(game, frame.at(0x8u)));
-    put8(game, out + 0x1u, static_cast<u8>(second));
-    put8(game, out + 0x2u, static_cast<u8>(third));
+    out->f1 = static_cast<u8>(second);
+    out->f2 = static_cast<u8>(third);
 }
 
 // Clamps two floats to a range, scales them to integers and passes them on.

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089664D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -11,7 +12,7 @@ using namespace structured;
 
 // Applies preset 0-4 (a1) to the object (a0): 0 switches it off through 0x08966480, 1-3 switch it on and hand 0.5, 0.0 or 1.0 to
 // 0x089661B8, 4 goes to 0x089662F8. Any other preset does nothing.
-GT_FUNCTION(0x089664D4u, func_089664D4, Word, (Game &game, u32 object, u32 preset)) {
+GT_FUNCTION(0x089664D4u, func_089664D4, Word, (Game &game, Ptr<Object_08808D54> object, u32 preset)) {
     if (preset >= 5u) {
         return 0u;
     }

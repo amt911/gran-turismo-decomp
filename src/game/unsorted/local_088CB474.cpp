@@ -1,5 +1,7 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088C.hpp"
+#include "gt/types/08C4.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/089C.hpp"
@@ -26,10 +28,10 @@ namespace {
 // Stores value at +0x600 of the object returned by func_088CB360(index) for index 0..3; a0 is unused and returns the last object.
 GT_FUNCTION(0x088CB474u, func_088CB474, Word, (Game &game, u32, u32 value)) {
     Frame frame(game, 0x10u);
-    u32 object = 0u;
+    Ptr<Object_088CB474_result> object = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
         object = func_088CB360(game, index);
-        put(game, object + 0x600u, value);
+        object->f600 = value;
     }
     return object;
 }
@@ -60,7 +62,7 @@ GT_FUNCTION(0x089424ECu, func_089424EC, Float, (Game &game, Ptr<CarRecord> objec
 }
 
 // Rotates the 2x2 matrix at a0 (rows of two floats at +0 and +0xC) by the angle in degrees; returns nothing.
-GT_FUNCTION(0x089C3DF0u, func_089C3DF0, Void, (Game &game, u32 matrix, float degrees)) {
+GT_FUNCTION(0x089C3DF0u, func_089C3DF0, Void, (Game &game, Ptr<Object_089C3CF0> matrix, float degrees)) {
     const float radians = psp_mul(degrees, float_of(0x3C8EFA35u));
     Frame frame(game, 0x10u);
     put_float(game, frame.at(0u), radians);
@@ -96,9 +98,9 @@ GT_FUNCTION(0x08ADFA18u, func_08ADFA18, Void, (Game &game, u32 format, u32 argum
 }
 
 // Copies 0x70-byte blocks from the base at a2 to the destination at a0, advancing both by 0x70, until the destination reaches a1.
-GT_FUNCTION(0x08C4B078u, func_08C4B078, Void, (Game &game, u32 destination, u32 source, u32 block)) {
+GT_FUNCTION(0x08C4B078u, func_08C4B078, Void, (Game &game, Ptr<Object_08C4B078> destination, u32 source, Ptr<Object_08C4B078_2> block)) {
     if (source == destination) return;
-    u32 outer = destination;
+    Ptr<Object_08C4B078> outer = destination;
     for (;;) {
         u32 from = block;
         u32 to = outer;
@@ -115,7 +117,7 @@ GT_FUNCTION(0x08C4B078u, func_08C4B078, Void, (Game &game, u32 destination, u32 
             from += 0x10u;
             to += 0x10u;
         } while (from != end);
-        const u32 next = outer + 0x70u;
+        const Ptr<Object_08C4B078> next = outer + 0x70u;
         if (next == source) return;
         outer = next;
     }

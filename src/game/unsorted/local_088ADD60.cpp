@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
@@ -15,26 +16,30 @@ namespace {
 // The FPU's NaN propagation as the recompiled original has it: the left operand wins, and a signaling NaN is quieted.
 inline bool fpu_is_nan(u32 bits) { return (bits & 0x7FFFFFFFu) > 0x7F800000u; }
 inline float fpu_add(float left, float right) {
-    const u32 a = bits_of(left), b = bits_of(right);
+    const u32 a = bits_of(left);
+    const u32 b = bits_of(right);
     if (fpu_is_nan(a)) return float_of(a | 0x00400000u);
     if (fpu_is_nan(b)) return float_of(b | 0x00400000u);
     return left + right;
 }
 inline float fpu_sub(float left, float right) {
-    const u32 a = bits_of(left), b = bits_of(right);
+    const u32 a = bits_of(left);
+    const u32 b = bits_of(right);
     if (fpu_is_nan(a)) return float_of(a | 0x00400000u);
     if (fpu_is_nan(b)) return float_of(b | 0x00400000u);
     return left - right;
 }
 inline float fpu_mul(float left, float right) {
-    const u32 a = bits_of(left), b = bits_of(right);
+    const u32 a = bits_of(left);
+    const u32 b = bits_of(right);
     if (fpu_is_nan(a)) return float_of(a | 0x00400000u);
     if (fpu_is_nan(b)) return float_of(b | 0x00400000u);
     if ((std::isinf(left) && right == 0.0f) || (std::isinf(right) && left == 0.0f)) return float_of(0x7FC00000u);
     return left * right;
 }
 inline float fpu_mul_right(float left, float right) {
-    const u32 a = bits_of(left), b = bits_of(right);
+    const u32 a = bits_of(left);
+    const u32 b = bits_of(right);
     if (fpu_is_nan(b)) return float_of(b | 0x00400000u);
     if (fpu_is_nan(a)) return float_of(a | 0x00400000u);
     if ((std::isinf(left) && right == 0.0f) || (std::isinf(right) && left == 0.0f)) return float_of(0x7FC00000u);
@@ -51,35 +56,35 @@ inline float fpu_mul_right(float left, float right) {
 // +0x3C8 the parameter, +0x3CC the inner index, +0x3D0 the outer one, +0x3F0/+0x3F4 the point, +0x439 the "found"
 // byte, +0x43D / other's +0x43C or +0x43D the "reported" bytes from the stored index. Answers 1 when a hit was kept,
 // 0 otherwise (including when the receiver already holds a closer one).
-GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, u32 receiver, u32 other)) {
+GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> receiver, Ptr<Object_088AB42C> other)) {
     Frame frame(game, 0x110u);
     const auto f = [&](u32 offset) { return float_at(game, frame.at(offset)); };
     const auto fs = [&](u32 offset, float value) { put_float(game, frame.at(offset), value); };
-    if (4.0f < std::fabs(fpu_sub(float_at(game, receiver + 0x10u), float_at(game, other + 0x10u)))) {
+    if (4.0f < std::fabs(fpu_sub(receiver->f4.fC, other->f4.fC))) {
         return 0u;
     }
-    const float gap_x = fpu_sub(float_at(game, other + 0x54u), float_at(game, receiver + 0x4Cu));
+    const float gap_x = fpu_sub(other->f3C.f18, receiver->f3C.f10);
     if (gap_x < 0.0f) {
         return 0u;
     }
-    const float gap_y = fpu_sub(float_at(game, other + 0x58u), float_at(game, receiver + 0x50u));
+    const float gap_y = fpu_sub(other->f3C.f1C, receiver->f3C.f14);
     if (gap_y < 0.0f) {
         return 0u;
     }
-    if (fpu_add(float_at(game, other + 0x5Cu), float_at(game, receiver + 0x5Cu)) < gap_x) {
+    if (fpu_add(other->f3C.f20, receiver->f3C.f20) < gap_x) {
         return 0u;
     }
     if (fpu_add(float_at(game, other + 0x60u), float_at(game, receiver + 0x60u)) < gap_y) {
         return 0u;
     }
     // The +0x2C/+0x30 gap vector and its squared length, then the +8/+0xC direction stepped towards it.
-    fs(0x50u, float_at(game, other + 0x2Cu));
-    fs(0x54u, float_at(game, other + 0x30u));
-    func_08B4AC30(game, frame.at(0x50u), frame.at(0x50u), receiver + 0x2Cu);
+    fs(0x50u, other->f2C.f0);
+    fs(0x54u, other->f2C.f4);
+    func_08B4AC30(game, frame.at(0x50u), frame.at(0x50u), address_of(receiver->f2C.f0));
     const float span = func_08B4A708(game, frame.at(0x50u));
-    fs(0x58u, float_at(game, other + 8u));
-    fs(0x5Cu, float_at(game, other + 0xCu));
-    func_08B4AC30(game, frame.at(0x58u), frame.at(0x58u), receiver + 8u);
+    fs(0x58u, other->f4.f4);
+    fs(0x5Cu, other->f4.f8);
+    func_08B4AC30(game, frame.at(0x58u), frame.at(0x58u), address_of(receiver->f4.f4));
     const float direction_x = f(0x58u);
     const float direction_y = f(0x5Cu);
     fs(0x60u, direction_x);
@@ -100,18 +105,18 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, u32 receiver, u32 oth
         }
     }
     const float distance = std::sqrt(func_08B4A708(game, frame.at(0x60u)));
-    if (fpu_add(float_at(game, receiver + 0x3C4u), float_at(game, other + 0x3C4u)) < distance) {
+    if (fpu_add(receiver->f3C4, other->f3C4) < distance) {
         return 0u;
     }
     // The +0x1C/+0x20 gap rotated by the two angle pairs of both objects.
-    fs(0x68u, float_at(game, other + 0x1Cu));
-    fs(0x6Cu, float_at(game, other + 0x20u));
-    func_08B4AC30(game, frame.at(0x68u), frame.at(0x68u), receiver + 0x1Cu);
-    const float turn_x = fpu_sub(float_at(game, other + 0x14u), float_at(game, receiver + 0x14u));
-    const float turn_y = fpu_sub(float_at(game, other + 0x28u), float_at(game, receiver + 0x28u));
-    func_08B67C24(game, frame.at(0x00u), frame.at(0x04u), -float_at(game, receiver + 0x14u));
+    fs(0x68u, other->f18.f4);
+    fs(0x6Cu, other->f18.f8);
+    func_08B4AC30(game, frame.at(0x68u), frame.at(0x68u), address_of(receiver->f18.f4));
+    const float turn_x = fpu_sub(other->f4.f10, receiver->f4.f10);
+    const float turn_y = fpu_sub(other->f18.f10, receiver->f18.f10);
+    func_08B67C24(game, frame.at(0x00u), frame.at(0x04u), -receiver->f4.f10);
     put(game, frame.at(0xB0u), 0xFFFFFFFFu);
-    func_08B67C24(game, frame.at(0x08u), frame.at(0x0Cu), -float_at(game, receiver + 0x28u));
+    func_08B67C24(game, frame.at(0x08u), frame.at(0x0Cu), -receiver->f18.f10);
     {
         const float dir_x = f(0x58u), dir_y = f(0x5Cu);
         const float d_x = f(0x68u), d_y = f(0x6Cu);
@@ -140,10 +145,10 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, u32 receiver, u32 oth
     float best_x = 0.0f, best_y = 0.0f;
     for (u32 i = 0u; i != 8u; ++i) {
         if (word(game, other + 0x84u + i * 0x44u) != 0u) continue;
-        const u32 record = other + 0x280u + i * 0x28u;
+        const Ptr<Object_088ADD60_element> record = other + 0x280u + i * 0x28u;
         {
-            const float x = float_at(game, record + 4u);
-            const float y = float_at(game, record + 8u);
+            const float x = record->f4.f0;
+            const float y = record->f4.f4;
             const float sin1 = f(0x14u), cos1 = f(0x10u), sin2 = f(0x1Cu), cos2 = f(0x18u);
             const float y_sin1 = fpu_mul(y, sin1);
             const float x_cos1 = fpu_mul_right(x, cos1);
@@ -165,10 +170,10 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, u32 receiver, u32 oth
         func_08B4AC0C(game, frame.at(0x80u), frame.at(0x80u), frame.at(0x70u));
         func_08B4AC0C(game, frame.at(0x88u), frame.at(0x88u), frame.at(0x78u));
         for (u32 j = 0u; j != 8u; ++j) {
-            const u32 element = receiver + 0x280u + j * 0x28u;
-            const float at_14 = float_at(game, element + 0x14u);
-            const float at_18 = float_at(game, element + 0x18u);
-            const float at_1c = float_at(game, element + 0x1Cu);
+            const Ptr<Object_088ADD60_element> element = receiver + 0x280u + j * 0x28u;
+            const float at_14 = element->f4.f10;
+            const float at_18 = element->f4.f14;
+            const float at_1c = element->f4.f18;
             const float upper_a = fpu_mul(f(0x88u), at_14);
             const float upper_b = fpu_mul(f(0x8Cu), at_18);
             const float upper_inner = fpu_add(upper_a, upper_b);
@@ -180,13 +185,13 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, u32 receiver, u32 oth
             if (0.0f < upper) continue;
             if (lower < 0.0f) continue;
             // The element's +4/+8 and +0xC/+0x10 corners and the sweep point, all relative to sp+0x80.
-            fs(0x40u, float_at(game, element + 4u));
-            fs(0x44u, float_at(game, element + 8u));
+            fs(0x40u, element->f4.f0);
+            fs(0x44u, element->f4.f4);
             func_08B4AC30(game, frame.at(0x40u), frame.at(0x40u), frame.at(0x80u));
             fs(0x90u, f(0x40u));
             fs(0x94u, f(0x44u));
-            fs(0x38u, float_at(game, element + 0xCu));
-            fs(0x3Cu, float_at(game, element + 0x10u));
+            fs(0x38u, element->f4.f8);
+            fs(0x3Cu, element->f4.fC);
             func_08B4AC30(game, frame.at(0x38u), frame.at(0x38u), frame.at(0x80u));
             fs(0x98u, f(0x38u));
             fs(0x9Cu, f(0x3Cu));
@@ -202,8 +207,8 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, u32 receiver, u32 oth
             const float width = fpu_sub(lower, upper);
             float step = 1.0f;
             if (width != 0.0f) step = lower / width;
-            const float base = float_at(game, receiver + 4u);
-            const float top = float_at(game, receiver + 0x18u);
+            const float base = receiver->f4.f0;
+            const float top = receiver->f18.f0;
             const float top_gap = fpu_sub(top, base);
             const float scaled = fpu_mul_right(step, top_gap);
             const float parameter = fpu_add(base, scaled);
@@ -227,20 +232,20 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, u32 receiver, u32 oth
         return 0u;
     }
     const u32 best_inner = word(game, frame.at(0xB0u));
-    if (u8_at(game, receiver + 0x439u) != 0u && float_at(game, receiver + 0x3C8u) < best) {
+    if (receiver->f439 != 0u && receiver->f3C8 < best) {
         return 0u;
     }
-    put_float(game, receiver + 0x3C8u, best);
-    put(game, receiver + 0x3CCu, best_inner);
-    put(game, receiver + 0x3D0u, static_cast<u32>(best_outer));
-    put_float(game, receiver + 0x3F0u, best_x);
-    put_float(game, receiver + 0x3F4u, best_y);
-    put8(game, receiver + 0x439u, 1u);
-    put(game, receiver + 0x3D4u, other);
-    if (static_cast<s32>(best_inner) < 3) put8(game, receiver + 0x43Cu, 1u);
-    else if (best_inner - 4u < 3u) put8(game, receiver + 0x43Du, 1u);
-    if (word(game, receiver + 0x3D0u) < 4u) put8(game, other + 0x43Cu, 1u);
-    else put8(game, other + 0x43Du, 1u);
+    receiver->f3C8 = best;
+    receiver->f3CC = best_inner;
+    receiver->f3D0 = static_cast<u32>(best_outer);
+    receiver->f3E0.f10 = best_x;
+    receiver->f3E0.f14 = best_y;
+    receiver->f439 = 1u;
+    receiver->f3D4 = other;
+    if (static_cast<s32>(best_inner) < 3) receiver->f43C = 1u;
+    else if (best_inner - 4u < 3u) receiver->f43D = 1u;
+    if (receiver->f3D0 < 4u) other->f43C = 1u;
+    else other->f43D = 1u;
     return 1u;
 }
 

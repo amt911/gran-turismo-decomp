@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0890B218 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0890.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/08AB.hpp"
@@ -16,7 +19,8 @@ using namespace structured;
 // which the first caller through the guard byte at 0x08D769D0 initialises.
 static u32 make_settings_746(Game &game, u32 out) {
     u32 result = 0u;
-    constexpr u32 guard = 0x08D769D0u, shared_static = 0x08D769D8u;
+    constexpr u32 guard = 0x08D769D0u;
+    constexpr u32 shared_static = 0x08D769D8u;
     Frame frame(game, 0x10u);
     const u32 settings = static_cast<u32>(func_08B62344(game, 0x18u));
     put8(game, settings + 4u, 1u);
@@ -51,12 +55,12 @@ static void release_slots_746(Game &game, u32 object) {
 }
 
 // Creates the default settings object for out (a0): out[0] = the object, out[1] = the address of the guarded static.
-GT_FUNCTION(0x0890B218u, func_0890B218, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x0890B218u, func_0890B218, Word, (Game &game, Ptr<Object_0890AFC0> out)) {
     return make_settings_746(game, out);
 }
 
 // Creates the default settings object for out (a0): out[0] = the object, out[1] = the address of the guarded static.
-GT_FUNCTION(0x0890B2F4u, func_0890B2F4, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x0890B2F4u, func_0890B2F4, Word, (Game &game, Ptr<Object_0890AFC0> out)) {
     return make_settings_746(game, out);
 }
 
@@ -71,7 +75,7 @@ GT_FUNCTION(0x0890B560u, func_0890B560, Word, (Game &game)) {
 }
 
 // Forwards its two arguments to 0x0890E41C with a third argument of 0.
-GT_FUNCTION(0x0890E75Cu, func_0890E75C, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0890E75Cu, func_0890E75C, Word, (Game &game, Ptr<Object_0887C894> a0, u32 a1)) {
     return func_0890E41C(game, a0, a1, 0u);
 }
 
@@ -82,53 +86,53 @@ GT_FUNCTION(0x0890E7D0u, func_0890E7D0, Word, (Game &game)) {
 
 // If object (a0) holds something at +8, passes it to 0x08ABC584, clears the shared pointer at +0/+4 and releases it;
 // the final destroy (virtual +0xC) is a tail call.
-GT_FUNCTION(0x0890EFC0u, func_0890EFC0, Void, (Game &game, u32 object)) {
-    u32 block = 0u;
+GT_FUNCTION(0x0890EFC0u, func_0890EFC0, Void, (Game &game, Ptr<Object_0890EFC0> object)) {
+    Ptr<Object_0890EFC0_block> block = 0u;
     {
         Frame frame(game, 0x10u);
-        const u32 held = word(game, object + 8u);
+        const u32 held = object->f8;
         if (held == 0u) return;
-        put(game, object + 8u, 0u);
+        object->f8 = 0u;
         func_08ABC584(game, held);
-        block = word(game, object + 4u);
-        put(game, object, 0u);
-        put(game, object + 4u, 0u);
+        block = object->f4;
+        object->f0 = 0u;
+        object->f4 = 0u;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const u32 vtable = word(game, block);
-    call_address(game, word(game, vtable + 0xCu), {block});
+    const Ptr<Object_0890EFC0_vtable> vtable = block->f0;
+    call_address(game, vtable->fC, {block});
 }
 
 // Empties the object (a0) through 0x08910C84 and releases the shared pointers of its slots.
-GT_FUNCTION(0x08910D2Cu, func_08910D2C, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08910D2Cu, func_08910D2C, Void, (Game &game, Ptr<Object_08910C84> object)) {
     release_slots_746(game, object);
 }
 
 // Empties the object (a0) through 0x08910C84 and releases the shared pointers of its slots.
-GT_FUNCTION(0x08910DF4u, func_08910DF4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08910DF4u, func_08910DF4, Void, (Game &game, Ptr<Object_08910C84> object)) {
     release_slots_746(game, object);
 }
 
 // Smoother step on a0: {value, last, output, previous output, factor, step count}. The first two steps copy the value;
 // later ones blend from the last value by the factor. The step count saturates at 2.
-GT_FUNCTION(0x08911044u, func_08911044, Void, (Game &game, u32 smoother)) {
-    const u32 steps = u8_at(game, smoother + 0x14u);
-    const u32 value = word(game, smoother);
+GT_FUNCTION(0x08911044u, func_08911044, Void, (Game &game, Ptr<Object_08911044> smoother)) {
+    const u32 steps = smoother->f14;
+    const u32 value = bits(smoother->f0);
     if (steps < 2u) {
-        put(game, smoother + 8u, value);
-        put(game, smoother + 0xCu, value);
+        bits(smoother->f8) = value;
+        smoother->fC = value;
     } else {
-        const float last = float_at(game, smoother + 4u);
-        const float factor = float_at(game, smoother + 0x10u);
-        const u32 output = word(game, smoother + 8u);
-        put(game, smoother + 0xCu, output);
-        put_float(game, smoother + 8u, last + psp_mul(float_of(value) - last, factor));
+        const float last = smoother->f4;
+        const float factor = smoother->f10;
+        const u32 output = bits(smoother->f8);
+        smoother->fC = output;
+        smoother->f8 = last + psp_mul(float_of(value) - last, factor);
     }
-    put(game, smoother + 4u, value);
+    bits(smoother->f4) = value;
     const u32 next = steps + 1u;
-    put8(game, smoother + 0x14u, next < 3u ? next : 2u);
+    smoother->f14 = next < 3u ? next : 2u;
 }
 
 // Forwards to 0x089112C8 with (0, 0xFFFF).

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -75,7 +76,7 @@ GT_FUNCTION(0x08A24584u, func_08A24584, Void, (Game &game, u32 self, u32 table))
             const u32 empty = word(game, 0x08CB606Cu);
             s32 index = 0;
             do {
-                const u32 record = word(game, table + 0x10u) + (static_cast<u32>(index) << 4);
+                const Ptr<Object_08A24584_record> record = word(game, table + 0x10u) + (static_cast<u32>(index) << 4);
                 func_08A813F4(game, inner);
                 send_record_field(game, frame, inner, empty, 0x08CAAE4Cu, 0x40u, 0x44u, 0x3Cu, 9u, record, false);
                 send_record_field(game, frame, inner, empty, 0x08CAAE58u, 0x34u, 0x38u, 0x30u, 8u, record + 2u, false);

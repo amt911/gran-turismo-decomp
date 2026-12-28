@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C684A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -63,45 +65,45 @@ using namespace st_08C684A4;
 
 // num_get float extraction: reads sign, digits, grouping, point and exponent from [*a1, *a2) with the locale of stream a3,
 // appends the plain text to the string at t1, sets fail / eof bits in *t0 and returns the advanced begin iterator.
-GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin, u32 end, u32 stream, u32 state, u32 extracted)) {
+GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C684A4_1> begin, Ptr<Object_08C684A4_2> end, Ptr<Object_08C684A4_3> stream, u32 state, u32 extracted)) {
     Frame frame(game, 0x70u);
     const u32 found = frame.at(4u);  // string of digit group sizes
-    const u32 global_terminator = 0x08CDBE28u;
+    const Ptr<u8> global_terminator = 0x08CDBE28u;
     const u32 kept_terminator = frame.at(0x30u);
-    const u32 locale = stream + 0x6Cu;
+    const Ptr<Object_08C684A4_locale> locale = address_of(stream->f6C);
 
-    u32 end_buffer = word(game, end);
-    u32 end_char = word(game, end + 4u);
+    u32 end_buffer = end->f0;
+    u32 end_char = end->f4;
     put(game, frame.at(0x28u), state);
     put(game, frame.at(0x2Cu), extracted);
-    const u32 begin_buffer = word(game, begin);
-    u32 begin_char = word(game, begin + 4u);
+    const u32 begin_buffer = begin->f0;
+    u32 begin_char = begin->f4;
 
     // The numpunct cache of the locale, created when its slot is empty.
     const u32 index = func_08B5C2B0(game, 0x08D77484u);
-    const u32 slot = word(game, word(game, locale) + 0xCu) + index * 4u;
-    u32 cache = word(game, slot);
+    const Ptr<Object_08C684A4_slot> slot = locale->f0->fC + index * 4u;
+    Ptr<Object_08C684A4_cache> cache = slot->f0;
     put(game, frame.at(0x38u), 0u);
     put(game, frame.at(0x3Cu), 0u);
     if (cache == 0u) {
-        const u32 object = func_08B62344(game, 0x68u);
-        put(game, object, 0x08CDBAD8u);
-        put(game, object + 4u, 0u);
-        put(game, object + 8u, 0u);
-        put(game, object + 0xCu, 0u);
-        put8(game, object + 0x10u, 0u);
-        put(game, object + 0x14u, 0u);
-        put(game, object + 0x18u, 0u);
-        put(game, object + 0x1Cu, 0u);
-        put(game, object + 0x20u, 0u);
-        put8(game, object + 0x24u, 0u);
-        put8(game, object + 0x25u, 0u);
-        put8(game, object + 0x64u, 0u);
+        const Ptr<Object_08C595BC> object = func_08B62344(game, 0x68u);
+        object->f0 = 0x08CDBAD8u;
+        object->f4 = 0u;
+        object->f8 = 0u;
+        object->fC = 0u;
+        object->f10 = 0u;
+        object->f14 = 0u;
+        object->f18 = 0u;
+        object->f1C = 0u;
+        object->f20 = 0u;
+        object->f24 = 0u;
+        object->f25 = 0u;
+        object->f64 = 0u;
         func_08C661C4(game, object, locale);
-        func_08B5C2F8(game, word(game, locale), object, index);
-        cache = word(game, slot);
+        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(object), index);
+        cache = slot->f0;
     }
-    const u32 literals = cache + 0x4Au;
+    const Ptr<Object_08C684A4_literals> literals = address_of(cache->f4A);
 
     u32 buffer = 0u;
     u32 begin_value = 0xFFFFFFFFu;
@@ -129,8 +131,8 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
     auto extracted_string = [&]() -> u32 { return word(game, frame.at(0x2Cu)); };
     auto group_string = [&]() -> u32 { return found; };
     auto add_state = [&](u32 bits) {
-        const u32 flags = word(game, frame.at(0x28u));
-        put(game, flags, word(game, flags) | bits);
+        const Ptr<u32> flags = word(game, frame.at(0x28u));
+        *flags |= bits;
     };
 
     s32 current = -1;
@@ -149,8 +151,8 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
         current = buffer != 0u ? static_cast<s8>(begin_char) : -1;
         return false;
     };
-    auto is_thousands = [&]() -> bool { return u8_at(game, cache + 0x10u) != 0u && current == s8_at(game, cache + 0x25u); };
-    auto is_decimal = [&]() -> bool { return current == s8_at(game, cache + 0x24u); };
+    auto is_thousands = [&]() -> bool { return cache->f10 != 0u && current == cache->f25; };
+    auto is_decimal = [&]() -> bool { return current == cache->f24; };
 
     bool end_over = true;
     if (end_buffer != 0u) {
@@ -163,8 +165,8 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
     bool at_end = (begin_value == 0xFFFFFFFFu) == end_over;
     if (!at_end) {
         current = buffer != 0u ? static_cast<s8>(begin_char) : -1;
-        const bool plus = current == s8_at(game, literals + 1u);
-        if ((plus || current == s8_at(game, literals)) && !is_thousands() && !is_decimal()) {
+        const bool plus = current == literals->f1;
+        if ((plus || current == literals->f0) && !is_thousands() && !is_decimal()) {
             append_zr922(game.rt, game.ctx, extracted_string, plus ? 0x2Bu : 0x2Du, global_terminator);
             at_end = advance();
         }
@@ -172,7 +174,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
     put(game, frame.at(0x24u), 0u);
     // Leading zeros: one '0' is kept.
     while (!at_end) {
-        if (is_thousands() || is_decimal() || current != s8_at(game, literals + 4u)) break;
+        if (is_thousands() || is_decimal() || current != literals->f4) break;
         if (word(game, frame.at(0x24u)) == 0u) {
             append_zr922(game.rt, game.ctx, extracted_string, 0x30u, global_terminator);
             put(game, frame.at(0x24u), 1u);
@@ -181,7 +183,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
     }
 
     put(game, found, 0x08D774A4u);
-    if (u8_at(game, cache + 0x10u) != 0u) func_08C75840(game, found, 0x20u);
+    if (cache->f10 != 0u) func_08C75840(game, found, 0x20u);
     put(game, frame.at(0x14u), literals + 4u);
 
     auto set_decimal = [&](bool value) { put(game, frame.at(0x20u), value ? 1u : 0u); };
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
         set_decimal(false);
         set_group_size(0u);
     } else {
-        put8(game, kept_terminator, u8_at(game, global_terminator));
+        put8(game, kept_terminator, *global_terminator);
         set_decimal(false);
         set_exponent(false);
         set_group_size(0u);
@@ -251,7 +253,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
                     at_end = advance();
                     continue;
                 }
-                if (current != s8_at(game, literals + 0x12u) && current != s8_at(game, literals + 0x18u)) break;
+                if (current != literals->f12 && current != literals->f18) break;
                 if (word(game, frame.at(0x24u)) == 0u) break;
                 if (found_exponent()) {
                     set_exponent(true);
@@ -267,8 +269,8 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
                     break;
                 }
                 // An optional sign of the exponent.
-                const bool plus = current == s8_at(game, literals + 1u);
-                if ((plus || current == s8_at(game, literals)) && !is_thousands() && !is_decimal()) {
+                const bool plus = current == literals->f1;
+                if ((plus || current == literals->f0) && !is_thousands() && !is_decimal()) {
                     append_zr922(game.rt, game.ctx, extracted_string, plus ? 0x2Bu : 0x2Du, global_terminator);
                     put(game, frame.at(0x24u), 1u);
                     set_exponent(true);
@@ -288,7 +290,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, u32, u32 begin,
         if (!decimal && !exponent) {
             append_zr922(game.rt, game.ctx, group_string, group_byte(), global_terminator);
         }
-        const u32 verified = func_08B60568(game, word(game, cache + 8u), word(game, cache + 0xCu), found);
+        const u32 verified = func_08B60568(game, cache->f8, cache->fC, found);
         data = word(game, found);
         if (verified == 0u) add_state(4u);
     }

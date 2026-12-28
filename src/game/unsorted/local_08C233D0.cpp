@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -27,7 +28,8 @@ static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
     put(game, frame.at(0u), block);
     func_08A90470(game, holder, frame.at(0u));
     const struct {
-        u32 threshold, vector;
+        u32 threshold;
+        u32 vector;
     } passes[2] = {{8u, 0x24u}, {7u, 0x18u}};
     for (const auto &pass : passes) {
         const u32 object = word(game, word(game, host + 0x34u) + 0x30u);
@@ -63,13 +65,13 @@ static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
 } // namespace
 
 // Builds the owner object for self from host; func_08A7C82C receives the host's result.
-GT_FUNCTION(0x08C233D0u, func_08C233D0, Word, (Game &game, u32 self, u32 host)) {
-    return build_owner(game, self, host, func_08A7C82C);
+GT_FUNCTION(0x08C233D0u, func_08C233D0, Word, (Game &game, Ptr<Object_08A635E0> self, Ptr<Object_08A61584> host)) {
+    return build_owner(game, self, host, with_words<func_08A7C82C>);
 }
 
 // As func_08C233D0, with func_08A7C868 receiving the host's result.
-GT_FUNCTION(0x08C23660u, func_08C23660, Word, (Game &game, u32 self, u32 host)) {
-    return build_owner(game, self, host, func_08A7C868);
+GT_FUNCTION(0x08C23660u, func_08C23660, Word, (Game &game, Ptr<Object_08A63714> self, Ptr<Object_08A61584> host)) {
+    return build_owner(game, self, host, with_words<func_08A7C868>);
 }
 
 } // namespace gt::game

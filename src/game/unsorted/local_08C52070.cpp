@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0897.hpp"
+#include "gt/types/08C5.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -20,41 +23,41 @@ void copy_buffer(Runtime &rt, u32 buffer_slot, u32 length_slot, u32 source_buffe
 
 } // namespace
 
-GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> self, Ptr<Object_08C52070_1> other)) {
     const Frame original_frame(game, 0x20u);
     if (self == other) {
         return;
     }
 
-    u32 destination = word(game, self);
-    u32 source = word(game, other);
+    Ptr<Object_08C5201C_1> destination = pointer_cast<Object_08C5201C_1>(self->f0);
+    Ptr<Object_08C52070_source> source = other->f0;
 
     // Both lists have nodes: the values are assigned in place (0x08C520B4).
     while (destination != self && source != other) {
         if (destination + 8u != source + 8u) {
-            put8(game, destination + 8u, u8_at(game, source + 8u));
-            put(game, destination + 0xCu, word(game, source + 0xCu));
-            put(game, destination + 0x10u, word(game, source + 0x10u));
+            destination->f8 = source->f8;
+            destination->fC = source->fC;
+            destination->f10 = source->f10;
             if (destination + 0x14u != source + 0x14u) {
-                const u32 old_buffer = word(game, destination + 0x14u);
+                const u32 old_buffer = destination->f14;
                 if (old_buffer != 0u) func_08B61FC0(game, old_buffer);
-                const s32 length = static_cast<s32>(word(game, source + 0x18u));
-                put(game, destination + 0x14u, 0u);
-                put(game, destination + 0x18u, static_cast<u32>(length));
+                const s32 length = static_cast<s32>(source->f18);
+                destination->f14 = 0u;
+                destination->f18 = static_cast<u32>(length);
                 if (length > 0) {
-                    put(game, destination + 0x14u, static_cast<u32>(func_08B6461C(game, static_cast<u32>(length))));
+                    destination->f14 = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
                     copy_buffer(game, destination + 0x14u, destination + 0x18u, source + 0x14u);
                 }
             }
         }
-        destination = word(game, destination);
-        source = word(game, source);
+        destination = destination->f0;
+        source = source->f0;
     }
 
     if (source == other) {
         // The source ended first: erase what is left of the destination.
         if (destination != self) {
-            u32 next = destination;
+            Ptr<Object_08C5201C_1> next = destination;
             do {
                 next = func_08C5201C(game, self, next);
             } while (next != self);
@@ -64,24 +67,24 @@ GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, u32 self, u32 other))
 
     // The destination ended first: every remaining source value gets a new node at the end.
     do {
-        const u32 node = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
+        const Ptr<Object_08B5F174> node = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
         if (node + 8u != 0u) {
-            put(game, node + 0x10u, word(game, source + 0x10u));
-            put(game, node + 0xCu, word(game, source + 0xCu));
-            put8(game, node + 8u, u8_at(game, source + 8u));
-            put(game, node + 0x18u, 0u);
-            put(game, node + 0x14u, 0u);
-            const s32 length = static_cast<s32>(word(game, source + 0x18u));
+            node->f10.f0 = source->f10;
+            node->fC.f0 = source->fC;
+            put8(game, node + 8u, source->f8);
+            node->f10.f8 = 0u;
+            node->f10.f4 = 0u;
+            const s32 length = static_cast<s32>(source->f18);
             if (length > 0) {
-                put(game, node + 0x18u, static_cast<u32>(length));
-                put(game, node + 0x14u, static_cast<u32>(func_08B6461C(game, static_cast<u32>(length))));
+                node->f10.f8 = static_cast<u32>(length);
+                node->f10.f4 = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
                 copy_buffer(game, node + 0x14u, node + 0x18u, source + 0x14u);
             } else {
-                put(game, node + 0x18u, static_cast<u32>(length));
+                node->f10.f8 = static_cast<u32>(length);
             }
         }
-        func_08B5C078(game, node, self);
-        source = word(game, source);
+        func_08B5C078(game, pointer_cast<Object_089613A8>(node), self);
+        source = source->f0;
     } while (source != other);
 }
 

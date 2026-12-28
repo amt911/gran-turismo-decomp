@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B7.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08B2.hpp"
@@ -57,55 +58,55 @@ GT_FUNCTION(0x089D8BB8u, func_089D8BB8, Word, (Game &game, u32 self, u32 source)
 }
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.
-GT_FUNCTION(0x08A8AD68u, func_08A8AD68, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08A8AD68u, func_08A8AD68, Word, (Game &game, Ptr<Object_08A8A838> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, 0x08CB1BE8u, 0x58u);
 }
 
 // Compares two records (kind at +0) and returns -1, 0 or 1; a kind below 2 gives 1, and two records of kind 4 give the
 // difference of their words +4. Otherwise words +4, then signed +8, unsigned +0x14 and +0x10 decide.
-GT_FUNCTION(0x08B72440u, func_08B72440, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B72440u, func_08B72440, Word, (Game &game, Ptr<Object_08B72440> first, Ptr<Object_08B72440_1> second)) {
     const u32 one = 1u;
     const u32 minus_one = 0xFFFFFFFFu;
 
-    const u32 first_kind = word(game, first);
+    const u32 first_kind = first->f0;
     if (first_kind < 2u) return one;
-    const u32 second_kind = word(game, second);
+    const u32 second_kind = second->f0;
     if (second_kind < 2u) return one;
     if (first_kind == 4u) {
         if (second_kind == 4u) {
-            const u32 second_value = word(game, second + 0x4u);
-            return second_value - word(game, first + 0x4u);
+            const u32 second_value = second->f4;
+            return second_value - first->f4;
         }
-        return word(game, first + 0x4u) == 0u ? one : minus_one;
+        return first->f4 == 0u ? one : minus_one;
     }
     if (first_kind == 2u) {
         if (second_kind == 2u) return 0u;
-        return word(game, second + 0x4u) == 0u ? minus_one : one;
+        return second->f4 == 0u ? minus_one : one;
     }
-    if (second_kind == 4u) return word(game, second + 0x4u) == 0u ? minus_one : one;
-    if (second_kind == 2u) return word(game, first + 0x4u) == 0u ? one : minus_one;
+    if (second_kind == 4u) return second->f4 == 0u ? minus_one : one;
+    if (second_kind == 2u) return first->f4 == 0u ? one : minus_one;
 
-    const u32 flag = word(game, first + 0x4u);
-    if (flag != word(game, second + 0x4u)) return flag == 0u ? one : minus_one;
+    const u32 flag = first->f4;
+    if (flag != second->f4) return flag == 0u ? one : minus_one;
     const u32 when_first_greater = flag != 0u ? minus_one : one;
     const u32 when_first_less = flag == 0u ? minus_one : one;
-    const s32 first_major = s32_at(game, first + 0x8u);
-    const s32 second_major = s32_at(game, second + 0x8u);
+    const s32 first_major = first->f8;
+    const s32 second_major = second->f8;
     if (second_major < first_major) return when_first_greater;
     if (first_major < second_major) return when_first_less;
-    const u32 first_high = word(game, first + 0x14u);
-    const u32 second_high = word(game, second + 0x14u);
+    const u32 first_high = first->f14;
+    const u32 second_high = second->f14;
     if (second_high < first_high) return when_first_greater;
     if (second_high != first_high) return when_first_less;
-    const u32 first_low = word(game, first + 0x10u);
-    const u32 second_low = word(game, second + 0x10u);
+    const u32 first_low = first->f10;
+    const u32 second_low = second->f10;
     if (second_low < first_low) return when_first_greater;
     if (first_low < second_low) return when_first_less;
     return 0u;
 }
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.
-GT_FUNCTION(0x08C1FF18u, func_08C1FF18, Word, (Game &game, u32 self, u32 holder)) {
+GT_FUNCTION(0x08C1FF18u, func_08C1FF18, Word, (Game &game, Ptr<Object_08A8A838> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, 0x08CB0284u, 0x58u);
 }
 

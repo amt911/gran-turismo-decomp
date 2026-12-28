@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AE.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08AE.hpp"
@@ -33,23 +34,23 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x08905E90u, func_08905E90, Void, (Game &game, u32 a0, u32 a1, float f0)) {
-    const u32 inner = inner_object(game, a0);
+GT_FUNCTION(0x08905E90u, func_08905E90, Void, (Game &game, Ptr<Object_08905E90> a0, u32 a1, float f0)) {
+    const Ptr<Object_08AF7A70> inner = inner_object(game, a0);
     if (inner != 0u) func_08AF7A70(game, inner, a1, f0);
 }
 
-GT_FUNCTION(0x08905F30u, func_08905F30, Void, (Game &game, u32 a0, u32 a1)) {
-    const u32 inner = inner_object(game, a0);
+GT_FUNCTION(0x08905F30u, func_08905F30, Void, (Game &game, Ptr<Object_08905E90> a0, u32 a1)) {
+    const Ptr<Object_08AF70C4> inner = inner_object(game, a0);
     if (inner != 0u) func_08AF70C4(game, inner, a1);
 }
 
-GT_FUNCTION(0x08905FB4u, func_08905FB4, Void, (Game &game, u32 a0, u32 a1)) {
-    const u32 inner = inner_object(game, a0);
+GT_FUNCTION(0x08905FB4u, func_08905FB4, Void, (Game &game, Ptr<Object_08905E90> a0, u32 a1)) {
+    const Ptr<Object_0890153C> inner = inner_object(game, a0);
     if (inner != 0u) func_08AF7030(game, inner, a1);
 }
 
-GT_FUNCTION(0x089060A4u, func_089060A4, Void, (Game &game, u32 a0)) {
-    const u32 inner = inner_object(game, a0);
+GT_FUNCTION(0x089060A4u, func_089060A4, Void, (Game &game, Ptr<Object_08905E90> a0)) {
+    const Ptr<Object_0890153C> inner = inner_object(game, a0);
     if (inner != 0u) func_08AF7214(game, inner);
 }
 
@@ -89,10 +90,10 @@ GT_FUNCTION(0x08A2DFA8u, MPDINetwork_resetAdHocMatchingKey, Word, (Game &game)) 
     return func_08B2F44C(game, object);
 }
 
-GT_FUNCTION(0x08AE4120u, func_08AE4120, Word, (Game &game, u32 a0, u32 a1, float f0)) {
+GT_FUNCTION(0x08AE4120u, func_08AE4120, Word, (Game &game, Ptr<Object_08AE3678> a0, u32 a1, float f0)) {
     float kept_f0 = 0.0f;
     float kept_f2 = 0.0f;
-    kept_f2 = float_at(game, a0 + 0x50u);
+    kept_f2 = a0->f50;
     kept_f0 = static_cast<float>(static_cast<s32>(a1));
     kept_f0 = hot::psp_mul(kept_f0, kept_f2);
     kept_f0 = hot::psp_mul(kept_f0, f0);

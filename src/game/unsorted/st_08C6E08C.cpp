@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C6E08C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -77,15 +79,15 @@ using namespace st_08C6E08C;
 
 // num_get reader of an unsigned 64-bit integer: a1 and a2 are the {reader, character} cursors (begin, end), a3 the ios_base,
 // t0 the iostate word, t1 the parsed value. Returns the first cursor where it stopped (v0 reader, v1 character).
-GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u32 a2, u32 host, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6E08C_1> a1, Ptr<Object_08C6E08C_2> a2, Ptr<Object_08C6E08C_3> host, u32 a4, u32 a5)) {
     Frame frame(game, 0x90u);
     const Saved callers(game.rt, game.ctx, frame,
                         {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {19u, 0x6Cu}, {20u, 0x70u}, {21u, 0x74u}, {22u, 0x78u},
                          {23u, 0x7Cu}, {30u, 0x80u}, {31u, 0x84u}});
-    u32 end_character = word(game, a2 + 4u);
-    const u32 end_reader = word(game, a2);
-    const u32 begin_reader = word(game, a1);
-    u32 character = word(game, a1 + 4u);
+    u32 end_character = a2->f4;
+    const u32 end_reader = a2->f0;
+    const u32 begin_reader = a1->f0;
+    u32 character = a1->f4;
 
     // The locals the original keeps in its frame.
     const u32 text = frame.at(4u);  // a std::string: the digit group lengths
@@ -107,31 +109,31 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u3
 
     // The numpunct cache of the stream's locale, built on first use.
     const u32 index = func_08B5C2B0(game, 0x08D77484u);
-    const u32 cache_entry = word(game, word(game, host + 0x6Cu) + 0xCu) + index * 4u;
-    u32 cache = word(game, cache_entry);
+    const Ptr<Object_08C6E08C_cache_entry> cache_entry = host->f6C->fC + index * 4u;
+    Ptr<Object_08C6E08C_cache> cache = cache_entry->f0;
     put(game, frame.at(0x54u), 0u);
     put(game, frame.at(0x50u), 0u);
     const u32 locale = host + 0x6Cu;
     put(game, frame.at(0x3Cu), locale);
     if (cache == 0u) {
-        const u32 created = func_08B62344(game, 0x68u);
-        put(game, created, 0x08CDBAD8u);
-        put(game, created + 4u, 0u);
-        put(game, created + 8u, 0u);
-        put(game, created + 0xCu, 0u);
-        put8(game, created + 0x10u, 0u);
-        put(game, created + 0x14u, 0u);
-        put(game, created + 0x18u, 0u);
-        put(game, created + 0x1Cu, 0u);
-        put(game, created + 0x20u, 0u);
-        put8(game, created + 0x24u, 0u);
-        put8(game, created + 0x25u, 0u);
-        put8(game, created + 0x64u, 0u);
+        const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
+        created->f0 = 0x08CDBAD8u;
+        created->f4 = 0u;
+        created->f8 = 0u;
+        created->fC = 0u;
+        created->f10 = 0u;
+        created->f14 = 0u;
+        created->f18 = 0u;
+        created->f1C = 0u;
+        created->f20 = 0u;
+        created->f24 = 0u;
+        created->f25 = 0u;
+        created->f64 = 0u;
         func_08C661C4(game, created, word(game, frame.at(0x3Cu)));
-        func_08B5C2F8(game, word(game, word(game, frame.at(0x3Cu))), created, index);
-        cache = word(game, cache_entry);
+        func_08B5C2F8(game, word(game, word(game, frame.at(0x3Cu))), pointer_cast<Object_08B5C2F8_1>(created), index);
+        cache = cache_entry->f0;
     }
-    const u32 flags_field = word(game, host + 0xCu);
+    const u32 flags_field = host->fC;
     put(game, atoms_slot, cache + 0x4Au);
     const u32 basefield = flags_field & 0x4Au;
     u32 base = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
@@ -150,7 +152,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u3
         bool parse_prefix = true;
         // A '+' is skipped unless it doubles as the separator or the decimal point.
         if (current == s8_at(game, word(game, atoms_slot) + 1u) &&
-            !(u8_at(game, cache + 0x10u) != 0u && s8_at(game, cache + 0x25u) == current) && s8_at(game, cache + 0x24u) != current) {
+            !(cache->f10 != 0u && cache->f25 == current) && cache->f24 != current) {
             const u32 staged = advance_zr917(game.rt, game.ctx, reader_slot, character);
             const u32 other = peek_zr917(game.rt, game.ctx, end_slot, end_character);
             if ((staged == 0xFFFFFFFFu) == (other == 0xFFFFFFFFu)) {
@@ -164,8 +166,8 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u3
             // Leading zeros and the "0x" prefix, which may also settle the base.
             put(game, leading_zero, 0u);
             while (true) {
-                if ((u8_at(game, cache + 0x10u) != 0u && current == s8_at(game, cache + 0x25u)) ||
-                    current == s8_at(game, cache + 0x24u)) {
+                if ((cache->f10 != 0u && current == cache->f25) ||
+                    current == cache->f24) {
                     finished = false;
                     break;
                 }
@@ -203,7 +205,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u3
     }
 
     put(game, count_slot, base == 16u ? 0x16u : base);
-    const bool reserve = u8_at(game, cache + 0x10u) != 0u;
+    const bool reserve = cache->f10 != 0u;
     put(game, text, 0x08D774A4u);  // the shared empty string
     if (reserve) func_08C75840(game, text, 0x20u);
     const u64 budget = func_08B702B4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, 0u);
@@ -221,7 +223,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u3
         put(game, measure_high, 0u);
         put(game, length, 0u);
         while (true) {
-            if (u8_at(game, cache + 0x10u) != 0u && current == s8_at(game, cache + 0x25u)) {
+            if (cache->f10 != 0u && current == cache->f25) {
                 // A thousands separator records how long the group before it was.
                 const u32 group = word(game, length);
                 if (group == 0u) {
@@ -234,7 +236,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u3
                 put(game, length, 0u);
                 append_zr917(game, text, group, size, frame.at(0x48u));
             } else {
-                if (current == s8_at(game, cache + 0x24u)) {
+                if (current == cache->f24) {
                     finished = false;
                     break;
                 }
@@ -277,27 +279,28 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, u32, u32 a1, u3
         const u32 group = word(game, length);
         make_room_zr917(game.rt, game.ctx, text, size);
         append_zr917(game, text, group, size, 0x08CDBE28u);
-        if (func_08B60568(game, word(game, cache + 8u), word(game, cache + 0xCu), text) == 0u) {
-            const u32 out_flags = word(game, flags_slot);
-            put(game, out_flags, word(game, out_flags) | 4u);
+        if (func_08B60568(game, cache->f8, cache->fC, text) == 0u) {
+            const Ptr<u32> out_flags = word(game, flags_slot);
+            *out_flags |= 4u;
         }
         data = word(game, text);
     }
 
-    const u32 out_flags = word(game, flags_slot);
-    const u32 state = word(game, out_flags);
+    const Ptr<Object_08C6E08C_out_flags_v2> out_flags = word(game, flags_slot);
+    const u32 state = out_flags->f0;
     if ((state & 4u) == 0u && word(game, overflow) == 0u &&
         (word(game, length) != 0u || word(game, leading_zero) != 0u || word(game, data - 0xCu) != 0u)) {
-        const u32 low = word(game, measure_low), high = word(game, measure_high);
-        const u32 out_value = word(game, value_slot);
-        put(game, out_value, low);
-        put(game, out_value + 4u, high);
+        const u32 low = word(game, measure_low);
+        const u32 high = word(game, measure_high);
+        const Ptr<Object_08C6E08C_out_value> out_value = word(game, value_slot);
+        out_value->f0 = low;
+        out_value->f4 = high;
     } else {
-        put(game, out_flags, state | 4u);
+        out_flags->f0 = state | 4u;
     }
     if (finished) {
-        const u32 target = word(game, flags_slot);
-        put(game, target, word(game, target) | 2u);
+        const Ptr<u32> target = word(game, flags_slot);
+        *target |= 2u;
     }
 
     const u32 stopped_reader = word(game, reader_slot);

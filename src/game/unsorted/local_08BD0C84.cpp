@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08AC.hpp"
@@ -369,11 +370,11 @@ void state_finish(Game &game, u32 self) {
 } // namespace
 
 // One pass of a state machine (state word at +4) that looks names up and passes shared pointers on. self is the object.
-GT_FUNCTION(0x08BD0C84u, func_08BD0C84, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD0C84u, func_08BD0C84, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     Frame frame(game, 0xF0u);
     func_08BD0310(game, frame.at(0x7Cu), self);  // the shared pointer to the current event
     step(game, self, 0u);
-    switch (word(game, self + 4u)) {
+    switch (self->f4) {
     case 0x00u: state_start(game, frame, self); break;
     case 0x69u: state_request(game, frame, self); break;
     case 0x9Cu: state_wait_first(game, frame, self); break;

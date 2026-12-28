@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A6.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -28,13 +30,13 @@ void release_string(Game &game, u32 holder) {
 } // namespace
 
 // Writes to `out` the colour name: looks up the holder for `source`, converts its object to text and assigns that to `out`.
-GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source)) {
     Frame frame(game, 0x30u);
     const u32 local = frame.at(0xCu);
     const u32 record = frame.at(4u);
     const u32 text_local = frame.at(8u);
     func_088547C4(game, local, source);
-    const u32 holder = word(game, local);
+    const Ptr<Object_0881B068> holder = word(game, local);
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, holder);
     gt_core_holder_destroy(game, local);
@@ -48,22 +50,22 @@ GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out,
 
 // Builds temporary holders and strings on the stack, formats a message with the current entry's name and number and the
 // string at `source`, hands it to the entry, and passes the result to 0x08B88F44(object, ...).
-GT_FUNCTION(0x08A5CD48u, func_08A5CD48, Void, (Game &game, u32 object, u32, u32, u32, u32, u32 source)) {
+GT_FUNCTION(0x08A5CD48u, func_08A5CD48, Void, (Game &game, u32 object, u32, u32, u32, u32, Ptr<u32> source)) {
     Frame frame(game, 0xC0u);
     func_08B85EB8(game, frame.at(0x4u), 0x08C8EA6Cu, frame.at(0x1u));
     func_08A6B5E0(game, frame.at(0x8u), frame.at(0x4u));
     release_string(game, frame.at(0x4u));
     func_08A690E4(game, frame.at(0xCu), frame.at(0x8u));
     func_08A76764(game, frame.at(0x10u), frame.at(0xCu));
-    const u32 entry = word(game, func_08A5CB28(game));
+    const Ptr<Object_08A62908> entry = Ptr<Object_08A5CD48_given>(func_08A5CB28(game))->f0;
     u32 number = 0u;
     if (entry != 0u) {
-        const u32 label = word(game, entry + 0x14u);
+        const u32 label = entry->f14;
         func_08B7C830(game, frame.at(0x1Cu), label != 0u ? label : 0x08CAFFC4u, 0x80u);
         put8(game, frame.at(0x9Bu), 0u);
-        number = word(game, entry + 0x18u);
+        number = entry->f18;
     }
-    func_08A767EC(game, frame.at(0x10u), 0x08CAFFD0u, word(game, source), frame.at(0x1Cu), number, source);
+    func_08A767EC(game, frame.at(0x10u), 0x08CAFFD0u, u32(*source), frame.at(0x1Cu), number, source);
     if (entry != 0u) func_08A62908(game, entry, frame.at(0x10u));
     func_08B88F44(game, object, word(game, frame.at(0x8u)) + 0x1Cu);
     gt_core_holder_destroy(game, frame.at(0x18u));

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B08B60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -30,18 +31,18 @@ using namespace st_08B08B60;
 
 // (record, callback): with a callback, calls it with each byte-swapped word at the start of the 0x10-byte entries from
 // record+0x24; the count is the byte-swapped word at record+0xC. v0 is the raw count word unless a callback changes it.
-GT_FUNCTION(0x08B0B7DCu, func_08B0B7DC, Void, (Game &game, u32 self, u32 callback)) {
+GT_FUNCTION(0x08B0B7DCu, func_08B0B7DC, Void, (Game &game, Ptr<Object_08B0B7DC> self, u32 callback)) {
     Frame frame(game, 0x20u);
     if (callback == 0u) return;
-    const u32 raw = word(game, self + 0xCu);
+    const u32 raw = self->fC;
     const s32 count = signed_of(__builtin_bswap32(raw));
     if (count <= 0) return;
-    u32 entry = self + 0x24u;
+    Ptr<Object_08B0B7DC_entry> entry = address_of(self->f24);
     s32 index = 0;
     do {
-        const u32 value = __builtin_bswap32(word(game, entry));
+        const u32 value = __builtin_bswap32(entry->f0);
         ++index;
-        entry += 0x10u;
+        ++entry;
         call_address(game, callback, {value});
     } while (index != count);
 }

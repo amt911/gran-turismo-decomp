@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A670C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -25,22 +30,22 @@ using namespace structured;
 using namespace st_08A670C0;
 
 // Constructor: stores byte 0x26 at self+4 (clearing the other three bytes), sets vtable 0x08CD2E80, builds self+8 and clears self+0x14.
-GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> self, u32 a1)) {
     Frame frame(game, 0x10u);
     put8(game, self + 4u, 0x26u);
-    const u32 flags = word(game, self + 4u);
-    put(game, self, 0x08CD2E80u);
-    put(game, self + 4u, flags & 0xFFu);
-    func_08A75D04(game, self + 8u, a1);
+    const u32 flags = self->f4;
+    self->f0 = 0x08CD2E80u;
+    self->f4 = flags & 0xFFu;
+    func_08A75D04(game, address_of(self->f8), a1);
     put(game, self + 0x14u, 0u);
 }
 
 // Initialises the object (argument 0): formats a text (0x08CB0A24) into the frame slot, passes it to virtual +0x108,
 // releases the text, replaces the handle at +0x38 and registers five name/handler pairs and the four-argument pair 0x08CB0A58.
-GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = word(game, word(game, object) + 0x108u);
+    const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB0A24u, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
@@ -49,9 +54,9 @@ GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, u32 object)) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
-    const u32 handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
-    const u32 old = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
     func_08B87108(game, object, 0x08CB0A34u, 0x08A71370u);
@@ -64,10 +69,10 @@ GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, u32 object)) {
 
 // Constructor: formats 0x08CB0AC8 into the buffer at frame+4, calls the object's virtual +0x108 (object, text),
 // sets the +0x38 handle from 0x08A76A94 and registers four name/handler pairs and 0x08B8D51C(object, 0x08CB0AF0, 0x08A724B4, 0).
-GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = word(game, word(game, object) + 0x108u);
+    const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB0AC8u, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
@@ -76,9 +81,9 @@ GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, u32 object)) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
-    const u32 handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
-    const u32 old = word(game, object + 0x38u);
+    const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
     func_08B87108(game, object, 0x08CB0AD0u, 0x08A71F70u);
@@ -91,52 +96,52 @@ GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, u32 object)) {
 // Copies the tree at `src` into `dst`: releases dst's old +0x10 block, copies the +0xC field, and when src has a +0x10
 // block builds a new 0x240-byte one for dst, copies the root chain (0x08C2605C) and sets its leftmost/rightmost links.
 // Returns dst.
-GT_FUNCTION(0x08A781D4u, func_08A781D4, Void, (Game &game, u32 dst, u32 src)) {
+GT_FUNCTION(0x08A781D4u, func_08A781D4, Void, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     Frame frame(game, 0x10u);
     if (dst == src) {
         return;
     }
     func_08A5B8B0(game, dst);
-    const u32 field_c = word(game, src + 0xCu);
-    const u32 old = word(game, dst + 0x10u);
-    put(game, dst + 0xCu, field_c);
+    const u32 field_c = src->fC;
+    const Ptr<Object_089BA6E8_2> old = dst->f10;
+    dst->fC = field_c;
     if (old != 0u) {
-        func_08C25BFC(game, old, word(game, old + 8u));
+        func_08C25BFC(game, old, old->f4.f4);
         func_08A5BC54(game, old);
     }
-    if (word(game, src + 0x10u) == 0u) {
-        put(game, dst + 0x10u, 0u);
+    if (src->f10 == 0u) {
+        dst->f10 = 0u;
         return;
     }
-    const u32 node = func_08A5BC20(game, 0x240u, 4u);
-    const u32 src_block = word(game, src + 0x10u);
-    const u32 links = node + 4u;
-    put(game, node + 8u, 0u);
-    const u32 subtree = word(game, src_block + 8u);
-    put(game, node + 0x14u, 0u);
-    put(game, node + 4u, 0u);
-    put(game, node + 0xCu, links);
-    put(game, node + 0x10u, links);
+    const Ptr<Object_089BA6E8_2> node = func_08A5BC20(game, 0x240u, 4u);
+    const Ptr<Object_08A781D4_src_block> src_block = src->f10;
+    const Ptr<Object_08B5F174> links = node + 4u;
+    node->f4.f4 = 0u;
+    const u32 subtree = src_block->f8;
+    node->f4.f10 = 0u;
+    node->f4.f0 = 0u;
+    node->f4.f8 = pointer_cast<Object_08B93AE8_result>(links);
+    node->f4.fC = pointer_cast<Object_08B93AE8_result>(links);
     if (subtree != 0u) {
-        const u32 copy = func_08C2605C(game, node, subtree, links);
-        put(game, node + 8u, copy);
-        u32 left = copy;
-        for (u32 next = word(game, left + 8u); next != 0u; next = word(game, left + 8u)) left = next;
-        put(game, node + 0xCu, left);
-        u32 right = word(game, node + 8u);
-        for (u32 next = word(game, right + 0xCu); next != 0u; next = word(game, right + 0xCu)) right = next;
-        put(game, node + 0x10u, right);
-        put(game, node + 0x14u, word(game, src_block + 0x14u));
+        const Ptr<Object_08B5F174> copy = func_08C2605C(game, node, subtree, links);
+        node->f4.f4 = copy;
+        Ptr<Object_08B5F174> left = copy;
+        for (Ptr<Object_08B5F174> next = left->f8.f0; next != 0u; next = left->f8.f0) left = next;
+        node->f4.f8 = pointer_cast<Object_08B93AE8_result>(left);
+        Ptr<Object_08B5F174> right = node->f4.f4;
+        for (Ptr<Object_08B5F174> next = right->fC.f0; next != 0u; next = right->fC.f0) right = next;
+        node->f4.fC = pointer_cast<Object_08B93AE8_result>(right);
+        node->f4.f10 = src_block->f14;
     }
-    put(game, dst + 0x10u, node);
+    dst->f10 = node;
 }
 
 // Calls the virtual +0x40 of the helper at *helper_slot (asserted non-null), passes both result words of it to
 // 0x08A83160(&temp, helper_slot, low, high), stores the temp into `self` unless it is the temp, then destroys it.
 // Arguments: self, helper_slot.
-GT_FUNCTION(0x08A78F54u, Object_toLong, Word, (Game &game, u32 self, u32 helper_slot)) {
+GT_FUNCTION(0x08A78F54u, Object_toLong, Word, (Game &game, u32 self, Ptr<Object_08A78F54_1> helper_slot)) {
     Frame frame(game, 0x20u);
-    const u32 helper = word(game, helper_slot);
+    const u32 helper = helper_slot->f0;
     if (helper == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, helper, 0x40u, {helper});
     const u32 answer = both.v0;

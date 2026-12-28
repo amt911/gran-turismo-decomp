@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -50,7 +51,7 @@ void convert_entries(Game &game, u32 range, u32 holder_ref, u32 high_ref, u32 lo
 
 } // namespace
 
-GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, u32 result_ref, u32 object, u32 query)) {
+GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> result_ref, Ptr<Object_08838380_1> object, u32 query)) {
     constexpr u32 kFirstConstant = 0x08C9BB38u;
     constexpr u32 kSecondConstant = 0x08C9BB40u;
     Frame frame(game, 0x90u);
@@ -58,25 +59,25 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, u32 result_ref, u32 o
     const u32 first_holder = frame.at(0x38u);
     const u32 second_holder = frame.at(0x3Cu);
 
-    const u32 table = word(game, object);
-    const u32 method = word(game, table + 0x14u);
-    const u32 answer = call_pointer(game, method, {object, query}).v0;
-    const u32 elements = word(game, answer + 4u);
-    func_08A813F4(game, result_ref);
-    u32 element = word(game, elements);
-    if (element == word(game, elements + 4u)) {
+    const Ptr<Object_08838380_table> table = object->f0;
+    const u32 method = table->f14;
+    const Ptr<Object_08838380_answer> answer = call_pointer(game, method, {object, query}).v0;
+    const Ptr<Object_08838380_elements> elements = answer->f4;
+    func_08A813F4(game, pointer_cast<Object_08808608>(result_ref));
+    Ptr<Object_08838380_element> element = elements->f0;
+    if (element == elements->f4) {
         return;
     }
     for (;;) {
-        const u32 selector = u16_at(game, element);
+        const u32 selector = element->f0;
         func_08A813F4(game, element_holder);
-        u32 item = word(game, element + 4u);
-        if (item != word(game, element + 8u)) {
+        Ptr<Object_08838380_item> item = element->f4;
+        if (item != element->f8) {
             for (;;) {
-                const u32 value = word(game, item);
+                const u32 value = item->f0;
                 func_08A813F4(game, first_holder);
                 func_08A813F4(game, second_holder);
-                u32 holder = word(game, first_holder);
+                Ptr<Object_08838380_holder> holder = word(game, first_holder);
                 u32 slot = holder_slot(game, holder);
                 {
                     u32 text = frame.at(0x2Cu);
@@ -114,18 +115,18 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, u32 result_ref, u32 o
                 gt_core_holder_destroy(game, frame.at(0x10u));
                 release_text(game, frame.at(0x0Cu), 0u);
                 gt_core_holder_destroy(game, first_holder);
-                item += 0x1Cu;
-                if (item == word(game, element + 8u)) break;
+                ++item;
+                if (item == element->f8) break;
             }
         }
-        const u32 outer = word(game, result_ref);
+        const Ptr<Object_08838380_holder> outer = result_ref->f0;
         const u32 outer_slot = holder_slot(game, outer);
         adhoc_new_integer_object(game, frame.at(0x08u), selector);
         call_address(game, outer_slot, {outer, frame.at(0x08u), element_holder});
         gt_core_holder_destroy(game, frame.at(0x08u));
         gt_core_holder_destroy(game, element_holder);
-        element += 0x10u;
-        if (element == word(game, elements + 4u)) break;
+        ++element;
+        if (element == elements->f4) break;
     }
 }
 

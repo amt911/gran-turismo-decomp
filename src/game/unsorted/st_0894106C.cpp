@@ -1,5 +1,9 @@
 // Structured rewrites of functions from 0894106C on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0889.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -69,7 +73,7 @@ GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
     put(game, frame.at(0x38u), first_word);
     put(game, frame.at(0x3Cu), second_word);
     put_float(game, vector, x);
-    const Ptr<Object_0894106C_listener> listener = entry->f14;
+    const Ptr<Object_088AF0B0> listener = entry->f14;
     if (listener != 0u) call_virtual(game, listener, 8u, {listener, vector});
     const float height = float_at(game, frame.at(0x14u));
     state->position[0u] = x;
@@ -91,8 +95,8 @@ GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
     u32 flagged = 0u;
     u32 bits = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Wheel> record = func_08955300(game, self, index);
-        const Ptr<WheelContact> transform = func_0893C780(game, self, index);
+        const Ptr<Object_0894106C_record> record = func_08955300(game, self, index);
+        const Ptr<Object_08954618> transform = func_0893C780(game, self, index);
         const float sum_y = add_zr451(state->position[1u], record->f4);
         const float sum_z = add_zr451(state->position[2u], record->f8);
         const float sum_x = add_zr451(state->position[0u], record->f0);
@@ -101,7 +105,7 @@ GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
         transform->f8 = -sum_y;
         transform->f30 = state->f690;
         transform->f34 = state->f694;
-        const Ptr<Object_0894106C_listener> object = entry->f14;
+        const Ptr<Object_088AF0B0> object = entry->f14;
         if (object != 0u) call_virtual(game, object, 8u, {object, transform});
         record->fD0 = 1.0f;
         if (transform->f2C != 0u) {
@@ -131,19 +135,19 @@ GT_FUNCTION(0x0894106Cu, func_0894106C, Void,
     state->fC &= ~0x10u;
     state->f69E = bits;
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Wheel> record = func_08955300(game, self, index);
+        const Ptr<Object_0894106C_record_v2> record = func_08955300(game, self, index);
         const u32 axle = index >> 1;
         const float across = add_zr451(spec->f13D0[axle] * 0.5f, spec->f360[axle].f44);
         record->f10C = 0u;
         record->f58 = across;
-        record->load = across;
-        gt::bits(record->fCC) = gt::bits(spec->f360[axle].f10[0u]);
+        record->f54 = across;
+        record->fCC = gt::bits(spec->f360[axle].f10[0u]);
         record->f10 = func_0894E9B4(game, spec, index, 0.0f);
-        record->f14 = 0.0f;
-        record->f18 = 0.0f;
+        record->f14 = 0u;
+        record->f18 = 0u;
         if (func_0894E714(game) == 2u) {
-            record->f18 = 0.0f;
-            gt::bits(record->f14) = gt::bits(record->f10);
+            record->f18 = 0u;
+            record->f14 = gt::bits(record->f10);
         }
         record->f1C = func_0893D0F4(game, spec, index, 0.0f, 0.0f);
         record->fC = func_0893D064(game, spec, index, 0.0f, 0.0f);

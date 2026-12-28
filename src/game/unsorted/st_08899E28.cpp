@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08899E28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0889.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -15,11 +16,11 @@ GT_FUNCTION(0x08899E28u, func_08899E28, Word, (Game &game)) {
 }
 
 // Reads the float from virtual slot 0x9C of the object at +0xB04 of a1 (called with a1 = 0) and stores it at *a0.
-GT_FUNCTION(0x08899FA8u, func_08899FA8, Void, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x08899FA8u, func_08899FA8, Void, (Game &game, Ptr<float> out, Ptr<Object_08899FA8_1> a1)) {
     Frame frame(game, 0x10u);
-    const u32 object = word(game, a1 + 0xB04u);
-    const float value = call_pointer(game, word(game, word(game, object) + 0x9Cu), {object, 0u}).f0;
-    put_float(game, out, value);
+    const Ptr<Object_08899FA8_object> object = a1->fB04;
+    const float value = call_pointer(game, object->f0->f9C, {object, 0u}).f0;
+    *out = value;
 }
 
 } // namespace gt::game

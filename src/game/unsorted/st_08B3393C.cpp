@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B3393C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -95,26 +97,26 @@ GT_FUNCTION(0x08B34190u, func_08B34190, Word, (Game &game)) {
 
 // Counts uses of `object` under the key 0x08B2E6DC gives (key +0x18, count +0x20); returns 1 if the key was new or the same.
 // With the flag (a1 byte) it gets a value from 0x08B2E0B0, kept at +0x1C while +0x24 < 0, or passed to 0x08B2E0A4 on a mismatch.
-GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> object, u32 a1)) {
     const bool flag = (a1 & 0xFFu) != 0u;
     Frame frame(game, 0x20u);
     u32 extra = 0xFFFFFFFFu;
     const u32 key = func_08B2E6DC(game);
     if (flag) extra = func_08B2E0B0(game);
     const u32 state = call_address(game, 0x08C7A888u, {}).v0;
-    const u32 count = word(game, object + 0x20u);
+    const u32 count = object->f20;
     bool matched = false;
     if (count == 0u) {
-        put(game, object + 0x18u, key);
-        put(game, object + 0x20u, 1u);
+        object->f18 = key;
+        object->f20 = 1u;
         matched = true;
-    } else if (key == word(game, object + 0x18u)) {
-        put(game, object + 0x20u, count + 1u);
+    } else if (key == object->f18) {
+        object->f20 = count + 1u;
         matched = true;
     }
-    if (flag && matched && s32_at(game, object + 0x24u) < 0) {
-        put(game, object + 0x24u, count);
-        put(game, object + 0x1Cu, extra);
+    if (flag && matched && signed_of(object->f24) < 0) {
+        object->f24 = count;
+        object->f1C = extra;
     }
     call_address(game, 0x08C7A8A8u, {state});
     const u32 answer = matched ? 1u : 0u;
@@ -126,7 +128,7 @@ GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, u32 object, u32 a1)) 
 }
 
 // 0x08B34890 on `object` with the flag clear.
-GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, Ptr<Object_08B34890> a0)) {
     Frame frame(game, 0x10u);
     func_08B34890(game, a0, 0u);
 }
@@ -143,39 +145,39 @@ GT_FUNCTION(0x08B3558Cu, func_08B3558C, Word, (Game &game)) {
 
 // Builds the state graph of the term at node+4 between the states `from` and `to` (a1 = node, a0 = builder), by the term's
 // kind: label, sequence, either, repeat, marked group or empty edge. 0x08B37B34 makes a state, 0x08B380C4 adds an edge.
-GT_FUNCTION(0x08B38160u, func_08B38160, Void, (Game &game, u32 builder, u32 node, u32 from, u32 to)) {
+GT_FUNCTION(0x08B38160u, func_08B38160, Void, (Game &game, Ptr<Object_08B37B34> builder, Ptr<Object_08B38160_1> node, u32 from, u32 to)) {
     Frame frame(game, 0x40u);
-    const u32 term = word(game, node + 4u);
-    const u32 empty_label = 0x08D694D4u;
-    switch (u16_at(game, term + 8u)) {
+    const Ptr<Object_08B38160_term> term = node->f4;
+    const Ptr<Object_08B380C4_3> empty_label = 0x08D694D4u;
+    switch (term->f8) {
     case 0:
-        func_08B380C4(game, builder, from, to, term + 0xCu);
+        func_08B380C4(game, builder, from, to, address_of(term->fC));
         break;
     case 1: {
         const u32 middle = func_08B37B34(game, builder);
-        func_08B38160(game, builder, word(game, node + 4u) + 0x14u, from, middle);
-        func_08B38160(game, builder, word(game, node + 4u) + 0x1Cu, middle, to);
+        func_08B38160(game, builder, address_of(node->f4->f14), from, middle);
+        func_08B38160(game, builder, address_of(node->f4->f1C), middle, to);
         break;
     }
     case 2:
-        func_08B38160(game, builder, term + 0x14u, from, to);
-        func_08B38160(game, builder, word(game, node + 4u) + 0x1Cu, from, to);
+        func_08B38160(game, builder, address_of(term->f14), from, to);
+        func_08B38160(game, builder, address_of(node->f4->f1C), from, to);
         break;
     case 3: {
         const u32 entry = func_08B37B34(game, builder);
         const u32 exit = func_08B37B34(game, builder);
         func_08B380C4(game, builder, from, entry, empty_label);
-        func_08B38160(game, builder, word(game, node + 4u) + 0x14u, entry, exit);
+        func_08B38160(game, builder, address_of(node->f4->f14), entry, exit);
         func_08B380C4(game, builder, exit, entry, empty_label);
         func_08B380C4(game, builder, entry, to, empty_label);
         break;
     }
     case 4: {
-        const u32 tag = u16_at(game, term + 0xAu);
+        const u32 tag = term->fA;
         const u32 entry = func_08B37B34(game, builder);
         const u32 exit = func_08B37B34(game, builder);
         add_marker_edge_860(game.rt, game.ctx, frame.at(8u), 2u, tag, builder, from, entry);
-        func_08B38160(game, builder, word(game, node + 4u) + 0x14u, entry, exit);
+        func_08B38160(game, builder, address_of(node->f4->f14), entry, exit);
         add_marker_edge_860(game.rt, game.ctx, frame.at(0u), 3u, tag, builder, exit, to);
         break;
     }

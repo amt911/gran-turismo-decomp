@@ -1,5 +1,7 @@
 // Structured rewrites of functions from 089426C4 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
@@ -33,7 +35,7 @@ using namespace st_089426C4;
 
 // Builds a car's physics state (argument 0) from its parameter record (argument 1): geometry, suspension, engine and gear
 // data, then finds the top speed. Argument 3 is handed to the sub-builders, t1 is the engine data, t2 goes to the torque helpers.
-GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, Ptr<Object_0893C2C0> rec, u32, u32 option, u32, Ptr<Object_089426C4_5> engine_data, Ptr<u32> torque_mode)) {
+GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, Ptr<Object_0893C2C0> rec, u32, u32 option, u32, Ptr<Object_089426C4_5> engine_data, u32 torque_mode)) {
     constexpr Ptr<Object_089426C4_settings> settings = 0x08CDE508u;
     constexpr Ptr<u8> axle_shares = 0x08CDE050u;
     constexpr Ptr<u8> slip_override = 0x08CDE04Cu;
@@ -539,9 +541,9 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
 
     // Per axle: the drive force available and the wheel lock-up terms.
     for (u32 axle = 0u; axle < 2u; ++axle) {
-        const Ptr<Object_0894268C_result> tyre = func_0894268C(game, self, 2u * axle, 0u);
+        const Ptr<Object_089426C4_tyre> tyre = func_0894268C(game, self, 2u * axle, 0u);
         u32 slip_setting = rec->f178[axle];
-        const float friction = tyre->f8[0u];
+        const float friction = tyre->f8;
         const float friction_gain = tyre->f16C;
         const float grip = self->f137C[axle];
         const float threshold = self->f1350[axle];
@@ -591,14 +593,14 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     // Static suspension travel of the two axles.
     for (u32 axle = 0u; axle < 2u; ++axle) {
         const Ptr<Object_0893D6A4> spring = address_of(self->f360[axle]);
-        const Ptr<Object_089426C4_source> source = rec + axle;
+        const Ptr<Object_089426C4_source_v2> source = rec + axle;
         const float height = self->f60[axle];
         const float rate = spring->f10[1u];
         if (rate != 0.0f) spring->f10[0u] = mul_zr926(-self->f13D0[axle], 0.5f) / rate;
         const float compression = spring->f10[0u];
         spring->fC = add_zr926(self->f270.fA8[axle] - height, compression);
         float limit = height;
-        const float bound = mul_zr926(static_cast<float>(u8_at(game, source + 0x92u)), milli);
+        const float bound = mul_zr926(static_cast<float>(source->f92), milli);
         const float change = compression - height;
         if (!(limit < bound)) limit = bound;
         const float reached = add_zr926(limit, change);
@@ -611,7 +613,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         else
             spring->f0[0u] = add_zr926(smaller, change);
         const float maximum = spring->f44 / rate;
-        const float rebound = add_zr926(compression, mul_zr926(static_cast<float>(u8_at(game, source + 0x94u)), milli));
+        const float rebound = add_zr926(compression, mul_zr926(static_cast<float>(source->f94), milli));
         spring->f8 = rebound;
         if (maximum < rebound) spring->f8 = maximum;
     }

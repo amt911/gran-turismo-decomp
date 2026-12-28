@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08806628 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/08A5.hpp"
@@ -15,29 +16,29 @@ using namespace structured;
 
 // For a positive count, adds it to the record (+8, capped at 10000) that the object held at *holder leads to for `key`,
 // and stores a new integer object with the total in *out. Arguments: out holder, key, count, holder pointer.
-GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game, u32 out, u32 key, u32 count, u32 holder)) {
+GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game, u32 out, u32 key, u32 count, Ptr<Object_08806628_3> holder)) {
     Frame frame(game, 0x30u);
     if (signed_of(count) <= 0) return;
-    const u32 object = word(game, holder);
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 found = frame.at(4u);
     func_08A57854(game, found, key);
-    const u32 block = word(game, found);
+    const Ptr<Object_08806628_block> block = word(game, found);
     if (block == 0u) gt_core_null_object_check(game);
-    u32 record = word(game, block + 0x1Cu);
+    Ptr<Object_08806628_record> record = block->f1C;
     if (record == 0u) {
-        const u32 inner = word(game, block + 0x18u);
+        const Ptr<Object_08806628_inner> inner = block->f18;
         if (inner == 0u) gt_core_null_object_check(game);
-        record = word(game, inner + 0xCu);
+        record = inner->fC;
     }
     gt_core_holder_destroy(game, found);
-    s32 total = signed_of(answer + word(game, record + 8u));
+    s32 total = signed_of(answer + record->f8);
     const bool within_cap = total < 10001;
-    put(game, record + 8u, static_cast<u32>(total));
+    record->f8 = static_cast<u32>(total);
     if (!within_cap) {
         total = 10000;
-        put(game, record + 8u, static_cast<u32>(total));
+        record->f8 = static_cast<u32>(total);
     }
     const u32 number = frame.at(0u);
     adhoc_new_integer_object(game, number, static_cast<u32>(total));
@@ -97,12 +98,12 @@ GT_FUNCTION(0x0880B720u, func_0880B720, Word, (Game &game)) {
 }
 
 // Calls 0x088693C4 on the member at object+0x30 with the low byte of `flag`, holding the object's lock (at its start).
-GT_FUNCTION(0x0880BBF4u, func_0880BBF4, Void, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x0880BBF4u, func_0880BBF4, Void, (Game &game, Ptr<Object_0880BBF4> object, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
     {
         Frame frame(game, 0x10u);
         gt_libc_page_heap_heap_lock(game, object);
-        func_088693C4(game, object + 0x30u, flag);
+        func_088693C4(game, address_of(object->f30), flag);
     }
     gt_libc_page_heap_heap_unlock(game, object);
 }

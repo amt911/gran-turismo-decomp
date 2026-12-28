@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/game/typed.hpp"
@@ -21,13 +22,13 @@ void release_member(Game &game, u32 self, u32 offset) {
 } // namespace
 
 // 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the object held at +0x14 released (object at +0x18), 0x08A780B0(this) finishes.
-GT_FUNCTION(0x08A1C49Cu, func_08A1C49C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A1C49Cu, func_08A1C49C, Word, (Game &game, Ptr<Object_08A1C49C> self)) {
     {
         Frame frame(game, 0x10u);
-        put(game, self, 0x08CD0B38u);
+        self->f0 = 0x08CD0B38u;
         release_member(game, self, 0x14u);
     }
-    return func_08A780B0(game, self);
+    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 } // namespace gt::game

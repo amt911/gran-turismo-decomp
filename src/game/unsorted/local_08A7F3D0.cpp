@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -26,18 +28,18 @@ static void release_name(Game &game, u32 text) {
 // Takes the head node of the doubly-linked `list` of `self` (a map): looks up an object by the node's name, asks it (slot 0x1C) for a
 // temporary; when set, the node is dropped, the temporary's slot 0x100 runs and a new node with the same name goes before the next one.
 // An empty list goes to func_08A7D1F8(self, second). `first` and `second` are the caller's values passed through.
-GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, u32 self, u32 first, u32 second, u32 list)) {
+GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, Ptr<Object_08808D54> self, u32 first, Ptr<Object_089BA6E8_2> second, Ptr<Object_08A76E94_3> list)) {
     Frame frame(game, 0x50u);
     func_08A76E94(game, self, first, second, list);
     const u32 name = frame.at(8u);
     const u32 object = frame.at(0xCu);
     const u32 copied = frame.at(4u);
     const u32 temporary = frame.at(0x10u);
-    if (word(game, list) == list) {
+    if (list->f0 == list) {
         func_08A7D1F8(game, self, second);
         return;
     }
-    func_08B88F44(game, name, word(game, list) + 8u);
+    func_08B88F44(game, name, address_of(list->f0->f0.f8));
     func_08A5D438(game, object);
     func_08A69654(game, copied, name);
     func_08A7D5FC(game, self, object, copied);
@@ -48,17 +50,17 @@ GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, u32 self, u32 first, 
         if (handle == 0u) gt_core_null_object_check(game);  // "HValue" 0x08CB1358
         call_virtual(game, handle, 0x1Cu, {handle, temporary, first});
         if (word(game, temporary) != 0u) {
-            const u32 node = word(game, list);
-            func_08B5C094(game, node);
-            release_name(game, word(game, node + 8u));
+            const Ptr<Object_08A7F3D0_next> node = list->f0;
+            func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
+            release_name(game, node->f0.f8.f0[0u]);
             func_08A5BC54(game, node);
             const u32 result = word(game, temporary);
             if (result == 0u) gt_core_null_object_check(game);  // "HObject" 0x08CB1350
             call_virtual(game, result, 0x100u, {result, first, second, list});
-            const u32 next = word(game, list);  // read in the allocator call's delay slot
+            const Ptr<Object_08A7F3D0_next> next = list->f0;  // read in the allocator call's delay slot
             const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
             if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, name);
-            func_08B5C078(game, fresh, next);
+            func_08B5C078(game, fresh, address_of(next->f0));
         }
         gt_core_holder_destroy(game, temporary);
     }

@@ -1,5 +1,8 @@
 // Structured rewrites of functions from 08917B60 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/0891.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
@@ -17,7 +20,7 @@ using namespace structured;
 
 // Prepares the object through 0x08917888 / 0x08917898 / 0x089178A0, asks its virtual +0x24 for a second argument, and looks the
 // given argument up with 0x088DA5F4; when the result has byte +0xB set it tail-calls 0x08917AB0(object).
-GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, u32 object, u32 given_argument)) {
+GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, Ptr<Object_0888E77C_2> object, Ptr<Object_08865F04_2> given_argument)) {
     bool tail = false;
     {
         Frame frame(game, 0x10u);
@@ -26,9 +29,9 @@ GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, u32 object, u32 given
                 if (static_cast<s32>(call_virtual(game, object, 0x24u, {object, 0u}).v0) < 0) return;
                 func_089178A0(game, object);
                 const u32 second = call_virtual(game, object, 0x24u, {object, 0u}).v0;
-                const u32 found = func_088DA5F4(game, given_argument, second);
+                const Ptr<Object_08917B60_found> found = func_088DA5F4(game, given_argument, second);
                 if (found != 0u) {
-                    const u32 found_flag = u8_at(game, found + 0xBu);
+                    const u32 found_flag = found->fB;
                     tail = found_flag != 0u;
                 }
             }
@@ -39,7 +42,7 @@ GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, u32 object, u32 given
 
 // Chooses a mode (a1) and a value (a2) for the object from its kind (0x08917888/90/98), the index and the low byte of the flag,
 // then tail-calls 0x08917ECC(object, mode, value).
-GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, u32 self, u32 index, u32 a2)) {
+GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, Ptr<Object_0888E77C_2> self, u32 index, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     u32 mode = 0u;
     u32 value = 0u;
@@ -90,38 +93,38 @@ GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, u32 self, u32 index, 
 // Updates the result from X (level +0x218, index +0x224, record table 0x08CF225C + index*72) and Y (+0x5C8): scales the level by
 // 1/660, reports a negative index, bumps +0x21C / calls 0x089281E4 when the level is high, caps the scale at 1, copies the
 // 72-byte record into the frame and calls 0x0891E2A8(result, X, frame); returns the result.
-GT_FUNCTION(0x0891E93Cu, func_0891E93C, Void, (Game &game, u32 result, u32 x, u32 y)) {
+GT_FUNCTION(0x0891E93Cu, func_0891E93C, Void, (Game &game, Ptr<float> result, Ptr<Object_0891C6A0> x, Ptr<Object_08865F04_2> y)) {
     Frame frame(game, 0x70u);
-    float scale = float_at(game, x + 0x218u) / 660.0f;
-    if (s32_at(game, x + 0x224u) < 0) {
+    float scale = x->f218 / 660.0f;
+    if (signed_of(x->f224) < 0) {
         const u32 answer = func_08B1ED60(game, 0x08CF28A8u);
         func_08B1EFF8(game, answer);
-        put(game, x + 0x224u, 0u);
+        x->f224 = 0u;
     }
-    float level = float_at(game, x + 0x218u);
+    float level = x->f218;
     if (!(level < 30.0f)) {
-        if (func_08918148(game, word(game, y + 0x5C8u)) != 0u) put8(game, x + 0x22Cu, 1u);
-        level = float_at(game, x + 0x218u);
+        if (func_08918148(game, y->f5C8) != 0u) x->f22C = 1u;
+        level = x->f218;
     }
-    const bool flagged = !(level < 180.0f) && u8_at(game, x + 0x22Cu) != 0u;
+    const bool flagged = !(level < 180.0f) && x->f22C != 0u;
     if (flagged || 660.0f <= level) {
-        const u32 next = word(game, x + 0x21Cu) + 1u;
-        const u32 target = word(game, x + 0x1E0u);
-        put(game, x + 0x220u, 0u);
-        put(game, x + 0x21Cu, next);
+        const u32 next = x->f21C + 1u;
+        const Ptr<Object_0891FC34_3> target = x->f1E0;
+        x->f220 = 0u;
+        x->f21C = next;
         func_089281E4(game, target, 3u);
     }
     if (1.0f < scale) scale = 1.0f;
-    const u32 record = 0x08CF225Cu + word(game, x + 0x224u) * 72u;
-    for (u32 i = 0u; i < 18u; ++i) put(game, frame.at(i * 4u), word(game, record + i * 4u));
+    const Ptr<u32> record = 0x08CF225Cu + x->f224 * 72u;
+    for (u32 i = 0u; i < 18u; ++i) put(game, frame.at(i * 4u), record[i]);
     func_0891E2A8(game, result, x, frame.at(0u), scale);
 }
 
 // Applies the bit copy described by the header byte at a1 (top two bits = kind, low six = mask) to the object a0
 // (count at word(word(a0 + 4) + 0xC)) and the destination a2: kind 1 copies a1+1, kinds 0 and 2 copy from
 // word(a0 + 0x20) + mask * count through 0x08B79A88, and kind 2 then patches the bytes flagged in the bitmap at a1+1.
-GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, Ptr<Object_089382B0> object, Ptr<Object_08938808_1> header, Ptr<u8> dst)) {
-    const u32 bitmap = header + 1u;
+GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, Ptr<Object_089382B0> object, Ptr<Object_08938808_1> header, Ptr<Object_0880D054_2> dst)) {
+    const Ptr<u8> bitmap = address_of(header->f1);
     const u32 kind = u32(header->f0) >> 6;
     const u32 mask = header->f0 & 0x3Fu;
     const u32 count = object->f4->fC;
@@ -143,7 +146,7 @@ GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, Ptr<Object_089382B0> 
     for (s32 i = 0; i < total; ++i) {
         const u32 bits = u8_at(game, bitmap + static_cast<u32>(i / 8));
         if (((bits >> (i % 8)) & 1u) != 0u) {
-            dst[i] = *src;
+            dst->f0[i] = *src;
             ++src;
         }
     }

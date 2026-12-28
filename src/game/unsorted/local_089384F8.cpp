@@ -1,5 +1,8 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/088A.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/0894.hpp"
+#include "gt/types/0895.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/0896.hpp"
@@ -47,9 +50,9 @@ GT_FUNCTION(0x08956650u, func_08956650, Float, (Game &game, Ptr<Car> self, u32 i
     Frame frame(game, 0x20u);
     const float progress = func_089559C4(game, self) + offset;
     const Ptr<CarRecord> target = self->record;
-    const Ptr<Object_089551B0_result> record = func_089551B0(game, self);
+    const Ptr<Object_08956650_record> record = func_089551B0(game, self);
     const float far_value = record->f48[index];
-    const float near_value = Ptr<Wheel>(func_08955300(game, self, index))->fCC;
+    const float near_value = Ptr<Object_08956650_given>(func_08955300(game, self, index))->fCC;
     const float near_part = psp_mul(near_value, 1.0f - progress);
     const float blended = psp_mul(progress, far_value) + near_part;
     const float owner_value = self->state->f520;
@@ -69,9 +72,9 @@ GT_FUNCTION(0x08999970u, func_08999970, Word, (Game &game, u32 self)) {
 
 // std::string-style append of `count` copies of `character`: `self`->+0 is the data pointer, the word at -0xC of it its capacity.
 // A count over 0x3FFFFFFC raises the length error; an exact fit does nothing.
-GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, u32 self, u32 count, u32 character)) {
+GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, Ptr<u32> self, u32 count, u32 character)) {
     Frame frame(game, 0x10u);
-    const u32 capacity = word(game, word(game, self) - 0xCu);
+    const u32 capacity = word(game, *self - 0xCu);
     if (count > 0x3FFFFFFCu) func_08B5ADDC(game, 0x08C9FFE4u);
     if (capacity < count) {
         const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
@@ -81,7 +84,7 @@ GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, u32 self, u32 count, 
     }
     if (capacity > count) {
         frame.close();
-        func_08B943A0(game, self, count, capacity - count, 0u);
+        func_08B943A0(game, pointer_cast<Object_08B943A0>(self), count, capacity - count, 0u);
     }
 }
 

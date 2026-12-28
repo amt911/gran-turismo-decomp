@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
@@ -109,41 +110,41 @@ void rotation_start(Game &game, u32 matrix, float angle, u32 coefficients, bool 
 
 // 0x08B3177C (self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
 // time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
-GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     Frame frame(game, 0x10u);
-    const u32 state = word(game, self + 0xCu);
+    const u32 state = self->fC;
     if (static_cast<s32>(state) < 0) return;
-    const u32 pending = u8_at(game, self + 8u);
+    const u32 pending = self->f8;
     const u32 lock = self + 0x8FCu;
     if (pending != 0u) {
-        put8(game, self + 8u, 0u);
+        self->f8 = 0u;
         frame.close();
         func_08B3027C(game, self);
         return;
     }
     gt_libc_page_heap_heap_lock(game, lock);
     bool expired = false;
-    if (u8_at(game, self + 5u) == 0u && s32_at(game, self + 0x12A8u) < 0) {
+    if (self->f5 == 0u && signed_of(self->f9D0[14u].f88) < 0) {
         const u64 time = func_08B2E05C(game);
         const u32 low = static_cast<u32>(time);
         const s32 high = static_cast<s32>(time >> 32);
-        const s32 limit_high = static_cast<s32>(word(game, self + 0x12B4u));
+        const s32 limit_high = static_cast<s32>(self->f9D0[14u].f94);
         if (limit_high < high) {
             expired = true;
         } else if (limit_high == high) {
-            expired = word(game, self + 0x12B0u) < low;
+            expired = self->f9D0[14u].f90 < low;
         }
     }
     bool restart = expired;
     gt_libc_page_heap_heap_unlock(game, lock);
     if (!expired) {
-        const u32 timed = u8_at(game, self + 0x9648u);
+        const u32 timed = self->f9648;
         if (timed != 0u) {
             const u64 now = func_08B2E05C(game);
             const u32 now_low = static_cast<u32>(now);
             const u32 now_high = static_cast<u32>(now >> 32);
-            const u32 start_low = word(game, self + 0x9640u);
-            const u32 start_high = word(game, self + 0x9644u);
+            const u32 start_low = self->f9640;
+            const u32 start_high = self->f9644;
             u32 low = now_low - start_low;
             const u32 borrow = now_low < low ? 1u : 0u;
             u32 high = now_high - start_high - borrow;
@@ -173,7 +174,7 @@ GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, u32 self)) {
 
 // func_08B4F174(m, f12 = angle): m = the rotation by the angle about the second axis, built directly (the start of
 // func_08B4F3B0 without its input matrix; coefficients at 0x08CB69F0), stored C030, C000, C010, C020.
-GT_FUNCTION(0x08B4F174u, func_08B4F174, Word, (Game &game, u32 matrix, float angle)) {
+GT_FUNCTION(0x08B4F174u, func_08B4F174, Word, (Game &game, Ptr<Object_0886CBE8_1> matrix, float angle)) {
     rotation_start(game, matrix, angle, 0x08CB69F0u, false);
     binary_from_source(game, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
     vfpu::prefix(game.ctx, 0u, 0x4A001u);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -559,37 +560,37 @@ u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
 
 } // namespace
 
-GT_FUNCTION(0x089BAF40u, func_089BAF40, Void, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x089BAF40u, func_089BAF40, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> argument_value)) {
     scene_lookup(game, self, argument_value);
 }
 
-GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer)) {
+GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089DC808_3> holder_pointer)) {
     return image_shape_floats(game, out, a1, mode, holder_pointer);
 }
 
-GT_FUNCTION(0x08AC48D0u, func_08AC48D0, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08AC48D0u, func_08AC48D0, Word, (Game &game, Ptr<Object_08AC43FC> a0, u32 a1, u32 a2)) {
     return buffered_read(game, a0, a1, a2);
 }
 
-GT_FUNCTION(0x08B39148u, func_08B39148, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B39148u, func_08B39148, Word, (Game &game, Ptr<Object_08B388FC> self)) {
     return token_dispatch(game, self);
 }
 
-GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, Ptr<Object_08B46270> a0, u32 a1, Ptr<u8> a2, u32 a3, u32 a4, u32 a5)) {
     return reply_exchange(game, a0, a1, a2, a3, a4, a5);
 }
 
-GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
     Frame frame(game, 0x60u);
     return insert_with_hint(game, a0, a1, a2, 0x08BAF940u, 0x08BAF828u);
 }
 
-GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
     Frame frame(game, 0x60u);
     return insert_with_hint(game, a0, a1, a2, 0x08C334A0u, 0x08C333A0u);
 }
 
-GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
     Frame frame(game, 0x60u);
     return insert_with_hint(game, a0, a1, a2, 0x08C4EB54u, 0x08C4EA54u);
 }
@@ -601,13 +602,13 @@ GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, u32 a0, u32 a1, u32 a
 // 0x10 + 0x10c + 4r) and the right-hand side at sp; the pivot search swaps rows in every column, the elimination
 // factors the rows below the pivot, and the back substitution divides by the diagonal. v0 = 1 when it solved, 0 at
 // a zero pivot.
-GT_FUNCTION(0x08C52F8Cu, func_08C52F8C, Word, (Game &game, u32 matrix, u32 out, u32 rhs)) {
+GT_FUNCTION(0x08C52F8Cu, func_08C52F8C, Word, (Game &game, u32 matrix, Ptr<float> out, Ptr<float> rhs)) {
     Frame frame(game, 0xB0u);
     const u32 columns = frame.at(0x10u);
     const u32 solution = frame.at(0u);
     put(game, frame.at(0x50u), out);
     func_08B4E734(game, columns, matrix);
-    for (u32 row = 0u; row < 4u; ++row) put_float(game, solution + 4u * row, float_at(game, rhs + 4u * row));
+    for (u32 row = 0u; row < 4u; ++row) put_float(game, solution + 4u * row, rhs[row]);
     for (u32 column = 0u; column < 4u; ++column) {
         const bool rows_below = column + 1u < 4u;
         float pivot = std::fabs(float_at(game, columns + 0x14u * column));
@@ -616,11 +617,11 @@ GT_FUNCTION(0x08C52F8Cu, func_08C52F8C, Word, (Game &game, u32 matrix, u32 out, 
                 const float candidate = std::fabs(float_at(game, columns + 0x10u * column + 4u * row));
                 if (pivot < candidate) {
                     for (u32 each = 0u; each < 4u; ++each) {
-                        const u32 lane = columns + 0x10u * each;
-                        const float below = float_at(game, lane + 4u * column);
-                        const float above = float_at(game, lane + 4u * row);
-                        put_float(game, lane + 4u * column, above);
-                        put_float(game, lane + 4u * row, below);
+                        const Ptr<float> lane = columns + 0x10u * each;
+                        const float below = lane[column];
+                        const float above = lane[row];
+                        lane[column] = above;
+                        lane[row] = below;
                     }
                     const float lower = float_at(game, solution + 4u * column);
                     const float upper = float_at(game, solution + 4u * row);
@@ -638,18 +639,17 @@ GT_FUNCTION(0x08C52F8Cu, func_08C52F8C, Word, (Game &game, u32 matrix, u32 out, 
             const float factor =
                 -float_at(game, columns + 0x10u * column + 4u * row) / float_at(game, columns + 0x14u * column);
             call_keepf(game, 0x08B4E24Cu, {columns, row, column}, factor);
-            put_float(game, solution + 4u * row,
-                      float_at(game, solution + 4u * row) + hot::psp_mul(factor, float_at(game, solution + 4u * column)));
+            put_float(game, solution + 4u * row, float_at(game, solution + 4u * row) + hot::psp_mul(factor, float_at(game, solution + 4u * column)));
         }
     }
     for (s32 index = 3; index >= 0; --index) {
         const u32 row = static_cast<u32>(index);
         float total = float_at(game, solution + 4u * row);
-        put_float(game, out + 4u * row, total);
+        out[row] = total;
         for (u32 later = row + 1u; later < 4u; ++later)
-            total -= hot::psp_mul(float_at(game, out + 4u * later), float_at(game, columns + 0x10u * later + 4u * row));
-        if (row + 1u < 4u) put_float(game, out + 4u * row, total);
-        put_float(game, out + 4u * row, total / float_at(game, columns + 0x14u * row));
+            total -= hot::psp_mul(out[later], float_at(game, columns + 0x10u * later + 4u * row));
+        if (row + 1u < 4u) out[row] = total;
+        out[row] = total / float_at(game, columns + 0x14u * row);
     }
     return 1u;
 }

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C6D2A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
+#include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -70,48 +72,53 @@ using namespace st_08C6D2A8;
 
 // libstdc++ num_get extraction of a 64-bit signed integer. Arguments: a1/a2 = begin/end stream iterators {buffer, character},
 // a3 = ios_base, t0 = iostate word, t1 = destination. Returns the advanced begin iterator in v0/v1.
-GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 begin = a1, end = a2, stream = a3;
-    const u32 state = a4, destination = a5;
+GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6D2A8_1> a1, Ptr<Object_08C6D2A8_2> a2, Ptr<Object_08C6D2A8_3> a3, Ptr<u32> a4, Ptr<Object_08C6D2A8_5> a5)) {
+    const Ptr<Object_08C6D2A8_1> begin = a1;
+    const Ptr<Object_08C6D2A8_2> end = a2;
+    const Ptr<Object_08C6D2A8_3> stream = a3;
+    const Ptr<u32> state = a4;
+    const Ptr<Object_08C6D2A8_5> destination = a5;
     Frame frame(game, 0xA0u);
     // The original keeps its locals in the frame; they are mirrored there at the moment it stores them.
     const auto spill = [&](u32 offset, u32 value) { put(game, frame.at(offset), value); };
     const u32 text = frame.at(4u);  // a local std::string holding the sizes of the digit groups
-    u32 last_buffer = word(game, end), last_character = word(game, end + 4u);
+    u32 last_buffer = end->f0;
+    u32 last_character = end->f4;
     spill(0x58u, state);
     spill(0x5Cu, destination);
-    u32 buffer = word(game, begin), character = word(game, begin + 4u);
+    u32 buffer = begin->f0;
+    u32 character = begin->f4;
 
     // The punctuation cache of this stream's locale, built on first use.
     const u32 index = func_08B5C2B0(game, 0x08D77484u);
-    const u32 locale = stream + 0x6Cu;
-    const u32 cell = word(game, word(game, locale) + 0xCu) + index * 4u;
-    u32 punctuation = word(game, cell);
+    const Ptr<Object_08C6D2A8_locale> locale = address_of(stream->f6C);
+    const Ptr<Object_08C6D2A8_cell> cell = locale->f0->fC + index * 4u;
+    Ptr<Object_08C6D2A8_punctuation> punctuation = cell->f0;
     spill(0x6Cu, 0u);
     spill(0x68u, 0u);
     spill(0x54u, locale);
     if (punctuation == 0u) {
-        const u32 created = func_08B62344(game, 0x68u);
-        put(game, created, 0x08CDBAD8u);
-        put(game, created + 4u, 0u);
-        put(game, created + 8u, 0u);
-        put(game, created + 0xCu, 0u);
-        put8(game, created + 0x10u, 0u);
-        put(game, created + 0x14u, 0u);
-        put(game, created + 0x18u, 0u);
-        put(game, created + 0x1Cu, 0u);
-        put(game, created + 0x20u, 0u);
-        put8(game, created + 0x24u, 0u);
-        put8(game, created + 0x25u, 0u);
-        put8(game, created + 0x64u, 0u);
+        const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
+        created->f0 = 0x08CDBAD8u;
+        created->f4 = 0u;
+        created->f8 = 0u;
+        created->fC = 0u;
+        created->f10 = 0u;
+        created->f14 = 0u;
+        created->f18 = 0u;
+        created->f1C = 0u;
+        created->f20 = 0u;
+        created->f24 = 0u;
+        created->f25 = 0u;
+        created->f64 = 0u;
         func_08C661C4(game, created, locale);
-        func_08B5C2F8(game, word(game, locale), created, index);
-        punctuation = word(game, cell);
+        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
+        punctuation = cell->f0;
     }
-    const u32 atoms = punctuation + 0x4Au;  // '-', '+', 'x', 'X', then the digits from '0' on
+    const Ptr<Object_08C6D2A8_atoms> atoms = address_of(punctuation->f4A);  // '-', '+', 'x', 'X', then the digits from '0' on
 
     spill(0x50u, atoms);
-    const u32 basefield = word(game, stream + 0xCu) & 0x4Au;
+    const u32 basefield = stream->fC & 0x4Au;
     spill(0x24u, basefield);
     u32 base = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
 
@@ -134,12 +141,12 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, u32, u32 a1, u3
     s32 current = 0;
     if ((buffer != 0u) != (last_buffer != 0u)) {
         current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
-        negative = s8_at(game, atoms) == current;
+        negative = atoms->f0 == current;
         spill(0x48u, negative ? 1u : 0u);
         bool scan = true;
-        if (negative || current == s8_at(game, atoms + 1u)) {
-            const bool separator = u8_at(game, punctuation + 0x10u) != 0u && current == s8_at(game, punctuation + 0x25u);
-            if (!separator && current != s8_at(game, punctuation + 0x24u)) {
+        if (negative || current == atoms->f1) {
+            const bool separator = punctuation->f10 != 0u && current == punctuation->f25;
+            if (!separator && current != punctuation->f24) {
                 advance_r316(game.rt, game.ctx, buffer, character);
                 peek_last();
                 if ((buffer != 0u) == (last_buffer != 0u))
@@ -152,14 +159,14 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, u32, u32 a1, u3
         if (scan) {
             at_end = false;
             for (;;) {
-                if (u8_at(game, punctuation + 0x10u) != 0u && current == s8_at(game, punctuation + 0x25u)) break;
-                if (current == s8_at(game, punctuation + 0x24u)) break;
-                if (current == s8_at(game, atoms + 4u) && (!found_zero || base == 10u)) {
+                if (punctuation->f10 != 0u && current == punctuation->f25) break;
+                if (current == punctuation->f24) break;
+                if (current == s8(atoms->f4) && (!found_zero || base == 10u)) {
                     found_zero = true;
                     spill(0x44u, 1u);
                 } else if (!found_zero) {
                     break;
-                } else if (current == s8_at(game, atoms + 2u) || current == s8_at(game, atoms + 3u)) {
+                } else if (current == atoms->f2 || current == atoms->f3) {
                     if (basefield != 0u && base != 16u) break;
                     base = 16u;
                     found_zero = false;
@@ -187,14 +194,14 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, u32, u32 a1, u3
     const u32 digit_count = base == 16u ? 22u : base;
     spill(0x40u, digit_count);
     put(game, text, 0x08D774A4u);  // the shared empty string
-    if (u8_at(game, punctuation + 0x10u) != 0u) func_08C75840(game, text, 0x20u);
+    if (punctuation->f10 != 0u) func_08C75840(game, text, 0x20u);
 
     // The largest magnitude that fits, and the largest value that can still be multiplied by the base.
     const u64 limit = negative ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;
     spill(0x18u, static_cast<u32>(limit));
     spill(0x1Cu, static_cast<u32>(limit >> 32));
     const u64 max_before_digit = func_08B702B4(game, static_cast<u32>(limit), static_cast<u32>(limit >> 32), base, 0u);
-    const u32 digits = atoms + 4u;
+    const Ptr<u8> digits = address_of(atoms->f4);
     spill(0x28u, digits);
 
     u32 group_length = 0u;
@@ -214,17 +221,17 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, u32, u32 a1, u3
         spill(0x34u, 0u);
         spill(0x3Cu, 0u);
         for (;;) {
-            if (u8_at(game, punctuation + 0x10u) != 0u && current == s8_at(game, punctuation + 0x25u)) {
+            if (punctuation->f10 != 0u && current == punctuation->f25) {
                 if (group_length == 0u) {
-                    put(game, state, word(game, state) | 4u);
+                    *state |= 4u;
                     break;
                 }
-                const u32 tail = append_byte_r316(game.rt, game.ctx, text, group_length);
+                const Ptr<u8> tail = append_byte_r316(game.rt, game.ctx, text, group_length);
                 group_length = 0u;
                 spill(0x3Cu, 0u);
-                put8(game, tail, terminator);
+                *tail = terminator;
             } else {
-                if (current == s8_at(game, punctuation + 0x24u)) break;
+                if (current == punctuation->f24) break;
                 const u32 found = func_08B79998(game, digits, static_cast<u32>(current), digit_count);
                 if (found == 0u) break;
                 s32 digit = signed_of(found - digits);
@@ -260,23 +267,23 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, u32, u32 a1, u3
     // Close the last group and check the grouping against the locale's.
     bool bad_grouping = false;
     if (word(game, word(game, text) - 0xCu) != 0u) {
-        const u32 tail = append_byte_r316(game.rt, game.ctx, text, group_length);
-        put8(game, tail, u8_at(game, 0x08CDBE28u));
-        bad_grouping = func_08B60568(game, word(game, punctuation + 8u), word(game, punctuation + 0xCu), text) == 0u;
+        const Ptr<u8> tail = append_byte_r316(game.rt, game.ctx, text, group_length);
+        *tail = u8_at(game, 0x08CDBE28u);
+        bad_grouping = func_08B60568(game, punctuation->f8, punctuation->fC, text) == 0u;
     }
-    if (bad_grouping || (word(game, state) & 4u) != 0u || overflow ||
+    if (bad_grouping || (*state & 4u) != 0u || overflow ||
         (group_length == 0u && !found_zero && word(game, word(game, text) - 0xCu) == 0u)) {
-        put(game, state, word(game, state) | 4u);  // failbit
+        *state |= 4u;  // failbit
     } else {
         const u64 result = negative ? 0u - value : value;
         if (negative) {
             spill(0x30u, static_cast<u32>(result));
             spill(0x34u, static_cast<u32>(result >> 32));
         }
-        put(game, destination, static_cast<u32>(result));
-        put(game, destination + 4u, static_cast<u32>(result >> 32));
+        destination->f0 = static_cast<u32>(result);
+        destination->f4 = static_cast<u32>(result >> 32);
     }
-    if (at_end) put(game, state, word(game, state) | 2u);  // eofbit
+    if (at_end) *state |= 2u;  // eofbit
 
     const u32 data = word(game, text);
     spill(0xCu, character);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089CE3CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
+#include "gt/types/089C.hpp"
+#include "gt/types/089D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089D.hpp"
@@ -42,35 +46,35 @@ using namespace st_089CE3CC;
 
 // Under the lock, if 089CE170 accepts the current index (+0x198), hands the cell of every other index in [+0x1B0, +0x1B4]
 // to 08A01B7C (a0 = object, a1 = the target passed on), and the current one's last.
-GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, u32 object, u32 target)) {
+GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
     constexpr u32 lock = 0x08CF5134u;
     {
         Frame frame(game, 0x20u);
-        func_08A01C30(game, object, target);
-        if ((result = func_08968C38(game, object)) == 0u) return result;
+        func_08A01C30(game, pointer_cast<Object_08A01C30>(object), target);
+        if ((result = func_08968C38(game, pointer_cast<Object_08968C38>(object))) == 0u) return result;
         gt_libc_page_heap_heap_lock(game, lock);
-        s32 current = s32_at(game, object + 0x198u);
+        s32 current = signed_of(object->fF0.fA8);
         if (signed_of(func_089CE170(game, object, static_cast<u32>(current))) >= 0) {
-            s32 low = s32_at(game, object + 0x1B0u);
-            s32 high = s32_at(game, object + 0x1B4u);
+            s32 low = signed_of(object->fF0.fC0);
+            s32 high = signed_of(object->fF0.fC4);
             if (high >= low) {
                 s32 index = low;
                 do {
                     if (index != current) {
-                        const u32 cell = func_089CE23C(game, object, static_cast<u32>(index));
-                        if (cell != 0u) func_08A01B7C(game, object, target, cell);
-                        current = s32_at(game, object + 0x198u);
-                        high = s32_at(game, object + 0x1B4u);
+                        const Ptr<Object_08965BE0> cell = func_089CE23C(game, object, static_cast<u32>(index));
+                        if (cell != 0u) func_08A01B7C(game, pointer_cast<Object_08965BE0>(object), target, cell);
+                        current = signed_of(object->fF0.fA8);
+                        high = signed_of(object->fF0.fC4);
                     }
                     index = signed_of(static_cast<u32>(index) + 1u);
                 } while (high >= index);
-                low = s32_at(game, object + 0x1B0u);
+                low = signed_of(object->fF0.fC0);
             }
             if (current < low || high < current) {
             } else {
-                const u32 cell = func_089CE23C(game, object, static_cast<u32>(current));
-                if (cell != 0u) func_08A01B7C(game, object, target, cell);
+                const Ptr<Object_08965BE0> cell = func_089CE23C(game, object, static_cast<u32>(current));
+                if (cell != 0u) func_08A01B7C(game, pointer_cast<Object_08965BE0>(object), target, cell);
             }
         }
     }
@@ -79,30 +83,30 @@ GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, u32 object, u32 targe
 
 // Changes the object's current index (+0x198) to a1, clamped to the count of 089CE0F8 unless flag 4 of +0x14C is set, and
 // marks +0x1C0. 089CE694 is run for the old and the new index when 089CE03C accepts it and +0x1A0 is negative.
-GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, u32 object, u32 requested)) {
+GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 requested)) {
     u32 flags = 0u;
     u32 index = 0u;
     {
         Frame frame(game, 0x10u);
-        const u32 previous = word(game, object + 0x198u);
+        const u32 previous = object->fF0.fA8;
         if (func_089CE03C(game, object, previous) != 0u) {
-            const u32 pending = word(game, object + 0x1A0u);
+            const u32 pending = object->fF0.fB0;
             if (signed_of(pending) < 0) func_089CE694(game, object, previous, 0u);
         }
-        flags = word(game, object + 0x14Cu);
-        put(game, object + 0x198u, requested);
+        flags = object->fF0.f5C;
+        object->fF0.fA8 = requested;
         if ((flags & 4u) == 0u) {
             const u32 count = func_089CE0F8(game, object);
             if (signed_of(requested) < 0) {
-                if (signed_of(count) > 0) put(game, object + 0x198u, 0u);
+                if (signed_of(count) > 0) object->fF0.fA8 = 0u;
             } else if (signed_of(requested) >= signed_of(count)) {
-                put(game, object + 0x198u, count - 1u);
+                object->fF0.fA8 = count - 1u;
             }
         }
-        index = word(game, object + 0x198u);
-        put(game, object + 0x1C0u, 1u);
+        index = object->fF0.fA8;
+        object->fF0.fCC.f4 = 1u;
         if (func_089CE03C(game, object, index) == 0u) return;
-        const u32 pending = word(game, object + 0x1A0u);
+        const u32 pending = object->fF0.fB0;
         if (signed_of(pending) >= 0) return;
     }
     func_089CE694(game, object, index, flags & 1u);
@@ -110,17 +114,17 @@ GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, u32 object, u32 reque
 
 // Fills the holder a0 (returned) with the text held for the pair (a1, a2); if it stays empty and the flag a3 is set, builds
 // the text from a1 and passes it to 089CF330.
-GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, u32 object, u32 first, u32 second, u32 flag)) {
+GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<Object_08808608> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
     constexpr u32 lock = 0x08CF5134u;
     Frame frame(game, 0x30u);
     const u32 made = func_089CE09C(game, first, second);
     func_08969188(game, object, 0x08CF6ED8u);
     if (made != 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
-        const u32 entry = func_089CE1F4(game, first, second);
-        if (object != entry + 0xCu) gt_core_holder_reset(game, object, word(game, entry + 0xCu));
+        const Ptr<Object_089CF584_entry> entry = func_089CE1F4(game, first, second);
+        if (object != entry + 0xCu) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), entry->fC);
         gt_libc_page_heap_heap_unlock(game, lock);
-        if (flag != 0u && word(game, object) == 0u) {
+        if (flag != 0u && object->f0[0u] == 0u) {
             const u32 source = frame.at(0x0u);
             func_089CD49C(game, source, first);
             const u32 node = word(game, source);
@@ -129,7 +133,7 @@ GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, u32 object, u32 first
             func_08A77444(game, name, node);
             const u32 built = frame.at(0x8u);
             func_08969244(game, built, name);
-            if (object != built) gt_core_holder_reset(game, object, word(game, built));
+            if (object != built) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), word(game, built));
             gt_core_holder_destroy(game, built);
             gt_core_holder_destroy(game, name);
             gt_core_holder_destroy(game, source);
@@ -140,12 +144,12 @@ GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, u32 object, u32 first
 
 // Takes the object of the local holder 089CD62C fills. Kind (a2) 0: assigns a text made from it to the holder a0. Kind 1:
 // the object behind *a3 writes a string (virtual +0xC) that 089CD344 stores in it. Other kinds do nothing.
-GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 a1, u32 kind, u32 source)) {
+GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 a1, u32 kind, Ptr<Object_089D0BE0_3> source)) {
     Frame frame(game, 0x40u);
     const u32 holder = frame.at(0x10u);
     func_089CD62C(game, holder, a1);
     if (kind == 0u) {
-        const u32 object = word(game, holder);
+        const Ptr<Object_089CD884_1> object = word(game, holder);
         const u32 string = frame.at(0x8u);
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0xCu);
@@ -157,7 +161,7 @@ GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 a1, u32 
     } else if (kind == 1u) {
         const u32 object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 writer = word(game, source);
+        const u32 writer = source->f0;
         if (writer == 0u) gt_core_null_object_check(game);
         const u32 string = frame.at(0x4u);
         call_virtual(game, writer, 0xCu, {string, writer});
@@ -169,12 +173,12 @@ GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 a1, u32 
 
 // Property accessor on the object 089CD62C supplies. Mode (a2) 0: reads it into the holder a0. Mode 1: stores the value
 // built from a3. Other modes only answer 1.
-GT_FUNCTION(0x089D30D4u, func_089D30D4, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 source)) {
+GT_FUNCTION(0x089D30D4u, func_089D30D4, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_08808608> source)) {
     Frame frame(game, 0x20u);
     const u32 holder = frame.at(0x4u);
     if (mode == 0u) {
         func_089CD62C(game, holder, a1);
-        const u32 object = word(game, holder);
+        const Ptr<Object_089CC934_1> object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = frame.at(0x0u);
         func_089CC934(game, value, object);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089D1908 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0880.hpp"
+#include "gt/types/0896.hpp"
+#include "gt/types/089D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0899.hpp"
@@ -58,36 +62,36 @@ using namespace st_089D1908;
 
 // Per-frame update of a scrolling list (self, event target): lays out the rows, eases the scroll offset, moves the visible
 // row window and sends events for the rows that entered or left it and for a moved cursor.
-GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)) {
+GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> target)) {
     Frame frame(game, 0xA0u);
 
-    const u32 mark_cursor = func_08969330(game, self);
-    const u32 pending = word(game, self + 0x1A4u);
+    const u32 mark_cursor = func_08969330(game, pointer_cast<Object_08969330>(self));
+    const u32 pending = self->fF0.fB4;
     if (signed_of(pending) >= 0) {
         func_089CE820(game, self, pending);
-        put(game, self + 0x1A4u, 0xFFFFFFFFu);
+        self->fF0.fB4 = 0xFFFFFFFFu;
     }
-    if (signed_of(func_089CE170(game, self, word(game, self + 0x198u))) < 0) return;
+    if (signed_of(func_089CE170(game, self, self->fF0.fA8)) < 0) return;
 
     // A requested reset releases every row of the window and empties it.
-    if (u8_at(game, self + 0x1C4u) != 0u) {
-        u32 row = word(game, self + 0x1B0u);
-        const s32 last = s32_at(game, self + 0x1B4u);
-        put8(game, self + 0x1C4u, 0u);
+    if (self->fF0.fD4 != 0u) {
+        u32 row = self->fF0.fC0;
+        const s32 last = signed_of(self->fF0.fC4);
+        self->fF0.fD4 = 0u;
         if (last >= signed_of(row)) {
             do {
                 func_089CEE00(game, self, row, 0u);
                 ++row;
-            } while (s32_at(game, self + 0x1B4u) >= signed_of(row));
+            } while (signed_of(self->fF0.fC4) >= signed_of(row));
         }
-        put(game, self + 0x1B4u, 0xFFFFFFFFu);
-        put(game, self + 0x1B0u, 0u);
+        self->fF0.fC4 = 0xFFFFFFFFu;
+        self->fF0.fC0 = 0u;
     }
 
     const float item_height = func_089CD180(game, self);
-    const float row_pitch = item_height + float_at(game, self + 0x128u);
+    const float row_pitch = item_height + float_of(self->fF0.f30.f8);
     const float page = func_089CD910(game, self);
-    const float ease_factor = float_at(game, self + 0x134u);
+    const float ease_factor = self->fF0.f44;
     const float ease_step = psp_mul(ease_factor, func_089A8E94(game, target));
 
     u32 cursor;
@@ -99,28 +103,28 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
     float objects_height;  // sum of the heights of the row objects
     float cursor_top;
     float cursor_height;
-    if (word(game, self + 0x188u) != 0u) {
-        const float position = static_cast<float>(s32_at(game, self + 0x198u));
+    if (self->fF0.f98 != 0u) {
+        const float position = static_cast<float>(signed_of(self->fF0.fA8));
         above_cursor = psp_mul(row_pitch, position);
         objects_height = func_089CD9C0(game, self);
-        base_row = word(game, self + 0x198u);
+        base_row = self->fF0.fA8;
         cursor_height = func_089CD9C0(game, self);
         cursor_top = above_cursor;
-        cursor = word(game, self + 0x198u);
-        flags = word(game, self + 0x14Cu);
+        cursor = self->fF0.fA8;
+        flags = self->fF0.f5C;
         first_fixed = base_row;
         fixed_count = 1u;
     } else {
-        constexpr u32 coefficient_table = 0x08C8CDECu;
-        flags = word(game, self + 0x14Cu);
-        const u32 third = word(game, coefficient_table + 8u);
-        const u32 first = word(game, coefficient_table);
-        const u32 second = word(game, coefficient_table + 4u);
+        constexpr Ptr<Object_089D1908_coefficient_table> coefficient_table = 0x08C8CDECu;
+        flags = self->fF0.f5C;
+        const u32 third = coefficient_table->f8;
+        const u32 first = coefficient_table->f0;
+        const u32 second = coefficient_table->f4;
         put(game, frame.at(0x2Cu), first);
         put(game, frame.at(0x30u), second);
         put(game, frame.at(0x34u), third);
-        u32 coefficient = bit_field(flags, 6u, 1u) == 1u ? 0x08C8CDE0u : frame.at(0x2Cu);
-        cursor = word(game, self + 0x198u);
+        Ptr<float> coefficient = bit_field(flags, 6u, 1u) == 1u ? 0x08C8CDE0u : frame.at(0x2Cu);
+        cursor = self->fF0.fA8;
         u32 index = cursor - 1u;
         fixed_count = 0u;
         first_fixed = 0u;
@@ -131,57 +135,57 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
         if (signed_of(cursor + 1u) >= signed_of(index)) {
             do {
                 if (func_089CE03C(game, self, index) != 0u) {
-                    const u32 node = func_089CE1F4(game, self, index);
-                    u32 bits = word(game, node + 0x20u);
-                    float width = float_at(game, self + 0x158u);
-                    float height = float_at(game, self + 0x15Cu);
+                    const Ptr<Object_089D1908_node> node = func_089CE1F4(game, self, index);
+                    u32 bits = node->f20;
+                    float width = self->fF0.f68;
+                    float height = self->fF0.f6C;
                     bits = with_bit_field(bits, 0u, 19u, 1u);
-                    put(game, node + 0x20u, bits);
-                    if (s32_at(game, self + 0x1A0u) < 0 && (word(game, self + 0x14Cu) & 1u) != 0u) {
-                        if (mark_cursor != 0u && index == word(game, self + 0x198u)) put(game, node + 0x20u, bits | 0x80000u);
-                        const float grow_width = float_at(game, self + 0x138u) - 1.0f;
-                        const float grow_height = float_at(game, self + 0x13Cu) - 1.0f;
-                        const float weight = float_at(game, coefficient);
+                    node->f20 = bits;
+                    if (signed_of(self->fF0.fB0) < 0 && (self->fF0.f5C & 1u) != 0u) {
+                        if (mark_cursor != 0u && index == self->fF0.fA8) node->f20 = bits | 0x80000u;
+                        const float grow_width = self->fF0.f48 - 1.0f;
+                        const float grow_height = self->fF0.f4C - 1.0f;
+                        const float weight = *coefficient;
                         width = psp_mul(width, psp_mul(grow_width, weight) + 1.0f);
                         height = psp_mul(height, psp_mul(weight, grow_height) + 1.0f);
                     }
-                    float node_width = float_at(game, node + 0x18u);
-                    float node_height = float_at(game, node + 0x1Cu);
-                    if (node_width <= 0.0f) node_width = float_at(game, self + 0x158u);
-                    if (node_height <= 0.0f) node_height = float_at(game, self + 0x15Cu);
+                    float node_width = node->f18;
+                    float node_height = node->f1C;
+                    if (node_width <= 0.0f) node_width = self->fF0.f68;
+                    if (node_height <= 0.0f) node_height = self->fF0.f6C;
                     if (!(width == node_width)) {
-                        node_width = func_089CD7EC(game, self, width, node_width, width - float_at(game, self + 0x158u), ease_step);
+                        node_width = func_089CD7EC(game, self, width, node_width, width - self->fF0.f68, ease_step);
                     }
                     if (!(height == node_height)) {
-                        node_height = func_089CD7EC(game, self, height, node_height, height - float_at(game, self + 0x15Cu), ease_step);
+                        node_height = func_089CD7EC(game, self, height, node_height, height - self->fF0.f6C, ease_step);
                     }
                     ++fixed_count;
-                    put_float(game, node + 0x1Cu, node_height);
-                    put_float(game, node + 0x18u, node_width);
+                    node->f1C = node_height;
+                    node->f18 = node_width;
                     if (fixed_count == 1u) {
                         first_fixed = index;
                         above_cursor = psp_mul(row_pitch, static_cast<float>(signed_of(index)));
                     }
                     const float extent = func_089CFC94(game, self, index);
-                    cursor = word(game, self + 0x198u);
+                    cursor = self->fF0.fA8;
                     if (index == cursor) {
                         cursor_top = above_cursor + objects_height;
                         cursor_height = extent;
                     }
-                    objects_height = objects_height + (extent + float_at(game, self + 0x128u));
+                    objects_height = objects_height + (extent + float_of(self->fF0.f30.f8));
                 }
                 ++index;
-                coefficient += 4u;
+                ++coefficient;
             } while (signed_of(cursor + 1u) >= signed_of(index));
-            if (signed_of(fixed_count) > 0) objects_height -= float_at(game, self + 0x128u);
-            flags = word(game, self + 0x14Cu);
+            if (signed_of(fixed_count) > 0) objects_height -= float_of(self->fF0.f30.f8);
+            flags = self->fF0.f5C;
         }
         base_row = fixed_count + first_fixed - 1u;
     }
 
     // Where the scroll offset has to go, and the height of the whole list.
     const float position_top = psp_mul(row_pitch, static_cast<float>(signed_of(cursor)));
-    const float anchor = float_at(game, self + 0x140u);
+    const float anchor = self->fF0.f50;
     const float anchored_top = position_top + psp_mul(item_height, anchor);
     const float anchored_cursor = cursor_top + psp_mul(cursor_height, anchor);
     const float anchored_page = psp_mul(page, anchor);
@@ -204,21 +208,21 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
     }
 
     // +0x190 is the offset aimed at, +0x18C the one drawn, +0x194 the residual.
-    if (word(game, self + 0x1A4u) == 0xFFFFFFFFu) {
-        put(game, self + 0x1A4u, 0xFFFFFFFEu);
-        put_float(game, self + 0x190u, goal);
-        put_float(game, self + 0x18Cu, goal);
-        put_float(game, self + 0x194u, residual);
+    if (self->fF0.fB4 == 0xFFFFFFFFu) {
+        self->fF0.fB4 = 0xFFFFFFFEu;
+        self->fF0.fA0 = goal;
+        self->fF0.f9C = goal;
+        self->fF0.fA4 = residual;
     }
-    const float previous_goal = float_at(game, self + 0x190u);
-    float offset = float_at(game, self + 0x18Cu);
+    const float previous_goal = self->fF0.fA0;
+    float offset = self->fF0.f9C;
     if (!(goal == previous_goal)) {
-        const float previous_residual = float_at(game, self + 0x194u);
-        put_float(game, self + 0x190u, goal);
+        const float previous_residual = self->fF0.fA4;
+        self->fF0.fA0 = goal;
         offset = offset - (previous_residual - residual);
-        put_float(game, self + 0x18Cu, offset);
+        self->fF0.f9C = offset;
     }
-    put_float(game, self + 0x194u, residual);
+    self->fF0.fA4 = residual;
     if (!(goal == offset)) {
         const float distance = offset - goal;
         if (page < distance) {
@@ -226,34 +230,34 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
         } else if (distance < -page) {
             offset = goal - page;
         } else {
-            offset = func_089CD7EC(game, self, goal, offset, float_at(game, self + 0x158u), ease_step);
-            flags = word(game, self + 0x14Cu);
+            offset = func_089CD7EC(game, self, goal, offset, self->fF0.f68, ease_step);
+            flags = self->fF0.f5C;
         }
-        put_float(game, self + 0x18Cu, offset);
+        self->fF0.f9C = offset;
     }
     const float scroll = offset - residual;
     if ((flags & 4u) == 0u) {
         const float drawn_height = func_089CD180(game, self);
-        func_08995064(game, self, -scroll, page, total, drawn_height);
+        func_08995064(game, pointer_cast<Object_0898D9C0>(self), -scroll, page, total, drawn_height);
     }
 
     // The row window +0x1B0..+0x1B4; the one it replaces goes to +0x1B8..+0x1BC.
-    const u32 old_first = word(game, self + 0x1B0u);
-    const u32 old_last = word(game, self + 0x1B4u);
-    put(game, self + 0x1B8u, old_first);
-    put(game, self + 0x1BCu, old_last);
+    const u32 old_first = self->fF0.fC0;
+    const u32 old_last = self->fF0.fC4;
+    self->fF0.fC8 = old_first;
+    self->fF0.fCC.f0 = old_last;
     u32 row;
     u32 last_row;
     float margin;
     if (total < page) {
-        put(game, self + 0x1B0u, 0u);
+        self->fF0.fC0 = 0u;
         const u32 rows = func_089CE0F8(game, self);
-        margin = float_at(game, self + 0x124u);
+        margin = float_of(self->fF0.f30.f0[1u]);
         last_row = rows - 1u;
         row = 0u;
-        put(game, self + 0x1B4u, last_row);
+        self->fF0.fC4 = last_row;
     } else {
-        margin = float_at(game, self + 0x124u);
+        margin = float_of(self->fF0.f30.f0[1u]);
         const float span = page - scroll;
         const float walked = above_cursor + objects_height;
         const float top_limit = -scroll - margin;
@@ -262,42 +266,39 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
             if (walked < top_limit) {
                 const u32 low = base_row + static_cast<u32>(gt::trunc_word((top_limit - walked) / row_pitch)) + 1u;
                 const u32 high = base_row + static_cast<u32>(gt::trunc_word((bottom_limit - walked) / row_pitch)) + 1u;
-                put(game, self + 0x1B0u, low);
-                put(game, self + 0x1B4u, high);
+                self->fF0.fC0 = low;
+                self->fF0.fC4 = high;
             } else {
-                put(game, self + 0x1B0u, first_fixed);
-                put(game, self + 0x1B4u,
-                    base_row + static_cast<u32>(gt::trunc_word((bottom_limit - walked) / row_pitch)) + 1u);
+                self->fF0.fC0 = first_fixed;
+                self->fF0.fC4 = base_row + static_cast<u32>(gt::trunc_word((bottom_limit - walked) / row_pitch)) + 1u;
             }
         } else if (walked < bottom_limit) {
-            put(game, self + 0x1B0u,
-                first_fixed - static_cast<u32>(gt::trunc_word((above_cursor - top_limit) / row_pitch)) - 1u);
-            put(game, self + 0x1B4u, base_row + static_cast<u32>(gt::trunc_word((bottom_limit - walked) / row_pitch)) + 1u);
+            self->fF0.fC0 = first_fixed - static_cast<u32>(gt::trunc_word((above_cursor - top_limit) / row_pitch)) - 1u;
+            self->fF0.fC4 = base_row + static_cast<u32>(gt::trunc_word((bottom_limit - walked) / row_pitch)) + 1u;
         } else if (bottom_limit < above_cursor) {
             const u32 high = first_fixed - static_cast<u32>(gt::trunc_word((above_cursor - bottom_limit) / row_pitch)) - 1u;
             const u32 low = first_fixed - static_cast<u32>(gt::trunc_word((above_cursor - top_limit) / row_pitch)) - 1u;
-            put(game, self + 0x1B0u, low);
-            put(game, self + 0x1B4u, high);
+            self->fF0.fC0 = low;
+            self->fF0.fC4 = high;
         } else {
-            put(game, self + 0x1B4u, base_row);
-            put(game, self + 0x1B0u,
-                first_fixed - static_cast<u32>(gt::trunc_word((above_cursor - top_limit) / row_pitch)) - 1u);
+            self->fF0.fC4 = base_row;
+            self->fF0.fC0 = first_fixed - static_cast<u32>(gt::trunc_word((above_cursor - top_limit) / row_pitch)) - 1u;
         }
-        const u32 window_flags = word(game, self + 0x14Cu);
-        row = word(game, self + 0x1B0u);
+        const u32 window_flags = self->fF0.f5C;
+        row = self->fF0.fC0;
         if ((window_flags & 4u) == 0u) {
             if (signed_of(row) < 0) {
-                put(game, self + 0x1B0u, 0u);
+                self->fF0.fC0 = 0u;
                 row = 0u;
             }
             const u32 rows = func_089CE0F8(game, self);
-            last_row = word(game, self + 0x1B4u);
+            last_row = self->fF0.fC4;
             if (signed_of(last_row) >= signed_of(rows)) {
                 last_row = rows - 1u;
-                put(game, self + 0x1B4u, last_row);
+                self->fF0.fC4 = last_row;
             }
         } else {
-            last_row = word(game, self + 0x1B4u);
+            last_row = self->fF0.fC4;
         }
     }
 
@@ -305,21 +306,21 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
     float draw_top = scroll + psp_mul(row_pitch, static_cast<float>(signed_of(row))) + margin;
     while (signed_of(last_row) >= signed_of(row)) {
         if (func_089CE03C(game, self, row) == 0u) {
-            if (word(game, self + 0x188u) != 0u && row == word(game, self + 0x198u)) {
+            if (self->fF0.f98 != 0u && row == self->fF0.fA8) {
                 const float base = func_089CD978(game, self);
                 const float gap = base - func_089CD6AC(game, self);
                 const float factor = func_089CD20C(game, self);
                 func_089CD738(game, self, draw_top, psp_mul(gap, factor));
-                last_row = word(game, self + 0x1B4u);
+                last_row = self->fF0.fC4;
             }
         } else {
-            const u32 selected = word(game, self + 0x198u);
+            const u32 selected = self->fF0.fA8;
             if (signed_of(row) < signed_of(selected - 1u) || signed_of(selected + 1u) < signed_of(row)) {
-                const u32 node = func_089CE1F4(game, self, row);
-                float node_width = float_at(game, node + 0x18u);
-                const float width = float_at(game, self + 0x158u);
-                const float height = float_at(game, self + 0x15Cu);
-                float node_height = float_at(game, node + 0x1Cu);
+                const Ptr<Object_089D1908_node> node = func_089CE1F4(game, self, row);
+                float node_width = node->f18;
+                const float width = self->fF0.f68;
+                const float height = self->fF0.f6C;
+                float node_height = node->f1C;
                 if (node_width <= 0.0f) node_width = width;
                 if (node_height <= 0.0f) node_height = height;
                 if (!(node_width == width)) {
@@ -327,14 +328,14 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
                         func_089CD7EC(game, self, width, node_width, width - width, ease_step);
                 }
                 if (!(node_height == height)) {
-                    node_height = func_089CD7EC(game, self, height, node_height, height - float_at(game, self + 0x15Cu), ease_step);
+                    node_height = func_089CD7EC(game, self, height, node_height, height - self->fF0.f6C, ease_step);
                 }
-                const u32 bits = word(game, node + 0x20u);
-                put_float(game, node + 0x18u, node_width);
-                put(game, node + 0x20u, with_bit_field(bits, 0u, 19u, 1u));
-                put_float(game, node + 0x1Cu, node_height);
+                const u32 bits = node->f20;
+                node->f18 = node_width;
+                node->f20 = with_bit_field(bits, 0u, 19u, 1u);
+                node->f1C = node_height;
             }
-            if (word(game, self + 0x188u) != 0u && row == word(game, self + 0x198u)) {
+            if (self->fF0.f98 != 0u && row == self->fF0.fA8) {
                 const float base = func_089CD978(game, self);
                 const float gap = base - func_089CD6AC(game, self);
                 const float factor = func_089CD20C(game, self);
@@ -346,8 +347,8 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
             const float factor = func_089CD20C(game, self);
             func_089CEF8C(game, self, row, draw_top, psp_mul(gap, factor));
             const float extent = func_089CFC94(game, self, row);
-            const float spacing = float_at(game, self + 0x128u);
-            last_row = word(game, self + 0x1B4u);
+            const float spacing = float_of(self->fF0.f30.f8);
+            last_row = self->fF0.fC4;
             draw_top = draw_top + (extent + spacing);
         }
         ++row;
@@ -358,9 +359,9 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
     const u32 count_list = frame.at(0x24u);
     func_08A983D8(game, changed_list, 0x08CF6ED8u);
     func_08A983D8(game, count_list, 0x08CF6ED8u);
-    row = word(game, self + 0x1B0u);
-    last_row = word(game, self + 0x1B4u);
-    u32 previous = word(game, self + 0x1B8u);
+    row = self->fF0.fC0;
+    last_row = self->fF0.fC4;
+    u32 previous = self->fF0.fC8;
     while (signed_of(last_row) >= signed_of(row)) {
         if (signed_of(row) >= signed_of(previous) && s32_at(game, self + 0x1BCu) >= signed_of(row)) {
             const u32 count = func_089CF7C8(game, self, row);
@@ -368,8 +369,8 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
                 const u32 top_index = count - 1u;
                 if (top_index == 0u) append_row_zr920(game.rt, game.ctx, count_list, row, frame.at(0x18u), frame.at(0x1Cu));
                 func_089CE964(game, self, row, top_index);
-                last_row = word(game, self + 0x1B4u);
-                previous = word(game, self + 0x1B8u);
+                last_row = self->fF0.fC4;
+                previous = self->fF0.fC8;
             }
         } else if (func_089CFBAC(game, self, row) == 0u) {
             func_089CEE00(game, self, row, 1u);
@@ -377,74 +378,74 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, u32 self, u32 target)
             if (func_089CF924(game, self, row) != 0u && func_089CF874(game, self, row) != 0u) {
                 append_row_zr920(game.rt, game.ctx, changed_list, row, frame.at(0x10u), frame.at(0x14u));
             }
-            last_row = word(game, self + 0x1B4u);
-            previous = word(game, self + 0x1B8u);
+            last_row = self->fF0.fC4;
+            previous = self->fF0.fC8;
         }
         ++row;
     }
-    u32 previous_last = word(game, self + 0x1BCu);
+    u32 previous_last = self->fF0.fCC.f0;
     row = previous;
     while (signed_of(previous_last) >= signed_of(row)) {
-        if (signed_of(row) < s32_at(game, self + 0x1B0u) || s32_at(game, self + 0x1B4u) < signed_of(row)) {
+        if (signed_of(row) < signed_of(self->fF0.fC0) || signed_of(self->fF0.fC4) < signed_of(row)) {
             if (func_089CFBAC(game, self, row) != 0u) {
                 func_089CEE00(game, self, row, 0u);
                 func_089CE964(game, self, row, 0u);
                 if (func_089CF924(game, self, row) != 0u && func_089CF874(game, self, row) != 0u) {
                     append_row_zr920(game.rt, game.ctx, changed_list, row, frame.at(8u), frame.at(0xCu));
                 }
-                previous_last = word(game, self + 0x1BCu);
+                previous_last = self->fF0.fCC.f0;
             }
         }
         ++row;
     }
 
     // One event per list that got entries, gated by +0x180 and +0x17C.
-    if (word(game, self + 0x180u) != 0u && word(game, changed_list) != 0u) {
+    if (self->fF0.f90 != 0u && word(game, changed_list) != 0u) {
         const u32 array = frame.at(0x28u);
         func_08A98C1C(game, array, 1u);
         const u32 element = word(game, word(game, array) + 0x14u);
         const u32 event = frame.at(0x2Cu);
         if (element != changed_list) gt_core_holder_reset(game, element, word(game, changed_list));
         func_0899C97C(game, event, target, self, self + 0x180u, array);
-        const u32 object = word(game, event);
+        const Ptr<Object_089D1908_object> object = word(game, event);
         if (object == 0u) gt_core_null_object_check(game);
-        put(game, object + 0x18u, 0xAu);
-        func_0897783C(game, word(game, target + 0x14u), event);
+        object->f18 = 0xAu;
+        func_0897783C(game, target->f14, event);
         gt_core_holder_destroy(game, event);
         gt_core_holder_destroy(game, array);
     }
-    if (word(game, self + 0x17Cu) != 0u && word(game, count_list) != 0u) {
+    if (self->fF0.f8C != 0u && word(game, count_list) != 0u) {
         const u32 array = frame.at(0x2Cu);
         func_08A98C1C(game, array, 1u);
         const u32 element = word(game, word(game, array) + 0x14u);
         const u32 event = frame.at(0x28u);
         if (element != count_list) gt_core_holder_reset(game, element, word(game, count_list));
         func_0899C97C(game, event, target, self, self + 0x17Cu, array);
-        const u32 object = word(game, event);
+        const Ptr<Object_089D1908_object_v2> object = word(game, event);
         if (object == 0u) gt_core_null_object_check(game);
-        put(game, object + 0x18u, 0x14u);
-        func_0897783C(game, word(game, target + 0x14u), event);
+        object->f18 = 0x14u;
+        func_0897783C(game, target->f14, event);
         gt_core_holder_destroy(game, event);
         gt_core_holder_destroy(game, array);
     }
     // The cursor event (+0x184), with the new and the old position.
-    if (word(game, self + 0x184u) != 0u && word(game, self + 0x198u) != word(game, self + 0x19Cu)) {
+    if (self->fF0.f94 != 0u && self->fF0.fA8 != self->fF0.fAC) {
         const u32 array = frame.at(0x28u);
         func_08A98C1C(game, array, 2u);
         const u32 new_element = word(game, word(game, array) + 0x14u);
         const u32 new_value = frame.at(4u);
-        adhoc_new_integer_object(game, new_value, word(game, self + 0x198u));
+        adhoc_new_integer_object(game, new_value, self->fF0.fA8);
         if (new_element != new_value) gt_core_holder_reset(game, new_element, word(game, new_value));
         gt_core_holder_destroy(game, new_value);
         const u32 old_element = word(game, word(game, array) + 0x14u) + 4u;
         const u32 old_value = frame.at(0u);
-        adhoc_new_integer_object(game, old_value, word(game, self + 0x19Cu));
+        adhoc_new_integer_object(game, old_value, self->fF0.fAC);
         if (old_element != old_value) gt_core_holder_reset(game, old_element, word(game, old_value));
         gt_core_holder_destroy(game, old_value);
-        put(game, self + 0x19Cu, word(game, self + 0x198u));
+        self->fF0.fAC = self->fF0.fA8;
         const u32 event = frame.at(0x2Cu);
         func_0899C97C(game, event, target, self, self + 0x184u, array);
-        func_0897783C(game, word(game, target + 0x14u), event);
+        func_0897783C(game, target->f14, event);
         gt_core_holder_destroy(game, event);
         gt_core_holder_destroy(game, array);
     }

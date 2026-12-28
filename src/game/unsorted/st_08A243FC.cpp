@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A243FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0885.hpp"
+#include "gt/types/08A2.hpp"
+#include "gt/types/08B4.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -43,14 +48,14 @@ using namespace st_08A243FC;
 
 // Script function (destination holder, argument count, argument array): with two or more arguments, feeds a name from each of
 // the first two objects to a lookup and stores the answer in the destination as a bool object.
-GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destination, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808608> arguments)) {
     Frame frame(game, 0x40u);
     if (count < 2) return;
     const u32 first_holder = frame.at(0x10u);
     const u32 second_holder = frame.at(0x14u);
     func_08A6C410(game, first_holder, arguments);
     func_08A6C410(game, second_holder, arguments + 4u);
-    const u32 table = func_08ABB9E8(game, 0u);
+    const Ptr<Object_08ABBAE0> table = func_08ABB9E8(game, 0u);
 
     const u32 first = word(game, first_holder);
     if (first == 0u) gt_core_null_object_check(game);
@@ -74,18 +79,18 @@ GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destina
 
 // Script function (destination holder, argument count, argument array): stores the speed the first object reports, converted
 // for display when the unit setting at 0x08D6950C is on, rounded to an integer object.
-GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 destination, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A25A9C_2> arguments)) {
     Frame frame(game, 0x20u);
     if (count <= 0) return;
-    const u32 object = word(game, arguments);
+    const Ptr<Object_08A25A9C_object> object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = word(game, word(game, object) + 0x54u);
+    const u32 method = object->f0->f54;
     low_word_before(game, method);
     const float velocity = call_pointer(game, method, {object}).f0;
 
-    const u32 unit_setting = 0x08D6950Cu;
+    const Ptr<Object_08B48EAC> unit_setting = 0x08D6950Cu;
     const float scaled = velocity * float_of(0x3E8E38E4u);
-    const u32 convert = word(game, unit_setting);
+    const u32 convert = unit_setting->f0;
     float shown = velocity;
     if (convert != 0u) shown = UnitSystem_get_velocity_for_display(game, unit_setting, scaled);
 
@@ -118,16 +123,16 @@ GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game 
     const s32 count = signed_of(func_08ABD5EC(game, values, 0xEu));
     func_08A98A70(game, list);
     for (s32 i = 0; i < count; ++i) {
-        const u32 head = word(game, list);
-        const u32 elements = head + 0x14u;  // vector: end of the elements at +4, end of the storage at +8
+        const Ptr<Object_08A27FB0_head> head = word(game, list);
+        const Ptr<Object_08B8A03C> elements = address_of(head->f14);  // vector: end of the elements at +4, end of the storage at +8
         if (head == 0u) gt_core_null_object_check(game);
         adhoc_new_integer_object(game, item, word(game, values + i * 4u));
-        const u32 end = word(game, elements + 4u);
-        if (end == word(game, elements + 8u)) {
+        const Ptr<Object_08B859C4_1> end = elements->f4;
+        if (end == elements->f8) {
             func_08B8A03C(game, elements, end, item);
         } else {
             if (end != 0u) func_08A76ABC(game, end, item);
-            put(game, elements + 4u, word(game, elements + 4u) + 4u);
+            elements->f4 = elements->f4 + 4u;
         }
         gt_core_holder_destroy(game, item);
     }
@@ -137,10 +142,10 @@ GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game 
 
 // Script function (destination holder, argument count, argument array): takes the first object's string and, when 0x08B1D7BC
 // accepts it, stores in the destination a new string made from what 0x08B1D7F0 returns for it.
-GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, (Game &game, u32 destination, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A29408_2> arguments)) {
     Frame frame(game, 0x20u);
     if (count <= 0) return;
-    const u32 object = word(game, arguments);
+    const u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = frame.at(0xCu);
     call_virtual(game, object, 0xCu, {source, object});
@@ -159,15 +164,15 @@ GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, 
 
 // Script function (destination, argument count, argument array): packs the integers of the first two arguments as
 // low + (high << 10) and tail-calls 0x08AB9894 with it.
-GT_FUNCTION(0x08A29780u, MSystemConfiguration_SetSystemAudioOutputMode, Void, (Game &game, u32, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A29780u, MSystemConfiguration_SetSystemAudioOutputMode, Void, (Game &game, u32, s32 count, Ptr<Object_08A29780_2> arguments)) {
     u32 packed;
     {
         Frame frame(game, 0x10u);
         if (count < 2) return;
-        const u32 first = word(game, arguments);
+        const u32 first = arguments->f0;
         if (first == 0u) gt_core_null_object_check(game);
         const u32 low = call_virtual(game, first, 0x3Cu, {first}).v0;
-        const u32 second = word(game, arguments + 4u);
+        const u32 second = arguments->f4;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 high = call_virtual(game, second, 0x3Cu, {second}).v0;
         packed = low + (high << 10);
@@ -202,26 +207,32 @@ GT_FUNCTION(0x08A29B1Cu, MSystemConfiguration_GetSystemAudioOutputMode, Word, (G
 
 // Script function (destination holder, argument count, argument array of flags and a time value): stores the time as text,
 // filled into the template at 0x08CABB4C (bit 1 of the flags adds a sign; negative flags give the fixed text 0x08CABB40).
-GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u32 destination, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A29C9C_2> arguments)) {
     Frame frame(game, 0x50u);
     if (count < 2) return;
-    const u32 flags_object = word(game, arguments);
+    const u32 flags_object = arguments->f0;
     if (flags_object == 0u) gt_core_null_object_check(game);
     const s32 flags = signed_of(call_virtual(game, flags_object, 0x3Cu, {flags_object}).v0);
-    const u32 time_object = word(game, arguments + 4u);
+    const u32 time_object = arguments->f4;
     if (time_object == 0u) gt_core_null_object_check(game);
     const s32 time = signed_of(call_virtual(game, time_object, 0x3Cu, {time_object}).v0);
 
     const u32 digits = frame.at(0x14u);
-    const u32 pattern = 0x08CABB4Cu;
-    const u32 word0 = word(game, pattern), word1 = word(game, pattern + 4u);
-    const u32 word2 = word(game, pattern + 8u), word3 = word(game, pattern + 0xCu);
+    const Ptr<Object_08A29C9C_pattern> pattern = 0x08CABB4Cu;
+    const u32 word0 = pattern->f0;
+    const u32 word1 = pattern->f4;
+    const u32 word2 = pattern->f8;
+    const u32 word3 = pattern->fC;
     put(game, digits, word0);
     put(game, digits + 4u, word1);
     put(game, digits + 8u, word2);
     put(game, digits + 0xCu, word3);
 
-    u32 text, result, characters, text_pad, release_pad;
+    u32 text;
+    u32 result;
+    u32 characters;
+    u32 text_pad;
+    u32 release_pad;
     if (flags < 0) {
         text = frame.at(4u);
         result = frame.at(8u);
@@ -263,37 +274,37 @@ GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u
         text_pad = frame.at(3u);
         release_pad = frame.at(1u);
     }
-    func_08B85EB8(game, text, characters, text_pad);
-    func_08A6D2D4(game, result, text);
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(Ptr<Object_08A29C9C_text>(text)), characters, text_pad);
+    func_08A6D2D4(game, result, pointer_cast<Object_08808608>(Ptr<Object_08A29C9C_text>(text)));
+    if (destination != result) gt_core_holder_reset(game, destination, Ptr<Object_08808608>(result)->f0[0u]);
     gt_core_holder_destroy(game, result);
-    const u32 made = word(game, text);
+    const u32 made = Ptr<Object_08A29C9C_text>(text)->f0;
     release_string_087(game.rt, game.ctx, made, release_pad);
 }
 
 // Builds a 0x38-byte object from the text at 0x08CABD04, sets one integer attribute on it (name and value at 0x08CDEC44) and
 // hands it to the object held by `owner`.
-GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, u32 owner)) {
+GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, Ptr<Object_08858E20> owner)) {
     Frame frame(game, 0x30u);
     const u32 name = frame.at(0u);
     const u32 raw = frame.at(4u);
     const u32 attribute = frame.at(8u);
     const u32 holder = frame.at(0xCu);
     func_08A69B3C(game, name, 0x08CABD04u);
-    const u32 block = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, block, name);
     put(game, raw, block);
     func_08A76AB4(game, holder, raw);
     func_08A69D68(game, name);
 
-    const u32 object = word(game, holder);
+    const Ptr<Object_08808D54> object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 key = word(game, 0x08CDEC44u);
     adhoc_new_integer_object(game, attribute, word(game, 0x08CDEC48u));
     func_08B86E98(game, object, key, attribute);
     gt_core_holder_destroy(game, attribute);
 
-    const u32 target = word(game, owner);
+    const Ptr<Object_08808D54> target = owner->f0;
     if (target == 0u) gt_core_null_object_check(game);
     func_08A7CE50(game, target, holder);
     return gt_core_holder_destroy(game, holder);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A2AEDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A2.hpp"
+#include "gt/types/08A3.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A4.hpp"
@@ -145,7 +147,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     call_virtual(game, first_object, 0xCu, {first_text, first_object});
     const u32 first_parser = frame.at(0x28u);
     func_08C1A254(game, first_parser, word(game, first_text));
-    const u32 first = func_08C1A18C(game, first_parser);
+    const Ptr<Object_0880D054_2> first = func_08C1A18C(game, first_parser);
     func_08C1A2E4(game, first_parser);
 
     const u32 second_text = frame.at(0xCu);
@@ -179,8 +181,8 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
     call_virtual(game, source, 0xCu, {text, source});
     float amount = 0.0f;
     if (count >= 2) {
-        const u32 number = script_object_088(game.rt, game.ctx, arguments + 4u);
-        amount = call_pointer(game, word(game, word(game, number) + 0x54u), {number}).f0;
+        const Ptr<Object_08A2CCC8_number> number = script_object_088(game.rt, game.ctx, arguments + 4u);
+        amount = call_pointer(game, number->f0->f54, {number}).f0;
     }
 
     const u32 record = frame.at(0xCu);
@@ -255,21 +257,21 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
 
 // Script method (result holder, -, argument count, arguments): with two or more, calls 0x08B31000 on a service with one value
 // from the first argument (virtual +0x3C) and two from the object built at arguments + 4, and gives its answer as a bool.
-GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Game &game, u32 result, u32, s32 count, u32 arguments)) {
+GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Game &game, u32 result, u32, s32 count, Ptr<Object_08A30468_3> arguments)) {
     Frame frame(game, 0x30u);
     if (count < 2) return;
 
     const u32 target = frame.at(4u);
     func_08A94DA0(game, target, arguments + 4u);
-    const u32 service = func_08B09A04(game, word(game, 0x08CF6648u));
+    const Ptr<Object_08B2F44C> service = func_08B09A04(game, word(game, 0x08CF6648u));
 
-    const u32 first = word(game, arguments);
+    const u32 first = arguments->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, first, 0x3Cu, {first}).v0;
 
     u32 object = word(game, target);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 field_dc = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
+    const Ptr<u8> field_dc = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
 
     object = word(game, target);
     if (object == 0u) gt_core_null_object_check(game);
@@ -285,26 +287,26 @@ GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Gam
 
 // Appends `length` bytes of `source` to a fixed text buffer (enabled byte at +0, used size at +4, characters at +8) and
 // terminates it. Returns 0 when it fills up (the last byte, +0x407, is zeroed), otherwise 1.
-GT_FUNCTION(0x08A322A8u, func_08A322A8, Void, (Game &game, u32 buffer, u32 source, s32 length)) {
-    if (u8_at(game, buffer) == 0u) {
+GT_FUNCTION(0x08A322A8u, func_08A322A8, Void, (Game &game, Ptr<Object_08A322A8> buffer, Ptr<u8> source, s32 length)) {
+    if (buffer->f0 == 0u) {
         return;
     }
 
-    u32 used = word(game, buffer + 4u);
+    u32 used = buffer->f4;
     if (length > 0) {
         s32 index = 0;
         do {
             if (signed_of(used) >= 0x3FF) {
-                put8(game, buffer + 0x407u, 0u);
+                buffer->f407 = 0u;
                 return;
             }
-            put8(game, buffer + 8u + used, u8_at(game, source + static_cast<u32>(index)));
+            buffer->f8[used] = source[index];
             ++index;
             ++used;
-            put(game, buffer + 4u, used);
+            buffer->f4 = used;
         } while (index != length);
     }
-    put8(game, buffer + 8u + used, 0u);
+    buffer->f8[used] = 0u;
 }
 
 } // namespace gt::game

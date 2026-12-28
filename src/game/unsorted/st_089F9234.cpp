@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089F9234 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089F.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -13,7 +14,7 @@ using namespace structured;
 
 // Builds a temporary from `source` (virtual +8 writes it through a stack record holding an empty string), releases the string,
 // hands the temporary to 0x089F7C44 for `object` and then to 0x089F9B74. Arguments: object, source.
-GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, Ptr<Object_089F7C44> object, Ptr<Object_089F9234_1> source)) {
     Frame frame(game, 0x50u);
     const Saved callers(game.rt, game.ctx, frame, {{18u, 0x38u}, {16u, 0x30u}, {19u, 0x3Cu}, {31u, 0x40u}, {17u, 0x34u}});
     const u32 temporary = frame.at(4u);
@@ -21,12 +22,12 @@ GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, u32 object, u32 sourc
     const u32 empty_header = 0x08D74FD0u;
     func_089FA09C(game, temporary);
 
-    const u32 table = word(game, source);
+    const Ptr<Object_089F9234_table> table = source->f0;
     put(game, frame.at(0x18u), empty_header + 0xCu);
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
     put(game, record, 0x08CCFCB0u);
     put(game, frame.at(0x20u), temporary);
-    call_pointer(game, word(game, table + 8u), {source, record, table});
+    call_pointer(game, table->f8, {source, record, table});
 
     const u32 text = word(game, frame.at(0x18u));
     const u32 header = text - 0xCu;

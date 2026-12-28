@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AC79B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0890.hpp"
+#include "gt/types/08AC.hpp"
+#include "gt/types/08AD.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AF.hpp"
@@ -26,19 +29,19 @@ using namespace st_08AC79B0;
 
 // a0 = holder of an object pointer, a1 = buffer, a3 passed through: with a null object returns 0x80001002,
 // otherwise tail-calls 0x08ACA378(object, [holder+4], buffer, a3).
-GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, u32 holder, u32 a1)) {
-    const u32 object = word(game, holder);
+GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, Ptr<Object_08ACA438> holder, Ptr<Object_08ACA378_2> a1)) {
+    const Ptr<Object_08ACA378> object = holder->f0;
     if (object == 0u) {
         return 0x80001002u;
     }
-    const u32 extra = word(game, holder + 4u);
+    const u32 extra = holder->f4;
       // v0 still holds the object pointer
     return func_08ACA378(game, object, extra, a1);
 }
 
 // Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through
 // 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
-GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, Ptr<Object_08ACB910> self)) {
     Frame frame(game, 0x60u);
     if (func_08B319A4(game) == 0u) {
         const u32 locked = func_08B327AC(game, 0x08D69170u, 1u);
@@ -53,15 +56,15 @@ GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, u32 self)) {
 
 // a0 = self, a1 = 8 name pointers: sizes every named resource, loads them (through a temporary area when memory allows)
 // and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call 0x08B34B24(self + 4).
-GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, u32 self, u32 names)) {
+GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> self, u32 names)) {
     u32 lock;
     {
         Frame frame(game, 0x140u);
         const u32 pointers = frame.at(0x0u);
         const u32 sizes = frame.at(0x20u);
-        const u32 vtable = word(game, self);
+        const Ptr<Object_08AD0C9C_vtable> vtable = self->f0;
         put(game, frame.at(0x100u), self + 4u);
-        call_pointer(game, word(game, vtable + 0x6Cu), {self, names});
+        call_pointer(game, vtable->f6C, {self, names});
         func_08B34888(game, word(game, frame.at(0x100u)));
         for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
             put(game, pointers + offset, 0u);
@@ -70,9 +73,9 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, u32 self, u32 names))
 
         u32 total = 0u;
         for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-            const u32 name = word(game, names + offset);
+            const Ptr<s8> name = word(game, names + offset);
             if (name == 0u) break;
-            if (s8_at(game, name) == 0) continue;
+            if (*name == 0) continue;
             func_08B0EC60(game, frame.at(0x80u), name);
             for (u32 field = 0u; field != 0x3Cu; field += 4u)
                 put(game, frame.at(0x40u) + field, word(game, frame.at(0x80u) + field));
@@ -91,9 +94,9 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, u32 self, u32 names))
                 if (spare != 0u) reserve = static_cast<u32>(gt_libc_malloc(game, spare));
             }
             for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-                const u32 name = word(game, names + offset);
+                const Ptr<s8> name = word(game, names + offset);
                 if (name == 0u) break;
-                if (s8_at(game, name) == 0) continue;
+                if (*name == 0) continue;
                 const u32 size = word(game, sizes + offset);
                 if (size != 0u) {
                     const u32 pointer = func_08B15490(game, size, 1u);
@@ -106,12 +109,12 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, u32 self, u32 names))
 
         u32 object = self;
         for (u32 offset = 0u; offset != 0x20u; offset += 4u, object += 4u) {
-            const u32 name = word(game, names + offset);
+            const Ptr<s8> name = word(game, names + offset);
             put(game, object + 0x74u, 0u);
             if (name == 0u) {
                 break;
             }
-            if (s8_at(game, name) == 0) {
+            if (*name == 0) {
                 continue;
             }
             const u32 size = word(game, sizes + offset);
@@ -121,9 +124,9 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, u32 self, u32 names))
             func_08B10170(game, frame.at(0xC0u), name, word(game, pointers + offset), size, 1u);
             for (u32 field = 0u; field != 0x3Cu; field += 4u)
                 put(game, frame.at(0x40u) + field, word(game, frame.at(0xC0u) + field));
-            const u32 created = word(game, frame.at(0x60u));
+            const Ptr<Object_0890153C> created = word(game, frame.at(0x60u));
             put(game, object + 0x74u, created);
-            if (func_08AF6CE8(game, created) == 0u) continue;
+            if (func_08AF6CE8(game, pointer_cast<Object_08AF6CE8>(created)) == 0u) continue;
             func_08AF771C(game, created, 0u);
             func_08AF7B0C(game, created, 0xFFFFFFFFu);
         }
@@ -136,10 +139,10 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, u32 self, u32 names))
 // answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
 GT_FUNCTION(0x08AD9E74u, func_08AD9E74, Word, (Game &game, u32 index, u32 complain)) {
     Frame frame(game, 0x10u);
-    const u32 table = 0x08D405FCu;
-    if (signed_of(index) >= 0 && signed_of(word(game, table + 0x28u) - 1u) >= signed_of(index)) {
-        const u32 entry = word(game, table + 0x24u) + index * 0x58u;
-        if ((word(game, entry + 0xCu) & 0x1u) != 0u) {
+    const Ptr<Object_08AD9E74_table> table = 0x08D405FCu;
+    if (signed_of(index) >= 0 && signed_of(table->f28 - 1u) >= signed_of(index)) {
+        const Ptr<Object_08AD9E74_result> entry = table->f24 + index * 0x58u;
+        if ((entry->fC & 0x1u) != 0u) {
             return entry;
         }
     }

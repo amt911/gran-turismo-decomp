@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0880.hpp"
+#include "gt/types/0881.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0889.hpp"
@@ -349,23 +351,23 @@ void reset_state(Game &game, u32 stack, u32 self, u32 root) {
 
 // The screen's setup: self = screen object, mode (5 and up loads four limits), data = descriptor. Clears two pointer tables, looks
 // every widget up by name, fills two vectors from the descriptor's lists, sets its title and resets the state.
-GT_FUNCTION(0x08813284u, func_08813284, Void, (Game &game, u32 self, u32 mode, u32 data)) {
+GT_FUNCTION(0x08813284u, func_08813284, Void, (Game &game, Ptr<Object_0880DE48> self, u32 mode, Ptr<Object_08813284_2> data)) {
     Frame frame(game, 0x230u);
     const u32 stack = frame.at(0u);
-    for (u32 n = 0u; n != 0x57u; ++n) put(game, self + 0x24u + 4u * n, 0u);
-    for (u32 n = 0u; n != 0x24u; ++n) put(game, self + 0x180u + 4u * n, 0u);
-    const u32 record = func_08893730(game, word(game, self + 4u), 0u);
-    func_08969244(game, stack + 0x188u, data);
-    const u32 root = word(game, stack + 0x188u);
+    for (u32 n = 0u; n != 0x57u; ++n) self->f24[n] = 0u;
+    for (u32 n = 0u; n != 0x24u; ++n) self->f180[n] = 0u;
+    const Ptr<Object_08893730_result> record = func_08893730(game, self->f4, 0u);
+    func_08969244(game, stack + 0x188u, address_of(data->f0));
+    const Ptr<Object_08813284_root> root = word(game, stack + 0x188u);
     gt_core_holder_destroy(game, stack + 0x188u);
-    put(game, self + 0x17Cu, root);
+    self->f24[86u] = root;
 
     build_widgets(game, stack, self, root, record);
 
     for (u32 n = 0u; n != 4u; ++n) {
-        const u32 widget = word(game, self + 0xB0u + 4u * n);
-        const u32 child = find(game, stack, widget, 0x08C98C00u, 0x34u);
-        func_08A0F114(game, word(game, child + 0x90u));
+        const Ptr<Object_08813284_root> widget = self->f24[n + 35u];
+        const Ptr<Object_08813284_child> child = find(game, stack, widget, 0x08C98C00u, 0x34u);
+        func_08A0F114(game, child->f90);
     }
     find_into(game, stack, root, 0x08C98C08u, 0x30u, self + 0x160u);
 

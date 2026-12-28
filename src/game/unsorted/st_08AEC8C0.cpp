@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AEC8C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -54,23 +55,23 @@ GT_FUNCTION(0x08AEE490u, func_08AEE490, Void, (Game &game)) {
         func_08AD85C8(game, word(game, kBlock + 0x500u));
         put(game, kBlock + 0x500u, 0u);
     }
-    const u32 cleared = kBlock + 0x514u;
-    put(game, cleared, 0u);
-    put(game, cleared + 4u, 0u);
-    put(game, cleared + 8u, 0u);
-    put(game, cleared + 0xCu, 0u);
-    put(game, cleared + 0x10u, 0u);
-    put(game, cleared + 0x14u, 0u);
-    put(game, cleared + 0x18u, 0u);
-    put(game, cleared + 0x1Cu, 0u);
+    const Ptr<Object_08AEE490_cleared> cleared = kBlock + 0x514u;
+    cleared->f0 = 0u;
+    cleared->f4 = 0u;
+    cleared->f8 = 0u;
+    cleared->fC = 0u;
+    cleared->f10 = 0u;
+    cleared->f14 = 0u;
+    cleared->f18 = 0u;
+    cleared->f1C = 0u;
 }
 
 // Polls the word at a0 up to ten times, calling 0x08C7A988(100000) between polls; returns the word when it turns non-zero,
 // else the last wait's answer.
-GT_FUNCTION(0x08AEE6E0u, func_08AEE6E0, Void, (Game &game, u32 pointer)) {
+GT_FUNCTION(0x08AEE6E0u, func_08AEE6E0, Void, (Game &game, Ptr<Object_08AEE6E0> pointer)) {
     Frame frame(game, 0x10u);
     for (u32 tries = 0u;;) {
-        const u32 value = word(game, pointer);
+        const u32 value = pointer->f0;
         ++tries;
         if (value != 0u) {
             return;

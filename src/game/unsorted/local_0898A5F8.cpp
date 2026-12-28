@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089C.hpp"
@@ -37,7 +38,8 @@ u32 atomic_decrement(Game &game, u32 address) {
 //     the calls through the vtable offsets 8 and 0xC are plain calls here, the last one followed by the store), and this[0x2C] = n is stored at every exit after the increment.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS; coverage of the seven members together, addresses of func_08BC0DFC): with other == 0 the old object's strong counter was never 1 (0x08BC0E3C always branched to 0x08BC0F3C), so the virtual call (0x08BC0E40-0x08BC0E4C), the weak step (0x08BC0E54-0x08BC0E6C) and the tail call (0x08BC0E70-0x08BC0E90) never ran; with other != 0 the case n == this[0x2C] (0x08BC0EA4) never held, n was never null (0x08BC0EAC) and the old object was always null (0x08BC0ED0 always branched to 0x08BC0F34), so the release of an old object (0x08BC0ED8-0x08BC0F30) is read from the asm only.
 void assign_counted_void(Game &game, u32 self, u32 other) {
-    u32 tail_target = 0u, tail_object = 0u;
+    u32 tail_target = 0u;
+    u32 tail_object = 0u;
     {
         Frame frame(game, 0x10u);
         if (other == 0u) {
@@ -46,14 +48,16 @@ void assign_counted_void(Game &game, u32 self, u32 other) {
             put(game, self + 0x2Cu, 0u);
             if (old == 0u) return;
             if (atomic_decrement(game, old + 4u) != 1u) return;
-            const u32 vtable = word(game, old), function = word(game, vtable + 8u);
+            const u32 vtable = word(game, old);
+            const u32 function = word(game, vtable + 8u);
             call_address(game, function, {old});
             if (atomic_decrement(game, old + 8u) != 1u) return;
             const u32 weak_vtable = word(game, old);
             tail_target = word(game, weak_vtable + 0xCu);
             tail_object = old;
         } else {
-            const u32 first = word(game, other), current = word(game, self + 0x2Cu);
+            const u32 first = word(game, other);
+            const u32 current = word(game, self + 0x2Cu);
             put(game, self + 0x28u, first);
             const u32 incoming = word(game, other + 4u);
             if (incoming == current) return;
@@ -68,13 +72,15 @@ void assign_counted_void(Game &game, u32 self, u32 other) {
                     put(game, self + 0x2Cu, incoming);  // the delay slot of the `bnel`: it runs when the branch is taken
                     return;
                 }
-                const u32 vtable = word(game, old), function = word(game, vtable + 8u);
+                const u32 vtable = word(game, old);
+                const u32 function = word(game, vtable + 8u);
                 call_address(game, function, {old});
                 if (atomic_decrement(game, old + 8u) != 1u) {
                     put(game, self + 0x2Cu, incoming);
                     return;
                 }
-                const u32 weak_vtable = word(game, old), weak_function = word(game, weak_vtable + 0xCu);
+                const u32 weak_vtable = word(game, old);
+                const u32 weak_function = word(game, weak_vtable + 0xCu);
                 call_address(game, weak_function, {old});
             }
             put(game, self + 0x2Cu, incoming);
@@ -104,7 +110,8 @@ u64 string_tree_insert(Game &game, u32 self, u32 key, u32 insert) {
         const u32 text = word(game, key);
         for (;;) {
             const u32 length = word(game, text - 0xCu);
-            const u32 node_text = word(game, node + 0x10u), node_length = word(game, node_text - 0xCu);
+            const u32 node_text = word(game, node + 0x10u);
+            const u32 node_length = word(game, node_text - 0xCu);
             const u32 shortest = std::min(length, node_length);
             u32 difference = length - node_length;
             const u32 compared = gt_libc_memcmp(game, text, node_text, shortest);
@@ -134,8 +141,10 @@ u64 string_tree_insert(Game &game, u32 self, u32 key, u32 insert) {
         node = last;
     }
     if (!inserted) {
-        const u32 node_text = word(game, node + 0x10u), text = word(game, key);
-        const u32 node_length = word(game, node_text - 0xCu), length = word(game, text - 0xCu);
+        const u32 node_text = word(game, node + 0x10u);
+        const u32 text = word(game, key);
+        const u32 node_length = word(game, node_text - 0xCu);
+        const u32 length = word(game, text - 0xCu);
         const u32 shortest = std::min(length, node_length);
         u32 difference = node_length - length;
         const u32 compared = gt_libc_memcmp(game, node_text, text, shortest);
@@ -163,7 +172,8 @@ u64 string_tree_insert(Game &game, u32 self, u32 key, u32 insert) {
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS; coverage of both members together, addresses of func_0898A5F8): this[0x1E0] was never null (the assertion call at 0x0898A668), func_08B60804 never answered a non-positive value (func_08B8542C at 0x0898A6BC never ran) and the byte this[0x1E9] was always 0, so the float part (func_0896A35C, the two comparisons, divisions and products, 0x0898A700-0x0898A764) is read from the asm only.
 u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
     Frame frame(game, 0x30u);
-    constexpr u32 handle_slot = 0x08CF68E8u, empty_body = 0x08D74FD0u;
+    constexpr u32 handle_slot = 0x08CF68E8u;
+    constexpr u32 empty_body = 0x08D74FD0u;
     const u32 region = self + 0xF0u;
     const u32 pending = u8_at(game, region + 0xC4u);
     if (pending != 0u) {
@@ -180,7 +190,8 @@ u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
         }
         func_089CC040(game, holder, source);
         func_08B855E0(game, self + 0x1F4u, holder);
-        const u32 text = word(game, holder), body = text - 0xCu;
+        const u32 text = word(game, holder);
+        const u32 body = text - 0xCu;
         if (body != empty_body) {
             const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
             if (!(signed_of(count) > 0)) {
@@ -218,43 +229,43 @@ u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
 
 } // namespace
 
-GT_FUNCTION(0x0898A5F8u, func_0898A5F8, Word, (Game &game, u32 self, u32 argument)) {
+GT_FUNCTION(0x0898A5F8u, func_0898A5F8, Word, (Game &game, Ptr<Object_08969B48> self, u32 argument)) {
     return refresh_then(game, self, argument, 0x089660A0u);
 }
 
-GT_FUNCTION(0x0898A7A8u, func_0898A7A8, Word, (Game &game, u32 self, u32 argument)) {
+GT_FUNCTION(0x0898A7A8u, func_0898A7A8, Word, (Game &game, Ptr<Object_08969B48> self, u32 argument)) {
     return refresh_then(game, self, argument, 0x089699D8u);
 }
 
-GT_FUNCTION(0x08BD0B30u, func_08BD0B30, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BD0B30u, func_08BD0B30, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 
-GT_FUNCTION(0x08BD3C90u, func_08BD3C90, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BD3C90u, func_08BD3C90, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 
-GT_FUNCTION(0x08BD80D4u, func_08BD80D4, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BD80D4u, func_08BD80D4, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 
-GT_FUNCTION(0x08BD8228u, func_08BD8228, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BD8228u, func_08BD8228, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 
-GT_FUNCTION(0x08BE157Cu, func_08BE157C, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BE157Cu, func_08BE157C, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 
-GT_FUNCTION(0x08BE17C8u, func_08BE17C8, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08BE17C8u, func_08BE17C8, Void, (Game &game, Ptr<Object_08BD0B30> self, u32 other)) {
     assign_counted_void(game, self, other);
 }
 
-GT_FUNCTION(0x08C011A0u, func_08C011A0, DoubleWord, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x08C011A0u, func_08C011A0, DoubleWord, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return string_tree_insert(game, self, key, 0x08C01094u);
 }
 
-GT_FUNCTION(0x08C0DEF8u, func_08C0DEF8, DoubleWord, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x08C0DEF8u, func_08C0DEF8, DoubleWord, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return string_tree_insert(game, self, key, 0x08C0DDF8u);
 }
 

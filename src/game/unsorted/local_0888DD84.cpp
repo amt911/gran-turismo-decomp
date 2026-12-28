@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/0888.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
@@ -26,10 +31,10 @@ void copy_record(Game &game, u32 destination, u32 source) {
 } // namespace
 
 // Builds the per-id race state, event records and list descriptors for a course; arguments are the owner, course, id list and count.
-GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course, u32 ids, u32 count_argument)) {
+GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08861CB0_1> course, Ptr<u16> ids, u32 count_argument)) {
     Frame frame(game, 0x2E0u);
     const s32 count = static_cast<s32>(count_argument);
-    const u32 scene = word(game, word(game, self + 4u) + 0x618u);
+    const Ptr<Object_088D1858_2> scene = pointer_cast<Object_088D1858_2>(self->f4->f5E8.f28.f8);
     put(game, frame.at(0x290u), scene);
     put(game, frame.at(0x294u), ids);
     const u32 record_copy = frame.at(0xB8u);
@@ -37,15 +42,15 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course,
     const auto copy_word = [&](u32 record_offset) { return word(game, record_copy + record_offset); };
     if (count <= 0) return scene;
 
-    const auto world = [&] { return word(game, self + 4u); };
-    const auto manager = [&] { return word(game, self + 8u); };
+    const auto world = [&] { return u32(self->f4); };
+    const auto manager = [&] { return u32(self->f8); };
 
-    u32 cursor = ids;
-    for (s32 done = 0; done != count; ++done, cursor += 2u) {
-        const u32 id = u16_at(game, cursor);
-        const u32 record = func_088DA788(game, world(), id);
+    Ptr<u16> cursor = ids;
+    for (s32 done = 0; done != count; ++done, ++cursor) {
+        const u32 id = *cursor;
+        const Ptr<u8> record = func_088DA788(game, world(), id);
         copy_record(game, record_copy, record);
-        u32 element = 0u;   // s2
+        Ptr<Object_0888A878> element = 0u;   // s2
 
         const bool early = func_088DD0E4(game, world(), id) != 0u ||
                            func_088DC858(game, world(), id) != 0u;
@@ -55,36 +60,35 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course,
             put(game, frame.at(0u), id);
             const u32 lookup = func_088D2774(game, word(game, frame.at(0x290u)), frame.at(0u));
             put(game, frame.at(0xF0u), lookup);   // the delay slot of the state test: always stored
-            if (word(game, self + 0x1Cu) == 1u)
+            if (self->f1C == 1u)
                 func_088D2808(game, word(game, frame.at(0x290u)), world(), frame.at(0u), copy_word(0x7Cu));
 
-            if (word(game, self + 0x34u) != 0u && static_cast<s32>(copy_word(0x14u)) >= 2) {
+            if (self->f34 != 0u && static_cast<s32>(copy_word(0x14u)) >= 2) {
                 const u32 driver = func_088DCD28(game, world(), id);
                 const float scale = call_virtual(game, driver, 0x1Cu, {driver}).f0;
-                const u32 base = word(game, self + 0x34u);
-                const u32 slot = base + id * 168u + 0xD78u;
-                element = base + id * 168u + 0x1018u;
-                put8(game, slot + 0x12u, 1u);
-                put8(game, slot + 0x11u, 1u);
-                put8(game, slot + 0x13u, 0u);
-                put16(game, slot + 0x14u, copy_word(0x10u));
-                put(game, slot + 0x24u, 0u);
-                put(game, slot + 0x20u, copy_word(0x78u));
+                const Ptr<Object_08861538_1> base = self->f34;
+                const Ptr<Object_0888A878> slot = address_of(base->fD78[id]);
+                element = address_of(base->fD78[id + 4u]);
+                slot->f12 = 1u;
+                slot->f11 = 1u;
+                slot->f13 = 0u;
+                slot->f14 = copy_word(0x10u);
+                slot->f24 = 0u;
+                slot->f20 = copy_word(0x78u);
                 const u32 position = copy_word(0x30u);
                 const u32 sample = func_088D09A8(game, record_copy, position);
                 const float scaled = psp_mul(scale, float_of(0x40666666u));
                 const u32 quantised = static_cast<u32>(static_cast<s32>(static_cast<s16>(truncated_word(scaled))));
-                const u32 entry_slot = slot + position * 4u;
-                const u32 flag = u8_at(game, element + 0x11u);
-                put(game, entry_slot + 0x28u, sample);
-                put(game, entry_slot + 0x68u, quantised);
+                const u32 flag = element->f11;
+                slot->f28[position] = sample;
+                slot->f68[position] = quantised;
                 bool write_back = true;   // the flag byte clear goes straight to the call
                 if (flag != 0u) {
-                    const u32 low = word(game, slot + 0x20u);
-                    const u32 high = word(game, slot + 0x24u);
-                    const u32 other_low = word(game, element + 0x20u);
-                    const u32 other_high = word(game, element + 0x24u);
-                    const u32 stored = u8_at(game, word(game, self + 0x34u) + 0x1C35u);
+                    const u32 low = slot->f20;
+                    const u32 high = slot->f24;
+                    const u32 other_low = element->f20;
+                    const u32 other_high = element->f24;
+                    const u32 stored = self->f34->f1C35;
                     if (low == other_low && high == other_high) {
                         write_back = false;
                     } else {
@@ -93,17 +97,17 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course,
                     }
                 }
                 if (write_back) func_0888A878(game, element, slot);
-                func_0888AF70(game, word(game, self + 0x34u), slot);
-                func_0888AD94(game, word(game, self + 0x34u), id, slot);
+                func_0888AF70(game, self->f34, slot);
+                func_0888AD94(game, self->f34, id, slot);
 
-                const u32 third = word(game, self + 0x34u) + id * 432u + 0x1560u;
-                const s32 value = static_cast<s16>(copy_word(0x14u) + u16_at(game, third + 2u) - 1u);
-                put16(game, third + 4u, static_cast<u32>(value));
+                const Ptr<Object_0888B88C_uses> third = address_of(self->f34->f1560[id]);
+                const s32 value = static_cast<s16>(copy_word(0x14u) + u32(third->f2) - 1u);
+                third->f4 = static_cast<u32>(value);
                 const s32 remainder = (value - 1) % 100;
-                put(game, third + 0x1Cu + static_cast<u32>(remainder) * 4u, word(game, slot + 0x20u));
+                third->f1C[remainder] = slot->f20;
 
-                const u32 target = func_088DA7F0(game, world(), id);
-                func_088D0580(game, target, copy_word(0x30u), scale);
+                const Ptr<Object_088D0590> target = func_088DA7F0(game, world(), id);
+                func_088D0580(game, pointer_cast<u32>(target), copy_word(0x30u), scale);
                 if (func_088D09E8(game, record_copy) != 0u) func_088D0590(game, target);
                 func_088D0674(game, target);
             }
@@ -122,10 +126,10 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course,
         u32 armed = 0u;
         if (enabled == 1u) {
             checked = func_088DB2C8(game, world(), id) != 0u;
-            const u32 current_scene = word(game, frame.at(0x290u));
-            armed = u8_at(game, current_scene);
+            const Ptr<u8> current_scene = word(game, frame.at(0x290u));
+            armed = *current_scene;
             if (checked && armed == 0u) {
-                put8(game, current_scene, enabled);
+                *current_scene = enabled;
                 return 0u;
             }
         } else {
@@ -143,8 +147,8 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course,
                     const u32 difference = first - func_088DF324(game, world(), id, 0u);
                     put(game, frame.at(0xCu), difference);
                     if (difference == 0u) {
-                        const u32 current_scene = word(game, frame.at(0x290u));
-                        if (id == word(game, current_scene + 0x22Cu) && static_cast<s32>(word(game, current_scene + 0x300u)) >= 0) {
+                        const Ptr<Object_0888DD84_current_scene_v2> current_scene = word(game, frame.at(0x290u));
+                        if (id == current_scene->f22C && static_cast<s32>(current_scene->f300) >= 0) {
                             const u32 again = func_088DF160(game, world(), id);
                             put(game, frame.at(0xCu), again - word(game, word(game, frame.at(0x290u)) + 0x2FCu));
                         }
@@ -163,7 +167,7 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course,
                 }
             }
         }
-        if (word(game, self + 0x1Cu) == 2u) continue;
+        if (self->f1C == 2u) continue;
         if (func_08917898(game, manager()) == 1u) continue;
         for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(func_08917840(game, manager())); ++index) {
             if (func_08918438(game, manager(), id, static_cast<s32>(index)) != 0u)
@@ -177,17 +181,17 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, u32 self, u32 course,
     cursor = word(game, frame.at(0x294u));
     u32 last = 0u;
     for (s32 done = 0; done != count; ++done) {
-        const u32 id = u16_at(game, cursor);
+        const u32 id = *cursor;
         put(game, frame.at(0x20u), 0xCu);
         put(game, frame.at(0x28u), id);
-        const u32 first = func_088DA788(game, world(), id);
-        put(game, frame.at(0x2Cu), word(game, first + 0x74u));
-        const u32 second = func_088DA788(game, world(), id);
-        put(game, frame.at(0x30u), word(game, second + 0x14u));
-        cursor += 2u;
-        const u32 third = func_088DA788(game, world(), id);
-        put8(game, frame.at(0x34u), u8_at(game, third + 0x199u) != 0u ? 1u : 0u);
-        last = func_088936A4(game, word(game, self + 0x18u), frame.at(0x20u));
+        const Ptr<Object_0888DD84_first_v2> first = func_088DA788(game, world(), id);
+        put(game, frame.at(0x2Cu), first->f74);
+        const Ptr<Object_0888DD84_second> second = func_088DA788(game, world(), id);
+        put(game, frame.at(0x30u), second->f14);
+        ++cursor;
+        const Ptr<Object_0888DD84_third> third = func_088DA788(game, world(), id);
+        put8(game, frame.at(0x34u), third->f199 != 0u ? 1u : 0u);
+        last = func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0x20u));
     }
     return last;
 }

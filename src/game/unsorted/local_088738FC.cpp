@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0887.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B6.hpp"
@@ -42,28 +43,28 @@ u32 current_entry_024(Game &game, u32 table) {
 
 // If the object or its current entry at +0x14 is busy, calls 0x08AF7CB8. Otherwise passes to 0x08AF7C8C up to four square
 // slices of the buffer (the object's, or the one of the entry at +0xC), or four empty ones when there is nothing to show.
-GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> self)) {
     Frame frame(game, 0x30u);
-    u32 busy = word(game, self + 8u);
+    u32 busy = self->f8;
     if (busy == 0u) {
-        const u32 entry = current_entry_024(game, word(game, self + 0x14u));
-        if (entry != 0u) busy = word(game, entry + 8u);
+        const Ptr<Object_088738FC_entry> entry = current_entry_024(game, self->f14);
+        if (entry != 0u) busy = entry->f8;
     }
     if (busy != 0u) return func_08AF7CB8(game, busy);
 
     u32 size = 0u;
-    const u32 sized = current_entry_024(game, word(game, self + 0xCu));
-    if (sized != 0u && u8_at(game, sized + 0x2Cu) != 0u) size = word(game, word(game, sized + 8u) + 0x10u);
+    const Ptr<Object_088738FC_sized> sized = current_entry_024(game, self->fC);
+    if (sized != 0u && sized->f2C != 0u) size = sized->f8->f10;
 
-    const u32 table = word(game, self + 0xCu);
+    const Ptr<Object_088738FC_table> table = self->fC;
     u32 extent = 0u;
-    const u32 entry = current_entry_024(game, table);
-    if (entry != 0u && u8_at(game, entry + 0x2Cu) != 0u) extent = word(game, word(game, entry + 8u) + 0xCu);
+    const Ptr<Object_088738FC_entry_v2> entry = current_entry_024(game, table);
+    if (entry != 0u && entry->f2C != 0u) extent = entry->f8->fC;
 
-    u32 buffer = word(game, self + 4u);
+    u32 buffer = self->f4;
     if (buffer == 0u) {
-        const u32 source = current_entry_024(game, table);
-        if (source != 0u && u8_at(game, source + 0x2Cu) != 0u) buffer = word(game, source + 0x10u);
+        const Ptr<Object_088738FC_source> source = current_entry_024(game, table);
+        if (source != 0u && source->f2C != 0u) buffer = source->f10;
     }
 
     if (buffer != 0u && signed_of(size) > 0 && signed_of(extent) > 0) {

@@ -1,5 +1,8 @@
 // Functions that share the helpers of this file.
-#include "gt/types/car_physics.hpp"
+#include "gt/types/0886.hpp"
+#include "gt/types/08AA.hpp"
+#include "gt/types/08AB.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/functions/08A5.hpp"
@@ -29,11 +32,11 @@ u32 first_result(Game &game, auto first, u32 left, u32 right) {
 
 // Stores at self+0xA8 (64 bits) the value of func_088D9C70(self) plus `rate` * 1000 and `extra` * 1000 in the high word, as the original
 // mixes them. A negative `extra` takes both rate and extra from self+0xA0 / +0xA4.
-GT_FUNCTION(0x088DA0CCu, func_088DA0CC, Void, (Game &game, u32 self, u32, u32 rate, u32 extra)) {
+GT_FUNCTION(0x088DA0CCu, func_088DA0CC, Void, (Game &game, Ptr<Object_08865F04_2> self, u32, u32 rate, u32 extra)) {
     Frame frame(game, 0x10u);
     if (static_cast<s32>(extra) < 0) {
-        rate = word(game, self + 0xA0u);
-        extra = word(game, self + 0xA4u);
+        rate = self->fA0;
+        extra = self->fA4;
     }
     const u64 base = func_088D9C70(game, self);
     const u32 base_low = static_cast<u32>(base);
@@ -42,31 +45,31 @@ GT_FUNCTION(0x088DA0CCu, func_088DA0CC, Void, (Game &game, u32 self, u32, u32 ra
     const u32 low = base_low + static_cast<u32>(product);
     const u32 carry = low < base_low ? 1u : 0u;
     const u32 upper = static_cast<u32>(product >> 32) + extra * 1000u;
-    put(game, self + 0xA8u, low);
-    put(game, self + 0xACu, base_high + upper + carry);
+    self->fA8 = low;
+    self->fAC = base_high + upper + carry;
 }
 
 // Passes the result of func_088DF13C(first, second) on to func_088D176C with `dest`.
-GT_FUNCTION(0x088DF1F4u, func_088DF1F4, Word, (Game &game, u32 first, u32 second, u32 dest)) {
-    const u32 source = first_result(game, func_088DF13C, first, second);
+GT_FUNCTION(0x088DF1F4u, func_088DF1F4, Word, (Game &game, u32 first, u32 second, Ptr<Object_088A220C_2> dest)) {
+    const Ptr<Object_088D176C> source = first_result(game, with_words<func_088DF13C>, first, second);
     return func_088D176C(game, source, dest);
 }
 
 // Passes the result of func_0894CF78(first, second) on to func_0894F1C8 with `source` and 1.
 GT_FUNCTION(0x0894D9A0u, func_0894D9A0, Void, (Game &game, Ptr<World> first, u32 second, Ptr<u8> source)) {
-    const Ptr<Object_0894F1C8> record = first_result(game, func_0894CF78, first, second);
+    const Ptr<Object_08945630> record = first_result(game, with_words<func_0894CF78>, first, second);
     func_0894F1C8(game, record, source, 1u);
 }
 
 // Destroys `object`: sets its vtable 0x08CD5618, destroys and releases the range at +0x3C, clears the tree at +0x24 and runs the base.
-GT_FUNCTION(0x08AAEAACu, func_08AAEAAC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AAEAACu, func_08AAEAAC, Word, (Game &game, Ptr<Object_08AAE288> object)) {
     Frame frame(game, 0x20u);
-    put(game, object, 0x08CD5618u);
-    func_08C2ADCC(game, word(game, object + 0x3Cu), word(game, object + 0x40u), frame.at(0u));
-    const u32 begin = word(game, object + 0x3Cu);
+    object->f0 = 0x08CD5618u;
+    func_08C2ADCC(game, object->f3C.f0, object->f3C.f4, frame.at(0u));
+    const u32 begin = object->f3C.f0;
     if (begin != 0u) func_08A5BC54(game, begin);
-    func_08C2AE10(game, object + 0x24u, word(game, object + 0x2Cu));
-    return func_08AAE904(game, object);
+    func_08C2AE10(game, address_of(object->f24), object->f24.f8);
+    return func_08AAE904(game, pointer_cast<Object_08AAE250>(object));
 }
 
 // calloc(count, size) retried until it succeeds; after the first failure func_08B2B490(1) is called once, and undone with -1.
@@ -87,10 +90,10 @@ GT_FUNCTION(0x08B2B55Cu, func_08B2B55C, Word, (Game &game, u32 count, u32 size))
 
 // For each pointer in [first, last): unless pointer-0xC is 0x08D75298, adds -1 through func_08B60804(pointer-4) and, when the answer
 // is not positive, calls func_08B93554(pointer-0xC).
-GT_FUNCTION(0x08B9688Cu, func_08B9688C, Void, (Game &game, u32 first, u32 last)) {
+GT_FUNCTION(0x08B9688Cu, func_08B9688C, Void, (Game &game, Ptr<u32> first, Ptr<Object_088B0AA0> last)) {
     Frame frame(game, 0x30u);
-    for (u32 entry = first; entry != last; entry += 4u) {
-        const u32 text = word(game, entry);
+    for (Ptr<u32> entry = first; entry != last; ++entry) {
+        const u32 text = *entry;
         const u32 object = text - 0xCu;
         if (object == 0x08D75298u) continue;
         if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, object);
@@ -99,12 +102,12 @@ GT_FUNCTION(0x08B9688Cu, func_08B9688C, Void, (Game &game, u32 first, u32 last))
 
 // Asks the virtual at +0x108 of `self` to fill two bytes of the frame. When it answers 2, they are packed into a sign-extended 16-bit
 // value (byte order swapped when self+0x24 is non-zero); otherwise 0. The high word is what the original leaves in v1.
-GT_FUNCTION(0x08C39B30u, func_08C39B30, DoubleWord, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C39B30u, func_08C39B30, DoubleWord, (Game &game, Ptr<Object_08AB5F38> self)) {
     Frame frame(game, 0x20u);
     const u32 scratch = frame.at(0u);
     const u32 answer = call_virtual(game, self, 0x108u, {self, scratch, 2u}).v0;
     if (answer != 2u) return pair(0u, 2u);
-    const u32 reversed = word(game, self + 0x24u);
+    const u32 reversed = self->f24;
     u32 packed = 0u;
     for (u32 index = 0u; index < 2u; ++index) {
         const u32 byte = u8_at(game, scratch + index);

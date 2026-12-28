@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
+#include "gt/types/08AF.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AF.hpp"
@@ -59,20 +62,20 @@ void release_record(Game &game, u32 record) {
 
 } // namespace
 
-GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, Ptr<Object_08ACEFD4> self)) {
     constexpr u32 kVtable = 0x08CD6B38u;
     constexpr u32 kElementSize = 0xD4u;
     constexpr u32 kRecordSize = 0x18u;
     Frame frame(game, 0x20u);
     (void)frame;
 
-    put(game, self, kVtable);
+    self->f0 = kVtable;
     func_08B1BFAC(game, self + 0x5F8u);
     func_08B1BFAC(game, self + 0x528u);
     func_08AFB0F8(game, self + 0x44Cu);
 
-    const u32 first_array = self + 0x2A4u;
-    const u32 first_end = self + 0x44Cu;
+    const Ptr<Object_08AFA5C0> first_array = self + 0x2A4u;
+    const Ptr<Object_08AFA5C0> first_end = self + 0x44Cu;
     if (first_array != 0u && first_array != first_end) {
         u32 element = first_end;
         do {
@@ -80,8 +83,8 @@ GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, u32 self)) {
             call_pointer(game, word(game, word(game, element)), {element});
         } while (element != first_array);
     }
-    const u32 second_array = self + 0xFCu;
-    const u32 second_end = second_array + 0x1A8u;
+    const Ptr<Object_08AF4E9C> second_array = self + 0xFCu;
+    const Ptr<Object_08AFA5C0> second_end = address_of(second_array->f0[2u]);
     if (second_array != 0u && second_end != second_array) {
         u32 element = second_end;
         do {
@@ -90,7 +93,7 @@ GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, u32 self)) {
         } while (element != second_array);
     }
 
-    const u32 lock = self + 0xB8u;
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->fB8);
     const u32 records_end = self + 0x88u;
     func_08B28DC4(game, lock);
     if (records_end != 0u && records_end != lock) {
@@ -102,7 +105,7 @@ GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, u32 self)) {
             record -= kRecordSize;
         } while (cursor != records_end);
     }
-    func_08ABCF2C(game, self);
+    func_08ABCF2C(game, pointer_cast<Object_08ABCEB4>(self));
     func_08B64654(game, self);
 }
 

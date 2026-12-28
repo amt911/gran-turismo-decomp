@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
@@ -48,11 +49,11 @@ u32 make_listener(Game &game, u32 a0, u32 a1, u32 factory, u32 vtable) {
 
 } // namespace
 
-GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 a0, Ptr<u8> a1)) {
     return compare_with_virtual(game, a0, a1, 0u);
 }
 
-GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, Ptr<Object_08854CAC> a0, Ptr<u8> a1)) {
     return compare_with_virtual(game, a0, a1, 1u);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0887.hpp"
@@ -546,11 +547,11 @@ void copy_block(Game &game, u32 a1, u32 count, u32 holder) {
 } // namespace
 
 // func_0880A330 with other constants:
-GT_FUNCTION(0x0880A24Cu, func_0880A24C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0880A24Cu, func_0880A24C, Word, (Game &game, Ptr<Object_08809BB0> self)) {
     return construct_with_member(game, self);
 }
 
-GT_FUNCTION(0x0880A330u, func_0880A330, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0880A330u, func_0880A330, Void, (Game &game, Ptr<Object_08809BB0> self)) {
     construct_with_member_void(game, self);
 }
 
@@ -558,28 +559,28 @@ GT_FUNCTION(0x08843978u, MRaceBuildParameter_deepCopy, Void, (Game &game, u32, u
     copy_block(game, a1, count, holder);
 }
 
-GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, u32 self, u32 a1, u32 text)) {
+GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, Ptr<Object_08872150> self, u32 a1, u32 text)) {
     set_flag_and_text(game, self, a1, text);
 }
 
-GT_FUNCTION(0x08891194u, func_08891194, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08891194u, func_08891194, Void, (Game &game, Ptr<Object_08891194> self)) {
     init_entry_record_void(game, self);
 }
 
 // func_08891194 with other constants:
-GT_FUNCTION(0x088912D4u, func_088912D4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088912D4u, func_088912D4, Word, (Game &game, Ptr<Object_088912D4> self)) {
     return init_entry_record(game, self);
 }
 
-GT_FUNCTION(0x088F4AB8u, func_088F4AB8, Void, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x088F4AB8u, func_088F4AB8, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> argument_value)) {
     fill_table_entries(game, self, argument_value);
 }
 
-GT_FUNCTION(0x08931D70u, func_08931D70, Word, (Game &game, u32 self, u32 a1, u32 first, u32 second)) {
+GT_FUNCTION(0x08931D70u, func_08931D70, Word, (Game &game, Ptr<Object_08838DA8> self, u32 a1, u32 first, u32 second)) {
     return update_pair(game, self, a1, first, second);
 }
 
-GT_FUNCTION(0x089CF9D4u, func_089CF9D4, Word, (Game &game, u32 self, u32 limit)) {
+GT_FUNCTION(0x089CF9D4u, func_089CF9D4, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 limit)) {
     return step_back_entries(game, self, limit);
 }
 
@@ -587,23 +588,23 @@ GT_FUNCTION(0x08A175B4u, func_08A175B4, Void, (Game &game)) {
     tear_down_static(game);
 }
 
-GT_FUNCTION(0x08ACAC58u, func_08ACAC58, Word, (Game &game, u32 context, u32 object)) {
+GT_FUNCTION(0x08ACAC58u, func_08ACAC58, Word, (Game &game, u32 context, Ptr<Object_08ACA460> object)) {
     return open_object(game, context, object);
 }
 
-GT_FUNCTION(0x08ADE0E4u, func_08ADE0E4, Word, (Game &game, u32 self, u32 flag)) {
+GT_FUNCTION(0x08ADE0E4u, func_08ADE0E4, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag)) {
     return destroy_node(game, self, flag);
 }
 
-GT_FUNCTION(0x08B4CA94u, func_08B4CA94, Void, (Game &game, u32 out, float f0_given, float f1_given, float f2_given)) {
+GT_FUNCTION(0x08B4CA94u, func_08B4CA94, Void, (Game &game, Ptr<Vector4> out, float f0_given, float f1_given, float f2_given)) {
     compose_angles(game, out, f0_given, f1_given, f2_given, true, true, false, false);
 }
 
-GT_FUNCTION(0x08B4CD24u, func_08B4CD24, Void, (Game &game, u32 out, float f0_given, float f1_given, float f2_given)) {
+GT_FUNCTION(0x08B4CD24u, func_08B4CD24, Void, (Game &game, Ptr<Vector4> out, float f0_given, float f1_given, float f2_given)) {
     compose_angles(game, out, f0_given, f1_given, f2_given, true, false, true, false);
 }
 
-GT_FUNCTION(0x08BB191Cu, func_08BB191C, Void, (Game &game, u32 array, u32 hole_start, u32 root, u32 value, u32 compare)) {
+GT_FUNCTION(0x08BB191Cu, func_08BB191C, Void, (Game &game, Ptr<Object_08BB191C> array, u32 hole_start, u32 root, u32 value, u32 compare)) {
     heap_sift_up(game, array, hole_start, root, value, compare);
 }
 

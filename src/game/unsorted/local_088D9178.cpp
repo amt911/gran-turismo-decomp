@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/088D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
@@ -52,7 +55,7 @@ void assign_block(Game &game, u32 slot, u32 value) {
 // +0x66C, +0x670 (plain store) and the shared pointer at +0x674. The temporary's two blocks are released, the list at
 // stack + 0x10 is given back to func_08B8FE44 / func_08B35254, the deadline pair is cleared and v0 = 1.
 // The path where the list head is the stack temporary itself (object + 0x65C == stack + 0x10) skips the collection.
-GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, u32 object, u32 argument1)) {
+GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 argument1)) {
     const u32 flag = argument1 & 0xFFu;
     Frame frame(game, 0x50u);
     u32 deadline_lo = word(game, object + 0x708u);
@@ -60,12 +63,12 @@ GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, u32 object, u32 argum
     bool wait = false;
     if ((deadline_lo | deadline_hi) == 0u) {
         for (u32 offset = 0u;;) {
-            const u32 cell = word(game, object + 0xC0u) + offset;
+            const Ptr<Object_088D9178_cell> cell = object->fC0 + offset;
             offset += 0x2F8u;
-            put8(game, cell + 0x10u, 0u);
+            cell->f10 = 0u;
             if (offset == 0xBE0u) break;
         }
-        const u64 deadline = func_088D9C24(game, object, argument1, word(game, object + 0x90u), word(game, object + 0x94u));
+        const u64 deadline = func_088D9C24(game, object, argument1, object->f90, object->f94);
         deadline_lo = static_cast<u32>(deadline);
         deadline_hi = static_cast<u32>(deadline >> 32);
         put(game, object + 0x708u, deadline_lo);
@@ -73,19 +76,19 @@ GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, u32 object, u32 argum
         if (flag == 0u) {
             return 0u;
         }
-        const u32 current_hi = word(game, object + 0x94u);
+        const u32 current_hi = object->f94;
         if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) {
             wait = true;
-        } else if (current_hi == deadline_hi && word(game, object + 0x90u) < deadline_lo) {
+        } else if (current_hi == deadline_hi && object->f90 < deadline_lo) {
             wait = true;
         }
     } else {
-        const u32 current_hi = word(game, object + 0x94u);
+        const u32 current_hi = object->f94;
         if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) {
             high_word_before(game, deadline_hi);
             return 0u;
         }
-        if (current_hi == deadline_hi && word(game, object + 0x90u) < deadline_lo) {
+        if (current_hi == deadline_hi && object->f90 < deadline_lo) {
             high_word_before(game, deadline_hi);
             return 0u;
         }
@@ -96,20 +99,20 @@ GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, u32 object, u32 argum
             if (ready != 0u) break;
             func_08B2E2B8(game, 0x2710u);
             deadline_hi = word(game, object + 0x70Cu);
-            const u32 current_hi = word(game, object + 0x94u);
+            const u32 current_hi = object->f94;
             deadline_lo = word(game, object + 0x708u);
-            const u32 current_lo = word(game, object + 0x90u);
+            const u32 current_lo = object->f90;
             if (static_cast<s32>(current_hi) < static_cast<s32>(deadline_hi)) continue;
             if (current_hi != deadline_hi) break;
             if (current_lo < deadline_lo) continue;
             break;
         }
     }
-    const u32 head = object + 0x65Cu;
+    const Ptr<Object_08B9A958> head = object + 0x65Cu;
     for (u32 offset = 0x10u; offset <= 0x28u; offset += 4u) put(game, frame.at(offset), 0u);
     u32 temporary_block = 0u;
     if (head != frame.at(0x10u)) {
-        const u32 first = word(game, object + 0x65Cu);
+        const Ptr<Object_088E884C_1> first = word(game, object + 0x65Cu);
         const u32 second = word(game, object + 0x660u);
         const u32 third = word(game, object + 0x664u);
         put(game, object + 0x65Cu, 0u);
@@ -121,7 +124,7 @@ GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, u32 object, u32 argum
         func_08B8FE44(game, first, second, frame.at(1u));
         const u32 previous = word(game, frame.at(4u));
         if (previous != 0u) (void)gt_libc_free(game, previous);
-        func_08B90024(game, head, frame.at(0x10u));
+        func_08B90024(game, pointer_cast<Object_088D8F8C_1>(head), frame.at(0x10u));
         put(game, object + 0x668u, word(game, frame.at(0x1Cu)));
         assign_block(game, object + 0x66Cu, word(game, frame.at(0x20u)));
         put(game, object + 0x668u + 8u, word(game, frame.at(0x24u)));

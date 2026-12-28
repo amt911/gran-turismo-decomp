@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
+#include "gt/types/08A8.hpp"
+#include "gt/types/08C1.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
@@ -16,57 +20,57 @@ namespace gt::game {
 using namespace structured;
 
 // Destructor: sets the vtable, destroys the member at +0x68, then the base.
-GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CD0698u);
+    self->f0 = 0x08CD0698u;
     func_08B28DC4(game, self + 0x68u);
     frame.close();
-    func_08ACFFC4(game, self);
+    func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
 }
 
 // Destructor: sets the vtable, destroys the holders at +0x1C and +0x18, then the base.
-GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<Object_08A8A1B0> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CD3438u);
+    self->f0 = 0x08CD3438u;
     gt_core_holder_destroy(game, self + 0x1Cu);
-    gt_core_holder_destroy(game, self + 0x18u);
+    gt_core_holder_destroy(game, address_of(self->f18));
     frame.close();
-    return func_08A5D354(game, self);
+    return func_08A5D354(game, pointer_cast<Object_08A5CFB8>(self));
 }
 
 // Destructor: sets the vtable, destroys the member at +4, then releases through func_08C4C3E0 with the part at +0x2C.
-GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, Ptr<Object_088A10B4> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CD79E0u);
-    func_08B28DCC(game, self + 0x4u);
+    self->f0 = 0x08CD79E0u;
+    func_08B28DCC(game, address_of(self->f4));
     frame.close();
     func_08C4C3E0(game, self + 0x2Cu, self);
 }
 
 // Destructor: sets the vtable, destroys the members, then the base.
-GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, Ptr<Object_08B240C0> self)) {
     Frame frame(game, 0x10u);
-    put(game, self, 0x08CD9600u);
+    self->f0 = 0x08CD9600u;
     func_08B28BE0(game);
     func_08B28BE0(game);
     func_08B28DC4(game, self + 0x1Cu);
     frame.close();
-    return func_08B24A0C(game, self);
+    return func_08B24A0C(game, address_of(self->f0));
 }
 
 // Copies the 0x60-byte elements [first, last) to `destination`, with vtable 0x08CCFF88 and the two sub-blocks copied through func_0896418C.
-GT_FUNCTION(0x08C10EE8u, func_08C10EE8, Void, (Game &game, u32 first, u32 last, u32 destination)) {
+GT_FUNCTION(0x08C10EE8u, func_08C10EE8, Void, (Game &game, Ptr<Object_08C10EE8> first, Ptr<Object_089F7908> last, Ptr<Object_08C10EE8_2> destination)) {
     Frame frame(game, 0x30u);
-    for (u32 element = first; element != last; element += 0x60u, destination += 0x60u) {
+    for (u32 element = first; element != last; element += 0x60u, ++destination) {
         if (destination == 0u) continue;
         u32 fields[7];
         for (u32 i = 0u; i < 7u; ++i) fields[i] = word(game, element + 4u + 4u * i);
-        for (u32 i = 0u; i < 7u; ++i) put(game, destination + 4u + 4u * i, fields[i]);
-        put(game, destination, 0x08CCFF88u);
+        for (u32 i = 0u; i < 7u; ++i) destination->f0[0u].f4[i] = fields[i];
+        destination->f0[0u].f0 = 0x08CCFF88u;
         func_0896418C(game, destination + 0x20u, element + 0x20u);
-        put(game, destination + 0x30u, word(game, element + 0x30u));
+        destination->f0[0u].f30 = word(game, element + 0x30u);
         func_0896418C(game, destination + 0x40u, element + 0x40u);
-        put(game, destination + 0x50u, word(game, element + 0x50u));
+        destination->f0[0u].f50 = word(game, element + 0x50u);
     }
 }
 

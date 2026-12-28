@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881C3E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -66,12 +67,12 @@ static u32 construct_record_owner_004(Game &game, u32 object) {
 }
 
 // Constructor of the object in argument 0 (argument 1 goes on to the base): vtable, zeroed 0x448-byte record, shared entry.
-GT_FUNCTION(0x0881CAECu, func_0881CAEC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0881CAECu, func_0881CAEC, Word, (Game &game, Ptr<Object_0881CAEC> object)) {
     return construct_record_owner_004(game, object);
 }
 
 // Constructor of the object in argument 0 (argument 1 goes on to the base): vtable, zeroed 0x448-byte record, shared entry.
-GT_FUNCTION(0x0881CBE8u, func_0881CBE8, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x0881CBE8u, func_0881CBE8, Void, (Game &game, Ptr<Object_0881CAEC> object)) {
     construct_record_owner_004(game, object);
 }
 
@@ -82,15 +83,16 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
     if (signed_of(count) <= 0) return;
     const u32 temporary = frame.at(8u);
     func_0881BD98(game, temporary, a1);
-    const u32 object = word(game, temporary);
+    const Ptr<Object_0881B068> object = word(game, temporary);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 owner = func_0881B068(game, object);
+    const Ptr<Object_0881A880> owner = func_0881B068(game, object);
     gt_core_holder_destroy(game, temporary);
 
     const u32 id = frame.at(0x10u);
     const u32 extra = frame.at(0xCu);
-    func_0881BF5C(game, owner, count, source, id, extra);
-    const u32 low = word(game, id), high = word(game, id + 4u);
+    func_0881BF5C(game, address_of(owner->f0), count, source, id, extra);
+    const u32 low = word(game, id);
+    const u32 high = word(game, id + 4u);
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
@@ -111,15 +113,16 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
     if (signed_of(count) <= 0) return;
     const u32 temporary = frame.at(8u);
     func_0881BD98(game, temporary, a1);
-    const u32 object = word(game, temporary);
+    const Ptr<Object_0881B068> object = word(game, temporary);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 owner = func_0881B068(game, object);
+    const Ptr<Object_0881A880> owner = func_0881B068(game, object);
     gt_core_holder_destroy(game, temporary);
 
     const u32 id = frame.at(0x10u);
     const u32 extra = frame.at(0xCu);
-    func_0881BF5C(game, owner, count, source, id, extra);
-    const u32 low = word(game, id), high = word(game, id + 4u);
+    func_0881BF5C(game, address_of(owner->f0), count, source, id, extra);
+    const u32 low = word(game, id);
+    const Ptr<Object_0881A880> high = word(game, id + 4u);
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
@@ -139,32 +142,33 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
     if (signed_of(count) <= 0) return;
     const u32 temporary = frame.at(0xCu);
     func_0881BD98(game, temporary, a1);
-    const u32 object = word(game, temporary);
+    const Ptr<Object_0881B068> object = word(game, temporary);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 owner = func_0881B068(game, object);
+    const Ptr<Object_0881A774> owner = func_0881B068(game, object);
     gt_core_holder_destroy(game, temporary);
 
     const u32 id = frame.at(0x18u);
     const u32 extra = frame.at(0x10u);
-    func_0881BF5C(game, owner, count, source, id, extra);
-    const u32 low = word(game, id), high = word(game, id + 4u);
+    func_0881BF5C(game, pointer_cast<s32>(owner), count, source, id, extra);
+    const u32 low = word(game, id);
+    const u32 high = word(game, id + 4u);
     u32 holder;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        put(game, owner + 0x10u, 0xFFFFFFFFu);
-        put(game, owner + 0x14u, 0xFFFFFFFFu);
+        owner->f10 = 0xFFFFFFFFu;
+        owner->f14 = 0xFFFFFFFFu;
         holder = frame.at(8u);
         const u32 value = word(game, extra);
-        put(game, owner + 0xCu, value);
+        owner->f0[0u].fC = value;
         adhoc_new_bool_object(game, holder, 0u);
     } else {
         const u32 verdict = func_0881A8C0(game, owner, 0u, low, high, word(game, extra));
         const u32 new_low = word(game, id);
         if (signed_of(verdict) > 0) {
             const u32 new_high = word(game, id + 4u);
-            put(game, owner + 0x10u, new_low);
-            put(game, owner + 0x14u, new_high);
+            owner->f10 = new_low;
+            owner->f14 = new_high;
             const u32 value = word(game, extra);
-            put(game, owner + 0xCu, value);
+            owner->f0[0u].fC = value;
             func_0881AC68(game, owner, value, word(game, id), word(game, id + 4u), word(game, extra));
             holder = frame.at(0u);
             adhoc_new_bool_object(game, holder, 1u);

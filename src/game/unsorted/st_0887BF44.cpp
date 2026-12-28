@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0887BF44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0887.hpp"
+#include "gt/types/0888.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/0888.hpp"
@@ -15,10 +18,10 @@ namespace gt::game {
 using namespace structured;
 
 // Initialises the object: vtable 0x08CBFE58, four 1.0f values at +4..+0x10 and zero at +0x14. v0 ends at object + 0x10.
-GT_FUNCTION(0x0887BF44u, func_0887BF44, Word, (Game &game, u32 object)) {
-    put(game, object, 0x08CBFE58u);
-    put(game, object + 0x14u, 0u);
-    for (u32 i = 0u; i < 4u; ++i) put_float(game, object + 4u + i * 4u, 1.0f);
+GT_FUNCTION(0x0887BF44u, func_0887BF44, Word, (Game &game, Ptr<Object_0887BE64> object)) {
+    object->f0 = 0x08CBFE58u;
+    object->f14 = 0u;
+    for (u32 i = 0u; i < 4u; ++i) object->f4[i] = 1.0f;
     return object + 0x10u;
 }
 
@@ -37,14 +40,14 @@ GT_FUNCTION(0x0887BF80u, func_0887BF80, Float, (Game &, u32 a0, u32 a1, u32 rang
 }
 
 // Forwards to 0x0886A948 with the first word of what the object holds at +4.
-GT_FUNCTION(0x0887C5C8u, func_0887C5C8, Word, (Game &game, u32 a0)) {
-    const u32 holder = word(game, a0 + 4u);
-    return func_0886A948(game, word(game, holder));
+GT_FUNCTION(0x0887C5C8u, func_0887C5C8, Word, (Game &game, Ptr<Object_0887C4B4> a0)) {
+    const Ptr<Object_0887C2BC> holder = a0->f4;
+    return func_0886A948(game, holder->f0);
 }
 
 // Forwards to 0x0887C894 with the object held at +4, a1 as given and the low bytes of a2 and a3.
-GT_FUNCTION(0x0887C8F0u, func_0887C8F0, Word, (Game &game, u32 a0, u32 a1, u32, u32)) {
-    const u32 object = word(game, a0 + 4u);
+GT_FUNCTION(0x0887C8F0u, func_0887C8F0, Word, (Game &game, Ptr<Object_0887C8E8> a0, u32 a1, u32, u32)) {
+    const Ptr<Object_0887C894> object = a0->f4;
     return func_0887C894(game, object, a1);
 }
 
@@ -54,51 +57,51 @@ GT_FUNCTION(0x0887CC28u, func_0887CC28, Word, (Game &game)) {
 }
 
 // When the block (a1) is not null, passes it and the object's field at +8 to 0x08B9CC90. v0 is the object.
-GT_FUNCTION(0x0887CC34u, func_0887CC34, Void, (Game &game, u32 object, u32 block)) {
+GT_FUNCTION(0x0887CC34u, func_0887CC34, Void, (Game &game, Ptr<Object_0887CC34> object, Ptr<Object_0887CC34_1> block)) {
     if (block == 0u) return;
-    func_08B9CC90(game, block, word(game, object + 8u));
+    func_08B9CC90(game, block, object->f8);
 }
 
 // Forwards to 0x088807F8 with the object held at +0x70.
-GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, u32 a0, u32 a1)) {
-    func_088807F8(game, word(game, a0 + 0x70u), a1);
+GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, Ptr<Object_0887E8F0> a0, Ptr<Object_08838DA8_1> a1)) {
+    func_088807F8(game, a0->f70, a1);
 }
 
 // Whether 0x088841D0 answers non-zero for the object held at +0x74, a1 and the low bytes of a2 and a3.
-GT_FUNCTION(0x0887EE40u, func_0887EE40, Void, (Game &game, u32 self, u32 value, u32 a2, u32 a3)) {
+GT_FUNCTION(0x0887EE40u, func_0887EE40, Void, (Game &game, Ptr<Object_08875418_1> self, u32 value, u32 a2, u32 a3)) {
     const u32 first_byte = a2 & 0xFFu;
     const u32 second_byte = a3 & 0xFFu;
     Frame frame(game, 0x10u);
-    func_088841D0(game, word(game, self + 0x74u), value, first_byte, second_byte);
+    func_088841D0(game, self->f74.f0, value, first_byte, second_byte);
 }
 
 // True when the flag byte at +0x20 is set and 0x08883010 answers non-zero for the object held at +0x74.
-GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887F37C_1> a1, Ptr<u8> a2)) {
     Frame frame(game, 0x10u);
-    const u32 flag = u8_at(game, self + 0x20u);
+    const u32 flag = self->f20;
     u32 result = 0u;
     if (flag != 0u) {
-        result = func_08883010(game, word(game, self + 0x74u), a1, a2) != 0u ? 1u : 0u;
+        result = func_08883010(game, self->f74.f0, a1, a2) != 0u ? 1u : 0u;
     }
     return result;
 }
 
 // Destructor: hands the value at +0xC to the first virtual function of the owner at +0x10, clears both, leaves the base vtable.
-GT_FUNCTION(0x08880980u, func_08880980, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08880980u, func_08880980, Word, (Game &game, Ptr<Object_08880468> object)) {
     Frame frame(game, 0x10u);
-    put(game, object, 0x08CC12A0u);
-    const u32 owner = word(game, object + 0x10u);
+    object->f0 = 0x08CC12A0u;
+    const u32 owner = object->fC.f4;
     if (owner != 0u) {
-        call_virtual(game, owner, 0u, {owner, word(game, object + 0xCu)});
-        put(game, object + 0xCu, 0u);
-        put(game, object + 0x10u, 0u);
+        call_virtual(game, owner, 0u, {owner, object->fC.f0});
+        object->fC.f0 = 0u;
+        object->fC.f4 = 0u;
     }
-    put(game, object, 0x08CBF428u);
+    object->f0 = 0x08CBF428u;
     return 0x08CBF428u;
 }
 
 // Index of the first of the 14 words of the table at 0x08C89898 for which 0x08B7B8C4(a0, word) answers 0, or -1.
-GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, u32 key)) {
+GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, Ptr<u8> key)) {
     Frame frame(game, 0x60u);
     for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, 0x08C89898u + offset));
     for (u32 index = 0u; index < 14u; ++index) {
@@ -110,9 +113,9 @@ GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, u32 key)) {
 }
 
 // Forwards to 0x0889DD6C with the object at +0x4C of the owner (held at a0 + 0xC) and the owner, or returns 0 without one.
-GT_FUNCTION(0x08881FCCu, func_08881FCC, Word, (Game &game, u32 a0)) {
-    const u32 owner = word(game, a0 + 0xCu);
-    const u32 object = word(game, owner + 0x4Cu);
+GT_FUNCTION(0x08881FCCu, func_08881FCC, Word, (Game &game, Ptr<Object_08881FCC> a0)) {
+    const Ptr<Object_08881FCC_owner> owner = a0->fC;
+    const u32 object = owner->f4C;
     if (object == 0u) return 0u;
     return func_0889DD6C(game);
 }
