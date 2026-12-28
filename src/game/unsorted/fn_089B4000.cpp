@@ -188,7 +188,7 @@ GT_FUNCTION(0x089B489Cu, func_089B489C, Word, (Game &game, Ptr<Object_08968ED8> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08968ED8_1, local_0, 0u);
     func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
-    self->f234 = 0u;
+    self->f234 = 0.0f;
     local_0.f4 = bits_of(0.5f);
     local_0.f0 = 0u;
     return func_08968ED8(game, self, &local_0);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x089B4A30u, func_089B4A30, Word, (Game &game, Ptr<Object_08968ED8> 
     self->f0 = 0x08CCB198u;
     self->f38 = 0x08CCB3D4u;
     result = func_08A39198(game, address_of(self->f22C), 0x08CF6ED8u);
-    self->f234 = 0u;
+    self->f234 = 0.0f;
     put8(game, self + 0x230u, 0u);
     return result;
 }
@@ -229,7 +229,7 @@ GT_FUNCTION(0x089B4A84u, func_089B4A84, Void, (Game &game, Ptr<Object_08968ED8> 
     self->f0 = 0x08CCB198u;
     self->f38 = 0x08CCB3D4u;
     func_08A39198(game, address_of(self->f22C), 0x08CF6ED8u);
-    self->f234 = 0u;
+    self->f234 = 0.0f;
     put8(game, self + 0x230u, 0u);
 }
 

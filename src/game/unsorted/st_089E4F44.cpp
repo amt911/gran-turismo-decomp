@@ -197,8 +197,8 @@ GT_FUNCTION(0x089E8ADCu, func_089E8ADC, Void, (Game &game, Ptr<Object_0899AFCC> 
         self->f154 = 0u;
         self->f158 = 0u;
         func_08969188(game, address_of(self->f15C), 0x08CF6ED8u);
-        self->f164 = std::bit_cast<u32>(16.0f);
-        self->f160 = std::bit_cast<u32>(16.0f);
+        self->f164 = 16.0f;
+        self->f160 = 16.0f;
         for (u32 i = 0u; i < 2u; ++i) {
             const u32 at = self + 0x168u + 0xCu * i;
             put(game, at + 0x0u, 0u);

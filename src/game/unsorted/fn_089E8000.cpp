@@ -202,8 +202,8 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<Object_0899AFCC> 
         self->f154 = 0u;
         self->f158 = 0u;
         func_08969188(game, address_of(self->f15C), 0x08CF6ED8u);
-        self->f164 = 0x41800000u;
-        self->f160 = 0x41800000u;
+        self->f164 = 16.0f;
+        self->f160 = 16.0f;
         for (u32 i = 0; i < 6u; ++i) put(game, self + 0x168u + 4u * i, 0u);
         self->f180.f0 = 0u;
         func_08A76AA0(game, self + 0x184u);

@@ -146,7 +146,7 @@ GT_FUNCTION(0x088354ECu, func_088354EC, Word, (Game &game, Ptr<Object_088350E4> 
     self->f38 = 0x08CBDFB4u;
     self->f78 = 0u;
     result = func_08829680(game, address_of(self->f7C), 0x08CF6ED8u);
-    self->f84 = std::bit_cast<u32>(4.0f);
+    self->f84 = 4.0f;
     put8(game, self + 0x80u, 0u);
     put8(game, self + 0x81u, 0u);
     return result;

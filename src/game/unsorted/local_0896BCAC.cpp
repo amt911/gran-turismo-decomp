@@ -65,8 +65,8 @@ GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<Object_0896BABC> 
     self->fD8 = 0.5f;
     self->fDC = -22.5f;
     self->fE0 = flags;
-    self->fA4 = std::bit_cast<u32>(0.5f);
-    self->fA8 = std::bit_cast<u32>(0.5f);
+    self->fA4 = 0.5f;
+    self->fA8 = 0.5f;
     put(game, self + 0xACu, 0u);
     self->fB0 = 0u;
     self->fB4 = 1.0f;

@@ -401,7 +401,7 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         }
 
         // ---- 0xAE00: the two delegates of the window itself, each a value object with a delay in its +0x18.
-        if (self->f188 != 0u && low_holder != 0u) {
+        if (bits(self->f188) != 0u && low_holder != 0u) {
             GT_LOCAL(u32, box, 0x38u);  // s3
             func_08A98C1C(game, &box, 1u);
             const u32 inner = word(game, box + 0x14u);

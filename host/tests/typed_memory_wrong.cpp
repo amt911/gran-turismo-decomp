@@ -35,7 +35,21 @@ float use(Ptr<Wheel> wheel) {
 #elif WRONG == 7
     const gt::u32 word = wheel->load;
     return static_cast<float>(word);
-#else
+#elif WRONG == 8
+    wheel->load = 0x3F000000u;  // the bits of 0.5: a constant that a float holds exactly converts without a warning
     return wheel->load;
+#elif WRONG == 9
+    return wheel->load == 0u ? 1.0f : 2.0f;  // -0.0 is a word that is not zero
+#elif WRONG == 10
+    return wheel->load + 1u;
+#elif WRONG == 11
+    return wheel->load ? 1.0f : 2.0f;
+#elif WRONG == 12
+    Ptr<Engine>(wheel.address)->torque = 1.0f;
+    return wheel->load;
+#else
+    gt::bits(wheel->load) = 0x3F000000u;
+    wheel->load = wheel->load + 1.0f;
+    return gt::bits(wheel->load) == 0u || wheel->load == 0.0f ? 0.0f : -wheel->load;
 #endif
 }
