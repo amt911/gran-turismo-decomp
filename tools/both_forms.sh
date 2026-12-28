@@ -14,11 +14,11 @@ cd "$(dirname "$0")/.." || exit 2
 late=0
 [ "${1:-}" = --sabotage ] && { late=30; shift; }
 routes=("$@"); [ ${#routes[@]} -eq 0 ] && routes=(race garage save_garage)
-plain=${GT_FORMS_PLAIN:-build-plain}
-for b in build $plain; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
-grep -q '^GT_PLAIN_MEMORY:BOOL=ON' $plain/CMakeCache.txt || { echo "$plain is not the plain form"; exit 2; }
+native=${GT_FORMS_PLAIN:-build-plain}
+for b in build $native; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
+grep -q '^GT_PLAIN_MEMORY:BOOL=ON' $native/CMakeCache.txt || { echo "$native is not the plain form"; exit 2; }
 # On the disk: a dump in /tmp is memory, and counts in the limit of the slice (3 GB of old dumps slowed the runs down until they stopped).
-out=$(mktemp -d "$PWD/$plain/both-forms.XXXXXX"); echo "logs and dumps: $out"
+out=$(mktemp -d "$PWD/$native/both-forms.XXXXXX"); echo "logs and dumps: $out"
 
 play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks later
     local d=$out/$1.$4
@@ -48,7 +48,7 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
 
 running() { jobs -rp | wc -l; }
 for route in "${routes[@]}"; do
-    for run in "first build 0" "second build 0" "plain $plain $late"; do
+    for run in "first build 0" "second build 0" "plain $native $late"; do
         while [ "$(running)" -ge "${GT_FORMS_JOBS:-6}" ]; do wait -n; done
         read -r name tree delay <<< "$run"
         play "$name" "$tree" "$delay" "$route" &
