@@ -205,6 +205,10 @@ def test_a_short_function_inside_the_function_has_parameters_too():
         "GT_LOCAL(Object_Pair, local_8, 8u);", "const auto fill = [&](u32 value, Ptr<Object_Pair> pair) { pair->f0 = value; };", "fill(3u, &local_8);", "return local_8.f0;"]
 
 
+def test_a_lambda_without_parameters_returns_a_value_too():
+    assert body("put(game, frame.at(4u), self);", "const auto kept = [&] { return word(game, frame.at(4u)); };", "return kept();")[3] == "const auto kept = [&] { return static_cast<u32>(local_4); };"
+
+
 def test_a_word_that_is_read_and_written_as_a_float():
     assert body("takes_word(game, frame.at(4u));", "put_float(game, frame.at(4u), 1.0f + 2.0f);", "const u32 same = std::bit_cast<u32>(float_at(game, frame.at(4u)));",
                 "return takes_word(game, float_at(game, frame.at(4u)));")[1:] == [

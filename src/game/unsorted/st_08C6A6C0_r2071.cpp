@@ -95,9 +95,9 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     GT_LOCAL(u32, local_40, 0x40u);
     GT_LOCAL(u32, local_44, 0x44u);
     // The flag word pointer, the output pointer, b's node and the second name's state live in the frame and are read back from it.
-    const auto flags = [&] { return local_38; };
-    const auto out = [&] { return local_3C; };
-    const auto b_node = [&] { return local_30; };
+    const auto flags = [&] { return static_cast<u32>(local_38); };
+    const auto out = [&] { return static_cast<u32>(local_3C); };
+    const auto b_node = [&] { return static_cast<u32>(local_30); };
     const auto name_18 = [&] { return local_34 != 0u; };
     const u32 format_flags = format->fC;
     Ptr<Object_08C6A6C0_a_node> a_node = stream_a->f0;
