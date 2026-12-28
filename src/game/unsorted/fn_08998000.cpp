@@ -75,7 +75,7 @@ GT_FUNCTION(0x0899865Cu, func_0899865C, Void, (Game &game, Ptr<Object_089699D8> 
     self->f17C = 0u;
     func_08A76AA0(game, self + 0x180u);
     func_089D8A54(game, self + 0x184u);
-    self->f188 = 0u;
+    self->f188 = 0.0f;
 }
 
 GT_FUNCTION(0x08998758u, func_08998758, Void, (Game &game, u32 out)) {

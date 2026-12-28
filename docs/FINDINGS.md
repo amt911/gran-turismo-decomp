@@ -4855,6 +4855,8 @@ into a float instead of keeping its bits. The game's own comparison would have n
 (`08C32210`), and it was in 53 places of 35 functions, nearly all of them coordinates. Fields that a later change made floats had 22 more, the other way round.
 Fix: `tools.native_locals` writes `float_of(...)` and `bits_of(...)` there, and the decompiled sources are compiled with
 `-Werror=implicit-int-float-conversion -Werror=float-conversion` (clang), which finds exactly those places and nothing else in the whole game.
+They say nothing of a constant that converts exactly (`p->width = std::bit_cast<u32>(16.0f)` stores 1.1e9) nor of `p->speed == 0u`, which -0.0 passes: 17 more
+places. The checked form of a field deletes those operators, so they do not compile either.
 Rule: a mistake that a tool can make in a thousand files needs a check that reads all of them, not one that runs some.
 
 Found: 2026-12-28 · tools/native_locals.py, CMakeLists.txt

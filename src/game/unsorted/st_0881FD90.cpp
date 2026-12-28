@@ -159,7 +159,7 @@ GT_FUNCTION(0x08835550u, func_08835550, Void, (Game &game, Ptr<Object_088350E4> 
     object->f38 = methods_08CBDFB4;
     object->f78 = 0u;
     func_08829680(game, address_of(object->f7C), &g_08CF6ED8);
-    object->f84 = std::bit_cast<u32>(4.0f);
+    object->f84 = 4.0f;
     put8(game, object + 0x80u, 0u);
     put8(game, object + 0x81u, 0u);
 }

@@ -632,14 +632,14 @@ GT_FUNCTION(0x089BEF60u, func_089BEF60, Word, (Game &game, Ptr<Object_089BE884> 
     GT_LOCAL(Vector4, local_20, 0x20u);
     const Ptr<Object_08ACD7F4_1> lock = self + 0x2B0u;
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 owned = self->f22C.f38;
+    const u32 owned = word(game, self + 0x264u);
     if (owned == 0u || call_virtual(game, owned, 0x18u, {owned}).v0 == 0u) {
         func_089E0E68(game, self, other);
         return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
     }
     // A null object is reported and then used all the same (its table is read from address 0).
     const auto current = [&]() {
-        const u32 object = self->f22C.f38;
+        const u32 object = word(game, self + 0x264u);
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };

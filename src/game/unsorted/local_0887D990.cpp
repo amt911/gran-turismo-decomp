@@ -431,10 +431,10 @@ GT_FUNCTION(0x089C06C0u, func_089C06C0, Word, (Game &game, Ptr<Object_089BE884> 
         gt_core_holder_destroy(game, frame.at(object));
         release_string(game, frame.at(text), kEmptyString, kStringFree, frame.at(release_frame));
     };
-    const auto holder = [&]() { return checked(game, self->f22C.f38, text_08CA5EA4); };
+    const auto holder = [&]() { return checked(game, word(game, self + 0x264u), text_08CA5EA4); };
     gt_libc_page_heap_heap_lock(game, lock);
     do {
-        u32 object = self->f22C.f38;
+        u32 object = word(game, self + 0x264u);
         if (object == 0u) break;
         call_virtual_v1(game, object, 0x20u, {object});
         if (signed_of(word(game, self + 0x2A8u)) >= 0) {

@@ -87,7 +87,7 @@ GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> 
     GT_LOCAL(Object_089E0550_2, local_10, 0x10u);
     const u32 handle = object->f22C;
     if (handle == 0u) {
-        object->f234 = 0u;
+        object->f234 = 0.0f;
     } else {
         const u32 flag = u8_at(game, object + 0x230u);
         low_word_before(game, flag);

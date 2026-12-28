@@ -128,10 +128,25 @@ void store(u32 address, T value) {
     else memory->store32(address, static_cast<u32>(value));
 }
 
+// A word and a float: C++ converts the number, and what the game's code means is the same bits (`bits(p->speed) = 0x3F000000u;`). The compiler has
+// warnings for it, but none for a constant, nor for a comparison with 0u, which -0.0 passes.
+template <typename V, typename Of>
+concept OtherKind = std::is_arithmetic_v<V> && std::floating_point<V> != std::floating_point<Of>;
+
 // What reads and writes have in common: Self says load() and store().
 template <typename Self, typename V>
 struct Access {
     operator V() const { return self().get(); }
+    template <OtherKind<V> N> friend bool operator==(const Self &, N) = delete;
+    template <OtherKind<V> N> friend auto operator<=>(const Self &, N) = delete;
+    template <OtherKind<V> N> friend V operator+(const Self &, N) = delete;
+    template <OtherKind<V> N> friend V operator+(N, const Self &) = delete;
+    template <OtherKind<V> N> friend V operator-(const Self &, N) = delete;
+    template <OtherKind<V> N> friend V operator-(N, const Self &) = delete;
+    template <OtherKind<V> N> friend V operator*(const Self &, N) = delete;
+    template <OtherKind<V> N> friend V operator*(N, const Self &) = delete;
+    template <OtherKind<V> N> friend V operator/(const Self &, N) = delete;
+    template <OtherKind<V> N> friend V operator/(N, const Self &) = delete;
     const Self &operator+=(V value) const { return self().set(static_cast<V>(self().get() + value)); }
     const Self &operator-=(V value) const { return self().set(static_cast<V>(self().get() - value)); }
     const Self &operator*=(V value) const { return self().set(static_cast<V>(self().get() * value)); }
@@ -154,6 +169,7 @@ struct Field<T, Offset> : Access<Field<T, Offset>, T> {
         return *this;
     }
     const Field &operator=(T value) const { return set(value); }
+    template <OtherKind<T> N> const Field &operator=(N) const = delete;
     Ptr<T> operator&() const { return object + Offset; }
     const Field &operator=(const Field &other) const { return set(other.get()); }
 };
