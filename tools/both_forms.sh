@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # both_forms.sh [--sabotage] [ROUTE...]: plays routes with the game's structs in their checked form (build/) and in the plain one
 # (build-plain/: a field is a plain member, `-DGT_PLAIN_MEMORY=ON`) and compares what each leaves: the memory every 1500 vblanks, a picture every
-# 120 frames, the files it read and what it saved. The checked form runs twice, so that what is not repeatable shows as that and not as a
-# difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
+# 120 frames, the files it read and what it saved. When a route differs the checked form plays it once more, so that what is not repeatable shows as
+# that and not as a difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
 # The plain form keeps the local variables of the functions in this program's own stack, so the emulated stacks are left out of its comparison
 # (tools/compare_memory.py); everything else in the memory has to be equal.
 # (Another start time, the first sabotage, changes nothing in these routes; it looked detected because the plain form crashed. So a run that
@@ -49,26 +49,40 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
 }
 
 running() { jobs -rp | wc -l; }
-for route in "${routes[@]}"; do
-    for run in "first $checked 0" "second $checked 0" "plain $native $late"; do
+play_all() { # "NAME BUILD LATE" ROUTE...
+    local name tree delay route
+    read -r name tree delay <<< "$1"; shift
+    for route in "$@"; do
         while [ "$(running)" -ge "${GT_FORMS_JOBS:-6}" ]; do wait -n; done
-        read -r name tree delay <<< "$run"
         play "$name" "$tree" "$delay" "$route" &
     done
-done
+}
+ended() { # NAME ROUTE
+    [ "$(cat "$out/$1.$2/end")" = "0 1" ] || { echo "$2 $1: did not reach its end ($(cat "$out/$1.$2/end"))"; return 1; }
+}
+play_all "first $checked 0" "${routes[@]}"
+play_all "plain $native $late" "${routes[@]}"
 wait
-
-bad=0; ended=1
+bad=0; all=1; again=()
 for route in "${routes[@]}"; do
-    for name in first second plain; do
-        [ "$(cat "$out/$name.$route/end")" = "0 1" ] || { echo "$route $name: did not reach its end ($(cat "$out/$name.$route/end"))"; ended=0; }
-    done
+    ended first "$route" && ended plain "$route" || { all=0; continue; }
+    differ "$route" plain > "$out/plain.$route/differ"
+    [ -s "$out/plain.$route/differ" ] && again+=("$route")
+done
+[ ${#again[@]} -eq 0 ] || { play_all "second $checked 0" "${again[@]}"; wait; }
+for route in "${routes[@]}"; do
+    [ -e "$out/plain.$route/differ" ] || continue
     files=$(cd "$out/first.$route" && find ram frames save -type f 2> /dev/null | wc -l)
     [ "$files" -gt 10 ] || { echo "$route: only $files files to compare"; bad=1; }
-    again=$(differ "$route" second); plain=$(differ "$route" plain)
-    echo "$route: $files files, $(grep -c . <<< "$again") differ between two runs of the checked form, $(grep -c . <<< "$plain") in the plain one"
-    [ -z "$again$plain" ] || { printf '%s\n' "$again" "$plain" | grep . | head -n 6 | sed 's/^/    /'; bad=1; }
+    if [ -s "$out/plain.$route/differ" ]; then
+        bad=1; ended second "$route" || { all=0; continue; }
+        differ "$route" second > "$out/second.$route/differ"
+        echo "$route: $files files, $(wc -l < "$out/second.$route/differ") differ between two runs of the checked form, $(wc -l < "$out/plain.$route/differ") in the plain one"
+        cat "$out/second.$route/differ" "$out/plain.$route/differ" | head -n 6 | sed 's/^/    /'
+    else
+        echo "$route: $files files, the same"
+    fi
 done
-[ $ended = 1 ] || { echo "both forms: NOT COMPARED, a run did not reach its end"; exit 3; }
+[ $all = 1 ] || { echo "both forms: NOT COMPARED, a run did not reach its end"; exit 3; }
 [ $bad = 0 ] && echo "both forms: the same" || echo "both forms: DIFFERENT"
 exit $bad
