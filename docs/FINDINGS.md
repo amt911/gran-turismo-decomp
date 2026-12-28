@@ -4907,3 +4907,7 @@ A decompiled function that waits keeps its native stack (a fiber, `host/fiber.cp
 `sceKernelExitDeleteThread`, or that another one deletes, never does, and its fibers stayed taken for good: 112 after the start of the game, one more for each
 loader thread. Nothing showed it while each stack came from the system on demand; in the plain form they come from the 64 MB where the game's addresses
 reach, and the 65th stopped the program. The kernel now tells the fibers when it deletes a thread (`gt::fiber::thread_ended`).
+
+The larger part were not threads: `08B25968` (gzip) leaves with `longjmp` at the end of each file, over its own frame into that of `08B181E0`, and so never
+returns either: 41 in the thread that loads files. When a call is made again from the same place (ra) at the same depth (sp) of the same thread, the
+one before it is over, and its fiber is taken back. A lower sp alone says nothing: a callback may run on another stack.

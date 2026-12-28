@@ -74,9 +74,11 @@ int placed_stacks() {
     psprecomp::Runtime rt;
     rt.register_function(kBlocking, &blocking, "test_blocking");
     static std::vector<const void *> variables;
-    const auto start = [&] {
+    std::uint32_t depth = 0x09F00000u;
+    const auto start_at = [&](std::uint32_t sp, std::uint32_t ra) {
         psprecomp::AllegrexContext ctx{};
-        ctx.gpr[31] = kCallerReturn;
+        ctx.gpr[29] = sp;
+        ctx.gpr[31] = ra;
         psprecomp::set_runtime_thread_identity(1, "A");
         gt::fiber::run(rt, ctx, [](psprecomp::Runtime &runtime, psprecomp::AllegrexContext &c) {
             volatile int variable = 1;
@@ -84,6 +86,7 @@ int placed_stacks() {
             gt::call_guest(runtime, c, kBlocking, {});  // never comes back: the fiber stays in use
         }, kEntry);
     };
+    const auto start = [&] { start_at(depth -= 0x40u, kCallerReturn); };  // each one called by the one before
     start();
     start();
     const auto *first = static_cast<const std::uint8_t *>(variables[0]), *second = static_cast<const std::uint8_t *>(variables[1]);
@@ -97,6 +100,13 @@ int placed_stacks() {
     start();
     start();
     check(gt::fiber::created() == 2u && gt::fiber::in_use() == 2u, "and used again");
+    // A call that is made again from the same place at the same depth: the one before was left with a longjmp.
+    start_at(depth, kCallerReturn);
+    check(gt::fiber::created() == 2u && gt::fiber::in_use() == 2u, "a call that was jumped out of is over when it is made again");
+    gt::fiber::thread_ended(1);
+    start_at(depth, kCallerReturn);
+    start_at(depth, kCallerReturn + 8u);
+    check(gt::fiber::in_use() == 2u, "not one from another place at the same depth");
     // A thread that ends itself: the fiber is still running then, and free once the next thread runs.
     gt::fiber::thread_ended(1);
     psprecomp::AllegrexContext ctx{};
