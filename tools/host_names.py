@@ -25,13 +25,14 @@ from tools.platform_table import TABLE, WIDE, Import, read_table
 HEADER = Path("host/platform/answers.hpp")
 ADAPTERS = Path("host/platform/by_number.cpp")
 ABSENT = Path("host/absent_answers.cpp")
-MOVED = ("files", "memory", "clock", "modules", "controls", "machine")
+MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network")
 # What does more than its answer. The answer is a function like the others; what goes around it is written by hand.
 BY_HAND = {"read": "after a read of the disc it gives the turn to another thread (gt_kernel.cpp)"}
 # What gives the turn to another thread before it answers: it is not a function that returns.
 WAITS = {
     "ctrl_read_buffer_positive": "waits for the next picture (gt_kernel.cpp)",
     "power_set_clock_frequency": "takes 150 ms (gt_kernel.cpp)",
+    "utility_load_module": "takes 25 ms (gt_kernel.cpp)",
 }
 _FROM = {"s32": "number", "u32": "word", "s64": "wide", "u64": "wide_bits"}
 _WIDTH = 160

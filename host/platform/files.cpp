@@ -4,6 +4,7 @@
 #include "pad_script.hpp"
 #include "platform/answers.hpp"
 #include "platform/console.hpp"
+#include "platform/saved_games.hpp"
 #include "psprecomp/common.hpp"
 #include "saves_folder.hpp"
 
@@ -58,7 +59,6 @@ struct OpenDirectory {
 };
 
 struct State {
-    std::function<fs::path()> saves;
     std::function<void()> disc_ready;
     s32 next_number{3};  // 0, 1 and 2 are the standard files
     std::unordered_map<s32, OpenFile> files;
@@ -198,9 +198,8 @@ s64 go_to(DiscPlace &place, s64 offset, s32 whence) {
 
 // ---- For the rest of the host
 
-void host::start_files(std::function<fs::path()> saves, std::function<void()> disc_ready) {
+void host::start_files(std::function<void()> disc_ready) {
     state = State{};
-    state.saves = std::move(saves);
     state.disc_ready = std::move(disc_ready);
 }
 
@@ -341,10 +340,10 @@ s32 host::dclose(s32 directory) { return state.directories.erase(directory) != 0
 
 // ---- The folder of the saved games, the only place where something is made or deleted
 
-s32 host::mkdir(u32 path, s32) { return static_cast<s32>(saves::make_directory(state.saves(), text_at(path))); }
-s32 host::rmdir(u32 path) { return static_cast<s32>(saves::remove_directory(state.saves(), text_at(path))); }
-s32 host::remove(u32 path) { return static_cast<s32>(saves::remove_file(state.saves(), text_at(path))); }
-s32 host::rename(u32 old_path, u32 new_path) { return static_cast<s32>(saves::rename(state.saves(), text_at(old_path), text_at(new_path))); }
+s32 host::mkdir(u32 path, s32) { return static_cast<s32>(saves::make_directory(saved_games_folder(), text_at(path))); }
+s32 host::rmdir(u32 path) { return static_cast<s32>(saves::remove_directory(saved_games_folder(), text_at(path))); }
+s32 host::remove(u32 path) { return static_cast<s32>(saves::remove_file(saved_games_folder(), text_at(path))); }
+s32 host::rename(u32 old_path, u32 new_path) { return static_cast<s32>(saves::rename(saved_games_folder(), text_at(old_path), text_at(new_path))); }
 
 // ---- The disc is always in
 

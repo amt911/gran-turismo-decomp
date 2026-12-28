@@ -7,6 +7,7 @@
 #include "saves_folder.hpp"
 
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -57,8 +58,9 @@ int main() {
     runtime = &rt;
     rt.set_game_root(base / "disc");
     int asked_for_the_disc = 0;
+    ::setenv("GT_SAVEDATA_DIR", (base / "saves").c_str(), 1);
     host::start_console(rt);
-    host::start_files([&] { return base / "saves"; }, [&] { ++asked_for_the_disc; });
+    host::start_files([&] { ++asked_for_the_disc; });
     auto &memory = rt.memory();
 
     // Open, go to a place, read, close.
@@ -151,7 +153,7 @@ int main() {
     rt.invoke_import("IoFileMgrForUser", 0x27EB27B8u, registers);
     check(registers.gpr[2] == 0x80010009u && registers.gpr[3] == 0xFFFFFFFFu, "its error fills both");
 
-    host::start_files([&] { return base / "saves"; }, [] {});
+    host::start_files([] {});
     check(!host::is_open(archive) && host::disc_files().empty() && host::film_read_into(kData) == nullptr, "a new start has nothing open");
     fs::remove_all(base);
     if (failures == 0) std::puts("platform_files: ok");

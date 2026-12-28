@@ -1,8 +1,8 @@
 """Which functions of the PSP's system does the host not answer?
 
 The game imports 329 functions of Sony's libraries. A call to one that the host does not answer stops the program ("Missing HLE import"), and
-nothing said so before a player got there. This reads the game's own list of imports and the sources that the program is built from (the list of
-`gt_host_objs` in CMakeLists.txt: some of the answers are in lcs-recomp's files, which a search in `host/` does not see).
+nothing said so before a player got there. This reads the game's own list of imports and the sources that the program is built from (the lists of
+`gt_host_objs` and `gt_platform` in CMakeLists.txt: some of the answers are in lcs-recomp's files, which a search in `host/` does not see).
 
     .venv/bin/python -m tools.host_answers
 
@@ -18,6 +18,7 @@ from typing import AbstractSet, Iterable, Mapping, Sequence
 from tools.import_stubs import imports_of
 from tools.platform_table import TABLE, read_table
 
+LIBRARIES = ("gt_host_objs", "gt_platform")
 LCS_HOST = Path("tools/src/lcs-recomp/lcs/host")
 _CALL = re.compile(r"\bregister_hle\(")
 _GIVEN = re.compile(r'\bregister_hle\(\s*"(\w+)",\s*0x([0-9A-Fa-f]{1,8})u')
@@ -26,18 +27,11 @@ _LINE = re.compile(r'^\s*\{"(\w+)",\s*0x([0-9A-Fa-f]{1,8})u,', re.MULTILINE)  # 
 
 
 def compiled_sources(cmake: str, lcs_host: Path) -> list[Path]:
-    """The host's source files, as CMakeLists.txt gives them to the library that `gt_native` and `gt_play` share."""
-    block = re.search(r"add_library\(gt_host_objs OBJECT(.*?)\n\)", cmake, re.DOTALL)
-    if block is None:
-        raise ValueError("CMakeLists.txt has no add_library(gt_host_objs OBJECT ...)")
-    def listed(name: re.Match[str]) -> str:
-        found = re.search(rf"^set\({name[1]}\n(.*?)\n\)", cmake, re.DOTALL | re.MULTILINE)
-        if found is None:
-            raise ValueError(f"CMakeLists.txt has no list called {name[1]}")
-        return found[1]
-
-    sources = re.sub(r"^\s*\$\{(\w+)\}$", listed, block[1], flags=re.MULTILINE)
-    names = re.findall(r'^\s*"?([^"\s#]+\.cpp)"?', sources, re.MULTILINE)
+    """The host's source files, as CMakeLists.txt gives them to the libraries that `gt_native` and `gt_play` share."""
+    blocks = {name: block for name, block in re.findall(r"add_library\((\w+) OBJECT(.*?)\n?\)", cmake, re.DOTALL) if name in LIBRARIES}
+    if LIBRARIES[0] not in blocks:
+        raise ValueError(f"CMakeLists.txt has no add_library({LIBRARIES[0]} OBJECT ...)")
+    names = [name for library in LIBRARIES for name in re.findall(r'^\s*"?([^"\s#]+\.cpp)"?', blocks.get(library, ""), re.MULTILINE)]
     return [lcs_host / name.removeprefix("${GT_LCS_HOST_DIR}/") if name.startswith("${GT_LCS_HOST_DIR}/") else Path(name) for name in names]
 
 

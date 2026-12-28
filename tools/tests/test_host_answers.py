@@ -32,11 +32,9 @@ def test_the_sources_are_the_ones_that_the_program_is_built_from():
     assert compiled_sources(CMAKE, Path("lcs/host")) == [Path("host/main.cpp"), Path("host/gt_kernel.cpp"), Path("lcs/host/lcs_sas.cpp")]
 
 
-def test_a_list_with_a_name_is_looked_up():
-    cmake = "set(OURS\n    host/a.cpp\n    host/b.cpp\n)\nadd_library(gt_host_objs OBJECT\n    ${OURS}\n    host/c.cpp\n)\n"
-    assert compiled_sources(cmake, Path("lcs")) == [Path("host/a.cpp"), Path("host/b.cpp"), Path("host/c.cpp")]
-    with pytest.raises(ValueError, match="THEIRS"):
-        compiled_sources(cmake.replace("${OURS}", "${THEIRS}"), Path("lcs"))
+def test_the_program_has_more_than_one_list():
+    cmake = "add_library(gt_platform OBJECT\n    host/platform/files.cpp\n)\n" + CMAKE
+    assert compiled_sources(cmake, Path("lcs/host"))[-1] == Path("host/platform/files.cpp") and len(compiled_sources(cmake, Path("lcs/host"))) == 4
 
 
 def test_a_build_without_the_list_of_sources_is_refused():

@@ -119,28 +119,6 @@ int main() {
         check(dialogs.status(Kind::Message) == kWrongKind, "nothing started");
     }
 
-    {  // As the game calls them.
-        install(rt);
-        const auto call = [&](std::uint32_t number, std::uint32_t argument = 1u) {
-            auto ctx = rt.cpu();
-            ctx.set_gpr(4, argument);
-            rt.invoke_import("sceUtility", number, ctx);
-            check(!rt.stopped(), "the host answers");
-            return ctx.gpr[2];
-        };
-        message(memory, 580u, kYesNo);
-        check(call(0x2AD8E239u, kBlock) == 0u, "sceUtilityMsgDialogInitStart");
-        check(call(0x9A1C91D7u) == kStarting && call(0x9A1C91D7u) == kRunning, "sceUtilityMsgDialogGetStatus");
-        check(call(0x4928BD96u) == 0u, "sceUtilityMsgDialogAbort");
-        check(call(0x95FC253Bu) == 0u && call(0x9A1C91D7u) == kFinished && memory.load32(kBlock + 0x240u) == 3u, "sceUtilityMsgDialogUpdate");
-        check(call(0x67AF3428u) == 0u && call(0x9A1C91D7u) == kClosing, "sceUtilityMsgDialogShutdownStart");
-        memory.zero(kBlock, 0x60u);
-        memory.store32(kBlock, 0x44u);
-        check(call(0x4DB1E739u, kBlock) == 0u && call(0x6332AA39u) == kStarting, "sceUtilityNetconfInitStart, sceUtilityNetconfGetStatus");
-        check(call(0x91E70E35u) == 0u && call(0x6332AA39u) == kFinished && memory.load32(kBlock + 0x1Cu) == 2u, "sceUtilityNetconfUpdate");
-        check(call(0xF88155F6u) == 0u && call(0x6332AA39u) == kClosing, "sceUtilityNetconfShutdownStart");
-    }
-
     if (failures == 0) std::puts("utility_dialog: ok");
     return failures == 0 ? 0 : 1;
 }

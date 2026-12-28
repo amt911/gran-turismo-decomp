@@ -11,9 +11,8 @@
 
 namespace gt::host {
 
-// Before the game starts, with no file open. The console (console.hpp) knows where the files of the disc are, `saves` gives the folder of the saved
-// games, and `disc_ready` is called when the game asks for the disc.
-void start_files(std::function<std::filesystem::path()> saves, std::function<void()> disc_ready);
+// Before the game starts, with no file open. `disc_ready` is called when the game asks for the disc.
+void start_files(std::function<void()> disc_ready);
 
 bool is_open(s32 file);
 // Opened by its place on the disc and not by its name.

@@ -154,6 +154,55 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::hprm_is_headphone_exist()); });
     runtime.register_hle("sceImpose", 0x36AA6E91u,  // sceImposeSetLanguageMode
         [](Runtime &, Registers &registers) { give(registers, host::impose_set_language_mode(number(registers, 4), number(registers, 5))); });
+    // sceNetTerm: this host does not have it (absent_answers.cpp)
+    runtime.register_hle("sceNet", 0x39AF39A6u,  // sceNetInit
+        [](Runtime &, Registers &registers) {
+            give(registers, host::net_init(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7), word(registers, 8)));
+        });
+    // sceNetAdhocPtpClose: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPtpSend: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPdpCreate: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPollSocket: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPdpDelete: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPtpOpen: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPtpRecv: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPtpAccept: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocTerm: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPdpSend: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPdpRecv: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPtpListen: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocInit: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocPtpConnect: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingInit: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingStop: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingSelectTarget: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingTerm: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingCancelTargetWithOpt: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingStart: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingGetMembers: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingCreate: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingCancelTarget: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingDelete: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocMatchingSendData: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlScan: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlAddHandler: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlDisconnect: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlJoin: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlDelHandler: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlGetState: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlGetScanInfo: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlGetNameByAddr: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlTerm: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlGetParameter: this host does not have it (absent_answers.cpp)
+    // sceNetAdhocctlInit: this host does not have it (absent_answers.cpp)
+    // sceNetApctlGetInfo: this host does not have it (absent_answers.cpp)
+    // sceNetApctlDelHandler: this host does not have it (absent_answers.cpp)
+    // sceNetApctlGetState: this host does not have it (absent_answers.cpp)
+    // sceNetApctlAddHandler: this host does not have it (absent_answers.cpp)
+    // sceNetApctlTerm: this host does not have it (absent_answers.cpp)
+    // sceNetApctlInit: this host does not have it (absent_answers.cpp)
+    // sceNetInetInit: this host does not have it (absent_answers.cpp)
+    // sceNetInetTerm: this host does not have it (absent_answers.cpp)
     runtime.register_hle("scePower", 0x04B7766Eu,  // scePowerRegisterCallback
         [](Runtime &, Registers &registers) { give(registers, host::power_register_callback(number(registers, 4), number(registers, 5))); });
     runtime.register_hle("scePower", 0xDFA8BAF8u,  // scePowerUnregisterCallback
@@ -198,6 +247,45 @@ void register_by_number(Runtime &runtime) {
     // sceUsbStart: this host does not have it (absent_answers.cpp)
     // sceUsbStop: this host does not have it (absent_answers.cpp)
     // sceUsbDeactivate: this host does not have it (absent_answers.cpp)
+    // sceUtilityLoadModule: takes 25 ms (gt_kernel.cpp)
+    runtime.register_hle("sceUtility", 0x2AD8E239u,  // sceUtilityMsgDialogInitStart
+        [](Runtime &, Registers &registers) { give(registers, host::utility_msg_dialog_init_start(word(registers, 4))); });
+    runtime.register_hle("sceUtility", 0x34B78343u,  // sceUtilityGetSystemParamString
+        [](Runtime &, Registers &registers) {
+            give(registers, host::utility_get_system_param_string(word(registers, 4), word(registers, 5), number(registers, 6)));
+        });
+    runtime.register_hle("sceUtility", 0x4928BD96u,  // sceUtilityMsgDialogAbort
+        [](Runtime &, Registers &registers) { give(registers, host::utility_msg_dialog_abort()); });
+    runtime.register_hle("sceUtility", 0x4DB1E739u,  // sceUtilityNetconfInitStart
+        [](Runtime &, Registers &registers) { give(registers, host::utility_netconf_init_start(word(registers, 4))); });
+    runtime.register_hle("sceUtility", 0x50C4CD57u,  // sceUtilitySavedataInitStart
+        [](Runtime &, Registers &registers) { give(registers, host::utility_savedata_init_start(word(registers, 4))); });
+    runtime.register_hle("sceUtility", 0x6332AA39u,  // sceUtilityNetconfGetStatus
+        [](Runtime &, Registers &registers) { give(registers, host::utility_netconf_get_status()); });
+    runtime.register_hle("sceUtility", 0x67AF3428u,  // sceUtilityMsgDialogShutdownStart
+        [](Runtime &, Registers &registers) { give(registers, host::utility_msg_dialog_shutdown_start()); });
+    runtime.register_hle("sceUtility", 0x8874DBE0u,  // sceUtilitySavedataGetStatus
+        [](Runtime &, Registers &registers) { give(registers, host::utility_savedata_get_status()); });
+    runtime.register_hle("sceUtility", 0x91E70E35u,  // sceUtilityNetconfUpdate
+        [](Runtime &, Registers &registers) { give(registers, host::utility_netconf_update(number(registers, 4))); });
+    runtime.register_hle("sceUtility", 0x95FC253Bu,  // sceUtilityMsgDialogUpdate
+        [](Runtime &, Registers &registers) { give(registers, host::utility_msg_dialog_update(number(registers, 4))); });
+    runtime.register_hle("sceUtility", 0x9790B33Cu,  // sceUtilitySavedataShutdownStart
+        [](Runtime &, Registers &registers) { give(registers, host::utility_savedata_shutdown_start()); });
+    runtime.register_hle("sceUtility", 0x9A1C91D7u,  // sceUtilityMsgDialogGetStatus
+        [](Runtime &, Registers &registers) { give(registers, host::utility_msg_dialog_get_status()); });
+    runtime.register_hle("sceUtility", 0xA5DA2406u,  // sceUtilityGetSystemParamInt
+        [](Runtime &, Registers &registers) { give(registers, host::utility_get_system_param_int(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceUtility", 0xD4B95FFBu,  // sceUtilitySavedataUpdate
+        [](Runtime &, Registers &registers) { give(registers, host::utility_savedata_update(number(registers, 4))); });
+    runtime.register_hle("sceUtility", 0xE49BFE92u,  // sceUtilityUnloadModule
+        [](Runtime &, Registers &registers) { give(registers, host::utility_unload_module(word(registers, 4))); });
+    runtime.register_hle("sceUtility", 0xF88155F6u,  // sceUtilityNetconfShutdownStart
+        [](Runtime &, Registers &registers) { give(registers, host::utility_netconf_shutdown_start()); });
+    runtime.register_hle("sceWlanDrv", 0x0C622081u,  // sceWlanGetEtherAddr
+        [](Runtime &, Registers &registers) { give(registers, host::wlan_get_ether_addr(word(registers, 4))); });
+    runtime.register_hle("sceWlanDrv", 0xD7763699u,  // sceWlanGetSwitchState
+        [](Runtime &, Registers &registers) { give(registers, host::wlan_get_switch_state()); });
     // scesupPreAcc 049D3ECE: this host does not have it (absent_answers.cpp)
     // scesupPreAcc 110E318B: this host does not have it (absent_answers.cpp)
     // scesupPreAcc 2EC3F4D9: this host does not have it (absent_answers.cpp)

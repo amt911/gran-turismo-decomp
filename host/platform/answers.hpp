@@ -88,6 +88,29 @@ s32 np_drm_set_licensee_key(u32 key);  // sceNpDrmSetLicenseeKey
 s32 ctrl_set_sampling_mode(u32 mode);  // sceCtrlSetSamplingMode
 s32 ctrl_set_sampling_cycle(u32 cycle);  // sceCtrlSetSamplingCycle
 
+// The console's own dialogs: saved games, messages, network settings.
+s32 utility_msg_dialog_init_start(u32 parameters);  // sceUtilityMsgDialogInitStart
+s32 utility_get_system_param_string(u32 id, u32 text, s32 bytes);  // sceUtilityGetSystemParamString
+s32 utility_msg_dialog_abort();  // sceUtilityMsgDialogAbort
+s32 utility_netconf_init_start(u32 parameters);  // sceUtilityNetconfInitStart
+s32 utility_savedata_init_start(u32 parameters);  // sceUtilitySavedataInitStart
+s32 utility_netconf_get_status();  // sceUtilityNetconfGetStatus
+s32 utility_msg_dialog_shutdown_start();  // sceUtilityMsgDialogShutdownStart
+s32 utility_savedata_get_status();  // sceUtilitySavedataGetStatus
+s32 utility_netconf_update(s32 speed);  // sceUtilityNetconfUpdate
+s32 utility_msg_dialog_update(s32 speed);  // sceUtilityMsgDialogUpdate
+s32 utility_savedata_shutdown_start();  // sceUtilitySavedataShutdownStart
+s32 utility_msg_dialog_get_status();  // sceUtilityMsgDialogGetStatus
+s32 utility_get_system_param_int(u32 id, u32 value);  // sceUtilityGetSystemParamInt
+s32 utility_savedata_update(s32 speed);  // sceUtilitySavedataUpdate
+s32 utility_unload_module(u32 module);  // sceUtilityUnloadModule
+s32 utility_netconf_shutdown_start();  // sceUtilityNetconfShutdownStart
+
+// The network: access points and games between consoles.
+s32 net_init(u32 pool_bytes, u32 callout_priority, u32 callout_stack, u32 interrupt_priority, u32 interrupt_stack);  // sceNetInit
+s32 wlan_get_ether_addr(u32 address);  // sceWlanGetEtherAddr
+u32 wlan_get_switch_state();  // sceWlanGetSwitchState
+
 // The console itself: power, USB, headphones, language of its menu.
 u32 hprm_is_headphone_exist();  // sceHprmIsHeadphoneExist
 s32 impose_set_language_mode(s32 language, s32 buttons);  // sceImposeSetLanguageMode

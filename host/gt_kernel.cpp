@@ -26,11 +26,9 @@
 #include "audio_dump.hpp"
 #include "frame_dump.hpp"
 #include "frame_log.hpp"
-#include "kirk_slot_keys.hpp"
 #include "diff_harness.hpp"
 #include "pad_script.hpp"
 #include "host_hooks.hpp"
-#include "psp_savedata_crypto.hpp"
 #include "vblank_pacer.hpp"
 #include "lcs_profile.hpp"
 #include "display_window.hpp"
@@ -48,19 +46,18 @@
 #include "font_hle.hpp"
 #include "absent_answers.hpp"
 #include "thread_stack.hpp"
-#include "utility_dialog.hpp"
 #include "platform/answers.hpp"
 #include "platform/by_number.hpp"
 #include "platform/console.hpp"
 #include "platform/controls.hpp"
+#include "platform/dialogs.hpp"
 #include "platform/files.hpp"
+#include "platform/saved_games.hpp"
 #include "platform/user_memory.hpp"
 #include "fiber.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 #include "ge_trace.hpp"
-#include "kirk_slot_keys.hpp"
-#include "psp_savedata_crypto.hpp"
 #include "movie_decoder.hpp"
 #include "ps_demux.hpp"
 
@@ -740,352 +737,6 @@ const SubInterruptRecord *next_vblank_sub_interrupt(std::uint32_t first, std::ui
         }
     }
     return nullptr;
-}
-
-enum class UtilityStatus : std::uint32_t {
-    None = 0u,
-    Init = 1u,
-    Visible = 2u,
-    Quit = 3u,
-    Finished = 4u,
-};
-
-struct SavedataUtilityState {
-    UtilityStatus status{UtilityStatus::None};
-    std::uint32_t parameter_address{};
-    bool operation_complete{};
-};
-SavedataUtilityState savedata_utility{};
-
-constexpr std::uint32_t kUtilityCommonResultOffset = 0x1Cu;
-constexpr std::uint32_t kSavedataModeOffset = 0x30u;
-// Set by the firmware on load: whether the save belongs to this console. GT refuses a secure load
-// unless (bind & 3) == 1 ("Save data created on another system"); 1021 as PPSSPP sets it.
-constexpr std::uint32_t kSavedataBindOffset = 0x34u;
-constexpr std::uint32_t kSavedataBindThisSystem = 1021u;
-constexpr std::uint32_t kSavedataGameNameOffset = 0x3Cu;
-constexpr std::uint32_t kSavedataSaveNameOffset = 0x4Cu;
-constexpr std::uint32_t kSavedataFileNameOffset = 0x64u;
-constexpr std::uint32_t kSavedataDataBufferOffset = 0x74u;
-constexpr std::uint32_t kSavedataDataBufferSizeOffset = 0x78u;
-constexpr std::uint32_t kSavedataDataSizeOffset = 0x7Cu;
-// SceUtilitySavedataSFOParam: title, savedata title, detail, parental level (what a real PSP keeps in
-// PARAM.SFO and gives back on load). Kept as raw bytes in SFOPARAM.BIN next to the data.
-constexpr std::uint32_t kSavedataSfoParamOffset = 0x80u;
-constexpr std::uint32_t kSavedataSfoParamSize = 0x504u;
-constexpr const char *kSavedataSfoParamFile = "SFOPARAM.BIN";
-constexpr std::uint32_t kSavedataIcon0Offset = 0x584u;
-constexpr std::uint32_t kSavedataIcon1Offset = 0x594u;
-constexpr std::uint32_t kSavedataPic1Offset = 0x5A4u;
-constexpr std::uint32_t kSavedataSnd0Offset = 0x5B4u;
-constexpr std::uint32_t kSavedataIdListOffset = 0x5F4u;
-constexpr std::uint32_t kSavedataParameterMinimumSize = 0x600u;
-
-std::string read_fixed_string(const psprecomp::GuestMemory &memory, std::uint32_t address, std::size_t size) {
-    std::string result;
-    result.reserve(size);
-    for (std::size_t index = 0; index < size; ++index) {
-        const char value = static_cast<char>(memory.load8(address + static_cast<std::uint32_t>(index)));
-        if (value == '\0') break;
-        result.push_back(value);
-    }
-    return result;
-}
-
-std::string safe_savedata_component(std::string value) {
-    value.erase(std::remove_if(value.begin(), value.end(), [](unsigned char c) {
-        return c == '/' || c == '\\' || c == ':' || c < 0x20u;
-    }), value.end());
-    return value;
-}
-
-// GT: saves go to GT_SAVEDATA_DIR when set (kept between runs; gt_play sets it to savedata/ next to
-// the executable); otherwise to recomp/savedata, emptied when gt_native starts, so every headless run
-// boots the same way.
-std::filesystem::path savedata_root(const psprecomp::Runtime &) {
-    static const std::filesystem::path root = [] {
-        if (const char *dir = std::getenv("GT_SAVEDATA_DIR")) return std::filesystem::path(dir);
-        const std::filesystem::path fresh = "recomp/savedata";
-        std::error_code error;
-        std::filesystem::remove_all(fresh, error);
-        return fresh;
-    }();
-    return root;
-}
-
-std::filesystem::path savedata_directory(const psprecomp::Runtime &runtime, std::uint32_t parameter_address) {
-    const std::string game = safe_savedata_component(read_fixed_string(
-        runtime.memory(), parameter_address + kSavedataGameNameOffset, 13u));
-    const std::string save = safe_savedata_component(read_fixed_string(
-        runtime.memory(), parameter_address + kSavedataSaveNameOffset, 20u));
-    return savedata_root(runtime) / (game + save);
-}
-
-bool write_guest_file(psprecomp::Runtime &runtime, const std::filesystem::path &path,
-                      std::uint32_t buffer, std::uint32_t size) {
-    if (size == 0u) return true;
-    if (buffer == 0u || !runtime.memory().contains(buffer, size)) return false;
-    std::filesystem::create_directories(path.parent_path());
-    std::ofstream output(path, std::ios::binary | std::ios::trunc);
-    if (!output) return false;
-    std::vector<std::uint8_t> data(size);
-    for (std::uint32_t index = 0u; index < size; ++index)
-        data[index] = runtime.memory().load8(buffer + index);
-    output.write(reinterpret_cast<const char *>(data.data()), static_cast<std::streamsize>(data.size()));
-    return output.good();
-}
-
-bool write_savedata_auxiliary(psprecomp::Runtime &runtime, std::uint32_t parameter_address,
-                              std::uint32_t descriptor_offset, const char *filename) {
-    const std::uint32_t descriptor = parameter_address + descriptor_offset;
-    const std::uint32_t buffer = runtime.memory().load32(descriptor);
-    const std::uint32_t buffer_size = runtime.memory().load32(descriptor + 4u);
-    const std::uint32_t actual_size = runtime.memory().load32(descriptor + 8u);
-    if (buffer == 0u || actual_size == 0u) return true;
-    if (actual_size > buffer_size) return false;
-    return write_guest_file(runtime, savedata_directory(runtime, parameter_address) / filename, buffer, actual_size);
-}
-
-// A real PSP's save is encrypted (PARAM.SFO's SAVEDATA_PARAMS not 0): the firmware decrypts it with the key the game
-// passes and checks the hash PARAM.SFO keeps for the file, so the game only ever sees the plaintext. Spec:
-// docs/superpowers/specs/2026-10-23-savedata-routes-design.md. GT uses mode 5 (SDK 5.x, a key, secureVersion 0); other
-// modes are refused loudly. Returns 0 (bytes now the plaintext, or untouched for a plain save) or the firmware error.
-constexpr std::uint32_t kSavedataKeyOffset = 0x5DCu;
-constexpr std::uint32_t kSavedataSecureVersionOffset = 0x5ECu;
-std::uint32_t decrypt_secure_savedata(psprecomp::Runtime &runtime, std::uint32_t parameter_address,
-                                      const std::filesystem::path &path, std::vector<std::uint8_t> &bytes, bool raw_mode) {
-    std::ifstream input(path.parent_path() / "PARAM.SFO", std::ios::binary);
-    if (!input) return 0u;  // a save this HLE wrote: plain
-    const std::vector<std::uint8_t> sfo((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
-    const auto info = gt::savedata_sfo_crypto(sfo, path.filename().string());
-    if (!info || !info->encrypted) return 0u;
-    const std::uint32_t broken = raw_mode ? 0x80110326u : 0x80110306u;  // RW_DATA_BROKEN / LOAD_DATA_BROKEN
-    std::array<std::uint8_t, 16> key{};
-    for (std::uint32_t i = 0; i < 16u; ++i) key[i] = runtime.memory().load8(parameter_address + kSavedataKeyOffset + i);
-    const std::uint32_t secure_version = runtime.memory().load32(parameter_address + kSavedataSecureVersionOffset);
-    if (std::all_of(key.begin(), key.end(), [](std::uint8_t b) { return b == 0u; }) ||
-        (secure_version != 0u && secure_version != 3u)) {
-        std::fprintf(stderr, "[savedata] %s: encrypted save in a mode other than 5 (secure version %u): refused\n",
-                     path.string().c_str(), secure_version);
-        return broken;
-    }
-    static const gt::KirkSlotKeys slot_keys{gt::kKirkSlot16, gt::kKirkSlot18, gt::kKirkSlot100};
-    if (!info->hash || gt::savedata_hash(bytes, key, slot_keys) != *info->hash) {
-        std::fprintf(stderr, "[savedata] %s: hash does not match PARAM.SFO: broken data\n", path.string().c_str());
-        return broken;
-    }
-    auto plain = gt::savedata_decrypt(bytes, key, slot_keys);
-    if (!plain) return broken;
-    bytes = std::move(*plain);
-    return 0u;
-}
-
-std::uint32_t load_savedata_file(psprecomp::Runtime &runtime, std::uint32_t parameter_address,
-                                 const std::filesystem::path &path, bool raw_mode) {
-    if (!std::filesystem::is_regular_file(path)) {
-        return raw_mode ? 0x80110329u : 0x80110307u;
-    }
-    std::ifstream input(path, std::ios::binary);
-    if (!input) return raw_mode ? 0x80110329u : 0x80110305u;
-    std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
-    if (input.bad()) return 0x80110305u;
-    if (const std::uint32_t error = decrypt_secure_savedata(runtime, parameter_address, path, bytes, raw_mode); error != 0u)
-        return error;
-    const std::uint64_t file_size = bytes.size();
-    const std::uint32_t destination = runtime.memory().load32(parameter_address + kSavedataDataBufferOffset);
-    const std::uint32_t capacity = runtime.memory().load32(parameter_address + kSavedataDataBufferSizeOffset);
-    if (file_size > capacity || file_size > 0xFFFFFFFFull ||
-        (file_size != 0u && (destination == 0u || !runtime.memory().contains(destination, static_cast<std::size_t>(file_size))))) {
-        return raw_mode ? 0x80110328u : 0x80110308u;
-    }
-    if (!bytes.empty()) runtime.memory().copy_in(destination, bytes);
-    runtime.memory().store32(parameter_address + kSavedataDataSizeOffset, static_cast<std::uint32_t>(bytes.size()));
-    runtime.memory().store32(parameter_address + kSavedataBindOffset, kSavedataBindThisSystem);
-    if (!raw_mode) {  // the SFO parameters come back with the data, as from PARAM.SFO
-        std::ifstream sfo(path.parent_path() / kSavedataSfoParamFile, std::ios::binary);
-        std::vector<std::uint8_t> param(kSavedataSfoParamSize);
-        if (sfo && sfo.read(reinterpret_cast<char *>(param.data()), static_cast<std::streamsize>(param.size())))
-            runtime.memory().copy_in(parameter_address + kSavedataSfoParamOffset, param);
-    }
-    return 0u;
-}
-
-std::uint32_t save_savedata_file(psprecomp::Runtime &runtime, std::uint32_t parameter_address,
-                                 const std::filesystem::path &path, bool raw_mode) {
-    const std::uint32_t source = runtime.memory().load32(parameter_address + kSavedataDataBufferOffset);
-    const std::uint32_t capacity = runtime.memory().load32(parameter_address + kSavedataDataBufferSizeOffset);
-    const std::uint32_t size = runtime.memory().load32(parameter_address + kSavedataDataSizeOffset);
-    if (size > capacity || (size != 0u && (source == 0u || !runtime.memory().contains(source, size)))) {
-        return raw_mode ? 0x80110328u : 0x80110388u;
-    }
-    if (!write_guest_file(runtime, path, source, size)) return raw_mode ? 0x80110329u : 0x80110385u;
-    // The save is plain now: a real PSP's PARAM.SFO left in the folder (encrypted, the old file's hash) no longer
-    // describes it, and the next load would call the data broken. SFOPARAM.BIN keeps the parameters, as for any save
-    // this HLE writes.
-    std::error_code ignored;
-    std::filesystem::remove(path.parent_path() / "PARAM.SFO", ignored);
-    if (!raw_mode) {
-        if (!write_guest_file(runtime, path.parent_path() / kSavedataSfoParamFile,
-                              parameter_address + kSavedataSfoParamOffset, kSavedataSfoParamSize))
-            return 0x80110385u;
-        if (!write_savedata_auxiliary(runtime, parameter_address, kSavedataIcon0Offset, "ICON0.PNG") ||
-            !write_savedata_auxiliary(runtime, parameter_address, kSavedataIcon1Offset, "ICON1.PMF") ||
-            !write_savedata_auxiliary(runtime, parameter_address, kSavedataPic1Offset, "PIC1.PNG") ||
-            !write_savedata_auxiliary(runtime, parameter_address, kSavedataSnd0Offset, "SND0.AT3")) {
-            return 0x80110385u;
-        }
-    }
-    return 0u;
-}
-
-std::uint32_t list_savedata_directories(psprecomp::Runtime &runtime, std::uint32_t parameter_address) {
-    const std::uint32_t info = runtime.memory().load32(parameter_address + kSavedataIdListOffset);
-    if (info == 0u || !runtime.memory().contains(info, 12u)) return 0x80110328u;
-    const std::int32_t max_count = static_cast<std::int32_t>(runtime.memory().load32(info));
-    const std::uint32_t entries = runtime.memory().load32(info + 8u);
-    if (max_count < 0 || (max_count > 0 && (entries == 0u || !runtime.memory().contains(entries, static_cast<std::size_t>(max_count) * 72u)))) {
-        return 0x80110328u;
-    }
-    const std::string game = safe_savedata_component(read_fixed_string(
-        runtime.memory(), parameter_address + kSavedataGameNameOffset, 13u));
-    std::vector<std::string> names;
-    const auto root = savedata_root(runtime);
-    if (std::filesystem::is_directory(root)) {
-        for (const auto &entry : std::filesystem::directory_iterator(root)) {
-            if (!entry.is_directory()) continue;
-            const std::string directory_name = entry.path().filename().string();
-            if (!directory_name.starts_with(game)) continue;
-            names.push_back(directory_name.substr(game.size()));
-        }
-    }
-    std::sort(names.begin(), names.end());
-    if (names.size() > static_cast<std::size_t>(max_count)) names.resize(static_cast<std::size_t>(max_count));
-    for (std::size_t index = 0; index < names.size(); ++index) {
-        const std::uint32_t entry = entries + static_cast<std::uint32_t>(index * 72u);
-        runtime.memory().zero(entry, 72u);
-        runtime.memory().store32(entry, 0x11FFu);
-        std::vector<std::uint8_t> bytes(names[index].begin(), names[index].end());
-        if (bytes.size() > 19u) bytes.resize(19u);
-        bytes.push_back(0u);
-        runtime.memory().copy_in(entry + 52u, bytes);
-    }
-    runtime.memory().store32(info + 4u, static_cast<std::uint32_t>(names.size()));
-    return 0u;
-}
-
-std::uint64_t directory_size_bytes(const std::filesystem::path &directory) {
-    std::uint64_t total = 0u;
-    if (!std::filesystem::is_directory(directory)) return total;
-    std::error_code error;
-    for (std::filesystem::recursive_directory_iterator it(directory, error), end; it != end && !error; it.increment(error)) {
-        if (it->is_regular_file(error)) total += it->file_size(error);
-    }
-    return total;
-}
-
-void write_small_size_string(psprecomp::GuestMemory &memory, std::uint32_t address, std::uint64_t kilobytes) {
-    const std::string text = kilobytes > 99999u ? "99999KB" : std::to_string(kilobytes) + "KB";
-    memory.zero(address, 8u);
-    std::vector<std::uint8_t> bytes(text.begin(), text.end());
-    if (bytes.size() > 7u) bytes.resize(7u);
-    bytes.push_back(0u);
-    memory.copy_in(address, bytes);
-}
-
-void write_used_data_info(psprecomp::GuestMemory &memory, std::uint32_t address,
-                          std::uint64_t used_bytes, std::uint32_t cluster_size) {
-    const std::uint64_t clusters = (used_bytes + cluster_size - 1u) / cluster_size;
-    const std::uint64_t used_kb = (used_bytes + 1023u) / 1024u;
-    const std::uint64_t used_32kb = clusters * (cluster_size / 1024u);
-    memory.store32(address + 0u, static_cast<std::uint32_t>(std::min<std::uint64_t>(clusters, 0xFFFFFFFFull)));
-    memory.store32(address + 4u, static_cast<std::uint32_t>(std::min<std::uint64_t>(used_kb, 0xFFFFFFFFull)));
-    write_small_size_string(memory, address + 8u, used_kb);
-    memory.store32(address + 16u, static_cast<std::uint32_t>(std::min<std::uint64_t>(used_32kb, 0xFFFFFFFFull)));
-    write_small_size_string(memory, address + 20u, used_32kb);
-}
-
-std::uint32_t query_savedata_sizes(psprecomp::Runtime &runtime, std::uint32_t parameter_address) {
-    constexpr std::uint32_t cluster_size = 32u * 1024u;
-    const auto root = savedata_root(runtime);
-    std::error_code error;
-    std::filesystem::create_directories(root, error);
-    const auto space = std::filesystem::space(root, error);
-    const std::uint64_t available = error ? 512ull * 1024ull * 1024ull : space.available;
-    const std::uint64_t free_clusters = available / cluster_size;
-    const std::uint64_t free_kb = available / 1024u;
-    const std::uint64_t used = directory_size_bytes(savedata_directory(runtime, parameter_address));
-
-    const std::uint32_t ms_free = runtime.memory().load32(parameter_address + 0x5D0u);
-    if (ms_free != 0u) {
-        if (!runtime.memory().contains(ms_free, 20u)) return 0x801103C8u;
-        runtime.memory().store32(ms_free + 0u, cluster_size);
-        runtime.memory().store32(ms_free + 4u, static_cast<std::uint32_t>(std::min<std::uint64_t>(free_clusters, 0xFFFFFFFFull)));
-        runtime.memory().store32(ms_free + 8u, static_cast<std::uint32_t>(std::min<std::uint64_t>(free_kb, 0xFFFFFFFFull)));
-        write_small_size_string(runtime.memory(), ms_free + 12u, free_kb);
-    }
-
-    const std::uint32_t ms_data = runtime.memory().load32(parameter_address + 0x5D4u);
-    if (ms_data != 0u) {
-        if (!runtime.memory().contains(ms_data, 64u)) return 0x801103C8u;
-        runtime.memory().zero(ms_data, 64u);
-        for (std::uint32_t index = 0u; index < 13u; ++index)
-            runtime.memory().store8(ms_data + index, runtime.memory().load8(parameter_address + kSavedataGameNameOffset + index));
-        for (std::uint32_t index = 0u; index < 20u; ++index)
-            runtime.memory().store8(ms_data + 16u + index, runtime.memory().load8(parameter_address + kSavedataSaveNameOffset + index));
-        write_used_data_info(runtime.memory(), ms_data + 36u, used, cluster_size);
-    }
-
-    const std::uint32_t utility_data = runtime.memory().load32(parameter_address + 0x5D8u);
-    if (utility_data != 0u) {
-        if (!runtime.memory().contains(utility_data, 28u)) return 0x801103C8u;
-        write_used_data_info(runtime.memory(), utility_data, used, cluster_size);
-    }
-    return 0u;
-}
-
-std::uint32_t execute_savedata_operation(psprecomp::Runtime &runtime, std::uint32_t parameter_address) {
-    const std::uint32_t mode = runtime.memory().load32(parameter_address + kSavedataModeOffset);
-    const std::string file_name_value = safe_savedata_component(read_fixed_string(
-        runtime.memory(), parameter_address + kSavedataFileNameOffset, 13u));
-    const std::string file_name = file_name_value.empty() ? "DATA.BIN" : file_name_value;
-    const auto directory = savedata_directory(runtime, parameter_address);
-    const auto data_path = directory / file_name;
-    switch (mode) {
-    case 0u: // AUTOLOAD
-    case 2u: // LOAD
-    case 4u: // LISTLOAD (selected saveName is already supplied by the game)
-        return load_savedata_file(runtime, parameter_address, data_path, false);
-    case 1u: // AUTOSAVE
-    case 3u: // SAVE
-    case 5u: // LISTSAVE
-        return save_savedata_file(runtime, parameter_address, data_path, false);
-    case 9u: // AUTODELETE
-    case 10u: // DELETE
-        if (!std::filesystem::exists(directory)) return 0x80110347u;
-        return std::filesystem::remove_all(directory) != 0u ? 0u : 0x80110345u;
-    case 11u: // LIST
-        return list_savedata_directories(runtime, parameter_address);
-    case 13u: // MAKEDATASECURE
-    case 14u: // MAKEDATA
-    case 17u: // WRITEDATASECURE
-    case 18u: // WRITEDATA
-        return save_savedata_file(runtime, parameter_address, data_path, true);
-    case 15u: // READDATASECURE
-    case 16u: // READDATA
-        return load_savedata_file(runtime, parameter_address, data_path, true);
-    case 19u: // ERASESECURE
-    case 20u: // ERASE
-    case 21u: // DELETEDATA
-        if (!std::filesystem::is_regular_file(data_path)) return 0x80110329u;
-        return std::filesystem::remove(data_path) ? 0u : 0x80110329u;
-    case 8u:  // SIZES
-        return query_savedata_sizes(runtime, parameter_address);
-    case 12u: // FILES
-    case 22u: // GETSIZE
-        return 0u;
-    default:
-        return 0x80110300u;
-    }
 }
 
 struct DisplayState {
@@ -2630,14 +2281,11 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             // other threads (vblank waiters) run first. Returning at once reorders the boot.
             (void)delay_current_thread(rt, ctx, 25'000u, 0u);
         });
-    runtime.register_hle("sceUtility", 0xE49BFE92u, succeed);       // sceUtilityUnloadModule
-    runtime.register_hle("sceNet", 0x39AF39A6u, succeed);           // sceNetInit
     runtime.register_hle("sceSasCore", 0xE175EF66u, succeed);       // __sceSasGetOutputmode -> 0 (stereo)
     runtime.register_hle("sceAtrac3plus", 0x132F1ECAu, succeed);    // sceAtracReinit
     runtime.register_hle("sceMp3", 0x35750070u, succeed);           // sceMp3InitResource (PPSSPP: 0)
     gt::psmf::install_hle(runtime);
     gt::absent::install(runtime);
-    gt::dialogs::install(runtime);
     gt::host::register_by_number(runtime);
     runtime.register_hle("sceMpeg", 0xA11C7026u, succeed);          // sceMpegAvcDecodeMode (PPSSPP: 0)
     runtime.register_hle("sceMpeg", 0x4571CC64u, succeed);          // sceMpegAvcDecodeFlush (PPSSPP: 0)
@@ -2650,14 +2298,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         });
     runtime.register_hle("sceMpeg", 0x8C1E027Du,  // sceMpegGetPcmAu: GT's movies carry no PCM stream
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x80618001u); });
-    runtime.register_hle("sceWlanDrv", 0x0C622081u,  // sceWlanGetEtherAddr(u8 mac[6]) -> 0
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            // Fixed, locally administered MAC; no network is emulated.
-            constexpr std::uint8_t kMac[6]{0x02u, 0x00u, 0x00u, 0x00u, 0x00u, 0x01u};
-            if (rt.memory().contains(ctx.gpr[4], 6u))
-                for (std::uint32_t i = 0; i < 6u; ++i) rt.memory().store8(ctx.gpr[4] + i, kMac[i]);
-            set_success(ctx);
-        });
     // Data-cache maintenance by range: guest memory has no cache here, so these are no-ops (PPSSPP: 0).
 
     // --- sceLibFont: real glyphs from the user's PGF fonts (host/font_hle.cpp) ---
@@ -2699,12 +2339,13 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     volatile_memory_locked = false;
     umd_activated = false;
     umd_callback_notified = false;
-    gt::host::start_files([&runtime] { return savedata_root(runtime); }, [] {
+    gt::host::start_saved_games();
+    gt::host::start_dialogs();
+    gt::host::start_files([] {
         umd_activated = true;
         notify_umd_callback();
     });
     general_purpose_io = 0u;
-    savedata_utility = SavedataUtilityState{};
     ge_worker_stop();
     pending_ge_callbacks.clear();
     mpeg_contexts.clear();
@@ -3961,101 +3602,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             general_purpose_io = ctx.gpr[4];
             set_success(ctx);
         });
-    runtime.register_hle("sceUtility", 0x50C4CD57u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t parameter = ctx.gpr[4];
-            if (savedata_utility.status != UtilityStatus::None) {
-                ctx.set_gpr(2, 0x80110001u);
-                return;
-            }
-            if (parameter == 0u || !rt.memory().contains(parameter, 4u)) {
-                ctx.set_gpr(2, 0x80110004u);
-                return;
-            }
-            const std::uint32_t declared_size = rt.memory().load32(parameter);
-            if (declared_size < 0x5C0u ||
-                !rt.memory().contains(parameter, std::min<std::uint32_t>(declared_size, kSavedataParameterMinimumSize))) {
-                ctx.set_gpr(2, 0x80110004u);
-                return;
-            }
-            savedata_utility = SavedataUtilityState{UtilityStatus::Init, parameter, false};
-            rt.memory().store32(parameter + kUtilityCommonResultOffset, 0u);
-            set_success(ctx);
-        });
-    runtime.register_hle("sceUtility", 0xD4B95FFBu,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            if (savedata_utility.status == UtilityStatus::None || savedata_utility.status == UtilityStatus::Finished) {
-                ctx.set_gpr(2, 0x80110001u);
-                return;
-            }
-            if (savedata_utility.status == UtilityStatus::Init) {
-                savedata_utility.status = UtilityStatus::Visible;
-            } else if (savedata_utility.status == UtilityStatus::Visible && !savedata_utility.operation_complete) {
-                const std::uint32_t result = execute_savedata_operation(rt, savedata_utility.parameter_address);
-                rt.memory().store32(savedata_utility.parameter_address + kUtilityCommonResultOffset, result);
-                savedata_utility.operation_complete = true;
-                savedata_utility.status = UtilityStatus::Quit;
-            }
-            set_success(ctx);
-        });
-    runtime.register_hle("sceUtility", 0x8874DBE0u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            const UtilityStatus reported = savedata_utility.status;
-            ctx.set_gpr(2, static_cast<std::uint32_t>(reported));
-            if (reported == UtilityStatus::Init) {
-                savedata_utility.status = UtilityStatus::Visible;
-            } else if (reported == UtilityStatus::Finished) {
-                savedata_utility = SavedataUtilityState{};
-            }
-        });
-    runtime.register_hle("sceUtility", 0x9790B33Cu,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-            if (savedata_utility.status != UtilityStatus::Quit) {
-                ctx.set_gpr(2, 0x80110001u);
-                return;
-            }
-            savedata_utility.status = UtilityStatus::Finished;
-            set_success(ctx);
-        });
 
-    runtime.register_hle("sceUtility", 0xA5DA2406u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t id = ctx.gpr[4];
-            const std::uint32_t dest = ctx.gpr[5];
-            if (!rt.memory().contains(dest, 4u)) {
-                ctx.set_gpr(2, 0x80110103u);
-                return;
-            }
-            std::uint32_t value = 0u;
-            switch (id) {
-                case 2u: value = 0u; break;  // ADHOC_CHANNEL: automatic
-                case 3u: value = 0u; break;  // WLAN_POWERSAVE: off
-                case 4u: value = 0u; break;  // DATE_FORMAT: YYYYMMDD
-                case 5u: value = 0u; break;  // TIME_FORMAT: 24HR
-                case 6u: value = 0u; break;  // TIMEZONE: UTC
-                case 7u: value = 0u; break;  // DAYLIGHTSAVINGS: std
-                case 8u: value = 1u; break;  // LANGUAGE: English
-                case 9u: value = 1u; break;  // BUTTON_SWAP: cross-confirm (GT/PPSSPP: 1)
-                default:
-                    ctx.set_gpr(2, 0x80110103u);
-                    return;
-            }
-            rt.memory().store32(dest, value);
-            set_success(ctx);
-        });
-    runtime.register_hle("sceUtility", 0x34B78343u,
-        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const std::uint32_t id = ctx.gpr[4];
-            const std::uint32_t dest = ctx.gpr[5];
-            if (id != 1u || !rt.memory().contains(dest, 128u)) {
-                ctx.set_gpr(2, 0x80110103u);
-                return;
-            }
-            rt.memory().zero(dest, 128u);
-            const std::string nickname = "PLAYER";
-            rt.memory().copy_in(dest, std::vector<std::uint8_t>(nickname.begin(), nickname.end()));
-            set_success(ctx);
-        });
     runtime.register_hle("sceUtility", 0x1579A159u,
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
             ctx.set_gpr(2, static_cast<std::uint32_t>(gt::host::new_number()));
@@ -5026,9 +4573,6 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             else rt.memory().copy_in(output, std::span<const std::uint8_t>(pcm.data(), pcm.size()));
             set_success(ctx);
         });
-
-    runtime.register_hle("sceWlanDrv", 0xD7763699u,
-        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0u); });
 
     runtime.register_hle("sceRtc", 0x6FF40ACCu,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

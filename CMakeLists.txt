@@ -143,17 +143,27 @@ add_custom_command(
     DEPENDS tools/savedata.py config/kirk_slot_keys.sha256 tools/src/pspdecrypt/libkirk/kirk_engine.c
     VERBATIM)
 add_custom_target(gt_kirk_slot_keys DEPENDS "${GT_GENERATED_DIR}/kirk_slot_keys.hpp")
-set(GT_PLATFORM_SOURCES
+# The host's answers to the PSP's system functions, by name (host/platform/answers.hpp). Their tests use the same objects.
+add_library(gt_platform OBJECT
     host/platform/by_number.cpp
     host/platform/clock.cpp
     host/platform/console.cpp
     host/platform/controls.cpp
+    host/platform/dialogs.cpp
     host/platform/files.cpp
     host/platform/modules.cpp
+    host/platform/network.cpp
+    host/platform/saved_games.cpp
     host/platform/user_memory.cpp
-)
-add_library(gt_host_objs OBJECT
+    host/own_module.cpp
     host/psp_savedata_crypto.cpp
+    host/saves_folder.cpp
+    host/utility_dialog.cpp
+)
+target_include_directories(gt_platform PRIVATE host include "${GT_GENERATED_DIR}")
+target_link_libraries(gt_platform PRIVATE psprecomp_core PkgConfig::LIBCRYPTO)
+add_dependencies(gt_platform gt_kirk_slot_keys)
+add_library(gt_host_objs OBJECT
     host/main.cpp
     host/diff_harness.cpp
     host/type_notes.cpp
@@ -186,10 +196,6 @@ add_library(gt_host_objs OBJECT
     host/pad_sequence.cpp
     host/gt_kernel.cpp
     host/absent_answers.cpp
-    ${GT_PLATFORM_SOURCES}
-    host/own_module.cpp
-    host/saves_folder.cpp
-    host/utility_dialog.cpp
     "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
     "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
     host/gt_ge_exec.cpp
@@ -221,7 +227,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
-add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
+add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_native PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
@@ -265,7 +271,7 @@ if(GT_PLAY)
         COMMENT "Packing host menu font"
         VERBATIM)
     add_executable(gt_play
-        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs>
+        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs>
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
@@ -515,10 +521,10 @@ foreach(answers absent_answers saves_folder utility_dialog)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
-foreach(answers own_module platform_console platform_files)
-    add_executable(${answers}_tests host/tests/${answers}_test.cpp ${GT_PLATFORM_SOURCES} host/own_module.cpp host/saves_folder.cpp)
+foreach(answers own_module platform_console platform_dialogs platform_files)
+    add_executable(${answers}_tests host/tests/${answers}_test.cpp $<TARGET_OBJECTS:gt_platform>)
     target_include_directories(${answers}_tests PRIVATE host include)
-    target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
+    target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::LIBCRYPTO)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
