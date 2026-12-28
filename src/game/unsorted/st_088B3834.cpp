@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088B3834 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0889.hpp"
@@ -21,15 +23,15 @@ using namespace structured;
 // Pool allocator wrapper: initialises the pool once, hands out 2 units (growing the pool when no node fits), puts them back,
 // then builds the 0x338-byte object at out+4 through 0x08B62344 / 0x08B301C(object, a1, a2). a0 = out, a1, a2 = constructor args.
 GT_FUNCTION(0x088B3834u, func_088B3834, Void, (Game &game, Ptr<Object_088984E4> out, u32 argument1, Ptr<Object_08865F04_2> argument2)) {
-    constexpr u32 kState = 0x08D75F5Cu;
-    constexpr u32 kOnce = 0x08D75F50u;
-    constexpr u32 kSentinel = 0x08D75F68u;
+    constexpr u32 kState = &g_08D75F5C;
+    constexpr u32 kOnce = &g_08D75F50;
+    constexpr u32 kSentinel = &g_08D75F68;
     constexpr u32 kUnitBytes = 8u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u},
                                   {31u, 0x2Cu}, {16u, 0x10u}});
-    out->f0 = 0x08CC30D0u;
+    out->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
     out->f4 = 0u;
     auto initialize_pool = [&]() {
         if (s8_at(game, kOnce) != 0) return;

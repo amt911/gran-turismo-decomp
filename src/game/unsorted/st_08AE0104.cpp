@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AE0104 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -68,13 +72,13 @@ GT_FUNCTION(0x08AE2434u, func_08AE2434, Void, (Game &game, u32 object, u32 a1, u
 // 0x08CB611C and passes the truncated values to 0x08AE22E8 with the object (a0).
 GT_FUNCTION(0x08AE24B0u, func_08AE24B0, Void, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32, float first, float second)) {
     GT_FRAME(0x10u);
-    const float highest = float_at(game, 0x08CB6114u);
-    const float lowest = float_at(game, 0x08CB6118u);
+    const float highest = g_08CB6114;
+    const float lowest = g_08CB6118;
     if (!(first < highest)) first = highest;
     else if (first < lowest) first = lowest;
     if (!(second < highest)) second = highest;
     else if (second < lowest) second = lowest;
-    const float scale = float_at(game, 0x08CB611Cu);
+    const float scale = g_08CB611C;
     const u32 second_scaled = static_cast<u32>(gt::trunc_word(psp_mul(second, scale)));
     const u32 first_scaled = static_cast<u32>(gt::trunc_word(psp_mul(first, scale)));
     func_08AE22E8(game, object, first_scaled, second_scaled);
@@ -110,7 +114,7 @@ GT_FUNCTION(0x08AE3AECu, func_08AE3AEC, Word, (Game &game, Ptr<Object_08AE3158> 
 // Flags (byte +0x5A) entries of the list at 0x08D40938: every entry of a node whose head matches (id at *(a0+0x24), a1, a2),
 // and in other nodes the entries that match those three themselves.
 GT_FUNCTION(0x08AE4230u, func_08AE4230, Void, (Game &game, Ptr<Object_08AE3678> query, u32 key, u32 extra)) {
-    const u32 first_node = word(game, 0x08D40938u);
+    const u32 first_node = g_08D40938;
     const Ptr<s16> id_address = query->f24;
     Ptr<Object_08AE4230_node> node = live_node_838(game.rt, game.ctx, first_node);
     const u32 id = static_cast<u32>(*id_address);
@@ -194,8 +198,8 @@ GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, Ptr<Object
         func_08AE5C60(game, object, operand);
         break;
     default:
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x9AAu, 0x08C918ECu, code);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x9AAu, text_08C918EC, code);
         }
         if (flag != 0u) object->f55 = 1u;
         call_pointer(game, object->f34, {object});

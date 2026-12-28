@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B9B510 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/functions/0888.hpp"
@@ -64,7 +66,7 @@ GT_FUNCTION(0x08B9D834u, func_08B9D834, Word, (Game &game, Ptr<Object_08B9B1D4> 
 GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C770> object = static_cast<u32>(func_08B62344(game, 0x400u));
-    object->f0 = 0x08CBFF58u;
+    object->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
     u32 from = source + 4u;
     u32 to = object + 4u;
     const u32 end = source + 0x3F4u;
@@ -93,7 +95,7 @@ GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> 
 GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9CA00> object = static_cast<u32>(func_08B62344(game, 0x3F0u));
-    object->f0 = 0x08CC0200u;
+    object->f0 = methods_08CC0200;
     Ptr<Object_08B9EB88_from> from = address_of(source->f4);
     Ptr<Object_08B9EB88_from> to = address_of(object->f4);
     const u32 end = source + 0x3E4u;
@@ -122,7 +124,7 @@ GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> 
 GT_FUNCTION(0x08B9ECB4u, func_08B9ECB4, Word, (Game &game, Ptr<Object_08B9C450> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C450> block = static_cast<u32>(func_08B62344(game, 0x78u));
-    block->f0 = 0x08CC07F8u;
+    block->f0 = pointer_cast<Object_08B9F1E4_table>(methods_08CC07F8);
     Ptr<Object_08B9ECB4_from> from = address_of(source->f4);
     Ptr<Object_08B9ECB4_from> to = address_of(block->f4);
     const u32 end = source + 0x74u;

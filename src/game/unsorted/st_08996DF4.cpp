@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08996DF4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
@@ -202,7 +204,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
     self->f17C = 0u;
 
     GT_LOCAL(u32, first_holder, 8u);
-    func_08A76AAC(game, address_of(first_holder), 0x08CF6ED8u);
+    func_08A76AAC(game, address_of(first_holder), &g_08CF6ED8);
     const u32 first_object = first_holder;
     if (self + 0x180u != address_of(first_holder)) gt_core_holder_reset(game, self + 0x180u, first_object);
     gt_core_holder_destroy(game, &first_holder);
@@ -211,7 +213,7 @@ GT_FUNCTION(0x08998B70u, func_08998B70, Word, (Game &game, Ptr<Object_089699D8> 
     if (target != 0u) func_089D87E0(game, target, float_of(self->f188));
 
     GT_LOCAL(u32, second_holder, 4u);
-    func_089D8A68(game, address_of(second_holder), 0x08CF6ED8u);
+    func_089D8A68(game, address_of(second_holder), &g_08CF6ED8);
     const u32 second_object = second_holder;
     if (self + 0x184u != address_of(second_holder)) gt_core_holder_reset(game, self + 0x184u, second_object);
     return gt_core_holder_destroy(game, &second_holder);
@@ -231,10 +233,10 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<Object_08999708> 
     self->f12C = 0u;
     self->f134 = 0u;
     self->f130 = 0u;
-    func_08A69B3C(game, &name_a, 0x08CA45A4u);
-    func_08A69B3C(game, &name_b, 0x08CA45B0u);
-    func_08A69B3C(game, &name_c, 0x08CA45B8u);
-    func_08A69B3C(game, &name_d, 0x08CA45C4u);
+    func_08A69B3C(game, &name_a, text_08CA45A4);
+    func_08A69B3C(game, &name_b, text_08CA45B0);
+    func_08A69B3C(game, &name_c, text_08CA45B8);
+    func_08A69B3C(game, &name_d, text_08CA45C4);
 
     for (Ptr<Object_08808D54> node = self->fF4; node != 0u; node = func_08968A38(game, node)) {
         if (node == skip) continue;
@@ -244,7 +246,7 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<Object_08999708> 
             func_08969160(game, &temporary);
             const Ptr<Object_08808D54> chosen = self->f128;
             GT_LOCAL(Object_08A69B3C, field_name, 0u);
-            func_08A69B3C(game, &field_name, 0x08CA45B0u);
+            func_08A69B3C(game, &field_name, text_08CA45B0);
             func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(chosen), address_of(temporary), address_of(field_name));
             func_08A69D68(game, &field_name.f0);
             const Ptr<Object_08808D54> text = temporary;

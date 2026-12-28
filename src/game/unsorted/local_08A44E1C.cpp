@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAD.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
@@ -19,7 +20,7 @@ u32 compare_records_091(Game &game, u32 record, u32 output, u32 other_slot, bool
     const GuestResult size = call_virtual(game, record, 0xD8u, {record, output});
     u32 leftover = size.a1;
     u32 other = word(game, other_slot);
-    if (other == 0u) leftover = call_address(game, 0x08A5BB7Cu, {0x08CADDF4u, leftover}).a1;
+    if (other == 0u) leftover = call_address(game, 0x08A5BB7Cu, {text_08CADDF4, leftover}).a1;
     const GuestResult other_size = call_virtual(game, other, 0xD8u, {other, leftover});
     leftover = other_size.a1;
 
@@ -30,7 +31,7 @@ u32 compare_records_091(Game &game, u32 record, u32 output, u32 other_slot, bool
         const GuestResult bytes = call_virtual(game, record, 0xDCu, {record, 0u});
         leftover = bytes.a1;
         other = word(game, other_slot);
-        if (other == 0u) call_address(game, 0x08A5BB7Cu, {0x08CADDF4u, leftover});
+        if (other == 0u) call_address(game, 0x08A5BB7Cu, {text_08CADDF4, leftover});
         const GuestResult other_bytes = call_virtual(game, other, 0xDCu, {other, 0u});
         const GuestResult length = call_virtual(game, record, 0xD8u, {record, other_bytes.a1});
         const u32 order = gt_libc_memcmp(game, bytes.v0, other_bytes.v0, length.v0);

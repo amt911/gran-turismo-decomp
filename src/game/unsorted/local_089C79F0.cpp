@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
@@ -21,7 +23,7 @@ namespace {
 
 void release_string(Game &game, u32 pointer, u32 second) {
     const u32 control = pointer - 0xCu;
-    if (control == 0x08D74FD0u) return;
+    if (control == &g_08D74FD0) return;
     const u32 code = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(code) > 0) return;
     func_08B8542C(game, control);
@@ -85,7 +87,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> 
         }
         gt_core_holder_destroy(game, holder);
     }
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&key), 0x08CA65F0u, 2u);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&key), text_08CA65F0, 2u);
     Ptr<Object_089B8804> node = tree->f44;
     while (node != 0u) {
         Ptr<Object_08808D54> child = node->fC;

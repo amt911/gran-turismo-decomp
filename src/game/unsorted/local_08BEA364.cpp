@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08BF.hpp"
@@ -66,27 +69,27 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 
 // func_XXXXXXXX (pair call B): the same with a3's pair as well.
 GT_FUNCTION(0x08BEA364u, func_08BEA364, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, 0x08C8B894u, 0x08BEA244u);
+    pair_call_b(game, a0, a1, second, third, method_08C8B894, 0x08BEA244u);
 }
 
 GT_FUNCTION(0x08BEA65Cu, func_08BEA65C, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, 0x08C8B8A4u, 0x08BEA53Cu);
+    pair_call_b(game, a0, a1, second, third, method_08C8B8A4, 0x08BEA53Cu);
 }
 
 GT_FUNCTION(0x08BEAB8Cu, func_08BEAB8C, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, 0x08C8B8BCu, 0x08BEAA6Cu);
+    pair_call_b(game, a0, a1, second, third, method_08C8B8BC, 0x08BEAA6Cu);
 }
 
 GT_FUNCTION(0x08BF8080u, func_08BF8080, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, 0x08C8C6D4u, 0x08BF7F60u);
+    pair_call_b(game, a0, a1, second, third, method_08C8C6D4, 0x08BF7F60u);
 }
 
 GT_FUNCTION(0x08BFB06Cu, func_08BFB06C, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, 0x08C8C798u, 0x08BFAF4Cu);
+    pair_call_b(game, a0, a1, second, third, method_08C8C798, 0x08BFAF4Cu);
 }
 
 GT_FUNCTION(0x08C04C00u, func_08C04C00, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, 0x08C8D1E8u, 0x08C04AE0u);
+    pair_call_b(game, a0, a1, second, third, method_08C8D1E8, 0x08C04AE0u);
 }
 
 GT_FUNCTION(0x08C4176Cu, func_08C4176C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {

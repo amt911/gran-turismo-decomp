@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AE1280 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/shared.hpp"
@@ -76,8 +79,8 @@ GT_FUNCTION(0x08AE2714u, func_08AE2714, Word, (Game &game, Ptr<Object_08AE2670> 
     const s32 sound = object->f22;
     object->f98 = 0xFFFFFFFFu;
     if (sound < 0) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91428u, 0x73u, 0x08C91438u, u32(object->f8));
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91428, 0x73u, text_08C91438, u32(object->f8));
         }
         return 0u;
     }
@@ -136,11 +139,11 @@ GT_FUNCTION(0x08AE29E4u, func_08AE29E4, Word, (Game &game, Ptr<Object_08AE29E4> 
 // Initializes the manager at 0x08D40930 from the configuration a0: reads two counts, allocates both pools and sets up
 // their free lists (0x08AD8C18). Returns 1, or 0 after freeing what it had when an allocation fails.
 GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
-    const Ptr<Object_08AE2D38_manager> manager = 0x08D40930u;
+    const Ptr<Object_08AE2D38_manager> manager = pointer_cast<Object_08AE2D38_manager>(&g_08D40930);
     GT_FRAME(0x20u);
     gt_libc_memset(game, pointer_cast<u8>(manager), 0u, 0x48u);
-    func_08AD8960(game, config, 0x08C91484u, address_of(manager->f28), 0x20u);
-    func_08AD8960(game, config, 0x08C91494u, address_of(manager->f40), 0x20u);
+    func_08AD8960(game, config, text_08C91484, address_of(manager->f28), 0x20u);
+    func_08AD8960(game, config, text_08C91494, address_of(manager->f40), 0x20u);
     const u32 records = func_08AD84B4(game, manager->f28.f0 * 36u, 1u);
     manager->f24 = records;
     if (records != 0u) {
@@ -179,7 +182,7 @@ GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
 GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> object, u32 first_key, u32 second_key, s32 mode)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08AE4568_1, local_0, 0u);
-    const u32 head = word(game, 0x08D40938u);
+    const u32 head = g_08D40938;
     const Ptr<s16> info = object->f24;
     Ptr<Object_08AE430C_group> group = live_node_111(game.rt, game.ctx, head);
     const s32 id = *info;
@@ -207,7 +210,7 @@ GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> 
 // header of object a0.
 GT_FUNCTION(0x08AE4568u, func_08AE4568, Void, (Game &game, Ptr<Object_08AE3678> object, Ptr<Object_08AE4568_1> message)) {
     GT_FRAME(0x20u);
-    const u32 head = word(game, 0x08D40938u);
+    const u32 head = g_08D40938;
     const Ptr<Object_08AE3708_current_entry> parent = object->f10;
     Ptr<Object_08AE4568_group> group = live_node_111(game.rt, game.ctx, head);
     const Ptr<Object_08AE3708_slots> header = parent->f10;

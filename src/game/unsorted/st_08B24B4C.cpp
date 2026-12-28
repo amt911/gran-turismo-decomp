@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B24B4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -279,7 +281,7 @@ GT_FUNCTION(0x08B2CA08u, func_08B2CA08, Word, (Game &game, Ptr<Object_08B2C2E0> 
 // Starts the module whose state is at 0x08D68D00 (the second and third arguments are kept at +0x54 / +0x50): creates its channel
 // (+0x48) and its 0x14-byte object (+0x44). Returns 0, or 1 (no channel), 3 (start failed) or 2 (registration failed).
 GT_FUNCTION(0x08B2D61Cu, func_08B2D61C, Word, (Game &game, Ptr<u8> name, u32 field_54, u32 field_50)) {
-    constexpr Ptr<Object_08B2D61C_state> state = 0x08D68D00u;
+    constexpr Ptr<Object_08B2D61C_state> state = &g_08D68D00;
     GT_FRAME(0x20u);
     state->f54 = field_54;
     state->f50 = field_50;
@@ -291,7 +293,7 @@ GT_FUNCTION(0x08B2D61Cu, func_08B2D61C, Word, (Game &game, Ptr<u8> name, u32 fie
     state->f48 = 0u;
     gt_libc_memset(game, address_of(state->f0), 0u, 0x40u);
     func_08B7C830(game, address_of(state->f0), name, 4u);
-    const u32 channel = call_address(game, 0x08C7AA18u, {0x08CB5438u, 0x08B2D314u, 0x20u, 0x1000u, 0x200000u, 0u}).v0;
+    const u32 channel = call_address(game, 0x08C7AA18u, {text_08CB5438, 0x08B2D314u, 0x20u, 0x1000u, 0x200000u, 0u}).v0;
     state->f48 = channel;
     if (signed_of(channel) < 0) {
         return 1u;
@@ -305,7 +307,7 @@ GT_FUNCTION(0x08B2D61Cu, func_08B2D61C, Word, (Game &game, Ptr<u8> name, u32 fie
         call_address(game, 0x08C7AA00u, {state->f48});
         return 3u;
     }
-    if (signed_of(call_address(game, 0x08C7A820u, {0x08CB542Cu, 0x03415001u, state + 0x48u, 4u, 0u, 0u}).v0) < 0) {
+    if (signed_of(call_address(game, 0x08C7A820u, {text_08CB542C, 0x03415001u, state + 0x48u, 4u, 0u, 0u}).v0) < 0) {
         func_08B2D45C(game);
         func_08B2EE2C(game, state->f44);
         call_address(game, 0x08C7AA00u, {state->f48});
@@ -317,8 +319,8 @@ GT_FUNCTION(0x08B2D61Cu, func_08B2D61C, Word, (Game &game, Ptr<u8> name, u32 fie
 // Removes the entry that 0x08B2E13C picks from the table of 12-byte records at 0x08D68DC0 (count at 0x08D68D88), moving the later
 // ones down; runs between 0x08C7A888 and 0x08C7A8A8, the second taking what the first returned.
 GT_FUNCTION(0x08B2E55Cu, func_08B2E55C, Void, (Game &game)) {
-    constexpr Ptr<Object_08B2E55C_count_address> count_address = 0x08D68D88u;
-    constexpr u32 table = 0x08D68DC0u;
+    constexpr Ptr<Object_08B2E55C_count_address> count_address = &g_08D68D88;
+    constexpr u32 table = &g_08D68DC0;
     u32 saved_state;
     {
         GT_FRAME(0x10u);

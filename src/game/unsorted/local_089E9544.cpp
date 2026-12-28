@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CA9.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08A5.hpp"
@@ -38,15 +40,15 @@ u32 build_through_count(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
 } // namespace
 
 GT_FUNCTION(0x089E9544u, MIconBox_moveLeft, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return build_through_count(game, out, a1, count, source, 0x089E5E50u, 0x08CA78D8u, 0x08CA7A10u, 0x089E80A4u, 0x08A85B1Cu, 1u);
+    return build_through_count(game, out, a1, count, source, 0x089E5E50u, text_08CA78D8, text_08CA7A10, 0x089E80A4u, 0x08A85B1Cu, 1u);
 }
 
 GT_FUNCTION(0x089E97D8u, MIconBox_moveDown, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return build_through_count(game, out, a1, count, source, 0x089E5E50u, 0x08CA78D8u, 0x08CA7A10u, 0x089E7D1Cu, 0x08A85B1Cu, 1u);
+    return build_through_count(game, out, a1, count, source, 0x089E5E50u, text_08CA78D8, text_08CA7A10, 0x089E7D1Cu, 0x08A85B1Cu, 1u);
 }
 
 GT_FUNCTION(0x08A084D4u, MColorFace_getColor, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return build_through_count(game, out, a1, count, source, 0x08A08228u, 0x08CA90B8u, 0x08CA90C0u, 0x08A06E94u, 0x08A042F4u, 0xFFFFFFFFu);
+    return build_through_count(game, out, a1, count, source, 0x08A08228u, text_08CA90B8, text_08CA90C0, 0x08A06E94u, 0x08A042F4u, 0xFFFFFFFFu);
 }
 
 } // namespace gt::game

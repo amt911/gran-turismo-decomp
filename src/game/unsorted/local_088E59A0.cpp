@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAD.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/functions/088E.hpp"
@@ -52,7 +53,7 @@ GT_FUNCTION(0x08A3B2A8u, MMusic_isPausing, Word, (Game &game, u32 a0, u32)) {
     GT_FRAME(0x20u);
     {
         const u32 out = a0;
-        const Ptr<Object_08A3A328> object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);
+        const Ptr<Object_08A3A328> object = produce(game, 0x08A3A9D0u, frame.at(0u), text_08CAD544);
         const u32 value = func_08A3A328(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
         {

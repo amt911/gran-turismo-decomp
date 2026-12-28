@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AC12AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/functions/08AC.hpp"
@@ -58,7 +60,7 @@ GT_FUNCTION(0x08AC2168u, func_08AC2168, Word, (Game &game, Ptr<Object_08AC2168> 
     const Ptr<Object_08C3C874> block = static_cast<u32>(func_08B62344(game, 0x10u));
     block->f4 = 1u;
     block->fC = object;
-    block->f0 = 0x08CD65D8u;
+    block->f0 = methods_08CD65D8;
     block->f8 = 1u;
     out->f4 = block;
     func_08B8E380(game, out + 4u, object, object, 1u);
@@ -70,19 +72,19 @@ GT_FUNCTION(0x08AC2168u, func_08AC2168, Word, (Game &game, Ptr<Object_08AC2168> 
 GT_FUNCTION(0x08AC2BD8u, func_08AC2BD8, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08AC2BD8_record> record = word(game, 0x08CFFCA8u);
+        const Ptr<Object_08AC2BD8_record> record = g_08CFFCA8;
         if (record != 0u) {
             const u32 callback = record->f0;
             if (callback != 0u) call_address(game, callback, {record->f4});
         }
     }
       // the upper half of the globals' address
-    const u32 second = word(game, 0x08CFFCA4u);
+    const u32 second = g_08CFFCA4;
     if (second != 0u) {
         func_08AC2BAC(game, second);
         return;
     }
-    const Ptr<Object_08AC2BD8_third> third = word(game, 0x08CFFCA0u);
+    const Ptr<Object_08AC2BD8_third> third = g_08CFFCA0;
     if (third == 0u) return;
     const Ptr<Object_08AC2BD8_table> table = third->f0;
     call_address(game, table->f58, {third});
@@ -175,11 +177,11 @@ GT_FUNCTION(0x08AC4398u, func_08AC4398, Void, (Game &game)) {
     u32 singleton;
     {
         GT_FRAME(0x10u);
-        const u32 existing = word(game, 0x08CFFCB0u);
+        const u32 existing = g_08CFFCB0->f0;
         if (existing != 0u) return;
         singleton = static_cast<u32>(func_08B62344(game, 8u));
         func_08AC42FC(game, singleton);
-        put(game, 0x08CFFCB0u, singleton);
+        g_08CFFCB0->f0 = singleton;
     }
     func_08AC3308(game, singleton);
 }
@@ -188,11 +190,11 @@ GT_FUNCTION(0x08AC4398u, func_08AC4398, Void, (Game &game)) {
 GT_FUNCTION(0x08AC45F4u, func_08AC45F4, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        const u32 count = func_08C1A1B8(game, 0x08CFFD10u);
+        const u32 count = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD10));
         const u32 size = count * 0x9A00u;
         const u32 buffer = func_08B2B4D8(game, 0x80u, size);
-        func_08B2B760(game, 0x08CFFCF4u, buffer, size, 0x9A00u);
-        func_08B2EEB8(game, 0x08CFFCB8u);
+        func_08B2B760(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4), buffer, size, 0x9A00u);
+        func_08B2EEB8(game, &g_08CFFCB8);
     }
     return call_address(game, 0x08C7ACD0u, {}).v0;
 }

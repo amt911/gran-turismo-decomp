@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
@@ -105,19 +106,19 @@ GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> 
 // Clamps two floats to a range, scales them to integers and passes them on.
 GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
     GT_FRAME(0x10u);
-    float clamped_x = float_at(game, 0x08CB6078u);
+    float clamped_x = g_08CB6078;
     if (x < clamped_x) {
-        const float low = float_at(game, 0x08CB607Cu);
+        const float low = g_08CB607C;
         if (x < low) clamped_x = low;
         else clamped_x = x;
     }
-    float clamped_y = float_at(game, 0x08CB6078u);
+    float clamped_y = g_08CB6078;
     if (y < clamped_y) {
-        const float low = float_at(game, 0x08CB607Cu);
+        const float low = g_08CB607C;
         if (y < low) clamped_y = low;
         else clamped_y = y;
     }
-    const float scale = float_at(game, 0x08CB6080u);
+    const float scale = g_08CB6080;
     const u32 second = truncate_word(hot::psp_mul(clamped_y, scale));
     const u32 first = truncate_word(hot::psp_mul(clamped_x, scale));
     return func_08AE006C(game, a0, first, second);
@@ -125,19 +126,19 @@ GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32
 
 GT_FUNCTION(0x08AE1FC4u, func_08AE1FC4, Word, (Game &game, float x, float y)) {
     GT_FRAME(0x10u);
-    float clamped_x = float_at(game, 0x08CB6108u);
+    float clamped_x = g_08CB6108;
     if (x < clamped_x) {
-        const float low = float_at(game, 0x08CB610Cu);
+        const float low = g_08CB610C;
         if (x < low) clamped_x = low;
         else clamped_x = x;
     }
-    float clamped_y = float_at(game, 0x08CB6108u);
+    float clamped_y = g_08CB6108;
     if (y < clamped_y) {
-        const float low = float_at(game, 0x08CB610Cu);
+        const float low = g_08CB610C;
         if (y < low) clamped_y = low;
         else clamped_y = y;
     }
-    const float scale = float_at(game, 0x08CB6110u);
+    const float scale = g_08CB6110;
     const u32 second = truncate_word(hot::psp_mul(clamped_y, scale));
     const u32 first = truncate_word(hot::psp_mul(clamped_x, scale));
     return func_08AE1EE4(game, first, second);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
@@ -43,7 +44,7 @@ static u64 release_children_660(Game &game, u32 object, u32 initial) {
 // Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
 GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, Ptr<Object_08961468> object)) {
     GT_FRAME(0x10u);
-    object->f0 = 0x08CC6838u;
+    object->f0 = methods_08CC6838;
     const u32 initial = func_08B28DC4(game, object + 0x18u);
     const u64 released = release_children_660(game, object, initial);
     const Ptr<Object_08BE0010_last_block> last_block = static_cast<u32>(released >> 32);
@@ -60,9 +61,9 @@ GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, Ptr<Object_08961468> 
 GT_FUNCTION(0x08BE03BCu, func_08BE03BC, Word, (Game &game, Ptr<Object_0896147C> object)) {
     GT_FRAME(0x10u);
     const u32 extra_block = object->f44;
-    object->f0 = 0x08CC6850u;
+    object->f0 = methods_08CC6850;
     release_block(game, extra_block);
-    object->f0 = 0x08CC6838u;
+    object->f0 = methods_08CC6838;
     const u32 initial = func_08B28DC4(game, object + 0x18u);
     const u64 released = release_children_660(game, object, initial);
     const Ptr<Object_08BE03BC_last_block> last_block = static_cast<u32>(released >> 32);

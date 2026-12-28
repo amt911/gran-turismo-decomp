@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CCA.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089B.hpp"
 #include "gt/types/08B0.hpp"
@@ -22,8 +27,8 @@ using namespace structured;
 
 // Sets the vtables of self, calls func_089B8884 on its member at +0x64, and tail-calls func_089BBAC8(self).
 GT_FUNCTION(0x089B9908u, func_089B9908, Word, (Game &game, Ptr<Object_089B92E8> self)) {
-    self->f0 = 0x08CCA7C8u;
-    self->f38 = 0x08CCA978u;
+    self->f0 = methods_08CCA7C8;
+    self->f38 = methods_08CCA978;
     GT_FRAME(0x10u);
     func_089B8884(game, address_of(self->f64));
     frame.close();
@@ -33,26 +38,26 @@ GT_FUNCTION(0x089B9908u, func_089B9908, Word, (Game &game, Ptr<Object_089B92E8> 
 // Destroys the panel at self: sets its vtables, destroys six holders, releases three strings, and calls the base destructor.
 // Returns what func_08A08B2C leaves in v0.
 GT_FUNCTION(0x089E2430u, func_089E2430, Word, (Game &game, Ptr<Object_08966878> self)) {
-    self->f0 = 0x08CBC4E0u;
-    self->f38 = 0x08CBC71Cu;
+    self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    self->f38 = methods_08CBC71C;
     GT_FRAME(0x20u);
     for (const u32 member : {544u, 540u, 536u, 532u, 528u, 524u}) gt_core_holder_destroy(game, self + member);
     const u32 data428 = self->f1AC;
-    if (data428 - 12u != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, data428 - 4u, 0xFFFFFFFFu)) <= 0)
+    if (data428 - 12u != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data428 - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, data428 - 12u);
     const u32 data424 = self->f1A8;
-    if (data424 - 12u != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, data424 - 4u, 0xFFFFFFFFu)) <= 0)
+    if (data424 - 12u != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data424 - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, data424 - 12u);
     const u32 data420 = self->f1A4;
-    if (data420 - 12u != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, data420 - 4u, 0xFFFFFFFFu)) <= 0)
+    if (data420 - 12u != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data420 - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, data420 - 12u);
     return func_08A08B2C(game, pointer_cast<Object_089E1F4C>(self));
 }
 
 // Sets the vtables of self, tears down its members in order, and tail-calls func_08B11918(self).
 GT_FUNCTION(0x08B11D20u, func_08B11D20, Void, (Game &game, Ptr<Object_08B0CE24> self)) {
-    self->f0 = 0x08CD7D60u;
-    put(game, self + 0xA0u, 0x08CD7E40u);
+    self->f0 = methods_08CD7D60;
+    put(game, self + 0xA0u, methods_08CD7E40);
     GT_FRAME(0x10u);
     func_08B2B910(game, self + 0x280u);
     func_08B28DC4(game, self + 0x1E0u);
@@ -64,8 +69,8 @@ GT_FUNCTION(0x08B11D20u, func_08B11D20, Void, (Game &game, Ptr<Object_08B0CE24> 
 
 // Sets the vtables of self, calls func_08B1FD74 on its member at +0xA0, and tail-calls func_08B11918(self).
 GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> self)) {
-    self->f0 = 0x08CD91C8u;
-    self->fA0.f0 = 0x08CD7C98u;
+    self->f0 = methods_08CD91C8;
+    self->fA0.f0 = methods_08CD7C98;
     GT_FRAME(0x10u);
     func_08B1FD74(game, address_of(self->fA0));
     frame.close();
@@ -74,8 +79,8 @@ GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> 
 
 // Sets the vtables of self, calls func_08B1FD74 on its member at +0x2C, and tail-calls func_08B28DC4(self + 4).
 GT_FUNCTION(0x08B22AACu, func_08B22AAC, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
-    self->f0 = 0x08CD9588u;
-    self->f4.f28.f0 = 0x08CD95A0u;
+    self->f0 = methods_08CD9588;
+    self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
     GT_FRAME(0x10u);
     func_08B1FD74(game, self + 0x2Cu);
     frame.close();

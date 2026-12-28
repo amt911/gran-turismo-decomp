@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A0.hpp"
@@ -29,7 +30,7 @@ void hand_back(Game &game, u32 dst, u32 scratch) {
 }
 void string_release(Game &game, u32 chars) {
     const u32 representation = chars - 0xCu;
-    if (representation == 0x08D74FD0u) return;
+    if (representation == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, representation);
 }

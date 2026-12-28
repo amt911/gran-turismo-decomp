@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08BC.hpp"
@@ -46,7 +48,7 @@ void release(Game &game, u32 count) {
 }
 
 void fetch_shared(Game &game, u32 self, u32 size, u32 pointer_slot) {
-    constexpr u32 kNodeVtable = 0x08CC2F90u;
+    constexpr u32 kNodeVtable = methods_08CC2F90;
     const u32 data = word(game, self);
     const u32 manager = func_089624EC(game, data + 0x10u);
     const u32 pool = word(game, manager);
@@ -87,11 +89,11 @@ void fetch_shared(Game &game, u32 self, u32 size, u32 pointer_slot) {
 } // namespace
 
 GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4> self, Ptr<u8> name)) {
-    constexpr u32 kPathFormat1 = 0x08CA1228u;
-    constexpr u32 kPathFormat2 = 0x08CA1234u;
-    constexpr u32 kPathFormat3 = 0x08CA1240u;
-    constexpr u32 kPathFormat4 = 0x08CA124Cu;
-    constexpr u32 kPathFormat5 = 0x08CA1254u;
+    constexpr u32 kPathFormat1 = text_08CA1228;
+    constexpr u32 kPathFormat2 = text_08CA1234;
+    constexpr u32 kPathFormat3 = text_08CA1240;
+    constexpr u32 kPathFormat4 = text_08CA124C;
+    constexpr u32 kPathFormat5 = text_08CA1254;
     const u32 lock = self + 0x10u;
     GT_FRAME(0x300u);
     GT_LOCAL(Object_08BCF9E4_5, local_14, 0x14u);

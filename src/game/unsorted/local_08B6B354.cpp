@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 
@@ -11,41 +13,41 @@ using namespace structured;
 namespace {
 
 constexpr u32 kMagnitude = 0x7FFFFFFFu;
-constexpr u32 kOne = 0x08CB640Cu;
-constexpr u32 kThreshold128 = 0x08CB645Cu;
-constexpr u32 kHuge = 0x08CB6458u;
-constexpr u32 kTiny = 0x08CB6460u;
-constexpr u32 kExpLowA = 0x08CB646Cu;
-constexpr u32 kExpLow = 0x08CB6468u;
-constexpr u32 kExpHigh = 0x08CB6464u;
-constexpr u32 kExpP1 = 0x08CB6470u;
-constexpr u32 kExpP2 = 0x08CB6474u;
-constexpr u32 kExpP3 = 0x08CB6478u;
-constexpr u32 kExpP4 = 0x08CB647Cu;
-constexpr u32 kExpP5 = 0x08CB6480u;
-constexpr u32 kTwo = 0x08CB6484u;
-constexpr u32 kInfinity = 0x08CB6410u;
-constexpr u32 kMinusQuarter = 0x08CB641Cu;
-constexpr u32 kThird = 0x08CB6420u;
-constexpr u32 kHalf = 0x08CB6424u;
-constexpr u32 kLg2Low = 0x08CB6418u;
-constexpr u32 kLg2High = 0x08CB6414u;
-constexpr u32 kMinusLg2 = 0x08CB6428u;
-constexpr u32 kTwo24 = 0x08CB642Cu;
-constexpr u32 kBp = 0x08C96230u;
-constexpr u32 kL6 = 0x08CB6430u;
-constexpr u32 kL5 = 0x08CB6434u;
-constexpr u32 kL4 = 0x08CB6438u;
-constexpr u32 kL3 = 0x08CB643Cu;
-constexpr u32 kL2 = 0x08CB6440u;
-constexpr u32 kThree = 0x08CB6444u;
-constexpr u32 kLogLowA = 0x08CB644Cu;
-constexpr u32 kLogLowB = 0x08CB6450u;
-constexpr u32 kDpLow = 0x08C96228u;
-constexpr u32 kLogHigh = 0x08CB6448u;
-constexpr u32 kDpHigh = 0x08C96220u;
+constexpr u32 kOne = data_08CB640C;
+constexpr u32 kThreshold128 = data_08CB645C;
+constexpr u32 kHuge = data_08CB6458;
+constexpr u32 kTiny = data_08CB6460;
+constexpr u32 kExpLowA = data_08CB646C;
+constexpr u32 kExpLow = data_08CB6468;
+constexpr u32 kExpHigh = data_08CB6464;
+constexpr u32 kExpP1 = data_08CB6470;
+constexpr u32 kExpP2 = data_08CB6474;
+constexpr u32 kExpP3 = data_08CB6478;
+constexpr u32 kExpP4 = data_08CB647C;
+constexpr u32 kExpP5 = data_08CB6480;
+constexpr u32 kTwo = data_08CB6484;
+constexpr u32 kInfinity = data_08CB6410;
+constexpr u32 kMinusQuarter = data_08CB641C;
+constexpr u32 kThird = data_08CB6420;
+constexpr u32 kHalf = data_08CB6424;
+constexpr u32 kLg2Low = data_08CB6418;
+constexpr u32 kLg2High = data_08CB6414;
+constexpr u32 kMinusLg2 = data_08CB6428;
+constexpr u32 kTwo24 = data_08CB642C;
+constexpr u32 kBp = data_08C96230;
+constexpr u32 kL6 = data_08CB6430;
+constexpr u32 kL5 = data_08CB6434;
+constexpr u32 kL4 = data_08CB6438;
+constexpr u32 kL3 = data_08CB643C;
+constexpr u32 kL2 = data_08CB6440;
+constexpr u32 kThree = data_08CB6444;
+constexpr u32 kLogLowA = data_08CB644C;
+constexpr u32 kLogLowB = data_08CB6450;
+constexpr u32 kDpLow = data_08C96228;
+constexpr u32 kLogHigh = data_08CB6448;
+constexpr u32 kDpHigh = data_08C96220;
 constexpr u32 kLow12 = 0xFFFFF000u;
-constexpr u32 kMinusOne = 0x08CB6454u;
+constexpr u32 kMinusOne = data_08CB6454;
 
 float truncate12(float value) { return float_of(bits_of(value) & kLow12); }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0889CA80 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
@@ -89,8 +90,8 @@ GT_FUNCTION(0x0889E24Cu, func_0889E24C, Void, (Game &game, Ptr<Object_0889DD7C> 
 // index, flag, value, buffer, size: picks the format string for `index` (0-10, else null), with 0x72 / 0x66 as the
 // extra argument for indices 8 and 9, and tail-calls 0x08B3767C(buffer, size, text, value, extra).
 GT_FUNCTION(0x088A0DD4u, func_088A0DD4, Void, (Game &game, u32 index, u32 flag, u32 value, u32 buffer, u32 size)) {
-    static constexpr u32 kStrings[11] = {0x08CA08DCu, 0x08CA08E8u, 0x08CA08F8u, 0x08CA0908u, 0x08CA091Cu, 0x08CA092Cu,
-                                         0x08CA0938u, 0x08CA0948u, 0x08CA0958u, 0x08CA096Cu, 0x08CA08CCu};
+    static constexpr u32 kStrings[11] = {text_08CA08DC, text_08CA08E8, text_08CA08F8, text_08CA0908, text_08CA091C, text_08CA092C,
+                                         text_08CA0938, text_08CA0948, text_08CA0958, text_08CA096C, text_08CA08CC};
     u32 text = 0u;
     u32 extra = size;
     if (index < 11u) {

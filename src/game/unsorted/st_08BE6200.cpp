@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BE6200 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CCB.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089D.hpp"
@@ -44,7 +46,7 @@ GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<Object_089D5B74> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
-        object->f0 = 0x08CC9628u;
+        object->f0 = methods_08CC9628;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return func_08965A3C(game, pointer_cast<Object_08965984>(object));
@@ -54,7 +56,7 @@ GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<Object_089D5B74> 
 // 0x08B856B0, storage freed when non-null), runs 0x08974124 and frees the object (0x48 bytes, 4).
 GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<Object_0899BB20> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CCBA90u;
+    object->f0 = methods_08CCBA90;
     gt_core_holder_destroy(game, object + 0x3Cu);
     gt_core_holder_destroy(game, address_of(object->f38));
     func_08B856B0(game, object->f2C.f0[0u], object->f2C.f0[1u], frame.at(0u));
@@ -69,7 +71,7 @@ GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<Object_089D549C> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
-        object->f0 = 0x08CC9628u;
+        object->f0 = methods_08CC9628;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return func_08965A3C(game, pointer_cast<Object_08965984>(object));
@@ -80,7 +82,7 @@ GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<Object_089D503C> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
-        object->f0 = 0x08CC9628u;
+        object->f0 = methods_08CC9628;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return func_08965A3C(game, pointer_cast<Object_08965984>(object));

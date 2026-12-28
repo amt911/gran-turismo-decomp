@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B2C2E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -55,7 +57,7 @@ GT_FUNCTION(0x08B2C4A4u, func_08B2C4A4, Word, (Game &, Ptr<Object_08B2C2E0>, u32
 
 // Whether any of bits 16, 17 and 19 of the global word at 0x08D68D5C is set.
 GT_FUNCTION(0x08B2DE00u, func_08B2DE00, Word, (Game &game)) {
-    const u32 result = (word(game, 0x08D68D5Cu) & 0xB0000u) != 0u ? 1u : 0u;
+    const u32 result = (g_08D68D5C & 0xB0000u) != 0u ? 1u : 0u;
     return result;
 }
 
@@ -63,8 +65,8 @@ GT_FUNCTION(0x08B2DE00u, func_08B2DE00, Word, (Game &game)) {
 GT_FUNCTION(0x08B2DE6Cu, func_08B2DE6C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u64 result = func_08B2E05C(game);
-    put(game, 0x08D68D68u, static_cast<u32>(result));
-    put(game, 0x08D68D6Cu, static_cast<u32>(result >> 32));
+    g_08D68D68 = static_cast<u32>(result);
+    g_08D68D6C = static_cast<u32>(result >> 32);
     return static_cast<u32>(result);
 }
 
@@ -78,7 +80,7 @@ GT_FUNCTION(0x08B2E2C0u, func_08B2E2C0, Word, (Game &, u32 a0)) {
 // Calls 0x08B346BC(0x08D690C4) and returns 0x1046A.
 GT_FUNCTION(0x08B2E964u, func_08B2E964, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B346BC(game, 0x08D690C4u);
+    func_08B346BC(game, pointer_cast<Object_08B346BC>(&g_08D690C4));
     return 0x1046Au;
 }
 

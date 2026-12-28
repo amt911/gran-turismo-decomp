@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BC3114 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08BB.hpp"
@@ -60,7 +62,7 @@ using namespace st_08BC3114;
 GT_FUNCTION(0x08BC3114u, func_08BC3114, Word, (Game &game, Ptr<Object_08BBE1A4> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE1A4> object = static_cast<u32>(func_08B62344(game, 0x4B0u));
-    object->f0 = 0x08CC43E8u;
+    object->f0 = methods_08CC43E8;
     copy_blocks_881(game, object + 4u, original + 4u, 0x4A0u);
     const u32 third = original->f4AC;
     const u32 first = original->f4A4;
@@ -75,7 +77,7 @@ GT_FUNCTION(0x08BC3114u, func_08BC3114, Word, (Game &game, Ptr<Object_08BBE1A4> 
 GT_FUNCTION(0x08BC3250u, func_08BC3250, Word, (Game &game, Ptr<Object_08BBE498> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE498> object = static_cast<u32>(func_08B62344(game, 0x2Cu));
-    object->f0 = 0x08CC4590u;
+    object->f0 = pointer_cast<Object_08BC3E48_table>(methods_08CC4590);
     copy_blocks_881(game, object + 4u, original + 4u, 0x20u);
     const u32 second = original->f28;
     const u32 first = original->f24;
@@ -88,7 +90,7 @@ GT_FUNCTION(0x08BC3250u, func_08BC3250, Word, (Game &game, Ptr<Object_08BBE498> 
 GT_FUNCTION(0x08BC3328u, func_08BC3328, Word, (Game &game, Ptr<Object_08BBD9D4> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBD9D4> object = static_cast<u32>(func_08B62344(game, 0x10u));
-    object->f0 = 0x08CC5190u;
+    object->f0 = methods_08CC5190;
     const u32 field_8 = original->f8;
     const u32 field_C = original->fC;
     object->f8 = field_8;
@@ -100,7 +102,7 @@ GT_FUNCTION(0x08BC3328u, func_08BC3328, Word, (Game &game, Ptr<Object_08BBD9D4> 
 GT_FUNCTION(0x08BC336Cu, func_08BC336C, Word, (Game &game, Ptr<Object_08BBE0DC> original)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE0DC> object = static_cast<u32>(func_08B62344(game, 0x10u));
-    object->f0 = 0x08CC5148u;
+    object->f0 = methods_08CC5148;
     const u32 field_8 = original->f8;
     const u32 field_C = original->fC;
     object->f8 = field_8;
@@ -114,13 +116,13 @@ GT_FUNCTION(0x08BC7744u, func_08BC7744, Void, (Game &game, Ptr<Object_08BC7744> 
     GT_FRAME(0x20u);
     const Ptr<Object_08BC1DFC> object = static_cast<u32>(func_08B62344(game, 0xCu));
     object->f4 = value;
-    object->f0 = 0x08CC5270u;
+    object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
     object->f8 = source->f0;
     out->f0 = object;
     const Ptr<Object_08BBD540> block = static_cast<u32>(func_08B62344(game, 0x10u));
     block->f4 = 1u;
     block->fC = object;
-    block->f0 = 0x08CC52A0u;
+    block->f0 = methods_08CC52A0;
     block->f8 = 1u;
     out->f4 = block;
     func_08B8E380(game, out + 4u, object, object, 1u);

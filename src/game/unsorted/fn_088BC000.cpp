@@ -1,4 +1,5 @@
 // Functions from 088BC000 on, in address order.
+#include "gt/globals/08C89.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
@@ -318,7 +319,7 @@ GT_FUNCTION(0x088BDC24u, func_088BDC24, Word, (Game &game, Ptr<Object_088BBED4> 
     float best_x = 0.0f;
     float best_y = 0.0f;
     s32 pick = -1;
-    Ptr<u32> table = 0x08C89DE0u;
+    Ptr<u32> table = table_08C89DE0;
     do {
         const u32 id = *table;
         ++table;
@@ -336,7 +337,7 @@ GT_FUNCTION(0x088BDC24u, func_088BDC24, Word, (Game &game, Ptr<Object_088BBED4> 
             best_y = float_at(game, frame.at(0x2Cu));
             pick = static_cast<s32>(id);
         }
-    } while (table != 0x08C89DF4u);
+    } while (table != data_08C89DF4);
     if (pick == 9) {
         pick = static_cast<s32>(call_virtual(game, self, 0x24u, {self, 2u}).v0);
     } else if (pick == 8) {

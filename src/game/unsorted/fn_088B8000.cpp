@@ -1,4 +1,7 @@
 // Functions from 088B8000 on, in address order.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/shared.hpp"
@@ -257,7 +260,7 @@ GT_FUNCTION(0x088BA424u, func_088BA424, Void, (Game &game, Ptr<Object_088BA424> 
 
 // func_088BA61C() -> 0x08CDD114.
 GT_FUNCTION(0x088BA61Cu, func_088BA61C, Word, (Game &)) {
-    return 0x08CDD114u;
+    return data_08CDD114;
 }
 
 // 0x088BA628 (a0 = destination record, a1 = source record): clears 0x2BC bytes of the destination, copies the three
@@ -497,14 +500,14 @@ GT_FUNCTION(0x088BB704u, func_088BB704, Float, (Game &game, Ptr<Object_088BB664_
 // the function-local static ±2.78 at 0x08CE30A4 (set on first use under the guard 0x08CE3058).
 GT_FUNCTION(0x088BB914u, func_088BB914, Float, (Game &game, float f0, float f1, float rate, float gain)) {
     float difference = f0 - f1;
-    if (u8_at(game, 0x08CE3058u) == 0u) {
+    if (g_08CE3058->f0 == 0u) {
         GT_FRAME(0x20u);
-        if (static_cast<u32>(func_08B6441C(game, 0x08CE3058u)) != 0u) {
-            put(game, 0x08CE30A4u, 0x4031C71Du);
-            (void)func_08B64494(game, 0x08CE3058u);
+        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08CE3058))) != 0u) {
+            bits(g_08CE30A4) = 0x4031C71Du;
+            (void)func_08B64494(game, &g_08CE3058);
         }
     }
-    const float limit = float_at(game, 0x08CE30A4u);
+    const float limit = g_08CE30A4;
     if (difference < -limit) difference = -limit;
     else if (limit < difference) difference = limit;
     float value = hot::psp_mul(difference, gain) + rate;
@@ -594,7 +597,7 @@ GT_FUNCTION(0x088BBED4u, func_088BBED4, Word, (Game &game, Ptr<Object_088BBED4> 
     put(game, query + 20u, 0u);
     u32 best = 6u;
     float nearest = std::bit_cast<float>(0x7F7FFFFFu);
-    for (Ptr<u32> entry = 0x08C89DC4u; entry != 0x08C89DD0u; ++entry) {
+    for (Ptr<u32> entry = table_08C89DC4; entry != data_08C89DD0; ++entry) {
         const u32 id = *entry;
         if (call_pointer(game, self->f0->f24, {self, id}).v0 != id) continue;
         put(game, query + 8u, id);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B30A6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C5.hpp"
@@ -133,7 +134,7 @@ GT_FUNCTION(0x08B379E0u, func_08B379E0, Void, (Game &game, Ptr<Object_08B376F4> 
             if (node != 0u) {
                 do {
                     const Ptr<Object_08B379E0_owner> owner = node->f4;
-                    node->f0 = 0x08CDA8F8u;
+                    node->f0 = methods_08CDA8F8;
                     const Ptr<Object_08C5068C> next = node->fC;
                     if (owner != 0u) {
                         const u32 uses = owner->f4 - 1u;
@@ -168,7 +169,7 @@ GT_FUNCTION(0x08B3846Cu, func_08B3846C, Void, (Game &game, Ptr<Object_08B37B34> 
             if (node != 0u) {
                 do {
                     const Ptr<Object_08B379E0_owner> owner = node->f4;
-                    node->f0 = 0x08CDA8F8u;
+                    node->f0 = methods_08CDA8F8;
                     const Ptr<Object_08C5068C> next = node->fC;
                     if (owner != 0u) {
                         const u32 uses = owner->f4 - 1u;

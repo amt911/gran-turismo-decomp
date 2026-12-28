@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C74A68 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C7.hpp"
@@ -65,7 +67,7 @@ GT_FUNCTION(0x08C75E68u, func_08C75E68, Word, (Game &game, Ptr<Object_08C75E68> 
     const Ptr<u8> buffer = self->f0;
     put(game, buffer - 4u, 0u);
     put(game, buffer - 0xCu, new_length);
-    buffer[new_length] = u8_at(game, 0x08CDBE28u);
+    buffer[new_length] = g_08CDBE28;
     return self;
 }
 
@@ -87,7 +89,7 @@ GT_FUNCTION(0x08C76340u, func_08C76340, Word, (Game &game, Ptr<u32> self, u32 fi
 GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, Ptr<u32> self, u32 text, Ptr<u32> suffix)) {
     GT_FRAME(0x30u);
     const u32 text_length = gt_libc_strlen(game, text);
-    *self = 0x08D77498u + 0xCu;
+    *self = table_08D774A4;
     const u32 suffix_length = word(game, *suffix - 0xCu);
     func_08C75840(game, pointer_cast<Object_08C75840>(self), text_length + suffix_length);
     func_08C75AF8(game, self, text, text_length);
@@ -100,7 +102,7 @@ GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, Ptr<u32> self, u32 te
 GT_FUNCTION(0x08C76488u, func_08C76488, Word, (Game &game, Ptr<u32> self, u32 a1, Ptr<u32> suffix)) {
     const u32 character = static_cast<u32>(static_cast<s8>(a1));
     GT_FRAME(0x30u);
-    *self = 0x08D77498u + 0xCu;
+    *self = table_08D774A4;
     func_08C75840(game, pointer_cast<Object_08C75840>(self), word(game, *suffix - 0xCu) + 1u);
     func_08C7598C(game, self, 1u, character);
     func_08C75D90(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));

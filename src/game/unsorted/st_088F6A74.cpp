@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088F6A74 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8A.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
@@ -90,7 +91,7 @@ GT_FUNCTION(0x088FAF9Cu, func_088FAF9C, Word, (Game &game, Ptr<Object_08898918_1
         return second->fB0 + offset;
     }
     const Ptr<Object_08903350> first = a0->f0;
-    return first != 0u ? first->f90 + offset : 0x08C8A46Cu;
+    return first != 0u ? first->f90 + offset : data_08C8A46C.address;
 }
 
 // Returns the float at +0x18 of the second object (this+4), else of the first (this+0), else 0.0.

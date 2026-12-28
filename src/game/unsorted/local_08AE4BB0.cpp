@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -293,8 +295,8 @@ GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, Ptr<Object_08AE3158> 
     }
     case 0xFEu: {
         (void)evaluate(game, message, 0u);
-        if ((word(game, 0x08CDFB3Cu) & 4u) != 0u) {  // the debug flag's bit 2 traces the message
-            func_08AD8464(game, 0x08C9156Cu);
+        if ((g_08CDFB3C->f0 & 4u) != 0u) {  // the debug flag's bit 2 traces the message
+            func_08AD8464(game, text_08C9156C);
         }
         return 1u;
     }
@@ -302,8 +304,8 @@ GT_FUNCTION(0x08AE4BB0u, func_08AE4BB0, Word, (Game &game, Ptr<Object_08AE3158> 
         message->f55 = 1u;
         return 1u;
     default: {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {  // the debug flag's bit 0 logs the unknown message
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x7FFu, 0x08C91550u);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {  // the debug flag's bit 0 logs the unknown message
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x7FFu, text_08C91550);
         }
         if (flag != 0u) message->f55 = 1u;
         return 1u;

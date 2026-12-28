@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC4.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
@@ -100,15 +102,15 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     release_shared(game, word(game, frame.at(0x1Cu)));
     release_shared(game, word(game, frame.at(0x14u)));
     const Ptr<Object_088FBC1C> object = static_cast<u32>(func_08B62344(game, 0x18u));
-    object->f0 = 0x08CC4200u;
-    object->fC = 0x08CC4264u;
-    object->f8 = 0x08CC4250u;
+    object->f0 = pointer_cast<Object_08BA4DC8_table>(methods_08CC4200);
+    object->fC = methods_08CC4264;
+    object->f8 = methods_08CC4250;
     object->f4 = 0u;
     object->f10 = 0u;
     object->f14 = 0u;
     local_0 = object;
     const Ptr<Object_08BA4DC8> control = static_cast<u32>(func_08B62344(game, 0x10u));
-    control->f0 = 0x08CC13A8u;
+    control->f0 = methods_08CC13A8;
     control->f4 = 1u;
     control->fC = object;
     control->f8 = 1u;

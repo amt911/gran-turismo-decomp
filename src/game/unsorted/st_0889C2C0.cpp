@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0889C2C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
@@ -37,7 +40,7 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
     out->f0 = object;
     const Ptr<Object_08BACAE8> control = static_cast<u32>(func_08B62344(game, 0x10u));
     control->f4 = 1u;
-    control->f0 = 0x08CC23B8u;
+    control->f0 = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
     control->f8 = 1u;
     control->fC = object;
     out->f4 = control;
@@ -51,12 +54,12 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
             }
         }
         for (const u32 offset : {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u}) {
-            put(game, object + offset, 0x08CC1730u);
+            put(game, object + offset, methods_08CC1730);
             func_08AF20E8(game, object + offset);
         }
-        object->fB14.f0 = 0x08CC22B0u;
+        object->fB14.f0 = methods_08CC22B0;
         func_08AF86DC(game, address_of(object->fB14.f0));
-        object->fB0C.f0 = 0x08CC2288u;
+        object->fB0C.f0 = methods_08CC2288;
         func_08AF86DC(game, address_of(object->fB0C.f0));
         func_08BAC238(game, object->f8E0.f0, object->f8E0.f4);
         const u32 memory = object->f8E0.f0;
@@ -79,7 +82,7 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
     put(game, frame.at(0x1Cu), made);
     put(game, frame.at(0x20u), block);
     retain_block(game, block);
-    func_0890A188(game, made + 0x20u, block_a, address_of(buffer), 0x08CA08BCu, 0u, user, frame.at(0x1Cu));
+    func_0890A188(game, made + 0x20u, block_a, address_of(buffer), text_08CA08BC, 0u, user, frame.at(0x1Cu));
     release_block(game, word(game, frame.at(0x20u)));
 
     func_088A0DD4(game, flag == 0u ? 6u : 7u, 0u, name_owner, address_of(buffer), 0x20u);
@@ -95,7 +98,7 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
     const u32 target = out->f0 + 0x58u;
     local_C.f0 = 0u;
     local_C.f4 = 0u;
-    func_08BAC9EC(game, target, block_a, address_of(buffer), 0x08CA08C4u, user, 0x08BAC228u, 0x10u, &local_C);
+    func_08BAC9EC(game, target, block_a, address_of(buffer), text_08CA08C4, user, 0x08BAC228u, 0x10u, &local_C);
     release_block(game, local_C.f4);
 
     if (call_virtual(game, host, 0xFCu, {host}).v0 == 0u) return;

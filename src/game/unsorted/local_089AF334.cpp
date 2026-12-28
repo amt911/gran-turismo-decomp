@@ -1,4 +1,13 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
@@ -54,23 +63,23 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1
         const u32 shorter = word(game, built_length < string_length ? built_slot : length_slot);
         const u32 order = gt_libc_memcmp(game, string, built, shorter);
         if (order != 0u) difference = order;
-        if (header != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, built - 4u, 0xFFFFFFFFu)) <= 0) {
+        if (header != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, built - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, header);
         }
         return difference;
     };
     u32 first;
     u32 second;
-    if (compare({0x08CA510Cu, 0x14u, 7u, 6u, false}) == 0u) {
+    if (compare({text_08CA510C, 0x14u, 7u, 6u, false}) == 0u) {
         first = 0u;
         second = 0u;
-    } else if (compare({0x08CA511Cu, 0x10u, 5u, 4u, true}) == 0u) {
+    } else if (compare({text_08CA511C, 0x10u, 5u, 4u, true}) == 0u) {
         first = local_18.f0 - 1u;
         second = 0u;
-    } else if (compare({0x08CA5114u, 0x0Cu, 3u, 2u, false}) == 0u) {
+    } else if (compare({text_08CA5114, 0x0Cu, 3u, 2u, false}) == 0u) {
         first = 0u;
         second = local_1C - 1u;
-    } else if (compare({0x08CA5128u, 0x08u, 1u, 0u, true}) == 0u) {
+    } else if (compare({text_08CA5128, 0x08u, 1u, 0u, true}) == 0u) {
         first = local_18.f0 - 1u;
         second = local_1C - 1u;
     } else {
@@ -90,23 +99,23 @@ GT_FUNCTION(0x089D7300u, func_089D7300, Word, (Game &game, u32 mode, u32 value))
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x50u);
-    func_08B2095C(game, 0x08CF5268u, 0x08C8CFE8u, 0x29u);
-    func_08B2095C(game, 0x08CF5260u, 0x08C8CFD8u, 2u);
-    func_0897D534(game, 0x08CF51CCu, 0x08CA70D4u, 0x089D7D98u, 0x089D7D54u);
+    func_08B2095C(game, &g_08CF5268, data_08C8CFE8, 0x29u);
+    func_08B2095C(game, &g_08CF5260, data_08C8CFD8, 2u);
+    func_0897D534(game, &g_08CF51CC, text_08CA70D4, 0x089D7D98u, 0x089D7D54u);
     struct Entry {
         u32 source;
         u32 slot;
         u32 name;
         u32 label;
     };
-    const Entry entries[] = {{0x08C8D16Cu, 0x38u, 0x08CF5250u, 0x08CA70ECu},
-                             {0x08C8D164u, 0x30u, 0x08CF5240u, 0x08CA70FCu},
-                             {0x08C8D15Cu, 0x28u, 0x08CF5230u, 0x08CA7110u},
-                             {0x08C8D154u, 0x20u, 0x08CF5220u, 0x08CA7124u},
-                             {0x08C8D14Cu, 0x18u, 0x08CF5210u, 0x08CA7134u},
-                             {0x08C8D144u, 0x10u, 0x08CF5200u, 0x08CA7144u},
-                             {0x08C8D13Cu, 0x08u, 0x08CF51F0u, 0x08CA715Cu},
-                             {0x08C8D134u, 0x00u, 0x08CF51E0u, 0x08CA7164u}};
+    const Entry entries[] = {{method_08C8D16C, 0x38u, data_08CF5250, text_08CA70EC},
+                             {method_08C8D164, 0x30u, data_08CF5240, text_08CA70FC},
+                             {method_08C8D15C, 0x28u, data_08CF5230, text_08CA7110},
+                             {method_08C8D154, 0x20u, data_08CF5220, text_08CA7124},
+                             {method_08C8D14C, 0x18u, data_08CF5210, text_08CA7134},
+                             {method_08C8D144, 0x10u, data_08CF5200, text_08CA7144},
+                             {method_08C8D13C, 0x08u, data_08CF51F0, text_08CA715C},
+                             {method_08C8D134, 0x00u, data_08CF51E0, text_08CA7164}};
     u32 result = 0u;
     for (const Entry &entry : entries) {
         const u32 first = word(game, entry.source);
@@ -124,24 +133,24 @@ GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value))
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x60u);
-    func_08A92114(game, 0x08CF6044u, 0x08CA948Cu, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
-    func_0897D534(game, 0x08CF6034u, 0x08CA948Cu, 0x08A0E0D4u, 0x08A0E090u);
+    func_08A92114(game, &g_08CF6044, text_08CA948C, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
+    func_0897D534(game, &g_08CF6034, text_08CA948C, 0x08A0E0D4u, 0x08A0E090u);
     struct Entry {
         u32 source;
         u32 slot;
         u32 name;
         u32 label;
     };
-    const Entry entries[] = {{0x08C8DFE8u, 0x48u, 0x08CF60F0u, 0x08CA9494u},
-                             {0x08C8DFE0u, 0x40u, 0x08CF60E0u, 0x08CA94A4u},
-                             {0x08C8DFD8u, 0x38u, 0x08CF60D0u, 0x08CA94B4u},
-                             {0x08C8DFD0u, 0x30u, 0x08CF60C0u, 0x08CA94C4u},
-                             {0x08C8DFC8u, 0x28u, 0x08CF60B0u, 0x08CA94D8u},
-                             {0x08C8DFC0u, 0x20u, 0x08CF60A0u, 0x08CA94E4u},
-                             {0x08C8DFB8u, 0x18u, 0x08CF6090u, 0x08CA94F0u},
-                             {0x08C8DFB0u, 0x10u, 0x08CF6080u, 0x08CA94F8u},
-                             {0x08C8DFA8u, 0x08u, 0x08CF6070u, 0x08CA9504u},
-                             {0x08C8DFA0u, 0x00u, 0x08CF6060u, 0x08CA9514u}};
+    const Entry entries[] = {{method_08C8DFE8, 0x48u, data_08CF60F0, text_08CA9494},
+                             {method_08C8DFE0, 0x40u, data_08CF60E0, text_08CA94A4},
+                             {method_08C8DFD8, 0x38u, data_08CF60D0, text_08CA94B4},
+                             {method_08C8DFD0, 0x30u, data_08CF60C0, text_08CA94C4},
+                             {method_08C8DFC8, 0x28u, data_08CF60B0, text_08CA94D8},
+                             {method_08C8DFC0, 0x20u, data_08CF60A0, text_08CA94E4},
+                             {method_08C8DFB8, 0x18u, data_08CF6090, text_08CA94F0},
+                             {method_08C8DFB0, 0x10u, data_08CF6080, text_08CA94F8},
+                             {method_08C8DFA8, 0x08u, data_08CF6070, text_08CA9504},
+                             {method_08C8DFA0, 0x00u, data_08CF6060, text_08CA9514}};
     u32 result = 0u;
     for (const Entry &entry : entries) {
         const u32 first = word(game, entry.source);
@@ -162,7 +171,7 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> 
     };
     if (call_virtual(game, list, 0x78u, {list}).v0 != 0u) {
         u32 item = item_pointer->f0;
-        require(item, 0x08CB0E38u);
+        require(item, text_08CB0E38);
         const u32 count = call_virtual(game, item, 0x7Cu, {item}).v0;
         const u32 after_prepare = call_virtual(game, list, 0x80u, {list, count}).v0;
         if (count == 0u) return after_prepare;
@@ -172,7 +181,7 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> 
         do {
             const u32 store = list->f0->f88;
             item = item_pointer->f0;
-            require(item, 0x08CB0E38u);
+            require(item, text_08CB0E38);
             call_virtual(game, item, 0x84u, {address_of(value), item, index});
             call_pointer(game, store, {list, index, address_of(value)});
             ++index;
@@ -182,7 +191,7 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> 
     }
     if (call_virtual(game, list, 0x90u, {list}).v0 == 0u) return 0u;
     u32 item = item_pointer->f0;
-    require(item, 0x08CB0E38u);
+    require(item, text_08CB0E38);
     GT_LOCAL(u32, first, 0xCu);
     GT_LOCAL(u32, second, 0x10u);
     GT_LOCAL(u32, text, 4u);
@@ -190,21 +199,21 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> 
     call_virtual(game, item, 0xA8u, {address_of(first), item});
     for (;;) {
         Ptr<Object_08A77D80_record> record = first;
-        require(record, 0x08CB0E90u);
+        require(record, text_08CB0E90);
         Ptr<Object_08A77D80_member> member = record->f14;
         if (call_virtual(game, member, 8u, {member}).v0 == 0u) {
             return gt_core_holder_destroy(game, &first);
         }
         call_virtual(game, member, 0xCu, {member});
         record = first;
-        require(record, 0x08CB0E90u);
+        require(record, text_08CB0E90);
         func_08A76ABC(game, address_of(second), address_of(record->f14->f4));
         const u32 store = list->f0->fA0;
         item = second;
-        require(item, 0x08CB0E38u);
+        require(item, text_08CB0E38);
         call_virtual(game, item, 0x84u, {address_of(text), item, 0u});
         item = second;
-        require(item, 0x08CB0E38u);
+        require(item, text_08CB0E38);
         call_virtual(game, item, 0x84u, {address_of(scratch), item, 1u});
         call_pointer(game, store, {list, address_of(text), address_of(scratch)});
         gt_core_holder_destroy(game, &scratch);

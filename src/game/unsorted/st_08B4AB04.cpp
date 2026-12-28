@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B4AB04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CE0.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -25,7 +28,7 @@ GT_FUNCTION(0x08B60910u, func_08B60910, Word, (Game &game, Ptr<Object_08B60910> 
         object->f12 = 0u;
         object->f30 = 0u;
         object->f34 = 0u;
-        object->f0 = 0x08CDBAB8u;
+        object->f0 = methods_08CDBAB8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;
@@ -41,22 +44,22 @@ GT_FUNCTION(0x08B60910u, func_08B60910, Word, (Game &game, Ptr<Object_08B60910> 
         self->f8 = object;
     }
     object->f11 = 0x2Eu;
-    const u32 text = unaligned_word(game, 0x08C95FF4u);
+    const u32 text = unaligned_word(game, &g_08C95FF4);
     object->f12 = 0x2Cu;
     object->f30 = text;
-    object->f24 = 0x08C95DF8u;
+    object->f24 = data_08C95DF8;
     object->f34 = text;
-    object->f8 = 0x08C95DF8u;
+    object->f8 = data_08C95DF8;
     object->fC = 0u;
-    object->f14 = 0x08C95DF8u;
+    object->f14 = data_08C95DF8;
     object->f18 = 0u;
-    object->f1C = 0x08C95DF8u;
+    object->f1C = data_08C95DF8;
     object->f20 = 0u;
     object->f28 = 0u;
     object->f2C = 0u;
     Ptr<u8> last_entry = 0u;
     for (u32 index = 0u; index != 0xBu; ++index) {
-        last_entry = word(game, 0x08CE0E18u) + index;
+        last_entry = g_08CE0E18 + index;
         self->f8->f38.f0[index] = *last_entry;
     }
     return last_entry;
@@ -73,7 +76,7 @@ GT_FUNCTION(0x08B60C98u, func_08B60C98, Word, (Game &game, Ptr<Object_08B60C98> 
         object->f12 = 0u;
         object->f30 = 0u;
         object->f34 = 0u;
-        object->f0 = 0x08CDBAC8u;
+        object->f0 = methods_08CDBAC8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;
@@ -89,22 +92,22 @@ GT_FUNCTION(0x08B60C98u, func_08B60C98, Word, (Game &game, Ptr<Object_08B60C98> 
         self->f8 = object;
     }
     object->f11 = 0x2Eu;
-    const u32 text = unaligned_word(game, 0x08C95FF4u);
+    const u32 text = unaligned_word(game, &g_08C95FF4);
     object->f12 = 0x2Cu;
     object->f30 = text;
-    object->f24 = 0x08C95DF8u;
+    object->f24 = data_08C95DF8;
     object->f34 = text;
-    object->f8 = 0x08C95DF8u;
+    object->f8 = data_08C95DF8;
     object->fC = 0u;
-    object->f14 = 0x08C95DF8u;
+    object->f14 = data_08C95DF8;
     object->f18 = 0u;
-    object->f1C = 0x08C95DF8u;
+    object->f1C = data_08C95DF8;
     object->f20 = 0u;
     object->f28 = 0u;
     object->f2C = 0u;
     Ptr<u8> last_entry = 0u;
     for (u32 index = 0u; index != 0xBu; ++index) {
-        last_entry = word(game, 0x08CE0E18u) + index;
+        last_entry = g_08CE0E18 + index;
         self->f8->f38[index] = *last_entry;
     }
     return last_entry;

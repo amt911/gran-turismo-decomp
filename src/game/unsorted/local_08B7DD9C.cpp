@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -13,7 +14,7 @@ namespace {
 // strtol / strtoul: skips spaces, reads a sign and a 0 / 0x prefix, then digits in `base` (0: guessed from the prefix).
 // An overflow writes 34 to `errno_cell`; `end_cell`, when not null, gets where the number ends (`text` with no digits).
 u32 convert_number(Game &game, u32 errno_cell, u32 text, u32 end_cell, u32 base, bool is_signed) {
-    constexpr u32 kCharacterTypes = 0x08C96BD9u;
+    constexpr u32 kCharacterTypes = table_08C96BD9;
     const auto character = [&](u32 address) { return static_cast<u32>(s8_at(game, address)); };
     const auto kind = [&](u32 code) { return u8_at(game, kCharacterTypes + code); };
 

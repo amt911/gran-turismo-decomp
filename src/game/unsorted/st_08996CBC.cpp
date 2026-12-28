@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08996CBC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0880.hpp"
@@ -38,8 +43,8 @@ static float psp_sqrt_345(float value) {
 static void release_string_345(Runtime &rt, AllegrexContext &ctx, u32 string, u32 scratch) {
     const u32 data = word(rt, string);
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header != 0x08D74FD0u) {
+    give(ctx, &g_08D74FD0);
+    if (header != &g_08D74FD0) {
         const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
         if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -63,7 +68,7 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0899B224_table> table = object->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, &text, 0x08CA46ACu, frame.at(1u));
+    func_08B85EB8(game, &text, text_08CA46AC, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = func_08994488(game); result = handle;
@@ -79,9 +84,9 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
         u32 name;
     };
     static constexpr Registration registrations[] = {
-        {0x08C8C418u, 0x08C8C410u, 0x60u, 0x58u, 0x08CA4600u}, {0x08C8C408u, 0x08C8C400u, 0x50u, 0x48u, 0x08CA4610u},
-        {0x08C8C3F8u, 0x08C8C3F0u, 0x40u, 0x38u, 0x08CA4620u}, {0x08C8C3E8u, 0x08C8C3E0u, 0x30u, 0x28u, 0x08CA4630u},
-        {0x08C8C3D8u, 0x08C8C3D0u, 0x20u, 0x18u, 0x08CA46B8u}, {0x08C8C3C8u, 0x08C8C3C0u, 0x10u, 0x8u, 0x08CA46C4u},
+        {method_08C8C418, method_08C8C410, 0x60u, 0x58u, text_08CA4600}, {method_08C8C408, method_08C8C400, 0x50u, 0x48u, text_08CA4610},
+        {method_08C8C3F8, method_08C8C3F0, 0x40u, 0x38u, text_08CA4620}, {method_08C8C3E8, method_08C8C3E0, 0x30u, 0x28u, text_08CA4630},
+        {method_08C8C3D8, method_08C8C3D0, 0x20u, 0x18u, text_08CA46B8}, {method_08C8C3C8, method_08C8C3C0, 0x10u, 0x8u, text_08CA46C4},
     };
     object->f38 = handle;
     for (const Registration &entry : registrations) {
@@ -107,7 +112,7 @@ GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, &text, 0x08CA4750u, frame.at(1u));
+    func_08B85EB8(game, &text, text_08CA4750, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
     const Ptr<Object_08808D54> handle = func_08973B48(game);
@@ -115,19 +120,19 @@ GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x0899BCDCu);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x0899BD6Cu);
-    const u32 first_high = word(game, 0x08C8C450u);
-    const u32 second_high = word(game, 0x08C8C448u);
-    const u32 first_low = word(game, 0x08C8C44Cu);
-    const u32 second_low = word(game, 0x08C8C444u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x0899BCDCu);
+    func_08B8A004(game, object, table_08CF6F24, 0x0899BD6Cu);
+    const u32 first_high = g_08C8C450;
+    const u32 second_high = g_08C8C448;
+    const u32 first_low = method_08C8C44C[0u];
+    const u32 second_low = method_08C8C444[0u];
     const u32 first_slot = frame.at(0x10u);
     GT_LOCAL(u32[2], second_slot, 8u);
     put(game, first_slot, first_low);
     put(game, first_slot + 4u, first_high);
     second_slot[0] = second_low;
     second_slot[1] = second_high;
-    return func_08BF3FC4(game, object, 0x08CA4778u, first_slot, address_of(second_slot[0]));
+    return func_08BF3FC4(game, object, text_08CA4778, first_slot, address_of(second_slot[0]));
 }
 
 // Stores into the holder `out` the object 0x0899C764 builds from the text at 0x08C8C454.
@@ -136,7 +141,7 @@ GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, result, 0xCu);
-    func_08B85EB8(game, &text, 0x08C8C454u, frame.at(1u));
+    func_08B85EB8(game, &text, table_08C8C454, frame.at(1u));
     func_08A98A70(game, &name);
     func_0899C764(game, address_of(result), 0u, 0u, address_of(text), address_of(name));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
@@ -208,7 +213,7 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
     func_08A36C3C(game, address_of(found));
     const Ptr<Object_08A34DA8> object = found;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A34DA8(game, object, 0x08CA4A14u);
+    func_08A34DA8(game, object, text_08CA4A14);
     gt_core_holder_destroy(game, &found);
     u32 flags = self->f13C;
     if ((flags & 0x10u) != 0u) {
@@ -250,16 +255,16 @@ GT_FUNCTION(0x089A0610u, func_089A0610, Word, (Game &game, Ptr<Object_0899D5C0> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, flag, 4u);
     const u32 record = frame.at(8u);
-    const u32 empty = 0x08D74FD0u;
+    const u32 empty = &g_08D74FD0;
     const Ptr<Object_089A0610_table> table = source->f0;
     put(game, record + 4u, empty + 0xCu);
     put(game, record + 8u, 0xFFFFFFFFu);
     put(game, record + 0xCu, address_of(flag));
-    put(game, record, 0x08CCD978u);
+    put(game, record, methods_08CCD978);
     call_pointer(game, table->f8, {source, record, table});
     const u32 data = word(game, record + 4u);
     const u32 header = data - 0xCu;
-    put(game, record, 0x08CCD990u);
+    put(game, record, methods_08CCD990);
     if (header != empty) {
         const s32 count = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (count <= 0) func_08B8542C(game, header);

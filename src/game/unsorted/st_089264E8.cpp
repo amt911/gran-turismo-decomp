@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089264E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/shared.hpp"
@@ -216,15 +219,15 @@ GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priorit
     }
     if (priority != 0xFFFFu) return;
     if (mode == 1u) {
-        func_08929C64(game, 0x08CF2910u);
-        func_08929D88(game, 0x08CF290Cu);
-        func_0892A7D0(game, 0x08CF2900u);
+        func_08929C64(game, &g_08CF2910);
+        func_08929D88(game, table_08CF290C);
+        func_0892A7D0(game, &g_08CF2900);
     } else {
-        func_08BDD878(game, word(game, 0x08CF2900u), word(game, 0x08CF2904u));
-        const u32 block = word(game, 0x08CF2900u);
+        func_08BDD878(game, g_08CF2900->f0, g_08CF2904);
+        const u32 block = g_08CF2900->f0;
         if (block != 0u) gt_libc_free(game, block);
-        func_08929DF0(game, 0x08CF290Cu);
-        func_08929CB0(game, 0x08CF2910u);
+        func_08929DF0(game, table_08CF290C);
+        func_08929CB0(game, &g_08CF2910);
     }
 }
 
@@ -232,10 +235,10 @@ GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priorit
 // list of exactly one node answers its entry's value; otherwise 0.
 GT_FUNCTION(0x08929FD8u, func_08929FD8, Word, (Game &game, Ptr<u8> name)) {
     GT_FRAME(0x20u);
-    if (name == 0u) name = 0x08CA1AB4u;
+    if (name == 0u) name = text_08CA1AB4;
     Ptr<Object_08929FD8_first> first = 0u;
     u32 visited = 0u;
-    for (Ptr<Object_08929FD8_first> node = word(game, 0x08D76A14u); node != 0u; node = node->f0) {
+    for (Ptr<Object_08929FD8_first> node = g_08D76A14; node != 0u; node = node->f0) {
         ++visited;
         const u32 value = func_08929D98(game, node->f4, name);
         if (visited == 1u) first = node;

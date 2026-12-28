@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08B6.hpp"
@@ -12,9 +14,9 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-constexpr u32 kEmptyString = 0x08D74FDCu;
-constexpr u32 kPropertyBase = 0x08CCD990u;
+constexpr u32 kEmptyStringRep = &g_08D74FD0;
+constexpr u32 kEmptyString = &g_08D74FDC;
+constexpr u32 kPropertyBase = methods_08CCD990;
 
 // Releases the shared string data at `data`, returning its allocation when the last reference is gone.
 void release_string(Game &game, u32 data) {
@@ -29,7 +31,7 @@ void visit_string(Game &game, u32 text, u32 descriptor, u32 visitor, bool vtable
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
     put(game, descriptor + 0x4u, kEmptyString);
     put(game, text, kEmptyString);
-    put(game, descriptor, 0x08CCD9D8u);
+    put(game, descriptor, methods_08CCD9D8);
     put(game, descriptor + 0xCu, text);
     const u32 vtable = word(game, visitor);
     if (vtable_in_a3) {

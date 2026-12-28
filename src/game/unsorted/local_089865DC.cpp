@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089E.hpp"
@@ -19,7 +20,7 @@ u32 get_char(Game &game, u32 source) {
 } // namespace
 
 GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1> source)) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     constexpr u32 kEndOfInput = 0xFFFFFFFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, string_slot, 4u);

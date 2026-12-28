@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B618AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDC.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -225,16 +228,16 @@ GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, Ptr<Object_08B61FC8> 
 GT_FUNCTION(0x08B62100u, func_08B62100, Word, (Game &game)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    s32 state = s32_at(game, 0x08CE0E04u);
+    s32 state = s32_at(game, &g_08CE0E04);
     if (state < 0) {
         func_08B62038(game);
-        state = s32_at(game, 0x08CE0E04u);
+        state = s32_at(game, &g_08CE0E04);
     }
     if (state != 0) {
         gt_libc_malloc(game, 8u);
         func_08B6459C(game);
     }
-    return 0x08D721A8u;
+    return data_08D721A8;
 }
 
 // Returns 1 when the third and fifth arguments differ, else 6.
@@ -289,7 +292,7 @@ GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> 
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     object->f4 = enabled;
-    object->f0 = 0x08CDC170u;
+    object->f0 = methods_08CDC170;
     object->fC = buffer != 0u && byte_flag != 0u ? 1u : 0u;
     object->f10 = 0u;
     object->f14 = 0u;

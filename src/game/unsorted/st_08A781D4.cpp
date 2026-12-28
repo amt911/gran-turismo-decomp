@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08A781D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CF7.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
@@ -38,7 +44,7 @@ GT_FUNCTION(0x08A79354u, Object_toSymbol, Void, (Game &game, u32 owner, Ptr<Obje
     call_pointer(game, method, {address_of(out), object});
     const Ptr<Object_08A695FC> block = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(block));
-    block->f0 = 0x08CB6B88u;
+    block->f0 = pointer_cast<u8>(methods_08CB6B88);
     func_08A6972C(game, address_of(block->f14), &out);
     local_0 = block;
     func_08A76AB4(game, &wrapper, address_of(local_0));
@@ -70,7 +76,7 @@ GT_FUNCTION(0x08A7E360u, func_08A7E360, Void, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
-    gt_libc_page_heap_heap_lock(game, 0x08CFF450u);
+    gt_libc_page_heap_heap_lock(game, &g_08CFF450);
     const Ptr<Object_08A7E360_item> item = func_08BFE7D0(game, table, key);
     if (item == self + 0x24u || item->f10 != *key) {
         func_08A6972C(game, &local_0, key);
@@ -79,8 +85,8 @@ GT_FUNCTION(0x08A7E360u, func_08A7E360, Void, (Game &game, Ptr<Object_08808D54> 
         gt_core_holder_destroy(game, &local_4);
         func_08A69D68(game, &local_0);
     }
-    func_08AAD93C(game, 0x08CF705Cu, self, pointer_cast<Object_08A6A23C_1>(key), extra);
-    gt_libc_page_heap_heap_unlock(game, 0x08CFF450u);
+    func_08AAD93C(game, &g_08CF705C, self, pointer_cast<Object_08A6A23C_1>(key), extra);
+    gt_libc_page_heap_heap_unlock(game, &g_08CFF450);
 }
 
 // Under the global lock 0x08CFF450: looks up `key` in self's table at +0x20; on a hit with equal key word, refreshes the
@@ -91,7 +97,7 @@ GT_FUNCTION(0x08A7E6E0u, func_08A7E6E0, Void, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
-    gt_libc_page_heap_heap_lock(game, 0x08CFF450u);
+    gt_libc_page_heap_heap_lock(game, &g_08CFF450);
     const Ptr<Object_08A7E6E0_found> found = func_08BFE7D0(game, table, key);
     if (found != self + 0x24u && found->f10 == *key) {
         const u32 payload = found + 0x14u;
@@ -103,8 +109,8 @@ GT_FUNCTION(0x08A7E6E0u, func_08A7E6E0, Void, (Game &game, Ptr<Object_08808D54> 
         gt_core_holder_destroy(game, &local_4);
         func_08A69D68(game, &local_0);
     }
-    func_08AAD93C(game, 0x08CF705Cu, self, pointer_cast<Object_08A6A23C_1>(key), pointer_cast<Object_08AAD93C_3>(value));
-    gt_libc_page_heap_heap_unlock(game, 0x08CFF450u);
+    func_08AAD93C(game, &g_08CF705C, self, pointer_cast<Object_08A6A23C_1>(key), pointer_cast<Object_08AAD93C_3>(value));
+    gt_libc_page_heap_heap_unlock(game, &g_08CFF450);
 }
 
 // Builds a 0xC-byte node: vtable 0x08CD1F30, initialises node+4 (0x08A76AA0), stamps vtable 0x08CD4168, creates its
@@ -117,9 +123,9 @@ GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<Object_08A80468> 
     local_0 = first;
     func_08A76AAC(game, address_of(holder), address_of(local_0));
     const Ptr<Object_08C2822C> node = static_cast<u32>(func_08B62344(game, 0xCu));
-    node->f0 = 0x08CD1F30u;
+    node->f0 = methods_08CD1F30;
     func_08A76AA0(game, node + 4u);
-    node->f0 = 0x08CD4168u;
+    node->f0 = methods_08CD4168;
     func_08A62AB8(game, node + 8u);
     const Ptr<Object_08A61584> member = node->f8;
     if (member == 0u) gt_core_null_object_check(game);
@@ -134,7 +140,7 @@ GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<Object_08A80468> 
 GT_FUNCTION(0x08A81288u, func_08A81288, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CB8798u;
+        self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
         const Ptr<Object_08C28648> list = address_of(self->f14);

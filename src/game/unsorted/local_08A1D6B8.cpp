@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD0.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
@@ -33,7 +34,7 @@ void destroy_then_free(Game &game, u32 self, u32 vtable) {
 } // namespace
 
 GT_FUNCTION(0x08A1D6B8u, func_08A1D6B8, Void, (Game &game, Ptr<Object_08A1D658> self)) {
-    destroy_then_free(game, self, 0x08CD0A28u);
+    destroy_then_free(game, self, methods_08CD0A28);
 }
 
 } // namespace gt::game

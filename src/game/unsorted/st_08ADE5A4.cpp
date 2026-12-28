@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08ADE5A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
@@ -70,7 +73,7 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
                                      {17u, 0x14u}, {16u, 0x10u}},
                                     {{21u, 0x44u}, {20u, 0x40u}});
     func_08AEB808(game);
-    Frame list(game, (word(game, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu);
+    Frame list(game, (g_08D4069C * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const s32 count = signed_of(func_08ADE268(game, entries));
     func_08AEB82C(game);
@@ -87,7 +90,7 @@ GT_FUNCTION(0x08ADE5A4u, func_08ADE5A4, Void, (Game &game, float dt)) {
         if (duration <= elapsed) {
             entry->f30 = 0.0f;
             entry->f34 = 0.0f;
-            ratio = float_at(game, 0x08CB6074u);
+            ratio = g_08CB6074;
         }
         const u32 start = entry->f2E;
         const s32 span = entry->f2C - static_cast<s16>(start);
@@ -164,7 +167,7 @@ GT_FUNCTION(0x08ADE8C4u, func_08ADE8C4, Void, (Game &game, float dt)) {
                                     {{30u, 0x20u}, {31u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {19u, 0x1Cu}, {18u, 0x18u}},
                                     {{20u, 0x30u}});
     func_08AEB808(game);
-    constexpr Ptr<Object_08ADE8C4_table> table = 0x08D40674u;
+    constexpr Ptr<Object_08ADE8C4_table> table = pointer_cast<Object_08ADE8C4_table>(&g_08D40674);
     Frame list(game, (table->f28 * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const s32 count = signed_of(func_08ADE268(game, entries));
@@ -215,7 +218,7 @@ GT_FUNCTION(0x08ADFEA0u, func_08ADFEA0, Void, (Game &game, Ptr<s8> key, u32 valu
     Frame frame(game, 0x20u);
     const FrameRegisters_r496 saved(game.rt, game.ctx, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     func_08AEB808(game);
-    Frame list(game, (word(game, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu);
+    Frame list(game, (g_08D4069C * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const u32 count = func_08ADE3A8(game, entries, key, 0u);
     func_08AEB82C(game);
@@ -226,7 +229,7 @@ GT_FUNCTION(0x08ADFEA0u, func_08ADFEA0, Void, (Game &game, Ptr<s8> key, u32 valu
 // to -0x1000..0x1000 and stores them at +0x40 (x) and +0x42 (y).
 GT_FUNCTION(0x08AEDB60u, func_08AEDB60, Void, (Game &game, u32 object, u32 input_x, u32 input_y)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEDA20_result> record = func_08AEDA20(game, object, 0x08C92358u);
+    const Ptr<Object_08AEDA20_result> record = func_08AEDA20(game, object, text_08C92358);
     if (record == 0u) return;
     s32 x = signed_of(input_x);
     s32 y = signed_of(input_y);

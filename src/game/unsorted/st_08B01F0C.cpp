@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B01F0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
@@ -19,25 +21,25 @@ using namespace structured;
 // clear, it runs 0x08B09298(record, a1), sets +0x29, clears +0x28 and answers 1.
 GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> self, u32 key)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, 0x08D473C0u);
+    gt_libc_page_heap_heap_lock(game, &g_08D473C0);
     const Ptr<Object_08B09C78_record> record = address_of(self->f0->fD4);
     if (record->f29 != 0u) {
         const u32 first = func_08B09530(game, address_of(record->f0));
         const u32 second = func_08B09530(game, key);
         if (first == second) {
             record->f28 = 0u;
-            gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
+            gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
             return 1u;
         }
     }
     if (record->f29 != 0u) {
-        gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
+        gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
         return 0u;
     }
     func_08B09298(game, record, key);
     record->f29 = 1u;
     record->f28 = 0u;
-    gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
+    gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
     return 1u;
 }
 
@@ -50,7 +52,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
-    const u32 save = func_08B1D7F0(game, 0x08CB4BA0u, 0u);
+    const u32 save = func_08B1D7F0(game, text_08CB4BA0, 0u);
     call_address(game, 0x08C7B218u, {save});
     const u32 busy = call_address(game, 0x08C7B210u, {save}).v0;
     if (busy != 0u) {
@@ -101,7 +103,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
                     call_address(game, 0x08C7B228u, {});
                     break;
                 }
-                const u32 written = call_address(game, 0x08C7B238u, {0x08CB4BD4u, 0u, static_cast<u32>(done), static_cast<u32>(done >> 32), local_10, local_4}).v0;
+                const u32 written = call_address(game, 0x08C7B238u, {text_08CB4BD4, 0u, static_cast<u32>(done), static_cast<u32>(done >> 32), local_10, local_4}).v0;
                 remaining -= chunk;
                 done += chunk;
                 if (written != local_8) {
@@ -128,7 +130,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
     const GuestResult both = call_virtual(game, self, 0x24u, {self});
     const u32 id_low = both.v0;
     const u32 id_high = both.v1;
-    const u32 key_block = 0x08D47500u;
+    const u32 key_block = table_08D47500;
     if (func_08B136A8(game, key_block, 0u, id_low, id_high) == 0u) {
         put(game, self + 0x278u, 2u);
         return 0u;
@@ -142,7 +144,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
     }
     u32 error = call_address(game, 0x08C7B210u, {save, key}).v0;
     if (error == 0u) {
-        const u32 written = call_address(game, 0x08C7B230u, {0x08CB4BE4u, key_block, 0x40u}).v0;
+        const u32 written = call_address(game, 0x08C7B230u, {text_08CB4BE4, key_block, 0x40u}).v0;
         if (written != 0x40u) {
             put(game, self + 0x278u, func_08B120BC(game, written));
             call_address(game, 0x08C7B228u, {});

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BE94E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/functions/0897.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, Ptr<u32> a
     func_08AA2D50(game, entry, address_of(local));
     const u32 object = local;
     const u32 node = object - 0xCu;
-    if (node != 0x08D74FD0u) {
+    if (node != &g_08D74FD0) {
         const u32 result = func_08B60804(game, object - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(result) <= 0) func_08B8542C(game, node);
     }

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08963814 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
@@ -26,15 +28,15 @@ GT_FUNCTION(0x0898564Cu, func_0898564C, Word, (Game &game, Ptr<Object_0898564C> 
     GT_LOCAL(u32, text, 4u);
     const u32 text_object = frame.at(8u);
     const u32 data = frame.at(0xCu);
-    put(game, data, 0x08D74FD0u + 0xCu);
+    put(game, data, &g_08D74FDC);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(text));
-    put(game, text_object, 0x08CCD978u);
+    put(game, text_object, methods_08CCD978);
     call_virtual(game, stream, 8u, {stream, text_object});
     const u32 payload = word(game, data);
-    put(game, text_object, 0x08CCD990u);
+    put(game, text_object, methods_08CCD990);
     const u32 owner = payload - 0xCu;
-    if (owner != 0x08D74FD0u) {
+    if (owner != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, payload - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, owner);
         }

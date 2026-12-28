@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
@@ -43,25 +46,25 @@ GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destinatio
         const u32 span = comma - start;
         const u32 count = comma != 0xFFFFFFFFu ? span : 0xFFFFFFFFu;  // movn a3, a1, ~s3
         // a1 = comma - start, a2 = start and a3 = count are still set from the lines above (the asm passes them on).
-        if (word(game, whole.f0 - 0xCu) < start) func_08B5AEDC(game, 0x08C9F728u);
+        if (word(game, whole.f0 - 0xCu) < start) func_08B5AEDC(game, text_08C9F728);
         func_08B9479C(game, address_of(field), address_of(whole), start, count);
         start = 0xFFFFFFFFu;
         u32 space;
         while ((space = func_08B93BCC(game, &field, 0x20u, 0u)) != start) {
             const u32 length = word(game, field.f0 - 0xCu);
             u32 rest = length - space;
-            if (length < space) rest = static_cast<u32>(func_08B5AEDC(game, 0x08C9F740u));
+            if (length < space) rest = static_cast<u32>(func_08B5AEDC(game, text_08C9F740));
             func_08B943A0(game, pointer_cast<Object_08B943A0>(&field), space, rest < 2u ? rest : 1u, 0u);
         }
         const u64 number = func_08B77BF4(game, field.f0);
         const float single = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
         *out = single;
         if (comma == space) {
-            empty_rep = 0x08D75298u;
+            empty_rep = data_08D75298;
             release_rep(game, field.f0, empty_rep, frame.at(1));
             break;
         }
-        empty_rep = word(game, 0x08CB6050u);
+        empty_rep = g_08CB6050;
         start = comma + 1u;
         release_rep(game, field.f0, empty_rep, frame.at(1));
         ++fields;

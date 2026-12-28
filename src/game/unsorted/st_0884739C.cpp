@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0884739C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9C.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/functions/0884.hpp"
@@ -20,7 +21,7 @@ namespace {
 static u32 race_parameter_r502(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     call(rt, ctx, 0x08847008u, {holder});
     const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08C9CBBC});
     const u32 parameter = call(rt, ctx, 0x08846E50u, {object});
     call(rt, ctx, 0x08A5B9ECu, {holder});
     return parameter;
@@ -29,7 +30,7 @@ static u32 race_parameter_r502(Runtime &rt, AllegrexContext &ctx, u32 holder) {
 // The integer value of the script argument whose object pointer is at `slot` (virtual function +0x3C).
 static u32 script_integer_r502(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08C9CB80});
     return call_virtual(rt, ctx, object, 0x3Cu, {object});
 }
 

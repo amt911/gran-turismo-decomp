@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089F7BD4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC7.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
@@ -31,8 +35,8 @@ namespace {
 // header 0x08D74FD0 is not counted. v0 is that address, or what the last call left.
 static void release_text_354(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sink) {
     const u32 header = text - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, sink});
 }
 
@@ -64,8 +68,8 @@ GT_FUNCTION(0x089F7C44u, func_089F7C44, Void, (Game &game, Ptr<Object_089F7C44> 
 
 // One-time setup, guarded by the byte at 0x08CF5B18, of the three-word block at 0x08CF5B20; returns that block.
 GT_FUNCTION(0x089F9BFCu, func_089F9BFC, Word, (Game &game)) {
-    const Ptr<s8> guard = 0x08CF5B18u;
-    const Ptr<Object_08C0E874> block = 0x08CF5B20u;
+    const Ptr<s8> guard = table_08CF5B18;
+    const Ptr<Object_08C0E874> block = &g_08CF5B20;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         block->f8 = 0u;
@@ -112,15 +116,15 @@ GT_FUNCTION(0x089F9D80u, func_089F9D80, Void, (Game &game, Ptr<Object_089F9D80> 
 
 // One-time setup, guarded by the byte at 0x08CF5B10, of the record at 0x08CF5B2C; returns that record.
 GT_FUNCTION(0x089F9E54u, func_089F9E54, Word, (Game &game)) {
-    const Ptr<s8> guard = 0x08CF5B10u;
-    const Ptr<Object_0896BF44> record = 0x08CF5B2Cu;
+    const Ptr<s8> guard = table_08CF5B10;
+    const Ptr<Object_0896BF44> record = &g_08CF5B2C;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        record->f4.fC.f0 = 0x08CF5B30u;
+        record->f4.fC.f0 = &g_08CF5B30;
         record->f4.f10.f0 = 0u;
         record->f4.f0 = 0u;
         record->f4.f4.f0 = 0u;
-        record->f4.f8.f0 = 0x08CF5B30u;
+        record->f4.f8.f0 = &g_08CF5B30;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         func_08B77B1C(game, 0x089F9E44u);
     }
@@ -192,10 +196,10 @@ GT_FUNCTION(0x089FCD60u, func_089FCD60, Void, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     func_089BB804(game, pointer_cast<Object_0896BA38>(object));
-    object->f0 = 0x08CC7808u;
-    put(game, object + 0x38u, 0x08CC79A4u);
+    object->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    put(game, object + 0x38u, methods_08CC79A4);
     func_08B85EB8(game, object + 0x64u, source, frame.at(2u));
-    func_08A5D414(game, object + 0x68u, 0x08CF6ED8u);
+    func_08A5D414(game, object + 0x68u, &g_08CF6ED8);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), source, frame.at(1u));
     func_089FCA70(game, object, &local_4);
     release_text_354(game.rt, game.ctx, local_4, frame.at(0u));

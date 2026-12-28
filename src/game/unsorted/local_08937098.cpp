@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B0.hpp"
@@ -34,7 +35,7 @@ u32 copy_built_text(Game &game, u32 self, u32 field, u32 suffix) {
 } // namespace
 
 GT_FUNCTION(0x08937098u, func_08937098, Word, (Game &game, Ptr<Object_089364AC> self)) {
-    return copy_built_text(game, self, 0x1F4u, 0x08CA21ECu);
+    return copy_built_text(game, self, 0x1F4u, text_08CA21EC);
 }
 
 } // namespace gt::game

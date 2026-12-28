@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B0DE3C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
@@ -42,8 +43,8 @@ GT_FUNCTION(0x08B0E8DCu, func_08B0E8DC, Void, (Game &game, Ptr<Object_08B0E85C> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = 0x08CD7C68u;
-        self->fF8.f0 = 0x08CD7C98u;
+        self->f0 = methods_08CD7C68;
+        self->fF8.f0 = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
     }
     func_08B0DDDC(game, address_of(self->f0));
@@ -54,8 +55,8 @@ GT_FUNCTION(0x08B0E920u, func_08B0E920, Void, (Game &game, Ptr<Object_08B0E85C> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = 0x08CD7C68u;
-        self->fF8.f0 = 0x08CD7C98u;
+        self->f0 = methods_08CD7C68;
+        self->fF8.f0 = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
     }
     func_08B0DDDC(game, address_of(self->f0));

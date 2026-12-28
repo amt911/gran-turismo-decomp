@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A25D14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -23,7 +24,7 @@ GT_FUNCTION(0x08A25D14u, MUnit_GetTorqueForDisplayF, Void, (Game &game, u32 self
     const Ptr<Object_08A25D14_object> object = ptr->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float speed = call_pointer(game, object->f0->f54, {object}).f0;
-    const float torque = UnitSystem_get_torque_for_display(game, 0x08D6950Cu, speed);
+    const float torque = UnitSystem_get_torque_for_display(game, &g_08D6950C, speed);
     adhoc_new_float_object(game, address_of(local_0), torque + 0.5f);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     gt_core_holder_destroy(game, &local_0);

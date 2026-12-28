@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BD64D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08BD.hpp"
@@ -124,7 +126,7 @@ GT_FUNCTION(0x08BD64D4u, func_08BD64D4, Word, (Game &game, Ptr<Object_08BD5ED8> 
     {
         GT_FRAME(0x20u);
         const Ptr<Object_0890A188_user> state = self->f10;
-        self->f0 = 0x08CC5648u;
+        self->f0 = methods_08CC5648;
         func_08B34888(game, address_of(state->f0));
         const u32 uses = state->f0.f2C.f0;
         if (uses == 0u) {
@@ -183,7 +185,7 @@ GT_FUNCTION(0x08BD75B4u, func_08BD75B4, Void, (Game &game, Ptr<Object_08BD75B4> 
     }
     const Ptr<Object_08BAED0C> wrapper = static_cast<u32>(func_08B62344(game, 0x18u));
     wrapper->f4 = 1u;
-    wrapper->f0 = 0x08CC2FA8u;
+    wrapper->f0 = methods_08CC2FA8;
     wrapper->f8 = 1u;
     wrapper->fC = created;
     wrapper->f10 = held;

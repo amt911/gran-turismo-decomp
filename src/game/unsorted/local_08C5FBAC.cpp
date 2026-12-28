@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -146,7 +149,7 @@ void read_zone(Game &game, const TimeExtractor &state) {
         return;
     }
     const u32 field = state.scratch + 0x14u;
-    set_begin(game, state, func_08C5C4B4(game, self_of(game, state), state.begin, state.end, field, 0x08CE0E1Cu, 0xEu, state.io, state.err));
+    set_begin(game, state, func_08C5C4B4(game, self_of(game, state), state.begin, state.end, field, data_08CE0E1C, 0xEu, state.io, state.err));
     const u32 current = peek_character(game, state.begin);
     const u32 last = peek_character(game, state.end);
     if ((current == end_of_input) == (last == end_of_input)) return;
@@ -181,9 +184,9 @@ void convert_field(Game &game, const TimeExtractor &state, s32 conversion) {
     case 'c': read_format(game, state, facet_format(game, state, 0x18u)); return;
     case 'x': read_format(game, state, facet_format(game, state, 0x08u)); return;
     case 'X': read_format(game, state, facet_format(game, state, 0x10u)); return;
-    case 'D': read_format(game, state, widen_text(game, state, 0x08CB57F0u, 9u)); return;
-    case 'R': read_format(game, state, widen_text(game, state, 0x08CB57FCu, 6u)); return;
-    case 'T': read_format(game, state, widen_text(game, state, 0x08CB5804u, 9u)); return;
+    case 'D': read_format(game, state, widen_text(game, state, text_08CB57F0, 9u)); return;
+    case 'R': read_format(game, state, widen_text(game, state, text_08CB57FC, 6u)); return;
+    case 'T': read_format(game, state, widen_text(game, state, text_08CB5804, 9u)); return;
     case 'H': read_number(game, state, tm + 8u, 0u, 0x17u, 2u); return;
     case 'I': read_number(game, state, tm + 8u, 1u, 0xCu, 2u); return;
     case 'M': read_number(game, state, tm + 4u, 0u, 0x3Bu, 2u); return;
@@ -240,7 +243,7 @@ GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, Ptr<O
     put(game, frame.at(0x200u), format);
     put(game, state.end + 4u, last_cached);
     put(game, state.end, last_buffer);
-    const u32 id = func_08B5C2B0(game, 0x08D77478u);
+    const u32 id = func_08B5C2B0(game, &g_08D77478);
     const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->f6C.f0);
     if (id < locale->f8) state.facet = locale->f4[id];
     if (state.facet == 0u) {

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A6C328 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -20,7 +22,7 @@ namespace {
 // string at 0x08D74FD0 is left alone. `flag` is the stack byte handed to the deallocator.
 static void release_string_813(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, flag});
 }
 
@@ -46,7 +48,7 @@ GT_FUNCTION(0x08A6C334u, func_08A6C334, Void, (Game &game)) {
 
 // Calls 0x08A6F010 with the word at 0x08CFF360.
 GT_FUNCTION(0x08A6F4CCu, func_08A6F4CC, Word, (Game &game)) {
-    return func_08A6F010(game, word(game, 0x08CFF360u));
+    return func_08A6F010(game, g_08CFF360);
 }
 
 // (target): 0x08A6C410 makes a holder, 0x08A6FA6C builds a second one from its value, and that one is stored in *target.
@@ -70,7 +72,7 @@ GT_FUNCTION(0x08A7024Cu, func_08A7024C, Word, (Game &game)) {
 
 // Calls 0x08A70820 with the word at 0x08CFF37C.
 GT_FUNCTION(0x08A70934u, func_08A70934, Word, (Game &game)) {
-    return func_08A70820(game, word(game, 0x08CFF37Cu));
+    return func_08A70820(game, g_08CFF37C);
 }
 
 // Calls 0x08A70C88 with (1, 0xFFFF).
@@ -80,7 +82,7 @@ GT_FUNCTION(0x08A70CD8u, func_08A70CD8, Word, (Game &game)) {
 
 // Calls 0x08A71844 with the word at 0x08CFF398.
 GT_FUNCTION(0x08A719A0u, func_08A719A0, Word, (Game &game)) {
-    return func_08A71844(game, word(game, 0x08CFF398u));
+    return func_08A71844(game, g_08CFF398);
 }
 
 // (reader): reads a UTF-8 style variable-length number with 0x08C24C50: the leading 1 bits of the first byte say how many

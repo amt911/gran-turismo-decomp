@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A8.hpp"
@@ -32,7 +34,7 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 key = word(game, key_pointer);
-    const u32 current = word(game, 0x08CF6FDCu);
+    const u32 current = g_08CF6FDC;
     const u32 head = self + head_offset;
     if (key == current) {
         const u32 first = word(game, head);
@@ -70,12 +72,12 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
 
 // Adds the fixed message to the keyed list at self + 0x3C, using the key at key_pointer.
 GT_FUNCTION(0x08A8CA60u, func_08A8CA60, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
-    return add_to_keyed_list(game, self, key_pointer, 0x3Cu, 0x08CB1D14u);
+    return add_to_keyed_list(game, self, key_pointer, 0x3Cu, text_08CB1D14);
 }
 
 // Adds the fixed message to the keyed list at self + 0x34, using the key at key_pointer.
 GT_FUNCTION(0x08A8CBA8u, func_08A8CBA8, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
-    return add_to_keyed_list(game, self, key_pointer, 0x34u, 0x08CB1D38u);
+    return add_to_keyed_list(game, self, key_pointer, 0x34u, text_08CB1D38);
 }
 
 } // namespace gt::game

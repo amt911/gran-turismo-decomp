@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08991C28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF4.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -25,7 +26,7 @@ GT_FUNCTION(0x08991C28u, func_08991C28, Word, (Game &game)) {
 
 // Tail call to 0x089921F0 with a0 loaded from the global at 0x08CF43AC (v0 is left holding 0x08CF0000).
 GT_FUNCTION(0x089922D0u, func_089922D0, Word, (Game &game)) {
-    return func_089921F0(game, word(game, 0x08CF43ACu));
+    return func_089921F0(game, g_08CF43AC);
 }
 
 // Tail call to 0x0899268C with a0 = 1 and a1 = 0xFFFF.
@@ -35,7 +36,7 @@ GT_FUNCTION(0x089926DCu, func_089926DC, Word, (Game &game)) {
 
 // Tail call to 0x08992E7C with a0 loaded from the global at 0x08CF43C8.
 GT_FUNCTION(0x08992F5Cu, func_08992F5C, Word, (Game &game)) {
-    return func_08992E7C(game, word(game, 0x08CF43C8u));
+    return func_08992E7C(game, g_08CF43C8);
 }
 
 // Tail call to 0x08993304 with a0 = 1 and a1 = 0xFFFF.
@@ -50,7 +51,7 @@ GT_FUNCTION(0x08993474u, func_08993474, Word, (Game &game)) {
 
 // Tail call to 0x08993FCC with a0 loaded from the global at 0x08CF43F4.
 GT_FUNCTION(0x089940B0u, func_089940B0, Word, (Game &game)) {
-    return func_08993FCC(game, word(game, 0x08CF43F4u));
+    return func_08993FCC(game, g_08CF43F4);
 }
 
 // Tail call to 0x089944CC with a0 = 1 and a1 = 0xFFFF.

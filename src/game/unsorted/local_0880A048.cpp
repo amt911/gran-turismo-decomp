@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB9.hpp"
+#include "gt/globals/08CBA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/089D.hpp"
@@ -75,11 +77,11 @@ float lookup_float(Game &game, u32 self, u32 index, u32 offset) {
 } // namespace
 
 GT_FUNCTION(0x0880A048u, func_0880A048, Word, (Game &game, Ptr<Object_08809BB0> self)) {
-    return store_vtables_and_release(game, self, 0x118u, 0x08CB9C78u, 0x08CB9ED0u, 0x08A0298Cu);
+    return store_vtables_and_release(game, self, 0x118u, methods_08CB9C78, methods_08CB9ED0, 0x08A0298Cu);
 }
 
 GT_FUNCTION(0x0880BDC8u, func_0880BDC8, Word, (Game &game, Ptr<Object_0880B9D0> self)) {
-    return store_vtables_and_release(game, self, 0xE8u, 0x08CBA148u, 0x08CBA380u, 0x0896BC0Cu);
+    return store_vtables_and_release(game, self, 0xE8u, methods_08CBA148, methods_08CBA380, 0x0896BC0Cu);
 }
 
 GT_FUNCTION(0x089DA768u, func_089DA768, Float, (Game &game, Ptr<Object_089DA768> self, u32 index)) {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0880.hpp"
@@ -63,7 +64,7 @@ GT_FUNCTION(0x08812720u, func_08812720, Void, (Game &game, Ptr<Object_08812720> 
         const u32 digit = m - 10u * static_cast<u32>(quotient(signed_of(m), 10));
         row = table_row(game, *list, digit, 0x300u);
     } else {
-        row = record_floats(game, 0x08CE29F0u);
+        row = record_floats(game, &g_08CE29F0);
     }
     func_089DB078(game, window, 8u, row[0], row[1], row[2], row[3]);
     const u32 h = static_cast<u32>(quotient(signed_of(m), 10));
@@ -71,7 +72,7 @@ GT_FUNCTION(0x08812720u, func_08812720, Void, (Game &game, Ptr<Object_08812720> 
         const u32 digit = h - 10u * static_cast<u32>(quotient(signed_of(h), 10));
         row = table_row(game, *list, digit, 0x300u);
     } else {
-        row = record_floats(game, 0x08CE29F0u);
+        row = record_floats(game, &g_08CE29F0);
     }
     frame.close();
     return func_089DB078(game, window, 6u, row[0], row[1], row[2], row[3]);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AC4F98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
@@ -170,7 +171,7 @@ GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>,
         return 0x80001000u;
     }
     const u32 extra = func_08ABDD54(game);
-    gt_libc_snprintf(game, first, second, 0x08CB49A4u, 0x08CB49ACu, extra, 0u, 0u, 0u);
+    gt_libc_snprintf(game, first, second, text_08CB49A4, text_08CB49AC.address, extra, 0u, 0u, 0u);
     return 0u;
 }
 

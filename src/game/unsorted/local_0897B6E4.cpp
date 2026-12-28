@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
@@ -31,7 +32,7 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
 GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 0u);
-    func_08A76AB4(game, &ref, 0x08CF6ED8u);
+    func_08A76AB4(game, &ref, &g_08CF6ED8);
     while (func_0897B5C0(game, self, pointer_cast<Object_0897B5C0_1>(&ref)) != 0u) {
         const Ptr<Object_0897B6E4_node> node = ref;
         if (node == 0u) gt_core_null_object_check(game);

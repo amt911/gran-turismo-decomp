@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA4.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B5.hpp"
@@ -40,7 +41,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
         const Ptr<Object_08BF0E8C> begin = vector->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverseNine;
         local_8 = size;
-        if (0x071C71C7u - size < count) func_08B5ADDC(game, 0x08CA43C8u);
+        if (0x071C71C7u - size < count) func_08B5ADDC(game, text_08CA43C8);
         const u32 grow = count < size ? size : count;  // _M_check_len's max(size, count)
         const u32 length = size + grow;
         u32 bytes = 0u;

@@ -1,4 +1,5 @@
 // Functions from 088D0000 on, in address order.
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -887,12 +888,12 @@ GT_FUNCTION(0x088D2AB0u, func_088D2AB0, Word, (Game &, Ptr<Object_088D2A74>, u32
 
 // func_088D2AEC(_, i) -> whether the word +0x14 of the 24-byte entry i of the table at 0x08CDD244 is 0.
 GT_FUNCTION(0x088D2AECu, func_088D2AEC, Word, (Game &game, Ptr<Object_088D2A74>, u32 a1)) {
-    return word(game, 0x08CDD244u + a1 * 24u + 20u) == 0u ? 1u : 0u;
+    return word(game, data_08CDD244 + a1 * 24u + 20u) == 0u ? 1u : 0u;
 }
 
 // func_088D2B10(_, i) -> whether the word +0x4 of entry i of the table kEventTable is 0.
 GT_FUNCTION(0x088D2B10u, func_088D2B10, Word, (Game &game, Ptr<Object_088D2A74>, u32 a1)) {
-    constexpr u32 kEventTable = 0x08CDD244u;
+    constexpr u32 kEventTable = data_08CDD244;
     return word(game, kEventTable + 24u * a1 + 4u) == 0u ? 1u : 0u;
 }
 
@@ -982,7 +983,7 @@ GT_FUNCTION(0x088D2FC8u, func_088D2FC8, Void, (Game &game, Ptr<Object_088D2FC8> 
 // func_088D3020(this, a, i): event i of kEventTable — flag 1 sets the byte at the object's (+0x0) +0x618;
 // kind 2, when race_parameter::race_type(object + 0x4, a) agrees, gives func_088DA788(object, a)'s +0x4C = 180.
 GT_FUNCTION(0x088D3020u, func_088D3020, Void, (Game &game, Ptr<Object_088D2A74> self, u32 a, u32 a2)) {
-    constexpr u32 kEventTable = 0x08CDD244u;
+    constexpr u32 kEventTable = data_08CDD244;
     const Ptr<Object_088D3020_entry> entry = kEventTable + 24u * a2;
     const Ptr<Object_08865F04_2> object = self->f0;
     const u32 flag = entry->f10;

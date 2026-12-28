@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CC4.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0890.hpp"
@@ -58,12 +60,12 @@ GT_FUNCTION(0x08871614u, func_08871614, Void, (Game &game, Ptr<Object_08871338> 
     const float y = source->f28.f18 + source->f28.f0;
     const float z = source->f4C.f0 + source->f4C.f18;
     const u64 first = func_08B70F28(game, x);
-    func_08B96B54(game, output, 0x08C9F858u, static_cast<u32>(first), static_cast<u32>(first >> 32));
+    func_08B96B54(game, output, text_08C9F858, static_cast<u32>(first), static_cast<u32>(first >> 32));
     const u64 second = func_08B70F28(game, y);
-    func_08B96B54(game, output, 0x08C9F868u, static_cast<u32>(second), static_cast<u32>(second >> 32));
+    func_08B96B54(game, output, text_08C9F868, static_cast<u32>(second), static_cast<u32>(second >> 32));
     const u64 third = func_08B70F28(game, z);
     frame.close();
-    func_08B96B54(game, output, 0x08C9F878u, static_cast<u32>(third), static_cast<u32>(third >> 32));
+    func_08B96B54(game, output, text_08C9F878, static_cast<u32>(third), static_cast<u32>(third >> 32));
 }
 
 // Clears the pointer pair at +0x14 of the object held by `self` and releases the control block that was at +0x18.
@@ -91,15 +93,15 @@ GT_FUNCTION(0x08BBBD1Cu, func_08BBBD1C, Word, (Game &game, Ptr<Object_08BBB988> 
     GT_FRAME(0x20u);
     const u32 list_begin = word(game, self + 0x10u);
     const u32 list_end = self->f10.f4;
-    self->f0 = 0x08CC40C0u;
+    self->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
     func_08BBB838(game, list_begin, list_end);
     const u32 list = word(game, self + 0x10u);
     if (list != 0u) gt_libc_free(game, list);
     func_08BBBA34(game, word(game, self + 4u), self->f4.f4);
     const Ptr<Object_08889D4C_1> buffer = word(game, self + 4u);
     if (buffer != 0u) gt_libc_free(game, buffer);
-    self->f0 = 0x08CC4040u;
-    return 0x08CC4040u;
+    self->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC4040);
+    return methods_08CC4040;
 }
 
 // Destroys the holders in [first, last).

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B3141C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -33,7 +34,7 @@ using namespace st_08B3141C;
 // Calls 0x08C7A930(0x08CB549C, 1, a0, 0) and returns its result clamped to at least 0.
 GT_FUNCTION(0x08B318E4u, func_08B318E4, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
-    const u32 result = call_address(game, 0x08C7A930u, {0x08CB549Cu, 1u, value, 0u}).v0;
+    const u32 result = call_address(game, 0x08C7A930u, {text_08CB549C, 1u, value, 0u}).v0;
     return signed_of(result) < 0 ? 0u : result;
 }
 

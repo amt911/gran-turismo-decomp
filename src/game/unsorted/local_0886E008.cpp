@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/functions/0886.hpp"
@@ -18,7 +20,7 @@ namespace {
 // Packs two bit widths into a word and appends it to the table at 0x08D6CE00 + 0x5C.
 u32 count_leading_zeros(u32 value) { return value == 0u ? 32u : static_cast<u32>(__builtin_clz(value)); }
 void pack_bit_widths(Game &game, u32 object, u32 first_count, u32 second_count) {
-    constexpr u32 kTable = 0x08D6CE00u;
+    constexpr u32 kTable = &g_08D6CE00;
     const u32 cursor = word(game, kTable + 0x5Cu);
     const u32 second_width = 0x20u - count_leading_zeros(second_count - 1u);
     const u32 first_width = 0x20u - count_leading_zeros(first_count - 1u);
@@ -78,7 +80,7 @@ GT_FUNCTION(0x088A6324u, CarParameter_set_quicktune_weight, Void, (Game &game, u
 GT_FUNCTION(0x08930888u, func_08930888, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
-    for (const u32 base : {0x08CF297Cu, 0x08CF296Cu}) {
+    for (const u32 base : {(&g_08CF297C).address, table_08CF296C.address}) {
         const Ptr<Object_08930888_slot> slot = base + index * 4u;
         const u32 object = slot->f0;
         result = object;

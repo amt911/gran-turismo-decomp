@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08ACA754u, func_08ACA754, Word, (Game &game, u32, Ptr<Object_08ACA
     if (length - 0x22u >= 2u) {
         return 0x80001004u;
     }
-    if (func_08B7C598(game, key, 0x08CB49BCu, 2u) != 0u) {
+    if (func_08B7C598(game, key, text_08CB49BC, 2u) != 0u) {
         return 0x80001004u;
     }
     const Ptr<u8> digits = address_of(key->f2);

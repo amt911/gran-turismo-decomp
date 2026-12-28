@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A8B108 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A8.hpp"
@@ -34,17 +38,17 @@ static void notify_entry_598(Runtime &rt, AllegrexContext &ctx, u32 self, u32 no
     u32 entry = word(rt, node + 0x14u);
     const u32 first_entry = entry;
     if (entry == 0u) {
-        call(rt, ctx, guest::null_object_check, {0x08CB1D60u});
+        call(rt, ctx, guest::null_object_check, {text_08CB1D60});
         entry = word(rt, node + 0x14u);
     }
     const u32 saved = u8_at(rt, first_entry + 0x20u);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1D60u});
+    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1D60});
     put8(rt, entry + 0x20u, 0u);
     entry = word(rt, node + 0x14u);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1D60u});
+    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1D60});
     call(rt, ctx, 0x08A8FA4Cu, {self, key_slot, word(rt, entry + 0x14u)});
     entry = word(rt, node + 0x14u);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1D60u});
+    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1D60});
     put8(rt, entry + 0x20u, saved);
 }
 
@@ -153,7 +157,7 @@ GT_FUNCTION(0x08A90034u, func_08A90034, Void, (Game &game, Ptr<Object_08A192D4_1
     GT_LOCAL(u32, name_slot, 0u);
     GT_LOCAL(u32, held_slot, 4u);
     GT_LOCAL(u32, item_slot, 8u);
-    const u32 marker = word(game, 0x08CF6FDCu);
+    const u32 marker = g_08CF6FDC;
     const Ptr<u32> chosen = *reference != marker ? reference : value;
     func_08A6972C(game, &name_slot, chosen);
     func_08A8CE2C(game, pointer_cast<Object_08A8CE2C>(&held_slot), self, key);
@@ -163,13 +167,13 @@ GT_FUNCTION(0x08A90034u, func_08A90034, Void, (Game &game, Ptr<Object_08A192D4_1
         if (settings->f8 != 0u) {
         } else {
             const Ptr<Object_0881B068> text = *value;
-            if (text != word(game, 0x08CF6FA0u) && quiet == 0u) func_08A8FA4C(game, self, &name_slot, 8u);
+            if (text != g_08CF6FA0 && quiet == 0u) func_08A8FA4C(game, self, &name_slot, 8u);
         }
     } else {
         call_virtual(game, held, 0x18u, {address_of(item_slot), held});
         const Ptr<Object_08A90034_item> item = item_slot;
         if (item != 0u) {
-            const u32 all_marker = word(game, 0x08CF6FA0u);
+            const u32 all_marker = g_08CF6FA0;
             if (*value != all_marker) {
                 const Ptr<Object_08A90034_found> found = func_08C2B010(game, address_of(item->f24), pointer_cast<Object_08C2B010_1>(value));
                 const u32 current = item_slot;
@@ -209,7 +213,7 @@ GT_FUNCTION(0x08A9032Cu, func_08A9032C, Void, (Game &game, Ptr<Object_08A192D4_1
 // runs the base destructor 0x08A780B0.
 GT_FUNCTION(0x08A90A3Cu, func_08A90A3C, Word, (Game &game, Ptr<Object_08A907CC> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CB6C98u;
+    object->f0 = methods_08CB6C98;
     func_08A90888(game, object);
     gt_core_holder_destroy(game, address_of(object->f30));
     drop_word_buffer_598(game.rt, game.ctx, object + 0x24u, frame.at(1u));
@@ -257,7 +261,7 @@ GT_FUNCTION(0x08A93500u, func_08A93500, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     const Ptr<Object_08A93500_object> object = holder->f4->f30;
     if (object == 0u) gt_core_null_object_check(game);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(self), address_of(object->f28));
-    if (word(game, *self - 0xCu) == 0u) func_08B8A4C0(game, pointer_cast<u32>(self), 0x08CB2074u, 9u);
+    if (word(game, *self - 0xCu) == 0u) func_08B8A4C0(game, pointer_cast<u32>(self), text_08CB2074, 9u);
 }
 
 } // namespace gt::game

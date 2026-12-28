@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ADB508 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -25,7 +26,7 @@ using namespace st_08ADB508;
 // digits up to a byte with the high bit set, or for kind 4 the run of non-negative bytes starting there (the cursor).
 // Destination >= 0 sets bit 1<<count of the word before entry `destination` and stores the value at entry + count.
 GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, Ptr<u32> table, u32 cursor)) {
-    constexpr u32 kRecords = 0x08CDFB84u;
+    constexpr u32 kRecords = data_08CDFB84;
     u32 key = *Ptr<u8>{cursor};
     if (key < 0x81u) {  return; }  // the sltiu test's 1
     for (;;) {

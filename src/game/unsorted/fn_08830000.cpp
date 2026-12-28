@@ -1,4 +1,8 @@
 // Functions from 08830000 on, in address order.
+#include "gt/globals/08C9A.hpp"
+#include "gt/globals/08C9B.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0889.hpp"
@@ -261,7 +265,7 @@ GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 dest
 // an 8-value argument array. Types 30-32 and 40+ send nothing.
 GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831648_1> event)) {
     GT_FRAME(0x180u);
-    constexpr u32 guard = 0x08CE2B64u;
+    constexpr u32 guard = &g_08CE2B64;
     const auto live = [&](Ptr<Object_08831648_global_live> global) {
         gt_libc_page_heap_heap_lock(game, guard);
         const Ptr<Object_08831648_object> object = global->f0;
@@ -269,9 +273,9 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
         gt_libc_page_heap_heap_unlock(game, guard);
         return result;
     };
-    const Ptr<Object_08809BB0_1> target = pointer_cast<Object_08809BB0_1>(live(0x08CE2B60u));
+    const Ptr<Object_08809BB0_1> target = pointer_cast<Object_08809BB0_1>(live(pointer_cast<Object_08831648_global_live>(&g_08CE2B60)));
     if (target == 0u) return 0u;
-    const u32 source = live(0x08CE2B5Cu);
+    const u32 source = live(pointer_cast<Object_08831648_global_live>(&g_08CE2B5C));
     if (source == 0u) return 0u;
     GT_LOCAL(u32, args, 0x130u);
     // The second argument register, as the last call left it: the 64-bit conversions are handed it unchanged.
@@ -327,7 +331,7 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
         store(elements, slot_at);
         const u32 characters = word(game, text);
         const u32 rep = characters - 0xCu;
-        if (rep == 0x08D74FD0u) return;
+        if (rep == &g_08D74FD0) return;
         if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
         func_08B8542C(game, rep);
     };
@@ -337,17 +341,17 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
     case 0: {
         const u32 first = byte_field(8u);
         const u32 second = byte_field(9u);
-        byte_value(0x12Cu, first); byte_value(0x128u, second); name = 0x08C9B200u; break;
+        byte_value(0x12Cu, first); byte_value(0x128u, second); name = text_08C9B200; break;
     }
-    case 1: name = 0x08C9B20Cu; break;
+    case 1: name = text_08C9B20C; break;
     case 2:
         word_value(0x124u, field(8u)); byte_value(0x120u, byte_field(0xCu)); long_value(0x11Cu, field(0x10u), field(0x14u));
-        string_value(0x114u, 0x118u, 3u); name = 0x08C9B220u; break;
+        string_value(0x114u, 0x118u, 3u); name = text_08C9B220; break;
     case 3:
         word_value(0x110u, field(8u)); byte_value(0x10Cu, byte_field(0xCu)); long_value(0x108u, field(0x10u), field(0x14u));
-        string_value(0x100u, 0x104u, 2u); name = 0x08C9B22Cu; break;
-    case 4: name = 0x08C9B238u; break;
-    case 5: name = 0x08C9B248u; break;
+        string_value(0x100u, 0x104u, 2u); name = text_08C9B22C; break;
+    case 4: name = text_08C9B238; break;
+    case 5: name = text_08C9B248; break;
     case 6: {
         const u32 value = field(8u);
         float converted = static_cast<float>(static_cast<s32>(value));
@@ -356,21 +360,21 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
             converted = half + half;
         }
         float_value(0xFCu, converted / 1000.0f);
-        name = 0x08C9B258u;
+        name = text_08C9B258;
         break;
     }
-    case 7: word_value(0xF8u, field(8u)); name = 0x08C9B26Cu; break;
-    case 8: word_value(0xF4u, field(8u)); name = 0x08C9B278u; break;
-    case 9: word_value(0xECu, field(8u)); name = 0x08C9B298u; break;
-    case 10: long_value(0xF0u, field(8u), field(0xCu)); name = 0x08C9B28Cu; break;
-    case 11: byte_value(0xE8u, byte_field(8u)); word_value(0xE4u, field(0xCu)); name = 0x08C9B2A8u; break;
+    case 7: word_value(0xF8u, field(8u)); name = text_08C9B26C; break;
+    case 8: word_value(0xF4u, field(8u)); name = text_08C9B278; break;
+    case 9: word_value(0xECu, field(8u)); name = text_08C9B298; break;
+    case 10: long_value(0xF0u, field(8u), field(0xCu)); name = text_08C9B28C; break;
+    case 11: byte_value(0xE8u, byte_field(8u)); word_value(0xE4u, field(0xCu)); name = text_08C9B2A8; break;
     case 12: {
         const u32 first = field(8u);
         const u32 second = field(0x10u);
         const u32 third = field(0xCu);
         const u32 flag = byte_field(0x14u);
         word_value(0xE0u, first); word_value(0xDCu, second); word_value(0xD8u, third); byte_value(0xD4u, flag);
-        name = 0x08C9B2B8u; break;
+        name = text_08C9B2B8; break;
     }
     case 13: {
         const u32 first = field(8u);
@@ -378,23 +382,23 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
         const u32 third = byte_field(0x10u);
         const u32 fourth = byte_field(0x11u);
         word_value(0xD0u, first); word_value(0xCCu, second); byte_value(0xC8u, third); byte_value(0xC4u, fourth);
-        name = 0x08C9B2C4u; break;
+        name = text_08C9B2C4; break;
     }
     case 14: {
         const u32 first = field(8u);
         const u32 second = field(0xCu);
         const u32 third = field(0x10u);
-        word_value(0xC0u, first); word_value(0xBCu, second); word_value(0xB8u, third); name = 0x08C9B2D0u; break;
+        word_value(0xC0u, first); word_value(0xBCu, second); word_value(0xB8u, third); name = text_08C9B2D0; break;
     }
     case 15: {
         const u32 first = field(8u);
         const u32 second = field(0xCu);
-        word_value(0xB4u, first); word_value(0xB0u, second); name = 0x08C9B2DCu; break;
+        word_value(0xB4u, first); word_value(0xB0u, second); name = text_08C9B2DC; break;
     }
-    case 16: word_value(0xACu, field(8u)); name = 0x08C9B2F0u; break;
-    case 17: word_value(0xA8u, field(8u)); name = 0x08C9B304u; break;
+    case 16: word_value(0xACu, field(8u)); name = text_08C9B2F0; break;
+    case 17: word_value(0xA8u, field(8u)); name = text_08C9B304; break;
     case 18: word_value(0xA4u, field(8u)); word_value(0xA0u, field(0xCu)); word_value(0x9Cu, field(0x10u)); word_value(0x98u, field(0x14u));
-        name = 0x08C9B31Cu; break;
+        name = text_08C9B31C; break;
     case 19: {
         const u32 first = field(8u);
         const u32 second = field(0xCu);
@@ -402,40 +406,40 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
         const float fourth = event->f14;
         const float fifth = event->f18;
         word_value(0x94u, first); word_value(0x90u, second); word_value(0x8Cu, third);
-        float_value(0x88u, fourth); float_value(0x84u, fifth); name = 0x08C9B32Cu; break;
+        float_value(0x88u, fourth); float_value(0x84u, fifth); name = text_08C9B32C; break;
     }
     case 20: {
         const u32 first = field(8u);
         const u32 second = field(0xCu);
-        word_value(0x80u, first); word_value(0x7Cu, second); name = 0x08C9B340u; break;
+        word_value(0x80u, first); word_value(0x7Cu, second); name = text_08C9B340; break;
     }
-    case 21: ulong_value(0x78u, field(8u)); ulong_value(0x74u, field(0xCu)); name = 0x08C9B35Cu; break;
-    case 22: ulong_value(0x70u, field(8u)); ulong_value(0x6Cu, field(0xCu)); name = 0x08C9B368u; break;
-    case 23: word_value(0x68u, field(0x10u)); word_value(0x64u, field(8u)); word_value(0x60u, field(0xCu)); name = 0x08C9B378u; break;
-    case 24: word_value(0x5Cu, field(8u)); word_value(0x58u, field(0xCu)); name = 0x08C9B390u; break;
-    case 25: name = 0x08C9B3A4u; break;
-    case 26: name = 0x08C9B41Cu; break;
-    case 27: name = 0x08C9B3B8u; break;
-    case 28: word_value(0x54u, field(8u)); word_value(0x50u, field(0xCu)); name = 0x08C9B3CCu; break;
-    case 29: word_value(0x18u, field(8u)); word_value(0x14u, field(0xCu)); word_value(0x10u, field(0x10u)); name = 0x08C9B440u; break;
-    case 33: word_value(0x34u, field(8u)); name = 0x08C9B3ECu; break;
-    case 34: word_value(0x30u, field(8u)); name = 0x08C9B3F4u; break;
-    case 35: word_value(0x2Cu, field(8u)); name = 0x08C9B400u; break;
+    case 21: ulong_value(0x78u, field(8u)); ulong_value(0x74u, field(0xCu)); name = text_08C9B35C; break;
+    case 22: ulong_value(0x70u, field(8u)); ulong_value(0x6Cu, field(0xCu)); name = text_08C9B368; break;
+    case 23: word_value(0x68u, field(0x10u)); word_value(0x64u, field(8u)); word_value(0x60u, field(0xCu)); name = text_08C9B378; break;
+    case 24: word_value(0x5Cu, field(8u)); word_value(0x58u, field(0xCu)); name = text_08C9B390; break;
+    case 25: name = text_08C9B3A4; break;
+    case 26: name = text_08C9B41C; break;
+    case 27: name = text_08C9B3B8; break;
+    case 28: word_value(0x54u, field(8u)); word_value(0x50u, field(0xCu)); name = text_08C9B3CC; break;
+    case 29: word_value(0x18u, field(8u)); word_value(0x14u, field(0xCu)); word_value(0x10u, field(0x10u)); name = text_08C9B440; break;
+    case 33: word_value(0x34u, field(8u)); name = text_08C9B3EC; break;
+    case 34: word_value(0x30u, field(8u)); name = text_08C9B3F4; break;
+    case 35: word_value(0x2Cu, field(8u)); name = text_08C9B400; break;
     case 36:
         word_value(0x4Cu, field(8u)); word_value(0x48u, field(0xCu)); word_value(0x44u, field(0x10u)); word_value(0x40u, field(0x14u));
-        word_value(0x3Cu, field(0x18u)); word_value(0x38u, field(0x1Cu)); name = 0x08C9B3DCu; break;
+        word_value(0x3Cu, field(0x18u)); word_value(0x38u, field(0x1Cu)); name = text_08C9B3DC; break;
     case 37: {
         const u32 first = field(8u);
         const u32 second = field(0xCu);
         const u32 third = byte_field(0x10u);
         const u32 fourth = byte_field(0x11u);
         word_value(0x28u, first); word_value(0x24u, second); byte_value(0x20u, third); byte_value(0x1Cu, fourth);
-        name = 0x08C9B40Cu; break;
+        name = text_08C9B40C; break;
     }
     case 38:
         long_value(0xCu, field(8u), field(0xCu)); long_value(8u, field(0x10u), sext(field(0x10u)));
-        long_value(4u, field(0x14u), sext(field(0x14u))); name = 0x08C9B450u; break;
-    case 39: name = 0x08C9B430u; break;
+        long_value(4u, field(0x14u), sext(field(0x14u))); name = text_08C9B450; break;
+    case 39: name = text_08C9B430; break;
     default: break;  // 30-32 (and 40+): nothing to send
     }
     u32 sent = 0u;
@@ -460,7 +464,7 @@ GT_FUNCTION(0x08832C48u, MOrganizer_getRaceDisplayReport, Word, (Game &game, u32
     };
     GT_LOCAL(u32, found, 4u);
     func_088297A8(game, &found, source);
-    const u32 owner = func_088294D0(game, checked(found, 0x08C9A2F8u));
+    const u32 owner = func_088294D0(game, checked(found, text_08C9A2F8));
     gt_core_holder_destroy(game, &found);
     const Ptr<Object_088936D4> model = func_0885EE58(game, owner);
     const Ptr<Object_08892C28> copy = static_cast<u32>(func_08B62344(game, 0x26D0u));
@@ -468,7 +472,7 @@ GT_FUNCTION(0x08832C48u, MOrganizer_getRaceDisplayReport, Word, (Game &game, u32
     const u32 block = func_08893768(game, model);
     for (u32 offset = 0u; offset < 0x26D0u; offset += 4u) put(game, copy + offset, word(game, block + offset));
     const auto value_of = [&](u32 index) {
-        const u32 object = checked(values[index], 0x08C9A2B4u);
+        const u32 object = checked(values[index], text_08C9A2B4);
         return call_virtual(game, object, 0x3Cu, {object}).v0;
     };
     if (signed_of(count) > 0 && value_of(0u) != 0u) {
@@ -478,7 +482,7 @@ GT_FUNCTION(0x08832C48u, MOrganizer_getRaceDisplayReport, Word, (Game &game, u32
     }
     GT_LOCAL(u32, made, 8u);
     func_088221BC(game, address_of(made));
-    const u32 maker = checked(made, 0x08C9B1D4u);
+    const u32 maker = checked(made, text_08C9B1D4);
     func_08A52AB8(game, &local_0, maker, address_of(copy->f0), 0xFFFFFFFFu, 0x08829348u, 0u);
     gt_core_holder_reset(game, result, local_0);
     gt_core_holder_destroy(game, &local_0);

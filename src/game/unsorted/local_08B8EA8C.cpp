@@ -1,4 +1,14 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -129,7 +139,7 @@ void erase_str(Game &game, u32 owner, u32 node, u32 self_address, u32 string_off
         const u32 string = word(game, node + string_offset);
         const u32 left = word(game, node + 8u);
         const u32 rep = string - 0xCu;
-        if (rep != 0x08D74FD0u) {
+        if (rep != &g_08D74FD0) {
             const u32 count = func_08B60804(game, string - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) (void)func_08B8542C(game, rep);
         }
@@ -160,7 +170,7 @@ void release_dtor(Game &game, u32 self, u32 vtable) {
                 if (weak == 1u) (void)call_address(game, word(game, word(game, shared) + 0xCu), {shared});
             }
         }
-        put(game, self, 0x08CBF488u);
+        put(game, self, methods_08CBF488);
     }
     func_08B64654(game, self);
 }
@@ -323,42 +333,42 @@ u32 tree_find(Game &game, u32 tree, u32 key_slot) {
 
 // func_XXXXXXXX (vector reserve through malloc, words): see reserve_malloc.
 GT_FUNCTION(0x08B8EA8Cu, func_08B8EA8C, Void, (Game &game, Ptr<Object_08B8EA8C> self, u32 n)) {
-    reserve_malloc_void(game, self, n, 0x08C9F59Cu, 0x08B8E87Cu, 0x08B8E4D0u, 2u);
+    reserve_malloc_void(game, self, n, text_08C9F59C, 0x08B8E87Cu, 0x08B8E4D0u, 2u);
 }
 
 // func_XXXXXXXX (vector reserve through malloc, pairs of words): see reserve_malloc.
 GT_FUNCTION(0x08BA81B4u, func_08BA81B4, Void, (Game &game, Ptr<Object_08B8EA8C> self, u32 n)) {
-    reserve_malloc_void(game, self, n, 0x08CA0708u, 0x08BA8164u, 0x08B8E5D8u, 3u);
+    reserve_malloc_void(game, self, n, text_08CA0708, 0x08BA8164u, 0x08B8E5D8u, 3u);
 }
 
 GT_FUNCTION(0x08BA9878u, func_08BA9878, Void, (Game &game, Ptr<Object_08B8EA8C> self, u32 n)) {
-    reserve_malloc_void(game, self, n, 0x08CA0730u, 0x08BA9338u, 0x08B8E594u, 3u);
+    reserve_malloc_void(game, self, n, text_08CA0730, 0x08BA9338u, 0x08B8E594u, 3u);
 }
 
 // func_XXXXXXXX (release_dtor): see release_dtor.
 GT_FUNCTION(0x08BB0408u, func_08BB0408, Void, (Game &game, Ptr<Object_08BAED0C> self)) {
-    release_dtor(game, self, 0x08CC2FA8u);
+    release_dtor(game, self, methods_08CC2FA8);
 }
 
 GT_FUNCTION(0x08BB055Cu, func_08BB055C, Void, (Game &game, Ptr<Object_08BAEEBC> self)) {
-    release_dtor(game, self, 0x08CC2F90u);
+    release_dtor(game, self, methods_08CC2F90);
 }
 
 GT_FUNCTION(0x08BC71E0u, func_08BC71E0, Void, (Game &game, Ptr<Object_08BC1FE8> self)) {
-    release_dtor(game, self, 0x08CC52B8u);
+    release_dtor(game, self, methods_08CC52B8);
 }
 
 // func_XXXXXXXX (shared_box): see shared_box.
 GT_FUNCTION(0x08BDB33Cu, func_08BDB33C, Void, (Game &game, u32 self, Ptr<Object_08AF23C0> value)) {
-    shared_box(game, self, value, 0x08CC5798u);
+    shared_box(game, self, value, methods_08CC5798);
 }
 
 GT_FUNCTION(0x08BDB3C0u, func_08BDB3C0, Void, (Game &game, u32 self, Ptr<Object_08AF23FC> value)) {
-    shared_box(game, self, value, 0x08CC5780u);
+    shared_box(game, self, value, methods_08CC5780);
 }
 
 GT_FUNCTION(0x08BDB484u, func_08BDB484, Void, (Game &game, u32 self, Ptr<Object_08AF2238> value)) {
-    shared_box(game, self, value, 0x08CC5738u);
+    shared_box(game, self, value, methods_08CC5738);
 }
 
 // func_08BEBA90 with other constants:
@@ -407,11 +417,11 @@ GT_FUNCTION(0x08BF7B00u, func_08BF7B00, Word, (Game &game, u32 self, u32 object,
 
 // func_XXXXXXXX (vector_reserve): see vector_reserve.
 GT_FUNCTION(0x08BFA998u, func_08BFA998, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
-    vector_reserve_void(game, self, n, 0x08CA5130u, 0x08BF91ACu, 0x08BF919Cu);
+    vector_reserve_void(game, self, n, text_08CA5130, 0x08BF91ACu, 0x08BF919Cu);
 }
 
 GT_FUNCTION(0x08BFB8DCu, func_08BFB8DC, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
-    vector_reserve_void(game, self, n, 0x08CA5130u, 0x08BF8DBCu, 0x08BF8B48u);
+    vector_reserve_void(game, self, n, text_08CA5130, 0x08BF8DBCu, 0x08BF8B48u);
 }
 
 // func_XXXXXXXX (ptmf_tail): see ptmf_tail.
@@ -523,7 +533,7 @@ GT_FUNCTION(0x08C1BD3Cu, func_08C1BD3C, Word, (Game &game, Ptr<Object_0896BF44> 
 }
 
 GT_FUNCTION(0x08C22DDCu, func_08C22DDC, Word, (Game &game, Ptr<Object_08C22DDC> self, u32 n)) {
-    return vector_reserve(game, self, n, 0x08CB02C0u, 0x08C1FBD4u, 0x08C1FBC4u);
+    return vector_reserve(game, self, n, text_08CB02C0, 0x08C1FBD4u, 0x08C1FBC4u);
 }
 
 GT_FUNCTION(0x08C29B8Cu, func_08C29B8C, Word, (Game &game, u32 self, u32 object, u32 extra)) {
@@ -531,7 +541,7 @@ GT_FUNCTION(0x08C29B8Cu, func_08C29B8C, Word, (Game &game, u32 self, u32 object,
 }
 
 GT_FUNCTION(0x08C2BFA0u, func_08C2BFA0, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
-    vector_reserve_void(game, self, n, 0x08CB1E10u, 0x08C2BF34u, 0x08C2BF24u);
+    vector_reserve_void(game, self, n, text_08CB1E10, 0x08C2BF34u, 0x08C2BF24u);
 }
 
 GT_FUNCTION(0x08C2C928u, func_08C2C928, Word, (Game &game, u32 self, u32 object, u32 extra)) {
@@ -563,15 +573,15 @@ GT_FUNCTION(0x08C37288u, func_08C37288, Word, (Game &game, Ptr<Object_08C36BAC> 
 }
 
 GT_FUNCTION(0x08C4A2C4u, func_08C4A2C4, Void, (Game &game, Ptr<Object_08B8EA8C> self, u32 n)) {
-    reserve_malloc_void(game, self, n, 0x08CB4AECu, 0x08C499FCu, 0x08C499ECu, 2u);
+    reserve_malloc_void(game, self, n, text_08CB4AEC, 0x08C499FCu, 0x08C499ECu, 2u);
 }
 
 GT_FUNCTION(0x08C4A3B8u, func_08C4A3B8, Void, (Game &game, Ptr<Object_08B8EA8C> self, u32 n)) {
-    reserve_malloc_void(game, self, n, 0x08CB4AECu, 0x08C49904u, 0x08BBB838u, 2u);
+    reserve_malloc_void(game, self, n, text_08CB4AEC, 0x08C49904u, 0x08BBB838u, 2u);
 }
 
 GT_FUNCTION(0x08C4A8F8u, func_08C4A8F8, Void, (Game &game, Ptr<Object_08B8EA8C> self, u32 n)) {
-    reserve_malloc_void(game, self, n, 0x08CB4AECu, 0x08C49EC8u, 0x08C49EB8u, 3u);
+    reserve_malloc_void(game, self, n, text_08CB4AEC, 0x08C49EC8u, 0x08C49EB8u, 3u);
 }
 
 } // namespace gt::game

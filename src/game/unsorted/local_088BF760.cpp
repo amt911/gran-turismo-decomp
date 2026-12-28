@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
@@ -51,10 +52,10 @@ GT_FUNCTION(0x089C2024u, func_089C2024, Void, (Game &game, Ptr<Vector4> first, P
 // state is 1 and 0x08C7B0D8 answers 1.
 GT_FUNCTION(0x08B84564u, func_08B84564, Void, (Game &game, u32 type)) {
     GT_FRAME(0x10u);
-    const u32 state = word(game, 0x08D740F8u);
+    const u32 state = g_08D740F8;
     if (state == 0u) return;
-    if (state == 1u && call_address(game, 0x08C7B0D8u, {0x08D74100u, 1u}).v0 == 1u) return;
-    call_address(game, 0x08C7B040u, {0x08D74100u, type});
+    if (state == 1u && call_address(game, 0x08C7B0D8u, {data_08D74100, 1u}).v0 == 1u) return;
+    call_address(game, 0x08C7B040u, {data_08D74100, type});
 }
 
 } // namespace gt::game

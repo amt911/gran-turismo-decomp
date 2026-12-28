@@ -1,4 +1,6 @@
 // Functions from 08C48000 on, in address order.
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08C4.hpp"
@@ -280,12 +282,12 @@ GT_FUNCTION(0x08C498D4u, func_08C498D4, Void, (Game &, u32 cursor, u32 last)) {
 }
 
 GT_FUNCTION(0x08C498E4u, func_08C498E4, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x08CD79C8u;
-    return 0x08CD79C8u;
+    *a0 = methods_08CD79C8;
+    return methods_08CD79C8;
 }
 
 GT_FUNCTION(0x08C498F4u, func_08C498F4, Void, (Game &game, Ptr<u32> self)) {
-    *self = 0x08CD79C8u;
+    *self = methods_08CD79C8;
     func_08B64654(game, self);
 }
 
@@ -450,12 +452,12 @@ GT_FUNCTION(0x08C49F74u, func_08C49F74, Void, (Game &game, Ptr<u8> source, u32 l
 }
 
 GT_FUNCTION(0x08C4A9ECu, func_08C4A9EC, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x08CD79C8u;
-    return 0x08CD79C8u;
+    *a0 = methods_08CD79C8;
+    return methods_08CD79C8;
 }
 
 GT_FUNCTION(0x08C4A9FCu, func_08C4A9FC, Void, (Game &game, Ptr<u32> self)) {
-    *self = 0x08CD79C8u;
+    *self = methods_08CD79C8;
     func_08B64654(game, self);
 }
 
@@ -867,7 +869,7 @@ GT_FUNCTION(0x08C4BD80u, func_08C4BD80, Void, (Game &game, Ptr<Object_08C4B43C> 
     const Ptr<Object_08C498C4> begin = vector->f0;
     const u32 size = (static_cast<u32>(signed_of((end - begin)) >> 3) * 0xAAAAAAABu);
     local_8 = size;
-    if (0x0AAAAAAAu - size < count) func_08B5ADDC(game, 0x08CB4AFCu);
+    if (0x0AAAAAAAu - size < count) func_08B5ADDC(game, text_08CB4AFC);
     const u32 grow = size < count ? count : size;
     const u32 total = size + grow;
     Ptr<Object_08C498C4> block = 0u;

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08C41BE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -46,7 +51,7 @@ static void copy_fields_447(Runtime &rt, u32 dest, u32 source) {
 static void release_text_447(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     give(ctx, text);
     const u32 header = text - 0xCu;
-    if (header == 0x08D77498u) return;
+    if (header == &g_08D77498) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08C74884u, {header, scratch});
 }
 
@@ -79,11 +84,11 @@ GT_FUNCTION(0x08C41BE4u, func_08C41BE4, Void, (Game &game, Ptr<Object_08AF7460_1
 // Returns the static object at 0x08D7728C, building it (and registering it with 0x08B64494) the first time its guard allows.
 GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> guard = 0x08D74FC0u;
-    const Ptr<Object_08C44884_result> object = 0x08D7728Cu;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_08D74FC0);
+    const Ptr<Object_08C44884_result> object = &g_08D7728C;
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        object->f8 = 0x08CD7988u;
-        object->f4 = 0x08D77298u;
+        object->f8 = data_08CD7988;
+        object->f4 = data_08D77298;
         object->f0 = 0u;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
@@ -185,11 +190,11 @@ GT_FUNCTION(0x08C4F1B4u, func_08C4F1B4, Void, (Game &game, Ptr<Object_08C4F1B4> 
     GT_FRAME(0x20u);
     const u32 block = word(game, object + 8u);
     const u32 field_0c = object->f8.f4;
-    object->f0 = 0x08CD93D8u;
+    object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
     func_08C4F124(game, block, field_0c);
     const u32 left = word(game, object + 8u);
     if (left != 0u) gt_libc_free(game, left);
-    object->f0 = 0x08CD9428u;
+    object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD9428);
     func_08B64654(game, object);
 }
 
@@ -203,7 +208,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
     Ptr<Object_08C50744_1> end = vector->f4;
     if (end == vector->f8) {
         const u32 elements = static_cast<u32>(signed_of(end - vector->f0) >> 4);
-        if (elements == 0x0FFFFFFFu) func_08B5ADDC(game, 0x08CB5550u);
+        if (elements == 0x0FFFFFFFu) func_08B5ADDC(game, text_08CB5550);
         u32 size = 0x10u;
         if (elements != 0u) {
             const u32 doubled = elements * 2u;
@@ -281,11 +286,11 @@ GT_FUNCTION(0x08C50E40u, func_08C50E40, Void, (Game &game, Ptr<Object_08C50E40> 
     GT_FRAME(0x20u);
     const u32 block = object->f8.f0;
     const Ptr<Object_08C4F48C_1> field_0c = pointer_cast<Object_08C4F48C_1>(object->f8.f4);
-    object->f0 = 0x08CD93D8u;
+    object->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD93D8);
     func_08C4F124(game, block, field_0c);
     const u32 left = object->f8.f0;
     if (left != 0u) gt_libc_free(game, left);
-    object->f0 = 0x08CD9428u;
+    object->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD9428);
     func_08B64654(game, object);
 }
 

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -73,16 +75,16 @@ GT_FUNCTION(0x08A24584u, func_08A24584, Void, (Game &game, u32 self, u32 table))
     do {
         func_08A98A70(game, outer);
         if (s32_at(game, table + 0xCu) > 0) {
-            const u32 empty = word(game, 0x08CB606Cu);
+            const u32 empty = g_08CB606C;
             s32 index = 0;
             do {
                 const Ptr<Object_08A24584_record> record = word(game, table + 0x10u) + (static_cast<u32>(index) << 4);
                 func_08A813F4(game, inner);
-                send_record_field(game, frame, inner, empty, 0x08CAAE4Cu, 0x40u, 0x44u, 0x3Cu, 9u, record, false);
-                send_record_field(game, frame, inner, empty, 0x08CAAE58u, 0x34u, 0x38u, 0x30u, 8u, record + 2u, false);
-                send_record_field(game, frame, inner, empty, 0x08CAAE60u, 0x28u, 0x2Cu, 0x24u, 7u, record + 4u, false);
-                send_record_field(game, frame, inner, empty, 0x08CAAE68u, 0x1Cu, 0x20u, 0x18u, 6u, record + 6u, false);
-                send_record_field(game, frame, inner, empty, 0x08CAAE70u, 0x10u, 0x14u, 0x0Cu, 5u, record + 8u, true);
+                send_record_field(game, frame, inner, empty, text_08CAAE4C, 0x40u, 0x44u, 0x3Cu, 9u, record, false);
+                send_record_field(game, frame, inner, empty, text_08CAAE58, 0x34u, 0x38u, 0x30u, 8u, record + 2u, false);
+                send_record_field(game, frame, inner, empty, text_08CAAE60, 0x28u, 0x2Cu, 0x24u, 7u, record + 4u, false);
+                send_record_field(game, frame, inner, empty, text_08CAAE68, 0x1Cu, 0x20u, 0x18u, 6u, record + 6u, false);
+                send_record_field(game, frame, inner, empty, text_08CAAE70, 0x10u, 0x14u, 0x0Cu, 5u, record + 8u, true);
                 push_record_node(game, word(game, outer), inner);
                 ++index;
             } while (index < s32_at(game, table + 0xCu));

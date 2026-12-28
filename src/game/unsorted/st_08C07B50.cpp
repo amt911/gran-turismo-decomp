@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C07B50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C0.hpp"
@@ -50,7 +52,7 @@ GT_FUNCTION(0x08C07B50u, func_08C07B50, Void, (Game &game, Ptr<Object_08C07B50> 
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
-    if (block - 0xCu != 0x08D74FD0u) {
+    if (block - 0xCu != &g_08D74FD0) {
         const u32 count = func_08B60804(game, block - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, block - 0xCu);
     }
@@ -171,7 +173,7 @@ GT_FUNCTION(0x08C13080u, func_08C13080, Word, (Game &game, Ptr<Object_08C13080> 
 GT_FUNCTION(0x08C15DB8u, func_08C15DB8, Void, (Game &game, Ptr<Object_08C15DA4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD04B0u;
+        self->f0 = methods_08CD04B0;
         self->f14 = 0u;
         func_08B28BE0(game);
         func_08B28BE0(game);

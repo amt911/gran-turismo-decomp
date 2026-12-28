@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B14E34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
@@ -100,10 +102,10 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
                 break;
             }
             // Two names are skipped: they take no index.
-            if (gt_libc_strcmp(game, entry_name, 0x08CB4C0Cu) == 0u) {
+            if (gt_libc_strcmp(game, entry_name, table_08CB4C0C) == 0u) {
                 continue;
             }
-            if (gt_libc_strcmp(game, entry_name, 0x08CB4C10u) == 0u) {
+            if (gt_libc_strcmp(game, entry_name, text_08CB4C10) == 0u) {
                 continue;
             }
             if (entries != 0u) {
@@ -125,7 +127,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
                     put(game, builder + 8u, 0u);
                     put8(game, frame.at(0x4Cu), 0u);
                     func_08B1CBFC(game, builder, name);
-                    func_08B1CD8C(game, builder, 0x08CB4C14u);
+                    func_08B1CD8C(game, builder, table_08CB4C14);
                     func_08B1CD8C(game, builder, address_of(entry->fC));
                     func_08B1837C(game, parsed, word(game, builder));
                     copy_words_r2091(game, result, parsed, 15u);
@@ -160,7 +162,7 @@ GT_FUNCTION(0x08B19030u, func_08B19030, Word, (Game &game, Ptr<u8> self)) {
     if (found != 0u) {
         return found;
     }
-    Ptr<Object_08B19030_node> node = word(game, 0x08D688FCu);
+    Ptr<Object_08B19030_node> node = g_08D688FC->f0;
     const u32 key = gt_libc_strlen(game, self);
     if (node == 0u) {
         return 0u;

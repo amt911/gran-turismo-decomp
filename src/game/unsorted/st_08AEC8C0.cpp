@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AEC8C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -23,7 +24,7 @@ GT_FUNCTION(0x08AED98Cu, func_08AED98C, Word, (Game &game, u32 arg0, u32 arg1, u
 // 0x08C7AAA0, clearing +0x4E8), closes the handles +0x4FC..+0x4F0 (0x08C7A9C8 / 0x08C7A9E0) and frees +0x500 (0x08AD85C8);
 // then zeroes the 8 words at +0x514 and returns that address.
 GT_FUNCTION(0x08AEE490u, func_08AEE490, Void, (Game &game)) {
-    constexpr u32 kBlock = 0x08D41AD0u;
+    constexpr u32 kBlock = &g_08D41AD0;
     GT_FRAME(0x10u);
     if (word(game, kBlock + 0x4DCu) == 0u) {
         return;

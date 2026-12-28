@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088676F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
@@ -83,7 +84,7 @@ GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> 
 GT_FUNCTION(0x088742C8u, func_088742C8, Word, (Game &game, Ptr<Object_088738E8> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    self->f0 = 0x08CBFA98u;
+    self->f0 = methods_08CBFA98;
     func_088740A8(game, self->fC);
     const u32 object = self->f10;
     if (object != 0u) {
@@ -91,8 +92,8 @@ GT_FUNCTION(0x088742C8u, func_088742C8, Word, (Game &game, Ptr<Object_088738E8> 
         self->fC = 0u;
         self->f10 = 0u;
     }
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 } // namespace gt::game

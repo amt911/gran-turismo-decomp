@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A45324 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -27,7 +29,7 @@ namespace {
 // with the caller's frame base `scratch`.
 static void release_text_803(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -43,7 +45,7 @@ using namespace st_08A45324;
 
 // Tail-calls 0x08A45188 with the word at 0x08CF68B0.
 GT_FUNCTION(0x08A45324u, func_08A45324, Word, (Game &game)) {
-    return func_08A45188(game, word(game, 0x08CF68B0u));
+    return func_08A45188(game, g_08CF68B0);
 }
 
 // (owner, count, record_slot): with count > 0, asks the record at *record_slot for a text (virtual +0xC), parses it

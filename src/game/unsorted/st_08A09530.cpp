@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A09530 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB9.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089F.hpp"
@@ -34,20 +39,20 @@ namespace {
 // Drops one reference of the reference-counted text whose characters start at `text`; the shared empty text is left alone.
 static void release_text_083(Runtime &rt, AllegrexContext &ctx, u32 text, u32 spare) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, spare});
 }
 
 // Builds a {tag, empty text, -1, target} record at `record`, hands it to virtual +8 of `stream`, then releases the record's text.
 static void read_record_083(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 record, u32 spare, u32 tag, u32 target, u32 third,
                             u32 fourth) {
-    put(rt, record + 4u, 0x08D74FD0u + 0xCu);
+    put(rt, record + 4u, &g_08D74FDC);
     put(rt, record + 8u, 0xFFFFFFFFu);
     put(rt, record, tag);
     put(rt, record + 0xCu, target);
     call_virtual(rt, ctx, stream, 8u, {stream, record, third, fourth});
     const u32 text = word(rt, record + 4u);
-    put(rt, record, 0x08CCD990u);
+    put(rt, record, methods_08CCD990);
     release_text_083(rt, ctx, text, spare);
 }
 
@@ -70,7 +75,7 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(Object_08A5BAD8, local_24, 0x24u);
-    const u32 lock = 0x08CF61B0u;
+    const u32 lock = &g_08CF61B0;
     gt_libc_page_heap_heap_lock(game, lock);
     if (word(game, object + member_offset) != 0u) {
         const u32 pair = frame.at(0x20u);
@@ -161,14 +166,14 @@ GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<Object_08966878> 
 // Has `stream` (a1) fill the member at self+0x130, then calls 0x08A075E4 on self (a0).
 GT_FUNCTION(0x08A0A4ECu, func_08A0A4EC, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<u32> stream)) {
     GT_FRAME(0x30u);
-    read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), 0x08CCE190u, self + 0x130u, self + 0x130u, *stream);
+    read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), methods_08CCE190, self + 0x130u, self + 0x130u, *stream);
     return func_08A075E4(game, self);
 }
 
 // Has `stream` (a1) fill the member at self+0x180, then calls 0x08A0761C on self (a0).
 GT_FUNCTION(0x08A0A5A0u, func_08A0A5A0, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<u32> stream)) {
     GT_FRAME(0x30u);
-    read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), 0x08CCE190u, self + 0x180u, self + 0x180u, *stream);
+    read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), methods_08CCE190, self + 0x180u, self + 0x180u, *stream);
     return func_08A0761C(game, self);
 }
 
@@ -219,8 +224,8 @@ GT_FUNCTION(0x08A102D8u, func_08A102D8, Void, (Game &game, Ptr<Object_089FF574> 
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
-        self->f0 = 0x08CB9110u;
-        self->f38 = 0x08CB92DCu;
+        self->f0 = methods_08CB9110;
+        self->f38 = methods_08CB92DC;
         if (owner != 0u) gt_core_object_release_weak(game, owner);
         gt_core_holder_destroy(game, self + 0x70u);
         gt_core_holder_destroy(game, self + 0x6Cu);

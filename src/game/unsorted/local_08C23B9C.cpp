@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/shared.hpp"
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> 
     holder = local_1C;
     if (holder == 0u) gt_core_null_object_check(game);
     func_08A90BF4(game, holder, total);
-    func_08A6972C(game, &local_14, 0x08CF6FE8u);
+    func_08A6972C(game, &local_14, table_08CF6FE8);
     func_08A76AA0(game, address_of(local_10));
     func_08A6972C(game, &local_0, &local_14);
     func_08A74A4C(game, &local_4, address_of(local_0), address_of(local_1C));

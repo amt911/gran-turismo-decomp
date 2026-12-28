@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08941784 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08CF3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0895.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
@@ -54,7 +58,7 @@ GT_FUNCTION(0x08941784u, func_08941784, Void, (Game &game, Ptr<float> out0, Ptr<
 
 // Fills ten floats at 0x08CF2AB0 with i * 0.01f for i = 5, 10, ..., 45 and 1.0f for 50.
 GT_FUNCTION(0x08944304u, func_08944304, Void, (Game &game)) {
-    constexpr Ptr<float> table = 0x08CF2AB0u;
+    constexpr Ptr<float> table = table_08CF2AB0;
     u32 i = 5u;
     do {
         const float as_float = static_cast<float>(static_cast<s32>(i));
@@ -86,22 +90,22 @@ GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> 
     constexpr float kNegTenThousand = -10000.0f;
 
     u32 result = 0x08CF0000u;
-    if (u8_at(game, 0x08CF35EEu) != 0u) {
-        self->f30 = static_cast<float>(s16_at(game, 0x08CDE6FEu)) * kThousandth;
-        self->f34 = static_cast<float>(s16_at(game, 0x08CDE6FCu)) * kThousandth;
-        self->f38 = static_cast<float>(s16_at(game, 0x08CDE6FAu)) * kThousandth;
-        self->f3C = static_cast<float>(s16_at(game, 0x08CDE6F8u)) * kThousandth;
-        self->f40 = static_cast<float>(s16_at(game, 0x08CDE6F6u)) * kThousandth;
-        self->f44 = static_cast<float>(s16_at(game, 0x08CDE6F4u)) * kThousandth;
-        self->f48 = static_cast<float>(s16_at(game, 0x08CDE6F2u)) * kThousandth;
-        self->f4C = static_cast<float>(s16_at(game, 0x08CDE6F0u)) * kThousandth * tiny;
-        self->f50 = static_cast<float>(u8_at(game, 0x08CDE6EFu)) * kNegHundredth;
-        self->f54 = static_cast<float>(u8_at(game, 0x08CDE6EEu)) * kHundredth;
-        self->f58 = static_cast<float>(u8_at(game, 0x08CDE6EDu)) * kHundredth;
-        const u32 level = u8_at(game, 0x08CF35EDu);
+    if (g_08CF35EE != 0u) {
+        self->f30 = static_cast<float>(g_08CDE6FE) * kThousandth;
+        self->f34 = static_cast<float>(g_08CDE6FC) * kThousandth;
+        self->f38 = static_cast<float>(g_08CDE6FA) * kThousandth;
+        self->f3C = static_cast<float>(g_08CDE6F8) * kThousandth;
+        self->f40 = static_cast<float>(g_08CDE6F6) * kThousandth;
+        self->f44 = static_cast<float>(g_08CDE6F4) * kThousandth;
+        self->f48 = static_cast<float>(g_08CDE6F2) * kThousandth;
+        self->f4C = static_cast<float>(g_08CDE6F0) * kThousandth * tiny;
+        self->f50 = static_cast<float>(g_08CDE6EF) * kNegHundredth;
+        self->f54 = static_cast<float>(g_08CDE6EE) * kHundredth;
+        self->f58 = static_cast<float>(g_08CDE6ED) * kHundredth;
+        const u32 level = g_08CF35ED;
         self->f60 = 1.0f;
         self->f5C = static_cast<float>(level) * kHundredth;
-        result = u8_at(game, 0x08CDE6ECu);
+        result = g_08CDE6EC;
         self->f69 = 1u;
         self->f64 = static_cast<float>(result) * kHundredth;
     }
@@ -144,7 +148,7 @@ GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> 
     self->fC = static_cast<float>(record->f6) * kHundredth;
     self->f10 = static_cast<float>(record->f7) * kTenThousand;
     self->f14 = static_cast<float>(record->f8) * kHundredth;
-    const Ptr<Object_0895E6A8_table> table = 0x08CDE508u;
+    const Ptr<Object_0895E6A8_table> table = pointer_cast<Object_0895E6A8_table>(&g_08CDE508);
     self->f24 = static_cast<float>(table->f10A) / 100.0f;
     self->f68 = 1u;
     self->f28 = static_cast<float>(table->f10E) / 100.0f;
@@ -196,7 +200,7 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
                 gt_core_holder_destroy(game, &list);
                 func_08B7C830(game, address_of(records[i].f0), local_18, 0x14u);
                 const u32 string = local_18;
-                if (string - 0xCu != 0x08D74FD0u) {
+                if (string - 0xCu != &g_08D74FD0) {
                     if (signed_of(func_08B60804(game, string - 4u, 0xFFFFFFFFu)) <= 0) {
                         func_08B8542C(game, string - 0xCu);
                     }
@@ -207,13 +211,13 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
         composed = func_08A1D398(game, catalog, word(game, frame.at(0x40u)), frame.at(0x1Cu), records);
         func_08B64654(game, records);
         const u32 second = word(game, frame.at(0x14u));
-        if (second - 0xCu != 0x08D74FD0u) {
+        if (second - 0xCu != &g_08D74FD0) {
             if (signed_of(func_08B60804(game, second - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08B8542C(game, second - 0xCu);
             }
         }
         const u32 first = word(game, frame.at(0x10u));
-        if (first - 0xCu != 0x08D74FD0u) {
+        if (first - 0xCu != &g_08D74FD0) {
             if (signed_of(func_08B60804(game, first - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08B8542C(game, first - 0xCu);
             }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AD07B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08AD3A14u, func_08AD3A14, Word, (Game &game, Ptr<Object_08AD393C> 
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD393C(context, a0); returns 0 without a context.
 GT_FUNCTION(0x08AD3B5Cu, func_08AD3B5C, Word, (Game &game, u32 value)) {
-    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
+    const Ptr<Object_08AD393C> context = g_08D404CC;
     if (context == 0u) {
         return 0u;
     }
@@ -79,7 +80,7 @@ GT_FUNCTION(0x08AD3B5Cu, func_08AD3B5C, Word, (Game &game, u32 value)) {
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD3970(context, a0); returns -1 without a context.
 GT_FUNCTION(0x08AD3B80u, func_08AD3B80, Word, (Game &game, Ptr<u8> value)) {
-    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
+    const Ptr<Object_08AD393C> context = g_08D404CC;
     if (context == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -88,7 +89,7 @@ GT_FUNCTION(0x08AD3B80u, func_08AD3B80, Word, (Game &game, Ptr<u8> value)) {
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD39E4(context, a0); returns 0 without a context.
 GT_FUNCTION(0x08AD3C14u, func_08AD3C14, Word, (Game &game, u32 value)) {
-    const Ptr<Object_08AD393C> context = word(game, 0x08D404CCu);
+    const Ptr<Object_08AD393C> context = g_08D404CC;
     if (context == 0u) {
         return 0u;
     }

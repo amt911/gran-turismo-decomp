@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08BA9DB8u, func_08BA9DB8, Void, (Game &game, Ptr<Object_08BA9710> 
         const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
         put(game, frame.at(8u), size);
         if (0x1FFFFFFFu - size < count) {
-            func_08B5ADDC(game, 0x08CA0740u);  // the length_error throw: does not return
+            func_08B5ADDC(game, text_08CA0740);  // the length_error throw: does not return
             return;
         }
         const u32 grow = size < count ? word(game, frame.at(0x20u)) : word(game, frame.at(8u));

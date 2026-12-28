@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A554BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D00.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AC.hpp"
@@ -127,7 +131,7 @@ GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> 
     const Ptr<Object_08AF4E9C> base = self + 0xFCu;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08ACF010_table> table = 0x08D00440u;
+        const Ptr<Object_08ACF010_table> table = &g_08D00440;
         const u32 previous = table->fC;
         const u32 second = table->f8;
         const u32 step = 1u - previous;
@@ -148,7 +152,7 @@ GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> 
             const float scaled = psp_mul(static_cast<float>(s32_at(game, self + 0xF0u)), scale);
             if (!(limit <= scaled)) index = self->fB8.f28.f18;
         }
-        func_08B571F4(game, 0x08CDFA88u + (index << 6));
+        func_08B571F4(game, data_08CDFA88 + (index << 6));
     }
     func_08B58874(game, 0x6Du);
 }
@@ -163,11 +167,11 @@ GT_FUNCTION(0x08AD4FE8u, func_08AD4FE8, Word, (Game &game, u32 a0, u32 a1)) {
         return 0xFFFFu;
     }
     GT_FRAME(0x10u);
-    func_08B2095C(game, 0x08D40580u, 0x08C90808u, 2u);
-    const Ptr<Object_08AD4FE8_result> block = 0x08D4056Cu;
+    func_08B2095C(game, &g_08D40580, data_08C90808, 2u);
+    const Ptr<Object_08AD4FE8_result> block = pointer_cast<Object_08AD4FE8_result>(&g_08D4056C);
     block->f10 = 0u;
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, block + offset, 0u);
-    for (u32 entry = 0x08D404E4u; entry != block; entry += 0x44u) {
+    for (u32 entry = &g_08D404E4; entry != block; entry += 0x44u) {
         for (u32 offset = 0u; offset < 0x44u; offset += 4u) put(game, entry + offset, 0u);
     }
     return block;

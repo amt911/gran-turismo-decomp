@@ -1,4 +1,6 @@
 // Functions from 0896C000 on, in address order.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
@@ -32,7 +34,7 @@ GT_FUNCTION(0x0896D65Cu, func_0896D65C, Void, (Game &game, u32 a0)) {
     GT_FRAME(0x20u);
     const u32 self = a0 + 0x24u;
     GT_LOCAL(u32, slot, 0u);
-    func_08A76AAC(game, address_of(slot), 0x08CF6ED8u);
+    func_08A76AAC(game, address_of(slot), &g_08CF6ED8);
     if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
     gt_core_holder_destroy(game, &slot);
 }
@@ -40,7 +42,7 @@ GT_FUNCTION(0x0896D65Cu, func_0896D65C, Void, (Game &game, u32 a0)) {
 // func_0896D6A4(this, x): the member +0xA0 reset (func_0897D9C0 from kLookupTable), func_0896D65C(+0xD0,
 // x, this) when set, then func_089BA68C(this, x).
 GT_FUNCTION(0x0896D6A4u, func_0896D6A4, Void, (Game &game, Ptr<Object_08969B48> self, u32 x)) {
-    constexpr u32 kLookupTable = 0x08CF6ED8u;
+    constexpr u32 kLookupTable = &g_08CF6ED8;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)func_0897D9C0(game, &local_0, kLookupTable);
@@ -217,7 +219,7 @@ GT_FUNCTION(0x0896F7C4u, func_0896F7C4, Word, (Game &game, Ptr<Object_0896F7C4> 
     GT_LOCAL(u32, value_slot, 0u);
     GT_LOCAL(u32, value_holder, 4u);
     func_08A76AA0(game, address_of(made));
-    func_08A69B3C(game, &name, 0x08CA2B28u);
+    func_08A69B3C(game, &name, text_08CA2B28);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(made), address_of(name));
     func_08A69D68(game, &name.f0);
     if (made == 0u) {

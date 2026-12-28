@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08961EF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
@@ -29,7 +33,7 @@ namespace {
 // shared empty string is left alone. `scratch` is the byte the deallocation is given.
 static void release_string_340(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
     if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -120,14 +124,14 @@ GT_FUNCTION(0x0896429Cu, func_0896429C, Word, (Game &game, u32 out, u32 mode, Pt
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 0u);
-        adhoc_new_integer_object(game, address_of(holder), word(game, 0x08CF38F4u));
+        adhoc_new_integer_object(game, address_of(holder), g_08CF38F4);
         if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
     const u32 object = in->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    put(game, 0x08CF38F4u, (result = call_virtual(game, object, 0x3Cu, {object}).v0));
+    g_08CF38F4 = (result = call_virtual(game, object, 0x3Cu, {object}).v0);
     return result;
 }
 
@@ -149,7 +153,7 @@ GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<Object_0896545C> 
 GT_FUNCTION(0x089655B4u, func_089655B4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, frame.at(4u), 0x08CA2498u, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
     release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
     const Ptr<Object_08808D54> current = func_089B9E60(game);
@@ -157,7 +161,7 @@ GT_FUNCTION(0x089655B4u, func_089655B4, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, current);
-    return func_08B8D51C(game, object, 0x08CA24A8u, 0x0896585Cu, 0u);
+    return func_08B8D51C(game, object, text_08CA24A8, 0x0896585Cu, 0u);
 }
 
 // Property accessor: mode 0 gets the object of 0x08969244 and runs 0x089B8BA0 on its member +0x84; mode 1 converts
@@ -213,7 +217,7 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
 // 0x20 at +0xE4; the first time it also sets the nibble at bits 4-7 of +0xE0. Returns the new flags.
 GT_FUNCTION(0x08970A94u, func_08970A94, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970A94_1> reader)) {
     GT_FRAME(0x30u);
-    const u32 empty_text = 0x08D74FD0u + 0xCu;
+    const u32 empty_text = &g_08D74FDC;
     if ((object->fE4 & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }
@@ -223,10 +227,10 @@ GT_FUNCTION(0x08970A94u, func_08970A94, Word, (Game &game, Ptr<Object_08965DF8> 
     put(game, record + 8u, 0xFFFFFFFFu);
     put(game, record + 0xCu, address_of(text));
     put(game, record + 4u, empty_text);
-    put(game, record, 0x08CCD978u);
+    put(game, record, methods_08CCD978);
     call_pointer(game, table->f8, {reader, record, table, empty_text});
     const u32 record_text = word(game, record + 4u);
-    put(game, record, 0x08CCD990u);
+    put(game, record, methods_08CCD990);
     release_string_340(game.rt, game.ctx, record_text, frame.at(0u));
     func_08965DF8(game, object, 1u, text);
     const u32 flags = object->fE4 | 0x20u;

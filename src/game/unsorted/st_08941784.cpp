@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08941784 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -44,7 +46,7 @@ GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> a0, Ptr<Ob
         func_0895FE28(game, object);
         func_089594D8(game);
         func_0894E678(game);
-        func_0895EEF8(game, 0x08CF35F0u, 0x08CDE700u, 0x4u, 0x2u);
+        func_0895EEF8(game, &g_08CF35F0, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
         func_08958354(game);
         func_08954898(game);
         func_089513D8(game);

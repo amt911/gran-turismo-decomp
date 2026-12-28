@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
@@ -19,7 +23,7 @@ namespace {
 static void release_string_059(Game &game, u32 slot, u32 scratch) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 
@@ -31,7 +35,7 @@ GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B85EB8, name_slot, 4u);
     const u32 name_method = self->f0->f108;
-    func_08B85EB8(game, &name_slot, 0x08CA39F0u, frame.at(1u));
+    func_08B85EB8(game, &name_slot, text_08CA39F0, frame.at(1u));
     call_pointer(game, name_method, {self, address_of(name_slot)});
     release_string_059(game, address_of(name_slot), frame.at(0x0u));
 
@@ -59,48 +63,48 @@ GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> 
         call_address(game, function, {self, name, first, second});
     };
 
-    func_08B8850C(game, self, 0x08CF6F14u, 0x0898D52Cu);
-    bind_pair(0x08CA397Cu, 0x0898AB30u);
-    bind_pair(0x08CA3990u, 0x0898ACF0u);
-    func_08B8D51C(game, self, 0x08CA3A6Cu, 0x0898AEA8u, 0u);
-    bind_pair(0x08CA3994u, 0x0898AF30u);
-    bind_values(0x08BF01E0u, 0x08CA3A74u, 0x08C8C140u, 0x20u, 0x08C8C138u, 0x18u);
-    bind_values(0x08BF0064u, 0x08CA3A80u, 0x08C8C130u, 0x10u, 0x08C8C128u, 0x8u);
-    bind(0x08CA3A90u, 0x0898B0E0u);
-    bind(0x08CA3A9Cu, 0x08989890u);
-    bind(0x08CA3AA8u, 0x0898991Cu);
-    bind_pair(0x08CA39A4u, 0x0898B218u);
-    bind(0x08CA3AB8u, 0x08989824u);
-    bind(0x08CA3AC4u, 0x089897D0u);
-    bind(0x08CA3AD4u, 0x08989764u);
-    bind_pair(0x08CA3ADCu, 0x0898B318u);
-    bind_pair(0x08CA3AE4u, 0x0898B42Cu);
-    bind_pair(0x08CA3AECu, 0x0898B53Cu);
-    bind_pair(0x08CA3AF4u, 0x0898B690u);
-    bind_pair(0x08CA3B04u, 0x0898B79Cu);
-    bind_pair(0x08CA3B18u, 0x0898B8A4u);
-    bind_pair(0x08CA3B2Cu, 0x0898B9ACu);
-    bind_pair(0x08CA3B38u, 0x0898BAB4u);
-    bind_pair(0x08CA3B44u, 0x0898BBBCu);
-    bind_pair(0x08CA3B50u, 0x0898BCB8u);
-    bind_pair(0x08CA3B58u, 0x0898BDB4u);
-    bind_pair(0x08CA3B60u, 0x0898BF40u);
-    bind_pair(0x08CA3B68u, 0x0898C050u);
-    bind_pair(0x08CA3B7Cu, 0x0898C154u);
-    bind_pair(0x08CA3B90u, 0x0898C258u);
-    bind_pair(0x08CA3BA0u, 0x0898C34Cu);
-    bind_pair(0x08CA3BB0u, 0x0898C440u);
-    bind_pair(0x08CA3BB8u, 0x0898C538u);
-    bind_pair(0x08CA3BC0u, 0x0898C630u);
-    bind_pair(0x08CA3BD0u, 0x0898C724u);
-    bind_pair(0x08CA3BE0u, 0x0898C848u);
-    bind_pair(0x08CA3BF0u, 0x0898C948u);
-    bind_pair(0x08CA3C00u, 0x0898CA3Cu);
-    bind_pair(0x08CA3C10u, 0x0898CB60u);
-    bind_pair(0x08CA3C20u, 0x0898CC60u);
-    bind_pair(0x08CA3C2Cu, 0x0898CD54u);
-    bind_pair(0x08CA3C3Cu, 0x0898CE5Cu);
-    return func_08B87108(game, self, 0x08CA3C48u, 0x0898970Cu);
+    func_08B8850C(game, self, &g_08CF6F14, 0x0898D52Cu);
+    bind_pair(text_08CA397C, 0x0898AB30u);
+    bind_pair(text_08CA3990, 0x0898ACF0u);
+    func_08B8D51C(game, self, text_08CA3A6C, 0x0898AEA8u, 0u);
+    bind_pair(text_08CA3994, 0x0898AF30u);
+    bind_values(0x08BF01E0u, text_08CA3A74, pointer_cast<Object_08989B34_first_source_bind_values>(method_08C8C140), 0x20u, pointer_cast<Object_08989B34_second_source_bind_values>(method_08C8C138), 0x18u);
+    bind_values(0x08BF0064u, text_08CA3A80, pointer_cast<Object_08989B34_first_source_bind_values>(method_08C8C130), 0x10u, pointer_cast<Object_08989B34_second_source_bind_values>(method_08C8C128), 0x8u);
+    bind(text_08CA3A90, 0x0898B0E0u);
+    bind(text_08CA3A9C, 0x08989890u);
+    bind(text_08CA3AA8, 0x0898991Cu);
+    bind_pair(text_08CA39A4, 0x0898B218u);
+    bind(text_08CA3AB8, 0x08989824u);
+    bind(text_08CA3AC4, 0x089897D0u);
+    bind(text_08CA3AD4, 0x08989764u);
+    bind_pair(text_08CA3ADC, 0x0898B318u);
+    bind_pair(text_08CA3AE4, 0x0898B42Cu);
+    bind_pair(text_08CA3AEC, 0x0898B53Cu);
+    bind_pair(text_08CA3AF4, 0x0898B690u);
+    bind_pair(text_08CA3B04, 0x0898B79Cu);
+    bind_pair(text_08CA3B18, 0x0898B8A4u);
+    bind_pair(text_08CA3B2C, 0x0898B9ACu);
+    bind_pair(text_08CA3B38, 0x0898BAB4u);
+    bind_pair(text_08CA3B44, 0x0898BBBCu);
+    bind_pair(text_08CA3B50, 0x0898BCB8u);
+    bind_pair(text_08CA3B58, 0x0898BDB4u);
+    bind_pair(text_08CA3B60, 0x0898BF40u);
+    bind_pair(text_08CA3B68, 0x0898C050u);
+    bind_pair(text_08CA3B7C, 0x0898C154u);
+    bind_pair(text_08CA3B90, 0x0898C258u);
+    bind_pair(text_08CA3BA0, 0x0898C34Cu);
+    bind_pair(text_08CA3BB0, 0x0898C440u);
+    bind_pair(text_08CA3BB8, 0x0898C538u);
+    bind_pair(text_08CA3BC0, 0x0898C630u);
+    bind_pair(text_08CA3BD0, 0x0898C724u);
+    bind_pair(text_08CA3BE0, 0x0898C848u);
+    bind_pair(text_08CA3BF0, 0x0898C948u);
+    bind_pair(text_08CA3C00, 0x0898CA3Cu);
+    bind_pair(text_08CA3C10, 0x0898CB60u);
+    bind_pair(text_08CA3C20, 0x0898CC60u);
+    bind_pair(text_08CA3C2C, 0x0898CD54u);
+    bind_pair(text_08CA3C3C, 0x0898CE5Cu);
+    return func_08B87108(game, self, text_08CA3C48, 0x0898970Cu);
 }
 
 } // namespace gt::game

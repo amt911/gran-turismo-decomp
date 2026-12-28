@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
@@ -97,12 +98,12 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
         if ((self->f2A8[index].f0 | self->f2A8[index].f4) == 0u) {
             const u32 found = func_0885EC28(game, self->f0, index);
             if (found != 0u) {
-                const u32 shown = build_handle(game, component, frame.at(0x04u), address_of(local_20), 0x08C98C2Cu);
+                const u32 shown = build_handle(game, component, frame.at(0x04u), address_of(local_20), text_08C98C2C);
                 const u64 identifier = CarParameter_car_code(game, found);
                 self->f2A8[index].f4 = static_cast<u32>(identifier >> 32);
                 self->f2A8[index].f0 = static_cast<u32>(identifier);
                 func_0893600C(game, &local_50);
-                func_08935B10(game, address_of(local_50), 0x08C98C2Cu, self->f2A8[index].f0, self->f2A8[index].f4);
+                func_08935B10(game, address_of(local_50), text_08C98C2C, self->f2A8[index].f0, self->f2A8[index].f4);
                 const u32 style = CarParameter_color(game, found);
                 func_08932748(game, &local_50, style);
                 const u32 colour = func_08935F64(game, pointer_cast<Object_08935F44>(&local_50));
@@ -115,7 +116,7 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
                 call_virtual(game, shown, 0x1BCu, {shown, frame.at(0x30u)});
                 func_08932448(game);
             }
-            const Ptr<Object_08969B48> placed = build_handle(game, component, frame.at(0x00u), address_of(local_20), 0x08C98C00u);
+            const Ptr<Object_08969B48> placed = build_handle(game, component, frame.at(0x00u), address_of(local_20), text_08C98C00);
             func_0898A0CC(game, placed, hud + 0x588u + index * 128u);
         }
 
@@ -184,7 +185,7 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
             }
             set_enabled(game, panel);
             if (self->f2CC < elapsed) {
-                func_08ABC4C4(game, 0x08C98C30u, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
+                func_08ABC4C4(game, text_08C98C30, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
                 const float advance = self->f2D0;
                 const u32 next = self->f2C8 + 0x10u;
                 self->f2CC = elapsed + advance;
@@ -213,7 +214,7 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
 
     // Modes 0 and 2: the position advances (level < 0) or the animation value is set to the recorded level.
     if (self->fE != 0) {
-        const Ptr<Object_08808D54> handle = build_handle(game, self->fC8, frame.at(0x1Cu), address_of(local_20), 0x08C98C38u);
+        const Ptr<Object_08808D54> handle = build_handle(game, self->fC8, frame.at(0x1Cu), address_of(local_20), text_08C98C38);
         if (handle != 0u) {
             const Ptr<Object_089D83F4> panel = pointer_cast<Object_089D83F4>(handle->f84.fC);
             call_virtual(game, panel, 0x1B8u, {panel});
@@ -222,7 +223,7 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
     }
     if (s32_at(game, frame.at(0x1D8u)) < 0) {
         if (self->fE != 0) {
-            func_08ABC4C4(game, 0x08C98778u, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
+            func_08ABC4C4(game, text_08C98778, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
             walk_action(game, self->fC8->f84.fC);
             walk_action(game, self->fCC->f84.fC);
         }
@@ -245,12 +246,12 @@ GT_FUNCTION(0x08815364u, func_08815364, Void, (Game &game, Ptr<Object_08815364> 
         if (self->fE != 0) {
             const u32 compare = func_08893684(game, self->f4, 0u);
             if (compare == static_cast<u32>(hud->f12)) {
-                func_08ABC4C4(game, 0x08C98C40u, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
+                func_08ABC4C4(game, text_08C98C40, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
             }
-            const Ptr<Object_08808D54> handle = build_handle(game, self->fC8, frame.at(0x18u), address_of(local_20), 0x08C98BF4u);
+            const Ptr<Object_08808D54> handle = build_handle(game, self->fC8, frame.at(0x18u), address_of(local_20), text_08C98BF4);
             if (handle != 0u) set_enabled(game, handle);
             const u32 chosen = static_cast<u32>(hud->f12);
-            const Ptr<Object_08815364_shown_v2> shown = build_handle(game, self->fB0[chosen], frame.at(0x14u), address_of(local_20), 0x08C98C00u);
+            const Ptr<Object_08815364_shown_v2> shown = build_handle(game, self->fB0[chosen], frame.at(0x14u), address_of(local_20), text_08C98C00);
             const u32 panel = shown->f90;
             call_virtual(game, panel, 0x1B0u, {panel});
             if (self->f2D8 != 0u) {

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
@@ -19,7 +21,7 @@ namespace {
 
 // Builds the stream reader descriptor: its type, the static empty name, no limit, and where the value goes.
 void make_reader_r2258(Game &game, u32 reader, u32 type, u32 destination) {
-    put(game, reader + 4u, 0x08D74FDCu);
+    put(game, reader + 4u, &g_08D74FDC);
     put(game, reader + 8u, 0xFFFFFFFFu);
     put(game, reader + 0xCu, destination);
     put(game, reader, type);
@@ -28,8 +30,8 @@ void make_reader_r2258(Game &game, u32 reader, u32 type, u32 destination) {
 void destroy_reader_r2258(Game &game, u32 reader) {
     const u32 name = word(game, reader + 4u);
     const u32 header = name - 0xCu;
-    put(game, reader, 0x08CCD990u);
-    if (header == 0x08D74FD0u) return;
+    put(game, reader, methods_08CCD990);
+    if (header == &g_08D74FD0) return;
     const s32 uses = signed_of(func_08B60804(game, name - 4u, 0xFFFFFFFFu));
     if (uses <= 0) func_08B8542C(game, header);
 }
@@ -81,7 +83,7 @@ GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, Ptr<Object_08970
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     const u32 reader = frame.at(8u);
     const Ptr<Object_08970938_table> table = stream->f0;
-    make_reader_r2258(game, reader, 0x08CCD978u, frame.at(4u));
+    make_reader_r2258(game, reader, methods_08CCD978, frame.at(4u));
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_r2258(game, reader);
 }
@@ -97,7 +99,7 @@ GT_FUNCTION(0x08970B80u, func_08970B80, Word, (Game &game, Ptr<Object_08965DF8> 
     }
     const u32 reader = frame.at(8u);
     const Ptr<Object_08970B80_table> table = stream->f0;
-    make_reader_r2258(game, reader, 0x08CCD978u, address_of(local_4));
+    make_reader_r2258(game, reader, methods_08CCD978, address_of(local_4));
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_r2258(game, reader);
     func_08965DF8(game, object, 2u, local_4);

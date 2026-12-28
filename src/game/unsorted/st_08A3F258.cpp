@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A3F258 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/08C0.hpp"
@@ -23,7 +26,7 @@ using namespace structured;
 // with the source holder `source` (a1).
 GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A76AB4(game, out, 0x08CF6ED8u);
+    func_08A76AB4(game, out, &g_08CF6ED8);
     frame.close();
     func_08A3F1AC(game, out, source);
 }
@@ -32,7 +35,7 @@ GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<u32> out, u32 sou
 // with the source holder `source` (a1).
 GT_FUNCTION(0x08A3F76Cu, func_08A3F76C, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A76AB4(game, out, 0x08CF6ED8u);
+    func_08A76AB4(game, out, &g_08CF6ED8);
     frame.close();
     func_08A3F320(game, out, source);
 }
@@ -43,7 +46,7 @@ GT_FUNCTION(0x08A40FB0u, func_08A40FB0, Void, (Game &game, u32 owner, Ptr<Object
     GT_FRAME(0x10u);
     const Ptr<Object_08C00DB4_result> end = func_08C1B954(game, list + 0x2Cu, value);
     if (end == list + 0x30u) {
-        func_08A40C14(game, owner, 0x08CF6ED8u);
+        func_08A40C14(game, owner, &g_08CF6ED8);
     } else {
         func_08A40C24(game, owner, address_of(end->f14));
     }
@@ -55,7 +58,7 @@ GT_FUNCTION(0x08A4101Cu, func_08A4101C, Void, (Game &game, Ptr<u32> owner, Ptr<O
     GT_FRAME(0x10u);
     const Ptr<Object_08A4101C_end> end = func_08C1BB98(game, address_of(list->f14), value);
     if (end == list + 0x18u) {
-        func_08A40C34(game, owner, 0x08CF6ED8u);
+        func_08A40C34(game, owner, &g_08CF6ED8);
     } else {
         func_08A40C44(game, owner, address_of(end->f14));
     }
@@ -70,7 +73,7 @@ GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Objec
     func_08A4101C(game, &holder, source, a2);
     const Ptr<Object_08A40BF8> result = holder;
     if (result == 0u) {
-        func_08A40C14(game, object, 0x08CF6ED8u);
+        func_08A40C14(game, object, &g_08CF6ED8);
     } else {
         func_08A41258(game, object, result, 0u);
     }
@@ -87,7 +90,7 @@ GT_FUNCTION(0x08A43180u, func_08A43180, Void, (Game &game, Ptr<Object_08A418CC> 
     const u32 second_sentinel = self + 0x30u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CB88A8u;
+    self->f0 = methods_08CB88A8;
     first_list->f4.f10.f0 = 0u;
     first_list->f4.fC.f0 = first_sentinel;
     first_list->f4.f0 = 0u;
@@ -98,7 +101,7 @@ GT_FUNCTION(0x08A43180u, func_08A43180, Void, (Game &game, Ptr<Object_08A418CC> 
     second_list->f14 = 0u;
     second_list->f8 = 0u;
     second_list->fC = second_sentinel;
-    put(game, self + 0x44u, 0x08D74FDCu);
+    put(game, self + 0x44u, &g_08D74FDC);
 }
 
 // Script native (out, argc, args): with a positive argc (a1), asks 0x08A44CCC for the factory in the holder at frame.at(4)

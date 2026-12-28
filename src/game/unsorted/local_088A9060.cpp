@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A9.hpp"
@@ -113,9 +115,9 @@ GT_FUNCTION(0x08B34DB0u, func_08B34DB0, Void, (Game &game)) {
 // This-adjusting thunk (-8).
 GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
     const Ptr<Object_08BBC024> object = self - 8u;
-    object->f0 = 0x08CC4338u;
-    object->f8 = 0x08CC4320u;
-    object->f4 = 0x08CD7118u;
+    object->f0 = methods_08CC4338;
+    object->f8 = methods_08CC4320;
+    object->f4 = methods_08CD7118;
     func_08B64654(game, object);
 }
 
@@ -141,10 +143,10 @@ GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, Ptr<Object_08B9BD70> 
 // This-adjusting thunk (-8).
 GT_FUNCTION(0x08BD2B80u, func_08BD2B80, Word, (Game &game, u32 self)) {
     const Ptr<Object_08BBC024> object = self - 8u;
-    object->f0 = 0x08CC4338u;
-    object->f8 = 0x08CC4320u;
-    object->f4 = 0x08CD7118u;
-    return 0x08CD7118u;
+    object->f0 = methods_08CC4338;
+    object->f8 = methods_08CC4320;
+    object->f4 = methods_08CD7118;
+    return methods_08CD7118;
 }
 
 } // namespace gt::game

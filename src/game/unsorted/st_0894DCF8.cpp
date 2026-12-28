@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0894DCF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -54,7 +55,7 @@ GT_FUNCTION(0x0894E738u, func_0894E738, Void, (Game &game, Ptr<Car> object)) {
         if (angle < 0.0f) angle = -angle;
         if (half_pi < angle) angle = pi - angle;
         const float turn = angle / half_pi;
-        const u32 level = u8_at(game, 0x08CDE66Fu);
+        const u32 level = g_08CDE66F;
         const float slip = source->f3C;
         const float gain = static_cast<float>(signed_of(level)) * per_step;
         const float length = func_08B49D7C(game, turn * turn + slip * slip);

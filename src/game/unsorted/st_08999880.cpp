@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08999880 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0899.hpp"
@@ -31,8 +33,8 @@ GT_FUNCTION(0x0899A300u, func_0899A300, Void, (Game &game, Ptr<Object_08999708> 
     {
         GT_FRAME(0x10u);
         func_089FB918(game, object);
-        object->f0 = 0x08CCBBA8u;
-        object->f38 = 0x08CCBE00u;
+        object->f0 = methods_08CCBBA8;
+        object->f38 = methods_08CCBE00;
         for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, object + offset, 0u);
     }
     func_089689C8(game, pointer_cast<Object_08808D54>(object), 0u);
@@ -44,8 +46,8 @@ GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<Object_08999708> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->f138.f0;
-        object->f0 = 0x08CCBBA8u;
-        object->f38 = 0x08CCBE00u;
+        object->f0 = methods_08CCBBA8;
+        object->f38 = methods_08CCBE00;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return func_089FC750(game, pointer_cast<Object_089FBB78>(object));
@@ -53,7 +55,7 @@ GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<Object_08999708> 
 
 // Calls 0x0899A540 on the object whose pointer is stored at 0x08CF45E4.
 GT_FUNCTION(0x0899A654u, func_0899A654, Word, (Game &game)) {
-    return func_0899A540(game, word(game, 0x08CF45E4u));
+    return func_0899A540(game, g_08CF45E4);
 }
 
 // Passes the object to 0x08A0E050 unless the word at +0x14 of what 0x08BF3384 returns is set.
@@ -83,7 +85,7 @@ GT_FUNCTION(0x0899B180u, func_0899B180, Word, (Game &game, Ptr<Object_0899A930> 
 
 // Calls 0x0899B224 on the object whose pointer is stored at 0x08CF4648.
 GT_FUNCTION(0x0899B490u, func_0899B490, Word, (Game &game)) {
-    return func_0899B224(game, word(game, 0x08CF4648u));
+    return func_0899B224(game, g_08CF4648);
 }
 
 // Calls 0x0899B8F0 with the fixed arguments (1, 0xFFFF).
@@ -93,7 +95,7 @@ GT_FUNCTION(0x0899B940u, func_0899B940, Word, (Game &game)) {
 
 // Calls 0x0899C0C4 on the object whose pointer is stored at 0x08CF46C4.
 GT_FUNCTION(0x0899C204u, func_0899C204, Word, (Game &game)) {
-    return func_0899C0C4(game, word(game, 0x08CF46C4u));
+    return func_0899C0C4(game, g_08CF46C4);
 }
 
 // Calls 0x0899C254 with the fixed arguments (1, 0xFFFF).

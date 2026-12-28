@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB9.hpp"
+#include "gt/globals/08CC7.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
@@ -67,7 +70,7 @@ u32 value_add_sub(Game &game, u32 self, u32 target, u32 holder, bool subtract) {
 } // namespace
 
 GT_FUNCTION(0x0880D148u, func_0880D148, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<u8> text)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089A33F0_1, local_4, 4u);
@@ -80,7 +83,7 @@ GT_FUNCTION(0x0880D148u, func_0880D148, Word, (Game &game, Ptr<Object_0880B5D8> 
 }
 
 GT_FUNCTION(0x0880D1E0u, func_0880D1E0, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<u8> text)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089A32C4_1, local_4, 4u);
@@ -95,11 +98,11 @@ GT_FUNCTION(0x0880D1E0u, func_0880D1E0, Word, (Game &game, Ptr<Object_0880B5D8> 
 // 0x089FD040(self): destructor. Stores the vtables 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, destroys self + 0x68,
 // releases the string at self->+0x64 (0x08D74FD0 / func_08B8542C), runs func_089BBAC8(self) and frees self (0x6C bytes).
 GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, Ptr<Object_08808D54> self)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC7808u;
-    put(game, self + 0x38u, 0x08CC79A4u);
+    self->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    put(game, self + 0x38u, methods_08CC79A4);
     gt_core_holder_destroy(game, self + 0x68u);
     release_cell(game, word(game, self + 0x64u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
@@ -110,11 +113,11 @@ GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, Ptr<Object_08808D54> 
 // and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / func_08B8542C), runs func_089B8884(self + 0xE8)
 // and func_0896BC0C(self).
 GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, Ptr<Object_08970758> self)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
-    self->f0 = 0x08CB9A00u;
-    self->f38 = 0x08CB9C58u;
+    self->f0 = methods_08CB9A00;
+    self->f38 = methods_08CB9C58;
     gt_core_holder_destroy(game, self + 0x10Cu);
     gt_core_holder_destroy(game, address_of(self->f108));
     release_cell(game, self->f104, frame.at(0u), kEmptyStringRep, kStringRepDestroy);

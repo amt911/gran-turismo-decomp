@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/game/typed.hpp"
@@ -20,7 +21,7 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // that finds nothing stores a 0 byte at out and answers 0.
 GT_FUNCTION(0x08ABBE60u, func_08ABBE60, Word, (Game &game, Ptr<u8> out, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08ABBE60_node> node = word(game, 0x08D7718Cu);
+    Ptr<Object_08ABBE60_node> node = g_08D7718C;
     u32 result = 0u;
     while (node != 0u) {
         const u32 object = node->f4;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C65F04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
     local_14.f4 = second_position;
     put(game, frame.at(0x1Cu), first_stream);
     local_14.f0 = second_stream;
-    put(game, frame.at(8u), 0x08D77498u + 0xCu);
+    put(game, frame.at(8u), table_08D774A4);
     func_08C75840(game, frame.at(8u), 0x20u);
     const u64 converted = func_08C684A4(game, self, frame.at(0x1Cu), &local_14, format, flags, frame.at(8u));
     put(game, frame.at(0x1Cu), static_cast<u32>(converted));
@@ -49,7 +50,7 @@ GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
     // 0x08B60804 drops a reference on text-4 and, when it was the last, 0x08C74884 frees the representation.
     const u32 data = word(game, frame.at(8u));
     const u32 header = data - 0xCu;
-    if (header != 0x08D77498u) {
+    if (header != &g_08D77498) {
         if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, header);
         }

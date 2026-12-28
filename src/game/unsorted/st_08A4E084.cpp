@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A4E084 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A5.hpp"
@@ -169,11 +172,11 @@ GT_FUNCTION(0x08A55774u, func_08A55774, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 record = frame.at(4u);
     const Ptr<Object_0880FA20_table> vtable = self->f0;
     const u32 method = vtable->f108;
-    func_08B85EB8(game, record, 0x08CAF654u, frame.at(1u));
+    func_08B85EB8(game, record, text_08CAF654, frame.at(1u));
     call_pointer(game, method, {self, record});
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != &g_08D74FD0 && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, header);
     }
     const Ptr<Object_08808D54> fresh = func_08A5261C(game);
@@ -181,8 +184,8 @@ GT_FUNCTION(0x08A55774u, func_08A55774, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, fresh);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A555F0u);
-    return func_08B8A004(game, self, 0x08CF6F24u, 0x08A55398u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A555F0u);
+    return func_08B8A004(game, self, table_08CF6F24, 0x08A55398u);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A5EC30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD2.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
@@ -107,7 +108,7 @@ GT_FUNCTION(0x08A645ECu, func_08A645EC, Void, (Game &game, Ptr<Object_08A64594> 
     {
         GT_FRAME(0x10u);
         func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, other);
-        self->f0 = 0x08CD2CF0u;
+        self->f0 = methods_08CD2CF0;
     }
 }
 

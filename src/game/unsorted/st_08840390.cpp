@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08840390 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
@@ -35,7 +37,7 @@ namespace {
 // shared empty string is left alone, and then v0 is its header.
 static void release_string_014(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) {
+    if (header == &g_08D74FD0) {
         give(ctx, header);
         return;
     }
@@ -143,8 +145,8 @@ GT_FUNCTION(0x08840A0Cu, MSpecDB_getCourseLayoutCount, Void, (Game &game, u32 de
     const u32 text = frame.at(0xC8u);
     const u32 first = frame.at(0x108u);
     const u32 second = frame.at(0x148u);
-    gt_libc_snprintf(game, small, 0x40u, 0x08C9C478u, number);
-    gt_libc_sprintf(game, text, 0x08C9C4ECu, small);
+    gt_libc_snprintf(game, small, 0x40u, text_08C9C478, number);
+    gt_libc_sprintf(game, text, text_08C9C4EC, small);
     func_08B0CE58(game, first);
     func_08B0CE58(game, second);
     const u32 first_built = frame.at(0x190u);

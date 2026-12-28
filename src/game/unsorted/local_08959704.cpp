@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/0895.hpp"
 #include "gt/functions/0895.hpp"
@@ -78,7 +80,7 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object,
     if (count <= 0) return;
     // The sine/cosine pair of the source's heading (+0x10): this call writes it to (sp+4, sp).
     func_08B498AC(game, address_of(local_4), &local_0, source->f10);
-    const s32 budget = static_cast<s32>(u8_at(game, 0x08CDE1F6u)) * 300;
+    const s32 budget = static_cast<s32>(g_08CDE1F6) * 300;
     s32 steps = count;
     if (budget > 0) steps = std::min(count, budget);
     const float side = source->f14;
@@ -92,19 +94,19 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object,
         chunk = 1;
         chunk_float = 1.0f;
     }
-    const s32 segments = u8_at(game, 0x08CDE1FAu) != 0u ? static_cast<s32>(u8_at(game, 0x08CDE1FAu)) * 6 : chunk;
+    const s32 segments = g_08CDE1FA != 0u ? static_cast<s32>(g_08CDE1FA) * 6 : chunk;
     const float rate = ordered_mul(ordered_div(total_span, chunk_float), object->f4F0);
     if (chunk <= 0) return;
     float spin = state->f1C;
     float scale = 1.0f;
     s32 index = 0;
     do {
-        const u32 counter = word(game, 0x08CF3550u);
+        const u32 counter = g_08CF3550;
         float step_scale = rate;
         if (counter != 0u) {
             const bool ahead = index < static_cast<s32>(counter);
             step_scale = ordered_mul(scale, rate);
-            if (ahead) scale = ordered_sub(scale, float_at(game, 0x08CF354Cu));
+            if (ahead) scale = ordered_sub(scale, g_08CF354C);
         }
         for (u32 k = 0u; k != 2u; ++k) {
             const float velocity = state->f14[k];

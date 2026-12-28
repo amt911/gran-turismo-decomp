@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088987BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
@@ -30,8 +34,8 @@ GT_FUNCTION(0x08899AB0u, func_08899AB0, Void, (Game &game, Ptr<Object_088737EC> 
     GT_FRAME(0x10u);
     if (object->fB88 == value) return;
     if (value != 0u) {
-        object->fB8C = func_08AF94CC(game, value, 0x08CA0880u);
-        object->fB90 = func_08AF94CC(game, value, 0x08CA088Cu);
+        object->fB8C = func_08AF94CC(game, value, text_08CA0880);
+        object->fB90 = func_08AF94CC(game, value, text_08CA088C);
     }
     object->fB88 = value;
 }
@@ -67,23 +71,23 @@ GT_FUNCTION(0x088987E0u, func_088987E0, Word, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x08898DB4u, func_08898DB4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     func_088F946C(game, pointer_cast<u32>(self));
-    self->f0 = 0x08CC20A8u;
+    self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
     put(game, self + 0x30u, 0u);
     put(game, self + 0x34u, 0u);
     put(game, self + 0x38u, 0u);
     put(game, self + 0x3Cu, 0u);
     put(game, self + 0x40u, 0u);
     const Ptr<Object_08898FF8> first = static_cast<u32>(func_08B62344(game, 0x10u));
-    first->f0 = 0x08CC2220u;
+    first->f0 = pointer_cast<Object_088983DC_table>(methods_08CC2220);
     first->fC = self;
     first->f4 = 0u;
     first->f8 = 0u;
     put(game, self + 0x30u, first);
     const Ptr<Object_088C4D5C> second = static_cast<u32>(func_08B62344(game, 0x14u));
-    second->f0 = 0x08CC32D0u;
-    second->f4 = 0x08CC3300u;
-    second->f8 = 0x08CC3318u;
-    second->fC = 0x08CC332Cu;
+    second->f0 = pointer_cast<Object_088983DC_table_v2>(methods_08CC32D0);
+    second->f4 = methods_08CC3300;
+    second->f8 = methods_08CC3318;
+    second->fC = methods_08CC332C;
     second->f10 = 0u;
     put(game, self + 0x38u, second);
     return second;
@@ -93,11 +97,11 @@ GT_FUNCTION(0x08898DB4u, func_08898DB4, Word, (Game &game, Ptr<Object_08865F04_2
 GT_FUNCTION(0x08898F30u, func_08898F30, Word, (Game &game, Ptr<Object_08898E64> self)) {
     GT_FRAME(0x10u);
     func_088F8884(game, self);
-    self->f0 = 0x08CC2020u;
+    self->f0 = methods_08CC2020;
     func_08897B8C(game, address_of(self->f20));
-    self->f0 = 0x08CC2190u;
+    self->f0 = methods_08CC2190;
     self->f50 = 0u;
-    return 0x08CC2190u;
+    return methods_08CC2190;
 }
 
 // Updates the flag byte at +0xB09 (and +0xB08) from a scaled float comparison through the object at self->+0x20's holder;
@@ -126,7 +130,7 @@ GT_FUNCTION(0x0889A19Cu, func_0889A19C, Word, (Game &game, Ptr<Object_0889A19C> 
         return 0u;
     }
     const float first = func_08B54288(game, block + 4u);
-    const float scaled = psp_mul(psp_mul(psp_mul(first, block->f0), float_at(game, 0x08CE2FE0u)), scale);
+    const float scaled = psp_mul(psp_mul(psp_mul(first, block->f0), g_08CE2FE0), scale);
     const u32 result = scaled < 1.0f ? 1u : 0u;
     self->fB09 = result;
     if (flag != 0u) self->fB08 = 1u;

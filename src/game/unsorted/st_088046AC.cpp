@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 088046AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08CE1.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -24,11 +29,11 @@ namespace {
 static u32 find_record_000(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 text) {
     call(rt, ctx, 0x08A57854u, {holder, text});
     const u32 node = word(rt, holder);
-    if (node == 0u) call(rt, ctx, guest::null_object_check, {0x08C97DD8u});
+    if (node == 0u) call(rt, ctx, guest::null_object_check, {text_08C97DD8});
     u32 record = word(rt, node + 0x1Cu);
     if (record == 0u) {
         const u32 inner = word(rt, node + 0x18u);
-        if (inner == 0u) call(rt, ctx, guest::null_object_check, {0x08C97DBCu});
+        if (inner == 0u) call(rt, ctx, guest::null_object_check, {text_08C97DBC});
         record = word(rt, inner + 0xCu);
     }
     call(rt, ctx, guest::holder_destroy, {holder});
@@ -54,20 +59,20 @@ GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 p
         u32 label;
     };
     static constexpr Binding bindings[] = {
-        {0x08CE1770u, 0x08C97760u, 0x08C97768u}, {0x08CE1748u, 0x08C97760u, 0x08C97774u},
-        {0x08CE1720u, 0x08C97784u, 0x08C97788u}, {0x08CE16F8u, 0x08C977A0u, 0x08C977ACu},
-        {0x08CE16D0u, 0x08C977A0u, 0x08C977C0u}, {0x08CE16A8u, 0x08C977A0u, 0x08C977D4u},
-        {0x08CE1680u, 0x08C977E8u, 0x08C977F4u}, {0x08CE1658u, 0x08C977E8u, 0x08C9780Cu},
-        {0x08CE1630u, 0x08C977E8u, 0x08C97824u}, {0x08CE1608u, 0x08C9783Cu, 0x08C97860u},
-        {0x08CE15E0u, 0x08C9786Cu, 0x08C97870u}, {0x08CE15B8u, 0x08C9786Cu, 0x08C97880u},
-        {0x08CE1590u, 0u, 0x08C97890u},          {0x08CE1568u, 0x08C978A0u, 0x08C978A4u},
-        {0x08CE1540u, 0x08C978B8u, 0x08C978C0u}, {0x08CE1518u, 0x08C9786Cu, 0x08C978D0u},
-        {0x08CE14F0u, 0x08C978E0u, 0x08C978E4u}, {0x08CE14C8u, 0x08C978F4u, 0x08C978FCu},
-        {0x08CE14A0u, 0x08C97910u, 0x08C97918u}, {0x08CE1478u, 0x08C97928u, 0x08C97930u},
-        {0x08CE1450u, 0x08C9793Cu, 0x08C97958u},
+        {data_08CE1770, text_08C97760, text_08C97768}, {data_08CE1748, text_08C97760, text_08C97774},
+        {data_08CE1720, text_08C97784, text_08C97788}, {data_08CE16F8, text_08C977A0, text_08C977AC},
+        {data_08CE16D0, text_08C977A0, text_08C977C0}, {data_08CE16A8, text_08C977A0, text_08C977D4},
+        {data_08CE1680, text_08C977E8, text_08C977F4}, {data_08CE1658, text_08C977E8, text_08C9780C},
+        {data_08CE1630, text_08C977E8, text_08C97824}, {data_08CE1608, text_08C9783C, text_08C97860},
+        {data_08CE15E0, text_08C9786C, text_08C97870}, {data_08CE15B8, text_08C9786C, text_08C97880},
+        {data_08CE1590, 0u, text_08C97890},          {data_08CE1568, text_08C978A0, text_08C978A4},
+        {data_08CE1540, text_08C978B8, text_08C978C0}, {data_08CE1518, text_08C9786C, text_08C978D0},
+        {data_08CE14F0, text_08C978E0, text_08C978E4}, {data_08CE14C8, text_08C978F4, text_08C978FC},
+        {data_08CE14A0, text_08C97910, text_08C97918}, {data_08CE1478, text_08C97928, text_08C97930},
+        {data_08CE1450, text_08C9793C, text_08C97958},
     };
     constexpr u32 kCount = 21u;
-    constexpr u32 kOwner = 0x08D68A94u;
+    constexpr u32 kOwner = &g_08D68A94;
     if ((initialize != 1u && initialize != 0u) || priority != 0xFFFFu) {
         return;
     }
@@ -98,8 +103,8 @@ GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 p
 // Takes a new item into the global holder 0x08CE28A0, then hands it one string per entry of the word array that
 // 0x08B36284 returns (0x08B36278 entries).
 GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
-    constexpr u32 kItemHolder = 0x08CE28A0u;
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kItemHolder = &g_08CE28A0;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, temporary, 8u);
     func_08A9DD14(game, address_of(temporary));

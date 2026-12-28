@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB9.hpp"
+#include "gt/globals/08CCA.hpp"
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/0899.hpp"
@@ -34,15 +39,15 @@ u32 ins(u32 base, u32 value, unsigned position, unsigned size) {
 GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<Object_0896BABC> self)) {
     GT_FRAME(0x10u);
     func_089BB804(game, pointer_cast<Object_0896BA38>(self));
-    self->f0 = 0x08CB92F8u;
-    self->f38 = 0x08CB9530u;
+    self->f0 = methods_08CB92F8;
+    self->f38 = methods_08CB9530;
     self->f7C = 128.0f;
     self->f78 = 128.0f;
     self->f74 = 0u;
     self->f70 = 0u;
     self->f80 = 0u;
     func_089B883C(game, address_of(self->f84), pointer_cast<Object_08808D54>(self));
-    func_0897D9C0(game, address_of(self->fA0), 0x08CF6ED8u);
+    func_0897D9C0(game, address_of(self->fA0), &g_08CF6ED8);
     u32 flags = ins(self->fE0, 0u, 0u, 14u);
     flags |= 0x4000u;
     flags = ins(flags, 0u, 15u, 1u);
@@ -61,7 +66,7 @@ GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<Object_0896BABC> 
     const u32 control = ins(self->fE4, 0u, 0u, 9u);
     self->fE4 = control;
     self->fC8 = 1.0f;
-    self->fCC = 0x08D74FD0u + 0xCu;
+    self->fCC = &g_08D74FDC;
     self->fD8 = 0.5f;
     self->fDC = -22.5f;
     self->fE0 = flags;
@@ -87,7 +92,7 @@ GT_FUNCTION(0x08983CE8u, func_08983CE8, Word, (Game &game, Ptr<Object_08983CE8> 
     GT_FRAME(0x30u);
     const float high_x = in13 + in15;
     const float high_y = in12 + in14;
-    const Ptr<Object_08A4CDD8> state = word(game, 0x08CF68E8u);
+    const Ptr<Object_08A4CDD8> state = g_08CF68E8;
     func_08A4D57C(game, state, self->f30);
     state->f20 = self->fBC;
     state->f24 = self->fC0;
@@ -135,8 +140,8 @@ GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> 
     GT_LOCAL(float, local_4, 4u);
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
     const u32 flags = ins(self->f13C | 3u, 0u, 2u, 5u);
-    self->f0 = 0x08CCB5F8u;
-    self->f38 = 0x08CCB850u;
+    self->f0 = methods_08CCB5F8;
+    self->f38 = methods_08CCB850;
     self->f13C = flags;
     self->f130 = 100.0f;
     self->f134 = 1.0f;
@@ -174,8 +179,8 @@ GT_FUNCTION(0x089B6584u, func_089B6584, Word, (Game &game, Ptr<Object_0896F9DC> 
     GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_08B2068C> flags = self + 0x138u;
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
-    self->f0 = 0x08CCAC10u;
-    self->f38 = 0x08CCAE6Cu;
+    self->f0 = methods_08CCAC10;
+    self->f38 = methods_08CCAE6C;
     self->f120 = 0u;
     self->f124 = 0u;
     self->f128 = 0u;

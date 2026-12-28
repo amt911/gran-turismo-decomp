@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAD.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08A3.hpp"
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08842148u, func_08842148, Word, (Game &game, u32 out, u32 width)) 
 }
 
 GT_FUNCTION(0x08A3FD58u, func_08A3FD58, Word, (Game &game, u32 out, u32 a1)) {
-    return frame_pair_assign(game, out, a1, 0x08A3F76Cu, 0x08CADA50u);
+    return frame_pair_assign(game, out, a1, 0x08A3F76Cu, text_08CADA50);
 }
 
 } // namespace gt::game

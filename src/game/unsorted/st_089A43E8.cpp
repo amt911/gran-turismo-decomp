@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 089A43E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08CF3.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089A.hpp"
@@ -28,8 +34,8 @@ namespace {
 // Drops one reference of the string whose characters are at `data` (header 0xC bytes before, count at data - 4) unless it is the shared empty one.
 static void release_string_065(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -59,9 +65,9 @@ using namespace st_089A43E8;
 // Returns the word at `offset` of the object in a0, read while holding the lock at 0x08CF4994.
 static u32 locked_field_065(Game &game, u32 object, u32 offset) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
+    gt_libc_page_heap_heap_lock(game, data_08CF4994);
     const u32 value = word(game, object + offset);
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4994u);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
     return value;
 }
 
@@ -109,7 +115,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
     u32 made;
     if (found == 0u) {
         made = frame.at(0x8u);
-        func_08A44960(game, made, 0x08CF6ED8u);
+        func_08A44960(game, made, &g_08CF6ED8);
     } else {
         made = frame.at(0x4u);
         func_08A44D9C(game, made, found, detail_value, kind);
@@ -149,7 +155,7 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
         GT_LOCAL(Object_08A5BAB8, fallback, 4u);
         const u32 entry = frame.at(0x10u);  // {key string, holder}
         GT_LOCAL(u32, built, 0x14u);
-        gt_core_holder_copy_2(game, &fallback, 0x08CF6ED8u);
+        gt_core_holder_copy_2(game, &fallback, &g_08CF6ED8);
         func_08B88F44(game, entry, key);
         func_089FE2F0(game, address_of(built), &fallback.f0);
         record = func_08BF76A8(game, map, record, entry);
@@ -179,13 +185,13 @@ GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> 
 GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> object)) {
     GT_FRAME(0x20u);
     func_089A2528(game, pointer_cast<Object_089A2528>(object));
-    object->f0 = 0x08CBAD20u;
-    object->f38 = 0x08CBAF78u;
+    object->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    object->f38 = methods_08CBAF78;
     object->f120 = 0u;
     object->f124 = 0u;
-    func_08B85EB8(game, object + 0x128u, 0x08CA4F10u, frame.at(0x0u));
+    func_08B85EB8(game, object + 0x128u, text_08CA4F10, frame.at(0x0u));
 
-    const u32 empty_text = 0x08D74FDCu;
+    const u32 empty_text = &g_08D74FDC;
     u32 flags = word(game, object + 0x138u);
     flags = with_bit_field(flags, 0u, 0u, 4u) | 0x10u;
     flags = with_bit_field(flags, 0u, 5u, 2u);
@@ -194,7 +200,7 @@ GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> 
     const Ptr<Object_08BF5ADC> list = address_of(object->f13C);
     object->f12C = empty_text;
     put(game, object + 0x134u, 0u);
-    const u32 option = u8_at(game, 0x08CF38F0u);
+    const u32 option = g_08CF38F0;
     list->f0 = list;
     flags = with_bit_field(flags, option, 7u, 1u) | 0x100u;
     flags = with_bit_field(flags, 0u, 9u, 1u);
@@ -203,7 +209,7 @@ GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> 
     object->f144 = 0u;
     object->f148 = 0u;
     object->f14C = 0u;
-    func_089F09DC(game, address_of(object->f150), 0x08CF6ED8u);
+    func_089F09DC(game, address_of(object->f150), &g_08CF6ED8);
 
     const Ptr<Object_08BF738C> first_tree = object + 0x154u;
     const Ptr<Object_08BF7980> second_tree = address_of(object->f16C);
@@ -248,7 +254,7 @@ GT_FUNCTION(0x089A7414u, func_089A7414, Void, (Game &game, Ptr<Object_089A6C20> 
         GT_FRAME(0x20u);
         const Ptr<Object_08808D54> object = func_089A717C(game, owner);
         if (object == 0u) return;
-        gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
+        gt_libc_page_heap_heap_lock(game, data_08CF4994);
         u32 state = owner->f18;
         if (state == 0u) {
             if (child_done_065(game.rt, game.ctx, owner, 0x20u)) {
@@ -270,7 +276,7 @@ GT_FUNCTION(0x089A7414u, func_089A7414, Void, (Game &game, Ptr<Object_089A6C20> 
         owner->f38 = state;
         if (state != 3u) func_089A8978(game, context, object);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4994u);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }
 
 } // namespace gt::game

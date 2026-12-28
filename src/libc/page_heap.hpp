@@ -6,12 +6,14 @@
 // functions do with each field; the allocator's own names are unknown.
 #pragma once
 
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08D69.hpp"
 #include <cstdint>
 
 namespace gt::libc::page_heap {
 
-constexpr std::uint32_t kLockObject = 0x08D69278u;  // the heap's mutex object
-constexpr std::uint32_t kHeap = 0x08D692A0u;        // the heap state
+constexpr std::uint32_t kLockObject = &game::g_08D69278;  // the heap's mutex object
+constexpr std::uint32_t kHeap = game::data_08D692A0;        // the heap state
 constexpr std::uint32_t kLock = 0x08B344E0u;        // (mutex *)
 constexpr std::uint32_t kUnlock = 0x08B3457Cu;      // (mutex *)
 constexpr std::uint32_t kSizeClass = 0x08B34DE0u;   // (size) -> size class
@@ -20,7 +22,7 @@ constexpr std::uint32_t kInsertPage = 0x08B356C8u;  // (heap *, table *, positio
 constexpr std::uint32_t kReleasePage = 0x08B34E44u; // (heap *, class, page)
 constexpr std::uint32_t kFreePage = 0x08B350C8u;    // (heap *, table *, index)
 constexpr std::uint32_t kAllocBlock = 0x08B3564Cu;  // (name, type, size, addr) -> kernel block id (> 0)
-constexpr std::uint32_t kSlotSizes = 0x08C93B4Cu;   // u16[43]: slot size of each small size class
+constexpr std::uint32_t kSlotSizes = game::data_08C93B4C;   // u16[43]: slot size of each small size class
 constexpr std::uint32_t kSmallClasses = 43u;
 
 // Heap state.

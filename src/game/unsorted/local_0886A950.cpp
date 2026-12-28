@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CB3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/088F.hpp"
@@ -58,15 +61,15 @@ GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, Ptr<Object_08854CAC> 
 }
 
 GT_FUNCTION(0x088F29ECu, func_088F29EC, Word, (Game &game, u32 a0, u32 a1)) {
-    return make_listener(game, a0, a1, 0x08BB9194u, 0x08CA0B70u);
+    return make_listener(game, a0, a1, 0x08BB9194u, text_08CA0B70);
 }
 
 GT_FUNCTION(0x088F4104u, func_088F4104, Word, (Game &game, u32 a0, u32 a1)) {
-    return make_listener(game, a0, a1, 0x08BB9194u, 0x08CA0B88u);
+    return make_listener(game, a0, a1, 0x08BB9194u, text_08CA0B88);
 }
 
 GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 a0, u32 a1)) {
-    return make_listener(game, a0, a1, 0x08BBD4A4u, 0x08CA1660u);
+    return make_listener(game, a0, a1, 0x08BBD4A4u, text_08CA1660);
 }
 
 // 0x08AAB760: formats a1's sign-extended byte with 0x08B37640(sp, 0x08CB3190, it) and 0x08B35F60(sp), passes the text to
@@ -74,7 +77,7 @@ GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 a0, u32 a1)) {
 GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
-    gt_libc_sprintf(game, address_of(buffer), 0x08CB3190u, sext(a1 & 0xFFu, 8u));
+    gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(a1 & 0xFFu, 8u));
     const u32 text = gt_libc_strlen(game, address_of(buffer));
     func_08BEED1C(game, self, &buffer, text);
 }
@@ -83,7 +86,7 @@ GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 a1)) {
 GT_FUNCTION(0x08AAB800u, func_08AAB800, Void, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
-    gt_libc_sprintf(game, address_of(buffer), 0x08CB3190u, sext(a1 & 0xFFFFu, 16u));
+    gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(a1 & 0xFFFFu, 16u));
     const u32 text = gt_libc_strlen(game, address_of(buffer));
     func_08BEED1C(game, self, &buffer, text);
 }

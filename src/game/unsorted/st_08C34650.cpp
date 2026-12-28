@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C34650 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/08C4.hpp"
@@ -67,7 +69,7 @@ GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> 
         return;
     }
     if (first == end) return;
-    constexpr u32 kRecordSentinel = 0x08D74FD0u;
+    constexpr u32 kRecordSentinel = &g_08D74FD0;
     Ptr<Object_08B5F174> node = first;
     u32 remaining;
     do {
@@ -118,7 +120,7 @@ GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2
     }
     const Ptr<Object_08B014BC_1> begin = vector->f0;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverse21;
-    if (size == 0x030C30C3u) func_08B5ADDC(game, 0x08CB4AD4u);
+    if (size == 0x030C30C3u) func_08B5ADDC(game, text_08CB4AD4);
     u32 bytes = 0x54u;
     if (size != 0u) {
         const u32 doubled = size * 2u;

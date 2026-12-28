@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08AB6A50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0897.hpp"
@@ -35,7 +41,7 @@ namespace {
 // frees it on the last one. The static empty string is never counted.
 static void release_string_105(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
@@ -166,25 +172,25 @@ GT_FUNCTION(0x08AB9D48u, func_08AB9D48, Word, (Game &game, u32 initialize, u32 p
         GT_FRAME(0x10u);
         if (initialize == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08C3C050(game, 0x08CFFA10u);
-            func_08B1C548(game, 0x08CFF9F0u);
-            func_08C3C080(game, 0x08CFF9BCu);
+            func_08C3C050(game, &g_08CFFA10);
+            func_08B1C548(game, &g_08CFF9F0);
+            func_08C3C080(game, pointer_cast<u32>(&g_08CFF9BC));
             last = 0x08C3C080u;
-            object = 0x08CFF988u;
+            object = pointer_cast<Object_08AB930C_1>(&g_08CFF988);
         } else {
             if (initialize != 0u) {
                 return 0x08CD0000u;
             }
             if (priority != 0xFFFFu) return 0xFFFFu;
-            put(game, 0x08CFF988u, 0x08CD5FA8u);
-            func_08B1F878(game, 0x08CFF988u);
-            put(game, 0x08CFF9BCu, 0x08CD5FA8u);
-            func_08B1F878(game, 0x08CFF9BCu);
-            func_08B1C7A8(game, 0x08CFF9F0u);
-            low_word_before(game, 0x08CD5F98u);
-            put(game, 0x08CFFA10u, 0x08CD5F98u);
+            g_08CFF988->f0 = methods_08CD5FA8;
+            func_08B1F878(game, &g_08CFF988);
+            g_08CFF9BC->f0 = methods_08CD5FA8;
+            func_08B1F878(game, &g_08CFF9BC);
+            func_08B1C7A8(game, &g_08CFF9F0);
+            low_word_before(game, methods_08CD5F98);
+            g_08CFFA10 = methods_08CD5F98;
             last = 0x08B1FD74u;
-            object = 0x08CFFA10u;
+            object = pointer_cast<Object_08AB930C_1>(&g_08CFFA10);
         }
     }
     return call_address(game, last, {object}).v0;
@@ -194,14 +200,14 @@ GT_FUNCTION(0x08AB9D48u, func_08AB9D48, Word, (Game &game, u32 initialize, u32 p
 // calls virtual +8 of every entry of that list.
 GT_FUNCTION(0x08ABA264u, func_08ABA264, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08ABA264_pending> pending = word(game, 0x08D77180u); pending != 0u; pending = pending->f0) {
+    for (Ptr<Object_08ABA264_pending> pending = g_08D77180; pending != 0u; pending = pending->f0) {
         const Ptr<Object_08ABA264_item> item = pending->f4;
-        Ptr<Object_08ABA264_position> position = word(game, 0x08CFFA24u);
+        Ptr<Object_08ABA264_position> position = g_08CFFA24;
         const u32 key = item->fC.fC[0u];
         while (position != 0u && key >= position->f0->f18) position = position->f8;
-        func_08B1FC10(game, 0x08CFFA20u, pointer_cast<Object_0886B5A4>(position), address_of(item->fC));
+        func_08B1FC10(game, pointer_cast<Object_08B1FC10>(&g_08CFFA20), pointer_cast<Object_0886B5A4>(position), address_of(item->fC));
     }
-    for (Ptr<Object_08ABA264_node> node = word(game, 0x08CFFA24u); node != 0u; node = node->f8) {
+    for (Ptr<Object_08ABA264_node> node = g_08CFFA24; node != 0u; node = node->f8) {
         const u32 entry = node->f0;
         call_virtual(game, entry, 8u, {entry});
     }
@@ -215,7 +221,7 @@ GT_FUNCTION(0x08ABD2E4u, func_08ABD2E4, Void, (Game &game, Ptr<Object_08ABD208> 
     const Ptr<Object_08ACD7F4_1> lock = address_of(member->f1C);
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD6308u;
+        self->f0 = methods_08CD6308;
         self->f10 = 0xFFFFFFFFu;
         self->f18 = 1u;
         self->f4 = 0u;
@@ -239,12 +245,12 @@ GT_FUNCTION(0x08ABD2E4u, func_08ABD2E4, Void, (Game &game, Ptr<Object_08ABD208> 
 // entries without a token get -1. Returns the number of tokens read.
 GT_FUNCTION(0x08ABD5ECu, func_08ABD5EC, Word, (Game &game, Ptr<u32> array, s32 count)) {
     GT_FRAME(0xA0u);
-    const Ptr<u8> text = func_08C1A0C4(game, 0x08CFFAC4u);
+    const Ptr<u8> text = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&g_08CFFAC4));
     func_08B7C830(game, frame.at(0u), text, 0x80u);
     s32 found = 0;
     u32 input = frame.at(0u);
     while (found < count) {
-        const Ptr<Object_08B7DCA4> token = func_08B7DCA4(game, input, 0x08CB43B8u);
+        const Ptr<Object_08B7DCA4> token = func_08B7DCA4(game, input, data_08CB43B8);
         if (token == 0u) {
             for (s32 index = found; index < count; ++index) array[index] = 0xFFFFFFFFu;
             break;

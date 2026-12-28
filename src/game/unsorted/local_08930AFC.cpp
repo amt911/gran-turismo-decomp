@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -60,47 +61,47 @@ GT_FUNCTION(0x0893124Cu, func_0893124C, Word, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 GT_FUNCTION(0x08B8E7A4u, func_08B8E7A4, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75138u, 0x08D75240u);
+    return lazy_global(game, &g_08D75138, &g_08D75240);
 }
 
 GT_FUNCTION(0x08B9B5B0u, func_08B9B5B0, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75798u, 0x08D757DCu);
+    return lazy_global(game, &g_08D75798, &g_08D757DC);
 }
 
 GT_FUNCTION(0x08B9B7A4u, func_08B9B7A4, Word, (Game &game)) {
-    return lazy_global(game, 0x08D757C8u, 0x08D757E8u);
+    return lazy_global(game, &g_08D757C8, &g_08D757E8);
 }
 
 GT_FUNCTION(0x08B9B808u, func_08B9B808, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75790u, 0x08D757F4u);
+    return lazy_global(game, &g_08D75790, &g_08D757F4);
 }
 
 GT_FUNCTION(0x08B9B86Cu, func_08B9B86C, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75708u, 0x08D75800u);
+    return lazy_global(game, &g_08D75708, &g_08D75800);
 }
 
 GT_FUNCTION(0x08B9B8D0u, func_08B9B8D0, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75780u, 0x08D7580Cu);
+    return lazy_global(game, &g_08D75780, &g_08D7580C);
 }
 
 GT_FUNCTION(0x08B9B934u, func_08B9B934, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75778u, 0x08D75818u);
+    return lazy_global(game, &g_08D75778, &g_08D75818);
 }
 
 GT_FUNCTION(0x08B9B998u, func_08B9B998, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75770u, 0x08D75824u);
+    return lazy_global(game, &g_08D75770, &g_08D75824);
 }
 
 GT_FUNCTION(0x08B9B9FCu, func_08B9B9FC, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75768u, 0x08D75830u);
+    return lazy_global(game, &g_08D75768, &g_08D75830);
 }
 
 GT_FUNCTION(0x08B9BA60u, func_08B9BA60, Word, (Game &game)) {
-    return lazy_global(game, 0x08D757C0u, 0x08D7583Cu);
+    return lazy_global(game, &g_08D757C0, &g_08D7583C);
 }
 
 GT_FUNCTION(0x08B9BAC4u, func_08B9BAC4, Word, (Game &game)) {
-    return lazy_global(game, 0x08D75788u, 0x08D75848u);
+    return lazy_global(game, &g_08D75788, &g_08D75848);
 }
 
 } // namespace gt::game

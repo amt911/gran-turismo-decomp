@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0881FD90 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0883.hpp"
@@ -109,7 +112,7 @@ GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, 
 GT_FUNCTION(0x0882C16Cu, func_0882C16C, Word, (Game &game, Ptr<Object_0882C16C> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CBBBC0u;
+        object->f0 = methods_08CBBBC0;
         object->f14 = 0u;
         const u32 entry = object->f18.f4;
         if (entry != 0u) {
@@ -126,7 +129,7 @@ GT_FUNCTION(0x0882C16Cu, func_0882C16C, Word, (Game &game, Ptr<Object_0882C16C> 
 GT_FUNCTION(0x0882C1D0u, func_0882C1D0, Word, (Game &game, Ptr<Object_0882C16C> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CBBBC0u;
+        object->f0 = methods_08CBBBC0;
         object->f14 = 0u;
         const u32 entry = object->f18.f4;
         if (entry != 0u) {
@@ -142,7 +145,7 @@ GT_FUNCTION(0x0882C1D0u, func_0882C1D0, Word, (Game &game, Ptr<Object_0882C16C> 
 GT_FUNCTION(0x088354ACu, func_088354AC, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A0FD20(game, out, 0x08CF6ED8u);
+        func_08A0FD20(game, out, &g_08CF6ED8);
     }
     func_08835334(game, out, source);
 }
@@ -152,10 +155,10 @@ GT_FUNCTION(0x088354ACu, func_088354AC, Void, (Game &game, u32 out, u32 source))
 GT_FUNCTION(0x08835550u, func_08835550, Void, (Game &game, Ptr<Object_088350E4> object)) {
     GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
-    object->f0 = 0x08CBDDE8u;
-    object->f38 = 0x08CBDFB4u;
+    object->f0 = methods_08CBDDE8;
+    object->f38 = methods_08CBDFB4;
     object->f78 = 0u;
-    func_08829680(game, address_of(object->f7C), 0x08CF6ED8u);
+    func_08829680(game, address_of(object->f7C), &g_08CF6ED8);
     object->f84 = std::bit_cast<u32>(4.0f);
     put8(game, object + 0x80u, 0u);
     put8(game, object + 0x81u, 0u);

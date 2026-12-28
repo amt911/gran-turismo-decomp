@@ -1,4 +1,6 @@
 // Functions from 08B3C000 on, in address order.
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
@@ -12,19 +14,19 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08B3DF50u, func_08B3DF50, Void, (Game &game, u32 a0)) {
-    put(game, 0x08D694F8u, a0);
+    g_08D694F8 = a0;
 }
 
 GT_FUNCTION(0x08B3DF5Cu, func_08B3DF5C, Void, (Game &game, u32 a0)) {
-    put(game, 0x08D694F4u, a0);
+    g_08D694F4 = a0;
 }
 
 GT_FUNCTION(0x08B3DF68u, func_08B3DF68, Void, (Game &game, u32 a0)) {
-    put(game, 0x08D694F0u, a0);
+    g_08D694F0 = a0;
 }
 
 GT_FUNCTION(0x08B3DF74u, func_08B3DF74, Void, (Game &game, u32 a0)) {
-    put(game, 0x08D694ECu, a0);
+    g_08D694EC = a0;
 }
 
 GT_FUNCTION(0x08B3DF80u, func_08B3DF80, Void, (Game &)) {
@@ -35,22 +37,22 @@ GT_FUNCTION(0x08B3DF88u, func_08B3DF88, Word, (Game &game, Ptr<Object_08B3DF88> 
     GT_FRAME(0x10u);
     func_08B3E0AC(game, pointer_cast<Object_08B3DFD0>(self), a2, a3);
     self->f2C = value;
-    self->f0 = 0x08CDA960u;
-    return 0x08CDA960u;
+    self->f0 = methods_08CDA960;
+    return methods_08CDA960;
 }
 
 GT_FUNCTION(0x08B3E018u, func_08B3E018, Word, (Game &game, Ptr<Object_08B3DF88> self)) {
-    self->f0 = 0x08CDA960u;
+    self->f0 = methods_08CDA960;
     return func_08B3E154(game, pointer_cast<Object_08B3DFD0>(self));
 }
 
 GT_FUNCTION(0x08B3E028u, func_08B3E028, Word, (Game &game, Ptr<Object_08B3DF88> self)) {
-    self->f0 = 0x08CDA960u;
+    self->f0 = methods_08CDA960;
     return func_08B3E154(game, pointer_cast<Object_08B3DFD0>(self));
 }
 
 GT_FUNCTION(0x08B3E038u, func_08B3E038, Void, (Game &game, Ptr<Object_08B3DF88> self)) {
-    self->f0 = 0x08CDA960u;
+    self->f0 = methods_08CDA960;
     {
         GT_FRAME(0x10u);
         func_08B3E154(game, pointer_cast<Object_08B3DFD0>(self));
@@ -65,7 +67,7 @@ GT_FUNCTION(0x08B3E0ACu, func_08B3E0AC, Void, (Game &game, Ptr<Object_08B3DFD0> 
     {
         gt_libc_sink_init(game, pointer_cast<Object_08B36290>(self));
     }
-    self->f0 = 0x08CDA980u;
+    self->f0 = methods_08CDA980;
     self->f20 = first;
     self->f24 = second;
     self->f28 = 0u;
@@ -76,25 +78,25 @@ GT_FUNCTION(0x08B3E0ACu, func_08B3E0AC, Void, (Game &game, Ptr<Object_08B3DFD0> 
 GT_FUNCTION(0x08B3E100u, func_08B3E100, Word, (Game &game, Ptr<Object_08B3DFD0> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(self));
-    self->f0 = 0x08CDA980u;
+    self->f0 = methods_08CDA980;
     self->f20 = first;
     self->f24 = second;
     self->f28 = 0u;
-    return 0x08CDA980u;
+    return methods_08CDA980;
 }
 
 GT_FUNCTION(0x08B3E154u, func_08B3E154, Word, (Game &game, Ptr<Object_08B3DFD0> self)) {
-    self->f0 = 0x08CDA980u;
+    self->f0 = methods_08CDA980;
     return gt_libc_sink_destroy(game, address_of(self->f0));
 }
 
 GT_FUNCTION(0x08B3E164u, func_08B3E164, Word, (Game &game, Ptr<Object_08B3DFD0> self)) {
-    self->f0 = 0x08CDA980u;
+    self->f0 = methods_08CDA980;
     return gt_libc_sink_destroy(game, address_of(self->f0));
 }
 
 GT_FUNCTION(0x08B3E174u, func_08B3E174, Void, (Game &game, Ptr<Object_08B3DFD0> self)) {
-    self->f0 = 0x08CDA980u;
+    self->f0 = methods_08CDA980;
     {
         GT_FRAME(0x10u);
         gt_libc_sink_destroy(game, address_of(self->f0));

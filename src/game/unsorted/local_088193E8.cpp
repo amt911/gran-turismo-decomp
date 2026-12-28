@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C87.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -27,7 +31,7 @@ u32 record_checked(Game &game, u32 sp) {
 }
 
 void own_release_block(Game &game, u32 address, u32 allocator) {
-    constexpr u32 kEmptyBlock = 0x08D74FD0u;
+    constexpr u32 kEmptyBlock = &g_08D74FD0;
     const u32 data = word(game, address);
     const u32 block = data - 0xCu;
     if (block == kEmptyBlock) return;
@@ -58,7 +62,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     if (found) found = func_08817934(game, entry) != 0u;
     if (!found) {
         const Ptr<u32> text = sp + 0x14u;
-        func_08A76AAC(game, text, 0x08CF6ED8u);
+        func_08A76AAC(game, text, &g_08CF6ED8);
         if (out != text) gt_core_holder_reset(game, out, *text);
         gt_core_holder_destroy(game, text);
         return;
@@ -112,7 +116,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             }
         }
         record = record_checked(game, sp);
-        const u32 label = func_08B20968(game, 0x08CE2AA4u, entry->f5);
+        const u32 label = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CE2AA4), entry->f5);
         {
             u32 temp = sp + 0x7Cu;
             Ptr<u32> slot = sp + 0x80u;
@@ -304,7 +308,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             {
                 u32 temp = sp + 0x50u;
                 Ptr<u32> slot = sp + 0x54u;
-                func_08B85EB8(game, temp, 0x08C87DF8u, sp + 0xDu);
+                func_08B85EB8(game, temp, table_08C87DF8, sp + 0xDu);
                 func_08A6D2D4(game, slot, temp);
                 {
                     const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
@@ -432,7 +436,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         record = *record_slot;
         const u32 subtype = entry->f5;
         if (record == 0u) gt_core_null_object_check(game);
-        const u32 label = func_08B20968(game, 0x08CE2A9Cu, subtype);
+        const u32 label = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CE2A9C), subtype);
         {
             u32 temp = sp + 0x30u;
             Ptr<u32> slot = sp + 0x34u;

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08AF.hpp"
@@ -93,22 +97,22 @@ GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> 
 
 // Static record at 0x08D75884, built once.
 GT_FUNCTION(0x08B9BCB8u, func_08B9BCB8, DoubleWord, (Game &game)) {
-    return static_object_record(game, 0x08D75440u, 0x08D75884u, 0x08C89848u, 0x08CBFF28u);
+    return static_object_record(game, data_08D75440, data_08D75884, data_08C89848, methods_08CBFF28);
 }
 
 // Static record at 0x08D758F4, built once.
 GT_FUNCTION(0x08B9CEBCu, func_08B9CEBC, DoubleWord, (Game &game)) {
-    return static_object_record(game, 0x08D757A0u, 0x08D758F4u, 0x08C89848u, 0x08CC0E88u);
+    return static_object_record(game, data_08D757A0, data_08D758F4, data_08C89848, methods_08CC0E88);
 }
 
 // Static record at 0x08D75A78, built once.
 GT_FUNCTION(0x08B9DDB0u, func_08B9DDB0, DoubleWord, (Game &game)) {
-    return static_object_record(game, 0x08D757A8u, 0x08D75A78u, 0x08C89848u, 0x08CC0290u);
+    return static_object_record(game, data_08D757A8, data_08D75A78, data_08C89848, methods_08CC0290);
 }
 
 // Static record at 0x08D75B58, built once.
 GT_FUNCTION(0x08B9E8D4u, func_08B9E8D4, DoubleWord, (Game &game)) {
-    return static_object_record(game, 0x08D757B0u, 0x08D75B58u, 0x08C89848u, 0x08CBFFE0u);
+    return static_object_record(game, data_08D757B0, data_08D75B58, data_08C89848, methods_08CBFFE0);
 }
 
 } // namespace gt::game

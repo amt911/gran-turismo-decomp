@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0881E0AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C87.hpp"
+#include "gt/globals/08C9A.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/08B8.hpp"
@@ -30,7 +33,7 @@ namespace {
 // v0 is left to the caller: the original's copies of this differ in what they put there.
 static void release_text_r2154(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -134,8 +137,8 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
 
     GT_LOCAL(u32, first_string, 0x20u);
     GT_LOCAL(u32, second_string, 0x24u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_string), 0x08C87FC0u, frame.at(5u));
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&second_string), 0x08C9A180u, frame.at(4u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_string), table_08C87FC0, frame.at(5u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&second_string), text_08C9A180, frame.at(4u));
 
     u32 strings = 0u;
     const u32 first = arguments->f0[0u].f0[0u];

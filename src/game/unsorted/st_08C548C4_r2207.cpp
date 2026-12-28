@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C548C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D72.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -28,16 +30,16 @@ void func_08C548C4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
 
-    u32 index = call(rt, ctx, 0x08B5C2B0u, {0x08D721D4u});
+    u32 index = call(rt, ctx, 0x08B5C2B0u, {&g_08D721D4});
     if (table_entry_r2207(rt, owner, index) != 0u) {
         put(rt, object + 0x7Cu, call(rt, ctx, 0x08B64C80u, {owner}));
     } else {
         put(rt, object + 0x7Cu, 0u);
     }
 
-    index = call(rt, ctx, 0x08B5C2B0u, {0x08D7747Cu});
+    index = call(rt, ctx, 0x08B5C2B0u, {&g_08D7747C});
     if (table_entry_r2207(rt, owner, index) != 0u) {
-        const GuestResult found = call_full(rt, ctx, 0x08B5C2B0u, {0x08D7747Cu});
+        const GuestResult found = call_full(rt, ctx, 0x08B5C2B0u, {&g_08D7747C});
         index = found.v0;
         const u32 entry = table_entry_r2207(rt, owner, index);
         if (entry == 0u) {
@@ -50,13 +52,13 @@ void func_08C548C4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, object + 0x80u, 0u);
     }
 
-    index = call(rt, ctx, 0x08B5C2B0u, {0x08D77480u});
+    index = call(rt, ctx, 0x08B5C2B0u, {&g_08D77480});
     if (table_entry_r2207(rt, owner, index) == 0u) {
         give(ctx, 0u);
         put(rt, object + 0x84u, 0u);
         return;
     }
-    const GuestResult found = call_full(rt, ctx, 0x08B5C2B0u, {0x08D77480u});
+    const GuestResult found = call_full(rt, ctx, 0x08B5C2B0u, {&g_08D77480});
     index = found.v0;
     const u32 entry = table_entry_r2207(rt, owner, index);
     if (entry == 0u) {

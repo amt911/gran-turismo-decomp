@@ -1,4 +1,6 @@
 // Functions from 08960000 on, in address order.
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08BE.hpp"
@@ -124,7 +126,7 @@ GT_FUNCTION(0x08960FA4u, func_08960FA4, Float, (Game &game, Ptr<CarRecord> a0, u
 }
 
 GT_FUNCTION(0x08960FC8u, func_08960FC8, Word, (Game &)) {
-    return 0x08CDE714u;
+    return data_08CDE714;
 }
 
 // func_08960FD4(this, pair, value in $f13) -> this->rows[pair / 2].float_36C - value (rows of 0x74 bytes).
@@ -337,7 +339,7 @@ GT_FUNCTION(0x0896301Cu, func_0896301C, Void, (Game &game, Ptr<Object_0896301C> 
         const Ptr<Object_08BE41B0> counter = static_cast<u32>(func_08B62344(game, 0x10u));
         counter->f4 = 1u;
         counter->fC = object;
-        counter->f0 = 0x08CC6928u;
+        counter->f0 = methods_08CC6928;
         counter->f8 = 1u;
         put(game, frame.at(0x1Cu), counter);
         func_08B8E380(game, frame.at(0x1Cu), object, object, 1u);

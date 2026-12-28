@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089B684C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
@@ -188,7 +189,7 @@ GT_FUNCTION(0x08A06780u, func_08A06780, Word, (Game &game, Ptr<Object_08A04C14> 
         }
     }
     GT_LOCAL(u32[8], record, 0u);
-    const u32 table = 0x08CCFF88u;
+    const u32 table = pointer_cast<Object_089DEBD4_table>(methods_08CCFF88);
     func_089D76A8(game, pointer_cast<Object_089D76A8>(&record[0]));
     Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->f4);
     const Ptr<Object_08C10EE8_2> capacity = vector->f8;

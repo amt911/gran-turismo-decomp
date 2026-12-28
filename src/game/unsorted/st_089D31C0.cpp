@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089D31C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08B8.hpp"
@@ -17,7 +19,7 @@ namespace {
 // Drops one use of the string whose characters start at `text`; the shared empty string (0x08D74FD0) is left alone.
 static void release_text_073(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 static void copy_pair_073(Runtime &rt, u32 to, u32 from) {
@@ -49,16 +51,16 @@ GT_FUNCTION(0x089D43F8u, func_089D43F8, Void, (Game &game, Ptr<Object_089D43F8> 
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     const u32 stream = frame.at(8u);
-    const u32 empty = 0x08D74FD0u + 0xCu;
+    const u32 empty = &g_08D74FDC;
     const Ptr<Object_089D43F8_table> table = source->f0;
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0xCu), empty);
     text = empty;
-    put(game, stream, 0x08CCD9D8u);
+    put(game, stream, methods_08CCD9D8);
     put(game, frame.at(0x14u), address_of(text));
     call_pointer(game, table->f8, {source, stream, table});
     const u32 written = word(game, frame.at(0xCu));
-    put(game, stream, 0x08CCD990u);
+    put(game, stream, methods_08CCD990);
     release_text_073(game.rt, game.ctx, written, frame.at(1u));
     func_08B855E0(game, address_of(object->f150), &text);
     release_text_073(game.rt, game.ctx, text, frame.at(0u));

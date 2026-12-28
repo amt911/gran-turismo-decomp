@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -70,63 +73,63 @@ GT_FUNCTION(0x08B8CC60u, func_08B8CC60, Word, (Game &game, u32 self, u32 a1, u32
 }
 
 GT_FUNCTION(0x08B9D1F0u, func_08B9D1F0, Void, (Game &game)) {
-    guarded_init(game, 0x08D75688u, 0x08B9D090u, 0x08B9BDE0u, 0x08CA0104u);
+    guarded_init(game, data_08D75688, 0x08B9D090u, 0x08B9BDE0u, text_08CA0104);
 }
 
 GT_FUNCTION(0x08B9D41Cu, func_08B9D41C, Void, (Game &game)) {
-    guarded_init(game, 0x08D75700u, 0x08B9D2BCu, 0x08B9ADA8u, 0x08CA0110u);
+    guarded_init(game, data_08D75700, 0x08B9D2BCu, 0x08B9ADA8u, text_08CA0110);
 }
 
 GT_FUNCTION(0x08B9D648u, func_08B9D648, Void, (Game &game)) {
-    guarded_init(game, 0x08D75698u, 0x08B9D4E8u, 0x08B9BED0u, 0x08CA0118u);
+    guarded_init(game, data_08D75698, 0x08B9D4E8u, 0x08B9BED0u, text_08CA0118);
 }
 
 GT_FUNCTION(0x08B9D88Cu, func_08B9D88C, Void, (Game &game)) {
-    guarded_init(game, 0x08D756A0u, 0x08B9D714u, 0x08B9BED0u, 0x08CA0124u);
+    guarded_init(game, data_08D756A0, 0x08B9D714u, 0x08B9BED0u, text_08CA0124);
 }
 
 GT_FUNCTION(0x08B9DAB8u, func_08B9DAB8, Void, (Game &game)) {
-    guarded_init(game, 0x08D756A8u, 0x08B9D958u, 0x08B9BED0u, 0x08CA012Cu);
+    guarded_init(game, data_08D756A8, 0x08B9D958u, 0x08B9BED0u, text_08CA012C);
 }
 
 GT_FUNCTION(0x08B9DCE4u, func_08B9DCE4, Void, (Game &game)) {
-    guarded_init(game, 0x08D756B0u, 0x08B9DB84u, 0x08B9BED0u, 0x08CA0130u);
+    guarded_init(game, data_08D756B0, 0x08B9DB84u, 0x08B9BED0u, text_08CA0130);
 }
 
 GT_FUNCTION(0x08B9E328u, func_08B9E328, Void, (Game &game)) {
-    guarded_init(game, 0x08D75690u, 0x08B9E208u, 0x08B9BED0u, 0x08CA0134u);
+    guarded_init(game, data_08D75690, 0x08B9E208u, 0x08B9BED0u, text_08CA0134);
 }
 
 GT_FUNCTION(0x08B9E5DCu, func_08B9E5DC, Void, (Game &game)) {
-    guarded_init(game, 0x08D756B8u, 0x08B9E47Cu, 0x08B9BED0u, 0x08CA015Cu);
+    guarded_init(game, data_08D756B8, 0x08B9E47Cu, 0x08B9BED0u, text_08CA015C);
 }
 
 GT_FUNCTION(0x08B9E808u, func_08B9E808, Void, (Game &game)) {
-    guarded_init(game, 0x08D756C0u, 0x08B9E6A8u, 0x08B9BED0u, 0x08CA0164u);
+    guarded_init(game, data_08D756C0, 0x08B9E6A8u, 0x08B9BED0u, text_08CA0164);
 }
 
 GT_FUNCTION(0x08BB97B0u, func_08BB97B0, Void, (Game &game)) {
-    guarded_init(game, 0x08D76040u, 0x08BB964Cu, 0x08BB9194u, 0x08CA0B94u);
+    guarded_init(game, data_08D76040, 0x08BB964Cu, 0x08BB9194u, text_08CA0B94);
 }
 
 GT_FUNCTION(0x08BB99C4u, func_08BB99C4, Void, (Game &game)) {
-    guarded_init(game, 0x08D76038u, 0x08BB9860u, 0x08BB9194u, 0x08CA0BA4u);
+    guarded_init(game, data_08D76038, 0x08BB9860u, 0x08BB9194u, text_08CA0BA4);
 }
 
 GT_FUNCTION(0x08BC5250u, func_08BC5250, Void, (Game &game)) {
-    guarded_init(game, 0x08D76290u, 0x08BC50ACu, 0x08BBD42Cu, 0x08CA0DF4u);
+    guarded_init(game, data_08D76290, 0x08BC50ACu, 0x08BBD42Cu, text_08CA0DF4);
 }
 
 GT_FUNCTION(0x08BC5AE0u, func_08BC5AE0, Void, (Game &game)) {
-    guarded_init(game, 0x08D762A0u, 0x08BC593Cu, 0x08BBD42Cu, 0x08CA0E50u);
+    guarded_init(game, data_08D762A0, 0x08BC593Cu, 0x08BBD42Cu, text_08CA0E50);
 }
 
 GT_FUNCTION(0x08BC5F4Cu, func_08BC5F4C, Void, (Game &game)) {
-    guarded_init(game, 0x08D762A8u, 0x08BC5DA8u, 0x08BBD42Cu, 0x08CA0E70u);
+    guarded_init(game, data_08D762A8, 0x08BC5DA8u, 0x08BBD42Cu, text_08CA0E70);
 }
 
 GT_FUNCTION(0x08BC61BCu, func_08BC61BC, Void, (Game &game)) {
-    guarded_init(game, 0x08D76298u, 0x08BC6018u, 0x08BBD42Cu, 0x08CA0E80u);
+    guarded_init(game, data_08D76298, 0x08BC6018u, 0x08BBD42Cu, text_08CA0E80);
 }
 
 // Templates of their families (pending members; the other members are the batch 154 rows below).

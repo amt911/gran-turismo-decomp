@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08980F94 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/shared.hpp"
@@ -23,7 +26,7 @@ namespace {
 
 // Drops one reference of the string whose characters start at `text` and frees it when none is left. The shared empty string is left alone.
 static void release_string_058(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_string = 0x08D74FD0u;
+    constexpr u32 empty_string = &g_08D74FD0;
     const u32 representation = text - 0xCu;
     if (representation == empty_string) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
@@ -77,13 +80,13 @@ static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
     GT_LOCAL(u32, value, 4u);
     const u32 descriptor = frame.at(8u);
     const u32 table = word(game, stream);
-    put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
+    put(game, frame.at(0xCu), &g_08D74FDC);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(value));
-    put(game, descriptor, 0x08CCD978u);
+    put(game, descriptor, methods_08CCD978);
     call_pointer(game, word(game, table + 8u), {stream, descriptor, table});
     const u32 text = word(game, frame.at(0xCu));
-    put(game, descriptor, 0x08CCD990u);
+    put(game, descriptor, methods_08CCD990);
     release_string_058(game.rt, game.ctx, text, frame.at(0u));
     const u32 loaded = value;
     put(game, object + offset, loaded);
@@ -191,13 +194,13 @@ GT_FUNCTION(0x08984AFCu, func_08984AFC, Word, (Game &game, Ptr<Object_08984AFC> 
     const u32 value = frame.at(1u);
     const u32 descriptor = frame.at(4u);
     const Ptr<Object_08984AFC_table> table = stream->f0;
-    put(game, frame.at(8u), 0x08D74FD0u + 0xCu);
+    put(game, frame.at(8u), &g_08D74FDC);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), value);
-    put(game, descriptor, 0x08CCD9C0u);
+    put(game, descriptor, methods_08CCD9C0);
     call_pointer(game, table->f8, {stream, descriptor, table});
     const u32 text = word(game, frame.at(8u));
-    put(game, descriptor, 0x08CCD990u);
+    put(game, descriptor, methods_08CCD990);
     release_string_058(game.rt, game.ctx, text, frame.at(0u));
     const u32 loaded = u8_at(game, value);
     object->fC4 = 1u;
@@ -244,7 +247,7 @@ GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1
 GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> object, Ptr<Object_08970758_1> parser)) {
     GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(8u), address_of(object->f4));
-    func_08B85EB8(game, frame.at(4u), 0x08CA3960u, frame.at(3u));
+    func_08B85EB8(game, frame.at(4u), text_08CA3960, frame.at(3u));
     Ptr<Object_08838DA8_1> name = word(game, frame.at(8u));
     const Ptr<Object_08838DA8_1> keyword = word(game, frame.at(4u));
     const u32 name_length = word(game, name - 0xCu);
@@ -260,7 +263,7 @@ GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> 
     release_string_058(game.rt, game.ctx, name, frame.at(1u));
     if (difference != 0) return;
     const u32 token = frame.at(0x14u);
-    put(game, token, 0x08D74FD0u + 0xCu);
+    put(game, token, &g_08D74FDC);
     func_08987A74(game, parser, token);
     const u32 kind = func_08987A74(game, parser, token);
     if (kind == 0x101u) {

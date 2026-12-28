@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C97.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -26,7 +27,7 @@ GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     if (count < 8) return;
-    const u32 kNullMessage = 0x08C97DA8u;
+    const u32 kNullMessage = text_08C97DA8;
     const u32 flag = call_virtual_checked(game, objects->f0, kNullMessage, 0x30u).v0;
     const u32 s5 = call_virtual_checked(game, objects->f4, kNullMessage, 0x3Cu).v0;
     const GuestResult pair = call_virtual_checked(game, objects->f8, kNullMessage, 0x50u);

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/0892.hpp"
@@ -63,8 +65,8 @@ GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> 
     }
     u32 other = self->f58;  // a1
     if (other != 0u) {
-        const Ptr<u32> shared = 0x08D75F20u;  // s3
-        const Ptr<s8> guard = 0x08D75F18u;   // s1
+        const Ptr<u32> shared = table_08D75F20;  // s3
+        const Ptr<s8> guard = table_08D75F18;   // s1
         current = self->f5C;
         if (current != 0u) {
             virtual_call(game, current, 0u);
@@ -75,7 +77,7 @@ GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> 
         answer = static_cast<u32>(*guard);
         if (answer != 0u) {
         } else if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            *shared = 0x08CC28B0u;
+            *shared = methods_08CC28B0;
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
         self->f5C = shared;

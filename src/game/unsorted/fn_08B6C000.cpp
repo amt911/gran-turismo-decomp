@@ -1,4 +1,6 @@
 // Functions from 08B6C000 on, in address order.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
@@ -121,7 +123,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
     const s32 e3 = exponent - 3;
     s32 jv = static_cast<s32>((static_cast<std::int64_t>(e3) * 0x2AAAAAABll) >> 32) >> 2;
     jv -= e3 >> 31;
-    const s32 jk = static_cast<s32>(word(game, 0x08C96610u + 4u * static_cast<u32>(precision)));
+    const s32 jk = static_cast<s32>(word(game, data_08C96610 + 4u * static_cast<u32>(precision)));
     const s32 jx = count - 1;
     spill(0x264u, static_cast<u32>(precision));
     spill(0x250u, static_cast<u32>(jv));
@@ -202,10 +204,10 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
             Ptr<Object_08B6C518_address_load> qp = q_at(jz - 1);
             s32 i = 0;
             do {
-                const u64 scaled_down = mul(z, load(0x08CB6868u));
+                const u64 scaled_down = mul(z, load(&g_08CB6868));
                 const s32 digit_int = d2i(scaled_down);
                 const u64 fw = i2d(static_cast<u32>(digit_int));
-                const u64 product = mul(fw, load(0x08CB6870u));
+                const u64 product = mul(fw, load(&g_08CB6870));
                 const u64 remainder = add(z, product);
                 const s32 low_digit = d2i(remainder);
                 iq_put(i, low_digit);
@@ -216,9 +218,9 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
         }
 
         const u64 zs = scalbn(z, slot_s(0x230u));
-        const u64 tenth = mul(zs, load(0x08CB6878u));
+        const u64 tenth = mul(zs, load(&g_08CB6878));
         const u64 flo = floor_(tenth);
-        const u64 eight = mul(flo, load(0x08CB6880u));
+        const u64 eight = mul(flo, load(&g_08CB6880));
         z = add(zs, eight);
         const s32 n = d2i(z);
         spill(0x248u, static_cast<u32>(n));
@@ -241,7 +243,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
             spill(0x240u, static_cast<u32>(ih));
         } else {
             spill(0x240u, 0u);
-            if (compare(z, load(0x08CB6888u)) < 0) {
+            if (compare(z, load(&g_08CB6888)) < 0) {
                 ih = 0;
             } else {
                 ih = 2;
@@ -272,7 +274,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
                 else if (qv == 2) iq_put(jzv - 1, iq_get(jzv - 1) & 0x003FFFFF);
             }
             if (slot_s(0x240u) == 2) {
-                const u64 one = load(0x08CB6890u);
+                const u64 one = load(&g_08CB6890);
                 z = sub(one, z);
                 if (carry != 0) {
                     const u64 unit = scalbn(one, slot_s(0x230u));
@@ -371,12 +373,12 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
     if (!dropped_digits) {
         // z != 0 (0x08B6CB54): z * 2^-q0 and the split into one more digit when it reaches 2^24.
         const u64 zz = scalbn(z, -slot_s(0x230u));
-        if (compare(zz, load(0x08CB6898u)) >= 0) {
-            const u64 scaled_down = mul(zz, load(0x08CB6868u));
+        if (compare(zz, load(&g_08CB6898)) >= 0) {
+            const u64 scaled_down = mul(zz, load(&g_08CB6868));
             const s32 digit_int = d2i(scaled_down);
             const u64 fw = i2d(static_cast<u32>(digit_int));
             const s32 jz_low = slot_s(0x258u);  // 0x08B6D15C: t1, the index of the digit written below
-            const u64 product = mul(fw, load(0x08CB6870u));
+            const u64 product = mul(fw, load(&g_08CB6870));
             const u64 remainder = add(zz, product);
             spill(0x258u, static_cast<u32>(slot_s(0x258u) + 1));  // read after the add (0x08B6D194), stored in the d2i call's delay slot
             const s32 low_digit = d2i(remainder);
@@ -392,7 +394,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
     }
     {
         // q[i] = 2^e * iq[i], the scale dropping 24 bits per digit; then fq[] = PIo2 * q[].
-        u64 scale = scalbn(load(0x08CB6890u), slot_s(0x244u));
+        u64 scale = scalbn(load(&g_08CB6890), slot_s(0x244u));
         const s32 jz = slot_s(0x258u);
         if (!(jz < 0)) {
             Ptr<u32> ip = iq_at(jz);
@@ -405,7 +407,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
                 --ip;
                 const u64 scaled_digit = mul(scale, digit);
                 store(qp, scaled_digit);
-                scale = mul(scale, load(0x08CB6868u));
+                scale = mul(scale, load(&g_08CB6868));
                 --qp;
             } while (done != total);
             s32 position = 0;
@@ -414,7 +416,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
                 const s32 jz_i = slot_s(0x258u);
                 const s32 jk_i = slot_s(0x24Cu);
                 if (!(jk_i < 0)) {
-                    Ptr<Object_08B6C518_address_load> table = 0x08C965D0u;
+                    Ptr<Object_08B6C518_address_load> table = &g_08C965D0;
                     Ptr<Object_08B6C518_address_load> qq = q_at(jz_i - position);
                     s32 k = 0;
                     for (;;) {
@@ -546,47 +548,47 @@ GT_FUNCTION(0x08B6D564u, func_08B6D564, Float, (Game &game, float x, float tail)
     const bool above_mid = signed_of(a0) > 0x3E999999;
     const bool above_high = signed_of(a0) > 0x3F480000;
     if (!above_tiny && truncated_word(x) == 0u) {
-        return float_at(game, 0x08CB64C0u);
+        return g_08CB64C0;
     }
     const float f3 = hot::psp_mul(x, x);
-    float f0 = hot::psp_mul(f3, float_at(game, 0x08CB64C4u));
-    f0 = f0 + float_at(game, 0x08CB64C8u);
+    float f0 = hot::psp_mul(f3, g_08CB64C4);
+    f0 = f0 + g_08CB64C8;
     f0 = hot::psp_mul(f3, f0);
-    f0 = f0 - float_at(game, 0x08CB64CCu);
+    f0 = f0 - g_08CB64CC;
     f0 = hot::psp_mul(f3, f0);
-    f0 = f0 + float_at(game, 0x08CB64D0u);
+    f0 = f0 + g_08CB64D0;
     f0 = hot::psp_mul(f3, f0);
-    f0 = f0 - float_at(game, 0x08CB64D4u);
+    f0 = f0 - g_08CB64D4;
     f0 = hot::psp_mul(f3, f0);
-    f0 = f0 + float_at(game, 0x08CB64D8u);
+    f0 = f0 + g_08CB64D8;
     float f1 = hot::psp_mul(f3, f0);
     if (!above_mid) {
         f0 = hot::psp_mul(x, tail);
         f1 = hot::psp_mul(f3, f1);
         f1 = f1 - f0;
-        f0 = float_at(game, 0x08CB64DCu);
+        f0 = g_08CB64DC;
         f0 = hot::psp_mul(f3, f0);
         f0 = f0 - f1;
-        return float_at(game, 0x08CB64C0u) - f0;
+        return g_08CB64C0 - f0;
     }
     a0 += 0xFF000000u;
     float f4 = std::bit_cast<float>(a0);
     if (above_high) {
-        f4 = float_at(game, 0x08CB64E0u);
-        f0 = float_at(game, 0x08CB64DCu);
+        f4 = g_08CB64E0;
+        f0 = g_08CB64DC;
         f1 = hot::psp_mul(f3, f1);
         const float f2 = hot::psp_mul(x, tail);
         f0 = hot::psp_mul(f3, f0);
-        const float f5 = float_at(game, 0x08CB64E4u);
+        const float f5 = g_08CB64E4;
         f1 = f1 - f2;
         f0 = f0 - f4;
         f0 = f0 - f1;
         return f5 - f0;
     }
-    f0 = float_at(game, 0x08CB64C0u);
+    f0 = g_08CB64C0;
     f1 = hot::psp_mul(f3, f1);
     const float f5 = f0 - f4;
-    f0 = float_at(game, 0x08CB64DCu);
+    f0 = g_08CB64DC;
     const float f2 = hot::psp_mul(x, tail);
     f0 = hot::psp_mul(f3, f0);
     f1 = f1 - f2;
@@ -615,7 +617,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
     s32 index = bit < 3 ? (bit + 4) >> 3 : (bit - 3) >> 3;
     // The original keeps the index and these arguments in its frame.
     put(game, frame.at(0x140u), static_cast<u32>(index));
-    const s32 rows = s32_at(game, 0x08C9664Cu + table_index * 4u);
+    const s32 rows = s32_at(game, data_08C9664C + table_index * 4u);
     const s32 columns = rows + terms;
     local_148[0] = table_index;
     put(game, frame.at(0x144u), out);
@@ -651,18 +653,18 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
     // The digit words scaled by 2^exponent into the row array feed the coefficient series; the table index picks how the
     // output floats are built (`sign` reverses them). Every path that reaches it ends the function; v0 = wheel & 7.
     const auto publish = [&](s32 exponent, s32 sign) -> u32 {
-        float factor = func_08B6ECC4(game, static_cast<u32>(exponent), float_at(game, 0x08CB64FCu));
+        float factor = func_08B6ECC4(game, static_cast<u32>(exponent), g_08CB64FC);
         for (s32 k = 0; k <= elements; ++k) {
             const u32 slot = frame.at(0xF0u) + static_cast<u32>(elements - k) * 4u;
             const float digit = static_cast<float>(s32_at(game, frame.at(0u) + static_cast<u32>(elements - k) * 4u));
             put_float(game, slot, psp_mul(factor, digit));
-            factor = psp_mul(factor, float_at(game, 0x08CB64E8u));
+            factor = psp_mul(factor, g_08CB64E8);
         }
         for (s32 row = 0; row <= elements; ++row) {
             float sum = 0.0f;
             for (s32 k = 0; k <= rows && k <= row; ++k) {
                 const u32 at = frame.at(0xF0u) + static_cast<u32>(elements - row + k) * 4u;
-                sum = sum + psp_mul(float_at(game, 0x08C96620u + static_cast<u32>(k) * 4u), float_at(game, at));
+                sum = sum + psp_mul(float_at(game, data_08C96620 + static_cast<u32>(k) * 4u), float_at(game, at));
             }
             put_float(game, frame.at(0xA0u) + static_cast<u32>(row) * 4u, sum);
         }
@@ -728,16 +730,16 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
         float carry = float_at(game, frame.at(0xF0u) + static_cast<u32>(elements) * 4u);
         if (elements > 0) {
             for (s32 k = 0; k < elements; ++k) {
-                const float quotient = static_cast<float>(gt::trunc_word(psp_mul(carry, float_at(game, 0x08CB64E8u))));
+                const float quotient = static_cast<float>(gt::trunc_word(psp_mul(carry, g_08CB64E8)));
                 const float below = float_at(game, frame.at(0xF0u) + static_cast<u32>(elements - 1 - k) * 4u);
-                put(game, frame.at(0u) + static_cast<u32>(k) * 4u, static_cast<u32>(gt::trunc_word(carry + psp_mul(quotient, float_at(game, 0x08CB64ECu)))));
+                put(game, frame.at(0u) + static_cast<u32>(k) * 4u, static_cast<u32>(gt::trunc_word(carry + psp_mul(quotient, g_08CB64EC))));
                 carry = quotient + below;
             }
         }
         // The value times 2^scale_bits, its whole part as the wheel position and the rest as the fraction.
         float value = func_08B6ECC4(game, static_cast<u32>(scale_bits), carry);
-        const float eighths = func_08B663B4(game, psp_mul(value, float_at(game, 0x08CB64F0u)));
-        value = value + psp_mul(eighths, float_at(game, 0x08CB64F4u));
+        const float eighths = func_08B663B4(game, psp_mul(value, g_08CB64F0));
+        value = value + psp_mul(eighths, g_08CB64F4);
         wheel = gt::trunc_word(value);
         float fraction = value - static_cast<float>(wheel);
 
@@ -756,7 +758,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
         } else if (scale_bits == 0) {
             flag = s32_at(game, frame.at(0u) + static_cast<u32>(elements - 1) * 4u) >> 8;
         } else {
-            flag = float_at(game, 0x08CB64F8u) <= fraction ? 2 : 0;
+            flag = g_08CB64F8 <= fraction ? 2 : 0;
         }
         s32 carry_flag = 0;
         if (flag > 0) {
@@ -784,17 +786,17 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
         }
         if (flag == 2) {
             // The fraction's complement, less 2^scale_bits when the digits carried.
-            fraction = float_at(game, 0x08CB64FCu) - fraction;
+            fraction = g_08CB64FC - fraction;
             if (carry_flag != 0)
-                fraction = fraction - func_08B6ECC4(game, static_cast<u32>(scale_bits), float_at(game, 0x08CB64FCu));
+                fraction = fraction - func_08B6ECC4(game, static_cast<u32>(scale_bits), g_08CB64FC);
         }
         if (fraction != 0.0f) {
             // The fraction as a fixed-point value; 256 or more needs one more digit on top.
             const float scaled = func_08B6ECC4(game, static_cast<u32>(-scale_bits), fraction);
             s32 exponent = scale_bits;
-            if (float_at(game, 0x08CB6500u) <= scaled) {
-                const float quotient = static_cast<float>(gt::trunc_word(psp_mul(scaled, float_at(game, 0x08CB64E8u))));
-                put(game, frame.at(0u) + static_cast<u32>(elements) * 4u, static_cast<u32>(gt::trunc_word(scaled + psp_mul(quotient, float_at(game, 0x08CB64ECu)))));
+            if (g_08CB6500 <= scaled) {
+                const float quotient = static_cast<float>(gt::trunc_word(psp_mul(scaled, g_08CB64E8)));
+                put(game, frame.at(0u) + static_cast<u32>(elements) * 4u, static_cast<u32>(gt::trunc_word(scaled + psp_mul(quotient, g_08CB64EC))));
                 elements += 1;
                 put(game, frame.at(0u) + static_cast<u32>(elements) * 4u, static_cast<u32>(gt::trunc_word(quotient)));
                 exponent = offset;
@@ -861,19 +863,19 @@ GT_FUNCTION(0x08B6DEF8u, func_08B6DEF8, Float, (Game &game, u32 a0, float x, flo
         return x;
     }
     const float z = hot::psp_mul(x, x);
-    float p = hot::psp_mul(z, float_at(game, 0x08CB6504u));
+    float p = hot::psp_mul(z, g_08CB6504);
     const float q = hot::psp_mul(x, z);
-    p = p - float_at(game, 0x08CB6508u);
+    p = p - g_08CB6508;
     p = hot::psp_mul(z, p);
-    p = p + float_at(game, 0x08CB650Cu);
+    p = p + g_08CB650C;
     p = hot::psp_mul(z, p);
-    p = p - float_at(game, 0x08CB6510u);
+    p = p - g_08CB6510;
     p = hot::psp_mul(z, p);
-    p = p + float_at(game, 0x08CB6514u);
+    p = p + g_08CB6514;
     if (full) {
         const float f2 = hot::psp_mul(q, p);
-        float f0 = float_at(game, 0x08CB651Cu);
-        const float f1 = float_at(game, 0x08CB6518u);
+        float f0 = g_08CB651C;
+        const float f1 = g_08CB6518;
         f0 = hot::psp_mul(y, f0);
         const float f1b = hot::psp_mul(q, f1);
         f0 = f0 - f2;
@@ -883,7 +885,7 @@ GT_FUNCTION(0x08B6DEF8u, func_08B6DEF8, Float, (Game &game, u32 a0, float x, flo
         x = x - f0;
     } else {
         float f0 = hot::psp_mul(z, p);
-        f0 = f0 - float_at(game, 0x08CB6518u);
+        f0 = f0 - g_08CB6518;
         f0 = hot::psp_mul(q, f0);
         x = x + f0;
     }
@@ -933,8 +935,8 @@ GT_FUNCTION(0x08B6EF68u, func_08B6EF68, Float, (Game &game, u32 low, u32 high)) 
     const u32 biased_high = high + 0x1FFFFFu + (biased_low < low ? 1u : 0u);
     const bool large = 0x3FFFFFu < biased_high || (biased_high == 0x3FFFFFu && !(biased_low < 0xFFFFFFFFu));
     if (large && (low & 0x7FFu) != 0u) low = (low & ~0x7FFu) | 0x800u;
-    const u32 two32_low = word(game, 0x08CB6908u);
-    const u32 two32_high = word(game, 0x08CB690Cu);
+    const u32 two32_low = g_08CB6908;
+    const u32 two32_high = g_08CB690C;
     const u64 both = func_08B71CE0(game, high);
     const u32 h_low = static_cast<u32>(both);
     const u64 both_2 = func_08B71394(game, h_low, static_cast<u32>(both >> 32), two32_low, two32_high);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BC207C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
@@ -31,8 +33,8 @@ static u32 cast_handle_144(Game &game, u32 handle, u32 guard, u32 wanted) {
         type = call_virtual(game, object, 8u, {object}).v0;
     } else {
         // The type record of an empty handle, built on first use.
-        const u32 none_guard = 0x08D75290u;
-        type = 0x08D75878u;
+        const u32 none_guard = &g_08D75290;
+        type = &g_08D75878;
         if (s8_at(game, none_guard) == 0 && static_cast<u32>(func_08B6441C(game, none_guard)) != 0u) {
             put(game, type + 4u, 0u);
             put(game, type + 8u, 0u);
@@ -73,52 +75,52 @@ GT_FUNCTION(0x08BC207Cu, func_08BC207C, Void, (Game &game, Ptr<Object_08BC207C> 
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763D0, else 0.
 GT_FUNCTION(0x08BCA5F8u, func_08BCA5F8, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D76358u, 0x08D763D0u);
+    return cast_handle_144(game, handle, &g_08D76358, &g_08D763D0);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763DC, else 0.
 GT_FUNCTION(0x08BCA758u, func_08BCA758, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D76350u, 0x08D763DCu);
+    return cast_handle_144(game, handle, &g_08D76350, &g_08D763DC);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763E8, else 0.
 GT_FUNCTION(0x08BCA8B8u, func_08BCA8B8, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D76348u, 0x08D763E8u);
+    return cast_handle_144(game, handle, &g_08D76348, &g_08D763E8);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763F4, else 0.
 GT_FUNCTION(0x08BCAA18u, func_08BCAA18, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D76340u, 0x08D763F4u);
+    return cast_handle_144(game, handle, &g_08D76340, &g_08D763F4);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D76400, else 0.
 GT_FUNCTION(0x08BCAB78u, func_08BCAB78, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D76338u, 0x08D76400u);
+    return cast_handle_144(game, handle, &g_08D76338, &g_08D76400);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D7640C, else 0.
 GT_FUNCTION(0x08BCACD8u, func_08BCACD8, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D762D0u, 0x08D7640Cu);
+    return cast_handle_144(game, handle, &g_08D762D0, &g_08D7640C);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D76418, else 0.
 GT_FUNCTION(0x08BCAE38u, func_08BCAE38, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D762C8u, 0x08D76418u);
+    return cast_handle_144(game, handle, &g_08D762C8, &g_08D76418);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D76424, else 0.
 GT_FUNCTION(0x08BCAF98u, func_08BCAF98, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D762B8u, 0x08D76424u);
+    return cast_handle_144(game, handle, &g_08D762B8, &g_08D76424);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D76430, else 0.
 GT_FUNCTION(0x08BCB0F8u, func_08BCB0F8, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D762B0u, 0x08D76430u);
+    return cast_handle_144(game, handle, &g_08D762B0, &g_08D76430);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D7643C, else 0.
 GT_FUNCTION(0x08BCB258u, func_08BCB258, Word, (Game &game, u32 handle)) {
-    return cast_handle_144(game, handle, 0x08D762C0u, 0x08D7643Cu);
+    return cast_handle_144(game, handle, &g_08D762C0, &g_08D7643C);
 }
 
 } // namespace gt::game

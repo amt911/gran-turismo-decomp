@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A8C174 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A1.hpp"
@@ -38,7 +40,7 @@ GT_FUNCTION(0x08A8C5D0u, func_08A8C5D0, Void, (Game &game, Ptr<Object_08A8C5D0> 
 GT_FUNCTION(0x08A8C6E4u, func_08A8C6E4, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    func_08A76AB4(game, &holder, 0x08CF6ED8u);
+    func_08A76AB4(game, &holder, &g_08CF6ED8);
     if (self != address_of(holder)) {
         gt_core_holder_reset(game, self, holder);
     }
@@ -81,12 +83,12 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<u32> result, Ptr<
         }
     }
     GT_LOCAL(Object_08A5BAD8, slot, 0x10u);
-    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&slot), 0x08CF6ED8u);
+    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&slot), &g_08CF6ED8);
     if (tag == 5u || tag == 1u) {
         const u32 first = self->f78;
         const Ptr<Object_08AAE288> node = func_08A5BC20(game, 0x48u, 4u);
         func_08AAEBF0(game, node, container_ref, key, tag, address_of(self->f74), first);
-        node->f0 = 0x08CD5618u;
+        node->f0 = methods_08CD5618;
         node->f24.f10 = node + 0x28u;
         node->f24.f14 = 0u;
         node->f24.f4 = 0u;

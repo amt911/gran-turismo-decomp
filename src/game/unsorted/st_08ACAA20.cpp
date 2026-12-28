@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08ACAA20 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
@@ -52,13 +55,13 @@ GT_FUNCTION(0x08ACAA20u, func_08ACAA20, Word, (Game &game, Ptr<Object_08ACA300>,
             count_out->f0 = stored;
             break;
         }
-        if (gt_libc_strcmp(game, name, 0x08CB49C0u) == 0u) continue;
-        if (gt_libc_strcmp(game, name, 0x08CB49C4u) == 0u) continue;
+        if (gt_libc_strcmp(game, name, table_08CB49C0) == 0u) continue;
+        if (gt_libc_strcmp(game, name, text_08CB49C4) == 0u) continue;
         if ((word(game, entry) & 0xF000u) != 0x2000u) continue;
         const u32 length = gt_libc_strlen(game, name);
         if (length < 8u) continue;
-        if (func_08B7C598(game, name, 0x08CB49C8u, 3u) != 0u) continue;
-        if (func_08B7C598(game, name + length - 5u, 0x08CB49CCu, 5u) != 0u) continue;
+        if (func_08B7C598(game, name, text_08CB49C8, 3u) != 0u) continue;
+        if (func_08B7C598(game, name + length - 5u, text_08CB49CC, 5u) != 0u) continue;
         if (records != 0u && stored < limit) {
             const Ptr<Object_08ACAA20_record> record = address_of(records->f0[stored]);
             func_08B7C830(game, address_of(record->f0), name, 0x40u);
@@ -103,7 +106,7 @@ GT_FUNCTION(0x08ACB548u, func_08ACB548, Void, (Game &game, Ptr<Object_08ACB484> 
 GT_FUNCTION(0x08ACC070u, func_08ACC070, Word, (Game &game, Ptr<Object_08ACB910> object)) {
     GT_FRAME(0x60u);
     if (func_08B319A4(game) == 0u) {
-        const u32 opened = func_08B327AC(game, 0x08D69170u, 1u);
+        const u32 opened = func_08B327AC(game, &g_08D69170, 1u);
         if (opened == 0u) return 0u;
     }
     GT_LOCAL(Object_08ACB788_1, block, 0u);
@@ -176,10 +179,10 @@ GT_FUNCTION(0x08AD083Cu, func_08AD083C, Void, (Game &game)) {
     Ptr<u8> found = 0u;
     {
         GT_FRAME(0x10u);
-        func_08B32228(game, 0x08D69170u);
+        func_08B32228(game, &g_08D69170);
         found = func_08ABDC6C(game);
     }
-    func_08B319B8(game, 0x08D69170u, found);
+    func_08B319B8(game, pointer_cast<Object_08B319B8>(&g_08D69170), found);
 }
 
 // Runs 0x08B2F0D4 with the caller's arguments, then the virtual function at +0x24 of the singleton at 0x08CFFAAC.
@@ -188,7 +191,7 @@ GT_FUNCTION(0x08AD0878u, func_08AD0878, Void, (Game &game)) {
         GT_FRAME(0x10u);
         func_08B2F0D4(game);
     }
-    const Ptr<Object_08AD0878_object> object = word(game, 0x08CFFAACu);
+    const Ptr<Object_08AD0878_object> object = g_08CFFAAC;
       // the high half of the singleton's address
     call_address(game, object->f0->f24, {object});
 }

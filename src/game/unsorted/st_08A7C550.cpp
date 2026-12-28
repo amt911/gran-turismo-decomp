@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A7C550 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/shared.hpp"
@@ -60,7 +64,7 @@ GT_FUNCTION(0x08A7FCD0u, func_08A7FCD0, Word, (Game &game, u32 self)) {
     GT_LOCAL(u32, element_slot, 0u);
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<Object_08A7D4E4> element = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, element, 0x08CF6FDCu);
+    func_08A7E914(game, element, &g_08CF6FDC);
     element_slot = element;
     func_08A76AB4(game, &temporary, address_of(element_slot));
     if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
@@ -72,7 +76,7 @@ GT_FUNCTION(0x08A80550u, func_08A80550, Void, (Game &game, Ptr<Object_08A80468> 
     {
         GT_FRAME(0x10u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = 0x08CCFA70u;
+        self->f0 = methods_08CCFA70;
         func_08A76ABC(game, self + 0x14u, first);
     }
     func_08A802CC(game, self + 0x18u, second);
@@ -83,7 +87,7 @@ GT_FUNCTION(0x08A80608u, func_08A80608, Void, (Game &game, Ptr<Object_08A80468> 
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CCFA70u;
+    self->f0 = methods_08CCFA70;
     func_08A76ABC(game, self + 0x14u, first);
     put(game, slot, second);
     func_08A802BC(game, self + 0x18u, slot);
@@ -94,7 +98,7 @@ GT_FUNCTION(0x08A80608u, func_08A80608, Void, (Game &game, Ptr<Object_08A80468> 
 GT_FUNCTION(0x08A8123Cu, func_08A8123C, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CB8798u;
+        self->f0 = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
         func_08C28648(game, address_of(self->f14), self->f14.f4.f4);
@@ -151,7 +155,7 @@ GT_FUNCTION(0x08A845C8u, func_08A845C8, Void, (Game &game, Ptr<Object_08A84508> 
     {
         GT_FRAME(0x10u);
         func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), base_argument);
-        self->f0 = 0x08CD2648u;
+        self->f0 = methods_08CD2648;
         func_08A76ABC(game, self + 0x18u, first);
     }
     func_08A76ABC(game, self + 0x1Cu, second);

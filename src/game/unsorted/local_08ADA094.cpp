@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -51,25 +54,25 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
         if (found != 0u) {
             func_08AEB808(game);
             unlink_node_r25(game, found);
-            link_node_r25(game, found, 0x08D40610u);
+            link_node_r25(game, found, &g_08D40610);
             func_08AEB82C(game);
         }
         return 0xFFFFFFFFu;
     };
 
     if (handle >= 0 && signed_of(func_08ADA718(game, owner)) < size) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90B68u, 0xB0u, 0x08C90C18u);
+        if ((g_08CDFB3C->f0 & 1u) != 0u)
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C90B68, 0xB0u, text_08C90C18);
         return unwind();
     }
     func_08AEB808(game);
-    const Ptr<Object_08ADA094_candidate> candidate = word(game, 0x08D40614u);
+    const Ptr<Object_08ADA094_candidate> candidate = g_08D40614;
     if (signed_of(candidate->f8) >= 0) found = candidate;
     if (found != 0u) unlink_node_r25(game, found);
     func_08AEB82C(game);
     if (found == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 2u) != 0u)
-            func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C90B68u, 0xC2u, 0x08C90BFCu, spare, bytes);
+        if ((g_08CDFB3C->f0 & 2u) != 0u)
+            func_08AD83B8(game, g_08CDFB44, text_08C90B68, 0xC2u, text_08C90BFC, spare, bytes);
         return unwind();
     }
     if (handle >= 0) {
@@ -77,13 +80,13 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
         const s32 state = signed_of(func_08ADAB0C(game, owner));
         taken = true;
         if (state > 0) {
-            if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
-                func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90B68u, 0xD7u, 0x08C90BA0u);
+            if ((g_08CDFB3C->f0 & 1u) != 0u)
+                func_08AD83B8(game, g_08CDFB40->f0, text_08C90B68, 0xD7u, text_08C90BA0);
             return unwind();
         }
         if (signed_of(func_08ADA718(game, owner)) < size) {
-            if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
-                func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90B68u, 0xDFu, 0x08C90BC0u, bytes);
+            if ((g_08CDFB3C->f0 & 1u) != 0u)
+                func_08AD83B8(game, g_08CDFB40->f0, text_08C90B68, 0xDFu, text_08C90BC0, bytes);
             return unwind();
         }
         const Ptr<Object_08ADA094_source> source = func_08AD9E74(game, owner, 0u);
@@ -101,8 +104,8 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
         filled = func_08AD84B4(game, bytes, 0u);
         spare = filled;
         if (filled == 0u) {
-            if ((word(game, 0x08CDFB3Cu) & 2u) != 0u)
-                func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C90B68u, 0xF9u, 0x08C90BE0u, bytes);
+            if ((g_08CDFB3C->f0 & 2u) != 0u)
+                func_08AD83B8(game, g_08CDFB44, text_08C90B68, 0xF9u, text_08C90BE0, bytes);
             return unwind();
         }
     }
@@ -131,7 +134,7 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
     found->f50 = 0xFFFFFFFFu;
     func_08AEB808(game);
     unlink_node_r25(game, found);
-    link_node_r25(game, found, 0x08D40600u);
+    link_node_r25(game, found, &g_08D40600);
     func_08AEB82C(game);
     return found->f8;
 }

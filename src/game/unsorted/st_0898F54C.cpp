@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 0898F54C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CC8.hpp"
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/0899.hpp"
@@ -32,7 +39,7 @@ static void apply_string_344(Runtime &rt, AllegrexContext &ctx, const GuestFrame
     call(rt, ctx, method, {object, text});
     const u32 characters = word(rt, text);
     const u32 header = characters - 0xCu;
-    constexpr u32 empty_header = 0x08D74FD0u;
+    constexpr u32 empty_header = &g_08D74FD0;
     give(ctx, empty_header);
     if (header != empty_header) {
         const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
@@ -124,12 +131,12 @@ GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x178.
 GT_FUNCTION(0x0898F644u, func_0898F644, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, a1, mode, source, 0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x178u);
+    return float_property_344(game, out, a1, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x178u);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x1A0.
 GT_FUNCTION(0x0898F95Cu, func_0898F95C, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, a1, mode, source, 0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x1A0u);
+    return float_property_344(game, out, a1, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x1A0u);
 }
 
 // Calls virtual +0x1A0 on each node of the object's list (+0x84, next at +0x54), then virtual +0x1A4 on the object picks
@@ -153,8 +160,8 @@ GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<Object_08993DEC> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->f144;
-        object->f0 = 0x08CC89D0u;
-        object->f38 = 0x08CC8C28u;
+        object->f0 = methods_08CC89D0;
+        object->f38 = methods_08CC8C28;
         if (member != 0u) gt_core_object_release_weak(game, member);
         func_08A0DD40(game, pointer_cast<Object_089A2528>(object));
     }
@@ -165,10 +172,10 @@ GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<Object_08993DEC> 
 // object from 0x08A0CF80 and registers the handler 0x08993CAC.
 GT_FUNCTION(0x08993FCCu, func_08993FCC, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    apply_string_344(game.rt, game.ctx, frame, object, 0x08CA4160u);
+    apply_string_344(game.rt, game.ctx, frame, object, text_08CA4160);
     const u32 created = func_08A0CF80(game);
     replace_weak_member_344(game.rt, game.ctx, object, created);
-    return func_08B878E8(game, object, 0x08CA416Cu, 0x08993CACu, 0x08993CACu);
+    return func_08B878E8(game, object, text_08CA416C, 0x08993CACu, 0x08993CACu);
 }
 
 // Destructor: restores the class vtables, destroys the smart pointers at +0x11C and +0x118 and tail-calls the base
@@ -176,8 +183,8 @@ GT_FUNCTION(0x08993FCCu, func_08993FCC, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<Object_08994660> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CC8EC0u;
-        object->f38 = 0x08CC9118u;
+        object->f0 = methods_08CC8EC0;
+        object->f38 = methods_08CC9118;
         gt_core_holder_destroy(game, object + 0x11Cu);
         gt_core_holder_destroy(game, address_of(object->f118));
     }
@@ -188,25 +195,25 @@ GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<Object_08994660> 
 // object from 0x08A003B4 and registers three handlers.
 GT_FUNCTION(0x08994E6Cu, func_08994E6C, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    apply_string_344(game.rt, game.ctx, frame, object, 0x08CA41DCu);
+    apply_string_344(game.rt, game.ctx, frame, object, text_08CA41DC);
     const u32 created = func_08A003B4(game);
     replace_weak_member_344(game.rt, game.ctx, object, created);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08994B2Cu);
-    func_08B878E8(game, object, 0x08CA41E8u, 0x08994C80u, 0x08994C80u);
-    return func_08B878E8(game, object, 0x08CA41F8u, 0x08994994u, 0x08994994u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08994B2Cu);
+    func_08B878E8(game, object, text_08CA41E8, 0x08994C80u, 0x08994C80u);
+    return func_08B878E8(game, object, text_08CA41F8, 0x08994994u, 0x08994994u);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x128.
 GT_FUNCTION(0x089954A0u, func_089954A0, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, a1, mode, source, 0x08995460u, 0x08CA4294u, 0x08CA4208u, 0x128u);
+    return float_property_344(game, out, a1, mode, source, 0x08995460u, text_08CA4294, text_08CA4208, 0x128u);
 }
 
 // Returns the float at +0x178 of the object, read while holding the lock at 0x08CF4598.
 GT_FUNCTION(0x08996308u, func_08996308, Float, (Game &game, Ptr<Object_089699D8> object)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF4598u);
+    gt_libc_page_heap_heap_lock(game, &g_08CF4598);
     const float value = object->f178;
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4598u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF4598);
     return value;
 }
 

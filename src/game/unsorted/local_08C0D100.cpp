@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C0.hpp"
@@ -39,7 +41,7 @@ void element_copy_value(Runtime &rt, u32 dest, u32 source) {
 GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089F7908> position, Ptr<Object_08BE5988> value)) {
     constexpr u32 kElementLimit = 0x3FFFFFFu;
     constexpr u32 kElementSize = 0x40u;
-    constexpr u32 kElementVtable = 0x08CCFC90u;
+    constexpr u32 kElementVtable = methods_08CCFC90;
     GT_FRAME(0x80u);
     GT_LOCAL(Object_089F7BD4_1, local_24, 0x24u);
     GT_LOCAL(Object_089F9B34, local_34, 0x34u);
@@ -50,7 +52,7 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
         s32 size = static_cast<s32>(end - begin) >> 6;
         if (static_cast<u32>(size) == kElementLimit) {
             // std::__throw_length_error("vector::_M_insert_aux"): does not return.
-            func_08B5ADDC(game, 0x08CA85BCu);
+            func_08B5ADDC(game, text_08CA85BC);
             return;
         }
         u32 bytes;

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
@@ -21,11 +23,11 @@ GT_FUNCTION(0x08808D54u, func_08808D54, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, slot, 0x08C980C0u, frame.at(1u));
+    func_08B85EB8(game, slot, text_08C980C0, frame.at(1u));
     call_address(game, method, {object, slot});
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 uses = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(uses) <= 0) func_08B8542C(game, header);
     }
@@ -34,8 +36,8 @@ GT_FUNCTION(0x08808D54u, func_08808D54, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, result);
-    func_08B878E8(game, object, 0x08C980CCu, 0x08808BC8u, 0x08808BC8u);
-    return func_08B878E8(game, object, 0x08C980D0u, 0x08808C48u, 0x08808C48u);
+    func_08B878E8(game, object, text_08C980CC, 0x08808BC8u, 0x08808BC8u);
+    return func_08B878E8(game, object, text_08C980D0, 0x08808C48u, 0x08808C48u);
 }
 
 // Copies the 4-float vector at source to self, then applies the transform chosen by mode to self with the vector at `vector`:

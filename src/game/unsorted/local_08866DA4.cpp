@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0885.hpp"
@@ -293,8 +295,8 @@ GT_FUNCTION(0x08AAD7A0u, func_08AAD7A0, Word, (Game &game, Ptr<Object_08AAD7A0> 
         const Ptr<Object_08AAD7A0> entry = table + 16u * i;
         entry->f0 = 0u;
         entry->f4 = 0u;
-        func_08A6A23C(game, address_of(entry->f8), 0x08CF6FDCu);
-        func_08A5D414(game, &local_0, 0x08CF6ED8u);
+        func_08A6A23C(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
+        func_08A5D414(game, &local_0, &g_08CF6ED8);
         if (entry + 12u != address_of(local_0)) gt_core_holder_reset(game, entry + 12u, local_0);
         left = gt_core_holder_destroy(game, &local_0);
     }
@@ -344,7 +346,7 @@ GT_FUNCTION(0x08AD35C8u, func_08AD35C8, Word, (Game &game, Ptr<Object_08AD35C8> 
 
 // Frees a voice: deferred (+0x55) while the sound system is busy, else releases its handles and moves it to the free list.
 GT_FUNCTION(0x08AE34A8u, func_08AE34A8, DoubleWord, (Game &game, Ptr<Object_08AE34A8> voice)) {
-    constexpr Ptr<Object_08AE34A8_system> system = 0x08D40930u;
+    constexpr Ptr<Object_08AE34A8_system> system = &g_08D40930;
     const u32 busy = word(game, system + 68u);
     if (busy != 0u) {
         voice->f55 = 1u;

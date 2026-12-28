@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08850854 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9D.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -21,7 +22,7 @@ namespace {
 static u32 converted_value_017(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 source) {
     call(rt, ctx, 0x088547C4u, {slot, source});
     const u32 holder = word(rt, slot);
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D3BCu});
+    if (holder == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D3BC});
     const u32 converted = call(rt, ctx, 0x08854678u, {holder});
     call(rt, ctx, guest::holder_destroy, {slot});
     return converted;

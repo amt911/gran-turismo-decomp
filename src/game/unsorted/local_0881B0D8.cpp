@@ -1,4 +1,18 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
@@ -190,7 +204,7 @@ GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> 
 // zero words at 0x10-0x18 and 0x1C-0x24, two entries of (0x48, 0x50 = 0, 0x58 = s1 + 0x60), three halfwords at 0x330-0x334 and self[4] = s1. v0 = s1 + 0x330, v1 = 2, f0 = 1.0f.
 GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CBF748u;
+    self->f0 = methods_08CBF748;
     const Ptr<Object_08B93A2C> s1 = static_cast<u32>(func_08B62344(game, 0x338u));
     func_08B93A70(game, s1);
     const Ptr<Object_0890AFC0> s3 = address_of(s1->f60);
@@ -211,7 +225,7 @@ GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> 
     s1->f80 = 0u;
     s1->f84 = 0u;  // the delay slot of the jal
     func_0887DE44(game, address_of(s1->f88), self);
-    s1->fF8.f0 = 0x08CC6838u;
+    s1->fF8.f0 = methods_08CC6838;
     s1->fEC = 0u;
     s1->fF0 = 0u;
     s1->fF4 = 0u;
@@ -223,7 +237,7 @@ GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> 
     const u32 one = 0x3F800000u;
     put(game, s1 + 0x150u, 0u);
     const Ptr<Object_0886CE44_v1> v1 = address_of(s1->f15C);
-    s1->fF8.f0 = 0x08CC6850u;
+    s1->fF8.f0 = methods_08CC6850;
     put(game, s1 + 0x138u, 0u);
     s1->fF8.f44 = 0u;
     put(game, s1 + 0x144u, 0u);
@@ -270,7 +284,7 @@ GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> 
     s1->f32C = 0u;  // the delay slot of the jal
     gt_libc_memset(game, s1 + 0x20Cu, 0u, 0x100u);
     gt_libc_memset(game, s0, 0u, 0x20u);
-    const Ptr<Object_0886CE44_text> text = 0x08C9F754u;
+    const Ptr<Object_0886CE44_text> text = pointer_cast<Object_0886CE44_text>(table_08C9F754);
     const u32 w0 = (static_cast<u32>(text->f0) | static_cast<u32>(text->f1) << 8 |
            static_cast<u32>(text->f2) << 16 | static_cast<u32>(text->f3) << 24);
     const u32 w1 = word_unaligned(game, text + 4u);
@@ -349,11 +363,11 @@ GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1
     const Ptr<Object_088D5AA8_result> block = static_cast<u32>(func_08B62344(game, 0x118u));
     func_088EF524(game, address_of(block->f82));
     self->f0 = block;
-    const Ptr<u8> guard = 0x08D75FD8u;
-    const Ptr<Object_08BB8500> shared = 0x08D75FE0u;
+    const Ptr<u8> guard = pointer_cast<u8>(&g_08D75FD8);
+    const Ptr<Object_08BB8500> shared = pointer_cast<Object_08BB8500>(&g_08D75FE0);
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard)))) == 0) {
         if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
-            shared->f0 = 0x08CC36F8u;
+            shared->f0 = methods_08CC36F8;
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
     }
@@ -433,7 +447,7 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> 
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(s1));
     const u32 one = 0x3F800000u;
     const Ptr<Object_08BEDD64> v1_18 = address_of(s1->f18);
-    s1->f0 = 0x08CBB740u;
+    s1->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
     s1->f18.f0 = pointer_cast<Object_08BEDD64_next>(v1_18);
     s1->f14 = owner;
     v1_18->f4 = v1_18;  // the delay slot of the jal
@@ -448,7 +462,7 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> 
     put8(game, s1 + 0x88u, 0u);
     put(game, s1 + 0x8Cu, 0u);
     put(game, s1 + 0x90u, 0u);
-    u32 a3 = 0x08C8BEACu;
+    u32 a3 = &g_08C8BEAC;
     copy_blocks(game, s1 + 0x94u, a3, 0x50u);
     a3 += 0x50u;
     const Ptr<Object_0897B108_a2> a2 = s1 + 0x94u + 0x50u;
@@ -456,22 +470,22 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> 
     const u32 tail_0 = Ptr<Object_0897B108_a3>(a3)->f0;
     a2->f4 = tail_4;
     a2->f0 = tail_0;
-    a3 = 0x08C8BE54u;
+    a3 = &g_08C8BE54;
     copy_blocks(game, s1 + 0xECu, a3, 0x50u);
     a3 += 0x50u;
     const Ptr<Object_0897B108_t2> t2 = address_of(s1->f13C);
-    const u32 t1 = word(game, 0x08C8BE48u + 4u);
+    const u32 t1 = g_08C8BE4C;
     const u32 a0_50 = Ptr<Object_0897B108_a3_v2>(a3)->f4;
     const u32 a1_50 = Ptr<Object_0897B108_a3_v2>(a3)->f0;
-    const u32 a2_48 = word(game, 0x08C8BE48u);
-    const u32 v1_50 = u16_at(game, 0x08C8BE50u);
+    const u32 a2_48 = g_08C8BE48;
+    const u32 v1_50 = g_08C8BE50;
     t2->f4 = a0_50;
     t2->f0 = a1_50;
     put16(game, s1 + 0x14Au, v1_50);
-    put16(game, s1 + 0x154u, u16_at(game, 0x08C8BE44u));
+    put16(game, s1 + 0x154u, g_08C8BE44);
     put(game, s1 + 0x14Cu, a2_48);
     put(game, s1 + 0x168u, 10u);
-    put(game, s1 + 0x158u, word(game, 0x08C8BE40u));
+    put(game, s1 + 0x158u, g_08C8BE40);
     s1->f174 = 0x14u;
     put(game, s1 + 0x16Cu, 0x12Cu);
     put(game, s1 + 0x150u, t1);
@@ -544,7 +558,7 @@ GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> 
     func_08B24A8C(game, s1, 1u);
     if (s2->f40.f24 == 0u) {
         Ptr<Object_08B21C74> v0 = s2->f40.f20;
-        const u32 v1 = v0 ^ 0x08D68B7Cu;
+        const u32 v1 = v0 ^ &g_08D68B7C;
         if (v1 == 0u) v0 = s3;  // movz v0, s3, v1
         s2->f40.f28 = 1u;
         s2->f40.f1C = v0;
@@ -631,17 +645,17 @@ GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> 
     v1_b20->fC = 1u;
     v1_b20->f4 = s2;
     v1_b20->f8 = 0u;
-    s2->fB20.f0 = 0x08CC2318u;  // the delay slot of the jal
+    s2->fB20.f0 = methods_08CC2318;  // the delay slot of the jal
     func_08BACB08(game, s1_b30, s2);
     s1_b30->fC = 2u;
-    s2->fB30.f0 = 0x08CC22F8u;  // the delay slot of the jal
+    s2->fB30.f0 = methods_08CC22F8;  // the delay slot of the jal
     func_08BACB08(game, address_of(s2->fB40), s2);
     const Ptr<Object_08BACF7C_a2> a2 = s2 + 0xB4Cu;
     const Ptr<Object_08BACF7C_a1> a1 = address_of(s2->fB58);
     const Ptr<Object_08BACF7C_a3> a3 = address_of(s2->fB68);
     const Ptr<Object_08BACF7C_t0> t0 = address_of(s2->fB74);
-    s2->fB40.f0 = 0x08CC2338u;
-    s2->fB40.fC = 0x08CC2358u;
+    s2->fB40.f0 = methods_08CC2338;
+    s2->fB40.fC = methods_08CC2358;
     a2->f8 = 0u;
     a2->f4 = s2;
     a1->f8 = 0u;
@@ -651,9 +665,9 @@ GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> 
     a3->f4 = s2;
     t0->f8 = 0u;
     t0->f4 = s2;
-    s2->fB58.f0 = 0x08CC2318u;
-    s2->fB68.f0 = 0x08CC2378u;
-    s2->fB74.f0 = 0x08CC2398u;
+    s2->fB58.f0 = methods_08CC2318;
+    s2->fB68.f0 = methods_08CC2378;
+    s2->fB74.f0 = methods_08CC2398;
     s2->fB80 = 0u;
     s2->fB84 = 0u;
     s2->fB88 = 0u;
@@ -666,7 +680,7 @@ GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> 
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_b != 0u) increment_counter(rt, counted_b + 4u);`
 GT_FUNCTION(0x08BD5870u, func_08BD5870, Void, (Game &game, Ptr<Object_08BD2D60> self, Ptr<Object_08BD5870_1> source)) {
     GT_FRAME(0xD0u);
-    self->f0 = 0x08CC5488u;
+    self->f0 = methods_08CC5488;
     self->f4 = source->f0;
     const Ptr<Object_08BD5600_shared> counted_a = source->f4;
     self->f8 = counted_a;
@@ -714,7 +728,7 @@ GT_FUNCTION(0x08BF1768u, func_08BF1768, Void, (Game &game, Ptr<Object_089E8408_c
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 room = static_cast<u32>(signed_of(vector->f8[0u] - end) >> 3);
     if (room < count) {
-        const GrowRow grow{0x08BF114Cu, 0x08BF111Cu, 0x08BF0BF0u, 0x08CA43C8u, 0x1FFFFFFFu, 3u, false, 0x10u};
+        const GrowRow grow{0x08BF114Cu, 0x08BF111Cu, 0x08BF0BF0u, text_08CA43C8, 0x1FFFFFFFu, 3u, false, 0x10u};
         fill_insert_grow(game, frame, vector, position, count, value, grow);
         return;
     }
@@ -761,7 +775,7 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 room = static_cast<u32>(signed_of(vector->f8[0u] - end) >> 5);
     if (room < count) {
-        const GrowRow grow{0x08C0D880u, 0x08C0D8F8u, 0x08BE5888u, 0x08CA8644u, 0x07FFFFFFu, 5u, false, 0x10u};
+        const GrowRow grow{0x08C0D880u, 0x08C0D8F8u, 0x08BE5888u, text_08CA8644, 0x07FFFFFFu, 5u, false, 0x10u};
         fill_insert_grow(game, frame, vector, position, count, value, grow);
         return;
     }
@@ -812,7 +826,7 @@ GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> 
     if (end == self->f8) {
         const Ptr<Object_08C15F9C> begin = self->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
-        if (size == 0x0FFFFFFFu) (void)func_08B5ADDC(game, 0x08CA9B68u);
+        if (size == 0x0FFFFFFFu) (void)func_08B5ADDC(game, text_08CA9B68);
         u32 bytes = 0x10u;
         if (size != 0u) {
             const u32 doubled = size << 1;
@@ -857,7 +871,7 @@ GT_FUNCTION(0x08C4BB10u, func_08C4BB10, Void, (Game &game, Ptr<Object_089E8408_c
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 room = static_cast<u32>(signed_of(vector->f8[0u] - end) >> 2);
     if (room < count) {
-        const GrowRow grow{0x08C4B23Cu, 0x08C4B20Cu, 0x08C498D4u, 0x08CB4AFCu, 0x3FFFFFFFu, 2u, true};
+        const GrowRow grow{0x08C4B23Cu, 0x08C4B20Cu, 0x08C498D4u, text_08CB4AFC, 0x3FFFFFFFu, 2u, true};
         fill_insert_grow(game, frame, vector, position, count, value, grow);
         return;
     }

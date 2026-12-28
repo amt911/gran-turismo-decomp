@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08B6.hpp"
@@ -41,8 +42,8 @@ static bool open_sentry_211(Game &game, u32 sentry, u32 stream, u32 &ios, u32 &s
 // 0x08CF2888) and o = func_089260EC(self->+8): a tail jump to func_089202A0(o; f12 = o's virtual slot 0x10, f13 = -K,
 // f14 = -K when o's virtual slot 8 answers for 0x10, else K when it answers for 8, else 0; f15 = o's virtual slot 0x14).
 GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, Ptr<Object_0892063C> self)) {
-    constexpr u32 kGuard = 0x08CF2888u;
-    constexpr u32 kAngle = 0x08CF289Cu;
+    constexpr u32 kGuard = &g_08CF2888;
+    constexpr u32 kAngle = &g_08CF289C;
     GT_FRAME(0x20u);
     if (u8_at(game, kGuard) == 0u && (func_08B6441C(game, kGuard) & 0xFFFFFFFFu) != 0u) {
         put(game, kAngle, 0x3F860A92u);

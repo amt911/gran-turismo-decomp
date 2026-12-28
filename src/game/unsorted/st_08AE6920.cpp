@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AE6920 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -43,20 +45,20 @@ GT_FUNCTION(0x08AE91CCu, func_08AE91CC, Void, (Game &game, Ptr<Object_08AE8FAC> 
 
 // a0 = record index: returns the signed byte at record+4 (record = table[index], 56 bytes each).
 GT_FUNCTION(0x08AE9EB8u, func_08AE9EB8, Word, (Game &game, u32 a0)) {
-    const Ptr<Object_08AE9EB8_record> record = word(game, 0x08D40A3Cu) + a0 * 56u;
+    const Ptr<Object_08AE9EB8_record> record = g_08D40A3C + a0 * 56u;
     return static_cast<u32>(record->f4);
 }
 
 // a0 = record index: returns the 64-bit field at record+0x28 (record = table[index], 56 bytes each).
 GT_FUNCTION(0x08AE9ED8u, func_08AE9ED8, DoubleWord, (Game &game, u32 a0)) {
-    const Ptr<Object_08AE9ED8_record> record = word(game, 0x08D40A3Cu) + a0 * 56u;
+    const Ptr<Object_08AE9ED8_record> record = g_08D40A3C + a0 * 56u;
     return pair(record->f28, record->f2C);
 }
 
 // When the global at 0x08D41AC4 is set: 0x08AD85C8 on the word at its +4, then clear the global and its +4 and +8 words.
 GT_FUNCTION(0x08AEA0A4u, func_08AEA0A4, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEA0A4_slot> slot = 0x08D41AC4u;
+    const Ptr<Object_08AEA0A4_slot> slot = &g_08D41AC4;
     const u32 value = slot->f0;
     if (value != 0u) {
         func_08AD85C8(game, slot->f4);
@@ -69,13 +71,13 @@ GT_FUNCTION(0x08AEA0A4u, func_08AEA0A4, Void, (Game &game)) {
 // Calls 0x08C7AA08(word at 0x08D41ADC, 1).
 GT_FUNCTION(0x08AEB798u, func_08AEB798, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7AA08u, {word(game, 0x08D41ADCu), 1u}).v0;
+    return call_address(game, 0x08C7AA08u, {g_08D41ADC, 1u}).v0;
 }
 
 // Calls 0x08C7A898(0x08D41AE0, 1).
 GT_FUNCTION(0x08AEB7E4u, func_08AEB7E4, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7A898u, {0x08D41AE0u, 1u}).v0;
+    return call_address(game, 0x08C7A898u, {data_08D41AE0, 1u}).v0;
 }
 
 // For a non-null self whose first word is non-negative, 0x08C7A9E0 runs on that word; then 0x08AD85C8 runs on self.

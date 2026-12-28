@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA6.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A5.hpp"
@@ -39,17 +41,17 @@ u32 report_value(Game &game, u32 holder, u32 a1, u32 constructor, u32 error_text
 // 0x0896DCD4 (a0 = the caller's holder): 0x08969244 builds the object at sp + 4, its word at +0x8C is reported as a
 // word, the value is moved to the holder unless it is the temporary, and both temporaries are released.
 GT_FUNCTION(0x0896DCD4u, MWidget_countActor, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08969244u, 0x08CA2880u, Reported::Word, 0x8Cu, false);
+    return report_value(game, holder, a1, 0x08969244u, text_08CA2880, Reported::Word, 0x8Cu, false);
 }
 
 // 0x089C3A14: the same shape as 0x0896DCD4 with 0x089C39D4, 0x08CA62A0 and the float at +0x28 (0x08A87EEC).
 GT_FUNCTION(0x089C3A14u, func_089C3A14, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x089C39D4u, 0x08CA62A0u, Reported::Float, 0x28u, false);
+    return report_value(game, holder, a1, 0x089C39D4u, text_08CA62A0, Reported::Float, 0x28u, false);
 }
 
 // func_089C3A14 with other constants:
 GT_FUNCTION(0x089C3AF4u, func_089C3AF4, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x089C39D4u, 0x08CA62A0u, Reported::Float, 0x24u, false);
+    return report_value(game, holder, a1, 0x089C39D4u, text_08CA62A0, Reported::Float, 0x24u, false);
 }
 
 } // namespace gt::game

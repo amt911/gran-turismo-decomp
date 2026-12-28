@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08CBB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
@@ -56,7 +59,7 @@ GT_FUNCTION(0x0887C0A8u, func_0887C0A8, Word, (Game &game, Ptr<Object_0887C0A8> 
     // Three flag words: a shared bit forces the slot to 0x1C and marks +0x24; a slot only this side owns counts down
     // to zero and is then set to 9.
     for (u32 i = 0u; i < 3u; ++i) {
-        const u32 mask = word(game, 0x08C8983Cu + 4u * i);
+        const u32 mask = word(game, data_08C8983C + 4u * i);
         const u32 own = mask & flags;
         if ((shared & mask) != 0u) {
             self->f24 |= own;
@@ -110,7 +113,7 @@ GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> 
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     const Ptr<Object_08BEDD64> link = address_of(self->f18);
     const Ptr<Object_08978950_bits> slot = self + 0x74u;
-    self->f0 = 0x08CBB740u;
+    self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
     self->f18.f0 = pointer_cast<Object_08BEDD64_next>(link);
     self->f14 = argument_value;
     link->f4 = link;
@@ -124,13 +127,13 @@ GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> 
     put8(game, self + 0x88u, 0u);
     put(game, self + 0x8Cu, 0u);
     put(game, self + 0x90u, 0u);
-    copy_words(game, self + 0x94u, 0x08C8BEACu, 0x50u + 8u);
-    copy_words(game, self + 0xECu, 0x08C8BE54u, 0x50u + 8u);
-    put16(game, self + 0x14Au, u16_at(game, 0x08C8BE50u));
-    put(game, self + 0x14Cu, word(game, 0x08C8BE48u));
-    put16(game, self + 0x154u, u16_at(game, 0x08C8BE44u));
-    put(game, self + 0x150u, word(game, 0x08C8BE48u + 4u));
-    put(game, self + 0x158u, word(game, 0x08C8BE40u));
+    copy_words(game, self + 0x94u, &g_08C8BEAC, 0x50u + 8u);
+    copy_words(game, self + 0xECu, &g_08C8BE54, 0x50u + 8u);
+    put16(game, self + 0x14Au, g_08C8BE50);
+    put(game, self + 0x14Cu, g_08C8BE48);
+    put16(game, self + 0x154u, g_08C8BE44);
+    put(game, self + 0x150u, g_08C8BE4C);
+    put(game, self + 0x158u, g_08C8BE40);
     put(game, self + 0x168u, 0x0Au);
     self->f174 = 0x14u;
     put(game, self + 0x16Cu, 0x12Cu);

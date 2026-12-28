@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
@@ -29,9 +30,9 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> s, Ptr<Object_0880F6B0_1> p)) {
-    constexpr u32 kNameThrottleZero = 0x08C98778u;
-    constexpr u32 kNameThrottleSet = 0x08C98C48u;
-    constexpr u32 kLookupName = 0x08C98878u;
+    constexpr u32 kNameThrottleZero = text_08C98778;
+    constexpr u32 kNameThrottleSet = text_08C98C48;
+    constexpr u32 kLookupName = text_08C98878;
     GT_FRAME(0x30u);
 
     // The mode.

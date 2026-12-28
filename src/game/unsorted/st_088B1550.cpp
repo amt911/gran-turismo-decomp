@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B1550 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/shared.hpp"
@@ -30,15 +31,15 @@ GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> 
     const u32 table = object->f0;
     put8(game, first + 8u, flags);
     put(game, first + 4u, 4u);
-    put(game, first, 0x08CC3060u);
+    put(game, first, methods_08CC3060);
     call_virtual(game, object, 0x30u, {object, record->f0, first, table});
     const u32 second_flags = record->f15;
     put(game, second + 4u, 4u);
-    put(game, second, 0x08CC3060u);
+    put(game, second, methods_08CC3060);
     put8(game, second + 8u, second_flags);
     result = call_virtual(game, object, 0x30u, {object, record->f4, second}).v0;
-    put(game, first, 0x08CC3030u);
-    put(game, second, 0x08CC3030u);
+    put(game, first, methods_08CC3030);
+    put(game, second, methods_08CC3030);
     return result;
 }
 

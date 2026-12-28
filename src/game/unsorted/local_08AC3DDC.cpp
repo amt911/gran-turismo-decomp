@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B0.hpp"
@@ -36,7 +37,7 @@ GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, Ptr<Object_08AC3DDC> 
     const u32 length = gt_libc_strlen(game, name) - 1u;
     if (length < 0x7Eu) {
         if (static_cast<s8>(self->f236[length]) != 0x2F) {
-            func_08B7B9AC(game, address_of(self->f236[0u]), 0x08CB4704u);
+            func_08B7B9AC(game, address_of(self->f236[0u]), data_08CB4704);
         }
     }
     self->f1B5 = 1u;

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -44,15 +46,15 @@ u32 release_holder(Game &game, u32 self, u32 vtable) {
         if (first != 0u) call_pointer(game, word(game, word(game, first) + 8u), {first});
         if (second != 0u) call_pointer(game, word(game, word(game, second)), {second, first});
     }
-    put(game, self, 0x08CBF488u);
-    return 0x08CBF488u;
+    put(game, self, methods_08CBF488);
+    return methods_08CBF488;
 }
 
 } // namespace
 
 GT_FUNCTION(0x08BC97C8u, func_08BC97C8, Word, (Game &game, Ptr<Object_08B8E338> a0)) {
     GT_FRAME(0x20u);
-    return release_holder(game, a0, 0x08CC5240u);
+    return release_holder(game, a0, methods_08CC5240);
 }
 
 } // namespace gt::game

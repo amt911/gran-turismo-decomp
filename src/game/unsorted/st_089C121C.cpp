@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C121C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/089C.hpp"
@@ -29,7 +30,7 @@ GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 a1,
     func_08B855E0(game, address_of(target->f230), &local_4);
     const u32 text = local_4;
     const u32 head = text - 0xCu;
-    const u32 empty_head = 0x08D74FD0u;
+    const u32 empty_head = &g_08D74FD0;
     if (head != empty_head) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, head);

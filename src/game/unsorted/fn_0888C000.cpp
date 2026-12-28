@@ -1,4 +1,6 @@
 // Functions from 0888C000 on, in address order.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
@@ -316,14 +318,14 @@ GT_FUNCTION(0x0888D3D0u, func_0888D3D0, Word, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 GT_FUNCTION(0x0888E7FCu, func_0888E7FC, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x08CC1C48u;
-    return 0x08CC1C48u;
+    *a0 = methods_08CC1C48;
+    return methods_08CC1C48;
 }
 
 // func_0880BEE8 with other constants:
 GT_FUNCTION(0x0888E80Cu, func_0888E80C, Word, (Game &game, Ptr<Object_0888B1F8> a0)) {
-    a0->f0 = 0x08CC1C48u;
-    return 0x08CC1C48u;
+    a0->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1C48);
+    return methods_08CC1C48;
 }
 
 // func_0889DD94 with other constants:
@@ -394,11 +396,11 @@ GT_FUNCTION(0x0888EC10u, func_0888EC10, Void, (Game &game, Ptr<Object_0888EC10> 
     object->f1D0 = 0xFFFFFFFFu;
     object->f1D4 = 0u;
     out->f0 = object;
-    constexpr u32 kGuard = 0x08D75E88u;
-    constexpr u32 kSingleton = 0x08D75E90u;
+    constexpr u32 kGuard = &g_08D75E88;
+    constexpr u32 kSingleton = &g_08D75E90;
     const bool build = u8_at(game, kGuard) == 0u && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u;
     if (build) {
-        put(game, kSingleton, 0x08CC1D18u);
+        put(game, kSingleton, methods_08CC1D18);
         func_08B64494(game, kGuard);
     }
     out->f4 = kSingleton;

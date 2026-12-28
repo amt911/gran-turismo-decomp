@@ -1,4 +1,7 @@
 // Functions from 08C74000 on, in address order.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
@@ -77,14 +80,14 @@ GT_FUNCTION(0x08C74368u, func_08C74368, Word, (Game &, u32 first)) {
 
 // Sets the vtable pointer.
 GT_FUNCTION(0x08C74370u, func_08C74370, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x08D774A4u;
-    return 0x08D774A4u;
+    *a0 = table_08D774A4;
+    return table_08D774A4;
 }
 
 // Sets the vtable pointer.
 GT_FUNCTION(0x08C74384u, func_08C74384, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x08D774A4u;
-    return 0x08D774A4u;
+    *a0 = table_08D774A4;
+    return table_08D774A4;
 }
 
 GT_FUNCTION(0x08C74884u, func_08C74884, Void, (Game &game, u32 a0)) {
@@ -121,7 +124,7 @@ GT_FUNCTION(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> 
         }
         const Ptr<Object_0880D054_2> old_text = self->f0;
         const u32 old_rep = old_text - 0xCu;
-        if (old_rep != 0x08D77498u) {
+        if (old_rep != &g_08D77498) {
             if (signed_of(func_08B60804(game, old_text - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08C74884(game, old_rep);
             }
@@ -129,7 +132,7 @@ GT_FUNCTION(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> 
         self->f0 = address_of(block->fC);
         put(game, block + 0xCu - 4u, 0u);
         put(game, block + 0xCu - 0xCu, new_length);
-        put8(game, block + 0xCu + new_length, u8_at(game, 0x08CDBE28u));
+        put8(game, block + 0xCu + new_length, g_08CDBE28);
         result = block + 0xCu;
     } else {
         if (tail != 0u && inserted != count) {
@@ -139,7 +142,7 @@ GT_FUNCTION(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> 
         const Ptr<Object_0880D054_2> text = self->f0;  // reloaded after the copy, as the asm does
         put(game, text - 4u, 0u);
         put(game, text - 0xCu, new_length);
-        put8(game, text + new_length, u8_at(game, 0x08CDBE28u));
+        put8(game, text + new_length, g_08CDBE28);
         result = text;
     }
     // Every exit passes the `lui $v1, 0x4D` before the fill byte (the asm's last write to v1): v1 = 0x08CDBE28 - 0x7E28.
@@ -214,13 +217,13 @@ GT_FUNCTION(0x08C752BCu, func_08C752BC, Word, (Game &game, Ptr<Object_08C752BC> 
         const u32 length = word(game, data - 0xCu);
         if (length < position) {
             // The reports are not expected to return, but the code falls through into a copy with the a0 and a1 they leave.
-            func_08B5AEDC(game, 0x08CB58F0u);
+            func_08B5AEDC(game, text_08CB58F0);
             func_08B5ADDC(game, later_argument(game, 0u) + 0x18F0u);
             gt_libc_memcpy(game, later_argument(game, 0u), later_argument(game, 1u), count);
             return self;
         }
         if (0x3FFFFFFCu - length < count) {
-            func_08B5ADDC(game, 0x08CB58F0u);
+            func_08B5ADDC(game, text_08CB58F0);
             gt_libc_memcpy(game, later_argument(game, 0u), later_argument(game, 1u), count);
             return self;
         }
@@ -271,8 +274,8 @@ GT_FUNCTION(0x08C75524u, func_08C75524, Word, (Game &game, Ptr<Object_08C75524> 
     GT_FRAME(0x10u);
     u32 object = argument_value->f0;
     kept_v1 = object - 0xCu;
-    if (kept_v1 == 0x08D77498u) {
-        return 0x08D77498u;
+    if (kept_v1 == &g_08D77498) {
+        return &g_08D77498;
     }
     if (static_cast<s32>(word(game, object - 0x4u)) > 0) {
         func_08C74B68(game, pointer_cast<Object_08C74B68>(argument_value), 0u, 0u, 0u);
@@ -342,7 +345,7 @@ GT_FUNCTION(0x08C75770u, func_08C75770, Void, (Game &game, Ptr<Object_08C75770> 
     {
         const u32 characters = a0->f0;
         const u32 rep = characters - 0xCu;
-        if (rep != 0x08D77498u) {
+        if (rep != &g_08D77498) {
             if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
     }
@@ -353,7 +356,7 @@ GT_FUNCTION(0x08C757D8u, func_08C757D8, Void, (Game &game, Ptr<Object_08C757D8> 
     {
         const u32 characters = a0->f0;
         const u32 rep = characters - 0xCu;
-        if (rep != 0x08D77498u) {
+        if (rep != &g_08D77498) {
             if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
     }
@@ -406,7 +409,7 @@ GT_FUNCTION(0x08C765E8u, func_08C765E8, Word, (Game &game, Ptr<u8> begin, u32 en
     GT_FRAME(0x20u);
     const u32 length = end - begin;
     if (begin == end) {
-        return 0x08D77498u + 0xCu;
+        return table_08D774A4;
     }
     const Ptr<Object_08C765E8_storage> storage = func_08C74398(game, length, 0u);
     const Ptr<Object_0880D054_2> chars = address_of(storage->fC);
@@ -414,7 +417,7 @@ GT_FUNCTION(0x08C765E8u, func_08C765E8, Word, (Game &game, Ptr<u8> begin, u32 en
     else gt_libc_memcpy(game, chars, begin, length);
     storage->f0 = length;
     storage->f8 = 0u;
-    chars->f0[length] = u8_at(game, 0x08CDBE28u);
+    chars->f0[length] = g_08CDBE28;
     return chars;
 }
 
@@ -796,7 +799,7 @@ GT_FUNCTION(0x08C77D1Cu, func_08C77D1C, Word, (Game &game, Ptr<Object_08C5457C> 
     for (;;) {
         const u32 got = func_08B61718(game, address_of(self->f24), out, static_cast<u32>(length));
         if (got == 0xFFFFFFFFu) {
-            func_08B5AA30(game, 0x08CB5D6Cu);
+            func_08B5AA30(game, text_08CB5D6C);
             return static_cast<u32>(func_08B5A9FC(game));
         }
         if (got != 0u) {

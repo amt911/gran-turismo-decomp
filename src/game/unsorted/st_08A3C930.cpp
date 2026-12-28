@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A3C930 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08A4.hpp"
@@ -32,7 +37,7 @@ namespace {
 // Drops one use of the string whose characters start at `data` (the header sits 0xC bytes before them); the last use frees it.
 static void release_string_r395(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -55,7 +60,7 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
     GT_LOCAL(u32, cast_out, 0xCu);
     GT_LOCAL(u32, text_out, 4u);
     GT_LOCAL(u32, text_copy, 8u);
-    text_copy = 0x08D74FDCu;
+    text_copy = &g_08D74FDC;
     func_08A3A9D0(game, &cast_out, self_ref);
     Ptr<Object_08A3A310> object = cast_out;
     const Ptr<Object_08A3A310> first_object = object;
@@ -119,7 +124,7 @@ GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 a1, Ptr
             if (object == 0u) gt_core_null_object_check(game);
             result = call_virtual(game, object, 0x3Cu, {object}).v0;
         }
-        func_08B49858(game, 0x08D69524u, result);
+        func_08B49858(game, &g_08D69524, result);
     }
 }
 
@@ -189,7 +194,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
         u32 index = 0u;
         do {
             func_08A6BA44(game, &record);
-            const u32 name_field = func_08A6BBE8(game, &record, 0x08CAF034u);
+            const u32 name_field = func_08A6BBE8(game, &record, text_08CAF034);
             GT_LOCAL(u32, name_text, 0x38u);
             func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name_text), entry + 0x0Cu, frame.at(0x0Au));
             GT_LOCAL(u32, name, 0x3Cu);
@@ -198,7 +203,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             gt_core_holder_destroy(game, &name);
             release_string_r395(game.rt, game.ctx, name_text, frame.at(0x05u));
 
-            func_08A6D2D4(game, &label.f0, 0x08CFF348u);
+            func_08A6D2D4(game, &label.f0, &g_08CFF348);
             u32 kind_string;
             u32 literal_allocator;
             u32 text;
@@ -206,28 +211,28 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             u32 allocator;
             switch (entry->f0) {
             case 2u:
-                kind_string = 0x08CAF044u;
+                kind_string = text_08CAF044;
                 literal_allocator = frame.at(0x08u);
                 text = frame.at(0x28u);
                 value = frame.at(0x2Cu);
                 allocator = frame.at(0x03u);
                 break;
             case 3u:
-                kind_string = 0x08CAF050u;
+                kind_string = text_08CAF050;
                 literal_allocator = frame.at(0x07u);
                 text = frame.at(0x20u);
                 value = frame.at(0x24u);
                 allocator = frame.at(0x02u);
                 break;
             case 1u:
-                kind_string = 0x08CAF03Cu;
+                kind_string = text_08CAF03C;
                 literal_allocator = frame.at(0x09u);
                 text = frame.at(0x30u);
                 value = frame.at(0x34u);
                 allocator = frame.at(0x04u);
                 break;
             default:
-                kind_string = 0x08CAF05Cu;
+                kind_string = text_08CAF05C;
                 literal_allocator = frame.at(0x06u);
                 text = frame.at(0x18u);
                 value = frame.at(0x1Cu);
@@ -240,11 +245,11 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             gt_core_holder_destroy(game, value);
             release_string_r395(game.rt, game.ctx, *Ptr<u32>{text}, allocator);
 
-            const u32 label_field = func_08A6BBE8(game, &record, 0x08CAEFE0u);
+            const u32 label_field = func_08A6BBE8(game, &record, text_08CAEFE0);
             if (label_field != address_of(label)) gt_core_holder_reset(game, label_field, label.f0);
 
             // 0x08A83160 takes its 64-bit number in a2:a3.
-            const u32 second_field = func_08A6BBE8(game, &record, 0x08CAF004u);
+            const u32 second_field = func_08A6BBE8(game, &record, text_08CAF004);
             GT_LOCAL(u32, second_number, 0x14u);
             func_08A83160(game, &second_number, 0u, entry->f8, 0u);
             if (second_field != address_of(second_number)) {
@@ -252,7 +257,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             }
             gt_core_holder_destroy(game, &second_number);
 
-            const u32 first_field = func_08A6BBE8(game, &record, 0x08CAEFF4u);
+            const u32 first_field = func_08A6BBE8(game, &record, text_08CAEFF4);
             GT_LOCAL(u32, first_number, 0x10u);
             func_08A83160(game, &first_number, 0u, entry->f4, 0u);
             if (first_field != address_of(first_number)) {

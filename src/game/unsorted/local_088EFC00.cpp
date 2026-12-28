@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/functions/088E.hpp"
@@ -51,7 +52,7 @@ GT_FUNCTION(0x088EFC00u, func_088EFC00, Void, (Game &game, Ptr<Object_088DB5CC_1
 GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
         GT_FRAME(0x10u);
-        release_flagged_members(game, self, 0x08CDBAD8u);
+        release_flagged_members(game, self, methods_08CDBAD8);
     }
     return func_08B5C280(game, address_of(self->f0));
 }
@@ -59,7 +60,7 @@ GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> 
 GT_FUNCTION(0x08C59630u, func_08C59630, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
         GT_FRAME(0x10u);
-        release_flagged_members(game, self, 0x08CDBAD8u);
+        release_flagged_members(game, self, methods_08CDBAD8);
     }
     return func_08B5C280(game, address_of(self->f0));
 }

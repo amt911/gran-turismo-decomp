@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BE241C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/08BE.hpp"
@@ -44,24 +49,24 @@ using namespace st_08BE241C;
 // drops one weak use of the block at +0x24 and frees the object with 0x08B64654.
 GT_FUNCTION(0x08BE241Cu, func_08BE241C, Void, (Game &game, Ptr<Object_08BE079C_2> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CC6868u;
+    object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
     release_block(game, object->f84);
     release_block(game, object->f7C);
     release_block(game, object->f74);
     const u32 text = object->f50.f0;
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
-    if (header != 0x08D75298u && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != data_08D75298 && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B93554(game, header);
     }
     release_block(game, object->f4C);
     release_block(game, object->f44);
     release_block(game, object->f3C);
-    object->f0 = 0x08CC6888u;
+    object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6888);
     release_block(game, object->f2C);
     const u32 weak_block = object->f24;
     if (weak_block != 0u && count_down(game, weak_block + 8u)) call_virtual(game, weak_block, 0xCu, {weak_block});
-    object->f0 = 0x08CC3000u;
+    object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC3000);
     func_08B64654(game, object);
 }
 
@@ -129,7 +134,7 @@ GT_FUNCTION(0x08BE6674u, func_08BE6674, Void, (Game &game, u32 destination, u32 
         ++done;
         if (destination != 0u) {
             copy_record_head_661(game, destination, source);
-            put(game, destination, 0x08CCDE00u);
+            put(game, destination, methods_08CCDE00);
             for (u32 offset = 0x20u; offset < 0x30u; offset += 4u) put(game, destination + offset, word(game, source + offset));
         }
         destination += 0x30u;
@@ -145,7 +150,7 @@ GT_FUNCTION(0x08BE6BD4u, func_08BE6BD4, Word, (Game &game, Ptr<Object_08BE5DC0_2
                 copy_record_head_661(game, destination, source);
                 const u32 field_20 = bits(source->f20);
                 const u32 field_24 = bits(source->f24);
-                destination->f0 = 0x08CCE6E0u;
+                destination->f0 = methods_08CCE6E0;
                 bits(destination->f20) = field_20;
                 bits(destination->f24) = field_24;
             }
@@ -167,7 +172,7 @@ GT_FUNCTION(0x08BE6D44u, func_08BE6D44, Void, (Game &game, Ptr<Object_08BE6D44> 
             copy_record_head_661(game, destination, source);
             const u32 field_20 = source->f20;
             const u32 field_24 = source->f24;
-            destination->f0 = 0x08CCE6E0u;
+            destination->f0 = methods_08CCE6E0;
             destination->f20 = field_20;
             destination->f24 = field_24;
         }
@@ -179,7 +184,7 @@ GT_FUNCTION(0x08BE6D44u, func_08BE6D44, Void, (Game &game, Ptr<Object_08BE6D44> 
 GT_FUNCTION(0x08BE72E0u, func_08BE72E0, Void, (Game &game, Ptr<Object_08A0C0A4> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CC6CE0u;
+        object->f0 = methods_08CC6CE0;
         func_08965A3C(game, pointer_cast<Object_08965984>(object));
     }
     func_08A5BC54(game, object);

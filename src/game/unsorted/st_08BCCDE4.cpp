@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BCCDE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08BD.hpp"
@@ -41,7 +44,7 @@ static void destroy_composite_436(Game &game, u32 self) {
     bool to_owner_destructor = false;
     {
         GT_FRAME(0x10u);
-        put(game, self, 0x08CC4310u);
+        put(game, self, methods_08CC4310);
         func_08B34888(game, owner);
         if (word(game, owner + 0x2Cu) != 0u && u8_at(game, owner + 0x30u) == 0u) {
             put8(game, owner + 0x30u, 1u);
@@ -57,12 +60,12 @@ static void destroy_composite_436(Game &game, u32 self) {
             put(game, self + 0x52Cu, 0u);
             put(game, self + 0x528u, 0u);
         }
-        put(game, self + 0x74u, 0x08CC5454u);
-        put(game, self + 0x70u, 0x08CC5438u);
-        put(game, self + 0x74u, 0x08CC4320u);
-        put(game, self + 0x70u, 0x08CD7118u);
-        put(game, self + 0x6Cu, 0x08CC4338u);
-        put(game, self + 0x3Cu, 0x08CC4358u);
+        put(game, self + 0x74u, methods_08CC5454);
+        put(game, self + 0x70u, methods_08CC5438);
+        put(game, self + 0x74u, methods_08CC4320);
+        put(game, self + 0x70u, methods_08CD7118);
+        put(game, self + 0x6Cu, methods_08CC4338);
+        put(game, self + 0x3Cu, methods_08CC4358);
         release_block(game, word(game, self + 0x38u));
         release_block(game, word(game, self + 0x2Cu));
         release_block(game, word(game, self + 0x1Cu));

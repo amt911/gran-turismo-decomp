@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AD8334 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -30,7 +33,7 @@ GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> 
 // stores a1, a2, t0 and a3 clamped to [0, the entry's word +0x2C] at +0x48, +0x50, +0x4C, +0x54, then runs 0x08ADB03C on it.
 GT_FUNCTION(0x08ADAFACu, func_08ADAFAC, Word, (Game &game, u32 a0, u32 key, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, 0x08C90D1Cu);
+    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, text_08C90D1C);
     if (entry == 0u) return entry;
     const s32 limit = signed_of(entry->f2C);
     const s32 clamped = limit < static_cast<s32>(third) ? limit : static_cast<s32>(third);
@@ -50,11 +53,11 @@ GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08ADB33C_2, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    constexpr u32 kFile = 0x08C90D44u;
-    constexpr u32 kList = 0x08D40634u;
-    constexpr u32 kLogFile = 0x08C90DB0u;
-    constexpr u32 kLogAccept = 0x08C90D94u;
-    constexpr u32 kLogBlock = 0x08C90D7Cu;
+    constexpr u32 kFile = text_08C90D44;
+    constexpr u32 kList = &g_08D40634;
+    constexpr u32 kLogFile = text_08C90DB0;
+    constexpr u32 kLogAccept = text_08C90D94;
+    constexpr u32 kLogBlock = text_08C90D7C;
     // The list at kList is circular through +0 and +4.
     const auto unlink = [&](Ptr<Object_08ADD2C4_1> node) {
         const Ptr<Object_08ADD2C4_1> next = node->f0;
@@ -66,23 +69,23 @@ GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> 
         node->f0 = node;
     };
     if ((self & 0xFu) != 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
-            func_08AD83B8(game, word(game, 0x08CDFB40u), kFile, 0x12Eu, kLogFile, self);
+        if ((g_08CDFB3C->f0 & 1u) != 0u)
+            func_08AD83B8(game, g_08CDFB40->f0, kFile, 0x12Eu, kLogFile, self);
         return 0xFFFFFFFFu;
     }
     if (func_08ADB314(game, address_of(self->f0)) == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
-            func_08AD83B8(game, word(game, 0x08CDFB40u), kFile, 0x136u, kLogAccept, self);
+        if ((g_08CDFB3C->f0 & 1u) != 0u)
+            func_08AD83B8(game, g_08CDFB40->f0, kFile, 0x136u, kLogAccept, self);
         return 0xFFFFFFFFu;
     }
     func_08AEB808(game);
-    const Ptr<Object_08ADD2C4_1> head = word(game, 0x08D40648u);
+    const Ptr<Object_08ADD2C4_1> head = g_08D40648;
     const Ptr<Object_08ADD2C4_1> block = signed_of(head->f8) >= 0 ? head : nullptr;
     if (block != 0u) unlink(block);
     func_08AEB82C(game);
     if (block == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 2u) != 0u)
-            func_08AD83B8(game, word(game, 0x08CDFB44u), kFile, 0x147u, kLogBlock);
+        if ((g_08CDFB3C->f0 & 2u) != 0u)
+            func_08AD83B8(game, g_08CDFB44, kFile, 0x147u, kLogBlock);
         return 0xFFFFFFFFu;
     }
     block->fC = 1u;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B406A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
@@ -130,7 +131,7 @@ GT_FUNCTION(0x08B420D0u, func_08B420D0, Word, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B42310u, func_08B42310, Void, (Game &game, Ptr<Object_08B08450> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CDA9A0u;
+        self->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         func_08B404C8(game, self);
         func_08B28DC4(game, self + 0x12Cu);
         func_08B2C3BC(game, address_of(self->fCC));

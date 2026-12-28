@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
@@ -43,7 +45,7 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> 
         const Ptr<Object_0889E258_slot> slot = owner + 0x34u;
         if (control != 0u) increment(game, control + 4u);
         const Ptr<Object_08BAD540> node = static_cast<u32>(func_08B62344(game, 0x10u));
-        node->f0 = 0x08CC2530u;
+        node->f0 = methods_08CC2530;
         node->f4 = self;
         node->f8 = raw;
         node->fC = control;
@@ -57,14 +59,14 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> 
                 slot->f0 = 0u;
             }
             slot->f0 = node;
-            const Ptr<s8> guard = 0x08D75F08u;
+            const Ptr<s8> guard = table_08D75F08;
             if (*guard == 0) {
                 if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-                    put(game, 0x08D75F10u, 0x08CC2560u);
+                    g_08D75F10 = methods_08CC2560;
                     func_08B64494(game, pointer_cast<Object_08B64494>(guard));
                 }
             }
-            slot->f4 = 0x08D75F10u;
+            slot->f4 = pointer_cast<Object_0889E258_held>(&g_08D75F10);
         }
         if (control != 0u && decrement(game, control + 4u) == 1u) {
             const Ptr<Object_0889E258_second> vtable = control->f0;

@@ -1,4 +1,5 @@
 // Math: the Adhoc math module (initializer 0x29F0EC: "Math", "PI"; abs, sin, ..., clamp, lerp).
+#include "gt/globals/08CB2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/game/typed.hpp"
@@ -18,7 +19,7 @@ using namespace gt::game::natives;
 // The float value of the Adhoc object at `slot` of the argument vector. A null object is reported first, and then used all the same.
 float float_value_at(Game &game, u32 slot) {
     const u32 object = word(game, slot);
-    if (object == 0u) call_address(game, gt_core_null_object_check_address, {0x08CB2BB8u});
+    if (object == 0u) call_address(game, gt_core_null_object_check_address, {text_08CB2BB8});
     return to_float(game, object);
 }
 

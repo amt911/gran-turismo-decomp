@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A174CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A4.hpp"
@@ -49,8 +52,8 @@ using namespace st_08A174CC;
 // 0x08CF6250 through 0x08B28DCC; on 0 with 0xFFFF unregisters 0x08CF6250, releases the slot and its body; returns 0xFFFF
 // for any other argument, else what the last step leaves in v0.
 GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 value)) {
-    constexpr u32 kSlot = 0x08CF6244u;
-    constexpr u32 kTable = 0x08D74FD0u;
+    constexpr u32 kSlot = &g_08CF6244;
+    constexpr u32 kTable = &g_08D74FD0;
     GT_FRAME(0x20u);
     if (command == 1u) {
         if (value != 0xFFFFu) {
@@ -58,13 +61,13 @@ GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 valu
         }
         put(game, kSlot + 4u, 0u);
         put(game, kSlot, kTable + 0xCu);
-        func_08B28DCC(game, 0x08CF6250u);
+        func_08B28DCC(game, &g_08CF6250);
         return;
     }
     if (command != 0u || value != 0xFFFFu) {
         return;
     }
-    func_08B28DC4(game, 0x08CF6250u);
+    func_08B28DC4(game, &g_08CF6250);
     const u32 pending = word(game, kSlot + 4u);
     if (pending != 0u) {
         gt_core_object_release_weak(game, pending);
@@ -91,12 +94,12 @@ GT_FUNCTION(0x08A18088u, func_08A18088, Void, (Game &game, Ptr<Object_08A17C80> 
 // Walks the 6-byte records at 0x08CDF574 (count at 0x08CDF56C): stores the running sum at each record's +0 and adds
 // (halfword at +2 - halfword at +0) to it.
 GT_FUNCTION(0x08A4F4D8u, func_08A4F4D8, Void, (Game &game)) {
-    const u32 count = word(game, 0x08CDF56Cu);
+    const u32 count = g_08CDF56C;
     if (signed_of(count) <= 0) {
           // the upper half of the table's address, loaded in the branch's delay slot
         return;
     }
-    Ptr<Object_08A4F4D8_entry> entry = 0x08CDF574u;
+    Ptr<Object_08A4F4D8_entry> entry = &g_08CDF574;
     u32 sum = 0u;
     for (u32 done = 0u; done != count; ++done) {
         const u32 next = u16_at(game, entry - 2u);

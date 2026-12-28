@@ -1,4 +1,5 @@
 // Functions from 0881C000 on, in address order.
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/08A5.hpp"
@@ -337,18 +338,18 @@ GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
     answer = a0;
     const u32 next_a0 = a0 << (4);
-    put(game, 0x08CE2AD0u, answer);
+    g_08CE2AD0 = answer;
     {
                                                                                                                         const u32 result = static_cast<u32>(func_08B6461C(game, next_a0));
                                                                                                                         answer_2 = result;
                                                                                                                     }
-    put(game, 0x08CE2ACCu, answer_2);
+    g_08CE2ACC = answer_2;
 }
 
 // 0x0881FB28 (a0 = index, a1 = source of four words): the four words go to entry `index` of the 16-byte table at
 // 0x08CE2ACC, the word from +0xC first; v0 = that word.
 GT_FUNCTION(0x0881FB28u, func_0881FB28, Void, (Game &game, u32 a0, Ptr<Object_0881FB28_1> source)) {
-    const Ptr<Object_0881FB28_dest> dest = word(game, 0x08CE2ACCu) + (a0 << 4);
+    const Ptr<Object_0881FB28_dest> dest = g_08CE2ACC + (a0 << 4);
     const u32 first = source->f0;
     const u32 fourth = source->fC;
     const u32 second = source->f4;
@@ -370,13 +371,13 @@ GT_FUNCTION(0x0881FB5Cu, func_0881FB5C, Word, (Game &game, Ptr<Object_0881FB5C> 
 
 // func_0881FC80(): func_08B61FC0(the object at 0x08CE2ACC) when set; both words 0x08CE2ACC and 0x08CE2AD0 cleared.
 GT_FUNCTION(0x0881FC80u, func_0881FC80, Void, (Game &game)) {
-    const u32 object = word(game, 0x08CE2ACCu);
+    const u32 object = g_08CE2ACC;
     {
         GT_FRAME(0x10u);
         if (object != 0u) (void)func_08B61FC0(game, object);
     }
-    put(game, 0x08CE2AD0u, 0u);
-    put(game, 0x08CE2ACCu, 0u);
+    g_08CE2AD0 = 0u;
+    g_08CE2ACC = 0u;
 }
 
 } // namespace gt::game

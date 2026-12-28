@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C33F44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AC.hpp"
@@ -43,7 +46,7 @@ GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>,
 
     const u32 characters = text;
     const u32 header = characters - 0xCu;
-    if (header == 0x08D74FD0u) {  // the shared empty string is not counted
+    if (header == &g_08D74FD0) {  // the shared empty string is not counted
         return;
     }
     const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
@@ -87,7 +90,7 @@ GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &text, name);
     const Ptr<Object_08C37DC4> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(text));
-    object->f0 = 0x08CD5A40u;
+    object->f0 = methods_08CD5A40;
     object->f18 = first_high;
     object->f14 = first_low;
     object->f20 = second_high;
@@ -119,7 +122,7 @@ GT_FUNCTION(0x08C3C6D4u, func_08C3C6D4, Word, (Game &game, Ptr<Object_08AC0248_1
 GT_FUNCTION(0x08C3CCE0u, func_08C3CCE0, Void, (Game &game, Ptr<u32> object, u32 source, u32 size)) {
     GT_FRAME(0x10u);
     func_08B24954(game, pointer_cast<Object_08B24954>(object), source, 0x2000u, size);
-    *object = 0x08CD6790u;
+    *object = methods_08CD6790;
 }
 
 // Fills `count` words from `destination` with the word at argument 2; returns the end of the filled range.

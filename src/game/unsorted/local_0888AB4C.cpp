@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/types/shared.hpp"
@@ -28,7 +30,7 @@ GT_FUNCTION(0x0888AB4Cu, func_0888AB4C, Word, (Game &game, Ptr<Object_0888A9B8> 
     object->fD70 = 0u;
     u32 result = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        result = func_0888A9B8(game, object, i, 0x08C89A84u, fourth, 0u, 0u, 1u);
+        result = func_0888A9B8(game, object, i, table_08C89A84, fourth, 0u, 0u, 1u);
         object->f1C2A[i] = 0u;
         object->f1558[i] = 0xFFFFu;
         object->f1C20[i] = 0u;
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08B73D9Cu, func_08B73D9C, Word, (Game &game, Ptr<Object_08B73D9C> 
     visible.set(5u, scene);
     visible.set(4u, holder);
     if (holder->f74 == 0u) {
-        if (u8_at(game, 0x08D72BB4u + 0x1Du) != 4u) {
+        if (g_08D72BD1 != 4u) {
             (void)func_08B77B04(game);
             const u32 result = func_08B73ED0(game, scene, holder, arg2, arg3);
             put(game, frame.at(0x2Cu), 0x08B73ED0u);
@@ -93,10 +95,10 @@ GT_FUNCTION(0x08B73D9Cu, func_08B73D9C, Word, (Game &game, Ptr<Object_08B73D9C> 
         put(game, frame.at(0u), holder->f4CC);
         holder->f74 = frame.at(0u);
     }
-    visible.set(3u, 0x08D72CE6u);
+    visible.set(3u, data_08D72CE6);
     u32 target = scene;
     u32 source = holder;
-    for (u32 size = 0x08D72BB4u; size != 0x08D72CE6u; ++size, target += 4u, source += 4u) {
+    for (u32 size = table_08D72BB4; size != data_08D72CE6; ++size, target += 4u, source += 4u) {
         const Ptr<u8> from = word(game, source);
         const Ptr<Object_0880D054_2> to = word(game, target);
         if (from != 0u && to != 0u && to != from) {
@@ -108,13 +110,13 @@ GT_FUNCTION(0x08B73D9Cu, func_08B73D9C, Word, (Game &game, Ptr<Object_08B73D9C> 
     }
     visible.set(0u, source);
     visible.set(1u, target);
-    visible.set(2u, 0x08D72CE6u);
+    visible.set(2u, data_08D72CE6);
     if (scene->f74 != 0u) {
         frame.~Frame();
         visible.~VisibleRegisters();
         return 0u;
     }
-    if (u8_at(game, 0x08D72BB4u + 0x1Du) != 4u) {
+    if (g_08D72BD1 != 4u) {
         (void)func_08B77B04(game);
         const u32 result = func_08B73ED0(game, scene, holder, arg2, arg3);
         put(game, frame.at(0x2Cu), 0x08B73ED0u);

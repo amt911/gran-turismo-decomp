@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/08AE.hpp"
@@ -24,9 +26,9 @@ GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> 
     u32 result = 1u;
     if (self->f224 == 1u) {
         self->f224 = 0u;
-        gt_libc_page_heap_heap_lock(game, 0x08CF55FCu);
+        gt_libc_page_heap_heap_lock(game, &g_08CF55FC);
         for (const u32 at : {0x210u, 0x218u, 0x220u}) func_089AB194(game, loader, self + at, self + at - 4u);
-        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08CF55FCu));
+        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF55FC));
     }
     const Ptr<Object_089E0620_current> texture = self->f210;
     if (texture == 0u) return result;
@@ -51,7 +53,7 @@ GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> 
 // Under the lock of the table at 0x08D41AD0, erases every entry of its ring that holds `key` (both words to -1), flags +0x530 when `key`
 // is the one at +0x514, then calls func_08AEEFD4(key, 1).
 GT_FUNCTION(0x08AEEEF4u, func_08AEEEF4, Void, (Game &game, u32 key)) {
-    constexpr u32 kTable = 0x08D41AD0u;
+    constexpr u32 kTable = &g_08D41AD0;
     GT_FRAME(0x10u);
     call_address(game, 0x08C7AA20u, {word(game, kTable + 0x4F8u), 1u, 0u});
     if (s32_at(game, kTable + 0x510u) > 0) {

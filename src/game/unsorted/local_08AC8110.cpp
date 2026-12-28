@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
@@ -229,8 +231,8 @@ GT_FUNCTION(0x08B3EE94u, func_08B3EE94, Void, (Game &game, Ptr<Object_08B3EBF4> 
 }
 
 GT_FUNCTION(0x08BE476Cu, func_08BE476C, Void, (Game &game, Ptr<Object_08BE476C> out, Ptr<Object_08BE476C_1> pair_value, u32 size, u32 alignment)) {
-    constexpr u32 kBlockVtable = 0x08CC2F90u;
-    constexpr u32 kObjectHolderVtable = 0x08CC6928u;
+    constexpr u32 kBlockVtable = methods_08CC2F90;
+    constexpr u32 kObjectHolderVtable = methods_08CC6928;
     GT_FRAME(0x30u);
     Ptr<Object_08BE476C_owner> owner = pair_value->f0;
     if (owner == 0u) {

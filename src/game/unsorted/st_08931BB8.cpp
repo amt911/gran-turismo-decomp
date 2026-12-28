@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08931BB8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/shared.hpp"
@@ -26,7 +27,7 @@ using namespace st_08931BB8;
 GT_FUNCTION(0x08931BB8u, func_08931BB8, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC67A8u;
+        self->f0 = methods_08CC67A8;
         const Ptr<Object_08931BB8_block> block = func_08937AF4(game, 0xA0u);
         self->f4 = block;
         func_0893168C(game, self);

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/shared.hpp"
@@ -66,11 +69,11 @@ GT_FUNCTION(0x08995188u, func_08995188, Word, (Game &game, u32 initialize, u32 p
     GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, 0x08CF44A8u, 0x08CA4210u, 0x130u, 0x08994FA4u, 0x08995894u, 0x08994FC8u);
-    func_0897D534(game, 0x08CF4498u, 0x08CA4210u, 0x08995A58u, 0x08995A14u);
-    call_with_constant_pair(game, 0x08C8C1B4u, frame.at(0x10u), 0x08CF44E4u, 0x08CA4220u);
-    call_with_constant_pair(game, 0x08C8C1ACu, frame.at(8u), 0x08CF44D4u, 0x08CA422Cu);
-    return call_with_constant_pair(game, 0x08C8C1A4u, frame.at(0u), 0x08CF44C4u, 0x08CA423Cu);
+    func_08A92114(game, &g_08CF44A8, text_08CA4210, 0x130u, 0x08994FA4u, 0x08995894u, 0x08994FC8u);
+    func_0897D534(game, &g_08CF4498, text_08CA4210, 0x08995A58u, 0x08995A14u);
+    call_with_constant_pair(game, method_08C8C1B4, frame.at(0x10u), data_08CF44E4, text_08CA4220);
+    call_with_constant_pair(game, method_08C8C1AC, frame.at(8u), data_08CF44D4, text_08CA422C);
+    return call_with_constant_pair(game, method_08C8C1A4, frame.at(0u), data_08CF44C4, text_08CA423C);
 }
 
 } // namespace gt::game

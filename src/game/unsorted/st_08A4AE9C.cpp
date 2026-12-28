@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A4AE9C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08B5.hpp"
@@ -32,7 +36,7 @@ static u32 packed_colour_587(const AllegrexContext &ctx) {
 // The object a smart pointer holds; the empty release-build check runs when it is null.
 static u32 checked_object_587(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAED38u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAED38});
     return object;
 }
 
@@ -63,7 +67,7 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
     // Drop the temporary string: the shared empty one is never released.
     const u32 text = word(game, frame.at(8u));
     const u32 string = text - 0xCu;
-    if (string == 0x08D74FD0u) return;
+    if (string == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, string);
 }
 
@@ -118,7 +122,7 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
 // Sets up the object a0: after 0x08B2EEB8, a new 0x2C-byte member is built and kept at +0x78, then a 0x1000-byte block at +0x98.
 GT_FUNCTION(0x08A4CD1Cu, func_08A4CD1C, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     GT_FRAME(0x10u);
-    func_08B2EEB8(game, 0x08CF68F0u);
+    func_08B2EEB8(game, &g_08CF68F0);
     const Ptr<Object_08A50400> member = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_08A50A7C(game, member);
     object->f78 = member;
@@ -151,14 +155,14 @@ GT_FUNCTION(0x08A4D308u, func_08A4D308, Void, (Game &game, Ptr<Object_08A4CD1C> 
             func_08B64654(game, member);
         }
         object->f78 = 0u;
-        func_08B2EE2C(game, 0x08CF68F0u);
+        func_08B2EE2C(game, &g_08CF68F0);
     }
     func_08A50AB0(game);
 }
 
 // Destroys the singleton at 0x08CF68E8 if there is one: stops it, clears the pointer, tears it down and frees it.
 GT_FUNCTION(0x08A4D37Cu, func_08A4D37C, Void, (Game &game)) {
-    constexpr Ptr<Object_08A4D37C_singleton> singleton = 0x08CF68E8u;
+    constexpr Ptr<Object_08A4D37C_singleton> singleton = pointer_cast<Object_08A4D37C_singleton>(&g_08CF68E8);
     u32 instance;
     {
         GT_FRAME(0x10u);
@@ -174,7 +178,7 @@ GT_FUNCTION(0x08A4D37Cu, func_08A4D37C, Void, (Game &game)) {
 
 // Creates the singleton at 0x08CF68E8 unless it exists: a 0xA8-byte object, constructed, set up, then handed to 0x08A4DDB8.
 GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
-    constexpr Ptr<Object_08A4D508_singleton> singleton = 0x08CF68E8u;
+    constexpr Ptr<Object_08A4D508_singleton> singleton = pointer_cast<Object_08A4D508_singleton>(&g_08CF68E8);
     u32 instance;
     {
         GT_FRAME(0x10u);
@@ -186,7 +190,7 @@ GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
         func_08A4CD1C(game, object);
         instance = singleton->f0;
     }
-    func_08A4DDB8(game, instance, 0x08CAF14Cu);
+    func_08A4DDB8(game, instance, text_08CAF14C);
 }
 
 } // namespace gt::game

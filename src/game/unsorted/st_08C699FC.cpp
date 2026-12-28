@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C699FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
@@ -113,7 +115,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     const auto atom = [&](u32 index) { return s8_at(game, end_slot[9] + index); };  // "-+xX0123..."
 
     // The numpunct cache of the stream's locale, built and installed on first use.
-    const u32 index = func_08B5C2B0(game, 0x08D77484u);
+    const u32 index = func_08B5C2B0(game, &g_08D77484);
     put(game, frame.at(0x54u), 0u);
     put(game, frame.at(0x50u), 0u);
     end_slot[10] = io + 0x6Cu;
@@ -122,7 +124,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     if (cache == 0u) {
         const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
         const u32 locale = end_slot[10];
-        created->f0 = 0x08CDBAD8u;
+        created->f0 = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;
         created->fC = 0u;
@@ -193,14 +195,14 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
 
     // The digits, with the separator positions collected and an overflow guard.
     const u32 length = end_slot[8] == 16u ? 0x16u : end_slot[8];
-    put(game, grouping, 0x08D77498u + 0xCu);  // the shared empty string
+    put(game, grouping, table_08D774A4);  // the shared empty string
     if (cache->f10 != 0u) func_08C75840(game, grouping, 0x20u);
     end_slot[3] = end_slot[7] != 0u ? 0x80000000u : 0x7FFFFFFFu;
     const u32 base = end_slot[8];
     end_slot[1] = end_slot[9] + 4u;
     end_slot[13] = end_slot[3] / base;
     end_slot[2] = 0u;
-    if (!at_end) put8(game, frame.at(0x48u), u8_at(game, 0x08CDBE28u));
+    if (!at_end) put8(game, frame.at(0x48u), g_08CDBE28);
     end_slot[5] = 0u;
     end_slot[4] = 0u;
     while (!at_end) {
@@ -234,7 +236,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
 
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 12u) != 0u) {
-        push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], 0x08CDBE28u);
+        push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], &g_08CDBE28);
         if (func_08B60568(game, cache->f8, cache->fC, grouping) == 0u) add_state(4u);
     }
 
@@ -251,7 +253,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(8u), beg.buffer);
     // The string's destructor: the shared empty block is never released.
     const u32 data = word(game, grouping);
-    if (data - 12u != 0x08D77498u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (data - 12u != &g_08D77498 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, data - 12u);
     }
     const u32 buffer = word(game, frame.at(8u));

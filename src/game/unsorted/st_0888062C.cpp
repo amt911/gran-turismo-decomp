@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0888062C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
@@ -99,8 +101,8 @@ GT_FUNCTION(0x0888062Cu, func_0888062C, Word, (Game &game, Ptr<Object_0888062C> 
     const Ptr<Object_0888062C_object> owner = self->fC;
     const u32 receiver = owner->f30;
     call_virtual(game, receiver, 0xCu, {receiver, result, owner + 0x20u, address_of(local_0)});
-    local_0.f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    local_0.f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // Adds to the position (three floats at a0) an offset of half the float at +0x1C0 of the 184-byte row `index` (negated when
@@ -175,7 +177,7 @@ GT_FUNCTION(0x088853F0u, func_088853F0, Void, (Game &game, Ptr<Object_088737EC> 
         if (source == 0u) return;
         const Ptr<Object_08AF7FF8_1> created = func_08BA6000(game, source, 0x08884EE8u);
         bits(self->f38.fC) = created;
-        func_08AF93DC(game, created->f0, created, 0x08C89A00u, 2u);
+        func_08AF93DC(game, created->f0, created, &g_08C89A00, 2u);
         const Ptr<Object_08AF7FF8_1> object = bits(self->f38.fC);
         object->f4 = self + 0x50u;
         const s32 field_78 = signed_of(word(game, self + 0x78u) << 20) >> 20;  // signed 12 bits

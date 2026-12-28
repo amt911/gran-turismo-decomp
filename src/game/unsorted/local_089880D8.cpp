@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08B3.hpp"
@@ -13,8 +15,8 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyString = 0x08D74FDCu;
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+constexpr u32 kEmptyString = &g_08D74FDC;
+constexpr u32 kEmptyStringRep = &g_08D74FD0;
 
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
@@ -53,7 +55,7 @@ void keyword_property(Game &game, Frame &frame, u32 self, u32 parser, u32 keywor
 // (func_08985D5C).
 GT_FUNCTION(0x089880D8u, func_089880D8, Void, (Game &game, Ptr<Object_089880D8> self, Ptr<Object_08970758_1> parser)) {
     Frame frame(game, 0x40u);
-    keyword_property(game, frame, self, parser, 0x08CA3960u, 257u, [&](u32 target, u32 text) {
+    keyword_property(game, frame, self, parser, text_08CA3960, 257u, [&](u32 target, u32 text) {
         put16(game, target, func_08985D5C(game, word(game, text)));
     });
 }

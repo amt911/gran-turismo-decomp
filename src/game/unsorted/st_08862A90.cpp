@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08862A90 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9F.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -242,8 +243,8 @@ GT_FUNCTION(0x08869254u, func_08869254, Void, (Game &game, Ptr<Object_08869254> 
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        owner->f1BC = func_08ABF3CC(game, 0x08C9F618u, 0x100u);
-        const Ptr<Object_08869CCC_1> created = func_08ABF3CC(game, 0x08C9F628u, 0x100u);
+        owner->f1BC = func_08ABF3CC(game, text_08C9F618, 0x100u);
+        const Ptr<Object_08869CCC_1> created = func_08ABF3CC(game, text_08C9F628, 0x100u);
         const Ptr<Object_08869CCC_1> first = owner->f1BC;
         owner->f1C0 = created;
         call_virtual(game, first, 0xCu, {first, first});

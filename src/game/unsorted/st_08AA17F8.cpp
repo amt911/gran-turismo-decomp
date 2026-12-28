@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AA17F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08AA.hpp"
@@ -28,7 +32,7 @@ namespace {
 // string is left alone. `scratch` is the stack byte the deallocator is handed.
 static void release_string_103(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -80,7 +84,7 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
     call_virtual(game, object, 0xCu, {source, object});
     GT_LOCAL(u32, converted, 4u);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&converted), word(game, source), frame.at(2u));
-    func_08A5CEB8(game, 0x08CB2A14u, 0x08CB2A78u, 0xA3u, 0x08C8FBDCu, &converted);
+    func_08A5CEB8(game, text_08CB2A14, text_08CB2A78, 0xA3u, text_08C8FBDC, &converted);
     release_string_103(game.rt, game.ctx, converted, frame.at(1u));
     const u32 source_data = word(game, source);
     release_string_103(game.rt, game.ctx, source_data, frame.at(0u));
@@ -98,7 +102,7 @@ GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_
     call_virtual(game, object, 0x5Cu, {address_of(source), object});
     const Ptr<Object_08A695FC> made = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(made));
-    made->f0 = 0x08CB6B88u;
+    made->f0 = pointer_cast<u8>(methods_08CB6B88);
     func_08A6972C(game, address_of(made->f14), &source);
     local_0 = made;
     func_08A76AB4(game, &pointer, address_of(local_0));
@@ -181,7 +185,7 @@ GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1
     const Ptr<u32> begin = pointer_cast<u32>(self->f1C.f0);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     GT_LOCAL(u32, filler, 4u);
-    filler = 0x08D74FD0u + 0xCu;
+    filler = &g_08D74FDC;
     if (count < size) {
         func_08C311E0(game, strings, begin + count * 4u, self->f1C.f4);
     } else {

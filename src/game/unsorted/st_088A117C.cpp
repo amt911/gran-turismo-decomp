@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A117C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -58,7 +59,7 @@ GT_FUNCTION(0x088A37B0u, func_088A37B0, Word, (Game &game, Ptr<Object_088A3654> 
 // (this + 0x338, +0x1B8, +0x38) unless the end record is this + 0x4B8 (or 0, impossible for a real address).
 GT_FUNCTION(0x088A532Cu, func_088A532C, Void, (Game &game, Ptr<Object_088A532C> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC2BD0u;
+    self->f0 = methods_08CC2BD0;
     const u32 end_record = self + 0x38u;
     if (end_record != 0u && end_record != self + 0x4B8u) {
         for (u32 record = self + 0x338u, remaining = 3u; remaining != 0u; --remaining, record -= 0x180u)
@@ -70,7 +71,7 @@ GT_FUNCTION(0x088A532Cu, func_088A532C, Void, (Game &game, Ptr<Object_088A532C> 
 // this + 0x4B8 unless the end record is this + 0x4B8.
 GT_FUNCTION(0x088A5388u, func_088A5388, Void, (Game &game, Ptr<Object_088A532C> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC2BD0u;
+    self->f0 = methods_08CC2BD0;
     const u32 end_record = self + 0x38u;
     if (end_record != 0u && end_record != self + 0x4B8u) {
         for (u32 record = self + 0x338u, remaining = 3u; remaining != 0u; --remaining, record -= 0x180u)

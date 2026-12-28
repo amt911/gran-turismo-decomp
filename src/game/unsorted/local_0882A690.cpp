@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/functions/0882.hpp"
@@ -30,7 +32,7 @@ template <typename First, typename Second>
 u32 call_then_tail(Game &game, u32 object, u32 argument, First first, Second second) {
     {
         GT_FRAME(0x10u);
-        first(game, object, 0x08CF6ED8u);
+        first(game, object, &g_08CF6ED8);
     }
     return second(game, object, argument);
 }
@@ -87,7 +89,7 @@ GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value
     func_0897F34C(game, first, frame.at(4u));
     const u32 temporary = word(game, frame.at(4u));
     const u32 head = temporary - 0xCu;
-    if (head != 0x08D74FD0u) {
+    if (head != &g_08D74FD0) {
         const u32 remaining = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, head);
     }

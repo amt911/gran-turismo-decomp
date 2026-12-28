@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
@@ -61,7 +62,7 @@ void rotation_end(Game &game, u32 matrix) {
 // Rotates the matrix by the angle about the first axis. Returns the upper half of the coefficients address left in v0.
 // Differs from the original only in the bits of a NaN, as the previous C did.
 GT_FUNCTION(0x08B4F2E4u, func_08B4F2E4, Word, (Game &game, u32 matrix, float angle)) {
-    rotation_start(game, matrix, angle, 0x08CB6A10u);
+    rotation_start(game, matrix, angle, data_08CB6A10);
     vfpu::unit(game.ctx, 0x00u, 4u);
     vfpu::binary(game.ctx, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
     vfpu::prefix(game.ctx, 0u, 0x09004u);
@@ -75,7 +76,7 @@ GT_FUNCTION(0x08B4F2E4u, func_08B4F2E4, Word, (Game &game, u32 matrix, float ang
 // Rotates the matrix by the angle about the second axis.
 // Differs from the original only in the bits of a NaN, as the previous C did.
 GT_FUNCTION(0x08B4F3B0u, func_08B4F3B0, Void, (Game &game, u32 matrix, float angle)) {
-    rotation_start(game, matrix, angle, 0x08CB6A20u);
+    rotation_start(game, matrix, angle, data_08CB6A20);
     vfpu::binary(game.ctx, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
     vfpu::prefix(game.ctx, 0u, 0x4A001u);
     vfpu::unary(game.ctx, 0u, 0x00u, 0x04u, 4u);
@@ -88,7 +89,7 @@ GT_FUNCTION(0x08B4F3B0u, func_08B4F3B0, Void, (Game &game, u32 matrix, float ang
 // Rotates the matrix by the angle about the third axis. Returns the upper half of the coefficients address left in v0.
 // Differs from the original only in the bits of a NaN, as the previous C did.
 GT_FUNCTION(0x08B4F47Cu, func_08B4F47C, Word, (Game &game, u32 matrix, float angle)) {
-    rotation_start(game, matrix, angle, 0x08CB6A30u);
+    rotation_start(game, matrix, angle, data_08CB6A30);
     vfpu::binary(game.ctx, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
     vfpu::prefix(game.ctx, 0u, 0x0C001u);
     vfpu::unary(game.ctx, 0u, 0x00u, 0x04u, 4u);

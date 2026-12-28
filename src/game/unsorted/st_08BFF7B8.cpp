@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BFF7B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08BE.hpp"
@@ -48,7 +51,7 @@ GT_FUNCTION(0x08BFF7B8u, func_08BFF7B8, Void, (Game &game, Ptr<Object_08BFF7B8> 
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
-    if (block - 0xCu != 0x08D74FD0u) {
+    if (block - 0xCu != &g_08D74FD0) {
         const u32 count = func_08B60804(game, block - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, block - 0xCu);
     }
@@ -77,7 +80,7 @@ GT_FUNCTION(0x08C08F7Cu, func_08C08F7C, Void, (Game &game, Ptr<Object_08C08F7C> 
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
-    if (block - 0xCu != 0x08D74FD0u) {
+    if (block - 0xCu != &g_08D74FD0) {
         const u32 count = func_08B60804(game, block - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, block - 0xCu);
     }
@@ -121,7 +124,7 @@ GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &local_8, a1);
     const Ptr<Object_08BEB08C> node = func_08A5BC20(game, 0x24u, 4u);
     func_08A98220(game, address_of(node->f0), address_of(local_8));
-    node->f0 = 0x08CCFC48u;
+    node->f0 = methods_08CCFC48;
     node->f18 = second;
     node->f14 = first;
     node->f20 = fourth;
@@ -138,7 +141,7 @@ GT_FUNCTION(0x08C1A4B8u, func_08C1A4B8, Void, (Game &game, Ptr<Object_08C1A39C> 
     GT_FRAME(0x20u);
     func_08C1A47C(game, pointer_cast<Object_08C1A1E4>(self), a1, 1u);
     self->f18 = value;
-    self->f0 = 0x08CD1DD0u;
+    self->f0 = methods_08CD1DD0;
 }
 
 // Constructor: calls 0x08C1A4FC(self, a1, 1), stores the low byte of a2 at self+0x18 and puts the vtable 0x08CD1DE8 at self+0.
@@ -147,7 +150,7 @@ GT_FUNCTION(0x08C1A538u, func_08C1A538, Void, (Game &game, Ptr<Object_08C1A348> 
     GT_FRAME(0x10u);
     func_08C1A4FC(game, pointer_cast<Object_08C19C20>(self), a1, 1u);
     self->f18 = flag;
-    self->f0 = 0x08CD1DE8u;
+    self->f0 = methods_08CD1DE8;
 }
 
 } // namespace gt::game

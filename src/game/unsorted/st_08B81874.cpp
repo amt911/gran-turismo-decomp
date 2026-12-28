@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08B81874 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D73.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -50,7 +56,7 @@ GT_FUNCTION(0x08B81874u, func_08B81874, Word, (Game &game, Ptr<Object_08B35E30> 
     GT_FRAME(0x20u);
     const u32 low_bits = exponent & 3u;
     if (low_bits != 0u) {
-        value = func_08B81378(game, context, pointer_cast<Object_08B81378_1>(value), word(game, 0x08C97708u + low_bits * 4u - 4u), 0u);
+        value = func_08B81378(game, context, pointer_cast<Object_08B81378_1>(value), word(game, data_08C97708 + low_bits * 4u - 4u), 0u);
     }
     s32 rest = signed_of(exponent) >> 2;
     if (rest != 0) {
@@ -109,15 +115,15 @@ GT_FUNCTION(0x08B82B28u, func_08B82B28, Word, (Game &game, u32 index)) {
     if (index >= 8u) {
         return 0x80440005u;
     }
-    return word(game, 0x08D73CD4u + index * 0x40u + 0x1Cu);
+    return word(game, table_08D73CD4 + index * 0x40u + 0x1Cu);
 }
 
 // One-time start of the sound library with the given grain: initialises the Sas core, then (only if the init word is already set)
 // resets its 32 voices, and sets the word. Returns 0, the init error, or 0x80420101 when already started.
 GT_FUNCTION(0x08B83CE8u, func_08B83CE8, Word, (Game &game, u32 grain)) {
     u32 result = 0u;
-    constexpr Ptr<u32> started = 0x08D740F8u;
-    constexpr u32 core = 0x08D74100u;
+    constexpr Ptr<u32> started = &g_08D740F8;
+    constexpr u32 core = data_08D74100;
     GT_FRAME(0x20u);
     if (*started != 0u) {
         return 0x80420101u;
@@ -137,25 +143,25 @@ GT_FUNCTION(0x08B83CE8u, func_08B83CE8, Word, (Game &game, u32 grain)) {
 
 // When the sound library is started and voice < 32, calls 0x08C7B080 with the voice's bit and the second argument.
 GT_FUNCTION(0x08B83E60u, func_08B83E60, Void, (Game &game, u32 voice, u32 setting)) {
-    const u32 started = word(game, 0x08D740F8u);
+    const u32 started = g_08D740F8;
     GT_FRAME(0x10u);
     if (started == 0u) {
         return;
     }
-    if (voice < 32u) call_address(game, 0x08C7B080u, {0x08D74100u, 1u << (voice & 31u), setting});
+    if (voice < 32u) call_address(game, 0x08C7B080u, {data_08D74100, 1u << (voice & 31u), setting});
 }
 
 // When the sound library is started, passes the value to 0x08C7B070 for the Sas core.
 GT_FUNCTION(0x08B842ACu, func_08B842AC, Word, (Game &game, u32 value)) {
-    const u32 started = word(game, 0x08D740F8u);
+    const u32 started = g_08D740F8;
     GT_FRAME(0x10u);
-    if (started != 0u) return call_address(game, 0x08C7B070u, {0x08D74100u, value}).v0;
+    if (started != 0u) return call_address(game, 0x08C7B070u, {data_08D74100, value}).v0;
     return 0x80420100u;
 }
 
 // Clears the sound library's started word. Returns 0, or 0x80420100 when the word was not 1.
 GT_FUNCTION(0x08B84698u, func_08B84698, Void, (Game &game)) {
-    constexpr Ptr<u32> started = 0x08D740F8u;
+    constexpr Ptr<u32> started = &g_08D740F8;
     if (*started != 1u) {
         return;
     }
@@ -167,23 +173,23 @@ GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<Object_08B8522C> 
     const Ptr<u32> member = address_of(a0->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
-    func_08A9B748(game, address_of(local), 0x08CF6ED8u);
+    func_08A9B748(game, address_of(local), &g_08CF6ED8);
     if (member != address_of(local)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), local);
     return gt_core_holder_destroy(game, &local);
 }
 
 // Asks the object held by `holder` (a1) through slot 0x4C and passes the answer and `value` (a2) to slot 0x88 of `self` (a0).
 GT_FUNCTION(0x08B85948u, func_08B85948, Word, (Game &game, Ptr<Object_08A6BF88> self, u32 holder, u32 value)) {
-    return forward_answer_429(game, self, holder, value, 0x08C97BA4u);
+    return forward_answer_429(game, self, holder, value, text_08C97BA4);
 }
 
 // Makes a string from the bytes in [begin, end) and returns its characters; an empty range gives the shared empty string.
 GT_FUNCTION(0x08B85E00u, func_08B85E00, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     GT_FRAME(0x20u);
-    Ptr<Object_0880D054_2> chars = 0x08D74FD0u + 0xCu;
+    Ptr<Object_0880D054_2> chars = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
     if (begin != end) {
         const u32 length = end - begin;
-        if (begin == 0u && end != 0u) func_08B5AADC(game, 0x08C97BACu);
+        if (begin == 0u && end != 0u) func_08B5AADC(game, text_08C97BAC);
         const Ptr<Object_08B85E00_block> block = func_08B8543C(game, length, 0u);
         chars = address_of(block->fC);
         if (length == 1u) {
@@ -191,7 +197,7 @@ GT_FUNCTION(0x08B85E00u, func_08B85E00, Word, (Game &game, Ptr<u8> begin, u32 en
         } else {
             gt_libc_memcpy(game, chars, begin, length);
         }
-        const u32 terminator = u8_at(game, 0x08CB7430u);
+        const u32 terminator = g_08CB7430;
         block->f0 = length;
         block->f8 = 0u;
         chars->f0[length] = terminator;
@@ -201,7 +207,7 @@ GT_FUNCTION(0x08B85E00u, func_08B85E00, Word, (Game &game, Ptr<u8> begin, u32 en
 
 // The same as 0x08B85948 with another report message for a null object.
 GT_FUNCTION(0x08B89BB0u, func_08B89BB0, Word, (Game &game, Ptr<Object_08A94498> self, u32 holder, u32 value)) {
-    return forward_answer_429(game, self, holder, value, 0x08C98D34u);
+    return forward_answer_429(game, self, holder, value, text_08C98D34);
 }
 
 } // namespace gt::game

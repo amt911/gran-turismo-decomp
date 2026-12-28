@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BC3CE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08BD.hpp"
@@ -17,7 +18,7 @@ GT_FUNCTION(0x08BD2EB4u, func_08BD2EB4, Word, (Game &game, Ptr<Object_08BD2DF4> 
     const Ptr<Object_08BD2F48> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
         const u32 value = source->f0;
-        block->f0 = 0x08CC54C8u;
+        block->f0 = methods_08CC54C8;
         block->f8 = value;
         block->f4 = owner;
     }
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08BD32A8u, func_08BD32A8, Word, (Game &game, Ptr<Object_08BD2DF4> 
     const Ptr<Object_08BD2F04> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
         const u32 value = *source;
-        block->f0 = 0x08CC5500u;
+        block->f0 = methods_08CC5500;
         block->f8 = value;
         block->f4 = owner;
     }

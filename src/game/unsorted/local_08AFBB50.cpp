@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
@@ -15,8 +16,8 @@ u32 draft_08AFB_group(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 t0, u32 
     GT_FRAME(0x100u);
     GT_LOCAL(Object_08AFA5C0, local_0, 0u);
     func_08AFB4E8(game, self);
-    put(game, self, 0x08CD78F8u);
-    put(game, self + 0xD4u, 0x08CD7954u);
+    put(game, self, methods_08CD78F8);
+    put(game, self + 0xD4u, methods_08CD7954);
     put(game, self + 0xD8u, 0u);
     put(game, self + 0xDCu, 0u);
     func_08AFB4B4(game, &local_0);

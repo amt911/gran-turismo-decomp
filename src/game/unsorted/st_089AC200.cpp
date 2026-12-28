@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089AC200 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/089B.hpp"
@@ -23,7 +26,7 @@ namespace {
 // Drops one reference to the string whose characters are at `text` (header 0xC bytes before them), unless it is the shared
 // empty one; `scratch` is a stack byte for the deallocation.
 static void release_string_347(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = 0x08D74FD0u;
+    constexpr u32 empty_header = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -46,7 +49,7 @@ using namespace st_089AC200;
 // then runs 0x089A73B8 on the member at +0x68 when there is one.
 GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
+    gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
     if (u8_at(game, self + 0x6Cu) != 0u) {
         const u32 record = frame.at(0u);
         const Ptr<Object_08988F44_answer> table = self->f0;
@@ -57,13 +60,13 @@ GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1
         put(game, record + 8u, 0u);
         low_word_before(game, table);
         call_address(game, method, {self, record});
-        const float third = float_at(game, 0x08CDE764u);
-        const float fourth = float_at(game, 0x08CDE760u);
+        const float third = g_08CDE764;
+        const float fourth = g_08CDE760;
         func_089AC0A0(game, self, 0.0f, 0.0f, third, fourth);
     }
     const Ptr<Object_089A6C20> member = bits(self->f18.f50);
     if (member != 0u) func_089A73B8(game, member, self);
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4ACCu);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4ACC);
 }
 
 // Under the heap lock: stores the low byte of `flag` at +0xFC of `self` (clearing +0xFD when it turns on), then builds a
@@ -72,7 +75,7 @@ GT_FUNCTION(0x089AF5E8u, func_089AF5E8, Word, (Game &game, Ptr<Object_08809BB0_1
     const u32 flag = a1 & 0xFFu;
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
+    gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
     if (flag != 0u) {
         const u32 previous = self->fFC;
         if (previous == 0u) self->fFD = 0u;
@@ -81,7 +84,7 @@ GT_FUNCTION(0x089AF5E8u, func_089AF5E8, Word, (Game &game, Ptr<Object_08809BB0_1
     func_089ACBB4(game, name, self);
     func_089AF334(game, self, name);
     release_string_347(game.rt, game.ctx, word(game, name), frame.at(0u));
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08CF4ACCu));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_08CF4ACC));
 }
 
 // Under the heap lock, replaces the object in the weak slot at +0x44 of `self` by `incoming`: tells 0x08968E00 about the old
@@ -92,7 +95,7 @@ GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, Ptr<Object_08809BB0_1
         const Ptr<Object_08808D54> incoming = a1;
         const Ptr<Object_089B05F8_slot> slot = self + 0x44u;
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
+        gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
         const Ptr<Object_08808D54> record = slot->f0;
         if (record != 0u) {
             const u32 state = record->f4;
@@ -112,7 +115,7 @@ GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, Ptr<Object_08809BB0_1
         if (held != 0u) gt_core_object_release_weak(game, held);
         slot->f0 = incoming;
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4ACCu);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4ACC);
 }
 
 } // namespace gt::game

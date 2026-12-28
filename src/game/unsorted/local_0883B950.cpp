@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
@@ -31,8 +33,8 @@ u32 destroy_owned(Game &game, u32 object, u32 vtable) {
         put(game, object + 0xCu, 0u);
         put(game, object + 0x10u, 0u);
     }
-    put(game, object, 0x08CBF428u);
-    return 0x08CBF428u;
+    put(game, object, methods_08CBF428);
+    return methods_08CBF428;
 }
 
 } // namespace
@@ -56,7 +58,7 @@ GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, Ptr<Object_0883
     const u64 result = func_08931014(game, word(game, text));
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
     }
     return result;
@@ -64,22 +66,22 @@ GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, Ptr<Object_0883
 
 // Destructor (vtable 0x08CBF840).
 GT_FUNCTION(0x0886FAF8u, func_0886FAF8, Word, (Game &game, Ptr<Object_0886F824> object)) {
-    return destroy_owned(game, object, 0x08CBF840u);
+    return destroy_owned(game, object, methods_08CBF840);
 }
 
 // Destructor (vtable 0x08CBF890).
 GT_FUNCTION(0x0886FE50u, func_0886FE50, Word, (Game &game, Ptr<Object_0886FDB0> object)) {
-    return destroy_owned(game, object, 0x08CBF890u);
+    return destroy_owned(game, object, methods_08CBF890);
 }
 
 // Destructor (vtable 0x08CBF8B8).
 GT_FUNCTION(0x0886FFFCu, func_0886FFFC, Word, (Game &game, u32 object)) {
-    return destroy_owned(game, object, 0x08CBF8B8u);
+    return destroy_owned(game, object, methods_08CBF8B8);
 }
 
 // Destructor (vtable 0x08CBF8E0).
 GT_FUNCTION(0x088701A8u, func_088701A8, Word, (Game &game, u32 object)) {
-    return destroy_owned(game, object, 0x08CBF8E0u);
+    return destroy_owned(game, object, methods_08CBF8E0);
 }
 
 // Scans the string in cell `self` from `index` on and returns the first index whose byte makes func_08B79998(set, byte, count)

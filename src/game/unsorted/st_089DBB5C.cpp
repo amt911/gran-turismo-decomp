@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089DBB5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089D.hpp"
@@ -36,7 +40,7 @@ using namespace st_089DBB5C;
 
 // Tail jump to 0x089DB7D0 with the word at 0x08CF5330.
 GT_FUNCTION(0x089DBB5Cu, func_089DBB5C, Word, (Game &game)) {
-    return func_089DB7D0(game, word(game, 0x08CF5330u));
+    return func_089DB7D0(game, g_08CF5330);
 }
 
 // Tail jump to 0x089DFAD4 with arguments 1 and 0xFFFF.
@@ -55,13 +59,13 @@ GT_FUNCTION(0x089E0080u, func_089E0080, Word, (Game &game)) {
 GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<Object_08966878> self)) {
     GT_FRAME(0x10u);
     func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
-    self->f0 = 0x08CBC4E0u;
+    self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
     u32 flags = self->f1B0;
     flags = with_bit_field(flags, 0u, 3u, 3u);
     flags |= 0x46u;
     flags = with_bit_field(flags, 0u, 7u, 3u);
-    self->f38 = 0x08CBC71Cu;
-    const u32 shared = 0x08D74FD0u + 0xCu;
+    self->f38 = methods_08CBC71C;
+    const u32 shared = &g_08D74FDC;
     self->f1AC = shared;
     self->f1B0 = flags;
     self->f1A4 = shared;
@@ -77,7 +81,7 @@ GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<Object_08966878> 
     self->f208 = 1u;
     self->f20A = 0u;
     self->f20B = 0u;
-    for (u32 member = 0x20Cu; member <= 0x220u; member += 4u) func_089E4C14(game, self + member, 0x08CF6ED8u);
+    for (u32 member = 0x20Cu; member <= 0x220u; member += 4u) func_089E4C14(game, self + member, &g_08CF6ED8);
     self->f204 = 1.0f;
     self->f224 = 1u;
     self->f228 = 0u;
@@ -92,7 +96,7 @@ GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<Object_08966878> 
 
 // Tail jump to 0x089E2860 with the word at 0x08CF5474.
 GT_FUNCTION(0x089E2DA4u, func_089E2DA4, Word, (Game &game)) {
-    return func_089E2860(game, word(game, 0x08CF5474u));
+    return func_089E2860(game, g_08CF5474);
 }
 
 // Tail jump to 0x089E519C with arguments 1 and 0xFFFF.

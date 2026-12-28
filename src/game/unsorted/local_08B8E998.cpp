@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -49,7 +51,7 @@ u32 vector_reserve(Game &game, u32 self, u32 count, u32 length_message, Move mov
 // Reserves room for `count` 8-byte elements in the vector.
 GT_FUNCTION(0x08B8E998u, func_08B8E998, Void, (Game &game, u32 vector, u32 count)) {
     vector_reserve(
-        game, vector, count, 0x08C9F59Cu,
+        game, vector, count, text_08C9F59C,
         [](Game &g, u32 first, u32 last, u32 out, u32) { func_08B8E770(g, first, last, out); },
         [](Game &g, u32 first, u32 last, u32) { func_08B8E584(g, first, last); });
 }
@@ -57,7 +59,7 @@ GT_FUNCTION(0x08B8E998u, func_08B8E998, Void, (Game &game, u32 vector, u32 count
 // Reserves room for `count` 8-byte elements in the vector.
 GT_FUNCTION(0x08BA8600u, func_08BA8600, Word, (Game &game, Ptr<Object_08BA7D2C> vector, u32 count)) {
     return vector_reserve(
-        game, vector, count, 0x08CA0708u,
+        game, vector, count, text_08CA0708,
         [](Game &g, u32 first, u32 last, u32 out, u32) { func_08BA7FD4(g, first, last, out); },
         [](Game &g, u32 first, u32 last, u32 tag) { func_08BA76B8(g, first, last, tag); });
 }
@@ -65,7 +67,7 @@ GT_FUNCTION(0x08BA8600u, func_08BA8600, Word, (Game &game, Ptr<Object_08BA7D2C> 
 // Reserves room for `count` 8-byte elements in the vector.
 GT_FUNCTION(0x08BA9CC4u, func_08BA9CC4, Word, (Game &game, u32 vector, u32 count)) {
     return vector_reserve(
-        game, vector, count, 0x08CA0730u,
+        game, vector, count, text_08CA0730,
         [](Game &g, u32 first, u32 last, u32 out, u32) { func_08BA91A8(g, first, last, out); },
         [](Game &g, u32 first, u32 last, u32 tag) { func_08BA8D90(g, first, last, tag); });
 }

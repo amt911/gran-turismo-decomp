@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A2AEDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08A3.hpp"
@@ -28,14 +31,14 @@ namespace {
 // The script object at `slot`; a null one is reported first and then used anyway.
 static u32 script_object_088(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC140u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAC140});
     return object;
 }
 
 // Drops one use of a shared string (its characters at `text`, its header 0xC before); the empty string is never freed.
 static void release_string_088(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -264,7 +267,7 @@ GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Gam
 
     GT_LOCAL(u32, target, 4u);
     func_08A94DA0(game, &target, arguments + 4u);
-    const Ptr<Object_08B2F44C> service = func_08B09A04(game, word(game, 0x08CF6648u));
+    const Ptr<Object_08B2F44C> service = func_08B09A04(game, g_08CF6648);
 
     const u32 first = arguments->f0;
     if (first == 0u) gt_core_null_object_check(game);

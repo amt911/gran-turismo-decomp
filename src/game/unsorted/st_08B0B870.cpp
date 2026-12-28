@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B0B870 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
@@ -43,13 +44,13 @@ GT_FUNCTION(0x08B0C290u, func_08B0C290, Void, (Game &game, Ptr<Object_08B0C290> 
     u32 pending = 0u;
     {
         GT_FRAME(0x10u);
-        func_08B34D40(game, 0x08D47454u);
+        func_08B34D40(game, &g_08D47454);
         if (self->f30 != 0u) {
             pending = self->f28;
             self->f30 = 0u;
             self->f28 = 0u;
         }
-        func_08B34D80(game, 0x08D47454u);
+        func_08B34D80(game, &g_08D47454);
         tail = pending != 0u;
     }
     if (tail) func_08B154C0(game, pending);

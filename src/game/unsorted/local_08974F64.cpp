@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
@@ -15,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release_cell(Game &game, u32 data, u32 flag) {
-    constexpr u32 kEmptyCell = 0x08D74FD0u;
+    constexpr u32 kEmptyCell = &g_08D74FD0;
       // the delay slot of the empty-cell branch
     if (data - 0xCu == kEmptyCell) return;
     const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0894FE10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/shared.hpp"
@@ -20,10 +22,10 @@ namespace {
 // above it a ramp between the two table bounds, subtracted from 1 when the mode word is non-zero (clamped at 0) or
 // added to 1 and capped at 2 otherwise. The curve lives in the float table at 0x08CF2F54.
 static float gain_curve_559(Runtime &rt, float extent, u32 limit_offset, u32 mode_offset, u32 high_offset) {
-    const float limit = float_at(rt, 0x08CF2F54u + limit_offset);
+    const float limit = float_at(rt, &g_08CF2F54 + limit_offset);
     if (!(limit < extent)) return 1.0f;
-    const float high = float_at(rt, 0x08CF2F54u + high_offset);
-    if (word(rt, 0x08CF2F54u + mode_offset) != 0u) {
+    const float high = float_at(rt, &g_08CF2F54 + high_offset);
+    if (word(rt, &g_08CF2F54 + mode_offset) != 0u) {
         const float ramp = 1.0f - (extent - limit) / (high - limit);
         return ramp < 0.0f ? 0.0f : ramp;
     }
@@ -124,8 +126,8 @@ GT_FUNCTION(0x089515C4u, func_089515C4, Void, (Game &game, Ptr<Object_0893C2C0> 
             *factor *= 0.36f;
             const u32 six = self->f158 == 6u ? 1u : 0u;
             *flag = six;
-            const float share = static_cast<float>(u8_at(game, 0x08CDE0E4u + six)) / 100.0f;
-            const float mass = static_cast<float>(signed_of(u8_at(game, 0x08CDE0E0u + six) * 10u)) * g;
+            const float share = static_cast<float>(table_08CDE0E4[six]) / 100.0f;
+            const float mass = static_cast<float>(signed_of(table_08CDE0E0[six] * 10u)) * g;
             *factor = share * *factor;
             *weight = mass;
             break;

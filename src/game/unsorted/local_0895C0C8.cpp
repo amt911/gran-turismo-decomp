@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/0895.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08AD.hpp"
@@ -45,7 +48,7 @@ GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
 GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, Ptr<Object_08A629FC> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
-    self->f0 = 0x08CCB980u;
+    self->f0 = methods_08CCB980;
     for (;;) {
         const u32 end = vector->f4;
         const u32 remaining = static_cast<u32>(signed_of(end - self->f24.f0) >> 2);
@@ -76,7 +79,7 @@ GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, Ptr<Object_08AD56AC> 
     const u32 target = self->f10;
     func_08AE0520(game, target, ordered_mul(scale, first));
     func_08AE0620(game, target, ordered_mul(scale, self->f24));
-    const u32 hook = word(game, 0x08CDFA84u);
+    const u32 hook = methods_08CDFA84[0u];
     const float amount = self->f14;
     low_word_before(game, 0x08CE0000u);
     call_address(game, hook, {target}, {ordered_mul(amount, 0.25f)});
@@ -89,16 +92,16 @@ GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, Ptr<Object_08AD56AC> 
 // (a0) and answers what its virtual +0x28 gives, or 0 when none does.
 GT_FUNCTION(0x08B11258u, func_08B11258, DoubleWord, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
-    func_08B34888(game, 0x08D47468u);
+    func_08B34888(game, &g_08D47468);
     u32 found = 0u;
-    for (Ptr<Object_08B11258_node> node = word(game, 0x08D47460u); node != 0u; node = node->f8) {
+    for (Ptr<Object_08B11258_node> node = g_08D47460; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x1Cu, {object, value}).v0 != 0u) {
             found = call_virtual(game, object, 0x28u, {object}).v0;
             break;
         }
     }
-    const u64 unlocked = func_08B34B24(game, 0x08D47468u);
+    const u64 unlocked = func_08B34B24(game, &g_08D47468);
     return pair(found, static_cast<u32>(unlocked >> 32));
 }
 

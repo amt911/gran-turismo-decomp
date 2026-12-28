@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08946130 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/shared.hpp"
@@ -38,7 +40,7 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> a0)) {
     const Ptr<CarState> record = a0->state;
     const float scale = static_cast<float>(record->f58E);
     const float unit = float_of(0x38DBC304u);
-    const float pad = float_at(game, 0x08CF2EA4u);
+    const float pad = g_08CF2EA4;
     float sum = add_r285(record->f57C, record->f580);
     sum = mul_r285(sum, scale);
     sum = mul_r285(sum, unit);
@@ -55,12 +57,12 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> a0)) {
     const float response = func_08947BA4(game, a0);
     const float scaled = mul_r285(arg, response);
     const s32 byte_at_5f8 = static_cast<s32>(record->f5F8);
-    if (!(s8_at(game, 0x08CDE05Bu) < byte_at_5f8)) {
+    if (!(g_08CDE05B < byte_at_5f8)) {
         return -1.0f;
     }
     if (1.0f < scaled) {
-        const bool low = byte_at_5f8 < s8_at(game, 0x08CDE05Du);
-        const bool high = s8_at(game, 0x08CDE05Cu) < byte_at_5f8;
+        const bool low = byte_at_5f8 < g_08CDE05D;
+        const bool high = g_08CDE05C < byte_at_5f8;
         return (low || high) ? 0.0f : scaled - 1.0f;
     }
     return scaled - 1.0f;

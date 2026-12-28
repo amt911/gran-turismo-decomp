@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B4BB74 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B4.hpp"
@@ -38,7 +39,7 @@ GT_FUNCTION(0x08B4BB74u, func_08B4BB74, Void, (Game &game, Ptr<Vector4> out, Ptr
 // block (0x08B62344) kept at self+0xC20 and filled by 0x08B52238(block, a1, a2, first); zeros self+4/+8/+0xC.
 GT_FUNCTION(0x08B515FCu, func_08B515FC, Void, (Game &game, Ptr<Object_08B51508> self, Ptr<u16> second, u32 third)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CDAC58u;
+    self->f0 = methods_08CDAC58;
     const u32 first = func_08B51508(game, self, second);
     self->f14 = first;
     const Ptr<Object_08B51EE8> block = static_cast<u32>(func_08B62344(game, 0x28u));

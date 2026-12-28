@@ -1,4 +1,9 @@
 // Functions from 08C44000 on, in address order.
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08C4.hpp"
@@ -86,25 +91,25 @@ GT_FUNCTION(0x08C445B0u, func_08C445B0, Void, (Game &game, u32 a0, Ptr<Object_08
 // Function-local static: built on first use.
 GT_FUNCTION(0x08C445B8u, func_08C445B8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (u8_at(game, 0x08D74FC0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC0u)) != 0u) {
-        put(game, 0x08D7728Cu + 0x8u, 0x08CD7988u);
-        put(game, 0x08D7728Cu + 0x4u, 0x08D77298u);
-        put(game, 0x08D7728Cu, 0u);
-        func_08B64494(game, 0x08D74FC0u);
+    if (g_08D74FC0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+        g_08D77294 = data_08CD7988;
+        g_08D77290 = data_08D77298;
+        g_08D7728C->f0 = 0u;
+        func_08B64494(game, &g_08D74FC0);
     }
-    return 0x08D7728Cu;
+    return &g_08D7728C;
 }
 
 GT_FUNCTION(0x08C4462Cu, func_08C4462C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-            put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
-            put(game, 0x08D7729Cu + 4u, 0x08D772A8u);
-            put(game, 0x08D7729Cu, 0u);
-            func_08B64494(game, 0x08D74FC8u);
+        if (g_08D74FC8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+            g_08D772A4 = data_08CD7988;
+            g_08D772A0 = data_08D772A8;
+            g_08D7729C = 0u;
+            func_08B64494(game, &g_08D74FC8);
         }
-        return 0x08D7729Cu;
+        return &g_08D7729C;
     }
 }
 
@@ -121,20 +126,20 @@ GT_FUNCTION(0x08C446A8u, func_08C446A8, Void, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08C446B0u, func_08C446B0, Void, (Game &game, Ptr<Object_08AFA88C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD78F8u;
-        self->fD4 = 0x08CBF428u;
+        self->f0 = methods_08CD78F8;
+        self->fD4 = methods_08CBF428;
         func_08AFB12C(game, pointer_cast<Object_08AFA5C0>(self));
     }
     func_08B64654(game, self);
 }
 
 GT_FUNCTION(0x08C446F0u, func_08C446F0, Word, (Game &game, Ptr<Object_0886FA90> a0)) {
-    a0->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    a0->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 GT_FUNCTION(0x08C44700u, func_08C44700, Void, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = 0x08CBF428u;
+    self->f0 = methods_08CBF428;
     func_08B64654(game, self);
 }
 
@@ -142,13 +147,13 @@ GT_FUNCTION(0x08C44700u, func_08C44700, Void, (Game &game, Ptr<Object_0886FA90> 
 GT_FUNCTION(0x08C44710u, func_08C44710, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-            put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
-            put(game, 0x08D7729Cu + 4u, 0x08D772A8u);
-            put(game, 0x08D7729Cu, 0u);
-            func_08B64494(game, 0x08D74FC8u);
+        if (g_08D74FC8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+            g_08D772A4 = data_08CD7988;
+            g_08D772A0 = data_08D772A8;
+            g_08D7729C = 0u;
+            func_08B64494(game, &g_08D74FC8);
         }
-        return 0x08D7729Cu;
+        return &g_08D7729C;
     }
 }
 
@@ -159,23 +164,23 @@ GT_FUNCTION(0x08C44784u, func_08C44784, Word, (Game &game)) {
 // Builds two type-information style static objects once, the first one's base before it.
 GT_FUNCTION(0x08C4478Cu, func_08C4478C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (u8_at(game, 0x08D74FA8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-        if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-            put(game, 0x08D7729Cu + 0x8u, 0x08CD7988u);
-            put(game, 0x08D7729Cu + 0x4u, 0x08D772A8u);
-            put(game, 0x08D7729Cu, 0u);
-            func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74FA8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+        if (g_08D74FC8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+            g_08D772A4 = data_08CD7988;
+            g_08D772A0 = data_08D772A8;
+            g_08D7729C = 0u;
+            func_08B64494(game, &g_08D74FC8);
         }
-        put(game, 0x08D772B8u, 0x08D7729Cu);
-        func_08B64494(game, 0x08D74FA8u);
+        g_08D772B8 = &g_08D7729C;
+        func_08B64494(game, &g_08D74FA8);
     }
-    if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-        put(game, 0x08D772ACu + 0x8u, 0x08CD7988u);
-        put(game, 0x08D772ACu + 0x4u, 0x08D772B8u);
-        put(game, 0x08D772ACu, 0u);
-        func_08B64494(game, 0x08D74FA0u);
+    if (g_08D74FA0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+        g_08D772B4 = data_08CD7988;
+        g_08D772B0 = &g_08D772B8;
+        g_08D772AC = 0u;
+        func_08B64494(game, &g_08D74FA0);
     }
-    return 0x08D772ACu;
+    return &g_08D772AC;
 }
 
 GT_FUNCTION(0x08C448F8u, func_08C448F8, Word, (Game &game)) {
@@ -185,31 +190,31 @@ GT_FUNCTION(0x08C448F8u, func_08C448F8, Word, (Game &game)) {
 // func_08C45B60 with other constants:
 GT_FUNCTION(0x08C44900u, func_08C44900, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (u8_at(game, 0x08D74FB8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FB8u)) != 0u) {
-        if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-            put(game, 0x08D7729Cu + 0x8u, 0x08CD7988u);
-            put(game, 0x08D7729Cu + 0x4u, 0x08D772A8u);
-            put(game, 0x08D7729Cu, 0u);
-            func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74FB8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FB8))) != 0u) {
+        if (g_08D74FC8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+            g_08D772A4 = data_08CD7988;
+            g_08D772A0 = data_08D772A8;
+            g_08D7729C = 0u;
+            func_08B64494(game, &g_08D74FC8);
         }
-        const u32 second = u8_at(game, 0x08D74FC0u);
-        put(game, 0x08D772CCu, 0x08D7729Cu);
-        if (second == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC0u)) != 0u) {
-            put(game, 0x08D7728Cu + 0x8u, 0x08CD7988u);
-            put(game, 0x08D7728Cu + 0x4u, 0x08D77298u);
-            put(game, 0x08D7728Cu, 0u);
-            func_08B64494(game, 0x08D74FC0u);
+        const u32 second = g_08D74FC0->f0;
+        g_08D772CC = &g_08D7729C;
+        if (second == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+            g_08D77294 = data_08CD7988;
+            g_08D77290 = data_08D77298;
+            g_08D7728C->f0 = 0u;
+            func_08B64494(game, &g_08D74FC0);
         }
-        put(game, 0x08D772CCu + 0x4u, 0x08D7728Cu);
-        func_08B64494(game, 0x08D74FB8u);
+        g_08D772D0 = &g_08D7728C;
+        func_08B64494(game, &g_08D74FB8);
     }
-    if (u8_at(game, 0x08D74FB0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FB0u)) != 0u) {
-        put(game, 0x08D772C0u + 0x8u, 0x08CD798Cu);
-        put(game, 0x08D772C0u + 0x4u, 0x08D772CCu);
-        put(game, 0x08D772C0u, 0u);
-        func_08B64494(game, 0x08D74FB0u);
+    if (g_08D74FB0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FB0))) != 0u) {
+        g_08D772C8 = data_08CD798C;
+        g_08D772C4 = &g_08D772CC;
+        g_08D772C0 = 0u;
+        func_08B64494(game, &g_08D74FB0);
     }
-    return 0x08D772C0u;
+    return &g_08D772C0;
 }
 
 GT_FUNCTION(0x08C44B50u, func_08C44B50, Word, (Game &game)) {
@@ -223,43 +228,43 @@ GT_FUNCTION(0x08C44E58u, func_08C44E58, Word, (Game &game)) {
 // One-time construction of a tree of guarded static objects and their links.
 GT_FUNCTION(0x08C44E60u, func_08C44E60, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (u8_at(game, 0x08D74F88u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F88u)) != 0u) {
-        if (u8_at(game, 0x08D74F98u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
-            if (u8_at(game, 0x08D74FA8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-                if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-                    put(game, 0x08D772A4u, 0x08CD7988u);
-                    put(game, 0x08D772A0u, 0x08D772A8u);
-                    put(game, 0x08D7729Cu, 0u);
-                    func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74F88->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F88))) != 0u) {
+        if (g_08D74F98->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
+            if (g_08D74FA8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+                if (g_08D74FC8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                    g_08D772A4 = data_08CD7988;
+                    g_08D772A0 = data_08D772A8;
+                    g_08D7729C = 0u;
+                    func_08B64494(game, &g_08D74FC8);
                 }
-                put(game, 0x08D772B8u, 0x08D7729Cu);
-                func_08B64494(game, 0x08D74FA8u);
+                g_08D772B8 = &g_08D7729C;
+                func_08B64494(game, &g_08D74FA8);
             }
-            if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                put(game, 0x08D772B4u, 0x08CD7988u);
-                put(game, 0x08D772B0u, 0x08D772B8u);
-                put(game, 0x08D772ACu, 0u);
-                func_08B64494(game, 0x08D74FA0u);
+            if (g_08D74FA0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                g_08D772B4 = data_08CD7988;
+                g_08D772B0 = &g_08D772B8;
+                g_08D772AC = 0u;
+                func_08B64494(game, &g_08D74FA0);
             }
-            put(game, 0x08D772E4u, 0x08D772ACu);
-            func_08B64494(game, 0x08D74F98u);
+            g_08D772E4 = &g_08D772AC;
+            func_08B64494(game, &g_08D74F98);
         }
-        if (u8_at(game, 0x08D74F90u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
-            put(game, 0x08D772E0u, 0x08CD7994u);
-            put(game, 0x08D772DCu, 0x08D772E4u);
-            put(game, 0x08D772D8u, 0u);
-            func_08B64494(game, 0x08D74F90u);
+        if (g_08D74F90->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+            g_08D772E0 = data_08CD7994;
+            g_08D772DC = &g_08D772E4;
+            g_08D772D8 = 0u;
+            func_08B64494(game, &g_08D74F90);
         }
-        put(game, 0x08D772F8u, 0x08D772D8u);
-        func_08B64494(game, 0x08D74F88u);
+        g_08D772F8 = &g_08D772D8;
+        func_08B64494(game, &g_08D74F88);
     }
-    if (u8_at(game, 0x08D74F80u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F80u)) != 0u) {
-        put(game, 0x08D772F4u, 0x08CD7998u);
-        put(game, 0x08D772F0u, 0x08D772F8u);
-        put(game, 0x08D772ECu, 0u);
-        func_08B64494(game, 0x08D74F80u);
+    if (g_08D74F80->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F80))) != 0u) {
+        g_08D772F4 = data_08CD7998;
+        g_08D772F0 = &g_08D772F8;
+        g_08D772EC = 0u;
+        func_08B64494(game, &g_08D74F80);
     }
-    return 0x08D772ECu;
+    return &g_08D772EC;
 }
 
 // func_08C45068(): the one-time registration guards of the six typeinfo blocks D_08D74F78, D_08D74F98, D_08D74FA8,
@@ -268,43 +273,43 @@ GT_FUNCTION(0x08C44E60u, func_08C44E60, Word, (Game &game)) {
 // next word (+4) and a zero. v0 = D_08D77300 on the way out.
 GT_FUNCTION(0x08C45068u, func_08C45068, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74F78u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F78u)) != 0u) {
-        if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74F98u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
-            if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74FA8u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-                if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74FC8u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-                    put(game, 0x08D7729Cu, 0u);
-                    put(game, 0x08D772A4u, 0x08CD7988u);
-                    put(game, 0x08D772A0u, 0x08D772A8u);
-                    func_08B64494(game, 0x08D74FC8u);
+    if (static_cast<s32>(static_cast<s8>(g_08D74F78->f0)) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F78))) != 0u) {
+        if (static_cast<s32>(static_cast<s8>(g_08D74F98->f0)) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
+            if (static_cast<s32>(static_cast<s8>(g_08D74FA8->f0)) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+                if (static_cast<s32>(static_cast<s8>(g_08D74FC8->f0)) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                    g_08D7729C = 0u;
+                    g_08D772A4 = data_08CD7988;
+                    g_08D772A0 = data_08D772A8;
+                    func_08B64494(game, &g_08D74FC8);
                 }
-                put(game, 0x08D772B8u, 0x08D7729Cu);
-                func_08B64494(game, 0x08D74FA8u);
+                g_08D772B8 = &g_08D7729C;
+                func_08B64494(game, &g_08D74FA8);
             }
-            if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74FA0u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                put(game, 0x08D772ACu, 0u);
-                put(game, 0x08D772B4u, 0x08CD7988u);
-                put(game, 0x08D772B0u, 0x08D772B8u);
-                func_08B64494(game, 0x08D74FA0u);
+            if (static_cast<s32>(static_cast<s8>(g_08D74FA0->f0)) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                g_08D772AC = 0u;
+                g_08D772B4 = data_08CD7988;
+                g_08D772B0 = &g_08D772B8;
+                func_08B64494(game, &g_08D74FA0);
             }
-            put(game, 0x08D772E4u, 0x08D772ACu);
-            func_08B64494(game, 0x08D74F98u);
+            g_08D772E4 = &g_08D772AC;
+            func_08B64494(game, &g_08D74F98);
         }
-        if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74F90u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
-            put(game, 0x08D772D8u, 0u);
-            put(game, 0x08D772E0u, 0x08CD7994u);
-            put(game, 0x08D772DCu, 0x08D772E4u);
-            func_08B64494(game, 0x08D74F90u);
+        if (static_cast<s32>(static_cast<s8>(g_08D74F90->f0)) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+            g_08D772D8 = 0u;
+            g_08D772E0 = data_08CD7994;
+            g_08D772DC = &g_08D772E4;
+            func_08B64494(game, &g_08D74F90);
         }
-        put(game, 0x08D7730Cu, 0x08D772D8u);
-        func_08B64494(game, 0x08D74F78u);
+        g_08D7730C = &g_08D772D8;
+        func_08B64494(game, &g_08D74F78);
     }
-    if (static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D74F70u))) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F70u)) != 0u) {
-        put(game, 0x08D77300u, 0u);
-        put(game, 0x08D77308u, 0x08CD799Cu);
-        put(game, 0x08D77304u, 0x08D7730Cu);
-        func_08B64494(game, 0x08D74F70u);
+    if (static_cast<s32>(static_cast<s8>(g_08D74F70->f0)) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F70))) != 0u) {
+        g_08D77300 = 0u;
+        g_08D77308 = data_08CD799C;
+        g_08D77304 = &g_08D7730C;
+        func_08B64494(game, &g_08D74F70);
     }
-    return 0x08D77300u;
+    return &g_08D77300;
 }
 
 // 0x08C45270: the static-initialiser chain — five guarded one-time registrations (0x08B6441C asks, 0x08B64494 registers)
@@ -312,138 +317,138 @@ GT_FUNCTION(0x08C45068u, func_08C45068, Word, (Game &game)) {
 // Every path returns 0x08D77314.
 GT_FUNCTION(0x08C45270u, func_08C45270, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (s8_at(game, 0x08D74F58u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F58u)) != 0u) {
-        if (s8_at(game, 0x08D74F98u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
-            if (s8_at(game, 0x08D74FA8u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-                if (s8_at(game, 0x08D74FC8u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-                    put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
-                    put(game, 0x08D7729Cu + 4u, 0x08D772A8u);
-                    put(game, 0x08D7729Cu, 0u);
-                    func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74F58 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D74F58)) != 0u) {
+        if (s8_at(game, &g_08D74F98) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
+            if (s8_at(game, &g_08D74FA8) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+                if (s8_at(game, &g_08D74FC8) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                    g_08D772A4 = data_08CD7988;
+                    g_08D772A0 = data_08D772A8;
+                    g_08D7729C = 0u;
+                    func_08B64494(game, &g_08D74FC8);
                 }
-                put(game, 0x08D772B8u, 0x08D7729Cu);
-                func_08B64494(game, 0x08D74FA8u);
+                g_08D772B8 = &g_08D7729C;
+                func_08B64494(game, &g_08D74FA8);
             }
-            if (s8_at(game, 0x08D74FA0u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                put(game, 0x08D772ACu + 8u, 0x08CD7988u);
-                put(game, 0x08D772ACu + 4u, 0x08D772B8u);
-                put(game, 0x08D772ACu, 0u);
-                func_08B64494(game, 0x08D74FA0u);
+            if (s8_at(game, &g_08D74FA0) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                g_08D772B4 = data_08CD7988;
+                g_08D772B0 = &g_08D772B8;
+                g_08D772AC = 0u;
+                func_08B64494(game, &g_08D74FA0);
             }
-            put(game, 0x08D772E4u, 0x08D772ACu);
-            func_08B64494(game, 0x08D74F98u);
+            g_08D772E4 = &g_08D772AC;
+            func_08B64494(game, &g_08D74F98);
         }
-        if (s8_at(game, 0x08D74F90u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
-            put(game, 0x08D772D8u + 8u, 0x08CD7994u);
-            put(game, 0x08D772D8u + 4u, 0x08D772E4u);
-            put(game, 0x08D772D8u, 0u);
-            func_08B64494(game, 0x08D74F90u);
+        if (s8_at(game, &g_08D74F90) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+            g_08D772E0 = data_08CD7994;
+            g_08D772DC = &g_08D772E4;
+            g_08D772D8 = 0u;
+            func_08B64494(game, &g_08D74F90);
         }
-        put(game, 0x08D77320u, 0x08D772D8u);
-        if (s8_at(game, 0x08D74FC0u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FC0u)) != 0u) {
-            put(game, 0x08D7728Cu + 8u, 0x08CD7988u);
-            put(game, 0x08D7728Cu + 4u, 0x08D77298u);
-            put(game, 0x08D7728Cu, 0u);
-            func_08B64494(game, 0x08D74FC0u);
+        g_08D77320 = &g_08D772D8;
+        if (s8_at(game, &g_08D74FC0) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+            g_08D77294 = data_08CD7988;
+            g_08D77290 = data_08D77298;
+            g_08D7728C->f0 = 0u;
+            func_08B64494(game, &g_08D74FC0);
         }
-        put(game, 0x08D77320u + 4u, 0x08D7728Cu);
-        func_08B64494(game, 0x08D74F58u);
+        g_08D77324 = &g_08D7728C;
+        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D74F58));
     }
-    if (s8_at(game, 0x08D74F50u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F50u)) != 0u) {
-        put(game, 0x08D77314u + 8u, 0x08CD79A0u);
-        put(game, 0x08D77314u + 4u, 0x08D77320u);
-        put(game, 0x08D77314u, 0u);
-        func_08B64494(game, 0x08D74F50u);
+    if (g_08D74F50 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D74F50)) != 0u) {
+        g_08D7731C = data_08CD79A0;
+        g_08D77318 = &g_08D77320;
+        g_08D77314 = 0u;
+        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D74F50));
     }
-    return 0x08D77314u;
+    return &g_08D77314;
 }
 
 GT_FUNCTION(0x08C454D0u, func_08C454D0, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (u8_at(game, 0x08D74F78u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F78u)) != 0u) {
-        if (u8_at(game, 0x08D74F98u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
-            if (u8_at(game, 0x08D74FA8u) == 0u) {
-                if (static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-                    if (u8_at(game, 0x08D74FC8u) == 0u &&
-                        static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-                        put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
-                        put(game, 0x08D7729Cu + 4u, 0x08D772A8u);
-                        put(game, 0x08D7729Cu, 0u);
-                        func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74F78->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F78))) != 0u) {
+        if (g_08D74F98->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
+            if (g_08D74FA8->f0 == 0u) {
+                if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+                    if (g_08D74FC8->f0 == 0u &&
+                        static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                        g_08D772A4 = data_08CD7988;
+                        g_08D772A0 = data_08D772A8;
+                        g_08D7729C = 0u;
+                        func_08B64494(game, &g_08D74FC8);
                     }
-                    put(game, 0x08D772B8u, 0x08D7729Cu);
-                    func_08B64494(game, 0x08D74FA8u);
+                    g_08D772B8 = &g_08D7729C;
+                    func_08B64494(game, &g_08D74FA8);
                     {
-                        if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                            put(game, 0x08D772B4u, 0x08CD7988u);
-                            put(game, 0x08D772B0u, 0x08D772B8u);
-                            put(game, 0x08D772ACu, 0u);
-                            func_08B64494(game, 0x08D74FA0u);
+                        if (g_08D74FA0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                            g_08D772B4 = data_08CD7988;
+                            g_08D772B0 = &g_08D772B8;
+                            g_08D772AC = 0u;
+                            func_08B64494(game, &g_08D74FA0);
                         }
-                        put(game, 0x08D772E4u, 0x08D772ACu);
-                        func_08B64494(game, 0x08D74F98u);
+                        g_08D772E4 = &g_08D772AC;
+                        func_08B64494(game, &g_08D74F98);
                     }
                 } else {
                     {
-                        if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                            put(game, 0x08D772B4u, 0x08CD7988u);
-                            put(game, 0x08D772B0u, 0x08D772B8u);
-                            put(game, 0x08D772ACu, 0u);
-                            func_08B64494(game, 0x08D74FA0u);
+                        if (g_08D74FA0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                            g_08D772B4 = data_08CD7988;
+                            g_08D772B0 = &g_08D772B8;
+                            g_08D772AC = 0u;
+                            func_08B64494(game, &g_08D74FA0);
                         }
-                        put(game, 0x08D772E4u, 0x08D772ACu);
-                        func_08B64494(game, 0x08D74F98u);
+                        g_08D772E4 = &g_08D772AC;
+                        func_08B64494(game, &g_08D74F98);
                     }
                 }
             } else {
                 {
-                    if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                        put(game, 0x08D772B4u, 0x08CD7988u);
-                        put(game, 0x08D772B0u, 0x08D772B8u);
-                        put(game, 0x08D772ACu, 0u);
-                        func_08B64494(game, 0x08D74FA0u);
+                    if (g_08D74FA0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                        g_08D772B4 = data_08CD7988;
+                        g_08D772B0 = &g_08D772B8;
+                        g_08D772AC = 0u;
+                        func_08B64494(game, &g_08D74FA0);
                     }
-                    put(game, 0x08D772E4u, 0x08D772ACu);
-                    func_08B64494(game, 0x08D74F98u);
+                    g_08D772E4 = &g_08D772AC;
+                    func_08B64494(game, &g_08D74F98);
                 }
             }
-            if (u8_at(game, 0x08D74F90u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
-        put(game, 0x08D772E0u, 0x08CD7994u);
-        put(game, 0x08D772DCu, 0x08D772E4u);
-        put(game, 0x08D772D8u, 0u);
-        func_08B64494(game, 0x08D74F90u);
+            if (g_08D74F90->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+        g_08D772E0 = data_08CD7994;
+        g_08D772DC = &g_08D772E4;
+        g_08D772D8 = 0u;
+        func_08B64494(game, &g_08D74F90);
     }
         } else {
             {
-                if (u8_at(game, 0x08D74F90u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
-                    put(game, 0x08D772E0u, 0x08CD7994u);
-                    put(game, 0x08D772DCu, 0x08D772E4u);
-                    put(game, 0x08D772D8u, 0u);
-                    func_08B64494(game, 0x08D74F90u);
+                if (g_08D74F90->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+                    g_08D772E0 = data_08CD7994;
+                    g_08D772DC = &g_08D772E4;
+                    g_08D772D8 = 0u;
+                    func_08B64494(game, &g_08D74F90);
                 }
             }
         }
-        put(game, 0x08D7730Cu, 0x08D772D8u);
-        func_08B64494(game, 0x08D74F78u);
+        g_08D7730C = &g_08D772D8;
+        func_08B64494(game, &g_08D74F78);
         {
-            if (u8_at(game, 0x08D74F70u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F70u)) != 0u) {
-                put(game, 0x08D77308u, 0x08CD799Cu);
-                put(game, 0x08D77304u, 0x08D7730Cu);
-                put(game, 0x08D77300u, 0u);
-                func_08B64494(game, 0x08D74F70u);
+            if (g_08D74F70->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F70))) != 0u) {
+                g_08D77308 = data_08CD799C;
+                g_08D77304 = &g_08D7730C;
+                g_08D77300 = 0u;
+                func_08B64494(game, &g_08D74F70);
             }
-            return 0x08D77300u;
+            return &g_08D77300;
         }
     }
     // The guard was already set (or refused): straight to the last object.
     {
-        if (u8_at(game, 0x08D74F70u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F70u)) != 0u) {
-            put(game, 0x08D77308u, 0x08CD799Cu);
-            put(game, 0x08D77304u, 0x08D7730Cu);
-            put(game, 0x08D77300u, 0u);
-            func_08B64494(game, 0x08D74F70u);
+        if (g_08D74F70->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F70))) != 0u) {
+            g_08D77308 = data_08CD799C;
+            g_08D77304 = &g_08D7730C;
+            g_08D77300 = 0u;
+            func_08B64494(game, &g_08D74F70);
         }
-        return 0x08D77300u;
+        return &g_08D77300;
     }
 }
 
@@ -454,43 +459,43 @@ GT_FUNCTION(0x08C456D8u, func_08C456D8, Word, (Game &game)) {
 // One-time construction of a tree of guarded static objects and their links.
 GT_FUNCTION(0x08C456E0u, func_08C456E0, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (u8_at(game, 0x08D74F88u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F88u)) != 0u) {
-        if (u8_at(game, 0x08D74F98u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
-            if (u8_at(game, 0x08D74FA8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-                if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-                    put(game, 0x08D772A4u, 0x08CD7988u);
-                    put(game, 0x08D772A0u, 0x08D772A8u);
-                    put(game, 0x08D7729Cu, 0u);
-                    func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74F88->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F88))) != 0u) {
+        if (g_08D74F98->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
+            if (g_08D74FA8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+                if (g_08D74FC8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                    g_08D772A4 = data_08CD7988;
+                    g_08D772A0 = data_08D772A8;
+                    g_08D7729C = 0u;
+                    func_08B64494(game, &g_08D74FC8);
                 }
-                put(game, 0x08D772B8u, 0x08D7729Cu);
-                func_08B64494(game, 0x08D74FA8u);
+                g_08D772B8 = &g_08D7729C;
+                func_08B64494(game, &g_08D74FA8);
             }
-            if (u8_at(game, 0x08D74FA0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                put(game, 0x08D772B4u, 0x08CD7988u);
-                put(game, 0x08D772B0u, 0x08D772B8u);
-                put(game, 0x08D772ACu, 0u);
-                func_08B64494(game, 0x08D74FA0u);
+            if (g_08D74FA0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                g_08D772B4 = data_08CD7988;
+                g_08D772B0 = &g_08D772B8;
+                g_08D772AC = 0u;
+                func_08B64494(game, &g_08D74FA0);
             }
-            put(game, 0x08D772E4u, 0x08D772ACu);
-            func_08B64494(game, 0x08D74F98u);
+            g_08D772E4 = &g_08D772AC;
+            func_08B64494(game, &g_08D74F98);
         }
-        if (u8_at(game, 0x08D74F90u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
-            put(game, 0x08D772E0u, 0x08CD7994u);
-            put(game, 0x08D772DCu, 0x08D772E4u);
-            put(game, 0x08D772D8u, 0u);
-            func_08B64494(game, 0x08D74F90u);
+        if (g_08D74F90->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+            g_08D772E0 = data_08CD7994;
+            g_08D772DC = &g_08D772E4;
+            g_08D772D8 = 0u;
+            func_08B64494(game, &g_08D74F90);
         }
-        put(game, 0x08D772F8u, 0x08D772D8u);
-        func_08B64494(game, 0x08D74F88u);
+        g_08D772F8 = &g_08D772D8;
+        func_08B64494(game, &g_08D74F88);
     }
-    if (u8_at(game, 0x08D74F80u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74F80u)) != 0u) {
-        put(game, 0x08D772F4u, 0x08CD7998u);
-        put(game, 0x08D772F0u, 0x08D772F8u);
-        put(game, 0x08D772ECu, 0u);
-        func_08B64494(game, 0x08D74F80u);
+    if (g_08D74F80->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F80))) != 0u) {
+        g_08D772F4 = data_08CD7998;
+        g_08D772F0 = &g_08D772F8;
+        g_08D772EC = 0u;
+        func_08B64494(game, &g_08D74F80);
     }
-    return 0x08D772ECu;
+    return &g_08D772EC;
 }
 
 GT_FUNCTION(0x08C458E8u, func_08C458E8, Word, (Game &game)) {
@@ -500,50 +505,50 @@ GT_FUNCTION(0x08C458E8u, func_08C458E8, Word, (Game &game)) {
 // func_08C45270 with other constants:
 GT_FUNCTION(0x08C458F0u, func_08C458F0, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (s8_at(game, 0x08D74F58u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F58u)) != 0u) {
-        if (s8_at(game, 0x08D74F98u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F98u)) != 0u) {
-            if (s8_at(game, 0x08D74FA8u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-                if (s8_at(game, 0x08D74FC8u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-                    put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
-                    put(game, 0x08D7729Cu + 4u, 0x08D772A8u);
-                    put(game, 0x08D7729Cu, 0u);
-                    func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74F58 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D74F58)) != 0u) {
+        if (s8_at(game, &g_08D74F98) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
+            if (s8_at(game, &g_08D74FA8) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+                if (s8_at(game, &g_08D74FC8) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                    g_08D772A4 = data_08CD7988;
+                    g_08D772A0 = data_08D772A8;
+                    g_08D7729C = 0u;
+                    func_08B64494(game, &g_08D74FC8);
                 }
-                put(game, 0x08D772B8u, 0x08D7729Cu);
-                func_08B64494(game, 0x08D74FA8u);
+                g_08D772B8 = &g_08D7729C;
+                func_08B64494(game, &g_08D74FA8);
             }
-            if (s8_at(game, 0x08D74FA0u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-                put(game, 0x08D772ACu + 8u, 0x08CD7988u);
-                put(game, 0x08D772ACu + 4u, 0x08D772B8u);
-                put(game, 0x08D772ACu, 0u);
-                func_08B64494(game, 0x08D74FA0u);
+            if (s8_at(game, &g_08D74FA0) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                g_08D772B4 = data_08CD7988;
+                g_08D772B0 = &g_08D772B8;
+                g_08D772AC = 0u;
+                func_08B64494(game, &g_08D74FA0);
             }
-            put(game, 0x08D772E4u, 0x08D772ACu);
-            func_08B64494(game, 0x08D74F98u);
+            g_08D772E4 = &g_08D772AC;
+            func_08B64494(game, &g_08D74F98);
         }
-        if (s8_at(game, 0x08D74F90u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F90u)) != 0u) {
-            put(game, 0x08D772D8u + 8u, 0x08CD7994u);
-            put(game, 0x08D772D8u + 4u, 0x08D772E4u);
-            put(game, 0x08D772D8u, 0u);
-            func_08B64494(game, 0x08D74F90u);
+        if (s8_at(game, &g_08D74F90) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+            g_08D772E0 = data_08CD7994;
+            g_08D772DC = &g_08D772E4;
+            g_08D772D8 = 0u;
+            func_08B64494(game, &g_08D74F90);
         }
-        put(game, 0x08D77320u, 0x08D772D8u);
-        if (s8_at(game, 0x08D74FC0u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74FC0u)) != 0u) {
-            put(game, 0x08D7728Cu + 8u, 0x08CD7988u);
-            put(game, 0x08D7728Cu + 4u, 0x08D77298u);
-            put(game, 0x08D7728Cu, 0u);
-            func_08B64494(game, 0x08D74FC0u);
+        g_08D77320 = &g_08D772D8;
+        if (s8_at(game, &g_08D74FC0) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+            g_08D77294 = data_08CD7988;
+            g_08D77290 = data_08D77298;
+            g_08D7728C->f0 = 0u;
+            func_08B64494(game, &g_08D74FC0);
         }
-        put(game, 0x08D77320u + 4u, 0x08D7728Cu);
-        func_08B64494(game, 0x08D74F58u);
+        g_08D77324 = &g_08D7728C;
+        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D74F58));
     }
-    if (s8_at(game, 0x08D74F50u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D74F50u)) != 0u) {
-        put(game, 0x08D77314u + 8u, 0x08CD79A0u);
-        put(game, 0x08D77314u + 4u, 0x08D77320u);
-        put(game, 0x08D77314u, 0u);
-        func_08B64494(game, 0x08D74F50u);
+    if (g_08D74F50 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D74F50)) != 0u) {
+        g_08D7731C = data_08CD79A0;
+        g_08D77318 = &g_08D77320;
+        g_08D77314 = 0u;
+        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D74F50));
     }
-    return 0x08D77314u;
+    return &g_08D77314;
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
@@ -560,31 +565,31 @@ GT_FUNCTION(0x08C45B58u, func_08C45B58, Word, (Game &game)) {
 // One-time initialisation of the guarded static objects.
 GT_FUNCTION(0x08C45B60u, func_08C45B60, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (u8_at(game, 0x08D74FB8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FB8u)) != 0u) {
-        if (u8_at(game, 0x08D74FC8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-            put(game, 0x08D7729Cu + 0x8u, 0x08CD7988u);
-            put(game, 0x08D7729Cu + 0x4u, 0x08D772A8u);
-            put(game, 0x08D7729Cu, 0u);
-            func_08B64494(game, 0x08D74FC8u);
+    if (g_08D74FB8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FB8))) != 0u) {
+        if (g_08D74FC8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+            g_08D772A4 = data_08CD7988;
+            g_08D772A0 = data_08D772A8;
+            g_08D7729C = 0u;
+            func_08B64494(game, &g_08D74FC8);
         }
-        const u32 second = u8_at(game, 0x08D74FC0u);
-        put(game, 0x08D772CCu, 0x08D7729Cu);
-        if (second == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FC0u)) != 0u) {
-            put(game, 0x08D7728Cu + 0x8u, 0x08CD7988u);
-            put(game, 0x08D7728Cu + 0x4u, 0x08D77298u);
-            put(game, 0x08D7728Cu, 0u);
-            func_08B64494(game, 0x08D74FC0u);
+        const u32 second = g_08D74FC0->f0;
+        g_08D772CC = &g_08D7729C;
+        if (second == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+            g_08D77294 = data_08CD7988;
+            g_08D77290 = data_08D77298;
+            g_08D7728C->f0 = 0u;
+            func_08B64494(game, &g_08D74FC0);
         }
-        put(game, 0x08D772CCu + 0x4u, 0x08D7728Cu);
-        func_08B64494(game, 0x08D74FB8u);
+        g_08D772D0 = &g_08D7728C;
+        func_08B64494(game, &g_08D74FB8);
     }
-    if (u8_at(game, 0x08D74FB0u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FB0u)) != 0u) {
-        put(game, 0x08D772C0u + 0x8u, 0x08CD798Cu);
-        put(game, 0x08D772C0u + 0x4u, 0x08D772CCu);
-        put(game, 0x08D772C0u, 0u);
-        func_08B64494(game, 0x08D74FB0u);
+    if (g_08D74FB0->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FB0))) != 0u) {
+        g_08D772C8 = data_08CD798C;
+        g_08D772C4 = &g_08D772CC;
+        g_08D772C0 = 0u;
+        func_08B64494(game, &g_08D74FB0);
     }
-    return 0x08D772C0u;
+    return &g_08D772C0;
 }
 
 // Adjusts this by -0x28 and jumps to 08C45CC0.
@@ -612,8 +617,8 @@ GT_FUNCTION(0x08C45CD8u, func_08C45CD8, Word, (Game &game, u32 a0)) {
 
 // Destructor: leaves the base's tables and destroys the base.
 GT_FUNCTION(0x08C45CE0u, func_08C45CE0, Word, (Game &game, Ptr<Object_08AFA88C> self)) {
-    self->fD4 = 0x08CBF428u;
-    self->f0 = 0x08CD78F8u;
+    self->fD4 = methods_08CBF428;
+    self->f0 = methods_08CD78F8;
     return func_08AFB12C(game, pointer_cast<Object_08AFA5C0>(self));
 }
 
@@ -1305,7 +1310,7 @@ GT_FUNCTION(0x08C47728u, func_08C47728, Void, (Game &game, Ptr<Object_08C47728> 
     if (end == self->f8) {
         const Ptr<Object_08C470A4> begin = self->f0;
         const u32 count = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>((end - begin))) >> 1))) * static_cast<s64>((-1431655765)));
-        if (count == 0x2AAAAAAAu) func_08B5ADDC(game, 0x08CB4AD4u);
+        if (count == 0x2AAAAAAAu) func_08B5ADDC(game, text_08CB4AD4);
         u32 length = 1u;
         u32 bytes = 6u;
         if (count != 0u) {

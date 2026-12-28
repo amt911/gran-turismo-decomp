@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08835E1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C88.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
@@ -27,7 +30,7 @@ namespace {
 // Releases the string whose characters start at `characters` (header 0xC bytes before them), except the static empty one.
 static void release_string_011(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 header = characters - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -125,13 +128,13 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 coun
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0xCu);
         call_virtual(game, object, 0xCu, {text, object});
-        const u32 parsed = func_08B20A54(game, 0x08CE2BCCu, word(game, text), 0xFFFFFFFFu);
+        const u32 parsed = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CE2BCC), word(game, text), 0xFFFFFFFFu);
         const u32 characters = word(game, text);
         number->f0 = parsed;
         release_string_011(game.rt, game.ctx, characters, frame.at(1u));
         return;
     }
-    const u32 formatted = func_08B20968(game, 0x08CE2BCCu, number->f0);
+    const u32 formatted = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CE2BCC), number->f0);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), formatted, frame.at(2u));
@@ -152,13 +155,13 @@ GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, Ptr<Ob
     u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {address_of(first_text), object});
-    const u32 first = func_08B20A54(game, 0x08CE2BDCu, first_text, 0xFFFFFFFFu);
+    const u32 first = func_08B20A54(game, &g_08CE2BDC, first_text, 0xFFFFFFFFu);
 
     const u32 second_text = frame.at(8u);
     object = args->f4;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {second_text, object});
-    const u32 second = func_08B20A54(game, 0x08CE2BD4u, word(game, second_text), 0xFFFFFFFFu);
+    const u32 second = func_08B20A54(game, &g_08CE2BD4, word(game, second_text), 0xFFFFFFFFu);
 
     object = args->f8;
     if (object == 0u) gt_core_null_object_check(game);
@@ -299,9 +302,9 @@ GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 a0, 
     }
     // char name[0x100]: twelve bytes of initial text, the rest zeroed.
     const u32 name = frame.at(0xCu);
-    const u32 text_0 = word(game, 0x08C8821Cu);
-    const u32 text_1 = word(game, 0x08C88220u);
-    const u32 text_2 = word(game, 0x08C88224u);
+    const u32 text_0 = g_08C8821C;
+    const u32 text_1 = g_08C88220;
+    const u32 text_2 = g_08C88224;
     put(game, name, text_0);
     put(game, name + 4u, text_1);
     put(game, name + 8u, text_2);

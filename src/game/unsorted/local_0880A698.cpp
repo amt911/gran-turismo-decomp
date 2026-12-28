@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0883.hpp"
@@ -189,9 +191,9 @@ GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<u32> a0, u32 a1))
 // the compare's answer is not re-read where the branch was taken.
 GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float input)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, a0, 0x08C91180u);
+    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, a0, text_08C91180);
     if (object == 0u) return object;
-    const float upper = float_at(game, 0x08CB60B0u);
+    const float upper = g_08CB60B0;
     float value = 0.0f;
     if (!(input < upper)) {  // bc1fl taken: f1 = the upper bound in its delay slot
         value = upper;
@@ -200,7 +202,7 @@ GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 a0, u32, u32, u32
     } else {
         value = input;  // the asm's remaining `x < upper ? x : upper`; x < upper holds here
     }
-    const float scaled = hot::psp_mul(value, float_at(game, 0x08CB60B4u));
+    const float scaled = hot::psp_mul(value, g_08CB60B4);
     const u32 count = static_cast<u32>(trunc_w_s(scaled));
     return func_08AD8CB0(game, address_of(object->f3C[0u].f0), 0xAu, count);
 }

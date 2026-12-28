@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08879FC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -17,7 +18,7 @@ GT_FUNCTION(0x08879FC8u, func_08879FC8, Void, (Game &game, Ptr<Object_08879FC8> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0886AB7C> found = func_0886B2F4(game, self->f0);
-        if (found != 0u && func_0886A950(game, found, 0x08CA008Cu) != 0u) {
+        if (found != 0u && func_0886A950(game, found, text_08CA008C) != 0u) {
             func_0886AB7C(game, found);
         }
     }

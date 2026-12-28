@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/08B1.hpp"
@@ -25,7 +26,7 @@ using namespace structured;
 // 0x08A5BB5C(self) and returns its result.
 GT_FUNCTION(0x089F0B80u, func_089F0B80, Word, (Game &game, Ptr<Object_089F09F4> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CCFA50u;
+    self->f0 = methods_08CCFA50;
     func_08B0B0FC(game);
     frame.close();
     return func_08A5BB5C(game, address_of(self->f0));

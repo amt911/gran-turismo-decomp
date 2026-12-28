@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
@@ -19,7 +20,7 @@ namespace {
 void release_string(Game &game, u32 slot) {
     const u32 data = word(game, slot);
     const u32 header = data - 0xCu;
-    if (header == 0x08D75298u) return;
+    if (header == data_08D75298) return;
     if (static_cast<s32>(func_08B60804(game, data - 0x4u, 0xFFFFFFFFu)) > 0) return;
     func_08B93554(game, header);
 }

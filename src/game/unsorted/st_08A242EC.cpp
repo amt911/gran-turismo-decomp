@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A242EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
@@ -20,7 +23,7 @@ using namespace structured;
 
 // Tail call to 0x08A24038 with a0 = the word at 0x08CF64E8; takes no arguments.
 GT_FUNCTION(0x08A242ECu, func_08A242EC, Word, (Game &game)) {
-    return func_08A24038(game, word(game, 0x08CF64E8u));
+    return func_08A24038(game, g_08CF64E8);
 }
 
 // Tail call to 0x08A24A2C with a0 = the word at a0+0x14, a1 = the incoming a1.
@@ -39,7 +42,7 @@ GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> 
 GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<u32> self)) {
     Frame frame(game, 0x20u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    func_08A69B3C(game, frame.at(0u), 0x08CAAFCCu);
+    func_08A69B3C(game, frame.at(0u), text_08CAAFCC);
     const Ptr<Object_08A7D4E4> descriptor = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, descriptor, frame.at(0u));
     put(game, frame.at(4u), descriptor);
@@ -50,13 +53,13 @@ GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<u32> self)) {
         u32 handler;
     };
     static constexpr Method methods[] = {
-        {0x08CAAFDCu, 0x08A26940u}, {0x08CAAFF4u, 0x08A26744u}, {0x08CAB00Cu, 0x08A265F8u}, {0x08CAB020u, 0x08A25428u},
-        {0x08CAB038u, 0x08A25A48u}, {0x08CAB050u, 0x08A25A9Cu}, {0x08CAB068u, 0x08A26548u}, {0x08CAB07Cu, 0x08A25B54u},
-        {0x08CAB098u, 0x08A252E8u}, {0x08CAB0ACu, 0x08A25B9Cu}, {0x08CAB0C0u, 0x08A26498u}, {0x08CAB0D0u, 0x08A25C34u},
-        {0x08CAB0E8u, 0x08A25338u}, {0x08CAB0F8u, 0x08A25C7Cu}, {0x08CAB10Cu, 0x08A25D14u}, {0x08CAB124u, 0x08A25DA4u},
-        {0x08CAB13Cu, 0x08A25388u}, {0x08CAB14Cu, 0x08A263E8u}, {0x08CAB15Cu, 0x08A26340u}, {0x08CAB16Cu, 0x08A26290u},
-        {0x08CAB17Cu, 0x08A261E0u}, {0x08CAB194u, 0x08A25DECu}, {0x08CAB1B0u, 0x08A253D8u}, {0x08CAB1C8u, 0x08A26124u},
-        {0x08CAB1E4u, 0x08A26068u}, {0x08CAB1FCu, 0x08A25FACu}, {0x08CAB214u, 0x08A25EF0u}, {0x08CAB234u, 0x08A25E34u},
+        {text_08CAAFDC, 0x08A26940u}, {text_08CAAFF4, 0x08A26744u}, {text_08CAB00C, 0x08A265F8u}, {text_08CAB020, 0x08A25428u},
+        {text_08CAB038, 0x08A25A48u}, {text_08CAB050, 0x08A25A9Cu}, {text_08CAB068, 0x08A26548u}, {text_08CAB07C, 0x08A25B54u},
+        {text_08CAB098, 0x08A252E8u}, {text_08CAB0AC, 0x08A25B9Cu}, {text_08CAB0C0, 0x08A26498u}, {text_08CAB0D0, 0x08A25C34u},
+        {text_08CAB0E8, 0x08A25338u}, {text_08CAB0F8, 0x08A25C7Cu}, {text_08CAB10C, 0x08A25D14u}, {text_08CAB124, 0x08A25DA4u},
+        {text_08CAB13C, 0x08A25388u}, {text_08CAB14C, 0x08A263E8u}, {text_08CAB15C, 0x08A26340u}, {text_08CAB16C, 0x08A26290u},
+        {text_08CAB17C, 0x08A261E0u}, {text_08CAB194, 0x08A25DECu}, {text_08CAB1B0, 0x08A253D8u}, {text_08CAB1C8, 0x08A26124u},
+        {text_08CAB1E4, 0x08A26068u}, {text_08CAB1FC, 0x08A25FACu}, {text_08CAB214, 0x08A25EF0u}, {text_08CAB234, 0x08A25E34u},
     };
     for (const Method &method : methods) {
         const Ptr<Object_08A8220C> table = *self;
@@ -82,7 +85,7 @@ GT_FUNCTION(0x08A2811Cu, MProductInformation_GetProductVersion, Word, (Game &gam
     Frame frame(game, 0x20u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 temporary = frame.at(0u);
-    constexpr u32 kNames[3] = {0x08CAB898u, 0x08CAB89Cu, 0x08CAB8A0u};
+    constexpr u32 kNames[3] = {text_08CAB898, text_08CAB89C, text_08CAB8A0};
     constexpr u32 kValues[3] = {0x004694A0u, 0x004694B7u, 0x004694A5u};
     u32 low = 0u;
     u32 high = 0u;

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08C3.hpp"
@@ -18,9 +20,9 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringChars = 0x08D74FDCu;
-constexpr u32 kNameObjectVtable = 0x08CB6B88u;
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+constexpr u32 kEmptyStringChars = &g_08D74FDC;
+constexpr u32 kNameObjectVtable = methods_08CB6B88;
+constexpr u32 kEmptyStringRep = &g_08D74FD0;
 
 } // namespace
 

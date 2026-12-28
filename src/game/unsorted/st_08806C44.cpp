@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08806C44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -18,8 +20,8 @@ using namespace structured;
 // First-use setup of the static table 0x08CE2918 (three functions built by the guard 0x08B6441C / 0x08B64494), then for each
 // non-zero entry of the table registers it on the object at *this, and finishes with 0x08809738, 0x08809730 and a tail call 0x08809980.
 GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> self)) {
-    const Ptr<u8> guard = 0x08CE2910u;
-    const Ptr<Object_08809650_cursor> table = 0x08CE2918u;
+    const Ptr<u8> guard = table_08CE2910;
+    const Ptr<Object_08809650_cursor> table = &g_08CE2918;
     {
         GT_FRAME(0x20u);
         const u32 flag = *guard;
@@ -108,7 +110,7 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
     GT_LOCAL(u32, p8, 8u);
     const u32 pC = frame.at(0xCu);
     const u32 p10 = frame.at(0x10u);
-    const u32 empty = 0x08D74FD0u;
+    const u32 empty = &g_08D74FD0;
     u32 flag = 0u;
     if (count > 0) {
         func_0880B8F8(game, address_of(p8), a1);
@@ -155,7 +157,7 @@ GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out
     GT_LOCAL(u32, p8, 8u);
     const u32 pC = frame.at(0xCu);
     const u32 p10 = frame.at(0x10u);
-    const u32 empty = 0x08D74FD0u;
+    const u32 empty = &g_08D74FD0;
     u32 flag = 0u;
     if (count > 0) {
         func_0880B8F8(game, address_of(p8), a1);

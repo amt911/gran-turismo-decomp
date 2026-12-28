@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B56530 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C95.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -39,7 +40,7 @@ GT_FUNCTION(0x08B56E20u, func_08B56E20, Word, (Game &game, Ptr<Object_08B55BC0> 
     if (selector >= 0x10u) {
         return 0u;
     }
-    const u32 entry = word(game, 0x08C95674u + selector * 4u);
+    const u32 entry = methods_08C95674[selector];
     switch (entry) {
     case 0x08B56E50u: return object->fD00;
     case 0x08B56E58u: return object->fD04;

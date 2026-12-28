@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B09D50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08B0.hpp"
@@ -20,7 +23,7 @@ using namespace structured;
 // (self, value): under the mutex 0x08D473C0, if the record at word(self)+0xD4 has byte +0x29 set and 0x08B096DC(record, value)
 // passes, 0x08B09264(record) runs and bytes +0x28 / +0x29 are cleared; returns 1 then, 0 otherwise.
 GT_FUNCTION(0x08B09D50u, func_08B09D50, Word, (Game &game, Ptr<Object_08B09D50> self, Ptr<Object_08838DA8_1> value)) {
-    constexpr u32 kMutex = 0x08D473C0u;
+    constexpr u32 kMutex = &g_08D473C0;
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
@@ -40,7 +43,7 @@ GT_FUNCTION(0x08B09D50u, func_08B09D50, Word, (Game &game, Ptr<Object_08B09D50> 
 // (self, value): with value != 0, under the mutex 0x08D473C0, if the record at word(self)+0xD4 has byte +0x29 set and
 // 0x08B09530(record) returns value, clears byte +0x28 and answers 1; otherwise answers 0.
 GT_FUNCTION(0x08B09DE4u, func_08B09DE4, Void, (Game &game, Ptr<Object_08B09DE4> self, u32 value)) {
-    constexpr u32 kMutex = 0x08D473C0u;
+    constexpr u32 kMutex = &g_08D473C0;
     if (value != 0u) {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
@@ -71,7 +74,7 @@ GT_FUNCTION(0x08B0A13Cu, func_08B0A13C, Word, (Game &game, Ptr<Object_08B0A13C> 
 // (self, a1, key): resolves the key (word at 0x08CE0A24 when key is 0) through 0x08B0A458(self, key); 1 for key 1, and
 // for key 5 a record from self's fields is handed to the resolved object's virtual +0x10, whose non-zero answer gives 1.
 GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> a0, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
-    const u32 key = key_argument != 0u ? key_argument : word(game, 0x08CE0A24u);
+    const u32 key = key_argument != 0u ? key_argument : g_08CE0A24;
     u32 answer = 0u;
     {
         GT_FRAME(0x30u);
@@ -105,11 +108,11 @@ GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> 
 // (self, mode): under the mutex 0x08D473E8, calls the virtuals of the object at word(word(self)+0x110): +0x14 for mode 2,
 // and for mode 5 +0x18 then +0x14 when the first answered 5; unlocks.
 GT_FUNCTION(0x08B0A79Cu, func_08B0A79C, Word, (Game &game, Ptr<Object_08B0A79C> self, u32 mode_argument)) {
-    constexpr u32 kMutex = 0x08D473E8u;
+    constexpr u32 kMutex = &g_08D473E8;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
-        const u32 mode = mode_argument == 0u ? word(game, 0x08CE0A24u) : mode_argument;
+        const u32 mode = mode_argument == 0u ? g_08CE0A24 : mode_argument;
         const u32 object = self->f0->f110;
         if (object != 0u) {
             if (mode == 2u) {
@@ -130,21 +133,21 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            func_08B28DCC(game, 0x08D473E8u);
-            func_08B28DCC(game, 0x08D473C0u);
-            func_08B09738(game, 0x08D4734Cu);
+            func_08B28DCC(game, &g_08D473E8);
+            func_08B28DCC(game, &g_08D473C0);
+            func_08B09738(game, &g_08D4734C);
         }
-        return func_08C4C598(game, 0x08D47414u);
+        return func_08C4C598(game, pointer_cast<u32>(&g_08D47414));
     } else if (which == 0u) {
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            put(game, 0x08D47414u, 0x08CD7B10u);
-            func_08B1F878(game, 0x08D47414u);
-            func_08B28DC4(game, 0x08D47394u);
-            func_08B28DC4(game, 0x08D473C0u);
+            g_08D47414->f0 = methods_08CD7B10;
+            func_08B1F878(game, &g_08D47414);
+            func_08B28DC4(game, data_08D47394);
+            func_08B28DC4(game, &g_08D473C0);
         }
-        return func_08B28DC4(game, 0x08D473E8u);
+        return func_08B28DC4(game, &g_08D473E8);
     }
     return 1u;
 }

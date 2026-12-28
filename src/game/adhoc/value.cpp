@@ -1,3 +1,4 @@
+#include "gt/globals/08D74.hpp"
 #include "value.hpp"
 
 namespace gt::adhoc {
@@ -9,7 +10,7 @@ constexpr std::uint32_t kNewBoolObject = 0x08A97A6Cu;     // (holder *out, bool)
 constexpr std::uint32_t kNewLongObject = 0x08A5DEE8u;     // (holder *out, -, u64 in a2:a3)
 constexpr std::uint32_t kHolderReset = 0x08A5BAD8u;       // src/core/refcount.cpp
 constexpr std::uint32_t kHolderDestroy = 0x08A5B9ECu;
-constexpr std::uint32_t kEmptyStringRep = 0x08D74FD0u;    // libstdc++'s shared empty std::string rep
+constexpr std::uint32_t kEmptyStringRep = &game::g_08D74FD0;    // libstdc++'s shared empty std::string rep
 constexpr std::uint32_t kExchangeAndAdd = 0x08B60804u;    // __gnu_cxx::__exchange_and_add(int *, int) -> old value
 constexpr std::uint32_t kStringRepDestroy = 0x08B8542Cu;  // std::string::_Rep::_M_destroy(rep *, const allocator &)
 constexpr std::uint32_t kStringRepBytes = 0xCu;

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -17,7 +19,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyRep = 0x08D74FD0u;
+constexpr u32 kEmptyRep = &g_08D74FD0;
 
 u32 stream_of(Game &game, u32 self) {
     const u32 stream = word(game, self + 4u);
@@ -43,7 +45,7 @@ GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> 
     func_08AAA2C0(game, self);
 
     u32 stream = stream_of(game, self);
-    func_08A71B00(game, stream, word(game, 0x08CDF808u));
+    func_08A71B00(game, stream, g_08CDF808);
 
     stream = stream_of(game, self);
     const u32 start = call_virtual(game, stream, 0x118u, {stream}).v0;

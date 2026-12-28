@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B0B7DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D47.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -19,7 +22,7 @@ using namespace structured;
 // (): walks the list at 0x08D7734C (node+4 is an object) calling its vtable slots +0x1C, +0x24, +0x28 and +0x2C in passes.
 // Answers 0 when a slot answers 0 (a +0x24 failure skips +0x28 but still runs +0x2C), else 1.
 GT_FUNCTION(0x08B0DAB8u, func_08B0DAB8, Word, (Game &game)) {
-    constexpr u32 kHead = 0x08D7734Cu;
+    constexpr u32 kHead = &g_08D7734C;
     GT_FRAME(0x10u);
     for (Ptr<Object_08B0DAB8_node> node = word(game, kHead); node != 0u; node = node->f0) {
         const u32 object = node->f4;
@@ -69,13 +72,13 @@ GT_FUNCTION(0x08B103ECu, func_08B103EC, Word, (Game &game, Ptr<Object_08B103EC> 
 // (self): when the flag byte at 0x08D47494 is set, runs 0x08B34888 on 0x08D47468, 0x08B1FCD4(0x08D4745C, self + 4)
 // and tails 0x08B34B24(0x08D47468); otherwise returns with v0 = 0x08D40000.
 GT_FUNCTION(0x08B10F7Cu, func_08B10F7C, Void, (Game &game, Ptr<Object_08B10F7C> self)) {
-    if (u8_at(game, 0x08D47494u) == 0u) return;
+    if (g_08D47494 == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, 0x08D47468u);
-        func_08B1FCD4(game, 0x08D4745Cu, address_of(self->f4));
+        func_08B34888(game, &g_08D47468);
+        func_08B1FCD4(game, &g_08D4745C, address_of(self->f4));
     }
-    func_08B34B24(game, 0x08D47468u);
+    func_08B34B24(game, &g_08D47468);
 }
 
 // (kind, code): with code 0xFFFF, kind 1 runs 0x08B28D34 on 0x08D47468 and tails 0x08C4C85C(0x08D4745C); kind 0 installs
@@ -85,17 +88,17 @@ GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) 
         if (code != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            func_08B28D34(game, 0x08D47468u);
+            func_08B28D34(game, &g_08D47468);
         }
-        func_08C4C85C(game, 0x08D4745Cu);
+        func_08C4C85C(game, pointer_cast<u32>(&g_08D4745C));
         return;
     }
     if (kind != 0u) return;
     if (code != 0xFFFFu) return;
     {
         GT_FRAME(0x10u);
-        put(game, 0x08D4745Cu, 0x08CD7D50u);
-        func_08B1FD74(game, 0x08D4745Cu);
+        g_08D4745C->f0 = methods_08CD7D50;
+        func_08B1FD74(game, &g_08D4745C);
     }
     func_08B28BE0(game);
 }
@@ -105,11 +108,11 @@ GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) 
 GT_FUNCTION(0x08B11918u, func_08B11918, Void, (Game &game, Ptr<Object_08B11830> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD7CA8u;
+        self->f0 = methods_08CD7CA8;
         func_08B10F7C(game, pointer_cast<Object_08B10F7C>(self));
         func_08B28BE0(game);
         for (const u32 offset : {0x58u, 0x4Cu, 0x40u}) {
-            put(game, self + offset, 0x08CD7C98u);
+            put(game, self + offset, methods_08CD7C98);
             func_08B1FD74(game, self + offset);
         }
     }

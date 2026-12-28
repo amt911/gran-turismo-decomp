@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AD6CC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -16,7 +19,7 @@ namespace {
 
 // Initial state of the 0x38-byte object with table 0x08CD6F28: scale 1.0 at +0x30 and every other field up to +0x34 zero.
 static void initialise_scaled_object_836(Runtime &rt, u32 object) {
-    put(rt, object, 0x08CD6F28u);
+    put(rt, object, methods_08CD6F28);
     put_float(rt, object + 0x30u, 1.0f);
     put16(rt, object + 0x34u, 0u);
     for (u32 offset = 0x4u; offset <= 0x18u; offset += 4u) put(rt, object + offset, 0u);
@@ -39,7 +42,7 @@ using namespace st_08AD6CC4;
 // Initialises the object in argument 0 (table 0x08CD6F28, scale 1.0, the rest zero); same code as 0x08AD6D28.
 GT_FUNCTION(0x08AD6CC4u, func_08AD6CC4, Word, (Game &game, u32 a0)) {
     initialise_scaled_object_836(game, a0);
-    return 0x08CD6F28u;
+    return methods_08CD6F28;
 }
 
 // Initialises the object in argument 0: table 0x08CD6F28, scale 1.0 at +0x30, every other field zero. Returns the table.
@@ -68,13 +71,13 @@ GT_FUNCTION(0x08AD7CA0u, func_08AD7CA0, Word, (Game &game, Ptr<Object_08AD7CA0> 
 // Calls 0x08AD9E08 with the address 0x08CDFB48 and returns what it returns.
 GT_FUNCTION(0x08AD9E2Cu, func_08AD9E2C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return func_08AD9E08(game, 0x08CDFB48u);
+    return func_08AD9E08(game, &g_08CDFB48);
 }
 
 // Looks up key 0x08C90C84 for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x38, or 0 without an entry.
 GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA968_entry> entry = func_08AD9E74(game, a0, 0x08C90C84u);
+    const Ptr<Object_08ADA968_entry> entry = func_08AD9E74(game, a0, text_08C90C84);
     Ptr<Object_0880D054_2> result = 0u;
     if (entry != 0u) {
         const u32 offset = entry->f38;
@@ -86,7 +89,7 @@ GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
 // Looks up key 0x08C90C8C for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x3C, or 0 without an entry.
 GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA9A0_entry> entry = func_08AD9E74(game, a0, 0x08C90C8Cu);
+    const Ptr<Object_08ADA9A0_entry> entry = func_08AD9E74(game, a0, text_08C90C8C);
     u32 result = 0u;
     if (entry != 0u) {
         const u32 offset = entry->f3C;
@@ -98,7 +101,7 @@ GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
 // Looks up key 0x08C90CAC for argument 0 (0x08AD9E74): returns the entry's +0x2C minus its +0x40, or 0 without an entry.
 GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADAA90_entry> entry = func_08AD9E74(game, a0, 0x08C90CACu);
+    const Ptr<Object_08ADAA90_entry> entry = func_08AD9E74(game, a0, text_08C90CAC);
     u32 result = 0u;
     if (entry != 0u) {
         const u32 offset = entry->f40;
@@ -111,7 +114,7 @@ GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
 // without an entry.
 GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, 0x08C90CCCu);
+    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, text_08C90CCC);
     if (entry == 0u) {
         return 0u;
     }
@@ -125,7 +128,7 @@ GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
 // else 0.
 GT_FUNCTION(0x08ADAEECu, func_08ADAEEC, Word, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADAEEC_entry> entry = func_08AD9E74(game, object, 0x08C90CF8u);
+    const Ptr<Object_08ADAEEC_entry> entry = func_08AD9E74(game, object, text_08C90CF8);
     u32 result = 0u;
     if (entry != 0u) {
         const s32 enabled = entry->f14;

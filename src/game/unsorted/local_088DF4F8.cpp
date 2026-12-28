@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C93.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08B2.hpp"
@@ -71,17 +72,17 @@ GT_FUNCTION(0x08B27AE8u, func_08B27AE8, Word, (Game &game, Ptr<Object_08B272A0> 
         if (!check_record(0x40u, index)) return 0u;
         if (index >= 0x101u) {
             Ptr<Object_08B28090_1> second = cursor + 2u;
-            const u32 flag = u8_at(game, 0x08C937C0u + index - 0x101u);
+            const u32 flag = u8_at(game, table_08C937C0 + index - 0x101u);
             if (flag != 0u) {
-                if (func_08B278A0(game, self, cursor->f2, static_cast<u32>(s8_at(game, 0x08C937C0u + index - 0x101u))) == 0u) return 0u;
+                if (func_08B278A0(game, self, cursor->f2, static_cast<u32>(s8_at(game, table_08C937C0 + index - 0x101u))) == 0u) return 0u;
                 second = cursor + 4u;
             }
             const u32 second_index = second->f0;
             next = second + 2u;
             if (!check_record(0x48u, second_index)) return 0u;
-            const u32 second_flag = u8_at(game, 0x08C937E0u + (second_index & 0xFFu));
+            const u32 second_flag = u8_at(game, table_08C937E0 + (second_index & 0xFFu));
             if (second_flag != 0u) {
-                if (func_08B278A0(game, self, second->f2, static_cast<u32>(s8_at(game, 0x08C937E0u + (second_index & 0xFFu)))) == 0u) return 0u;
+                if (func_08B278A0(game, self, second->f2, static_cast<u32>(s8_at(game, table_08C937E0 + (second_index & 0xFFu)))) == 0u) return 0u;
                 next = second + 4u;
             }
         }

@@ -1,0 +1,32 @@
+// Written by tools/globals.py from config/globals.tsv; do not edit it.
+#pragma once
+
+#include "gt/globals.hpp"
+#include "gt/types/088C.hpp"
+#include "gt/types/088F.hpp"
+#include "gt/types/0893.hpp"
+#include "gt/types/08BD.hpp"
+
+namespace gt::game {
+
+GT_TABLE(u8, data_08CE9030, 0x08CE9030u);
+GT_TABLE(u8, table_08CE9B90, 0x08CE9B90u);
+GT_TABLE(s8, table_08CE9B98, 0x08CE9B98u);
+GT_GLOBAL(Object_088CB414, g_08CE9BA0, 0x08CE9BA0u);
+GT_GLOBAL(u32, g_08CE9BB8, 0x08CE9BB8u);
+GT_GLOBAL(u32, g_08CE9BC8, 0x08CE9BC8u);
+GT_TABLE(u8, table_08CE9BE8, 0x08CE9BE8u);
+GT_GLOBAL(u32, g_08CE9C34, 0x08CE9C34u);
+GT_GLOBAL(u32, g_08CE9C54, 0x08CE9C54u);
+GT_GLOBAL(Object_0893A854, g_08CE9C88, 0x08CE9C88u);
+GT_GLOBAL(Object_088F6518, g_08CE9E9C, 0x08CE9E9Cu);
+GT_GLOBAL(float, g_08CE9ECC, 0x08CE9ECCu);
+GT_GLOBAL(u32, g_08CE9EF8, 0x08CE9EF8u);
+GT_GLOBAL(float, g_08CE9F28, 0x08CE9F28u);
+GT_GLOBAL(u32, g_08CE9F2C, 0x08CE9F2Cu);
+GT_GLOBAL(u32, g_08CE9F3C, 0x08CE9F3Cu);
+GT_GLOBAL(u32, g_08CE9F68, 0x08CE9F68u);
+GT_GLOBAL(Object_08BDAE2C, g_08CE9F74, 0x08CE9F74u);
+GT_TABLE(u8, data_08CE9FA8, 0x08CE9FA8u);
+
+}  // namespace gt::game

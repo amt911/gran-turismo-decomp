@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890703C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -82,7 +84,7 @@ void func_0890703C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, object);
     const u32 object_block = call(rt, ctx, 0x08B62344u, {0x10u});
     put(rt, object_block + 4u, 1u);
-    put(rt, object_block, 0x08CC5518u);
+    put(rt, object_block, methods_08CC5518);
     put(rt, object_block + 8u, 1u);
     put(rt, object_block + 0xCu, object);
     put(rt, self + 4u, object_block);
@@ -96,10 +98,10 @@ void func_0890703C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC0640u, {task});
     put(rt, task + 0x30u, 0x08BD4A8Cu);
     put(rt, task + 0x38u, target);
-    put(rt, task, 0x08CC5530u);
+    put(rt, task, methods_08CC5530);
     for (const u32 offset : {0x20u, 0x24u, 0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u}) put(rt, task + offset, 0u);
     // The task's 13-byte name.
-    const u32 text = 0x08CA16CCu;
+    const u32 text = text_08CA16CC;
     put_unaligned(rt, task + 0x3Cu, word(rt, text));
     put_unaligned(rt, task + 0x40u, word(rt, text + 4u));
     put_unaligned(rt, task + 0x44u, word(rt, text + 8u));
@@ -115,7 +117,7 @@ void func_0890703C(Runtime &rt, AllegrexContext &ctx) {
     hold_r2283(ctx, 0u, task_block);
     put(rt, task_block + 4u, 1u);
     put(rt, task_block + 8u, 1u);
-    put(rt, task_block, 0x08CC5570u);
+    put(rt, task_block, methods_08CC5570);
     put(rt, task_block + 0xCu, task);
     put(rt, task_block + 0x10u, owner);
     add_owner_reference_r2283(rt, ctx, owner);
@@ -135,7 +137,7 @@ void func_0890703C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0u), made);
     give(ctx, made);
     retain_block(rt, ctx, made_block);
-    call(rt, ctx, 0x0890A78Cu, {made + 0x144u, name, 0x08CA16DCu, 0u, owner_pointer, frame.at(0u)});
+    call(rt, ctx, 0x0890A78Cu, {made + 0x144u, name, text_08CA16DC, 0u, owner_pointer, frame.at(0u)});
     hold_r2283(ctx, 0u, word(rt, frame.at(4u)));
     release_block(rt, ctx, word(rt, frame.at(4u)));
     for (u32 index = 0u; index < 7u; ++index) hold_r2283(ctx, index, word(rt, frame.at(0x10u + index * 4u)));

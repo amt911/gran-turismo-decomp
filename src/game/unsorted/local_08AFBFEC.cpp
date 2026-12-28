@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D47.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B6.hpp"
@@ -33,8 +34,8 @@ inline float original_mul(float a, float b) {
 // Whether the point vertices[origin] is inside the tetrahedron of the other four vertices (12 bytes each), from the signs of
 // the triple products of the edges, with a tolerance computed once from the first three.
 GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, Ptr<Vector3> vertices, u32 origin, u32 first, u32 second, u32 third, u32 fourth)) {
-    constexpr Ptr<u8> guard = 0x08D47308u;
-    constexpr Ptr<float> tolerance = 0x08D47310u;
+    constexpr Ptr<u8> guard = table_08D47308;
+    constexpr Ptr<float> tolerance = table_08D47310;
     GT_FRAME(0x60u);
     const Ptr<Vector3> base = vertices + origin * 12u;
     const float x0 = base->x;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08BE.hpp"
@@ -25,7 +26,7 @@ u32 copy_entry_range(Game &game, u32 source, u32 end, u32 destination) {
                 put(game, destination + 4u, first);
                 put(game, destination + 8u, second);
                 for (unsigned i = 0; i < 5u; ++i) put_float(game, destination + 0xCu + 4u * i, values[i]);
-                put(game, destination, 0x08CCFC90u);
+                put(game, destination, methods_08CCFC90);
                 func_089FA280(game, destination + 0x20u, source + 0x20u);
                 func_089FA280(game, destination + 0x30u, source + 0x30u);
             }

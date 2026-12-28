@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CA7.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A5.hpp"
@@ -38,11 +40,11 @@ u32 build_through_count(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
 } // namespace
 
 GT_FUNCTION(0x089D0E28u, MListBox_decIndex, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return build_through_count(game, out, a1, count, source, 0x089CD62Cu, 0x08CA697Cu, 0x08CA69B8u, 0x089CF9D4u, 0x08A97A6Cu, 1u);
+    return build_through_count(game, out, a1, count, source, 0x089CD62Cu, text_08CA697C, text_08CA69B8, 0x089CF9D4u, 0x08A97A6Cu, 1u);
 }
 
 GT_FUNCTION(0x089E96FCu, MIconBox_moveUp, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return build_through_count(game, out, a1, count, source, 0x089E5E50u, 0x08CA78D8u, 0x08CA7A10u, 0x089E7E4Cu, 0x08A85B1Cu, 1u);
+    return build_through_count(game, out, a1, count, source, 0x089E5E50u, text_08CA78D8, text_08CA7A10, 0x089E7E4Cu, 0x08A85B1Cu, 1u);
 }
 
 } // namespace gt::game

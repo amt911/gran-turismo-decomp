@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088ECB44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088E.hpp"
@@ -127,7 +128,7 @@ GT_FUNCTION(0x088EF034u, func_088EF034, Void, (Game &game, Ptr<Object_088EEF20> 
 GT_FUNCTION(0x088EF210u, func_088EF210, Void, (Game &game, Ptr<Object_088EEF20> self)) {
     GT_FRAME(0x10u);
     func_08B083E4(game, pointer_cast<Object_088A10B4>(self));
-    self->f0 = 0x08CC3A38u;
+    self->f0 = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
     self->f8.f28.f8 = 0u;
     self->f280 = 0u;
     gt_libc_memset(game, self + 0x40u, 0u, 0x120u);

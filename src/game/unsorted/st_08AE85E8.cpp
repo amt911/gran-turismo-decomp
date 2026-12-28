@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AE85E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -19,8 +22,8 @@ using namespace structured;
 GT_FUNCTION(0x08AE85E8u, func_08AE85E8, Word, (Game &game, u32 self, Ptr<Object_08AE4568_1> message)) {
     GT_FRAME(0x10u);
     const u32 kind = message->f0;
-    const u32 node = func_08AE655C(game, self, 0x08C91A1Cu);
-    const Ptr<u32> entry = 0x08CDFDBCu + kind * 4u;
+    const u32 node = func_08AE655C(game, self, text_08C91A1C);
+    const Ptr<u32> entry = methods_08CDFDBC + kind * 4u;
     if (node == 0u) {
         return 0u;
     }
@@ -129,7 +132,7 @@ GT_FUNCTION(0x08AEA0F0u, func_08AEA0F0, Word, (Game &game, Ptr<u32> array, Ptr<u
 GT_FUNCTION(0x08AEA204u, func_08AEA204, Word, (Game &game, Ptr<s8> arg, Ptr<Object_08AEA204_1> target, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(s8, local_0, 0u);
-    const u32 result = func_08AEA178(game, arg, &local_0, 0x20u, 0x08C91D1Cu);
+    const u32 result = func_08AEA178(game, arg, &local_0, 0x20u, table_08C91D1C);
     if (target != 0u) {
         u32 stored = value;
         if (local_0 != 0) stored = func_08B77BFC(game, &local_0);
@@ -142,7 +145,7 @@ GT_FUNCTION(0x08AEA204u, func_08AEA204, Word, (Game &game, Ptr<s8> arg, Ptr<Obje
 // through 0x08AEBCB8, 0x08AECD60 / 0x08AEC1A4 per +0x468 / +0x498, 0x08AEFF5C, 0x08AEE490, 0x08B82FFC, closes +0x10 and the +0xC
 // handle, and zeroes the 0x568 bytes with guest::memset.
 GT_FUNCTION(0x08AEB3BCu, func_08AEB3BC, Void, (Game &game)) {
-    constexpr u32 kBase = 0x08D41AD0u;
+    constexpr u32 kBase = &g_08D41AD0;
     GT_FRAME(0x20u);
     if (word(game, kBase) == 0u) {
         return;
@@ -175,7 +178,7 @@ GT_FUNCTION(0x08AEB3BCu, func_08AEB3BC, Void, (Game &game)) {
 // Calls 0x08C7A8B0(0x08D41AE0, 1, 0).
 GT_FUNCTION(0x08AEB7BCu, func_08AEB7BC, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7A8B0u, {0x08D41AE0u, 1u, 0u}).v0;
+    return call_address(game, 0x08C7A8B0u, {data_08D41AE0, 1u, 0u}).v0;
 }
 
 // (record, handle, name, value, count, t1, t2): fills the task record, allocates its buffer (count*8 + 0x40 through 0x08AD84B4), creates
@@ -191,27 +194,27 @@ GT_FUNCTION(0x08AEBB0Cu, func_08AEBB0C, Word,
     record->f8 = name;
     record->f10 = count;
     const auto report = [&](u32 line, u32 message) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, line, message);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, line, message);
         }
     };
     const u32 buffer = func_08AD84B4(game, (count << 3) + 0x40u, 1u);
     record->f20 = buffer;
     if (buffer != 0u) {
         record->f24 = (buffer + 0x3Fu) & ~0x3Fu;
-        const u32 thread = call_address(game, 0x08C7AA18u, {0x08C91FC8u, 0x08AEBD10u, name, word(game, 0x08D41B64u), 0u, 0u}).v0;
+        const u32 thread = call_address(game, 0x08C7AA18u, {text_08C91FC8, 0x08AEBD10u, name, g_08D41B64, 0u, 0u}).v0;
         record->fC = thread;
         if (signed_of(thread) < 0) {
-            report(0x43Au, 0x08C91FF4u);
+            report(0x43Au, text_08C91FF4);
         } else {
             if (call_address(game, 0x08C7A9D0u, {thread, 0x28u, record}).v0 == 0u) {
                 record->f0 = 1u;
                 return 1u;
             }
-            report(0x440u, 0x08C91FD8u);
+            report(0x440u, text_08C91FD8);
         }
     } else {
-        report(0x42Au, 0x08C91FACu);
+        report(0x42Au, text_08C91FAC);
     }
     if (record->f20 != 0u) {
         func_08AD85C8(game, record->f20);

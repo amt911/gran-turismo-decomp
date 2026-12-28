@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089424EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -34,7 +36,7 @@ GT_FUNCTION(0x0894499Cu, func_0894499C, Void, (Game &game, Ptr<Car> table, s32 c
     const u32 index = static_cast<u32>(channel) - 1u;
     const Ptr<Object_0894499C_cell> cell = levels + index;
     const u32 level = static_cast<u32>(cell->f540);
-    const u32 rate = static_cast<u32>(s8_at(game, 0x08CF2AE0u + index));
+    const u32 rate = static_cast<u32>(s8_at(game, table_08CF2AE0 + index));
     const s32 sum = signed_of(level + rate * weight);
     s32 limit, floor;
     if (index == 1u) {
@@ -42,8 +44,8 @@ GT_FUNCTION(0x0894499Cu, func_0894499C, Void, (Game &game, Ptr<Car> table, s32 c
         limit = signed_of(record->f17);
         floor = signed_of(record->f16);
     } else {
-        limit = s8_at(game, 0x08CF2AE8u + index);
-        floor = s8_at(game, 0x08CF2AF0u + index);
+        limit = table_08CF2AE8[index];
+        floor = table_08CF2AF0[index];
     }
     const s32 larger = sum > floor ? sum : floor;
     cell->f540 = static_cast<u32>(limit < sum ? limit : larger);
@@ -115,7 +117,7 @@ GT_FUNCTION(0x08947918u, func_08947918, Float, (Game &game, Ptr<Car> object, Ptr
 // Adds f12, scaled by the global factor at 0x08CF2EC0, to the signed byte at +0x77D of the object at a0 + 8, clamped to
 // -100..100.
 GT_FUNCTION(0x08947B50u, func_08947B50, Void, (Game &game, Ptr<Car> a0, float f0)) {
-    const float factor = float_at(game, 0x08CF2EC0u);
+    const float factor = g_08CF2EC0;
     const Ptr<Object_0893F010_base> block = address_of(a0->state->f778);
     const u32 current = static_cast<u32>(s8_at(game, block + 5u));
     const u32 delta = static_cast<u32>(gt::trunc_word(psp_mul(factor, f0)));
@@ -164,7 +166,7 @@ GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container,
     if (count != 0u) {
         for (u32 index = 0u; index != count; ++index) {
             const Ptr<Object_08BDFFB0> element = elements + index * 0x2100u;
-            element->f0 = 0x08CC6828u;
+            element->f0 = methods_08CC6828;
             element->f8 = 0u;
             func_08958324(game, element + 0x19B0u);
             for (u32 part = 0u; part != 4u; ++part) func_089545BC(game, address_of(element->f1E70[part]));

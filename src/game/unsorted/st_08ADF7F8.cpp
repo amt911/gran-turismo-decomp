@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ADF7F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/game/typed.hpp"
@@ -14,7 +15,7 @@ using namespace structured;
 // otherwise returns 0. v0 is the lookup result or whatever 0x08ADF670 returns.
 GT_FUNCTION(0x08ADF7F8u, func_08ADF7F8, Word, (Game &game, u32 key, u32 extra)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> entry = func_08ADDD88(game, key, 0x08C91128u);
+    const Ptr<Object_08ADDF88> entry = func_08ADDD88(game, key, text_08C91128);
     if (entry != 0u) return func_08ADF670(game, entry, extra, 0.0f);
     return entry;
 }

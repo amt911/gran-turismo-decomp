@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0898.hpp"
@@ -20,7 +26,7 @@ using namespace structured;
 namespace {
 
 void drop_string_reference(Game &game, Frame &frame, u32 data) {
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
@@ -81,7 +87,7 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 field_address = self + field;
     const u32 new_data = word(game, text);
@@ -129,7 +135,7 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 field_address = self + field;
     const u32 new_data = word(game, text);
@@ -193,7 +199,7 @@ u32 register_script_object(Game &game, u32 self, const Registration &r) {
     const u32 previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, 0x08CF6F14u, r.first_callback);
+    func_08B8850C(game, self, &g_08CF6F14, r.first_callback);
     call_address(game, r.second_register, {self, r.second_table, r.second_callback});
     return func_08B87108(game, self, r.third_table, r.third_callback);
 }
@@ -201,19 +207,19 @@ u32 register_script_object(Game &game, u32 self, const Registration &r) {
 } // namespace
 
 GT_FUNCTION(0x0880A130u, func_0880A130, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return register_script_object(game, self, {0x08C98254u, 0x08A003B4u, 0x0880A464u, 0x08B87108u, 0x08C98264u, 0x08809E90u, 0x08C9826Cu, 0x08809DFCu});
+    return register_script_object(game, self, {text_08C98254, 0x08A003B4u, 0x0880A464u, 0x08B87108u, text_08C98264, 0x08809E90u, text_08C9826C, 0x08809DFCu});
 }
 
 GT_FUNCTION(0x089804F8u, func_089804F8, Word, (Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder)) {
-    return string_property(game, out, caller_a1, mode, holder, {0x0897E844u, 0x08CA3400u, 0u}, 0x100u, 0x08CA36A8u);
+    return string_property(game, out, caller_a1, mode, holder, {0x0897E844u, text_08CA3400, 0u}, 0x100u, text_08CA36A8);
 }
 
 GT_FUNCTION(0x0898B318u, func_0898B318, Word, (Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder)) {
-    return string_property(game, out, caller_a1, mode, holder, {0x089896CCu, 0x08CA39F0u, 0u}, 0x100u, 0x08CA3C54u);
+    return string_property(game, out, caller_a1, mode, holder, {0x089896CCu, text_08CA39F0, 0u}, 0x100u, text_08CA3C54);
 }
 
 GT_FUNCTION(0x0898E480u, func_0898E480, Word, (Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder)) {
-    return string_property(game, out, caller_a1, mode, holder, {0x0898E170u, 0x08CA3CB8u, 0u}, 0x140u, 0x08CA3CF4u);
+    return string_property(game, out, caller_a1, mode, holder, {0x0898E170u, text_08CA3CB8, 0u}, 0x140u, text_08CA3CF4);
 }
 
 GT_FUNCTION(0x089E2F88u, func_089E2F88, Void, (Game &game, u32 self, u32 text)) {
@@ -230,11 +236,11 @@ GT_FUNCTION(0x089E3478u, func_089E3478, Void, (Game &game, u32 self, u32 text)) 
 
 // func_08A94338 with other constants:
 GT_FUNCTION(0x08A6B044u, func_08A6B044, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return register_script_object(game, self, {0x08CB056Cu, 0x08A719ACu, 0x08A6B640u, 0x08B8A004u, 0x08CF6F24u, 0x08A6B2BCu, 0x08CB057Cu, 0x08A6B160u});
+    return register_script_object(game, self, {text_08CB056C, 0x08A719ACu, 0x08A6B640u, 0x08B8A004u, table_08CF6F24, 0x08A6B2BCu, text_08CB057C, 0x08A6B160u});
 }
 
 GT_FUNCTION(0x08A94338u, func_08A94338, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return register_script_object(game, self, {0x08CB2108u, 0x08A719ACu, 0x08A9421Cu, 0x08B8A004u, 0x08CF6F24u, 0x08A93F44u, 0x08CB2114u, 0x08A93E5Cu});
+    return register_script_object(game, self, {text_08CB2108, 0x08A719ACu, 0x08A9421Cu, 0x08B8A004u, table_08CF6F24, 0x08A93F44u, text_08CB2114, 0x08A93E5Cu});
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -21,7 +22,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
     u32 answer = 0u;
     u32 kept_s2 = 0u;
     u32 kept_s3 = 0u;
-    constexpr u32 kVtable = 0x08CC55C8u;
+    constexpr u32 kVtable = methods_08CC55C8;
     GT_FRAME(0x20u);
     const u32 inner = word(game, self + 0x10u);
     put(game, self, kVtable);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0896.hpp"
@@ -109,7 +110,7 @@ GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> 
         const Ptr<Object_08BE41B0> block = static_cast<u32>(func_08B62344(game, 0x10u));
         block->f4 = 1u;
         block->fC = object;
-        block->f0 = 0x08CC6928u;
+        block->f0 = methods_08CC6928;
         block->f8 = 1u;
         put(game, frame.at(0x1Cu), block);
         func_08B8E380(game, frame.at(0x1Cu), object, object, 1u);

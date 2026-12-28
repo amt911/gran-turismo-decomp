@@ -1,4 +1,7 @@
 // Functions from 08908000 on, in address order.
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
@@ -431,7 +434,7 @@ GT_FUNCTION(0x08909CB4u, func_08909CB4, Void, (Game &game, Ptr<Object_08909CB4> 
 }
 
 GT_FUNCTION(0x0890AE5Cu, func_0890AE5C, Void, (Game &game, u32 a0)) {
-    put(game, 0x08CE9F68u, a0);
+    g_08CE9F68 = a0;
 }
 
 // 0x0890AE68 (a0 = a word stored in the opposite byte order): v0 = 1 when its byteswap equals 0x08B29E88(0), else 0.
@@ -569,7 +572,7 @@ GT_FUNCTION(0x0890B00Cu, func_0890B00C, Void, (Game &)) {
 GT_FUNCTION(0x0890B06Cu, func_0890B06C, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    constexpr u32 kTable = 0x08CDD7E8u;
+    constexpr u32 kTable = &g_08CDD7E8;
     constexpr u32 kEnd = kTable + 8u;
     local_0 = a0;
     const Ptr<Object_08BDA464_result> found = func_08BDA464(game, kTable, kEnd, address_of(local_0));
@@ -632,11 +635,11 @@ GT_FUNCTION(0x0890B4FCu, func_0890B4FC, Void, (Game &)) {
 GT_FUNCTION(0x0890B504u, func_0890B504, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08BDAE2C(game, 0x08CE9F74u, 0x08CA1738u);
+        if (priority == 0xFFFFu) return func_08BDAE2C(game, &g_08CE9F74, text_08CA1738);
         return 0xFFFFu;
     }
     if (phase != 0u) return 1u;
-    if (priority == 0xFFFFu) return func_08BDAEAC(game, 0x08CE9F74u);
+    if (priority == 0xFFFFu) return func_08BDAEAC(game, &g_08CE9F74);
     return 0xFFFFu;
 }
 

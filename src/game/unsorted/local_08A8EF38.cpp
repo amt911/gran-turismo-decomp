@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08A8.hpp"
@@ -21,7 +22,7 @@ namespace {
 // Drops one reference of the string whose character pointer is stored at `field`; the shared empty one is left alone.
 void release_string(Game &game, u32 field) {
     const u32 body = word(game, field) - 0xCu;
-    if (body == 0x08D74FD0u) return;
+    if (body == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, word(game, field) - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, body);
 }

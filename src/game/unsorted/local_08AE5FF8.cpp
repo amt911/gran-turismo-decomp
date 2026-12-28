@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -55,11 +57,11 @@ GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Objec
         ++events;
     }
     if (events >= 0x4000) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) == 0u) {
+        if ((g_08CDFB3C->f0 & 1u) == 0u) {
             track->f55 = 1u;
             return 1u;
         }
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x9D4u, 0x08C916D8u);
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x9D4u, text_08C916D8);
         low_word_before(game, 1u);
         track->f55 = 1u;
         return 1u;

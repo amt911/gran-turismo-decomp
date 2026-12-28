@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A394CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A7.hpp"
@@ -23,7 +25,7 @@ using namespace st_08A394CC;
 
 // Calls 0x08A3972C on the object held in the global at 0x08CF6768.
 GT_FUNCTION(0x08A398A4u, func_08A398A4, Word, (Game &game)) {
-    return func_08A3972C(game, word(game, 0x08CF6768u));
+    return func_08A3972C(game, g_08CF6768);
 }
 
 // Calls 0x08A3995C with (1, 0xFFFF).
@@ -33,7 +35,7 @@ GT_FUNCTION(0x08A399ACu, func_08A399AC, Word, (Game &game)) {
 
 // Calls 0x08A39FA4 on the object held in the global at 0x08CF6784.
 GT_FUNCTION(0x08A3A0E4u, func_08A3A0E4, Word, (Game &game)) {
-    return func_08A39FA4(game, word(game, 0x08CF6784u));
+    return func_08A39FA4(game, g_08CF6784);
 }
 
 // Detaches the handle at +0x18 of the object (a0), if any, and passes it to 0x08ABCC48.
@@ -112,7 +114,7 @@ GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, Ptr<Object_08A3A480> 
     {
         GT_FRAME(0x10u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-        object->f0 = 0x08CBB9A0u;
+        object->f0 = methods_08CBB9A0;
         object->f1C = 0xFFFFFFFFu;
         object->f20 = 1.0f;
         object->f24 = 1u;

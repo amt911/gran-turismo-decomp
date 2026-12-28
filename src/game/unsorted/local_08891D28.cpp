@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08A3.hpp"
@@ -121,7 +122,7 @@ GT_FUNCTION(0x08B46270u, func_08B46270, DoubleWord, (Game &game, Ptr<Object_08B4
 // Each non-null pointer receives the halfword +0x130 / +0x132 / +0x134 / +0x136 of the state (sign-extended).
 GT_FUNCTION(0x08B551D0u, func_08B551D0, Void, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
     const u32 outputs[] = {first, second, third, fourth};
-    Ptr<s16> source = 0x08D6CF30u;
+    Ptr<s16> source = table_08D6CF30;
     for (const u32 out : outputs) {
         if (out != 0u) put(game, out, static_cast<u32>(*source));
         ++source;

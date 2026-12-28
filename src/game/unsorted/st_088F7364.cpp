@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088F7364 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0892.hpp"
@@ -162,10 +164,10 @@ GT_FUNCTION(0x08AB4EE8u, func_08AB4EE8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = self->f0->f108;  // read before the first call
-    func_08B85EB8(game, text, 0x08CB3E70u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB3E70, frame.at(1u));
     call_pointer(game, method, {self, text});
     const u32 data = word(game, frame.at(4u));
-    if (data - 0xCu != 0x08D74FD0u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (data - 0xCu != &g_08D74FD0 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, data - 0xCu);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
@@ -173,8 +175,8 @@ GT_FUNCTION(0x08AB4EE8u, func_08AB4EE8, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, handle);
-    func_08B87108(game, self, 0x08CB3E78u, 0x08AB4E18u);
-    return func_08B87108(game, self, 0x08CB3E80u, 0x08AB4CECu);
+    func_08B87108(game, self, text_08CB3E78, 0x08AB4E18u);
+    return func_08B87108(game, self, text_08CB3E80, 0x08AB4CECu);
 }
 
 } // namespace gt::game

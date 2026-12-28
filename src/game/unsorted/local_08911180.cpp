@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CDD.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/game/typed.hpp"
 
@@ -21,8 +23,8 @@ GT_FUNCTION(0x08911180u, func_08911180, Word, (Game &game, u32 a0)) {
     const u32 a = vcall(game, a0, 0x40u);
     const u32 b = vcall(game, a, 0x3Cu);
     const u32 index = vcall(game, b, 0x0Cu);
-    u32 result = 0x08CA18E4u;
-    if (static_cast<s32>(index) < 0x10) result = word(game, 0x08CDD8A4u + index * 4u);
+    u32 result = text_08CA18E4;
+    if (static_cast<s32>(index) < 0x10) result = table_08CDD8A4[index];
     return result;
 }
 

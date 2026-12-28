@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AADB10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
@@ -56,7 +59,7 @@ GT_FUNCTION(0x08AAF55Cu, func_08AAF55C, Word, (Game &game)) {
 
 // Tail call to 0x08AAF9C8 with a0 = word(0x08CFF898) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AAFB68u, func_08AAFB68, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = word(game, 0x08CFF898u);
+    const Ptr<Object_08808D54> table = g_08CFF898;
     return func_08AAF9C8(game, table);
 }
 
@@ -67,7 +70,7 @@ GT_FUNCTION(0x08AAFF20u, func_08AAFF20, Word, (Game &game)) {
 
 // Tail call to 0x08AB102C with a0 = word(0x08CFF8B4) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AB11CCu, func_08AB11CC, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = word(game, 0x08CFF8B4u);
+    const Ptr<Object_08808D54> table = g_08CFF8B4;
     return func_08AB102C(game, table);
 }
 
@@ -78,7 +81,7 @@ GT_FUNCTION(0x08AB16A4u, func_08AB16A4, Word, (Game &game)) {
 
 // Tail call to 0x08AB27D8 with a0 = word(0x08CFF8D0) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AB2978u, func_08AB2978, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = word(game, 0x08CFF8D0u);
+    const Ptr<Object_08808D54> table = g_08CFF8D0;
     return func_08AB27D8(game, table);
 }
 
@@ -89,7 +92,7 @@ GT_FUNCTION(0x08AB2C5Cu, func_08AB2C5C, Word, (Game &game)) {
 
 // Tail call to 0x08AB3034 with a0 = word(0x08CFF8EC) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AB315Cu, func_08AB315C, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = word(game, 0x08CFF8ECu);
+    const Ptr<Object_08808D54> table = g_08CFF8EC;
     return func_08AB3034(game, table);
 }
 
@@ -99,7 +102,7 @@ GT_FUNCTION(0x08AB315Cu, func_08AB315C, Word, (Game &game)) {
 GT_FUNCTION(0x08AB3258u, func_08AB3258, Word, (Game &game, Ptr<Object_08AB3258> string, Ptr<Object_08A70D40> source)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    string->f0 = 0x08D74FD0u + 0xCu;
+    string->f0 = pointer_cast<u8>(&g_08D74FDC);
     for (;;) {
         const u32 character = func_08AB2B50(game, source);
         if (character == 0xFFFFFFFFu) break;
@@ -111,7 +114,7 @@ GT_FUNCTION(0x08AB3258u, func_08AB3258, Word, (Game &game, Ptr<Object_08AB3258> 
         }
         Ptr<u8> current = string->f0;
         const u32 length = word(game, current - 0xCu);
-        const u32 terminator = u8_at(game, 0x08CB7430u);
+        const u32 terminator = g_08CB7430;
         put8(game, current + length, byte);
         current = string->f0;
         put(game, current - 4u, 0u);

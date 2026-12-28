@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BDE5B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
@@ -16,7 +17,7 @@ using namespace structured;
 // five floats at +0xC..+0x1C and the vtable 0x08CCFC90 at +0, then 0x089FA280 on the halves at +0x20 and +0x30. A null destination
 // skips its copy and still advances by 0x40. Returns the v0 of the last call (0x08CD0000 when no copy was made).
 GT_FUNCTION(0x08BE84CCu, func_08BE84CC, Void, (Game &game, u32 dest, u32 count, Ptr<Object_08BE84CC_2> source)) {
-    const u32 vtable = 0x08CCFC90u;
+    const u32 vtable = methods_08CCFC90;
     GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 index = 0u;

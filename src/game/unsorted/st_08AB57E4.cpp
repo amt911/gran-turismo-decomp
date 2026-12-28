@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AB57E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -68,7 +69,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     gt_core_holder_destroy(game, &text);
     const u32 block = record;
     const u32 inner = block - 0xCu;
-    if (inner == 0x08D74FD0u) {
+    if (inner == &g_08D74FD0) {
         return;
     }
     if (signed_of(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) > 0) return;

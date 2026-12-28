@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -52,7 +53,7 @@ void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fou
 } // namespace
 
 GT_FUNCTION(0x08BEA858u, func_08BEA858, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, Ptr<Object_08BEA858_2> pair_value, Ptr<Object_08BEA858_3> third, Ptr<Object_08BEA858_4> fourth)) {
-    bound_node(game, self, a1, pair_value, third, fourth, 0x08CCDC90u);
+    bound_node(game, self, a1, pair_value, third, fourth, methods_08CCDC90);
 }
 
 } // namespace gt::game

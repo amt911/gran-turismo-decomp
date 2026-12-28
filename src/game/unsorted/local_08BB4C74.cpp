@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B5.hpp"
@@ -14,10 +17,10 @@ using namespace structured;
 namespace {
 
 void pool_init(Game &game, u32 once) {
-    constexpr u32 kOnce = 0x08D75F50u;
-    constexpr u32 kPool = 0x08D75F5Cu;
+    constexpr u32 kOnce = &g_08D75F50;
+    constexpr u32 kPool = &g_08D75F5C;
     constexpr u32 kBlockLimit = 0x1001u;
-    constexpr u32 kSentinel = 0x08D75F68u;
+    constexpr u32 kSentinel = &g_08D75F68;
     constexpr u32 kAtexit = 0x088B8234u;
     if (u8_at(game, kOnce) != 0u) return;
     if (static_cast<u32>(func_08B6441C(game, once)) == 0u) return;
@@ -36,7 +39,7 @@ void pool_init(Game &game, u32 once) {
 }
 
 u32 find_record_below(Runtime &rt, u32 block) {
-    constexpr u32 kPool = 0x08D75F5Cu;
+    constexpr u32 kPool = &g_08D75F5C;
     const u32 hint = word(rt, kPool + 0x14u);
     u32 node = hint;
     for (;;) {
@@ -54,8 +57,8 @@ u32 find_record_below(Runtime &rt, u32 block) {
 }
 
 void free_block(Game &game, u32 start) {
-    constexpr u32 kPool = 0x08D75F5Cu;
-    pool_init(game, 0x08D75F50u);
+    constexpr u32 kPool = &g_08D75F5C;
+    pool_init(game, &g_08D75F50);
     const u32 block = start - 8u;
     const u32 node = find_record_below(game, block);
     put(game, kPool + 0x20u, word(game, kPool + 0x20u) - word(game, block + 4u));
@@ -78,7 +81,7 @@ void free_block(Game &game, u32 start) {
 }
 
 u32 allocate_blocks(Game &game, u32 want, u32 spare) {
-    constexpr u32 kPool = 0x08D75F5Cu;
+    constexpr u32 kPool = &g_08D75F5C;
     for (;;) {
         const u32 circle = word(game, kPool + 0x14u);
         u32 node = circle;
@@ -186,7 +189,7 @@ void insert_at(Game &game, u32 self, u32 at, u32 value_at, u32 copy_words, u32 w
     u32 answer_2 = 0u;
     u32 answer = 0u;
     constexpr u32 kMaxItems = 0x3FFFFFFFu;
-    constexpr u32 kLengthError = 0x08CA0A48u;
+    constexpr u32 kLengthError = text_08CA0A48;
     GT_FRAME(0x40u);
     const u32 end = word(game, self + 4u);
     const u32 storage_end = word(game, self + 8u);
@@ -242,7 +245,7 @@ void insert_at(Game &game, u32 self, u32 at, u32 value_at, u32 copy_words, u32 w
 // 0x08BB4C74: the same body for the other instantiation (its helpers are 0x08BB1B5C / 0x08BB1B4C, its once slot
 // 0x08CB6064).
 GT_FUNCTION(0x08BB4C74u, func_08BB4C74, Void, (Game &game, Ptr<Object_08BB4C74> self, Ptr<Object_08BB4C74_1> at, Ptr<Object_08BB4C74_2> value_at)) {
-    insert_at(game, self, at, value_at, 0x08BB1B5Cu, 0x08BB1B4Cu, 0x08CB6064u);
+    insert_at(game, self, at, value_at, 0x08BB1B5Cu, 0x08BB1B4Cu, table_08CB6064);
 }
 
 } // namespace gt::game

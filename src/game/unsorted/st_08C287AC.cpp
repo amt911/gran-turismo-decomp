@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C287AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08C2.hpp"
@@ -32,10 +35,10 @@ static u32 string_less_157(Runtime &rt, AllegrexContext &ctx, const GuestFrame &
     if (first != left) call(rt, ctx, guest::holder_reset, {first, word(rt, left)});
     if (second != right) call(rt, ctx, guest::holder_reset, {second, word(rt, right)});
     const u32 facet = word(rt, comparator + 0x2Cu);
-    if (facet == 0u) call(rt, ctx, guest::null_object_check, {0x08CB15A0u});
+    if (facet == 0u) call(rt, ctx, guest::null_object_check, {text_08CB15A0});
     call_virtual(rt, ctx, facet, 0xCCu, {facet, result, 2u, first});
     const u32 object = word(rt, result);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB15A0u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CB15A0});
     const u32 answer = call_virtual(rt, ctx, object, 0x30u, {object});
     for (u32 string = second; string != result; string -= 4u) call(rt, ctx, guest::holder_destroy, {string});
     call(rt, ctx, guest::holder_destroy, {result});
@@ -45,7 +48,7 @@ static u32 string_less_157(Runtime &rt, AllegrexContext &ctx, const GuestFrame &
 // Drops one use of the reference-counted string whose characters start at `text`; the shared empty string is left alone.
 static void release_text_157(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -143,7 +146,7 @@ GT_FUNCTION(0x08C28918u, func_08C28918, Word, (Game &game, Ptr<Object_08C28918> 
 
 // Vector-of-words insert (vector, position, value pointer), with the helpers 0x08C2AA90 (copy) and 0x08C2AA80 (destroy).
 GT_FUNCTION(0x08C2ABE4u, func_08C2ABE4, Void, (Game &game, Ptr<Object_08C2ABE4> a0, u32 a1, u32 a2)) {
-    insert_word_157(game, a0, a1, a2, 0x08CB1CA0u, 0x08C2AA90u, 0x08C2AA80u);
+    insert_word_157(game, a0, a1, a2, text_08CB1CA0, 0x08C2AA90u, 0x08C2AA80u);
 }
 
 // Destroys each 4-byte smart pointer in [first, last).
@@ -175,7 +178,7 @@ GT_FUNCTION(0x08C2B500u, func_08C2B500, Void, (Game &game, Ptr<u32> a0, u32 a1, 
 
 // Vector-of-words insert (vector, position, value pointer), with the helpers 0x08C2BF70 (copy) and 0x08C2BF60 (destroy).
 GT_FUNCTION(0x08C2C09Cu, func_08C2C09C, Void, (Game &game, Ptr<Object_08C2ABE4> a0, Ptr<Object_08C2C09C_1> a1, u32 a2)) {
-    insert_word_157(game, a0, a1, a2, 0x08CB1E6Cu, 0x08C2BF70u, 0x08C2BF60u);
+    insert_word_157(game, a0, a1, a2, text_08CB1E6C, 0x08C2BF70u, 0x08C2BF60u);
 }
 
 // Copy-constructs the 12-byte records of [first, last) into `destination` and returns the end of the copies.
@@ -211,7 +214,7 @@ GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &name, source);
     const Ptr<Object_08C2C8EC> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(name));
-    object->f0 = 0x08CD44A8u;
+    object->f0 = methods_08CD44A8;
     object->f18 = second;
     object->f14 = first;
     object->f20 = fourth;

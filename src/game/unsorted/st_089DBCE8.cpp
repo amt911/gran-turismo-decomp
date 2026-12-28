@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089DBCE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/functions/089E.hpp"
@@ -21,7 +26,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_352(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -29,7 +34,7 @@ static void release_string_352(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 // Checks that `object` is not null (0x08CA752C is the class name) and then runs its virtual +0x50 with the table in v1.
 static void call_checked_352(Runtime &rt, AllegrexContext &ctx, u32 object, std::initializer_list<u32> arguments) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA752Cu});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA752C});
     const u32 table = word(rt, object);
     call_pointer(rt, ctx, word(rt, table + 0x50u), arguments);
 }
@@ -74,7 +79,7 @@ GT_FUNCTION(0x089E126Cu, func_089E126C, Void, (Game &game, u32, u32 a1, u32 a2, 
 GT_FUNCTION(0x089E1674u, func_089E1674, Word, (Game &game, u32 self, Ptr<Object_089E1674_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
-    func_08B20920(game, &scratch, 0x08C8D41Cu);
+    func_08B20920(game, &scratch, data_08C8D41C);
     const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 9u, 1u));
     func_08B85EB8(game, self, value, frame.at(0u));
     return self;
@@ -85,7 +90,7 @@ GT_FUNCTION(0x089E1674u, func_089E1674, Word, (Game &game, u32 self, Ptr<Object_
 GT_FUNCTION(0x089E16E0u, func_089E16E0, Word, (Game &game, u32 self, Ptr<Object_089E16E0_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
-    func_08B20920(game, &scratch, 0x08C8D42Cu);
+    func_08B20920(game, &scratch, data_08C8D42C);
     const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 8u, 1u));
     func_08B85EB8(game, self, value, frame.at(0u));
     return self;
@@ -96,7 +101,7 @@ GT_FUNCTION(0x089E16E0u, func_089E16E0, Word, (Game &game, u32 self, Ptr<Object_
 GT_FUNCTION(0x089E174Cu, func_089E174C, Word, (Game &game, u32 self, Ptr<Object_089E174C_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
-    func_08B20920(game, &scratch, 0x08C8D42Cu);
+    func_08B20920(game, &scratch, data_08C8D42C);
     const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 7u, 1u));
     func_08B85EB8(game, self, value, frame.at(0u));
     return self;
@@ -128,15 +133,15 @@ GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> 
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    const u32 empty_header = 0x08D74FD0u + 0xCu;
+    const u32 empty_header = &g_08D74FDC;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_header);
     second = empty_header;
-    put(game, frame.at(0xCu), 0x08CCD9D8u);
+    put(game, frame.at(0xCu), methods_08CCD9D8);
     put(game, frame.at(0x18u), address_of(second));
     const Ptr<Object_089E3AC0_table> table = object->f0;
     call_pointer(game, table->f8, {object, frame.at(0xCu), table});
-    put(game, frame.at(0xCu), 0x08CCD990u);
+    put(game, frame.at(0xCu), methods_08CCD990);
     release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
     func_089ECF44(game, address_of(first), object, &second);
     func_08B855E0(game, target, &first);
@@ -151,15 +156,15 @@ GT_FUNCTION(0x089E3C0Cu, func_089E3C0C, Void, (Game &game, Ptr<Object_089E3C0C> 
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    const u32 empty_header = 0x08D74FD0u + 0xCu;
+    const u32 empty_header = &g_08D74FDC;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_header);
     second = empty_header;
-    put(game, frame.at(0xCu), 0x08CCD9D8u);
+    put(game, frame.at(0xCu), methods_08CCD9D8);
     put(game, frame.at(0x18u), address_of(second));
     const Ptr<Object_089E3C0C_table> table = object->f0;
     call_pointer(game, table->f8, {object, frame.at(0xCu), table});
-    put(game, frame.at(0xCu), 0x08CCD990u);
+    put(game, frame.at(0xCu), methods_08CCD990);
     release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
     func_089ECF44(game, address_of(first), object, &second);
     func_08B855E0(game, target, &first);
@@ -172,13 +177,13 @@ GT_FUNCTION(0x089E3C0Cu, func_089E3C0C, Void, (Game &game, Ptr<Object_089E3C0C> 
 // halfword at +0x20 (else 0), then unlocks and returns it.
 GT_FUNCTION(0x089E716Cu, func_089E716C, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF575Cu);
+    gt_libc_page_heap_heap_lock(game, &g_08CF575C);
     s32 result = 0;
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(func_089E6B00(game, self))) {
         const Ptr<Object_089E716C_record> record = func_089E5A1C(game, self, index);
         result = record->f20;
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF575Cu);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
     return static_cast<u32>(result);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -17,7 +18,7 @@ namespace {
 // Asks `object` two queries in turn (func_0886A950 with the key at 0x08C9FF6C, then func_0886A9A0 with 2); 0 when any step gives nothing.
 u32 query_twice(Game &game, u32 object) {
     if (object == 0u) return 0u;
-    if (func_0886A950(game, object, 0x08C9FF6Cu) == 0u) return 0u;
+    if (func_0886A950(game, object, text_08C9FF6C) == 0u) return 0u;
     return func_0886A9A0(game, object, 2u);
 }
 // Sum and FPU product where, of two NaNs, the first operand's is the result, as in the original (the host compiler may swap them).

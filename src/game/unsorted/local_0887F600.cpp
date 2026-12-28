@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0892.hpp"
@@ -39,11 +46,11 @@ void init_node(Runtime &rt, u32 node, u32 vtable, u32 payload) {
 }
 
 u32 init_family(Game &game, u32 g, u32 tail, u32 x, u32 y, u32 y_vtable, u32 y_payload) {
-    constexpr u32 kP = 0x08D750F0u;
-    constexpr u32 kA = 0x08D752A8u;
+    constexpr u32 kP = &g_08D750F0;
+    constexpr u32 kA = &g_08D752A8;
     if (once_begin(game, g)) {
         if (once_begin(game, kP)) {
-            init_node(game, kA, 0x08CBF670u, 0x08D752B4u);
+            init_node(game, kA, data_08CBF670, data_08D752B4);
             func_08B64494(game, kP);
         }
         put(game, tail, kA);
@@ -92,18 +99,18 @@ void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
 GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1> self, Ptr<u8> a1, u32 a2)) {
     GT_FRAME(0x20u);
     func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
-    self->f0 = 0x08CC1130u;
-    self->f70 = 0x08CC116Cu;
+    self->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
+    self->f70 = methods_08CC116C;
     const Ptr<Object_0887E1B0> node = static_cast<u32>(func_08B62344(game, 0x54u));
     func_08884420(game, node);
     func_0886FC04(game, node + 0x14u);
     func_088710DC(game, node + 0x28u);
     func_08884AC8(game, node + 0x3Cu);
     self->f74.f0 = node;
-    const Ptr<Object_08BA46C4> obj = 0x08D75E00u;
-    if (once_begin(game, 0x08D75DF8u)) {
-        obj->f0 = 0x08CC1198u;
-        func_08B64494(game, 0x08D75DF8u);
+    const Ptr<Object_08BA46C4> obj = pointer_cast<Object_08BA46C4>(&g_08D75E00);
+    if (once_begin(game, &g_08D75DF8)) {
+        obj->f0 = pointer_cast<Object_08BA46C4_0>(methods_08CC1198);
+        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75DF8));
     }
     self->f74.f4 = pointer_cast<Object_0887F458_inner>(obj);
     func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x3Cu);
@@ -125,10 +132,10 @@ GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> 
     node->f40 = 0u;
     gt_libc_memset(game, address_of(node->f44), 0u, 0x20u);
     self->f0 = node;
-    const Ptr<u32> obj = 0x08D76990u;
-    if (once_begin(game, 0x08D76988u)) {
-        *obj = 0x08CC5370u;
-        func_08B64494(game, 0x08D76988u);
+    const Ptr<u32> obj = table_08D76990;
+    if (once_begin(game, &g_08D76988)) {
+        *obj = methods_08CC5370;
+        func_08B64494(game, &g_08D76988);
     }
     self->f4 = obj;
     self->f9 = 1u;
@@ -145,17 +152,17 @@ GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> 
 GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> self)) {
     GT_FRAME(0x20u);
     func_08B225FC(game, pointer_cast<Object_08B21A98>(self));
-    self->f0 = 0x08CC6740u;
+    self->f0 = methods_08CC6740;
     const Ptr<Object_0892BB9C_record> node = static_cast<u32>(func_08B62344(game, 0x9Cu));
     func_0892991C(game, address_of(node->f4));
     func_0892B758(game, address_of(node->f78));
     node->f90.f0 = 0u;
     node->f90.f4 = 0u;
-    const Ptr<u32> obj = 0x08D76A20u;
+    const Ptr<u32> obj = table_08D76A20;
     self->f260.f0 = node;
-    if (once_begin(game, 0x08D76A18u)) {
-        *obj = 0x08CC6768u;
-        func_08B64494(game, 0x08D76A18u);
+    if (once_begin(game, &g_08D76A18)) {
+        *obj = methods_08CC6768;
+        func_08B64494(game, &g_08D76A18);
     }
     const Ptr<Object_0892BB9C_record> head = self->f260.f0;
     self->f260.f4 = obj;
@@ -174,43 +181,43 @@ GT_FUNCTION(0x08A8C828u, func_08A8C828, Void, (Game &game, Ptr<Object_08A8C5D0> 
 // 0x08B9363C: the family with its tail at 0x08D752C4 and the second node at 0x08D752B8.
 GT_FUNCTION(0x08B9363Cu, func_08B9363C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, 0x08D75068u, 0x08D752C4u, 0x08D75060u, 0x08D752B8u, 0x08CBF670u, 0x08D752C4u);
+    return init_family(game, &g_08D75068, &g_08D752C4, &g_08D75060, &g_08D752B8, data_08CBF670, &g_08D752C4);
 }
 
 // 0x08B95B58: the family with its tail at 0x08D7531C and the second node at 0x08D75310.
 GT_FUNCTION(0x08B95B58u, func_08B95B58, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, 0x08D750C8u, 0x08D7531Cu, 0x08D750C0u, 0x08D75310u, 0x08CBF92Cu, 0x08D7531Cu);
+    return init_family(game, &g_08D750C8, &g_08D7531C, &g_08D750C0, &g_08D75310, data_08CBF92C, &g_08D7531C);
 }
 
 // 0x08B95D48: the family with its tail at 0x08D75344 and the second node at 0x08D75338.
 GT_FUNCTION(0x08B95D48u, func_08B95D48, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, 0x08D75098u, 0x08D75344u, 0x08D75090u, 0x08D75338u, 0x08CBF934u, 0x08D75344u);
+    return init_family(game, &g_08D75098, &g_08D75344, &g_08D75090, &g_08D75338, data_08CBF934, &g_08D75344);
 }
 
 // 0x08B96C44: the family with its tail at 0x08D7538C and the second node at 0x08D75380.
 GT_FUNCTION(0x08B96C44u, func_08B96C44, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, 0x08D75078u, 0x08D7538Cu, 0x08D75070u, 0x08D75380u, 0x08CBF9F0u, 0x08D7538Cu);
+    return init_family(game, data_08D75078, table_08D7538C, data_08D75070, data_08D75380, data_08CBF9F0, table_08D7538C);
 }
 
 // 0x08B980D0: the family with its tail at 0x08D753E0 and the second node at 0x08D753D4.
 GT_FUNCTION(0x08B980D0u, func_08B980D0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, 0x08D750B8u, 0x08D753E0u, 0x08D750B0u, 0x08D753D4u, 0x08CBFCD0u, 0x08D753E0u);
+    return init_family(game, data_08D750B8, table_08D753E0, data_08D750B0, data_08D753D4, data_08CBFCD0, table_08D753E0);
 }
 
 // 0x08BA4064: the family with its tail at 0x08D75DE0 and the second node at 0x08D75DD4.
 GT_FUNCTION(0x08BA4064u, func_08BA4064, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, 0x08D750D8u, 0x08D75DE0u, 0x08D750D0u, 0x08D75DD4u, 0x08CC0FD8u, 0x08D75DE0u);
+    return init_family(game, data_08D750D8, table_08D75DE0, data_08D750D0, data_08D75DD4, data_08CC0FD8, table_08D75DE0);
 }
 
 // 0x08BA6A68: the family with its tail at 0x08D75E64 and the second node at 0x08D75E58.
 GT_FUNCTION(0x08BA6A68u, func_08BA6A68, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, 0x08D750E8u, 0x08D75E64u, 0x08D750E0u, 0x08D75E58u, 0x08CC1850u, 0x08D75E64u);
+    return init_family(game, data_08D750E8, table_08D75E64, data_08D750E0, data_08D75E58, data_08CC1850, table_08D75E64);
 }
 
 } // namespace gt::game

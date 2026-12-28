@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0896.hpp"
@@ -27,7 +31,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 holder, u32 scratch) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 data = word(game, holder);
     const u32 rep = data - 0x0Cu;
     if (rep == kEmptyString) return;
@@ -44,13 +48,13 @@ GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, Ptr<Object_08968668> 
     GT_LOCAL(u32, first_text, 0xCu);
     const u32 second_text = frame.at(8u);
 
-    const u32 number = func_08B49634(game, word(game, 0x08D69524u));
+    const u32 number = func_08B49634(game, g_08D69524->f0);
     const Ptr<Object_089B3560_1> source = func_089BD608(game, self);
     func_089B3560(game, address_of(first_text), source);
     const u32 first = first_text;
     func_08B88F44(game, second_text, self + 0x130u);
     const u32 second = word(game, second_text);
-    gt_libc_snprintf(game, buffer, 0x80u, 0x08CA4EE8u, first, number, second);
+    gt_libc_snprintf(game, buffer, 0x80u, text_08CA4EE8, first, number, second);
     release_string(game, second_text, frame.at(1u));
     release_string(game, address_of(first_text), frame.at(0u));
 
@@ -68,8 +72,8 @@ GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, Ptr<Object_08968668> 
 GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
 
-    self->f0 = 0x08CBAD20u;
-    self->f38 = 0x08CBAF78u;
+    self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    self->f38 = methods_08CBAF78;
     func_08BF7980(game, address_of(self->f16C), self->f16C.f8);
     func_08BF738C(game, self + 0x154u, word(game, self + 0x15Cu));
     gt_core_holder_destroy(game, address_of(self->f150));

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0893B6EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -77,16 +79,16 @@ GT_FUNCTION(0x0893EEC4u, func_0893EEC4, Void, (Game &game, Ptr<Car> self)) {
     record->f9 = 0u;
     record->f8 = 0u;
     if (func_0893ECA4(game, self) == 0u) return;
-    constexpr u32 kDone = 0x08CF2AACu;
+    constexpr u32 kDone = &g_08CF2AAC;
     if (u8_at(game, kDone) != 0u) {  return; }
     const Ptr<CarRecord> owner = self->record;
     if (owner->f270.f12 != 3u) {  return; }
     const Ptr<Object_0894BFA0> table = address_of(owner->f170);
     s32 count = table->f0.f0 + 1;
     if (count >= 13) count = 12;
-    put16(game, 0x08CDDF3Cu, static_cast<u32>(count));
-    put(game, 0x08CF2A7Cu, 0u);
-    put(game, 0x08CF2A4Cu, 0u);
+    g_08CDDF3C = static_cast<u32>(count);
+    g_08CF2A7C = 0u;
+    g_08CF2A4C = 0u;
     for (s32 i = 0; i < count - 1; ++i) {
         const u32 offset = static_cast<u32>(i) * 4u;
         const float speed = float_at(game, table + 0xCu + offset);
@@ -95,8 +97,8 @@ GT_FUNCTION(0x0893EEC4u, func_0893EEC4, Void, (Game &game, Ptr<Car> self)) {
         value = psp_mul(value, load);
         value = value / float_of(0x44330CCDu);
         value = psp_mul(value, float_of(0x3F3C49BAu));
-        put_float(game, 0x08CF2A50u + offset, speed);
-        put_float(game, 0x08CF2A80u + offset, value);
+        put_float(game, data_08CF2A50 + offset, speed);
+        put_float(game, data_08CF2A80 + offset, value);
     }
     put8(game, kDone, 1u);
 }

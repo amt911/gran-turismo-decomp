@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -23,8 +25,8 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
     put(game, self + 8u, 0u);
     call_address(game, base, {self, 0u, 0u});
     put(game, self, second_vtable);
-    if (gt_libc_strcmp(game, text, 0x08CB57E4u) == 0u) return;
-    if (gt_libc_strcmp(game, text, 0x08CB57E8u) == 0u) return;
+    if (gt_libc_strcmp(game, text, table_08CB57E4) == 0u) return;
+    if (gt_libc_strcmp(game, text, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), text);
     call_address(game, base, {self, local_0, 0u});
     func_08B61BC8(game, &local_0);
@@ -33,7 +35,7 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
 } // namespace
 
 GT_FUNCTION(0x08C5CE48u, func_08C5CE48, Void, (Game &game, Ptr<Object_08C5CE48> self, Ptr<u8> text, u32 a2)) {
-    keyed_constructor_a(game, self, text, a2, 0x08CDB800u, 0x08CDB8C8u, 0x08B60C98u);
+    keyed_constructor_a(game, self, text, a2, methods_08CDB800, methods_08CDB8C8, 0x08B60C98u);
 }
 
 } // namespace gt::game

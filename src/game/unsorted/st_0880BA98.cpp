@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0880BA98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB9.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
@@ -110,7 +114,7 @@ GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> 
     // Releases the temporary string: its header is 0xC below the characters, the use count 4 below; the empty one is static.
     const u32 characters = local_4;
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -146,8 +150,8 @@ GT_FUNCTION(0x0880F1F4u, func_0880F1F4, Void, (Game &game, u32, u32 first, s32 c
 GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<Object_0880F55C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CB97A8u;
-        self->f38 = 0x08CB99E0u;
+        self->f0 = methods_08CB97A8;
+        self->f38 = methods_08CB99E0;
         const u32 holder = self->fEC;
         if (holder != 0u) {
             call_virtual(game, holder, 0u, {holder, self->fE8});
@@ -163,8 +167,8 @@ GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<Object_0880F55C> 
 GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<Object_0880F55C> self)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
-    self->f0 = 0x08CB97A8u;
-    self->f38 = 0x08CB99E0u;
+    self->f0 = methods_08CB97A8;
+    self->f38 = methods_08CB99E0;
     const Ptr<Object_0880FCD8_state> state = static_cast<u32>(func_08B62344(game, 0x2E0u));
     state->f0 = 0u;
     state->f4 = 0u;
@@ -188,8 +192,8 @@ GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<Object_0880F55C> 
     state->f2C8 = 0u;
     func_08A76AA0(game, state + 0x2D8u);
     self->fE8 = state;
-    init_static_holder_301(game.rt, game.ctx, 0x08D75108u, 0x08D75110u, 0x08CBCFE8u, 0u);
-    self->fEC = 0x08D75110u;
+    init_static_holder_301(game.rt, game.ctx, &g_08D75108, &g_08D75110, methods_08CBCFE8, 0u);
+    self->fEC = &g_08D75110;
 }
 
 // Packs the arguments (registers and four stack words) into a 0x20-byte record and hands it to 0x08818168.

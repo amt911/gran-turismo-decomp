@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0894F130 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/0895.hpp"
@@ -45,7 +47,7 @@ GT_FUNCTION(0x0894F130u, func_0894F130, Float, (Game &, u32 a0)) {
 GT_FUNCTION(0x0894F1A0u, func_0894F1A0, Float, (Game &game, u32 a0)) {
     u32 index = a0 - 1u;
     if (!(index < 10u)) index = 9u;
-    return float_at(game, 0x08CF2F2Cu + index * 4u);
+    return table_08CF2F2C[index];
 }
 
 // Unpacks the byte record a1 into the float record a0. When 0x08945628 agrees and the low byte of a2 is zero, the floats
@@ -130,13 +132,13 @@ GT_FUNCTION(0x089525A0u, func_089525A0, Void, (Game &game, Ptr<Car> a0)) {
 GT_FUNCTION(0x08954AB8u, func_08954AB8, Float, (Game &game, Ptr<Car> a0)) {
     const Ptr<CarState> object = a0->state;
     const u32 state = u8_at(game, object + 0x778u);
-    return float_at(game, 0x08CF334Cu + state * 28u + 0x10u);
+    return float_at(game, &g_08CF334C + state * 28u + 0x10u);
 }
 
 // Sets the state byte +0x778 (4, 2 or 0) of the object at a0+8 from its float +0x6C4 and two thresholds, then copies
 // four words of that state's row in the table at 0x08CF334C to +0x77C..+0x788.
 GT_FUNCTION(0x08954AECu, func_08954AEC, Void, (Game &game, Ptr<Car> a0)) {
-    const Ptr<Object_08954AEC_table> table = 0x08CF334Cu;
+    const Ptr<Object_08954AEC_table> table = pointer_cast<Object_08954AEC_table>(&g_08CF334C);
     const Ptr<CarState> object = a0->state;
     const Ptr<Object_08954AEC_record> record = object + 0x778u;
     const float upper_threshold = table->f70;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0888B640 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
@@ -127,9 +128,9 @@ GT_FUNCTION(0x0888C0E4u, func_0888C0E4, Word, (Game &game, Ptr<Object_0888B1F8> 
     if (waiting == 0u) return waiting;
     if ((result = func_088DB2C8(game, self->f4, key)) == 0u) return result;
     const u32 index = func_088E0BE4(game, self->f4, value);
-    if (index != (result = func_088DAF90(game, self->f4, 0x08CA0770u)) &&
-        index != (result = func_088DAF90(game, self->f4, 0x08CA0778u)) &&
-        index != (result = func_088DAF90(game, self->f4, 0x08CA0780u)))
+    if (index != (result = func_088DAF90(game, self->f4, text_08CA0770)) &&
+        index != (result = func_088DAF90(game, self->f4, text_08CA0778)) &&
+        index != (result = func_088DAF90(game, self->f4, text_08CA0780)))
         return result;
     put16(game, frame.at(0u), key);
     put8(game, self->f4->f5E8.f28.f8, 0u);

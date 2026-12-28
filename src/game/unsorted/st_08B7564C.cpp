@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B7564C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08C9F.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -49,7 +51,7 @@ void func_08B904D8(Runtime &rt, AllegrexContext &ctx) {
                       {{16u, 0x10u}, {31u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}});
     if (0x0FFFFFFFu < count) {
         give(ctx, 1u);
-        throw_call(frame, ctx, 0x08B5ADDCu, 0x08B90518u, {0x08C9F59Cu});
+        throw_call(frame, ctx, 0x08B5ADDCu, 0x08B90518u, {text_08C9F59C});
         return;
     }
     const u32 capacity_end = word(rt, vector + 8u);
@@ -121,7 +123,7 @@ GT_FUNCTION(0x08B7E014u, func_08B7E014, DoubleWord, (Game &game, u32 errno_out, 
     put(game, frame.at(8u), end_out);
     const Saved saved(game.rt, game.ctx, frame, {{23u, 0x2Cu}, {22u, 0x28u}, {31u, 0x34u}, {30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u},
                                        {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    constexpr Ptr<u8> character_classes = 0x08C96BD9u;  // 1 upper, 2 lower, 4 digit, 8 space
+    constexpr Ptr<u8> character_classes = table_08C96BD9;  // 1 upper, 2 lower, 4 digit, 8 space
 
     Ptr<s8> next = text;  // the position after `letter`
     u32 letter = 0u;

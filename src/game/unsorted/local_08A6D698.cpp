@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -15,7 +17,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 chars, u32 allocator) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
     const s32 old = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
@@ -26,7 +28,7 @@ void release(Game &game, u32 chars, u32 allocator) {
 } // namespace
 
 GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> self, u32 holder, u32, Ptr<Object_08A6D698_3> argument_value)) {
-    constexpr u32 kRangeText = 0x08CB0740u;
+    constexpr u32 kRangeText = text_08CB0740;
     GT_FRAME(0x30u);
     const Ptr<Object_08B8D750> text = address_of(self->f14);
     Ptr<Object_08A6D698_object> object = argument_value->f0;

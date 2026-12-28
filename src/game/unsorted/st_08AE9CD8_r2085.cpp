@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AE9CD8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -37,7 +41,7 @@ GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, Ptr<s8> source, Ptr<s
         const s32 room = signed_of(limit - 1u);
         do {
             if (in_set(abort_set, c)) {
-                source = 0x08C91D1Cu;
+                source = pointer_cast<s8>(table_08C91D1C);
                 break;
             }
             if (in_set(end_set, *source)) {
@@ -91,7 +95,7 @@ GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, Ptr<s8> source, Ptr<s
 // mode machine, bit 5), steps the counter, releases the lock, gets a mask (0x08B83C2C when b, else 0x08B83C84),
 // clears byte +0 of the selected records and returns 0.
 GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> a, u32 b)) {
-    constexpr Ptr<Object_08AEC210_g> g = 0x08D41AD0u;
+    constexpr Ptr<Object_08AEC210_g> g = pointer_cast<Object_08AEC210_g>(&g_08D41AD0);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -196,13 +200,13 @@ GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> 
     u32 mask;
     if (local_4 != 0u) {
         mask = func_08B83C2C(game, local_0);
-        if (static_cast<s32>(mask) < 0 && (word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0x664u, 0x08C920DCu);
+        if (static_cast<s32>(mask) < 0 && (g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x664u, text_08C920DC);
         }
     } else {
         mask = func_08B83C84(game, local_0, 0x1000u, 0x1000u);
-        if (static_cast<s32>(mask) < 0 && (word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0x66Bu, 0x08C920F0u);
+        if (static_cast<s32>(mask) < 0 && (g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x66Bu, text_08C920F0);
         }
     }
     const u32 bits = func_08B84270(game);

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
@@ -240,42 +244,42 @@ u32 shared_callback(Game &game, u32 self) {
 
 // func_XXXXXXXX (object parameter): see object_parameter.
 GT_FUNCTION(0x08877418u, func_08877418, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    constexpr u32 kStringEmpty = 0x08D75298u;
+    constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF43EC_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)func_08AB85F0(game, &local_10, a1);
     (void)func_088755E4(game, self, &local_4.f0, pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
-        const Ptr<Object_08877418_object> object = func_088757B0(game, self, 0x08CA0074u);
+        const Ptr<Object_08877418_object> object = func_088757B0(game, self, text_08CA0074);
         if (object != 0u) (void)func_08AF43EC(game, address_of(object->fC), &local_4);
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
 
 GT_FUNCTION(0x088774D8u, func_088774D8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    constexpr u32 kStringEmpty = 0x08D75298u;
+    constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)func_08AB85F0(game, &local_10, a1);
     (void)func_088755E4(game, self, &local_4, pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
-        const Ptr<Object_088774D8_object> object = func_088757B0(game, self, 0x08CA0074u);
+        const Ptr<Object_088774D8_object> object = func_088757B0(game, self, text_08CA0074);
         if (object != 0u) (void)func_08AF43D0(game, address_of(object->fC), pointer_cast<Object_08AF43D0_1>(&local_4));
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
 
 GT_FUNCTION(0x08877598u, func_08877598, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    constexpr u32 kStringEmpty = 0x08D75298u;
+    constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF43B4_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)func_08AB85F0(game, &local_10, a1);
     (void)func_088755E4(game, self, &local_4.f0[0], pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.f8) >= 3) {
-        const Ptr<Object_08877598_object> object = func_088757B0(game, self, 0x08CA0074u);
+        const Ptr<Object_08877598_object> object = func_088757B0(game, self, text_08CA0074);
         if (object != 0u) (void)func_08AF43B4(game, address_of(object->fC), &local_4);
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
@@ -283,7 +287,7 @@ GT_FUNCTION(0x08877598u, func_08877598, Void, (Game &game, Ptr<Object_088756F0> 
 
 // func_XXXXXXXX (vector parameter): see vector_parameter.
 GT_FUNCTION(0x08877D64u, func_08877D64, Void, (Game &game, Ptr<Object_08877D64> self, u32 a1)) {
-    constexpr u32 kStringEmpty = 0x08D75298u;
+    constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)func_08AB85F0(game, &local_4, a1);
@@ -298,7 +302,7 @@ GT_FUNCTION(0x08877D64u, func_08877D64, Void, (Game &game, Ptr<Object_08877D64> 
 }
 
 GT_FUNCTION(0x08877E28u, func_08877E28, Void, (Game &game, Ptr<Object_08877E28> self, u32 a1)) {
-    constexpr u32 kStringEmpty = 0x08D75298u;
+    constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)func_08AB85F0(game, &local_4, a1);
@@ -313,7 +317,7 @@ GT_FUNCTION(0x08877E28u, func_08877E28, Void, (Game &game, Ptr<Object_08877E28> 
 }
 
 GT_FUNCTION(0x08877EECu, func_08877EEC, Void, (Game &game, Ptr<Object_08877EEC> self, u32 a1)) {
-    constexpr u32 kStringEmpty = 0x08D75298u;
+    constexpr u32 kStringEmpty = data_08D75298;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)func_08AB85F0(game, &local_4, a1);
@@ -610,8 +614,8 @@ GT_FUNCTION(0x08C1E150u, func_08C1E150, Word, (Game &game, Ptr<Object_08C1E150> 
 GT_FUNCTION(0x08C22D58u, func_08C22D58, Void, (Game &game, Ptr<Object_08AAF720> self)) {
     GT_FRAME(0x20u);
     const u32 chars = self->f14;
-    self->f0 = 0x08CD3150u;
-    (void)release_string(game, frame.at(0u), chars, 0x08D74FD0u, 0x08B8542Cu, 0u);
+    self->f0 = methods_08CD3150;
+    (void)release_string(game, frame.at(0u), chars, &g_08D74FD0, 0x08B8542Cu, 0u);
     (void)func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     func_08A5BC54(game, self);
 }

@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08ABBE00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
@@ -37,7 +43,7 @@ GT_FUNCTION(0x08ABBE00u, func_08ABBE00, Word, (Game &game, Ptr<Object_08ABBE00> 
 GT_FUNCTION(0x08ABC318u, func_08ABC318, Word, (Game &game, u32 self, u32 a1)) {
     const u32 key = a1 & 0xFFu;
     GT_FRAME(0x10u);
-    Ptr<Object_08ABC318_node> node = word(game, 0x08D7718Cu);
+    Ptr<Object_08ABC318_node> node = g_08D7718C;
     while (node != 0u) {
         const u32 object = node->f4;
         const u32 result = call_virtual(game, object, 0x24u, {object, self, key}).v0;
@@ -57,16 +63,16 @@ GT_FUNCTION(0x08ABD79Cu, func_08ABD79C, Word, (Game &game)) {
     Ptr<u8> cached = 0u;
     {
         GT_FRAME(0x10u);
-        Ptr<u8> object = word(game, 0x08CFFADCu);
+        Ptr<u8> object = g_08CFFADC;
         if (object == 0u) {
-            object = func_08B1D7F0(game, 0x08CB43D0u, 0x08CB43E4u);
-            put(game, 0x08CFFADCu, object);
+            object = func_08B1D7F0(game, text_08CB43D0, data_08CB43E4);
+            g_08CFFADC = object;
             cached = object;
             if (object == 0u) {
                 return 0u;
             }
         }
-        if ((result = gt_libc_strcmp(game, object, 0x08CB43E8u)) == 0u) {
+        if ((result = gt_libc_strcmp(game, object, text_08CB43E8)) == 0u) {
             return 0u;
         }
         cached = object;
@@ -104,7 +110,7 @@ GT_FUNCTION(0x08ABE778u, func_08ABE778, Void, (Game &game, u32 low, u32 high, Pt
     GT_LOCAL(u32, local_14, 0x14u);
     if ((low | high) == 0u) {
         frame.close();
-        func_08B7C830(game, buffer, 0x08C906BCu, size);
+        func_08B7C830(game, buffer, table_08C906BC, size);
         return;
     }
     const u64 both = func_08B1B740(game, low, high);
@@ -119,10 +125,10 @@ GT_FUNCTION(0x08ABE778u, func_08ABE778, Void, (Game &game, u32 low, u32 high, Pt
     local_4 = time;
     local_10 = date;
     local_14 = time;
-    if (func_08B49688(game, word(game, 0x08D69524u)) != 0u)
-        { frame.close(); gt_libc_snprintf(game, buffer, size, 0x08CB46A8u, day, month, year, hour, minute); }
+    if (func_08B49688(game, g_08D69524->f0) != 0u)
+        { frame.close(); gt_libc_snprintf(game, buffer, size, text_08CB46A8, day, month, year, hour, minute); }
     else
-        { frame.close(); gt_libc_snprintf(game, buffer, size, 0x08CB468Cu, year, month, day, hour, minute); }
+        { frame.close(); gt_libc_snprintf(game, buffer, size, text_08CB468C, year, month, day, hour, minute); }
 }
 
 // Tree lookup in the list at self (a0) + 0x144 for key (a1): node = 0x08ABF868(list, key); no node ends in
@@ -178,11 +184,11 @@ GT_FUNCTION(0x08AC0674u, func_08AC0674, Word, (Game &game, u32 self, u32 first, 
     const Ptr<Object_08AC0248_1> object = static_cast<u32>(func_08B62344(game, 0x138u));
     func_08B0E008(game, pointer_cast<Object_08B0DC34>(object));
     const Ptr<Object_08C3C65C> part = address_of(object->fF8);
-    object->f0 = 0x08CD64B8u;
+    object->f0 = pointer_cast<Object_08B0E358_table>(methods_08CD64B8);
     func_08B0CDC8(game, pointer_cast<Object_08B0C23C>(part));
     part->f18 = 0x08AC0290u;
     part->f1C = 0u;
-    part->f0 = 0x08CD64E8u;
+    part->f0 = methods_08CD64E8;
     object->f130 = 0u;
     object->f134 = 0u;
     if (func_08B0EA48(game, object, self) != 0u) {
@@ -199,13 +205,13 @@ GT_FUNCTION(0x08AC0674u, func_08AC0674, Word, (Game &game, u32 self, u32 first, 
 
 // Forwards (a0, a1, a2) to 0x08AC2C8C with the global 0x08CFFB80 as its first argument.
 GT_FUNCTION(0x08AC0880u, func_08AC0880, Word, (Game &game, u32 first, u32 second, Ptr<Object_08AC0880_2> third)) {
-    return func_08AC2C8C(game, 0x08CFFB80u, first, second, third);
+    return func_08AC2C8C(game, &g_08CFFB80, first, second, third);
 }
 
 // Forwards (a0, a1, a2, a3, a4 & 0xFF) to 0x08AC0F08 with the global 0x08CFFB80 as its first argument.
 GT_FUNCTION(0x08AC0A14u, func_08AC0A14, Word, (Game &game, u32 first, Ptr<Object_08AC04B4_4> second, u32 third, Ptr<Object_08AC0880_2> fourth, u32 a4)) {
     const u32 fifth = a4 & 0xFFu;
-    return func_08AC0F08(game, 0x08CFFB80u, first, second, third, fourth, fifth);
+    return func_08AC0F08(game, &g_08CFFB80, first, second, third, fourth, fifth);
 }
 
 } // namespace gt::game

@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 089D842C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089D.hpp"
@@ -28,7 +36,7 @@ namespace {
 
 // Releases the reference of a reference-counted string: its count is at data - 4, its header at data - 0xC.
 static void release_string_574(Runtime &rt, AllegrexContext &ctx, u32 field, u32 allocator_slot) {
-    constexpr u32 kEmptyHeader = 0x08D74FD0u;
+    constexpr u32 kEmptyHeader = &g_08D74FD0;
     const u32 data = word(rt, field);
     const u32 header = data - 0xCu;
     give(ctx, data);
@@ -89,14 +97,14 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
         GT_FRAME(0x70u);
         if (selector == 1u) {
             if (id != 0xFFFFu) return 0xFFFFu;
-            func_08B28DCC(game, 0x08CF5428u);
-            func_08B28DCC(game, 0x08CF5400u);
-            func_08A92114(game, 0x08CF531Cu, 0x08CA7434u, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u);
-            constexpr u32 kTable = 0x08CDEAB8u;
+            func_08B28DCC(game, &g_08CF5428);
+            func_08B28DCC(game, &g_08CF5400);
+            func_08A92114(game, &g_08CF531C, text_08CA7434, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u);
+            constexpr u32 kTable = data_08CDEAB8;
             for (u32 index = 0u; index < 11u; ++index)
-                put(game, kTable + index * 8u, word(game, 0x08C8CC28u - index * 4u));
-            func_08B2095C(game, 0x08CF53F8u, kTable, 11u);
-            result = func_0897D534(game, 0x08CF530Cu, 0x08CA7434u, 0x089DC0ECu, 0x089DB78Cu);
+                put(game, kTable + index * 8u, word(game, data_08C8CC28 - index * 4u));
+            func_08B2095C(game, &g_08CF53F8, kTable, 11u);
+            result = func_0897D534(game, &g_08CF530C, text_08CA7434, 0x089DC0ECu, 0x089DB78Cu);
 
             struct Registration {
                 u32 name;
@@ -104,12 +112,12 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
                 u32 pair;
             };
             static constexpr Registration kRegistrations[] = {
-                {0x08CF53E8u, 0x08CA7440u, 0x08C8D364u}, {0x08CF53D8u, 0x08CA744Cu, 0x08C8D35Cu},
-                {0x08CF53C8u, 0x08CA7454u, 0x08C8D354u}, {0x08CF53B8u, 0x08CA745Cu, 0x08C8D34Cu},
-                {0x08CF53A8u, 0x08CA7468u, 0x08C8D344u}, {0x08CF5398u, 0x08CA7474u, 0x08C8D33Cu},
-                {0x08CF5388u, 0x08CA7480u, 0x08C8D334u}, {0x08CF5378u, 0x08CA7490u, 0x08C8D32Cu},
-                {0x08CF5368u, 0x08CA749Cu, 0x08C8D324u}, {0x08CF5358u, 0x08CA74A8u, 0x08C8D31Cu},
-                {0x08CF5348u, 0x08CA74B4u, 0x08C8D314u}, {0x08CF5338u, 0x08CA74BCu, 0x08C8D30Cu},
+                {data_08CF53E8, text_08CA7440, method_08C8D364}, {data_08CF53D8, text_08CA744C, method_08C8D35C},
+                {data_08CF53C8, text_08CA7454, method_08C8D354}, {data_08CF53B8, text_08CA745C, method_08C8D34C},
+                {data_08CF53A8, text_08CA7468, method_08C8D344}, {data_08CF5398, text_08CA7474, method_08C8D33C},
+                {data_08CF5388, text_08CA7480, method_08C8D334}, {data_08CF5378, text_08CA7490, method_08C8D32C},
+                {data_08CF5368, text_08CA749C, method_08C8D324}, {data_08CF5358, text_08CA74A8, method_08C8D31C},
+                {data_08CF5348, text_08CA74B4, method_08C8D314}, {data_08CF5338, text_08CA74BC, method_08C8D30C},
             };
             // Each pair of words is copied to its own stack slot, from +0x58 down.
             u32 offset = 0x58u;
@@ -125,9 +133,9 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
             return result;
         }
         if (selector != 0u || id != 0xFFFFu) return 0xFFFFu;
-        func_08B28DC4(game, 0x08CF5400u);
+        func_08B28DC4(game, &g_08CF5400);
     }
-    return func_08B28DC4(game, 0x08CF5428u);
+    return func_08B28DC4(game, &g_08CF5428);
 }
 
 // Constructor of the object: base class, vtables, six empty 12-byte entries, an empty string, two members, the flag word at
@@ -135,15 +143,15 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
 GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<Object_0880E024_1> object)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(object));
-    object->f0 = 0x08CBC738u;
-    object->f38 = 0x08CBC970u;
-    object->fE8 = word(game, 0x08C8CC04u);
+    object->f0 = methods_08CBC738;
+    object->f38 = methods_08CBC970;
+    object->fE8 = g_08C8CC04;
     for (Ptr<Object_089E8408_current> entry = object + 0xECu; entry != object + 0x134u; ++entry) {
         entry->f0[0u] = 0u;
         entry->f0[1u] = 0u;
         entry->f8[0u] = 0u;
     }
-    constexpr u32 kEmptyString = 0x08D74FD0u + 0xCu;
+    constexpr u32 kEmptyString = &g_08D74FDC;
     object->f134 = kEmptyString;
     func_089E4BB8(game, object + 0x138u);
     func_089E4BB8(game, object + 0x13Cu);
@@ -223,8 +231,8 @@ GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<Object_08966878> 
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
 GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<Object_08966878> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CBC4E0u;
-    object->f38 = 0x08CBC71Cu;
+    object->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    object->f38 = methods_08CBC71C;
     for (u32 offset = 0x220u; offset >= 0x20Cu; offset -= 4u) gt_core_holder_destroy(game, object + offset);
     release_string_574(game.rt, game.ctx, object + 0x1ACu, frame.at(2u));
     release_string_574(game.rt, game.ctx, object + 0x1A8u, frame.at(1u));
@@ -236,7 +244,7 @@ GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<Object_08966878> 
 GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, Ptr<Object_089E4B34> object, u32 a1)) {
     GT_FRAME(0x10u);
     func_089FE2F8(game, object, a1);
-    constexpr u32 kVtable = 0x08CCF8B0u;
+    constexpr u32 kVtable = methods_08CCF8B0;
     object->f1C = 1.0f;
     object->f0 = kVtable;
     object->f12 = 0u;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/game/typed.hpp"
@@ -23,7 +24,7 @@ u32 sext(u32 value, unsigned bits) {
 GT_FUNCTION(0x08ADE3A8u, func_08ADE3A8, Word, (Game &game, Ptr<u32> out, Ptr<s8> arg, u32 flag)) {
     GT_FRAME(0x20u);
     const u32 selector = func_08AD8BD0(game, arg) != 0u ? 0x08AD8AF0u : 0x08AD8A84u;
-    const Ptr<Object_08ADE3A8_head> head = word(game, 0x08D4067Cu);
+    const Ptr<Object_08ADE3A8_head> head = g_08D4067C;
     Ptr<Object_08ADE3A8_head> node = static_cast<s32>(head->f8) < 0 ? nullptr : head;
     u32 count = 0u;
     Ptr<u32> dest = out;

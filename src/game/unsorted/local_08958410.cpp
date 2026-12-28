@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/0895.hpp"
@@ -28,7 +30,7 @@ float mul_first(float first, float second) { return std::isnan(first) ? first + 
 GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 amount)) {
     GT_FRAME(0x10u);
     const u32 index = self->record->f140E;
-    const Ptr<Object_08958410_record> record = index * 24u + 0x08CF3440u;
+    const Ptr<Object_08958410_record> record = index * 24u + &g_08CF3440;
     const u32 kind = record->f0;
     if (kind == 2u) {
         const Ptr<CarState> object = self->state;
@@ -45,7 +47,7 @@ GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 a
     }
     if (kind != 3u) return 0.0f;
     const Ptr<Object_08958410_result> result = func_08955300(game, self, amount);
-    const u32 flag = u8_at(game, result->fE9 + 0x08CDE0E8u);
+    const u32 flag = u8_at(game, result->fE9 + table_08CDE0E8);
     return flag != 0u ? 0.0f : float(record->fC);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C752BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -21,8 +22,8 @@ void func_08C75A68(Runtime &rt, AllegrexContext &ctx) {
         length = word(rt, data - 0xCu);
         if (0x3FFFFFFCu < new_length) {
             give(ctx, 1u);
-            call(rt, ctx, 0x08B5ADDCu, {0x08CB5934u, new_length, length, argument(ctx, 3), filler});
-            call(rt, ctx, 0x08B5AEDCu, {0x08CB5908u});
+            call(rt, ctx, 0x08B5ADDCu, {text_08CB5934, new_length, length, argument(ctx, 3), filler});
+            call(rt, ctx, 0x08B5AEDCu, {text_08CB5908});
             call(rt, ctx, 0x08C75AF0u);  // no epilogue: runs into the next function
             frame.release();
             return;

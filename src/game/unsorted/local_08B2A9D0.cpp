@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08B2.hpp"
@@ -105,7 +107,7 @@ GT_FUNCTION(0x08B2AEC4u, func_08B2AEC4, Word, (Game &game, Ptr<Object_08B2AEC4> 
 // (its slots 8 / 0xC), the other object at +0x24 likewise (slot 0xC); vtable 0x08CC3000 stored at +0 and returned.
 GT_FUNCTION(0x08BE0DD8u, func_08BE0DD8, Word, (Game &game, Ptr<Object_08BAEC24> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC6888u;
+    self->f0 = methods_08CC6888;
     const Ptr<Object_08873ADC_node> holder = self->f2C;
     if (holder != 0u) {
         if (decrement_reaches_zero(game, holder + 4u)) {
@@ -119,8 +121,8 @@ GT_FUNCTION(0x08BE0DD8u, func_08BE0DD8, Word, (Game &game, Ptr<Object_08BAEC24> 
     if (other != 0u && decrement_reaches_zero(game, other + 8u)) {
         call_pointer(game, other->f0->fC, {other});
     }
-    self->f0 = 0x08CC3000u;
-    return 0x08CC3000u;
+    self->f0 = methods_08CC3000;
+    return methods_08CC3000;
 }
 
 } // namespace gt::game

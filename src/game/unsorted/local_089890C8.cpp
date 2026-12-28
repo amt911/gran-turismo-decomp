@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -132,46 +140,46 @@ u32 static_init(Game &game, u32 argument0, u32 argument1, const StaticInit &init
     return result;
 }
 
-const StaticRow kRows089890C8[] = {{0x08CF433Cu, 0x08CA397Cu, 0x08C8C0F0u}, {0x08CF432Cu, 0x08CA3990u, 0x08C8C0E8u},
-                                   {0x08CF431Cu, 0x08CA3994u, 0x08C8C0E0u}, {0x08CF430Cu, 0x08CA399Cu, 0x08C8C0D8u},
-                                   {0x08CF42FCu, 0x08CA39A4u, 0x08C8C0D0u}};
+const StaticRow kRows089890C8[] = {{data_08CF433C, text_08CA397C, method_08C8C0F0}, {data_08CF432C, text_08CA3990, method_08C8C0E8},
+                                   {data_08CF431C, text_08CA3994, method_08C8C0E0}, {data_08CF430C, text_08CA399C, method_08C8C0D8},
+                                   {data_08CF42FC, text_08CA39A4, method_08C8C0D0}};
 
-const StaticRow kRows089CA7B0[] = {{0x08CF4F2Cu, 0x08CA66A8u, 0x08C8CCB8u}, {0x08CF4F1Cu, 0x08CA66B0u, 0x08C8CCB0u},
-                                   {0x08CF4F0Cu, 0x08CA66BCu, 0x08C8CCA8u}, {0x08CF4EFCu, 0x08CA66CCu, 0x08C8CCA0u},
-                                   {0x08CF4EECu, 0x08CA66D8u, 0x08C8CC98u}};
+const StaticRow kRows089CA7B0[] = {{data_08CF4F2C, text_08CA66A8, method_08C8CCB8}, {data_08CF4F1C, text_08CA66B0, method_08C8CCB0},
+                                   {data_08CF4F0C, text_08CA66BC, method_08C8CCA8}, {data_08CF4EFC, text_08CA66CC, method_08C8CCA0},
+                                   {data_08CF4EEC, text_08CA66D8, method_08C8CC98}};
 
-const StaticRow kRows0899D690[] = {{0x08CF4784u, 0x08CA48ACu, 0x08C8C4A4u}, {0x08CF4774u, 0x08CA48B8u, 0x08C8C49Cu},
-                                   {0x08CF4764u, 0x08CA48CCu, 0x08C8C494u}, {0x08CF4754u, 0x08CA48DCu, 0x08C8C48Cu},
-                                   {0x08CF4744u, 0x08CA48E4u, 0x08C8C484u}, {0x08CF4734u, 0x08CA48E8u, 0x08C8C47Cu},
-                                   {0x08CF4724u, 0x08CA48ECu, 0x08C8C474u}, {0x08CF4714u, 0x08CA48F4u, 0x08C8C46Cu}};
+const StaticRow kRows0899D690[] = {{data_08CF4784, text_08CA48AC, method_08C8C4A4}, {data_08CF4774, text_08CA48B8, method_08C8C49C},
+                                   {data_08CF4764, text_08CA48CC, method_08C8C494}, {data_08CF4754, text_08CA48DC, method_08C8C48C},
+                                   {data_08CF4744, text_08CA48E4, method_08C8C484}, {data_08CF4734, text_08CA48E8, method_08C8C47C},
+                                   {data_08CF4724, text_08CA48EC, method_08C8C474}, {data_08CF4714, text_08CA48F4, method_08C8C46C}};
 
-const StaticRow kRows089F63BC[] = {{0x08CF5A6Cu, 0x08CA8378u, 0x08C8D9D4u}, {0x08CF5A5Cu, 0x08CA8380u, 0x08C8D9CCu},
-                                   {0x08CF5A4Cu, 0x08CA838Cu, 0x08C8D9C4u}, {0x08CF5A3Cu, 0x08CA8398u, 0x08C8D9BCu},
-                                   {0x08CF5A2Cu, 0x08CA83A0u, 0x08C8D9B4u}, {0x08CF5A1Cu, 0x08CA83A8u, 0x08C8D9ACu},
-                                   {0x08CF5A0Cu, 0x08CA83B4u, 0x08C8D9A4u}, {0x08CF59FCu, 0x08CA83B8u, 0x08C8D99Cu}};
+const StaticRow kRows089F63BC[] = {{data_08CF5A6C, text_08CA8378, method_08C8D9D4}, {data_08CF5A5C, text_08CA8380, method_08C8D9CC},
+                                   {data_08CF5A4C, text_08CA838C, method_08C8D9C4}, {data_08CF5A3C, text_08CA8398, method_08C8D9BC},
+                                   {data_08CF5A2C, text_08CA83A0, method_08C8D9B4}, {data_08CF5A1C, text_08CA83A8, method_08C8D9AC},
+                                   {data_08CF5A0C, text_08CA83B4, method_08C8D9A4}, {data_08CF59FC, text_08CA83B8, method_08C8D99C}};
 
 } // namespace
 
 GT_FUNCTION(0x089890C8u, func_089890C8, Word, (Game &game, u32 a0, u32 a1)) {
-    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, 0x08CF42D0u, 0x08CA3970u, 0x200u, 0x08988EECu,
+    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, data_08CF42D0, text_08CA3970, 0x200u, 0x08988EECu,
                                  0x0898A0C0u, 0x08988F10u, 0x0898AB10u, 0x0898AACCu, 0x08BEFD08u, kRows089890C8, 5u};
     return static_init(game, a0, a1, init);
 }
 
 GT_FUNCTION(0x0899D690u, func_0899D690, Word, (Game &game, u32 a0, u32 a1)) {
-    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CA0000u, false, 0x08CF46E8u, 0x08CA48A0u, 0x170u, 0x0899D014u,
+    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CA0000u, false, data_08CF46E8, text_08CA48A0, 0x170u, 0x0899D014u,
                                  0x0899E65Cu, 0x0899D038u, 0x0899E22Cu, 0x0899E1E8u, 0x08BF40C0u, kRows0899D690, 8u};
     return static_init(game, a0, a1, init);
 }
 
 GT_FUNCTION(0x089CA7B0u, func_089CA7B0, Word, (Game &game, u32 a0, u32 a1)) {
-    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, 0x08CF4EC0u, 0x08CA66A0u, 0x170u, 0x089CA6D4u,
+    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, data_08CF4EC0, text_08CA66A0, 0x170u, 0x089CA6D4u,
                                  0x089CAF80u, 0x089CA6F8u, 0x089CB144u, 0x089CB100u, 0x08C01DC0u, kRows089CA7B0, 5u};
     return static_init(game, a0, a1, init);
 }
 
 GT_FUNCTION(0x089F63BCu, func_089F63BC, Word, (Game &game, u32 a0, u32 a1)) {
-    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CB0000u, false, 0x08CF59D0u, 0x08CA836Cu, 0xA0u, 0x089F60F8u,
+    static const StaticInit init{0x50u, 0x08CF0000u, 0x08CB0000u, false, data_08CF59D0, text_08CA836C, 0xA0u, 0x089F60F8u,
                                  0x089F7534u, 0x089F611Cu, 0x089F7098u, 0x089F6F30u, 0x08C0B584u, kRows089F63BC, 8u};
     return static_init(game, a0, a1, init);
 }

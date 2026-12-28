@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/08A1.hpp"
@@ -21,7 +23,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 allocator) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 chars = word(game, string);
     if (chars - 0xCu == kEmptyStringRep) return;
     const s32 old = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
@@ -37,8 +39,8 @@ u32 registry(Game &game, u32 ref) {
 } // namespace
 
 GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> self)) {
-    constexpr u32 kEmptyText = 0x08CA9B30u;
-    constexpr u32 kFormatText = 0x08CA9B40u;
+    constexpr u32 kEmptyText = text_08CA9B30;
+    constexpr u32 kFormatText = text_08CA9B40;
     constexpr u32 kWorkerEntry = 0x08A14D6Cu;
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, registry_ref, 0xCu);

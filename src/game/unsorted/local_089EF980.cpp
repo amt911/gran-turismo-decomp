@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089E.hpp"
@@ -15,7 +17,7 @@ namespace {
 
 void release_shared_string(Game &game, u32 object, u32 scratch) {
     const u32 block = object - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, object - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, block);
 }
@@ -29,8 +31,8 @@ void release_shared_string(Game &game, u32 object, u32 scratch) {
 GT_FUNCTION(0x089EF980u, func_089EF980, Word, (Game &game, Ptr<Object_089EDA30> self)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    self->f0 = 0x08CBF080u;
-    self->f38 = 0x08CBF2BCu;
+    self->f0 = methods_08CBF080;
+    self->f38 = methods_08CBF2BC;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
     release_shared_string(game, self->f23C, sp + 1u);

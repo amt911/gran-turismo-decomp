@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088AFBA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A5.hpp"
@@ -97,7 +98,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             retain_block(game, owner);
             retain_block(game, owner);  // two refs for the node (+0xC and +0x14)
             const Ptr<Object_08BAEEBC> node = static_cast<u32>(func_08B62344(game, 0x18u));
-            node->f0 = 0x08CC2F90u;
+            node->f0 = methods_08CC2F90;
             node->f4 = 1u;
             node->f8 = 1u;
             node->fC = copied;
@@ -163,7 +164,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             retain_block(game, owner);
             retain_block(game, owner);
             const Ptr<Object_08BAED0C> node = static_cast<u32>(func_08B62344(game, 0x18u));
-            node->f0 = 0x08CC2FA8u;
+            node->f0 = methods_08CC2FA8;
             node->f4 = 1u;
             node->f8 = 1u;
             node->fC = copied;

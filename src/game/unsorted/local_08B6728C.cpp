@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -28,14 +31,14 @@ float finish_math_error(Game &game, u32 record, u32 code) {
 GT_FUNCTION(0x08B6728Cu, func_08B6728C, Float, (Game &game, float x, float y)) {
     GT_FRAME(0x50u);
     const float result = func_08B6AD94(game, x, y);
-    const u32 mode = word(game, 0x08C96698u);
+    const u32 mode = g_08C96698;
     if (mode == 0xFFFFFFFFu) return result;
     if (func_08B6ECB0(game, y) != 0u) return result;
     if (func_08B6ECB0(game, x) != 0u) return result;
     if (!(y == 0.0f)) return result;
     const u32 record = frame.at(0u);
     put(game, record, 1u);
-    put(game, record + 4u, 0x08CB5E5Cu);
+    put(game, record + 4u, text_08CB5E5C);
     put(game, record + 0x20u, 0u);
     const u64 wide_x = func_08B70F28(game, x);
     const u32 x_low = static_cast<u32>(wide_x);
@@ -66,12 +69,12 @@ GT_FUNCTION(0x08B6728Cu, func_08B6728C, Float, (Game &game, float x, float y)) {
 GT_FUNCTION(0x08B67418u, func_08B67418, Float, (Game &game, float x)) {
     GT_FRAME(0x50u);
     const float result = func_08B6AF7C(game, x);
-    const u32 mode = word(game, 0x08C96698u);
+    const u32 mode = g_08C96698;
     if (mode == 0xFFFFFFFFu) return result;
     if (func_08B6ECB0(game, x) != 0u) return result;
     if (0.0f < x) return result;
     const u32 record = frame.at(0u);
-    put(game, record + 4u, 0x08CB5E64u);
+    put(game, record + 4u, text_08CB5E64);
     put(game, record + 0x20u, 0u);
     const u64 wide = func_08B70F28(game, x);
     const u32 low = static_cast<u32>(wide);
@@ -81,11 +84,11 @@ GT_FUNCTION(0x08B67418u, func_08B67418, Float, (Game &game, float x)) {
     put(game, record + 0x10u, low);
     put(game, record + 0x14u, high);
     if (mode == 0u) {
-        put(game, record + 0x18u, word(game, 0x08CB6608u));
-        put(game, record + 0x1Cu, word(game, 0x08CB660Cu));
+        put(game, record + 0x18u, g_08CB6608);
+        put(game, record + 0x1Cu, g_08CB660C);
     } else {
-        put(game, record + 0x18u, word(game, 0x08C96690u));
-        put(game, record + 0x1Cu, word(game, 0x08C96694u) ^ 0x80000000u);
+        put(game, record + 0x18u, g_08C96690);
+        put(game, record + 0x1Cu, g_08C96694 ^ 0x80000000u);
     }
     u32 code = 0u;
     if (x == 0.0f) {

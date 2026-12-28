@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088184F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/shared.hpp"
@@ -45,7 +49,7 @@ static void destroy_with_member_302(Game &game, u32 object, u32 vtable) {
 
 // Destructor of the object in a0 (vtable 0x08CBE1F0): detaches the member at +0x18, then runs the base teardown.
 GT_FUNCTION(0x088184F0u, func_088184F0, Void, (Game &game, Ptr<Object_08817A5C> object)) {
-    destroy_with_member_302(game, object, 0x08CBE1F0u);
+    destroy_with_member_302(game, object, methods_08CBE1F0);
 }
 
 // Builds a string into the holder a0: for a mode a1 below 3, the one made from 0x08CF6ED8; otherwise 0x08B1B2F4 of what the
@@ -54,7 +58,7 @@ GT_FUNCTION(0x08818680u, MCalendar_dateToDay, Word, (Game &game, u32 destination
     GT_FRAME(0x30u);
     if (mode < 3) {
         GT_LOCAL(u32, temporary, 0u);
-        func_08A76AAC(game, address_of(temporary), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(temporary), &g_08CF6ED8);
         if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
         return gt_core_holder_destroy(game, &temporary);
     }
@@ -127,7 +131,7 @@ GT_FUNCTION(0x0881B950u, func_0881B950, Void, (Game &game, Ptr<Object_0881A880> 
 
 // Destructor of the object in a0 (vtable 0x08CBE450): same teardown as 0x088184F0.
 GT_FUNCTION(0x0881C378u, func_0881C378, Void, (Game &game, Ptr<Object_0881C378> object)) {
-    destroy_with_member_302(game, object, 0x08CBE450u);
+    destroy_with_member_302(game, object, methods_08CBE450);
 }
 
 // With a count a2 above 0, formats into the holder a0 the favourite of the object at *a3, picked by the number that the text
@@ -158,18 +162,18 @@ GT_FUNCTION(0x088209A0u, func_088209A0, Word, (Game &game, u32 mode, u32 priorit
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08B28DCC(game, 0x08CE2AE0u);
-            put(game, 0x08CE2ADCu, 0u);
-            put(game, 0x08CE2AD8u, 0u);
+            func_08B28DCC(game, &g_08CE2AE0);
+            g_08CE2ADC = 0u;
+            g_08CE2AD8 = 0u;
             return 0x08CE0000u;
         }
         if (mode != 0u || priority != 0xFFFFu) return 0xFFFFu;
-        for (Ptr<u32> slot = 0x08CE2AD8u; slot <= 0x08CE2ADCu; ++slot) {
+        for (Ptr<u32> slot = &g_08CE2AD8; slot <= &g_08CE2ADC; ++slot) {
             const u32 block = *slot;
             if (block != 0u) gt_core_object_release_weak(game, block);
         }
     }
-    return func_08B28DC4(game, 0x08CE2AE0u);
+    return func_08B28DC4(game, &g_08CE2AE0);
 }
 
 // Looks up the two objects for (a0, a1) and, when both exist, has 0x0899C764 build a value from them and a string made from
@@ -188,7 +192,7 @@ GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, u32 owner, u32 key)) 
     // The string's header is 12 bytes before its text; the shared empty one is not counted.
     const u32 text = word(game, name);
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 previous = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (previous <= 0) func_08B8542C(game, header);
     }

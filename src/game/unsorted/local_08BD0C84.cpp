@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CE1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0896.hpp"
@@ -21,13 +24,13 @@ using namespace structured;
 namespace {
 
 constexpr u32 kStateMethod = 0x08BD0C84u;  // registered as its own continuation
-constexpr u32 kNameA = 0x08CE1294u;        // global strings used as lookup keys
-constexpr u32 kNameB = 0x08CE1290u;
+constexpr u32 kNameA = &g_08CE1294;        // global strings used as lookup keys
+constexpr u32 kNameB = &g_08CE1290;
 
 // Frees the copy-on-write string whose characters pointer is at `slot`.
 void free_string(Game &game, u32 slot, u32 allocator) {
     const u32 chars = word(game, slot);
-    if (chars - 0xCu == 0x08D75298u) return;  // the shared empty rep
+    if (chars - 0xCu == data_08D75298) return;  // the shared empty rep
     if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
     call_address(game, 0x08B93554u, {chars - 0xCu, allocator});
 }
@@ -212,7 +215,7 @@ void serve_single(Game &game, const Frame &frame, u32 self, u32 request) {
         put(game, frame.at(0x84u), made);
         retain_block(game, block);
         retain_block(game, block);
-        wrap_made(game, frame, 0x88u, 0x08CC2FA8u, made, holder, block, 0x0896264Cu);
+        wrap_made(game, frame, 0x88u, methods_08CC2FA8, made, holder, block, 0x0896264Cu);
     }
     put(game, word(game, request + 0x14u) + 8u, word(game, frame.at(0x84u)));
     const u32 current = word(game, self + 0x88u);
@@ -256,7 +259,7 @@ void serve_other(Game &game, const Frame &frame, u32 self, u32 request) {
         put(game, frame.at(0x64u), made);
         retain_block(game, block);
         retain_block(game, block);
-        wrap_made(game, frame, 0x68u, 0x08CC2F90u, made, holder, block, 0x08BBD3B4u);
+        wrap_made(game, frame, 0x68u, methods_08CC2F90, made, holder, block, 0x08BBD3B4u);
         result = word(game, frame.at(0x64u));
     } else {
         put(game, frame.at(0x64u), 0u);

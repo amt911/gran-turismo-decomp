@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C88.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089E.hpp"
@@ -43,9 +46,9 @@ GT_FUNCTION(0x0883BFE8u, MSpecDB_getCarCodeByIndex, Word, (Game &game, u32 out, 
     if (static_cast<s32>(count) <= 0) return 0x08C90000u;
     GT_LOCAL(u32, holder, 0u);
     const u32 buffer = frame.at(4u);
-    const u32 first = word(game, 0x08C8821Cu);
-    const u32 second = word(game, 0x08C8821Cu + 4u);
-    const u32 third = word(game, 0x08C8821Cu + 8u);
+    const u32 first = g_08C8821C;
+    const u32 second = g_08C88220;
+    const u32 third = g_08C88224;
     put(game, buffer, first);
     put(game, buffer + 4u, second);
     put(game, buffer + 8u, third);
@@ -90,15 +93,15 @@ GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> 
 // +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
 GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<Object_089EDA30> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CBF080u;
-    self->f38 = 0x08CBF2BCu;
+    self->f0 = methods_08CBF080;
+    self->f38 = methods_08CBF2BC;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
     const u32 strings[2] = {0x23Cu, 0x238u};
     for (u32 index = 0u; index < 2u; ++index) {
         const u32 data = word(game, self + strings[index]);
         const u32 storage = data - 0xCu;
-        if (storage == 0x08D74FD0u) continue;
+        if (storage == &g_08D74FD0) continue;
         const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) func_08B8542C(game, storage);
     }

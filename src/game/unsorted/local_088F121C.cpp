@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/08C0.hpp"
@@ -59,7 +62,7 @@ float float_slot_field(Game &game, u32 object, u32 index, u32 field) {
 u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
     GT_FRAME(0x20u);
     const u32 inner = self + 0x2Cu;
-    put(game, self, 0x08CD95E0u);
+    put(game, self, methods_08CD95E0);
     func_08B28DCC(game, self + 4u);
     func_08C4FBF4(game, inner, self);
     put(game, self + 0x38u, first);
@@ -71,7 +74,7 @@ u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
     put(game, self + 0x40u, low);
     put(game, self + 0x44u, high);
     frame.close();
-    return func_08B1F9B4(game, 0x08D68C8Cu, inner);
+    return func_08B1F9B4(game, &g_08D68C8C, inner);
 }
 
 } // namespace
@@ -113,9 +116,9 @@ GT_FUNCTION(0x08B8D96Cu, func_08B8D96C, Void, (Game &game, Ptr<Object_08B8D96C> 
     const u32 data = string->f0;
     const u32 length = word(game, data - 0xCu);
     if (length < position) {
-        func_08B5AEDC(game, 0x08C9C3CCu);
+        func_08B5AEDC(game, text_08C9C3CC);
         // It does not return. The original would go on with whatever registers it left, so no argument is passed.
-        out->f0 = func_08B8D8B4(game, 0x08C9C3CCu, string);
+        out->f0 = func_08B8D8B4(game, text_08C9C3CC, string);
         return;
     }
     const u32 rest = length - position;

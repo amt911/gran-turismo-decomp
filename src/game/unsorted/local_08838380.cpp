@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9B.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
@@ -25,7 +27,7 @@ u32 holder_slot(Game &game, u32 holder) {
 }
 
 void release_text(Game &game, u32 text, u32 flag) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 characters = word(game, text);
     const u32 rep = characters - 0xCu;
     if (rep == kEmptyStringRep) return;
@@ -53,8 +55,8 @@ void convert_entries(Game &game, u32 range, u32 holder_ref, u32 high_ref, u32 lo
 } // namespace
 
 GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> result_ref, Ptr<Object_08838380_1> object, u32 query)) {
-    constexpr u32 kFirstConstant = 0x08C9BB38u;
-    constexpr u32 kSecondConstant = 0x08C9BB40u;
+    constexpr u32 kFirstConstant = text_08C9BB38;
+    constexpr u32 kSecondConstant = text_08C9BB40;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_08B85EB8, local_C, 0xCu);

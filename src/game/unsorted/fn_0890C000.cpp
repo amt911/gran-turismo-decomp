@@ -1,4 +1,7 @@
 // Functions from 0890C000 on, in address order.
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
@@ -129,12 +132,12 @@ GT_FUNCTION(0x0890E764u, func_0890E764, Word, (Game &game, u32 initialize, u32 p
     const Ptr<Object_0890E764_first> first = func_08B9BFC0(game);
     const u32 first_value = func_08B9BF48(game);
     first->f8 = first_value;
-    first->f4 = 0x08CA175Cu;
+    first->f4 = text_08CA175C;
     const Ptr<Object_0890E764_second> second = func_08B9BED0(game);
     const u32 second_value = func_08B9BFC0(game);
     second->f8 = second_value;
-    second->f4 = 0x08CA1768u;
-    return 0x08CA1768u;
+    second->f4 = text_08CA1768;
+    return text_08CA1768;
 }
 
 // Draws the three nested slices of the scene described by block, using owner for the shared source object,
@@ -228,12 +231,12 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
         func_08B58874(game, 0x6Du);
         func_08B58A74(game, 0u);
 
-        const u32 view = word(game, 0x08CDD7F4u);
+        const u32 view = g_08CDD7F4;
         for (u32 slice = 0u; slice < 3u; ++slice) {
             const u32 object = frame.at(0xF0u + 0xD4u * slice);
             for (u32 step = 0u; step != 2u; ++step) {
                 const Ptr<Object_0890E900_step_block> step_block = word(game, frame.at(0x408u));
-                const float table = float_at(game, 0x08C8A5E4u + 4u * slice);
+                const float table = float_at(game, data_08C8A5E4 + 4u * slice);
                 const float depth_word = step_block->f4;
                 const float margin = ratio - step_block->f8;
                 float value = psp_mul(range, (table + static_cast<float>(step)) - 1.0f);
@@ -247,8 +250,8 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
                     if (entry < 0.0f) continue;
                     put_float(game, frame.at(0x10u), -entry);
                     put(game, frame.at(0x8u), view);
-                    put(game, frame.at(0xCu), word(game, 0x08CDD7F4u + 4u));
-                    put(game, frame.at(0x14u), word(game, 0x08CDD7F4u + 0xCu));
+                    put(game, frame.at(0xCu), g_08CDD7F8);
+                    put(game, frame.at(0x14u), g_08CDD800);
                     func_08B5A7F0(game, frame.at(0x18u), frame.at(0x8u));
                     const float second = float_at(game, frame.at(0x24u));
                     const float first = float_at(game, frame.at(0x20u));

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/shared.hpp"
@@ -59,7 +60,7 @@ GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> 
         const float first = data->f2288[entry].f0;
         put_float(game, frame.at(8u), kept_f0);
         put_float(game, frame.at(4u), first);
-        func_08B4AD64(game, frame.at(4u), 0x08CE2A04u, frame.at(4u));
+        func_08B4AD64(game, frame.at(4u), &g_08CE2A04, frame.at(4u));
         if (entry == static_cast<s32>(word(game, frame.at(0x10u)))) {
             marker = 0.0f;
             const Ptr<Object_088173AC_flag_owner> flag_owner = self->f4;  // `lw v1, 0(fp)` again

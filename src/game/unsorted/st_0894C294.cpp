@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0894C294 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
@@ -147,7 +149,7 @@ GT_FUNCTION(0x0894F63Cu, func_0894F63C, Void, (Game &game, Ptr<Car> object)) {
         const Ptr<CarRecord> part = object->record;
         flag = record->f5F9 != 2u ? 1u : 0u;
         if (func_08949A08(game, part) != 0u) {
-            if (u8_at(game, 0x08CDE084u) != 0u) flag = 0u;
+            if (g_08CDE084 != 0u) flag = 0u;
         }
     }
     func_0895FFBC(game, object, entry, flag);
@@ -157,7 +159,7 @@ GT_FUNCTION(0x0894F63Cu, func_0894F63C, Void, (Game &game, Ptr<Car> object)) {
 GT_FUNCTION(0x0895064Cu, func_0895064C, Word, (Game &game, u32 a0)) {
     const s32 wanted = static_cast<s8>(a0);
     for (u32 index = 0u; index < 8u; ++index) {
-        if (s8_at(game, 0x08CDE0A0u + index) == wanted) {
+        if (s8_at(game, table_08CDE0A0 + index) == wanted) {
             return index;
         }
     }
@@ -300,7 +302,7 @@ GT_FUNCTION(0x08958974u, func_08958974, Void, (Game &game, Ptr<Car> object)) {
     if (motion->f8 == 0u) {
         return;
     }
-    const Ptr<Object_08958974_table> table = 0x08CF34D0u;
+    const Ptr<Object_08958974_table> table = pointer_cast<Object_08958974_table>(&g_08CF34D0);
     const float speed = state->speed;
     float gain = table->f60;
     float span = 0.0f;

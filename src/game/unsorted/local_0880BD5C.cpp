@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CBA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -54,19 +56,19 @@ void report_holder(Game &game, u32 out, u32 a1, u32 slot, Report reported, u32 m
 } // namespace
 
 GT_FUNCTION(0x0880BD5Cu, func_0880BD5C, Word, (Game &game, Ptr<Object_0880BD5C> self)) {
-    return release_held_then_base(game, self, 0x08CBA148u, 0xE8u, 0x08CBA380u, 0x0896BC0Cu);
+    return release_held_then_base(game, self, methods_08CBA148, 0xE8u, methods_08CBA380, 0x0896BC0Cu);
 }
 
 // 0x08AA22BC (a0 = out, a1 = a holder): slot 0x54 of the holder's object answers a float, reported through
 // 0x08A87EEC and handed to out by 0x08A76ABC; v0 = out.
 GT_FUNCTION(0x08AA22BCu, func_08AA22BC, Void, (Game &game, u32 out, u32 a1)) {
-    report_holder(game, out, a1, 0x54u, Report::Float, 0x08CB2B50u, 0x08A76ABCu);
+    report_holder(game, out, a1, 0x54u, Report::Float, text_08CB2B50, 0x08A76ABCu);
 }
 
 // 0x08AA2494 (a0 = out, a1 = a holder): slot 0x3C answers a word, reported through 0x08A85B1C and handed to out by
 // 0x08A76ABC; v0 = out.
 GT_FUNCTION(0x08AA2494u, func_08AA2494, Void, (Game &game, u32 out, Ptr<Object_08A85890_1> a1)) {
-    report_holder(game, out, a1, 0x3Cu, Report::Word, 0x08CB2B50u, 0x08A76ABCu);
+    report_holder(game, out, a1, 0x3Cu, Report::Word, text_08CB2B50, 0x08A76ABCu);
 }
 
 } // namespace gt::game

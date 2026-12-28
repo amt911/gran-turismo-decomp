@@ -1,4 +1,5 @@
 // Functions from 08B04000 on, in address order.
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08AF.hpp"
@@ -293,13 +294,13 @@ GT_FUNCTION(0x08B07FB4u, func_08B07FB4, Word, (Game &game, u32 records, u32 coun
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = records;
-    func_08B376B4(game, 0x08CB4B14u);
+    func_08B376B4(game, text_08CB4B14);
     Ptr<Object_08B07FB4_carried> last_carried = 0;
     if (count > 0) {
         Ptr<Object_08B07FB4_row> row = local_0;
         s32 rows = 0;
         do {
-            func_08B376B4(game, 0x08CB4B1Cu);
+            func_08B376B4(game, data_08CB4B1C);
             Ptr<Object_08B07FB4_carried> column = local_0;
             s32 columns = 0;
             do {
@@ -347,28 +348,28 @@ GT_FUNCTION(0x08B07FB4u, func_08B07FB4, Word, (Game &game, u32 records, u32 coun
                 last_carried = carried;
                 const GuestResult converted = call_address(game, 0x08B70F28u, {first_arg, carried, own, other}, {total});
                 ++column;
-                func_08B376B4(game, 0x08CB4B20u, converted.a1, converted.v0, converted.v1);
+                func_08B376B4(game, text_08CB4B20, converted.a1, converted.v0, converted.v1);
             } while (count != columns);
-            func_08B376B4(game, 0x08CB4B28u);
+            func_08B376B4(game, text_08CB4B28);
             ++rows;
             ++row;
         } while (count != rows);
     }
-    func_08B376B4(game, 0x08CB4B2Cu);
+    func_08B376B4(game, text_08CB4B2C);
     if (count > 0) {
         Ptr<Object_08B07FB4_record> record = local_0;
         s32 index = 0;
         do {
             const float value = record->f64;
             ++index;
-            const u32 format = index == 1 ? 0x08CB0000u : 0x08CB4B20u;
+            const u32 format = index == 1 ? 0x08CB0000u : text_08CB4B20.address;
             const GuestResult converted = call_address(game, 0x08B70F28u, {format, last_carried}, {value});
             ++record;
-            func_08B376B4(game, 0x08CB4B20u, converted.a1, converted.v0, converted.v1);
+            func_08B376B4(game, text_08CB4B20, converted.a1, converted.v0, converted.v1);
         } while (count != index);
     }
     frame.close();
-    return func_08B376B4(game, 0x08CB4B34u);
+    return func_08B376B4(game, text_08CB4B34);
 }
 
 } // namespace gt::game

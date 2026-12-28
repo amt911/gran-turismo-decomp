@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6E.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08A5.hpp"
@@ -42,7 +43,7 @@ GT_FUNCTION(0x08B542ACu, func_08B542AC, Word, (Game &game, u32 count, u32 points
         vfpu::load_scalar(game.rt, game.ctx, 0x29u, point + 4u);
         vfpu::load_scalar(game.rt, game.ctx, 0x49u, point + 8u);
     };
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, 0x08D6E090u + 0x10u * column);
+    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, data_08D6E090 + 0x10u * column);
     load_point(points);
     vfpu::compare(game.ctx, 0x05u, 0x05u, 1u, 4u);              // vcmp.s tr, S110, S110
     vfpu::vector_init(game.ctx, 0x05u, 4u, false);              // vzero.q C110

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088738FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0887.hpp"
@@ -29,7 +31,7 @@ static u32 current_entry_024(Runtime &rt, u32 table) {
 // Drops a reference-counted string (`text` points at its characters, the header is 0xC bytes before): unless it is the shared
 // empty one, the count at text - 4 goes down and with none left the header is freed. v0 is the empty header or the last call's.
 static void release_string_024(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = 0x08D75298u;
+    constexpr u32 empty_header = data_08D75298;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -71,8 +73,8 @@ GT_FUNCTION(0x08876E04u, func_08876E04, Void, (Game &game, Ptr<Object_088756F0> 
     func_08AB85F0(game, values, a1);
     func_088755E4(game, self, &number, values, 1u);
     if (s32_at(game, frame.at(0x10u)) > 0) {
-        if (func_088756F0(game, self, 0x08CA0070u, 0x08CA0074u) != 0u) {
-            const Ptr<Object_08876E04_item> item = func_088757B0(game, self, 0x08CA0074u);
+        if (func_088756F0(game, self, text_08CA0070, text_08CA0074) != 0u) {
+            const Ptr<Object_08876E04_item> item = func_088757B0(game, self, text_08CA0074);
             if (item != 0u) item->f44 = number;
         }
     }
@@ -88,8 +90,8 @@ GT_FUNCTION(0x08876F98u, func_08876F98, Void, (Game &game, Ptr<Object_088756F0> 
     func_08AB85F0(game, values, a1);
     func_088755E4(game, object, &vector.x, values, 3u);
     if (s32_at(game, frame.at(0x18u)) >= 3) {
-        if (func_088756F0(game, object, 0x08CA0070u, 0x08CA0074u) != 0u) {
-            const Ptr<Object_088723B8> item = func_088757B0(game, object, 0x08CA0074u);
+        if (func_088756F0(game, object, text_08CA0070, text_08CA0074) != 0u) {
+            const Ptr<Object_088723B8> item = func_088757B0(game, object, text_08CA0074);
             if (item != 0u) {
                 const float x = vector.x;
                 const float y = vector.y;
@@ -145,7 +147,7 @@ GT_FUNCTION(0x088780E8u, func_088780E8, Void, (Game &game, Ptr<Object_088756F0> 
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 index = func_08A517A4(game);
         if (signed_of(index) >= 0) {
-            const u32 item = func_088756F0(game, self, 0x08CA0084u, 0x08CA0074u);
+            const u32 item = func_088756F0(game, self, text_08CA0084, text_08CA0074);
             if (item != 0u) {
                 const u32 part = func_0886A9A0(game, item, 5u);
                 if (part != 0u) func_0886F8AC(game);
@@ -167,7 +169,7 @@ GT_FUNCTION(0x088783D4u, func_088783D4, Void, (Game &game, Ptr<Object_088783D4> 
         const s32 count = signed_of(func_0886B2E0(game, object->f0));
         for (s32 i = 0; i < count; ++i) {
             const u32 child = func_0886BC5C(game, object->f0, static_cast<u32>(i));
-            if (child != 0u && func_0886A950(game, child, 0x08CA0088u) != 0u) {
+            if (child != 0u && func_0886A950(game, child, text_08CA0088) != 0u) {
                 const Ptr<Object_0887E1B0> part = func_0886A9A0(game, child, 2u);
                 func_08881D04(game, part, value);
             }
@@ -186,7 +188,7 @@ GT_FUNCTION(0x088784F0u, func_088784F0, Void, (Game &game, Ptr<Object_088756F0> 
     const float value = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
     const Ptr<u8> extra = func_08AB856C(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 item = func_088756F0(game, self, 0x08CA0088u, extra);
+        const u32 item = func_088756F0(game, self, text_08CA0088, extra);
         if (item != 0u) {
             const Ptr<Object_0887E1B0> part = func_0886A9A0(game, item, 2u);
             if (part != 0u) func_08881D04(game, part, value);
@@ -209,7 +211,7 @@ GT_FUNCTION(0x088785C8u, func_088785C8, Void, (Game &game, Ptr<Object_088756F0> 
     }
     const Ptr<u8> extra = func_08AB856C(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 item = func_088756F0(game, self, 0x08CA0088u, extra);
+        const u32 item = func_088756F0(game, self, text_08CA0088, extra);
         if (item != 0u) {
             const u32 part = func_0886A9A0(game, item, 2u);
             if (part != 0u) func_088824F8(game, part, wanted != 0u ? numbers : 0u);

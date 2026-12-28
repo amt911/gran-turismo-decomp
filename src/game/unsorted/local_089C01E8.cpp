@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA5.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -31,7 +32,7 @@ u32 string_of_getter(Game &game, u32 target, u32 a1, u32 producer, u32 getter, u
 } // namespace
 
 GT_FUNCTION(0x089C01E8u, MMovieFace_isSeek, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_getter(game, target, a1, 0x089BEE4Cu, 0x089BF4FCu, 0x08CA5EB4u);
+    return string_of_getter(game, target, a1, 0x089BEE4Cu, 0x089BF4FCu, text_08CA5EB4);
 }
 
 } // namespace gt::game

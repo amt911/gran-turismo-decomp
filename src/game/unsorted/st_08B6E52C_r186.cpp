@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B6E52C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -18,7 +20,7 @@ static u32 high_word_r186(u64 pair) { return static_cast<u32>(pair >> 32); }
 // (value + bias) - bias through the soft-float add (0x08B71328) and subtract (0x08B712B0), with the bias picked by the sign.
 // The sum passes through the caller's frame at +0 / +4.
 static u64 round_by_bias_r186(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 sign, u32 low, u32 high) {
-    const u32 bias = 0x08C966A0u + sign * 8u;
+    const u32 bias = data_08C966A0 + sign * 8u;
     const u32 bias_low = word(rt, bias), bias_high = word(rt, bias + 4u);
     const u64 sum = call_wide(rt, ctx, 0x08B71328u, {bias_low, bias_high, low, high});
     put(rt, frame.at(0u), low_word_r186(sum));
@@ -37,7 +39,7 @@ void func_08B729C4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     u32 first = table;
     if (index < 0x133) {
-        first = u8_at(rt, 0x08D72BB4u + static_cast<u32>(index));
+        first = u8_at(rt, table_08D72BB4 + static_cast<u32>(index));
         const u32 slot = word(rt, table + static_cast<u32>(index) * 4u);
         if (first == 4u) {
             put(rt, slot, value);

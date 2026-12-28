@@ -1,4 +1,5 @@
 // Functions from 08900000 on, in address order.
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/088F.hpp"
@@ -198,9 +199,9 @@ GT_FUNCTION(0x089006DCu, func_089006DC, Word, (Game &game, Ptr<Object_089000CC> 
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
 
-    object->f0 = 0x08CC5408u;
-    object->f4 = 0x08CC5438u;
-    object->f8 = 0x08CC5454u;
+    object->f0 = methods_08CC5408;
+    object->f4 = methods_08CC5438;
+    object->f8 = methods_08CC5454;
 
     func_08BA0210(game);
     func_08BA0140(game);
@@ -312,9 +313,9 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
 
-    object->f0 = 0x08CC5408u;
-    object->f4 = 0x08CC5438u;
-    object->f8 = 0x08CC5454u;
+    object->f0 = methods_08CC5408;
+    object->f4 = methods_08CC5438;
+    object->f8 = methods_08CC5454;
 
     func_08BA0210(game);
     func_08BA0140(game);

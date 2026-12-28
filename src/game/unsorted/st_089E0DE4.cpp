@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089E0DE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089B.hpp"
@@ -28,7 +31,7 @@ namespace {
 // last use frees the header. `scratch` is the stack byte the deallocator takes.
 static void release_string_075(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -47,13 +50,13 @@ static void read_float_into_1E4_075(Game &game, u32 self, u32 source) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 table = word(game, source);
-    put(game, frame.at(0xCu), 0x08D74FDCu);  // the empty string
+    put(game, frame.at(0xCu), &g_08D74FDC);  // the empty string
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(local_4));  // where the float goes
-    put(game, frame.at(8u), 0x08CCD9F0u);
+    put(game, frame.at(8u), methods_08CCD9F0);
     call_pointer(game, word(game, table + 8u), {source, frame.at(8u), table});
     const u32 text = word(game, frame.at(0xCu));
-    put(game, frame.at(8u), 0x08CCD990u);
+    put(game, frame.at(8u), methods_08CCD990);
     release_string_075(game.rt, game.ctx, text, frame.at(0u));
     put(game, self + 0x1E4u, local_4);
 }
@@ -96,13 +99,13 @@ GT_FUNCTION(0x089E0F48u, func_089E0F48, Word, (Game &game, Ptr<Object_089E0570_1
 GT_FUNCTION(0x089E1C08u, func_089E1C08, Void, (Game &game, Ptr<Object_089E1C08> self, u32 first, u32 second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089C4DE0, local_0, 0u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF55FCu);
+    gt_libc_page_heap_heap_lock(game, &g_08CF55FC);
     func_089C4DE0(game, &local_0, first, second);
     const u32 destination = self + 0x20Cu;
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0.f0);
     gt_core_holder_destroy(game, &local_0.f0);
     self->f224 = 1u;
-    gt_libc_page_heap_heap_unlock(game, 0x08CF55FCu);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF55FC);
 }
 
 // Property accessor (object, argument, mode, value): mode 0 stores into the holder `object` what 0x089DFA30 gives for the

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08AC.hpp"
@@ -27,7 +29,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyRep = 0x08D75298u;
+constexpr u32 kEmptyRep = data_08D75298;
 
 // A shared object's release with the caller's a1 value passed explicitly to the first virtual call (the asm leaves
 // a1 as the pre_ref assignment set it until a callee overwrites it).
@@ -145,7 +147,7 @@ GT_FUNCTION(0x08BD8780u, func_08BD8780, Void, (Game &game, Ptr<Object_088AFBA4> 
                     count_up(game, control + 4u);
                 }
                 const Ptr<Object_08BAEEBC> holder = static_cast<u32>(func_08B62344(game, 0x18u));
-                holder->f0 = 0x08CC2F90u;
+                holder->f0 = methods_08CC2F90;
                 holder->f4 = 1u;
                 holder->f8 = 1u;
                 holder->fC = found;

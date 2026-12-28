@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C57324 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/functions/08B5.hpp"
@@ -136,7 +137,7 @@ GT_FUNCTION(0x08C596A4u, func_08C596A4, Void, (Game &game, Ptr<Object_08C595BC> 
     {
         GT_FRAME(0x10u);
         const u32 owns_buffers = object->f64;
-        object->f0 = 0x08CDBAD8u;
+        object->f0 = methods_08CDBAD8;
         if (owns_buffers != 0u) {
             for (const u32 offset : {0x8u, 0x14u, 0x1Cu}) {
                 const u32 buffer = word(game, object + offset);

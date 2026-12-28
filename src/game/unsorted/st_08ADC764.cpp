@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08ADC764 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -50,15 +54,15 @@ using namespace st_08ADC764;
 // in, links it into 0x08D40678 and returns the node's block size; -1 when the pool has none, -2 for an invalid kind
 // (func_08ADC1CC says so) and -3 over the duplicate limit.
 GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32 key, u32 a3, u32 flags, Ptr<u8> node_arg)) {
-    constexpr u32 kPool = 0x08D40674u;
+    constexpr u32 kPool = &g_08D40674;
     GT_FRAME(0x60u);
     // The owner lives in its stack slot and is read from there each time: a callee may overwrite it.
     const u32 owner_slot = frame.at(0x20u);
     put(game, owner_slot, a3);
     if ((kind - 3u) >= 2u) {
         if (func_08ADC1CC(game, id) == 0u) {
-            if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-                func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90FE4u, 0x316u, 0x08C9106Cu, id);
+            if ((g_08CDFB3C->f0 & 1u) != 0u) {
+                func_08AD83B8(game, g_08CDFB40->f0, text_08C90FE4, 0x316u, text_08C9106C, id);
             }
             return 0xFFFFFFFEu;
         }
@@ -84,16 +88,16 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
         func_08AEB808(game);
         u32 count = 0u;
         if (signed_of(selector) >= 0x80) {
-            for (Ptr<Object_08ADEBA0_walk> walk = live_node_r2115(game, word(game, 0x08D4067Cu)); walk != 0u;
+            for (Ptr<Object_08ADEBA0_walk> walk = live_node_r2115(game, g_08D4067C); walk != 0u;
                  walk = live_node_r2115(game, walk->f4))
                 if (walk->f1C == selector) ++count;
         } else if (signed_of(selector) > 0) {
-            for (Ptr<Object_08ADEBA0_walk_v2> walk = live_node_r2115(game, word(game, 0x08D4067Cu)); walk != 0u;
+            for (Ptr<Object_08ADEBA0_walk_v2> walk = live_node_r2115(game, g_08D4067C); walk != 0u;
                  walk = live_node_r2115(game, walk->f4)) {
                 if (static_cast<u32>(walk->f12) == id && u32(walk->f1C) == selector) ++count;
             }
         } else {
-            for (Ptr<Object_08ADEBA0_walk_v3> walk = live_node_r2115(game, word(game, 0x08D4067Cu)); walk != 0u;
+            for (Ptr<Object_08ADEBA0_walk_v3> walk = live_node_r2115(game, g_08D4067C); walk != 0u;
                  walk = live_node_r2115(game, walk->f4)) {
                 if (static_cast<u32>(walk->f12) == id && walk->f14 == key &&
                     walk->f18 == word(game, owner_slot))
@@ -127,8 +131,8 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
     }
     func_08AEB82C(game);
     if (found == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C90FE4u, 0x39Du, 0x08C9104Cu, id, key, word(game, owner_slot));
+        if ((g_08CDFB3C->f0 & 2u) != 0u) {
+            func_08AD83B8(game, g_08CDFB44, text_08C90FE4, 0x39Du, text_08C9104C, id, key, word(game, owner_slot));
         }
         put(game, frame.at(0x24u), 0xFFFFFFFFu);
         if (signed_of(id) >= 0) func_08ADC230(game, id);
@@ -153,7 +157,7 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
     found->f34 = 0.0f;
     found->fE9 = 0u;
     found->f94 = node_arg;
-    found->f90 = word(game, 0x08CDFBB4u + kind * 4u);
+    found->f90 = table_08CDFBB4[kind];
     for (u32 i = 0u; i != 3u; ++i) {
         found->f3C[i].f0 = 0u;
         found->f3C[i].f2 = 0u;
@@ -200,8 +204,8 @@ GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32
     unlink_node_r2115(game, found);
     // link at the front of the list at 0x08D40678
     {
-        const Ptr<Object_08ADDF88> head = word(game, 0x08D40678u);
-        found->f4 = 0x08D40678u;
+        const Ptr<Object_08ADDF88> head = g_08D40678;
+        found->f4 = pointer_cast<Object_08ADDF88>(&g_08D40678);
         head->f4 = found;
         found->f0 = head;
         found->f4->f0 = found;

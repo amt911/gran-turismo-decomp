@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08875860 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -19,8 +21,8 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_717(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, 0x08D75298u);
-    if (header == 0x08D75298u) return;
+    give(ctx, data_08D75298);
+    if (header == data_08D75298) return;
     const u32 uses = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
     if (signed_of(uses) <= 0) call(rt, ctx, 0x08B93554u, {header, scratch});
 }
@@ -37,7 +39,7 @@ using namespace st_08875860;
 
 // Forwards to 0x088756F0 with the first argument and 0x08C9FF6C in place of the second; the original second argument moves to a2.
 GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, Ptr<Object_088756F0> a0, Ptr<u8> a1)) {
-    return func_088756F0(game, a0, 0x08C9FF6Cu, a1);
+    return func_088756F0(game, a0, text_08C9FF6C, a1);
 }
 
 // Looks up the object held at *self through 0x0886B010 and, when found, tail-calls 0x0886B060 on it.

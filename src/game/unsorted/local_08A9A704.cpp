@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
@@ -14,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 scratch) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -25,14 +27,14 @@ void release(Game &game, u32 string, u32 scratch) {
 } // namespace
 
 GT_FUNCTION(0x08A9A704u, func_08A9A704, Word, (Game &game, Ptr<Object_08A987EC> output, Ptr<Object_08A9A704_1> list)) {
-    constexpr u32 kLiteralHead = 0x08CB23D4u;
-    constexpr u32 kLiteralCount = 0x08CB23D8u;
-    constexpr u32 kLiteralOpen = 0x08CB23DCu;
-    constexpr u32 kLiteralSeparator = 0x08CB23E0u;
-    constexpr u32 kLiteralNull = 0x08CB23E4u;
-    constexpr u32 kLiteralLong = 0x08CB23E8u;
-    constexpr u32 kLiteralClose = 0x08CB23F0u;
-    constexpr u32 kLiteralEnd = 0x08CB23F4u;
+    constexpr u32 kLiteralHead = table_08CB23D4;
+    constexpr u32 kLiteralCount = text_08CB23D8;
+    constexpr u32 kLiteralOpen = table_08CB23DC;
+    constexpr u32 kLiteralSeparator = table_08CB23E0;
+    constexpr u32 kLiteralNull = text_08CB23E4;
+    constexpr u32 kLiteralLong = text_08CB23E8;
+    constexpr u32 kLiteralClose = table_08CB23F0;
+    constexpr u32 kLiteralEnd = table_08CB23F4;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 8u);
     const u32 temporary = frame.at(4u);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08860080 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
@@ -29,8 +30,8 @@ GT_FUNCTION(0x08884EF8u, func_08884EF8, Void, (Game &game, Ptr<Object_088737EC> 
     Ptr<Object_08884B98_object> owner = bits(self->f48.f0);
     put16(game, self + 0x7Au, 0u);
     if (owner == 0u) return;
-    u32 value = word(game, 0x08C89A10u);
-    put(game, frame.at(4u), word(game, 0x08C89A14u));
+    u32 value = g_08C89A10;
+    put(game, frame.at(4u), g_08C89A14);
     local_0 = value;
     if (value != 0u) {
         u32 cursor = frame.at(4u);

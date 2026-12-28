@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
@@ -34,7 +37,7 @@ u32 sext(u32 value, unsigned bits) {
 
 u32 extract_value(Game &game, u32 stream, u32 tag) {
     GT_FRAME(0x30u);
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_LOCAL(u32, value_slot, 4u);
     const u32 descriptor = frame.at(8u);
     const u32 vtable = word(game, stream);
@@ -45,7 +48,7 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
     call_pointer(game, word(game, vtable + 8u), {stream, descriptor, vtable});
     const u32 data = word(game, frame.at(0xCu));
     const u32 representation = data - 0xCu;
-    put(game, descriptor, 0x08CCD990u);
+    put(game, descriptor, methods_08CCD990);
     if (representation != kEmptyRepresentation) {
         const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) func_08B8542C(game, representation);
@@ -75,91 +78,91 @@ GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, Ptr<Object_0887C2BC> 
 }
 
 GT_FUNCTION(0x08973898u, func_08973898, Void, (Game &game, Ptr<Object_08973898> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD9F0u);
+    const u32 value = extract_value(game, a1, methods_08CCD9F0);
     self->fC4 = value;
 }
 
 GT_FUNCTION(0x08985238u, func_08985238, Void, (Game &game, Ptr<Object_08985238> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD9F0u);
+    const u32 value = extract_value(game, a1, methods_08CCD9F0);
     self->f48 = value;
 }
 
 GT_FUNCTION(0x0898D328u, func_0898D328, Word, (Game &game, Ptr<Object_0898D328> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD978u);
+    const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f1E4 = value;
     return value;
 }
 
 GT_FUNCTION(0x0899942Cu, func_0899942C, Word, (Game &game, Ptr<Object_0899942C> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD978u);
+    const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f120 = value;
     return value;
 }
 
 GT_FUNCTION(0x0899A838u, func_0899A838, Word, (Game &game, Ptr<Object_0899A838> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD978u);
+    const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f120 = value;
     return value;
 }
 
 GT_FUNCTION(0x0899B5DCu, func_0899B5DC, Word, (Game &game, Ptr<Object_0899B5DC> self, u32 a1)) {
-    const u32 value = sext(extract_value(game, a1, 0x08CCD978u), 16u);
+    const u32 value = sext(extract_value(game, a1, methods_08CCD978), 16u);
     self->f124 = value;
     return value;
 }
 
 GT_FUNCTION(0x0899B690u, func_0899B690, Word, (Game &game, Ptr<Object_0899B690> self, u32 a1)) {
-    const u32 value = sext(extract_value(game, a1, 0x08CCD978u), 16u);
+    const u32 value = sext(extract_value(game, a1, methods_08CCD978), 16u);
     self->f122 = value;
     return value;
 }
 
 GT_FUNCTION(0x0899B744u, func_0899B744, Word, (Game &game, Ptr<Object_0899B744> self, u32 a1)) {
-    const u32 value = sext(extract_value(game, a1, 0x08CCD978u), 16u);
+    const u32 value = sext(extract_value(game, a1, methods_08CCD978), 16u);
     self->f120 = value;
     return value;
 }
 
 GT_FUNCTION(0x089D82C0u, func_089D82C0, Word, (Game &game, Ptr<Object_089D82C0> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD978u);
+    const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f8 = value;
     return value;
 }
 
 GT_FUNCTION(0x089DF7D4u, func_089DF7D4, Word, (Game &game, Ptr<Object_089DF7D4> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD978u);
+    const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f144 = value;
     return value;
 }
 
 GT_FUNCTION(0x089E44A4u, func_089E44A4, Void, (Game &game, Ptr<Object_089E44A4> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD9F0u);
+    const u32 value = extract_value(game, a1, methods_08CCD9F0);
     self->f1E0 = value;
 }
 
 GT_FUNCTION(0x089F0650u, func_089F0650, Void, (Game &game, Ptr<Object_089F0650> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD9F0u);
+    const u32 value = extract_value(game, a1, methods_08CCD9F0);
     self->f24C = value;
 }
 
 GT_FUNCTION(0x089F0704u, func_089F0704, Void, (Game &game, Ptr<Object_089F0704> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD9F0u);
+    const u32 value = extract_value(game, a1, methods_08CCD9F0);
     self->f248 = value;
 }
 
 GT_FUNCTION(0x089F086Cu, func_089F086C, Word, (Game &game, Ptr<Object_089F086C> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD978u);
+    const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f22C = value;
     return value;
 }
 
 GT_FUNCTION(0x089F0920u, func_089F0920, Void, (Game &game, Ptr<Object_089F0920> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD9F0u);
+    const u32 value = extract_value(game, a1, methods_08CCD9F0);
     self->f254 = value;
 }
 
 GT_FUNCTION(0x08A1A28Cu, func_08A1A28C, Word, (Game &game, Ptr<Object_08A1A28C> self, u32 a1)) {
-    const u32 value = extract_value(game, a1, 0x08CCD978u);
+    const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f20 = value;
     return value;
 }
@@ -174,10 +177,10 @@ GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<Object_08B589A0> 
     const u32 y = u32(self->fAE) + (sext(self->f132, 16) << 4);
     const float fx = static_cast<float>(static_cast<s32>(x));
     const float fy = static_cast<float>(static_cast<s32>(y));
-    const float k0 = float_at(game, 0x08CB61E0u);
-    const float k1 = float_at(game, 0x08CB61E4u);
-    const float k2 = float_at(game, 0x08CB61E8u);
-    const float k3 = float_at(game, 0x08CB61ECu);
+    const float k0 = g_08CB61E0;
+    const float k1 = g_08CB61E4;
+    const float k2 = g_08CB61E8;
+    const float k3 = g_08CB61EC;
     const u32 flags = self->f6C | 0x18u;
     const float f110 = hot::psp_mul(f134, k1);
     self->f6C = flags;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C0D968 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C0.hpp"
@@ -116,7 +117,7 @@ GT_FUNCTION(0x08C0E258u, func_08C0E258, Void, (Game &game, Ptr<Object_08C0DCF0> 
 
 // Holder constructor (vtable 0x08CCFDD8): a0 = self, a1 = text, a2 / a3 / t0 = pointers to pairs of words.
 GT_FUNCTION(0x08C0F31Cu, func_08C0F31C, Void, (Game &game, u32 self, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
-    make_bound_holder_154(game, self, text, first_pair, second_pair, third_pair, 0x08CCFDD8u);
+    make_bound_holder_154(game, self, text, first_pair, second_pair, third_pair, methods_08CCFDD8);
 }
 
 // Calls the member pointer of self at +0x14 on *a2, then the one at +0x1C on its result, and stores the holder made from
@@ -144,7 +145,7 @@ GT_FUNCTION(0x08C0F718u, func_08C0F718, Word, (Game &game, Ptr<Object_08C0F718> 
 
 // Holder constructor (vtable 0x08CCFE20): a0 = self, a1 = text, a2 / a3 / t0 = pointers to pairs of words.
 GT_FUNCTION(0x08C0F928u, func_08C0F928, Void, (Game &game, u32 self, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
-    make_bound_holder_154(game, self, text, first_pair, second_pair, third_pair, 0x08CCFE20u);
+    make_bound_holder_154(game, self, text, first_pair, second_pair, third_pair, methods_08CCFE20);
 }
 
 } // namespace gt::game

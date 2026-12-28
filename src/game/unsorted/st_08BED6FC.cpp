@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BED6FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08B8.hpp"
@@ -42,7 +46,7 @@ static MemberCall_663 member_call_663(Runtime &rt, u32 object, u32 offset, u32 d
 }
 // Drops the reference of the string whose character pointer is in `holder` (the shared empty string is left alone).
 static void release_string_663(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 scratch) {
-    constexpr u32 empty_string = 0x08D74FD0u;
+    constexpr u32 empty_string = &g_08D74FD0;
     const u32 text = word(rt, holder);
     const u32 header = text - 0xCu;
     if (header == empty_string) {
@@ -89,7 +93,7 @@ GT_FUNCTION(0x08BED6FCu, func_08BED6FC, Word, (Game &game, Ptr<Object_08BE5A78> 
         bits(end->f0[0u].f14) = field_14;
         bits(end->f0[0u].f18) = field_18;
         bits(end->f0[0u].f1C) = field_1C;
-        end->f0[0u].f0 = 0x08CCDE00u;  // vtable
+        end->f0[0u].f0 = methods_08CCDE00;  // vtable
         for (u32 field = 0x20u; field < 0x30u; field += 4u) put(game, end + field, word(game, element + field));
         vector->f4 = vector->f4 + 0x30u;
     }
@@ -106,7 +110,7 @@ GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &record, a1);
     const Ptr<Object_08BEEA94> object = func_08A5BC20(game, 0x18u, 4u);
     func_08A98220(game, address_of(object->f0), address_of(record));
-    object->f0 = 0x08CCE118u;
+    object->f0 = methods_08CCE118;
     object->f14 = value;
     func_08A69D68(game, &record.f0);
     local_0 = object;
@@ -129,7 +133,7 @@ GT_FUNCTION(0x08BEFC38u, func_08BEFC38, Void, (Game &game, Ptr<Object_089868A8_1
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a4)));
     GT_FRAME(0x20u);
     const u32 length = word(game, string->f0 - 0xCu);
-    if (0x3FFFFFFCu - (length - erase) < count) func_08B5ADDC(game, 0x08CA3938u);  // length error
+    if (0x3FFFFFFCu - (length - erase) < count) func_08B5ADDC(game, text_08CA3938);  // length error
     func_08B8634C(game, pointer_cast<Object_08B8634C>(string), position, erase, count);
     if (count != 0u) {
         const Ptr<u8> destination = string->f0 + position;
@@ -239,7 +243,7 @@ GT_FUNCTION(0x08BF5450u, func_08BF5450, Word, (Game &game, Ptr<Object_08BE5A78> 
         bits(end->f1C) = field_1C;
         const u32 field_24 = bits(source->f24);
         const u32 field_20 = bits(source->f20);
-        end->f0 = 0x08CCE6E0u;  // vtable
+        end->f0 = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);  // vtable
         bits(end->f24) = field_24;
         bits(end->f20) = field_20;
         vector->f4 = vector->f4 + 0x28u;

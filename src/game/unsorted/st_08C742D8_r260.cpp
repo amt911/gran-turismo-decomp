@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C742D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -49,7 +51,7 @@ void func_08C742D8(Runtime &rt, AllegrexContext &ctx) {
     if (length < position) {
         give(ctx, 1u);
         held.leave_to_throw();
-        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C74360u, {0x08CB5848u});
+        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C74360u, {text_08CB5848});
         return;
     }
     const u32 rest = length - position;
@@ -83,7 +85,7 @@ void func_08C74FAC(Runtime &rt, AllegrexContext &ctx) {
     if (room < length) {
         give(ctx, 1u);
         held.leave_to_throw();
-        throw_call(frame, ctx, 0x08B5ADDCu, 0x08C7506Cu, {0x08CB58B8u});
+        throw_call(frame, ctx, 0x08B5ADDCu, 0x08C7506Cu, {text_08CB58B8});
         return;
     }
     call(rt, ctx, 0x08C74B68u, {string, position, offset, length});
@@ -119,7 +121,7 @@ void func_08C7598C(Runtime &rt, AllegrexContext &ctx) {
         if (0x3FFFFFFCu - length < count) {
             give(ctx, 1u);
             held.leave_to_throw();
-            throw_call(frame, ctx, 0x08B5ADDCu, 0x08C75A68u, {0x08CB591Cu, length, argument(ctx, 2), data});
+            throw_call(frame, ctx, 0x08B5ADDCu, 0x08C75A68u, {text_08CB591C, length, argument(ctx, 2), data});
             return;
         }
         bool grow = word(rt, data - 8u) < new_length;
@@ -138,7 +140,7 @@ void func_08C7598C(Runtime &rt, AllegrexContext &ctx) {
         data = word(rt, string);
         put(rt, data - 4u, 0u);
         put(rt, data - 0xCu, new_length);
-        put8(rt, data + new_length, u8_at(rt, 0x08CDBE28u));
+        put8(rt, data + new_length, u8_at(rt, &g_08CDBE28));
     }
     give(ctx, string);
 }
@@ -164,7 +166,7 @@ void func_08C75AF8(Runtime &rt, AllegrexContext &ctx) {
         if (0x3FFFFFFCu - length < count) {
             give(ctx, 1u);
             held.leave_to_throw();
-            throw_call(frame, ctx, 0x08B5ADDCu, 0x08C75C14u, {0x08CB591Cu, length});
+            throw_call(frame, ctx, 0x08B5ADDCu, 0x08C75C14u, {text_08CB591C, length});
             return;
         }
         bool grow = word(rt, data - 8u) < new_length;
@@ -192,7 +194,7 @@ void func_08C75AF8(Runtime &rt, AllegrexContext &ctx) {
         data = word(rt, string);
         put(rt, data - 4u, 0u);
         put(rt, data - 0xCu, new_length);
-        put8(rt, data + new_length, u8_at(rt, 0x08CDBE28u));
+        put8(rt, data + new_length, u8_at(rt, &g_08CDBE28));
     }
     give(ctx, string);
 }

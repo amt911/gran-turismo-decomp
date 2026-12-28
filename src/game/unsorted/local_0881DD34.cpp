@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C99.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0884.hpp"
@@ -55,7 +56,7 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 o
             const u32 high_code = static_cast<u32>(again >> 32);
             const u32 code = func_0881A8C0(game, word(game, object_slot), color.a1, low_code, high_code, color.v0);
             const Ptr<Object_08A8220C> holder = *owner;
-            if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {0x08C99264u});
+            if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {text_08C99264});
             const u64 low = CarParameter_car_code(game, entry);
             const GuestResult high_color = call_address(game, 0x088A6164u, {entry});
             func_0884CD28(game, text, high_color.a1, static_cast<u32>(low), static_cast<u32>(low >> 32), high_color.v0, code);
@@ -63,7 +64,7 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 o
             (void)call_address(game, 0x08A5B9ECu, {text, after_push});
         } else {
             const Ptr<Object_08A8220C> holder = *owner;
-            if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {0x08C99264u});
+            if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {text_08C99264});
             func_08857EE4(game, address_of(plain), entry, 0u);
             const u32 after_push = push_back(game, holder + 0x14u, address_of(plain));
             (void)call_address(game, 0x08A5B9ECu, {address_of(plain), after_push});

@@ -1,4 +1,9 @@
 // Functions from 088EC000 on, in address order.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE9.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/088F.hpp"
@@ -117,7 +122,7 @@ GT_FUNCTION(0x088EC7D8u, func_088EC7D8, Word, (Game &game, Ptr<Object_088EC7D8> 
     s32 first_id = -1;
     if (record->f0 != 0u && record->f4 != 0u) {
         const u32 length = record->f4;
-        const Ptr<Object_0880D054_2> buffer = stack.alloca_bytes(word(game, 0x08CE9C54u), 0x1Eu, 4u);
+        const Ptr<Object_0880D054_2> buffer = stack.alloca_bytes(g_08CE9C54, 0x1Eu, 4u);
         const Ptr<Object_088EC7D8_tail> tail = buffer + length;
         buffer->f0[0u] = 0u;
         buffer->f0[1u] = 0u;
@@ -128,14 +133,14 @@ GT_FUNCTION(0x088EC7D8u, func_088EC7D8, Word, (Game &game, Ptr<Object_088EC7D8> 
         tail->f4 = 0u;
         gt_libc_memcpy(game, buffer, record->f0, length);
         const u32 writer = self->f538;
-        const u32 kind = static_cast<u32>(s16_at(game, 0x08CDD3ACu));
-        first_id = static_cast<s32>(call_virtual(game, writer, 0x68u, {writer, kind, 0x08CA0B44u, 0u, buffer, 0u}).v0);
+        const u32 kind = static_cast<u32>(s16_at(game, &g_08CDD3AC));
+        first_id = static_cast<s32>(call_virtual(game, writer, 0x68u, {writer, kind, text_08CA0B44, 0u, buffer, 0u}).v0);
         const u32 answerer = self->f538;
         *first_out = call_virtual(game, answerer, 0x74u, {answerer, static_cast<u32>(first_id)}).v0;
     }
     const u32 id_writer = self->f538;
     const u32 second_kind = static_cast<u32>(self->f58C);
-    const u32 second_id = call_virtual(game, id_writer, 0x68u, {id_writer, second_kind, 0x08CA0B34u, 0u, 0u, 0u}).v0;
+    const u32 second_id = call_virtual(game, id_writer, 0x68u, {id_writer, second_kind, text_08CA0B34, 0u, 0u, 0u}).v0;
     const u32 id_answerer = self->f538;
     *second_out = call_virtual(game, id_answerer, 0x74u, {id_answerer, second_id}).v0;
 
@@ -164,12 +169,12 @@ GT_FUNCTION(0x088EC7D8u, func_088EC7D8, Word, (Game &game, Ptr<Object_088EC7D8> 
 
     const u32 final_writer = self->f538;
     const u32 final_kind = static_cast<u32>(self->f578);
-    const u32 final_id = call_virtual(game, final_writer, 0x68u, {final_writer, final_kind, 0x08CA0B5Cu, 0u, request, 0u}).v0;
+    const u32 final_id = call_virtual(game, final_writer, 0x68u, {final_writer, final_kind, text_08CA0B5C, 0u, request, 0u}).v0;
     const u32 final_answerer = self->f538;
     const Ptr<Object_088EC7D8_result> answer = call_virtual(game, final_answerer, 0x74u, {final_answerer, final_id}).v0;
     if (answer != 0u) answer->f4 = final_id;
     const u32 last = self->f538;
-    call_virtual(game, last, 0xD8u, {last, final_id, 0x08CA0B5Cu, 0u, request, 0u});  // a1..t1 left from the 0x68 call
+    call_virtual(game, last, 0xD8u, {last, final_id, text_08CA0B5C, 0u, request, 0u});  // a1..t1 left from the 0x68 call
     return answer;
 }
 
@@ -393,7 +398,7 @@ GT_FUNCTION(0x088EE1ECu, func_088EE1EC, Void, (Game &game, Ptr<Object_088EC56C_2
     if (self->f4EC != self->f4F0 && lock->f0 == 0u) {
         lock->f0 = 1u;
         const u32 entry_base = self + self->f4EC * 40u;
-        if (word(game, entry_base + 0x28u) != 0u && func_08B3453C(game, 0x08D473E8u) != 0u) {
+        if (word(game, entry_base + 0x28u) != 0u && func_08B3453C(game, &g_08D473E8) != 0u) {
             u32 first = 0u;    // fp, from the virtual word 0x70 for the entry's +0xC
             u32 stored = 0u;   // stack +0x30, from the virtual word 0x70 for the entry's +8
             put(game, frame.at(0x30u), 0u);
@@ -407,7 +412,7 @@ GT_FUNCTION(0x088EE1ECu, func_088EE1EC, Void, (Game &game, Ptr<Object_088EC56C_2
                 const u32 owner2 = self->f538;  // reloaded after the first virtual call
                 first = call_virtual(game, owner2, 0x70u, {owner2, source->f0[0u].fC}).v0;
             }
-            gt_libc_page_heap_heap_unlock(game, 0x08D473E8u);
+            gt_libc_page_heap_heap_unlock(game, &g_08D473E8);
             const u32 stored_now = word(game, frame.at(0x30u));  // read after the calls, like 088EE3F8
             const u32 second = entry->f4;            // s2
             const u32 next = static_cast<u32>(static_cast<s32>(self->f4EC + 1u) % 4);  // s7
@@ -478,7 +483,7 @@ GT_FUNCTION(0x088EE1ECu, func_088EE1EC, Void, (Game &game, Ptr<Object_088EC56C_2
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
 GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC3970u;
+    self->f0 = methods_08CC3970;
     self->f28[3u].f4 = 0u;
     self->f28[3u].f8 = 0u;
     Ptr<Object_088EEF20> s0 = static_cast<u32>(func_08B62344(game, 1u));
@@ -595,7 +600,7 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
 // fill of the +0x458 / +0x468 / +0x488 / +0x4A8 blocks; v0 = object + 3.
 GT_FUNCTION(0x088EE9A4u, func_088EE9A4, Word, (Game &game, Ptr<Object_088ED078> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC3970u;
+    self->f0 = methods_08CC3970;
     self->f28[3u].f4 = 0u;
     self->f28[3u].f8 = 0u;
     const Ptr<Object_088EEF20> first = static_cast<u32>(func_08B62344(game, 1u));
@@ -719,7 +724,7 @@ GT_FUNCTION(0x088EF1B0u, func_088EF1B0, Word, (Game &game, Ptr<Object_088EEF20> 
     u32 result = 0u;
     GT_FRAME(0x10u);
     func_08B083E4(game, pointer_cast<Object_088A10B4>(self));
-    self->f0 = 0x08CC3A38u;
+    self->f0 = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
     self->f8.f28.f8 = 0u;
     self->f280 = 0u;
     gt_libc_memset(game, self + 0x40u, 0u, 0x120u);
@@ -729,17 +734,17 @@ GT_FUNCTION(0x088EF1B0u, func_088EF1B0, Word, (Game &game, Ptr<Object_088EEF20> 
 }
 
 GT_FUNCTION(0x088EF270u, func_088EF270, Word, (Game &game, Ptr<Object_088EEF20> self)) {
-    self->f0 = 0x08CC3A38u;
+    self->f0 = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
     return func_08B08340(game, pointer_cast<Object_088A10B4>(self));
 }
 
 GT_FUNCTION(0x088EF280u, func_088EF280, Word, (Game &game, Ptr<Object_088EEF20> self)) {
-    self->f0 = 0x08CC3A38u;
+    self->f0 = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
     return func_08B08340(game, pointer_cast<Object_088A10B4>(self));
 }
 
 GT_FUNCTION(0x088EF290u, func_088EF290, Void, (Game &game, Ptr<Object_088EEF20> self)) {
-    self->f0 = 0x08CC3A38u;
+    self->f0 = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
     {
         GT_FRAME(0x10u);
         func_08B08340(game, pointer_cast<Object_088A10B4>(self));

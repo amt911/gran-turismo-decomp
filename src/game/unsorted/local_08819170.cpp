@@ -1,4 +1,19 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC8.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
@@ -64,7 +79,7 @@ namespace {
 
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
-    if (data - 0xCu == 0x08D74FD0u) return;
+    if (data - 0xCu == &g_08D74FD0) return;
     const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
     if (signed_of(references) <= 0) (void)func_08B8542C(game, data - 0xCu);
@@ -89,8 +104,8 @@ void number_text_tail(Game &game, const Frame &frame, u32 out, u32 count, u32 li
         if (target != 0u) with_unit = call_pointer(game, word(game, word(game, target) + 0x3Cu), {target}).v0 != 0u;
     }
     if (with_unit) {
-        const u32 unit = call_address(game, unit_callee, {0x08D6950Cu}).v0;
-        gt_libc_sprintf(game, frame.at(0x54u), 0x08CAB28Cu, buffer, unit);
+        const u32 unit = call_address(game, unit_callee, {&g_08D6950C}).v0;
+        gt_libc_sprintf(game, frame.at(0x54u), text_08CAB28C, buffer, unit);
         const u32 made = frame.at(0xCu);
         const u32 copy = frame.at(0x10u);
         func_08B85EB8(game, made, frame.at(0x54u), frame.at(3u));
@@ -179,7 +194,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
     };
     u32 object = checked(0u);
     call_address(game, Ptr<Object_08819170_object>(object)->f0->fC, {frame.at(0x18u), object});
-    const u32 named = func_08B20A54(game, 0x08CE2AA4u, word(game, frame.at(0x18u)), 0u);
+    const u32 named = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CE2AA4), word(game, frame.at(0x18u)), 0u);
     put(game, frame.at(0x30u), named);
     release_cell(game, word(game, frame.at(0x18u)), frame.at(0x12u));
     object = checked(1u);
@@ -194,7 +209,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
         if (object != 0u) extra = call_pointer(game, Ptr<Object_08819170_object_v3>(object)->f0->f4C, {object}).v0;
     }
     const u32 cell = frame.at(0x20u);
-    put(game, cell, 0x08D74FD0u + 0xCu);
+    put(game, cell, &g_08D74FDC);
     if (signed_of(count) >= 5) {
         object = list->f10;
         if (object == 0u) (void)gt_core_null_object_check(game);
@@ -233,7 +248,7 @@ GT_FUNCTION(0x08888988u, func_08888988, Void, (Game &game, Ptr<Object_08888988> 
                     const Ptr<Object_08888988_object> object = word(game, pair);
                     const u32 same = (index == chosen) ? 1u : 0u;
                     call_address(game, object->f0->f10, {object, fp, answer, second, same});
-                    const Ptr<Object_08888988_global> global = word(game, 0x08CFFAACu);
+                    const Ptr<Object_08888988_global> global = g_08CFFAAC;
                     const u32 entry = global->f0->f1C;
                     const u32 pair_object = word(game, pair);
                     const Ptr<Object_08888988_pair_block> pair_block = word(game, pair + 4u);
@@ -283,7 +298,7 @@ GT_FUNCTION(0x089170E0u, func_089170E0, Void, (Game &game, Ptr<Object_08916A3C> 
             func_08916A50(game, block);
             local_0 = block;  // the delay slot of the next jal
             const Ptr<Object_08BDBF9C> control = static_cast<u32>(func_08B62344(game, 0x10u));
-            control->f0 = 0x08CC5890u;
+            control->f0 = methods_08CC5890;
             control->f4 = 1u;
             control->fC = block;
             control->f8 = 1u;
@@ -323,13 +338,13 @@ GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, Ptr<Object_089B90B4> 
     if (signed_of(self->f8) < 0) {
         const Ptr<Object_08808D54> s2 = self->fC->fC;  // the delay slot of the jal
         func_089BAC14(game, address_of(holder));
-        put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
+        put(game, frame.at(0xCu), &g_08D74FDC);
         put(game, frame.at(0x10u), 0xFFFFFFFFu);
-        put(game, record, 0x08CCED90u);
+        put(game, record, methods_08CCED90);
         put(game, frame.at(0x14u), address_of(holder));  // the delay slot of the jal
         func_08A189C0(game, record, object);
         func_089B8C6C(game, pointer_cast<Object_089B8804>(self->fC), holder, s2);
-        put(game, record, 0x08CCD990u);
+        put(game, record, methods_08CCD990);
         release_cell(game, word(game, frame.at(0xCu)), frame.at(1u));
         gt_core_holder_destroy(game, &holder);
         return;
@@ -337,13 +352,13 @@ GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, Ptr<Object_089B90B4> 
     const Ptr<Object_08808D54> s2 = self->fC->fC;  // the delay slot of the bgezl (taken)
     for (;;) {
         func_089BAC14(game, address_of(holder));
-        put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
+        put(game, frame.at(0xCu), &g_08D74FDC);
         put(game, frame.at(0x10u), 0xFFFFFFFFu);
-        put(game, record, 0x08CCED90u);
+        put(game, record, methods_08CCED90);
         put(game, frame.at(0x14u), address_of(holder));
         call_slot(game, object, 8u, {object, record});
         const u32 data = word(game, frame.at(0xCu));
-        put(game, record, 0x08CCD990u);  // the delay slot of the beq: runs on both paths
+        put(game, record, methods_08CCD990);  // the delay slot of the beq: runs on both paths
         release_cell(game, data, frame.at(0u));
         if (object->f34 == 0x103u) break;
         const Ptr<Object_08808D54> pending = holder;
@@ -367,7 +382,7 @@ GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1
         return result;
     }
     const u32 key = packet->f28;
-    const u32 lock = 0x08CF5134u;
+    const u32 lock = &g_08CF5134;
     bool known = func_089CD228(game, self, key) != 0u;
     if (!known) known = func_089CC960(game, self, key) != 0u;
     if (known && packet->f3C == 0u) self->fF0.fB8 = self->fF0.fA8;
@@ -414,8 +429,8 @@ GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1
 // operand sp + 7, 6, 5, 4, 3, 2, 1, 0 in that order); func_089E2430(this) and func_08A5BC54(this, 0x280, 4) free the object (its v0 is the result).
 GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC8288u;
-    self->f38 = 0x08CC84C4u;
+    self->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);
+    self->f38 = methods_08CC84C4;
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) (void)gt_core_holder_destroy(game, self + offset);
     for (u32 index = 0u; index < 8u; ++index) release_cell(game, word(game, self + 0x248u - 4u * index), frame.at(7u - index));
     func_089E2430(game, pointer_cast<Object_08966878>(self));
@@ -435,7 +450,7 @@ GT_FUNCTION(0x08A233B0u, func_08A233B0, Void, (Game &game, u32, u32, u32 count, 
         put(game, records + record * 0x44u, 0u);
         for (u32 offset = 4u; offset != 0x44u; offset += 4u) put(game, records + record * 0x44u + offset, 0u);
     }
-    const u32 handle = func_08ABC2B8(game, 0x08CAAC44u);
+    const u32 handle = func_08ABC2B8(game, text_08CAAC44);
     if (handle == 0u) return;
     if (func_08ABC608(game, handle, records) == 0u) return;
     u32 values[3];
@@ -447,7 +462,7 @@ GT_FUNCTION(0x08A233B0u, func_08A233B0, Void, (Game &game, u32, u32, u32 count, 
     u32 object = list->fC;
     if (object == 0u) (void)gt_core_null_object_check(game);
     call_slot(game, object, 0xCu, {address_of(local_4), object});
-    const u32 named = func_08B20A54(game, 0x08CF64C4u, local_4, 0xFFFFFFFFu);
+    const u32 named = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF64C4), local_4, 0xFFFFFFFFu);
     object = list->f10;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 third = call_pointer(game, Ptr<Object_08A233B0_object_v3>(object)->f0->f3C, {object}).v0;
@@ -472,7 +487,7 @@ GT_FUNCTION(0x08A26744u, MUnit_GetCourseHeightString, Void, (Game &game, u32 out
     const Ptr<Object_08A26744_object> object = list->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const float x = call_pointer(game, object->f0->f54, {object}).f0;
-    const float converted = UnitSystem_get_course_height_for_display(game, 0x08D6950Cu, x);
+    const float converted = UnitSystem_get_course_height_for_display(game, &g_08D6950C, x);
     const float scaled = hot::psp_mul(converted, 10.0f) + 0.5f;
     func_08ABE514(game, truncated_word(scaled), 0u, 1u, frame.at(0x14u), 0x40u);
     number_text_tail(game, frame, out, count, list, 0x08B48E44u);
@@ -487,9 +502,9 @@ GT_FUNCTION(0x08A26940u, MUnit_GetCourseLengthString, Void, (Game &game, u32 out
     const Ptr<Object_08A26940_object> object = list->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const float x = call_pointer(game, object->f0->f54, {object}).f0;
-    if (word(game, 0x08D6950Cu) == 1u) {
+    if (g_08D6950C->f0 == 1u) {
         const u32 whole = truncated_word(x);
-        const u32 converted = UnitSystem_get_course_length_for_display(game, 0x08D6950Cu, whole, 0u);
+        const u32 converted = UnitSystem_get_course_length_for_display(game, pointer_cast<u32>(&g_08D6950C), whole, 0u);
         const float scaled = hot::psp_mul(static_cast<float>(signed_of(converted)), std::bit_cast<float>(0x3DCCCCCDu)) + 0.5f;
         func_08ABE514(game, truncated_word(scaled), 0u, 2u, frame.at(0x14u), 0x40u);
     } else {
@@ -555,12 +570,12 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr
     if (object == 0u) (void)gt_core_null_object_check(game);
     GT_LOCAL(Object_08B8D8B4_1, text, 0x10u);
     call_slot(game, object, 0xCu, {address_of(text), object});
-    const Ptr<u8> needle = 0x08CB07C0u;
+    const Ptr<u8> needle = table_08CB07C0;
     const u32 first = func_08C24530(game, pointer_cast<Object_08C24530>(&text), needle, 0u, 1u);
     if (first == 0xFFFFFFFFu) {
         GT_LOCAL(u32, made, 8u);
         GT_LOCAL(u32, copy, 0xCu);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&made), 0x08C8EDDCu, frame.at(3u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&made), table_08C8EDDC, frame.at(3u));
         func_08A6D2D4(game, &copy, &made);
         if (out != address_of(copy)) (void)gt_core_holder_reset(game, out, copy);
         gt_core_holder_destroy(game, &copy);
@@ -568,7 +583,7 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr
     } else {
         const u32 last = func_08C246E4(game, pointer_cast<Object_08C246E4>(&text), needle, 0xFFFFFFFFu, 1u);
         const u32 length = last - first + 1u;
-        if (word(game, text.f0 - 0xCu) < first) (void)func_08B5AEDC(game, 0x08CB07A8u);
+        if (word(game, text.f0 - 0xCu) < first) (void)func_08B5AEDC(game, text_08CB07A8);
         GT_LOCAL(Object_08B8D96C, part, 0x14u);
         GT_LOCAL(u32, copy, 4u);
         func_08B8D96C(game, &part, &text, first, length);
@@ -604,15 +619,15 @@ GT_FUNCTION(0x08BEFA18u, func_08BEFA18, Void, (Game &game, Ptr<Object_08BEFA18> 
         u32 index = 0u;
         do {
             const Ptr<Object_088219F8_begin> elements = self->fC->f0;
-            put(game, frame.at(0x10u), 0x08D74FD0u + 0xCu);
+            put(game, frame.at(0x10u), &g_08D74FDC);
             put(game, frame.at(0x18u), elements + (index << 2));
             put(game, frame.at(0x14u), 0xFFFFFFFFu);
-            put(game, record, 0x08CCD9F0u);
+            put(game, record, methods_08CCD9F0);
             const u32 slot = stream->f0->f8;
             ++index;  // the delay slot of the jalr
             call_pointer(game, slot, {stream, record});
             const u32 data = word(game, frame.at(0x10u));
-            put(game, record, 0x08CCD990u);
+            put(game, record, methods_08CCD990);
             release_cell(game, data, frame.at(1u));
         } while (index != count);
         return;
@@ -624,13 +639,13 @@ GT_FUNCTION(0x08BEFA18u, func_08BEFA18, Void, (Game &game, Ptr<Object_08BEFA18> 
     if (size >= 2u) (void)func_08BEF1A8(game, pointer_cast<Object_08BEF1A8>(vector), address_of(begin->f4), end);
     else (void)func_08BEF324(game, vector, end, 1u - size, &local_4);
     const Ptr<Object_088219F8_begin> first = self->fC->f0;
-    put(game, frame.at(0x10u), 0x08D74FD0u + 0xCu);
-    put(game, record, 0x08CCD9F0u);
+    put(game, frame.at(0x10u), &g_08D74FDC);
+    put(game, record, methods_08CCD9F0);
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x18u), first);  // the delay slot of the jal
     func_08988BB8(game, record, stream);
     const u32 data = word(game, frame.at(0x10u));
-    put(game, record, 0x08CCD990u);  // the delay slot of the beq
+    put(game, record, methods_08CCD990);  // the delay slot of the beq
     release_cell(game, data, frame.at(0u));
 }
 
@@ -643,7 +658,7 @@ GT_FUNCTION(0x08BF56E4u, func_08BF56E4, Void, (Game &game, Ptr<Object_08BF56E4> 
     const u32 count = self->f8;
     const u32 record = frame.at(4u);
     const Ptr<Object_08BE5A78> vector = self->fC;
-    const u32 kDefaultVtable = 0x08CCE6E0u;
+    const u32 kDefaultVtable = methods_08CCE6E0;
     const Ptr<Object_089D76A8> holder = signed_of(count) > 0 ? frame.at(0x3Cu) : frame.at(0x14u);
     func_089D76A8(game, holder);
     holder->f0[0u].f0 = kDefaultVtable;
@@ -661,16 +676,16 @@ GT_FUNCTION(0x08BF56E4u, func_08BF56E4, Void, (Game &game, Ptr<Object_08BF56E4> 
         u32 offset = 0u;
         do {
             const Ptr<Object_08BF56E4_begin> elements = pointer_cast<Object_08BF56E4_begin>(self->fC->f0);
-            put(game, frame.at(8u), 0x08D74FD0u + 0xCu);
+            put(game, frame.at(8u), &g_08D74FDC);
             put(game, frame.at(0x10u), elements + offset);
             put(game, frame.at(0xCu), 0xFFFFFFFFu);
-            put(game, record, 0x08CCE718u);
+            put(game, record, methods_08CCE718);
             const u32 slot = stream->f0->f8;
             ++index;
             offset += 0x28u;  // the delay slot of the jalr
             call_pointer(game, slot, {stream, record});
             const u32 data = word(game, frame.at(8u));
-            put(game, record, 0x08CCD990u);
+            put(game, record, methods_08CCD990);
             release_cell(game, data, frame.at(1u));
         } while (index != count);
         return;
@@ -680,13 +695,13 @@ GT_FUNCTION(0x08BF56E4u, func_08BF56E4, Void, (Game &game, Ptr<Object_08BF56E4> 
     holder->f0[0u].f0 = kDefaultVtable;  // the delay slot of the jal
     func_089D6684(game, address_of(holder->f0[0u].f0));
     const Ptr<Object_08BF56E4_begin> first = pointer_cast<Object_08BF56E4_begin>(self->fC->f0);
-    put(game, frame.at(8u), 0x08D74FD0u + 0xCu);
-    put(game, record, 0x08CCE718u);
+    put(game, frame.at(8u), &g_08D74FDC);
+    put(game, record, methods_08CCE718);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), first);  // the delay slot of the jal
     func_089A16CC(game, record, stream);
     const u32 data = word(game, frame.at(8u));
-    put(game, record, 0x08CCD990u);  // the delay slot of the beq
+    put(game, record, methods_08CCD990);  // the delay slot of the beq
     release_cell(game, data, frame.at(0u));
 }
 
@@ -722,15 +737,15 @@ GT_FUNCTION(0x08C13A68u, func_08C13A68, Void, (Game &game, Ptr<Object_08C13A68> 
         u32 index = 0u;
         do {
             const Ptr<Object_08BF0C9C_1> elements = self->fC->f0[0u];
-            record.f4 = 0x08D74FD0u + 0xCu;
+            record.f4 = &g_08D74FDC;
             record.fC = elements + (index << 4);
             record.f8 = 0xFFFFFFFFu;
-            record.f0 = 0x08CCFCB0u;
+            record.f0 = methods_08CCFCB0;
             const u32 slot = stream->f0->f8;
             ++index;  // the delay slot of the jalr
             call_pointer(game, slot, {stream, address_of(record)});
             const u32 data = record.f4;
-            record.f0 = 0x08CCD990u;
+            record.f0 = methods_08CCD990;
             release_cell(game, data, frame.at(1u));
         } while (index != count);
         return;
@@ -745,13 +760,13 @@ GT_FUNCTION(0x08C13A68u, func_08C13A68, Void, (Game &game, Ptr<Object_08C13A68> 
     func_089F9B74(game, holder);
     vector = self->fC;
     const Ptr<Object_08BF0C9C_1> first = vector->f0[0u];
-    record.f4 = 0x08D74FD0u + 0xCu;
-    record.f0 = 0x08CCFCB0u;
+    record.f4 = &g_08D74FDC;
+    record.f0 = methods_08CCFCB0;
     record.f8 = 0xFFFFFFFFu;
     record.fC = first;  // the delay slot of the jal
     func_089FB5B4(game, &record, stream);
     const u32 data = record.f4;
-    record.f0 = 0x08CCD990u;  // the delay slot of the beq
+    record.f0 = methods_08CCD990;  // the delay slot of the beq
     release_cell(game, data, frame.at(0u));
 }
 

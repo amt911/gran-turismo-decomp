@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0883E6B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9B.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0884.hpp"
@@ -25,7 +27,7 @@ namespace {
 
 // Releases a library string by its text pointer: the header is 0xC below, the use count 4 below; the shared empty one stays.
 static void release_string_013(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = 0x08D74FD0u;
+    constexpr u32 empty_header = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -36,7 +38,7 @@ static void release_string_013(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 // Asks an object through its virtual +0x3C, after the release build's null check.
 static u32 ask_object_013(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9BD48u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08C9BD48});
     return call_virtual(rt, ctx, object, 0x3Cu, {object});
 }
 

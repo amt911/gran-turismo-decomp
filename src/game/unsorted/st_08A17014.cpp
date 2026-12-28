@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A17014 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -72,18 +75,18 @@ GT_FUNCTION(0x08A17428u, func_08A17428, Void, (Game &game, u32, Ptr<Object_08A17
     if (request == 0u) return;
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF6250u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF6250);
         const bool busy = request->fE9 != 0u;
         const u32 buffer = request->fC8;
         if (!busy && request->fA8 == 0u) {
-            const u32 listener = word(game, 0x08CF6248u);
+            const u32 listener = g_08CF6248;
             const u32 size = request->fB8;
             call_virtual(game, listener, 0x1Cu, {listener, buffer, size, 1u, listener});
         } else if (buffer != 0u) {
             gt_libc_free(game, buffer);
         }
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF6250u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF6250);
 }
 
 // Constructs the base of the object (a0), then clears its five words at +4..+0x14; returns what the base call returned.
@@ -157,7 +160,7 @@ GT_FUNCTION(0x08A1845Cu, func_08A1845C, Void, (Game &game, Ptr<Object_08A17B38> 
 // Joins the string from 0x08A19698(a0), a3 and t0 (a default when null) into the buffer a1 if their lengths sum to
 // less than a2. Returns 1 when it did, else 0.
 GT_FUNCTION(0x08A19728u, func_08A19728, Word, (Game &game, Ptr<Object_08A19728> source, Ptr<u8> out, u32 limit, u32 middle, u32 suffix)) {
-    if (suffix == 0u) suffix = 0x08CA9D14u;
+    if (suffix == 0u) suffix = text_08CA9D14;
     GT_FRAME(0x20u);
     const u32 prefix = func_08A19698(game);
     u32 length = gt_libc_strlen(game, prefix);
@@ -176,7 +179,7 @@ GT_FUNCTION(0x08A1A8C0u, func_08A1A8C0, Word, (Game &game, Ptr<Object_08A1A8C0> 
     {
         GT_FRAME(0x10u);
         func_08AD023C(game, pointer_cast<Object_08ACFF80>(object));
-        object->f0 = 0x08CD0698u;
+        object->f0 = methods_08CD0698;
         object->f64 = 0u;
         func_08B28DCC(game, address_of(object->f68));
         object->f68.f28.f0 = 0u;

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AA0528 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
@@ -40,7 +42,7 @@ GT_FUNCTION(0x08AA0528u, func_08AA0528, Void, (Game &game, Ptr<Object_08AA0528> 
     const u32 handle = func_08A69530(game, &local_8);
     const u32 text = local_8;
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 remaining = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, header);
     }
@@ -142,7 +144,7 @@ GT_FUNCTION(0x08AA29A8u, func_08AA29A8, Word, (Game &game, Ptr<Object_08AA29A8> 
 GT_FUNCTION(0x08AA4330u, func_08AA4330, Void, (Game &game, Ptr<Object_08AA4330> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 empty_rep = 0x08D74FD0u;
+    const u32 empty_rep = &g_08D74FD0;
     self->f4 = empty_rep + 0xCu;
     self->f0 = 0u;
     func_08B864EC(game, address_of(self->f4), 0x80u);
@@ -161,7 +163,7 @@ GT_FUNCTION(0x08AA4330u, func_08AA4330, Void, (Game &game, Ptr<Object_08AA4330> 
 GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    func_08A69B3C(game, &local_0, 0x08CB2CDCu);
+    func_08A69B3C(game, &local_0, text_08CB2CDC);
     const Ptr<Object_08A7D4E4> record = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, record, &local_0.f0);
     put(game, frame.at(4u), record);
@@ -172,12 +174,12 @@ GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<u32> out)) {
         if (object == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, pointer_cast<Object_08808D54>(object), name, function);
     };
-    register_callback(0x08CB2CECu, 0x08AA575Cu);
-    register_callback(0x08CB2CF8u, 0x08AA53C4u);
-    register_callback(0x08CB2D04u, 0x08AA4B5Cu);
-    register_callback(0x08CB2D10u, 0x08AA4A54u);
-    register_callback(0x08CB2D1Cu, 0x08AA49B8u);
-    register_callback(0x08CB2D2Cu, 0x08AA48E0u);
+    register_callback(text_08CB2CEC, 0x08AA575Cu);
+    register_callback(text_08CB2CF8, 0x08AA53C4u);
+    register_callback(text_08CB2D04, 0x08AA4B5Cu);
+    register_callback(text_08CB2D10, 0x08AA4A54u);
+    register_callback(text_08CB2D1C, 0x08AA49B8u);
+    register_callback(text_08CB2D2C, 0x08AA48E0u);
 }
 
 } // namespace gt::game

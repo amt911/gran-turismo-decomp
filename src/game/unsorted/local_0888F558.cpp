@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/functions/0888.hpp"
@@ -169,7 +170,7 @@ GT_FUNCTION(0x0888F558u, func_0888F558, Void, (Game &game, u32 stream_in, Ptr<Ob
         out->fE8 = big_endian(again_5c);
         out->fD8 = big_endian(again_0);
     }
-    const u64 stamp = func_08B0E9B0(game, 0x08CA0790u);
+    const u64 stamp = func_08B0E9B0(game, data_08CA0790);
     out->fF8 = big_endian(static_cast<u32>(stamp >> 32u));
     out->fFC = big_endian(static_cast<u32>(stamp));
     gt_libc_memset(game, address_of(out->f100), 0u, 0x78u);

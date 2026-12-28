@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
@@ -34,7 +35,7 @@ GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source))
     gt_core_holder_destroy(game, &text);
     const u32 characters = record;
     const u32 block = characters - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, block);
 }

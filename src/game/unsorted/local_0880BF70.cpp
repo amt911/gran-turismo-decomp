@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08BC.hpp"
@@ -96,7 +97,7 @@ GT_FUNCTION(0x08AD8464u, func_08AD8464, Word, (Game &game, u32 format)) {
     const u32 values = frame.at(0x414u);
     for (u32 n = 1u; n < 8u; ++n) put(game, values + 4u * (n - 1u), later_argument(game, n));
     gt_libc_vsprintf(game, frame.at(0u), format, values);
-    const u32 sink = word(game, 0x08CDFB30u);
+    const u32 sink = methods_08CDFB30[0u];
     return call_pointer(game, sink, {frame.at(0u)}).v0;
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B2F1B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
@@ -37,7 +39,7 @@ GT_FUNCTION(0x08B2F1B4u, func_08B2F1B4, Void, (Game &game, Ptr<Object_08B2F1B4> 
 GT_FUNCTION(0x08B2F31Cu, func_08B2F31C, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     GT_FRAME(0x10u);
     const u32 high_fields = self + 0x10000u;
-    self->f0 = 0x08CDA720u;
+    self->f0 = methods_08CDA720;
     self->fA0 = 0u;
     self->fA8 = 0u;
     self->fA4 = 0u;
@@ -68,7 +70,7 @@ GT_FUNCTION(0x08B2F31Cu, func_08B2F31C, Void, (Game &game, Ptr<Object_08B2F1EC> 
     gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
     gt_libc_memset(game, address_of(self->f12B8), 0u, 0x8300u);
     gt_libc_memset(game, address_of(self->f95B8), 0u, 0x80u);
-    put(game, 0x08D69160u, self);
+    g_08D69160 = self;
 }
 
 // Resets the fields and tables of the object in a0, then calls 0x08B2F44C on it. Returns 0.
@@ -172,8 +174,8 @@ GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> 
 GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CDA720u;
-        put(game, 0x08D69160u, 0u);
+        self->f0 = methods_08CDA720;
+        g_08D69160 = 0u;
         const u32 heap = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, heap);
         func_08B2F1B4(game, address_of(self->f964C));
@@ -230,11 +232,11 @@ GT_FUNCTION(0x08B31E80u, func_08B31E80, Word, (Game &game, Ptr<Object_08B31950> 
 // Runs 0x08C7ADF8 once, remembered in the byte at 0x08D6916C. Returns 1 when done (now or before), 0 when the call failed.
 GT_FUNCTION(0x08B321C8u, func_08B321C8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (u8_at(game, 0x08D6916Cu) == 0u) {
+    if (g_08D6916C == 0u) {
         if (signed_of(call_address(game, 0x08C7ADF8u, {0x40000u, 0x11u, 0u, 0x11u, 0u}).v0) < 0) {
             return 0u;
         }
-        put8(game, 0x08D6916Cu, 1u);
+        g_08D6916C = 1u;
     }
     return 1u;
 }
@@ -243,13 +245,13 @@ GT_FUNCTION(0x08B321C8u, func_08B321C8, Word, (Game &game)) {
 // 0x08D69110. Returns 1 when set or successful, else 0.
 GT_FUNCTION(0x08B32228u, func_08B32228, Word, (Game &game, Ptr<Object_08B31950> value)) {
     GT_FRAME(0x10u);
-    if (u8_at(game, 0x08D6916Cu) != 0u) return 1u;
-    func_08B2EEB8(game, 0x08D69124u);
+    if (g_08D6916C != 0u) return 1u;
+    func_08B2EEB8(game, &g_08D69124);
     if (func_08B321C8(game) != 0u) {
-        func_08B2EEB8(game, 0x08D69110u);
+        func_08B2EEB8(game, &g_08D69110);
         return 1u;
     }
-    func_08B2EE2C(game, 0x08D69124u);
+    func_08B2EE2C(game, &g_08D69124);
     return 0u;
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BA.hpp"
@@ -44,12 +45,12 @@ u32 destroy_reference_members(Game &game, u32 object, u32 vtable) {
 
 // Destructor of the reference members of `object`, with table 0x08CC2F78.
 GT_FUNCTION(0x08B987B8u, func_08B987B8, Word, (Game &game, Ptr<Object_08B97610> object)) {
-    return destroy_reference_members(game, object, 0x08CC2F78u);
+    return destroy_reference_members(game, object, methods_08CC2F78);
 }
 
 // Destructor of the reference members of `object`, with table 0x08CC2F78.
 GT_FUNCTION(0x08BAFF8Cu, func_08BAFF8C, Word, (Game &game, Ptr<Object_088AFB34> object)) {
-    return destroy_reference_members(game, object, 0x08CC2F78u);
+    return destroy_reference_members(game, object, methods_08CC2F78);
 }
 
 } // namespace gt::game

@@ -1,6 +1,9 @@
 // The helpers of the C library's page heap (layout: src/libc/page_heap.hpp), called by memalign and
 // free (src/libc/memalign.cpp, src/libc/free.cpp). Their names describe what those decompiled
 // callers use them for; the originals' names are unknown.
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -18,10 +21,10 @@ constexpr u32 kFreeBlock = 0x08C7A938u;     // frees a kernel block by id (impor
 constexpr u32 kBlockHeadAddr = 0x08C7A950u; // (id, void **out) (import stub)
 constexpr u32 kSuspendIntr = 0x08C7A888u;   // () -> state (import stub)
 constexpr u32 kResumeIntr = 0x08C7A8A8u;    // (state) (import stub)
-constexpr u32 kTableBlockName = 0x08CB550Cu; // "PDI:UBLOCK"
+constexpr u32 kTableBlockName = text_08CB550C; // "PDI:UBLOCK"
 
-constexpr u32 kHeap = 0x08D692A0u;        // the heap state
-constexpr u32 kSlotSizes = 0x08C93B4Cu;   // u16[43]: slot size of each small size class
+constexpr u32 kHeap = data_08D692A0;        // the heap state
+constexpr u32 kSlotSizes = data_08C93B4C;   // u16[43]: slot size of each small size class
 constexpr u32 kSmallClasses = 43u;
 
 // Heap state.

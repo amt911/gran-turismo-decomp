@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089C1EAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/089D.hpp"
@@ -75,7 +79,7 @@ GT_FUNCTION(0x089C3D4Cu, func_089C3D4C, Void, (Game &game, Ptr<Object_089C3CF0> 
 GT_FUNCTION(0x089C69FCu, func_089C69FC, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CCD338u;
+        self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != self + 0x4D0u) {
             const Ptr<Object_089C69FC_table> table = member->f0;
@@ -94,7 +98,7 @@ GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> 
     GT_FRAME(0x210u);
     u32 from = frame.at(0x110u);
     const u32 source_end = frame.at(0x1F8u);
-    func_08B32FDC(game, from, 0x08D691B4u);
+    func_08B32FDC(game, from, &g_08D691B4);
     u32 to = frame.at(0x22u);
     u32 last = 0u;
     do {
@@ -115,9 +119,9 @@ GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> 
     put16(game, to + 0x2u, tail_second);
     put8(game, to + 0x4u, u8_at(game, from + 0x4u));
     const u32 half = u16_at(game, frame.at(0x24u));
-    const u32 answer = call_virtual(game, 0x08D691B4u, 0x10u, {0x08D691B4u, last, to, source_end}).v0;
+    const u32 answer = call_virtual(game, &g_08D691B4, 0x10u, {&g_08D691B4, last, to, source_end}).v0;
     const u32 text = call_pointer(game, answer, {half, frame.at(0x1u), 0x20u}).v0;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), text != 0u ? text : 0x08C8CC2Cu, frame.at(0u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), text != 0u ? text : table_08C8CC2C.address, frame.at(0u));
     return object;
 }
 
@@ -163,7 +167,7 @@ GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> na
     local_4 = node;
     put(game, frame.at(0x60u), node);
     local_8 = flag;
-    if (text - 0xCu != 0x08D74FD0u) {
+    if (text - 0xCu != &g_08D74FD0) {
         const s32 references = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (references <= 0) func_08B8542C(game, text - 0xCu);
     }

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/08C6.hpp"
@@ -82,7 +84,7 @@ GT_FUNCTION(0x08AAB9D8u, func_08AAB9D8, Word, (Game &game, u32 self, float scale
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     const u64 value = func_08B70F28(game, scale);
-    gt_libc_snprintf(game, address_of(local_0), 0x20u, 0x08CB31A8u, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    gt_libc_snprintf(game, address_of(local_0), 0x20u, text_08CB31A8, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
     const u32 length = gt_libc_strlen(game, address_of(local_0));
     func_08BEED1C(game, self, &local_0, length);
     return self;
@@ -92,8 +94,8 @@ GT_FUNCTION(0x08AAB9D8u, func_08AAB9D8, Word, (Game &game, u32 self, float scale
 GT_FUNCTION(0x08AC4658u, func_08AC4658, Void, (Game &game)) {
     GT_FRAME(0x10u);
     call_address(game, 0x08C7ACD8u, {});
-    func_08B2EE2C(game, 0x08CFFCB8u);
-    const u32 found = func_08B2B6F4(game, 0x08CFFCF4u);
+    func_08B2EE2C(game, &g_08CFFCB8);
+    const u32 found = func_08B2B6F4(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4));
     frame.close();
     gt_libc_free(game, found);
 }

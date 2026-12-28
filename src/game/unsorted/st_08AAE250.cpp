@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08AAE250 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08AB.hpp"
@@ -28,8 +35,8 @@ namespace {
 // string 0x08D74FD0 is left alone.
 static void release_string_r23(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -61,7 +68,7 @@ GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 method = table->f108;  // read before the formatting call
-    func_08B85EB8(game, text, 0x08CB3BD8u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB3BD8, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_r23(game.rt, game.ctx, word(game, text), frame.at(0u));
     const Ptr<Object_08808D54> handle = func_08A70C44(game);
@@ -69,10 +76,10 @@ GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08AB2F70u);
-    func_08B8A004(game, self, 0x08CF6F24u, 0x08AB2E20u);
-    func_08B87108(game, self, 0x08CB3BE4u, 0x08AB3168u);
-    return func_08B87108(game, self, 0x08CB3BF0u, 0x08AB3420u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08AB2F70u);
+    func_08B8A004(game, self, table_08CF6F24, 0x08AB2E20u);
+    func_08B87108(game, self, text_08CB3BE4, 0x08AB3168u);
+    return func_08B87108(game, self, text_08CB3BF0, 0x08AB3420u);
 }
 
 // (array of row pointers, rows, columns, stride in words, float outputs at t0/t1/t2): folds the min, max and squared sums of
@@ -113,9 +120,9 @@ GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
 // (object, value): links `object` at the head of the list at 0x08D77180 (vtable 0x08CD5FB8, next, self), then
 // 0x08C3C138(object+0xC, object) runs and value goes to object+0x18.
 GT_FUNCTION(0x08ABA0BCu, func_08ABA0BC, Void, (Game &game, Ptr<Object_08AB9E30> object, u32 value)) {
-    constexpr u32 kHead = 0x08D77180u;
+    constexpr u32 kHead = &g_08D77180;
     GT_FRAME(0x10u);
-    object->f0 = 0x08CD5FB8u;
+    object->f0 = methods_08CD5FB8;
     const Ptr<Object_08AB9F60_node> node = address_of(object->f4);
     const u32 old_head = word(game, kHead);
     object->f4.f4 = object;
@@ -135,25 +142,25 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
     if (selector == 1u) {
         {
             GT_FRAME(0x10u);
-            func_08C3C230(game, 0x08CFFA70u, 0x08CB432Cu, 4u);
-            func_08C3C1B4(game, 0x08CFFA54u);
+            func_08C3C230(game, &g_08CFFA70, text_08CB432C, 4u);
+            func_08C3C1B4(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
         }
-        return func_08B28DCC(game, 0x08CFFA2Cu);
+        return func_08B28DCC(game, &g_08CFFA2C);
     }
     {
         GT_FRAME(0x10u);
-        func_08B28DC4(game, 0x08CFFA2Cu);
-        func_08C3C274(game, 0x08CFFA54u);
+        func_08B28DC4(game, &g_08CFFA2C);
+        func_08C3C274(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
     }
-    return func_08C3C284(game, 0x08CFFA70u);
+    return func_08C3C284(game, &g_08CFFA70);
 }
 
 // Initialises the global command buffer at 0x08CFFB2C with 0x08B7C830(0x08CFFB2C, self = a0, 0x10) and records its
 // address at 0x08CFFB24.
 GT_FUNCTION(0x08ABDCBCu, func_08ABDCBC, Void, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x10u);
-    func_08B7C830(game, 0x08CFFB2Cu, self, 0x10u);
-    put(game, 0x08CFFB24u, 0x08CFFB2Cu);
+    func_08B7C830(game, table_08CFFB2C, self, 0x10u);
+    g_08CFFB24 = table_08CFFB2C;
 }
 
 } // namespace gt::game

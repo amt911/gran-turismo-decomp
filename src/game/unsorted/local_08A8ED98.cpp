@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -23,20 +26,20 @@ void teardown_chain(Game &game, u32 self) {
     GT_LOCAL(u32, rec_a, 8u);
     GT_LOCAL(u32, rec_b, 4u);
 
-    put(game, self, 0x08CCD480u);
-    func_08AAE204(game, &rec_a, 0x08CF6ED8u);
+    put(game, self, methods_08CCD480);
+    func_08AAE204(game, &rec_a, &g_08CF6ED8);
     const u32 left_rec_a = rec_a;  // a1, loaded in the beq delay slot
     if (self + 0x20u != address_of(rec_a)) gt_core_holder_reset(game, self + 0x20u, left_rec_a);
     gt_core_holder_destroy(game, &rec_a);  // a1 still holds it when the call above was skipped
 
-    func_08AAE204(game, &rec_b, 0x08CF6ED8u);
+    func_08AAE204(game, &rec_b, &g_08CF6ED8);
     const u32 left_rec_b = rec_b;  // a1, loaded in the beq delay slot
     if (self + 0x24u != address_of(rec_b)) gt_core_holder_reset(game, self + 0x24u, left_rec_b);
     gt_core_holder_destroy(game, &rec_b);  // a1 still holds it when the call above was skipped
 
     const u32 list = word(game, self + 0x74u);
     const u32 node = list - 0xCu;
-    if (node != 0x08D74FD0u) {
+    if (node != &g_08D74FD0) {
         const u32 r = func_08B60804(game, list - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(r) <= 0) func_08B8542C(game, node);
     }

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -11,48 +15,48 @@ using namespace structured;
 namespace {
 
 bool start_objects(Game &game) {
-    constexpr u32 kLogFlag = 0x08CDFB3Cu;
-    constexpr u32 kLogger = 0x08CDFB40u;
-    constexpr u32 kSourceFile = 0x08C91F50u;
-    constexpr u32 kState = 0x08D41AD0u;
+    constexpr u32 kLogFlag = &g_08CDFB3C;
+    constexpr u32 kLogger = &g_08CDFB40;
+    constexpr u32 kSourceFile = text_08C91F50;
+    constexpr u32 kState = &g_08D41AD0;
     const auto log = [&](u32 line, u32 message) {
         if ((word(game, kLogFlag) & 1u) != 0u) (void)func_08AD83B8(game, word(game, kLogger), kSourceFile, line, message);
     };
     const auto failed = [](u32 handle) { return static_cast<s32>(handle) < 0; };
 
-    u32 handle = call_address(game, 0x08C7A998u, {0x08C923CCu, 0u, 0u, word(game, kState + 0x504u) + 1u, 0u}).v0;
+    u32 handle = call_address(game, 0x08C7A998u, {text_08C923CC, 0u, 0u, word(game, kState + 0x504u) + 1u, 0u}).v0;
     put(game, kState + 0x4F0u, handle);
     if (failed(handle)) {
-        log(0xB37u, 0x08C92490u);
+        log(0xB37u, text_08C92490);
         return false;
     }
     const u32 slots = word(game, kState + 0x504u);
-    handle = call_address(game, 0x08C7A998u, {0x08C923E4u, 0u, slots, slots, 0u}).v0;
+    handle = call_address(game, 0x08C7A998u, {text_08C923E4, 0u, slots, slots, 0u}).v0;
     put(game, kState + 0x4F4u, handle);
     if (failed(handle)) {
-        log(0xB37u, 0x08C92490u);
+        log(0xB37u, text_08C92490);
         return false;
     }
-    handle = call_address(game, 0x08C7A998u, {0x08C923FCu, 0u, 1u, 1u, 0u}).v0;
+    handle = call_address(game, 0x08C7A998u, {text_08C923FC, 0u, 1u, 1u, 0u}).v0;
     put(game, kState + 0x4F8u, handle);
     if (failed(handle)) {
-        log(0xB37u, 0x08C92490u);
+        log(0xB37u, text_08C92490);
         return false;
     }
-    handle = call_address(game, 0x08C7AA30u, {0x08C92414u, 0x200u, 0u, 0u}).v0;
+    handle = call_address(game, 0x08C7AA30u, {text_08C92414, 0x200u, 0u, 0u}).v0;
     put(game, kState + 0x4FCu, handle);
     if (failed(handle)) {
-        log(0xB37u, 0x08C92490u);
+        log(0xB37u, text_08C92490);
         return false;
     }
-    handle = call_address(game, 0x08C7AA18u, {0x08C9242Cu, 0x08AEEB08u, word(game, kState + 0x4E0u), word(game, kState + 0x4E4u), 0u, 0u}).v0;
+    handle = call_address(game, 0x08C7AA18u, {text_08C9242C, 0x08AEEB08u, word(game, kState + 0x4E0u), word(game, kState + 0x4E4u), 0u, 0u}).v0;
     put(game, kState + 0x4ECu, handle);
     if (failed(handle)) {
-        log(0xB3Fu, 0x08C92468u);
+        log(0xB3Fu, text_08C92468);
         return false;
     }
     if (failed(call_address(game, 0x08C7A9D0u, {handle, 0u, 0u}).v0)) {
-        log(0xB45u, 0x08C92440u);
+        log(0xB45u, text_08C92440);
         return false;
     }
     return true;
@@ -61,17 +65,17 @@ bool start_objects(Game &game) {
 } // namespace
 
 GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 count)) {
-    constexpr u32 kTables = 0x08D41FB0u;
-    constexpr u32 kState = 0x08D41AD0u;
-    constexpr u32 kLogFlag = 0x08CDFB3Cu;
-    constexpr u32 kLogger = 0x08CDFB40u;
-    constexpr u32 kSourceFile = 0x08C91F50u;
+    constexpr u32 kTables = &g_08D41FB0;
+    constexpr u32 kState = &g_08D41AD0;
+    constexpr u32 kLogFlag = &g_08CDFB3C;
+    constexpr u32 kLogger = &g_08CDFB40;
+    constexpr u32 kSourceFile = text_08C91F50;
     constexpr u32 kDeleteThread = 0x08C7AAA0u;
     constexpr u32 kDeleteFlag = 0x08C7A9C8u;
     constexpr u32 kDeleteSema = 0x08C7A9E0u;
     GT_FRAME(0x10u);
-    func_08AD8960(game, owner, 0x08C92378u, kTables, 0x10u);
-    func_08AD8960(game, owner, 0x08C9238Cu, kTables + 4u, 0x4000u);
+    func_08AD8960(game, owner, text_08C92378, kTables, 0x10u);
+    func_08AD8960(game, owner, text_08C9238C, kTables + 4u, 0x4000u);
 
     const Ptr<Object_08AEE144_record> record = kState + 0x514u;  // the last-event record, addressed from its own base
     record->f1C = 0u;
@@ -95,7 +99,7 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
         }
     } else {
         if ((word(game, kLogFlag) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, kLogger), kSourceFile, 0xB2Cu, 0x08C923A0u, word(game, kState + 0x504u));
+            func_08AD83B8(game, word(game, kLogger), kSourceFile, 0xB2Cu, text_08C923A0, word(game, kState + 0x504u));
         }
     }
 

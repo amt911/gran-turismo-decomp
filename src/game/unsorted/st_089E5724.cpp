@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089E5724 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0899.hpp"
@@ -27,7 +30,7 @@ namespace {
 // The object inside the holder at `holder`; an empty holder is reported (with a class name) before the null is used.
 static u32 held_object_076(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA7A08u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA7A08});
     return object;
 }
 
@@ -73,7 +76,7 @@ GT_FUNCTION(0x089E5724u, func_089E5724, Float, (Game &game, Ptr<Object_089699D8>
 // 08A01B7C) and hands on the object of every cell but the one in +0x19C, which is done last unless it is that of +0x190.
 GT_FUNCTION(0x089E5BF4u, func_089E5BF4, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
-    constexpr u32 lock = 0x08CF575Cu;
+    constexpr u32 lock = &g_08CF575C;
     {
         GT_FRAME(0x20u);
         func_08A01C30(game, pointer_cast<Object_08A01C30>(self), target);
@@ -125,8 +128,8 @@ GT_FUNCTION(0x089E5BF4u, func_089E5BF4, Word, (Game &game, Ptr<Object_0899AFCC> 
 // Under the lock, hands the global holder's object over to `self` (a1 = a value bound to it, a2 = the holder of the new
 // object): the old one is detached, the new one set up, and +0x15C takes it. +0x19C is -1 meanwhile.
 GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
-    constexpr u32 lock = 0x08CF575Cu;
-    constexpr u32 global_holder = 0x08CF6ED8u;
+    constexpr u32 lock = &g_08CF575C;
+    constexpr u32 global_holder = &g_08CF6ED8;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, scratch, 0u);
     GT_LOCAL(Object_08A5BAD8, previous, 4u);
@@ -190,7 +193,7 @@ GT_FUNCTION(0x089E6050u, func_089E6050, Void, (Game &game, Ptr<Object_0899AFCC> 
         gt_core_holder_destroy(game, &holder);
     } else {
         GT_LOCAL(u32, holder, 0u);
-        func_08969188(game, &holder, 0x08CF6ED8u);
+        func_08969188(game, &holder, &g_08CF6ED8);
         func_089E5E90(game, self, value, &holder);
         gt_core_holder_destroy(game, &holder);
     }
@@ -199,8 +202,8 @@ GT_FUNCTION(0x089E6050u, func_089E6050, Void, (Game &game, Ptr<Object_0899AFCC> 
 // Like 089E5E90 for the holder at +0x190 of `owner` (a1 = a value bound to the object, a2 = the holder of the new one):
 // it also clears bit 14 of the new object's +0xE0 and gives the value the owner's holder (089AB114).
 GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<Object_0899AFCC> owner, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
-    constexpr u32 lock = 0x08CF575Cu;
-    constexpr u32 global_holder = 0x08CF6ED8u;
+    constexpr u32 lock = &g_08CF575C;
+    constexpr u32 global_holder = &g_08CF6ED8;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, scratch, 0u);
     GT_LOCAL(Object_08A5BAD8, previous, 4u);
@@ -246,7 +249,7 @@ GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 // Under the lock, stores the halfword a2 at +0x20 of entry a1 of `self`, when a1 is inside the count of 089E6B00.
 GT_FUNCTION(0x089E7020u, func_089E7020, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 value)) {
-    constexpr u32 lock = 0x08CF575Cu;
+    constexpr u32 lock = &g_08CF575C;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
@@ -261,9 +264,9 @@ GT_FUNCTION(0x089E7020u, func_089E7020, Void, (Game &game, Ptr<Object_089699D8> 
 // Builds in `self` (returned) the holder of entry a2 of the object a1. When the entry has none and a3 is not 0, one is
 // made from 089E5D98(a1) and given to the entry with 089E778C(a1, a2, a3, self).
 GT_FUNCTION(0x089E7AF4u, func_089E7AF4, Word, (Game &game, Ptr<u32> self, Ptr<Object_089699D8> owner, u32 index, Ptr<Object_08809BB0_1> maker)) {
-    constexpr u32 lock = 0x08CF575Cu;
+    constexpr u32 lock = &g_08CF575C;
     GT_FRAME(0x30u);
-    func_08969188(game, self, 0x08CF6ED8u);
+    func_08969188(game, self, &g_08CF6ED8);
     gt_libc_page_heap_heap_lock(game, lock);
     const s32 count = signed_of(func_089E6B00(game, owner));
     const bool inside = signed_of(index) >= 0 && signed_of(index) < count;

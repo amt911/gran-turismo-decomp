@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CE1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -51,10 +54,10 @@ bool copy_short_name_checked(Game &game, u32 buffer, u32 size, u32 time, u32 fie
 
 // "Www Mmm " without the last space: weekday, space, month. Returns the index after the month.
 u32 write_date_prefix(Game &game, u32 buffer, u32 time, u32 length) {
-    copy_short_name(game, buffer, time, 0x18u, 0x08C96F1Cu, length);
+    copy_short_name(game, buffer, time, 0x18u, data_08C96F1C, length);
     u32 index = length + 1u;
     put8(game, buffer + length, 0x20u);
-    copy_short_name(game, buffer, time, 0x10u, 0x08C96ED0u, index);
+    copy_short_name(game, buffer, time, 0x10u, data_08C96ED0, index);
     return index;
 }
 
@@ -62,7 +65,7 @@ u32 write_date_prefix(Game &game, u32 buffer, u32 time, u32 length) {
 bool copy_zone_name(Game &game, u32 buffer, u32 size, u32 time, u32 &length) {
     if (signed_of(word(game, time + 0x20u)) < 0) return true;
     func_08B7E8C8(game);
-    const u32 zone_names = 0x08CE1238u;
+    const u32 zone_names = &g_08CE1238;
     const u32 name_length = gt_libc_strlen(game, word(game, zone_names + (word(game, time + 0x20u) << 2)));
     if (signed_of(name_length) <= 0) {
         func_08B7E8D0(game);
@@ -91,7 +94,7 @@ bool copy_zone_name(Game &game, u32 buffer, u32 size, u32 time, u32 &length) {
 
 // One conversion of the format, chosen by the jump table's target; `length` moves on. False when the buffer fills.
 bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier, u32 handler, u32 &length) {
-    const u32 two_digits = 0x08CB5FC0u;
+    const u32 two_digits = text_08CB5FC0;
     switch (handler) {
     case 0x08B7BD74u:  // %%
         if (!(length < size - 1u)) return false;
@@ -99,9 +102,9 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
         ++length;
         return true;
     case 0x08B7BD94u:  // %A
-        return copy_name(game, buffer, size, time, 0x18u, 0x08C96F00u, 0x08C96F1Cu, length);
+        return copy_name(game, buffer, size, time, 0x18u, data_08C96F00, data_08C96F1C, length);
     case 0x08B7BE24u:  // %B
-        return copy_name(game, buffer, size, time, 0x10u, 0x08C96EA0u, 0x08C96ED0u, length);
+        return copy_name(game, buffer, size, time, 0x10u, data_08C96EA0, data_08C96ED0, length);
     case 0x08B7BEB4u:  // %M
         if (!(length < size - 2u)) return false;
         gt_libc_sprintf(game, buffer + length, two_digits, word(game, time + 4u));
@@ -134,19 +137,19 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
         const u32 hour = word(game, time + 8u);
         const u32 minute = word(game, time + 4u);
         const u32 second = word(game, time);
-        call_address(game, 0x08B37640u, {buffer + length, 0x08CB5FE4u, hour, minute, second});
+        call_address(game, 0x08B37640u, {buffer + length, text_08CB5FE4, hour, minute, second});
         length += 8u;
         return true;
     }
     case 0x08B7BFDCu:  // %Y
         if (!(length < size - 4u)) return false;
-        gt_libc_sprintf(game, buffer + length, 0x08CB5FF8u, word(game, time + 0x14u) + 0x76Cu);
+        gt_libc_sprintf(game, buffer + length, text_08CB5FF8, word(game, time + 0x14u) + 0x76Cu);
         length += 4u;
         return true;
     case 0x08B7C008u:  // %Z
         return copy_zone_name(game, buffer, size, time, length);
     case 0x08B7C09Cu:  // %a
-        return copy_short_name_checked(game, buffer, size, time, 0x18u, 0x08C96F1Cu, length);
+        return copy_short_name_checked(game, buffer, size, time, 0x18u, data_08C96F1C, length);
     case 0x08B7C0F4u: {  // %c
         if (!(length < size - 0x18u)) return false;
         const u32 end = write_date_prefix(game, buffer, time, length);
@@ -155,30 +158,30 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
         const u32 hour = word(game, time + 8u);
         const u32 minute = word(game, time + 4u);
         const u32 second = word(game, time);
-        call_address(game, 0x08B37640u, {buffer + end, 0x08CB5F94u, day, hour, minute, second, year + 0x76Cu});
+        call_address(game, 0x08B37640u, {buffer + end, text_08CB5F94, day, hour, minute, second, year + 0x76Cu});
         length = end + 0x11u;
         return true;
     }
     case 0x08B7C1C0u:  // %d
         if (!(length < size - 2u)) return false;
-        gt_libc_sprintf(game, buffer + length, 0x08CB5FB4u, word(game, time + 0xCu));
+        gt_libc_sprintf(game, buffer + length, text_08CB5FB4, word(game, time + 0xCu));
         length += 2u;
         return true;
     case 0x08B7C1E8u:  // %e
         if (!(length < size - 2u)) return false;
-        gt_libc_sprintf(game, buffer + length, 0x08CB5FBCu, word(game, time + 0xCu));
+        gt_libc_sprintf(game, buffer + length, text_08CB5FBC, word(game, time + 0xCu));
         length += 2u;
         return true;
     case 0x08B7C210u:  // %b, %h
-        return copy_short_name_checked(game, buffer, size, time, 0x10u, 0x08C96ED0u, length);
+        return copy_short_name_checked(game, buffer, size, time, 0x10u, data_08C96ED0, length);
     case 0x08B7C268u:  // %j
         if (!(length < size - 3u)) return false;
-        gt_libc_sprintf(game, buffer + length, 0x08CB5FC8u, word(game, time + 0x1Cu) + 1u);
+        gt_libc_sprintf(game, buffer + length, text_08CB5FC8, word(game, time + 0x1Cu) + 1u);
         length += 3u;
         return true;
     case 0x08B7C294u:  // %H, %k
         if (!(length < size - 2u)) return false;
-        gt_libc_sprintf(game, buffer + length, specifier == 0x6Bu ? 0x08CB5FBCu : two_digits, word(game, time + 8u));
+        gt_libc_sprintf(game, buffer + length, specifier == 0x6Bu ? text_08CB5FBC.address : two_digits, word(game, time + 8u));
         length += 2u;
         return true;
     case 0x08B7C2C4u: {  // %I, %l
@@ -188,7 +191,7 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
             put8(game, buffer + length + 1u, 0x32u);
             put8(game, buffer + length, 0x31u);
         } else {
-            const u32 format = specifier == 0x49u ? 0x08CB5FB4u : 0x08CB5FBCu;
+            const u32 format = specifier == 0x49u ? text_08CB5FB4.address : text_08CB5FBC.address;
             gt_libc_sprintf(game, buffer + length, format, static_cast<u32>(signed_of(hour) % 12));
         }
         length += 2u;
@@ -196,7 +199,7 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
     }
     case 0x08B7C338u:  // %m
         if (!(length < size - 2u)) return false;
-        gt_libc_sprintf(game, buffer + length, 0x08CB5FB4u, word(game, time + 0x10u) + 1u);
+        gt_libc_sprintf(game, buffer + length, text_08CB5FB4, word(game, time + 0x10u) + 1u);
         length += 2u;
         return true;
     case 0x08B7C364u: {  // %p
@@ -209,7 +212,7 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
     }
     case 0x08B7C3A4u:  // %w
         if (!(length < size - 1u)) return false;
-        gt_libc_sprintf(game, buffer + length, 0x08CB5FD0u, word(game, time + 0x18u));
+        gt_libc_sprintf(game, buffer + length, text_08CB5FD0, word(game, time + 0x18u));
         length += 1u;
         return true;
     case 0x08B7C3CCu: {  // %x
@@ -217,7 +220,7 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
         const u32 end = write_date_prefix(game, buffer, time, length);
         const u32 year = word(game, time + 0x14u);
         const u32 day = word(game, time + 0xCu);
-        call_address(game, 0x08B37640u, {buffer + end, 0x08CB5FD8u, day, year + 0x76Cu});
+        call_address(game, 0x08B37640u, {buffer + end, text_08CB5FD8, day, year + 0x76Cu});
         length = end + 8u;
         return true;
     }
@@ -253,7 +256,7 @@ GT_FUNCTION(0x08B7BC8Cu, func_08B7BC8C, Word, (Game &game, Ptr<u8> buffer, u32 s
         }
         const u32 specifier = static_cast<u32>(cursor[1u]);
         if (specifier - 0x25u < 0x55u) {
-            const u32 handler = word(game, 0x08C96F38u + ((specifier - 0x25u) << 2));
+            const u32 handler = word(game, methods_08C96F38 + ((specifier - 0x25u) << 2));
             if (!convert_specifier(game, buffer, size, time, specifier, handler, length)) return 0u;
         }
         if (cursor[1u] == 0) break;

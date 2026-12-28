@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08BE.hpp"
@@ -110,7 +112,7 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
     GT_LOCAL(Object_08ACB788_1, descriptor, 0xCu);
     const u32 held = func_08B31990(game);
     if (held == 0u) {
-        if (func_08B327AC(game, 0x08D69170u, 2u) == 0u) {
+        if (func_08B327AC(game, &g_08D69170, 2u) == 0u) {
             return 0u;
         }
     }
@@ -129,11 +131,11 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
 } // namespace
 
 GT_FUNCTION(0x08AB060Cu, func_08AB060C, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return divide_through(game, self, out, a3, 0x48u, 0x08CB3A78u, Field::UnsignedHalf, false, true, 0x08A85B1Cu);
+    return divide_through(game, self, out, a3, 0x48u, text_08CB3A78, Field::UnsignedHalf, false, true, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08AB1D90u, func_08AB1D90, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return divide_through(game, self, out, a3, 0x44u, 0x08CB3AF0u, Field::UnsignedByte, false, true, 0x08A85B1Cu);
+    return divide_through(game, self, out, a3, 0x44u, text_08CB3AF0, Field::UnsignedByte, false, true, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08ACBDF0u, func_08ACBDF0, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AE9F98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -24,8 +28,8 @@ using namespace st_08AE9F98;
 // No arguments. Builds a sorted copy of the (key, value) table at 0x08CE08AC (zero key ends it) into 0x08D41AC4:
 // {1, block, n}, allocated with 0x08AD84B4 and sorted by 0x08B7A3BC. Returns 1, or 0 if the allocation fails.
 GT_FUNCTION(0x08AE9F98u, func_08AE9F98, Word, (Game &game)) {
-    constexpr u32 kHead = 0x08D41AC4u;
-    constexpr u32 kTable = 0x08CE08ACu;
+    constexpr u32 kHead = &g_08D41AC4;
+    constexpr u32 kTable = &g_08CE08AC;
     GT_FRAME(0x10u);
     put(game, kHead, 1u);
     put(game, kHead + 4u, 0u);
@@ -66,7 +70,7 @@ GT_FUNCTION(0x08AE9F98u, func_08AE9F98, Word, (Game &game)) {
 // and its first byte is zero, calls 0x08AD89EC(a1, a3, a2) first. Returns the 0x08AEAB24 result.
 GT_FUNCTION(0x08AEA178u, func_08AEA178, Word, (Game &game, Ptr<s8> text, Ptr<s8> pointer, u32 size, Ptr<u8> test_a)) {
     GT_FRAME(0x20u);
-    const u32 result = func_08AEAB24(game, text, pointer, size, 0x08C91D18u, 0x08C91D10u, 0x08C91D14u);
+    const u32 result = func_08AEAB24(game, text, pointer, size, table_08C91D18, text_08C91D10, text_08C91D14);
     if (pointer != 0u) {
         const s32 first = *pointer;
         if (first == 0) func_08AD89EC(game, pointer_cast<u8>(pointer), test_a, size);
@@ -91,8 +95,8 @@ GT_FUNCTION(0x08AEAA00u, func_08AEAA00, Word, (Game &game, u32 id, Ptr<u8> name)
     if (found != 0u && local_4 == 0x12u) {
         return func_08AEA91C(game, local_0, local_8);
     }
-    if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91D20u, 0x2E6u, 0x08C91DCCu, name);
+    if ((g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C91D20, 0x2E6u, text_08C91DCC, name);
     }
     return 0u;
 }

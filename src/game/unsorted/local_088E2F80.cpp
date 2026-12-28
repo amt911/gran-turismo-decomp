@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/088D.hpp"
@@ -38,7 +42,7 @@ void release_shared(Game &game, u32 control) {
 
 void destroy_array(Game &game, u32 self) {
     constexpr u32 kElement = 0x2F8u;
-    constexpr u32 kElementVtable = 0x08CC1AA8u;
+    constexpr u32 kElementVtable = methods_08CC1AA8;
     u32 array = word(game, self + 0xC0u);
     if (array == 0u) return;
     for (u32 offset = 0u; offset != 0xBE0u; offset += kElement) {
@@ -256,8 +260,8 @@ void destroy_object(Game &game, u32 self) {
         put(game, self + 0x610u, 0u);
     }
     func_08B28DC4(game, self + 0x5E8u);
-    put(game, self + 0x5D8u, 0x08CC3728u);
-    put(game, self + 0x5E0u, 0x08CC3728u);
+    put(game, self + 0x5D8u, methods_08CC3728);
+    put(game, self + 0x5E0u, methods_08CC3728);
     func_08AD0574(game);
     func_08B28DC4(game, self + 0xF0u);
     func_08B28DC4(game, self + 0xC8u);
@@ -286,8 +290,8 @@ GT_FUNCTION(0x088E379Cu, func_088E379C, Void, (Game &game, Ptr<Object_08865F04_2
 }
 
 GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_08A76330_1> source)) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
-    constexpr u32 kEmptyText = 0x08CF6FDCu;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyText = &g_08CF6FDC;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69654, quoted, 4u);      // copy of a quoted token
     GT_LOCAL(Object_08A69654, identifier, 8u);  // copy of an identifier token

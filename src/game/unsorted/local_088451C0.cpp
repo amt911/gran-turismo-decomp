@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/08A1.hpp"
@@ -68,7 +72,7 @@ void forward_as_string(Game &game, u32 self, u32 a1, u32 value) {
     const u32 text = frame.at(4u);
     func_08BE9070(game, text, value);
     call_address(game, setter, {second, text});
-    release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
 // The shared body of a script property of the object func_08846E50(w) finds, w being the word of the value object
@@ -130,7 +134,7 @@ u32 record_string_property(Game &game, u32 target, u32 a1, u32 a2, u32 holder, u
     answer = word(game, kept_v1 + 0xCu);
     call_pointer(game, answer, {text, object});
     call_address(game, setter, {record, text});
-    release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
     return gt_core_holder_destroy(game, &source);
 }
 
@@ -164,7 +168,7 @@ GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &ga
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
-    release_string(game, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
 // func_08849D4C(target, a1, count, holder): script_property with func_088D4C78 / func_088D4C6C.
@@ -217,7 +221,7 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
         gt_core_holder_destroy(game, &temporary);
     }
       // lui/addiu before the empty-string test
-    release_string(game, address_of(text), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
 // func_08A28884(target): a name chosen by func_08ABD974() (asked again for each test, compared by func_08B35FD8):
@@ -232,8 +236,8 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
         return gt_libc_strcmp(game, current, name) == 0u;
     };
     u32 name;
-    if (is(0x08CAB898u) || is(0x08CAB89Cu)) name = 0x08CAB8BCu;
-    else if (is(0x08CAB8A0u)) name = 0x08CAB8C4u;
+    if (is(text_08CAB898) || is(text_08CAB89C)) name = text_08CAB8BC;
+    else if (is(text_08CAB8A0)) name = text_08CAB8C4;
     else name = func_08ABDE0C(game);
     func_08B85EB8(game, &text, name, frame.at(1u));
     func_08A6D2D4(game, &temporary, pointer_cast<u32>(&text));
@@ -242,7 +246,7 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
         gt_core_holder_destroy(game, &temporary);
     }
       // lui/addiu before the empty-string test
-    release_string(game, address_of(text), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
 // func_08A78490(result, object) -> result: a string built at frame +4 (func_08AAB5DC) from the text 0x08CB0EC8, the name
@@ -252,16 +256,16 @@ GT_FUNCTION(0x08A78490u, func_08A78490, Word, (Game &game, Ptr<Object_08A54104_1
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);
-    const u32 built = func_08AABA8C(game, address_of(text), 0x08CB0EC8u);
+    const u32 built = func_08AABA8C(game, address_of(text), table_08CB0EC8);
     const u32 kind = call_virtual(game, object, 0x24u, {object}).v0;
     const u32 name = func_08A7BDB0(game, kind);
     u32 chain = func_08AABA8C(game, built, name);
-    chain = func_08AABA8C(game, chain, 0x08CB0ECCu);
+    chain = func_08AABA8C(game, chain, text_08CB0ECC);
     chain = func_08AAB604(game, chain, object);
-    func_08AABA8C(game, chain, 0x08CB0ED0u);
+    func_08AABA8C(game, chain, table_08CB0ED0);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), characters);
-    release_string(game, address_of(text), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
     return result;
 }
 
@@ -277,11 +281,11 @@ GT_FUNCTION(0x08BA0D34u, func_08BA0D34, Word, (Game &game, Ptr<Object_08BA0D34> 
     if (object != 0u) {
         tag = call_virtual(game, object, 8u, {object}).v0;
     } else {
-        static_zero3(game, 0x08D75290u, 0x08D75878u);
-        tag = 0x08D75878u;
+        static_zero3(game, &g_08D75290, &g_08D75878);
+        tag = &g_08D75878;
     }
-    static_zero3(game, 0x08D757C0u, 0x08D7583Cu);
-    return tag == 0x08D7583Cu ? holder->f0 + 4u : 0u;
+    static_zero3(game, &g_08D757C0, &g_08D7583C);
+    return tag == &g_08D7583C ? holder->f0 + 4u : 0u;
 }
 
 // func_08BF2D6C(self, objects, value): forward_as_string.

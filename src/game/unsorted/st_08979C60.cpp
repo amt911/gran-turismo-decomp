@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08979C60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
@@ -30,8 +34,8 @@ namespace {
 
 static void release_key_text_r509(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, 0x08D74FD0u);  // the shared empty string
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);  // the shared empty string
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -55,7 +59,7 @@ GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> 
     GT_LOCAL(u32, converted, 4u);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(Object_08A5BAD8, value, 0xCu);
-    func_08A76AAC(game, address_of(name), 0x08CF6ED8u);
+    func_08A76AAC(game, address_of(name), &g_08CF6ED8);
     func_08A76AA0(game, address_of(value));
     view_slot = func_08977260(game, pointer_cast<Object_08977260>(self));
     func_089AB244(game, &converted, address_of(view_slot));
@@ -88,7 +92,7 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> 
     func_089D76A8(game, pointer_cast<Object_089D76A8>(&item[0]));
     const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(list->f4);
     const Ptr<Object_089A0774> capacity = pointer_cast<Object_089A0774>(list->f8);
-    item[0] = 0x08CCE6E0u;
+    item[0] = methods_08CCE6E0;
     item[8] = 0u;
     item[9] = 0u;
     if (end == capacity) {
@@ -112,14 +116,14 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> 
             bits(end->f1C) = field_1c;
             const u32 field_24 = item[9];
             const u32 field_20 = item[8];
-            end->f0 = 0x08CCE6E0u;
+            end->f0 = pointer_cast<Object_089A0774_0>(methods_08CCE6E0);
             bits(end->f24) = field_24;
             bits(end->f20) = field_20;
             last = pointer_cast<Object_089A0774>(list->f4);
         }
         list->f4 = last + 40u;
     }
-    item[0] = 0x08CCE6E0u;
+    item[0] = methods_08CCE6E0;
     return func_089D6684(game, &item[0]);
 }
 
@@ -204,7 +208,7 @@ GT_FUNCTION(0x089AFE84u, func_089AFE84, Void, (Game &game, Ptr<Object_08809BB0_1
 // +4 is set; if the live ones differ, the first is reported, 0x089B0044 gets the second, and the second is reported.
 GT_FUNCTION(0x089B00BCu, func_089B00BC, Void, (Game &game, Ptr<Object_08809BB0_1> owner)) {
     GT_FRAME(0x30u);
-    if (func_08B3453C(game, 0x08CF4A04u) == 0u) return;
+    if (func_08B3453C(game, data_08CF4A04) == 0u) return;
     const Ptr<Object_089F5948_2> first = func_089AA48C(game, pointer_cast<Object_089AA48C>(owner));
     if (first != 0u) gt_core_object_retain_weak(game, first);
     const Ptr<Object_08808D54> second = func_089AB068(game, owner);
@@ -232,7 +236,7 @@ GT_FUNCTION(0x089B00BCu, func_089B00BC, Void, (Game &game, Ptr<Object_08809BB0_1
     }
     if (second != 0u) gt_core_object_release_weak(game, second);
     if (first != 0u) gt_core_object_release_weak(game, first);
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4A04u);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4A04);
 }
 
 } // namespace gt::game

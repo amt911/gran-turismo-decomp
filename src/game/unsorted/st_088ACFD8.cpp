@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088ACFD8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
@@ -37,7 +38,7 @@ GT_FUNCTION(0x088ACFD8u, func_088ACFD8, Void, (Game &game, Ptr<Object_088AB42C> 
     const Ptr<Object_088AB868_2> band = self + 0x3F0u;
     const Ptr<Object_088AB868_2> entries_a = self + 0x294u;
     const Ptr<Object_088AB868_2> entries_b = other + 0x284u;
-    const float bend = float_at(game, 0x08CDD10Cu);
+    const float bend = g_08CDD10C;
     func_08B4D080(game, &local_88, matrix_b);
     func_08B4AD90(game, pointer_cast<Object_088AB868>(&local_40), matrix_a, entries_a + self->f3CC * 0x28u);
     func_088AB868(game, &local_50, matrix_a, band);

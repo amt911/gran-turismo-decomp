@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B6D284 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08B3.hpp"
@@ -63,7 +64,7 @@ GT_FUNCTION(0x08B7B0CCu, func_08B7B0CC, Word, (Game &game, Ptr<Object_08B6197C_1
     }
     if (fp->f10 == 0u) func_08B797F0(game, fp);
     if ((fp->fC & 0x3u) != 0u) {
-        func_08B794F4(game, word(game, 0x08CE0E60u), 0x08B7B0A8u);
+        func_08B794F4(game, g_08CE0E60, 0x08B7B0A8u);
     }
     const Ptr<Object_08B7B3C0_1> base = fp->f10;
     fp->f0 = base;

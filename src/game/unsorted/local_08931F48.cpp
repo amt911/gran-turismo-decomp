@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/game/typed.hpp"
@@ -14,7 +15,7 @@ namespace {
 u32 initialise_three_arguments(Game &game, u32 self, u32 first, u32 second, u32 third) {
     {
         GT_FRAME(0x10u);
-        put(game, self, 0x08CC67A8u);
+        put(game, self, methods_08CC67A8);
         func_0893168C(game, self);
     }
     return func_08931D70(game, self, first, second, third);

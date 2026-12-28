@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/functions/08A5.hpp"
@@ -109,7 +110,7 @@ GT_FUNCTION(0x08A5FCE8u, func_08A5FCE8, Word, (Game &game, u32 self, u32 holder,
 }
 
 GT_FUNCTION(0x08A611C0u, adhoc_init_25D310_run, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08A60D90u, 0x08CB01D8u, 0x08A61018u, Reported::Object, 0u, false);
+    return report_value(game, holder, a1, 0x08A60D90u, text_08CB01D8, 0x08A61018u, Reported::Object, 0u, false);
 }
 
 GT_FUNCTION(0x08A86748u, func_08A86748, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86748_3> a3)) {

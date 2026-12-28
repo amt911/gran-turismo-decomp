@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B50DD4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D6E.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
@@ -36,7 +38,7 @@ GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> 
     const u32 index = a2 * 4u;
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    put(game, 0x08D6E12Cu, call_address(game, 0x08C7A888u, {a0, a1, a2}).v0);
+    g_08D6E12C = call_address(game, 0x08C7A888u, {a0, a1, a2}).v0;
     const Ptr<u32> slot = owner->fC + index;
     if (*slot == 0u) {
         func_08B6085C(game, address_of(handle->f4), 1u);
@@ -45,7 +47,7 @@ GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> 
     } else if (handle != 0u) {
         call_virtual(game, handle, 4u, {handle});
     }
-    call_address(game, 0x08C7A8A8u, {word(game, 0x08D6E12Cu)});
+    call_address(game, 0x08C7A8A8u, {g_08D6E12C});
 }
 
 // Inserts element a2 into the container a0 at the slot index 0x08B5C2B0(a1) gives: grows the two arrays when the index is
@@ -113,7 +115,7 @@ GT_FUNCTION(0x08B61BD8u, func_08B61BD8, Void, (Game &game, Ptr<u8> object, Ptr<f
     if (done != 0u) return;
     const u32 handle = func_08B79794(game, 0u, 0u);
     const Ptr<u8> list = func_08B7BBF4(game, handle);
-    func_08B79794(game, 0u, 0x08CB5B14u);
+    func_08B79794(game, 0u, table_08CB5B14);
     const Ptr<u32> probe = func_08B77D40(game);
     *probe = 0u;
     const float previous = func_08B7DC58(game, object, frame.at(0u));

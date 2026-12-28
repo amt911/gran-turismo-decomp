@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A62DC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B3.hpp"
@@ -20,7 +22,7 @@ namespace {
 // empty string 0x08D74FD0 is left alone. `scratch` is a stack byte handed to the deallocator.
 static void release_string_r294(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -43,8 +45,8 @@ GT_FUNCTION(0x08A6A6F0u, func_08A6A6F0, Word, (Game &game, Ptr<Object_08A695FC> 
     call_virtual(game, source, 0xCu, {address_of(local_4), source});
     u32 cursor = local_4;
     // The two-character escape of each byte 7..0xD (\a \b \t \n \v \f \r): the strings are stored in the order \a \b \f \n \r \t \v.
-    static constexpr u32 kEscapes[7] = {0x08CB04D0u, 0x08CB04D4u, 0x08CB04E4u, 0x08CB04DCu, 0x08CB04E8u, 0x08CB04D8u, 0x08CB04E0u};
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(out), 0x08CB04CCu, frame.at(1u));
+    static constexpr u32 kEscapes[7] = {text_08CB04D0, text_08CB04D4, text_08CB04E4, text_08CB04DC, text_08CB04E8, text_08CB04D8, text_08CB04E0};
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(out), table_08CB04CC, frame.at(1u));
     for (; u32(*Ptr<u8>{cursor}) != 0u; ++cursor) {
         const s32 character = s8(*Ptr<u8>{cursor});
         const u32 escape = static_cast<u32>(character - 7);
@@ -64,12 +66,12 @@ GT_FUNCTION(0x08A6A6F0u, func_08A6A6F0, Word, (Game &game, Ptr<Object_08A695FC> 
             put(game, data - 0xCu, length);
             data[length] = 0u;
         } else {
-            gt_libc_snprintf(game, address_of(local_8), 0xAu, 0x08CB04ECu, static_cast<u32>(character));
+            gt_libc_snprintf(game, address_of(local_8), 0xAu, text_08CB04EC, static_cast<u32>(character));
             const u32 formatted = gt_libc_strlen(game, address_of(local_8));
             func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), &local_8, formatted);
         }
     }
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), 0x08CB04CCu, 1u);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), table_08CB04CC, 1u);
     release_string_r294(game.rt, game.ctx, local_4, frame.at(0u));
     return out;
 }

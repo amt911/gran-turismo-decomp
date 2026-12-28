@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08969F64 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA2.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
@@ -90,7 +91,7 @@ GT_FUNCTION(0x0896A09Cu, func_0896A09C, Void, (Game &game, Ptr<Object_08808D54> 
 // Rebuilds the matrix held at self+0xA0 (made if missing) from the object's translation, pivot, scale, shear and rotation
 // fields, skipping the parts that are identity. a0 = the object.
 GT_FUNCTION(0x0896AD58u, func_0896AD58, Void, (Game &game, Ptr<Object_08808D54> self)) {
-    constexpr u32 matrix_name = 0x08CA28B4u;
+    constexpr u32 matrix_name = text_08CA28B4;
     const Ptr<Object_0896AD58_slot> slot = address_of(self->fA0);
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
@@ -182,7 +183,7 @@ GT_FUNCTION(0x0896D72Cu, func_0896D72C, Void, (Game &game, Ptr<Object_08965B24> 
 // Mode (a2) 0: stores into the holder a0 an object made from field +0x90 of the current object. Mode 1: resets the current
 // object's part at +0x84 and, when *a3 is set, applies the value made from a3 to it. a1 goes on to 0x08969244.
 GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_08969500_3> source)) {
-    constexpr u32 object_name = 0x08CA2880u;
+    constexpr u32 object_name = text_08CA2880;
     GT_FRAME(0x40u);
     if (mode == 0u) {
         GT_LOCAL(u32, current, 0u);
@@ -215,7 +216,7 @@ GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0
 // Property accessor on the current object (from a1). Mode (a2) 0: stores into the holder a0 an array of its four numbers.
 // Mode 1: reads an array from a3 and, if it has four elements, sets the four numbers from them.
 GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_0881E0AC_3> source)) {
-    constexpr u32 object_name = 0x08CA2880u;
+    constexpr u32 object_name = text_08CA2880;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
@@ -238,7 +239,7 @@ GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0
         gt_core_holder_destroy(game, &array);
     } else if (mode == 1u) {
         func_08A98674(game, &array, source);
-        const Ptr<Object_0896E614_vector> vector = checked_054(game.rt, game.ctx, array, 0x08CA2ADCu);
+        const Ptr<Object_0896E614_vector> vector = checked_054(game.rt, game.ctx, array, text_08CA2ADC);
         const u32 begin = vector->f14;
         const u32 end = vector->f18;
         if ((signed_of(end - begin) >> 2) == 4) {
@@ -246,7 +247,7 @@ GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0
             u32 numbers[4];
             for (u32 i = 0u; i < 4u; ++i) {
                 const Ptr<u32> data = word(game, array + 0x14u);
-                const u32 element = checked_054(game.rt, game.ctx, data[i], 0x08CA2878u);
+                const u32 element = checked_054(game.rt, game.ctx, data[i], text_08CA2878);
                 numbers[i] = call_virtual(game, element, 0x3Cu, {element}).v0;
             }
             func_089668D8(game, object, numbers[0], numbers[1], numbers[2], numbers[3]);
@@ -271,7 +272,7 @@ GT_FUNCTION(0x0896FC0Cu, func_0896FC0C, Word, (Game &game, Ptr<Object_0896FC0C> 
     GT_LOCAL(u32, answer, 0x20u);
     const u32 arguments = frame.at(0x24u);
     func_08A76AA0(game, address_of(method));
-    func_08A69B3C(game, &name, 0x08CA2B3Cu);
+    func_08A69B3C(game, &name, text_08CA2B3C);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(method), address_of(name));
     func_08A69D68(game, &name.f0);
     if (method == 0u) {
@@ -291,7 +292,7 @@ GT_FUNCTION(0x0896FC0Cu, func_0896FC0C, Word, (Game &game, Ptr<Object_0896FC0C> 
     func_08A76AAC(game, frame.at(4u), address_of(local_0));
     move_into_054(game.rt, game.ctx, arguments + 8u, frame.at(4u));
 
-    const u32 callee = checked_054(game.rt, game.ctx, method, 0x08CA2878u);
+    const u32 callee = checked_054(game.rt, game.ctx, method, text_08CA2878);
     call_virtual(game, callee, 0xCCu, {callee, address_of(answer), 3u, arguments});
     const u32 returned = answer;
     u32 result = 0u;

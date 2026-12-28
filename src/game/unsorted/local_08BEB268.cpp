@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -35,8 +37,8 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
     put(game, self + 8u, 0u);
     call_pointer(game, base, {self, 0u, 0u});
     put(game, self, second_vtable);
-    if (gt_libc_strcmp(game, text, 0x08CB57E4u) == 0u) return;
-    if (gt_libc_strcmp(game, text, 0x08CB57E8u) == 0u) return;
+    if (gt_libc_strcmp(game, text, table_08CB57E4) == 0u) return;
+    if (gt_libc_strcmp(game, text, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), text);
     call_pointer(game, base, {self, local_0, 0u});
     func_08B61BC8(game, &local_0);
@@ -48,12 +50,12 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     put(game, self + 4u, flag);
-    put(game, self, 0x08CDB7C0u);
+    put(game, self, methods_08CDB7C0);
     const u32 member = func_08B5C230(game);
     put(game, self + 8u, member);
-    put(game, self, 0x08CDBA98u);
-    if ((result = gt_libc_strcmp(game, text, 0x08CB57E4u)) == 0u) return result;
-    if ((result = gt_libc_strcmp(game, text, 0x08CB57E8u)) == 0u) return result;
+    put(game, self, methods_08CDBA98);
+    if ((result = gt_libc_strcmp(game, text, table_08CB57E4)) == 0u) return result;
+    if ((result = gt_libc_strcmp(game, text, text_08CB57E8)) == 0u) return result;
     func_08B61BC8(game, self + 8u);
     return func_08B61B90(game, self + 8u, text);
 }
@@ -171,11 +173,11 @@ GT_FUNCTION(0x08C2CE7Cu, func_08C2CE7C, Word, (Game &game, Ptr<Object_08BEB268> 
 }
 
 GT_FUNCTION(0x08C5CC70u, func_08C5CC70, Void, (Game &game, Ptr<Object_08C5CC70> self, Ptr<u8> text, u32 a2)) {
-    keyed_constructor_a(game, self, text, a2, 0x08CDB838u, 0x08CDB890u, 0x08B60910u);
+    keyed_constructor_a(game, self, text, a2, methods_08CDB838, methods_08CDB890, 0x08B60910u);
 }
 
 GT_FUNCTION(0x08C5CF34u, func_08C5CF34, Void, (Game &game, Ptr<Object_08C5CC70> self, Ptr<u8> text, u32 a2)) {
-    keyed_constructor_a(game, self, text, a2, 0x08CDB800u, 0x08CDB8C8u, 0x08B60C98u);
+    keyed_constructor_a(game, self, text, a2, methods_08CDB800, methods_08CDB8C8, 0x08B60C98u);
 }
 
 GT_FUNCTION(0x08C5F8A8u, func_08C5F8A8, Word, (Game &game, Ptr<Object_08C5F8A8> self, Ptr<u8> text, u32 a2)) {

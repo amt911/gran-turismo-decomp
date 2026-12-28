@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088AC5AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CE3.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/shared.hpp"
@@ -264,25 +267,25 @@ GT_FUNCTION(0x088B5414u, func_088B5414, Word, (Game &game, u32 construct, u32 pr
         GT_FRAME(0x10u);
         if (construct != 1u) {
             if (construct == 0u && priority == 0xFFFFu) {
-                put(game, 0x08CE3034u, 0x08CC3200u);
-                return 0x08CC3200u;
+                g_08CE3034 = methods_08CC3200;
+                return methods_08CC3200;
             }
             return 0xFFFFu;
         }
         if (priority != 0xFFFFu) return 0xFFFFu;
-        const u32 low = word(game, 0x08D75F48u);
-        const u32 high = word(game, 0x08D75F4Cu);
+        const u32 low = g_08D75F48;
+        const u32 high = g_08D75F4C;
         const u32 next_low = low + 1u;
         const u32 next_high = high + (next_low < low ? 1u : 0u);
-        put(game, 0x08CE3034u, 0x08CC3288u);
-        put(game, 0x08D75F48u, next_low);
-        put(game, 0x08D75F4Cu, next_high);
-        if (next_low != construct || next_high != 0u) return 0x08CC3288u;
-        const Ptr<s8> guard = 0x08D75F50u;
+        g_08CE3034 = methods_08CC3288;
+        g_08D75F48 = next_low;
+        g_08D75F4C = next_high;
+        if (next_low != construct || next_high != 0u) return methods_08CC3288;
+        const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
         if (*guard != 0) return 0x08D70000u;
         if ((result = static_cast<u32>(func_08B6441C(game, guard))) == 0u) return result;
-        const Ptr<Object_088B5414_object> object = 0x08D75F5Cu;
-        const u32 list = 0x08D75F68u;
+        const Ptr<Object_088B5414_object> object = pointer_cast<Object_088B5414_object>(&g_08D75F5C);
+        const u32 list = &g_08D75F68;
         object->f18 = 0x1001u;
         object->fC = list;
         object->f10 = 0u;

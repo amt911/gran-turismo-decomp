@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CB5.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/types/08C0.hpp"
 #include "gt/functions/08B3.hpp"
@@ -39,7 +41,7 @@ u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 coun
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08B9479Cu, func_08B9479C, Void, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    substring_of(game, destination, source, position, count, 0x08C9F6F4u, with_words<func_08B946E4>, true);
+    substring_of(game, destination, source, position, count, text_08C9F6F4, with_words<func_08B946E4>, true);
 }
 
 // Sorts 8-byte records [begin, middle) and [middle, end): sifts the left part into a heap, inserts each smaller
@@ -118,12 +120,12 @@ GT_FUNCTION(0x08C00610u, func_08C00610, Word, (Game &game, Ptr<Object_08C00610> 
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08C76860u, func_08C76860, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    return substring_of(game, destination, source, position, count, 0x08CB594Cu, with_words<func_08C76750>, false);
+    return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
 }
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08C768C8u, func_08C768C8, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    return substring_of(game, destination, source, position, count, 0x08CB594Cu, with_words<func_08C76750>, false);
+    return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
 }
 
 } // namespace gt::game

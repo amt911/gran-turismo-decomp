@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/08B6.hpp"
@@ -20,33 +21,33 @@ u32 guard_static_init(Game &game, u32 registered, u32 phase, u32 priority) {
         if (phase == 1u) {
             result = 0xFFFFu;
             if (priority == 0xFFFFu) {
-                const u32 low = word(game, 0x08D75F48u);
-                const u32 high = word(game, 0x08D75F4Cu);
+                const u32 low = g_08D75F48;
+                const u32 high = g_08D75F4C;
                 const u32 next_low = low + 1u;
                 const u32 carry = next_low < low ? 1u : 0u;
                 const u32 next_high = carry + high;
                 result = low;
-                put(game, 0x08D75F48u, next_low);
-                put(game, 0x08D75F4Cu, next_high);
+                g_08D75F48 = next_low;
+                g_08D75F4C = next_high;
                 if (next_low == phase && next_high == 0u) {
-                    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, 0x08D75F50u))));
+                    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(g_08D75F50->f0)));
                     result = flag;
                     if (flag == 0u) {
-                        const u32 accepted = static_cast<u32>(func_08B6441C(game, 0x08D75F50u));
+                        const u32 accepted = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75F50)));
                         result = accepted;
                         if (accepted != 0u) {
-                            constexpr u32 record = 0x08D75F5Cu;
+                            constexpr u32 record = &g_08D75F5C;
                             put(game, record + 0x18u, 0x1001u);
-                            put(game, record + 0xCu, 0x08D75F68u);
+                            put(game, record + 0xCu, &g_08D75F68);
                             put(game, record + 0x10u, 0u);
                             put(game, record + 4u, 0u);
                             put(game, record + 8u, 0u);
-                            put(game, record + 0x14u, 0x08D75F68u);
+                            put(game, record + 0x14u, &g_08D75F68);
                             put(game, record + 0x1Cu, 0u);
                             put(game, record + 0x20u, 0u);
                             put(game, record + 0x24u, 0u);
                             put(game, record, 0u);
-                            func_08B64494(game, 0x08D75F50u);
+                            func_08B64494(game, &g_08D75F50);
                             frame.close();
                             return func_08B77B1C(game, registered);
                         }

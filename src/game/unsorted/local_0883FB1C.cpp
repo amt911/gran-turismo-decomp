@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -51,7 +52,7 @@ void release_string(Game &game, u32 data, u32 holder, u32 sink, u32 free_functio
 // with the list's: when it answers 0 and the lengths agree, the entry of the object at sp+8 is assigned (0x08B8A03C) or appended
 // (0x08A76ABC). Then the object at a0 is assigned from sp+8 (0x08A5BAD8) and the list released.
 GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game, u32 out, s32 mode, Ptr<Object_0883FB1C_2> a2)) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     const Ptr<Object_0883FB1C_2> pair_value = a2;  // s5
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_4, 4u);

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AD.hpp"
@@ -26,7 +28,7 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
     GT_FRAME(0x30u);
     u32 count = 0u;
     if (text == 0u) {
-        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), 0x08C8913Cu, frame.at(0x4u));
+        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), table_08C8913C, frame.at(0x4u));
         return;
     }
     s32 character = *text;
@@ -57,7 +59,7 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
     func_08B95484(game, result, value, pointer_cast<Object_08B953B4_1>(&buffer));
     const u32 characters = buffer.f0;
     const u32 header = characters - 0xCu;
-    if (header != 0x08D75298u) {
+    if (header != data_08D75298) {
         const s32 status = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (status <= 0) func_08B93554(game, header);
     }

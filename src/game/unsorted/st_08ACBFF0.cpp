@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08ACBFF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
@@ -106,10 +108,10 @@ GT_FUNCTION(0x08ACEA1Cu, func_08ACEA1C, Void, (Game &game, Ptr<Object_08ACCB50>,
 // 0x08C7AD70() and clears word(self + 0x240). v0 = 0x08C7AD70's answer.
 GT_FUNCTION(0x08ACECFCu, func_08ACECFC, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD6B28u;
+    self->f0 = methods_08CD6B28;
     func_08B2EE10(game, address_of(self->f4), 2u, 0x300u);
     func_08B2EE10(game, address_of(self->f18), 2u, 0x303u);
-    func_08B2EDD4(game, address_of(self->f2C), 0x08CB49D4u);
+    func_08B2EDD4(game, address_of(self->f2C), text_08CB49D4);
     func_08B0CC04(game, address_of(self->f40));
     put8(game, self + 0x160u, 0u);
     put8(game, self + 0x162u, 0u);
@@ -165,10 +167,10 @@ GT_FUNCTION(0x08AD04ACu, func_08AD04AC, Void, (Game &game, Ptr<Object_08AD04AC> 
     self->f41C = 0u;
     self->f430 = 0u;
     func_08B2DE38(game, &local_0, 0x20u);
-    gt_libc_sprintf(game, self + 0x11u, 0x08CB49E0u, address_of(local_0));
-    const u32 first = unaligned_word(game, 0x08CB4A00u);
+    gt_libc_sprintf(game, self + 0x11u, text_08CB49E0, address_of(local_0));
+    const u32 first = unaligned_word(game, table_08CB4A00);
     put_unaligned(game, self + 0x211u, first);
-    const u32 fifth = u8_at(game, 0x08CB4A04u);
+    const u32 fifth = g_08CB4A04;
     self->f215 = fifth;
 }
 

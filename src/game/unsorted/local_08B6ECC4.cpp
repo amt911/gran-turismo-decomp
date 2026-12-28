@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 
@@ -38,10 +39,10 @@ GT_FUNCTION(0x08B6ECC4u, func_08B6ECC4, Float, (Game &game, u32 shift, float val
     if (magnitude > 0x007FFFFFu) {
         combined = static_cast<s32>(exponent) + n;
     } else {
-        x = multiply_float(x, float_at(game, 0x08CB65BCu));
+        x = multiply_float(x, g_08CB65BC);
         pattern = std::bit_cast<u32>(x);
         const s32 scaled_exponent = static_cast<s32>((pattern >> 23) & 0xFFu) - 25;
-        if (n < -50000) return multiply_float(x, float_at(game, 0x08CB65C0u));
+        if (n < -50000) return multiply_float(x, g_08CB65C0);
         combined = scaled_exponent + n;
     }
     bool overflow = false;
@@ -53,13 +54,13 @@ GT_FUNCTION(0x08B6ECC4u, func_08B6ECC4, Float, (Game &game, u32 shift, float val
         }
         if (combined < -22) {
             overflow = 50000 < n;
-            constant = float_at(game, overflow ? 0x08CB65C4u : 0x08CB65C0u);
+            constant = float_at(game, overflow ? (&g_08CB65C4).address : (&g_08CB65C0).address);
         } else {
             pattern = (pattern & ~(0xFFu << 23)) | (static_cast<u32>(combined + 25) << 23);
-            return multiply_float(std::bit_cast<float>(pattern), float_at(game, 0x08CB65C8u));
+            return multiply_float(std::bit_cast<float>(pattern), g_08CB65C8);
         }
     } else {
-        constant = float_at(game, 0x08CB65C4u);
+        constant = g_08CB65C4;
     }
     const float adjusted = func_08B6EE30(game, constant, x);
     return multiply_float(adjusted, constant);

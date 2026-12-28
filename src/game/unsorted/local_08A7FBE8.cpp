@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -14,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 slot, u32 scratch) {
-    constexpr u32 kEmptyHeader = 0x08D74FD0u;
+    constexpr u32 kEmptyHeader = &g_08D74FD0;
     const u32 data = word(game, slot);
     const u32 header = data - 0x0Cu;
     if (header == kEmptyHeader) return;
@@ -34,7 +36,7 @@ GT_FUNCTION(0x08A7FBE8u, Module_getModulePath, Word, (Game &game, u32 destinatio
     func_08A7C3A4(game, &holder, a1);
     const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A7F8E8(game, &built, object, 0u, 0x08CB14B4u);
+    func_08A7F8E8(game, &built, object, 0u, text_08CB14B4);
     func_08A6D2D4(game, &copy, &built);
     if (destination != address_of(copy)) gt_core_holder_reset(game, destination, copy);
     gt_core_holder_destroy(game, &copy);

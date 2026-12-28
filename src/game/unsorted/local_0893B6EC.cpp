@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -54,8 +57,8 @@ GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Car> owner, u32 m
 // Unpacks the byte settings at 0x08CDE508 + 0x1C5..0x1D7 into the record at 0x08CF35A0: plain values as words,
 // percentages as fractions of 1, and four bytes scaled by the float 0x3E8E38E4.
 GT_FUNCTION(0x0895B454u, func_0895B454, Void, (Game &game)) {
-    constexpr Ptr<u8> source = 0x08CDE508u;
-    constexpr Ptr<Object_0895B454_target> target = 0x08CF35A0u;
+    constexpr Ptr<u8> source = pointer_cast<u8>(&g_08CDE508);
+    constexpr Ptr<Object_0895B454_target> target = &g_08CF35A0;
     const auto byte = [&](u32 offset) { return u32(source[offset]); };
     const auto percent = [&](u32 offset) { return static_cast<float>(byte(offset)) / 100.0f; };
     const float scale = float_of(0x3E8E38E4u);
@@ -90,13 +93,13 @@ GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, Ptr<Object_08A4646C> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08A69B3C(game, &local_0, 0x08CAE358u);
+    func_08A69B3C(game, &local_0, text_08CAE358);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, &local_0.f0);
     local_4 = object;
     func_08A76AB4(game, &local_C, address_of(local_4));
     func_08A69D68(game, &local_0.f0);
-    for (Ptr<Object_08A4646C_entry> entry = 0x08CDEF40u; entry != 0x08CDEFA0u; ++entry) {
+    for (Ptr<Object_08A4646C_entry> entry = &g_08CDEF40; entry != data_08CDEFA0; ++entry) {
         const Ptr<Object_08808D54> list = local_C;
         if (list == 0u) gt_core_null_object_check(game);
         const u32 name = entry->f0;

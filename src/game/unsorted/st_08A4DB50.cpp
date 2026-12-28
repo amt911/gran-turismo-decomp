@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A4DB50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08B5.hpp"
@@ -26,7 +31,7 @@ GT_FUNCTION(0x08A4DEC8u, func_08A4DEC8, Void, (Game &game, Ptr<Object_08A4DE78> 
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
-    object->f0 = 0x08CD1EF8u;
+    object->f0 = methods_08CD1EF8;
     object->f20 = member;
 }
 
@@ -37,12 +42,12 @@ GT_FUNCTION(0x08A4F5C0u, func_08A4F5C0, DoubleWord, (Game &game, u32 character))
     const u32 code = character & 0xFFFFu;
     GT_FRAME(0x30u);
     const u32 key = frame.at(6u);
-    const u32 key_tail = u16_at(game, 0x08CDF648u);
-    const u32 count = word(game, 0x08CDF56Cu);
+    const u32 key_tail = g_08CDF648;
+    const u32 count = g_08CDF56C;
     put16(game, key + 4u, key_tail);
     put16(game, key + 2u, signed_character + 1u);
     put16(game, key, code);
-    const Ptr<Object_08A4F5C0_found> found = gt_libc_bsearch(game, key, 0x08CDF570u, count, 6u, 0x08A4F4A8u);
+    const Ptr<Object_08A4F5C0_found> found = gt_libc_bsearch(game, key, &g_08CDF570, count, 6u, 0x08A4F4A8u);
     u32 converted = 0u;
     u32 category = 1u;
     if (found != 0u) {
@@ -71,9 +76,9 @@ GT_FUNCTION(0x08A4DE78u, func_08A4DE78, Word, (Game &game, Ptr<Object_08A4DE78> 
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
-    object->f0 = 0x08CD1EF8u;
+    object->f0 = methods_08CD1EF8;
     object->f20 = member;
-    return 0x08CD1EF8u;
+    return methods_08CD1EF8;
 }
 
 // Builds the index of the record a0: allocates its two arrays (+8, +0xC), clears the entries, then adds every index of every
@@ -103,8 +108,8 @@ GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> 
     }
     const u32 builder = func_08A4F8B4(game, record, first_option, second_option);
     if (builder == 0u) return builder;
-    if (s32_at(game, 0x08CDF56Cu) > 0) {
-        Ptr<Object_08A4FA18_row> row = 0x08CDF570u;
+    if (s32_at(game, &g_08CDF56C) > 0) {
+        Ptr<Object_08A4FA18_row> row = &g_08CDF570;
         s32 row_number = 0;
         do {
             s32 index = signed_of(row->f0);
@@ -116,7 +121,7 @@ GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> 
             }
             ++row_number;
             ++row;
-        } while (row_number < s32_at(game, 0x08CDF56Cu));
+        } while (row_number < s32_at(game, &g_08CDF56C));
     }
     func_08A4F76C(game, record, builder);
     return 1u;
@@ -129,7 +134,7 @@ GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> 
     func_08A4F6EC(game, pointer_cast<Object_08A4F6EC>(holder));
     const Ptr<u8> data = holder->f0;
     const u32 header = data - 0xCu;
-    if (header == 0x08D75298u) return;
+    if (header == data_08D75298) return;
     const s32 previous = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
     if (previous <= 0) func_08B93554(game, header);
 }
@@ -179,13 +184,13 @@ GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> 
     if (first_changed || state->f88 != second) {
         state->f84 = first;
         state->f88 = second;
-        func_08B544B0(game, 0x08CF6930u, 0x08C8E8D0u, first, second);
+        func_08B544B0(game, data_08CF6930, data_08C8E8D0, first, second);
     }
     const u32 current = func_08A50328(game, sub, key);
     const u32 previous = state->f8C;
     if (current == previous) return;
     state->f8C = current;
-    func_08B54694(game, current, 0x08CF6930u);
+    func_08B54694(game, current, data_08CF6930);
     func_08B55B90(game);
 }
 
@@ -200,7 +205,7 @@ GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
     GT_FRAME(0x80u);
     const u32 positions = frame.at(0u);
     const u32 coordinates = frame.at(0x20u);
-    const Ptr<Object_08A50CF4_renderer> renderer = word(game, 0x08CF68E8u);
+    const Ptr<Object_08A50CF4_renderer> renderer = g_08CF68E8;
     const Ptr<Object_08B53D2C_1> texture = renderer->f6C;
     if (texture != 0u) {
         const float epsilon = float_of(0x34000000u);
@@ -248,7 +253,7 @@ GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
     put_float(game, sprite_coordinates + 4u, v_top);
     put_float(game, sprite_coordinates + 8u, u_right);
     put_float(game, sprite_coordinates + 0xCu, v_bottom);
-    for (u32 offset = 0u; offset <= 0x20u; offset += 4u) put(game, image + offset, word(game, 0x08CDF758u + offset));
+    for (u32 offset = 0u; offset <= 0x20u; offset += 4u) put(game, image + offset, word(game, data_08CDF758 + offset));
     put_float(game, image, width);
     put_float(game, image + 0x10u, height);
     put_float(game, image + 0x18u, scaled_width);

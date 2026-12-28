@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A430A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
@@ -40,7 +41,7 @@ GT_FUNCTION(0x08A430A8u, func_08A430A8, Void, (Game &game, Ptr<Object_08A430A8> 
     put(game, frame.at(0x20u), low);
     gt_core_holder_destroy(game, holder);
     const u32 chars = word(game, text);
-    const u32 empty = 0x08D74FD0u;
+    const u32 empty = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == empty) {
         return;

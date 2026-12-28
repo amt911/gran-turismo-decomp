@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AED688 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D42.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -55,8 +59,8 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
             }
         }
         if (moved == length) return;
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0xC28u, 0x08C92524u, path, moved);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xC28u, text_08C92524, path, moved);
         }
         bool reopened = false;
         if (signed_of(moved) < 0) {
@@ -66,8 +70,8 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
                 const u32 old_handle = handle_slot->f0;
                 handle_slot->f0 = 0xFFFFFFFFu;
                 func_08AEE744(game, path, address_of(handle_slot->f0), frame.at(0u), stop);
-                if ((word(game, 0x08CDFB3Cu) & 4u) != 0u) {
-                    func_08AD8464(game, 0x08C92510u, old_handle, u32(handle_slot->f0));
+                if ((g_08CDFB3C->f0 & 4u) != 0u) {
+                    func_08AD8464(game, text_08C92510, old_handle, u32(handle_slot->f0));
                 }
                 reopened = true;
             }
@@ -83,15 +87,15 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
 // 0x08AD8C18, and the handles from 0x08C7A998 / 0x08C7AA30 go to 0x08D42008/0x08D4200C. Returns 1, or on any failure
 // calls 0x08AEFF5C (after logging through 0x08AD83B8 when bit 0 of 0x08CDFB3C is set) and returns 0.
 GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
-    constexpr u32 kCount = 0x08D42014u;
-    constexpr u32 kBlock = 0x08D42010u;
-    constexpr u32 kFirstHandle = 0x08D42008u;
-    constexpr u32 kSecondHandle = 0x08D4200Cu;
-    constexpr u32 kFirstHead = 0x08D42018u;
-    constexpr u32 kSecondHead = 0x08D42028u;
+    constexpr u32 kCount = &g_08D42014;
+    constexpr u32 kBlock = &g_08D42010;
+    constexpr u32 kFirstHandle = &g_08D42008;
+    constexpr u32 kSecondHandle = &g_08D4200C;
+    constexpr u32 kFirstHead = &g_08D42018;
+    constexpr u32 kSecondHead = &g_08D42028;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    func_08AD8960(game, a0, 0x08C925D4u, kCount, 2u);
+    func_08AD8960(game, a0, text_08C925D4, kCount, 2u);
     const u32 block = func_08AD84B4(game, word(game, kCount) * 0x40u, 1u);
     put(game, kBlock, block);
     if (block == 0u) {
@@ -108,17 +112,17 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
     put(game, kSecondHead + 4u, kSecondHead);
     put(game, kFirstHead, kFirstHead);
     func_08AD8C18(game, kSecondHead, block, count, 0x40u);
-    const u32 first = call_address(game, 0x08C7A998u, {0x08C925E4u, 0u, 1u, 1u, 0u}).v0;
+    const u32 first = call_address(game, 0x08C7A998u, {text_08C925E4, 0u, 1u, 1u, 0u}).v0;
     put(game, kFirstHandle, first);
     if (signed_of(first) < 0) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0xF3Bu, 0x08C925FCu);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
         func_08AEFF5C(game);
         return 0u;
     }
-    const u32 second = call_address(game, 0x08C7AA30u, {0x08C925F0u, 0x200u, 0u, 0u}).v0;
+    const u32 second = call_address(game, 0x08C7AA30u, {text_08C925F0, 0x200u, 0u, 0u}).v0;
     put(game, kSecondHandle, second);
     if (signed_of(second) < 0) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0xF3Bu, 0x08C925FCu);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
         func_08AEFF5C(game);
         return 0u;
     }

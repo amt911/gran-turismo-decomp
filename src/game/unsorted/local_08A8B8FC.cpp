@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -58,7 +59,7 @@ u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 me
 // 0x08A8B7B8: 0 < v0 (signed).
 // 0x08A8B8FC: v0 < 0.
 GT_FUNCTION(0x08A8B8FCu, func_08A8B8FC, Word, (Game &game, Ptr<Object_08A8B8FC> self, u32 destination, u32, Ptr<Object_08A8B8FC_3> a3)) {
-    return predicate_pair_compare(game, self, destination, a3, 0x08CB1BE8u, 0x08B71BD0u, PairOrder::Negative);
+    return predicate_pair_compare(game, self, destination, a3, text_08CB1BE8, 0x08B71BD0u, PairOrder::Negative);
 }
 
 } // namespace gt::game

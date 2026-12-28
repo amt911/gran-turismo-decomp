@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4DD6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A8.hpp"
@@ -29,7 +30,7 @@ namespace {
 // after the last one; the shared empty string is left alone. `scratch` is a stack byte the free routine takes.
 static void release_string_zr456(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -16,7 +18,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 scratch) {
-    constexpr u32 kEmptyRep = 0x08D77498u;
+    constexpr u32 kEmptyRep = &g_08D77498;
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -27,10 +29,10 @@ void release(Game &game, u32 string, u32 scratch) {
 } // namespace
 
 GT_FUNCTION(0x08B1E618u, func_08B1E618, Word, (Game &game, u32 key, Ptr<u8> value)) {
-    constexpr u32 kMutex = 0x08D68B00u;
-    constexpr u32 kTable = 0x08D68AE8u;
-    constexpr u32 kEnd = 0x08D68AECu;
-    constexpr u32 kEmptyRep = 0x08D77498u;
+    constexpr u32 kMutex = &g_08D68B00;
+    constexpr u32 kTable = &g_08D68AE8;
+    constexpr u32 kEnd = &g_08D68AEC;
+    constexpr u32 kEmptyRep = &g_08D77498;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_28, 0x28u);
     GT_LOCAL(Object_08C4E950_1, key_string, 0x14u);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B46A3C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
@@ -39,7 +40,7 @@ using namespace st_08B46A3C;
 GT_FUNCTION(0x08B46A3Cu, func_08B46A3C, Void, (Game &game, Ptr<Object_08B46270> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CDAAB8u;
+        object->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
         func_08B46880(game, object);
         // An empty countdown over the array at +0x489C leaves -1 behind.
         func_08B28DC4(game, object + 0x48u);

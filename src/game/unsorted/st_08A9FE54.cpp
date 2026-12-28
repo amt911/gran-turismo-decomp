@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A9FE54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB2.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A7.hpp"
@@ -63,7 +64,7 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(u32, local_24, 0x24u);
     GT_LOCAL(u32, local_28, 0x28u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    func_08A69B3C(game, &local_0, 0x08CB2E2Cu);
+    func_08A69B3C(game, &local_0, text_08CB2E2C);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, block, &local_0.f0);
     local_4 = block;
@@ -95,19 +96,19 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     getter(0x08A6ACA8u);
     built(0x08AA4468u, &local_28);
     built(0x08AB6AD0u, &local_24);
-    named(&local_20, 1u, 0x08CB2E38u);
-    named(&local_1C, 2u, 0x08CB2E40u);
-    named(&local_18, 6u, 0x08CB2E48u);
-    named(&local_14, 0u, 0x08CB2E50u);
-    named(&local_10, 4u, 0x08CB2E58u);
-    named(&local_C, 2u, 0x08CB2E5Cu);
-    named(&local_8, 1u, 0x08CB2E64u);
+    named(&local_20, 1u, text_08CB2E38);
+    named(&local_1C, 2u, text_08CB2E40);
+    named(&local_18, 6u, text_08CB2E48);
+    named(&local_14, 0u, text_08CB2E50);
+    named(&local_10, 4u, text_08CB2E58);
+    named(&local_C, 2u, text_08CB2E5C);
+    named(&local_8, 1u, text_08CB2E64);
     getter(0x08AB2AA4u);
     getter(0x08A68CD4u);
     getter(0x08AB5E50u);
     getter(0x08AB5454u);
     const Ptr<Object_08808D54> object = pointer_cast<Object_08808D54>(object_of_self());
-    func_08BE6098(game, object, 0x08CB2E68u, 0x08AA593Cu, 0x08AA593Cu);
+    func_08BE6098(game, object, text_08CB2E68, 0x08AA593Cu, 0x08AA593Cu);
 }
 
 // a0, a1 = byte value: calls 0x08AA5D2C(a0, &byte, 1) and returns its result.

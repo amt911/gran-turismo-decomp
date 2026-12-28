@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AC1EAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
@@ -21,7 +23,7 @@ using namespace structured;
 // "FSEV" with version 0xFFFE; otherwise the block pointers are cleared.
 GT_FUNCTION(0x08AC1EACu, func_08AC1EAC, Void, (Game &game, Ptr<Object_0887D38C> object, Ptr<Object_08AC1E18_1> data)) {
     GT_FRAME(0x10u);
-    object->f0 = 0x08CD6530u;
+    object->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);
     func_08AC263C(game, address_of(object->f4));
     object->f3C = 0u;
     const u32 flags = word(game, object + 0x3Cu);
@@ -159,8 +161,8 @@ GT_FUNCTION(0x08AC4ED4u, func_08AC4ED4, Void, (Game &game, Ptr<Object_08AC4ED4> 
 // f13. Returns the object, or 0 when there is no name or no object.
 GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u8> name, u32 a2, float duration, float value)) {
     const u32 flag = a2 & 0xFFu;
-    constexpr u32 mutex = 0x08CFFCCCu;
-    constexpr Ptr<Object_08AD6334> pool = 0x08CFFCF4u;
+    constexpr u32 mutex = pointer_cast<Object_08ACD404_1>(&g_08CFFCCC);
+    constexpr Ptr<Object_08AD6334> pool = &g_08CFFCF4;
     GT_FRAME(0x30u);
     if (name == 0u) {
         return 0u;

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0898.hpp"
@@ -174,8 +176,8 @@ u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_8, 8u);
     GT_LOCAL(float, local_C, 0xCu);
-    constexpr u32 handle_slot = 0x08CF68E8u;
-    constexpr u32 empty_body = 0x08D74FD0u;
+    constexpr u32 handle_slot = &g_08CF68E8;
+    constexpr u32 empty_body = &g_08D74FD0;
     const u32 region = self + 0xF0u;
     const u32 pending = u8_at(game, region + 0xC4u);
     if (pending != 0u) {

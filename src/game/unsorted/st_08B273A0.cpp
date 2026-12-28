@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B273A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -85,7 +87,7 @@ GT_FUNCTION(0x08B28D94u, func_08B28D94, Void, (Game &game, Ptr<Object_08ACD404_1
 // with (item, self); returns the first item whose call is non-zero, or 0.
 GT_FUNCTION(0x08B2B118u, func_08B2B118, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B2B118_node> node = word(game, 0x08D773F4u);
+    Ptr<Object_08B2B118_node> node = g_08D773F4;
     if (node != 0u) {
         for (;;) {
             const u32 item = node->f4;
@@ -104,7 +106,7 @@ GT_FUNCTION(0x08B2B118u, func_08B2B118, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08B2B37Cu, func_08B2B37C, Word, (Game &game, u32 self, u32 extra)) {
     Ptr<Object_088A5450> result = 0u;
     GT_FRAME(0x10u);
-    Ptr<Object_08B2B37C_node> node = word(game, 0x08D773F4u);
+    Ptr<Object_08B2B37C_node> node = g_08D773F4;
     if (node != 0u) {
         for (;;) {
             const u32 item = node->f4;
@@ -120,7 +122,7 @@ GT_FUNCTION(0x08B2B37Cu, func_08B2B37C, Word, (Game &game, u32 self, u32 extra))
 // 0xFFFF tail-calls 0x08B28BE0, both with 0x08D68CC8; otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B2B434u, func_08B2B434, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B28D34(game, 0x08D68CC8u);
+        if (priority == 0xFFFFu) func_08B28D34(game, &g_08D68CC8);
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) func_08B28BE0(game);
@@ -129,8 +131,8 @@ GT_FUNCTION(0x08B2B434u, func_08B2B434, Void, (Game &game, u32 phase, u32 priori
 // Binary search over 12-byte entries at 0x08D68DC0 (count word at 0x08D68D88) for key: returns
 // mid when key >= entry[+4] and key < entry[+8], otherwise ~lo (-1 when empty).
 GT_FUNCTION(0x08B2E13Cu, func_08B2E13C, Word, (Game &game, u32 key)) {
-    const Ptr<Object_08B2E13C_entry> table = 0x08D68DC0u;
-    u32 hi = word(game, 0x08D68D88u);
+    const Ptr<Object_08B2E13C_entry> table = &g_08D68DC0;
+    u32 hi = g_08D68D88->f0;
     u32 lo = 0u;
     if (static_cast<s32>(hi) <= 0) {
         return 0xFFFFFFFFu;

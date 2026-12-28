@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AEE744 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08AE.hpp"
@@ -24,7 +28,7 @@ using namespace structured;
 // size_out gets the file size (0 to start).
 GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<u32> handle_out, Ptr<u32> size_out, Ptr<Object_08AEE6E0> stop)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08AEE744_state> state = 0x08D41AD0u;
+    const Ptr<Object_08AEE744_state> state = pointer_cast<Object_08AEE744_state>(&g_08D41AD0);
     *handle_out = 0xFFFFFFFFu;
     *size_out = 0u;
     const u32 stopped = stop->f0;
@@ -54,8 +58,8 @@ GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1
         }
         *handle_out = static_cast<u32>(answer);
         if (answer >= 0) return;
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0xBFEu, 0x08C924E4u, path);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xBFEu, text_08C924E4, path);
         }
         func_08AEE6E0(game, stop);
         const u32 stop_now = stop->f0;

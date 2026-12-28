@@ -1,4 +1,9 @@
 // Functions from 08988000 on, in address order.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFC.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0898.hpp"
@@ -25,7 +30,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08988ED8u, func_08988ED8, Word, (Game &game)) {
-    return word(game, 0x08CF42F4u);
+    return g_08CF42F4;
 }
 
 GT_FUNCTION(0x08988EE4u, func_08988EE4, Word, (Game &game)) {
@@ -37,13 +42,13 @@ GT_FUNCTION(0x08988EECu, func_08988EEC, Word, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
-    put(game, 0x08CF42F4u, answer);
+    g_08CF42F4 = answer;
     return result;
 }
 
 GT_FUNCTION(0x08988F10u, func_08988F10, Word, (Game &game)) {
-    put(game, 0x08CF42F4u, 0u);
-    return ((0x08CF42F4u + 0x8000u) & 0xFFFF0000u);
+    g_08CF42F4 = 0u;
+    return ((data_08CFC2F4) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08988F1Cu, func_08988F1C, Word, (Game &game, Ptr<Object_08969B48> self)) {
@@ -249,7 +254,7 @@ GT_FUNCTION(0x08989620u, func_08989620, Word, (Game &game, u32 out, Ptr<Object_0
 }
 
 GT_FUNCTION(0x089896CCu, func_089896CC, Void, (Game &game, u32 out, u32 source)) {
-    func_08969190(game, out, 0x08CF6ED8u);  // a holder that holds nothing
+    func_08969190(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_08989620(game, out, source);
 }
 
@@ -268,7 +273,7 @@ GT_FUNCTION(0x089897D0u, MTextFace_TransientReset, Word, (Game &game, u32, u32 a
 GT_FUNCTION(0x089898DCu, func_089898DC, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_08969190(game, self, 0x08CF6ED8u);
+        func_08969190(game, self, &g_08CF6ED8);
     }
     return func_08989620(game, self, argument_value);
 }
@@ -281,7 +286,7 @@ GT_FUNCTION(0x0898A188u, func_0898A188, Word, (Game &game, Ptr<Object_08969B48> 
         (void)func_089BA5D4(game, self);
     }
     kept_v1 = u8_at(game, self + 0x1E8u);
-    if (kept_v1 == 1u) return func_0898A0CC(game, self, 0x08C8C0C4u);
+    if (kept_v1 == 1u) return func_0898A0CC(game, self, table_08C8C0C4);
     return 1u;
 }
 
@@ -292,13 +297,13 @@ GT_FUNCTION(0x0898A1D4u, func_0898A1D4, Word, (Game &game, Ptr<Object_08969B48> 
         (void)func_08969B48(game, self);
     }
     kept_v1 = u8_at(game, self + 0x1E8u);
-    if (kept_v1 == 2u) return func_0898A0CC(game, self, 0x08C8C0C4u);
+    if (kept_v1 == 2u) return func_0898A0CC(game, self, table_08C8C0C4);
     return 2u;
 }
 
 GT_FUNCTION(0x0898AA7Cu, func_0898AA7C, Void, (Game &game)) {
-    const Ptr<Object_08B5F174> argument_value = word(game, 0x08D76B14u + 0x8u);
-    func_08BE9B60(game, 0x08D76B14u, argument_value);
+    const Ptr<Object_08B5F174> argument_value = g_08D76B1C;
+    func_08BE9B60(game, &g_08D76B14, argument_value);
 }
 
 GT_FUNCTION(0x0898AACCu, func_0898AACC, Word, (Game &game)) {

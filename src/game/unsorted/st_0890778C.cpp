@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890778C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CF1.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0891.hpp"
@@ -164,7 +166,7 @@ GT_FUNCTION(0x08915970u, func_08915970, Void, (Game &game, Ptr<Car> first, u32 k
         const Ptr<Wheel> object = func_08955300(game, first, third);
         *out_a = 0.0f;
         *out_b = 1.0f;
-        const Ptr<Object_08915970_entry> entry = 0x08CDD93Cu + kind * 4u;
+        const Ptr<Object_08915970_entry> entry = data_08CDD93C + kind * 4u;
         const u32 type = object->fE9;
         const u32 allowed = entry->f0;
         const u32 bit = 1u << (type & 31u);
@@ -195,7 +197,7 @@ GT_FUNCTION(0x08915970u, func_08915970, Void, (Game &game, Ptr<Car> first, u32 k
             else if ((bit & 0x603Cu) != 0u) table_index = 1u;
         }
         const u32 offset = table_index * 4u + table_index * 128u;
-        const u32 base_a = 0x08CF1E40u;
+        const u32 base_a = data_08CF1E40;
         const float first_a = func_089467AC(game, offset + 0x20u + base_a, object->f104);
         const float second_a = func_089467AC(game, offset + 0x6Cu + base_a, object->f100);
         const float sum_a = func_08B49D7C(game, second_a * second_a + first_a * first_a);
@@ -209,7 +211,7 @@ GT_FUNCTION(0x08915970u, func_08915970, Void, (Game &game, Ptr<Car> first, u32 k
             value_a += row_a->f78;
             *out_a = value_a;
         }
-        const u32 base_b = 0x08CF1C30u;
+        const u32 base_b = data_08CF1C30;
         const float first_b = func_089467AC(game, offset + 0x20u + base_b, object->f104);
         const float second_b = func_089467AC(game, offset + 0x6Cu + base_b, object->f100);
         const Ptr<Object_08915970_row_b> row_b = offset + base_b;

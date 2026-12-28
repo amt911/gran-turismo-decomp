@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08936748 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -32,7 +35,7 @@ GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> 
             const Ptr<Object_08936748_entry> entry = func_08938EF0(game, sub, handle);
             func_08B0CC04(game, buffer);
             func_08B7BB6C(game, address_of(iterator), owner + 0xCu);
-            func_08B7B9AC(game, &iterator, 0x08CA21B8u);
+            func_08B7B9AC(game, &iterator, text_08CA21B8);
             const u32 status = func_08B0C99C(game, buffer, address_of(iterator), 0u, 0u);
             if (static_cast<s32>(status) >= 0) {
                 func_08B0C5C0(game, buffer, 0u, entry->f4, 0u);
@@ -55,7 +58,7 @@ GT_FUNCTION(0x08937BB8u, func_08937BB8, Void, (Game &game, Ptr<Object_08937B28> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08937B60_member> member = self->f4;
-        self->f0 = 0x08CC67C8u;
+        self->f0 = pointer_cast<Object_08937B28_0>(methods_08CC67C8);
         if (member != 0u) func_08938E48(game, member);
     }
     func_08B64654(game, self);
@@ -66,7 +69,7 @@ GT_FUNCTION(0x08937E78u, func_08937E78, Void, (Game &game, Ptr<Object_08937DE8> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08937E20_member> member = self->f4;
-        self->f0 = 0x08CC67D8u;
+        self->f0 = methods_08CC67D8;
         if (member != 0u) func_08938E48(game, member);
     }
     func_08B64654(game, self);
@@ -76,7 +79,7 @@ GT_FUNCTION(0x08937E78u, func_08937E78, Void, (Game &game, Ptr<Object_08937DE8> 
 // sets +8 to -1; returns -1.
 GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, Ptr<Object_089382B0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC67E8u;
+    self->f0 = methods_08CC67E8;
     func_08939FA4(game, address_of(self->f28));
     self->f8 = 0xFFFFFFFFu;
     self->f24 = 0u;
@@ -94,7 +97,7 @@ GT_FUNCTION(0x089385F4u, func_089385F4, Word, (Game &game, Ptr<Object_089382B0> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08938AA4_1> member = self->f4;
-        self->f0 = 0x08CC67E8u;
+        self->f0 = methods_08CC67E8;
         if (member != 0u) func_08938E48(game, member);
     }
     return func_0893A068(game, address_of(self->f28));
@@ -105,7 +108,7 @@ GT_FUNCTION(0x089385F4u, func_089385F4, Word, (Game &game, Ptr<Object_089382B0> 
 GT_FUNCTION(0x08938E68u, func_08938E68, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC67F8u;
+        self->f0 = methods_08CC67F8;
         func_08939FA4(game, address_of(self->fA0));
         self->f4 = 0u;
         self->f1C = 0u;
@@ -119,7 +122,7 @@ GT_FUNCTION(0x08938E68u, func_08938E68, Void, (Game &game, Ptr<Object_08938E50> 
 GT_FUNCTION(0x08938EACu, func_08938EAC, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC67F8u;
+        self->f0 = methods_08CC67F8;
         func_08939FA4(game, address_of(self->fA0));
         self->f4 = 0u;
         self->f1C = 0u;
@@ -133,7 +136,7 @@ GT_FUNCTION(0x08938EACu, func_08938EAC, Void, (Game &game, Ptr<Object_08938E50> 
 GT_FUNCTION(0x08938F88u, func_08938F88, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC67F8u;
+        self->f0 = methods_08CC67F8;
         func_08938F18(game, self);
         func_08938F50(game, self);
         func_0893A068(game, address_of(self->fA0));
@@ -177,7 +180,7 @@ GT_FUNCTION(0x0893AE60u, func_0893AE60, Float, (Game &game, Ptr<Car> a0, Ptr<Obj
     if (scale != 0u) *scale = 1.0f;
     if (x != 0u) *x = static_cast<u32>(owner->f748);
     if (y != 0u) *y = static_cast<u32>(owner->f749);
-    constexpr u32 kTable = 0x08CF2990u;
+    constexpr u32 kTable = &g_08CF2990;
     const float value = psp_mul(owner->f740, float_at(game, kTable + 0x78u));
     if (owner->f748 == 2) owner->f740 = 0.0f;
     if (level != 0u) {

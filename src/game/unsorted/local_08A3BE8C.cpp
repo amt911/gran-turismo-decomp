@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -20,7 +23,7 @@ namespace {
 // Drops one reference of the string whose text pointer is at `slot`, and releases its block after the last one.
 // The shared empty string is left alone.
 void release_music_string(Game &game, u32 slot) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     const u32 text = word(game, slot);
     const u32 block = text - 0xCu;
     if (block == kEmpty) return;
@@ -66,7 +69,7 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
         for (u32 track = 0u; track != tracks; ++track) {
             func_08A813F4(game, frame.at(0x80u));
             {
-                const auto [map, store] = begin_entry(0x08CAD67Cu, 0x6Cu, 0x16u);
+                const auto [map, store] = begin_entry(text_08CAD67C, 0x6Cu, 0x16u);
                 adhoc_new_integer_object(game, address_of(local_68), track);
                 call_address(game, store, {map, address_of(local_70), address_of(local_68)});
                 gt_core_holder_destroy(game, &local_68);
@@ -79,16 +82,16 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
                 u32 scratch;
                 u32 (*getter)(Game &, u32, u32, u32);
             };
-            static constexpr Field kFields[] = {{0x08CAD684u, 0x60u, 0x15u, func_08ABCB0C},
-                                                {0x08CAD68Cu, 0x50u, 0x13u, func_08ABCB44},
-                                                {0x08CAD694u, 0x40u, 0x11u, func_08ABC8F4},
-                                                {0x08CAD69Cu, 0x30u, 0x0Fu, func_08ABCAD4},
-                                                {0x08CAD6A4u, 0x20u, 0x0Du, func_08ABCB7C}};
+            static constexpr Field kFields[] = {{text_08CAD684, 0x60u, 0x15u, func_08ABCB0C},
+                                                {text_08CAD68C, 0x50u, 0x13u, func_08ABCB44},
+                                                {text_08CAD694, 0x40u, 0x11u, func_08ABC8F4},
+                                                {text_08CAD69C, 0x30u, 0x0Fu, func_08ABCAD4},
+                                                {text_08CAD6A4, 0x20u, 0x0Du, func_08ABCB7C}};
             for (const Field &field : kFields) {
                 const u32 text = field.getter(game, table, name, track);
                 const auto [map, store] = begin_entry(field.key, field.slot, field.scratch);
                 const u32 value = field.slot - 8u;
-                func_08B85EB8(game, frame.at(value), text != 0u ? text : 0x08C8E7CCu, frame.at(field.scratch - 1u));
+                func_08B85EB8(game, frame.at(value), text != 0u ? text : data_08C8E7CC.address, frame.at(field.scratch - 1u));
                 func_08A6D2D4(game, frame.at(value + 4u), frame.at(value));
                 call_address(game, store, {map, frame.at(field.slot + 4u), frame.at(value + 4u)});
                 gt_core_holder_destroy(game, frame.at(value + 4u));

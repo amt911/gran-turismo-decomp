@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089AC618 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
@@ -47,7 +48,7 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
     s32 segments = gt::trunc_word(count);
     if (static_cast<float>(segments) != count || count == 1.0f) ++segments;
     const auto draw = [&](u32 record, u32 texture) {
-        call_virtual(game, drawer, 0x10Cu, {drawer, word(game, 0x08C8CC14u), 4u, record, texture, 0u});
+        call_virtual(game, drawer, 0x10Cu, {drawer, g_08C8CC14, 4u, record, texture, 0u});
     };
     if (segments > 0) {
         const float half = psp_mul(width, 0.5f);
@@ -169,7 +170,7 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         return;
     }
     if (self->f152 == 1) {
-        const Ptr<Object_089C5FE0_record> record = 0x08C8CC54u;
+        const Ptr<Object_089C5FE0_record> record = &g_08C8CC54;
         local_0.f0[0].fC = record->fC;
         local_0.f0[0].f8 = record->f8;
         local_0.f0[0].f4 = record->f4;

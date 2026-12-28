@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/shared.hpp"
@@ -42,7 +50,7 @@ void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u
 u32 replace_member_object(Game &game, u32 self, u32 label, u32 creator) {
     u32 returned = 0u;
     u32 answer = 0u;
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
     const u32 method = word(game, word(game, self) + 0x108u);
@@ -90,16 +98,16 @@ void run_component_handler(Game &game, u32 self, u32 handler, u32 offset) {
 // 0x08A0E0F4 / 0x08A0E1BC: reads one value from the stream a1 (virtual +8 with a descriptor tagged 0x08CCD978 and a temporary
 // string that points at the value in the frame slot at sp + 4), drops the string and passes the value to two calls on self.
 u32 apply_stream_value_twice(Game &game, u32 self, u32 stream, u32 first, u32 second) {
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     Frame frame(game, 0x30u);
     const u32 vtable = word(game, stream);
     put(game, frame.at(0xCu), kEmptyStreamText + 0xCu);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), frame.at(4u));
-    put(game, frame.at(8u), 0x08CCD978u);
+    put(game, frame.at(8u), methods_08CCD978);
     call_address(game, word(game, vtable + 8u), {stream, frame.at(8u), vtable});
     const u32 data = word(game, frame.at(0xCu));
-    put(game, frame.at(8u), 0x08CCD990u);
+    put(game, frame.at(8u), methods_08CCD990);
     drop_string_reference(game, frame, data, kEmptyStreamText, 0x08B8542Cu);
     const u32 value = word(game, frame.at(4u));
     call_address(game, first, {self, value});
@@ -149,7 +157,7 @@ GT_FUNCTION(0x08982330u, func_08982330, Void, (Game &game, Ptr<Object_0897E2E0> 
 
 // 0x08991794: replace_member_object with label 0x08CA3FBC and creator 0x08A76A94 (see above).
 GT_FUNCTION(0x08991794u, func_08991794, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CA3FBCu, 0x08A76A94u);
+    return replace_member_object(game, self, text_08CA3FBC, 0x08A76A94u);
 }
 
 GT_FUNCTION(0x0899F764u, func_0899F764, Void, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> handler)) {
@@ -161,29 +169,29 @@ GT_FUNCTION(0x0899F82Cu, func_0899F82C, Void, (Game &game, Ptr<Object_0899D044> 
 }
 
 GT_FUNCTION(0x089C84D8u, func_089C84D8, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CA6614u, 0x0897721Cu);
+    return replace_member_object(game, self, text_08CA6614, 0x0897721Cu);
 }
 
 // func_08991794 with other constants:
 GT_FUNCTION(0x089C85ACu, func_089C85AC, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CA6628u, 0x089A88B8u);
+    return replace_member_object(game, self, text_08CA6628, 0x089A88B8u);
 }
 
 GT_FUNCTION(0x089D4D6Cu, func_089D4D6C, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CA6CBCu, 0x089FEDFCu);
+    return replace_member_object(game, self, text_08CA6CBC, 0x089FEDFCu);
 }
 
 GT_FUNCTION(0x089FE04Cu, func_089FE04C, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CA88A8u, 0x089FEDFCu);
+    return replace_member_object(game, self, text_08CA88A8, 0x089FEDFCu);
 }
 
 // 0x089FEA10: replace_member_object with label 0x08CA8928 and creator 0x08A0CF80 (see above).
 GT_FUNCTION(0x089FEA10u, func_089FEA10, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CA8928u, 0x08A0CF80u);
+    return replace_member_object(game, self, text_08CA8928, 0x08A0CF80u);
 }
 
 GT_FUNCTION(0x089FEE9Cu, func_089FEE9C, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CA8998u, 0x08965418u);
+    return replace_member_object(game, self, text_08CA8998, 0x08965418u);
 }
 
 // 0x08A0E0F4: apply_stream_value_twice (above) with the two calls 0x08A0D4F8 and 0x08A0D024.
@@ -196,23 +204,23 @@ GT_FUNCTION(0x08A0E1BCu, func_08A0E1BC, Word, (Game &game, u32 self, u32 stream)
 }
 
 GT_FUNCTION(0x08A5D0BCu, func_08A5D0BC, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CB0060u, 0x08A76A94u);
+    return replace_member_object(game, self, text_08CB0060, 0x08A76A94u);
 }
 
 GT_FUNCTION(0x08A7B358u, func_08A7B358, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CB129Cu, 0x08A5CF74u);
+    return replace_member_object(game, self, text_08CB129C, 0x08A5CF74u);
 }
 
 GT_FUNCTION(0x08A8A720u, func_08A8A720, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CB1BD8u, 0x08A5CF74u);
+    return replace_member_object(game, self, text_08CB1BD8, 0x08A5CF74u);
 }
 
 GT_FUNCTION(0x08A906F8u, func_08A906F8, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CB1E64u, 0x08A76A94u);
+    return replace_member_object(game, self, text_08CB1E64, 0x08A76A94u);
 }
 
 GT_FUNCTION(0x08A9B808u, func_08A9B808, Word, (Game &game, Ptr<Object_08991794> self)) {
-    return replace_member_object(game, self, 0x08CB2540u, 0x08A76A94u);
+    return replace_member_object(game, self, text_08CB2540, 0x08A76A94u);
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -23,7 +25,7 @@ namespace {
 // Releases the tagged text resource at `data`: the empty text sentinel is left alone, otherwise the count at data-4 is
 // queried and when not positive the header at data-0xC is passed to func_08B93554.
 static void release_text_514(Game &game, u32 data) {
-    constexpr u32 kEmptyText = 0x08D75298u;
+    constexpr u32 kEmptyText = data_08D75298;
     const u32 header = data - 0xCu;
     low_word_before(game, kEmptyText);
     if (header == kEmptyText) return;
@@ -50,7 +52,7 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> 
         func_08AC2730(game, address_of(slot12), key, 0u);
         const Ptr<u8> path = func_08AC2900(game, &slot12);
         func_08AC26DC(game);
-        const u32 other = static_cast<u32>(func_08B7B8C4(game, path, 0x08C9F7B0u));
+        const u32 other = static_cast<u32>(func_08B7B8C4(game, path, text_08C9F7B0));
         if (other == 0u) {
             func_08AC2730(game, address_of(slot8), key, 2u);
             slot16.f0 = slot8;

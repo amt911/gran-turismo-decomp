@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C50EA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -20,12 +22,12 @@ using namespace structured;
 GT_FUNCTION(0x08C50EA4u, func_08C50EA4, Word, (Game &game, Ptr<Object_08C50E40> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x14u}, {16u, 0x10u}});
-    self->f0 = 0x08CD93D8u;
+    self->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD93D8);
     func_08C4F124(game, self->f8.f0, self->f8.f4);
     const u32 owner = self->f8.f0;
     if (owner != 0u) gt_libc_free(game, owner);
-    self->f0 = 0x08CD9428u;
-    return 0x08CD9428u;
+    self->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD9428);
+    return methods_08CD9428;
 }
 
 // Frees a circular list (head in a0): every node's member at +0x14 is released (0x08B61FC0) when present and the node is
@@ -48,7 +50,7 @@ GT_FUNCTION(0x08C546DCu, func_08C546DC, Word, (Game &game, Ptr<Object_08C54674> 
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     func_08B65660(game, pointer_cast<Object_08B6534C>(object));
-    object->f0 = 0x08CDB088u;
+    object->f0 = methods_08CDB088;
     object->f84 = 0u;
     object->f70 = 0u;
     object->f74 = 0u;
@@ -56,7 +58,7 @@ GT_FUNCTION(0x08C546DCu, func_08C546DC, Word, (Game &game, Ptr<Object_08C54674> 
     object->f78 = 0u;
     object->f7C = 0u;
     object->f80 = 0u;
-    return 0x08CDB088u;
+    return methods_08CDB088;
 }
 
 // Same object constructor as func_08C546DC: base constructor 0x08B65660(object), vtable 0x08CDB088, zeroed fields. v0 = the vtable.
@@ -64,7 +66,7 @@ GT_FUNCTION(0x08C54728u, func_08C54728, Word, (Game &game, Ptr<Object_08C54674> 
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     func_08B65660(game, pointer_cast<Object_08B6534C>(object));
-    object->f0 = 0x08CDB088u;
+    object->f0 = methods_08CDB088;
     object->f84 = 0u;
     object->f70 = 0u;
     object->f74 = 0u;
@@ -72,7 +74,7 @@ GT_FUNCTION(0x08C54728u, func_08C54728, Word, (Game &game, Ptr<Object_08C54674> 
     object->f78 = 0u;
     object->f7C = 0u;
     object->f80 = 0u;
-    return 0x08CDB088u;
+    return methods_08CDB088;
 }
 
 // Tail-calls the function pointer in a1 with a0 as its argument (t9 = a1, a0 passed through).

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08AEF9CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D41.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AE.hpp"
@@ -36,8 +41,8 @@ GT_FUNCTION(0x08AEF9CCu, func_08AEF9CC, Float, (Game &game, u32 index, u32 table
     }
     const u32 column = local_4.f0;
     const u32 offset = (((row << 5) + column) * 4u + table) * 2u;
-    const float converted = static_cast<float>(s16_at(game, 0x08D41AD0u + offset + 0xA4u));
-    return converted * float_at(game, 0x08CB615Cu);
+    const float converted = static_cast<float>(s16_at(game, &g_08D41AD0 + offset + 0xA4u));
+    return converted * g_08CB615C;
 }
 
 // (this): stores the vtable 0x08CD7000 at +0, allocates and zeroes a 0x330-byte state block at 0x08B62344 (stored at +4),
@@ -45,7 +50,7 @@ GT_FUNCTION(0x08AEF9CCu, func_08AEF9CC, Float, (Game &game, u32 index, u32 table
 GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
-    self->f0 = 0x08CD7000u;
+    self->f0 = methods_08CD7000;
     const Ptr<Object_08AF12D0_result> block = static_cast<u32>(func_08B62344(game, 0x330u));
     block->f4 = 0u;
     block->f8 = 0u;
@@ -59,7 +64,7 @@ GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> 
     }
     block->f2AC = 0xFFFFFFFFu;
     block->f313 = 1u;
-    block->f320 = 0x08CB4AA8u;
+    block->f320 = text_08CB4AA8;
     block->f298 = 0u;
     block->f29C = 0u;
     block->f2A0 = 0u;
@@ -76,10 +81,10 @@ GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> 
     block->f314[1u] = 0.0f;
     block->f314[0u] = 0.0f;
     self->f4 = block;
-    constexpr u32 kGuard = 0x08D77270u;
-    constexpr u32 kObject = 0x08D77278u;
+    constexpr u32 kGuard = &g_08D77270;
+    constexpr u32 kObject = &g_08D77278;
     if (s8_at(game, kGuard) == 0 && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
-        put(game, kObject, 0x08CD7018u);
+        put(game, kObject, methods_08CD7018);
         func_08B64494(game, kGuard);
     }
     self->f8 = kObject;

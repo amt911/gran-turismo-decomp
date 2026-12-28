@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089192D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
@@ -129,7 +130,7 @@ GT_FUNCTION(0x0891E198u, func_0891E198, Word, (Game &game, Ptr<Object_0891C6A0> 
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08926D60(game, pointer_cast<u32>(self));
-    self->f0 = 0x08CC5D70u;
+    self->f0 = pointer_cast<Object_0891C6A0_0>(methods_08CC5D70);
     self->f1F8.f0[0u] = 0u;
     self->f1F8.f0[2u] = 0u;
     self->f1F8.f0[1u] = 0u;
@@ -155,7 +156,7 @@ GT_FUNCTION(0x0891FC34u, func_0891FC34, Void, (Game &game, Ptr<Object_0891FC34> 
     GT_FRAME(0x20u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), arg1);
     self->fC = d;
-    self->f0 = 0x08CC5E80u;
+    self->f0 = methods_08CC5E80;
     self->f8 = c;
     self->f10 = b;
 }
@@ -166,10 +167,10 @@ GT_FUNCTION(0x08920154u, func_08920154, Word, (Game &game, Ptr<Object_0891FC34> 
     GT_FRAME(0x20u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), arg1);
     self->fC = arg4;
-    self->f0 = 0x08CC5E80u;
+    self->f0 = methods_08CC5E80;
     self->f8 = arg3;
     self->f10 = arg2;
-    return 0x08CC5E80u;
+    return methods_08CC5E80;
 }
 
 // (a0 = self, arg1, arg2 = value): base constructor 0x08925FE4(self, arg1), then +8 = value and vtable 0x08CC5FA0 at +0; v0 = 0x08CC5FA0.
@@ -178,8 +179,8 @@ GT_FUNCTION(0x089203D8u, func_089203D8, Word, (Game &game, Ptr<Object_0891FD28> 
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), arg1);
     self->f8 = value;
-    self->f0 = 0x08CC5FA0u;
-    return 0x08CC5FA0u;
+    self->f0 = methods_08CC5FA0;
+    return methods_08CC5FA0;
 }
 
 } // namespace gt::game

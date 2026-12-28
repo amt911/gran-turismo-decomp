@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0890.hpp"
@@ -100,7 +101,7 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
         }
         const Ptr<Object_08BAEEBC> control = static_cast<u32>(func_08B62344(game, 0x18u));
         control->f4 = 1u;
-        control->f0 = 0x08CC2F90u;
+        control->f0 = methods_08CC2F90;
         control->f8 = 1u;
         control->fC = handle;
         control->f10 = object;

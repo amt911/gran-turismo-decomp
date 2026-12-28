@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -145,7 +147,7 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
         destination_text = destination->f0;
     }
     gt_libc_memmove(game, destination_text, source_begin, source_end - source_begin);
-    release_string(game, address_of(temp), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(temp), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
 //REG HOT116(0x08AAADC8u, func_08AAADC8, Word);
@@ -161,13 +163,13 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
 GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Object_08A6BFFC> key, Ptr<Object_08AB398C_2> holder)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_18, 0x18u);
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     constexpr u32 kRelease = 0x08B8542Cu;
-    constexpr u32 kNullFirst = 0x08CB3C64u;
-    constexpr u32 kNullHolder = 0x08CB3D04u;
+    constexpr u32 kNullFirst = text_08CB3C64;
+    constexpr u32 kNullHolder = text_08CB3D04;
     put(game, frame.at(0x30u), target);
     GT_LOCAL(Object_08A6F4D8_2, first_string, 0x14u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_string), 0x08CB3CF4u, frame.at(6u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_string), table_08CB3CF4, frame.at(6u));
     func_08A6F4D8(game, &local_18, key, &first_string);
     release_string(game, address_of(first_string), kEmptyRep, kRelease, frame.at(4u));
     GT_LOCAL(Object_08B89054, result, 0x1Cu);
@@ -182,9 +184,9 @@ GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Objec
         if (!(index < count)) break;
         object = local_18;
         func_08A6C410(game, &entry_copy, object->f14 + static_cast<u32>(index) * 4u);
-        Ptr<Object_08A6BFFC> entry = checked(game, entry_copy, 0x08CB3CF8u);
+        Ptr<Object_08A6BFFC> entry = checked(game, entry_copy, text_08CB3CF8);
         GT_LOCAL(Object_08A6F4D8_2, literal, 0x10u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&literal), 0x08CB3D00u, frame.at(5u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&literal), table_08CB3D00, frame.at(5u));
         func_08A6F4D8(game, second_object, entry, &literal);
         release_string(game, address_of(literal), kEmptyRep, kRelease, frame.at(3u));
         object = word(game, second_object);

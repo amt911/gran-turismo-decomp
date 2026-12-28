@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AAAB6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
@@ -64,7 +65,7 @@ GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> 
         node = func_08C335FC(game, map, found, entry);
         const u32 entry_string = word(game, entry);
         const u32 entry_rep = entry_string - 0xCu;
-        if (entry_rep != 0x08D74FD0u &&
+        if (entry_rep != &g_08D74FD0 &&
             signed_of(func_08B60804(game, entry_string - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, entry_rep);
         }
@@ -74,7 +75,7 @@ GT_FUNCTION(0x08AAAB6Cu, func_08AAAB6C, Void, (Game &game, Ptr<Object_08AA8F38> 
     func_08A71B00(game, holder, value->f4);
     const u32 name_string = name[0];
     const u32 name_rep = name_string - 0xCu;
-    if (name_rep != 0x08D74FD0u &&
+    if (name_rep != &g_08D74FD0 &&
         signed_of(func_08B60804(game, name_string - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, name_rep);
     }

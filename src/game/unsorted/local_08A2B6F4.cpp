@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C0.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/functions/08A2.hpp"
@@ -29,7 +33,7 @@ u32 assign_and_destroy(Game &game, u32 target, u32 slot) {
 // Drops one use of the string whose characters are at `data`; the shared empty string is left alone.
 void release_string(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 
@@ -42,18 +46,18 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u8, local_20, 0x20u);
     GT_LOCAL(u8, local_28, 0x28u);
-    const u32 found = func_08B32138(game, 0x08D69170u, frame.at(0x1Cu));
+    const u32 found = func_08B32138(game, &g_08D69170, frame.at(0x1Cu));
     if (found == 0u) return found;
 
     GT_LOCAL(u32, key, 0x18u);
     func_08A6BA44(game, &key);
-    const u32 handle = func_08A6BBE8(game, &key, 0x08CAC004u);
+    const u32 handle = func_08A6BBE8(game, &key, text_08CAC004);
 
     GT_LOCAL(u32, slot, 0x14u);
     adhoc_new_integer_object(game, address_of(slot), word(game, frame.at(0x1Cu)));
     assign_and_destroy(game, handle, address_of(slot));
 
-    const u32 second = func_08A6BBE8(game, &key, 0x08CAC00Cu);
+    const u32 second = func_08A6BBE8(game, &key, text_08CAC00C);
     GT_LOCAL(u32, first_slot, 0xCu);
     GT_LOCAL(u32, second_slot, 0x10u);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_slot), &local_20, frame.at(0x01u));
@@ -62,7 +66,7 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
 
     release_string(game, first_slot);
 
-    const u32 third = func_08A6BBE8(game, &key, 0x08CAC018u);
+    const u32 third = func_08A6BBE8(game, &key, text_08CAC018);
     func_08A950D0(game, address_of(local_8), &local_28, 6u, 0x10u);
     assign_and_destroy(game, third, address_of(local_8));
 
@@ -83,7 +87,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
     call_virtual(game, object, 0xCu, {address_of(original), object});
     func_08B88F44(game, pointer_cast<Object_08B88F44>(&text), &original);
 
-    for (const u32 pattern : {0x08CB07C4u, 0x08CB07C8u}) {
+    for (const u32 pattern : {data_08CB07C4.address, data_08CB07C8.address}) {
         u32 position = func_08C008DC(game, &text, pattern, 0xFFFFFFFFu, 1u);
         if (position == 0xFFFFFFFFu) continue;
         const u32 length = word(game, text.f0 - 0xCu);
@@ -91,7 +95,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
         const bool past_end = length < position;
         if (past_end) {
             // Should the report return, its result is taken as the remaining length and the position is what it left in a1.
-            const GuestResult report = call_address(game, 0x08B5AEDCu, {0x08CB0740u});
+            const GuestResult report = call_address(game, 0x08B5AEDCu, {text_08CB0740});
             remaining = report.v0;
             position = report.a1;
         }

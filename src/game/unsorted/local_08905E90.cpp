@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08A2.hpp"
@@ -16,7 +17,7 @@ using namespace structured;
 namespace {
 
 u32 global_object(Game &game) {
-    return func_08B09A04(game, word(game, 0x08CF6648u));
+    return func_08B09A04(game, g_08CF6648);
 }
 
 u32 inner_object(Game &game, u32 self) {

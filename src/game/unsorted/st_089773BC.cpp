@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089773BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089A.hpp"
@@ -26,7 +29,7 @@ namespace {
 static u32 build_effect_765(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 size, u32 table_index, u32 effect, u32 state, u32 row) {
     const float x = float_at(rt, frame.at(0x18u));
     const float y = float_at(rt, frame.at(0x1Cu));
-    const u32 table_word = word(rt, 0x08CDE768u + table_index * 4u);
+    const u32 table_word = word(rt, table_08CDE768 + table_index * 4u);
     const u32 object = call(rt, ctx, 0x08A5BC20u, {size, 4u});
     call(rt, ctx, 0x089D6378u, {object, effect, state, table_word, row | 0x210u, 0u}, {x, y});
     return object;
@@ -178,7 +181,7 @@ GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 
 
 // Calls 0x08979D50 on the object the global at 0x08CF4060 points to.
 GT_FUNCTION(0x0897A238u, func_0897A238, Word, (Game &game)) {
-    return func_08979D50(game, word(game, 0x08CF4060u));
+    return func_08979D50(game, g_08CF4060);
 }
 
 // Spawns the effects of one cell of the grid: (grid, row, column, effect source). The cell's current kind (0x08977904) and its
@@ -203,14 +206,14 @@ GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, Ptr<Object_089771F4> 
             return 0u;
         }
         const Ptr<Object_089D503C> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
-        object->f0 = 0x08CC9888u;
+        object->f0 = methods_08CC9888;
         put(game, frame.at(0u), object);
         append_effect_765(game.rt, game.ctx, grid, frame.at(0xCu), frame.at(0u));
     } else {
         u32 added = 0u;
         if (next >= 0 && current != next) {
             const Ptr<Object_089D503C> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
-            object->f0 = 0x08CC9888u;
+            object->f0 = methods_08CC9888;
             put(game, frame.at(8u), object);
             append_effect_765(game.rt, game.ctx, grid, frame.at(0x14u), frame.at(8u));
             *cell = 1u;
@@ -221,7 +224,7 @@ GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, Ptr<Object_089771F4> 
             return added;
         }
         const Ptr<Object_089D549C> object = build_effect_765(game.rt, game.ctx, frame, 0x40u, column * 8u + static_cast<u32>(current), effect, state, row);
-        object->f0 = 0x08CC9758u;
+        object->f0 = methods_08CC9758;
         object->f3C = mark < 2u ? 0u : 1u;
         put(game, frame.at(4u), object);
         append_effect_765(game.rt, game.ctx, grid, frame.at(0x10u), frame.at(4u));

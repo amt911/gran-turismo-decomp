@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CCA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A0.hpp"
@@ -24,8 +26,8 @@ void release_array_350(Game &game, u32 array, void (*destroy_range)(Game &, u32,
 // Destroys an object with four arrays: sets its two tables, releases the arrays from the last to the first, then its base.
 u32 destroy_four_arrays_350(Game &game, u32 object) {
     GT_FRAME(0x30u);
-    put(game, object, 0x08CC9FD8u);
-    put(game, object + 0x38u, 0x08CCA230u);
+    put(game, object, methods_08CC9FD8);
+    put(game, object + 0x38u, methods_08CCA230);
     release_array_350(game, object + 0x150u, func_08C01F00);
     release_array_350(game, object + 0x144u, func_08C01F00);
     release_array_350(game, object + 0x138u, func_08BEEA84);

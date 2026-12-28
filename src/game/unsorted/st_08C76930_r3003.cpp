@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C76930 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -42,7 +43,7 @@ void func_08C76930(Runtime &rt, AllegrexContext &ctx) {
     if (word(rt, data - 0xCu) < position) {
         give(ctx, data);
         held.leave_to_throw();
-        gt::throw_call(frame, ctx, 0x08B5AEDCu, 0x08C76978u, {0x08CB5968u});
+        gt::throw_call(frame, ctx, 0x08B5AEDCu, 0x08C76978u, {text_08CB5968});
         return;
     }
     call(rt, ctx, 0x08C768C8u, {result, slot, position, argument(ctx, 3), 0u});

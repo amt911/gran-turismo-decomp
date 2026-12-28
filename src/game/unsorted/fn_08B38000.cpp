@@ -1,4 +1,8 @@
 // Functions from 08B38000 on, in address order.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -37,17 +41,17 @@ GT_FUNCTION(0x08B3883Cu, func_08B3883C, Word, (Game &game, u32 initialize, u32 p
     if (initialize == 1) {
         result = 0xFFFFu;
         if (priority == 0xFFFFu) {
-            result = 0x08CDA8E8u;
-            put(game, 0x08D694D4u, 0x08CDA8E8u);
-            put(game, 0x08D694D4u + 0x4, 0);
+            result = methods_08CDA8E8;
+            g_08D694D4 = methods_08CDA8E8;
+            g_08D694D8 = 0;
         }
         return result;
     }
     if (initialize != 0) return 1;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    const Ptr<Object_08B3883C_shared> shared = word(game, 0x08D694D4u + 0x4);
-    put(game, 0x08D694D4u, 0x08CDA8F8u);
-    if (shared == 0) return 0x08CDA8F8u;
+    const Ptr<Object_08B3883C_shared> shared = g_08D694D8;
+    g_08D694D4 = methods_08CDA8F8;
+    if (shared == 0) return methods_08CDA8F8;
     const u32 references = shared->f4 - 1;
     shared->f4 = references;
     if (references != 0) return references;
@@ -92,28 +96,28 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
     u32 result = 0u;
     const Ptr<Object_08B38C00_first> first = a2->f4;
     const Ptr<Object_08B38C00_second> second = a3->f4;
-    self->f0 = 0x08CDA928u;
+    self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     self->f8 = static_cast<u16>(half);
     self->f4 = 0u;
     self->f10 = 0u;
-    self->fC = 0x08CDA8E8u;
-    self->f14.f0 = 0x08CDA8F8u;
+    self->fC = methods_08CDA8E8;
+    self->f14.f0 = methods_08CDA8F8;
     self->f14.f4 = pointer_cast<Object_08B38C00>(first);
-    result = 0x08CDA8E8u;
+    result = methods_08CDA8E8;
     if (first != 0u) {
         const u32 count = first->f4 + 1u;
         first->f4 = count;
         result = count;
     }
-    self->f1C.f0 = 0x08CDA8F8u;
-    self->f14.f0 = 0x08CDA908u;
+    self->f1C.f0 = methods_08CDA8F8;
+    self->f14.f0 = methods_08CDA908;
     self->f1C.f4 = pointer_cast<Object_08B38C00>(second);
     if (second != 0u) {
         const u32 count = second->f4 + 1u;
         second->f4 = count;
         result = count;
     }
-    self->f1C.f0 = 0x08CDA908u;
+    self->f1C.f0 = methods_08CDA908;
     return result;
 }
 
@@ -123,36 +127,36 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
 GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C78_2> a2, Ptr<Object_08B38C78_3> a3)) {
     const Ptr<Object_08B38C00_first> first = a2->f4;
     const Ptr<Object_08B38C00_second> second = a3->f4;
-    self->f0 = 0x08CDA928u;
+    self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     self->f8 = static_cast<u16>(half);
     self->f4 = 0u;
     self->f10 = 0u;
-    self->fC = 0x08CDA8E8u;
-    self->f14.f0 = 0x08CDA8F8u;
+    self->fC = methods_08CDA8E8;
+    self->f14.f0 = methods_08CDA8F8;
     self->f14.f4 = pointer_cast<Object_08B38C00>(first);
     if (first != 0u) {
         const u32 count = first->f4 + 1u;
         first->f4 = count;
     }
-    self->f1C.f0 = 0x08CDA8F8u;
-    self->f14.f0 = 0x08CDA908u;
+    self->f1C.f0 = methods_08CDA8F8;
+    self->f14.f0 = methods_08CDA908;
     self->f1C.f4 = pointer_cast<Object_08B38C00>(second);
     if (second != 0u) {
         const u32 count = second->f4 + 1u;
         second->f4 = count;
     }
-    self->f1C.f0 = 0x08CDA908u;
+    self->f1C.f0 = methods_08CDA908;
 }
 
 // 0x08B38CF0 (a0 = this): destructor. The two members at +0x1C and +0x14 go through 0x08C50CCC; the shared object at +0x10 loses
 // a reference (word +4) and, at zero, its virtual at +4 of the vtable runs with it. v0 = 0x08CD9428 (the vtable left in this).
 GT_FUNCTION(0x08B38CF0u, func_08B38CF0, Word, (Game &game, Ptr<Object_08B38CF0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CDA928u;
+    self->f0 = methods_08CDA928;
     func_08C50CCC(game, address_of(self->f1C));
     func_08C50CCC(game, address_of(self->f14));
     const Ptr<Object_08B38CF0_shared> shared = self->f10;
-    self->fC = 0x08CDA8F8u;
+    self->fC = methods_08CDA8F8;
     if (shared != 0u) {
         const u32 references = shared->f4 - 1u;
         shared->f4 = references;
@@ -161,16 +165,16 @@ GT_FUNCTION(0x08B38CF0u, func_08B38CF0, Word, (Game &game, Ptr<Object_08B38CF0> 
             call_pointer(game, vtable->f4, {shared});
         }
     }
-    self->f0 = 0x08CD9428u;
-    return 0x08CD9428u;
+    self->f0 = methods_08CD9428;
+    return methods_08CD9428;
 }
 
 // func_08B39548 with other constants:
 GT_FUNCTION(0x08B394E4u, func_08B394E4, Word, (Game &game, Ptr<Object_08B394E4> record, u32 a1, u32 a2, Ptr<Object_08B394E4_3> a3)) {
-    const u32 vtable_a = 0x08CDA928u;
-    const u32 vtable_b = 0x08CDA8F8u;
-    const u32 vtable_c = 0x08CDA8E8u;
-    const u32 vtable_d = 0x08CDA908u;
+    const u32 vtable_a = methods_08CDA928;
+    const u32 vtable_b = methods_08CDA8F8;
+    const u32 vtable_c = methods_08CDA8E8;
+    const u32 vtable_d = methods_08CDA908;
     record->f0 = vtable_a;
     record->f8 = a1;
     record->fA = a2;
@@ -195,10 +199,10 @@ GT_FUNCTION(0x08B394E4u, func_08B394E4, Word, (Game &game, Ptr<Object_08B394E4> 
 // node a3 (its count at +4 goes up by one when it is set). Leaves v0 = the node's new count (or the vtable it was on) and
 // v1 = 0x08CDA8E8.
 GT_FUNCTION(0x08B39548u, func_08B39548, Void, (Game &game, Ptr<Object_08B39548> record, u32 a1, u32 a2, Ptr<Object_08B39548_3> a3)) {
-    const u32 vtable_a = 0x08CDA928u;
-    const u32 vtable_b = 0x08CDA8F8u;
-    const u32 vtable_c = 0x08CDA8E8u;
-    const u32 vtable_d = 0x08CDA908u;
+    const u32 vtable_a = methods_08CDA928;
+    const u32 vtable_b = methods_08CDA8F8;
+    const u32 vtable_c = methods_08CDA8E8;
+    const u32 vtable_d = methods_08CDA908;
     record->f0 = vtable_a;
     record->f8 = a1;
     record->fA = a2;
@@ -226,8 +230,8 @@ GT_FUNCTION(0x08B395ACu, func_08B395AC, Void, (Game &game, Ptr<Object_08B395AC> 
 
     const auto add_ref = [&game](Ptr<Object_08B395AC_obj_add_ref> obj) { obj->f4 += 1u; };
 
-    constexpr u32 first_vtable = 0x08CDA8F8u;
-    constexpr u32 second_vtable = 0x08CDA908u;
+    constexpr u32 first_vtable = methods_08CDA8F8;
+    constexpr u32 second_vtable = methods_08CDA908;
     const Ptr<Object_08B395AC_held> held = holder->f4;
     out->f0 = first_vtable;
     out->f4 = held;
@@ -280,13 +284,13 @@ GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> 
     const u32 kind = local_0.f0;
     if (kind == 0xDu) {
         const Ptr<Object_08B38C00> owner = word(game, frame.at(8u));
-        self->f0 = 0x08CDA8F8u;
+        self->f0 = methods_08CDA8F8;
         self->f4 = owner;
         if (owner != 0u) owner->f4 += 1u;
-        self->f0 = 0x08CDA908u;
+        self->f0 = methods_08CDA908;
     } else {
-        func_08B388D4(game, 0x08CB55DCu);
-        self->f0 = 0x08CDA908u;
+        func_08B388D4(game, text_08CB55DC);
+        self->f0 = methods_08CDA908;
         self->f4 = 0u;
     }
     func_08C50CCC(game, frame.at(4u));
@@ -295,7 +299,7 @@ GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> 
 // 0x08B3A65C: helper(0x08CB5640, a0, a1, a3), then the tail call gets (a2, a3).
 GT_FUNCTION(0x08B3A65Cu, func_08B3A65C, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 a4, u32 a5, u32 a6, u32 a7)) {
     GT_FRAME(0x10u);
-    func_08B3A5E8(game, 0x08CB5640u, first, second, fourth, a4, a5, a6, a7);
+    func_08B3A5E8(game, text_08CB5640, first, second, fourth, a4, a5, a6, a7);
     frame.close();
     return func_08B3A584(game, third, fourth);
 }

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
@@ -24,24 +27,24 @@ static void build_static(Game &game, u32 object, u32 vtable, u32 link, u32 guard
 // Builds on first use the function-local statics that end at 0x08D772D8 and returns that address.
 static u32 init_statics(Game &game) {
     GT_FRAME(0x20u);
-    if (needs_construction(game, 0x08D74F98u)) {
-        if (needs_construction(game, 0x08D74FA8u)) {
-            if (needs_construction(game, 0x08D74FC8u)) {
-                build_static(game, 0x08D7729Cu, 0x08CD7988u, 0x08D772A8u, 0x08D74FC8u);
+    if (needs_construction(game, &g_08D74F98)) {
+        if (needs_construction(game, &g_08D74FA8)) {
+            if (needs_construction(game, &g_08D74FC8)) {
+                build_static(game, &g_08D7729C, data_08CD7988, data_08D772A8, &g_08D74FC8);
             }
-            put(game, 0x08D772B8u, 0x08D7729Cu);
-            func_08B64494(game, 0x08D74FA8u);
+            g_08D772B8 = &g_08D7729C;
+            func_08B64494(game, &g_08D74FA8);
         }
-        if (needs_construction(game, 0x08D74FA0u)) {
-            build_static(game, 0x08D772ACu, 0x08CD7988u, 0x08D772B8u, 0x08D74FA0u);
+        if (needs_construction(game, &g_08D74FA0)) {
+            build_static(game, &g_08D772AC, data_08CD7988, &g_08D772B8, &g_08D74FA0);
         }
-        put(game, 0x08D772E4u, 0x08D772ACu);
-        func_08B64494(game, 0x08D74F98u);
+        g_08D772E4 = &g_08D772AC;
+        func_08B64494(game, &g_08D74F98);
     }
-    if (needs_construction(game, 0x08D74F90u)) {
-        build_static(game, 0x08D772D8u, 0x08CD7994u, 0x08D772E4u, 0x08D74F90u);
+    if (needs_construction(game, &g_08D74F90)) {
+        build_static(game, &g_08D772D8, data_08CD7994, &g_08D772E4, &g_08D74F90);
     }
-    return 0x08D772D8u;
+    return &g_08D772D8;
 }
 
 } // namespace

@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08A7.hpp"
@@ -16,7 +21,7 @@ using namespace structured;
 namespace {
 
 u32 chained_lookup(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 spill) {
-    u32 result = 0x08C8B264u;
+    u32 result = data_08C8B264;
     GT_FRAME(0x20u);
     const u32 first = func_089363FC(game);
     const u64 second = func_08932558(game, a0);
@@ -43,9 +48,9 @@ u32 indexed_store(Game &game, u32 a0, u32 index, u32 value, u32 a3, u32 lookup, 
         }
         return slot;
     }
-    if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
+    if ((g_08CDFB3C->f0 & 1u) != 0u) {
         // a0 = the global's pointer; t0 = index (the fifth argument).
-        return func_08AD83B8(game, word(game, 0x08CDFB40u), flagged_table, flagged_b, flagged_c, index);
+        return func_08AD83B8(game, g_08CDFB40->f0, flagged_table, flagged_b, flagged_c, index);
     }
     return flagged_zero_result;
 }
@@ -63,7 +68,7 @@ u32 fill_from_record(Game &game, u32 self, u32 src) {
         func_08A782D8(game, self, src);
         const u32 v0 = word(game, src + 0x1Cu);
         const u32 x = word(game, src + 0x20u);
-        put(game, self, 0x08CBE0E0u);
+        put(game, self, methods_08CBE0E0);
         put(game, self + 0x14u, 0u);
         put(game, self + 0x18u, v0);
         put(game, self + 0x1Cu, v0);
@@ -110,16 +115,16 @@ GT_FUNCTION(0x08A946C4u, func_08A946C4, Word, (Game &game, Ptr<Object_08A94498> 
 }
 
 GT_FUNCTION(0x08ADBBD4u, func_08ADBBD4, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADB278u, 0x08C90E18u, 4u, 0x08C90D44u, 0x255u, 0x08C90E20u, 0x08CE0000u, true, 0x19Cu);
+    return indexed_store(game, a0, a1, a2, a3, 0x08ADB278u, text_08C90E18, 4u, text_08C90D44, 0x255u, text_08C90E20, 0x08CE0000u, true, 0x19Cu);
 }
 
 GT_FUNCTION(0x08AE0994u, func_08AE0994, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, 0x08C911B4u, 8u, 0x08C90FE4u, 0x86Fu, 0x08C911BCu, 0x08CE0000u, false, 0xB0u);
+    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, text_08C911B4, 8u, text_08C90FE4, 0x86Fu, text_08C911BC, 0x08CE0000u, false, 0xB0u);
 }
 
 // func_08ADBBD4 with other constants:
 GT_FUNCTION(0x08AE1930u, func_08AE1930, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, 0x08C91318u, 4u, 0x08C90FE4u, 0xA2Bu, 0x08C911BCu, 0x08CE0000u, true, 0xA8u);
+    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, text_08C91318, 4u, text_08C90FE4, 0xA2Bu, text_08C911BC, 0x08CE0000u, true, 0xA8u);
 }
 
 } // namespace gt::game

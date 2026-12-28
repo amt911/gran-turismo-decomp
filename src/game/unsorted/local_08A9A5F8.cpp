@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A9.hpp"
@@ -26,7 +28,7 @@ using namespace structured;
 GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> self, Ptr<Object_08A5D7F0_1> source)) {
     GT_FRAME(0x30u);
     func_08A782D8(game, pointer_cast<Object_0881C378>(self), source);
-    self->f0 = 0x08CB7108u;
+    self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     const u32 size = (source->f18 - source->f14) & ~3u;
     self->f14.f0[0u] = 0u;
     self->f14.f0[1u] = 0u;
@@ -47,7 +49,7 @@ GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> 
 // Drains queue number `index` (+0 entries of 0x10 bytes, +4 count, +0xC head): sends each entry's four words through 0x08AD98F0,
 // then, under the lock, drops it and advances the head modulo the capacity; returns the last head (or the count if empty).
 GT_FUNCTION(0x08AD9958u, func_08AD9958, Word, (Game &game, u32 index)) {
-    constexpr Ptr<Object_08AD9958_manager> manager = 0x08D405D0u;
+    constexpr Ptr<Object_08AD9958_manager> manager = pointer_cast<Object_08AD9958_manager>(&g_08D405D0);
     GT_FRAME(0x10u);
     const Ptr<Object_08AD9958_queue> queue = manager->f18 + index * 16u;
     s32 count = signed_of(queue->f4);

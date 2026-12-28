@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/functions/089D.hpp"
@@ -18,7 +20,7 @@ namespace {
 // Drops one use of a string given by its character data; the shared empty string is never freed.
 void release_path_string(Game &game, u32 data) {
     const u32 header = data - 12u;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 
@@ -29,17 +31,17 @@ void path_property(Game &game, u32 visitor, Apply apply) {
     GT_LOCAL(u32, path, 4u);
     GT_LOCAL(u32, text, 8u);
     const u32 descriptor = frame.at(12u);
-    const u32 empty = 0x08D74FDCu;
+    const u32 empty = &g_08D74FDC;
     put(game, descriptor + 8u, 0xFFFFFFFFu);
     put(game, descriptor + 4u, empty);
     text = empty;
-    put(game, descriptor, 0x08CCD9D8u);
+    put(game, descriptor, methods_08CCD9D8);
     put(game, descriptor + 12u, address_of(text));
     const u32 table = word(game, visitor);
     high_word_before(game, empty);
     call_pointer(game, word(game, table + 8u), {visitor, descriptor, table});
     const u32 name = word(game, descriptor + 4u);
-    put(game, descriptor, 0x08CCD990u);
+    put(game, descriptor, methods_08CCD990);
     release_path_string(game, name);
     func_089ECF44(game, address_of(path), visitor, &text);
     apply(address_of(path));

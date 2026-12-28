@@ -1,4 +1,7 @@
 // Functions from 0895C000 on, in address order.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
@@ -263,7 +266,7 @@ GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, Ptr<Car> car)) {
         } else if (layout == 5u) {
             const Ptr<CarRecord> lsd_state = car->record;
             const u32 kind = lsd_state->f270.f1;
-            const u32 model = u8_at(game, 0x08CDE0C8u + kind);
+            const u32 model = table_08CDE0C8[kind];
             const Ptr<CarState> lsd = car->state;
             float sense;
             if (model == 1u) {
@@ -277,16 +280,16 @@ GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, Ptr<Car> car)) {
             } else if (model == 3u) {
                 sense = hot::psp_mul(hot::psp_mul(lsd->speed, lsd->f560), 4.0f);
                 sense = sense / func_0894A520(game, car);
-                sense = hot::psp_mul(lsd->f6C0, float_at(game, 0x08CDE0B0u + kind * 4u)) + hot::psp_mul(sense, float_at(game, 0x08CDE0A8u + kind * 4u));
+                sense = hot::psp_mul(lsd->f6C0, table_08CDE0B0[kind]) + hot::psp_mul(sense, table_08CDE0A8[kind]);
             } else {
                 sense = 0.0f;
             }
-            const bool one_way = hot::psp_mul(sense, lsd->f520) < 0.0f && u8_at(game, 0x08CF2F84u + kind) != 0u;
+            const bool one_way = hot::psp_mul(sense, lsd->f520) < 0.0f && table_08CF2F84[kind] != 0u;
             if (sense < 0.0f) sense = -sense;
-            const float threshold = float_at(game, 0x08CDE0C0u + kind * 4u);
+            const float threshold = table_08CDE0C0[kind];
             float preload = 1.0f;
             if (!(sense <= threshold) && !one_way) {
-                const float floor = float_at(game, 0x08CDE0B8u + kind * 4u);
+                const float floor = table_08CDE0B8[kind];
                 if (1.0f <= sense) {
                     preload = floor;
                 } else {
@@ -301,7 +304,7 @@ GT_FUNCTION(0x0895C394u, func_0895C394, Void, (Game &game, Ptr<Car> car)) {
             bool locked = false;
             bool done = false;
             result = hot::psp_mul(preload, yaw);
-            if (u8_at(game, 0x08CDE0CCu + kind) != 0u && signed_torque < 0.0f) {
+            if (table_08CDE0CC[kind] != 0u && signed_torque < 0.0f) {
                 result = -kLocked;
                 to_result = true;
                 done = true;
@@ -746,7 +749,7 @@ GT_FUNCTION(0x0895D7CCu, func_0895D7CC, Void, (Game &game, Ptr<Car> self)) {
 }
 
 GT_FUNCTION(0x0895DC6Cu, func_0895DC6C, Word, (Game &game)) {
-    return u8_at(game, 0x08CDE234u);
+    return g_08CDE234;
 }
 
 // True when the member's kind byte is in the set 0x7A.
@@ -939,13 +942,13 @@ GT_FUNCTION(0x0895EC4Cu, func_0895EC4C, Void, (Game &game, Ptr<Car> self)) {
 // Forwards a0 with a constant table and the counts 4 and 2.
 GT_FUNCTION(0x0895F0C8u, func_0895F0C8, Word, (Game &game, Ptr<Object_0895EEF8> a0)) {
     static_cast<void>(game.rt);
-    return func_0895EEF8(game, a0, 0x08CDE700u, 0x4u, 0x2u);
+    return func_0895EEF8(game, a0, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
 }
 
 // func_0895F0C8 with other constants:
 GT_FUNCTION(0x0895F0DCu, func_0895F0DC, Word, (Game &game, Ptr<Object_0895EEF8> a0)) {
     static_cast<void>(game.rt);
-    return func_0895EEF8(game, a0, 0x08CDE700u, 0x4u, 0x2u);
+    return func_0895EEF8(game, a0, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
 }
 
 GT_FUNCTION(0x0895F0F0u, func_0895F0F0, Float, (Game &game, Ptr<Object_0895F0F0> self)) {
@@ -961,7 +964,7 @@ GT_FUNCTION(0x0895F0F8u, func_0895F0F8, Float, (Game &game, Ptr<Object_0895F0F8>
 
 // func_08944A7C with other constants:
 GT_FUNCTION(0x0895F128u, func_0895F128, Word, (Game &game, u32 initialise, u32 priority)) {
-    if (initialise == 1u && priority == 0xFFFFu) return func_0895F0C8(game, 0x08CF35F0u);
+    if (initialise == 1u && priority == 0xFFFFu) return func_0895F0C8(game, &g_08CF35F0);
     return 0xFFFFu;
 }
 
@@ -1274,7 +1277,7 @@ GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Obj
         }
         grip[index] = hot::psp_mul(keep, grip[index]);
     }
-    if (func_0894D050(game, car->world) != 0u && u8_at(game, 0x08CDE639u) != 0u) {
+    if (func_0894D050(game, car->world) != 0u && g_08CDE639 != 0u) {
         float steering = constants->f520;
         if (steering < 0.0f) steering = -steering;
         const float full = course->f3C8;
@@ -1287,7 +1290,7 @@ GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Obj
     const Ptr<CarRecord> axle_state = car->record;
     for (u32 axle = 0u; axle < 2u; ++axle) {
         float value = axle_state->f13BC[axle];
-        if (u8_at(game, 0x08CF2B28u) == 0u) value = func_08944768(game, car, axle, value);
+        if (g_08CF2B28 == 0u) value = func_08944768(game, car, axle, value);
         grip_axle[axle] = hot::psp_mul(value, grip_axle[axle]);
     }
     if (active != 0u) {
@@ -1320,10 +1323,10 @@ GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Obj
                     if (aids->fC[1u] != 0u) brake[other + 2u] = push + brake[other + 2u];
                 }
             }
-            if ((u8_at(game, 0x08CDE70Cu) != 0u || settings->throttle == 0.0f) && aids->f32 != 0u && armed) {
+            if ((g_08CDE70C != 0u || settings->throttle == 0.0f) && aids->f32 != 0u && armed) {
                 const float push = hot::psp_mul(brake_slip - aids->f14, aids->f10);
                 if (0.0f < push) {
-                    if (u8_at(game, 0x08CDE70Du) != 0u) engaged |= 2u;
+                    if (g_08CDE70D != 0u) engaged |= 2u;
                     if (aids->f1C[0u] != 0u) brake[lead] = push + brake[lead];
                     if (aids->f1C[1u] != 0u) brake[lead + 2u] = push + brake[lead + 2u];
                 }
@@ -1358,7 +1361,7 @@ GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Obj
                     apply = false;
                 }
                 if (apply) {
-                    if (u8_at(game, 0x08CDE70Du) != 0u && u8_at(game, 0x08CF3650u) == 0u) engaged |= 2u;
+                    if (g_08CDE70D != 0u && g_08CF3650 == 0u) engaged |= 2u;
                     if (aids->f1C[2u] != 0u) {
                         cut[other] = hot::psp_mul(cut[other], keep);
                         lock[other] = hot::psp_mul(lock[other], keep);
@@ -1370,8 +1373,8 @@ GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Obj
                 }
             }
         }
-        if ((engaged & 2u) != 0u && u8_at(game, 0x08CDE68Cu) != 0u && !assisted) {
-            float keep = 1.0f - hot::psp_mul(brake_slip, float_at(game, 0x08CF2F90u));
+        if ((engaged & 2u) != 0u && g_08CDE68C != 0u && !assisted) {
+            float keep = 1.0f - hot::psp_mul(brake_slip, g_08CF2F90);
             if (keep < 0.0f) keep = 0.0f;
             settings->f534 = hot::psp_mul(keep, settings->f534);
         }
@@ -1396,7 +1399,7 @@ GT_FUNCTION(0x0895FFBCu, func_0895FFBC, Void, (Game &game, Ptr<Car> car, Ptr<Obj
         float curve = state->f13B4[index >> 1];
         float limit = hot::psp_mul(wheel->f58, state->f13C4[index >> 1]);
         const float factor = wheel->f84;
-        if (u8_at(game, 0x08CF2B28u) == 1u) limit = func_08944768(game, car, index >> 1, limit);
+        if (g_08CF2B28 == 1u) limit = func_08944768(game, car, index >> 1, limit);
         if (factor == 0.0f) continue;
         const float scale = hot::psp_mul(curve, wheel->f38);
         float slip = wheel->f3C;

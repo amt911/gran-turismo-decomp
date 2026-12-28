@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C93.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/game/typed.hpp"
@@ -21,8 +22,8 @@ GT_FUNCTION(0x08B1EDE8u, func_08B1EDE8, Void, (Game &game, Ptr<Object_08B1EDE8> 
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 seed0 = word(game, 0x08C93344u);
-    const u32 seed1 = word(game, 0x08C93348u);
+    const u32 seed0 = g_08C93344;
+    const u32 seed1 = g_08C93348;
     local_0 = seed0;
     local_4 = seed1;
     for (u32 k = 0; k < 0xE3u; ++k) {

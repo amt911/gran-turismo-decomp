@@ -1,4 +1,6 @@
 // Functions from 08940000 on, in address order.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -254,19 +256,19 @@ GT_FUNCTION(0x08941750u, func_08941750, Void, (Game &game, Ptr<float> a, Ptr<flo
 // 0.01 at 0x08CF2A30, byte +2 divided by 100 at 0x08CF2A38 and byte +6 divided by 100 at 0x08CF2A28. Leaves v0 and v1 (and f0 the last
 // value written) as the original does.
 GT_FUNCTION(0x089418ACu, func_089418AC, Void, (Game &game)) {
-    const u32 enabled = u8_at(game, 0x08CDE656u) != 0u ? 1u : 0u;
-    put8(game, 0x08CF2A48u, enabled);
+    const u32 enabled = g_08CDE656 != 0u ? 1u : 0u;
+    g_08CF2A48 = enabled;
     if (enabled == 0u) {
         return;
     }
     const float scale = std::bit_cast<float>(0x3C23D70Au);
     const float divisor = std::bit_cast<float>(0x42C80000u);
-    const u32 end = 0x08CDE65Bu;
-    Ptr<u8> source = 0x08CDE659u;
-    Ptr<float> out_scaled = 0x08CF2A40u;
-    Ptr<float> out_scaled_second = 0x08CF2A30u;
-    Ptr<float> out_divided = 0x08CF2A38u;
-    Ptr<float> out_divided_second = 0x08CF2A28u;
+    const u32 end = data_08CDE65B;
+    Ptr<u8> source = table_08CDE659;
+    Ptr<float> out_scaled = table_08CF2A40;
+    Ptr<float> out_scaled_second = table_08CF2A30;
+    Ptr<float> out_divided = table_08CF2A38;
+    Ptr<float> out_divided_second = table_08CF2A28;
     do {
         const float byte0 = hot::psp_mul(static_cast<float>(static_cast<s32>(*source)), scale);
         const float byte4 = hot::psp_mul(static_cast<float>(static_cast<s32>(source[4u])), scale);
@@ -332,7 +334,7 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
         func_089416D4(game, &local_0, &local_8, &local_4, &local_C, record->f4, record->f5, record->f6, record->f7);
     }
     func_08941750(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
-    if (u8_at(game, 0x08CDE655u) != 0u) {
+    if (g_08CDE655 != 0u) {
         output->f18 = local_0;
         output->f1C = local_8;
         output->f20 = local_4;
@@ -349,7 +351,7 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
         func_089416D4(game, &local_0, &local_8, &local_4, &local_C, record->f8, record->f9, record->fA, record->fB);
     }
     func_08941750(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
-    if (u8_at(game, 0x08CDE655u) != 0u) {
+    if (g_08CDE655 != 0u) {
         output->f28 = local_0;
         output->f2C = local_8;
         output->f30 = local_4;

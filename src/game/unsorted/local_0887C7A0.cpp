@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
@@ -20,7 +22,7 @@ using namespace structured;
 // initialised static.
 GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> self, Ptr<Object_08854CAC> owner)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CBFE88u;
+    self->f0 = methods_08CBFE88;
 
     const Ptr<Object_0887C2BC> block = static_cast<u32>(func_08B62344(game, 0x368u));
     block->f0 = owner;
@@ -32,10 +34,10 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
     block->f366 = 0u;
     self->f4 = block;
 
-    const Ptr<s8> guard = 0x08D753F8u;
-    const Ptr<u32> instance = 0x08D75400u;
+    const Ptr<s8> guard = table_08D753F8;
+    const Ptr<u32> instance = &g_08D75400;
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        *instance = 0x08CBFED8u;
+        *instance = methods_08CBFED8;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f8 = instance;

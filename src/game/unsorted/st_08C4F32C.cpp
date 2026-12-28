@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C4F32C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C4.hpp"
@@ -158,10 +159,10 @@ GT_FUNCTION(0x08C50DA8u, func_08C50DA8, Void, (Game &game, Ptr<Object_08B39804> 
     GT_FRAME(0x20u);
     const Ptr<Object_08B38C00> block = static_cast<u32>(func_08B62344(game, 0x24u));
     func_08B38C78(game, block, first, second, third);
-    object->f0 = 0x08CDA8F8u;
+    object->f0 = methods_08CDA8F8;
     object->f4 = block;
     if (block != 0u) block->f4 += 1u;
-    object->f0 = 0x08CDA908u;
+    object->f0 = methods_08CDA908;
 }
 
 // tree.insert_at(tree, force_left, position, value {flag byte, string data, length, word}): builds a node holding a copy of

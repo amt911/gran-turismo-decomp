@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9E.hpp"
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CDC.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
@@ -53,52 +61,52 @@ inline void register_table_a(Game &game, u32 self, u32 text, u32 begin, u32 end,
 
 // Class registration functions, variant a (10: the template func_08858E20 and 9 more).
 GT_FUNCTION(0x08858E20u, func_08858E20, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08C9E618u, 0x08CDC618u, 0x08CDC628u, 0x08C9E62Cu);
+    register_table_a(game, self, text_08C9E618, data_08CDC618, data_08CDC628, text_08C9E62C);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08859078u, func_08859078, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08C9E6B8u, 0x08CDC650u, 0x08CDC660u, 0x08C9E6CCu);
+    register_table_a(game, self, text_08C9E6B8, data_08CDC650, data_08CDC660, text_08C9E6CC);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08859654u, func_08859654, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08C9EA08u, 0x08CDC8A8u, 0x08CDC8B8u, 0x08C9E9ECu);
+    register_table_a(game, self, text_08C9EA08, data_08CDC8A8, data_08CDC8B8, text_08C9E9EC);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x0885AC98u, func_0885AC98, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08C9F174u, 0x08CDCD80u, 0x08CDCD90u, 0x08C9EFE8u);
+    register_table_a(game, self, text_08C9F174, data_08CDCD80, data_08CDCD90, text_08C9EFE8);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x0885B274u, func_0885B274, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08C9F3F0u, 0x08CDCF68u, 0x08CDCF78u, 0x08C9EFE8u);
+    register_table_a(game, self, text_08C9F3F0, data_08CDCF68, data_08CDCF78, text_08C9EFE8);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08A2A824u, func_08A2A824, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08CABD3Cu, 0x08CDEC4Cu, 0x08CDEC5Cu, 0x08CABCECu);
+    register_table_a(game, self, text_08CABD3C, data_08CDEC4C, data_08CDEC5C, text_08CABCEC);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08A45788u, func_08A45788, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08CADFCCu, 0x08CDED98u, 0x08CDEDA8u, 0x08CADFE0u);
+    register_table_a(game, self, text_08CADFCC, data_08CDED98, data_08CDEDA8, text_08CADFE0);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08A45B0Cu, func_08A45B0C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08CAE088u, 0x08CDEDF8u, 0x08CDEE08u, 0x08CAE040u);
+    register_table_a(game, self, text_08CAE088, data_08CDEDF8, data_08CDEE08, text_08CAE040);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08A45E90u, func_08A45E90, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08CAE128u, 0x08CDEE58u, 0x08CDEE68u, 0x08CAE040u);
+    register_table_a(game, self, text_08CAE128, data_08CDEE58, data_08CDEE68, text_08CAE040);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08A46B74u, func_08A46B74, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, 0x08CAE940u, 0x08CDF3E8u, 0x08CDF3F8u, 0x08CAE954u);
+    register_table_a(game, self, text_08CAE940, data_08CDF3E8, data_08CDF3F8, text_08CAE954);
 }
 
 } // namespace gt::game

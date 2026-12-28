@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A5.hpp"
@@ -122,11 +126,11 @@ GT_FUNCTION(0x0882BBBCu, MOrganizer_removeCourseGadget, Void, (Game &game, u32, 
 }
 
 GT_FUNCTION(0x08B956D8u, func_08B956D8, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
-    return make_counted_string(game, a0, a1, 0x08D75298u, 0x08B93B20u, 0x08CBF760u);
+    return make_counted_string(game, a0, a1, data_08D75298, 0x08B93B20u, &g_08CBF760);
 }
 
 GT_FUNCTION(0x08BEEC3Cu, func_08BEEC3C, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
-    return make_counted_string(game, a0, a1, 0x08D74FD0u, 0x08B8543Cu, 0x08CB7430u);
+    return make_counted_string(game, a0, a1, &g_08D74FD0, 0x08B8543Cu, &g_08CB7430);
 }
 
 GT_FUNCTION(0x08C0E1ACu, func_08C0E1AC, Void, (Game &game, Ptr<Object_08C0DCF0> a0, u32 count, Ptr<Object_08C0E1AC_2> range)) {

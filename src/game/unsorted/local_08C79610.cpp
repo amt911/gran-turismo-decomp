@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDC.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
@@ -44,7 +45,7 @@ GT_FUNCTION(0x08C79610u, func_08C79610, Word, (Game &game, Ptr<Object_08C79610> 
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
     func_08B65660(game, part);
-    construct_stream_tables_213(game, object, part, 0x08CDC2F8u, 0x08CDC314u, 0x08CDC328u);
+    construct_stream_tables_213(game, object, part, &g_08CDC2F8, methods_08CDC314, methods_08CDC328);
     object->f4 = 0u;
     func_08C771D4(game, buffer);
     func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);
@@ -58,7 +59,7 @@ GT_FUNCTION(0x08C79CD0u, func_08C79CD0, Word, (Game &game, Ptr<Object_08C79CD0> 
     const Ptr<Object_08B6534C> part = address_of(object->fA8);
     const u32 buffer = object + 4u;
     func_08B65660(game, part);
-    construct_stream_tables_213(game, object, part, 0x08CDC358u, 0x08CDC374u, 0x08CDC388u);
+    construct_stream_tables_213(game, object, part, &g_08CDC358, methods_08CDC374, methods_08CDC388);
     func_08C771D4(game, buffer);
     func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);
     const bool opened = func_08C7835C(game, buffer, name, mode | 0x10u) != 0u;

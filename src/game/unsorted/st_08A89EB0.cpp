@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A89EB0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A1.hpp"
@@ -32,7 +36,7 @@ namespace {
 // is left alone; `scratch` is the stack byte the deallocation is given.
 static void release_string_100(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 scratch) {
     const u32 rep = chars - 0xCu;
-    if (rep == 0x08D74FD0u) return;
+    if (rep == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {rep, scratch});
 }
 
@@ -62,7 +66,7 @@ GT_FUNCTION(0x08A8BD64u, func_08A8BD64, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 name_slot = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 query = table->f108;
-    func_08B85EB8(game, name_slot, 0x08CB1C58u, frame.at(1u));
+    func_08B85EB8(game, name_slot, text_08CB1C58, frame.at(1u));
     call_address(game, query, {self, name_slot});
 
     const u32 chars = word(game, name_slot);
@@ -74,21 +78,21 @@ GT_FUNCTION(0x08A8BD64u, func_08A8BD64, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, created);
 
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A8BD1Cu);
-    func_08B8A004(game, self, 0x08CF6F24u, 0x08A8AF5Cu);
-    func_08B878E8(game, self, 0x08CB1C60u, 0x08A8A9C8u, 0x08A8A9C8u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A8BD1Cu);
+    func_08B8A004(game, self, table_08CF6F24, 0x08A8AF5Cu);
+    func_08B878E8(game, self, text_08CB1C60, 0x08A8A9C8u, 0x08A8A9C8u);
 
     for (u32 offset = 0u; offset < 0xF0u; offset += 4u) {
-        put(game, frame.at(8u + offset), word(game, 0x08C8F648u + offset));
+        put(game, frame.at(8u + offset), word(game, data_08C8F648 + offset));
     }
     u32 entry = frame.at(8u);
     Ptr<u32> entry_name = word(game, entry);
-    while (*entry_name != word(game, 0x08CF6FDCu)) {
+    while (*entry_name != g_08CF6FDC) {
         func_08C2A9E8(game, self, entry_name, entry + 4u);
         entry += 0xCu;
         entry_name = word(game, entry);
     }
-    return word(game, 0x08CF6FDCu);
+    return g_08CF6FDC;
 }
 
 // Takes the next stamp of the object's list (+0x50). If the second node in the chain at +0x30 is older than it, that node's
@@ -186,20 +190,20 @@ GT_FUNCTION(0x08A91F88u, func_08A91F88, Word, (Game &game, Ptr<Object_08A91914> 
     GT_LOCAL(u32, stream, 8u);
     GT_LOCAL(u32, part, 4u);
     func_08AAB5DC(game, &stream);
-    func_08AABA8C(game, address_of(stream), 0x08CB1EF4u);
+    func_08AABA8C(game, address_of(stream), text_08CB1EF4);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 chain = func_08AABA8C(game, address_of(stream), name);
-    func_08AABA8C(game, chain, 0x08CB1F04u);
+    func_08AABA8C(game, chain, table_08CB1F04);
 
     const u32 member = object->f14;
     if (member == 0u) {
-        func_08AABA8C(game, address_of(stream), 0x08CB1F08u);
+        func_08AABA8C(game, address_of(stream), text_08CB1F08);
     } else {
         call_virtual(game, member, 0xCu, {address_of(part), member});
         func_08AAB710(game, address_of(stream), address_of(part));
         release_string_100(game.rt, game.ctx, part, frame.at(1u));
     }
-    func_08AABA8C(game, address_of(stream), 0x08CB1F10u);
+    func_08AABA8C(game, address_of(stream), table_08CB1F10);
     const Ptr<u32> built = func_08AAB540(game, &stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), built);
     release_string_100(game.rt, game.ctx, stream, frame.at(0u));

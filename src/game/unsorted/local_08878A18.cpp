@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
@@ -27,7 +28,7 @@ void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
     func_088757EC(game, self, number);
     func_08876188(game, self, value, selector, 0u);
     const u32 word_at = temporary.f0;
-    if (word_at - 0xCu != 0x08D75298u) {
+    if (word_at - 0xCu != data_08D75298) {
         const u32 status = func_08B60804(game, word_at - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) {
             func_08B93554(game, word_at - 0xCu);

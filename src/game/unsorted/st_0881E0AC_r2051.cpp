@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0881E0AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08C99.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -50,13 +52,13 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
                 bool pass = true;
                 if (word(game, frame.at(0x24u)) != 0u) {
                     const u32 name = func_0892C7C8(game, id, 0u);
-                    const u32 first_match = func_08937A60(game, 0x08C98F20u, name);
-                    const u32 second_match = func_08937A60(game, 0x08C99284u, name);
+                    const u32 first_match = func_08937A60(game, text_08C98F20, name);
+                    const u32 second_match = func_08937A60(game, text_08C99284, name);
                     pass = first_match != 0u && second_match == 0u;
                 }
                 if (exclude_named) {
                     const u32 name = func_0892C7C8(game, id, 0u);
-                    if (func_08937A60(game, 0x08C98F20u, name) != 0u) continue;
+                    if (func_08937A60(game, text_08C98F20, name) != 0u) continue;
                 } else if (!pass) {
                     continue;
                 }

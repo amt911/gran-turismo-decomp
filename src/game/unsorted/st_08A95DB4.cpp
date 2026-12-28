@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A95DB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/shared.hpp"
@@ -31,7 +35,7 @@ GT_FUNCTION(0x08A95DB4u, func_08A95DB4, Word, (Game &game)) {
 
 // Fetches the object stored at 0x08CFF680 and tail-calls 0x08A96EC0 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A97060u, func_08A97060, Word, (Game &game)) {
-    return func_08A96EC0(game, word(game, 0x08CFF680u));
+    return func_08A96EC0(game, g_08CFF680);
 }
 
 // Registration entry for one script binding: calls 0x08A97684 with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
@@ -41,7 +45,7 @@ GT_FUNCTION(0x08A976D4u, func_08A976D4, Word, (Game &game)) {
 
 // Fetches the object stored at 0x08CFF6A4 and tail-calls 0x08A97FF8 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A98188u, func_08A98188, Word, (Game &game)) {
-    return func_08A97FF8(game, word(game, 0x08CFF6A4u));
+    return func_08A97FF8(game, g_08CFF6A4);
 }
 
 // Registration entry for one script binding: calls 0x08A98374 with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
@@ -81,7 +85,7 @@ GT_FUNCTION(0x08A9AFD4u, func_08A9AFD4, Word, (Game &game, Ptr<Object_08A987EC> 
 
 // Fetches the object stored at 0x08CFF6C4 and tail-calls 0x08A9B404 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A9B73Cu, func_08A9B73C, Word, (Game &game)) {
-    return func_08A9B404(game, word(game, 0x08CFF6C4u));
+    return func_08A9B404(game, g_08CFF6C4);
 }
 
 // Registration entry for one script binding: calls 0x08A9B7AC with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
@@ -91,7 +95,7 @@ GT_FUNCTION(0x08A9B7FCu, func_08A9B7FC, Word, (Game &game)) {
 
 // Fetches the object stored at 0x08CFF6E0 and tail-calls 0x08A9B808 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A9B8D0u, func_08A9B8D0, Word, (Game &game)) {
-    return func_08A9B808(game, word(game, 0x08CFF6E0u));
+    return func_08A9B808(game, g_08CFF6E0);
 }
 
 // Constructor of the object at `self` (a0): base init 0x08A5B828, vtable 0x08CD48C0, self-linked list heads at +0x10 and
@@ -100,7 +104,7 @@ GT_FUNCTION(0x08A9B8D0u, func_08A9B8D0, Word, (Game &game)) {
 GT_FUNCTION(0x08A9DBE0u, func_08A9DBE0, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
-    self->f0 = 0x08CD48C0u;
+    self->f0 = methods_08CD48C0;
     const Ptr<Object_08C301B0> head = address_of(self->fC);
     const u32 link = self + 0x10u;
     const Ptr<Object_08C2F9A4> pair = address_of(self->f24);
@@ -114,11 +118,11 @@ GT_FUNCTION(0x08A9DBE0u, func_08A9DBE0, Void, (Game &game, Ptr<Object_08A9CEFC> 
     self->f24.f0 = pointer_cast<Object_08A9CEFC_end>(pair);
     tail->f0 = tail;
     tail->f4 = tail;
-    func_08A76AB4(game, address_of(self->f34), 0x08CF6ED8u);
-    func_08A76AB4(game, self + 0x38u, 0x08CF6ED8u);
-    func_08A76AB4(game, self + 0x3Cu, 0x08CF6ED8u);
-    func_08A76AB4(game, self + 0x40u, 0x08CF6ED8u);
-    const u32 table_ref = 0x08D74FD0u + 0xCu;
+    func_08A76AB4(game, address_of(self->f34), &g_08CF6ED8);
+    func_08A76AB4(game, self + 0x38u, &g_08CF6ED8);
+    func_08A76AB4(game, self + 0x3Cu, &g_08CF6ED8);
+    func_08A76AB4(game, self + 0x40u, &g_08CF6ED8);
+    const u32 table_ref = &g_08D74FDC;
     put(game, self + 0x48u, table_ref);
     put(game, self + 0x44u, table_ref);
     func_08B28DCC(game, address_of(self->f4C));

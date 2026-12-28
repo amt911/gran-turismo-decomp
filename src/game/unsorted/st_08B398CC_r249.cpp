@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B398CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
@@ -49,8 +52,8 @@ using namespace st_08B398CC_r249;
 // (out, source, state_holder): builds a {table, pointer} handle at out and advances the state. State 0 makes a payload from
 // source+0xC; state 2 builds one from source and, if the next state is 3 and byte +0xD of *source is set, a second one.
 GT_FUNCTION(0x08B398CCu, func_08B398CC, Void, (Game &game, Ptr<Object_08B398CC> out, Ptr<Object_08B388FC> source, Ptr<Object_08B396D4_2> state_holder)) {
-    const u32 basic_table = 0x08CDA8F8u;
-    const u32 derived_table = 0x08CDA908u;
+    const u32 basic_table = methods_08CDA8F8;
+    const u32 derived_table = methods_08CDA908;
     GT_FRAME(0x50u);
     const u32 held = frame.at(0x18u);
     const u32 state = state_holder->f0;
@@ -76,7 +79,7 @@ GT_FUNCTION(0x08B398CCu, func_08B398CC, Void, (Game &game, Ptr<Object_08B398CC> 
         assign_handle_r249(game.rt, game.ctx, held, address_of(built));
         func_08C50CCC(game, pointer_cast<Object_08B39804>(&built));
         if (state_holder->f0 != 3u) {
-            state_holder->f0 = func_08B388D4(game, 0x08CB5600u);
+            state_holder->f0 = func_08B388D4(game, text_08CB5600);
             out->f0 = derived_table;
             out->f4 = 0u;
             func_08C50CCC(game, held);
@@ -215,7 +218,7 @@ GT_FUNCTION(0x08B57598u, func_08B57598, Word, (Game &game, u32 mode, u32 format,
         put(game, hot::kGuListPointer, cursor);
         return cursor;
     };
-    const Ptr<u32> entry = 0x08C956F8u + format * 4u;
+    const Ptr<u32> entry = methods_08C956F8 + format * 4u;
     // The jump table of the switch: the cases are the addresses of the original code blocks.
     switch (*entry) {
     case 0x08B575D0u: {

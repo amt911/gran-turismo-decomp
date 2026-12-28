@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BDDCC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/functions/08B3.hpp"
@@ -40,7 +42,7 @@ GT_FUNCTION(0x08BDDCC8u, func_08BDDCC8, Void, (Game &game, Ptr<Object_08BDDCC8> 
 GT_FUNCTION(0x08BE06B0u, func_08BE06B0, Word, (Game &game, Ptr<Object_08BE06B0> self)) {
     GT_FRAME(0x10u);
     const u32 flags = self->f10;
-    self->f0 = 0x08CC68C0u;
+    self->f0 = methods_08CC68C0;
     const u32 index = static_cast<u32>(signed_of(flags) >> 1);
     const u32 base = self->f8;
     const Ptr<Object_08BE06B0_entry> entry = base + index;
@@ -52,8 +54,8 @@ GT_FUNCTION(0x08BE06B0u, func_08BE06B0, Word, (Game &game, Ptr<Object_08BE06B0> 
         const u32 target = word(game, record + offset);
         call_pointer(game, target, {entry});
     }
-    self->f0 = 0x08CC52E0u;
-    return 0x08CC52E0u;
+    self->f0 = methods_08CC52E0;
+    return methods_08CC52E0;
 }
 
 } // namespace gt::game

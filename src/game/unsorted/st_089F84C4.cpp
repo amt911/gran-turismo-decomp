@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089F84C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC7.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
@@ -87,8 +90,8 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> 
     const u32 first = frame.at(0x24u);
     const u32 second = frame.at(0x34u);
     func_089D8E2C(game, pointer_cast<Object_089D83B8>(object));
-    object->f0 = 0x08CC7C38u;
-    object->f38 = 0x08CC7E24u;
+    object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
+    object->f38 = methods_08CC7E24;
     object->fA8.f0 = 0u;
     object->fA8.f4 = 0u;
     object->fA8.f8 = 0u;
@@ -97,11 +100,11 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> 
     object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(block);
     object->fA8.f8 = pointer_cast<Object_0897434C>(block);
     func_089D76A8(game, pointer_cast<Object_089D76A8>(&source));
-    source = 0x08CCFC90u;
+    source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
     func_089FA09C(game, first);
     func_089FA09C(game, second);
     func_08BE834C(game, block, 0u, pointer_cast<Object_08BE834C_2>(&source));
-    source = 0x08CCFC90u;
+    source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
     func_089F9B74(game, second);
     func_089F9B74(game, first);
     func_089D6684(game, &source);
@@ -114,7 +117,7 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> 
 // which is handled by 0x08B855E0 with the object. Returns the object.
 GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<u32> object, u32 key)) {
     GT_FRAME(0x20u);
-    *object = 0x08D74FDCu;
+    *object = pointer_cast<u32>(&g_08D74FDC);
     Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(func_089F9E54(game))->f4.f8.f0;
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(func_089F9E54(game))->f4);
     while (node != end) {

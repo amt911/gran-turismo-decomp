@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089CE3CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/089D.hpp"
@@ -26,7 +29,7 @@ namespace {
 // Drops one reference to the counted string whose characters are at `text` (header 0xC before them), except the shared empty
 // one; `marker` is the stack byte handed to the free routine.
 static void release_string_072(Runtime &rt, AllegrexContext &ctx, u32 text, u32 marker) {
-    constexpr u32 empty_block = 0x08D74FD0u;
+    constexpr u32 empty_block = &g_08D74FD0;
     const u32 block = text - 0xCu;
     give(ctx, empty_block);
     if (block == empty_block) return;
@@ -48,7 +51,7 @@ using namespace st_089CE3CC;
 // to 08A01B7C (a0 = object, a1 = the target passed on), and the current one's last.
 GT_FUNCTION(0x089CE3CCu, func_089CE3CC, Word, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
-    constexpr u32 lock = 0x08CF5134u;
+    constexpr u32 lock = &g_08CF5134;
     {
         GT_FRAME(0x20u);
         func_08A01C30(game, pointer_cast<Object_08A01C30>(object), target);
@@ -115,10 +118,10 @@ GT_FUNCTION(0x089CE820u, func_089CE820, Void, (Game &game, Ptr<Object_0896E9F4_1
 // Fills the holder a0 (returned) with the text held for the pair (a1, a2); if it stays empty and the flag a3 is set, builds
 // the text from a1 and passes it to 089CF330.
 GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
-    constexpr u32 lock = 0x08CF5134u;
+    constexpr u32 lock = &g_08CF5134;
     GT_FRAME(0x30u);
     const u32 made = func_089CE09C(game, first, second);
-    func_08969188(game, object, 0x08CF6ED8u);
+    func_08969188(game, object, &g_08CF6ED8);
     if (made != 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Object_089CF584_entry> entry = func_089CE1F4(game, first, second);

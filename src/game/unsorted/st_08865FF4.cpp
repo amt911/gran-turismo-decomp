@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08865FF4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/shared.hpp"
@@ -82,9 +86,9 @@ GT_FUNCTION(0x08865FF4u, func_08865FF4, Void, (Game &game, Ptr<Object_08865E54> 
 GT_FUNCTION(0x088664B4u, func_088664B4, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, 0x08CE2DCCu);
+        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08CE2DCC);
     } else if (phase == 0u) {
-        if (priority == 0xFFFFu) return func_08B28DC4(game, 0x08CE2DCCu);
+        if (priority == 0xFFFFu) return func_08B28DC4(game, &g_08CE2DCC);
     }
     return 0xFFFFu;
 }
@@ -184,7 +188,7 @@ GT_FUNCTION(0x08869514u, func_08869514, Void, (Game &game, Ptr<Object_08869254> 
 // Jumps to 0x0886B9AC for the member at +0x4238 of the object in word +4 of a0, with 0 and the constant at 0x08C9F654.
 GT_FUNCTION(0x08869D58u, func_08869D58, Word, (Game &game, Ptr<Object_08869D04> a0)) {
     const Ptr<Object_0886A13C> object = a0->f4;
-    return func_0886B9AC(game, address_of(object->f4238), 0u, 0x08C9F654u);
+    return func_0886B9AC(game, address_of(object->f4238), 0u, text_08C9F654);
 }
 
 // a0 = this, a1 = text, a2 = flag byte. With the flag, appends the text to the 128-entry ring (0x84 bytes each) of the object
@@ -222,18 +226,18 @@ GT_FUNCTION(0x0886A074u, func_0886A074, Void, (Game &game, Ptr<Object_0886A074> 
 // which is set up on first use (guard byte at 0x08D752D0).
 GT_FUNCTION(0x0886A658u, func_0886A658, Void, (Game &game, Ptr<Object_08869C6C> object)) {
     GT_FRAME(0x10u);
-    object->f0 = 0x08CBF680u;
+    object->f0 = methods_08CBF680;
     const Ptr<Object_0886A5C8> block = static_cast<u32>(func_08B62344(game, 0x4244u));
     func_0886A5C8(game, block);
     object->f4 = block;
-    const s32 initialised = s8_at(game, 0x08D752D0u);
+    const s32 initialised = g_08D752D0;
     if (initialised == 0) {
-        if (static_cast<u32>(func_08B6441C(game, 0x08D752D0u)) != 0u) {
-            put(game, 0x08D752D8u, 0x08CBF690u);
-            func_08B64494(game, 0x08D752D0u);
+        if (static_cast<u32>(func_08B6441C(game, &g_08D752D0)) != 0u) {
+            g_08D752D8 = methods_08CBF690;
+            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D752D0));
         }
     }
-    object->f8 = 0x08D752D8u;
+    object->f8 = &g_08D752D8;
 }
 
 // a0 = this, a1 = index, a2 = value: stores the value in the array at +0x10 and forwards (index, value) to the virtual +0x14

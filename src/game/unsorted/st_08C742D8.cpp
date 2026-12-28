@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C742D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C7.hpp"
@@ -28,7 +29,7 @@ void func_08C74398(Runtime &rt, AllegrexContext &ctx) {
     const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (capacity > 0x3FFFFFFCu) {
         give(ctx, 0x3FFF0000u);
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB585Cu});
+        call(rt, ctx, 0x08B5ADDCu, {text_08CB585C});
         throw_call(frame, ctx, 0x08B75710u, 0x08C74458u, {});  // runs on into 0x08C74458 if it returns
         return;
     }

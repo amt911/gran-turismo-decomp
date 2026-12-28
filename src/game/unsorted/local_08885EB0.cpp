@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08B6.hpp"
@@ -14,7 +16,7 @@ namespace {
 // twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428.
 u32 destroy_held_object(Game &game, u32 self) {
     GT_FRAME(0x10u);
-    put(game, self, 0x08CC16E8u);
+    put(game, self, methods_08CC16E8);
     func_0888598C(game, self);
     const u32 held = word(game, self + 0xCu);
     if (held != 0u) {
@@ -22,8 +24,8 @@ u32 destroy_held_object(Game &game, u32 self) {
         func_08B64654(game, held);
     }
     put(game, self + 0xCu, 0u);
-    put(game, self, 0x08CBF428u);
-    return 0x08CBF428u;
+    put(game, self, methods_08CBF428);
+    return methods_08CBF428;
 }
 
 } // namespace

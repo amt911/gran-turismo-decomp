@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B73D9C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08B7.hpp"
@@ -64,9 +67,9 @@ GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
     if (key == 0u || *key == 0u) {
         return 0u;
     }
-    const Ptr<Object_08B76940_lock_word> lock_word = 0x08D72CECu;
+    const Ptr<Object_08B76940_lock_word> lock_word = &g_08D72CEC;
     const u32 token = call_address(game, 0x08C7A888u, {key}).v0;
-    u32 slot = 0x08D72CF8u;
+    u32 slot = &g_08D72CF8;
     u32 node = Ptr<Object_08B76940_slot>(slot)->f0;
     lock_word->f0 = token;
     while (node != 0u) {
@@ -80,7 +83,7 @@ GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
         slot = node + 0x14u;
         node = Ptr<Object_08B76940_next>(node)->f14.f0;
     }
-    slot = 0x08D72CF4u;
+    slot = &g_08D72CF4;
     node = Ptr<Object_08B76940_slot_v2>(slot)->f0;
     while (node != 0u) {
         if ((Ptr<Object_08B76940_next_v2>(node)->f10 & 1u) != 0u) {
@@ -111,7 +114,7 @@ GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
 // Releases the object held in the global 0x08D72D08 through 0x08C7A978 and clears the global.
 GT_FUNCTION(0x08B77A54u, func_08B77A54, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B77A54_holder> holder = 0x08D72D08u;
+    const Ptr<Object_08B77A54_holder> holder = &g_08D72D08;
     const u32 object = holder->f0;
     if (object == 0u) return;
     call_address(game, 0x08C7A978u, {object});
@@ -175,7 +178,7 @@ GT_FUNCTION(0x08B7807Cu, func_08B7807C, Word, (Game &game, Ptr<Object_08B6197C_1
             return status;
         }
     }
-    return func_08B794F4(game, word(game, 0x08CE0E60u), 0x08B7807Cu);
+    return func_08B794F4(game, g_08CE0E60, 0x08B7807Cu);
 }
 
 // Initializes the context (a0): its handler and counters, then registers the objects at +4, +8 and +0xC with 0x08B78360.
@@ -200,7 +203,7 @@ GT_FUNCTION(0x08B78430u, func_08B78430, Void, (Game &game, Ptr<Object_08B35E30> 
 // a0 = where the error code goes; returns the reset record, or 0 with *a0 = 0xC.
 GT_FUNCTION(0x08B784B0u, func_08B784B0, Word, (Game &game, Ptr<u32> error)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B784B0_global> global = 0x08CE0E60u;
+    const Ptr<Object_08B784B0_global> global = pointer_cast<Object_08B784B0_global>(&g_08CE0E60);
     Ptr<Object_08B35E30> context = global->f0;
     if (context->f38 == 0u) {
         func_08B78430(game, context);
@@ -293,7 +296,7 @@ GT_FUNCTION(0x08B7A13Cu, func_08B7A13C, Word, (Game &game, Ptr<Object_08B7A13C> 
     self->f4 = self + 0x268u;
     self->f10 = 0u;
     for (u32 index = 0u; index < 0x19u; ++index) self->f14[index] = 0u;
-    self->f34 = 0x08CB5EE0u;
+    self->f34 = data_08CB5EE0;
     self->f30 = 0u;
     for (u32 offset = 0x38u; offset <= 0x5Cu; offset += 4u) put(game, self + offset, 0u);
     self->f60 = 0u;

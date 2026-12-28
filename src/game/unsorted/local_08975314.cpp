@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -20,7 +24,7 @@ namespace {
 // Gives back one reference to a string's characters; the shared empty string is never counted.
 void release_string(Game &game, u32 data) {
     const u32 block = data - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, block);
 }
 
@@ -59,7 +63,7 @@ void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
     }
     release_string(game, word(game, copy_a));
     if (!equal) return;
-    put(game, cell, 0x08D74FDCu);
+    put(game, cell, &g_08D74FDC);
     func_08987A74(game, stream, cell);
     while (true) {
         const u32 item = func_08987A74(game, stream, cell);
@@ -74,22 +78,22 @@ void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
 GT_FUNCTION(0x08975314u, func_08975314, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
-    scan_block(game, self, stream, 0x08CA2CE0u, 0x08CA2D58u);
+    scan_block(game, self, stream, text_08CA2CE0, text_08CA2D58);
 }
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
 GT_FUNCTION(0x089A16CCu, func_089A16CC, Void, (Game &game, Ptr<Object_089A16CC> self, Ptr<Object_08970758_1> stream)) {
-    scan_block(game, self, stream, 0x08CA4A7Cu, 0x08CA4AF4u);
+    scan_block(game, self, stream, text_08CA4A7C, text_08CA4AF4);
 }
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
 GT_FUNCTION(0x089F8B2Cu, func_089F8B2C, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
-    scan_block(game, self, stream, 0x08CA84ECu, 0x08CA856Cu);
+    scan_block(game, self, stream, text_08CA84EC, text_08CA856C);
 }
 
 // Reads the block of `stream` for `self` when its name is one of the two literals of this class.
 GT_FUNCTION(0x08A05D3Cu, func_08A05D3C, Void, (Game &game, u32 self, Ptr<Object_08970758_1> stream)) {
-    scan_block(game, self, stream, 0x08CA8E4Cu, 0x08CA8EC4u);
+    scan_block(game, self, stream, text_08CA8E4C, text_08CA8EC4);
 }
 
 } // namespace gt::game

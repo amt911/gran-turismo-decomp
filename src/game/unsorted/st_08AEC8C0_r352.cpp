@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AEC8C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
@@ -16,7 +17,7 @@ namespace {
 // Undoes a failed 08AEC8C0: ends the threads and semaphores of the records marked as running, frees the record table,
 // deletes the block's semaphore and leaves v0 = 0.
 static void close_voices_r352(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kBlock = 0x08D41AD0u;
+    constexpr u32 kBlock = &g_08D41AD0;
     if (word(rt, kBlock + 0x478u) != 0u) {
         for (s32 index = 0; index < s32_at(rt, kBlock + 0x47Cu); ++index) {
             const u32 record = word(rt, kBlock + 0x478u) + static_cast<u32>(index) * 0x60B0u;
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08AEF484u, func_08AEF484, Void, (Game &game, Ptr<Object_08AEF1D0> 
     }
     const u32 index = object->f1C;
     const u32 offset = index * 0x6Cu;
-    auto entry = [&]() { return word(game, 0x08D41AD0u + 0x4B0u) + offset; };
+    auto entry = [&]() { return static_cast<u32>(g_08D41F80->f0) + offset; };
     switch (which) {
     case 0: {
         if (first->f18 == 2u) {
@@ -108,7 +109,7 @@ GT_FUNCTION(0x08AEF484u, func_08AEF484, Void, (Game &game, Ptr<Object_08AEF1D0> 
         return;
     case 5: {
         const Ptr<Object_08AEF484_at__v5> at = entry();
-        put16(game, 0x08D41AD0u + index * 2u + 0x3E4u, first);
+        put16(game, &g_08D41AD0 + index * 2u + 0x3E4u, first);
         const u32 flags = at->f4;
         at->f2C = first;
         at->f4 = flags | 0x400u;

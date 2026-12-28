@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0897D864 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF0.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/functions/0896.hpp"
@@ -23,7 +24,7 @@ GT_FUNCTION(0x0897D864u, func_0897D864, Word, (Game &game)) {
 
 // Tail call to 0x0897E0AC with a0 = *(0x08CF40BC); v0 = 0x08CF0000 before the jump.
 GT_FUNCTION(0x0897E21Cu, func_0897E21C, Word, (Game &game)) {
-    const Ptr<Object_0897E21C_table> table = 0x08CF0000u;
+    const Ptr<Object_0897E21C_table> table = pointer_cast<Object_0897E21C_table>(&g_08CF0000);
     const Ptr<Object_08808D54> value = table->f40BC;
     return func_0897E0AC(game, value);
 }
@@ -57,7 +58,7 @@ GT_FUNCTION(0x0897E698u, func_0897E698, Word, (Game &game)) {
 
 // Tail call to 0x0897EBCC with a0 = *(0x08CF40E8); v0 = 0x08CF0000 before the jump.
 GT_FUNCTION(0x0897F128u, func_0897F128, Word, (Game &game)) {
-    const Ptr<Object_0897F128_table> table = 0x08CF0000u;
+    const Ptr<Object_0897F128_table> table = &g_08CF0000;
     const Ptr<Object_08808D54> value = table->f40E8;
     return func_0897EBCC(game, value);
 }

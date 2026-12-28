@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BE09C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CCD.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08BE.hpp"
@@ -129,7 +132,7 @@ GT_FUNCTION(0x08BE16D0u, func_08BE16D0, Word, (Game &game, Ptr<Object_08BE16D0> 
 GT_FUNCTION(0x08BE38CCu, func_08BE38CC, Word, (Game &game, Ptr<Object_08BE068C> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08961EF0_owner> object = self->f10;
-    self->f0 = 0x08CC68A8u;
+    self->f0 = methods_08CC68A8;
     func_08B34888(game, address_of(object->f0));
     if (object->f0.f2C.f0 == 0u) {
         const Ptr<Object_08BE38CC_member> member = object + 0x34u;
@@ -160,8 +163,8 @@ GT_FUNCTION(0x08BE38CCu, func_08BE38CC, Word, (Game &game, Ptr<Object_08BE068C> 
         if (block != 0u) call_virtual(game, block, 8u, {block});
         if (owner != 0u) call_virtual(game, owner, 0u, {owner, block});
     }
-    self->f0 = 0x08CBF488u;
-    return 0x08CBF488u;
+    self->f0 = methods_08CBF488;
+    return methods_08CBF488;
 }
 
 // Builds a 0x6C-byte object (from a record made out of a1, plus a2 and a3) into the shared pointer at a0
@@ -175,7 +178,7 @@ GT_FUNCTION(0x08BE449Cu, func_08BE449C, Void, (Game &game, Ptr<Object_08BE449C> 
     out->f0 = object;
     const Ptr<Object_08BE41F4> control = static_cast<u32>(func_08B62344(game, 0x10u));
     control->f4 = 1u;
-    control->f0 = 0x08CC6940u;
+    control->f0 = methods_08CC6940;
     control->f8 = 1u;
     control->fC = object;
     out->f4 = control;
@@ -239,7 +242,7 @@ GT_FUNCTION(0x08BE64BCu, func_08BE64BC, Word, (Game &game, u32 from, u32 last, u
     for (; from != last; from += 0x30u, to += 0x30u) {
         if (to == 0u) continue;
         copy_record_head_148(game, to, from);
-        put(game, to, 0x08CCDE00u);
+        put(game, to, methods_08CCDE00);
         copy_record_tail_148(game, to, from);
     }
     return to;
@@ -256,14 +259,14 @@ GT_FUNCTION(0x08BE6A8Cu, func_08BE6A8C, Word, (Game &game, Ptr<Object_089742E8> 
     const Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(vector->f4);
     // (end - first) / 0x30: an exact division by 3 of the count of 0x10-byte units
     const u32 count = static_cast<u32>(signed_of(end - first) >> 4) * 0xAAAAAAABu;
-    put(game, entry, 0x08CCDE00u);
+    put(game, entry, methods_08CCDE00);
     for (u32 offset = 0x20u; offset < 0x30u; offset += 4u) put(game, entry + offset, 0u);
     if (size < count) {
         func_08BE5A78(game, vector, first + size * 0x30u, end);
     } else {
         func_08BE6708(game, vector, pointer_cast<Object_08BE5F04>(end), size - count, entry);
     }
-    put(game, entry, 0x08CCDE00u);
+    put(game, entry, methods_08CCDE00);
     return func_089D6684(game, entry);
 }
 

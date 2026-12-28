@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A82014 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -16,7 +18,7 @@ using namespace structured;
 
 // Tail-calls 0x08A823E4 with the pointer stored at 0x08CFF4AC; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A82588u, func_08A82588, Word, (Game &game)) {
-    return func_08A823E4(game, word(game, 0x08CFF4ACu));
+    return func_08A823E4(game, g_08CFF4AC);
 }
 
 // Tail-calls 0x08A82DEC with (1, 0xFFFF).
@@ -45,7 +47,7 @@ GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> 
 
 // Tail-calls 0x08A841F4 with the pointer stored at 0x08CFF4C8; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A84394u, func_08A84394, Word, (Game &game)) {
-    return func_08A841F4(game, word(game, 0x08CFF4C8u));
+    return func_08A841F4(game, g_08CFF4C8);
 }
 
 // Formats the 64-bit value at source+0x18 through a string stream on the stack, assigns the text to `result` (a0), releases
@@ -59,7 +61,7 @@ GT_FUNCTION(0x08A843A0u, func_08A843A0, Word, (Game &game, Ptr<Object_08A82AA0> 
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = stream;
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
     }
@@ -73,7 +75,7 @@ GT_FUNCTION(0x08A84560u, func_08A84560, Word, (Game &game)) {
 
 // Tail-calls 0x08A84B28 with the pointer stored at 0x08CFF4E4; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A84C80u, func_08A84C80, Word, (Game &game)) {
-    return func_08A84B28(game, word(game, 0x08CFF4E4u));
+    return func_08A84B28(game, g_08CFF4E4);
 }
 
 // Tail-calls 0x08A84D94 with (1, 0xFFFF).
@@ -83,7 +85,7 @@ GT_FUNCTION(0x08A84DE4u, func_08A84DE4, Word, (Game &game)) {
 
 // Tail-calls 0x08A84DF0 with the pointer stored at 0x08CFF500; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A84ED4u, func_08A84ED4, Word, (Game &game)) {
-    return func_08A84DF0(game, word(game, 0x08CFF500u));
+    return func_08A84DF0(game, g_08CFF500);
 }
 
 } // namespace gt::game

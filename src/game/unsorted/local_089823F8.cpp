@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -26,7 +28,7 @@ void next_state(Runtime &rt, u32 self) {
 }
 
 void release_handle(Game &game, u32 handle, u32 scratch) {
-    constexpr u32 kEmptyHandle = 0x08D74FD0u;
+    constexpr u32 kEmptyHandle = &g_08D74FD0;
     const u32 object = handle - 0xCu;
     if (object == kEmptyHandle) return;
     if (static_cast<s32>(func_08B60804(game, handle - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -53,7 +55,7 @@ void rest_timers(Runtime &rt, u32 self, float leg, float target) {
 } // namespace
 
 GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
-    constexpr u32 kFrameClock = 0x08CF68E8u;
+    constexpr u32 kFrameClock = &g_08CF68E8;
     GT_FRAME(0x40u);
     const s32 state = static_cast<s8>(u8_at(game, self + 0x206u));
     switch (static_cast<u32>(state) < 0x15u ? state : -1) {

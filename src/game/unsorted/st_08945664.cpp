@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08945664 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D69.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
 #include "gt/game/typed.hpp"
@@ -14,7 +15,7 @@ using namespace structured;
 GT_FUNCTION(0x08945F2Cu, func_08945F2C, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
     GT_FRAME(0x10u);
     float value = func_08945EF8(game, a0, a1);
-    if (word(game, 0x08D6950Cu) == 1u) value = value * 0.625f;
+    if (g_08D6950C->f0 == 1u) value = value * 0.625f;
     return value;
 }
 

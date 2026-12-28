@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0881A208 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
@@ -28,7 +31,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     GT_LOCAL(Object_0881799C_3, local_3C, 0x3Cu);
     if (flag != 0u) {
         GT_LOCAL(u32, text, 8u);
-        func_08A76AAC(game, address_of(text), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(text), &g_08CF6ED8);
         if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
         return gt_core_holder_destroy(game, &text);
     }
@@ -57,11 +60,11 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         u32 free_pad;
     };
     const Entry entries[3] = {
-        {0x28u, 0x2Cu, 0x5u, 0x08C98E94u, 0x34u, 0x24u, 0x2u},
-        {0x1Cu, 0x20u, 0x4u, 0x08C98E9Cu, 0x38u, 0x18u, 0x1u},
-        {0x10u, 0x14u, 0x3u, 0x08C98EA4u, 0x3Cu, 0x0Cu, 0x0u},
+        {0x28u, 0x2Cu, 0x5u, text_08C98E94, 0x34u, 0x24u, 0x2u},
+        {0x1Cu, 0x20u, 0x4u, text_08C98E9C, 0x38u, 0x18u, 0x1u},
+        {0x10u, 0x14u, 0x3u, text_08C98EA4, 0x3Cu, 0x0Cu, 0x0u},
     };
-    const u32 empty_string_header = 0x08D74FD0u;
+    const u32 empty_string_header = &g_08D74FD0;
     for (const Entry &entry : entries) {
         const Ptr<Object_0881A208_object> object = target;
         if (object == 0u) gt_core_null_object_check(game);

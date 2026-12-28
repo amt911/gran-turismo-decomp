@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B18088 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -89,7 +90,7 @@ GT_FUNCTION(0x08B18DC4u, func_08B18DC4, Void, (Game &game, Ptr<Object_08B18DC4> 
 
 // Appends node (next at +0) to the global list at 0x08D688EC and returns the new count in v0.
 GT_FUNCTION(0x08B18E40u, func_08B18E40, Void, (Game &game, Ptr<Object_08B18E40> node)) {
-    const Ptr<Object_08B18E40_list> list = 0x08D688ECu;
+    const Ptr<Object_08B18E40_list> list = &g_08D688EC;
     const Ptr<Object_08B18E40> tail = list->f4;
     list->f4 = node;
     if (tail != 0u) tail->f0 = node;
@@ -102,7 +103,7 @@ GT_FUNCTION(0x08B18E40u, func_08B18E40, Void, (Game &game, Ptr<Object_08B18E40> 
 // Walks the list at 0x08D688FC (next at +4) and returns the first node whose virtual +0x14 returns key, or 0.
 GT_FUNCTION(0x08B18F18u, func_08B18F18, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B19244_1> node = word(game, 0x08D688FCu); node != 0u; node = node->f4) {
+    for (Ptr<Object_08B19244_1> node = g_08D688FC->f0; node != 0u; node = node->f4) {
         const u32 id = call_virtual(game, node, 0x14u, {node}).v0;
         if (id == key) {
             return node;
@@ -115,7 +116,7 @@ GT_FUNCTION(0x08B18F18u, func_08B18F18, Word, (Game &game, u32 key)) {
 // (guest::strcmp returns 0), or 0 when the list ends.
 GT_FUNCTION(0x08B18FA8u, func_08B18FA8, Word, (Game &game, Ptr<u8> key)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B18FA8_result> node = word(game, 0x08D688FCu); node != 0u; node = node->f4) {
+    for (Ptr<Object_08B18FA8_result> node = g_08D688FC->f0; node != 0u; node = node->f4) {
         if (gt_libc_strcmp(game, node->f8, key) == 0u) {
             return node;
         }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08924690 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/game/typed.hpp"
@@ -42,7 +43,7 @@ using namespace st_08924690;
 // Returns the value paired with the key in argument 1 in the table of (key, value) pairs at 0x08CDDDAC (key -1 ends it);
 // when the key is not there, the first pair's value.
 GT_FUNCTION(0x0893641Cu, func_0893641C, Word, (Game &game, u32, u32 key)) {
-    const Ptr<Object_0893641C_table> table = 0x08CDDDACu;
+    const Ptr<Object_0893641C_table> table = &g_08CDDDAC;
     const u32 first_key = table->f0;
     const u32 fallback = table->f4;
     if (first_key == 0xFFFFFFFFu) {

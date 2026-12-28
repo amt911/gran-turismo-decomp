@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 089C1B68 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CCA.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0896.hpp"
@@ -40,9 +46,9 @@ static void release_array_350(Runtime &rt, AllegrexContext &ctx, u32 array, u32 
 // The part 0x089CB164, 0x089CB2B4 and 0x089CB3F4 share: sets the two vtables, releases the four arrays and runs the
 // base destructor. `scratch` is four bytes of the caller's stack, one for each array.
 static void destroy_four_arrays_350(Runtime &rt, AllegrexContext &ctx, u32 object, u32 scratch) {
-    put(rt, object, 0x08CC9FD8u);
-    put(rt, object + 0x38u, 0x08CCA230u);
-    give(ctx, 0x08CCA230u);
+    put(rt, object, methods_08CC9FD8);
+    put(rt, object + 0x38u, methods_08CCA230);
+    give(ctx, methods_08CCA230);
     release_array_350(rt, ctx, object + 0x150u, 0x08C01F00u, scratch + 3u, false);
     release_array_350(rt, ctx, object + 0x144u, 0x08C01F00u, scratch + 2u, false);
     release_array_350(rt, ctx, object + 0x138u, 0x08BEEA84u, scratch + 1u, true);
@@ -198,9 +204,9 @@ GT_FUNCTION(0x089CB164u, func_089CB164, Void, (Game &game, Ptr<Object_08966DA4> 
 GT_FUNCTION(0x089CBF78u, func_089CBF78, Word, (Game &game, u32 phase, u32 priority)) {
     if (priority != 0xFFFFu) return 0xFFFFu;
     if (phase == 1u) {
-        return func_08B28DCC(game, 0x08CF4F40u);
+        return func_08B28DCC(game, &g_08CF4F40);
     } else if (phase == 0u) {
-        return func_08B28DC4(game, 0x08CF4F40u);
+        return func_08B28DC4(game, &g_08CF4F40);
     }
     return 0xFFFFu;
 }
@@ -228,21 +234,21 @@ GT_FUNCTION(0x089CD2C8u, func_089CD2C8, Word, (Game &game, Ptr<Object_0896E9F4_1
 GT_FUNCTION(0x089CD884u, func_089CD884, Void, (Game &game, Ptr<u32> object, Ptr<Object_089CD884_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, name, 4u);
-    func_08B20920(game, &name, 0x08C8CCC4u);
+    func_08B20920(game, &name, data_08C8CCC4);
     const u32 resource = func_08B20968(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
     if (resource != 0u) {
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
     } else {
-        *object = 0x08D74FDCu;
+        *object = pointer_cast<u32>(&g_08D74FDC);
     }
 }
 
 // Runs 0x089CDFC4 on a0 while holding the mutex at 0x08CF5134, and returns its result.
 GT_FUNCTION(0x089CDFF0u, func_089CDFF0, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_lock(game, &g_08CF5134);
     const u32 result = func_089CDFC4(game, object);
-    gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
     return result;
 }
 

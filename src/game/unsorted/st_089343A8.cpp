@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089343A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/shared.hpp"
@@ -35,12 +36,12 @@ using namespace st_089343A8;
 // Picks a scale (*a2) and a value (*a3) from the curve at 0x08CF2990, using the input number key/2 (a1) of this and the distance at
 // +0x34 of the entry 0x08955300(this) gives. An entry with mode byte 0 gets scale 0 and the flat value.
 GT_FUNCTION(0x0893B160u, func_0893B160, Void, (Game &game, Ptr<Car> self, s32 key, Ptr<float> out_scale, Ptr<float> out_value)) {
-    constexpr Ptr<Object_0893B160_curve> curve = 0x08CF2990u;
+    constexpr Ptr<Object_0893B160_curve> curve = pointer_cast<Object_0893B160_curve>(&g_08CF2990);
     GT_FRAME(0x20u);
     const Ptr<CarRecord> inputs = self->record;
     const Ptr<Object_0893B160_entry> entry = func_08955300(game, self, static_cast<u32>(key));
     if (entry->f10C == 0u) {
-        bits(*out_value) = word(game, 0x08CF29D8u);
+        bits(*out_value) = g_08CF29D8;
         *out_scale = 0.0f;
         return;
     }

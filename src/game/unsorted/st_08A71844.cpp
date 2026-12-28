@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A71844 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -29,7 +32,7 @@ namespace {
 // and frees it after the last use. The shared empty string 0x08D74FD0 is left alone.
 static void release_string_374(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
     const u32 header = characters - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -67,19 +70,19 @@ GT_FUNCTION(0x08A7481Cu, func_08A7481C, Word, (Game &game, Ptr<Object_08A74418> 
     GT_LOCAL(u32, builder, 8u);
     GT_LOCAL(u32, holder, 4u);
     func_08AAB5DC(game, &builder);
-    func_08AABA8C(game, address_of(builder), 0x08CB0C40u);
+    func_08AABA8C(game, address_of(builder), text_08CB0C40);
     const u32 label = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = func_08AABA8C(game, address_of(builder), label);
-    func_08AABA8C(game, stream, 0x08CB0C50u);
+    func_08AABA8C(game, stream, table_08CB0C50);
     const u32 member = object->f14;
     if (member == 0u) {
-        func_08AABA8C(game, address_of(builder), 0x08CB0C54u);
+        func_08AABA8C(game, address_of(builder), text_08CB0C54);
     } else {
         call_virtual(game, member, 0xCu, {address_of(holder), member});
         func_08AAB710(game, address_of(builder), address_of(holder));
         release_string_374(game.rt, game.ctx, holder, frame.at(1u));
     }
-    func_08AABA8C(game, address_of(builder), 0x08CB0C5Cu);
+    func_08AABA8C(game, address_of(builder), table_08CB0C5C);
     const Ptr<u32> text = func_08AAB540(game, &builder);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
     release_string_374(game.rt, game.ctx, builder, frame.at(0u));
@@ -95,10 +98,10 @@ GT_FUNCTION(0x08A75738u, func_08A75738, Void, (Game &game, Ptr<Object_08A7531C> 
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     func_08A98220(game, address_of(self->f0), holder);
-    self->f0 = 0x08CD3AE8u;
-    func_08A7F8E8(game, &local_4, name, 0u, 0x08CB0D94u);
+    self->f0 = methods_08CD3AE8;
+    func_08A7F8E8(game, &local_4, name, 0u, text_08CB0D94);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_8), &local_4);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_8), 0x08CB0D94u, 2u);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_8), text_08CB0D94, 2u);
     const Ptr<u8> object = holder->f0->f4;
     func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_C), &local_8);
     const u32 size = gt_libc_strlen(game, object);

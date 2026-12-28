@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BA5240 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
@@ -35,8 +37,8 @@ static void set_record_vtables_877(Runtime &rt, AllegrexContext &ctx, u32 first,
         give(ctx, 0x08CC0000u);  // the high half of the address, loaded before the test
         return;
     }
-    for (u32 record = first; record != end; record += 0xACu) put(rt, record + 0xA4u, 0x08CC1AA8u);
-    give(ctx, 0x08CC1AA8u);
+    for (u32 record = first; record != end; record += 0xACu) put(rt, record + 0xA4u, methods_08CC1AA8);
+    give(ctx, methods_08CC1AA8);
 }
 
 } // namespace
@@ -82,16 +84,16 @@ GT_FUNCTION(0x08BA542Cu, func_08BA542C, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Sets the object's two vtable pointers (thunk for the base at -4).
 GT_FUNCTION(0x08BA57B4u, func_08BA57B4, Word, (Game &game, Ptr<Object_0886FA90> object)) {
-    object->f0 = 0x08CBF428u;
-    object->f4 = 0x08CC16A0u;
-    return 0x08CBF428u;
+    object->f0 = methods_08CBF428;
+    object->f4 = methods_08CC16A0;
+    return methods_08CBF428;
 }
 
 // Sets the object's two vtable pointers.
 GT_FUNCTION(0x08BA58F4u, func_08BA58F4, Word, (Game &game, Ptr<Object_0886FA90> object)) {
-    object->f0 = 0x08CBF428u;
-    object->f4 = 0x08CC16A0u;
-    return 0x08CBF428u;
+    object->f0 = methods_08CBF428;
+    object->f4 = methods_08CC16A0;
+    return methods_08CBF428;
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.

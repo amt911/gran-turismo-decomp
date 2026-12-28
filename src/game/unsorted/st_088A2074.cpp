@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088A2074 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0895.hpp"
 #include "gt/types/0889.hpp"
@@ -44,7 +47,7 @@ GT_FUNCTION(0x088A2074u, func_088A2074, Word, (Game &game, Ptr<Object_08891080_2
     } else if (self->f40 != 0u) {
         drop_old();
         const Ptr<Object_088AF0B0> created = static_cast<u32>(func_08B62344(game, 4u));
-        created->f0 = 0x08CC2F00u;
+        created->f0 = pointer_cast<Object_088AF0B0_0>(methods_08CC2F00);
         self->f44 = created;
         self->f40 = 0u;
     }
@@ -203,10 +206,10 @@ GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> 
 // of four members and leaves the base vtables behind.
 GT_FUNCTION(0x088A5160u, func_088A5160, Word, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x30u);
-    self->f0[0u] = 0x08CC29A8u;
+    self->f0[0u] = methods_08CC29A8;
     func_088A3750(game, self);
-    self->f20.f190.f0.fC8[40u] = float_of(0x08CC2C30u);
-    self->f20.f190.f0.fC8[41u] = float_of(0x08CC2C4Cu);
+    self->f20.f190.f0.fC8[40u] = float_of(methods_08CC2C30);
+    self->f20.f190.f0.fC8[41u] = float_of(methods_08CC2C4C);
     func_088A8420(game, self + 0x318u);
     func_08BAE078(game, word(game, self + 0x338u), word(game, self + 0x33Cu));
     const u32 buffer = word(game, self + 0x338u);
@@ -214,16 +217,16 @@ GT_FUNCTION(0x088A5160u, func_088A5160, Word, (Game &game, Ptr<Object_088A3654> 
     func_08BAC238(game, word(game, self + 0x32Cu), word(game, self + 0x330u));
     const u32 other_buffer = word(game, self + 0x32Cu);
     if (other_buffer != 0u) gt_libc_free(game, other_buffer);
-    self->f20.f190.f0.fC8[41u] = float_of(0x08CC2A98u);
-    self->f20.f190.f0.fC8[40u] = float_of(0x08CC2AB0u);
+    self->f20.f190.f0.fC8[41u] = float_of(methods_08CC2A98);
+    self->f20.f190.f0.fC8[40u] = float_of(methods_08CC2AB0);
     const Ptr<Object_088A48C8_owned> listener = bits(self->f20.f190.f0.fB8[3u]);
     if (listener != 0u) {
         call_virtual(game, listener, 0u, {listener, bits(self->f20.f190.f0.fB8[2u])});
         self->f20.f190.f0.fB8[3u] = 0.0f;
         self->f20.f190.f0.fB8[2u] = 0.0f;
     }
-    self->f20.f0 = 0x08CC2CB8u;
-    self->f20.f4 = 0x08CC2DDCu;
+    self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
+    self->f20.f4 = methods_08CC2DDC;
     // Members of 12 bytes at +0x134 and of 28 bytes at +0xC4, last first.
     for (u32 i = 4u; i != 0u; --i) {
         const Ptr<Object_088A9858> member = self + 0x134u + (i - 1u) * 0xCu;
@@ -233,12 +236,12 @@ GT_FUNCTION(0x088A5160u, func_088A5160, Word, (Game &game, Ptr<Object_088A3654> 
         const Ptr<Object_088A95A4> member = self + 0xC4u + (i - 1u) * 0x1Cu;
         call_virtual(game, member, 0u, {member});
     }
-    self->f20.f0 = 0x08CBF428u;
-    self->f20.f4 = 0x08CC16A0u;
-    self->f10 = 0x08CC2AD8u;
+    self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CBF428);
+    self->f20.f4 = methods_08CC16A0;
+    self->f10 = methods_08CC2AD8;
     func_088A7548(game, address_of(self->f8));
-    self->f0[0u] = 0x08CC2AE8u;
-    return 0x08CC2AE8u;
+    self->f0[0u] = methods_08CC2AE8;
+    return methods_08CC2AE8;
 }
 
 // Copies the record at `source` into `destination` (the three 0x180-byte rows at +0x38 through 0x08932450).

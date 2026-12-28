@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B3A5E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
@@ -21,7 +23,7 @@ GT_FUNCTION(0x08B3A6ACu, func_08B3A6AC, Void, (Game &game, u32 first, u32 second
     {
         GT_FRAME(0x10u);
         func_08B3DF80(game);
-        hook = word(game, 0x08D694ECu);
+        hook = g_08D694EC;
           // the upper half of the hook's address
     }
     if (hook != 0u) call_address(game, hook, {first, second, 0u});
@@ -31,7 +33,7 @@ GT_FUNCTION(0x08B3A6ACu, func_08B3A6AC, Void, (Game &game, u32 first, u32 second
 GT_FUNCTION(0x08B3DFD0u, func_08B3DFD0, Void, (Game &game, Ptr<Object_08B3DFD0> object, u32 value, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
     func_08B3E0AC(game, object, a2, a3);
-    const u32 vtable = 0x08CDA960u;
+    const u32 vtable = methods_08CDA960;
     object->f2C = value;
     object->f0 = vtable;
 }

@@ -1,4 +1,8 @@
 // Functions from 08AE4000 on, in address order.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
@@ -49,8 +53,8 @@ GT_FUNCTION(0x08AE55D0u, func_08AE55D0, Word, (Game &game, Ptr<Object_08AE3158> 
             task->f4C = remaining;
             return remaining;
         }
-    } else if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x818u, 0x08C916D8u);
+    } else if ((g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x818u, text_08C916D8);
     }
     task->f55 = 1u;
     return 1u;
@@ -120,7 +124,7 @@ GT_FUNCTION(0x08AE6268u, func_08AE6268, Void, (Game &game, Ptr<Object_08AE6268> 
     }
     Ptr<Object_08AE6268_live> live = state;  // a2: the state the next float is loaded from
     while (node != 0u) {
-        const float scaled = hot::psp_mul(live->fFC, float_at(game, 0x08CB6130u));
+        const float scaled = hot::psp_mul(live->fFC, g_08CB6130);
         const u32 old_count = node->f4C;
         const Ptr<Object_08AE34A8> candidate = node->f4;
         const Ptr<Object_08AE34A8> next = static_cast<s32>(candidate->f8) < 0 ? nullptr : candidate;  // s4
@@ -131,9 +135,9 @@ GT_FUNCTION(0x08AE6268u, func_08AE6268, Void, (Game &game, Ptr<Object_08AE6268> 
         node->f87 = state->fE5 & 0x0Fu;
         node->f88 = state->fE6;
         node->f89 = state->fE7;
-        put(game, 0x08D40974u, 1u);
+        g_08D40974 = 1u;
         call_pointer(game, node->f28, {self, node, argument_value});
-        put(game, 0x08D40974u, 0u);
+        g_08D40974 = 0u;
         const u32 flags = func_08AE8658(game, static_cast<u32>(node->f1A));
         if ((flags & 0x40u) != 0u) self->fC |= 0x40u;
         const s32 busy = static_cast<s32>(static_cast<s8>(node->f55));  // lb
@@ -145,17 +149,17 @@ GT_FUNCTION(0x08AE6268u, func_08AE6268, Void, (Game &game, Ptr<Object_08AE6268> 
 }
 
 GT_FUNCTION(0x08AE64CCu, func_08AE64CC, Word, (Game &game)) {
-    return word(game, 0x08D40958u);
+    return g_08D40958;
 }
 
 GT_FUNCTION(0x08AE64D8u, func_08AE64D8, Word, (Game &game)) {
-    return word(game, 0x08D40970u);
+    return g_08D40970;
 }
 
 GT_FUNCTION(0x08AE64E4u, func_08AE64E4, Word, (Game &game)) {
     GT_FRAME(0x10u);
     func_08AEB808(game);
-    const u32 result = func_08AD8C5C(game, 0x08D40944u, 0u);
+    const u32 result = func_08AD8C5C(game, pointer_cast<Object_08AD8C5C>(&g_08D40944), 0u);
     func_08AEB82C(game);
     return result;
 }
@@ -163,7 +167,7 @@ GT_FUNCTION(0x08AE64E4u, func_08AE64E4, Word, (Game &game)) {
 GT_FUNCTION(0x08AE6520u, func_08AE6520, Word, (Game &game)) {
     GT_FRAME(0x10u);
     func_08AEB808(game);
-    const u32 result = func_08AD8C5C(game, 0x08D4095Cu, 0u);
+    const u32 result = func_08AD8C5C(game, &g_08D4095C, 0u);
     func_08AEB82C(game);
     return result;
 }
@@ -182,14 +186,14 @@ GT_FUNCTION(0x08AE65FCu, func_08AE65FC, Word, (Game &game, Ptr<Object_08AE65FC> 
 // three pools and links each to its list head. Answers 1; when an allocation fails, frees the pools and answers 0.
 GT_FUNCTION(0x08AE6620u, func_08AE6620, Word, (Game &game, Ptr<s8> config)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE6620_table> table = 0x08D40978u;
+    const Ptr<Object_08AE6620_table> table = &g_08D40978;
     gt_libc_memset(game, pointer_cast<u8>(table), 0u, 0xC0u);
-    func_08AD8960(game, config, 0x08C91930u, address_of(table->f28), 0x20u);
-    func_08AD8960(game, config, 0x08C91940u, address_of(table->f40), 0x40u);
-    func_08AD8960(game, config, 0x08C91950u, address_of(table->f58), 0x40u);
-    func_08AD8960(game, config, 0x08C91960u, address_of(table->fBC), 0u);
-    if (table->fBC.f0 != 0u && (word(game, 0x08CDFB3Cu) & 4u) != 0u) func_08AD8464(game, 0x08C91970u);
-    Ptr<Object_08AE65FC> record = 0x08D409D4u;
+    func_08AD8960(game, config, text_08C91930, address_of(table->f28), 0x20u);
+    func_08AD8960(game, config, text_08C91940, address_of(table->f40), 0x40u);
+    func_08AD8960(game, config, text_08C91950, address_of(table->f58), 0x40u);
+    func_08AD8960(game, config, text_08C91960, address_of(table->fBC), 0u);
+    if (table->fBC.f0 != 0u && (g_08CDFB3C->f0 & 4u) != 0u) func_08AD8464(game, text_08C91970);
+    Ptr<Object_08AE65FC> record = &g_08D409D4;
     for (s32 left = 0xF; left >= 0; --left, ++record) func_08AE65FC(game, record);
 
     const auto fail = [&]() -> u32 {
@@ -265,13 +269,13 @@ GT_FUNCTION(0x08AE68D8u, func_08AE68D8, Void, (Game &game, Ptr<Object_08AE68D8> 
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `const u32 slot = signed_of(word(rt, candidate + 8u)) < 0 ? 0u : candidate;`; `if (slot == 0u) {`; `if ((word(rt, 0x08CDFB3Cu) & 2u) != 0u) {`; `if (flag == 1u) {`; `} while (from != kPool + 0xA8u);`; `if (previous != slot) {`.
 GT_FUNCTION(0x08AE69F4u, func_08AE69F4, Word, (Game &game, u32 flag, u32 value)) {
     GT_FRAME(0x10u);
-    constexpr u32 kPool = 0x08D4098Cu;
-    constexpr u32 kSentinel = 0x08D4097Cu;
+    constexpr u32 kPool = &g_08D4098C;
+    constexpr u32 kSentinel = &g_08D4097C;
     const Ptr<Object_08AE69F4_again> candidate = word(game, kPool + 4u);
     const Ptr<Object_08AE69F4_again> slot = signed_of(candidate->f8) < 0 ? nullptr : candidate;
     if (slot == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C91908u, 0x260u, 0x08C91980u);
+        if ((g_08CDFB3C->f0 & 2u) != 0u) {
+            func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x260u, text_08C91980);
         }
         return 0xFFFFFFFFu;
     }
@@ -440,7 +444,7 @@ GT_FUNCTION(0x08AE7BD8u, func_08AE7BD8, Word, (Game &game, Ptr<Object_08AE753C> 
     const Ptr<Object_08AE740C> object = func_08AE7618(game, self, first, key, v0C, v14, v18, v1C, v20);
     if (object != 0u) {
         object->f40 = static_cast<u16>(v10);
-        if (word(game, 0x08D40A34u) != 0u) object->f50 = 1u;
+        if (g_08D40A34 != 0u) object->f50 = 1u;
     }
     return func_08ADC230(game, key);
 }

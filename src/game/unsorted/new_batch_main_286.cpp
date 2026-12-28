@@ -23,6 +23,7 @@
 //     0x00200000, 0) — a streaming read over the globals 0x08D68CF8 (its state word), 0x08D68D50 and 0x08D68D54, with
 //     swl/swr and lwl/lwr on an unaligned buffer and five import calls. Its behaviour is a function of those globals,
 //     which no synthetic shape sets, so an input that compares is not something this batch can produce.
+#include "gt/globals/08CB5.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -514,11 +515,11 @@ namespace shared {
 // -1.
 namespace filebuf {
 constexpr u32 kThrow = 0x08B5AA30u;
-constexpr u32 kIncomplete = 0x08CB5CCCu;      // "basic_filebuf::underflow incomplete character in file"
-constexpr u32 kInvalidSequence = 0x08CB5D04u; // "basic_filebuf::underflow invalid byte sequence in file"
-constexpr u32 kReadError = 0x08CB5D3Cu;       // "basic_filebuf::underflow error reading the file"
-constexpr u32 kMaxLength = 0x08CB5C90u;       // "basic_filebuf::underflow codecvt::max_length() is not valid"
-constexpr u32 kNoCodecvt = 0x08CB5C90u;       // the null-codecvt path runs the same assert blocks
+constexpr u32 kIncomplete = text_08CB5CCC;      // "basic_filebuf::underflow incomplete character in file"
+constexpr u32 kInvalidSequence = text_08CB5D04; // "basic_filebuf::underflow invalid byte sequence in file"
+constexpr u32 kReadError = text_08CB5D3C;       // "basic_filebuf::underflow error reading the file"
+constexpr u32 kMaxLength = text_08CB5C90;       // "basic_filebuf::underflow codecvt::max_length() is not valid"
+constexpr u32 kNoCodecvt = text_08CB5C90;       // the null-codecvt path runs the same assert blocks
 constexpr u32 kEof = 0xFFFFFFFFu;
 } // namespace filebuf
 

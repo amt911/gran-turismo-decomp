@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CD1.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A7.hpp"
@@ -39,7 +42,7 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
 // Puts the vtable in the object, calls func_08A37DD0(1) and ends in func_08A780B0(object).
 GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<Object_08A37D58> object)) {
     GT_FRAME(0x10u);
-    object->f0 = 0x08CD16E0u;
+    object->f0 = methods_08CD16E0;
     func_08A37DD0(game, 1u);
     frame.close();
     return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
@@ -49,16 +52,16 @@ GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<Object_08A37D58> 
 // truncates it and calls func_08AE0EB0 with the given duration.
 GT_FUNCTION(0x08AE1044u, func_08AE1044, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float level, float duration)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, static_cast<s32>(index), 0x08C912F0u);
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, static_cast<s32>(index), text_08C912F0);
     if (found == 0u) return 0u;
-    const float low = float_at(game, 0x08CB60B8u);
+    const float low = g_08CB60B8;
     float clamped = low;
     if (level < low) {
-        const float high = float_at(game, 0x08CB60BCu);
+        const float high = g_08CB60BC;
         if (level < high) clamped = high;
         else if (level < low) clamped = level;
     }
-    const float scaled = psp_mul(clamped, float_at(game, 0x08CB60C0u));
+    const float scaled = psp_mul(clamped, g_08CB60C0);
     return func_08AE0EB0(game, found, static_cast<s32>(truncated_word(scaled)), 0u, duration);
 }
 

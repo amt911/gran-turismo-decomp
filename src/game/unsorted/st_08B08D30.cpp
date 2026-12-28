@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B08D30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
@@ -28,7 +29,7 @@ GT_FUNCTION(0x08B093A4u, func_08B093A4, DoubleWord, (Game &, u32, u32 mode)) {
 // Calls 0x08B3453C on the string at 0x08D473E8 and returns the low byte of its result.
 GT_FUNCTION(0x08B0976Cu, func_08B0976C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return func_08B3453C(game, 0x08D473E8u) & 0xFFu;
+    return func_08B3453C(game, &g_08D473E8) & 0xFFu;
 }
 
 // Returns slot `index` (a1) at +0xC4 of the object at *a0 when index < 4, otherwise 1.
@@ -45,13 +46,13 @@ GT_FUNCTION(0x08B09A7Cu, func_08B09A7C, Word, (Game &game, Ptr<Object_08B09A7C> 
     {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        gt_libc_page_heap_heap_lock(game, 0x08D473C0u);
+        gt_libc_page_heap_heap_lock(game, &g_08D473C0);
         const Ptr<Object_08B09A7C_sub> sub = address_of(object->f0->fD4);
         if (sub->f29 != 0u) {
             if (sub->f28 != 0u) sub->f28 = 0u;
         }
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08D473C0u));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08D473C0));
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881F3D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/functions/0881.hpp"
@@ -23,7 +24,7 @@ namespace {
 // Drops one reference to a string whose characters are at `text`; the empty string is never counted.
 static void release_text_r500(Runtime &rt, AllegrexContext &ctx, u32 text, u32 tag) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, tag});
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A5586C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -17,7 +18,7 @@ using namespace structured;
 
 // Runs 0x08A55774 on the object held in the global at 0x08CF6DE8.
 GT_FUNCTION(0x08A5586Cu, func_08A5586C, Word, (Game &game)) {
-    return func_08A55774(game, word(game, 0x08CF6DE8u));
+    return func_08A55774(game, g_08CF6DE8);
 }
 
 // Runs 0x08A558BC with the constants (1, 0xFFFF).
@@ -27,7 +28,7 @@ GT_FUNCTION(0x08A5590Cu, func_08A5590C, Word, (Game &game)) {
 
 // Runs 0x08A55BB8 on the object held in the global at 0x08CF6E04.
 GT_FUNCTION(0x08A55C98u, func_08A55C98, Word, (Game &game)) {
-    return func_08A55BB8(game, word(game, 0x08CF6E04u));
+    return func_08A55BB8(game, g_08CF6E04);
 }
 
 // Runs 0x08A561E0 with the constants (1, 0xFFFF).
@@ -104,7 +105,7 @@ GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 a1)) 
 
 // Runs 0x08A58118 on the object held in the global at 0x08CF6E24.
 GT_FUNCTION(0x08A582C4u, func_08A582C4, Word, (Game &game)) {
-    return func_08A58118(game, word(game, 0x08CF6E24u));
+    return func_08A58118(game, g_08CF6E24);
 }
 
 // (stream, offset, destination, length): copies from the stream's data (+0x1C, else +0xC of the object at +0x18) at

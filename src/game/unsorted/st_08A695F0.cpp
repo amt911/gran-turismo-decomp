@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A695F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -31,7 +33,7 @@ GT_FUNCTION(0x08A695FCu, func_08A695FC, DoubleWord, (Game &game, Ptr<Object_08A6
 // Creates a value through 0x08AACAF8(table 0x08CFF060), stores it at self, and when non-null hands it to 0x08A69638.
 GT_FUNCTION(0x08A69654u, func_08A69654, Void, (Game &game, Ptr<Object_08A69654> self, u32 a1)) {
     GT_FRAME(0x10u);
-    const u32 value = func_08AACAF8(game, 0x08CFF060u, a1);
+    const u32 value = func_08AACAF8(game, &g_08CFF060, a1);
     self->f0 = value;
     if (value != 0u) { frame.close(); func_08A69638(game, value); }
 }
@@ -66,7 +68,7 @@ GT_FUNCTION(0x08A69D84u, func_08A69D84, Word, (Game &game, Ptr<Object_08A695FC> 
     call_pointer(game, method, {address_of(value), object});
     const Ptr<Object_08A695FC> block = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(block));
-    block->f0 = 0x08CB6B88u;
+    block->f0 = pointer_cast<u8>(methods_08CB6B88);
     func_08A6972C(game, address_of(block->f14), &value);
     local_0 = block;
     func_08A76AB4(game, &temporary, address_of(local_0));
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08A6A220u, func_08A6A220, Void, (Game &game, Ptr<Object_08A6A220> 
 
 // Loads the object at 0x08CFF320 into a0 and tail-calls 0x08A6A94C; v0 holds 0x08D00000.
 GT_FUNCTION(0x08A6AB5Cu, func_08A6AB5C, Word, (Game &game)) {
-    const Ptr<Object_08808D54> object = word(game, 0x08CFF320u);
+    const Ptr<Object_08808D54> object = g_08CFF320;
     return func_08A6A94C(game, object);
 }
 
@@ -95,7 +97,7 @@ GT_FUNCTION(0x08A6AD4Cu, func_08A6AD4C, Word, (Game &game)) {
 
 // Loads the object at 0x08CFF33C into a0 and tail-calls 0x08A6B044; v0 holds 0x08D00000.
 GT_FUNCTION(0x08A6B154u, func_08A6B154, Word, (Game &game)) {
-    const Ptr<Object_08808D54> object = word(game, 0x08CFF33Cu);
+    const Ptr<Object_08808D54> object = g_08CFF33C;
     return func_08A6B044(game, object);
 }
 

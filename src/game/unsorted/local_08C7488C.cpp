@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
@@ -16,9 +19,9 @@ namespace {
 // An empty range gives the shared empty representation; a null first with a different last is reported as an error.
 u32 string_from_range(Game &game, u32 first, u32 last) {
     GT_FRAME(0x20u);
-    if (first == last) return 0x08D77498u + 0xCu;
+    if (first == last) return table_08D774A4;
     if (first == 0u && last != 0u) {
-        func_08B5AADC(game, 0x08CB5874u);
+        func_08B5AADC(game, text_08CB5874);
         return 0u;
     }
     const u32 length = last - first;
@@ -29,7 +32,7 @@ u32 string_from_range(Game &game, u32 first, u32 last) {
     } else {
         gt_libc_memcpy(game, data, first, length);
     }
-    const u32 terminator = u8_at(game, 0x08CDBE28u);
+    const u32 terminator = g_08CDBE28;
     put(game, representation, length);
     put(game, representation + 8u, 0u);
     put8(game, data + length, terminator);

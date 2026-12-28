@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B83234 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08D73.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08A8.hpp"
@@ -24,10 +28,10 @@ namespace {
 
 // A channel is 0x40 bytes: +0 source, +4 length, +8 left volume, +0xC right volume, +0x10 loop start, +0x14 saved cursor,
 // +0x18 flags, +0x1C playing, +0x20 cursor, +0x30 decoder history, +0x34 gain (0..127), +0x38 fade length, +0x3C fade position.
-static constexpr u32 kSoundChannels_136 = 0x08D73CD4u;
-static constexpr u32 kPendingChannels_136 = 0x08D73ED4u;  // the parameters a channel takes when its fade ends
-static constexpr u32 kEncodedBlock_136 = 0x08D740E0u;     // pointer to the 16-byte block given to the decoder
-static constexpr u32 kSampleBuffer_136 = 0x08D740E4u;     // pointer to the 0x70 bytes of samples to mix
+static constexpr u32 kSoundChannels_136 = table_08D73CD4;
+static constexpr u32 kPendingChannels_136 = table_08D73ED4;  // the parameters a channel takes when its fade ends
+static constexpr u32 kEncodedBlock_136 = &g_08D740E0;     // pointer to the 16-byte block given to the decoder
+static constexpr u32 kSampleBuffer_136 = &g_08D740E4;     // pointer to the 0x70 bytes of samples to mix
 
 static s32 clamp_sample_136(s32 sample) {
     if (sample > 0x7FFF) return 0x7FFF;
@@ -260,8 +264,8 @@ GT_FUNCTION(0x08B86254u, func_08B86254, Void, (Game &game, Ptr<Object_08A89B20> 
     GT_FRAME(0x20u);
     const u32 text = object->f14;
     const u32 header = text - 0xCu;
-    object->f0 = 0x08CB7218u;
-    if (header != 0x08D74FD0u) {
+    object->f0 = methods_08CB7218;
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -296,7 +300,7 @@ GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A9718C> record = func_08A5BC20(game, 0x18u, 4u);
     func_08A80214(game, address_of(record->f0), name);
-    record->f0 = 0x08CD45C8u;
+    record->f0 = methods_08CD45C8;
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     record->f14 = value;
     local_0 = record;

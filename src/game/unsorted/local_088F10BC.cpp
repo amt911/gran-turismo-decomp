@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08A8.hpp"
@@ -44,7 +46,7 @@ GT_FUNCTION(0x088F10BCu, func_088F10BC, Word, (Game &game, u32 value, u32 count)
 GT_FUNCTION(0x089F51E4u, func_089F51E4, Void, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089A41A8> source)) {
     GT_FRAME(0x10u);
     func_089E4AEC(game, pointer_cast<Object_089E4AEC>(self), source);
-    self->f0 = 0x08CCFB80u;
+    self->f0 = methods_08CCFB80;
     self->f20 = source->f14C;
 }
 
@@ -104,23 +106,23 @@ GT_FUNCTION(0x08ADFF20u, func_08ADFF20, Void, (Game &game, u32 format, u32 out, 
 
 // Sets the global at 0x08D471C0.
 GT_FUNCTION(0x08AF7CB8u, func_08AF7CB8, Word, (Game &game, u32 value)) {
-    store_global(game, 0x08D471C0u, value);
+    store_global(game, &g_08D471C0, value);
     return 0x08D40000u;
 }
 
 // Sets the global at 0x08D471BC.
 GT_FUNCTION(0x08AF7DE8u, func_08AF7DE8, Void, (Game &game, u32 value)) {
-    store_global(game, 0x08D471BCu, value);
+    store_global(game, &g_08D471BC, value);
 }
 
 // Sets the global at 0x08D472A4.
 GT_FUNCTION(0x08AFA9F8u, func_08AFA9F8, Void, (Game &game, u32 value)) {
-    store_global(game, 0x08D472A4u, value);
+    store_global(game, &g_08D472A4, value);
 }
 
 // Sets the global at 0x08D472A0.
 GT_FUNCTION(0x08AFAA10u, func_08AFAA10, Void, (Game &game, Ptr<Object_08AFA5C0> value)) {
-    store_global(game, 0x08D472A0u, value);
+    store_global(game, &g_08D472A0, value);
 }
 
 // Looks up the object for the handle and calls its method at table +0x8C with (object, handle); -1 (both words) when there is none.

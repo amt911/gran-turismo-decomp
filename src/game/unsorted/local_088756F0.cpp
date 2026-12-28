@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088A.hpp"
@@ -54,7 +58,7 @@ GT_FUNCTION(0x088756F0u, func_088756F0, Word, (Game &game, Ptr<Object_088756F0> 
 // at +4 from its last 0x7C-byte element to its first and frees its header, then tail-calls 0x08B64654(this).
 GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC27E8u;
+    self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<s8> block = self->fC;
     if (block != 0u) func_08B61FC0(game, block);
     const Ptr<Object_088A10B4> object = self->f8;
@@ -73,7 +77,7 @@ GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> 
         }
         func_08B61FC0(game, element - 4u);
     }
-    self->f0 = 0x08CC2990u;
+    self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC2990);
     frame.close();
     func_08B64654(game, self);
 }
@@ -82,7 +86,7 @@ GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> 
 GT_FUNCTION(0x08A9DB10u, func_08A9DB10, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
-    self->f0 = 0x08CD48C0u;
+    self->f0 = methods_08CD48C0;
     self->fC.f10 = self + 0x10u;
     self->fC.f14 = 0u;
     self->fC.f4 = 0u;
@@ -92,11 +96,11 @@ GT_FUNCTION(0x08A9DB10u, func_08A9DB10, Word, (Game &game, Ptr<Object_08A9CEFC> 
     self->f24.f0 = self + 0x24u;
     self->f24.f8 = self + 0x2Cu;
     put(game, self + 0x30u, self + 0x2Cu);
-    func_08A76AB4(game, address_of(self->f34), 0x08CF6ED8u);
-    func_08A76AB4(game, self + 0x38u, 0x08CF6ED8u);
-    func_08A76AB4(game, self + 0x3Cu, 0x08CF6ED8u);
-    func_08A76AB4(game, self + 0x40u, 0x08CF6ED8u);
-    const u32 marker = 0x08D74FD0u + 0xCu;
+    func_08A76AB4(game, address_of(self->f34), &g_08CF6ED8);
+    func_08A76AB4(game, self + 0x38u, &g_08CF6ED8);
+    func_08A76AB4(game, self + 0x3Cu, &g_08CF6ED8);
+    func_08A76AB4(game, self + 0x40u, &g_08CF6ED8);
+    const u32 marker = &g_08D74FDC;
     put(game, self + 0x48u, marker);
     put(game, self + 0x44u, marker);
     func_08B28DCC(game, address_of(self->f4C));

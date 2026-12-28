@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AC2910 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08B3.hpp"
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08AC2A34u, func_08AC2A34, Word, (Game &game, u32 owner, Ptr<float>
 
 // Calls slot 0x5C of the singleton object's vtable with (singleton, argument). Returns 0 when the singleton word is null.
 GT_FUNCTION(0x08AC2BACu, func_08AC2BAC, Void, (Game &game, u32 value)) {
-    const Ptr<Object_08AC2BAC_instance> instance = word(game, 0x08CFFCA0u);
+    const Ptr<Object_08AC2BAC_instance> instance = g_08CFFCA0;
     if (instance == 0u) return;
     const Ptr<Object_08AC2BAC_table> table = instance->f0;
     call_address(game, table->f5C, {instance, value});

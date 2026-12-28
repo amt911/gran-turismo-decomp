@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CE1.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
@@ -11,12 +15,12 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kCtype = 0x08C96BD9u;      // isspace = bit 3 (0x08), isupper = bit 0 (0x01)
-constexpr u32 kBasefix = 0x08C97144u;    // s16 basefix[17]: {10, 1, 2, ... 16}
-constexpr u32 kMbCurMax = 0x08CE11F4u;
+constexpr u32 kCtype = table_08C96BD9;      // isspace = bit 3 (0x08), isupper = bit 0 (0x01)
+constexpr u32 kBasefix = data_08C97144;    // s16 basefix[17]: {10, 1, 2, ... 16}
+constexpr u32 kMbCurMax = data_08CE11F4;
 constexpr u32 kStrtol = 0x08B7DD9Cu;     // signed conversion function
 constexpr u32 kStrtoul = 0x08B7E314u;    // unsigned conversion function
-constexpr u32 kExponentFormat = 0x08CB6048u;  // "e%ld"
+constexpr u32 kExponentFormat = text_08CB6048;  // "e%ld"
 
 enum class ScanFlow { Next, InputFailure, ReturnCount };
 

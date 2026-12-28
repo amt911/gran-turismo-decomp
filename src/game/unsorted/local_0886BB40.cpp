@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
@@ -49,8 +52,8 @@ GT_FUNCTION(0x08A1AAB8u, func_08A1AAB8, Word, (Game &game, Ptr<Object_08A1A8C0> 
     const Ptr<Object_08A1AAB8_object> object = func_08A1AA6C(game, self);
     if (object == 0u) return 0u;
     if (func_08B1A844(game) != 0u) return 0x08D00000u;
-    const Ptr<Object_08A1AAB8_block> block = word(game, 0x08CFFAACu);
-    const u32 skip = u8_at(game, 0x08CFFB70u);
+    const Ptr<Object_08A1AAB8_block> block = g_08CFFAAC;
+    const u32 skip = g_08CFFB70;
     const float ticks = static_cast<float>(block->fF0);
     const float seconds = psp_mul(ticks, float_of(0x358637BDu));
     if (skip == 0u) call_virtual(game, object, 0x11Cu, {object}, {seconds});
@@ -66,19 +69,19 @@ GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 pr
     GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        func_08B28DCC(game, 0x08D477F0u);
-        func_08C4C9DC(game, 0x08D477D4u, 0x08D47554u, 0x280u, 0x14u);
-        func_08B84C34(game, 0x08D47540u, 0x08CB4B60u, 0x08D47500u);
+        func_08B28DCC(game, &g_08D477F0);
+        func_08C4C9DC(game, pointer_cast<Object_08C4C920>(&g_08D477D4), data_08D47554, 0x280u, 0x14u);
+        func_08B84C34(game, &g_08D47540, text_08CB4B60, table_08D47500);
         frame.close();
-        return func_08B84C84(game, 0x08D474C0u, 0x08CB4B74u, 0x40u);
+        return func_08B84C84(game, &g_08D474C0, text_08CB4B74, 0x40u);
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08B84D4C(game, 0x08D474C0u);
-    func_08B84D5C(game, 0x08D47540u);
-    func_08C4C920(game, 0x08D477D4u);
+    func_08B84D4C(game, &g_08D474C0);
+    func_08B84D5C(game, &g_08D47540);
+    func_08C4C920(game, pointer_cast<Object_08C4C920>(&g_08D477D4));
     frame.close();
-    return func_08B28DC4(game, 0x08D477F0u);
+    return func_08B28DC4(game, &g_08D477F0);
 }
 
 // Closes the thread handle at self+0xC (nothing when negative) under the heap lock, allocating the 0x4C00 block at self+0x964C

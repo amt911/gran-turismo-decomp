@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/functions/0896.hpp"
@@ -60,12 +65,12 @@ void keep_lowered(Kept &frame) {
 
 // MListBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089CDD40u, MListBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, 0x08CA69B8u, [](Game &inner, u32 out, u32) { func_089CD62C(inner, out, later_argument(inner, 1u)); }, with_words<func_089CDC0C>);
+    set_item_template(game, source, count, arguments, text_08CA69B8, [](Game &inner, u32 out, u32) { func_089CD62C(inner, out, later_argument(inner, 1u)); }, with_words<func_089CDC0C>);
 }
 
 // MIconBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089E6160u, MIconBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, 0x08CA7A10u, [](Game &inner, u32 out, u32) { func_089E5E50(inner, out, later_argument(inner, 1u)); }, with_words<func_089E6050>);
+    set_item_template(game, source, count, arguments, text_08CA7A10, [](Game &inner, u32 out, u32) { func_089E5E50(inner, out, later_argument(inner, 1u)); }, with_words<func_089E6050>);
 }
 
 // Logs a message: (buffer, path, four format values). Formats the header with the text after the path's first '/' (the whole path
@@ -83,7 +88,7 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> p
     local_820[3] = extra_b;
     const Ptr<Object_08AD83B8_slash> slash = func_08B7C9E4(game, path, 0x2Fu);
     const Ptr<u8> name = slash != 0u ? address_of(slash->f1) : path;
-    gt_libc_sprintf(game, frame.at(0u), 0x08C9084Cu, buffer, name, first, second);
+    gt_libc_sprintf(game, frame.at(0u), text_08C9084C, buffer, name, first, second);
     gt_libc_vsprintf(game, frame.at(0x400u), frame.at(0u), address_of(local_820[0]));
     // The logger is variadic and saves these registers: what the earlier calls left in them is passed on.
     return func_08AD8464(game, frame.at(0x400u), frame.at(0u), address_of(local_820[0]), name, first, second, extra_a, extra_b);
@@ -101,7 +106,7 @@ GT_FUNCTION(0x08AE1280u, func_08AE1280, Void, (Game &game, Ptr<s8> object, u32 a
     visible.set(0u, object);
     func_08AEB808(game);
     VariableFrame room(game, 0u);
-    const Ptr<u32> entries = room.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = room.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
     const u32 count = func_08ADE3A8(game, entries, object, 0u);
     visible.set(2u, count);
     func_08AEB82C(game);
@@ -132,7 +137,7 @@ GT_FUNCTION(0x08C74068u, func_08C74068, Word, (Game &game, Ptr<Object_08C74068> 
     }
     if (!in_range) {
         low_word_before(game, 1u);
-        func_08B5AEDC(game, 0x08CB5830u);
+        func_08B5AEDC(game, text_08CB5830);
         const u32 result = func_08C74110(game, later_argument(game, 0u), later_argument(game, 1u), later_argument(game, 2u), later_argument(game, 3u));
         keep_lowered(frame);
         return result;

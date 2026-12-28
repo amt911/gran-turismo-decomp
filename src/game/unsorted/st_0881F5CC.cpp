@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0881F5CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C87.hpp"
+#include "gt/globals/08C99.hpp"
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
@@ -29,7 +34,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_006(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator_slot) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator_slot});
     }
@@ -101,13 +106,13 @@ GT_FUNCTION(0x0881FDECu, func_0881FDEC, Void, (Game &game, Ptr<Object_088175B8> 
     GT_LOCAL(Object_08A69B3C, name, 0u);
     GT_LOCAL(u32, object_slot, 4u);
     GT_LOCAL(u32, holder, 8u);
-    func_08A69B3C(game, &name, 0x08C99304u);
+    func_08A69B3C(game, &name, text_08C99304);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, &name.f0);
     object_slot = object;
     func_08A76AB4(game, &holder, address_of(object_slot));
     func_08A69D68(game, &name.f0);
-    Ptr<Object_0881FDEC_entry> entry = 0x08C87E34u;
+    Ptr<Object_0881FDEC_entry> entry = &g_08C87E34;
     if (entry->f0 != 0u) {
         do {
             const Ptr<Object_08808D54> target = holder;
@@ -142,15 +147,15 @@ GT_FUNCTION(0x08820404u, func_08820404, Void, (Game &game, u32 result, s32 argum
     GT_LOCAL(u32, array, 4u);
     func_08A98C1C(game, &array, wanted);
     const u32 base = row->fC;
-    const s32 rows = s32_at(game, 0x08CE2AD0u);
+    const s32 rows = s32_at(game, &g_08CE2AD0);
     s32 first = signed_of(start + base);
     if (first < 0) first = 0;
     if (first >= rows) first = signed_of(static_cast<u32>(rows) - 1u);
     for (s32 i = 0; i < signed_of(wanted); ++i) {
-        const u32 total = word(game, 0x08CE2AD0u);
+        const u32 total = g_08CE2AD0;
         u32 index = static_cast<u32>(i) + static_cast<u32>(first);
         if (signed_of(index) >= signed_of(total)) index = total - 1u;
-        const Ptr<Object_08820404_entry> table = word(game, 0x08CE2ACCu);
+        const Ptr<Object_08820404_entry> table = g_08CE2ACC;
         const Ptr<Object_08820404_entry> entry = table + index * 16u;
         const u32 slot = word(game, array + 0x14u) + static_cast<u32>(i) * 4u;
         adhoc_new_long_object(game, &element, table, entry->f0, entry->f4);
@@ -181,15 +186,15 @@ GT_FUNCTION(0x088205BCu, func_088205BC, Void, (Game &game, u32 result, s32 argum
     GT_LOCAL(u32, array, 4u);
     func_08A98C1C(game, &array, wanted);
     const u32 base = row->fC;
-    const s32 rows = s32_at(game, 0x08CE2AD0u);
+    const s32 rows = s32_at(game, &g_08CE2AD0);
     s32 first = signed_of(start + base);
     if (first < 0) first = 0;
     if (first >= rows) first = signed_of(static_cast<u32>(rows) - 1u);
     for (s32 i = 0; i < signed_of(wanted); ++i) {
-        const u32 total = word(game, 0x08CE2AD0u);
+        const u32 total = g_08CE2AD0;
         u32 index = static_cast<u32>(i) + static_cast<u32>(first);
         if (signed_of(index) >= signed_of(total)) index = total - 1u;
-        const Ptr<Object_088205BC_entry> entry = word(game, 0x08CE2ACCu) + index * 16u;
+        const Ptr<Object_088205BC_entry> entry = g_08CE2ACC + index * 16u;
         const u32 raw = func_08930290(game, entry->f0, entry->f4);
         const float scaled = func_08B1ECFC(game, static_cast<float>(signed_of(raw)));
         const u32 number = static_cast<u32>(gt::trunc_word(scaled));
@@ -247,7 +252,7 @@ GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> 
     GT_LOCAL(u32, child_holder, 0x10u);
     GT_LOCAL(Object_08A69B3C, child_name, 0x14u);
     GT_LOCAL(u32, list_holder, 0x18u);
-    func_08A69B3C(game, &list_name, 0x08C99708u);
+    func_08A69B3C(game, &list_name, text_08C99708);
     const Ptr<Object_08A530B8> list_object = func_08A5BC20(game, 0x5Cu, 4u);
     func_08A54F3C(game, list_object, address_of(list_name), 0x10u);
     list_slot = list_object;
@@ -255,12 +260,12 @@ GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> 
     func_08A69D68(game, &list_name.f0);
     const Ptr<Object_0881B068> list = list_holder;
     if (list == 0u) gt_core_null_object_check(game);
-    func_08A69B3C(game, &child_name, 0x08C99728u);
+    func_08A69B3C(game, &child_name, text_08C99728);
     const Ptr<Object_08A59D4C> child = func_08A5BC20(game, 0x38u, 4u);
-    func_08A69B3C(game, &name, 0x08C99730u);
+    func_08A69B3C(game, &name, text_08C99730);
     func_08A52660(game, pointer_cast<Object_08A52660>(child), address_of(name));
     func_08A69D68(game, &name.f0);
-    child->f0 = 0x08CB8110u;
+    child->f0 = methods_08CB8110;
     child_slot = child;
     func_08A52AB0(game, address_of(child_holder), address_of(child_slot));
     func_08A535A4(game, list, &child_name.f0, &child_holder, 4u, 0u);
@@ -269,7 +274,7 @@ GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> 
     const Ptr<Object_08808D54> owner = self->f0;
     if (owner == 0u) gt_core_null_object_check(game);
     func_08A7CE50(game, owner, pointer_cast<Object_08A7CE50_1>(&list_holder));
-    put(game, 0x08CE2B1Cu, list_holder);
+    g_08CE2B1C = list_holder;
     gt_core_holder_destroy(game, &list_holder);
 }
 

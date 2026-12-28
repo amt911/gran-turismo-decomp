@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08B3.hpp"
@@ -17,7 +19,7 @@ namespace {
 // Drops one reference to the string whose characters are at `data`; the shared empty string is left alone.
 void release_text(Game &game, u32 data) {
     const u32 header = data - 12u;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 // If the name of the property object (self + 4) is the keyword at 0x08CA3960, reads from the parser and, for a number (257),
@@ -26,7 +28,7 @@ template <class Apply>
 void keyword_property(Game &game, u32 self, u32 parser, Apply apply) {
     GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(8u), self + 4u);
-    func_08B85EB8(game, frame.at(4u), 0x08CA3960u, frame.at(3u));
+    func_08B85EB8(game, frame.at(4u), text_08CA3960, frame.at(3u));
     u32 mine = word(game, frame.at(8u));
     const u32 theirs = word(game, frame.at(4u));
     const u32 mine_length = word(game, mine - 12u);
@@ -37,14 +39,14 @@ void keyword_property(Game &game, u32 self, u32 parser, Apply apply) {
     u32 order = mine_length - their_length;
     const u32 compared = gt_libc_memcmp(game, mine, theirs, shorter);
     if (compared != 0u) order = compared;
-    if (theirs - 12u != 0x08D74FD0u) {
+    if (theirs - 12u != &g_08D74FD0) {
         release_text(game, theirs);
         mine = word(game, frame.at(8u));
     }
     release_text(game, mine);
     if (order != 0u) return;
     const u32 text = frame.at(20u);
-    put(game, text, 0x08D74FDCu);
+    put(game, text, &g_08D74FDC);
     func_08987A74(game, parser, text);
     if (func_08987A74(game, parser, text) == 257u) apply(word(game, self + 12u), text);
     func_0898682C(game, parser, 1);

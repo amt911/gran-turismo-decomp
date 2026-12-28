@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B904D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/functions/08B6.hpp"
@@ -37,7 +39,7 @@ using namespace st_08B904D8_r548;
 GT_FUNCTION(0x08B9ED9Cu, func_08B9ED9C, Word, (Game &game, Ptr<Object_08B9C2C0> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C2C0> copy = static_cast<u32>(func_08B62344(game, 0x20u));
-    copy->f0 = 0x08CC0308u;
+    copy->f0 = pointer_cast<Object_08B9F370_table>(methods_08CC0308);
     // All fields are read before the first is written: the two objects may overlap.
     const u32 field_1C = source->f1C;
     const u32 field_4 = source->f4;
@@ -63,7 +65,7 @@ GT_FUNCTION(0x08BB9B04u, func_08BB9B04, Word, (Game &game, u32, Ptr<Object_08BB9
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BB9A54> object = static_cast<u32>(func_08B62344(game, 0x14u));
-        object->f0 = 0x08CC3D88u;
+        object->f0 = pointer_cast<Object_08BB9B04_table>(methods_08CC3D88);
         // All words are read before the first is written: the two may overlap.
         const u32 first = source->f0;
         const u32 second = source->f4;

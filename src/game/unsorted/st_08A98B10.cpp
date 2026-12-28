@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08A98B10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/08A9.hpp"
@@ -30,7 +36,7 @@ namespace {
 // string is left alone, and `sink` is scratch stack for the free. False for the empty string.
 static bool release_string_600(Runtime &rt, AllegrexContext &ctx, u32 data, u32 sink) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return false;
+    if (header == &g_08D74FD0) return false;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, sink});
     return true;
 }
@@ -49,12 +55,12 @@ using namespace st_08A98B10;
 GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<Object_08A987EC> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CB7108u;
+    object->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     object->f14.f0[0u] = 0u;
     object->f14.f8[0u] = 0u;
     object->f14.f0[1u] = 0u;
     object->f20 = 0u;
-    return 0x08CB7108u;
+    return methods_08CB7108;
 }
 
 // Builds `object` from (text, name, value): when the last four characters of *name compare equal to the string made from
@@ -65,13 +71,13 @@ GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Objec
     GT_LOCAL(Object_08A5BAD8, holder, 0x14u);
     GT_LOCAL(u32, extra, 8u);
     put(game, frame.at(0x20u), a3);
-    func_08A90470(game, &holder.f0, 0x08CF6ED8u);
+    func_08A90470(game, &holder.f0, &g_08CF6ED8);
     const u32 length = word(game, *name - 0xCu);
     if (signed_of(length) >= 4) {
         const u32 start = length - 4u;
-        if (length < start) func_08B5AEDC(game, 0x08CB2680u);
+        if (length < start) func_08B5AEDC(game, text_08CB2680);
         func_08B8D96C(game, &local_10, pointer_cast<Object_08B8D8B4_1>(name), start, 4u);
-        func_08B85EB8(game, frame.at(0x4u), 0x08CB2698u, frame.at(0x2u));
+        func_08B85EB8(game, frame.at(0x4u), text_08CB2698, frame.at(0x2u));
         Ptr<Object_08838DA8_1> suffix = local_10.f0;
         const Ptr<Object_08838DA8_1> expected = word(game, frame.at(0x4u));
         const u32 suffix_length = word(game, suffix - 0xCu);
@@ -110,23 +116,23 @@ GT_FUNCTION(0x08A9DCB0u, func_08A9DCB0, Word, (Game &game, u32 a0)) {
     const u32 forget = a0 & 0xFFu;
     GT_FRAME(0x10u);
     if (forget != 0u) {
-        put(game, 0x08CFF6ECu, 0u);
-    } else if (word(game, 0x08CFF6ECu) == 0u) {
+        g_08CFF6EC = 0u;
+    } else if (g_08CFF6EC == 0u) {
         const Ptr<Object_08A9CEFC> block = func_08A5BC20(game, 0x80u, 4u);
         func_08A9DBE0(game, block);
-        put(game, 0x08CFF6ECu, block);
+        g_08CFF6EC = block;
     }
-    return word(game, 0x08CFF6ECu);
+    return g_08CFF6EC;
 }
 
 // Constructor of `object`: base constructor, vtable 0x08CD48E0, `value` at +0x20 and +0x24 cleared.
 GT_FUNCTION(0x08A9E0F4u, func_08A9E0F4, Word, (Game &game, Ptr<Object_08A9E0F4> object, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     func_08A9E820(game, pointer_cast<Object_08A9E820>(object));
-    object->f0 = 0x08CD48E0u;
+    object->f0 = methods_08CD48E0;
     object->f20 = value;
     object->f24 = 0u;
-    return 0x08CD48E0u;
+    return methods_08CD48E0;
 }
 
 // Stores the third argument at object+0x24 and tail-calls the virtual method at vtable slot 0x20.
@@ -165,7 +171,7 @@ GT_FUNCTION(0x08A9E3FCu, func_08A9E3FC, Word, (Game &game, Ptr<Object_08A9E3FC> 
 GT_FUNCTION(0x08AA0800u, func_08AA0800, Word, (Game &game, Ptr<u8> object, u32 destination, u32 first_key, u32 second_key, u32 third_key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 0u);
-    func_08A6D2D4(game, &holder, 0x08CFF348u);
+    func_08A6D2D4(game, &holder, &g_08CFF348);
     u32 converted = 0u;
     if (func_08AA0690(game, address_of(holder), first_key, second_key, third_key) != 0u && holder != 0u) {
         const Ptr<u8> value = func_08A6BFFC(game, holder);

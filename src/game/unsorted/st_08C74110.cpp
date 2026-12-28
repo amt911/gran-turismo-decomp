@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C74110 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -24,7 +25,7 @@ void func_08C741BC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0u), count);
     put(rt, frame.at(4u), number);
     if (length < position) {
-        gt::throw_call(frame, ctx, 0x08B5AEDCu, 0x08C74240u, {0x08CB5830u});  // the out-of-range throw: does not return
+        gt::throw_call(frame, ctx, 0x08B5AEDCu, 0x08C74240u, {text_08CB5830});  // the out-of-range throw: does not return
         return;
     }
     const u32 rest = length - position;

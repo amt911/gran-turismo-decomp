@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C3D6C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AD.hpp"
@@ -121,7 +125,7 @@ GT_FUNCTION(0x08C3DF3Cu, func_08C3DF3C, Void, (Game &game, Ptr<Object_08C1A21C> 
     {
         GT_FRAME(0x10u);
         func_08B1E334(game, pointer_cast<Object_08B1E11C>(object), a1, a2 & 0xFFu);
-        object->f0 = 0x08CD1D88u;
+        object->f0 = methods_08CD1D88;
         object->f14 = 0u;
     }
     func_08B1E1C0(game, object);
@@ -152,12 +156,12 @@ GT_FUNCTION(0x08C3F7A8u, func_08C3F7A8, Word, (Game &game, Ptr<Object_08869D1C_1
     GT_FRAME(0x20u);
     const Ptr<u32> buffer = object->f4;
     const u32 field_8 = object->f8;
-    object->f0 = 0x08CD70F8u;
+    object->f0 = methods_08CD70F8;
     func_08B8E4D0(game, buffer, field_8);
     const Ptr<u32> owned = object->f4;
     if (owned != 0u) gt_libc_free(game, owned);
-    object->f0 = 0x08CD7118u;
-    return 0x08CD7118u;
+    object->f0 = methods_08CD7118;
+    return methods_08CD7118;
 }
 
 // Runs 0x08C3FC14 over the a1 records of 8 bytes at a0, with a3 and a2 in a stack block. Returns its answer, or 0 when a0
@@ -229,7 +233,7 @@ GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>,
     case 8u: {  // three words of payload and a float key choose one of a list of index pairs
         u32 position = start + 1u;
         float ratio = 0.0f;
-        if (u8_at(game, 0x08CE0A0Du) != 0u) {
+        if (g_08CE0A0D != 0u) {
             u32 payload = 0u;
             const u32 provider = object->f4;
             if (provider != 0u) payload = call_virtual(game, provider, 0x14u, {provider, context}).v0;
@@ -238,7 +242,7 @@ GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>,
                 for (u32 i = 0u; i < 3u; ++i) put(game, frame.at(i * 4u), unaligned_word(game, start + 1u + i * 4u));
             }
             const float key = float_of(unaligned_word(game, start + 0xDu));
-            const float scale = func_08B5420C(game, payload, word(game, 0x08CE0A08u));
+            const float scale = func_08B5420C(game, payload, g_08CE0A08);
             position = cursor->f0;
             ratio = psp_mul(key, scale) * 1000.0f;
         }
@@ -264,7 +268,7 @@ GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>,
         cursor->f0 = start + 4u;
         s32 chosen = 0;
         if (value == 0x2710) {
-            if (word(game, 0x08D472B0u) == 1u) {
+            if (g_08D472B0 == 1u) {
                 chosen = 1;
             } else if (mode == 5u) {
                 chosen = 2;
@@ -276,9 +280,9 @@ GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>,
                 chosen = 2;
             }
         } else if (value == 0x2712) {
-            if (word(game, 0x08D47268u) == 0u) {
+            if (g_08D47268 == 0u) {
                 chosen = 1;
-            } else if (word(game, 0x08D47264u) == 1u) {
+            } else if (g_08D47264 == 1u) {
                 chosen = 2;
             }
         }

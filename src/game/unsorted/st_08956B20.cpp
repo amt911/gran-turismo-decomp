@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08956B20 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -188,8 +190,8 @@ GT_FUNCTION(0x089582ACu, func_089582AC, Void, (Game &game, Ptr<Car> self, float 
 // 0x08946734. No arguments; returns the float block.
 GT_FUNCTION(0x0895871Cu, func_0895871C, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> source = 0x08CDE1D8u;
-    const Ptr<float> output = 0x08CF34D0u;
+    const Ptr<u8> source = table_08CDE1D8;
+    const Ptr<float> output = &g_08CF34D0;
     const float ninth = float_of(0x3E8E38E4u), small = float_of(0x3AE4C388u);
     const float first = static_cast<float>(*source);
     const u32 count = source[3u];
@@ -202,7 +204,7 @@ GT_FUNCTION(0x0895871Cu, func_0895871C, Void, (Game &game)) {
         output[i + 1u] = value * ninth;
         output[i + 9u] = fraction;
     }
-    func_08946734(game, 0x08CF3514u, count, address_of(output[1u]), address_of(output[9u]));
+    func_08946734(game, &g_08CF3514, count, address_of(output[1u]), address_of(output[9u]));
     const float signed_low = static_cast<float>(s8(source[21u]));
     const float signed_high = static_cast<float>(s8(source[25u]));
     const float byte_1b = static_cast<float>(source[27u]);
@@ -248,12 +250,12 @@ GT_FUNCTION(0x08958DF8u, func_08958DF8, Void, (Game &game, Ptr<World> owner, u32
 
 // f12 eased by the gain at 0x08CF3548 while it pushes state[+0x708] towards state[+0x6FC] (a0 = car object).
 GT_FUNCTION(0x08959AC0u, func_08959AC0, Float, (Game &game, Ptr<Car> a0, float f0)) {
-    return eased_760(game, a0, 0x6FCu, 0x708u, 0x08CF3548u, f0);
+    return eased_760(game, a0, 0x6FCu, 0x708u, &g_08CF3548, f0);
 }
 
 // f12 eased by the gain at 0x08CF3544 while it pushes state[+0x70C] towards state[+0x700] (a0 = car object).
 GT_FUNCTION(0x08959B0Cu, func_08959B0C, Float, (Game &game, Ptr<Car> a0, float f0)) {
-    return eased_760(game, a0, 0x700u, 0x70Cu, 0x08CF3544u, f0);
+    return eased_760(game, a0, 0x700u, 0x70Cu, &g_08CF3544, f0);
 }
 
 } // namespace gt::game

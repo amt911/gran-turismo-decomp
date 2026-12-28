@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
@@ -107,11 +109,11 @@ GT_FUNCTION(0x08A93B7Cu, func_08A93B7C, Void, (Game &game, u32 a0, u32 a1)) {
 }
 
 GT_FUNCTION(0x08B854DCu, func_08B854DC, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
-    return string_assign(game, self, value, offset, 0x08B8543Cu, 0x08CB7430u);
+    return string_assign(game, self, value, offset, 0x08B8543Cu, &g_08CB7430);
 }
 
 GT_FUNCTION(0x08B94288u, func_08B94288, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
-    return string_assign(game, self, value, offset, 0x08B93B20u, 0x08CBF760u);
+    return string_assign(game, self, value, offset, 0x08B93B20u, &g_08CBF760);
 }
 
 GT_FUNCTION(0x08C3253Cu, func_08C3253C, Word, (Game &game, Ptr<Object_08C313F4>, u32 argument_value, Ptr<Object_08C3253C_2> holder)) {

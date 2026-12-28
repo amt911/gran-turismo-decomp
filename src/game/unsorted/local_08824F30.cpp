@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0899.hpp"
@@ -40,7 +42,7 @@ u32 virtual_of_second(Game &game, u32 first, u32 second) {
 // Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls func_08824838(a0, a1).
 GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<u32> object, u32 argument)) {
     GT_FRAME(0x10u);
-    (void)func_08A76AB4(game, object, 0x08CF6ED8u);
+    (void)func_08A76AB4(game, object, &g_08CF6ED8);
     frame.close();
     return func_08824838(game, object, argument);
 }
@@ -123,7 +125,7 @@ GT_FUNCTION(0x08A15534u, func_08A15534, Word, (Game &game, Ptr<Object_08A15534> 
 // 0x08AD96D8(a0, 0.0f) repeatedly.
 GT_FUNCTION(0x08ADC27Cu, func_08ADC27C, Void, (Game &game, u32 object, u32 nonzero)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADC27C_found> found = func_08ADB278(game, object, 0x08C90EA4u);
+    const Ptr<Object_08ADC27C_found> found = func_08ADB278(game, object, text_08C90EA4);
     if (found == 0u) return;
     while (nonzero != 0u && static_cast<s32>(found->f198) > 0) {
         func_08AD96D8(game, 0.0f);

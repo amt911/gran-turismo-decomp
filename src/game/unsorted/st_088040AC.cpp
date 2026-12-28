@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088040AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CE1.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
@@ -29,7 +33,7 @@ using namespace structured;
 GT_FUNCTION(0x088040ACu, func_088040AC, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        func_08B7684C(game, 0x08C7C430u, 0x08CE1404u);
+        func_08B7684C(game, 0x08C7C430u, &g_08CE1404);
     }
     const u32 flag = word(game, 0x08C7C42Cu);
     if (flag != 0u) return call_address(game, 0x08C7C42Cu, {0x08C7C42Cu}).v0;
@@ -71,8 +75,8 @@ GT_FUNCTION(0x08805B1Cu, func_08805B1C, Void, (Game &game, Ptr<Object_088056F8> 
 // One-time setup of the entry at 0x08CE28D8 gated by the byte at 0x08CE28D0: while the byte is 0, 0x08B6441C(flag)
 // decides and, when it answers nonzero, 0x08AA3034(entry), 0x08B64494(flag) and 0x08B77B1C(0x08805CEC) run. Returns entry.
 GT_FUNCTION(0x08805CF4u, func_08805CF4, Word, (Game &game)) {
-    const Ptr<s8> flag = 0x08CE28D0u;
-    const u32 entry = 0x08CE28D8u;
+    const Ptr<s8> flag = table_08CE28D0;
+    const u32 entry = &g_08CE28D8;
     {
         GT_FRAME(0x10u);
         if (*flag == 0) {
@@ -152,13 +156,13 @@ GT_FUNCTION(0x088061D8u, func_088061D8, Void, (Game &game, Ptr<Object_088061D8> 
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_0), 0x64u);
-    func_08B86E98(game, object, 0x08C97DF0u, &local_0);
+    func_08B86E98(game, object, text_08C97DF0, &local_0);
     gt_core_holder_destroy(game, &local_0);
     struct Registration {
         u32 name;
         u32 handler;
     };
-    const Registration registrations[3] = {{0x08C97DFCu, 0x08806408u}, {0x08C97E08u, 0x08806558u}, {0x08C97E10u, 0x08806628u}};
+    const Registration registrations[3] = {{text_08C97DFC, 0x08806408u}, {text_08C97E08, 0x08806558u}, {text_08C97E10, 0x08806628u}};
     for (const Registration &entry : registrations) {
         const Ptr<Object_08808D54> current = holder->f0;
         if (current == 0u) gt_core_null_object_check(game);
@@ -173,7 +177,7 @@ GT_FUNCTION(0x088089D4u, func_088089D4, Void, (Game &game, Ptr<Object_08805D60> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, handle_slot, 8u);
     GT_LOCAL(Object_08A69B3C, text, 0u);
-    func_08A69B3C(game, &text, 0x08C9802Cu);
+    func_08A69B3C(game, &text, text_08C9802C);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 0x4u);
     func_08A7E914(game, block, &text.f0);
     local_4 = block;
@@ -182,10 +186,10 @@ GT_FUNCTION(0x088089D4u, func_088089D4, Void, (Game &game, Ptr<Object_08805D60> 
     Ptr<Object_08808D54> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 created = func_08808518(game);
-    func_08A7CAD4(game, handle, 0x08C9803Cu, created);
-    constexpr u32 kMethods[6][2] = {{0x08C98048u, 0x08808E60u}, {0x08C98050u, 0x08809608u},
-                                    {0x08C98064u, 0x088095C0u}, {0x08C98070u, 0x08809574u},
-                                    {0x08C9807Cu, 0x08809528u}, {0x08C9808Cu, 0x088094DCu}};
+    func_08A7CAD4(game, handle, text_08C9803C, created);
+    constexpr u32 kMethods[6][2] = {{text_08C98048, 0x08808E60u}, {text_08C98050, 0x08809608u},
+                                    {text_08C98064, 0x088095C0u}, {text_08C98070, 0x08809574u},
+                                    {text_08C9807C, 0x08809528u}, {text_08C9808C, 0x088094DCu}};
     for (const auto &method : kMethods) {
         const Ptr<Object_08808D54> current = handle_slot;
         if (current == 0u) gt_core_null_object_check(game);

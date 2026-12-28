@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A65328 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -20,7 +23,7 @@ GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> 
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
-        self->f0 = 0x08CD29A8u;
+        self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
         func_08A6972C(game, address_of(self->f8), a1);
         func_08A75D04(game, self + 0xCu, extra);
@@ -33,7 +36,7 @@ GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> 
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
-        self->f0 = 0x08CD29A8u;
+        self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
         func_08A6972C(game, address_of(self->f8), a1);
         func_08A75D04(game, self + 0xCu, extra);
@@ -46,7 +49,7 @@ GT_FUNCTION(0x08A656F8u, func_08A656F8, Word, (Game &game, Ptr<Object_08A625E8> 
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 0xBu);
-        self->f0 = 0x08CD2A48u;
+        self->f0 = methods_08CD2A48;
         self->f4 &= 0xFFu;
         func_08A75D04(game, address_of(self->f8), second_argument);
         func_08A6972C(game, self + 0x14u, first);
@@ -59,7 +62,7 @@ GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, Ptr<Object_08A625E8> 
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 0xBu);
-        self->f0 = 0x08CD2A48u;
+        self->f0 = methods_08CD2A48;
         self->f4 &= 0xFFu;
         func_08A75D04(game, address_of(self->f8), second_argument);
         func_08A6972C(game, self + 0x14u, first);
@@ -71,8 +74,8 @@ GT_FUNCTION(0x08A6576Cu, func_08A6576C, Void, (Game &game, Ptr<Object_08A625E8> 
 // takes the flag and registers destructor 0x08A6619C. Returns 0x08CFF298.
 GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = 0x08CFF260u;
-    const Ptr<Object_08A63714> object = 0x08CFF298u;
+    const Ptr<s8> once_flag = table_08CFF260;
+    const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF298);
     if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
         func_08A660EC(game, object);
         func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
@@ -85,8 +88,8 @@ GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
 // takes the flag and registers destructor 0x08A66290. Returns 0x08CFF2A0.
 GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = 0x08CFF258u;
-    const Ptr<Object_08A63714> object = 0x08CFF2A0u;
+    const Ptr<s8> once_flag = table_08CFF258;
+    const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2A0);
     if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
         func_08A661E0(game, object);
         func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
@@ -101,7 +104,7 @@ GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, Ptr<Object_08A66D6C> 
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x24u);
     const u32 flags = self->f4 & 0xFFu;
-    self->f0 = 0x08CD2E30u;
+    self->f0 = methods_08CD2E30;
     self->f4 = flags;
     result = func_08A75D04(game, address_of(self->f8), a1);
     put(game, self + 0x14u, 0u);
@@ -114,7 +117,7 @@ GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> 
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4 & 0xFFu;
-    self->f0 = 0x08CD2E80u;
+    self->f0 = methods_08CD2E80;
     self->f4 = flags;
     result = func_08A75D04(game, address_of(self->f8), a1);
     put(game, self + 0x14u, 0u);
@@ -133,8 +136,8 @@ GT_FUNCTION(0x08A6872Cu, func_08A6872C, Word, (Game &game, u32 first, u32 second
 // takes the flag and registers destructor 0x08A68CC8. Returns 0x08CFF2E8.
 GT_FUNCTION(0x08A68C3Cu, func_08A68C3C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = 0x08CFF210u;
-    const Ptr<Object_08A63714> object = 0x08CFF2E8u;
+    const Ptr<s8> once_flag = table_08CFF210;
+    const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2E8);
     if (*once_flag == 0 && static_cast<u32>(func_08B6441C(game, once_flag)) != 0u) {
         func_08A68C18(game, object);
         func_08B64494(game, pointer_cast<Object_08B64494>(once_flag));
@@ -158,7 +161,7 @@ GT_FUNCTION(0x08A68E00u, func_08A68E00, Void, (Game &game, Ptr<Object_08A68D78> 
 GT_FUNCTION(0x08A68F54u, func_08A68F54, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A7026C(game, out, 0x08CF6ED8u);
+        func_08A7026C(game, out, &g_08CF6ED8);
     }
     func_08A68EA8(game, out, source);
 }

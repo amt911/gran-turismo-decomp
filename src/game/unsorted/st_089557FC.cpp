@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089557FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -59,7 +60,7 @@ GT_FUNCTION(0x0895B5B0u, func_0895B5B0, Word, (Game &game, Ptr<Car> object, Ptr<
     GT_FRAME(0x10u);
     const u32 called_ok = func_0895B59C(game, object);
     u32 result = 0u;
-    if (called_ok != 0u && word(game, 0x08CF35DCu) != 0u) {
+    if (called_ok != 0u && g_08CF35DC != 0u) {
         const float value = object->state->f778.f8;
         *out = value;
         result = 1u;
@@ -73,7 +74,7 @@ GT_FUNCTION(0x0895B60Cu, func_0895B60C, Word, (Game &game, Ptr<Car> object, Ptr<
     GT_FRAME(0x10u);
     const u32 called_ok = func_0895B59C(game, object);
     u32 result = 0u;
-    if (called_ok != 0u && word(game, 0x08CF35CCu) != 0u) {
+    if (called_ok != 0u && g_08CF35CC != 0u) {
         const float value = object->state->f778.f4;
         *out = value;
         result = 1u;
@@ -88,7 +89,7 @@ GT_FUNCTION(0x0895B668u, func_0895B668, Word, (Game &game, Ptr<Car> object, Ptr<
     GT_FRAME(0x20u);
     const u32 ready = func_0895B59C(game, object);
     u32 result = 0u;
-    if (ready != 0u && word(game, 0x08CF35A0u) != 0u) {
+    if (ready != 0u && g_08CF35A0->f0 != 0u) {
         const Ptr<CarState> state = object->state;
         if (state->f3 != 2 && state->fE == 0u && state->f564 != 1.0f &&
             bits(state->f778.f0) != 0u) {
@@ -97,8 +98,8 @@ GT_FUNCTION(0x0895B668u, func_0895B668, Word, (Game &game, Ptr<Car> object, Ptr<
             const float second = slip->f10;
             *outA = first;
             *outB = second;
-            *outC = word(game, 0x08CF35A0u + 0x24u);
-            *outD = word(game, 0x08CF35A0u + 0x28u);
+            *outC = g_08CF35C4;
+            *outD = g_08CF35C8;
             result = 1u;
         }
     }

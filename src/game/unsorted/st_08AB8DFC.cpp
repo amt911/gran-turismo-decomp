@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AB8DFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/game/typed.hpp"
@@ -16,7 +17,7 @@ GT_FUNCTION(0x08AB9588u, func_08AB9588, Word, (Game &game)) {
     GT_FRAME(0x10u);
     func_08ABA314(game);
     result = 0x08D00000u;
-    for (Ptr<Object_08AB9588_node> node = word(game, 0x08CFFA18u); node != 0u; node = node->f4) {
+    for (Ptr<Object_08AB9588_node> node = g_08CFFA18; node != 0u; node = node->f4) {
         const u32 object = node->f0;
         result = call_virtual(game, object, 0x14u, {object}).v0;
     }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -18,7 +19,7 @@ namespace {
 // three vectors at +0x30, +0x24, +0x18 and 0x08A780B0(this).
 u32 destroy_with_vectors(Game &game, u32 self) {
     GT_FRAME(0x20u);
-    put(game, self, 0x08CBB598u);
+    put(game, self, methods_08CBB598);
     gt_libc_free(game, word(game, self + 0xB0u));
     gt_libc_free(game, word(game, self + 0x58u));
     func_08BF8B64(game, self + 0x178u);

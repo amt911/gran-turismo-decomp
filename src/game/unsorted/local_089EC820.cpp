@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D40.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
@@ -28,7 +29,7 @@ static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, 
     visible.set(1u, arg);
     visible.set(0u, self);
     func_08AEB808(game);
-    const u32 bytes = word(game, 0x08D4069Cu) << 2u;
+    const u32 bytes = g_08D4069C << 2u;
     const u32 buffer = frame.alloca_bytes(bytes, 0xFu, 4u);
     const u32 count = fill(game, buffer, self, 0u);
     visible.set(0u, count);

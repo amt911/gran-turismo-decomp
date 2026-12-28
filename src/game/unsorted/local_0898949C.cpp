@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CB3.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089C.hpp"
@@ -34,7 +37,7 @@ GT_FUNCTION(0x0898949Cu, func_0898949C, Void, (Game &game, u32 a0, Ptr<u32> seco
     u32 member;
     {
         GT_FRAME(0x10u);
-        member = member_or_complain(game, a0, 0x1E0u, 0x08CA39B4u);
+        member = member_or_complain(game, a0, 0x1E0u, text_08CA39B4);
     }
     func_089CBFD4(game, member, second);
 }
@@ -43,7 +46,7 @@ GT_FUNCTION(0x08A352F4u, func_08A352F4, Void, (Game &game, u32 a0, u32 second)) 
     u32 member;
     {
         GT_FRAME(0x10u);
-        member = member_or_complain(game, a0, 0x18u, 0x08CACEC8u);
+        member = member_or_complain(game, a0, 0x18u, text_08CACEC8);
     }
     func_08A3A4A0(game, member, second & 0xFFu);
 }
@@ -96,7 +99,7 @@ GT_FUNCTION(0x08AA9480u, func_08AA9480, Void, (Game &game, u32 a0, u32 second)) 
     u32 member;
     {
         GT_FRAME(0x10u);
-        member = member_or_complain(game, a0, 4u, 0x08CB30B0u);
+        member = member_or_complain(game, a0, 4u, text_08CB30B0);
     }
     func_08C31314(game, member, second & 0xFFu);
 }

@@ -1,4 +1,7 @@
 // Functions from 088D4000 on, in address order.
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
@@ -83,7 +86,7 @@ GT_FUNCTION(0x088D414Cu, func_088D414C, Void, (Game &game, Ptr<Object_088D2FC8> 
     GT_LOCAL(Object_088D2F9C, built, 0xD8u);
     func_088D3E98(game, &built, obj, arg2, timing);
     func_088D2FC8(game, &standard, pointer_cast<Object_088D2FC8>(&built));
-    const u32 type = word(game, 0x08CDD244u + 24u * kind);
+    const u32 type = word(game, data_08CDD244 + 24u * kind);
     const u32 m = kind == 7u ? 0u : arg2;
     Ptr<Object_088D2FC8> record = 0u;
     bool built_any = true;
@@ -886,11 +889,11 @@ GT_FUNCTION(0x088D65DCu, func_088D65DC, Void, (Game &game, Ptr<Object_08861CB0_1
             const Ptr<Object_088D5AA8_result> object = static_cast<u32>(func_08B62344(game, 280u));
             (void)func_088EF524(game, address_of(object->f82));
             out->f0 = object;
-            if (u8_at(game, 0x08D75FD8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D75FD8u)) != 0u) {
-                put(game, 0x08D75FE0u, 0x08CC36F8u);
-                (void)func_08B64494(game, 0x08D75FD8u);
+            if (g_08D75FD8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75FD8))) != 0u) {
+                g_08D75FE0 = methods_08CC36F8;
+                (void)func_08B64494(game, &g_08D75FD8);
             }
-            out->f4 = 0x08D75FE0u;
+            out->f4 = pointer_cast<Object_08BB8500>(&g_08D75FE0);
         }
     }
     func_088D5AFC(game, out);

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/08C1.hpp"
@@ -25,7 +27,7 @@ namespace {
 // Drops one use of the string whose characters start at `field`; the shared empty string is left alone.
 void release_string(Game &game, u32 field) {
     const u32 header = field - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, field - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 
@@ -65,7 +67,7 @@ GT_FUNCTION(0x08852FC0u, func_08852FC0, Word, (Game &game, u32 text, Ptr<Object_
 // Destructor: stores the vtable at +0 of `self`, releases the strings at +0x14, +0x10, +0xC and destroys the base.
 GT_FUNCTION(0x089CC59Cu, func_089CC59C, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCF240u;
+    self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
     release_string(game, self->f14);
     release_string(game, self->f10);
     release_string(game, self->fC);

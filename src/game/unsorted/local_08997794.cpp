@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/functions/0899.hpp"
@@ -18,7 +19,7 @@ using namespace structured;
 // Walks the list given by func_08BF0BB0(0) (next node at +0xC): converts each node's name into two temporary strings on the
 // frame, looks the name up in the tree at `self`, then releases both strings.
 GT_FUNCTION(0x08997794u, func_08997794, Void, (Game &game, Ptr<Object_0896BF44> self)) {
-    constexpr u32 empty_string = 0x08D74FD0u;
+    constexpr u32 empty_string = &g_08D74FD0;
     GT_FRAME(0x50u);
     // Drops one reference of a string's cell (12 bytes before its text) and frees it at the last one.
     const auto release = [&](u32 text) {

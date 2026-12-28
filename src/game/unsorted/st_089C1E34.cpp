@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C1E34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
@@ -21,7 +22,7 @@ GT_FUNCTION(0x089C6AB4u, func_089C6AB4, Void, (Game &game, Ptr<Object_089771F4> 
     const u32 inline_member = self + 0x4D0u;
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CCD338u;
+        self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != inline_member) {
             call_virtual(game, member, 0u, {member});

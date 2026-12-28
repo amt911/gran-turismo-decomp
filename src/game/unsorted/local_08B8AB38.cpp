@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C99.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -110,35 +115,35 @@ void fill_insert_scalar(Game &game, const FillInsertRow &row, u32 vector, u32 po
 // Vector fill-insert for halfword elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08B8AB38u, func_08B8AB38, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> position, u32 count, u32 value)) {
     static constexpr FillInsertRow row{func_08B8A6AC, with_words<func_08B8A6D8>, with_words<func_08B8A684>, func_08B8A6FC, func_08B8A7F8, with_words<func_08B8A7D0>, func_08B8A644,
-                                       0x08C99680u, 0u, false};
+                                       text_08C99680, 0u, false};
     fill_insert_scalar(game, row, vector, position, count, value);
 }
 
 // Vector fill-insert for float elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08BEF324u, func_08BEF324, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> position, u32 count, Ptr<u32> value)) {
     static constexpr FillInsertRow row{with_words<func_08BEF114>, with_words<func_08BEF068>, with_words<func_08BEF0EC>, with_words<func_08BEF0BC>, with_words<func_08BEF178>, with_words<func_08BEF150>, func_08BEEA84,
-                                       0x08CA3870u, 2u, false};
+                                       text_08CA3870, 2u, false};
     fill_insert_scalar(game, row, vector, position, count, value);
 }
 
 // Vector fill-insert for word elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08BFB68Cu, func_08BFB68C, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> position, u32 count, Ptr<u32> value)) {
     static constexpr FillInsertRow row{func_08BF8DBC, with_words<func_08BF8E18>, with_words<func_08BF8D94>, with_words<func_08BF8E3C>, func_08BF91E8, with_words<func_08BF9218>, func_08BF8B48,
-                                       0x08CA5158u, 1u, false};
+                                       text_08CA5158, 1u, false};
     fill_insert_scalar(game, row, vector, position, count, value);
 }
 
 // Vector fill-insert for byte elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08C01FB8u, func_08C01FB8, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> position, u32 count, Ptr<u8> value)) {
     static constexpr FillInsertRow row{with_words<func_08C01F20>, with_words<func_08C01EDC>, with_words<func_08C01F54>, with_words<func_08C01F80>, with_words<func_08C01EA4>, with_words<func_08C01E78>, func_08C01F00,
-                                       0x08CA6734u, 3u, false};
+                                       text_08CA6734, 3u, false};
     fill_insert_scalar(game, row, vector, position, count, value);
 }
 
 // Vector fill-insert for halfword (C library allocator) elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08C4B8C0u, func_08C4B8C0, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C46F94_1> position, u32 count, u32 value)) {
     static constexpr FillInsertRow row{func_08C499C0, with_words<func_08C4AF08>, with_words<func_08C4AE20>, with_words<func_08C4AF2C>, with_words<func_08C46FA4>, with_words<func_08C4B13C>, func_08C499B0,
-                                       0x08CB4AFCu, 0u, true};
+                                       text_08CB4AFC, 0u, true};
     fill_insert_scalar(game, row, vector, position, count, value);
 }
 

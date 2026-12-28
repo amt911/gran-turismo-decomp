@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08880BAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/shared.hpp"
@@ -102,7 +103,7 @@ GT_FUNCTION(0x0888504Cu, func_0888504C, Word, (Game &game, Ptr<Object_0886AAA4_1
     const bool second = mode == 1u;
     const u32 offset = second ? 0x194u : 0x190u;
     const u32 slot_id = second ? 0x10u : 0xBu;
-    const u32 name = second ? 0x08CA0680u : 0x08CA0670u;
+    const u32 name = second ? text_08CA0680.address : text_08CA0670.address;
     const u32 mask = second ? 0xFF8080FFu : 0x80FF00FFu;
     const u32 label = second ? 0x08BA60B4u : 0x08BA60ACu;
     {

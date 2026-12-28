@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BD4118 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/functions/0892.hpp"
@@ -26,15 +28,15 @@ using namespace st_08BD4118;
 // drops the weak reference on the object at +0x24 (virtual +0xC on last), installs 0x08CC3000 and tail-calls 0x08B64654(this).
 GT_FUNCTION(0x08BD4118u, func_08BD4118, Void, (Game &game, Ptr<Object_08BD3FC4> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC5530u;
+    self->f0 = methods_08CC5530;
     release_block(game, self->f84);
-    self->f0 = 0x08CC5550u;
+    self->f0 = methods_08CC5550;
     release_block(game, self->f2C);
     const u32 third = self->f24;
     if (third != 0u && count_down(game, third + 8u)) {
         call_virtual(game, third, 0xCu, {third});
     }
-    self->f0 = 0x08CC3000u;
+    self->f0 = methods_08CC3000;
     frame.close();
     func_08B64654(game, self);
 }
@@ -71,7 +73,7 @@ GT_FUNCTION(0x08BDB598u, func_08BDB598, Void, (Game &game, Ptr<Object_08BDB598> 
 // entries at this + 0x1A0, +0x11C and +0x98 (downward), then tail-calls 0x08925F98(this).
 GT_FUNCTION(0x08BDD028u, func_08BDD028, Word, (Game &game, Ptr<Object_08920C68> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC5EE0u;
+    self->f0 = methods_08CC5EE0;
     for (u32 index = 0u; index < 3u; ++index) {
         const u32 entry = self + 0x1A0u - index * 0x2Cu;
         call_virtual(game, entry, 0u, {entry});

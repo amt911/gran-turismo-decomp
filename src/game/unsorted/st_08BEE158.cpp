@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BEE158 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCE.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
@@ -154,7 +155,7 @@ GT_FUNCTION(0x08BF2E78u, func_08BF2E78, Word, (Game &game, u32 output, Ptr<Objec
 
 // Holder constructor (a0) for the object with vtable 0x08CCE4B0; a1 = text, a2 / a3 / t0 = word pairs.
 GT_FUNCTION(0x08BF3848u, func_08BF3848, Word, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
-    return construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, 0x08CCE4B0u);
+    return construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, methods_08CCE4B0);
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
@@ -203,12 +204,12 @@ GT_FUNCTION(0x08BF48E4u, func_08BF48E4, Word, (Game &game, Ptr<Object_08BF48E4> 
 
 // Holder constructor (a0) for the object with vtable 0x08CCE838; a1 = text, a2 / a3 / t0 = word pairs.
 GT_FUNCTION(0x08BF5E6Cu, func_08BF5E6C, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
-    construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, 0x08CCE838u);
+    construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, methods_08CCE838);
 }
 
 // Holder constructor (a0) for the object with vtable 0x08CCE7F0; a1 = text, a2 / a3 / t0 = word pairs.
 GT_FUNCTION(0x08BF5FE8u, func_08BF5FE8, Void, (Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair)) {
-    construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, 0x08CCE7F0u);
+    construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, methods_08CCE7F0);
 }
 
 // a0 = invoker with two bound member functions, a1 = pointer to a word, a2 = value. Calls the first on *a1, then tail calls the

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C762D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CDC.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
@@ -68,12 +70,12 @@ GT_FUNCTION(0x08C78744u, func_08C78744, Void, (Game &game, Ptr<Object_08C553B0> 
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = 0x08CDC454u;
-        object->fB0.f0 = 0x08CDC47Cu;
-        object->f8 = 0x08CDC468u;
+        object->f0 = methods_08CDC454;
+        object->fB0.f0 = methods_08CDC47C;
+        object->f8 = methods_08CDC468;
         func_08C786B4(game, address_of(object->fC));
-        func_08C553B0(game, object, 0x08CDC424u);
-        object->fB0.f0 = 0x08CDB088u;
+        func_08C553B0(game, object, &g_08CDC424);
+        object->fB0.f0 = methods_08CDB088;
         func_08B6543C(game, object + 0xB0u);
     }
     func_08B64654(game, object);
@@ -126,7 +128,7 @@ GT_FUNCTION(0x08C793C0u, func_08C793C0, Word, (Game &game, Ptr<Object_08C793C0> 
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
     func_08B65660(game, part);
-    construct_stream_tables_213(game.rt, game.ctx, object, part, 0x08CDC2F8u, 0x08CDC314u, 0x08CDC328u);
+    construct_stream_tables_213(game.rt, game.ctx, object, part, &g_08CDC2F8, methods_08CDC314, methods_08CDC328);
     object->f4 = 0u;
     func_08C771D4(game, buffer);
     return func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);

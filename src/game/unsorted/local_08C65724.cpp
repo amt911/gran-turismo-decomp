@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -32,13 +34,13 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
 
     const u32 sentry = func_08B64C80(game, out + 0x6Cu);
     put(game, at(0x48u), sentry);
-    const u32 index = func_08B5C2B0(game, 0x08D77494u);
+    const u32 index = func_08B5C2B0(game, &g_08D77494);
     const u32 out_for_slots = word(game, at(0x4Cu));
     const u32 slots = word(game, word(game, out_for_slots + 0x6Cu) + 0xCu) + (index << 2u);
     u32 entry = word(game, slots);
     if (entry == 0u) {
         const u32 created = static_cast<u32>(func_08B62344(game, 0x44u));
-        put(game, created + 0x00u, 0x08CDBAB8u);
+        put(game, created + 0x00u, methods_08CDBAB8);
         put(game, created + 0x04u, 0u);
         put(game, created + 0x08u, 0u);
         put(game, created + 0x0Cu, 0u);
@@ -104,7 +106,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
             ++scan;
         }
     }
-    put(game, at(8u), 0x08D774A4u);
+    put(game, at(8u), table_08D774A4);
     const u32 twice = count << 1u;
     (void)func_08C75840(game, at(8u), twice);
     u32 limit = word(game, entry + 0x2Cu);
@@ -136,7 +138,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
             put8(game, buffer + word(game, buffer - 0xCu), word(game, at(0x34u)));
             put(game, buffer - 4u, 0u);
             put(game, buffer - 0xCu, needed);
-            put8(game, buffer + needed, u8_at(game, 0x08CDBE28u));
+            put8(game, buffer + needed, g_08CDBE28);
             if (remaining < 0) {
                 const u32 tail = word(game, at(0x44u));
                 (void)func_08C7598C(game, at(8u), 0u - static_cast<u32>(remaining),
@@ -157,7 +159,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     put(game, at(0x30u), low_flags);
     u32 total = width_now + buffer1_length;
     if ((out_flags & 0x200u) != 0u) total += word(game, entry + 0x18u);
-    put(game, at(0xCu), 0x08D774A4u);
+    put(game, at(0xCu), table_08D774A4);
     (void)func_08C75840(game, at(0xCu), total << 1u);
     const u32 out_after = word(game, at(0x4Cu));
     const u32 flags_after = word(game, at(0x30u));
@@ -176,7 +178,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
         put8(game, buffer + word(game, buffer - 0xCu), byte);
         put(game, buffer - 4u, 0u);
         put(game, buffer - 0xCu, needed);
-        put8(game, buffer + needed, u8_at(game, 0x08CDBE28u));
+        put8(game, buffer + needed, g_08CDBE28);
     };
     for (u32 position = 0u; position != 4u; ++position) {
         const s32 code = s8_at(game, at(2u + position));
@@ -231,12 +233,12 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     put8(game, at(0x24u), mismatch);
     put8(game, at(0x1Cu), mismatch);
     put(game, at(0x18u), source_value);
-    if (second_buffer - 0xCu != 0x08D77498u) {
+    if (second_buffer - 0xCu != &g_08D77498) {
         if (static_cast<s32>(func_08B60804(game, second_buffer - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, second_buffer - 0xCu);
     }
     const u32 first_buffer = word(game, at(8u));
-    if (first_buffer - 0xCu != 0x08D77498u) {
+    if (first_buffer - 0xCu != &g_08D77498) {
         if (static_cast<s32>(func_08B60804(game, first_buffer - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, first_buffer - 0xCu);
     }

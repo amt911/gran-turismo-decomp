@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
@@ -26,7 +28,7 @@ u32 node_of(Game &game, u32 slot) {
 } // namespace
 
 GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key, Ptr<Object_08809BB0_1> value, Ptr<u32> holder)) {
-    constexpr u32 kMutex = 0x08CF5134u;
+    constexpr u32 kMutex = &g_08CF5134;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAD8, result, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -60,7 +62,7 @@ GT_FUNCTION(0x089CF330u, func_089CF330, Void, (Game &game, Ptr<Object_0896E9F4_1
         gt_core_holder_destroy(game, &temporary);
     }
 
-    func_08969188(game, &result.f0, 0x08CF6ED8u);
+    func_08969188(game, &result.f0, &g_08CF6ED8);
     gt_libc_page_heap_heap_lock(game, kMutex);
     const Ptr<Object_089CF330_element> element = address_of(Ptr<Object_089CF330_given>(func_089CE1F4(game, self, key))->fC);
     if (address_of(result) != element) gt_core_holder_reset(game, &result, element->f0);

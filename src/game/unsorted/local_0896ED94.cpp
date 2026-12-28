@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
@@ -78,12 +79,12 @@ inline u32 flag_dispatch_a(Game &game, u32 self, u32 item, u32 value, u32 mask, 
 
 // Flag dispatch for mask 0x40000000 and literal 0x08CA2AE4 on self with item and value; returns result or zero.
 GT_FUNCTION(0x0896ED94u, func_0896ED94, Word, (Game &game, Ptr<Object_0896ED94> self, u32 item, u32 value)) {
-    return flag_dispatch_a(game, self, item, value, 0x40000000u, 0x08CA2AE4u);
+    return flag_dispatch_a(game, self, item, value, 0x40000000u, text_08CA2AE4);
 }
 
 // Flag dispatch for mask 0x80000000 and literal 0x08CA2AF0 on self with item and value; returns result or zero.
 GT_FUNCTION(0x0896EFACu, func_0896EFAC, Word, (Game &game, Ptr<Object_0896ED94> self, u32 item, u32 value)) {
-    return flag_dispatch_a(game, self, item, value, 0x80000000u, 0x08CA2AF0u);
+    return flag_dispatch_a(game, self, item, value, 0x80000000u, text_08CA2AF0);
 }
 
 } // namespace gt::game

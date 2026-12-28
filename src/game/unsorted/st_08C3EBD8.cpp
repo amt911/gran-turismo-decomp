@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C3EBD8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/08C4.hpp"
@@ -37,24 +41,24 @@ static void build_static_206(Runtime &rt, AllegrexContext &ctx, u32 object, u32 
 // The chain of three function-local statics shared by 0x08C44B58 and 0x08C44CD8, each depending on the one before.
 static void init_statics_206(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    if (needs_construction_206(rt, ctx, 0x08D74F98u)) {
-        if (needs_construction_206(rt, ctx, 0x08D74FA8u)) {
-            if (needs_construction_206(rt, ctx, 0x08D74FC8u)) {
-                build_static_206(rt, ctx, 0x08D7729Cu, 0x08CD7988u, 0x08D772A8u, 0x08D74FC8u);
+    if (needs_construction_206(rt, ctx, &g_08D74F98)) {
+        if (needs_construction_206(rt, ctx, &g_08D74FA8)) {
+            if (needs_construction_206(rt, ctx, &g_08D74FC8)) {
+                build_static_206(rt, ctx, &g_08D7729C, data_08CD7988, data_08D772A8, &g_08D74FC8);
             }
-            put(rt, 0x08D772B8u, 0x08D7729Cu);
-            call(rt, ctx, 0x08B64494u, {0x08D74FA8u});
+            put(rt, &g_08D772B8, &g_08D7729C);
+            call(rt, ctx, 0x08B64494u, {&g_08D74FA8});
         }
-        if (needs_construction_206(rt, ctx, 0x08D74FA0u)) {
-            build_static_206(rt, ctx, 0x08D772ACu, 0x08CD7988u, 0x08D772B8u, 0x08D74FA0u);
+        if (needs_construction_206(rt, ctx, &g_08D74FA0)) {
+            build_static_206(rt, ctx, &g_08D772AC, data_08CD7988, &g_08D772B8, &g_08D74FA0);
         }
-        put(rt, 0x08D772E4u, 0x08D772ACu);
-        call(rt, ctx, 0x08B64494u, {0x08D74F98u});
+        put(rt, &g_08D772E4, &g_08D772AC);
+        call(rt, ctx, 0x08B64494u, {&g_08D74F98});
     }
-    if (needs_construction_206(rt, ctx, 0x08D74F90u)) {
-        build_static_206(rt, ctx, 0x08D772D8u, 0x08CD7994u, 0x08D772E4u, 0x08D74F90u);
+    if (needs_construction_206(rt, ctx, &g_08D74F90)) {
+        build_static_206(rt, ctx, &g_08D772D8, data_08CD7994, &g_08D772E4, &g_08D74F90);
     }
-    give(ctx, 0x08D772D8u);
+    give(ctx, &g_08D772D8);
 }
 
 // Copies one 0x54-byte vector element, word by word.
@@ -115,7 +119,7 @@ GT_FUNCTION(0x08C3EBD8u, func_08C3EBD8, Word, (Game &game, Ptr<Object_08AF10C4> 
     }
     const Ptr<Object_08BD319C> begin = pointer_cast<Object_08BD319C>(vector->f0);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
-    if (size == 0x1FFFFFFFu) func_08B5ADDC(game, 0x08CB4A90u);
+    if (size == 0x1FFFFFFFu) func_08B5ADDC(game, text_08CB4A90);
     u32 bytes = 8u;
     if (size != 0u) {
         const u32 doubled = size * 2u;

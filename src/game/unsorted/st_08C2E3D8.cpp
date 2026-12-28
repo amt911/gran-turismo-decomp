@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C2E3D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AA.hpp"
@@ -27,14 +30,14 @@ namespace {
 // Drops one reference of a library string (its header is the 0xC bytes before the text); the shared empty one is left alone.
 static void release_text_203(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
 // The object held at `holder`, reporting to the null-object check when there is none.
 static u32 checked_container_203(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     const u32 container = word(rt, holder);
-    if (container == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
+    if (container == 0u) call(rt, ctx, guest::null_object_check, {text_08CB30B8});
     return container;
 }
 
@@ -201,7 +204,7 @@ GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &name, tag);
     const Ptr<Object_08C154EC> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(name));
-    object->f0 = 0x08CD47B8u;
+    object->f0 = methods_08CD47B8;
     object->f18 = first_high;
     object->f14 = first_low;
     object->f20 = second_high;

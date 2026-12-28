@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BC09EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -94,7 +95,7 @@ GT_FUNCTION(0x08BC09ECu, func_08BC09EC, Void, (Game &game, Ptr<Object_08BC09EC> 
     }
     const Ptr<Object_08BC08E4> begin = vector->f0;
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
-    if (count == 0x1FFFFFFFu) func_08B5ADDC(game, 0x08CA0DDCu);
+    if (count == 0x1FFFFFFFu) func_08B5ADDC(game, text_08CA0DDC);
     u32 slots;
     if (count == 0u) {
         slots = 1u;

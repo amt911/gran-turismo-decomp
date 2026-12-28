@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AE006C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -47,13 +51,13 @@ GT_FUNCTION(0x08AE1498u, func_08AE1498, Void,
     message[5] = extra6;
     message[6] = extra7;
     gt_libc_vsprintf(game, address_of(buffer), format, address_of(message[0]));
-    const float lowest = float_at(game, 0x08CB60DCu);
+    const float lowest = g_08CB60DC;
     float level = lowest;
     if (volume < lowest) {
-        const float other = float_at(game, 0x08CB60E0u);
+        const float other = g_08CB60E0;
         level = volume < other ? other : volume;
     }
-    const float scaled = level * float_at(game, 0x08CB60E4u);
+    const float scaled = level * g_08CB60E4;
     const u32 truncated = static_cast<u32>(gt::trunc_word(scaled));
     func_08AE1280(game, &buffer, truncated, value);
 }
@@ -62,7 +66,7 @@ GT_FUNCTION(0x08AE1498u, func_08AE1498, Void,
 // the record is returned. Otherwise, with a1 != 0 and bit 1 of 0x08CDFB3C set, the error is logged; v0 is 0.
 GT_FUNCTION(0x08AE2C98u, func_08AE2C98, Word, (Game &game, s32 index, u32 complain)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE2C98_table> table = 0x08D40930u;
+    const Ptr<Object_08AE2C98_table> table = pointer_cast<Object_08AE2C98_table>(&g_08D40930);
     if (index >= 0) {
         const s32 last = signed_of(table->f28 - 1u);
         if (!(last < index)) {
@@ -72,8 +76,8 @@ GT_FUNCTION(0x08AE2C98u, func_08AE2C98, Word, (Game &game, s32 index, u32 compla
             }
         }
     }
-    if (complain != 0u && (word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C9145Cu, 0xC3u, 0x08C91468u);
+    if (complain != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
+        func_08AD83B8(game, g_08CDFB44, text_08C9145C, 0xC3u, text_08C91468);
     }
     return 0u;
 }
@@ -97,7 +101,7 @@ GT_FUNCTION(0x08AE3110u, func_08AE3110, Word, (Game &game, Ptr<Object_08AE3110> 
 // Calls 0x08AE4120 on self with f12 = the float at 0x08CB6128 and adds its result to the word at self +0x4C.
 GT_FUNCTION(0x08AE4144u, func_08AE4144, Void, (Game &game, Ptr<Object_08AE3678> self, u32 a1)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08AE4120(game, self, a1, float_at(game, 0x08CB6128u));
+    const u32 result = func_08AE4120(game, self, a1, g_08CB6128);
     self->f4C += result;
 }
 

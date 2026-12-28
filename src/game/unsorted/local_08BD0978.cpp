@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -83,12 +85,12 @@ void insert_into_sorted_list(Game &game, u32 vtable, u32 list_holder, u32 key_so
 
 // Adds a listener (vtable 0x08CC53F8) for the key, or calls it at once; see insert_into_sorted_list.
 GT_FUNCTION(0x08BD0978u, func_08BD0978, Void, (Game &game, Ptr<Object_08BBCFA0> list_holder, u32 key_source, u32 description, Ptr<Object_08AC032C> object)) {
-    insert_into_sorted_list(game, 0x08CC53F8u, list_holder, key_source, description, object);
+    insert_into_sorted_list(game, methods_08CC53F8, list_holder, key_source, description, object);
 }
 
 // Adds a listener (vtable 0x08CC68C0) for the key, or calls it at once; see insert_into_sorted_list.
 GT_FUNCTION(0x08BE191Cu, func_08BE191C, Void, (Game &game, Ptr<Object_08BBCFA0> list_holder, u32 key_source, u32 description, Ptr<Object_08AC032C> object)) {
-    insert_into_sorted_list(game, 0x08CC68C0u, list_holder, key_source, description, object);
+    insert_into_sorted_list(game, methods_08CC68C0, list_holder, key_source, description, object);
 }
 
 } // namespace gt::game

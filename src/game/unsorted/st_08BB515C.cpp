@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BB515C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
@@ -31,9 +32,9 @@ static u32 slab_bytes_zr914(Runtime &rt, u32 bytes, u32 slot) { return slot != 0
 // First-fit allocation of `bytes` from the shared heap at 0x08D75F5C (a circular free list of 8-byte units, built on first
 // use). When nothing fits it takes another block from the system, noted through `block_slot`. Returns 0 when that fails.
 static u32 heap_allocate_zr914(Runtime &rt, AllegrexContext &ctx, u32 bytes, u32 bytes_slot, u32 block_slot) {
-    constexpr u32 guard = 0x08D75F50u;
-    constexpr u32 heap = 0x08D75F5Cu;
-    constexpr u32 base = 0x08D75F68u;
+    constexpr u32 guard = &g_08D75F50;
+    constexpr u32 heap = &g_08D75F5C;
+    constexpr u32 base = &g_08D75F68;
     if (s8_at(rt, guard) == 0 && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
         put(rt, heap + 0x18u, 0x1001u);
         put(rt, heap + 0xCu, base);

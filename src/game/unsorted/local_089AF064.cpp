@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089F.hpp"
@@ -103,7 +106,7 @@ void vector_insert(Game &game, u32 vector, u32 position, u32 value_pointer, u32 
     }
     const u32 begin = word(game, vector);
     const s32 count = static_cast<s32>(end - begin) >> shift;
-    if (static_cast<u32>(count) == (element == 4u ? 0x3FFFFFFFu : 0x7FFFFFFFu)) func_08B5ADDC(game, 0x08CB4AD4u);
+    if (static_cast<u32>(count) == (element == 4u ? 0x3FFFFFFFu : 0x7FFFFFFFu)) func_08B5ADDC(game, text_08CB4AD4);
     u32 buffer = 0u;
     u32 bytes = 0u;
     bool allocate = true;
@@ -150,7 +153,7 @@ u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_ca
     u32 a1 = a1_in;
     u32 a2 = 1u;
     func_089AB370(game, &slot4, a1);
-    put(game, slot10, 0x08CCFD88u);
+    put(game, slot10, methods_08CCFD88);
     slot18[4] = 0u;
     slot18[0] = 0u;
     slot18[1] = 0u;
@@ -170,17 +173,17 @@ u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_ca
         s1 = func_08BF99BC(game, slot14, a1, a2);
     }
     const u32 obj = static_cast<u32>(func_08B62344(game, 0xCu));
-    put(game, obj, 0x08CCED78u);
+    put(game, obj, methods_08CCED78);
     put(game, obj + 0x4u, 0x08BFAD84u);
     put(game, obj + 0x8u, 0u);
     put(game, s1 + 0x14u, obj);
     a1 = a3_in;
-    put(game, slot10, 0x08CCED68u);
+    put(game, slot10, methods_08CCED68);
     func_08A76ABC(game, address_of(slot2c), a1);
     const u32 s0 = slot4;
     if (s0 == 0u) gt_core_null_object_check(game);
     call_address(game, final_call, {word(game, s0 + 0x14u), slot10, a2, a3_in});
-    put(game, slot10, 0x08CCED68u);
+    put(game, slot10, methods_08CCED68);
     gt_core_holder_destroy(game, &slot2c);
     func_089FD82C(game, slot10);
     return gt_core_holder_destroy(game, &slot4);
@@ -199,7 +202,7 @@ GT_FUNCTION(0x089AF1CCu, MRenderContext_flushEvent, Word, (Game &game, u32, u32 
 }
 
 GT_FUNCTION(0x08C3F648u, func_08C3F648, Void, (Game &game, Ptr<Object_08C3F648> self, u32 position, Ptr<Object_08C3F648_2> value)) {
-    insert_element(game, self, position, value, {4u, 0x3FFFFFFFu, 0x08CB4AACu, 0x08C3F618u, 0x08C3F588u});
+    insert_element(game, self, position, value, {4u, 0x3FFFFFFFu, text_08CB4AAC, 0x08C3F618u, 0x08C3F588u});
 }
 
 GT_FUNCTION(0x08C47EA4u, func_08C47EA4, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C47EA4_1> position, Ptr<Object_08C47EA4_2> value_pointer)) {

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08844D1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9C.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
@@ -63,8 +64,8 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u3
     GT_LOCAL(u32, vector, 0x14u);
     GT_LOCAL(u32, result, 0x18u);
     const u32 boxed = frame.at(0u);
-    const u32 self = self_object_015(game.rt, game.ctx, frame.at(0x10u), self_handle, 0x088447E8u, 0x08844634u, 0x08C9C948u);
-    const u32 key = held_value_015(game.rt, game.ctx, holder, 0x08C9C908u);
+    const u32 self = self_object_015(game.rt, game.ctx, frame.at(0x10u), self_handle, 0x088447E8u, 0x08844634u, text_08C9C948);
+    const u32 key = held_value_015(game.rt, game.ctx, holder, text_08C9C908);
     const Ptr<Object_08844D1C_record> record = func_08893D38(game, self, key);
     func_08A98C1C(game, &vector, 3u);
     for (u32 i = 0u; i < 3u; ++i) {
@@ -108,11 +109,11 @@ GT_FUNCTION(0x0884A4BCu, func_0884A4BC, Void, (Game &game, u32 a0, u32 a1, s32 c
     const u32 holder = a3;
     GT_FRAME(0x30u);
     if (count > 0) {
-        const u32 self = self_object_015(game.rt, game.ctx, frame.at(8u), self_handle, 0x08847008u, 0x08846E50u, 0x08C9CBBCu);
-        const u32 value = held_value_015(game.rt, game.ctx, holder, 0x08C9CB80u);
+        const u32 self = self_object_015(game.rt, game.ctx, frame.at(8u), self_handle, 0x08847008u, 0x08846E50u, text_08C9CBBC);
+        const u32 value = held_value_015(game.rt, game.ctx, holder, text_08C9CB80);
         func_088D47DC(game);
     } else {
-        const u32 self = self_object_015(game.rt, game.ctx, frame.at(4u), self_handle, 0x08847008u, 0x08846E50u, 0x08C9CBBCu);
+        const u32 self = self_object_015(game.rt, game.ctx, frame.at(4u), self_handle, 0x08847008u, 0x08846E50u, text_08C9CBBC);
         const u32 value = func_088D47D4(game);
         give_integer_015(game.rt, game.ctx, output, frame.at(0u), value);
     }

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08820DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C99.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
@@ -31,7 +34,7 @@ namespace {
 // Drops one reference of the string whose characters start at `text` (the shared empty string is left alone).
 static void release_string_705(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -70,7 +73,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             adhoc_new_integer_object(game, address_of(holder), value);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
-            func_08820D1C(game, 0x08C99418u, address_of(dump));
+            func_08820D1C(game, text_08C99418, address_of(dump));
             break;
         }
         case 3u: {
@@ -81,7 +84,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             func_08A2DCE0(game, &holder, value);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
-            func_08820D1C(game, 0x08C9942Cu, address_of(dump));
+            func_08820D1C(game, text_08C9942C, address_of(dump));
             break;
         }
         case 4u: {
@@ -96,7 +99,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;
             release_string_705(game.rt, game.ctx, characters, frame.at(0x01u));
-            func_08820D1C(game, 0x08C99558u, address_of(dump));
+            func_08820D1C(game, text_08C99558, address_of(dump));
             break;
         }
         case 5u: {
@@ -111,29 +114,29 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;
             release_string_705(game.rt, game.ctx, characters, frame.at(0x00u));
-            func_08820D1C(game, 0x08C99564u, address_of(dump));
+            func_08820D1C(game, text_08C99564, address_of(dump));
             break;
         }
         case 0x20u: {
             const Ptr<Object_088D45D8_1> sub = record->f14;
             GT_LOCAL(u32, name, 0x2Cu);
-            name = 0x08D74FD0u + 0xCu;
+            name = &g_08D74FDC;
             const u32 sub_kind = sub->f0[0u].f0;
             Ptr<u8> literal = 0u;
             u32 length = 0u;
             switch (sub_kind) {
-            case 1u: literal = 0x08C9943Cu; length = 0x14u; break;
-            case 2u: literal = 0x08C99454u; length = 0x16u; break;
-            case 3u: literal = 0x08C9946Cu; length = 0x14u; break;
-            case 4u: literal = 0x08C99484u; length = 0x13u; break;
-            case 5u: literal = 0x08C99498u; length = 0x15u; break;
-            case 6u: literal = 0x08C994B0u; length = 0x15u; break;
-            case 7u: literal = 0x08C994C8u; length = 0x1Au; break;
-            case 8u: literal = 0x08C994E4u; length = 0x16u; break;
-            case 10u: literal = 0x08C994FCu; length = 0x12u; break;
-            case 11u: literal = 0x08C99510u; length = 0x13u; break;
-            case 13u: literal = 0x08C99524u; length = 0x1Au; break;
-            case 14u: literal = 0x08C99540u; length = 0x14u; break;
+            case 1u: literal = text_08C9943C; length = 0x14u; break;
+            case 2u: literal = text_08C99454; length = 0x16u; break;
+            case 3u: literal = text_08C9946C; length = 0x14u; break;
+            case 4u: literal = text_08C99484; length = 0x13u; break;
+            case 5u: literal = text_08C99498; length = 0x15u; break;
+            case 6u: literal = text_08C994B0; length = 0x15u; break;
+            case 7u: literal = text_08C994C8; length = 0x1Au; break;
+            case 8u: literal = text_08C994E4; length = 0x16u; break;
+            case 10u: literal = text_08C994FC; length = 0x12u; break;
+            case 11u: literal = text_08C99510; length = 0x13u; break;
+            case 13u: literal = text_08C99524; length = 0x1Au; break;
+            case 14u: literal = text_08C99540; length = 0x14u; break;
             default: break;
             }
             if (literal == 0u) break;
@@ -192,7 +195,7 @@ GT_FUNCTION(0x08824768u, func_08824768, Word, (Game &game)) {
 
 // Calls 0x0882506C with the object held in the global at 0x08CE2B34.
 GT_FUNCTION(0x088257FCu, func_088257FC, Word, (Game &game)) {
-    return func_0882506C(game, word(game, 0x08CE2B34u));
+    return func_0882506C(game, g_08CE2B34);
 }
 
 // Calls 0x08829370 with (1, 0xFFFF).
@@ -236,7 +239,7 @@ GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, 
 
 // Calls 0x0882C2A8 with the object held in the global at 0x08CE2B54.
 GT_FUNCTION(0x0882D3D8u, func_0882D3D8, Word, (Game &game)) {
-    return func_0882C2A8(game, word(game, 0x08CE2B54u));
+    return func_0882C2A8(game, g_08CE2B54);
 }
 
 // Formats the text in a1 with the values of the six objects held in the array at a3 (only when a2 >= 6), then replaces

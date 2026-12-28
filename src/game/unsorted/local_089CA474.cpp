@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/08A2.hpp"
@@ -100,7 +102,7 @@ u32 call_through(Game &game, u32 v0_before, u32 target, std::initializer_list<u3
 
 void release_cell(Game &game, u32 data, u32 flag_address) {
     const u32 cell = data - 0xCu;
-    if (cell == 0x08D74FD0u) return;
+    if (cell == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, cell);
     }
@@ -119,10 +121,10 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const u32 empty = 0x08D74FD0u;
+    const u32 empty = &g_08D74FD0;
     local_C = empty + 0xCu;
     if (kind == 1u) {
-        func_08B8A4C0(game, &local_C, 0x08CA668Cu, 8u);
+        func_08B8A4C0(game, &local_C, text_08CA668C, 8u);
     } else if (kind == 2u) {
         const Ptr<Object_089CA474_inner> inner = source->f4;
         if (inner == 0u) gt_core_null_object_check(game);
@@ -173,7 +175,7 @@ GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> 
     }
     func_08A23838(game, self);
     const Ptr<Object_08ABBB60> stream = self->f58;
-    const u32 empty = 0x08D74FD0u;
+    const u32 empty = &g_08D74FD0;
     local_14 = empty + 0xCu;
     local_10 = empty + 0xCu;
     GT_LOCAL(u32, text, 0x18u);

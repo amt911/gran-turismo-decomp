@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BE79E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/089D.hpp"
@@ -29,7 +32,7 @@ static void copy_record_149(Runtime &rt, AllegrexContext &ctx, u32 destination, 
     u32 fields[7];
     for (u32 i = 0u; i < 7u; ++i) fields[i] = word(rt, source + 4u + i * 4u);
     for (u32 i = 0u; i < 7u; ++i) put(rt, destination + 4u + i * 4u, fields[i]);
-    put(rt, destination, 0x08CCFF88u);
+    put(rt, destination, methods_08CCFF88);
     call(rt, ctx, 0x0896418Cu, {destination + 0x20u, source + 0x20u});
     put(rt, destination + 0x30u, word(rt, source + 0x30u));
     call(rt, ctx, 0x0896418Cu, {destination + 0x40u, source + 0x40u});
@@ -167,7 +170,7 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
 
     const Ptr<Object_08BE8E70> value = func_08A5BC20(game, 0x20u, 4u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(value));
-    value->f0 = 0x08CCDDB0u;
+    value->f0 = methods_08CCDDB0;
     value->f1C = w;
     value->f14 = y;
     value->f18 = z;
@@ -177,7 +180,7 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
 
     const Ptr<Object_08B8522C> node = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(node));
-    node->f0 = 0x08CB6ED0u;
+    node->f0 = methods_08CB6ED0;
     func_08A9B764(game, address_of(node->f14), address_of(value_holder));
     node->fC = 0u;
     local_8 = node;
@@ -189,12 +192,12 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
 
 // Adds to a0 an item (vtable 0x08CCDC00) named by the text a1, holding the pairs at a2, a3 and t0.
 GT_FUNCTION(0x08BEA244u, func_08BEA244, Void, (Game &game, u32 self, u32 text, u32 pair, u32 third, u32 fourth)) {
-    add_bound_item_149(game, self, text, pair, third, fourth, 0x08CCDC00u);
+    add_bound_item_149(game, self, text, pair, third, fourth, methods_08CCDC00);
 }
 
 // Adds to a0 an item (vtable 0x08CCDA98) named by the text a1, holding the pairs at a2, a3 and t0.
 GT_FUNCTION(0x08BEA53Cu, func_08BEA53C, Void, (Game &game, u32 self, u32 text, u32 pair, u32 third, u32 fourth)) {
-    add_bound_item_149(game, self, text, pair, third, fourth, 0x08CCDA98u);
+    add_bound_item_149(game, self, text, pair, third, fourth, methods_08CCDA98);
 }
 
 // Formats a value into the string a1: two scales come from the source t0, the first member pointer of a0 is run on the

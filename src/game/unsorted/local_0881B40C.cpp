@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C99.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0881.hpp"
@@ -93,7 +99,7 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
     GT_LOCAL(Object_08A69B3C, local_38, 0x38u);
     GT_LOCAL(u32, local_78, 0x78u);
 
-    func_08A69B3C(game, &local_38, 0x08C99750u);
+    func_08A69B3C(game, &local_38, text_08C99750);
     const Ptr<Object_08A530B8> root = func_08A5BC20(game, 0x5Cu, 4u);
     func_08A54F3C(game, root, address_of(local_38), 0xA8u);
     put(game, frame.at(0x3Cu), root);
@@ -101,13 +107,13 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
     func_08A69D68(game, &local_38.f0);
 
     static constexpr WidgetSpec kWidgets[7] = {
-        {0x74u, 0x08C99760u, 0x30u, 0x08C99768u, 0x34u, 0x70u, 0x3Cu, 0x08CB8288u, 0xFFFFFFFFu, 0u},
-        {0x6Cu, 0x08C99774u, 0x28u, 0x08C9977Cu, 0x2Cu, 0x68u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x11u},
-        {0x64u, 0x08C99784u, 0x20u, 0x08C9977Cu, 0x24u, 0x60u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x12u},
-        {0x5Cu, 0x08C99790u, 0x18u, 0x08C9977Cu, 0x1Cu, 0x58u, 0x38u, 0x08CB7840u, 0xFFFFFFFFu, 0x13u},
-        {0x54u, 0x08C99798u, 0x10u, 0x08C99748u, 0x14u, 0x50u, 0x38u, 0x08CB7F98u, 0xFFFFFFFFu, 0x14u},
-        {0x4Cu, 0x08C997A0u, 0x08u, 0x08C997A8u, 0x0Cu, 0x48u, 0x38u, 0x08CB7E20u, 0xFFFFFFFFu, 0x20u},
-        {0x44u, 0x08C997B0u, 0x00u, 0x08C99748u, 0x04u, 0x40u, 0x38u, 0x08CB7F98u, 0x10u, 0x28u},
+        {0x74u, text_08C99760, 0x30u, text_08C99768, 0x34u, 0x70u, 0x3Cu, methods_08CB8288, 0xFFFFFFFFu, 0u},
+        {0x6Cu, text_08C99774, 0x28u, text_08C9977C, 0x2Cu, 0x68u, 0x38u, methods_08CB7840, 0xFFFFFFFFu, 0x11u},
+        {0x64u, text_08C99784, 0x20u, text_08C9977C, 0x24u, 0x60u, 0x38u, methods_08CB7840, 0xFFFFFFFFu, 0x12u},
+        {0x5Cu, text_08C99790, 0x18u, text_08C9977C, 0x1Cu, 0x58u, 0x38u, methods_08CB7840, 0xFFFFFFFFu, 0x13u},
+        {0x54u, text_08C99798, 0x10u, text_08C99748, 0x14u, 0x50u, 0x38u, methods_08CB7F98, 0xFFFFFFFFu, 0x14u},
+        {0x4Cu, text_08C997A0, 0x08u, text_08C997A8, 0x0Cu, 0x48u, 0x38u, methods_08CB7E20, 0xFFFFFFFFu, 0x20u},
+        {0x44u, text_08C997B0, 0x00u, text_08C99748, 0x04u, 0x40u, 0x38u, methods_08CB7F98, 0x10u, 0x28u},
     };
     for (unsigned item = 0u; item < 7u; ++item) {
         const WidgetSpec &spec = kWidgets[item];
@@ -131,32 +137,32 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
     if (target == 0u) (void)gt_core_null_object_check(game);
     func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&local_78));
     const u32 built = local_78;
-    put(game, 0x08CE2B18u, built);
+    g_08CE2B18 = built;
     return gt_core_holder_destroy(game, &local_78);
 }
 
 GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> handle)) {
-    constexpr u32 kGuardFlag = 0x08CF3900u;
-    constexpr u32 kTypeTable = 0x08CF3908u;
+    constexpr u32 kGuardFlag = &g_08CF3900;
+    constexpr u32 kTypeTable = &g_08CF3908;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A7CE50_1, local_0, 0u);
     Ptr<Object_08808D54> object = checked_object(game, handle);
-    func_08B86FB0(game, object, 0x08CA2358u, 0x0896428Cu);
+    func_08B86FB0(game, object, text_08CA2358, 0x0896428Cu);
     object = checked_object(game, handle);
-    func_08B86FB0(game, object, 0x08CA2368u, 0x08964294u);
+    func_08B86FB0(game, object, text_08CA2368, 0x08964294u);
 
     static constexpr u32 kFirstMethods[3][2] = {
-        {0x08CA2378u, 0x0896429Cu}, {0x08CA2380u, 0x0896432Cu}, {0x08CA238Cu, 0x089643BCu}};
+        {text_08CA2378, 0x0896429Cu}, {text_08CA2380, 0x0896432Cu}, {text_08CA238C, 0x089643BCu}};
     for (const auto &method : kFirstMethods) {
         object = checked_object(game, handle);
         func_08BE6098(game, object, method[0], method[1], method[1]);
     }
     object = checked_object(game, handle);
-    func_08BE6154(game, object, 0x08CA239Cu, 0u, 0x08964B48u);
+    func_08BE6154(game, object, text_08CA239C, 0u, 0x08964B48u);
     object = checked_object(game, handle);
-    func_08BE6154(game, object, 0x08CA23ACu, 0u, 0x08964B48u);
+    func_08BE6154(game, object, text_08CA23AC, 0u, 0x08964B48u);
     static constexpr u32 kLastMethods[3][2] = {
-        {0x08CA23BCu, 0x0896444Cu}, {0x08CA23CCu, 0x089644E4u}, {0x08CA23E0u, 0x0896457Cu}};
+        {text_08CA23BC, 0x0896444Cu}, {text_08CA23CC, 0x089644E4u}, {text_08CA23E0, 0x0896457Cu}};
     for (const auto &method : kLastMethods) {
         object = checked_object(game, handle);
         func_08BE6098(game, object, method[0], method[1], method[1]);

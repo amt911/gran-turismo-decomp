@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08970B80 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -18,7 +20,7 @@ namespace {
 
 // Builds the stream reader descriptor: its type, the static empty name (0x08D74FD0 + 0xC), no limit, and where the value goes.
 static void make_reader_r264(Runtime &rt, u32 reader, u32 type, u32 destination) {
-    put(rt, reader + 4u, 0x08D74FDCu);
+    put(rt, reader + 4u, &g_08D74FDC);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader + 0xCu, destination);
     put(rt, reader, type);
@@ -28,9 +30,9 @@ static void make_reader_r264(Runtime &rt, u32 reader, u32 type, u32 destination)
 static void destroy_reader_r264(Runtime &rt, AllegrexContext &ctx, u32 reader, u32 scratch) {
     const u32 name = word(rt, reader + 4u);
     const u32 header = name - 0xCu;
-    put(rt, reader, 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
-    if (header == 0x08D74FD0u) return;
+    put(rt, reader, methods_08CCD990);
+    give(ctx, methods_08CCD990);
+    if (header == &g_08D74FD0) return;
     const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {name - 4u, 0xFFFFFFFFu}));
     if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }

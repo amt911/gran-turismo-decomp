@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
@@ -33,7 +37,7 @@ u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, word(game, word(game, object) + 0xCu), {address_of(second_text), object});
     func_089C8C70(game, holder, &first_text, &second_text);
-    const u32 empty = 0x08D74FD0u;
+    const u32 empty = &g_08D74FD0;
     u32 text = second_text;
     u32 header = text - 0xCu;
     bool released = false;
@@ -55,11 +59,11 @@ u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_
 } // namespace
 
 GT_FUNCTION(0x0897AAB4u, MUpdateContext_loadGpb, Word, (Game &game, u32, u32, u32 selector, u32 pair_value)) {
-    return object_pair_to_strings(game, selector, pair_value, 0x08CA3268u, 0x08CA2F84u);
+    return object_pair_to_strings(game, selector, pair_value, text_08CA3268, text_08CA2F84);
 }
 
 GT_FUNCTION(0x089AEF20u, MRenderContext_loadGpb, Word, (Game &game, u32, u32, u32 selector, u32 pair_value)) {
-    return object_pair_to_strings(game, selector, pair_value, 0x08CA518Cu, 0x08CA50BCu);
+    return object_pair_to_strings(game, selector, pair_value, text_08CA518C, text_08CA50BC);
 }
 
 } // namespace gt::game

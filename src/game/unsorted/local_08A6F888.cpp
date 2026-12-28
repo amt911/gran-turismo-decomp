@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -42,8 +44,8 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
             u32 header = data - 0xCu;
             if (past_end) {
                 // Out of range: the original goes on with what the call returns, and with its argument as the text.
-                header = static_cast<u32>(func_08B5AEDC(game, 0x08CB0794u));
-                data = 0x08CB0794u;
+                header = static_cast<u32>(func_08B5AEDC(game, text_08CB0794));
+                data = text_08CB0794;
             }
             if (s32_at(game, header + 8u) >= 0) {
                 func_08B88FF8(game, &string_slot);
@@ -57,7 +59,7 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
     func_08A6D2D4(game, out, &string_slot);
     data = string_slot;
     const u32 representation = data - 0xCu;
-    if (representation != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (representation != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, representation);
     }
 }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AB8DFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
@@ -19,7 +20,7 @@ namespace {
 
 // Stack bytes 08ADE5A4 reserves for the entry list: one word per entry of the capacity at 0x08D4069C, 16-byte aligned.
 static u32 entry_list_bytes_r241(Runtime &rt) {
-    return (word(rt, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu;
+    return (word(rt, &g_08D4069C) * 4u + 0xFu) & ~0xFu;
 }
 
 } // namespace

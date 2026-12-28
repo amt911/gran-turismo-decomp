@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BAB48C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/08BA.hpp"
@@ -50,7 +55,7 @@ using namespace st_08BAB48C;
 // through its virtual function 0 (with the word at +8) and leaves the base vtable.
 GT_FUNCTION(0x08BAB48Cu, func_08BAB48C, Word, (Game &game, Ptr<Object_088CE240> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC1A10u;
+    self->f0 = methods_08CC1A10;
     if (self + 0x10u != 0u) {
         u32 record = self + 0x100u;
         for (u32 remaining = 3u; remaining != 0u; --remaining) {
@@ -66,8 +71,8 @@ GT_FUNCTION(0x08BAB48Cu, func_08BAB48C, Word, (Game &game, Ptr<Object_088CE240> 
         self->f8.f4 = 0u;
         self->f8.f0 = 0u;
     }
-    self->f0 = 0x08CBF368u;
-    return 0x08CBF368u;
+    self->f0 = methods_08CBF368;
+    return methods_08CBF368;
 }
 
 // Passes on to 0x08894CC8 with a0, the difference of the signed bytes a2 - a1, and the sign-extended a2.
@@ -157,8 +162,8 @@ GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> 
 GT_FUNCTION(0x08BB0608u, func_08BB0608, Word, (Game &game, Ptr<Object_088B0418> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f58;
-    self->f0 = 0x08CC2FC0u;
-    if (text - 0xCu != 0x08D75298u) {
+    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
+    if (text - 0xCu != data_08D75298) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B93554(game, text - 0xCu);
     }
@@ -166,20 +171,20 @@ GT_FUNCTION(0x08BB0608u, func_08BB0608, Word, (Game &game, Ptr<Object_088B0418> 
     release_block(game, self->f4C);
     release_block(game, self->f3C);
     const u32 block = self->f2C;
-    self->f0 = 0x08CC2FE0u;
+    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FE0);
     release_block(game, block);
     const u32 weak = self->f24;
     if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
-    self->f0 = 0x08CC3000u;
-    return 0x08CC3000u;
+    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC3000);
+    return methods_08CC3000;
 }
 
 // One-time setup of the static block at 0x08D75F5C, guarded by the flag byte at 0x08D75F50; registers 0x088B276C with
 // 0x08B77B1C. Returns the block.
 GT_FUNCTION(0x08BB1544u, func_08BB1544, Word, (Game &game)) {
-    const Ptr<s8> guard = 0x08D75F50u;
-    const Ptr<Object_08BB13D4> block = 0x08D75F5Cu;
-    const Ptr<Object_08BB1544_name> name = 0x08D75F68u;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
+    const Ptr<Object_08BB13D4> block = &g_08D75F5C;
+    const Ptr<Object_08BB1544_name> name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         block->f18 = 0x1001u;
@@ -227,14 +232,14 @@ GT_FUNCTION(0x08BB8C5Cu, func_08BB8C5C, Void, (Game &game, Ptr<u32>, Ptr<Object_
 GT_FUNCTION(0x08BB922Cu, func_08BB922C, Void, (Game &game, Ptr<Object_088F27F0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC3BF8u;
+        self->f0 = methods_08CC3BF8;
         const u32 member = self->fC;
         if (member != 0u) {
             call_virtual(game, member, 0u, {member, self->f8.f0});
             self->fC = 0u;
             self->f8.f0 = 0u;
         }
-        self->f0 = 0x08CBF518u;
+        self->f0 = methods_08CBF518;
     }
     func_08B64654(game, self);
 }

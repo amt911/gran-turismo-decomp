@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0882B744 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9A.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
@@ -34,16 +37,16 @@ static u32 checked_object_009(Runtime &rt, AllegrexContext &ctx, u32 object, u32
 // Fills the smart pointer at `holder` from the context and returns what 0x088294D0 makes of its object.
 static u32 context_value_009(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 context) {
     call(rt, ctx, 0x088297A8u, {holder, context});
-    return call(rt, ctx, 0x088294D0u, {checked_object_009(rt, ctx, word(rt, holder), 0x08C9A2F8u)});
+    return call(rt, ctx, 0x088294D0u, {checked_object_009(rt, ctx, word(rt, holder), text_08C9A2F8)});
 }
 // Fills the smart pointer at `holder` from `source` and returns what 0x08854678 makes of its object.
 static u32 source_value_009(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 source) {
     call(rt, ctx, 0x088547C4u, {holder, source});
-    return call(rt, ctx, 0x08854678u, {checked_object_009(rt, ctx, word(rt, holder), 0x08C9A340u)});
+    return call(rt, ctx, 0x08854678u, {checked_object_009(rt, ctx, word(rt, holder), text_08C9A340)});
 }
 // The virtual `slot` of the object that `pointer` holds.
 static u32 ask_object_009(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 slot) {
-    const u32 object = checked_object_009(rt, ctx, word(rt, pointer), 0x08C9A2B4u);
+    const u32 object = checked_object_009(rt, ctx, word(rt, pointer), text_08C9A2B4);
     return call_virtual(rt, ctx, object, slot, {object});
 }
 } // namespace
@@ -70,7 +73,7 @@ static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u3
     gt_core_holder_destroy(game, &holder);
     if (characters == 0u) {
         GT_LOCAL(u32, empty, 4u);
-        func_08A76AAC(game, address_of(empty), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(empty), &g_08CF6ED8);
         if (out != address_of(empty)) gt_core_holder_reset(game, out, empty);
         gt_core_holder_destroy(game, &empty);
         return;
@@ -84,7 +87,7 @@ static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u3
     // Release the temporary string unless it is the shared empty one.
     const u32 data = text;
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, header);
     }

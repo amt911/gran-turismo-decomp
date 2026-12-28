@@ -1,4 +1,6 @@
 // Functions from 08BD4000 on, in address order.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0890.hpp"
@@ -222,7 +224,7 @@ GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, Ptr<Object_08BD2DF4> 
 GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, Ptr<Object_08BD3608> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BD5108_holder> holder = self->f10;
-    self->f0 = 0x08CC5570u;
+    self->f0 = methods_08CC5570;
     func_08B34888(game, address_of(holder->f0));
     if (holder->f0.f2C.f0 == 0u) {
         func_08B34B24(game, address_of(holder->f0));
@@ -252,17 +254,17 @@ GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, Ptr<Object_08BD3608> 
         if (first != 0u) call_virtual(game, first, 8u, {first});
         if (second != 0u) call_virtual(game, second, 0u, {second, first});
     }
-    self->f0 = 0x08CBF488u;
-    return 0x08CBF488u;
+    self->f0 = methods_08CBF488;
+    return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BD5374u, func_08BD5374, Word, (Game &game, Ptr<Object_08B8E338> a0)) {
-    a0->f0 = 0x08CBF488u;
-    return 0x08CBF488u;
+    a0->f0 = methods_08CBF488;
+    return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BD5384u, func_08BD5384, Void, (Game &game, Ptr<Object_08B8E338> self)) {
-    self->f0 = 0x08CBF488u;
+    self->f0 = methods_08CBF488;
     func_08B64654(game, self);
 }
 

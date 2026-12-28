@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B14E34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D51.hpp"
+#include "gt/globals/08D61.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -95,7 +99,7 @@ GT_FUNCTION(0x08B16ECCu, func_08B16ECC, Word, (Game &game, Ptr<Object_08B16ECC> 
 GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD91A0u;
+        self->f0 = methods_08CD91A0;
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
@@ -111,7 +115,7 @@ GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> 
 GT_FUNCTION(0x08B17178u, func_08B17178, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD91A0u;
+        self->f0 = methods_08CD91A0;
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
@@ -126,19 +130,19 @@ GT_FUNCTION(0x08B17178u, func_08B17178, Word, (Game &game, Ptr<Object_08B17118> 
 GT_FUNCTION(0x08B17240u, func_08B17240, Void, (Game &game, Ptr<Object_08B17240> self)) {
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, 0x08D61100u);
-        self->f10 = 0x08D51100u;
+        func_08B34888(game, &g_08D61100);
+        self->f10 = data_08D51100;
         func_08B181E0(game, self);
     }
-    func_08B34B24(game, 0x08D61100u);
+    func_08B34B24(game, &g_08D61100);
 }
 
 // Installs the vtables 0x08CD91C8 at +0 and 0x08CD7C98 at +0xA0, calls 0x08B1FD74(self + 0xA0), then tail-calls 0x08B11918(self).
 GT_FUNCTION(0x08B17CBCu, func_08B17CBC, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD91C8u;
-        self->fA0.f0 = 0x08CD7C98u;
+        self->f0 = methods_08CD91C8;
+        self->fA0.f0 = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fA0));
     }
     func_08B11918(game, pointer_cast<Object_08B11830>(self));

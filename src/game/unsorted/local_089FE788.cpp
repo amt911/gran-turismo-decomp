@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089F.hpp"
@@ -56,8 +58,8 @@ u32 construct_with_shared_registry(Game &game, u32 self) {
     {
         GT_FRAME(0x10u);
         const u32 sub = self + 0x10u;
-        put(game, self, 0x08CD0418u);
-        func_08ACF184(game, word(game, 0x08CFFAACu), 0u);
+        put(game, self, methods_08CD0418);
+        func_08ACF184(game, g_08CFFAAC, 0u);
         put8(game, self + 0x41u, 1u);
         func_08A1371C(game, self);
         func_08B28C74(game, sub);

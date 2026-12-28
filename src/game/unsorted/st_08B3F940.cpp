@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B3F940 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
@@ -32,11 +34,11 @@ GT_FUNCTION(0x08B3FA3Cu, func_08B3FA3C, Void, (Game &game, Ptr<Object_08B3FA3C> 
 // While the word at 0x08D69500 is non-zero: calls 0x08B40148 on self, then 0x08B2E2B8(0x3E80). v0 ends as that word.
 GT_FUNCTION(0x08B40860u, func_08B40860, Word, (Game &game, Ptr<Object_08B40148> self)) {
     GT_FRAME(0x10u);
-    u32 pending = word(game, 0x08D69500u);
+    u32 pending = g_08D69500;
     while (pending != 0u) {
         func_08B40148(game, self);
         func_08B2E2B8(game, 0x3E80u);
-        pending = word(game, 0x08D69500u);
+        pending = g_08D69500;
     }
     return pending;
 }
@@ -99,10 +101,10 @@ GT_FUNCTION(0x08B47AE8u, func_08B47AE8, Void, (Game &game, Ptr<Object_08B47AE8> 
 GT_FUNCTION(0x08B48748u, func_08B48748, Void, (Game &game, Ptr<Object_08B47C50> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CDAB78u;
-        self->f2C.f0 = 0x08CDAC38u;
+        self->f0 = methods_08CDAB78;
+        self->f2C.f0 = methods_08CDAC38;
         func_08B1FD74(game, address_of(self->f2C));
-        self->fC.f0 = 0x08CDAC48u;
+        self->fC.f0 = methods_08CDAC48;
         func_08B1FD74(game, address_of(self->fC));
     }
     func_08B64654(game, self);

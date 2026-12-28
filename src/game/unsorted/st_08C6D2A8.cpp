@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C6D2A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
@@ -90,7 +92,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     u32 character = begin->f4;
 
     // The punctuation cache of this stream's locale, built on first use.
-    const u32 index = func_08B5C2B0(game, 0x08D77484u);
+    const u32 index = func_08B5C2B0(game, &g_08D77484);
     const Ptr<Object_08C6D2A8_locale> locale = address_of(stream->f6C);
     const Ptr<Object_08C6D2A8_cell> cell = locale->f0->fC + index * 4u;
     Ptr<Object_08C6D2A8_punctuation> punctuation = cell->f0;
@@ -99,7 +101,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     spill(0x54u, locale);
     if (punctuation == 0u) {
         const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
-        created->f0 = 0x08CDBAD8u;
+        created->f0 = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;
         created->fC = 0u;
@@ -193,7 +195,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
 
     const u32 digit_count = base == 16u ? 22u : base;
     spill(0x40u, digit_count);
-    put(game, text, 0x08D774A4u);  // the shared empty string
+    put(game, text, table_08D774A4);  // the shared empty string
     if (punctuation->f10 != 0u) func_08C75840(game, text, 0x20u);
 
     // The largest magnitude that fits, and the largest value that can still be multiplied by the base.
@@ -213,7 +215,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
         spill(0x30u, 0u);
         spill(0x34u, 0u);
     } else {
-        const u32 terminator = u8_at(game, 0x08CDBE28u);
+        const u32 terminator = g_08CDBE28;
         put8(game, frame.at(0x60u), terminator);
         spill(0x10u, last_character);
         spill(0x38u, 0u);
@@ -268,7 +270,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     bool bad_grouping = false;
     if (word(game, word(game, text) - 0xCu) != 0u) {
         const Ptr<u8> tail = append_byte_r316(game.rt, game.ctx, text, group_length);
-        *tail = u8_at(game, 0x08CDBE28u);
+        *tail = g_08CDBE28;
         bad_grouping = func_08B60568(game, punctuation->f8, punctuation->fC, text) == 0u;
     }
     if (bad_grouping || (*state & 4u) != 0u || overflow ||
@@ -288,7 +290,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 data = word(game, text);
     spill(0xCu, character);
     spill(8u, buffer);
-    if (data - 0xCu != 0x08D77498u) {
+    if (data - 0xCu != &g_08D77498) {
         if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, data - 0xCu);
         }

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CD4.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -81,15 +83,15 @@ void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third,
 } // namespace
 
 GT_FUNCTION(0x08C127F0u, func_08C127F0, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
-    make_holder_void(game, self, text, pair_value, third, fourth, 0x08CD0110u);
+    make_holder_void(game, self, text, pair_value, third, fourth, methods_08CD0110);
 }
 
 GT_FUNCTION(0x08C14B28u, func_08C14B28, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
-    make_holder_void(game, self, text, pair_value, third, fourth, 0x08CD0350u);
+    make_holder_void(game, self, text, pair_value, third, fourth, methods_08CD0350);
 }
 
 GT_FUNCTION(0x08C29EE4u, func_08C29EE4, Word, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C29EE4_2> pair_value, Ptr<Object_08C29EE4_3> third, Ptr<Object_08C29EE4_4> fourth)) {
-    return make_holder(game, self, text, pair_value, third, fourth, 0x08CD4228u);
+    return make_holder(game, self, text, pair_value, third, fourth, methods_08CD4228);
 }
 
 } // namespace gt::game

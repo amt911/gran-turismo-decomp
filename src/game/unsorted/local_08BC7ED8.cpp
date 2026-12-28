@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CE1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/0891.hpp"
@@ -22,9 +25,9 @@ using namespace structured;
 namespace {
 
 // The words that hold the pointers to the names "coursedata" and "runway", and the shared empty string representation.
-constexpr u32 kCoursedata = 0x08CE128Cu;
-constexpr u32 kRunway = 0x08CE1288u;
-constexpr u32 kEmptyString = 0x08D75298u;
+constexpr u32 kCoursedata = &g_08CE128C;
+constexpr u32 kRunway = &g_08CE1288;
+constexpr u32 kEmptyString = data_08D75298;
 
 // release_block where the original still holds a looked-up word in the second argument register, so the virtual functions get it too.
 void release_carrying(Game &game, u32 block, u32 carried) {
@@ -162,7 +165,7 @@ void start_from_value(Game &game, Frame &frame, u32 self, u32 record) {
         retain_block(game, holder);
         const u32 node = static_cast<u32>(func_08B62344(game, 0x18u));
         put(game, node + 4u, 1u);
-        put(game, node, 0x08CC2FA8u);
+        put(game, node, methods_08CC2FA8);
         put(game, node + 8u, 1u);
         put(game, node + 0xCu, value);
         put(game, node + 0x10u, object);
@@ -217,7 +220,7 @@ void start_from_name(Game &game, Frame &frame, u32 self, u32 record) {
         retain_block(game, holder);
         const u32 node = static_cast<u32>(func_08B62344(game, 0x18u));
         put(game, node + 4u, 1u);
-        put(game, node, 0x08CC2F90u);
+        put(game, node, methods_08CC2F90);
         put(game, node + 8u, 1u);
         put(game, node + 0xCu, value);
         put(game, node + 0x10u, source);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C1CA2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CE1.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A6.hpp"
@@ -27,7 +31,7 @@ namespace {
 
 // The 6-bit value of a Base64 character (signed table; -1 when it is not in the alphabet).
 static s32 base64_digit_888(Runtime &rt, s32 character) {
-    return s8_at(rt, 0x08CE129Cu + static_cast<u32>(character));
+    return s8_at(rt, data_08CE129C + static_cast<u32>(character));
 }
 
 } // namespace
@@ -60,9 +64,9 @@ GT_FUNCTION(0x08C1CDCCu, func_08C1CDCC, Word, (Game &game, Ptr<Object_08A4F76C> 
 GT_FUNCTION(0x08C1DD08u, func_08C1DD08, Word, (Game &game, Ptr<Object_08C1D198> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CD1F18u;
+        object->f0 = methods_08CD1F18;
         gt_core_holder_destroy(game, object + 8u);
-        object->f0 = 0x08CD1F30u;
+        object->f0 = methods_08CD1F30;
     }
     return gt_core_holder_destroy(game, address_of(object->f4));
 }
@@ -71,9 +75,9 @@ GT_FUNCTION(0x08C1DD08u, func_08C1DD08, Word, (Game &game, Ptr<Object_08C1D198> 
 GT_FUNCTION(0x08C1EB1Cu, func_08C1EB1C, Word, (Game &game, Ptr<Object_08C1E594> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CD22B8u;
+        object->f0 = methods_08CD22B8;
         gt_core_holder_destroy(game, object + 8u);
-        object->f0 = 0x08CD1F30u;
+        object->f0 = methods_08CD1F30;
     }
     return gt_core_holder_destroy(game, address_of(object->f4));
 }
@@ -198,9 +202,9 @@ GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> 
 GT_FUNCTION(0x08C28558u, func_08C28558, Word, (Game &game, Ptr<Object_08C2822C> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CD4168u;
+        object->f0 = methods_08CD4168;
         gt_core_holder_destroy(game, object + 8u);
-        object->f0 = 0x08CD1F30u;
+        object->f0 = methods_08CD1F30;
     }
     return gt_core_holder_destroy(game, address_of(object->f4));
 }

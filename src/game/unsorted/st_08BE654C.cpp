@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BE654C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089F.hpp"
@@ -24,7 +28,7 @@ using namespace structured;
 // copy. Each copy takes every word and float of the source except the first word, which becomes the vtable 0x08CCDE00.
 // Returns 0x08CD0000, or the source word at +4 once a copy was made.
 GT_FUNCTION(0x08BE654Cu, func_08BE654C, Void, (Game &game, u32 record, u32 count, Ptr<Object_08BE654C_2> source)) {
-    const u32 vtable = 0x08CCDE00u;
+    const u32 vtable = methods_08CCDE00;
     if (count == 0u) return;
     for (u32 index = 0u; index < count; ++index) {
         if (record != 0u) {
@@ -56,7 +60,7 @@ GT_FUNCTION(0x08BE654Cu, func_08BE654C, Void, (Game &game, u32 record, u32 count
 // 0x08CCE6E0 at +0, the words at +4 and +8 and the floats up to +0x24. dest advances even when it is null (the copy is then
 // skipped). Returns the advanced dest.
 GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> source, Ptr<Object_08BE5EA0_1> end, Ptr<Object_08BE6B5C_2> dest)) {
-    const u32 vtable = 0x08CCE6E0u;
+    const u32 vtable = methods_08CCE6E0;
     if (source != end) {
         do {
             if (dest != 0u) {
@@ -91,7 +95,7 @@ GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> 
 // when begin is not null, and 0x08974124(self) ends the function.
 GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCBA90u;
+    self->f0 = methods_08CCBA90;
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, address_of(self->f38));
     const Ptr<Object_089E8408_current> range = address_of(self->f2C);
@@ -107,7 +111,7 @@ GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> 
 // 0x089D6684 destroys the scratch object; its result is returned.
 GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<Object_089F78A4> self, u32 index)) {
     const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
-    const u32 vtable = 0x08CCFC90u;
+    const u32 vtable = methods_08CCFC90;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, temporary, 0u);
     func_089D76A8(game, pointer_cast<Object_089D76A8>(&temporary));

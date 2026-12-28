@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0899.hpp"
@@ -37,9 +40,9 @@ GT_FUNCTION(0x089939D4u, func_089939D4, Void, (Game &game, Ptr<Object_089939D4> 
     object->f138 = 0u;
     object->f13C = 0u;
     object->f140 = 0u;
-    func_08A69B3C(game, &first_name, 0x08CA4140u);
-    func_08A69B3C(game, &second_name, 0x08CA4148u);
-    func_08A69B3C(game, &third_name, 0x08CA4154u);
+    func_08A69B3C(game, &first_name, text_08CA4140);
+    func_08A69B3C(game, &second_name, text_08CA4148);
+    func_08A69B3C(game, &third_name, text_08CA4154);
     Ptr<Object_08808D54> entry = object->fF4;
     visible.set(0u, entry);
     for (; entry != 0u; entry = func_08968A38(game, entry), visible.set(0u, entry)) {
@@ -143,11 +146,11 @@ GT_FUNCTION(0x089E67FCu, func_089E67FC, Word, (Game &game, Ptr<Object_0899AFCC> 
     GT_FRAME(0x20u);
     visible.set(1u, self);
     const u32 text = self->f1E0;
-    self->f0 = 0x08CC93B0u;
+    self->f0 = methods_08CC93B0;
     const u32 header = text - 0xCu;
     visible.set(0u, header);
-    self->f38 = 0x08CC9608u;
-    if (header != 0x08D74FD0u) {
+    self->f38 = methods_08CC9608;
+    if (header != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
     }
     gt_core_holder_destroy(game, self + 0x190u);

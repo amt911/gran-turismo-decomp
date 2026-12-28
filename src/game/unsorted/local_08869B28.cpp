@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD2.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
@@ -52,24 +53,24 @@ void init_word_value(Game &game, u32 object, u32 tag, u32 value, u32 vtable) {
 
 // Constructs the value object in a0: tag 0, the word a1 at +8, vtable 0x08CD2890.
 GT_FUNCTION(0x08A64C80u, func_08A64C80, Word, (Game &game, Ptr<Object_08A63714> object, u32 value)) {
-    init_word_value(game, object, 0u, value, 0x08CD2890u);
-    return 0x08CD2890u;
+    init_word_value(game, object, 0u, value, methods_08CD2890);
+    return methods_08CD2890;
 }
 
 // Constructs the value object in a0: tag 0, the word a1 at +8, vtable 0x08CD2890.
 GT_FUNCTION(0x08A64CA4u, func_08A64CA4, Void, (Game &game, Ptr<Object_08A63714> object, u32 value)) {
-    init_word_value(game, object, 0u, value, 0x08CD2890u);
+    init_word_value(game, object, 0u, value, methods_08CD2890);
 }
 
 // Constructs the value object in a0: tag 9, the float f12 at +8, vtable 0x08CD29F8.
 GT_FUNCTION(0x08A65630u, func_08A65630, Word, (Game &game, Ptr<Object_08A63714> object, float value)) {
-    init_word_value(game, object, 9u, bits_of(value), 0x08CD29F8u);
-    return 0x08CD29F8u;
+    init_word_value(game, object, 9u, bits_of(value), methods_08CD29F8);
+    return methods_08CD29F8;
 }
 
 // Constructs the value object in a0: tag 9, the float f12 at +8, vtable 0x08CD29F8.
 GT_FUNCTION(0x08A65658u, func_08A65658, Void, (Game &game, Ptr<Object_08A63714> object, float value)) {
-    init_word_value(game, object, 9u, bits_of(value), 0x08CD29F8u);
+    init_word_value(game, object, 9u, bits_of(value), methods_08CD29F8);
 }
 
 // Shuts down the object by the state at +0. 1: 0x08C7A8D0 then 0x08C7A8C8 on the handle at +0x10, if any.

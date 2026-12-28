@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(0x20u), first_position);
     local_14.f4 = second_position;
     local_14.f0 = second_stream;
-    local_8[0] = 0x08D77498u + 0xCu;
+    local_8[0] = table_08D774A4;
     const u64 converted = (wide & 0xFFu) != 0u
         ? func_08C637BC(game, self, frame.at(0x1Cu), pointer_cast<Object_08C637BC_2>(&local_14), format, flags, address_of(local_8[0]))
         : func_08C61C54(game, self, frame.at(0x1Cu), &local_14, format, flags, address_of(local_8[0]));
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C5
     local_8[2] = position;
     const u32 data = local_8[0];
     const u32 header = data - 0xCu;
-    if (header != 0x08D77498u) {
+    if (header != &g_08D77498) {
         if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
     }
     return pair(local_8[1], local_8[2]);

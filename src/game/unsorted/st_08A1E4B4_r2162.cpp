@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A1E4B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
@@ -22,8 +23,8 @@ namespace {
 // v0 is left as the original leaves it: the sentinel, or what the last callee returned.
 static void release_string_r2162(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, 0x08D74FD0u);  // the sentinel compared against
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);  // the sentinel compared against
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }

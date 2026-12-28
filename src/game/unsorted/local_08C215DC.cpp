@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -23,12 +25,12 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     put(game, self + 4u, flag);
-    put(game, self, 0x08CDB7C0u);
+    put(game, self, methods_08CDB7C0);
     const u32 member = func_08B5C230(game);
     put(game, self + 8u, member);
-    put(game, self, 0x08CDBA98u);
-    if ((result = gt_libc_strcmp(game, text, 0x08CB57E4u)) == 0u) return result;
-    if ((result = gt_libc_strcmp(game, text, 0x08CB57E8u)) == 0u) return result;
+    put(game, self, methods_08CDBA98);
+    if ((result = gt_libc_strcmp(game, text, table_08CB57E4)) == 0u) return result;
+    if ((result = gt_libc_strcmp(game, text, text_08CB57E8)) == 0u) return result;
     func_08B61BC8(game, self + 8u);
     return func_08B61B90(game, self + 8u, text);
 }

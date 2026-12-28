@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
@@ -25,7 +27,7 @@ u32 call_keeping_v0(Game &game, u32 v0, u32 target, std::initializer_list<u32> a
 
 void release_reference(Game &game, u32 value, u32 scratch) {
     const u32 block = value - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, block);
 }
@@ -51,7 +53,7 @@ u32 crc_chain(Runtime &rt, u32 source, u32 state, u32 table) {
 GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner, u32 mode, Ptr<Object_08A368A4_3> source)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     put(game, sp + 0x10u, kEmpty + 0xCu);
     put(game, sp + 0x14u, kEmpty + 0xCu);
 
@@ -168,10 +170,10 @@ GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, Ptr<Object_08B0CE24> 
                         break;
                     }
                     const u32 source = word(game, state + 0x270u);
-                    third = crc_chain(game, source, third, word(game, 0x08CB616Cu));
-                    second = crc_chain(game, source, second, word(game, 0x08CB6170u));
-                    first = crc_chain(game, source, first, word(game, 0x08CB6174u));
-                    fourth = crc_chain(game, source, fourth, word(game, 0x08CB6178u));
+                    third = crc_chain(game, source, third, g_08CB616C);
+                    second = crc_chain(game, source, second, g_08CB6170);
+                    first = crc_chain(game, source, first, g_08CB6174);
+                    fourth = crc_chain(game, source, fourth, g_08CB6178);
                 }
                 if (matched) {
                     func_08B33A24(game, handle);

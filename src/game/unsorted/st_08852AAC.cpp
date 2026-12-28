@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08852AAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9D.hpp"
+#include "gt/globals/08C9E.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -33,13 +39,13 @@ static void field_accessor_710(Runtime &rt, AllegrexContext &ctx, u32 offset, bo
     const u32 handle = frame.at(count > 0 ? 8u : 4u);
     call(rt, ctx, 0x088547C4u, {handle, script});
     const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D3BCu});
+    if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D3BC});
     const u32 container = call(rt, ctx, 0x08854678u, {owner});
     call(rt, ctx, guest::holder_destroy, {handle});
     if (count > 0) {
         const u32 block = call(rt, ctx, guest::selected_block_address, {container});
         const u32 subject = word(rt, value_holder);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D394u});
+        if (subject == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D394});
         const u32 value = call_virtual(rt, ctx, subject, 0x3Cu, {subject});
         if (halfword) put16(rt, block + offset, value);
         else put8(rt, block + offset, value);
@@ -66,7 +72,7 @@ static void fetch_attribute_710(Runtime &rt, AllegrexContext &ctx, u32 object, u
     call(rt, ctx, 0x08A69B3Cu, {name, name_text});
     const u32 node = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
     call(rt, ctx, 0x08A76ACCu, {node});
-    put(rt, node, 0x08CB6B88u);
+    put(rt, node, methods_08CB6B88);
     call(rt, ctx, 0x08A6972Cu, {node + 0x14u, name});
     put(rt, node_slot, node);
     call(rt, ctx, 0x08A76AB4u, {reference, node_slot});
@@ -92,7 +98,7 @@ GT_FUNCTION(0x088546E4u, func_088546E4, Word, (Game &game)) {
 
 // Calls 0x08854EB4 with the global word at 0x08CE2D20.
 GT_FUNCTION(0x088554CCu, func_088554CC, Word, (Game &game)) {
-    return func_08854EB4(game, word(game, 0x08CE2D20u));
+    return func_08854EB4(game, g_08CE2D20);
 }
 
 // Puts into the holder a0 the text of the spec's power ("value unit", and with a true option in *a3 when a2 > 0 also the
@@ -107,7 +113,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
     GT_LOCAL(u32, power_slot, 0x10u);
     GT_LOCAL(u32, half_slot, 0x14u);
     GT_LOCAL(u8, buffer, 0x18u);
-    const Ptr<Object_08B48C30> unit_system = 0x08D6950Cu;
+    const Ptr<Object_08B48C30> unit_system = pointer_cast<Object_08B48C30>(&g_08D6950C);
 
     func_088547C4(game, &spec_slot, script);
     const Ptr<Object_0881B068> owner = spec_slot;
@@ -129,11 +135,11 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
     const u32 unit = UnitSystem_get_unit_of_power(game, unit_system);
     const u32 rounded = static_cast<u32>(gt::trunc_word(shown));
     if (!detailed) {
-        gt_libc_snprintf(game, address_of(buffer), 0x80u, 0x08C9E518u, rounded, unit);
+        gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08C9E518, rounded, unit);
     } else {
         const u32 half = half_slot;
         const u32 rpm_unit = UnitSystem_get_unit_of_rpm(game, unit_system);
-        gt_libc_snprintf(game, address_of(buffer), 0x80u, 0x08C9E520u, rounded, unit, half, rpm_unit);
+        gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08C9E520, rounded, unit, half, rpm_unit);
     }
 
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(1u));
@@ -149,7 +155,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 a0
     // Release of the std::string: the shared empty one is left alone, the last reference destroys the block.
     const u32 characters = text;
     const u32 block = characters - 0xCu;
-    const u32 empty_block = 0x08D74FD0u;
+    const u32 empty_block = &g_08D74FD0;
     if (block != empty_block) {
         const s32 references = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (references <= 0) func_08B8542C(game, block);
@@ -182,7 +188,7 @@ GT_FUNCTION(0x08858758u, func_08858758, Word, (Game &game)) {
 
 // Calls 0x08858AC4 with the global word at 0x08CE2D3C.
 GT_FUNCTION(0x08858BD4u, func_08858BD4, Word, (Game &game)) {
-    return func_08858AC4(game, word(game, 0x08CE2D3Cu));
+    return func_08858AC4(game, g_08CE2D3C);
 }
 
 } // namespace gt::game

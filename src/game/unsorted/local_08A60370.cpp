@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -58,35 +61,35 @@ u32 compare_field(Game &game, u32 a0, u32 out, u32 a3, u32 slot, FieldKind kind,
 
 // The field at this + 0x14 is a word multiplied by the virtual's answer (mult / mflo: signed), emitted as a day.
 GT_FUNCTION(0x08A60370u, func_08A60370, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x4Cu, FieldKind::Word, CompareOp::ResultAtLeastUnsigned, 0x08CB00F8u, 0x08A97A6Cu);
+    return compare_field(game, a0, out, a3, 0x4Cu, FieldKind::Word, CompareOp::ResultAtLeastUnsigned, text_08CB00F8, 0x08A97A6Cu);
 }
 
 GT_FUNCTION(0x08A73944u, func_08A73944, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x38u, FieldKind::SignedHalf, CompareOp::Equal, 0x08CB0BA8u, 0x08A97A6Cu);
+    return compare_field(game, a0, out, a3, 0x38u, FieldKind::SignedHalf, CompareOp::Equal, text_08CB0BA8, 0x08A97A6Cu);
 }
 
 GT_FUNCTION(0x08A73ACCu, func_08A73ACC, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x38u, FieldKind::SignedHalf, CompareOp::FieldAtLeast, 0x08CB0BA8u, 0x08A97A6Cu);
+    return compare_field(game, a0, out, a3, 0x38u, FieldKind::SignedHalf, CompareOp::FieldAtLeast, text_08CB0BA8, 0x08A97A6Cu);
 }
 
 GT_FUNCTION(0x08A9641Cu, func_08A9641C, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x34u, FieldKind::SignedByte, CompareOp::Product, 0x08CB21E8u, 0x08A85B1Cu);
+    return compare_field(game, a0, out, a3, 0x34u, FieldKind::SignedByte, CompareOp::Product, text_08CB21E8, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08A97ED0u, func_08A97ED0, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x30u, FieldKind::UnsignedByte, CompareOp::NotEqual, 0x08CB2298u, 0x08A97A6Cu);
+    return compare_field(game, a0, out, a3, 0x30u, FieldKind::UnsignedByte, CompareOp::NotEqual, text_08CB2298, 0x08A97A6Cu);
 }
 
 GT_FUNCTION(0x08AB09ACu, func_08AB09AC, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x48u, FieldKind::UnsignedHalf, CompareOp::FieldAtLeastUnsigned, 0x08CB3A78u, 0x08A97A6Cu);
+    return compare_field(game, a0, out, a3, 0x48u, FieldKind::UnsignedHalf, CompareOp::FieldAtLeastUnsigned, text_08CB3A78, 0x08A97A6Cu);
 }
 
 GT_FUNCTION(0x08AB0AB0u, func_08AB0AB0, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x48u, FieldKind::UnsignedHalf, CompareOp::ResultAtLeastUnsigned, 0x08CB3A78u, 0x08A97A6Cu);
+    return compare_field(game, a0, out, a3, 0x48u, FieldKind::UnsignedHalf, CompareOp::ResultAtLeastUnsigned, text_08CB3A78, 0x08A97A6Cu);
 }
 
 GT_FUNCTION(0x08AB2054u, func_08AB2054, Word, (Game &game, u32 a0, u32 out, u32, u32 a3)) {
-    return compare_field(game, a0, out, a3, 0x44u, FieldKind::UnsignedByte, CompareOp::NotEqual, 0x08CB3AF0u, 0x08A97A6Cu);
+    return compare_field(game, a0, out, a3, 0x44u, FieldKind::UnsignedByte, CompareOp::NotEqual, text_08CB3AF0, 0x08A97A6Cu);
 }
 
 } // namespace gt::game

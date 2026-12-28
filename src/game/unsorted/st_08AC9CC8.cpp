@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AC9CC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08D00.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08C3.hpp"
@@ -26,8 +28,8 @@ GT_FUNCTION(0x08AC9CC8u, func_08AC9CC8, Word, (Game &game, Ptr<Object_08AC9294> 
     const u32 create = a2 & 0xFFu;
     GT_FRAME(0x1040u);
     GT_LOCAL(Object_08C3D074_2, local_4, 4u);
-    constexpr u32 kListName = 0x08CB4948u;
-    constexpr u32 kFormat = 0x08CB4950u;
+    constexpr u32 kListName = text_08CB4948;
+    constexpr u32 kFormat = text_08CB4950;
 
     const u64 key = func_08B1CE38(game, name);
     const Ptr<Object_08AC99A4_result> found = func_08AC99A4(game, static_cast<u32>(key), static_cast<u32>(key >> 32));
@@ -44,9 +46,9 @@ GT_FUNCTION(0x08AC9CC8u, func_08AC9CC8, Word, (Game &game, Ptr<Object_08AC9294> 
         const u32 prefix = frame.at(8u);
         GT_LOCAL(u8, path, 0x408u);
         const u32 owner = func_08AD354C(game);
-        const u32 label = func_08C1A0C4(game, 0x08D00138u);
+        const u32 label = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&g_08D00138));
         gt_libc_sprintf(game, prefix, kFormat, owner, label);
-        const Ptr<u32> list = func_08C3CEDC(game, 0x08D00120u);
+        const Ptr<u32> list = func_08C3CEDC(game, pointer_cast<Object_08C3CEDC>(&g_08D00120));
         if (*list == 0u) {
             return 0u;
         }
@@ -174,7 +176,7 @@ GT_FUNCTION(0x08ACA4F4u, func_08ACA4F4, Word, (Game &game, u32, Ptr<u32> object)
     if (object == 0u || func_08ACA4BC(game, object) == 0u) {
         return 0x80001000u;
     }
-    func_08B2EEB8(game, 0x08D003E8u);
+    func_08B2EEB8(game, &g_08D003E8);
     return 0u;
 }
 
@@ -184,7 +186,7 @@ GT_FUNCTION(0x08ACA53Cu, func_08ACA53C, Word, (Game &game, u32, Ptr<u32> object)
     if (object == 0u || func_08ACA4BC(game, object) == 0u) {
         return 0x80001000u;
     }
-    func_08B2EE2C(game, 0x08D003E8u);
+    func_08B2EE2C(game, &g_08D003E8);
     return 0u;
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B15524 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D50.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B1.hpp"
@@ -28,7 +30,7 @@ GT_FUNCTION(0x08B158BCu, func_08B158BC, Word, (Game &game, Ptr<Object_08AC0290_1
         while (true) {
             const u32 chunk = remaining < 0x801u ? remaining : 0x800u;
             remaining -= chunk;
-            put(game, frame.at(0u), 0x08D50900u);
+            put(game, frame.at(0u), data_08D50900);
             put(game, frame.at(4u), chunk);
             const u32 answer = func_08B0C650(game, self, frame.at(0u)); result = answer;
             if (signed_of(answer) < 0) break;
@@ -77,7 +79,7 @@ GT_FUNCTION(0x08B171D8u, func_08B171D8, Void, (Game &game, Ptr<Object_08B17118> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        object->f0 = 0x08CD91A0u;
+        object->f0 = methods_08CD91A0;
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);

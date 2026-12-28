@@ -1,4 +1,16 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
@@ -91,7 +103,7 @@ u32 register_module(Game &game, u32 phase, u32 argument_value, u32 object, u32 k
 
 void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
     const u32 body = buffer - 0xCu;
-    if (body == 0x08D74FD0u) return;
+    if (body == &g_08D74FD0) return;
     const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) func_08B8542C(game, body);
 }
@@ -253,71 +265,71 @@ GT_FUNCTION(0x088EEC88u, func_088EEC88, Word, (Game &game, Ptr<Object_088EEC88> 
 }
 
 GT_FUNCTION(0x0897DDBCu, MTransform_rotate, Word, (Game &game, u32, u32 key, u32 count, Ptr<Object_0897DDBC_3> list)) {
-    return float_answer_into_handle(game, key, count, list, 0x08CA334Cu, 0x0897D7FCu);
+    return float_answer_into_handle(game, key, count, list, text_08CA334C, 0x0897D7FCu);
 }
 
 GT_FUNCTION(0x0897DE4Cu, MTransform_skewX, Word, (Game &game, u32, u32 key, u32 count, Ptr<Object_0897DDBC_3> list)) {
-    return float_answer_into_handle(game, key, count, list, 0x08CA334Cu, 0x0897D804u);
+    return float_answer_into_handle(game, key, count, list, text_08CA334C, 0x0897D804u);
 }
 
 GT_FUNCTION(0x0897DEDCu, MTransform_skewY, Word, (Game &game, u32, u32 key, u32 count, Ptr<Object_0897DDBC_3> list)) {
-    return float_answer_into_handle(game, key, count, list, 0x08CA334Cu, 0x0897D80Cu);
+    return float_answer_into_handle(game, key, count, list, text_08CA334C, 0x0897D80Cu);
 }
 
 GT_FUNCTION(0x0898DABCu, func_0898DABC, Word, (Game &game, u32 phase, u32 argument_value)) {
-    return register_module_once(game, phase, argument_value, 0x08CF435Cu, 0x08CA3C84u, 0x4D0u, 0x0898D824u, 0x089905C0u, 0x0898D848u, 0x08CF434Cu, 0x089909FCu, 0x0898FFC8u);
+    return register_module_once(game, phase, argument_value, data_08CF435C, text_08CA3C84, 0x4D0u, 0x0898D824u, 0x089905C0u, 0x0898D848u, data_08CF434C, 0x089909FCu, 0x0898FFC8u);
 }
 
 GT_FUNCTION(0x089944CCu, func_089944CC, Word, (Game &game, u32 phase, u32 argument_value)) {
-    return register_module(game, phase, argument_value, 0x08CF4454u, 0x08CA4180u, 0x120u, 0x0899449Cu, 0x08994F84u, 0x089944C0u, 0x08CF4470u, 0x08B28DCCu);
+    return register_module(game, phase, argument_value, data_08CF4454, text_08CA4180, 0x120u, 0x0899449Cu, 0x08994F84u, 0x089944C0u, data_08CF4470, 0x08B28DCCu);
 }
 
 GT_FUNCTION(0x089A698Cu, func_089A698C, Word, (Game &game, u32 phase, u32 argument_value)) {
-    return register_module(game, phase, argument_value, 0x08CF4978u, 0x08CA4F24u, 0x3Cu, 0x089A6934u, 0x089A79E8u, 0x089A6958u, 0x08CF4994u, 0x08B28DCCu);
+    return register_module(game, phase, argument_value, data_08CF4978, text_08CA4F24, 0x3Cu, 0x089A6934u, 0x089A79E8u, 0x089A6958u, data_08CF4994, 0x08B28DCCu);
 }
 
 GT_FUNCTION(0x089BE978u, func_089BE978, Word, (Game &game, u32 phase, u32 argument_value)) {
-    return register_module_once(game, phase, argument_value, 0x08CF4D60u, 0x08CA5E74u, 0x2E0u, 0x089BE804u, 0x089C0D9Cu, 0x089BE828u, 0x08CF4D50u, 0x089C10A8u, 0x089C067Cu);
+    return register_module_once(game, phase, argument_value, data_08CF4D60, text_08CA5E74, 0x2E0u, 0x089BE804u, 0x089C0D9Cu, 0x089BE828u, data_08CF4D50, 0x089C10A8u, 0x089C067Cu);
 }
 
 GT_FUNCTION(0x08A5F8F0u, func_08A5F8F0, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08A5F8B0u, 0x08CB012Cu, 0x08CB00F8u, 0x4Cu, 0x08A5F504u);
+    return answer_into_handle(game, key, count, list, 0x08A5F8B0u, text_08CB012C, text_08CB00F8, 0x4Cu, 0x08A5F504u);
 }
 
 // func_08AB58D8 with other constants:
 GT_FUNCTION(0x08A68FF4u, func_08A68FF4, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return string_into_handle(game, key, count, list, 0x08A68F54u, 0x08CB041Cu);
+    return string_into_handle(game, key, count, list, 0x08A68F54u, text_08CB041C);
 }
 
 GT_FUNCTION(0x08A70FD4u, adhoc_init_26D844_unget, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08A70F28u, 0x08CB0A14u, 0x08CB098Cu, 0x3Cu, 0x08A70D40u);
+    return answer_into_handle(game, key, count, list, 0x08A70F28u, text_08CB0A14, text_08CB098C, 0x3Cu, 0x08A70D40u);
 }
 
 GT_FUNCTION(0x08A73208u, func_08A73208, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08A73188u, 0x08CB0BDCu, 0x08CB0BA8u, 0x38u, 0x08A72E44u);
+    return answer_into_handle(game, key, count, list, 0x08A73188u, text_08CB0BDC, text_08CB0BA8, 0x38u, 0x08A72E44u);
 }
 
 GT_FUNCTION(0x08A85980u, func_08A85980, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08A85940u, 0x08CB1850u, 0x08CB181Cu, 0x3Cu, 0x08A855D8u);
+    return answer_into_handle(game, key, count, list, 0x08A85940u, text_08CB1850, text_08CB181C, 0x3Cu, 0x08A855D8u);
 }
 
 GT_FUNCTION(0x08A95F7Cu, func_08A95F7C, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08A95EFCu, 0x08CB221Cu, 0x08CB21E8u, 0x34u, 0x08A95BB8u);
+    return answer_into_handle(game, key, count, list, 0x08A95EFCu, text_08CB221C, text_08CB21E8, 0x34u, 0x08A95BB8u);
 }
 
 // func_08A5F8F0 with other constants:
 GT_FUNCTION(0x08A99698u, Array_rotate, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08A98674u, 0x08CB23CCu, 0x08CB2328u, 0x3Cu, 0x08A99680u);
+    return answer_into_handle(game, key, count, list, 0x08A98674u, text_08CB23CC, text_08CB2328, 0x3Cu, 0x08A99680u);
 }
 
 GT_FUNCTION(0x08A9AB10u, Array_erase, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08A98674u, 0x08CB23CCu, 0x08CB2328u, 0x3Cu, 0x08A9AAD4u);
+    return answer_into_handle(game, key, count, list, 0x08A98674u, text_08CB23CC, text_08CB2328, 0x3Cu, 0x08A9AAD4u);
 }
 
 GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = self->f18;
-    self->f0 = 0x08CD55E8u;
+    self->f0 = methods_08CD55E8;
     drop_buffer_reference(game, buffer, frame.at(0u));
     func_08A69D68(game, address_of(self->f10));
     const Ptr<Object_08AAE5F0> owned = self->fC;
@@ -328,7 +340,7 @@ GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> 
 GT_FUNCTION(0x08AAE904u, func_08AAE904, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = self->f18;
-    self->f0 = 0x08CD55E8u;
+    self->f0 = methods_08CD55E8;
     drop_buffer_reference(game, buffer, frame.at(0u));
     func_08A69D68(game, address_of(self->f10));
     const Ptr<Object_08AAE5F0> owned = self->fC;
@@ -337,23 +349,23 @@ GT_FUNCTION(0x08AAE904u, func_08AAE904, Word, (Game &game, Ptr<Object_08AAE250> 
 }
 
 GT_FUNCTION(0x08AB00E8u, func_08AB00E8, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08AB0068u, 0x08CB3AACu, 0x08CB3A78u, 0x48u, 0x08AAFD04u);
+    return answer_into_handle(game, key, count, list, 0x08AB0068u, text_08CB3AAC, text_08CB3A78, 0x48u, 0x08AAFD04u);
 }
 
 GT_FUNCTION(0x08AB186Cu, func_08AB186C, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return answer_into_handle(game, key, count, list, 0x08AB17ECu, 0x08CB3B24u, 0x08CB3AF0u, 0x44u, 0x08AB1488u);
+    return answer_into_handle(game, key, count, list, 0x08AB17ECu, text_08CB3B24, text_08CB3AF0, 0x44u, 0x08AB1488u);
 }
 
 GT_FUNCTION(0x08AB2E20u, func_08AB2E20, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return string_into_handle(game, key, count, list, 0x08AB2D80u, 0x08CB3BA0u);
+    return string_into_handle(game, key, count, list, 0x08AB2D80u, text_08CB3BA0);
 }
 
 GT_FUNCTION(0x08AB58D8u, func_08AB58D8, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return string_into_handle(game, key, count, list, 0x08AB57A4u, 0x08CB3ECCu);
+    return string_into_handle(game, key, count, list, 0x08AB57A4u, text_08CB3ECC);
 }
 
 GT_FUNCTION(0x08AB621Cu, func_08AB621C, Word, (Game &game, u32, u32 key, u32 count, u32 list)) {
-    return string_into_handle(game, key, count, list, 0x08AB61DCu, 0x08CB4034u);
+    return string_into_handle(game, key, count, list, 0x08AB61DCu, text_08CB4034);
 }
 
 // Builds sixteen words with 0x08B0EE34 (the shared copy_built_block shape) and copies them to a0; returns a0.
@@ -374,11 +386,11 @@ GT_FUNCTION(0x08B4C4D0u, func_08B4C4D0, Void, (Game &game, u32 out, float f0, fl
 }
 
 GT_FUNCTION(0x08C58F44u, func_08C58F44, Void, (Game &game, Ptr<Object_08C58EBC> self)) {
-    destroy_members_then_free(game, self, 0x08CDBAB8u);
+    destroy_members_then_free(game, self, methods_08CDBAB8);
 }
 
 GT_FUNCTION(0x08C590E4u, func_08C590E4, Void, (Game &game, Ptr<Object_08C5905C> self)) {
-    destroy_members_then_free(game, self, 0x08CDBAC8u);
+    destroy_members_then_free(game, self, methods_08CDBAC8);
 }
 
 } // namespace gt::game

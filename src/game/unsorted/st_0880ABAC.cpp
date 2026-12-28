@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0880ABAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C99.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0885.hpp"
@@ -42,7 +43,7 @@ GT_FUNCTION(0x0880ABACu, func_0880ABAC, Word, (Game &game, u32 self, Ptr<Object_
 // Registers five natives of a script class: 0x08B86FB0(this[0], name, function) for each of the five name/function pairs,
 // re-reading this[0] each time and running the null check 0x08A5BB7C on it; the fifth registration is the tail call.
 GT_FUNCTION(0x088213BCu, func_088213BC, Void, (Game &game, Ptr<Object_088175B8> self)) {
-    static constexpr u32 kName[5] = {0x08C995FCu, 0x08C9960Cu, 0x08C99620u, 0x08C99638u, 0x08C99650u};
+    static constexpr u32 kName[5] = {text_08C995FC, text_08C9960C, text_08C99620, text_08C99638, text_08C99650};
     static constexpr u32 kFunction[5] = {0x088214CCu, 0x08821514u, 0x088216C0u, 0x08821C4Cu, 0x0882160Cu};
     Ptr<Object_08808D54> object = 0u;
     {

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -61,11 +63,11 @@ s32 character_of(u32 read) { return static_cast<s8>(static_cast<u8>(read)); }
 // The locale's numpunct cache, built and installed on first use.
 u32 numpunct_cache(Game &game, u32 io) {
     const u32 locale = io + 0x6Cu;
-    const u32 index = func_08B5C2B0(game, 0x08D77484u);
+    const u32 index = func_08B5C2B0(game, &g_08D77484);
     const u32 slot = word(game, word(game, locale) + 0x0Cu) + 4u * index;
     if (word(game, slot) != 0u) return word(game, slot);
     const u32 cache = static_cast<u32>(func_08B62344(game, 0x68u));
-    put(game, cache, 0x08CDBAD8u);
+    put(game, cache, methods_08CDBAD8);
     put(game, cache + 4u, 0u);
     put(game, cache + 8u, 0u);
     put(game, cache + 0x0Cu, 0u);
@@ -96,7 +98,7 @@ void string_append(Game &game, u32 string, u32 character) {
     put8(game, data + length, character);
     put(game, data - 0x04u, 0u);
     put(game, data - 0x0Cu, size + 1u);
-    put8(game, data + size + 1u, u8_at(game, 0x08CDBE28u));
+    put8(game, data + size + 1u, g_08CDBE28);
 }
 
 } // namespace
@@ -169,7 +171,7 @@ GT_FUNCTION(0x08C6AC7Cu, func_08C6AC7C, DoubleWord, (Game &game, Ptr<Object_08C5
 
     const u32 loaded_base = word(game, base_slot);
     const u32 digit_count = loaded_base == 16u ? 22u : loaded_base;
-    put(game, grouping, 0x08D774A4u);  // the empty string
+    put(game, grouping, table_08D774A4);  // the empty string
     if (use_grouping) func_08C75840(game, grouping, 32u);
     s32 separator_count = 0;  // digits since the last separator
     bool overflow = false;
@@ -223,7 +225,7 @@ GT_FUNCTION(0x08C6AC7Cu, func_08C6AC7C, DoubleWord, (Game &game, Ptr<Object_08C5
 
     // The string's destructor.
     const u32 data = word(game, grouping);
-    if (data - 0x0Cu != 0x08D77498u) {
+    if (data - 0x0Cu != &g_08D77498) {
         const s32 left = static_cast<s32>(func_08B60804(game, data - 0x04u, 0xFFFFFFFFu));
         if (left <= 0) func_08C74884(game, data - 0x0Cu);
     }

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0895.hpp"
 #include "gt/types/shared.hpp"
@@ -243,7 +244,7 @@ GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> 
         const s32 floor_limit = static_cast<s32>(start + 0x1F4u);
         for (u32 j = 0; j + 2u <= count; ++j) {  // n - 1 iterations: the original tests a3 = j + 2 < n after each
             B->f36[j + 1u] = height;
-            const bool flagged = u8_at(game, 0x08CDE508u + 0x15Eu) != 0u;
+            const bool flagged = g_08CDE666 != 0u;
             float numerator = height_scaled * B->f58[j + 2u];
             numerator = numerator / B->f58[j + 1u];
             numerator = (numerator * k_sixty) / k_two_pi;

@@ -17,6 +17,8 @@
 // The delay slot of a `jal` / `jalr` runs BEFORE the call, a `bnel` / `beql` / `bgtzl` / `bc1fl` / `bc1tl` delay slot only
 // when the branch is taken, and the delay slot of a non-likely branch on both paths. v0 (and f0 where the return is a float)
 // is set as the original leaves it on every path; the callee-saved registers are never written here, so there is no SavedRegs.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
@@ -69,29 +71,29 @@ GuestResult virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
 // correction around 0x08CB63B0 / 0x08CB6398 and an exponent fix-up (0x08CB63B4 when the exponent underflows -125).
 float kernel_polynomial(Runtime &rt, s32 exponent, float r, float upper, float lower) {
     const float square = r * r;  // f2
-    float value = square * float_at(rt, 0x08CB639Cu);
-    value = value - float_at(rt, 0x08CB63A0u);
+    float value = square * float_at(rt, data_08CB639C);
+    value = value - float_at(rt, data_08CB63A0);
     value = square * value;
-    value = value + float_at(rt, 0x08CB63A4u);
+    value = value + float_at(rt, data_08CB63A4);
     value = square * value;
-    value = value - float_at(rt, 0x08CB63A8u);
+    value = value - float_at(rt, data_08CB63A8);
     value = square * value;
-    value = value + float_at(rt, 0x08CB63ACu);
+    value = value + float_at(rt, data_08CB63AC);
     const float tail = square * value;  // f2
     const float reduced = r - tail;     // f3
-    const float base = float_at(rt, 0x08CB6398u);  // c2
+    const float base = float_at(rt, data_08CB6398);  // c2
     if (exponent == 0) {
         const float numerator = r * reduced;
-        const float denominator = reduced - float_at(rt, 0x08CB63B0u);
+        const float denominator = reduced - float_at(rt, data_08CB63B0);
         return base - ((numerator / denominator) - r);
     }
     float numerator = r * reduced;
-    const float denominator = float_at(rt, 0x08CB63B0u) - reduced;
+    const float denominator = float_at(rt, data_08CB63B0) - reduced;
     numerator = numerator / denominator;
     const float corrected = base - ((upper - numerator) - lower);
     if (exponent < -125) {
         const u32 bits = std::bit_cast<u32>(corrected) + (static_cast<u32>(exponent + 100) << 23);
-        return std::bit_cast<float>(bits) * float_at(rt, 0x08CB63B4u);
+        return std::bit_cast<float>(bits) * float_at(rt, data_08CB63B4);
     }
     return std::bit_cast<float>(std::bit_cast<u32>(corrected) + (static_cast<u32>(exponent) << 23));
 }
@@ -111,7 +113,7 @@ void func_08B6AB30(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     if (static_cast<s32>(0x42B17217u) < static_cast<s32>(bits)) {  // x > 88.87 (the raw bits, signed)
-        ctx.fpr[12] = float_at(rt, 0x08CB6384u);
+        ctx.fpr[12] = float_at(rt, data_08CB6384);
         ctx.fpr[0] = ctx.fpr[12];
         return;
     }
@@ -123,18 +125,18 @@ void func_08B6AB30(Runtime &rt, AllegrexContext &ctx) {
     if (magnitude > 0x3EB17218u) {  // |x| > 0.34657
         if (magnitude > 0x3F851591u) {  // |x| > 1.0397
             const u32 sign = bits >> 31;
-            float scaled = x * float_at(rt, 0x08CB6388u);
-            scaled = scaled + float_at(rt, 0x08C96200u + sign * 4u);
+            float scaled = x * float_at(rt, data_08CB6388);
+            scaled = scaled + float_at(rt, data_08C96200 + sign * 4u);
             const s32 steps = gt::trunc_word(scaled);  // trunc.w.s
             const float count = static_cast<float>(steps);  // cvt.s.w
-            const float upper = count * float_at(rt, 0x08CB6390u);
-            const float lower = count * float_at(rt, 0x08CB638Cu);
+            const float upper = count * float_at(rt, data_08CB6390);
+            const float lower = count * float_at(rt, data_08CB638C);
             const float rest = x - lower;
             ctx.fpr[12] = kernel_polynomial(rt, steps, rest - upper, upper, rest);
         } else {
             const u32 sign = bits >> 31;
-            const float first = float_at(rt, 0x08C96210u + sign * 4u);
-            const float second = float_at(rt, 0x08C96208u + sign * 4u);
+            const float first = float_at(rt, data_08C96210 + sign * 4u);
+            const float second = float_at(rt, data_08C96208 + sign * 4u);
             const float rest = x - first;
             ctx.fpr[12] = kernel_polynomial(rt, static_cast<s32>(1u - 2u * sign), rest - second, second, rest);
         }
@@ -147,8 +149,8 @@ void func_08B6AB30(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     {
-        const float shifted = x + float_at(rt, 0x08CB6394u);
-        const float small = float_at(rt, 0x08CB6398u);
+        const float shifted = x + float_at(rt, data_08CB6394);
+        const float small = float_at(rt, data_08CB6398);
         if (small < shifted) {
             ctx.fpr[12] = x + small;
             ctx.fpr[0] = ctx.fpr[12];

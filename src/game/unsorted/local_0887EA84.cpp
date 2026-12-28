@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/shared.hpp"
@@ -75,12 +78,12 @@ GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> 
     {
         GT_FRAME(0x20u);
         func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
-        self->f0 = 0x08CC10C8u;
+        self->f0 = methods_08CC10C8;
         const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(func_08B62344(game, 0x14u));
         func_08881248(game, pointer_cast<Object_08880468>(obj));
         self->f70 = obj;
-        build_static_once(game, 0x08D75DE8u, 0x08D75DF0u, 0x08CC1100u);
-        self->f74 = 0x08D75DF0u;
+        build_static_once(game, &g_08D75DE8, &g_08D75DF0, methods_08CC1100);
+        self->f74 = pointer_cast<Object_08BA458C>(&g_08D75DF0);
     }
     func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f70);
 }
@@ -90,19 +93,19 @@ GT_FUNCTION(0x088844E0u, func_088844E0, Word, (Game &game, Ptr<Object_08881A4C> 
     {
         GT_FRAME(0x20u);
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
-        self->f0 = 0x08CC1460u;
+        self->f0 = methods_08CC1460;
         const Ptr<Object_088737EC> obj = static_cast<u32>(func_08B62344(game, 0x1980u));
         func_08884314(game, obj);
         self->fC = obj;
-        build_static_once(game, 0x08D75E38u, 0x08D75E40u, 0x08CC14C0u);
-        self->f10 = 0x08D75E40u;
+        build_static_once(game, &g_08D75E38, &g_08D75E40, methods_08CC14C0);
+        self->f10 = pointer_cast<Object_08882928_helper>(&g_08D75E40);
     }
     return func_088824F8(game, pointer_cast<Object_088824F8>(self), 0u);
 }
 
 // 0x08A5FE6C: unsigned word field over the virtual slot +0x4C; quotient to 0x08A5FA8C.
 GT_FUNCTION(0x08A5FE6Cu, func_08A5FE6C, Word, (Game &game, Ptr<Object_08A5FE6C> self, u32 out, u32, Ptr<Object_08A5FE6C_3> pointer)) {
-    return divide_field_by_virtual(game, self, out, pointer, 0x08CB00F8u, 0x4Cu, Field::Word, false, false, 0x08A5FA8Cu);
+    return divide_field_by_virtual(game, self, out, pointer, text_08CB00F8, 0x4Cu, Field::Word, false, false, 0x08A5FA8Cu);
 }
 
 } // namespace gt::game

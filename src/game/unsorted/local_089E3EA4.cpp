@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08AF.hpp"
@@ -34,16 +36,16 @@ u32 apply_stream_vector(Game &game, u32 self, u32 stream, u32 target) {
     u32 returned = 0u;
     float kept_f0 = 0.0f;
     float kept_f1 = 0.0f;
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     Frame frame(game, 0x30u);
     const u32 vtable = word(game, stream);
     put(game, frame.at(0x10u), kEmptyStreamText + 0xCu);
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x18u), frame.at(4u));
-    put(game, frame.at(0xCu), 0x08CCDA08u);
+    put(game, frame.at(0xCu), methods_08CCDA08);
     call_pointer(game, word(game, vtable + 8u), {stream, frame.at(0xCu), vtable});
     const u32 data = word(game, frame.at(0x10u));
-    put(game, frame.at(0xCu), 0x08CCD990u);
+    put(game, frame.at(0xCu), methods_08CCD990);
     drop_string_reference(game, frame, data, kEmptyStreamText, 0x08B8542Cu);
     kept_f0 = float_at(game, frame.at(4u));
     kept_f1 = float_at(game, frame.at(8u));

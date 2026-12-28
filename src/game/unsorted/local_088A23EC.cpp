@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D6C.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A1.hpp"
@@ -65,18 +69,18 @@ GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2
 GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CD0A28u;
+    object->f0 = methods_08CD0A28;
     const Ptr<Object_08ACB6A0> member = static_cast<u32>(func_08B62344(game, 0x60Cu));
     func_08ACB6A0(game, member);
     member->f608 = 0u;
     object->f14 = member;
-    const Ptr<s8> guard = 0x08D77128u;
-    const Ptr<Object_08C1926C> descriptor = 0x08D77130u;
+    const Ptr<s8> guard = table_08D77128;
+    const Ptr<Object_08C1926C> descriptor = &g_08D77130;
     u32 result = static_cast<u32>(*guard);
     if (result == 0u) {
         result = static_cast<u32>(func_08B6441C(game, guard));
         if (result != 0u) {
-            descriptor->f0 = 0x08CD0DB8u;
+            descriptor->f0 = pointer_cast<Object_08C1926C_0>(methods_08CD0DB8);
             result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
@@ -87,26 +91,26 @@ GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> 
 // Releases the object held in the global 0x08D40628 when it is set.
 GT_FUNCTION(0x08ADB4BCu, func_08ADB4BC, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    release_global(game, 0x08D40628u, 4u, 0x4Cu);
+    release_global(game, &g_08D40628, 4u, 0x4Cu);
 }
 
 // Releases the object held in the global 0x08D40674 when it is set.
 GT_FUNCTION(0x08ADDF3Cu, func_08ADDF3C, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    release_global(game, 0x08D40674u, 0x24u, 0x2BCu);
+    release_global(game, &g_08D40674, 0x24u, 0x2BCu);
 }
 
 // Releases the object held in the global 0x08D40A38 when it is set.
 GT_FUNCTION(0x08AE94DCu, func_08AE94DC, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    release_global(game, 0x08D40A38u, 4u, 0x108Cu);
+    release_global(game, &g_08D40A38, 4u, 0x108Cu);
 }
 
 // Draws a textured rectangle: the first four floats are its corners (x, y, x, y), scaled and moved by the 2D transform of the
 // graphics state, the last four the texture coordinates of the corners. Both go on as pairs of 16-bit integers.
 GT_FUNCTION(0x08B55218u, func_08B55218, Void, (Game &game, float left, float top, float right, float bottom,
                                              float start_u, float start_v, float end_u, float end_v)) {
-    constexpr Ptr<Object_08B552EC> state = 0x08D6CE00u;
+    constexpr Ptr<Object_08B552EC> state = pointer_cast<Object_08B552EC>(&g_08D6CE00);
     // VFPU registers; a lane is its column plus 0x20 per row.
     constexpr u32 c000 = 0x00u;
     constexpr u32 c010 = 0x01u;

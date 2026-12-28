@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
@@ -31,8 +32,8 @@ float psp_sub(float a, float b) {
 
 // a0 = object, a1 = index. Returns a value in f0, limited to the range [global 0x08CE30AC, data + 0x1360].
 GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_1> self, u32 index)) {
-    constexpr u32 kLimitState = 0x08CE3090u;
-    constexpr u32 kLowerLimit = 0x08CE30ACu;
+    constexpr u32 kLimitState = &g_08CE3090;
+    constexpr u32 kLowerLimit = &g_08CE30AC;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_088C50B8, holder, 0u);
     const Ptr<Object_088BC9A8> link = address_of(self->f4);

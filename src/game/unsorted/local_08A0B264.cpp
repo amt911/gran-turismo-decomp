@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -21,7 +24,7 @@ namespace {
 // Drops one reference of the string whose characters start at `text`; the shared empty string is left alone.
 // False when it was that empty string.
 bool release_characters(Game &game, u32 text) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     const u32 rep = text - 0xCu;
     if (rep == kEmpty) return false;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
@@ -85,12 +88,12 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_38, 0x38u);
     GT_LOCAL(u32, local_3C, 0x3Cu);
-    constexpr u32 kEmptyText = 0x08D74FD0u + 0xCu;
+    constexpr u32 kEmptyText = &g_08D74FDC;
     GT_LOCAL(u32, token, 0x40u);
     const u32 values = frame.at(0x44u);
-    if (attribute_is(game, self + 4u, 0x08CA924Cu, frame.at(0x34u), frame.at(0x20u), frame.at(0x10u), address_of(local_3C), address_of(local_38))) {
+    if (attribute_is(game, self + 4u, text_08CA924C, frame.at(0x34u), frame.at(0x20u), frame.at(0x10u), address_of(local_3C), address_of(local_38))) {
         token = kEmptyText;
-        read_values(game, lexer, address_of(token), values, 0x08C8DF1Cu, [&](u32 slot) {
+        read_values(game, lexer, address_of(token), values, data_08C8DF1C, [&](u32 slot) {
             put(game, slot, func_08B77BFC(game, token));
         });
         float channel[4];
@@ -103,9 +106,9 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
         release_characters(game, token);
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA9254u, frame.at(0x30u), frame.at(0x1Cu), frame.at(0xCu), address_of(local_38), address_of(local_3C))) {
+    if (attribute_is(game, self + 4u, text_08CA9254, frame.at(0x30u), frame.at(0x1Cu), frame.at(0xCu), address_of(local_38), address_of(local_3C))) {
         token = kEmptyText;
-        read_values(game, lexer, address_of(token), values, 0x08C8DF0Cu, [&](u32 slot) {
+        read_values(game, lexer, address_of(token), values, data_08C8DF0C, [&](u32 slot) {
             const u64 parsed = func_08B77BF4(game, token);
             put_float(game, slot, func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32)));
         });
@@ -115,7 +118,7 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
         release_characters(game, token);
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA925Cu, frame.at(0x2Cu), frame.at(0x18u), frame.at(8u), address_of(local_3C), address_of(local_38))) {
+    if (attribute_is(game, self + 4u, text_08CA925C, frame.at(0x2Cu), frame.at(0x18u), frame.at(8u), address_of(local_3C), address_of(local_38))) {
         token = kEmptyText;
         func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token));
         if (func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x102u) {
@@ -128,7 +131,7 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
         release_characters(game, token);
         return;
     }
-    if (attribute_is(game, self + 4u, 0x08CA9268u, frame.at(0x28u), frame.at(0x14u), frame.at(4u), address_of(local_38), address_of(local_3C))) {
+    if (attribute_is(game, self + 4u, text_08CA9268, frame.at(0x28u), frame.at(0x14u), frame.at(4u), address_of(local_38), address_of(local_3C))) {
         token = kEmptyText;
         func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token));
         if (func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x101u) {

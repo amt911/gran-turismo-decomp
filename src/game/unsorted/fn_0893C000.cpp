@@ -1,4 +1,6 @@
 // Functions from 0893C000 on, in address order.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
@@ -429,7 +431,7 @@ GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4>
     const float a34 = block->f34;
     const auto curve = [&](float x) { return func_08B49D7C(game, x); };
     float result;
-    if (static_cast<u8>(u8_at(game, 0x08CDE655u)) != 0u) {
+    if (static_cast<u8>(g_08CDE655) != 0u) {
         if (input < 0.0f) {
             if (input <= -a20) {
                 result = a24;
@@ -455,16 +457,16 @@ GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4>
             base = 1.0f;
         }
         const float plain = a1c + hot::psp_mul(a20, curve(base - a18));
-        if (static_cast<u8>(u8_at(game, 0x08CF2A48u)) == 0u) {
+        if (static_cast<u8>(g_08CF2A48) == 0u) {
             result = plain;
         } else {
             const u32 offset = index * 4u;
-            const float entry = float_at(game, 0x08CF2A40u + offset);
+            const float entry = float_at(game, table_08CF2A40 + offset);
             const float edge = -entry;
             if (!(edge < shaped)) {
                 result = plain;
             } else {
-                const float weight = float_at(game, 0x08CF2A38u + offset);
+                const float weight = float_at(game, table_08CF2A38 + offset);
                 const float scaled = hot::psp_mul(hot::psp_mul(a1c + hot::psp_mul(a20, curve(entry - a18)), hot::psp_mul(shaped, shaped)) /
                                                  hot::psp_mul(edge, edge),
                                              weight);
@@ -474,15 +476,15 @@ GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4>
     } else {
         const float shaped = 1.0f < input ? 1.0f : input;
         const float plain = -a2c - hot::psp_mul(a30, curve(shaped - a28));
-        if (static_cast<u8>(u8_at(game, 0x08CF2A48u)) == 0u) {
+        if (static_cast<u8>(g_08CF2A48) == 0u) {
             result = plain;
         } else {
             const u32 offset = index * 4u;
-            const float edge = float_at(game, 0x08CF2A30u + offset);
+            const float edge = float_at(game, table_08CF2A30 + offset);
             if (!(shaped < edge)) {
                 result = plain;
             } else {
-                const float weight = float_at(game, 0x08CF2A28u + offset);
+                const float weight = float_at(game, table_08CF2A28 + offset);
                 const float scaled = hot::psp_mul(hot::psp_mul(-a2c - hot::psp_mul(a30, curve(edge - a28)), hot::psp_mul(shaped, shaped)) /
                                                  hot::psp_mul(edge, edge),
                                              weight);
@@ -629,7 +631,7 @@ GT_FUNCTION(0x0893D9ACu, func_0893D9AC, Void, (Game &game, Ptr<Car> car)) {
         }
         roll[axle_index] = difference;
     }
-    const Ptr<u8> mode_address = 0x08CDE508u + 0x185u;
+    const Ptr<u8> mode_address = table_08CDE68D;
     float pitch = 0.0f;
     if (*mode_address == 0u) pitch = hot::psp_mul(state->f54, -constants->f6B8);
     const float yaw = hot::psp_mul(constants->f6A4, state->f58);

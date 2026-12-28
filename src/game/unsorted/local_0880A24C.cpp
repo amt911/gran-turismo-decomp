@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB9.hpp"
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0884.hpp"
@@ -83,11 +89,11 @@ u32 construct_with_member(Game &game, u32 self) {
     u32 result = 0u;
     u32 answer = 0u;
     GT_FRAME(0x20u);
-    constexpr u32 kGuard = 0x08D74FE0u;
-    constexpr u32 kRecord = 0x08D74FE8u;
+    constexpr u32 kGuard = &g_08D74FE0;
+    constexpr u32 kRecord = &g_08D74FE8;
     func_08A02B98(game, self);
-    put(game, self, 0x08CB9C78u);
-    put(game, self + 0x38u, 0x08CB9ED0u);
+    put(game, self, methods_08CB9C78);
+    put(game, self + 0x38u, methods_08CB9ED0);
     const u32 member = static_cast<u32>(func_08B62344(game, 0x1Cu));
     put_float(game, member + 0x14u, 100.0f);
     put_float(game, member + 0x18u, 1.0f);
@@ -100,7 +106,7 @@ u32 construct_with_member(Game &game, u32 self) {
     answer = static_cast<u32>(s8_at(game, kGuard)); result = answer;
     if (answer == 0u) {
         if ((result = static_cast<u32>(func_08B6441C(game, kGuard))) != 0u) {
-            put(game, kRecord, 0x08CBBCD0u);
+            put(game, kRecord, methods_08CBBCD0);
             result = static_cast<u32>(func_08B64494(game, kGuard));
         }
     }
@@ -114,11 +120,11 @@ u32 construct_with_member(Game &game, u32 self) {
 void construct_with_member_void(Game &game, u32 self) {
     u32 answer = 0u;
     GT_FRAME(0x20u);
-    constexpr u32 kGuard = 0x08D74FE0u;
-    constexpr u32 kRecord = 0x08D74FE8u;
+    constexpr u32 kGuard = &g_08D74FE0;
+    constexpr u32 kRecord = &g_08D74FE8;
     func_08A02B98(game, self);
-    put(game, self, 0x08CB9C78u);
-    put(game, self + 0x38u, 0x08CB9ED0u);
+    put(game, self, methods_08CB9C78);
+    put(game, self + 0x38u, methods_08CB9ED0);
     const u32 member = static_cast<u32>(func_08B62344(game, 0x1Cu));
     put_float(game, member + 0x14u, 100.0f);
     put_float(game, member + 0x18u, 1.0f);
@@ -131,7 +137,7 @@ void construct_with_member_void(Game &game, u32 self) {
     answer = static_cast<u32>(s8_at(game, kGuard));
     if (answer == 0u) {
         if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
-            put(game, kRecord, 0x08CBBCD0u);
+            put(game, kRecord, methods_08CBBCD0);
             func_08B64494(game, kGuard);
         }
     }
@@ -146,7 +152,7 @@ void set_flag_and_text(Game &game, u32 self, u32 a1, u32 text) {
     u32 kept_s0 = 0u;
     const u32 on = a1 & 0xFFu;
     Frame frame(game, 0x20u);
-    constexpr u32 kEmpty = 0x08D75298u;
+    constexpr u32 kEmpty = data_08D75298;
     const u32 settings = word(game, self + 0x5Cu);
     put(game, settings + 0x100u, (word(game, settings + 0x100u) & ~4u) | ((on & 1u) << 2));
     const u32 block = word(game, self + 0x5Cu);
@@ -368,15 +374,15 @@ void tear_down_static(Game &game) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
-    constexpr u32 kPointer = 0x08CF6240u;
-    constexpr u32 kText = 0x08CF6244u;
-    gt_libc_page_heap_heap_lock(game, 0x08CF6250u);
+    constexpr u32 kPointer = &g_08CF6240;
+    constexpr u32 kText = &g_08CF6244;
+    gt_libc_page_heap_heap_lock(game, &g_08CF6250);
     const u32 object = word(game, kPointer);
     if (object != 0u) {
         put(game, kPointer, 0u);
-        put(game, frame.at(4u), 0x08D74FD0u + 0xCu);
+        put(game, frame.at(4u), &g_08D74FDC);
         func_08BEEF60(game, frame.at(4u), kText);
-        drop_string(game, frame, word(game, frame.at(4u)), 0x08D74FD0u, 0x08B8542Cu);
+        drop_string(game, frame, word(game, frame.at(4u)), &g_08D74FD0, 0x08B8542Cu);
         const u32 handle = word(game, kText + 4u);
         if (handle != 0u) gt_core_object_release_weak(game, handle);
         put(game, kText + 4u, 0u);
@@ -385,7 +391,7 @@ void tear_down_static(Game &game) {
         kept_v1 = word(game, answer + 4u);
         call_address(game, kept_v1, {object});
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF6250u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF6250);
 }
 
 // 0x08ACAC58: opens the object a1 for a0: a null object or a failed check (0x08ACA4BC) gives the error code 0x80001000; otherwise the
@@ -456,7 +462,7 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
     put(game, self + 0xCu, 0u);
     func_08AEB808(game);
     const u32 next = word(game, self);
-    constexpr u32 kSentinel = 0x08D40688u;
+    constexpr u32 kSentinel = &g_08D40688;
     if (next != self) {
         answer_5 = word(game, self + 4u);
         put(game, next + 4u, answer_5);

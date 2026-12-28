@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B4B86C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B4.hpp"
@@ -142,19 +145,19 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     const float result = func_08B6AB30(game, x);
-    const u32 version = word(game, 0x08C96698u);
+    const u32 version = g_08C96698;
     if (version == 0xFFFFFFFFu) {
         return result;
     }
     if (func_08B6EC94(game, x) == 0u) {
         return result;
     }
-    const bool overflow = float_at(game, 0x08CB62BCu) < x;
-    if (!overflow && !(x < float_at(game, 0x08CB62C0u))) {
+    const bool overflow = g_08CB62BC < x;
+    if (!overflow && !(x < g_08CB62C0)) {
         return result;
     }
     local_0 = overflow ? 3u : 4u;
-    local_4 = 0x08CB5E54u;
+    local_4 = text_08CB5E54;
     local_20 = 0u;
     const u64 both = func_08B70F28(game, x);
     const u32 low = static_cast<u32>(both);
@@ -167,11 +170,11 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
         local_18 = 0u;
         local_1C = 0u;
     } else if (version != 0u) {
-        local_18 = word(game, 0x08C96690u);
-        local_1C = word(game, 0x08C96694u);
+        local_18 = g_08C96690;
+        local_1C = g_08C96694;
     } else {
-        local_18 = word(game, 0x08CB6600u);
-        local_1C = word(game, 0x08CB6604u);
+        local_18 = g_08CB6600;
+        local_1C = g_08CB6604;
     }
     // Version 2 skips matherr; errno is set to ERANGE also when matherr answers 0.
     if (version == 2u || func_08B6E524(game) == 0u) {
@@ -199,7 +202,7 @@ GT_FUNCTION(0x08B6B238u, func_08B6B238, Float, (Game &game, float x)) {
     GT_FRAME(0x20u);
     u32 bits = bits_of(x);
     if ((bits & 0x7FFFFFFFu) == 0u) {
-        return float_at(game, 0x08CB63F8u) / 0.0f;
+        return g_08CB63F8 / 0.0f;
     }
     if (signed_of(bits) < 0) {
         return (x - x) / 0.0f;
@@ -209,7 +212,7 @@ GT_FUNCTION(0x08B6B238u, func_08B6B238, Float, (Game &game, float x)) {
     }
     u32 adjust = 0u;
     if (signed_of(bits) <= 0x007FFFFF) {
-        const float scaled = mul_r535(x, float_at(game, 0x08CB63FCu));
+        const float scaled = mul_r535(x, g_08CB63FC);
         bits = bits_of(scaled);
         adjust = 0xFFFFFFE7u;
     }
@@ -220,10 +223,10 @@ GT_FUNCTION(0x08B6B238u, func_08B6B238, Float, (Game &game, float x)) {
     exponent += underflow;
     const float exponent_float = static_cast<float>(signed_of(exponent));
     const float mantissa = func_08B6AF7C(game, float_of(mantissa_bits));
-    const float high_part = mul_r535(exponent_float, float_at(game, 0x08CB6400u));
-    const float low_part = mul_r535(mantissa, float_at(game, 0x08CB6404u));
+    const float high_part = mul_r535(exponent_float, g_08CB6400);
+    const float low_part = mul_r535(mantissa, g_08CB6404);
     const float sum = add_r535(high_part, low_part);
-    return add_r535(sum, mul_r535(exponent_float, float_at(game, 0x08CB6408u)));
+    return add_r535(sum, mul_r535(exponent_float, g_08CB6408));
 }
 
 } // namespace gt::game

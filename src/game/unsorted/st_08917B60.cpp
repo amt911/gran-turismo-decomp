@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08917B60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0893.hpp"
@@ -97,7 +98,7 @@ GT_FUNCTION(0x0891E93Cu, func_0891E93C, Void, (Game &game, Ptr<float> result, Pt
     Frame frame(game, 0x70u);
     float scale = x->f218 / 660.0f;
     if (signed_of(x->f224) < 0) {
-        const u32 answer = func_08B1ED60(game, 0x08CF28A8u);
+        const u32 answer = func_08B1ED60(game, &g_08CF28A8);
         func_08B1EFF8(game, answer);
         x->f224 = 0u;
     }
@@ -115,7 +116,7 @@ GT_FUNCTION(0x0891E93Cu, func_0891E93C, Void, (Game &game, Ptr<float> result, Pt
         func_089281E4(game, target, 3u);
     }
     if (1.0f < scale) scale = 1.0f;
-    const Ptr<u32> record = 0x08CF225Cu + x->f224 * 72u;
+    const Ptr<u32> record = &g_08CF225C + x->f224 * 72u;
     for (u32 i = 0u; i < 18u; ++i) put(game, frame.at(i * 4u), record[i]);
     func_0891E2A8(game, result, x, frame.at(0u), scale);
 }

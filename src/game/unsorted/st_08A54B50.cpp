@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08A54B50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
@@ -90,7 +96,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
         do {
             const Ptr<Object_08A695FC> entry = func_08A5BC20(game, 0x18u, 4u);
             func_08A76ACC(game, pointer_cast<Object_08A76ACC>(entry));
-            entry->f0 = 0x08CB6B88u;
+            entry->f0 = pointer_cast<u8>(methods_08CB6B88);
             func_08A6972C(game, address_of(entry->f14), address_of(node->f10));
             local_0 = entry;
             func_08A76AB4(game, &local_C, address_of(local_0));
@@ -136,11 +142,11 @@ GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, 0x08CAF8D8u, frame.at(0x1u));
+    func_08B85EB8(game, text, text_08CAF8D8, frame.at(0x1u));
     call_address(game, set_title, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
@@ -149,8 +155,8 @@ GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08BFD550(game, object, 0x08CF6F14u, 0x08A59014u);
-    return func_08B8A004(game, object, 0x08CF6F24u, 0x08A58C2Cu);
+    func_08BFD550(game, object, &g_08CF6F14, 0x08A59014u);
+    return func_08B8A004(game, object, table_08CF6F24, 0x08A58C2Cu);
 }
 
 // Initialiser (object): formats the title text and passes it to virtual +0x108, releases the text, takes a new handle from
@@ -160,11 +166,11 @@ GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, 0x08CAFB60u, frame.at(0x1u));
+    func_08B85EB8(game, text, text_08CAFB60, frame.at(0x1u));
     call_address(game, set_title, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
@@ -173,13 +179,13 @@ GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A5B788u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A5A828u);
-    put(game, frame.at(0x10u), word(game, 0x08C8EA64u));
-    put(game, frame.at(0x14u), word(game, 0x08C8EA64u + 4u));
-    local_8[0] = word(game, 0x08C8EA5Cu);
-    local_8[1] = word(game, 0x08C8EA5Cu + 4u);
-    return func_08C1EAC0(game, object, 0x08CAFB88u, frame.at(0x10u), address_of(local_8[0]));
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A5B788u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A5A828u);
+    put(game, frame.at(0x10u), method_08C8EA64[0u]);
+    put(game, frame.at(0x14u), g_08C8EA68);
+    local_8[0] = method_08C8EA5C[0u];
+    local_8[1] = g_08C8EA60;
+    return func_08C1EAC0(game, object, text_08CAFB88, frame.at(0x10u), address_of(local_8[0]));
 }
 
 // Variant dispatch (self, -, kind, cell): when kind == 1, fetches a handle into frame+0, calls the object [cell]'s virtual +0x50,
@@ -209,11 +215,11 @@ GT_FUNCTION(0x08A61310u, func_08A61310, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, 0x08CB01F0u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB01F0, frame.at(1u));
     call_address(game, set_title, {self, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
@@ -222,10 +228,10 @@ GT_FUNCTION(0x08A61310u, func_08A61310, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A60F70u);
-    func_08B87108(game, self, 0x08CB01FCu, 0x08A60FB0u);
-    func_08B87108(game, self, 0x08CB0208u, 0x08A614A8u);
-    return func_08B87108(game, self, 0x08CB0210u, 0x08A611C0u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A60F70u);
+    func_08B87108(game, self, text_08CB01FC, 0x08A60FB0u);
+    func_08B87108(game, self, text_08CB0208, 0x08A614A8u);
+    return func_08B87108(game, self, text_08CB0210, 0x08A611C0u);
 }
 
 // Object initialiser for self: formats 0x08CB033C into a text on the frame, passes it to self's virtual +0x108,
@@ -234,11 +240,11 @@ GT_FUNCTION(0x08A62010u, func_08A62010, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, 0x08CB033Cu, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB033C, frame.at(1u));
     call_address(game, set_title, {self, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
@@ -247,12 +253,12 @@ GT_FUNCTION(0x08A62010u, func_08A62010, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A62B08u);
-    func_08B8A004(game, self, 0x08CF6F24u, 0x08A64340u);
-    func_08B8A004(game, self, 0x08CF6F34u, 0x08A64198u);
-    func_08B8D51C(game, self, 0x08CB0344u, 0x08A61E58u, 0u);
-    func_08B87108(game, self, 0x08CB0350u, 0x08A64198u);
-    return func_08B87108(game, self, 0x08CB0358u, 0x08A642C8u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A62B08u);
+    func_08B8A004(game, self, table_08CF6F24, 0x08A64340u);
+    func_08B8A004(game, self, table_08CF6F34, 0x08A64198u);
+    func_08B8D51C(game, self, text_08CB0344, 0x08A61E58u, 0u);
+    func_08B87108(game, self, text_08CB0350, 0x08A64198u);
+    return func_08B87108(game, self, text_08CB0358, 0x08A642C8u);
 }
 
 } // namespace gt::game

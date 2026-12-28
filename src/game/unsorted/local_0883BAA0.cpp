@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A2.hpp"
@@ -44,7 +52,7 @@ void convert_and_assign_string(Game &game, u32 destination, u32 convert) {
     gt_core_holder_destroy(game, &temp);
     const u32 data = text;
     const u32 representation = data - 0xCu;
-    if (representation != 0x08D74FD0u) {
+    if (representation != &g_08D74FD0) {
         const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) func_08B8542C(game, representation);
     }
@@ -85,7 +93,7 @@ void assign_string_from(Game &game, u32 destination, u32 make_arg, u32 copy) {
     gt_core_holder_destroy(game, &temp);
     const u32 data = word(game, text);
     const u32 representation = data - 0xCu;
-    if (representation != 0x08D74FD0u) {
+    if (representation != &g_08D74FD0) {
         const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) func_08B8542C(game, representation);
     }
@@ -99,12 +107,12 @@ GT_FUNCTION(0x0883BAA0u, MSpecDB_getVersionDir, Void, (Game &game, u32 destinati
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08CAB280 (copied by 0x08A6D2D4), releasing the old text.
 GT_FUNCTION(0x08A26340u, MUnit_GetUnitOfMass, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, 0x08CAB280u, 0x08A6D2D4u);
+    assign_string_from(game, destination, text_08CAB280, 0x08A6D2D4u);
 }
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08CAB500 (copied by 0x08A6D2D4), releasing the old text.
 GT_FUNCTION(0x08A27808u, MSystemPatch_systemPatch, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, 0x08CAB500u, 0x08A6D2D4u);
+    assign_string_from(game, destination, text_08CAB500, 0x08A6D2D4u);
 }
 
 GT_FUNCTION(0x08A281F4u, MProductInformation_GetPspProductNumberShort, Void, (Game &game, u32 destination)) {
@@ -177,7 +185,7 @@ GT_FUNCTION(0x08A29010u, MProductInformation_GetDiscProductNumber, Void, (Game &
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08C8E67C (copied by 0x08A6D2D4), releasing the old text.
 GT_FUNCTION(0x08A3119Cu, MNetworkInterface_getConfig, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, 0x08C8E67Cu, 0x08A6D2D4u);
+    assign_string_from(game, destination, table_08C8E67C, 0x08A6D2D4u);
 }
 
 // Quantises the float at a0+0x40, truncated to an int n (result in v0): n >= 601 to a multiple of 60, 61..600 to a
@@ -206,45 +214,45 @@ GT_FUNCTION(0x08A38B2Cu, func_08A38B2C, Word, (Game &game, Ptr<Object_08A38B2C> 
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08C8EDC4 (copied by 0x08A6B5E0), releasing the old text.
 GT_FUNCTION(0x08A6B640u, func_08A6B640, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, 0x08C8EDC4u, 0x08A6B5E0u);
+    assign_string_from(game, destination, table_08C8EDC4, 0x08A6B5E0u);
 }
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08C8F614 (copied by 0x08A89DA8), releasing the old text.
 GT_FUNCTION(0x08A89E08u, func_08A89E08, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, 0x08C8F614u, 0x08A89DA8u);
+    assign_string_from(game, destination, table_08C8F614, 0x08A89DA8u);
 }
 
 GT_FUNCTION(0x08BAD614u, func_08BAD614, Word, (Game &game, Ptr<Object_08BAD540> self)) {
-    return release_shared_member(game, self, 0xCu, 0x08CC2530u, 0x08CC2548u);
+    return release_shared_member(game, self, 0xCu, methods_08CC2530, methods_08CC2548);
 }
 
 // Destructor body: vtable -> 0x08CC2FA8; releases the shared object at +0x14 (virtual +8, then virtual +0x14 at zero counts); vtable -> 0x08CBF488.
 GT_FUNCTION(0x08BB0360u, func_08BB0360, Word, (Game &game, Ptr<Object_08BAED0C> self)) {
-    return release_shared_member(game, self, 0x14u, 0x08CC2FA8u, 0x08CBF488u);
+    return release_shared_member(game, self, 0x14u, methods_08CC2FA8, methods_08CBF488);
 }
 
 // Destructor body: vtable -> 0x08CC2F90; releases the shared object at +0x14 (virtual +8, then virtual +0x14 at zero counts); vtable -> 0x08CBF488.
 GT_FUNCTION(0x08BB04B4u, func_08BB04B4, Word, (Game &game, Ptr<Object_08BAEEBC> self)) {
-    return release_shared_member(game, self, 0x14u, 0x08CC2F90u, 0x08CBF488u);
+    return release_shared_member(game, self, 0x14u, methods_08CC2F90, methods_08CBF488);
 }
 
 // Destructor body: vtable -> 0x08CC51D0; releases the shared object at +0x8 (virtual +8, then virtual +0x8 at zero counts); vtable -> 0x08CC2548.
 GT_FUNCTION(0x08BC0554u, func_08BC0554, Word, (Game &game, Ptr<Object_08BBD154> self)) {
-    return release_shared_member(game, self, 0x8u, 0x08CC51D0u, 0x08CC2548u);
+    return release_shared_member(game, self, 0x8u, methods_08CC51D0, methods_08CC2548);
 }
 
 // Destructor body: vtable -> 0x08CC4388; releases the shared object at +0x8 (virtual +8, then virtual +0x8 at zero counts); vtable -> 0x08CC2548.
 GT_FUNCTION(0x08BC06A8u, func_08BC06A8, Word, (Game &game, Ptr<Object_08BBD210> self)) {
-    return release_shared_member(game, self, 0x8u, 0x08CC4388u, 0x08CC2548u);
+    return release_shared_member(game, self, 0x8u, methods_08CC4388, methods_08CC2548);
 }
 
 // Destructor body: vtable -> 0x08CC52B8; releases the shared object at +0x14 (virtual +8, then virtual +0x14 at zero counts); vtable -> 0x08CBF488.
 GT_FUNCTION(0x08BC7138u, func_08BC7138, Word, (Game &game, Ptr<Object_08BC1FE8> self)) {
-    return release_shared_member(game, self, 0x14u, 0x08CC52B8u, 0x08CBF488u);
+    return release_shared_member(game, self, 0x14u, methods_08CC52B8, methods_08CBF488);
 }
 
 GT_FUNCTION(0x08BC77F4u, func_08BC77F4, Word, (Game &game, Ptr<Object_08BC207C> self)) {
-    return release_shared_member(game, self, 0x14u, 0x08CC5258u, 0x08CBF488u);
+    return release_shared_member(game, self, 0x14u, methods_08CC5258, methods_08CBF488);
 }
 
 } // namespace gt::game

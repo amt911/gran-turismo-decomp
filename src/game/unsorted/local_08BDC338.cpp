@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -36,7 +37,7 @@ struct InsertCallees {
 };
 
 constexpr InsertCallees kInsertSecond = {0x08BDBFE0u, 0x08BDC228u, 0x08BDC030u, 0x08BDC080u,
-                                         0x08CA1A44u, 0x08BDC1D8u, 0x08BDC188u, 0x08B8ECACu};
+                                         text_08CA1A44, 0x08BDC1D8u, 0x08BDC188u, 0x08B8ECACu};
 
 // vector = {begin +0, end +4, capacity +8}, element = {value +0, control block +4}; count == 0 does nothing.
 void insert_shared_values(Game &game, u32 vector, u32 position, u32 count, u32 value, const InsertCallees &callees) {

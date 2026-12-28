@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BBE8D0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
@@ -41,7 +43,7 @@ static u32 copy_records_143(Runtime &rt, AllegrexContext &ctx, u32 source, u32 e
 // Releases the counted string whose characters start at `data`, unless it is the static empty one.
 static void release_text_143(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 text = data - 0xCu;
-    if (text == 0x08D75298u) return;
+    if (text == data_08D75298) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {text, scratch});
 }
 
@@ -276,14 +278,14 @@ GT_FUNCTION(0x08BC1E90u, func_08BC1E90, Void, (Game &game, Ptr<Object_08BC1DFC> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B93CD8, local_4, 4u);
     const Ptr<Object_08BBCFA0> member = object->f4;
-    object->f0 = 0x08CC5270u;
+    object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
     if (member != 0u) {
         func_08B93CD8(game, &local_4, pointer_cast<u8>(object->f8), frame.at(1u));
         func_08BC1CB4(game, member, pointer_cast<Object_08BC1CB4_1>(&local_4));
         const u32 data = local_4.f0;
         release_text_143(game.rt, game.ctx, data, frame.at(0u));
     }
-    object->f0 = 0x08CC5288u;
+    object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
     func_08B64654(game, object);
 }
 

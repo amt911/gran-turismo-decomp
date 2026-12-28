@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B21B10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +26,7 @@ GT_FUNCTION(0x08B21B10u, func_08B21B10, Word, (Game &game, u32 mode, u32 arg)) {
             GT_FRAME(0x10u);
             func_08B21CA4(game);
         }
-        return func_08B21928(game, 0x08D68B74u);
+        return func_08B21928(game, table_08D68B74);
     }
     if (mode != 0u) {
         return 1u;
@@ -33,7 +35,7 @@ GT_FUNCTION(0x08B21B10u, func_08B21B10, Word, (Game &game, u32 mode, u32 arg)) {
     {
         GT_FRAME(0x10u);
     }
-    return func_08B219D0(game, 0x08D68B74u);
+    return func_08B219D0(game, table_08D68B74);
 }
 
 // (self): stores self+4 at self+0xF0, calls 0x08B21C64 with self, then stores the result at self+0xF4.
@@ -48,16 +50,16 @@ GT_FUNCTION(0x08B21C74u, func_08B21C74, Void, (Game &game, Ptr<Object_08B21C74> 
 GT_FUNCTION(0x08B21CA4u, func_08B21CA4, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        func_08B215B8(game, 0x08D68B7Cu, 0u, 0u, 0u, 0u);
+        func_08B215B8(game, pointer_cast<Object_08B215B8>(&g_08D68B7C), 0u, 0u, 0u, 0u);
     }
-    func_08B21C74(game, 0x08D68B7Cu);
+    func_08B21C74(game, &g_08D68B7C);
 }
 
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),
 // 0x08B28DC4(self+4), and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08B22414u, func_08B22414, Void, (Game &game, Ptr<Object_0892B9DC> self)) {
     const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
-    self->f0 = 0x08CD9538u;
+    self->f0 = methods_08CD9538;
     {
         GT_FRAME(0x10u);
         if (child != 0u) func_08B2235C(game, child, self);
@@ -71,7 +73,7 @@ GT_FUNCTION(0x08B22414u, func_08B22414, Void, (Game &game, Ptr<Object_0892B9DC> 
 // and tail-calls 0x08B28DC4(self+4).
 GT_FUNCTION(0x08B2246Cu, func_08B2246C, Word, (Game &game, Ptr<Object_0892B9DC> self)) {
     const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
-    self->f0 = 0x08CD9538u;
+    self->f0 = methods_08CD9538;
     {
         GT_FRAME(0x10u);
         if (child != 0u) func_08B2235C(game, child, self);
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08B2246Cu, func_08B2246C, Word, (Game &game, Ptr<Object_0892B9DC> 
 // and tail-calls 0x08B28DC4(self+4).
 GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> self)) {
     const Ptr<Object_0892B9DC_1> child = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
-    self->f0 = 0x08CD9538u;
+    self->f0 = methods_08CD9538;
     {
         GT_FRAME(0x10u);
         if (child != 0u) func_08B2235C(game, child, self);
@@ -98,19 +100,19 @@ GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> 
 GT_FUNCTION(0x08B23E50u, func_08B23E50, Word, (Game &game, u32 value)) {
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08D68C98u);
+        gt_libc_page_heap_heap_lock(game, data_08D68C98);
         const u64 both = func_08B2E05C(game);
         const u32 answer_v0 = static_cast<u32>(both);
         const u32 answer_v1 = static_cast<u32>(both >> 32);
         u32 answer = 0u;
-        for (Ptr<Object_08B23E50_node> node = word(game, 0x08D68C90u); node != 0u; node = node->f8) {
+        for (Ptr<Object_08B23E50_node> node = g_08D68C90; node != 0u; node = node->f8) {
             const u32 answer_2 = func_08B23DA8(game, node->f0, value, answer_v0, answer_v1);
             if (answer_2 != 0u) {
                 answer = 1u;
                 break;
             }
         }
-        gt_libc_page_heap_heap_unlock(game, 0x08D68C98u);
+        gt_libc_page_heap_heap_unlock(game, data_08D68C98);
         return answer;
     }
 }
@@ -118,7 +120,7 @@ GT_FUNCTION(0x08B23E50u, func_08B23E50, Word, (Game &game, u32 value)) {
 // (self): sets the vtable 0x08CD9600, calls 0x08B28BE0(self+0x70), 0x08B28BE0(self+0x44), 0x08B28DC4(self+0x1C), 0x08B24A0C(self),
 // then tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08B241E8u, func_08B241E8, Void, (Game &game, Ptr<Object_08B240C0> self)) {
-    self->f0 = 0x08CD9600u;
+    self->f0 = methods_08CD9600;
     {
         GT_FRAME(0x10u);
         func_08B28BE0(game);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BE2F7C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089A.hpp"
@@ -48,7 +50,7 @@ static void take_pair_884(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 tempo
 // Drops one use of a string (header 0xC bytes before its characters); the shared empty one is left alone.
 static void release_string_884(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
     const u32 header = characters - 0xCu;
-    if (header == 0x08D75298u) return;
+    if (header == data_08D75298) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B93554u, {header, allocator});
 }
@@ -199,7 +201,7 @@ GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> 
         pair->f0 = object;
         const Ptr<Object_08BE3BC0> block = static_cast<u32>(func_08B62344(game, 0x14u));
         block->f4 = 1u;
-        block->f0 = 0x08CC6958u;
+        block->f0 = methods_08CC6958;
         block->f10 = extra;
         block->f8 = 1u;
         block->fC = object;
