@@ -17,7 +17,7 @@
 ## Decisions
 
 - **A generated table and headers**, as with the structs: `config/globals.tsv` (address, kind, name, evidence) and `include/gt/globals/08D6.hpp`.
-  `tools/globals.py` computes the table from the code, and `config/globals_by_hand.tsv` corrects it. The names with evidence of `config/symbol_addrs.txt` are used.
+  `tools/globals.py` computes the table from the code, and keeps what the table has already: a correction is written there (no second table by hand). The names with evidence of `config/symbol_addrs.txt` are used.
 - **A variable is an object without storage**, `inline constexpr Global<u32, 0x08D69174u> g_08D69174{};`, that reads, assigns and gives its address (`&g_08D69174` is
   a `Ptr<u32>`). In the checked form it goes through the memory of the comparison, in the plain form it is the variable at its place. The same line serves both.
 - **Kinds:** a number of one width; a struct, by the function that takes it; an array, when an index is added; a text (`Text`, bytes that end in zero); a method
@@ -29,16 +29,25 @@
 ## Tasks
 
 ### 1. `Global<T, Address>` (`include/gt/globals.hpp`)
-- [ ] Test in the three forms: read, assign, `+=`, `->` of a struct, `[]` of an array, `&`, `bits` of a float. The same instructions as `word(game, 0x…)`.
+- [x] Test in the three forms: read, assign, `+=`, `->` of a struct, `[]` of an array, `&`, `bits` of a float. The same instructions as `word(game, 0x…)`.
 
 ### 2. The table (`tools/globals.py`)
-- [ ] Tests first: each kind, two widths at an address, a struct that contains another address, a number without a relocation.
-- [ ] `--check`, as `tools.types`.
+- [x] Tests first: each kind, two widths at an address, a struct that contains another address, a number without a relocation.
+- [x] `--check`, as `tools.types`.
 
 ### 3. The conversion
-- [ ] `tools/globals.py --write`: every use of an address with a name. What a comment says stays.
-- [ ] `tools.same_code`: the same instructions; what differs goes to random inputs.
+- [x] `tools/globals.py --write`: every use of an address with a name. What a comment says stays.
+- [x] `tools.same_code`: the same instructions; what differs goes to random inputs.
 
 ### 4. The comparison and the pull request
 - [ ] `tools/both_forms.sh`, three routes; a sabotage: one variable 4 bytes away is told apart.
 - [ ] Results in the spec, FINDINGS, the workflow document; full verdict.
+
+## What came out (2026-12-28)
+
+- 12,898 names: 4,996 texts, 1,706 tables of methods, 4,759 variables and 1,437 rows of data without a known length. About 30,000 uses in the code have one now. The system's
+  functions keep their numbers: they are the next plan (`2026-12-28-platform-1-system-by-name.md`).
+- 31,388 of 32,851 functions compile to the same instructions. The other 1,463 ran with random inputs against the original and the form before: 1,452 without a new
+  difference; 11 do not run in that tool and were read side by side (names in the place of numbers, nothing else).
+- A build that refuses a silent conversion between a word and a float (`-Werror=implicit-int-float-conversion`, `-Werror=float-conversion`): with a type on each variable, that
+  mistake would have been easy to make and hard to see.

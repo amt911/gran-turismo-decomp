@@ -380,6 +380,11 @@ GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale
   calls it, and one that hands its frame to the exception code. `tools.native_frames` says which those are.
   `tools.native_locals [--write] [FILE...]` names the places of a frame from what is read and written there and from what the called functions take, and
   counts, with the reason, the ones it leaves as `frame.at(offset)`.
+- **The game's variables, texts and tables have names** (`include/gt/globals/`): `g_08D40A3C += 1u`, `g_08CDFB3C->f0`, `&g_08D77498` for the address of one,
+  `text_08C9085C` for a text and `methods_08CDAE40` for a table of methods, which are addresses already. New code writes the number, `word(game, 0x08D40A3Cu)`;
+  `tools.globals --write FILE...` gives it its name and type and adds the declaration. A type or a name that is better than the computed one is written in
+  `config/globals.tsv`: what is there is kept. `tools.globals --check` says whether the headers are those of the table. The repo says where a text is, never
+  what it says.
 - **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
   registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
   another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and
