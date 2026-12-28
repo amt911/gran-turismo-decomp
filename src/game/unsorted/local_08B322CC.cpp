@@ -17,8 +17,8 @@ u32 start_service(Game &game) {
     func_08B2EEB8(game, &g_08D690FC);
     if (platform::net_inet_init(game) < 0) return 0u;
     if (platform::net_apctl_init(game, 0x8000, 0x11) < 0) return 0u;
-    const u32 id = platform::net_apctl_add_handler(game, 0x08B322C4u, 0u);
-    if (static_cast<s32>(id) < 0) return 0u;
+    const s32 id = platform::net_apctl_add_handler(game, 0x08B322C4u, 0u);
+    if (id < 0) return 0u;
     g_08CE0C88 = id;
     return 1u;
 }

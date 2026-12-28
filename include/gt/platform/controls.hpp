@@ -13,7 +13,7 @@ inline constexpr u32 ctrl_set_sampling_cycle = 0x08C7ABF8u;
 }  // namespace stub
 
 // sceCtrlSetSamplingMode
-inline u32 ctrl_set_sampling_mode(Game &game, u32 mode) { return call_address(game, stub::ctrl_set_sampling_mode, {mode}).v0; }
+inline s32 ctrl_set_sampling_mode(Game &game, u32 mode) { return signed_of(call_address(game, stub::ctrl_set_sampling_mode, {mode}).v0); }
 
 // sceCtrlReadBufferPositive
 inline s32 ctrl_read_buffer_positive(Game &game, u32 data, u32 count) {
@@ -21,6 +21,6 @@ inline s32 ctrl_read_buffer_positive(Game &game, u32 data, u32 count) {
 }
 
 // sceCtrlSetSamplingCycle
-inline u32 ctrl_set_sampling_cycle(Game &game, u32 cycle) { return call_address(game, stub::ctrl_set_sampling_cycle, {cycle}).v0; }
+inline s32 ctrl_set_sampling_cycle(Game &game, u32 cycle) { return signed_of(call_address(game, stub::ctrl_set_sampling_cycle, {cycle}).v0); }
 
 }  // namespace gt::platform

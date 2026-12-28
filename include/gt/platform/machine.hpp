@@ -39,10 +39,12 @@ inline s32 power_unregister_callback(Game &game, s32 slot) {
 }
 
 // scePowerSetClockFrequency350 (the table of PPSSPP v1.19.3)
-inline u32 power_set_clock_frequency(Game &game, u32 pll, u32 cpu, u32 bus) { return call_address(game, stub::power_set_clock_frequency, {pll, cpu, bus}).v0; }
+inline s32 power_set_clock_frequency(Game &game, u32 pll, u32 cpu, u32 bus) {
+    return signed_of(call_address(game, stub::power_set_clock_frequency, {pll, cpu, bus}).v0);
+}
 
 // scePowerGetCpuClockFrequencyInt
-inline u32 power_get_cpu_clock_frequency_int(Game &game) { return call_address(game, stub::power_get_cpu_clock_frequency_int, {}).v0; }
+inline s32 power_get_cpu_clock_frequency_int(Game &game) { return signed_of(call_address(game, stub::power_get_cpu_clock_frequency_int, {}).v0); }
 
 // sceKernelPowerTick
 inline s32 power_tick(Game &game, s32 type) { return signed_of(call_address(game, stub::power_tick, {static_cast<u32>(type)}).v0); }

@@ -195,7 +195,7 @@ GT_FUNCTION(0x08AC7384u, func_08AC7384, Word, (Game &game, Ptr<Object_08AC6FE0> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     gt_libc_page_heap_heap_lock(game, object);
-    const s32 status = signed_of(platform::atrac_get_stream_data_info(game, object->f2C, address_of(local_0), address_of(local_4), frame.at(8u)));
+    const s32 status = platform::atrac_get_stream_data_info(game, object->f2C, address_of(local_0), address_of(local_4), frame.at(8u));
     u32 success = 0u;
     if (status >= 0) {
         const u32 second = local_4;

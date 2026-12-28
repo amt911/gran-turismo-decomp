@@ -585,8 +585,8 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
             put(game, frame.at(0x38u), self + 0x4600u);
             put(game, frame.at(0x3Cu), 0x2400u);
             put(game, frame.at(0x30u), input);
-            const u32 handle = platform::mp3_reserve_handle(game, frame.at(0x20u));
-            if (static_cast<s32>(handle) < 0) {
+            const s32 handle = platform::mp3_reserve_handle(game, frame.at(0x20u));
+            if (handle < 0) {
                 put(game, frame.at(0x40u), 0xFFFFFFFFu);
                 stop_playing();
             } else {

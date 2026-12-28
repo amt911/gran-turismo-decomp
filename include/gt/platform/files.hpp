@@ -109,25 +109,25 @@ inline s32 standard_error(Game &game) { return signed_of(call_address(game, stub
 inline s32 print(Game &game, u32 text) { return signed_of(call_address(game, stub::print, {text}).v0); }
 
 // sceUmdGetDiscInfo
-inline u32 umd_get_disc_info(Game &game, u32 info) { return call_address(game, stub::umd_get_disc_info, {info}).v0; }
+inline s32 umd_get_disc_info(Game &game, u32 info) { return signed_of(call_address(game, stub::umd_get_disc_info, {info}).v0); }
 
 // sceUmdCheckMedium
 inline s32 umd_check_medium(Game &game) { return signed_of(call_address(game, stub::umd_check_medium, {}).v0); }
 
 // sceUmdCancelWaitDriveStat
-inline u32 umd_cancel_wait_drive_stat(Game &game) { return call_address(game, stub::umd_cancel_wait_drive_stat, {}).v0; }
+inline s32 umd_cancel_wait_drive_stat(Game &game) { return signed_of(call_address(game, stub::umd_cancel_wait_drive_stat, {}).v0); }
 
 // sceUmdGetDriveStat
 inline u32 umd_get_drive_stat(Game &game) { return call_address(game, stub::umd_get_drive_stat, {}).v0; }
 
 // sceUmdReplaceProhibit
-inline u32 umd_replace_prohibit(Game &game) { return call_address(game, stub::umd_replace_prohibit, {}).v0; }
+inline s32 umd_replace_prohibit(Game &game) { return signed_of(call_address(game, stub::umd_replace_prohibit, {}).v0); }
 
 // sceUmdWaitDriveStat
 inline s32 umd_wait_drive_stat(Game &game, u32 state) { return signed_of(call_address(game, stub::umd_wait_drive_stat, {state}).v0); }
 
 // sceUmdRegisterUMDCallBack
-inline u32 umd_register_callback(Game &game, u32 callback) { return call_address(game, stub::umd_register_callback, {callback}).v0; }
+inline s32 umd_register_callback(Game &game, u32 callback) { return signed_of(call_address(game, stub::umd_register_callback, {callback}).v0); }
 
 // sceUmdUnRegisterUMDCallBack
 inline s32 umd_unregister_callback(Game &game, s32 callback) {

@@ -58,7 +58,7 @@ inline constexpr u32 wlan_get_switch_state = 0x08C7B1F8u;
 }  // namespace stub
 
 // sceNetTerm
-inline u32 net_term(Game &game) { return call_address(game, stub::net_term, {}).v0; }
+inline s32 net_term(Game &game) { return signed_of(call_address(game, stub::net_term, {}).v0); }
 
 // sceNetInit
 inline s32 net_init(Game &game, u32 pool_bytes, u32 callout_priority, u32 callout_stack, u32 interrupt_priority, u32 interrupt_stack) {
@@ -132,7 +132,7 @@ inline s32 net_adhoc_ptp_listen(Game &game, u32 address, s32 port, s32 buffer_by
 }
 
 // sceNetAdhocInit
-inline u32 net_adhoc_init(Game &game) { return call_address(game, stub::net_adhoc_init, {}).v0; }
+inline s32 net_adhoc_init(Game &game) { return signed_of(call_address(game, stub::net_adhoc_init, {}).v0); }
 
 // sceNetAdhocPtpConnect
 inline s32 net_adhoc_ptp_connect(Game &game, s32 socket, s32 timeout, s32 nonblocking) {
@@ -207,13 +207,13 @@ inline s32 net_adhocctl_add_handler(Game &game, u32 handler, u32 argument) {
 }
 
 // sceNetAdhocctlDisconnect
-inline u32 net_adhocctl_disconnect(Game &game) { return call_address(game, stub::net_adhocctl_disconnect, {}).v0; }
+inline s32 net_adhocctl_disconnect(Game &game) { return signed_of(call_address(game, stub::net_adhocctl_disconnect, {}).v0); }
 
 // sceNetAdhocctlJoin
 inline s32 net_adhocctl_join(Game &game, u32 scan_info) { return signed_of(call_address(game, stub::net_adhocctl_join, {scan_info}).v0); }
 
 // sceNetAdhocctlDelHandler
-inline u32 net_adhocctl_del_handler(Game &game, u32 handler) { return call_address(game, stub::net_adhocctl_del_handler, {handler}).v0; }
+inline s32 net_adhocctl_del_handler(Game &game, u32 handler) { return signed_of(call_address(game, stub::net_adhocctl_del_handler, {handler}).v0); }
 
 // sceNetAdhocctlGetState
 inline s32 net_adhocctl_get_state(Game &game, u32 state) { return signed_of(call_address(game, stub::net_adhocctl_get_state, {state}).v0); }
@@ -251,7 +251,9 @@ inline s32 net_apctl_del_handler(Game &game, u32 handler) { return signed_of(cal
 inline s32 net_apctl_get_state(Game &game, u32 state) { return signed_of(call_address(game, stub::net_apctl_get_state, {state}).v0); }
 
 // sceNetApctlAddHandler
-inline u32 net_apctl_add_handler(Game &game, u32 handler, u32 argument) { return call_address(game, stub::net_apctl_add_handler, {handler, argument}).v0; }
+inline s32 net_apctl_add_handler(Game &game, u32 handler, u32 argument) {
+    return signed_of(call_address(game, stub::net_apctl_add_handler, {handler, argument}).v0);
+}
 
 // sceNetApctlTerm
 inline s32 net_apctl_term(Game &game) { return signed_of(call_address(game, stub::net_apctl_term, {}).v0); }
@@ -268,7 +270,7 @@ inline s32 net_inet_init(Game &game) { return signed_of(call_address(game, stub:
 inline s32 net_inet_term(Game &game) { return signed_of(call_address(game, stub::net_inet_term, {}).v0); }
 
 // sceWlanGetEtherAddr
-inline u32 wlan_get_ether_addr(Game &game, u32 address) { return call_address(game, stub::wlan_get_ether_addr, {address}).v0; }
+inline s32 wlan_get_ether_addr(Game &game, u32 address) { return signed_of(call_address(game, stub::wlan_get_ether_addr, {address}).v0); }
 
 // sceWlanGetSwitchState
 inline u32 wlan_get_switch_state(Game &game) { return call_address(game, stub::wlan_get_switch_state, {}).v0; }

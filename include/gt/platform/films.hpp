@@ -41,7 +41,7 @@ inline constexpr u32 psmf_get_number_of_specific_streams = 0x08C7AFA0u;
 inline constexpr u32 psmf_get_presentation_start_time = 0x08C7AFA8u;
 inline constexpr u32 psmf_get_ep_with_timestamp = 0x08C7AFB0u;
 inline constexpr u32 psmf_query_stream_size = 0x08C7AFB8u;
-inline constexpr u32 psmf_check_e_pmap = 0x08C7AFC0u;
+inline constexpr u32 psmf_check_ep_map = 0x08C7AFC0u;
 inline constexpr u32 psmf_get_presentation_end_time = 0x08C7AFC8u;
 inline constexpr u32 psmf_set_psmf = 0x08C7AFD0u;
 inline constexpr u32 psmf_get_current_stream_type = 0x08C7AFD8u;
@@ -49,12 +49,12 @@ inline constexpr u32 psmf_get_psmf_version = 0x08C7AFE0u;
 }  // namespace stub
 
 // sceMpegAvcDecode
-inline u32 mpeg_avc_decode(Game &game, u32 mpeg, u32 unit, u32 frame_width, u32 buffer, u32 init) {
-    return call_address(game, stub::mpeg_avc_decode, {mpeg, unit, frame_width, buffer, init}).v0;
+inline s32 mpeg_avc_decode(Game &game, u32 mpeg, u32 unit, u32 frame_width, u32 buffer, u32 init) {
+    return signed_of(call_address(game, stub::mpeg_avc_decode, {mpeg, unit, frame_width, buffer, init}).v0);
 }
 
 // sceMpegRingbufferDestruct
-inline u32 mpeg_ringbuffer_destruct(Game &game, u32 ring) { return call_address(game, stub::mpeg_ringbuffer_destruct, {ring}).v0; }
+inline s32 mpeg_ringbuffer_destruct(Game &game, u32 ring) { return signed_of(call_address(game, stub::mpeg_ringbuffer_destruct, {ring}).v0); }
 
 // sceMpegInitAu
 inline s32 mpeg_init_au(Game &game, u32 mpeg, u32 buffer, u32 unit) { return signed_of(call_address(game, stub::mpeg_init_au, {mpeg, buffer, unit}).v0); }
@@ -65,8 +65,8 @@ inline s32 mpeg_query_stream_offset(Game &game, u32 mpeg, u32 header, u32 offset
 }
 
 // sceMpegRingbufferConstruct
-inline u32 mpeg_ringbuffer_construct(Game &game, u32 ring, u32 packets, u32 data, u32 bytes, u32 callback, u32 callback_argument) {
-    return call_address(game, stub::mpeg_ringbuffer_construct, {ring, packets, data, bytes, callback, callback_argument}).v0;
+inline s32 mpeg_ringbuffer_construct(Game &game, u32 ring, u32 packets, u32 data, u32 bytes, u32 callback, u32 callback_argument) {
+    return signed_of(call_address(game, stub::mpeg_ringbuffer_construct, {ring, packets, data, bytes, callback, callback_argument}).v0);
 }
 
 // sceMpegRegistStream
@@ -75,33 +75,33 @@ inline s32 mpeg_register_stream(Game &game, u32 mpeg, u32 stream, u32 number) {
 }
 
 // sceMpegAvcDecodeFlush
-inline u32 mpeg_avc_decode_flush(Game &game, u32 mpeg) { return call_address(game, stub::mpeg_avc_decode_flush, {mpeg}).v0; }
+inline s32 mpeg_avc_decode_flush(Game &game, u32 mpeg) { return signed_of(call_address(game, stub::mpeg_avc_decode_flush, {mpeg}).v0); }
 
 // sceMpegUnRegistStream
-inline u32 mpeg_unregister_stream(Game &game, u32 mpeg, s32 stream) {
-    return call_address(game, stub::mpeg_unregister_stream, {mpeg, static_cast<u32>(stream)}).v0;
+inline s32 mpeg_unregister_stream(Game &game, u32 mpeg, s32 stream) {
+    return signed_of(call_address(game, stub::mpeg_unregister_stream, {mpeg, static_cast<u32>(stream)}).v0);
 }
 
 // sceMpegDelete
 inline s32 mpeg_delete(Game &game, u32 mpeg) { return signed_of(call_address(game, stub::mpeg_delete, {mpeg}).v0); }
 
 // sceMpegQueryStreamSize
-inline u32 mpeg_query_stream_size(Game &game, u32 header, u32 bytes) { return call_address(game, stub::mpeg_query_stream_size, {header, bytes}).v0; }
+inline s32 mpeg_query_stream_size(Game &game, u32 header, u32 bytes) { return signed_of(call_address(game, stub::mpeg_query_stream_size, {header, bytes}).v0); }
 
 // sceMpegInit
-inline u32 mpeg_init(Game &game) { return call_address(game, stub::mpeg_init, {}).v0; }
+inline s32 mpeg_init(Game &game) { return signed_of(call_address(game, stub::mpeg_init, {}).v0); }
 
 // sceMpegAtracDecode
-inline u32 mpeg_atrac_decode(Game &game, u32 mpeg, u32 unit, u32 buffer, s32 init) {
-    return call_address(game, stub::mpeg_atrac_decode, {mpeg, unit, buffer, static_cast<u32>(init)}).v0;
+inline s32 mpeg_atrac_decode(Game &game, u32 mpeg, u32 unit, u32 buffer, s32 init) {
+    return signed_of(call_address(game, stub::mpeg_atrac_decode, {mpeg, unit, buffer, static_cast<u32>(init)}).v0);
 }
 
 // sceMpegFinish
-inline u32 mpeg_finish(Game &game) { return call_address(game, stub::mpeg_finish, {}).v0; }
+inline s32 mpeg_finish(Game &game) { return signed_of(call_address(game, stub::mpeg_finish, {}).v0); }
 
 // sceMpegGetPcmAu
-inline u32 mpeg_get_pcm_au(Game &game, u32 mpeg, s32 stream, u32 unit, u32 attributes) {
-    return call_address(game, stub::mpeg_get_pcm_au, {mpeg, static_cast<u32>(stream), unit, attributes}).v0;
+inline s32 mpeg_get_pcm_au(Game &game, u32 mpeg, s32 stream, u32 unit, u32 attributes) {
+    return signed_of(call_address(game, stub::mpeg_get_pcm_au, {mpeg, static_cast<u32>(stream), unit, attributes}).v0);
 }
 
 // sceMpegAvcDecodeMode
@@ -124,7 +124,7 @@ inline s32 mpeg_query_pcm_es_size(Game &game, u32 mpeg, u32 elementary_bytes, u3
 }
 
 // sceMpegQueryMemSize
-inline u32 mpeg_query_mem_size(Game &game, s32 mode) { return call_address(game, stub::mpeg_query_mem_size, {static_cast<u32>(mode)}).v0; }
+inline s32 mpeg_query_mem_size(Game &game, s32 mode) { return signed_of(call_address(game, stub::mpeg_query_mem_size, {static_cast<u32>(mode)}).v0); }
 
 // sceMpegFreeAvcEsBuf
 inline s32 mpeg_free_avc_es_buf(Game &game, u32 mpeg, s32 buffer) {
@@ -137,8 +137,8 @@ inline u32 mpeg_ringbuffer_query_mem_size(Game &game, s32 packets) {
 }
 
 // sceMpegCreate
-inline u32 mpeg_create(Game &game, u32 mpeg, u32 data, u32 bytes, u32 ring, u32 frame_width, u32 mode, u32 ddr_top) {
-    return call_address(game, stub::mpeg_create, {mpeg, data, bytes, ring, frame_width, mode, ddr_top}).v0;
+inline s32 mpeg_create(Game &game, u32 mpeg, u32 data, u32 bytes, u32 ring, u32 frame_width, u32 mode, u32 ddr_top) {
+    return signed_of(call_address(game, stub::mpeg_create, {mpeg, data, bytes, ring, frame_width, mode, ddr_top}).v0);
 }
 
 // sceMpegGetAtracAu
@@ -160,7 +160,7 @@ inline s32 mpeg_get_avc_au(Game &game, u32 mpeg, u32 stream, u32 unit, u32 attri
 inline s32 psmf_get_video_info(Game &game, u32 psmf, u32 info) { return signed_of(call_address(game, stub::psmf_get_video_info, {psmf, info}).v0); }
 
 // scePsmfVerifyPsmf
-inline u32 psmf_verify_psmf(Game &game, u32 header) { return call_address(game, stub::psmf_verify_psmf, {header}).v0; }
+inline s32 psmf_verify_psmf(Game &game, u32 header) { return signed_of(call_address(game, stub::psmf_verify_psmf, {header}).v0); }
 
 // scePsmfSpecifyStream
 inline s32 psmf_specify_stream(Game &game, u32 psmf, s32 stream) {
@@ -168,7 +168,9 @@ inline s32 psmf_specify_stream(Game &game, u32 psmf, s32 stream) {
 }
 
 // scePsmfQueryStreamOffset
-inline u32 psmf_query_stream_offset(Game &game, u32 header, u32 offset) { return call_address(game, stub::psmf_query_stream_offset, {header, offset}).v0; }
+inline s32 psmf_query_stream_offset(Game &game, u32 header, u32 offset) {
+    return signed_of(call_address(game, stub::psmf_query_stream_offset, {header, offset}).v0);
+}
 
 // scePsmfGetNumberOfSpecificStreams
 inline s32 psmf_get_number_of_specific_streams(Game &game, u32 psmf, s32 type) {
@@ -176,26 +178,28 @@ inline s32 psmf_get_number_of_specific_streams(Game &game, u32 psmf, s32 type) {
 }
 
 // scePsmfGetPresentationStartTime
-inline u32 psmf_get_presentation_start_time(Game &game, u32 psmf, u32 time) {
-    return call_address(game, stub::psmf_get_presentation_start_time, {psmf, time}).v0;
+inline s32 psmf_get_presentation_start_time(Game &game, u32 psmf, u32 time) {
+    return signed_of(call_address(game, stub::psmf_get_presentation_start_time, {psmf, time}).v0);
 }
 
 // scePsmfGetEPWithTimestamp
-inline u32 psmf_get_ep_with_timestamp(Game &game, u32 psmf, u32 time, u32 entry) {
-    return call_address(game, stub::psmf_get_ep_with_timestamp, {psmf, time, entry}).v0;
+inline s32 psmf_get_ep_with_timestamp(Game &game, u32 psmf, u32 time, u32 entry) {
+    return signed_of(call_address(game, stub::psmf_get_ep_with_timestamp, {psmf, time, entry}).v0);
 }
 
 // scePsmfQueryStreamSize
-inline u32 psmf_query_stream_size(Game &game, u32 header, u32 bytes) { return call_address(game, stub::psmf_query_stream_size, {header, bytes}).v0; }
+inline s32 psmf_query_stream_size(Game &game, u32 header, u32 bytes) { return signed_of(call_address(game, stub::psmf_query_stream_size, {header, bytes}).v0); }
 
 // scePsmfCheckEPmap
-inline u32 psmf_check_e_pmap(Game &game, u32 psmf) { return call_address(game, stub::psmf_check_e_pmap, {psmf}).v0; }
+inline s32 psmf_check_ep_map(Game &game, u32 psmf) { return signed_of(call_address(game, stub::psmf_check_ep_map, {psmf}).v0); }
 
 // scePsmfGetPresentationEndTime
-inline u32 psmf_get_presentation_end_time(Game &game, u32 psmf, u32 time) { return call_address(game, stub::psmf_get_presentation_end_time, {psmf, time}).v0; }
+inline s32 psmf_get_presentation_end_time(Game &game, u32 psmf, u32 time) {
+    return signed_of(call_address(game, stub::psmf_get_presentation_end_time, {psmf, time}).v0);
+}
 
 // scePsmfSetPsmf
-inline u32 psmf_set_psmf(Game &game, u32 psmf, u32 header) { return call_address(game, stub::psmf_set_psmf, {psmf, header}).v0; }
+inline s32 psmf_set_psmf(Game &game, u32 psmf, u32 header) { return signed_of(call_address(game, stub::psmf_set_psmf, {psmf, header}).v0); }
 
 // scePsmfGetCurrentStreamType
 inline s32 psmf_get_current_stream_type(Game &game, u32 psmf, u32 type, u32 channel) {
@@ -203,6 +207,6 @@ inline s32 psmf_get_current_stream_type(Game &game, u32 psmf, u32 type, u32 chan
 }
 
 // scePsmfGetPsmfVersion
-inline u32 psmf_get_psmf_version(Game &game, u32 psmf) { return call_address(game, stub::psmf_get_psmf_version, {psmf}).v0; }
+inline s32 psmf_get_psmf_version(Game &game, u32 psmf) { return signed_of(call_address(game, stub::psmf_get_psmf_version, {psmf}).v0); }
 
 }  // namespace gt::platform

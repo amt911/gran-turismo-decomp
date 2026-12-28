@@ -55,7 +55,8 @@ def read_table(text: str) -> dict[int, Import]:
 
 
 def table_text(table: Mapping[int, Import]) -> str:
-    lines = ["# The functions of the PSP's system that the game imports (tools/platform_names.py). Proof `sha1`: the name gives the number. `?`: nobody published it.",
+    lines = ["# The functions of the PSP's system that the game imports (tools/platform_names.py). Proof `sha1`: the name gives the number. `?`: nobody published it. "
+             "Result: s32 where a negative number is an error; a size, an address, a time or a set of bits is u32.",
              "# stub\tlibrary\tnumber\tSony's name\tproof\tarea\tresult\targuments\tname in the code"]
     for _, i in sorted(table.items()):
         arguments = "?" if i.arguments is None else ", ".join(" ".join(a) for a in i.arguments) or "-"

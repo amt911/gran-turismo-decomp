@@ -39,7 +39,7 @@ inline u64 get_system_time_wide(Game &game) {
 }
 
 // sceKernelLibcGettimeofday
-inline u32 libc_gettimeofday(Game &game, u32 time, u32 zone) { return call_address(game, stub::libc_gettimeofday, {time, zone}).v0; }
+inline s32 libc_gettimeofday(Game &game, u32 time, u32 zone) { return signed_of(call_address(game, stub::libc_gettimeofday, {time, zone}).v0); }
 
 // sceKernelLibcClock
 inline u32 libc_clock(Game &game) { return call_address(game, stub::libc_clock, {}).v0; }
@@ -59,10 +59,10 @@ inline s32 rtc_convert_utc_to_local_time(Game &game, u32 utc, u32 local) {
 }
 
 // sceRtcGetCurrentTick
-inline u32 rtc_get_current_tick(Game &game, u32 tick) { return call_address(game, stub::rtc_get_current_tick, {tick}).v0; }
+inline s32 rtc_get_current_tick(Game &game, u32 tick) { return signed_of(call_address(game, stub::rtc_get_current_tick, {tick}).v0); }
 
 // sceRtcSetTick
-inline u32 rtc_set_tick(Game &game, u32 date, u32 tick) { return call_address(game, stub::rtc_set_tick, {date, tick}).v0; }
+inline s32 rtc_set_tick(Game &game, u32 date, u32 tick) { return signed_of(call_address(game, stub::rtc_set_tick, {date, tick}).v0); }
 
 // sceRtcGetCurrentClockLocalTime
 inline s32 rtc_get_current_clock_local_time(Game &game, u32 date) { return signed_of(call_address(game, stub::rtc_get_current_clock_local_time, {date}).v0); }

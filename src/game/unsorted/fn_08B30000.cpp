@@ -708,7 +708,7 @@ GT_FUNCTION(0x08B333C8u, func_08B333C8, Word, (Game &game, Ptr<Object_08B333C8> 
                 last_bit = bit;
                 if (bit == 0u) {
                     local_0 = 1u;
-                    if (platform::utility_get_system_param_int(game, 9u, address_of(local_0)) == 0u)
+                    if (platform::utility_get_system_param_int(game, 9u, address_of(local_0)) == 0)
                         globals->f10 = local_0 < 1u ? 1u : 0u;
                 }
             }
@@ -851,13 +851,13 @@ GT_FUNCTION(0x08B33790u, func_08B33790, Void, (Game &game, Ptr<u8> argument_valu
         }
         if (platform::umd_wait_drive_stat(game, 0x20u) != 0) continue;
         local_0[0] = 8u;
-        if (platform::umd_get_disc_info(game, address_of(local_0[0])) != 0u) continue;
+        if (platform::umd_get_disc_info(game, address_of(local_0[0])) != 0) continue;
         if ((local_0[1] & 0x10u) != 0u) {
             if (argument_value == 0u) {
                 return;
             }
             if (platform::getstat(game, argument_value, frame.at(8u)) == 0) {
-                if (platform::umd_replace_prohibit(game) != 0u) continue;
+                if (platform::umd_replace_prohibit(game) != 0) continue;
                 return;
             }
         }

@@ -307,11 +307,26 @@ def _end_of_block(code: str, at: int) -> int:
     return len(code)
 
 
+def _without_casts(source: str, signed: set[str]) -> str:
+    """`signed_of(platform::open(…))` without its cast, and `platform::open(…) != 0u` compared with a number with a sign."""
+    text = source
+    for m in reversed(list(re.finditer(r"\bplatform::(\w+)\(", masked(source)))):
+        if m[1] not in signed:
+            continue
+        end = _close(text, m.end() - 1)
+        if (cast := re.search(r"\b(?:signed_of|static_cast<s32>)\($", text[:m.start()])) and text[end:end + 1] == ")":
+            text = text[:cast.start()] + text[m.start():end] + text[end + 1:]
+        elif (word := re.match(r" [=!]= (?:0x[0-9A-Fa-f]+|\d+)u\b", text[end:])) and int(word[0][4:-1], 0) < 0x80000000:
+            text = text[:end + word.end() - 1] + text[end + word.end():]
+    return text
+
+
 def signed_results(source: str, table: Mapping[int, Import]) -> str:
     """`const u32 id = platform::open(…)` that is read as signed becomes `const s32 id`, and `signed_of(id) < 0` becomes `id < 0`. Only where every use of the
     variable means the same with a sign: compared with 0 or for equality, given to a function, returned, stored."""
     signed = {i.cxx for i in table.values() if i.result == "s32"}
-    text = source
+    text = _without_casts(source, signed)
+    source = text
     for m in reversed(list(re.finditer(r"\b(?:const )?(u32) (\w+) = platform::(\w+)\(", masked(source)))):
         if m[3] not in signed:
             continue

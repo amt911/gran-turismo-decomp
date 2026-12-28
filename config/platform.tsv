@@ -1,8 +1,8 @@
-# The functions of the PSP's system that the game imports (tools/platform_names.py). Proof `sha1`: the name gives the number. `?`: nobody published it.
+# The functions of the PSP's system that the game imports (tools/platform_names.py). Proof `sha1`: the name gives the number. `?`: nobody published it. Result: s32 where a negative number is an error; a size, an address, a time or a set of bits is u32.
 # stub	library	number	Sony's name	proof	area	result	arguments	name in the code
-08C7A7F8	InterruptManager	CA04A2B9	sceKernelRegisterSubIntrHandler	sha1	threads	u32	u32 interrupt, u32 slot, u32 handler, u32 argument	register_sub_intr_handler
-08C7A800	InterruptManager	D61E6961	sceKernelReleaseSubIntrHandler	sha1	threads	u32	u32 interrupt, u32 slot	release_sub_intr_handler
-08C7A808	InterruptManager	FB8E22EC	sceKernelEnableSubIntr	sha1	threads	u32	u32 interrupt, u32 slot	enable_sub_intr
+08C7A7F8	InterruptManager	CA04A2B9	sceKernelRegisterSubIntrHandler	sha1	threads	s32	u32 interrupt, u32 slot, u32 handler, u32 argument	register_sub_intr_handler
+08C7A800	InterruptManager	D61E6961	sceKernelReleaseSubIntrHandler	sha1	threads	s32	u32 interrupt, u32 slot	release_sub_intr_handler
+08C7A808	InterruptManager	FB8E22EC	sceKernelEnableSubIntr	sha1	threads	s32	u32 interrupt, u32 slot	enable_sub_intr
 08C7A810	IoFileMgrForUser	06A70004	sceIoMkdir	sha1	files	s32	u32 path, s32 mode	mkdir
 08C7A818	IoFileMgrForUser	42EC03AC	sceIoWrite	sha1	files	s32	s32 file, u32 data, s32 bytes	write
 08C7A820	IoFileMgrForUser	54F5FB11	sceIoDevctl	sha1	files	s32	u32 device, u32 command, u32 in, s32 in_bytes, u32 out, s32 out_bytes	devctl
@@ -26,24 +26,24 @@
 08C7A8B0	Kernel_Library	BEA46419	sceKernelLockLwMutex	sha1	threads	s32	u32 mutex, s32 count, u32 timeout	lock_lw_mutex
 08C7A8B8	LoadExecForUser	05572A5F	sceKernelExitGame	sha1	modules	void	-	exit_game
 08C7A8C0	LoadExecForUser	4AC57943	sceKernelRegisterExitCallback	sha1	modules	s32	s32 callback	register_exit_callback
-08C7A8C8	ModuleMgrForUser	2E0911AA	sceKernelUnloadModule	sha1	modules	u32	u32 module	unload_module
-08C7A8D0	ModuleMgrForUser	D1FF982A	sceKernelStopModule	sha1	modules	u32	u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options	stop_module
-08C7A8D8	ModuleMgrForUser	D8B73127	sceKernelGetModuleIdByAddress	sha1	modules	u32	u32 address	get_module_id_by_address
-08C7A8E0	ModuleMgrForUser	F0A26395	sceKernelGetModuleId	sha1	modules	u32	-	get_module_id
-08C7A8E8	ModuleMgrForUser	50F0C1EC	sceKernelStartModule	sha1	modules	void	u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options	start_module
-08C7A8F0	ModuleMgrForUser	644395E2	sceKernelGetModuleIdList	sha1	modules	u32	u32 list, u32 bytes, u32 count	get_module_id_list
-08C7A8F8	ModuleMgrForUser	748CBED9	sceKernelQueryModuleInfo	sha1	modules	u32	u32 module, u32 info	query_module_info
-08C7A900	ModuleMgrForUser	977DE386	sceKernelLoadModule	sha1	modules	u32	u32 path, u32 flags, u32 options	load_module
-08C7A908	ModuleMgrForUser	8F2DF740	sceKernelStopUnloadSelfModuleWithStatus	the table of PPSSPP v1.19.3	modules	u32	u32 status, u32 argument_bytes, u32 argument, u32 result, u32 options	stop_unload_self_module_with_status
+08C7A8C8	ModuleMgrForUser	2E0911AA	sceKernelUnloadModule	sha1	modules	s32	u32 module	unload_module
+08C7A8D0	ModuleMgrForUser	D1FF982A	sceKernelStopModule	sha1	modules	s32	u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options	stop_module
+08C7A8D8	ModuleMgrForUser	D8B73127	sceKernelGetModuleIdByAddress	sha1	modules	s32	u32 address	get_module_id_by_address
+08C7A8E0	ModuleMgrForUser	F0A26395	sceKernelGetModuleId	sha1	modules	s32	-	get_module_id
+08C7A8E8	ModuleMgrForUser	50F0C1EC	sceKernelStartModule	sha1	modules	s32	u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options	start_module
+08C7A8F0	ModuleMgrForUser	644395E2	sceKernelGetModuleIdList	sha1	modules	s32	u32 list, u32 bytes, u32 count	get_module_id_list
+08C7A8F8	ModuleMgrForUser	748CBED9	sceKernelQueryModuleInfo	sha1	modules	s32	u32 module, u32 info	query_module_info
+08C7A900	ModuleMgrForUser	977DE386	sceKernelLoadModule	sha1	modules	s32	u32 path, u32 flags, u32 options	load_module
+08C7A908	ModuleMgrForUser	8F2DF740	sceKernelStopUnloadSelfModuleWithStatus	the table of PPSSPP v1.19.3	modules	s32	u32 status, u32 argument_bytes, u32 argument, u32 result, u32 options	stop_unload_self_module_with_status
 08C7A910	StdioForUser	172D316E	sceKernelStdin	sha1	files	s32	-	standard_input
 08C7A918	StdioForUser	A6BAB2E9	sceKernelStdout	sha1	files	s32	-	standard_output
 08C7A920	StdioForUser	F78BA90A	sceKernelStderr	sha1	files	s32	-	standard_error
 08C7A928	SysMemUserForUser	F919F628	sceKernelTotalFreeMemSize	sha1	memory	u32	-	total_free_mem_size
-08C7A930	SysMemUserForUser	FE707FDF	SysMemUserForUser_FE707FDF	the table of PPSSPP v1.19.3	memory	u32	u32 name, u32 type, u32 bytes, u32 options	alloc_memory_block
-08C7A938	SysMemUserForUser	50F61D8A	SysMemUserForUser_50F61D8A	the table of PPSSPP v1.19.3	memory	u32	u32 block	free_memory_block
+08C7A930	SysMemUserForUser	FE707FDF	SysMemUserForUser_FE707FDF	the table of PPSSPP v1.19.3	memory	s32	u32 name, u32 type, u32 bytes, u32 options	alloc_memory_block
+08C7A938	SysMemUserForUser	50F61D8A	SysMemUserForUser_50F61D8A	the table of PPSSPP v1.19.3	memory	s32	u32 block	free_memory_block
 08C7A940	SysMemUserForUser	91DE343C	sceKernelSetCompiledSdkVersion500_505	the table of PPSSPP v1.19.3	modules	s32	s32 version	set_compiled_sdk_version
 08C7A948	SysMemUserForUser	A291F107	sceKernelMaxFreeMemSize	sha1	memory	u32	-	max_free_mem_size
-08C7A950	SysMemUserForUser	DB83A952	SysMemUserForUser_DB83A952	the table of PPSSPP v1.19.3	memory	u32	u32 block, u32 address	get_memory_block_address
+08C7A950	SysMemUserForUser	DB83A952	SysMemUserForUser_DB83A952	the table of PPSSPP v1.19.3	memory	s32	u32 block, u32 address	get_memory_block_address
 08C7A958	SysMemUserForUser	F77D77CB	sceKernelSetCompilerVersion	sha1	modules	s32	s32 version	set_compiler_version
 08C7A960	SysMemUserForUser	13A5ABEF	sceKernelPrintf	sha1	files	s32	u32 text	print
 08C7A968	SysMemUserForUser	237DBD4F	sceKernelAllocPartitionMemory	sha1	memory	s32	s32 partition, u32 name, s32 type, u32 bytes, u32 address	alloc_partition_memory
@@ -53,12 +53,12 @@
 08C7A988	ThreadManForUser	CEADEB47	sceKernelDelayThread	sha1	threads	s32	u32 microseconds	delay_thread
 08C7A990	ThreadManForUser	D59EAD2F	sceKernelWakeupThread	sha1	threads	s32	s32 thread	wakeup_thread
 08C7A998	ThreadManForUser	D6DA4BA1	sceKernelCreateSema	sha1	threads	s32	u32 name, u32 attributes, s32 count, s32 max_count, u32 options	create_semaphore
-08C7A9A0	ThreadManForUser	1FB15A32	sceKernelSetEventFlag	sha1	threads	u32	s32 flag, u32 bits	set_event_flag
+08C7A9A0	ThreadManForUser	1FB15A32	sceKernelSetEventFlag	sha1	threads	s32	s32 flag, u32 bits	set_event_flag
 08C7A9A8	ThreadManForUser	E81CAF8F	sceKernelCreateCallback	sha1	threads	s32	u32 name, u32 function, u32 argument	create_callback
 08C7A9B0	ThreadManForUser	EA748E31	sceKernelChangeCurrentThreadAttr	sha1	threads	s32	u32 clear, u32 set	change_current_thread_attr
 08C7A9B8	ThreadManForUser	ED1410E0	sceKernelDeleteFpl	sha1	threads	s32	s32 pool	delete_fixed_pool
 08C7A9C0	ThreadManForUser	EDBA5844	sceKernelDeleteCallback	sha1	threads	s32	s32 callback	delete_callback
-08C7A9C8	ThreadManForUser	EF9E4C70	sceKernelDeleteEventFlag	sha1	threads	u32	s32 flag	delete_event_flag
+08C7A9C8	ThreadManForUser	EF9E4C70	sceKernelDeleteEventFlag	sha1	threads	s32	s32 flag	delete_event_flag
 08C7A9D0	ThreadManForUser	F475845D	sceKernelStartThread	sha1	threads	s32	s32 thread, s32 argument_bytes, u32 argument	start_thread
 08C7A9D8	ThreadManForUser	278C0DF5	sceKernelWaitThreadEnd	sha1	threads	s32	s32 thread, u32 timeout	wait_thread_end
 08C7A9E0	ThreadManForUser	28B6489C	sceKernelDeleteSema	sha1	threads	s32	s32 semaphore	delete_semaphore
@@ -97,48 +97,48 @@
 08C7AAE8	UtilsForUser	BFA98062	sceKernelDcacheInvalidateRange	sha1	memory	void	u32 address, u32 bytes	dcache_invalidate_range
 08C7AAF0	UtilsForUser	34B9FA9E	sceKernelDcacheWritebackInvalidateRange	sha1	memory	void	u32 address, u32 bytes	dcache_writeback_invalidate_range
 08C7AAF8	UtilsForUser	3EE30821	sceKernelDcacheWritebackRange	sha1	memory	void	u32 address, u32 bytes	dcache_writeback_range
-08C7AB00	UtilsForUser	71EC4271	sceKernelLibcGettimeofday	sha1	clock	u32	u32 time, u32 zone	libc_gettimeofday
+08C7AB00	UtilsForUser	71EC4271	sceKernelLibcGettimeofday	sha1	clock	s32	u32 time, u32 zone	libc_gettimeofday
 08C7AB08	UtilsForUser	91E4F6A7	sceKernelLibcClock	sha1	clock	u32	-	libc_clock
 08C7AB10	UtilsForUser	27CC57F0	sceKernelLibcTime	sha1	clock	s32	u32 time	libc_time
-08C7AB18	sceAtrac3plus	0E2A73AB	sceAtracSetData	sha1	sound	u32	s32 atrac, u32 buffer, u32 bytes	atrac_set_data
-08C7AB20	sceAtrac3plus	132F1ECA	sceAtracReinit	sha1	sound	u32	s32 atrac3, s32 atrac3plus	atrac_reinit
-08C7AB28	sceAtrac3plus	36FAABFB	sceAtracGetNextSample	sha1	sound	u32	s32 atrac, u32 samples	atrac_get_next_sample
-08C7AB30	sceAtrac3plus	5D268707	sceAtracGetStreamDataInfo	sha1	sound	u32	s32 atrac, u32 write_position, u32 writable_bytes, u32 read_offset	atrac_get_stream_data_info
-08C7AB38	sceAtrac3plus	61EB33F5	sceAtracReleaseAtracID	sha1	sound	u32	s32 atrac	atrac_release_atrac_id
-08C7AB40	sceAtrac3plus	6A8C3CD5	sceAtracDecodeData	sha1	sound	u32	s32 atrac, u32 out, u32 samples, u32 end, u32 remaining_frames	atrac_decode_data
+08C7AB18	sceAtrac3plus	0E2A73AB	sceAtracSetData	sha1	sound	s32	s32 atrac, u32 buffer, u32 bytes	atrac_set_data
+08C7AB20	sceAtrac3plus	132F1ECA	sceAtracReinit	sha1	sound	s32	s32 atrac3, s32 atrac3plus	atrac_reinit
+08C7AB28	sceAtrac3plus	36FAABFB	sceAtracGetNextSample	sha1	sound	s32	s32 atrac, u32 samples	atrac_get_next_sample
+08C7AB30	sceAtrac3plus	5D268707	sceAtracGetStreamDataInfo	sha1	sound	s32	s32 atrac, u32 write_position, u32 writable_bytes, u32 read_offset	atrac_get_stream_data_info
+08C7AB38	sceAtrac3plus	61EB33F5	sceAtracReleaseAtracID	sha1	sound	s32	s32 atrac	atrac_release_atrac_id
+08C7AB40	sceAtrac3plus	6A8C3CD5	sceAtracDecodeData	sha1	sound	s32	s32 atrac, u32 out, u32 samples, u32 end, u32 remaining_frames	atrac_decode_data
 08C7AB48	sceAtrac3plus	780F88D1	sceAtracGetAtracID	sha1	sound	s32	u32 codec	atrac_get_atrac_id
 08C7AB50	sceAtrac3plus	7A20E7AF	sceAtracSetDataAndGetID	sha1	sound	s32	u32 buffer, u32 bytes	atrac_set_data_and_get_id
 08C7AB58	sceAtrac3plus	7DB31251	sceAtracAddStreamData	sha1	sound	s32	s32 atrac, u32 bytes	atrac_add_stream_data
-08C7AB60	sceAtrac3plus	868120B5	sceAtracSetLoopNum	sha1	sound	u32	s32 atrac, s32 loops	atrac_set_loop_num
-08C7AB68	sceAtrac3plus	9AE849A7	sceAtracGetRemainFrame	sha1	sound	u32	s32 atrac, u32 remaining_frames	atrac_get_remain_frame
+08C7AB60	sceAtrac3plus	868120B5	sceAtracSetLoopNum	sha1	sound	s32	s32 atrac, s32 loops	atrac_set_loop_num
+08C7AB68	sceAtrac3plus	9AE849A7	sceAtracGetRemainFrame	sha1	sound	s32	s32 atrac, u32 remaining_frames	atrac_get_remain_frame
 08C7AB70	sceAtrac3plus	A2BBA8BE	sceAtracGetSoundSample	sha1	sound	s32	s32 atrac, u32 end_sample, u32 loop_start, u32 loop_end	atrac_get_sound_sample
 08C7AB78	sceAtrac3plus	D6A5F2F7	sceAtracGetMaxSample	sha1	sound	s32	s32 atrac, u32 samples	atrac_get_max_sample
 08C7AB80	sceAtrac3plus	ECA32A99	sceAtracIsSecondBufferNeeded	sha1	sound	s32	s32 atrac	atrac_is_second_buffer_needed
-08C7AB88	sceAudio	01562BA3	sceAudioOutput2Reserve	sha1	sound	u32	s32 samples	audio_output2_reserve
-08C7AB90	sceAudio	2D53F36E	sceAudioOutput2OutputBlocking	sha1	sound	u32	u32 volume, u32 buffer	audio_output2_output_blocking
-08C7AB98	sceAudio	43196845	sceAudioOutput2Release	sha1	sound	u32	-	audio_output2_release
-08C7ABA0	sceAudio	136CAF51	sceAudioOutputBlocking	sha1	sound	u32	s32 channel, u32 volume, u32 buffer	audio_output_blocking
-08C7ABA8	sceAudio	13F592BC	sceAudioOutputPannedBlocking	sha1	sound	u32	s32 channel, u32 left, u32 right, u32 buffer	audio_output_panned_blocking
-08C7ABB0	sceAudio	5EC81C55	sceAudioChReserve	sha1	sound	u32	s32 channel, s32 samples, s32 format	audio_ch_reserve
-08C7ABB8	sceAudio	6FC46853	sceAudioChRelease	sha1	sound	u32	s32 channel	audio_ch_release
-08C7ABC0	sceAudio	95FD0C2D	sceAudioChangeChannelConfig	sha1	sound	u32	s32 channel, s32 format	audio_change_channel_config
+08C7AB88	sceAudio	01562BA3	sceAudioOutput2Reserve	sha1	sound	s32	s32 samples	audio_output2_reserve
+08C7AB90	sceAudio	2D53F36E	sceAudioOutput2OutputBlocking	sha1	sound	s32	u32 volume, u32 buffer	audio_output2_output_blocking
+08C7AB98	sceAudio	43196845	sceAudioOutput2Release	sha1	sound	s32	-	audio_output2_release
+08C7ABA0	sceAudio	136CAF51	sceAudioOutputBlocking	sha1	sound	s32	s32 channel, u32 volume, u32 buffer	audio_output_blocking
+08C7ABA8	sceAudio	13F592BC	sceAudioOutputPannedBlocking	sha1	sound	s32	s32 channel, u32 left, u32 right, u32 buffer	audio_output_panned_blocking
+08C7ABB0	sceAudio	5EC81C55	sceAudioChReserve	sha1	sound	s32	s32 channel, s32 samples, s32 format	audio_ch_reserve
+08C7ABB8	sceAudio	6FC46853	sceAudioChRelease	sha1	sound	s32	s32 channel	audio_ch_release
+08C7ABC0	sceAudio	95FD0C2D	sceAudioChangeChannelConfig	sha1	sound	s32	s32 channel, s32 format	audio_change_channel_config
 08C7ABC8	sceAudio	B011922F	sceAudioGetChannelRestLength	sha1	sound	s32	s32 channel	audio_get_channel_rest_length
-08C7ABD0	sceAudio	B7E1D8E7	sceAudioChangeChannelVolume	sha1	sound	u32	s32 channel, u32 left, u32 right	audio_change_channel_volume
-08C7ABD8	sceAudio	CB2E439E	sceAudioSetChannelDataLen	sha1	sound	u32	s32 channel, s32 samples	audio_set_channel_data_len
-08C7ABE0	sceAudio	E2D56B2D	sceAudioOutputPanned	sha1	sound	u32	s32 channel, u32 left, u32 right, u32 buffer	audio_output_panned
-08C7ABE8	sceCtrl	1F4011E6	sceCtrlSetSamplingMode	sha1	controls	u32	u32 mode	ctrl_set_sampling_mode
+08C7ABD0	sceAudio	B7E1D8E7	sceAudioChangeChannelVolume	sha1	sound	s32	s32 channel, u32 left, u32 right	audio_change_channel_volume
+08C7ABD8	sceAudio	CB2E439E	sceAudioSetChannelDataLen	sha1	sound	s32	s32 channel, s32 samples	audio_set_channel_data_len
+08C7ABE0	sceAudio	E2D56B2D	sceAudioOutputPanned	sha1	sound	s32	s32 channel, u32 left, u32 right, u32 buffer	audio_output_panned
+08C7ABE8	sceCtrl	1F4011E6	sceCtrlSetSamplingMode	sha1	controls	s32	u32 mode	ctrl_set_sampling_mode
 08C7ABF0	sceCtrl	1F803938	sceCtrlReadBufferPositive	sha1	controls	s32	u32 data, u32 count	ctrl_read_buffer_positive
-08C7ABF8	sceCtrl	6A2774F3	sceCtrlSetSamplingCycle	sha1	controls	u32	u32 cycle	ctrl_set_sampling_cycle
-08C7AC00	sceDisplay	0E20F177	sceDisplaySetMode	sha1	screen	u32	s32 mode, s32 width, s32 height	display_set_mode
+08C7ABF8	sceCtrl	6A2774F3	sceCtrlSetSamplingCycle	sha1	controls	s32	u32 cycle	ctrl_set_sampling_cycle
+08C7AC00	sceDisplay	0E20F177	sceDisplaySetMode	sha1	screen	s32	s32 mode, s32 width, s32 height	display_set_mode
 08C7AC08	sceDisplay	289D82FE	sceDisplaySetFrameBuf	sha1	screen	s32	u32 buffer, s32 buffer_width, s32 format, s32 sync	display_set_frame_buf
 08C7AC10	sceDisplay	36CDFADE	sceDisplayWaitVblank	sha1	screen	s32	-	display_wait_vblank
 08C7AC18	sceDisplay	46F186C3	sceDisplayWaitVblankStartCB	sha1	screen	s32	-	display_wait_vblank_start_cb
-08C7AC20	sceGe_user	03444EB4	sceGeListSync	sha1	screen	u32	u32 list, u32 mode	ge_list_sync
+08C7AC20	sceGe_user	03444EB4	sceGeListSync	sha1	screen	s32	u32 list, u32 mode	ge_list_sync
 08C7AC28	sceGe_user	05DB22CE	sceGeUnsetCallback	sha1	screen	s32	u32 callback	ge_unset_callback
 08C7AC30	sceGe_user	1F6752AD	sceGeEdramGetSize	sha1	screen	u32	-	ge_edram_get_size
 08C7AC38	sceGe_user	A4FC06A4	sceGeSetCallback	sha1	screen	s32	u32 callbacks	ge_set_callback
-08C7AC40	sceGe_user	AB49E76A	sceGeListEnQueue	sha1	screen	u32	u32 list, u32 stall, s32 callback, u32 options	ge_list_enqueue
-08C7AC48	sceGe_user	B287BD61	sceGeDrawSync	sha1	screen	u32	u32 mode	ge_draw_sync
+08C7AC40	sceGe_user	AB49E76A	sceGeListEnQueue	sha1	screen	s32	u32 list, u32 stall, s32 callback, u32 options	ge_list_enqueue
+08C7AC48	sceGe_user	B287BD61	sceGeDrawSync	sha1	screen	s32	u32 mode	ge_draw_sync
 08C7AC50	sceGe_user	E47E40E4	sceGeEdramGetAddr	sha1	screen	u32	-	ge_edram_get_addr
 08C7AC58	sceHprm	7E69EDA4	sceHprmIsHeadphoneExist	sha1	machine	u32	-	hprm_is_headphone_exist
 08C7AC60	sceImpose	36AA6E91	sceImposeSetLanguageMode	sha1	machine	s32	s32 language, s32 buttons	impose_set_language_mode
@@ -153,7 +153,7 @@
 08C7ACA8	sceLibFont	CA1E6945	sceFontGetCharGlyphImage_Clip	sha1	fonts	s32	u32 font, u32 code, u32 image, s32 clip_x, s32 clip_y, s32 clip_width, s32 clip_height	font_get_char_glyph_image_clip
 08C7ACB0	sceLibFont	DCC80C2F	sceFontGetCharInfo	sha1	fonts	s32	u32 font, u32 code, u32 info	font_get_char_info
 08C7ACB8	sceLibFont	EE232411	sceFontSetAltCharacterCode	sha1	fonts	s32	u32 library, u32 code	font_set_alt_character_code
-08C7ACC0	sceMp3	07EC321A	sceMp3ReserveMp3Handle	sha1	sound	u32	u32 parameters	mp3_reserve_handle
+08C7ACC0	sceMp3	07EC321A	sceMp3ReserveMp3Handle	sha1	sound	s32	u32 parameters	mp3_reserve_handle
 08C7ACC8	sceMp3	0DB149F4	sceMp3NotifyAddStreamData	sha1	sound	s32	u32 mp3, s32 bytes	mp3_notify_add_stream_data
 08C7ACD0	sceMp3	35750070	sceMp3InitResource	sha1	sound	s32	-	mp3_init_resource
 08C7ACD8	sceMp3	3C2FA058	sceMp3TermResource	sha1	sound	s32	-	mp3_term_resource
@@ -165,33 +165,33 @@
 08C7AD08	sceMp3	D021C0FB	sceMp3Decode	sha1	sound	s32	u32 mp3, u32 out	mp3_decode
 08C7AD10	sceMp3	D0A56296	sceMp3CheckStreamDataNeeded	sha1	sound	s32	u32 mp3	mp3_check_stream_data_needed
 08C7AD18	sceMp3	F5478233	sceMp3ReleaseMp3Handle	sha1	sound	s32	u32 mp3	mp3_release_handle
-08C7AD20	sceMpeg	0E3C2E9D	sceMpegAvcDecode	sha1	films	u32	u32 mpeg, u32 unit, u32 frame_width, u32 buffer, u32 init	mpeg_avc_decode
-08C7AD28	sceMpeg	13407F13	sceMpegRingbufferDestruct	sha1	films	u32	u32 ring	mpeg_ringbuffer_destruct
+08C7AD20	sceMpeg	0E3C2E9D	sceMpegAvcDecode	sha1	films	s32	u32 mpeg, u32 unit, u32 frame_width, u32 buffer, u32 init	mpeg_avc_decode
+08C7AD28	sceMpeg	13407F13	sceMpegRingbufferDestruct	sha1	films	s32	u32 ring	mpeg_ringbuffer_destruct
 08C7AD30	sceMpeg	167AFD9E	sceMpegInitAu	sha1	films	s32	u32 mpeg, u32 buffer, u32 unit	mpeg_init_au
 08C7AD38	sceMpeg	21FF80E4	sceMpegQueryStreamOffset	sha1	films	s32	u32 mpeg, u32 header, u32 offset	mpeg_query_stream_offset
-08C7AD40	sceMpeg	37295ED8	sceMpegRingbufferConstruct	sha1	films	u32	u32 ring, u32 packets, u32 data, u32 bytes, u32 callback, u32 callback_argument	mpeg_ringbuffer_construct
+08C7AD40	sceMpeg	37295ED8	sceMpegRingbufferConstruct	sha1	films	s32	u32 ring, u32 packets, u32 data, u32 bytes, u32 callback, u32 callback_argument	mpeg_ringbuffer_construct
 08C7AD48	sceMpeg	42560F23	sceMpegRegistStream	sha1	films	s32	u32 mpeg, u32 stream, u32 number	mpeg_register_stream
-08C7AD50	sceMpeg	4571CC64	sceMpegAvcDecodeFlush	sha1	films	u32	u32 mpeg	mpeg_avc_decode_flush
-08C7AD58	sceMpeg	591A4AA2	sceMpegUnRegistStream	sha1	films	u32	u32 mpeg, s32 stream	mpeg_unregister_stream
+08C7AD50	sceMpeg	4571CC64	sceMpegAvcDecodeFlush	sha1	films	s32	u32 mpeg	mpeg_avc_decode_flush
+08C7AD58	sceMpeg	591A4AA2	sceMpegUnRegistStream	sha1	films	s32	u32 mpeg, s32 stream	mpeg_unregister_stream
 08C7AD60	sceMpeg	606A4649	sceMpegDelete	sha1	films	s32	u32 mpeg	mpeg_delete
-08C7AD68	sceMpeg	611E9E11	sceMpegQueryStreamSize	sha1	films	u32	u32 header, u32 bytes	mpeg_query_stream_size
-08C7AD70	sceMpeg	682A619B	sceMpegInit	sha1	films	u32	-	mpeg_init
-08C7AD78	sceMpeg	800C44DF	sceMpegAtracDecode	sha1	films	u32	u32 mpeg, u32 unit, u32 buffer, s32 init	mpeg_atrac_decode
-08C7AD80	sceMpeg	874624D6	sceMpegFinish	sha1	films	u32	-	mpeg_finish
-08C7AD88	sceMpeg	8C1E027D	sceMpegGetPcmAu	sha1	films	u32	u32 mpeg, s32 stream, u32 unit, u32 attributes	mpeg_get_pcm_au
+08C7AD68	sceMpeg	611E9E11	sceMpegQueryStreamSize	sha1	films	s32	u32 header, u32 bytes	mpeg_query_stream_size
+08C7AD70	sceMpeg	682A619B	sceMpegInit	sha1	films	s32	-	mpeg_init
+08C7AD78	sceMpeg	800C44DF	sceMpegAtracDecode	sha1	films	s32	u32 mpeg, u32 unit, u32 buffer, s32 init	mpeg_atrac_decode
+08C7AD80	sceMpeg	874624D6	sceMpegFinish	sha1	films	s32	-	mpeg_finish
+08C7AD88	sceMpeg	8C1E027D	sceMpegGetPcmAu	sha1	films	s32	u32 mpeg, s32 stream, u32 unit, u32 attributes	mpeg_get_pcm_au
 08C7AD90	sceMpeg	A11C7026	sceMpegAvcDecodeMode	sha1	films	s32	u32 mpeg, u32 mode	mpeg_avc_decode_mode
 08C7AD98	sceMpeg	A780CF7E	sceMpegMallocAvcEsBuf	sha1	films	s32	u32 mpeg	mpeg_malloc_avc_es_buf
 08C7ADA0	sceMpeg	B240A59E	sceMpegRingbufferPut	sha1	films	s32	u32 ring, u32 packets, u32 available	mpeg_ringbuffer_put
 08C7ADA8	sceMpeg	B5F6DC87	sceMpegRingbufferAvailableSize	sha1	films	s32	u32 ring	mpeg_ringbuffer_available_size
 08C7ADB0	sceMpeg	C02CF6B5	sceMpegQueryPcmEsSize	sha1	films	s32	u32 mpeg, u32 elementary_bytes, u32 output_bytes	mpeg_query_pcm_es_size
-08C7ADB8	sceMpeg	C132E22F	sceMpegQueryMemSize	sha1	films	u32	s32 mode	mpeg_query_mem_size
+08C7ADB8	sceMpeg	C132E22F	sceMpegQueryMemSize	sha1	films	s32	s32 mode	mpeg_query_mem_size
 08C7ADC0	sceMpeg	CEB870B1	sceMpegFreeAvcEsBuf	sha1	films	s32	u32 mpeg, s32 buffer	mpeg_free_avc_es_buf
 08C7ADC8	sceMpeg	D7A29F46	sceMpegRingbufferQueryMemSize	sha1	films	u32	s32 packets	mpeg_ringbuffer_query_mem_size
-08C7ADD0	sceMpeg	D8C5F121	sceMpegCreate	sha1	films	u32	u32 mpeg, u32 data, u32 bytes, u32 ring, u32 frame_width, u32 mode, u32 ddr_top	mpeg_create
+08C7ADD0	sceMpeg	D8C5F121	sceMpegCreate	sha1	films	s32	u32 mpeg, u32 data, u32 bytes, u32 ring, u32 frame_width, u32 mode, u32 ddr_top	mpeg_create
 08C7ADD8	sceMpeg	E1CE83A7	sceMpegGetAtracAu	sha1	films	s32	u32 mpeg, u32 stream, u32 unit, u32 attributes	mpeg_get_atrac_au
 08C7ADE0	sceMpeg	F8DCB679	sceMpegQueryAtracEsSize	sha1	films	s32	u32 mpeg, u32 elementary_bytes, u32 output_bytes	mpeg_query_atrac_es_size
 08C7ADE8	sceMpeg	FE246728	sceMpegGetAvcAu	sha1	films	s32	u32 mpeg, u32 stream, u32 unit, u32 attributes	mpeg_get_avc_au
-08C7ADF0	sceNet	281928A9	sceNetTerm	sha1	network	u32	-	net_term
+08C7ADF0	sceNet	281928A9	sceNetTerm	sha1	network	s32	-	net_term
 08C7ADF8	sceNet	39AF39A6	sceNetInit	sha1	network	s32	u32 pool_bytes, u32 callout_priority, u32 callout_stack, u32 interrupt_priority, u32 interrupt_stack	net_init
 08C7AE00	sceNetAdhoc	157E6225	sceNetAdhocPtpClose	sha1	network	s32	s32 socket, s32 flags	net_adhoc_ptp_close
 08C7AE08	sceNetAdhoc	4DA4C788	sceNetAdhocPtpSend	sha1	network	s32	s32 socket, u32 data, u32 bytes, s32 timeout, s32 nonblocking	net_adhoc_ptp_send
@@ -205,7 +205,7 @@
 08C7AE48	sceNetAdhoc	ABED3790	sceNetAdhocPdpSend	sha1	network	s32	s32 socket, u32 peer, u32 peer_port, u32 data, s32 bytes, s32 timeout, s32 nonblocking	net_adhoc_pdp_send
 08C7AE50	sceNetAdhoc	DFE53E03	sceNetAdhocPdpRecv	sha1	network	s32	s32 socket, u32 peer, u32 peer_port, u32 data, u32 bytes, u32 timeout, s32 nonblocking	net_adhoc_pdp_recv
 08C7AE58	sceNetAdhoc	E08BDAC1	sceNetAdhocPtpListen	sha1	network	s32	u32 address, s32 port, s32 buffer_bytes, s32 retry_delay, s32 retries, s32 backlog, s32 flags	net_adhoc_ptp_listen
-08C7AE60	sceNetAdhoc	E1D621D7	sceNetAdhocInit	sha1	network	u32	-	net_adhoc_init
+08C7AE60	sceNetAdhoc	E1D621D7	sceNetAdhocInit	sha1	network	s32	-	net_adhoc_init
 08C7AE68	sceNetAdhoc	FC6FC07B	sceNetAdhocPtpConnect	sha1	network	s32	s32 socket, s32 timeout, s32 nonblocking	net_adhoc_ptp_connect
 08C7AE70	sceNetAdhocMatching	2A2A1E07	sceNetAdhocMatchingInit	sha1	network	s32	u32 pool_bytes	net_adhoc_matching_init
 08C7AE78	sceNetAdhocMatching	32B156B3	sceNetAdhocMatchingStop	sha1	network	s32	s32 matching	net_adhoc_matching_stop
@@ -220,9 +220,9 @@
 08C7AEC0	sceNetAdhocMatching	F79472D7	sceNetAdhocMatchingSendData	sha1	network	s32	s32 matching, u32 peer, s32 bytes, u32 data	net_adhoc_matching_send_data
 08C7AEC8	sceNetAdhocctl	08FFF7A0	sceNetAdhocctlScan	sha1	network	s32	-	net_adhocctl_scan
 08C7AED0	sceNetAdhocctl	20B317A0	sceNetAdhocctlAddHandler	sha1	network	s32	u32 handler, u32 argument	net_adhocctl_add_handler
-08C7AED8	sceNetAdhocctl	34401D65	sceNetAdhocctlDisconnect	sha1	network	u32	-	net_adhocctl_disconnect
+08C7AED8	sceNetAdhocctl	34401D65	sceNetAdhocctlDisconnect	sha1	network	s32	-	net_adhocctl_disconnect
 08C7AEE0	sceNetAdhocctl	5E7F79C9	sceNetAdhocctlJoin	sha1	network	s32	u32 scan_info	net_adhocctl_join
-08C7AEE8	sceNetAdhocctl	6402490B	sceNetAdhocctlDelHandler	sha1	network	u32	u32 handler	net_adhocctl_del_handler
+08C7AEE8	sceNetAdhocctl	6402490B	sceNetAdhocctlDelHandler	sha1	network	s32	u32 handler	net_adhocctl_del_handler
 08C7AEF0	sceNetAdhocctl	75ECD386	sceNetAdhocctlGetState	sha1	network	s32	u32 state	net_adhocctl_get_state
 08C7AEF8	sceNetAdhocctl	81AEE1BE	sceNetAdhocctlGetScanInfo	sha1	network	s32	u32 bytes, u32 list	net_adhocctl_get_scan_info
 08C7AF00	sceNetAdhocctl	8916C003	sceNetAdhocctlGetNameByAddr	sha1	network	s32	u32 address, u32 name	net_adhocctl_get_name_by_addr
@@ -232,79 +232,79 @@
 08C7AF20	sceNetApctl	2BEFDF23	sceNetApctlGetInfo	sha1	network	s32	s32 code, u32 info	net_apctl_get_info
 08C7AF28	sceNetApctl	5963991B	sceNetApctlDelHandler	sha1	network	s32	u32 handler	net_apctl_del_handler
 08C7AF30	sceNetApctl	5DEAC81B	sceNetApctlGetState	sha1	network	s32	u32 state	net_apctl_get_state
-08C7AF38	sceNetApctl	8ABADD51	sceNetApctlAddHandler	sha1	network	u32	u32 handler, u32 argument	net_apctl_add_handler
+08C7AF38	sceNetApctl	8ABADD51	sceNetApctlAddHandler	sha1	network	s32	u32 handler, u32 argument	net_apctl_add_handler
 08C7AF40	sceNetApctl	B3EDD0EC	sceNetApctlTerm	sha1	network	s32	-	net_apctl_term
 08C7AF48	sceNetApctl	E2F91F9B	sceNetApctlInit	sha1	network	s32	s32 stack_bytes, s32 priority	net_apctl_init
 08C7AF50	sceNetInet	17943399	sceNetInetInit	sha1	network	s32	-	net_inet_init
 08C7AF58	sceNetInet	A9ED66B9	sceNetInetTerm	sha1	network	s32	-	net_inet_term
 08C7AF60	scePower	04B7766E	scePowerRegisterCallback	sha1	machine	s32	s32 slot, s32 callback	power_register_callback
 08C7AF68	scePower	DFA8BAF8	scePowerUnregisterCallback	sha1	machine	s32	s32 slot	power_unregister_callback
-08C7AF70	scePower	EBD177D6	scePowerSetClockFrequency350	the table of PPSSPP v1.19.3	machine	u32	u32 pll, u32 cpu, u32 bus	power_set_clock_frequency
-08C7AF78	scePower	FDB5BFE9	scePowerGetCpuClockFrequencyInt	sha1	machine	u32	-	power_get_cpu_clock_frequency_int
+08C7AF70	scePower	EBD177D6	scePowerSetClockFrequency350	the table of PPSSPP v1.19.3	machine	s32	u32 pll, u32 cpu, u32 bus	power_set_clock_frequency
+08C7AF78	scePower	FDB5BFE9	scePowerGetCpuClockFrequencyInt	sha1	machine	s32	-	power_get_cpu_clock_frequency_int
 08C7AF80	scePsmf	0BA514E5	scePsmfGetVideoInfo	sha1	films	s32	u32 psmf, u32 info	psmf_get_video_info
-08C7AF88	scePsmf	2673646B	scePsmfVerifyPsmf	sha1	films	u32	u32 header	psmf_verify_psmf
+08C7AF88	scePsmf	2673646B	scePsmfVerifyPsmf	sha1	films	s32	u32 header	psmf_verify_psmf
 08C7AF90	scePsmf	4BC9BDE0	scePsmfSpecifyStream	sha1	films	s32	u32 psmf, s32 stream	psmf_specify_stream
-08C7AF98	scePsmf	5B70FCC1	scePsmfQueryStreamOffset	sha1	films	u32	u32 header, u32 offset	psmf_query_stream_offset
+08C7AF98	scePsmf	5B70FCC1	scePsmfQueryStreamOffset	sha1	films	s32	u32 header, u32 offset	psmf_query_stream_offset
 08C7AFA0	scePsmf	68D42328	scePsmfGetNumberOfSpecificStreams	sha1	films	s32	u32 psmf, s32 type	psmf_get_number_of_specific_streams
-08C7AFA8	scePsmf	76D3AEBA	scePsmfGetPresentationStartTime	sha1	films	u32	u32 psmf, u32 time	psmf_get_presentation_start_time
-08C7AFB0	scePsmf	7C0E7AC3	scePsmfGetEPWithTimestamp	sha1	films	u32	u32 psmf, u32 time, u32 entry	psmf_get_ep_with_timestamp
-08C7AFB8	scePsmf	9553CC91	scePsmfQueryStreamSize	sha1	films	u32	u32 header, u32 bytes	psmf_query_stream_size
-08C7AFC0	scePsmf	971A3A90	scePsmfCheckEPmap	sha1	films	u32	u32 psmf	psmf_check_e_pmap
-08C7AFC8	scePsmf	BD8AE0D8	scePsmfGetPresentationEndTime	sha1	films	u32	u32 psmf, u32 time	psmf_get_presentation_end_time
-08C7AFD0	scePsmf	C22C8327	scePsmfSetPsmf	sha1	films	u32	u32 psmf, u32 header	psmf_set_psmf
+08C7AFA8	scePsmf	76D3AEBA	scePsmfGetPresentationStartTime	sha1	films	s32	u32 psmf, u32 time	psmf_get_presentation_start_time
+08C7AFB0	scePsmf	7C0E7AC3	scePsmfGetEPWithTimestamp	sha1	films	s32	u32 psmf, u32 time, u32 entry	psmf_get_ep_with_timestamp
+08C7AFB8	scePsmf	9553CC91	scePsmfQueryStreamSize	sha1	films	s32	u32 header, u32 bytes	psmf_query_stream_size
+08C7AFC0	scePsmf	971A3A90	scePsmfCheckEPmap	sha1	films	s32	u32 psmf	psmf_check_ep_map
+08C7AFC8	scePsmf	BD8AE0D8	scePsmfGetPresentationEndTime	sha1	films	s32	u32 psmf, u32 time	psmf_get_presentation_end_time
+08C7AFD0	scePsmf	C22C8327	scePsmfSetPsmf	sha1	films	s32	u32 psmf, u32 header	psmf_set_psmf
 08C7AFD8	scePsmf	C7DB3A5B	scePsmfGetCurrentStreamType	sha1	films	s32	u32 psmf, u32 type, u32 channel	psmf_get_current_stream_type
-08C7AFE0	scePsmf	E1283895	scePsmfGetPsmfVersion	sha1	films	u32	u32 psmf	psmf_get_psmf_version
+08C7AFE0	scePsmf	E1283895	scePsmfGetPsmfVersion	sha1	films	s32	u32 psmf	psmf_get_psmf_version
 08C7AFE8	scePspNpDrm_user	08D98894	sceNpDrmEdataSetupKey	sha1	modules	s32	u32 file	np_drm_edata_setup_key
 08C7AFF0	scePspNpDrm_user	A1336091	sceNpDrmSetLicenseeKey	sha1	modules	s32	u32 key	np_drm_set_licensee_key
 08C7AFF8	sceRtc	011F03C1	sceRtcGetAccumulativeTime	sha1	clock	u64	-	rtc_get_accumulative_time
 08C7B000	sceRtc	34885E0D	sceRtcConvertUtcToLocalTime	sha1	clock	s32	u32 utc, u32 local	rtc_convert_utc_to_local_time
-08C7B008	sceRtc	3F7AD767	sceRtcGetCurrentTick	sha1	clock	u32	u32 tick	rtc_get_current_tick
-08C7B010	sceRtc	7ED29E40	sceRtcSetTick	sha1	clock	u32	u32 date, u32 tick	rtc_set_tick
+08C7B008	sceRtc	3F7AD767	sceRtcGetCurrentTick	sha1	clock	s32	u32 tick	rtc_get_current_tick
+08C7B010	sceRtc	7ED29E40	sceRtcSetTick	sha1	clock	s32	u32 date, u32 tick	rtc_set_tick
 08C7B018	sceRtc	E7C27D1B	sceRtcGetCurrentClockLocalTime	sha1	clock	s32	u32 date	rtc_get_current_clock_local_time
-08C7B020	sceSasCore	019B25EB	__sceSasSetADSR	sha1	sound	u32	u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release	sas_set_adsr
-08C7B028	sceSasCore	07F58C24	__sceSasGetAllEnvelopeHeights	sha1	sound	u32	u32 core, u32 heights	sas_get_all_envelope_heights
-08C7B030	sceSasCore	267A6DD2	__sceSasRevParam	sha1	sound	u32	u32 core, s32 delay, s32 feedback	sas_rev_param
+08C7B020	sceSasCore	019B25EB	__sceSasSetADSR	sha1	sound	s32	u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release	sas_set_adsr
+08C7B028	sceSasCore	07F58C24	__sceSasGetAllEnvelopeHeights	sha1	sound	s32	u32 core, u32 heights	sas_get_all_envelope_heights
+08C7B030	sceSasCore	267A6DD2	__sceSasRevParam	sha1	sound	s32	u32 core, s32 delay, s32 feedback	sas_rev_param
 08C7B038	sceSasCore	2C8E6AB3	__sceSasGetPauseFlag	sha1	sound	u32	u32 core	sas_get_pause_flag
-08C7B040	sceSasCore	33D4AB37	__sceSasRevType	sha1	sound	u32	u32 core, s32 type	sas_rev_type
-08C7B048	sceSasCore	42778A9F	__sceSasInit	sha1	sound	u32	u32 core, u32 grain, u32 max_voices, u32 output_mode, u32 sample_rate	sas_init
-08C7B050	sceSasCore	440CA7D8	__sceSasSetVolume	sha1	sound	u32	u32 core, s32 voice, s32 left, s32 right, s32 effect_left, s32 effect_right	sas_set_volume
-08C7B058	sceSasCore	50A14DFC	__sceSasCoreWithMix	sha1	sound	u32	u32 core, u32 in_out, s32 left, s32 right	sas_core_with_mix
-08C7B060	sceSasCore	5F9529F6	__sceSasSetSL	sha1	sound	u32	u32 core, s32 voice, s32 level	sas_set_sl
+08C7B040	sceSasCore	33D4AB37	__sceSasRevType	sha1	sound	s32	u32 core, s32 type	sas_rev_type
+08C7B048	sceSasCore	42778A9F	__sceSasInit	sha1	sound	s32	u32 core, u32 grain, u32 max_voices, u32 output_mode, u32 sample_rate	sas_init
+08C7B050	sceSasCore	440CA7D8	__sceSasSetVolume	sha1	sound	s32	u32 core, s32 voice, s32 left, s32 right, s32 effect_left, s32 effect_right	sas_set_volume
+08C7B058	sceSasCore	50A14DFC	__sceSasCoreWithMix	sha1	sound	s32	u32 core, u32 in_out, s32 left, s32 right	sas_core_with_mix
+08C7B060	sceSasCore	5F9529F6	__sceSasSetSL	sha1	sound	s32	u32 core, s32 voice, s32 level	sas_set_sl
 08C7B068	sceSasCore	68A46B95	__sceSasGetEndFlag	sha1	sound	u32	u32 core	sas_get_end_flag
-08C7B070	sceSasCore	74AE582A	__sceSasGetEnvelopeHeight	sha1	sound	u32	u32 core, s32 voice	sas_get_envelope_height
-08C7B078	sceSasCore	76F01ACA	__sceSasSetKeyOn	sha1	sound	u32	u32 core, s32 voice	sas_set_key_on
-08C7B080	sceSasCore	787D04D5	__sceSasSetPause	sha1	sound	u32	u32 core, u32 voices, s32 pause	sas_set_pause
-08C7B088	sceSasCore	99944089	__sceSasSetVoice	sha1	sound	u32	u32 core, s32 voice, u32 data, s32 bytes, s32 loop	sas_set_voice
-08C7B090	sceSasCore	9EC3676A	__sceSasSetADSRmode	sha1	sound	u32	u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release	sas_set_adsr_mode
-08C7B098	sceSasCore	A0CF2FA4	__sceSasSetKeyOff	sha1	sound	u32	u32 core, s32 voice	sas_set_key_off
-08C7B0A0	sceSasCore	A3589D81	__sceSasCore	sha1	sound	u32	u32 core, u32 out	sas_core
-08C7B0A8	sceSasCore	AD84D37F	__sceSasSetPitch	sha1	sound	u32	u32 core, s32 voice, s32 pitch	sas_set_pitch
-08C7B0B0	sceSasCore	B7660A23	__sceSasSetNoise	sha1	sound	u32	u32 core, s32 voice, s32 frequency	sas_set_noise
-08C7B0B8	sceSasCore	BD11B7C2	__sceSasGetGrain	sha1	sound	u32	u32 core	sas_get_grain
-08C7B0C0	sceSasCore	CBCD4F79	__sceSasSetSimpleADSR	sha1	sound	u32	u32 core, s32 voice, u32 first, u32 second	sas_set_simple_adsr
-08C7B0C8	sceSasCore	D1E0A01E	__sceSasSetGrain	sha1	sound	u32	u32 core, s32 grain	sas_set_grain
-08C7B0D0	sceSasCore	D5A229C9	__sceSasRevEVOL	sha1	sound	u32	u32 core, u32 left, u32 right	sas_rev_evol
-08C7B0D8	sceSasCore	E175EF66	__sceSasGetOutputmode	sha1	sound	u32	u32 core	sas_get_outputmode
-08C7B0E0	sceSasCore	E1CD9561	__sceSasSetVoicePCM	sha1	sound	u32	u32 core, s32 voice, u32 data, s32 samples, s32 loop	sas_set_voice_pcm
-08C7B0E8	sceSasCore	E855BF76	__sceSasSetOutputmode	sha1	sound	u32	u32 core, u32 mode	sas_set_outputmode
-08C7B0F0	sceSasCore	F983B186	__sceSasRevVON	sha1	sound	u32	u32 core, s32 dry, s32 wet	sas_rev_von
+08C7B070	sceSasCore	74AE582A	__sceSasGetEnvelopeHeight	sha1	sound	s32	u32 core, s32 voice	sas_get_envelope_height
+08C7B078	sceSasCore	76F01ACA	__sceSasSetKeyOn	sha1	sound	s32	u32 core, s32 voice	sas_set_key_on
+08C7B080	sceSasCore	787D04D5	__sceSasSetPause	sha1	sound	s32	u32 core, u32 voices, s32 pause	sas_set_pause
+08C7B088	sceSasCore	99944089	__sceSasSetVoice	sha1	sound	s32	u32 core, s32 voice, u32 data, s32 bytes, s32 loop	sas_set_voice
+08C7B090	sceSasCore	9EC3676A	__sceSasSetADSRmode	sha1	sound	s32	u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release	sas_set_adsr_mode
+08C7B098	sceSasCore	A0CF2FA4	__sceSasSetKeyOff	sha1	sound	s32	u32 core, s32 voice	sas_set_key_off
+08C7B0A0	sceSasCore	A3589D81	__sceSasCore	sha1	sound	s32	u32 core, u32 out	sas_core
+08C7B0A8	sceSasCore	AD84D37F	__sceSasSetPitch	sha1	sound	s32	u32 core, s32 voice, s32 pitch	sas_set_pitch
+08C7B0B0	sceSasCore	B7660A23	__sceSasSetNoise	sha1	sound	s32	u32 core, s32 voice, s32 frequency	sas_set_noise
+08C7B0B8	sceSasCore	BD11B7C2	__sceSasGetGrain	sha1	sound	s32	u32 core	sas_get_grain
+08C7B0C0	sceSasCore	CBCD4F79	__sceSasSetSimpleADSR	sha1	sound	s32	u32 core, s32 voice, u32 first, u32 second	sas_set_simple_adsr
+08C7B0C8	sceSasCore	D1E0A01E	__sceSasSetGrain	sha1	sound	s32	u32 core, s32 grain	sas_set_grain
+08C7B0D0	sceSasCore	D5A229C9	__sceSasRevEVOL	sha1	sound	s32	u32 core, u32 left, u32 right	sas_rev_evol
+08C7B0D8	sceSasCore	E175EF66	__sceSasGetOutputmode	sha1	sound	s32	u32 core	sas_get_outputmode
+08C7B0E0	sceSasCore	E1CD9561	__sceSasSetVoicePCM	sha1	sound	s32	u32 core, s32 voice, u32 data, s32 samples, s32 loop	sas_set_voice_pcm
+08C7B0E8	sceSasCore	E855BF76	__sceSasSetOutputmode	sha1	sound	s32	u32 core, u32 mode	sas_set_outputmode
+08C7B0F0	sceSasCore	F983B186	__sceSasRevVON	sha1	sound	s32	u32 core, s32 dry, s32 wet	sas_rev_von
 08C7B0F8	sceSuspendForUser	090CCB3F	sceKernelPowerTick	sha1	machine	s32	s32 type	power_tick
-08C7B100	sceUmdUser	340B7686	sceUmdGetDiscInfo	sha1	files	u32	u32 info	umd_get_disc_info
+08C7B100	sceUmdUser	340B7686	sceUmdGetDiscInfo	sha1	files	s32	u32 info	umd_get_disc_info
 08C7B108	sceUmdUser	46EBB729	sceUmdCheckMedium	sha1	files	s32	-	umd_check_medium
-08C7B110	sceUmdUser	6AF9B50A	sceUmdCancelWaitDriveStat	sha1	files	u32	-	umd_cancel_wait_drive_stat
+08C7B110	sceUmdUser	6AF9B50A	sceUmdCancelWaitDriveStat	sha1	files	s32	-	umd_cancel_wait_drive_stat
 08C7B118	sceUmdUser	6B4A146C	sceUmdGetDriveStat	sha1	files	u32	-	umd_get_drive_stat
-08C7B120	sceUmdUser	87533940	sceUmdReplaceProhibit	sha1	files	u32	-	umd_replace_prohibit
+08C7B120	sceUmdUser	87533940	sceUmdReplaceProhibit	sha1	files	s32	-	umd_replace_prohibit
 08C7B128	sceUmdUser	8EF08FCE	sceUmdWaitDriveStat	sha1	files	s32	u32 state	umd_wait_drive_stat
-08C7B130	sceUmdUser	AEE7404D	sceUmdRegisterUMDCallBack	sha1	files	u32	u32 callback	umd_register_callback
+08C7B130	sceUmdUser	AEE7404D	sceUmdRegisterUMDCallBack	sha1	files	s32	u32 callback	umd_register_callback
 08C7B138	sceUmdUser	BD2BDE07	sceUmdUnRegisterUMDCallBack	sha1	files	s32	s32 callback	umd_unregister_callback
 08C7B140	sceUmdUser	C6183D47	sceUmdActivate	sha1	files	s32	s32 mode, u32 drive	umd_activate
 08C7B148	sceUsb	586DB82C	sceUsbActivate	sha1	machine	s32	u32 product	usb_activate
 08C7B150	sceUsb	AE5DE6AF	sceUsbStart	sha1	machine	s32	u32 driver, u32 argument_bytes, u32 argument	usb_start
 08C7B158	sceUsb	C2464FA0	sceUsbStop	sha1	machine	s32	u32 driver, u32 argument_bytes, u32 argument	usb_stop
 08C7B160	sceUsb	C572A9C8	sceUsbDeactivate	sha1	machine	s32	u32 product	usb_deactivate
-08C7B168	sceUtility	2A2B3DE0	sceUtilityLoadModule	sha1	dialogs	u32	u32 module	utility_load_module
+08C7B168	sceUtility	2A2B3DE0	sceUtilityLoadModule	sha1	dialogs	s32	u32 module	utility_load_module
 08C7B170	sceUtility	2AD8E239	sceUtilityMsgDialogInitStart	sha1	dialogs	s32	u32 parameters	utility_msg_dialog_init_start
-08C7B178	sceUtility	34B78343	sceUtilityGetSystemParamString	sha1	dialogs	u32	u32 id, u32 text, s32 bytes	utility_get_system_param_string
+08C7B178	sceUtility	34B78343	sceUtilityGetSystemParamString	sha1	dialogs	s32	u32 id, u32 text, s32 bytes	utility_get_system_param_string
 08C7B180	sceUtility	4928BD96	sceUtilityMsgDialogAbort	sha1	dialogs	s32	-	utility_msg_dialog_abort
 08C7B188	sceUtility	4DB1E739	sceUtilityNetconfInitStart	sha1	dialogs	s32	u32 parameters	utility_netconf_init_start
 08C7B190	sceUtility	50C4CD57	sceUtilitySavedataInitStart	sha1	dialogs	s32	u32 parameters	utility_savedata_init_start
@@ -315,11 +315,11 @@
 08C7B1B8	sceUtility	95FC253B	sceUtilityMsgDialogUpdate	sha1	dialogs	s32	s32 speed	utility_msg_dialog_update
 08C7B1C0	sceUtility	9790B33C	sceUtilitySavedataShutdownStart	sha1	dialogs	s32	-	utility_savedata_shutdown_start
 08C7B1C8	sceUtility	9A1C91D7	sceUtilityMsgDialogGetStatus	sha1	dialogs	s32	-	utility_msg_dialog_get_status
-08C7B1D0	sceUtility	A5DA2406	sceUtilityGetSystemParamInt	sha1	dialogs	u32	u32 id, u32 value	utility_get_system_param_int
+08C7B1D0	sceUtility	A5DA2406	sceUtilityGetSystemParamInt	sha1	dialogs	s32	u32 id, u32 value	utility_get_system_param_int
 08C7B1D8	sceUtility	D4B95FFB	sceUtilitySavedataUpdate	sha1	dialogs	s32	s32 speed	utility_savedata_update
-08C7B1E0	sceUtility	E49BFE92	sceUtilityUnloadModule	sha1	dialogs	u32	u32 module	utility_unload_module
+08C7B1E0	sceUtility	E49BFE92	sceUtilityUnloadModule	sha1	dialogs	s32	u32 module	utility_unload_module
 08C7B1E8	sceUtility	F88155F6	sceUtilityNetconfShutdownStart	sha1	dialogs	s32	-	utility_netconf_shutdown_start
-08C7B1F0	sceWlanDrv	0C622081	sceWlanGetEtherAddr	sha1	network	u32	u32 address	wlan_get_ether_addr
+08C7B1F0	sceWlanDrv	0C622081	sceWlanGetEtherAddr	sha1	network	s32	u32 address	wlan_get_ether_addr
 08C7B1F8	sceWlanDrv	D7763699	sceWlanGetSwitchState	sha1	network	u32	-	wlan_get_switch_state
 08C7B200	scesupPreAcc	049D3ECE	?	nobody published it	modules	u32	?	preacc_049d3ece
 08C7B208	scesupPreAcc	110E318B	?	nobody published it	modules	u32	?	preacc_110e318b

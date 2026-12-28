@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B31C14u, func_08B31C14, Word, (Game &game, Ptr<Object_08B31950>,
     GT_FRAME(0x20u);
     u32 result = 0u;
     if (length >= 6u) {
-        if (platform::wlan_get_ether_addr(game, frame.at(0u)) == 0u) {
+        if (platform::wlan_get_ether_addr(game, frame.at(0u)) == 0) {
             put_unaligned(game, out, unaligned_word(game, frame.at(0u)));
             out->f4 = u8_at(game, frame.at(4u));
             out->f5 = u8_at(game, frame.at(5u));

@@ -58,15 +58,17 @@ inline constexpr u32 create_mutex = 0x08C7AAD0u;
 }  // namespace stub
 
 // sceKernelRegisterSubIntrHandler
-inline u32 register_sub_intr_handler(Game &game, u32 interrupt, u32 slot, u32 handler, u32 argument) {
-    return call_address(game, stub::register_sub_intr_handler, {interrupt, slot, handler, argument}).v0;
+inline s32 register_sub_intr_handler(Game &game, u32 interrupt, u32 slot, u32 handler, u32 argument) {
+    return signed_of(call_address(game, stub::register_sub_intr_handler, {interrupt, slot, handler, argument}).v0);
 }
 
 // sceKernelReleaseSubIntrHandler
-inline u32 release_sub_intr_handler(Game &game, u32 interrupt, u32 slot) { return call_address(game, stub::release_sub_intr_handler, {interrupt, slot}).v0; }
+inline s32 release_sub_intr_handler(Game &game, u32 interrupt, u32 slot) {
+    return signed_of(call_address(game, stub::release_sub_intr_handler, {interrupt, slot}).v0);
+}
 
 // sceKernelEnableSubIntr
-inline u32 enable_sub_intr(Game &game, u32 interrupt, u32 slot) { return call_address(game, stub::enable_sub_intr, {interrupt, slot}).v0; }
+inline s32 enable_sub_intr(Game &game, u32 interrupt, u32 slot) { return signed_of(call_address(game, stub::enable_sub_intr, {interrupt, slot}).v0); }
 
 // sceKernelCpuSuspendIntr
 inline s32 cpu_suspend_intr(Game &game) { return signed_of(call_address(game, stub::cpu_suspend_intr, {}).v0); }
@@ -111,7 +113,7 @@ inline s32 create_semaphore(Game &game, u32 name, u32 attributes, s32 count, s32
 }
 
 // sceKernelSetEventFlag
-inline u32 set_event_flag(Game &game, s32 flag, u32 bits) { return call_address(game, stub::set_event_flag, {static_cast<u32>(flag), bits}).v0; }
+inline s32 set_event_flag(Game &game, s32 flag, u32 bits) { return signed_of(call_address(game, stub::set_event_flag, {static_cast<u32>(flag), bits}).v0); }
 
 // sceKernelCreateCallback
 inline s32 create_callback(Game &game, u32 name, u32 function, u32 argument) {
@@ -130,7 +132,7 @@ inline s32 delete_fixed_pool(Game &game, s32 pool) { return signed_of(call_addre
 inline s32 delete_callback(Game &game, s32 callback) { return signed_of(call_address(game, stub::delete_callback, {static_cast<u32>(callback)}).v0); }
 
 // sceKernelDeleteEventFlag
-inline u32 delete_event_flag(Game &game, s32 flag) { return call_address(game, stub::delete_event_flag, {static_cast<u32>(flag)}).v0; }
+inline s32 delete_event_flag(Game &game, s32 flag) { return signed_of(call_address(game, stub::delete_event_flag, {static_cast<u32>(flag)}).v0); }
 
 // sceKernelStartThread
 inline s32 start_thread(Game &game, s32 thread, s32 argument_bytes, u32 argument) {

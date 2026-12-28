@@ -607,7 +607,7 @@ GT_FUNCTION(0x08A2BDF0u, MSystemUtility_getLoadedModuleList, Void, (Game &game, 
 
     const Ptr<u32> ids = local(0x30u);
     visible.set(4u, ids);
-    const s32 listed = signed_of(platform::get_module_id_list(game, ids, 0x40u, local(0x28u)));
+    const s32 listed = platform::get_module_id_list(game, ids, 0x40u, local(0x28u));
     u32 count = word(game, local(0x28u));
     visible.set(2u, count);
     if (listed >= 0) {
@@ -641,7 +641,7 @@ GT_FUNCTION(0x08A2BDF0u, MSystemUtility_getLoadedModuleList, Void, (Game &game, 
             visible.set(1u, name);
             while (true) {
                 put(game, local(0x70u), 0x60u);
-                if (signed_of(platform::query_module_info(game, *id, local(0x70u))) < 0) {
+                if (platform::query_module_info(game, *id, local(0x70u)) < 0) {
                     failed = true;
                     break;
                 }

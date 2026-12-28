@@ -21,8 +21,8 @@ inline constexpr u32 ge_edram_get_addr = 0x08C7AC50u;
 }  // namespace stub
 
 // sceDisplaySetMode
-inline u32 display_set_mode(Game &game, s32 mode, s32 width, s32 height) {
-    return call_address(game, stub::display_set_mode, {static_cast<u32>(mode), static_cast<u32>(width), static_cast<u32>(height)}).v0;
+inline s32 display_set_mode(Game &game, s32 mode, s32 width, s32 height) {
+    return signed_of(call_address(game, stub::display_set_mode, {static_cast<u32>(mode), static_cast<u32>(width), static_cast<u32>(height)}).v0);
 }
 
 // sceDisplaySetFrameBuf
@@ -38,7 +38,7 @@ inline s32 display_wait_vblank(Game &game) { return signed_of(call_address(game,
 inline s32 display_wait_vblank_start_cb(Game &game) { return signed_of(call_address(game, stub::display_wait_vblank_start_cb, {}).v0); }
 
 // sceGeListSync
-inline u32 ge_list_sync(Game &game, u32 list, u32 mode) { return call_address(game, stub::ge_list_sync, {list, mode}).v0; }
+inline s32 ge_list_sync(Game &game, u32 list, u32 mode) { return signed_of(call_address(game, stub::ge_list_sync, {list, mode}).v0); }
 
 // sceGeUnsetCallback
 inline s32 ge_unset_callback(Game &game, u32 callback) { return signed_of(call_address(game, stub::ge_unset_callback, {callback}).v0); }
@@ -50,12 +50,12 @@ inline u32 ge_edram_get_size(Game &game) { return call_address(game, stub::ge_ed
 inline s32 ge_set_callback(Game &game, u32 callbacks) { return signed_of(call_address(game, stub::ge_set_callback, {callbacks}).v0); }
 
 // sceGeListEnQueue
-inline u32 ge_list_enqueue(Game &game, u32 list, u32 stall, s32 callback, u32 options) {
-    return call_address(game, stub::ge_list_enqueue, {list, stall, static_cast<u32>(callback), options}).v0;
+inline s32 ge_list_enqueue(Game &game, u32 list, u32 stall, s32 callback, u32 options) {
+    return signed_of(call_address(game, stub::ge_list_enqueue, {list, stall, static_cast<u32>(callback), options}).v0);
 }
 
 // sceGeDrawSync
-inline u32 ge_draw_sync(Game &game, u32 mode) { return call_address(game, stub::ge_draw_sync, {mode}).v0; }
+inline s32 ge_draw_sync(Game &game, u32 mode) { return signed_of(call_address(game, stub::ge_draw_sync, {mode}).v0); }
 
 // sceGeEdramGetAddr
 inline u32 ge_edram_get_addr(Game &game) { return call_address(game, stub::ge_edram_get_addr, {}).v0; }

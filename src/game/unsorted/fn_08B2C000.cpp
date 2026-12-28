@@ -622,10 +622,10 @@ GT_FUNCTION(0x08B2DE38u, func_08B2DE38, Word, (Game &game, Ptr<u8> self, u32 a1)
 GT_FUNCTION(0x08B2DF58u, func_08B2DF58, DoubleWord, (Game &game)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B2DE94, local_8, 8u);
-    if (platform::rtc_get_current_tick(game, frame.at(0)) != 0u) {
+    if (platform::rtc_get_current_tick(game, frame.at(0)) != 0) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    if (platform::rtc_set_tick(game, address_of(local_8), frame.at(0)) != 0u) {
+    if (platform::rtc_set_tick(game, address_of(local_8), frame.at(0)) != 0) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     return func_08B2DE94(game, &local_8);

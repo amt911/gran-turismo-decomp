@@ -336,8 +336,8 @@ GT_FUNCTION(0x08B84B5Cu, func_08B84B5C, Word, (Game &game, u32 sub, u32 handler,
     if (handler == 0u) {
         return platform::release_sub_intr_handler(game, 0x1Eu, sub);
     }
-    const u32 result = platform::register_sub_intr_handler(game, 0x1Eu, sub, handler, argument); returned = result;
-    if (signed_of(result) >= 0) (void)(returned = platform::enable_sub_intr(game, 0x1Eu, sub));
+    const s32 result = platform::register_sub_intr_handler(game, 0x1Eu, sub, handler, argument); returned = result;
+    if (result >= 0) (void)(returned = platform::enable_sub_intr(game, 0x1Eu, sub));
     return returned;
 }
 

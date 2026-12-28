@@ -75,31 +75,31 @@ inline constexpr u32 sas_rev_von = 0x08C7B0F0u;
 }  // namespace stub
 
 // sceAtracSetData
-inline u32 atrac_set_data(Game &game, s32 atrac, u32 buffer, u32 bytes) {
-    return call_address(game, stub::atrac_set_data, {static_cast<u32>(atrac), buffer, bytes}).v0;
+inline s32 atrac_set_data(Game &game, s32 atrac, u32 buffer, u32 bytes) {
+    return signed_of(call_address(game, stub::atrac_set_data, {static_cast<u32>(atrac), buffer, bytes}).v0);
 }
 
 // sceAtracReinit
-inline u32 atrac_reinit(Game &game, s32 atrac3, s32 atrac3plus) {
-    return call_address(game, stub::atrac_reinit, {static_cast<u32>(atrac3), static_cast<u32>(atrac3plus)}).v0;
+inline s32 atrac_reinit(Game &game, s32 atrac3, s32 atrac3plus) {
+    return signed_of(call_address(game, stub::atrac_reinit, {static_cast<u32>(atrac3), static_cast<u32>(atrac3plus)}).v0);
 }
 
 // sceAtracGetNextSample
-inline u32 atrac_get_next_sample(Game &game, s32 atrac, u32 samples) {
-    return call_address(game, stub::atrac_get_next_sample, {static_cast<u32>(atrac), samples}).v0;
+inline s32 atrac_get_next_sample(Game &game, s32 atrac, u32 samples) {
+    return signed_of(call_address(game, stub::atrac_get_next_sample, {static_cast<u32>(atrac), samples}).v0);
 }
 
 // sceAtracGetStreamDataInfo
-inline u32 atrac_get_stream_data_info(Game &game, s32 atrac, u32 write_position, u32 writable_bytes, u32 read_offset) {
-    return call_address(game, stub::atrac_get_stream_data_info, {static_cast<u32>(atrac), write_position, writable_bytes, read_offset}).v0;
+inline s32 atrac_get_stream_data_info(Game &game, s32 atrac, u32 write_position, u32 writable_bytes, u32 read_offset) {
+    return signed_of(call_address(game, stub::atrac_get_stream_data_info, {static_cast<u32>(atrac), write_position, writable_bytes, read_offset}).v0);
 }
 
 // sceAtracReleaseAtracID
-inline u32 atrac_release_atrac_id(Game &game, s32 atrac) { return call_address(game, stub::atrac_release_atrac_id, {static_cast<u32>(atrac)}).v0; }
+inline s32 atrac_release_atrac_id(Game &game, s32 atrac) { return signed_of(call_address(game, stub::atrac_release_atrac_id, {static_cast<u32>(atrac)}).v0); }
 
 // sceAtracDecodeData
-inline u32 atrac_decode_data(Game &game, s32 atrac, u32 out, u32 samples, u32 end, u32 remaining_frames) {
-    return call_address(game, stub::atrac_decode_data, {static_cast<u32>(atrac), out, samples, end, remaining_frames}).v0;
+inline s32 atrac_decode_data(Game &game, s32 atrac, u32 out, u32 samples, u32 end, u32 remaining_frames) {
+    return signed_of(call_address(game, stub::atrac_decode_data, {static_cast<u32>(atrac), out, samples, end, remaining_frames}).v0);
 }
 
 // sceAtracGetAtracID
@@ -116,13 +116,13 @@ inline s32 atrac_add_stream_data(Game &game, s32 atrac, u32 bytes) {
 }
 
 // sceAtracSetLoopNum
-inline u32 atrac_set_loop_num(Game &game, s32 atrac, s32 loops) {
-    return call_address(game, stub::atrac_set_loop_num, {static_cast<u32>(atrac), static_cast<u32>(loops)}).v0;
+inline s32 atrac_set_loop_num(Game &game, s32 atrac, s32 loops) {
+    return signed_of(call_address(game, stub::atrac_set_loop_num, {static_cast<u32>(atrac), static_cast<u32>(loops)}).v0);
 }
 
 // sceAtracGetRemainFrame
-inline u32 atrac_get_remain_frame(Game &game, s32 atrac, u32 remaining_frames) {
-    return call_address(game, stub::atrac_get_remain_frame, {static_cast<u32>(atrac), remaining_frames}).v0;
+inline s32 atrac_get_remain_frame(Game &game, s32 atrac, u32 remaining_frames) {
+    return signed_of(call_address(game, stub::atrac_get_remain_frame, {static_cast<u32>(atrac), remaining_frames}).v0);
 }
 
 // sceAtracGetSoundSample
@@ -141,37 +141,37 @@ inline s32 atrac_is_second_buffer_needed(Game &game, s32 atrac) {
 }
 
 // sceAudioOutput2Reserve
-inline u32 audio_output2_reserve(Game &game, s32 samples) { return call_address(game, stub::audio_output2_reserve, {static_cast<u32>(samples)}).v0; }
+inline s32 audio_output2_reserve(Game &game, s32 samples) { return signed_of(call_address(game, stub::audio_output2_reserve, {static_cast<u32>(samples)}).v0); }
 
 // sceAudioOutput2OutputBlocking
-inline u32 audio_output2_output_blocking(Game &game, u32 volume, u32 buffer) {
-    return call_address(game, stub::audio_output2_output_blocking, {volume, buffer}).v0;
+inline s32 audio_output2_output_blocking(Game &game, u32 volume, u32 buffer) {
+    return signed_of(call_address(game, stub::audio_output2_output_blocking, {volume, buffer}).v0);
 }
 
 // sceAudioOutput2Release
-inline u32 audio_output2_release(Game &game) { return call_address(game, stub::audio_output2_release, {}).v0; }
+inline s32 audio_output2_release(Game &game) { return signed_of(call_address(game, stub::audio_output2_release, {}).v0); }
 
 // sceAudioOutputBlocking
-inline u32 audio_output_blocking(Game &game, s32 channel, u32 volume, u32 buffer) {
-    return call_address(game, stub::audio_output_blocking, {static_cast<u32>(channel), volume, buffer}).v0;
+inline s32 audio_output_blocking(Game &game, s32 channel, u32 volume, u32 buffer) {
+    return signed_of(call_address(game, stub::audio_output_blocking, {static_cast<u32>(channel), volume, buffer}).v0);
 }
 
 // sceAudioOutputPannedBlocking
-inline u32 audio_output_panned_blocking(Game &game, s32 channel, u32 left, u32 right, u32 buffer) {
-    return call_address(game, stub::audio_output_panned_blocking, {static_cast<u32>(channel), left, right, buffer}).v0;
+inline s32 audio_output_panned_blocking(Game &game, s32 channel, u32 left, u32 right, u32 buffer) {
+    return signed_of(call_address(game, stub::audio_output_panned_blocking, {static_cast<u32>(channel), left, right, buffer}).v0);
 }
 
 // sceAudioChReserve
-inline u32 audio_ch_reserve(Game &game, s32 channel, s32 samples, s32 format) {
-    return call_address(game, stub::audio_ch_reserve, {static_cast<u32>(channel), static_cast<u32>(samples), static_cast<u32>(format)}).v0;
+inline s32 audio_ch_reserve(Game &game, s32 channel, s32 samples, s32 format) {
+    return signed_of(call_address(game, stub::audio_ch_reserve, {static_cast<u32>(channel), static_cast<u32>(samples), static_cast<u32>(format)}).v0);
 }
 
 // sceAudioChRelease
-inline u32 audio_ch_release(Game &game, s32 channel) { return call_address(game, stub::audio_ch_release, {static_cast<u32>(channel)}).v0; }
+inline s32 audio_ch_release(Game &game, s32 channel) { return signed_of(call_address(game, stub::audio_ch_release, {static_cast<u32>(channel)}).v0); }
 
 // sceAudioChangeChannelConfig
-inline u32 audio_change_channel_config(Game &game, s32 channel, s32 format) {
-    return call_address(game, stub::audio_change_channel_config, {static_cast<u32>(channel), static_cast<u32>(format)}).v0;
+inline s32 audio_change_channel_config(Game &game, s32 channel, s32 format) {
+    return signed_of(call_address(game, stub::audio_change_channel_config, {static_cast<u32>(channel), static_cast<u32>(format)}).v0);
 }
 
 // sceAudioGetChannelRestLength
@@ -180,22 +180,22 @@ inline s32 audio_get_channel_rest_length(Game &game, s32 channel) {
 }
 
 // sceAudioChangeChannelVolume
-inline u32 audio_change_channel_volume(Game &game, s32 channel, u32 left, u32 right) {
-    return call_address(game, stub::audio_change_channel_volume, {static_cast<u32>(channel), left, right}).v0;
+inline s32 audio_change_channel_volume(Game &game, s32 channel, u32 left, u32 right) {
+    return signed_of(call_address(game, stub::audio_change_channel_volume, {static_cast<u32>(channel), left, right}).v0);
 }
 
 // sceAudioSetChannelDataLen
-inline u32 audio_set_channel_data_len(Game &game, s32 channel, s32 samples) {
-    return call_address(game, stub::audio_set_channel_data_len, {static_cast<u32>(channel), static_cast<u32>(samples)}).v0;
+inline s32 audio_set_channel_data_len(Game &game, s32 channel, s32 samples) {
+    return signed_of(call_address(game, stub::audio_set_channel_data_len, {static_cast<u32>(channel), static_cast<u32>(samples)}).v0);
 }
 
 // sceAudioOutputPanned
-inline u32 audio_output_panned(Game &game, s32 channel, u32 left, u32 right, u32 buffer) {
-    return call_address(game, stub::audio_output_panned, {static_cast<u32>(channel), left, right, buffer}).v0;
+inline s32 audio_output_panned(Game &game, s32 channel, u32 left, u32 right, u32 buffer) {
+    return signed_of(call_address(game, stub::audio_output_panned, {static_cast<u32>(channel), left, right, buffer}).v0);
 }
 
 // sceMp3ReserveMp3Handle
-inline u32 mp3_reserve_handle(Game &game, u32 parameters) { return call_address(game, stub::mp3_reserve_handle, {parameters}).v0; }
+inline s32 mp3_reserve_handle(Game &game, u32 parameters) { return signed_of(call_address(game, stub::mp3_reserve_handle, {parameters}).v0); }
 
 // sceMp3NotifyAddStreamData
 inline s32 mp3_notify_add_stream_data(Game &game, u32 mp3, s32 bytes) {
@@ -235,119 +235,119 @@ inline s32 mp3_check_stream_data_needed(Game &game, u32 mp3) { return signed_of(
 inline s32 mp3_release_handle(Game &game, u32 mp3) { return signed_of(call_address(game, stub::mp3_release_handle, {mp3}).v0); }
 
 // __sceSasSetADSR
-inline u32 sas_set_adsr(Game &game, u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release) {
-    return call_address(game, stub::sas_set_adsr, {core, static_cast<u32>(voice), static_cast<u32>(flags), static_cast<u32>(attack), static_cast<u32>(decay),
-        static_cast<u32>(sustain), static_cast<u32>(release)}).v0;
+inline s32 sas_set_adsr(Game &game, u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release) {
+    return signed_of(call_address(game, stub::sas_set_adsr, {core, static_cast<u32>(voice), static_cast<u32>(flags), static_cast<u32>(attack),
+        static_cast<u32>(decay), static_cast<u32>(sustain), static_cast<u32>(release)}).v0);
 }
 
 // __sceSasGetAllEnvelopeHeights
-inline u32 sas_get_all_envelope_heights(Game &game, u32 core, u32 heights) {
-    return call_address(game, stub::sas_get_all_envelope_heights, {core, heights}).v0;
+inline s32 sas_get_all_envelope_heights(Game &game, u32 core, u32 heights) {
+    return signed_of(call_address(game, stub::sas_get_all_envelope_heights, {core, heights}).v0);
 }
 
 // __sceSasRevParam
-inline u32 sas_rev_param(Game &game, u32 core, s32 delay, s32 feedback) {
-    return call_address(game, stub::sas_rev_param, {core, static_cast<u32>(delay), static_cast<u32>(feedback)}).v0;
+inline s32 sas_rev_param(Game &game, u32 core, s32 delay, s32 feedback) {
+    return signed_of(call_address(game, stub::sas_rev_param, {core, static_cast<u32>(delay), static_cast<u32>(feedback)}).v0);
 }
 
 // __sceSasGetPauseFlag
 inline u32 sas_get_pause_flag(Game &game, u32 core) { return call_address(game, stub::sas_get_pause_flag, {core}).v0; }
 
 // __sceSasRevType
-inline u32 sas_rev_type(Game &game, u32 core, s32 type) { return call_address(game, stub::sas_rev_type, {core, static_cast<u32>(type)}).v0; }
+inline s32 sas_rev_type(Game &game, u32 core, s32 type) { return signed_of(call_address(game, stub::sas_rev_type, {core, static_cast<u32>(type)}).v0); }
 
 // __sceSasInit
-inline u32 sas_init(Game &game, u32 core, u32 grain, u32 max_voices, u32 output_mode, u32 sample_rate) {
-    return call_address(game, stub::sas_init, {core, grain, max_voices, output_mode, sample_rate}).v0;
+inline s32 sas_init(Game &game, u32 core, u32 grain, u32 max_voices, u32 output_mode, u32 sample_rate) {
+    return signed_of(call_address(game, stub::sas_init, {core, grain, max_voices, output_mode, sample_rate}).v0);
 }
 
 // __sceSasSetVolume
-inline u32 sas_set_volume(Game &game, u32 core, s32 voice, s32 left, s32 right, s32 effect_left, s32 effect_right) {
-    return call_address(game, stub::sas_set_volume, {core, static_cast<u32>(voice), static_cast<u32>(left), static_cast<u32>(right),
-        static_cast<u32>(effect_left), static_cast<u32>(effect_right)}).v0;
+inline s32 sas_set_volume(Game &game, u32 core, s32 voice, s32 left, s32 right, s32 effect_left, s32 effect_right) {
+    return signed_of(call_address(game, stub::sas_set_volume, {core, static_cast<u32>(voice), static_cast<u32>(left), static_cast<u32>(right),
+        static_cast<u32>(effect_left), static_cast<u32>(effect_right)}).v0);
 }
 
 // __sceSasCoreWithMix
-inline u32 sas_core_with_mix(Game &game, u32 core, u32 in_out, s32 left, s32 right) {
-    return call_address(game, stub::sas_core_with_mix, {core, in_out, static_cast<u32>(left), static_cast<u32>(right)}).v0;
+inline s32 sas_core_with_mix(Game &game, u32 core, u32 in_out, s32 left, s32 right) {
+    return signed_of(call_address(game, stub::sas_core_with_mix, {core, in_out, static_cast<u32>(left), static_cast<u32>(right)}).v0);
 }
 
 // __sceSasSetSL
-inline u32 sas_set_sl(Game &game, u32 core, s32 voice, s32 level) {
-    return call_address(game, stub::sas_set_sl, {core, static_cast<u32>(voice), static_cast<u32>(level)}).v0;
+inline s32 sas_set_sl(Game &game, u32 core, s32 voice, s32 level) {
+    return signed_of(call_address(game, stub::sas_set_sl, {core, static_cast<u32>(voice), static_cast<u32>(level)}).v0);
 }
 
 // __sceSasGetEndFlag
 inline u32 sas_get_end_flag(Game &game, u32 core) { return call_address(game, stub::sas_get_end_flag, {core}).v0; }
 
 // __sceSasGetEnvelopeHeight
-inline u32 sas_get_envelope_height(Game &game, u32 core, s32 voice) {
-    return call_address(game, stub::sas_get_envelope_height, {core, static_cast<u32>(voice)}).v0;
+inline s32 sas_get_envelope_height(Game &game, u32 core, s32 voice) {
+    return signed_of(call_address(game, stub::sas_get_envelope_height, {core, static_cast<u32>(voice)}).v0);
 }
 
 // __sceSasSetKeyOn
-inline u32 sas_set_key_on(Game &game, u32 core, s32 voice) { return call_address(game, stub::sas_set_key_on, {core, static_cast<u32>(voice)}).v0; }
+inline s32 sas_set_key_on(Game &game, u32 core, s32 voice) { return signed_of(call_address(game, stub::sas_set_key_on, {core, static_cast<u32>(voice)}).v0); }
 
 // __sceSasSetPause
-inline u32 sas_set_pause(Game &game, u32 core, u32 voices, s32 pause) {
-    return call_address(game, stub::sas_set_pause, {core, voices, static_cast<u32>(pause)}).v0;
+inline s32 sas_set_pause(Game &game, u32 core, u32 voices, s32 pause) {
+    return signed_of(call_address(game, stub::sas_set_pause, {core, voices, static_cast<u32>(pause)}).v0);
 }
 
 // __sceSasSetVoice
-inline u32 sas_set_voice(Game &game, u32 core, s32 voice, u32 data, s32 bytes, s32 loop) {
-    return call_address(game, stub::sas_set_voice, {core, static_cast<u32>(voice), data, static_cast<u32>(bytes), static_cast<u32>(loop)}).v0;
+inline s32 sas_set_voice(Game &game, u32 core, s32 voice, u32 data, s32 bytes, s32 loop) {
+    return signed_of(call_address(game, stub::sas_set_voice, {core, static_cast<u32>(voice), data, static_cast<u32>(bytes), static_cast<u32>(loop)}).v0);
 }
 
 // __sceSasSetADSRmode
-inline u32 sas_set_adsr_mode(Game &game, u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release) {
-    return call_address(game, stub::sas_set_adsr_mode, {core, static_cast<u32>(voice), static_cast<u32>(flags), static_cast<u32>(attack),
-        static_cast<u32>(decay), static_cast<u32>(sustain), static_cast<u32>(release)}).v0;
+inline s32 sas_set_adsr_mode(Game &game, u32 core, s32 voice, s32 flags, s32 attack, s32 decay, s32 sustain, s32 release) {
+    return signed_of(call_address(game, stub::sas_set_adsr_mode, {core, static_cast<u32>(voice), static_cast<u32>(flags), static_cast<u32>(attack),
+        static_cast<u32>(decay), static_cast<u32>(sustain), static_cast<u32>(release)}).v0);
 }
 
 // __sceSasSetKeyOff
-inline u32 sas_set_key_off(Game &game, u32 core, s32 voice) { return call_address(game, stub::sas_set_key_off, {core, static_cast<u32>(voice)}).v0; }
+inline s32 sas_set_key_off(Game &game, u32 core, s32 voice) { return signed_of(call_address(game, stub::sas_set_key_off, {core, static_cast<u32>(voice)}).v0); }
 
 // __sceSasCore
-inline u32 sas_core(Game &game, u32 core, u32 out) { return call_address(game, stub::sas_core, {core, out}).v0; }
+inline s32 sas_core(Game &game, u32 core, u32 out) { return signed_of(call_address(game, stub::sas_core, {core, out}).v0); }
 
 // __sceSasSetPitch
-inline u32 sas_set_pitch(Game &game, u32 core, s32 voice, s32 pitch) {
-    return call_address(game, stub::sas_set_pitch, {core, static_cast<u32>(voice), static_cast<u32>(pitch)}).v0;
+inline s32 sas_set_pitch(Game &game, u32 core, s32 voice, s32 pitch) {
+    return signed_of(call_address(game, stub::sas_set_pitch, {core, static_cast<u32>(voice), static_cast<u32>(pitch)}).v0);
 }
 
 // __sceSasSetNoise
-inline u32 sas_set_noise(Game &game, u32 core, s32 voice, s32 frequency) {
-    return call_address(game, stub::sas_set_noise, {core, static_cast<u32>(voice), static_cast<u32>(frequency)}).v0;
+inline s32 sas_set_noise(Game &game, u32 core, s32 voice, s32 frequency) {
+    return signed_of(call_address(game, stub::sas_set_noise, {core, static_cast<u32>(voice), static_cast<u32>(frequency)}).v0);
 }
 
 // __sceSasGetGrain
-inline u32 sas_get_grain(Game &game, u32 core) { return call_address(game, stub::sas_get_grain, {core}).v0; }
+inline s32 sas_get_grain(Game &game, u32 core) { return signed_of(call_address(game, stub::sas_get_grain, {core}).v0); }
 
 // __sceSasSetSimpleADSR
-inline u32 sas_set_simple_adsr(Game &game, u32 core, s32 voice, u32 first, u32 second) {
-    return call_address(game, stub::sas_set_simple_adsr, {core, static_cast<u32>(voice), first, second}).v0;
+inline s32 sas_set_simple_adsr(Game &game, u32 core, s32 voice, u32 first, u32 second) {
+    return signed_of(call_address(game, stub::sas_set_simple_adsr, {core, static_cast<u32>(voice), first, second}).v0);
 }
 
 // __sceSasSetGrain
-inline u32 sas_set_grain(Game &game, u32 core, s32 grain) { return call_address(game, stub::sas_set_grain, {core, static_cast<u32>(grain)}).v0; }
+inline s32 sas_set_grain(Game &game, u32 core, s32 grain) { return signed_of(call_address(game, stub::sas_set_grain, {core, static_cast<u32>(grain)}).v0); }
 
 // __sceSasRevEVOL
-inline u32 sas_rev_evol(Game &game, u32 core, u32 left, u32 right) { return call_address(game, stub::sas_rev_evol, {core, left, right}).v0; }
+inline s32 sas_rev_evol(Game &game, u32 core, u32 left, u32 right) { return signed_of(call_address(game, stub::sas_rev_evol, {core, left, right}).v0); }
 
 // __sceSasGetOutputmode
-inline u32 sas_get_outputmode(Game &game, u32 core) { return call_address(game, stub::sas_get_outputmode, {core}).v0; }
+inline s32 sas_get_outputmode(Game &game, u32 core) { return signed_of(call_address(game, stub::sas_get_outputmode, {core}).v0); }
 
 // __sceSasSetVoicePCM
-inline u32 sas_set_voice_pcm(Game &game, u32 core, s32 voice, u32 data, s32 samples, s32 loop) {
-    return call_address(game, stub::sas_set_voice_pcm, {core, static_cast<u32>(voice), data, static_cast<u32>(samples), static_cast<u32>(loop)}).v0;
+inline s32 sas_set_voice_pcm(Game &game, u32 core, s32 voice, u32 data, s32 samples, s32 loop) {
+    return signed_of(call_address(game, stub::sas_set_voice_pcm, {core, static_cast<u32>(voice), data, static_cast<u32>(samples), static_cast<u32>(loop)}).v0);
 }
 
 // __sceSasSetOutputmode
-inline u32 sas_set_outputmode(Game &game, u32 core, u32 mode) { return call_address(game, stub::sas_set_outputmode, {core, mode}).v0; }
+inline s32 sas_set_outputmode(Game &game, u32 core, u32 mode) { return signed_of(call_address(game, stub::sas_set_outputmode, {core, mode}).v0); }
 
 // __sceSasRevVON
-inline u32 sas_rev_von(Game &game, u32 core, s32 dry, s32 wet) {
-    return call_address(game, stub::sas_rev_von, {core, static_cast<u32>(dry), static_cast<u32>(wet)}).v0;
+inline s32 sas_rev_von(Game &game, u32 core, s32 dry, s32 wet) {
+    return signed_of(call_address(game, stub::sas_rev_von, {core, static_cast<u32>(dry), static_cast<u32>(wet)}).v0);
 }
 
 }  // namespace gt::platform

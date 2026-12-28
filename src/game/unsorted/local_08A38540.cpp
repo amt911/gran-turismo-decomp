@@ -21,7 +21,7 @@ void sas_effect_setter(Game &game, u32 setter, u32 first, u32 second) {
     GT_FRAME(0x10u);
     const u32 state = g_08D740F8;
     if (state == 0u) return;
-    if (state == 1u && platform::sas_get_outputmode(game, data_08D74100) == 1u) return;
+    if (state == 1u && platform::sas_get_outputmode(game, data_08D74100) == 1) return;
     call_address(game, setter, {data_08D74100, first, second});
 }
 

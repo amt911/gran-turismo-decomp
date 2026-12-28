@@ -125,7 +125,7 @@ GT_FUNCTION(0x08ACCE9Cu, func_08ACCE9C, Word, (Game &game, Ptr<Object_08ACCB50> 
     const u32 member = a0 + 0x2C8u;
     GT_FRAME(0x20u);
     bool done = false;
-    if (platform::psmf_specify_stream(game, member, a1) == 0) done = platform::psmf_get_ep_with_timestamp(game, member, value, frame.at(0u)) == 0u;
+    if (platform::psmf_specify_stream(game, member, a1) == 0) done = platform::psmf_get_ep_with_timestamp(game, member, value, frame.at(0u)) == 0;
     return done ? 1u : 0u;
 }
 

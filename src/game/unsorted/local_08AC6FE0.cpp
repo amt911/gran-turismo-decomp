@@ -14,7 +14,7 @@ namespace {
 bool probe_record(Game &game, u32 obj, u32 sp, s32 r1) {
     put(game, obj + 0x2Cu, static_cast<u32>(r1));
     if (platform::atrac_is_second_buffer_needed(game, r1) != 0) return false;
-    if (platform::atrac_get_remain_frame(game, word(game, obj + 0x2Cu), sp + 0x4u) != 0u) return false;
+    if (platform::atrac_get_remain_frame(game, word(game, obj + 0x2Cu), sp + 0x4u) != 0) return false;
     const u32 val = word(game, sp + 0x4u);
     put(game, sp, 0u);
     const u32 half_src = static_cast<s32>(val) < 0 ? 0u : val;

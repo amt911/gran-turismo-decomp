@@ -558,15 +558,15 @@ GT_FUNCTION(0x08B82420u, func_08B82420, Word, (Game &game)) {
     g_08D740E0 = data_08D72EC4;
     for (u32 index = 0u; index < 0x200u; ++index) table_08D73CD4[index] = 0u;
     for (u32 index = 0u; index < 0x200u; ++index) table_08D73ED4[index] = 0u;
-    const u32 first = platform::audio_ch_reserve(game, -1, 0x1C0, 0);
+    const s32 first = platform::audio_ch_reserve(game, -1, 0x1C0, 0);
     g_08D740D8 = first;
-    if (static_cast<s32>(first) < 0) {
+    if (first < 0) {
         return kFailure;
     }
     for (u32 index = 0u;; ++index) {
-        const u32 block = platform::audio_ch_reserve(game, -1, 0x100, 0);
+        const s32 block = platform::audio_ch_reserve(game, -1, 0x100, 0);
         put(game, table_08D740EC + 4u * index, block);
-        if (static_cast<s32>(block) < 0) {
+        if (block < 0) {
             for (s32 release = static_cast<s32>(index) - 1; release >= 0; --release)
                 platform::audio_ch_release(game, release);
             platform::audio_ch_release(game, g_08D740D8);

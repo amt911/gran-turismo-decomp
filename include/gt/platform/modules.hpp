@@ -41,36 +41,38 @@ inline s32 register_exit_callback(Game &game, s32 callback) {
 }
 
 // sceKernelUnloadModule
-inline u32 unload_module(Game &game, u32 module) { return call_address(game, stub::unload_module, {module}).v0; }
+inline s32 unload_module(Game &game, u32 module) { return signed_of(call_address(game, stub::unload_module, {module}).v0); }
 
 // sceKernelStopModule
-inline u32 stop_module(Game &game, u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options) {
-    return call_address(game, stub::stop_module, {module, argument_bytes, argument, result, options}).v0;
+inline s32 stop_module(Game &game, u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options) {
+    return signed_of(call_address(game, stub::stop_module, {module, argument_bytes, argument, result, options}).v0);
 }
 
 // sceKernelGetModuleIdByAddress
-inline u32 get_module_id_by_address(Game &game, u32 address) { return call_address(game, stub::get_module_id_by_address, {address}).v0; }
+inline s32 get_module_id_by_address(Game &game, u32 address) { return signed_of(call_address(game, stub::get_module_id_by_address, {address}).v0); }
 
 // sceKernelGetModuleId
-inline u32 get_module_id(Game &game) { return call_address(game, stub::get_module_id, {}).v0; }
+inline s32 get_module_id(Game &game) { return signed_of(call_address(game, stub::get_module_id, {}).v0); }
 
 // sceKernelStartModule
-inline void start_module(Game &game, u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options) {
-    call_address(game, stub::start_module, {module, argument_bytes, argument, result, options});
+inline s32 start_module(Game &game, u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options) {
+    return signed_of(call_address(game, stub::start_module, {module, argument_bytes, argument, result, options}).v0);
 }
 
 // sceKernelGetModuleIdList
-inline u32 get_module_id_list(Game &game, u32 list, u32 bytes, u32 count) { return call_address(game, stub::get_module_id_list, {list, bytes, count}).v0; }
+inline s32 get_module_id_list(Game &game, u32 list, u32 bytes, u32 count) {
+    return signed_of(call_address(game, stub::get_module_id_list, {list, bytes, count}).v0);
+}
 
 // sceKernelQueryModuleInfo
-inline u32 query_module_info(Game &game, u32 module, u32 info) { return call_address(game, stub::query_module_info, {module, info}).v0; }
+inline s32 query_module_info(Game &game, u32 module, u32 info) { return signed_of(call_address(game, stub::query_module_info, {module, info}).v0); }
 
 // sceKernelLoadModule
-inline u32 load_module(Game &game, u32 path, u32 flags, u32 options) { return call_address(game, stub::load_module, {path, flags, options}).v0; }
+inline s32 load_module(Game &game, u32 path, u32 flags, u32 options) { return signed_of(call_address(game, stub::load_module, {path, flags, options}).v0); }
 
 // sceKernelStopUnloadSelfModuleWithStatus (the table of PPSSPP v1.19.3)
-inline u32 stop_unload_self_module_with_status(Game &game, u32 status, u32 argument_bytes, u32 argument, u32 result, u32 options) {
-    return call_address(game, stub::stop_unload_self_module_with_status, {status, argument_bytes, argument, result, options}).v0;
+inline s32 stop_unload_self_module_with_status(Game &game, u32 status, u32 argument_bytes, u32 argument, u32 result, u32 options) {
+    return signed_of(call_address(game, stub::stop_unload_self_module_with_status, {status, argument_bytes, argument, result, options}).v0);
 }
 
 // sceKernelSetCompiledSdkVersion500_505 (the table of PPSSPP v1.19.3)

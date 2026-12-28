@@ -47,8 +47,8 @@ GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first,
     GT_FRAME(0x40u);
     put(game, kBlock + 0x474u, 0xFFFFFFFFu);
     if (first != 2u && second != 2u) {
-        const u32 opened = platform::atrac_reinit(game, first, second);
-        if (signed_of(opened) < 0) {
+        const s32 opened = platform::atrac_reinit(game, first, second);
+        if (opened < 0) {
             if ((g_08CDFB3C->f0 & 1u) != 0u)
                 func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x704u, text_08C92228, opened, first, second);
             close_voices(game);

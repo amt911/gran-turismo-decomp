@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> 
         return 0u;
     }
     func_08B2EEB8(game, &g_08D69110);
-    if (signed_of(platform::net_adhoc_init(game)) < 0) {
+    if (platform::net_adhoc_init(game) < 0) {
         return 0u;
     }
     const Ptr<Object_08B3265C_descriptor> descriptor = address_of(self->fC);

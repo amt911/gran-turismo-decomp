@@ -750,7 +750,7 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
     put(game, sp + 0x30u, header);
     put(game, sp + 0x34u, kHeaderSize);
     if (func_08B0C650(game, file, sp + 0x30u) != kHeaderSize) { teardown(); return; }
-    if (platform::psmf_verify_psmf(game, header) != 0u) { teardown(); return; }
+    if (platform::psmf_verify_psmf(game, header) != 0) { teardown(); return; }
 
     const u32 ring_size = platform::mpeg_ringbuffer_query_mem_size(game, 0x400);
     self->f310 = ring_size;
@@ -758,7 +758,7 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
     const u32 ring = self + 0x1C0u;
     const u32 ring_bytes = self->f310;
     self->f314 = ring_data;
-    if (platform::mpeg_ringbuffer_construct(game, ring, 0x400u, ring_data, ring_bytes, kRingbufferCallback, self) != 0u) {
+    if (platform::mpeg_ringbuffer_construct(game, ring, 0x400u, ring_data, ring_bytes, kRingbufferCallback, self) != 0) {
         { teardown(); return; }
     }
 
@@ -769,7 +769,7 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
     const u32 data_size = self->f308;
     self->f30C = mpeg_data;
     put(game, self + 0x244u, handle);
-    if (platform::mpeg_create(game, handle, mpeg_data, data_size, ring, 0x200u, 0u, 0u) != 0u) { teardown(); return; }
+    if (platform::mpeg_create(game, handle, mpeg_data, data_size, ring, 0x200u, 0u, 0u) != 0) { teardown(); return; }
 
     const u32 pixel_mode = word(game, self + 0x514u);
     if (static_cast<s32>(pixel_mode) < 0) { teardown(); return; }
@@ -778,9 +778,9 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
     put(game, sp + 0x44u, pixel_mode);
     if (platform::mpeg_avc_decode_mode(game, decode_mpeg, sp + 0x40u) != 0) { teardown(); return; }
     if (platform::mpeg_query_stream_offset(game, word(game, self + 0x244u), header, sp) != 0) { teardown(); return; }
-    if (platform::mpeg_query_stream_size(game, header, sp + 4u) != 0u) { teardown(); return; }
-    if (platform::psmf_query_stream_offset(game, header, sp + 8u) != 0u) { teardown(); return; }
-    if (platform::psmf_query_stream_size(game, header, sp + 0xCu) != 0u) { teardown(); return; }
+    if (platform::mpeg_query_stream_size(game, header, sp + 4u) != 0) { teardown(); return; }
+    if (platform::psmf_query_stream_offset(game, header, sp + 8u) != 0) { teardown(); return; }
+    if (platform::psmf_query_stream_size(game, header, sp + 0xCu) != 0) { teardown(); return; }
     const u32 offset = word(game, sp);
     if (offset != word(game, sp + 8u)) { teardown(); return; }
     const u32 stream_size = word(game, sp + 4u);
@@ -803,10 +803,10 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
         func_08B0C650(game, file, sp + 0x28u);
     }
 
-    if (platform::psmf_set_psmf(game, psmf, self->f31C) != 0u) { teardown(); return; }
+    if (platform::psmf_set_psmf(game, psmf, self->f31C) != 0) { teardown(); return; }
     platform::psmf_get_psmf_version(game, psmf);
-    if (platform::psmf_get_presentation_start_time(game, psmf, sp + 0x10u) != 0u) { teardown(); return; }
-    if (platform::psmf_get_presentation_end_time(game, psmf, sp + 0x14u) != 0u) { teardown(); return; }
+    if (platform::psmf_get_presentation_start_time(game, psmf, sp + 0x10u) != 0) { teardown(); return; }
+    if (platform::psmf_get_presentation_end_time(game, psmf, sp + 0x14u) != 0) { teardown(); return; }
     const u32 end_time = word(game, sp + 0x14u);
     const u32 start_time = word(game, sp + 0x10u);
     self->f324 = end_time;
@@ -836,7 +836,7 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
             if (type == 0) {
                 if (videos == 0u) {
                     if (platform::psmf_specify_stream(game, psmf, word(game, sp + 0x890u)) == 0 &&
-                        platform::psmf_check_e_pmap(game, psmf) == 0u) {
+                        platform::psmf_check_ep_map(game, psmf) == 0) {
                         put8(game, self + 0x161u, 1u);
                     }
                     if (platform::psmf_get_video_info(game, psmf, sp + 0x38u) != 0) { teardown(); return; }

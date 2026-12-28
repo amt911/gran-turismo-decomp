@@ -207,3 +207,14 @@ def test_a_result_that_is_used_as_a_word_stays(body: str):
 def test_the_name_of_another_block_is_another_variable():
     body = "{ const u32 id = platform::open(game, p, 1, 0); if (signed_of(id) < 0) return; } const u32 id = g(); if (signed_of(id) < 0) return;"
     assert signed(body) == "{ const s32 id = platform::open(game, p, 1, 0); if (id < 0) return; } const u32 id = g(); if (signed_of(id) < 0) return;"
+
+
+@pytest.mark.parametrize(("before", "after"), [
+    ("if (signed_of(platform::open(game, p, 1, 0)) < 0) return;", "if (platform::open(game, p, 1, 0) < 0) return;"),
+    ("const s32 id = static_cast<s32>(platform::open(game, f(p), 1, 0));", "const s32 id = platform::open(game, f(p), 1, 0);"),
+    ("if (platform::open(game, p, 1, 0) != 0u) return;", "if (platform::open(game, p, 1, 0) != 0) return;"),
+    ("if (platform::open(game, p, 1, 0) != 0x80010009u) return;", "if (platform::open(game, p, 1, 0) != 0x80010009u) return;"),
+    ("if (signed_of(platform::total_free_mem_size(game)) < 0) return;", "if (signed_of(platform::total_free_mem_size(game)) < 0) return;"),
+    ("if (platform::total_free_mem_size(game) != 0u) return;", "if (platform::total_free_mem_size(game) != 0u) return;")])
+def test_a_result_with_a_sign_needs_no_cast(before: str, after: str):
+    assert signed(before) == after

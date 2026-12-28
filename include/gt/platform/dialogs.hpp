@@ -27,7 +27,7 @@ inline constexpr u32 utility_netconf_shutdown_start = 0x08C7B1E8u;
 }  // namespace stub
 
 // sceUtilityLoadModule
-inline u32 utility_load_module(Game &game, u32 module) { return call_address(game, stub::utility_load_module, {module}).v0; }
+inline s32 utility_load_module(Game &game, u32 module) { return signed_of(call_address(game, stub::utility_load_module, {module}).v0); }
 
 // sceUtilityMsgDialogInitStart
 inline s32 utility_msg_dialog_init_start(Game &game, u32 parameters) {
@@ -35,8 +35,8 @@ inline s32 utility_msg_dialog_init_start(Game &game, u32 parameters) {
 }
 
 // sceUtilityGetSystemParamString
-inline u32 utility_get_system_param_string(Game &game, u32 id, u32 text, s32 bytes) {
-    return call_address(game, stub::utility_get_system_param_string, {id, text, static_cast<u32>(bytes)}).v0;
+inline s32 utility_get_system_param_string(Game &game, u32 id, u32 text, s32 bytes) {
+    return signed_of(call_address(game, stub::utility_get_system_param_string, {id, text, static_cast<u32>(bytes)}).v0);
 }
 
 // sceUtilityMsgDialogAbort
@@ -72,13 +72,15 @@ inline s32 utility_savedata_shutdown_start(Game &game) { return signed_of(call_a
 inline s32 utility_msg_dialog_get_status(Game &game) { return signed_of(call_address(game, stub::utility_msg_dialog_get_status, {}).v0); }
 
 // sceUtilityGetSystemParamInt
-inline u32 utility_get_system_param_int(Game &game, u32 id, u32 value) { return call_address(game, stub::utility_get_system_param_int, {id, value}).v0; }
+inline s32 utility_get_system_param_int(Game &game, u32 id, u32 value) {
+    return signed_of(call_address(game, stub::utility_get_system_param_int, {id, value}).v0);
+}
 
 // sceUtilitySavedataUpdate
 inline s32 utility_savedata_update(Game &game, s32 speed) { return signed_of(call_address(game, stub::utility_savedata_update, {static_cast<u32>(speed)}).v0); }
 
 // sceUtilityUnloadModule
-inline u32 utility_unload_module(Game &game, u32 module) { return call_address(game, stub::utility_unload_module, {module}).v0; }
+inline s32 utility_unload_module(Game &game, u32 module) { return signed_of(call_address(game, stub::utility_unload_module, {module}).v0); }
 
 // sceUtilityNetconfShutdownStart
 inline s32 utility_netconf_shutdown_start(Game &game) { return signed_of(call_address(game, stub::utility_netconf_shutdown_start, {}).v0); }

@@ -151,11 +151,11 @@ GT_FUNCTION(0x08B2DD88u, func_08B2DD88, Void, (Game &game)) {
 GT_FUNCTION(0x08B2DEE4u, func_08B2DEE4, DoubleWord, (Game &game)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B2DE94, local_10, 0x10u);
-    if (platform::rtc_get_current_tick(game, frame.at(0u)) != 0u) {
+    if (platform::rtc_get_current_tick(game, frame.at(0u)) != 0) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     platform::rtc_convert_utc_to_local_time(game, frame.at(0u), frame.at(8u));
-    if (platform::rtc_set_tick(game, address_of(local_10), frame.at(8u)) != 0u) {
+    if (platform::rtc_set_tick(game, address_of(local_10), frame.at(8u)) != 0) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     return func_08B2DE94(game, &local_10);
@@ -181,11 +181,11 @@ GT_FUNCTION(0x08B2EEB8u, func_08B2EEB8, Void, (Game &game, Ptr<Object_08B2EDD4> 
     GT_FRAME(0x220u);
     const u32 state = object->f0;
     if (state == 2u) {
-        const u32 code = platform::utility_load_module(game, object->fC);
+        const s32 code = platform::utility_load_module(game, object->fC);
         if (code == 0x80111102u) {
             return;
         }
-        if (code != 0x80020139u && signed_of(code) >= 0) object->f4 = 1u;
+        if (code != 0x80020139u && code >= 0) object->f4 = 1u;
         return;
     }
     if (state != 1u) {
@@ -204,8 +204,8 @@ GT_FUNCTION(0x08B2EEB8u, func_08B2EEB8, Void, (Game &game, Ptr<Object_08B2EDD4> 
     func_08B23A70(game, builder, object->f8);
     func_08B1CD8C(game, builder, table_08C93A74);
     func_08B0EB48(game, word(game, builder), path, 0x100u);
-    u32 handle = platform::load_module(game, path, 0u, 0u);
-    while (signed_of(handle) <= 0) {
+    s32 handle = platform::load_module(game, path, 0u, 0u);
+    while (handle <= 0) {
         func_08B2E064(game);
         handle = platform::load_module(game, path, 0u, 0u);
     }
