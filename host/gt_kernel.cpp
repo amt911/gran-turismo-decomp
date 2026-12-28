@@ -39,7 +39,6 @@
 #include "lcs_frame_limit.hpp"
 #include "lcs_lang.hpp"
 #include "lcs_menu.hpp"
-#include "font_hle.hpp"
 #include "absent_answers.hpp"
 #include "thread_stack.hpp"
 #include "platform/answers.hpp"
@@ -50,6 +49,7 @@
 #include "platform/files.hpp"
 #include "platform/saved_games.hpp"
 #include "platform/films.hpp"
+#include "platform/fonts.hpp"
 #include "platform/screen.hpp"
 #include "platform/sound.hpp"
 #include "platform/user_memory.hpp"
@@ -1743,10 +1743,6 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         });
     gt::absent::install(runtime);
     gt::host::register_by_number(runtime);
-    // Data-cache maintenance by range: guest memory has no cache here, so these are no-ops (PPSSPP: 0).
-
-    // --- sceLibFont: real glyphs from the user's PGF fonts (host/font_hle.cpp) ---
-    gt::font::install_hle(runtime);
 }
 
 // Draws a list of the game: here, or in the GE thread when there is one. A list of the vblank's own handler is only read.
@@ -1823,6 +1819,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     ge_worker_stop();
     pending_ge_callbacks.clear();
     gt::host::start_films();
+    gt::host::start_fonts();
     sub_interrupts.clear();
     shown = {.width = 512u};
     gt::host::start_screen();

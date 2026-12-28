@@ -28,9 +28,9 @@ inline const std::unordered_set<std::uint32_t> &replay_safe_nids() {
         0xA5DA2406u, 0x34B78343u,  // sceUtilityGetSystemParamInt / String: constants written to guest RAM
         0x13A5ABEFu,               // sceKernelPrintf: the GT HLE returns 0 and prints nothing (gt_kernel.cpp)
         0x0C622081u,               // sceWlanGetEtherAddr(mac): a fixed MAC written to guest RAM through GuestMemory
-        // Batch 104: HLEs that answer a constant and read no argument (gt_kernel.cpp / font_hle.cpp), so nothing but v0 changes.
+        // Batch 104: HLEs that answer a constant and read no argument (gt_kernel.cpp / platform/fonts.cpp), so nothing but v0 changes.
         0x7E69EDA4u,               // sceHprmIsHeadphoneExist: set_success (0)
-        0x02D7F94Bu,               // sceFont call that answers 0 (font_hle.cpp)
+        0x02D7F94Bu,               // sceFont call that answers 0 (platform/fonts.cpp)
     };
     return nids;
 }

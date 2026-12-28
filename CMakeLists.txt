@@ -153,6 +153,7 @@ add_library(gt_platform OBJECT
     host/platform/dialogs.cpp
     host/platform/files.cpp
     host/platform/films.cpp
+    host/platform/fonts.cpp
     host/platform/modules.cpp
     host/platform/network.cpp
     host/platform/saved_games.cpp
@@ -164,6 +165,7 @@ add_library(gt_platform OBJECT
     host/audio_dump.cpp
     host/movie_decoder.cpp
     host/own_module.cpp
+    host/pgf.cpp
     host/ps_demux.cpp
     host/psmf.cpp
     host/psp_savedata_crypto.cpp
@@ -173,6 +175,9 @@ add_library(gt_platform OBJECT
 target_include_directories(gt_platform PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
 target_link_libraries(gt_platform PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_platform gt_kirk_slot_keys)
+# PSP fonts fetched by tools/setup.sh (never committed): where host/platform/fonts.cpp looks for them.
+target_compile_definitions(gt_platform PRIVATE
+    GT_DEFAULT_FONT_DIR="${CMAKE_SOURCE_DIR}/tools/src/ppsspp-fonts/assets/flash0/font")
 add_library(gt_host_objs OBJECT
     host/main.cpp
     host/diff_harness.cpp
@@ -191,8 +196,6 @@ add_library(gt_host_objs OBJECT
     host/kernel_isolation.cpp
     host/ge_trace.cpp
     host/dirty_pages.cpp
-    host/pgf.cpp
-    host/font_hle.cpp
     host/frame_dump.cpp
     host/image_ppm.cpp
     host/pad_script.cpp
@@ -218,10 +221,6 @@ set_source_files_properties(host/texture_dump.cpp host/texture_name.cpp host/tex
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/tools/src/stb;${CMAKE_SOURCE_DIR}/tools/src/xxhash")
 target_link_libraries(gt_host_objs PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_host_objs gt_kirk_slot_keys)
-# PSP fonts fetched by tools/setup.sh (never committed): the sceLibFont HLE's default directory.
-target_compile_definitions(gt_host_objs PRIVATE
-    GT_DEFAULT_FONT_DIR="${CMAKE_SOURCE_DIR}/tools/src/ppsspp-fonts/assets/flash0/font")
-
 # Host UI (lcs patch 0069): Barlow + stb_truetype fetched by tools/setup.sh (never committed); without the font the UI draws in 5x7.
 set(GT_UI_FONT_DIR "${CMAKE_SOURCE_DIR}/tools/src/fonts")
 set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
@@ -523,7 +522,7 @@ foreach(answers absent_answers saves_folder utility_dialog)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
-foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_screen platform_sound)
+foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_fonts platform_screen platform_sound)
     add_executable(${answers}_tests host/tests/${answers}_test.cpp $<TARGET_OBJECTS:gt_platform>)
     target_include_directories(${answers}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)

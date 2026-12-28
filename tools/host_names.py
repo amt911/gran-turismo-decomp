@@ -25,7 +25,7 @@ from tools.platform_table import TABLE, WIDE, Import, read_table
 HEADER = Path("host/platform/answers.hpp")
 ADAPTERS = Path("host/platform/by_number.cpp")
 ABSENT = Path("host/absent_answers.cpp")
-MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network", "sound", "films", "screen")
+MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network", "sound", "films", "screen", "fonts")
 # What does more than its answer. The answer is a function like the others; what goes around it is written by hand.
 BY_HAND = {"read": "after a read of the disc it gives the turn to another thread (gt_kernel.cpp)"}
 # What gives the turn to another thread before it answers: it is not a function that returns.

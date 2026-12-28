@@ -172,6 +172,19 @@ s32 psmf_set_psmf(u32 psmf, u32 header);  // scePsmfSetPsmf
 s32 psmf_get_current_stream_type(u32 psmf, u32 type, u32 channel);  // scePsmfGetCurrentStreamType
 s32 psmf_get_psmf_version(u32 psmf);  // scePsmfGetPsmfVersion
 
+// The console's fonts.
+s32 font_flush(u32 font);  // sceFontFlush
+s32 font_find_optimum_font(u32 library, u32 style, u32 error);  // sceFontFindOptimumFont
+s32 font_get_font_info(u32 font, u32 info);  // sceFontGetFontInfo
+s32 font_close(u32 font);  // sceFontClose
+s32 font_done_lib(u32 library);  // sceFontDoneLib
+u32 font_open_user_file(u32 library, u32 path, u32 mode, u32 error);  // sceFontOpenUserFile
+u32 font_new_lib(u32 parameters, u32 error);  // sceFontNewLib
+u32 font_open(u32 library, u32 index, u32 mode, u32 error);  // sceFontOpen
+s32 font_get_char_glyph_image_clip(u32 font, u32 code, u32 image, s32 clip_x, s32 clip_y, s32 clip_width, s32 clip_height);  // sceFontGetCharGlyphImage_Clip
+s32 font_get_char_info(u32 font, u32 code, u32 info);  // sceFontGetCharInfo
+s32 font_set_alt_character_code(u32 library, u32 code);  // sceFontSetAltCharacterCode
+
 // The screen and the graphics chip's lists.
 s32 display_set_mode(s32 mode, s32 width, s32 height);  // sceDisplaySetMode
 s32 display_set_frame_buf(u32 buffer, s32 buffer_width, s32 format, s32 sync);  // sceDisplaySetFrameBuf

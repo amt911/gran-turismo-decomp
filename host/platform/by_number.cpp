@@ -237,6 +237,35 @@ void register_by_number(Runtime &runtime) {
         [](Runtime &, Registers &registers) { give(registers, host::hprm_is_headphone_exist()); });
     runtime.register_hle("sceImpose", 0x36AA6E91u,  // sceImposeSetLanguageMode
         [](Runtime &, Registers &registers) { give(registers, host::impose_set_language_mode(number(registers, 4), number(registers, 5))); });
+    runtime.register_hle("sceLibFont", 0x02D7F94Bu,  // sceFontFlush
+        [](Runtime &, Registers &registers) { give(registers, host::font_flush(word(registers, 4))); });
+    runtime.register_hle("sceLibFont", 0x099EF33Cu,  // sceFontFindOptimumFont
+        [](Runtime &, Registers &registers) { give(registers, host::font_find_optimum_font(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceLibFont", 0x0DA7535Eu,  // sceFontGetFontInfo
+        [](Runtime &, Registers &registers) { give(registers, host::font_get_font_info(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceLibFont", 0x3AEA8CB6u,  // sceFontClose
+        [](Runtime &, Registers &registers) { give(registers, host::font_close(word(registers, 4))); });
+    runtime.register_hle("sceLibFont", 0x574B6FBCu,  // sceFontDoneLib
+        [](Runtime &, Registers &registers) { give(registers, host::font_done_lib(word(registers, 4))); });
+    runtime.register_hle("sceLibFont", 0x57FCB733u,  // sceFontOpenUserFile
+        [](Runtime &, Registers &registers) {
+            give(registers, host::font_open_user_file(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("sceLibFont", 0x67F17ED7u,  // sceFontNewLib
+        [](Runtime &, Registers &registers) { give(registers, host::font_new_lib(word(registers, 4), word(registers, 5))); });
+    runtime.register_hle("sceLibFont", 0xA834319Du,  // sceFontOpen
+        [](Runtime &, Registers &registers) {
+            give(registers, host::font_open(word(registers, 4), word(registers, 5), word(registers, 6), word(registers, 7)));
+        });
+    runtime.register_hle("sceLibFont", 0xCA1E6945u,  // sceFontGetCharGlyphImage_Clip
+        [](Runtime &, Registers &registers) {
+            give(registers, host::font_get_char_glyph_image_clip(word(registers, 4), word(registers, 5), word(registers, 6), number(registers, 7),
+                number(registers, 8), number(registers, 9), number(registers, 10)));
+        });
+    runtime.register_hle("sceLibFont", 0xDCC80C2Fu,  // sceFontGetCharInfo
+        [](Runtime &, Registers &registers) { give(registers, host::font_get_char_info(word(registers, 4), word(registers, 5), word(registers, 6))); });
+    runtime.register_hle("sceLibFont", 0xEE232411u,  // sceFontSetAltCharacterCode
+        [](Runtime &, Registers &registers) { give(registers, host::font_set_alt_character_code(word(registers, 4), word(registers, 5))); });
     // sceMp3ReserveMp3Handle: this host does not have it (absent_answers.cpp)
     // sceMp3NotifyAddStreamData: this host does not have it (absent_answers.cpp)
     runtime.register_hle("sceMp3", 0x35750070u,  // sceMp3InitResource
