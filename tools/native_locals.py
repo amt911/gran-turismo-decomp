@@ -28,7 +28,7 @@ _STORES = {"put": "u32", "put_float": "float", "put16": "16", "put8": "8"}
 _RESULT = {"u32": "u32", "float": "float", "u16": "u32", "s16": "s32", "u8": "u32", "s8": "s32"}  # what the accessor gives
 _STRUCT = re.compile(r"^GT_STRUCT\((\w+), (\w+)\) \{(.*?)^\};", re.M | re.S)
 _MEMBER = re.compile(r"GT_MEMBER\(([\w<>\[\]:]+), (\w+), (\w+)\);")
-_DECLARED = re.compile(r"^GT_DECLARE\(0x\w+u, (\w+), \w+, \(Game &game(?:, )?([^()]*)\)", re.M)
+_DECLARED = re.compile(r"^GT_DECLARE(?:_VARIADIC)?\(0x\w+u, (\w+), \w+, \(Game &game(?:, )?([^()]*)\)", re.M)
 _DEFINED = re.compile(r"^(?:GT_FUNCTION\(0x\w+u,\s*(\w+),\s*\w+,\s*\(Game &(?:game)?|(?:\[\[\w+\]\] )?(?:inline |static |constexpr )*[\w:<>]+ (\w+)\(Game &game)(?:,\s*)?([^()]*)\)", re.M)
 _SHORT = re.compile(r"\bauto (\w+) = \[[^\]]*\]\(([^()]*)\)")
 _FUNCTION = re.compile(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,", re.M)
@@ -130,6 +130,13 @@ def _call_around(code: str, at: int) -> tuple[str, int, int] | None:
     return (name[1], count - 1, i) if name else None
 
 
+def takes_anything(code: str, start: int, takes: Mapping[str, list[str]]) -> bool:
+    """Is what starts there one of the arguments of a function with `auto... more`? It takes the type it is given, so it must be given a value."""
+    call = _call_around(code, start)
+    known = takes.get(call[0], []) if call else []
+    return bool(call and known and known[-1] == "auto..." and call[1] >= len(known) - 1)
+
+
 def _use(code: str, start: int, end: int, offset: int, root: int, takes: Mapping[str, list[str]]) -> Use:
     """What the expression code[start:end], the address of a place, is used for."""
     before, after = code[:start], code[end:end + 2]
@@ -148,6 +155,8 @@ def _use(code: str, start: int, end: int, offset: int, root: int, takes: Mapping
             return Use(offset, start, end, "address", short[call_[1] + 1], root=root)
         if call_ and call_[0] in takes and 0 <= call_[1] < len(takes[call_[0]]):
             return Use(offset, start, end, "address", takes[call_[0]][call_[1]], (call_[0], call_[1]), root=root)
+        if call_ is None and re.search(r" : \{[^{};]*$", before):
+            return Use(offset, start, end, "address", "list", root=root)
         if call_ is None or not re.search(r"(?:cast<[^;]*>|Ptr<[^;]*>)$|\b(?:if|while|for|switch)$", code[:call_[2]].rstrip()):
             return Use(offset, start, end, "address", "", (call_[0], call_[1]) if call_ else ("", 0), root=root)
     if re.search(r"[!=]= $", before) or re.match(r" [!=]= ", code[end:]):
@@ -380,7 +389,7 @@ def _written(v: _Variable, u: Use, known: Known) -> str:
             member = "", v.kind
         place, asked = v.name + member[0], re.fullmatch(r"Ptr<(.+)>", u.kind)
         if not asked:
-            return f"address_of({place})"
+            return f"address_of({place})" + (".address" if u.kind == "list" else "")
         return f"&{place}" if asked[1] == member[1] else f"pointer_cast<{asked[1]}>(&{place})"
     found = known.member(v.kind, u.offset - v.offset)
     assert found is not None
@@ -419,6 +428,8 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
                 elif u.what == "load" and (cast := re.search(r"std::bit_cast<(?:float|u32|std::uint32_t)>\($", scope.code[:u.start])) and scope.code[u.end:u.end + 1] == ")":
                     plain = new[5:-1] if new.startswith("bits(") else f"bits({new})" if u.kind == "float" else ""
                     edits.append((cast.start(), u.end + 1, plain) if plain else (u.start, u.end, f"static_cast<u32>({new})"))
+                elif u.what == "load" and takes_anything(scope.code, u.start, takes):
+                    edits.append((u.start, u.end, f"static_cast<{_RESULT[u.kind]}>({new})"))
                 else:
                     edits.append((u.start, u.end, new))
                 if u.what == "load" and (auto := re.search(r"\bauto \w+ = $", scope.code[:u.start])) and scope.code[u.end:u.end + 1] == ";":

@@ -26,6 +26,7 @@ CALLS = """
 GT_DECLARE(0x08900000u, takes_pair, Word, (Game &game, Ptr<Object_Pair> pair, u32 more), (game, pair, more))
 GT_DECLARE(0x08900004u, takes_word, Word, (Game &game, Ptr<u32> out), (game, out))
 GT_DECLARE(0x08900008u, takes_any, Word, (Game &game, u32 out), (game, out))
+GT_DECLARE_VARIADIC(0x08900014u, prints, Word, (Game &game, Ptr<Object_Pair> pair, u32 text, auto... more), (game, pair, text, more...), (Game &game, Ptr<Object_Pair> pair, u32 text), (game, pair, text))
 GT_DECLARE(0x08900010u, takes_half, Void, (Game &game, Ptr<Object_Half> half), (game, half))
 GT_DECLARE(0x0890000Cu, takes_big, Void, (Game &game, Ptr<Object_Big> big), (game, big))
 """
@@ -209,3 +210,13 @@ def test_one_place_that_two_blocks_use_as_two_types_has_one_name_only():
 def test_a_struct_where_it_would_not_be_aligned_stays():
     assert body("takes_half(game, frame.at(1u));", "return 0u;") == ["GT_FRAME(0x20u);", "takes_half(game, frame.at(1u));", "return 0u;"]
     assert body("takes_half(game, frame.at(2u));", "return 0u;")[1] == "GT_LOCAL(Object_Half, local_2, 2u);"
+
+
+def test_a_function_that_takes_any_number_of_things_gets_values():
+    assert body("put(game, frame.at(4u), 1u);", "prints(game, frame.at(8u), 5u, word(game, frame.at(4u)), frame.at(8u));", "return 0u;")[1:] == [
+        "GT_LOCAL(u32, local_4, 4u);", "GT_LOCAL(Object_Pair, local_8, 8u);", "local_4 = 1u;", "prints(game, &local_8, 5u, static_cast<u32>(local_4), address_of(local_8));", "return 0u;"]
+
+
+def test_a_list_of_addresses_is_one_of_numbers():
+    assert body("takes_pair(game, frame.at(8u), 1u);", "for (const u32 one : {self, frame.at(8u)}) release(game, one);", "return 0u;")[2:4] == [
+        "takes_pair(game, &local_8, 1u);", "for (const u32 one : {self, address_of(local_8).address}) release(game, one);"]
