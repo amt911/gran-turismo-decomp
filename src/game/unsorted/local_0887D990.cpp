@@ -399,7 +399,7 @@ GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> 
         const Ptr<Object_0881B068> holder = *slot_target;
         checked(game, holder, text_08CA43F8);
         const Ptr<Object_0881B068> again = holder == 0u ? Ptr<Object_0881B068>(*slot_target) : holder;
-        self->f188 = bits(holder->f9C);
+        self->f188 = holder->f9C;
         checked(game, again, text_08CA43F8);
         call_virtual(game, again, 0x1B8u, {again});
     }

@@ -363,9 +363,9 @@ GT_FUNCTION(0x08995138u, func_08995138, Void, (Game &game, Ptr<Object_08994FD4> 
     }
     if (other == 0u) return;
     // the three loads come before the stores
-    kept_f0 = float_of(other->fF0.f38);
+    kept_f0 = other->fF0.f38;
     answer = other->fF0.f30;
-    kept_f1 = float_of(other->fF0.f34);
+    kept_f1 = other->fF0.f34;
     self->f128 = kept_f0;
     self->f120 = answer;
     self->f124 = kept_f1;
@@ -1275,7 +1275,7 @@ GT_FUNCTION(0x08997D38u, func_08997D38, Void, (Game &game, Ptr<Object_089699D8> 
             const float speed = self->f128;
             if (0.0f < speed) {
                 const float length = float_at(game, self + 0x170u + (flags & 4u));
-                func_089D87E0(game, animation, hot::psp_mul(length / speed, float_of(self->f188)));
+                func_089D87E0(game, animation, hot::psp_mul(length / speed, self->f188));
                 animation = self->f184;
             }
             if (animation == 0u) gt_core_null_object_check(game);

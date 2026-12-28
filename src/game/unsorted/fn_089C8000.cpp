@@ -354,9 +354,9 @@ GT_FUNCTION(0x089CA760u, func_089CA760, Void, (Game &game, Ptr<Object_08966DA4> 
     }
     if (other == 0u) return;
     // the three loads come before the stores
-    kept_f0 = float_of(other->fF0.f38);
+    kept_f0 = other->fF0.f38;
     answer = other->fF0.f30;
-    kept_f1 = float_of(other->fF0.f34);
+    kept_f1 = other->fF0.f34;
     self->f128 = kept_f0;
     self->f120 = answer;
     self->f124 = kept_f1;

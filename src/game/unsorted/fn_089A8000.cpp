@@ -899,8 +899,8 @@ GT_FUNCTION(0x089AAD34u, func_089AAD34, Void, (Game &game, Ptr<Object_08809BB0_1
             bits(box->y) = bits(local_C);
             bits(box->z) = bits(local_10);
         }
-        if (!(self->fD8 == float_of(obj->fD4))) {
-            bits(self->fD8) = obj->fD4;
+        if (!(self->fD8 == obj->fD4)) {
+            self->fD8 = obj->fD4;
             changed = true;
         }
         if (!(self->fDC == float_at(game, obj + 0xD8u))) {
