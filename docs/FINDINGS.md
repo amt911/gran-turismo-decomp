@@ -4901,19 +4901,22 @@ frame (`tools.native_frames`) does not see it; what does is `sw t3, size-4(sp)`.
 Two more stay for another reason: `08B2E55C` and `08B2E6DC` ask which thread is running by looking for the address of a local variable in the game's table of
 stacks (`08B2E13C`, table at `0x08D68DC0`); with the local elsewhere the index came out negative and the first one overwrote the variables before the table.
 Variables that the original copies without having written them (`-DGT_FRAME_PATTERN=ON`, with a number of its own in each function's frame, showed whose they are):
-`08B05DC4`, `08B32B5C`, `08B20DB0`, `08B14864` and `08804220`, which fill lists with an element nobody has set up yet. Nothing reads them before they are written.
+`08B05DC4`, `08B32B5C`, `08B20DB0`, `08B14864` and `08804220`, which fill lists with an element nobody has set up yet. No other word of the memory changes with them.
 In a normal plain build those words are garbage of the host, so compare the forms with the pattern builds (`GT_FORMS_CHECKED`, `GT_FORMS_PLAIN`).
 **The place of the native stacks matters**: `memset` (`08B36018`) and `memcpy` look at bit 26 of the address, and with it set (video memory, `0x04000000`)
 they leave the blocks of 64 bytes out. At `0x0C000000` local variables of 0x80 bytes or more were not cleared; coordinates changed in their last bits. They are
 at `0x00100000`. Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
 stack. Only `tools/both_forms.sh` does.
+Nineteen more routes showed two differences that are not of the game: the last thread stacks to be given back are free memory, no longer in the kernel's list; and the
+tuning menu's texts ("0.5") are copied with more length than they have, so what follows the end is what was in the frame, an address of a variable among it, which is
+not at a multiple of four. `tools/compare_memory.py` knows both now.
 
 ## A PSP thread that ends does not come back to its fiber (2026-12-28)
 
 A decompiled function that waits keeps its native stack (a fiber, `host/fiber.cpp`) until its thread returns to it. A thread that calls
 `sceKernelExitDeleteThread`, or that another one deletes, never does, and its fibers stayed taken for good: 112 after the start of the game, one more for each
-loader thread. Nothing showed it while each stack came from the system on demand; in the plain form they come from the 64 MB where the game's addresses
-reach, and the 65th stopped the program. The kernel now tells the fibers when it deletes a thread (`gt::fiber::thread_ended`).
+loader thread. Nothing showed it while each stack came from the system on demand; in the plain form they come from the 63 MB where the game's addresses
+reach, and the one after the last stopped the program. The kernel now tells the fibers when it deletes a thread (`gt::fiber::thread_ended`).
 
 The larger part were not threads: `08B25968` (gzip) leaves with `longjmp` at the end of each file, over its own frame into that of `08B181E0`, and so never
 returns either: 41 in the thread that loads files. When a call is made again from the same place (ra) at the same depth (sp) of the same thread, the

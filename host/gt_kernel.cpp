@@ -144,6 +144,7 @@ struct ThreadTable {
     std::int32_t current_uid{0};
 
     std::uint32_t next_stack_top{0x0A000000u};
+    std::uint32_t lowest_stack{0xFFFFFFFFu};  // the lowest address that a stack ever had
     std::uint64_t next_ready_sequence{1u};
     std::uint64_t next_delay_sequence{1u};
     std::unordered_map<std::int32_t, ThreadRecord> threads;
@@ -1612,6 +1613,7 @@ bool allocate_thread_stack(std::uint32_t stack_size, std::uint32_t &bottom, std:
     bottom = top - stack_size;
     if (bottom < partition_table.next_address) return false;
     thread_table.next_stack_top = bottom;
+    thread_table.lowest_stack = std::min(thread_table.lowest_stack, bottom);
     return true;
 }
 
@@ -6055,6 +6057,9 @@ std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
     for (const auto &[uid, thread] : lcs::thread_table.threads)
         if (thread.stack_bottom != 0u) stacks.emplace_back(thread.stack_bottom, thread.stack_top);
     for (const auto &block : lcs::thread_table.free_stacks) stacks.emplace_back(block.bottom, block.top);
+    // The last stacks to be given back are free memory again: nobody owns it, and it holds what those threads left.
+    const std::uint32_t free_from = std::max(lcs::partition_table.next_address, lcs::thread_table.lowest_stack);
+    if (free_from < lcs::thread_table.next_stack_top) stacks.emplace_back(free_from, lcs::thread_table.next_stack_top);
     return stacks;
 }
 
