@@ -1590,7 +1590,8 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
   - [x] Memoria con tipos, primera mitad (las estructuras del juego en su sitio): todo el juego (2026-12-28). 88.253 de 131.078 accesos a memoria son
         campos de una estructura (67,3 %; 77,6 % sin contar la pila); el resto son la pila, variables globales y direcciones que el código calcula de
         otra manera. Resultados en `docs/superpowers/specs/2026-12-27-typed-memory-design.md`. Muchas clases siguen en varios trozos.
-  - [ ] Memoria con tipos, segunda mitad: los objetos dejan la memoria emulada (necesita su propio plan).
+  - [ ] Memoria con tipos, segunda mitad: los objetos dejan la memoria emulada. Plan propuesto el 2026-12-28, pendiente de aprobar:
+        `docs/superpowers/specs/2026-12-28-native-memory-design.md`.
   - [ ] Sin interfaces de la PSP: el renderizado del juego llama a la API gráfica del sistema en vez de construir listas de
         la GE, y las bibliotecas de Sony (HLE) pasan a ser la capa de plataforma, como en un port de PC.
 - [ ] **Mods**: cambios sobre la fuente decompilada (lógica, coches, circuitos, UI) sin tocar el
