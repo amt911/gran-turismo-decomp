@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.host_names import adapter, answers_header, by_number, declaration, main
+from tools.host_names import adapter, answers_header, by_name, by_number, declaration, main
 from tools.platform_table import Import, number_of
 from tools.tests.test_platform_names import CLOSE, FREE, OPEN, RESUME, SEEK, TABLE, UNKNOWN
 
@@ -82,3 +82,11 @@ def test_no_long_lines():
 def test_the_files_are_the_ones_that_the_table_gives(monkeypatch):
     monkeypatch.chdir(REPO)
     assert main(["--check"]) == 0
+
+
+def test_what_the_game_may_call_straight(monkeypatch):
+    monkeypatch.chdir(REPO)
+    names = by_name({**TABLE, READ.stub: READ})
+    assert {"close", "lseek", "cpu_resume_intr"} <= names
+    assert "read" not in names, "it gives the turn to another thread after its answer"
+    assert UNKNOWN.cxx not in names

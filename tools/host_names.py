@@ -1,7 +1,7 @@
 """The host's answers to the PSP's system functions, by name: `gt::host::close(file)`.
 
-An answer used to be a piece of code that read its arguments from the processor's registers (`ctx.gpr[4]`) and left the result in another. In the areas
-that have moved, the answer is a C++ function with names and types, and what touches the registers is written here from config/platform.tsv: a name in
+An answer used to be a piece of code that read its arguments from the processor's registers (`ctx.gpr[4]`) and left the result in another. Now it is a
+C++ function with names and types, and what touches the registers is written here from config/platform.tsv: a name in
 the table and a function with other types do not compile. Two files, both of this tool:
   host/platform/answers.hpp     the functions, for a person to read and for the game's own code to call
   host/platform/by_number.cpp   takes the arguments from their registers, for who still calls by library and number
@@ -19,13 +19,11 @@ from pathlib import Path
 from types import MappingProxyType
 
 from tools.host_answers import answered
-from tools.platform_names import AREAS
-from tools.platform_table import TABLE, WIDE, Import, read_table
+from tools.platform_table import AREAS, TABLE, WIDE, Import, read_table
 
 HEADER = Path("host/platform/answers.hpp")
 ADAPTERS = Path("host/platform/by_number.cpp")
 ABSENT = Path("host/absent_answers.cpp")
-MOVED = ("files", "memory", "clock", "modules", "controls", "machine", "dialogs", "network", "sound", "films", "screen", "fonts", "threads")
 # What does more than its answer. The answer is a function like the others; what goes around it is written by hand.
 BY_HAND = {"read": "after a read of the disc it gives the turn to another thread (gt_kernel.cpp)"}
 # What gives the turn to another thread before it answers: it is not a function that returns.
@@ -88,20 +86,20 @@ def adapter(i: Import) -> str:
     return head + start + "\n" + _folded(f"            {body}", " " * 16) + "\n        });\n"
 
 
-def answers_header(table: Mapping[int, Import], moved: Collection[str], elsewhere: Collection[str] = ()) -> str:
+def answers_header(table: Mapping[int, Import], chosen: Collection[str] = tuple(AREAS), elsewhere: Collection[str] = ()) -> str:
     areas = [f"// {AREAS[area]}\n" + "".join(declaration(i) + "\n" for _, i in sorted(table.items()) if i.area == area and i.cxx not in elsewhere)
-             for area in AREAS if area in moved]
+             for area in AREAS if area in chosen]
     return ("// The host's answers to the PSP's system functions. Generated from config/platform.tsv (tools/host_names.py).\n"
             "// An address of the game is a u32; a negative s32 is an error of the PSP.\n#pragma once\n\n#include \"gt/memory.hpp\"\n\n"
             "namespace gt::host {\n\nusing s64 = std::int64_t;\nusing u64 = std::uint64_t;\n\n" + "\n".join(areas) + "\n}  // namespace gt::host\n")
 
 
-def by_number(table: Mapping[int, Import], moved: Collection[str], by_hand: Mapping[str, str], elsewhere: Mapping[str, str] = MappingProxyType({})) -> str:
+def by_number(table: Mapping[int, Import], chosen: Collection[str], by_hand: Mapping[str, str], elsewhere: Mapping[str, str] = MappingProxyType({})) -> str:
     """`by_hand`: the answer is a function and what takes its arguments is written by hand. `elsewhere`: it is not even a function."""
-    mine = [i for _, i in sorted(table.items()) if i.area in moved]
+    mine = [i for _, i in sorted(table.items()) if i.area in chosen]
     where = {**by_hand, **elsewhere}
     if unknown := where.keys() - {i.cxx for i in mine}:
-        raise ValueError(f"no function called {', '.join(sorted(unknown))} in the areas that moved")
+        raise ValueError(f"no function called {', '.join(sorted(unknown))} in these areas")
     lines = "".join(f"    // {_called(i)}: {where[i.cxx]}\n" if i.cxx in where else adapter(i) for i in mine)
     return ("// The host's answers for who calls by library and number: the arguments come from the registers and the result goes back to them.\n"
             "// Generated from config/platform.tsv (tools/host_names.py).\n"
@@ -116,6 +114,17 @@ def by_number(table: Mapping[int, Import], moved: Collection[str], by_hand: Mapp
             "void register_by_number(Runtime &runtime) {\n" + lines + "}\n\n}  // namespace gt::host\n")
 
 
+def not_functions(table: Mapping[int, Import]) -> dict[str, str]:
+    """What the host does not answer with a function that returns, and why."""
+    absent = answered(ABSENT.read_text())
+    return {**WAITS, **{i.cxx: f"this host does not have it ({ABSENT.name})" for i in table.values() if (i.library, i.number) in absent}}
+
+
+def by_name(table: Mapping[int, Import]) -> set[str]:
+    """The names of the answers that the game's code can call without the registers (tools/platform_names.py)."""
+    return {i.cxx for i in table.values() if i.arguments is not None} - not_functions(table).keys() - BY_HAND.keys()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = parser.add_mutually_exclusive_group(required=True)
@@ -123,10 +132,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     what.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     table = read_table(TABLE.read_text())
-    absent = answered(ABSENT.read_text())
-    elsewhere = {**WAITS, **{i.cxx: f"this host does not have it ({ABSENT.name})" for i in table.values() if i.area in MOVED and (i.library, i.number) in absent}}
+    elsewhere = not_functions(table)
     wrong = 0
-    for path, text in ((HEADER, answers_header(table, MOVED, elsewhere)), (ADAPTERS, by_number(table, MOVED, BY_HAND, elsewhere))):
+    for path, text in ((HEADER, answers_header(table, elsewhere=elsewhere)), (ADAPTERS, by_number(table, AREAS, BY_HAND, elsewhere))):
         if args.write:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)

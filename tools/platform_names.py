@@ -16,29 +16,15 @@ import argparse
 import re
 import sys
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
 
 from tools.import_stubs import imports_of
-from tools.platform_table import TABLE, WIDE, Import, number_of, read_table
+from tools.host_names import by_name
+from tools.platform_table import AREAS, TABLE, WIDE, Import, number_of, read_table
 from tools.types import masked
 
 HEADERS = Path("include/gt/platform")
-AREAS = {
-    "threads": "Threads, what they wait for (semaphores, flags, mutexes) and interrupts.",
-    "clock": "The time of day, the time since the start, alarms.",
-    "memory": "Blocks of the console's memory, and the processor's cache.",
-    "files": "Files, directories and the disc.",
-    "modules": "The program and its modules.",
-    "sound": "Sound: output, the mixer of voices (SAS), ATRAC3 and MP3.",
-    "films": "Films: PSMF files and the MPEG decoder.",
-    "fonts": "The console's fonts.",
-    "screen": "The screen and the graphics chip's lists.",
-    "controls": "Buttons and stick.",
-    "dialogs": "The console's own dialogs: saved games, messages, network settings.",
-    "network": "The network: access points and games between consoles.",
-    "machine": "The console itself: power, USB, headphones, language of its menu.",
-}
 _TYPES = ("s32", "u32", *WIDE)
 _CALL = re.compile(r"\b(?:gt::)?call_address\(game, 0x([0-9A-F]{8})u, \{")
 _NUMBER = re.compile(r"\b0x([0-9A-F]{8})u?\b")
@@ -76,13 +62,20 @@ def problems(table: Mapping[int, Import], program: Iterable[tuple[int, str, int]
 
 # ---- The headers
 
-def _function(i: Import) -> str:
+def _function(i: Import, straight: bool = False) -> str:
+    """`straight`: the host has a C++ function for it, called without the dispatcher when calls may be direct (host/direct_call.hpp)."""
     def text(values: str) -> str:
         call = f"call_address(game, stub::{i.cxx}, {values})"
+        lines = []
+        if straight:
+            taken = "".join(f", {name}" for _, name in i.arguments or ())
+            lines.append(f"if (system_calls_direct) [[likely]] return system_call(game, stub::{i.cxx}, &host::{i.cxx}{taken});")
         if i.result in WIDE:
-            return f"{{\n    const GuestResult result = {call};\n    return " + ("static_cast<s64>(pair(result.v0, result.v1))" if i.result == "s64" else
-                                                                            "pair(result.v0, result.v1)") + ";\n}"
-        return {"void": f"{{ {call}; }}", "u32": f"{{ return {call}.v0; }}", "s32": f"{{ return signed_of({call}.v0); }}"}[i.result]
+            whole = "pair(result.v0, result.v1)"
+            lines += [f"const GuestResult result = {call};", f"return {f'static_cast<s64>({whole})' if i.result == 's64' else whole};"]
+        else:
+            lines.append({"void": f"{call};", "u32": f"return {call}.v0;", "s32": f"return signed_of({call}.v0);"}[i.result])
+        return f"{{ {lines[0]} }}" if len(lines) == 1 else "{\n" + "".join(f"    {line}\n" for line in lines) + "}"
 
     comment = f"// {i.name}" if i.name else f"// {i.library} {i.number:08X}: {i.proof}"
     if i.name and i.proof != "sha1":
@@ -126,12 +119,14 @@ def _folded(line: str) -> str:
     return line[:at] + "\n" + _folded("        " + line[at + 1:])
 
 
-def header(area: str, table: Mapping[int, Import]) -> str:
+def header(area: str, table: Mapping[int, Import], straight: Collection[str] = ()) -> str:
+    """`straight`: the names in the code of what the host answers with a C++ function."""
     mine = [i for _, i in sorted(table.items()) if i.area == area]
+    answers = '#include "platform/answers.hpp"\n' if any(i.cxx in straight for i in mine) else ""
     numbers = "".join(f"inline constexpr u32 {i.cxx} = 0x{i.stub:08X}u;\n" for i in mine)
-    return (f"// {AREAS[area]} Generated from config/platform.tsv (tools/platform_names.py).\n#pragma once\n\n#include \"gt/game/typed.hpp\"\n\n"
+    return (f"// {AREAS[area]} Generated from config/platform.tsv (tools/platform_names.py).\n#pragma once\n\n#include \"gt/game/typed.hpp\"\n{answers}\n"
             f"namespace gt::platform {{\nusing namespace game::structured;\n\nnamespace stub {{\n{numbers}}}  // namespace stub\n\n"
-            + "\n".join("\n".join(map(_folded, _function(i).split("\n"))) for i in mine) + "\n}  // namespace gt::platform\n")
+            + "\n".join("\n".join(map(_folded, _function(i, i.cxx in straight).split("\n"))) for i in mine) + "\n}  // namespace gt::platform\n")
 
 
 # ---- The calls
@@ -354,12 +349,12 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     if args.headers:
         HEADERS.mkdir(exist_ok=True)
         for area in AREAS:
-            (HEADERS / f"{area}.hpp").write_text(header(area, table))
+            (HEADERS / f"{area}.hpp").write_text(header(area, table, by_name(table)))
         return 0
     said = problems(table, imports_of(args.elf.read_bytes())) if args.elf.is_file() else [f"{args.elf} is not there: the table was not compared with it"]
     if args.check:
         said += [f"{HEADER_OF(a)} is not what the table says" for a in AREAS
-                 if not (p := HEADERS / f"{a}.hpp").is_file() or p.read_text() != header(a, table)]
+                 if not (p := HEADERS / f"{a}.hpp").is_file() or p.read_text() != header(a, table, by_name(table))]
     for path in args.files or [*sorted(Path("src").rglob("*.cpp")), *sorted(Path("include/gt/game").glob("*.hpp"))]:
         source = path.read_text()
         text, left = rewrite(source, table)

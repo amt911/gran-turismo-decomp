@@ -398,6 +398,9 @@ GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale
 - **One build.** Under `--decomp on` a call by name is a C++ call. In the gate (`--decomp diff`) it goes through the dispatcher, so
   each function is still compared alone with its original. A mod that hooks an address turns its direct calls off.
   `GT_DIRECT_CALLS=0` keeps every call on the dispatcher in play too: the first thing to try when something breaks only in play.
+  The PSP's system functions are the same: in play `platform::close(game, file)` calls the host's answer, `host::close(file)`
+  (`host/platform/`, declared in the generated `answers.hpp`), and then does what follows every call: the time advances and another thread may
+  run. A hook or a probe on one of them puts them all back. The few answers that give the turn themselves always go through the dispatcher.
 - **A tail call** is `return other(game, ...)`; where the original gives its frame back before the jump, `frame.close()` goes first.
 - **Conversion is mechanical**: `tools.direct_calls` (files `st_*.cpp`) and `tools.direct_calls_older` (the others) move a body into
   this form or say why they leave it. Both refuse a body when a call would get lost.

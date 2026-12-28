@@ -6,6 +6,7 @@
 
 #include "pad_record.hpp"
 #include "diff_harness.hpp"
+#include "direct_call.hpp"
 #include "fiber.hpp"
 #include "frontend.hpp"
 #include "game_window.hpp"
@@ -66,14 +67,18 @@ bool g_abnormal_stop = false;  // the runtime stopped for a reason other than an
 std::uint64_t g_trace_limit = 0u;
 std::map<std::pair<std::string, std::uint32_t>, std::uint32_t, std::less<>> g_stub_by_import;
 
+void trace_call(std::uint32_t stub) {
+    if (g_trace == nullptr) return;
+    if (g_trace_index < g_trace_limit)
+        std::fprintf(g_trace, "%llu 0x%08x\n", static_cast<unsigned long long>(g_trace_index), stub);
+    ++g_trace_index;
+}
+
 void trace_import(std::string_view library, std::uint32_t nid) {
     gt::note_import();
     if (g_trace == nullptr) return;
     const auto it = g_stub_by_import.find(std::pair<std::string, std::uint32_t>(std::string(library), nid));
-    const std::uint32_t stub = it != g_stub_by_import.end() ? it->second : 0u;
-    if (g_trace_index < g_trace_limit)
-        std::fprintf(g_trace, "%llu 0x%08x\n", static_cast<unsigned long long>(g_trace_index), stub);
-    ++g_trace_index;
+    trace_call(it != g_stub_by_import.end() ? it->second : 0u);
 }
 
 Options parse_options(int argc, char **argv) {
@@ -215,6 +220,7 @@ int main(int argc, char **argv) {
         }
         // One observer for both: the trace (when enabled) and the harness's import counter.
         psprecomp::set_runtime_import_observer(&trace_import);
+        gt::watch_system_calls(&trace_call);  // and the calls that the decompiled code makes to the host's answers by name
         gt::install_probes(runtime);  // GT_PROBE=addr,... (debugging aid)
         gt::install_decompiled(runtime, options.decomp, options.decomp_cases);
         {  // native mods (gt_play only; the call is a no-op in gt_native). After install_decompiled so mod hooks wrap decompiled functions too.

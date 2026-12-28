@@ -155,6 +155,44 @@ struct Through {
     }
 };
 
+// ---- The functions of the console: `platform::close(game, file)` (include/gt/platform/) calls the host's answer, `host::close(file)`, when calls may be
+// direct. Otherwise it goes through the dispatcher to the program's import: in the gate, whose cases have answers of their own, and while something else
+// is registered at any of the imports (a mod's hook, a probe). One flag for all of them.
+inline bool system_calls_direct = false;
+void allow_direct_system_calls(std::uint32_t first, std::uint32_t last);  // the first and the last import of the program
+
+// Hears of each direct call before its answer, by the address of its import; the runtime's own observer hears of the others.
+using SystemCallObserver = void (*)(std::uint32_t import);
+void watch_system_calls(SystemCallObserver observer);
+void note_system_call(std::uint32_t import);
+
+template <typename Returned, typename... Parameters>
+inline Returned system_call(Game &game, std::uint32_t import, Returned (*answer)(Parameters...), std::type_identity_t<Parameters>... arguments) {
+    if (game.rt.stopped()) throw GuestStopped{};  // as call_guest
+    // What the original leaves in the registers. A number of 64 bits starts in an even one, with nothing in the one before.
+    [[maybe_unused]] unsigned place = 4u;
+    [[maybe_unused]] const auto set = [&](auto value) {
+        if constexpr (sizeof(value) == 8u) {
+            if (place % 2u != 0u) game.ctx.gpr[place++] = 0u;
+            game.ctx.gpr[place++] = static_cast<std::uint32_t>(value);
+            game.ctx.gpr[place++] = static_cast<std::uint32_t>(static_cast<std::uint64_t>(value) >> 32);
+        } else {
+            game.ctx.gpr[place++] = static_cast<std::uint32_t>(value);
+        }
+    };
+    (set(arguments), ...);
+    note_system_call(import);
+    if constexpr (std::is_void_v<Returned>) {
+        answer(arguments...);
+        after_direct_call(game);
+    } else {
+        const Returned result = answer(arguments...);
+        after_direct_call(game);
+        leave_result(game, static_cast<std::conditional_t<sizeof(Returned) == 8u, std::uint64_t, std::uint32_t>>(result));
+        return result;
+    }
+}
+
 // The other way round, for callers that are not converted (recompiled code, tables, threads): reads the parameters from the
 // registers, calls the function and stores its result.
 template <typename Returned, typename... Parameters>

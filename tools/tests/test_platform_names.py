@@ -78,6 +78,19 @@ def test_a_header_has_no_long_lines():
     assert "\n    return signed_of(call_address(game, stub::open, {static_cast<u32>(argument_0)," in text
 
 
+def test_what_the_host_answers_by_name_can_be_called_straight():
+    text = header("files", TABLE, {"close", "lseek"})
+    assert '#include "gt/game/typed.hpp"\n#include "platform/answers.hpp"\n' in text
+    assert ("inline s32 close(Game &game, s32 file) {\n"
+            "    if (system_calls_direct) [[likely]] return system_call(game, stub::close, &host::close, file);\n"
+            "    return signed_of(call_address(game, stub::close, {static_cast<u32>(file)}).v0);\n}\n") in text
+    assert "return system_call(game, stub::lseek, &host::lseek, file, offset, whence);\n    const GuestResult result" in text
+    assert "&host::open" not in text
+    assert "    if (system_calls_direct) [[likely]] return system_call(game, stub::cpu_resume_intr, &host::cpu_resume_intr, state);\n    call_address(" in header(
+        "threads", TABLE, {"cpu_resume_intr"})
+    assert "answers.hpp" not in header("files", TABLE, {"cpu_resume_intr"})
+
+
 def test_a_number_of_64_bits_starts_in_an_even_register():
     assert ("inline s64 lseek(Game &game, s32 file, s64 offset, s32 whence) {\n"
             "    const GuestResult result = call_address(game, stub::lseek, {static_cast<u32>(file), 0u, static_cast<u32>(offset), "

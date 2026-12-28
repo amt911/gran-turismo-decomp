@@ -13,6 +13,21 @@ from pathlib import Path
 
 TABLE = Path("config/platform.tsv")
 WIDE = ("s64", "u64")
+AREAS = {
+    "threads": "Threads, what they wait for (semaphores, flags, mutexes) and interrupts.",
+    "clock": "The time of day, the time since the start, alarms.",
+    "memory": "Blocks of the console's memory, and the processor's cache.",
+    "files": "Files, directories and the disc.",
+    "modules": "The program and its modules.",
+    "sound": "Sound: output, the mixer of voices (SAS), ATRAC3 and MP3.",
+    "films": "Films: PSMF files and the MPEG decoder.",
+    "fonts": "The console's fonts.",
+    "screen": "The screen and the graphics chip's lists.",
+    "controls": "Buttons and stick.",
+    "dialogs": "The console's own dialogs: saved games, messages, network settings.",
+    "network": "The network: access points and games between consoles.",
+    "machine": "The console itself: power, USB, headphones, language of its menu.",
+}
 
 
 @dataclass(frozen=True)
