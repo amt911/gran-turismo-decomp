@@ -3040,7 +3040,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     module_thread.name = "module_start";
     module_thread.priority = 32u;
     module_thread.stack_size = 0x10000u;
-    module_thread.stack_top = 0x0A000000u;
+    module_thread.stack_top = 0x08000000u + static_cast<std::uint32_t>(runtime.memory().bytes().size());  // 0x0A000000 on the PSP (--memory)
     module_thread.stack_bottom = module_thread.stack_top - module_thread.stack_size;
     module_thread.kernel_context = module_thread.stack_top - 0x100u;
     thread_table.next_stack_top = module_thread.stack_bottom;

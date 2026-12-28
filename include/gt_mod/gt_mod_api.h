@@ -1,4 +1,4 @@
-/* Gran Turismo PSP decomp - native mod SDK (API versions 1 to 9).
+/* Gran Turismo PSP decomp - native mod SDK (API versions 1 to 10).
  *
  * A mod is a shared library that exports `gt_mod_init`. The loader calls it once with the host's function table;
  * the mod registers hooks on guest (PSP) addresses through `api->hook` and reads/writes guest state through the
@@ -42,6 +42,9 @@ extern "C" {
 /* v9 (docs/superpowers/specs/2026-11-18-extra-cameras-design.md): the player camera's pose, readable and replaceable (GT_HOOK_CAMERA, camera_get, camera_set), replay_active and the game's
  * SELECT view list (GT_HOOK_VIEW_CYCLE, view_cycle, view_cycle_set). The v9 functions refuse a mod that declared api < 9. */
 #define GT_MOD_API_VERSION_9 9
+/* v10 (docs/superpowers/specs/2026-12-28-native-memory-design.md): memory that the game can keep a pointer to (memory_take, memory_give_back). The
+ * v10 functions refuse a mod that declared api < 10. */
+#define GT_MOD_API_VERSION_10 10
 
 typedef struct GtModCtx GtModCtx; /* the guest CPU/memory state a hook runs against */
 typedef struct GtMod GtMod;       /* one loaded mod (defined by the loader) */
@@ -308,6 +311,11 @@ typedef struct GtModApi {
     /* In a GT_HOOK_CAMERA function: the focal lengths in pixels (of the 480 x 272 picture) of the 3D projection the game has loaded: x_pixel = 240 + focal_x * x_view / -z_view, y_pixel = 136 - focal_y * y_view / -z_view
      * (view space: x right, y up, camera looking along -z; the pose of camera_get in the physics frame maps to it with the basis rows). 0 = ok; non-zero outside a camera function or when no perspective projection is loaded. */
     int (*camera_projection)(GtMod *self, GtModCtx *ctx, float *focal_x, float *focal_y);
+    /* v10. `bytes` of memory, all zeros, whose address fits in a pointer of the game: it can be written into the game's objects and given to its functions. It comes from
+     * the game's own heap, which has 32 MB in all unless the game is started with `--memory 64`. Only from a tick (it calls the game's allocator). 0 = ok. */
+    int (*memory_take)(GtMod *self, GtModCtx *ctx, uint32_t bytes, uint32_t *address);
+    /* Gives back what memory_take gave. Only from a tick, and when nothing of the game points to it any more. 0 = ok. */
+    int (*memory_give_back)(GtMod *self, GtModCtx *ctx, uint32_t address);
 } GtModApi;
 
 /* Entry point every mod exports. Returns 0 on success; non-zero makes the loader skip the mod. */
