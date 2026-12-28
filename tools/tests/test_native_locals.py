@@ -177,3 +177,18 @@ def test_saved_registers_are_the_end_of_what_is_before_them():
 def test_functions_named_to_be_left():
     source = function("put(game, frame.at(4u), self);", "return 0u;")
     assert convert(source, KNOWN, keep={0x08900100}).text == source
+
+
+def test_a_short_function_inside_the_function_has_parameters_too():
+    assert body("const auto fill = [&](u32 value, Ptr<Object_Pair> pair) { pair->f0 = value; };", "fill(3u, frame.at(8u));", "return word(game, frame.at(8u));")[1:] == [
+        "GT_LOCAL(Object_Pair, local_8, 8u);", "const auto fill = [&](u32 value, Ptr<Object_Pair> pair) { pair->f0 = value; };", "fill(3u, &local_8);", "return local_8.f0;"]
+
+
+def test_a_float_that_was_moved_as_a_word():
+    assert body("put_float(game, frame.at(4u), 1.0f);", "const float f = std::bit_cast<float>(word(game, frame.at(4u)));", "return std::bit_cast<u32>(float_at(game, frame.at(4u)));")[1:] == [
+        "GT_LOCAL(float, local_4, 4u);", "local_4 = 1.0f;", "const float f = local_4;", "return bits(local_4);"]
+
+
+def test_a_place_used_before_it_gets_its_name_stays():
+    lines = ["put(game, frame.at(4u), 1u);", "const u32 a = frame.at(4u);", "return word(game, a);"]
+    assert body(*lines) == ["GT_FRAME(0x20u);", *lines]

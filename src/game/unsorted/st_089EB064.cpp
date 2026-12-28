@@ -232,7 +232,7 @@ GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<Object_089EDA30> 
     func_089E1F4C(game, pointer_cast<Object_089E1F4C>(self), source);
     if (source == 0u) return;
 
-    const u32 field_234 = bits(source->f234);
+    const u32 field_234 = word(game, source + 0x234u);
     const u32 field_230 = source->f22C.f4;
     const u32 field_22C = word(game, source + 0x22Cu);
     bits(self->f234) = field_234;

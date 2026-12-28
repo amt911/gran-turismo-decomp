@@ -30,6 +30,7 @@ _STRUCT = re.compile(r"^GT_STRUCT\((\w+), (\w+)\) \{(.*?)^\};", re.M | re.S)
 _MEMBER = re.compile(r"GT_MEMBER\(([\w<>\[\]:]+), (\w+), (\w+)\);")
 _DECLARED = re.compile(r"^GT_DECLARE\(0x\w+u, (\w+), \w+, \(Game &game(?:, )?([^()]*)\)", re.M)
 _DEFINED = re.compile(r"^(?:GT_FUNCTION\(0x\w+u,\s*(\w+),\s*\w+,\s*\(Game &(?:game)?|(?:\[\[\w+\]\] )?(?:inline |static |constexpr )*[\w:<>]+ (\w+)\(Game &game)(?:,\s*)?([^()]*)\)", re.M)
+_SHORT = re.compile(r"\bauto (\w+) = \[[^\]]*\]\(([^()]*)\)")
 _FUNCTION = re.compile(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,", re.M)
 _FRAME = re.compile(rf"([ \t]*)GT_FRAME\(({_NUMBER})\);")
 _SAVED = re.compile(r"\b(?:Saved|SavedAndReloaded|SavedFloats)\b[^;{]*\bframe,|\bsave_floats\(game, frame,")
@@ -83,6 +84,8 @@ def read_known(types: Iterable[str], calls: Iterable[str]) -> Known:
             known.takes[m[1]] = _parameters(m[2])
         for m in _DEFINED.finditer(text):
             known.takes[m[1] or m[2]] = _parameters(m[3])
+        for m in _SHORT.finditer(text):
+            known.takes[f"[]{m[1]}"] = _parameters(m[2])
     return known
 
 
@@ -140,6 +143,9 @@ def _use(code: str, start: int, end: int, offset: int, root: int, takes: Mapping
         return Use(offset, start, end, "unknown", root=root)
     if re.search(r"[(,{]\s*$", before) and re.match(r"\s*[,)}]", code[end:]):
         call_ = _call_around(code, start)
+        short = takes.get(f"[]{call_[0]}") if call_ else None  # a lambda: `game` is not its first argument
+        if call_ and short is not None and call_[1] + 1 < len(short):
+            return Use(offset, start, end, "address", short[call_[1] + 1], root=root)
         if call_ and call_[0] in takes and 0 <= call_[1] < len(takes[call_[0]]):
             return Use(offset, start, end, "address", takes[call_[0]][call_[1]], (call_[0], call_[1]), root=root)
         if call_ is None or not re.search(r"(?:cast<[^;]*>|Ptr<[^;]*>)$|\b(?:if|while|for|switch)$", code[:call_[2]].rstrip()):
@@ -321,6 +327,11 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
             return
         found.append(_Variable(offset, kind, name, (start, end) if offset in unit.names else None, uses))
 
+    def early(offset: int) -> bool:
+        """Is it, or what is in it, used before the line that names it?"""
+        return offset in unit.names and any(u.start < unit.names[offset][1] for at, uses in unit.uses.items() for u in uses
+                                            if at == offset or at > offset and not any(offset < r <= at for r in roots))
+
     done: set[int] = set()
     for offset in places:
         if offset in done:
@@ -328,7 +339,7 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
         limit = min((e for e in ends if e > offset), default=offset)
         if offset not in roots:
             kind, end = alone[offset], offset + _WIDTH.get(alone[offset] or "", 4)
-            if offset in unit.bad:
+            if offset in unit.bad or early(offset):
                 left["its address is used in another way"] += 1
             elif any(base <= offset and not any(base < x <= offset for x in [*ends, *roots]) for base in scope.indexed):
                 left["an index may reach it"] += 1
@@ -345,7 +356,7 @@ def _variables(scope: _Scope, unit: _Unit, known: Known, left: Counter[str]) -> 
         kinds = {p: _kind(unit.uses[p]) for p in group if any(u.what != "address" for u in unit.uses[p])}
         if any(offset <= base < limit for base in scope.indexed):
             left["an index may reach it"] += len(group)
-        elif offset in unit.bad or any(u.what == "unknown" for u in uses):
+        elif offset in unit.bad or early(offset) or any(u.what == "unknown" for u in uses):
             left["its address is used in another way"] += len(group)
         elif None in kinds.values():
             left["two widths"] += len(group)
@@ -391,19 +402,22 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
         scope = _read(clean[start:end], number(frame[2]), takes)
         variables = [v for unit in scope.units for v in _variables(scope, unit, known, done.left)]
         edits: list[tuple[int, int, str]] = []
-        lines = []
+        lines: set[tuple[int, str]] = set()
         for v in variables:
             text = f"{v.offset:#x}".replace("0x", "0x").upper().replace("0X", "0x") + "u" if v.offset > 9 else f"{v.offset}u"
             line = f"GT_LOCAL({v.kind}, {v.name}, {text});"
             if v.declared:
                 edits.append((*v.declared, line))
-            elif line not in lines:
-                lines.append(line)
+            else:
+                lines.add((v.offset, line))
             for u in v.uses:
                 new = _written(v, u, known)
                 if u.what == "store":
                     edits.append((u.start, u.value[0], f"{new} ="))
                     edits.append((u.value[1], u.end, ""))
+                elif u.what == "load" and (cast := re.search(r"std::bit_cast<(?:float|u32|std::uint32_t)>\($", scope.code[:u.start])) and scope.code[u.end:u.end + 1] == ")":
+                    plain = new[5:-1] if new.startswith("bits(") else f"bits({new})" if u.kind == "float" else ""
+                    edits.append((cast.start(), u.end + 1, plain) if plain else (u.start, u.end, f"static_cast<u32>({new})"))
                 else:
                     edits.append((u.start, u.end, new))
                 if u.what == "load" and (auto := re.search(r"\bauto \w+ = $", scope.code[:u.start])) and scope.code[u.end:u.end + 1] == ";":
@@ -413,7 +427,7 @@ def convert(source: str, known: Known, keep: Collection[int] = ()) -> Outcome:
         for a, b, new in sorted(edits, reverse=True):
             body = body[:a] + new + body[b:]
         used |= {known.page[v.kind] for v in variables if v.kind in known.page}
-        done.text = done.text[:start] + "".join(f"\n{frame[1]}{line}" for line in lines) + body + done.text[end:]
+        done.text = done.text[:start] + "".join(f"\n{frame[1]}{line}" for _, line in sorted(lines)) + body + done.text[end:]
     if wanted := "".join(line for page in sorted(used) if (line := f'#include "gt/types/{page}"\n') not in source):
         first = done.text.index("#include")
         done.text = done.text[:first] + wanted + done.text[first:]
