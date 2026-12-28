@@ -157,6 +157,8 @@ GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, Ptr<Object
         operand <= object->f87) {
         const u32 high_byte = call_pointer(game, object->f30, {object, 1u}).v0 << 8;
         const u32 peek_method = object->f30;
+        // v0 still holds the shifted high byte at this call: an empty method hands it back
+        low_word_before(game, high_byte);
         const u32 low_byte = call_address(game, peek_method, {object, 0u}).v0;
         const u32 packed = code << 16 | high_byte | low_byte;
         const Ptr<Object_08AE3708_slots> table = object->f10->f10;

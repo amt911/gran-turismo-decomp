@@ -515,7 +515,8 @@ GT_FUNCTION(0x08BAB0A0u, func_08BAB0A0, Void, (Game &game, Ptr<Object_08BAAD9C> 
         const Ptr<Object_08BAA4E0> middle = func_08BAAFC8(game, pointer_cast<Object_08BAA4E0_1>(Ptr<Object_08BAA4E0>(source)), position, new_begin);
         func_08BAAEF0(game, middle, count, value);
         // The third range's destination is the first copy's end plus the inserted run (s0 still holds the first result).
-        const Ptr<Object_08BAA4E0_1> third = func_08BAAFC8(game, position, finish, middle + count * 0xACu);
+        // Its end is `self->f4` as it is now, after the calls.
+        const Ptr<Object_08BAA4E0_1> third = func_08BAAFC8(game, position, self->f4, middle + count * 0xACu);
         func_08BAA4E0(game, self->f0, self->f4);
         const u32 end_value = new_begin + new_bytes;
         if (self->f0 != 0u) gt_libc_free(game, self->f0);

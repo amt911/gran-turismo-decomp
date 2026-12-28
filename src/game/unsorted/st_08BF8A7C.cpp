@@ -164,10 +164,13 @@ GT_FUNCTION(0x08BFDF44u, func_08BFDF44, Word, (Game &game, Ptr<Object_08BFDF44> 
     const u32 method = self->f14;
     const Ptr<Object_08BFDF44_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = method;
+    u32 leftover = 0u;
     if ((adjust & 1u) != 0u) {
         const Ptr<Object_08BFDF44_slot> slot = object->f0 + method;
         target = slot->f0;
+        leftover = slot.address;
     }
+    low_word_before(game, leftover);
     const u32 value = call_address(game, target, {object, base, method, target}).v0;
     const u32 next_adjust = self->f20;
     const Ptr<Object_08BFDF44_next_object> next_object = value + static_cast<u32>(signed_of(next_adjust) >> 1);

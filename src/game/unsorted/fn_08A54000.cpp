@@ -30,11 +30,12 @@ GT_FUNCTION(0x08A543C8u, func_08A543C8, Word, (Game &game, Ptr<Object_08A530B8> 
         const u32 middle = call_virtual(game, current, 0xDCu, {current, 0u}).v0;
         current = checked(holder->f0);
         const u32 last = call_virtual(game, current, 0xD8u, {current}).v0;
+        // The method is called from a saved register: v0 still holds the last value.
         low_word_before(game, last);
-        return call_pointer(game, method, {parameter, 0u, middle, last}).v0;
+        return call_address(game, method, {parameter, 0u, middle, last}).v0;
     }
     // This call is compiled with the table left in v0 and the target in v1.
-    const Ptr<Object_08A543C8_walked> walked = holder->f0;
+    const Ptr<Object_08A543C8_walked> walked = checked(holder->f0);
     const Ptr<Object_08A543C8_walked_table> walked_table = walked->f0;
     const u32 begin = walked_table->fA8;
     low_word_before(game, walked_table);

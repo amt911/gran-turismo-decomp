@@ -4829,3 +4829,21 @@ Three runs of the game stopped advancing at the same picture, in both forms, wit
 `/tmp` is a tmpfs, so 5.4 GB of old dumps of `tools/both_forms.sh` counted in the memory of `gt-heavy.slice`, which was at `MemoryHigh` and slowed down
 everything in it (`memory.pressure`: 50 % of the time). With the dumps deleted the same runs went on.
 Fix: the script writes to `build-plain/`, on the disk. When a run stops advancing, read the slice's `memory.pressure` before its stack.
+
+## A comparison that says "different" for the wrong reason has not been proved
+
+`tools/both_forms.sh --sabotage` gave the plain form another start time and said "different" twice, so it looked proved. The plain form was crashing in
+those two runs. Once it no longer crashed, the sabotage gave "the same": the start time changes nothing in those routes. Two real faults put in fields of
+the car went unseen too: no route turned a turbo on, and the last picture of the memory (vblank 12,000) came before the race started (12,844).
+Fix: the sabotage is the first press half a second later; a run that does not reach its end is "not compared", never "different"; the memory is written
+every 1,500 vblanks and the car drives in the race. With that, three faults in fields that the race does use are seen, and a fault in the turbo is not.
+Rule: a sabotage counts only if every run reached its end and the difference is the one that was put in. What no route runs, this comparison does not see.
+
+## A random input finds the reads on the wrong side of a call
+
+137 functions differed from the original on random inputs since before they had types. 98 of them only in states that the game cannot have: an output on
+top of its input, a comparison that answers nothing. 37 were corrected and two left as they are, because only a method that answers nothing would show it.
+The usual fault was a value read after a call and not before it (the load is in the delay slot of the `jal`), or the other way round. Two were worse:
+`08B31600` (games over the network) passed its arguments one place off, and `08B3FB80`/`08B3FBF0` read with `lw` what the original reads with
+`lwl`/`lwr`, so from any address.
+Rule: in a correction, read which side of the call each load is on in the asm. The gate only sees it when the callee changes that very word.
