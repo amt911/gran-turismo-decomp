@@ -368,12 +368,16 @@ result it has, and calls the others by name:
 #include "gt/game/typed.hpp"      // word, put, float_at, call_address, call_virtual...
 
 GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08900300(game, word(game, list), frame.at(0u));
     return word(game, frame.at(0u));
 }
 ```
 
+- **`GT_FRAME(0x20u)`** (`include/gt/locals.hpp`) is the room that the original makes in the stack: in the emulated one in the checked form, an array of
+  the function in the plain form. `GT_LOCAL(Type, name, offset)` gives a name to a variable in it; `frame.at(offset)` is the address of a place without
+  one. `Frame frame(game, 0x20u)` stays in the emulated stack in both forms: only for a function that takes arguments from its caller's frame, whoever
+  calls it, and one that hands its frame to the exception code. `tools.native_frames` says which those are.
 - **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
   registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
   another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and

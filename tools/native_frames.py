@@ -1,0 +1,165 @@
+"""Stack frames that become variables of the program: `Frame frame(game, 0x20u);` as `GT_FRAME(0x20u);` (include/gt/locals.hpp).
+
+In the plain form of the game's memory a GT_FRAME is an array of the function, in this program's own stack. A frame has to stay in the emulated
+stack when somebody else finds things there by the stack pointer: a function that takes more arguments than fit in registers, and
+whoever calls it. The original says which ones do (a load past the end of its own frame). A call through a pointer that has all eight registers
+taken, in a function that writes at the bottom of its frame, counts as such a call too.
+
+Usage (from the repository root): .venv/bin/python -m tools.native_frames [--write] [FILE.cpp ...]
+Prints each frame that it leaves and why, and the totals.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from collections import Counter
+from collections.abc import Callable, Collection, Iterable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from tools.frame_audit import asm_frame
+from tools.types import masked
+
+_FRAME = re.compile(r"\b(?:const )?(?:gt::)?Frame (\w+)\(game, ([^;]*)\);")
+_FUNCTION = re.compile(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,", re.M)
+_NUMBER = re.compile(r"0x[0-9A-Fa-f]+u?|\d+u?")
+_POINTER_CALL = re.compile(r"\bcall_(?:virtual|address|pointer|table|slot|guest)\(")
+_TAKES_A_FRAME = r"\b(?:Saved|SavedAndReloaded|SavedFloats) \w+\((?:game\.rt, game\.ctx|game), {name},|\bsave_floats\(game, {name},"
+_LOADS = frozenset({0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x31, 0x32, 0x35, 0x36})
+_SP = 29
+
+
+@dataclass
+class Outcome:
+    text: str
+    converted: int = 0
+    left: list[tuple[int, str]] = field(default_factory=list)  # the function (0: a helper) and why
+
+
+def stack_readers(addresses: Iterable[int], words_of: Callable[[int], Sequence[int] | None]) -> set[int]:
+    """The functions of the original that read their caller's frame, or work out an address in it."""
+    readers = set()
+    for address in addresses:
+        words = words_of(address) or ()
+        size = asm_frame(words) or 0
+        for word in words:
+            operation, base, target, offset = word >> 26, word >> 21 & 31, word >> 16 & 31, word & 0xFFFF
+            if base == _SP and offset < 0x8000 and offset >= size and (operation in _LOADS or operation == 9 and target != _SP):
+                readers.add(address)
+                break
+    return readers
+
+
+def _closing(text: str, at: int) -> int:
+    """The end of the block that `at` is in."""
+    depth = 0
+    for i in range(at, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth < 0:
+                return i
+    return len(text)
+
+
+def _list_after(text: str, at: int) -> int:
+    """How many values the first `{...}` of the call that opens at `at` has."""
+    depth = count = 0
+    inside = False
+    for i in range(at, len(text)):
+        c = text[i]
+        if c in "({[":
+            depth += 1
+            if c == "{" and depth == 2:
+                inside, count = True, 1
+        elif c in ")}]":
+            depth -= 1
+            if inside and depth == 1:
+                return count
+            if depth == 0:
+                return 0
+        elif c == "," and inside and depth == 2:
+            count += 1
+    return 0
+
+
+def _why_not(address: int, name: str, size: str, code: str, readers: Collection[int]) -> str | None:
+    """Why the frame has to stay; `code` is what follows it in its block."""
+    if not _NUMBER.fullmatch(size):
+        return f"its size is worked out: {size}"
+    if address in readers:
+        return "it takes arguments from its caller's frame"
+    for m in re.finditer(r"\bfunc_([0-9A-F]{8})\(|\b0x(08[0-9A-F]{6})u?\b", code):
+        if int(m[1] or m[2], 16) in readers:
+            return f"func_{m[1] or m[2]} takes arguments from this frame"
+    offsets = [int(o.rstrip("u"), 0) for o in re.findall(rf"\b{name}\.at\(({_NUMBER.pattern})\)", code)]
+    if past := [o for o in offsets if o >= int(size.rstrip("u"), 0)]:
+        return f"it names a place past its end: {past[0]:#x}"
+    if 0 in offsets and any(_list_after(code, m.end() - 1) >= 8 for m in _POINTER_CALL.finditer(code)):
+        return "a call through a pointer may take arguments from this frame"
+    rest = re.sub(_TAKES_A_FRAME.replace("{name}", name), "", re.sub(rf"\b{name}\.(?:at|close)\(|\(void\){name};", "", code))
+    if use := re.search(rf"[\w:.]*[^\w]?\b{name}\b", rest):
+        return f"the frame itself is passed on: {use[0].strip()}"
+    return None
+
+
+def convert(source: str, readers: Collection[int]) -> Outcome:
+    done = Outcome(source)
+    clean = masked(source)
+    starts = [(m.start(), int(m[1], 16)) for m in _FUNCTION.finditer(clean)]
+    for m in reversed(list(_FRAME.finditer(clean))):
+        before = [a for at, a in starts if at < m.start()]
+        body_start = clean.rfind("\n}\n", 0, m.start())
+        inside = bool(before) and [at for at, _ in starts if at < m.start()][-1] > body_start
+        address = before[-1] if inside else 0
+        end = _closing(clean, m.end())
+        name, size, code = m[1], m[2], clean[m.end():end]
+        why = _why_not(address, name, size, code, readers)
+        whole = clean[max(body_start, 0):clean.find("\n}\n", m.end())]
+        if why is None and re.search(r"\bnew \(\w+\) Frame\(", whole):
+            why = "it is below a frame that is left open"
+        if why is None and name != "frame" and re.search(r"\bframe\b", whole):
+            why = f"the name frame is taken: {name}"
+        if why is not None:
+            done.left.append((address, why))
+            continue
+        body = done.text[m.end():end]
+        for use in reversed(list(re.finditer(rf"^[ \t]*\(void\){name};[^\n]*\n|\b{name}\b", code, re.M))):
+            body = body[:use.start()] + ("" if use[0] != name else "frame") + body[use.end():]
+        done.text = done.text[:m.start()] + f"GT_FRAME({size});" + body + done.text[end:]
+        done.converted += 1
+    done.left.reverse()
+    return done
+
+
+def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads the dump
+    from tools.call_audit import _load_words_of
+    from tools.progress import LOAD_BASE, load_functions
+    parser = argparse.ArgumentParser(prog="tools.native_frames", description=__doc__.splitlines()[0])
+    parser.add_argument("files", nargs="*", type=Path)
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
+    parser.add_argument("--functions-tsv", type=Path, default=Path("recomp/analysis/functions.tsv"))
+    args = parser.parse_args(argv)
+    readers = stack_readers((a + LOAD_BASE for a in load_functions(args.functions_tsv)), _load_words_of(args.elf, args.functions_tsv))
+    converted, why = 0, Counter[str]()
+    for path in args.files or sorted(Path("src").rglob("*.cpp")):
+        source = path.read_text()
+        done = convert(source, readers)
+        converted += done.converted
+        for address, reason in done.left:
+            why[re.sub(r"func_[0-9A-F]{8}|: .*", "", reason)] += 1
+            print(f"{path.name}: {f'func_{address:08X}' if address else 'a helper'}: {reason}")
+        if args.write and done.text != source:
+            path.write_text(done.text)
+    print(f"{converted} frames converted, {sum(why.values())} left; {len(readers)} functions of the original read their caller's frame")
+    for reason, count in why.most_common():
+        print(f"  {count} {reason}")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())

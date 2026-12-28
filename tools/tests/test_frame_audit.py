@@ -203,3 +203,8 @@ def test_a_body_that_moves_the_stack_pointer_itself_is_not_audited_for_allocas()
     own = multiline("GuestFrame frame(ctx, 0x30u); ctx.gpr[29] -= 0x20u;")
     assert frame_audit.alloca_problems(frame_audit.declared_bodies(own), words.get) == []
     assert frame_audit.alloca_problems(frame_audit.declared_bodies(multiline("GuestFrame frame(ctx, 0x30u);")), words.get) != []
+
+
+def test_a_frame_of_the_program_is_measured_too():
+    source = "GT_FUNCTION(0x08900000u, func_08900000, Void, (Game &game)) {\n    GT_FRAME(0x20u);\n    put(game, frame.at(4u), 1u);\n}\n"
+    assert frame_audit.declared_frames(source) == {0x08900000: 0x20}
